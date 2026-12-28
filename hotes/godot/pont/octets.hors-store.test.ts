@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { enOctets, type BornesEnOctets } from './octets';
 import { drainer, mondeDe, table } from './pont.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
-import type { MorceauxDuPont, Pont } from './pont';
+import type { MorceauxDuPont } from './monde';
+import type { Pont } from './pont';
 
 const TABLEAUX = ['positions', 'normales', 'couleurs', 'cases'] as const;
 const FAMILLES = ['volume', 'toits', 'couronnes'] as const;

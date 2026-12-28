@@ -9,7 +9,8 @@
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Appel, Bouton } from '../../../src/hote/elements';
 import { VERBES } from '../../../src/hote/verbes.generated';
-import type { MondeDuPont, Suite } from '../pont/pont';
+import type { MondeDuPont } from '../pont/monde';
+import type { Suite } from '../pont/vue';
 import { figerUnePartie, type Listage } from './atelier';
 import { toutesLesCles } from './ecran';
 

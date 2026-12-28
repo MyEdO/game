@@ -1,7 +1,7 @@
 /**
  * L'ATELIER DU COMPENDIUM JOUÉ (#4020, garde #841) : pour chaque catégorie éditable (`CATEGORY_DATASET_DERIVE`,
  * `OBJECT_CATEGORY_DERIVE`), l'atelier d'une entrée neuve, puis de chaque entrée dont le cas diffère (`casDe`), ouvert
- * et joué comme la méthode `compendium` du pont le joue (`hotes/godot/pont/pont.ts`) : le jeu d'un élément des zones
+ * et joué comme la méthode `compendium` du pont le joue (`hotes/godot/pont/methodes/compendium.ts`) : le jeu d'un élément des zones
  * passé en JSON, validé par `boutonDuCompendium` ou `gesteDuCompendium`, puis joué par `compendium` sur la session
  * seule, jamais enregistré ;
  * chaque offre du formulaire à toute profondeur, chaque variante comprise (`jeuDuFormulaire`), l'identité et le dé

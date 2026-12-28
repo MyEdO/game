@@ -12,7 +12,7 @@
  */
 import type { Bouton, Choix } from '../../../src/hote/elements';
 import type { MorceauDuMonde } from '../../../src/noyau/index';
-import type { MondeDuPont } from '../pont/pont';
+import type { MondeDuPont } from '../pont/monde';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { figerLAtelier, type Listage } from './atelier';
 import { cleDEntree } from './vehicule';

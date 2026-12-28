@@ -3,7 +3,7 @@
  * « Transport ») les passe à Godot en un seul tampon de `Float32`, et la réponse JSON n'en garde que les bornes.
  */
 import type { MorceauDuMonde, NappeDuMonde } from '../../../src/noyau/index';
-import type { MorceauxDuPont } from './pont';
+import type { MorceauxDuPont } from './monde';
 
 /** Les tableaux d'une géométrie du monde, dans l'ordre du tampon. */
 const TABLEAUX = ['positions', 'normales', 'couleurs', 'cases'] as const;

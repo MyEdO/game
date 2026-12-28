@@ -1,5 +1,5 @@
 ## Un portrait (#3534, `Portrait` de `src/hote/elements.ts`) : la photo en buste du corps du combattant que l'élément
-## nomme, celui que le plateau monte (`vue.corps.combattants`, `CorpsDuCombat` de `hotes/godot/pont/pont.ts`), prise par le
+## nomme, celui que le plateau monte (`vue.corps.combattants`, `CorpsDuCombat` de `hotes/godot/pont/corps.ts`), prise par le
 ## studio des portraits (`StudioDePortraits`) et posée dans l'image de son composant ; vide sans corps.
 class_name Portrait
 extends Node

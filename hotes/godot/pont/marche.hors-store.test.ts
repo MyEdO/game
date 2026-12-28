@@ -7,7 +7,8 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, table, gestesDessines } from './pont.testkit';
 import type { Bouton, Choix, Element, Entite, Formulaire, Saisie } from '../../../src/hote/elements';
-import type { Pont, Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 import type { DetailDePrix } from '../../../src/noyau/jetsEnVue';
 import { formatMoney } from '../../../src/engine/money';
 import { t } from '../../../src/i18n';

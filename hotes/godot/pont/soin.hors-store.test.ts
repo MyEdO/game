@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
 import type { Bouton, Choix } from '../../../src/hote/elements';
-import { type Suite } from './pont';
+import type { Suite } from './vue';
 import { clicDuCombattant } from '../../../src/hote/projection';
 import { buildScene } from '../../../src/noyau/mapSpec';
 import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';

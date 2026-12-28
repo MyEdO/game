@@ -7,7 +7,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { drainer, fenetresVidees, suiteDe, table } from '../../../hotes/godot/pont/pont.testkit';
 import type { Bouton } from '../../../src/hote/elements';
-import type { Pont, VueDuPont } from '../../../hotes/godot/pont/pont';
+import type { Pont } from '../../../hotes/godot/pont/pont';
+import type { VueDuPont } from '../../../hotes/godot/pont/vue';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import { contenu } from '../contenu';

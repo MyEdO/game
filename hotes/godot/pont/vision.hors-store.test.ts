@@ -8,7 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { corpsDe, drainer, enFocus, gestesDessines, erreurDe, mondeDe, suiteDe, table, type Reponse } from './pont.testkit';
-import { type Suite, type VueDuPont } from './pont';
+import type { Suite, VueDuPont } from './vue';
 import { casesDesCiblesDe, clicDuCombattant, PROJECTION_SANS_BORNE, projeter } from '../../../src/hote/projection';
 import { TETE_DU_ROUND_SUIVANT } from '../../../src/hote/ecran/tour';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../../src/noyau/banc.testkit';

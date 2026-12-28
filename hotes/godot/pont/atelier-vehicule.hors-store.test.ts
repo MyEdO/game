@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { erreurDe, modelesCommites, servirLesModeles, suiteDe, table } from './pont.testkit';
-import type { VehiculeDeLAtelier } from './pont';
+import type { VehiculeDeLAtelier } from './methodes/atelier';
 import { cataloguesDeComposition } from '../../../src/noyau/index';
 
 const COMMITES = await modelesCommites();

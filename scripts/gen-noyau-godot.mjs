@@ -73,12 +73,12 @@ function valeursDe({ checker, program }, racine, f) {
 }
 
 /** Les clés de zone de la vue : celles de chaque membre `zones` objet, à toute profondeur, des retours des méthodes du
- *  pont (l'initialiseur de `methodes`, `PONT`), hors les zones du kit (`ZoneDuKit`, `ELEMENTS`). */
+ *  pont (l'initialiseur de `METHODES`, `PONT`), hors les zones du kit (`ZoneDuKit`, `ELEMENTS`). */
 function sourcesDe({ checker, program }, racine) {
   let methodes = null
-  const chercher = (n) => { if (ts.isVariableDeclaration(n) && n.name.text === 'methodes') methodes = n.initializer; else if (!methodes) n.forEachChild(chercher) }
+  const chercher = (n) => { if (ts.isVariableDeclaration(n) && n.name.text === 'METHODES') methodes = n.initializer; else if (!methodes) n.forEachChild(chercher) }
   chercher(fichier({ program }, racine, PONT))
-  if (!methodes) throw new Error(`gen-noyau-godot : \`methodes\` introuvable dans ${PONT}`)
+  if (!methodes) throw new Error(`gen-noyau-godot : \`METHODES\` introuvable dans ${PONT}`)
   const cles = []
   const vus = new Set()
   /** Les zones du kit déclarées dans chaque module lu, par chemin. */
@@ -154,7 +154,7 @@ export function noyauLu(racine = RACINE_DU_DEPOT) {
         { classe: 'TypeDElement', dit: `Les types de ce qu'une zone dessine (\`${ELEMENTS}\`)`, valeurs: types },
       ],
       listes: [
-        { nom: 'SOURCES', dit: `Les clés de zone de la vue (\`zones\` des retours de \`methodes\`, \`${PONT}\`)`, valeurs: sourcesDe(session, racine) },
+        { nom: 'SOURCES', dit: `Les clés de zone de la vue (\`zones\` des retours de \`METHODES\`, \`${PONT}\`)`, valeurs: sourcesDe(session, racine) },
         { nom: 'CHAMPS', dit: `Les champs de ce qu'une zone dessine (\`${ELEMENTS}\`)`, valeurs: champs },
         { nom: 'TYPES', dit: `Les types de ce qu'une zone dessine (\`${ELEMENTS}\`)`, valeurs: types },
         { nom: 'TONS', dit: `\`Ton\` (\`${ELEMENTS}\`)`, valeurs: trie(chaines(session.checker.getTypeAtLocation(declaration(session, racine, ELEMENTS, 'Ton').name))) },

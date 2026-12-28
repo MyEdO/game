@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { baseDeTest } from '../asset/modeles.testkit.ts';
 import { modelesCommites, servirLesModeles, suiteDe, table, vueDe } from './pont.testkit';
 import type { CombattantProjete } from '../../../src/hote/projection';
-import type { VueDuPont } from './pont';
+import type { VueDuPont } from './vue';
 
 const COMMITES = await modelesCommites();
 

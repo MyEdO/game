@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { drainer, fenetresVidees, erreurDe, table, enFocus, mondeDe, morceauxDe, vueDe } from './pont.testkit';
-import type { MorceauxDuPont } from './pont';
+import type { MorceauxDuPont } from './monde';
 import { hash32AuMillieme } from '../../../src/lib/hash';
 import { depuisBase64 } from '../../../src/lib/base64';
 import {

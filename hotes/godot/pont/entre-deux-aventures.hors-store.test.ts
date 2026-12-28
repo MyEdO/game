@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { drainer, table, enFocus } from './pont.testkit';
 import type { Bouton, Choix, Element, Entite, Formulaire, Saisie } from '../../../src/hote/elements';
-import type { Suite } from './pont';
+import type { Suite } from './vue';
 import { t } from '../../../src/i18n';
 
 const { appel } = table();

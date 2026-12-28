@@ -5,8 +5,8 @@
  *    immédiatement une `interface` ou un `type` (son texte, la déclaration sans ses commentaires, puis une puce par
  *    membre, ou par variante d'une union nommée par son discriminant, dont la JSDoc est exigée), bloc LIBRE sinon (son
  *    texte, en Markdown tel quel) ;
- *  - chaque méthode de l'objet `methodes` de `creerPont` (`PONT`) : sa JSDoc décrit l'entrée, son `@returns` la réponse
- *    `ok: true`, exigés tous deux ;
+ *  - chaque méthode des tables (`TABLES`) que `METHODES` (`PONT`) étale, dans son ordre : sa JSDoc décrit l'entrée, son
+ *    `@returns` la réponse `ok: true`, exigés tous deux ;
  *  - une ligne `## @contrat <Titre>` d'un `.gd` et les lignes `##` contiguës qui la suivent : bloc libre.
  * La seule liste en dur est l'ordre des sections (`SECTIONS`) ; dans une section, les blocs se rangent par chemin puis
  * par position. Abandon nommé (`fichier:ligne`) : titre hors de `SECTIONS`, section sans bloc, déclaration ni
@@ -26,6 +26,7 @@ import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 const OUTIL = 'build-contrat-du-pont'
 const OUT = 'hotes/godot/pont/CONTRAT.md'
 const PONT = 'hotes/godot/pont/pont.ts'
+const TABLES = 'hotes/godot/pont/methodes/'
 const RACINES = ['hotes/godot', 'src/hote', 'src/noyau']
 const EXTENSIONS = [...EXTENSIONS_DE_SCRIPT, EXTENSION_GDSCRIPT]
 const LARGEUR_MAX = 160
@@ -123,8 +124,8 @@ function blocDeDeclaration(rel, texte, sf, noeud, lignes) {
   return [texteDe(lignes), declaration, puces.join('\n')].filter(Boolean).join('\n\n')
 }
 
-/** Les blocs `@contrat` d'un script JS ou TS, et, pour `PONT`, ses méthodes. */
-function lireScript(rel, texte, sf, blocs, methodes) {
+/** Les blocs `@contrat` d'un script JS ou TS. */
+function lireScript(rel, texte, sf, blocs) {
   const ts = typescript()
   const declarations = new Map()
   const marcher = (n) => {
@@ -148,7 +149,6 @@ function lireScript(rel, texte, sf, blocs, methodes) {
     const noeud = declarations.get(start)
     blocs.get(titre).push({ rel, pos: start, texte: noeud ? blocDeDeclaration(rel, texte, sf, noeud, corps) : texteDe(corps) })
   }
-  if (rel === PONT) methodes.push(...methodesDuPont(texte, sf))
 }
 
 function titreConnu(rel, ligne, titre) {
@@ -156,27 +156,35 @@ function titreConnu(rel, ligne, titre) {
   return titre
 }
 
-/** Les méthodes de l'objet `methodes` de `creerPont`, dans l'ordre du code, chacune rendue en sous-section. */
-function methodesDuPont(texte, sf) {
+/** Les constantes de `sf` dont la valeur est un objet littéral, `satisfies` traversé : nom → objet. */
+function tablesDe(sf) {
   const ts = typescript()
-  let objet = null
-  const chercher = (n) => {
-    if (ts.isVariableDeclaration(n) && n.name.text === 'methodes' && n.initializer && ts.isObjectLiteralExpression(n.initializer)) objet = n.initializer
-    else n.forEachChild(chercher)
-  }
-  for (const st of sf.statements) if (ts.isFunctionDeclaration(st) && st.name?.text === 'creerPont') chercher(st)
-  if (!objet) abandon(PONT, 'objet `methodes` de `creerPont` introuvable')
+  const declarations = sf.statements.filter((st) => ts.isVariableStatement(st)).flatMap((st) => [...st.declarationList.declarations])
+  const valeur = ({ initializer: v }) => (v && ts.isSatisfiesExpression(v) ? v.expression : v)
+  return new Map(declarations.filter((d) => valeur(d) && ts.isObjectLiteralExpression(valeur(d))).map((d) => [d.name.text, valeur(d)]))
+}
+
+/** Les noms des tables que `METHODES` (`PONT`) étale, dans son ordre. */
+function ordreDesTables(sf) {
+  const ts = typescript()
+  const objet = tablesDe(sf).get('METHODES')
+  if (!objet) abandon(PONT, 'table `METHODES` introuvable')
+  return objet.properties.map((p) => (ts.isSpreadAssignment(p) ? p.expression.text : abandon(PONT, '`METHODES` n’étale que des tables')))
+}
+
+/** Les méthodes de la table `objet` du module `rel`, dans l'ordre du code, chacune rendue en sous-section. */
+function methodesDeLaTable(rel, texte, sf, objet) {
   return objet.properties.map((p) => {
-    const nom = texte.slice(p.name.getStart(sf), p.name.end)
-    const ou = `${PONT}:${ligneDe(texte, p.getStart(sf))}`
+    const methode = texte.slice(p.name.getStart(sf), p.name.end)
+    const ou = `${rel}:${ligneDe(texte, p.getStart(sf))}`
     const doc = jsdocDe(texte, p)
-    if (!doc) abandon(ou, `méthode \`${nom}\` sans JSDoc`)
-    const lignes = bornees(PONT, ligneDe(texte, doc.pos), lignesDeJsdoc(doc.brut))
+    if (!doc) abandon(ou, `méthode \`${methode}\` sans JSDoc`)
+    const lignes = bornees(rel, ligneDe(texte, doc.pos), lignesDeJsdoc(doc.brut))
     const iRetour = lignes.findIndex((l) => /^@returns\b/.test(l))
-    if (iRetour < 0) abandon(ou, `méthode \`${nom}\` sans \`@returns\``)
+    if (iRetour < 0) abandon(ou, `méthode \`${methode}\` sans \`@returns\``)
     const entree = texteDe(lignes.slice(0, iRetour))
     const reponse = texteDe([lignes[iRetour].replace(/^@returns\s*/, ''), ...lignes.slice(iRetour + 1)])
-    return `### \`${nom}\`\n\nEntrée : ${entree}\n\nRéponse \`ok: true\` : ${reponse}`
+    return `### \`${methode}\`\n\nEntrée : ${entree}\n\nRéponse \`ok: true\` : ${reponse}`
   })
 }
 
@@ -204,10 +212,16 @@ function lireGdscript(rel, texte, blocs) {
  */
 export function contratDe(fichiers) {
   const blocs = new Map([...SECTIONS.keys()].map((titre) => [titre, []]))
-  const methodes = []
-  const scripts = fichiers.filter((f) => f.rel === PONT || f.text.includes('@contrat'))
-  for (const { fichier, sourceFile } of analyserCorpus(scripts)) lireScript(fichier.rel, fichier.text, sourceFile, blocs, methodes)
-  if (!scripts.some((f) => f.rel === PONT)) abandon(PONT, 'fichier introuvable')
+  const tables = new Map()
+  let ordre = null
+  const scripts = fichiers.filter((f) => f.rel === PONT || f.rel.startsWith(TABLES) || f.text.includes('@contrat'))
+  for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(scripts)) {
+    lireScript(rel, text, sourceFile, blocs)
+    if (rel === PONT) ordre = ordreDesTables(sourceFile)
+    if (rel.startsWith(TABLES)) for (const [nom, objet] of tablesDe(sourceFile)) tables.set(nom, methodesDeLaTable(rel, text, sourceFile, objet))
+  }
+  if (!ordre) abandon(PONT, 'fichier introuvable')
+  const methodes = ordre.flatMap((nom) => tables.get(nom) ?? abandon(PONT, `table \`${nom}\` introuvable sous ${TABLES}`))
   for (const f of fichiers) if (f.rel.endsWith(EXTENSION_GDSCRIPT) && f.text.includes('@contrat')) lireGdscript(f.rel, f.text, blocs)
   let out = '# Contrat du pont `wfrpPont`\n\n'
   out += `> ⚠️ Fichier GÉNÉRÉ par \`node scripts/docs/${OUTIL}.mjs\` (\`npm run docs:contrat-du-pont\`) — NE PAS ÉDITER À LA MAIN.\n\n`

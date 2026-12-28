@@ -5,7 +5,7 @@ paths:
   - "src/hote/projection.ts"
   - "src/hote/ecran/**"
   - "hotes/texte/**"
-  - "hotes/godot/pont/pont.ts"
+  - "hotes/godot/pont/{vue,monde,methodes/monde}.ts"
   - "hotes/godot/parcours/vision.mjs"
   - "hotes/godot/projet/art/monde.gdshader"
   - "hotes/godot/projet/art/voile.gdshader"

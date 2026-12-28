@@ -13,7 +13,7 @@ const BATI = ['src/noyau/monde/', 'src/geometry/', 'src/scenes/villes/', 'src/da
 const VILLES = ['src/scenes/villes/']
 
 /** Ce qui décide des champs d'un formulaire d'édition et de leur écriture. */
-const FORMULAIRE = ['src/data/schemas/', 'src/noyau/codex/', 'src/noyau/edition/', 'src/hote/elements', 'src/hote/formulaire', 'src/formulaireJoue', 'hotes/godot/pont/pont.ts', 'scripts/guards/lib/editabilite']
+const FORMULAIRE = ['src/data/schemas/', 'src/noyau/codex/', 'src/noyau/edition/', 'src/hote/elements', 'src/hote/formulaire', 'src/formulaireJoue', 'hotes/godot/pont/methodes/', 'scripts/guards/lib/editabilite']
 
 /** Ce qui décide des écritures de l'éditeur de scène, de carte et de narratif. */
 const EDITEUR = [...FORMULAIRE, 'src/hote/editeur', 'src/noyau/monde/scene.ts', 'src/noyau/worldMap', 'src/noyau/sceneEdit', 'src/noyau/narratifEdit', 'src/ecriture']

@@ -6,7 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { drainer, erreurDe, fenetresVidees, gestesDessines, suiteDe, table, type Reponse } from './pont.testkit';
-import type { ReseauDuPont } from './pont';
+import type { ReseauDuPont } from './salonDuReseau';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { COULEUR_A_MODIFIER, poserLaCouleurAModifier, remettreLaBibliotheque, renommerLaCouleur } from '../../../src/hote/catalogue.testkit';
 import { FakeSocket, compressionFactice, minuterieDuTest, roomOuverte, stockageEnMap, instantanesAuSiege1 } from '../../../src/hote/coop/relay.testkit';

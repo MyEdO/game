@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { corpsDe, drainer, erreurDe, fautesDeLaFenetre, gesteDe, gestesDessines, table, type Reponse } from './pont.testkit';
-import { type Suite } from './pont';
+import type { Suite } from './vue';
 import { clicDuCombattant } from '../../../src/hote/projection';
 import {
   ACTIONS,

@@ -117,7 +117,7 @@ const [DOSSIER_HOTE, DOSSIER_GODOT] = porteeDeGarde(['hote', 'godot']);
 /** Le point d'entrée de l'éditeur Godot : la méthode `editer` du pont (`hotes/godot/pont/CONTRAT.md`, #3508). Il est la
  *  seule racine de la fermeture d'appels : le pont sert aussi la partie, que l'auteur n'édite pas. */
 const PONT = `${DOSSIER_GODOT}/pont`;
-const ENTREE_GODOT = { fichier: `${PONT}/pont.ts`, methode: 'editer' };
+const ENTREE_GODOT = { fichier: `${PONT}/methodes/editeur.ts`, methode: 'editer' };
 
 /** Le chemin d'écriture de l'AUTEUR : le pont Godot et le modèle de vue commun des hôtes (`src/hote/`), les modules
  *  d'édition du noyau (`src/noyau/*Edit*.ts`, `src/noyau/sceneEdit/`), la session,

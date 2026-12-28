@@ -3,7 +3,7 @@
  * pont par ses tables de test et ses recettes, en TypeScript comme en module de Node (`recette.mjs`).
  */
 import type { Bouton, Choix, Formulaire } from '../../../src/hote/elements';
-import type { VueDuPont } from './pont';
+import type { VueDuPont } from './vue';
 
 /** Les gestes de la fenêtre que l'écran dessine : ses réglages, ses gestes, puis ceux que portent les cartes du groupe
  *  (`groupe.heros`), chacun un bouton qui joue un verbe. */

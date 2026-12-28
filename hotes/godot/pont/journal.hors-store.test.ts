@@ -5,7 +5,8 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { departDeLaCarte, drainer, table, gestesDessines } from './pont.testkit';
 import type { Bouton, Ligne } from '../../../src/hote/elements';
-import type { Pont, Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });

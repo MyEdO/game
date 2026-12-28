@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { drainer, table, enFocus } from './pont.testkit';
 import type { Bouton, Choix, Element, Entite, Puce } from '../../../src/hote/elements';
-import type { Suite } from './pont';
+import type { Suite } from './vue';
 import { zonesDeLaScene } from '../scenes.testkit';
 import { pluriel, t } from '../../../src/i18n';
 import { RYTHME_DES_ACTIVITES } from '../../../src/noyau/interlude/budget';

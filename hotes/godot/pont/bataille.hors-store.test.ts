@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { drainer, table, enFocus } from './pont.testkit';
 import { renoncerAuChoixDInterlude } from '../recettes/ecran';
 import type { Bouton, Choix, Element, Entite, Jauge } from '../../../src/hote/elements';
-import type { Suite } from './pont';
+import type { Suite } from './vue';
 
 const { appel } = table();
 const jouer = (b: Bouton): Suite => drainer(appel, appel('jouer', b.jeu)).suite;

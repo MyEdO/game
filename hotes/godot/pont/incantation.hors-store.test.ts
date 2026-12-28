@@ -7,7 +7,8 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { corpsDe, drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Choix } from '../../../src/hote/elements';
-import { type Pont, type Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 import { imposerLesD100 } from '../../../src/noyau/battleRng.testkit';
 import { clicDuCombattant } from '../../../src/hote/projection';
 

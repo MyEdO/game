@@ -11,7 +11,8 @@ import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDu
 import type { SaveGame } from '../../../src/noyau/index';
 import { etiquetteAuNiveau, marqueAuNiveau, piedsDesPions } from '../../../src/hote/projection';
 import type { Bouton, Choix, Element, Entite, Ligne, Plan } from '../../../src/hote/elements';
-import type { Pont, Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 
 /** Le pont de la partie en cours, fermé après chaque cas : une partie par processus. */
 let ouvert: Pont | null = null;

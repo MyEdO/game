@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { departDeLaCarte, drainer, table, enFocus } from './pont.testkit';
 import type { Bouton, Choix, Element, Entite } from '../../../src/hote/elements';
-import type { Suite } from './pont';
+import type { Suite } from './vue';
 
 const { appel } = table();
 const jouer = (jeu: Bouton['jeu']): Suite => drainer(appel, appel('jouer', jeu)).suite;

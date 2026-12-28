@@ -11,7 +11,7 @@ import { snapshotSave } from '../../../src/noyau/persistance/save';
 import { HEROS } from '../../../src/scenes/test-scenarios/pretre-et-commandements';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { noeudsDeLaScene } from '../scenes.testkit';
-import { bulleDeLApercu } from './pont';
+import { bulleDeLApercu } from './vue';
 import { drainer, suiteDe, table } from './pont.testkit';
 
 const scene = (chemin: string): string => readFileSync(new URL(`../projet/${chemin}`, import.meta.url), 'utf8');

@@ -10,7 +10,8 @@ import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, nomDEmplacement, type Any
 import { battleRng } from '../../../src/noyau/battleRng';
 import { ligne, type Bouton, type Entite, type Ligne } from '../../../src/hote/elements';
 import type { ZonesDesSauvegardes } from '../../../src/hote/sauvegardes';
-import type { Pont, Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 import { campagneDeTest, contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 
 let ouvert: Pont | null = null;

@@ -16,7 +16,8 @@
 import type { Bouton } from '../../../src/hote/elements';
 import type { MorceauDuMonde, RetraitDuMonde } from '../../../src/noyau/index';
 import { depuisBase64 } from '../../../src/lib/base64';
-import type { MondeDuPont, MorceauxDuPont, Suite } from '../pont/pont';
+import type { MondeDuPont, MorceauxDuPont } from '../pont/monde';
+import type { Suite } from '../pont/vue';
 import { figerUnePartie, type Listage } from './atelier';
 import { toutesLesCles } from './ecran';
 import { cleDEntree } from './vehicule';

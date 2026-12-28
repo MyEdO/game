@@ -22,7 +22,8 @@ import { currentSeason, famillesDEchantillons, posesDesDecors, sceneDEchantillon
 import { SAISONS, type Saison } from '../asset/element';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
-import type { DecorServi, MondeDuPont, MorceauxDuPont, SaisonOfferte } from './pont';
+import type { DecorServi, SaisonOfferte } from './decors';
+import type { MondeDuPont, MorceauxDuPont } from './monde';
 import { figerUnePartie } from '../recettes/atelier';
 import { facadeFeatureViz } from '../../../src/noyau/monde/facades';
 import { findPropById } from '../../../src/data';

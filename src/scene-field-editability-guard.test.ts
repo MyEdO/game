@@ -53,7 +53,7 @@ const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
 /** Le pont Godot virtuel dont la méthode `editer` (`ENTREE_GODOT`) appelle chaque fonction nommée de chaque module
  *  (chemin depuis la racine, sans extension) : la racine unique du crédit d'auteur. */
 const pontQuiEdite = (appels: Record<string, string[]>) => ({
-  'hotes/godot/pont/pont.ts': `${Object.entries(appels).map(([module, fonctions]) => `import { ${fonctions.join(', ')} } from '${path.posix.relative('hotes/godot/pont', module)}';`).join('\n')}
+  'hotes/godot/pont/methodes/editeur.ts': `${Object.entries(appels).map(([module, fonctions]) => `import { ${fonctions.join(', ')} } from '${path.posix.relative('hotes/godot/pont/methodes', module)}';`).join('\n')}
 declare const a: never[];
 export const pont = { editer() { ${Object.values(appels).flat().map((f) => `${f}(...a);`).join(' ')} } };\n`,
 });
@@ -324,7 +324,7 @@ export interface Scene { id: string; parts: Cellule[]; reperes: Repere[]; valeur
   it('une écriture statiquement atteinte ne crédite que la branche booléenne qu’elle produit', () => {
     const program = virtualProgram({
       'src/noyau/monde/scene.ts': 'export interface Oui { actif: true; n: number } export interface Non { actif: false; n: number } export interface Scene { variante: Oui | Non }',
-      'hotes/godot/pont/pont.ts': "import type { Scene } from '../../../src/noyau/monde/scene'; export class Pont { editer(n: number): Scene { return { variante: { actif: true, n } }; } }",
+      'hotes/godot/pont/methodes/editeur.ts': "import type { Scene } from '../../../../src/noyau/monde/scene'; export class Pont { editer(n: number): Scene { return { variante: { actif: true, n } }; } }",
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -366,8 +366,8 @@ export interface Scene { id: string; parts: Cellule[]; reperes: Repere[]; valeur
         'export interface Oui { sorte: "oui"; n: number } export interface Non { sorte: "non"; n: number }',
         'export interface Scene { v: A | B; mixte: Oui | Non | string }',
       ].join('\n'),
-      'hotes/godot/pont/pont.ts': [
-        "import type { Scene } from '../../../src/noyau/monde/scene';",
+      'hotes/godot/pont/methodes/editeur.ts': [
+        "import type { Scene } from '../../../../src/noyau/monde/scene';",
         'type Source = { kind: "a"; p: number } | { kind: "b"; q: number };',
         'export class Pont { editer(raw: Source, n: number): Scene { return { v: ' + valeur + ', mixte: { sorte: "non", n } }; } }',
       ].join('\n'),
@@ -989,8 +989,8 @@ export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
     const program = virtualProgram({
       'src/noyau/monde/scene.ts': PRIMITIVES['src/noyau/monde/scene.ts'],
       'src/noyau/sceneEdit/racine.ts': PRIMITIVES['src/noyau/sceneEdit/racine.ts'],
-      'hotes/godot/pont/pont.ts': `import type { Scene } from '../../../src/noyau/monde/scene';
-import { setNotes, setSceneFlags } from '../../../src/noyau/sceneEdit/racine';
+      'hotes/godot/pont/methodes/editeur.ts': `import type { Scene } from '../../../../src/noyau/monde/scene';
+import { setNotes, setSceneFlags } from '../../../../src/noyau/sceneEdit/racine';
 export function creerPont(s: Scene) {
   return {
     editer(v: string) { return setNotes(s, v); },

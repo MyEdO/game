@@ -18,7 +18,8 @@ import { PRETIRE_DE_TEST, poserLesPretires } from '../../../src/noyau/creation/p
 import { ajouterAuRoster, chargerLeRoster, retirerDuRoster } from '../../../src/hote/roster';
 import type { Bouton, Choix, Element, Entite, Ligne } from '../../../src/hote/elements';
 import { redigerLEntree } from '../../../src/hote/journal';
-import type { Pont, Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 
 /** La clé du roster du jeu de la table. */

@@ -29,7 +29,9 @@
  * `projet/ecrans/` est montrée par une vue.
  * @contrat L'écran de Godot
  */
-import { creerPontFige, type MondeDuPont, type Suite } from '../pont/pont';
+import { creerPontFige } from '../pont/pont';
+import type { MondeDuPont } from '../pont/monde';
+import type { Suite } from '../pont/vue';
 import { clicDuCombattant } from '../../../src/hote/projection';
 import { garanti } from '../../../src/lib/garanti';
 import { enFocus, gestesDessines } from '../pont/dessines';

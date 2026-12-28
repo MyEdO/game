@@ -6,7 +6,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { drainer, enFocus, modelesCommites, servirLesModeles, table, vueDe } from './pont.testkit';
-import type { Suite } from './pont';
+import type { Suite } from './vue';
 import type { Bouton } from '../../../src/hote/elements';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 

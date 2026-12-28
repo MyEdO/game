@@ -194,7 +194,7 @@ export const combat = {
   'fx.perte.mouvement': 'Mouvement perdu',
   // Le nom d'un porteur hors de la vue du groupe (`noyau/visionDuGroupe.ts`).
   'vision.horsDeVue': 'Inconnu',
-  // La fiche refusée d'un combattant hors de la vue du groupe (`hotes/godot/pont/pont.ts`, `fiche`).
+  // La fiche refusée d'un combattant hors de la vue du groupe (`hotes/godot/pont/methodes/groupe.ts`, `fiche`).
   'vision.ficheHorsDeVue': 'le groupe ne voit pas ce combattant',
   // #1318 V8c₂ — les DEUX lignes de `combat/` que la 7ᵉ forme du garde (`return [ … ]`) a
   // révélées : le fichier était déclaré MIGRÉ, son invariant ZÉRO ne les voyait pas.

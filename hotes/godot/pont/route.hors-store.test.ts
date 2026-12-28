@@ -10,7 +10,8 @@ import type { Bouton, Choix, Element, Entite, Jet, Ligne, Paysage, Plan } from '
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
-import type { Pont, Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 import { garanti } from '../../../src/lib/garanti';
 import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
 import type { SeaVoyageState } from '../../../src/noyau/voyageEnMer/etat';

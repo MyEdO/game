@@ -14,7 +14,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { avecLeSaisonnier, avecLesSeulsDecors, enSaison, erreurDe, modelesCommites, morceauxDe, servirLesModeles, table, type Reponse } from './pont.testkit';
-import type { CoqueServie, DecorServi, MondeDuPont, MorceauxDuPont } from './pont';
+import type { CoqueServie } from './corps';
+import type { DecorServi } from './decors';
+import type { MondeDuPont, MorceauxDuPont } from './monde';
 import {
   MOTIFS_DES_OUTILS,
   NATURE_DES_MOTIFS,

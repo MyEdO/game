@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { drainer, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table, enFocus } from './pont.testkit';
-import { type Suite } from './pont';
+import type { Suite } from './vue';
 import { clicDuCombattant } from '../../../src/hote/projection';
 import type { Bouton, Choix, Entite, Jeu, Puce } from '../../../src/hote/elements';
 import { nu } from '../../../src/hote/ficheDePnj';

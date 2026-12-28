@@ -16,7 +16,8 @@ import { engage } from '../../../src/noyau/creation/engagement.testkit';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../../../src/noyau/creation/pretireDeTest.testkit';
 import { idDuPretire } from '../../../src/lib/idDeHerosDuRoster';
 import type { Bouton, Element, Entite, Jauge, Jet } from '../../../src/hote/elements';
-import type { Pont, VueDuPont } from './pont';
+import type { Pont } from './pont';
+import type { VueDuPont } from './vue';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });

@@ -11,7 +11,8 @@ import { zonesDeLaCreation } from '../../../src/hote/creation';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { chargerLaSave } from '../../../src/noyau/index';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
-import { bulleDeLApercu, type Pont, type Suite } from './pont';
+import { bulleDeLApercu, type Suite } from './vue';
+import type { Pont } from './pont';
 import type { Bouton, Choix, Element, Jet, Puce } from '../../../src/hote/elements';
 
 /** Le bouton d'id `id` d'une zone de la création, ou l'échec qui la dit. */

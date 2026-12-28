@@ -9,7 +9,7 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
 import { CLIC_DU_CHAMP, humanizeRefus } from '../../../src/noyau/index';
 import { TOUCHES_RAPIDES, type Bouton, type Choix, type Ligne, type Puce } from '../../../src/hote/elements';
-import { type Suite } from './pont';
+import type { Suite } from './vue';
 import { clicDuCombattant } from '../../../src/hote/projection';
 
 const { appel } = table();

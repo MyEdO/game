@@ -12,7 +12,8 @@ import { PRETIRE_DE_TEST, poserLesPretires } from '../../../src/noyau/creation/p
 import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { t } from '../../../src/i18n';
 import type { Bouton, Entite } from '../../../src/hote/elements';
-import type { Pont, Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });

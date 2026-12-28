@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { drainer, enFocus, erreurDe, suiteDe, table, vueDe, type Reponse } from './pont.testkit';
 import { ambiance } from '../../../src/data';
 import { siegeEngines, type Effet, type VitrineDesEffets } from '../../../src/noyau/index';
-import { type Suite } from './pont';
+import type { Suite } from './vue';
 import { clicDuCombattant } from '../../../src/hote/projection';
 
 const { appel } = table();

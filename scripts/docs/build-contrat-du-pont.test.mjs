@@ -8,17 +8,20 @@ import { gabaritDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { contratDe } from './build-contrat-du-pont.mjs'
 
 const PONT = 'hotes/godot/pont/pont.ts'
+const TABLE = 'hotes/godot/pont/methodes/vue.ts'
 const GD = 'hotes/godot/projet/scripts/contrat.gd'
 const TITRES = ['En-tête', 'Transport', 'Erreurs', 'Suite', 'Vue', 'Monde', 'Éditeur', 'Compendium', 'Villes', 'Lumière', 'Effets', 'Musique', "L'écran de Godot",
   "Corps d'un combattant", 'Atelier 3D', "Gabarit d'une base", "Composition d'un personnage", 'Pile des couches', 'Écran publié']
 
-const pont = (methode) => `export function creerPont() {\n  const methodes = {\n${methode}\n    vue() { return {} },\n  }\n  return methodes\n}\n`
-const AVEC_RETOUR = '    /** aucune\n     * @returns `{ vue }` */'
+const pont = (etalees = 'METHODES_DE_LA_VUE') => `import { METHODES_DE_LA_VUE } from './methodes/vue'\nconst METHODES = {\n  ...${etalees},\n}\n`
+const table = (methode) => `export const METHODES_DE_LA_VUE = {\n${methode}\n  vue() { return {} },\n} satisfies object\n`
+const AVEC_RETOUR = '  /** aucune\n   * @returns `{ vue }` */'
 const gd = (titres) => titres.map((t) => `## @contrat ${t}\n## Le texte.\nfunc f_${titres.indexOf(t)}():\n\tpass\n`).join('\n')
 
-/** Le contrat de `pont.ts` (sa méthode `vue` documentée par `methode`) et d'un `.gd` qui remplit `titres`, plus `autres`. */
-const rendre = ({ methode = AVEC_RETOUR, titres = TITRES, autres = [] } = {}) =>
-  contratDe([{ rel: PONT, text: pont(methode) }, { rel: GD, text: gd(titres) }, ...autres])
+/** Le contrat de `pont.ts` (il étale la table `etalees`), de sa méthode `vue` documentée par `methode` et d'un `.gd` qui
+ *  remplit `titres`, plus `autres`. */
+const rendre = ({ etalees, methode = AVEC_RETOUR, titres = TITRES, autres = [] } = {}) =>
+  contratDe([{ rel: PONT, text: pont(etalees) }, { rel: TABLE, text: table(methode) }, { rel: GD, text: gd(titres) }, ...autres])
 
 test('témoin : les fixtures rendent un contrat', () => {
   assert.match(rendre(), /^# Contrat du pont `wfrpPont`\n/)
@@ -26,7 +29,8 @@ test('témoin : les fixtures rendent un contrat', () => {
 
 test('le rendu depuis un arbre lit le module .mts et les commentaires GDScript', () => {
   const fichiers = {
-    [PONT]: pont(AVEC_RETOUR),
+    [PONT]: pont(),
+    [TABLE]: table(AVEC_RETOUR),
     [GD]: gd(TITRES.filter((titre) => titre !== 'Suite' && titre !== 'Vue')) + '## @contrat Vue\n## La vue GDScript.\n',
     'src/hote/suite.mts': '/**\n * @contrat Suite\n * La suite ESM.\n */\nexport const suite = true\n',
     'src/noyau/leurre.txt': '/** @contrat Titre impossible */\n',
@@ -55,7 +59,11 @@ test('une déclaration `@contrat` ni interface, ni littéral d’objet, ni union
 })
 
 test('une méthode sans `@returns` abandonne, nommée', () => {
-  assert.throws(() => rendre({ methode: '    /** aucune */' }), /hotes\/godot\/pont\/pont\.ts:4 : méthode `vue` sans `@returns`/)
+  assert.throws(() => rendre({ methode: '  /** aucune */' }), /hotes\/godot\/pont\/methodes\/vue\.ts:3 : méthode `vue` sans `@returns`/)
+})
+
+test('une table étalée sans module abandonne, nommée', () => {
+  assert.throws(() => rendre({ etalees: 'METHODES_PERDUES' }), /table `METHODES_PERDUES` introuvable/)
 })
 
 test('un titre hors de la liste des sections abandonne, nommé', () => {

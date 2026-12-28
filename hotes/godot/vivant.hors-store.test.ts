@@ -24,7 +24,7 @@ import { ouvrirLeProcessus, sansModeNiRelais, type ProcessusDuPont } from './pro
 import { stockageDuProcessus } from './stockage.mjs';
 import type { MaillageDeLaPile, PileDemandee } from './pont/pile';
 import type { EnteteDesMorceaux } from './pont/octets';
-import type { MondeDuPont } from './pont/pont';
+import type { MondeDuPont } from './pont/monde';
 
 const VIVANT = fileURLToPath(new URL('./vivant.mjs', import.meta.url));
 /** La borne des essais qui lancent un pont et jouent ses requêtes. */

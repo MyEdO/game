@@ -10,7 +10,7 @@
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { afterAll, describe, it, expect, vi } from 'vitest';
 import { drainer, erreurDe, fautesDeLaFenetre, suiteDe, table } from './pont.testkit';
-import type { VueDuPont } from './pont';
+import type { VueDuPont } from './vue';
 import { CLIC_DU_CHAMP, PREFERENCES, cleDuGeste, meteoDuLieu, plateauDeLaScene, preferenceDef } from '../../../src/noyau/index';
 import { SONS_DE_LA_PARTIE } from '../../../src/noyau/effetsDeLAppel';
 import { VERBES } from '../../../src/hote/verbes.generated';
@@ -40,7 +40,7 @@ describe('le pont avant sa partie', () => {
   it('une méthode inconnue se refuse en `validation` et nomme les méthodes du contrat', () => {
     const e = erreurDe(appel('simulerAttaque', {}));
     expect(e.categorie).toBe('validation');
-    expect(e.message).toBe('méthode inconnue : simulerAttaque (méthodes : accueil, demarrer, ouvrir, coeur, lancer, quitter, sauvegardes, sauvegarder, charger, scenarios, vue, monde, morceaux, retablirDecors, retrait, vision, aretes, jouer, plan, regarder, fiche, creation, roster, reprendre, modeles, composer, vehicule, catalogues, vitrine, preferences, reglages, salon, nouvelles, echantillons, echantillon, presetDeComposition, campagnes, editer, compendium, erreursGlobales)');
+    expect(e.message).toBe('méthode inconnue : simulerAttaque (méthodes : accueil, demarrer, ouvrir, coeur, lancer, quitter, scenarios, campagnes, vue, jouer, reprendre, nouvelles, erreursGlobales, sauvegardes, sauvegarder, charger, fiche, creation, roster, monde, morceaux, retablirDecors, retrait, vision, aretes, plan, regarder, preferences, reglages, salon, modeles, composer, vehicule, catalogues, presetDeComposition, vitrine, echantillons, echantillon, editer, compendium)');
   });
 
   it('`preferences` rend sans partie la valeur effective de chaque préférence de la table, par id', () => {

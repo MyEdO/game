@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { erreurDe, suiteDe, table, type Reponse } from './pont.testkit';
-import type { ReseauDuPont } from './pont';
+import type { ReseauDuPont } from './salonDuReseau';
 import { FakeSocket, compressionFactice, instantanesAuSiege1, minuterieDuTest, roomOuverte, stockageEnMap } from '../../../src/hote/coop/relay.testkit';
 import { BUFFER_MAX, type ReponseDuRelais } from '../../../src/hote/coop/salon';
 import { PROTOCOL_VERSION, parseMessage, serializeMessage } from '../../../src/hote/coop/protocol';

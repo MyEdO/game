@@ -420,7 +420,7 @@ func _montrer_le_modele_pose() -> void:
 ## `vehicule` (section « Méthodes ») sur la fiche, les pièces et les Améliorations demandées, les `couleurs` de la
 ## composition courante et l'emblème de ses voiles, et la réponse porte `vehicule`, le corps à monter, `places`,
 ## chaque place de ses postes en vigueur (`postesEnVigueur`, `atelier.ts`), bord après bord dans l'ordre de
-## `FIRE_ARCS`, `{ bord, rang, label, piece }` (`PlaceDuVehicule`, `pont.ts` : son rang parmi les places du bord,
+## `FIRE_ARCS`, `{ bord, rang, label, piece }` (`PlaceDuVehicule`, `methodes/atelier.ts` : son rang parmi les places du bord,
 ## compté de 0, son libellé, celui du bord, `libelleDuBord`, surface du noyau, suivi du rang compté de 1, et la fiche
 ## de la pièce que le corps y monte, `null` sans pièce), `pieces`, les fiches servies qui se montent à un poste, dans
 ## l'ordre de `vehicules`, `ameliorations`, celles que le véhicule porte (`vehiculeDuCombattant`), et `montables`,

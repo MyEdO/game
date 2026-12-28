@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { mondeDe, table } from './pont.testkit';
-import type { MorceauxDuPont } from './pont';
+import type { MorceauxDuPont } from './monde';
 import * as volume from '../../../src/noyau/monde/volume/volume';
 
 /** Compte les appels de `volumeDuMonde`, `toitsDuMonde` et `couronnesDuMonde`, chacun rendant ce que rend l'original. */

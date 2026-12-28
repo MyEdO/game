@@ -5,7 +5,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { drainer, fenetresVidees, table } from './pont.testkit';
 import type { Bouton } from '../../../src/hote/elements';
-import type { Pont, VueDuPont } from './pont';
+import type { Pont } from './pont';
+import type { VueDuPont } from './vue';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import { buildScene } from '../../../src/noyau/mapSpec';

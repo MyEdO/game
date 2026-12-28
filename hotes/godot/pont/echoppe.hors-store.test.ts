@@ -6,7 +6,8 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { departDeLaCarte, drainer, table, gestesDessines } from './pont.testkit';
 import type { Bouton, Element, Entite, Puce } from '../../../src/hote/elements';
-import type { Pont, Suite } from './pont';
+import type { Pont } from './pont';
+import type { Suite } from './vue';
 import { imposerLesD100 } from '../../../src/noyau/battleRng.testkit';
 import { giveTrappingSchema } from '../../../src/data/schemas/defs-scenes/effets';
 import { withBourseMoney } from '../../../src/engine/bourse';

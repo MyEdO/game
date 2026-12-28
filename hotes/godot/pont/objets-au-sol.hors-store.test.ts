@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { drainer, ficheDuHeros, sectionDeLaFiche, suiteDe, table, enFocus } from './pont.testkit';
-import type { Suite } from './pont';
+import type { Suite } from './vue';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
 
 const { appel } = table();
