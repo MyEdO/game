@@ -1,5 +1,5 @@
 // LES PARCOURS ENTRE DEUX AVENTURES ET DE LA BATAILLE.
-import { amenerDansLaListe, capturer, cliquerBouton, corps, trouver, zone } from '../pilotage/gestes.mjs'
+import { amenerDansLaListe, capturer, cliquerBouton, fermerLesFenetres, trouver, zone } from '../pilotage/gestes.mjs'
 import { attendreLaVue, ecran, geste, marquer, noter, nouvelEcran, realKey, session, sleep, vue, waitFor } from '../pilotage/seance.mjs'
 import assert from 'node:assert/strict'
 import { choisirDansLaListe, cliquerAmene } from '../pilotage/atelier.mjs'
@@ -17,7 +17,7 @@ export async function parcoursRepit() {
   const heros = (v) => zone(v, 'fenetre.corps').find((e) => e.type === 'entite').elements
   const puces = (v) => heros(v).filter((x) => x.type === 'puce').map((x) => x.libelle)
   const restantes = (v) => { const j = heros(v).find((x) => x.id === 'restantes'); return `${j.courant} / ${j.max}` }
-  await entrerDansLInterlude()
+  await fermerLesFenetres('interlude')
   let v = await vue()
   noter(`répit : ${zone(v, 'fenetre.corps').find((e) => e.id === 'repit/semaines').texte} ; ${puces(v).join(' ; ')}`)
   assert.equal(restantes(v), '3 / 3')
@@ -31,7 +31,7 @@ export async function parcoursRepit() {
   await nouvelEcran()
   await cliquerBouton('Appliquer')
   await attendreLaVue("v.zones['fenetre.corps'][0]?.libelle?.startsWith('Revenus de ')")
-  await entrerDansLInterlude()
+  await fermerLesFenetres('interlude')
   v = await vue()
   assert.equal(restantes(v), '2 / 3', 'une Activité de moins')
   await capturer('3328-m1-3-repit-apres')
@@ -40,21 +40,6 @@ export async function parcoursRepit() {
 /** L'écart de deux rangées d'un choix en boutons, et le délai où la bulle du survol paraît. */
 const RANGEE_DE_VALEURS = 37
 const BULLE_MS = 1500
-/** Les dés d'Événement à l'Entrée, tout choix qu'ils ouvrent refusé, jusqu'à l'interlude. */
-async function entrerDansLInterlude() {
-  for (let v = await vue(), pas = 0; v.disposition !== 'interlude'; v = await vue(), pas++) {
-    assert.ok(pas < 12, `les dés d'Événement mènent à l'interlude : ${corps(v)}`)
-    if (zone(v, 'fenetre.gestes').some((b) => b.type === 'bouton' && b.focus)) {
-      await marquer()
-      await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-      await nouvelEcran()
-    } else {
-      await cliquerBouton('Non')
-      await attendreLaVue("v.zones['fenetre.gestes'].some((b) => b.type === 'bouton' && b.focus)")
-    }
-  }
-}
-
 /**
  * Le parcours `ouvrage` (`--scenario entre-deux-aventures`) : les dés d'Événement tombent ; dans l'onglet du forgeron,
  * « Artisanat » choisi dans la liste de l'Activité, puis le deuxième ouvrage ouvert et l'Atout « Solide » dans les leurs,
@@ -64,7 +49,7 @@ async function entrerDansLInterlude() {
 export async function parcoursOuvrage() {
   await cliquerBouton('Combat')
   await waitFor(session, '!!globalThis.wfrpEcran?.boutons', { timeoutMs: 120000 })
-  await entrerDansLInterlude()
+  await fermerLesFenetres('interlude')
   await capturer('3328-o1-1-forgeron')
   /** « Entreprendre » amené à l'écran dans l'onglet qui défile, puis cliqué. */
   const entreprendre = async () => {
@@ -122,7 +107,7 @@ export async function parcoursOuvrage() {
 export async function parcoursBataille() {
   await cliquerBouton('Combat')
   await waitFor(session, '!!globalThis.wfrpEcran?.boutons', { timeoutMs: 120000 })
-  await entrerDansLInterlude()
+  await fermerLesFenetres('interlude')
   await cliquerBouton('Clore l’interlude')
   await attendreLaVue("v.disposition === 'batailleDeMasse'")
   /** L'élément `id` du corps de la fenêtre. */

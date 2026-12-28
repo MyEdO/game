@@ -11,13 +11,13 @@ import {
   element,
   enFocus,
   fermerLesFenetres,
-  finirLeTour,
   offre,
   ouvrirLaPastilleDe,
   presserLOffre,
   zone,
 } from '../pilotage/gestes.mjs'
 import { attendreLaVue, marquer, noter, nouvelEcran, realKey, session, vue, waitFor } from '../pilotage/seance.mjs'
+import { choisirDansLaListe } from '../pilotage/atelier.mjs'
 import { engagerLeCombat } from '../pilotage/monde.mjs'
 import assert from 'node:assert/strict'
 
@@ -116,9 +116,9 @@ export async function parcoursIncantation() {
 }
 
 /**
- * Le parcours `soin` (`--scenario magie`) : le groupe franchit la ligne d'engagement à sa case la plus proche à l'écran, les tours passent jusqu'au Tueur, son offre
- * « Soigner » cliquée puis son patient : la fenêtre du soin nomme le patient, l'acte et le Test en choix ; le jet à
- * l'Entrée.
+ * Le parcours `soin` (`--scenario magie`) : le groupe franchit la ligne d'engagement à sa case la plus proche à
+ * l'écran ; le Tueur, choisi au début du Round, agit en premier, son offre « Soigner » cliquée puis son patient : la
+ * fenêtre du soin nomme le patient, l'acte et le Test en choix ; le jet à l'Entrée.
  */
 export async function parcoursSoin() {
   await cliquerBouton('Combat')
@@ -126,19 +126,10 @@ export async function parcoursSoin() {
   await fermerLesFenetres()
   await engagerLeCombat()
   await attendreLaVue('!!v.projection.combat')
+  await fermerLesFenetres('debutDuRound')
+  await choisirDansLaListe(undefined, 'Tueur')
   await fermerLesFenetres()
-  /** La main à un héros : sa barre offre la fin du tour ouverte, toute fenêtre vidée. */
-  const aUnHeros = async () => {
-    for (;;) {
-      await attendreLaVue("!!v.projection.fenetre || v.zones['combat.offres'].flatMap((c) => c.valeurs).some((b) => b.id === 'fin-de-tour' && !b.refus)", 120000)
-      if (!(await vue()).projection.fenetre) return
-      await fermerLesFenetres()
-    }
-  }
-  for (let tours = 0; (await aUnHeros(), zone(await vue(), 'combat.actif')[0]?.nom !== 'Tueur'); tours++) {
-    assert.ok(tours < 5, `Le Tueur prend la main : ${zone(await vue(), 'combat.actif')[0]?.nom}`)
-    await finirLeTour()
-  }
+  await attendreLaVue("v.zones['combat.actif'][0]?.nom === 'Tueur'")
   let v = await vue()
   const soigner = offre(v, 'soins')
   assert.ok(soigner && !soigner.refus, `Le Tueur soigne : ${JSON.stringify(soigner)}`)

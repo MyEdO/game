@@ -1,5 +1,5 @@
 // LES PARCOURS DU VOYAGE.
-import { amenerAuGroupe, amenerAuService, bouton, capturer, cliquerBouton, corps, element, zone } from '../pilotage/gestes.mjs'
+import { amenerAuGroupe, amenerAuService, bouton, capturer, cliquerBouton, corps, element, fermerLesFenetres, zone } from '../pilotage/gestes.mjs'
 import { attendreLaVue, marquer, noter, nouvelEcran, realKey, session, vue, waitFor } from '../pilotage/seance.mjs'
 import assert from 'node:assert/strict'
 import { choisirDansLaListe } from '../pilotage/atelier.mjs'
@@ -83,20 +83,11 @@ export async function parcoursVoyage() {
 export async function parcoursMarche() {
   await cliquerBouton('Combat')
   await waitFor(session, '!!globalThis.wfrpEcran?.boutons', { timeoutMs: 120000 })
-  /** L'Entrée tant qu'une fenêtre autre que `jusqua` tient la main. */
-  const entrer = async (jusqua) => {
-    for (let v = await vue(), pas = 0; v.projection.fenetre && v.projection.fenetre.cle !== jusqua; v = await vue(), pas++) {
-      assert.ok(pas < 20, `l'Entrée mène à ${jusqua} : ${corps(v)}`)
-      await marquer()
-      await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-      await nouvelEcran()
-    }
-  }
-  await entrer()
+  await fermerLesFenetres()
   await cliquerBouton('Le lieu')
   await attendreLaVue("v.projection.fenetre?.cle === 'ecranDuLieu'")
   await cliquerBouton(bouton(zone(await vue(), 'fenetre.corps').find((e) => e.id === 'service/marche').elements.find((e) => e.type === 'bouton')))
-  await entrer('marcheDeTerre')
+  await fermerLesFenetres('marcheDeTerre')
   await attendreLaVue("v.projection.fenetre?.cle === 'marcheDeTerre'")
   let v = await vue()
   noter(`halle : ${zone(v, 'fenetre.corps').map((e) => `${e.id} (${(e.elements ?? []).map((x) => x.libelle ?? x.id).join(', ')})`).join(' | ')}`)
@@ -106,7 +97,7 @@ export async function parcoursMarche() {
   await cliquerBouton('Conclure l’achat')
   await attendreLaVue("v.zones['fenetre.reglages'].some((e) => e.id === 'jetRegler@cascade#choix')")
   await cliquerBouton(bouton(zone(await vue(), 'fenetre.reglages').find((e) => e.id === 'jetRegler@cascade#choix').valeurs.at(-1)))
-  await entrer('marcheDeTerre')
+  await fermerLesFenetres('marcheDeTerre')
   await attendreLaVue("v.zones['fenetre.corps'].some((e) => e.id.startsWith('lot/'))")
   v = await vue()
   noter(`lot : ${zone(v, 'fenetre.corps').filter((e) => e.id.startsWith('lot/')).map((e) => `${e.nom} (${e.elements.map((x) => x.valeur ?? x.libelle).join(', ')})`).join(' | ')}`)
@@ -120,20 +111,11 @@ export async function parcoursMarche() {
 export async function parcoursRepos() {
   await cliquerBouton('Combat')
   await waitFor(session, '!!globalThis.wfrpEcran?.cases', { timeoutMs: 120000 })
-  /** L'Entrée tant qu'une fenêtre autre que `jusqua` tient la main. */
-  const entrer = async (jusqua) => {
-    for (let v = await vue(), pas = 0; v.projection.fenetre && v.projection.fenetre.cle !== jusqua; v = await vue(), pas++) {
-      assert.ok(pas < 40, `l'Entrée mène à ${jusqua} : ${corps(v)}`)
-      await marquer()
-      await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-      await nouvelEcran()
-    }
-  }
-  await entrer()
+  await fermerLesFenetres()
   await cliquerBouton('Carte du monde')
   await attendreLaVue("v.projection.fenetre?.cle === 'carteDuMonde'")
   await cliquerBouton('À pied · 2 j')
-  await entrer('repos')
+  await fermerLesFenetres('repos')
   let v = await vue()
   noter(`repos : ${corps(v)}`)
   await capturer('3328-r1-1-nuit')
@@ -145,6 +127,6 @@ export async function parcoursRepos() {
   v = await vue()
   noter(`Bjorn : ${couchageDeBjorn(v)}`)
   await capturer('3328-r1-2-dehors')
-  await entrer()
+  await fermerLesFenetres()
   noter(`après « Dormir » : ${(await vue()).disposition}`)
 }

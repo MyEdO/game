@@ -260,11 +260,11 @@ export async function capturer(nom) {
   if (!sansRendu) await attendreLImage(imagePosee)
   await prendreLaCapture(nom)
 }
-/** Chaque fenêtre qui tient la main fermée à l'Entrée, un choix sans geste au focus passé par sa dernière valeur, jusqu'à ce
- *  qu'aucune ne la tienne ; la vue d'alors. */
-export async function fermerLesFenetres() {
+/** Chaque fenêtre qui tient la main fermée à l'Entrée, un choix sans geste au focus passé par sa dernière valeur, jusqu'à la
+ *  fenêtre `jusqua`, ou jusqu'à ce qu'aucune ne la tienne ; la vue d'alors. */
+export async function fermerLesFenetres(jusqua) {
   let v = await vue()
-  while (v.projection.fenetre) {
+  while (v.projection.fenetre && v.projection.fenetre.cle !== jusqua) {
     const choix = zone(v, 'fenetre.gestes').some((b) => b.focus) ? undefined : zone(v, 'fenetre.reglages').find((e) => e.type === 'choix')
     if (choix) {
       await cliquerBouton(bouton(choix.valeurs.at(-1)))
