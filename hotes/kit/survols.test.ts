@@ -147,11 +147,12 @@ describe('les survols du kit', () => {
     expect([bulle.hidden, apercu.hidden]).toEqual([true, true]);
   });
 
-  it('le glossaire pose une bulle sur chaque abréviation des textes, hors des boutons', () => {
+  it('le glossaire pose une bulle sur chaque abréviation des textes, hors des boutons et des saisies', () => {
     const racine = document.createElement('div');
-    racine.innerHTML = '<p>BF et Enc. ; ABF</p><button>BF</button>';
+    racine.innerHTML = '<p>BF et Enc. ; ABF</p><button>BF</button><textarea>BF 3</textarea>';
     gloserAvec({ BF: 'Bonus de Force', 'Enc.': 'Encombrement' })(racine);
     expect([...racine.querySelectorAll<HTMLElement>('abbr')].map((a) => [a.textContent, a.dataset.bulle])).toEqual([['BF', 'Bonus de Force'], ['Enc.', 'Encombrement']]);
+    expect(racine.querySelector('textarea')!.value).toBe('BF 3');
   });
 
   it('restent quand autre chose défile, se cachent quand ce qu’ils qualifient bouge', () => {

@@ -9,6 +9,8 @@ import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecr
 import { centre, pointer, poserLePointeurDeJsdom } from '../../../hotes/pions/editeurDuPlateau.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { argumentsDuVerbe } from '../../../src/hote/geste';
+import { VERBES } from '../../../src/hote/verbes.generated';
 import { reglerUnePreference } from '../../../src/hote/preferences';
 import { documentDeProjet, emptyNarratif, emptyScene, preferenceDef } from '../../../src/noyau';
 import { aiDriven } from '../../../src/noyau/netOwnership';
@@ -168,6 +170,7 @@ describe('la page Rencontres', () => {
     await vi.waitFor(() => expect(racine.querySelector('.dialogues [data-designer]')).not.toBeNull());
     designer('plateau-de-l-atelier');
     expect([terrain(), dialogue(racine), membres('Duel').length, document.activeElement]).toEqual(['plateau-de-l-atelier', null, 2, bouton(racine, 'changerDeTerrain')]);
+    expect(racine.querySelectorAll('.rencontres-en-scene .plateau .pion')).toHaveLength(2);
     presser(racine, 'changerDeTerrain');
     presser(racine, 'terrainVide');
     expect([terrain(), membres('Duel').length]).toEqual(['arene', 2]);
@@ -267,7 +270,10 @@ describe('la page Rencontres', () => {
     presser(racine, 'jouerLaRencontre');
     vi.runAllTimers();
     const ecran = racine.querySelector<HTMLElement>('.combat')!;
+    const partir = () => dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    expect(partir(), 'quitter la page en plein combat demande confirmation').toBe(false);
     quitter(ecran);
+    expect(partir()).toBe(true);
     expect([combatOuvert(), racine.querySelector<HTMLElement>('.rencontres-en-scene')!.hidden, document.activeElement]).toEqual([false, false, bouton(racine, 'jouerLaRencontre')]);
     expect([JSON.stringify(rencontresGardees()), bilan(racine)]).toEqual([avant, undefined]);
     presser(racine, 'jouerLaRencontre');
@@ -461,6 +467,19 @@ describe('la cadence du joueur', () => {
       expect(deQui({ allie, ennemi })).toEqual([[CARRIERE.label, allie ? 'joueur' : 'IA'], [PROFIL.label, ennemi ? 'joueur' : 'IA']]);
       expect(preferenceDef('combat-cadence')!.get(), 'le réglage du joueur reste le sien').toBe(cadence);
     });
+
+  it('chaque combattant change d’arme, héros du groupe ou non', () => {
+    const r = duel();
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
+    try {
+      const jeu = partie.partie.etat();
+      const panoplies = jeu.battle!.combatants.flatMap((c) => (c.loadouts ?? []).map((l) => [c.id, l.id]));
+      expect(panoplies).not.toEqual([]);
+      for (const args of panoplies) expect(argumentsDuVerbe(jeu, 'prendreLaPanoplie', args, VERBES.prendreLaPanoplie)).toEqual(args);
+    } finally {
+      partie.partie.fermer();
+    }
+  });
 
   it('les trois se choisissent sur la page de la rencontre et s’accordent à qui dirige les alliés ; Manuel ou Rapide se garde', () => {
     localStorage.clear();

@@ -433,6 +433,9 @@ export const brouillonSuiviNeuf = (espece: string, carriere: string, graine: num
 /** `ent` à l'identifiant `id`. */
 export const aLIdentifiant = (ent: SceneEntity, id: string): SceneEntity => ({ ...ent, id });
 
+/** Le PNJ nommé `ent` sous l'identité de ses tirages (`individu`) : sa fiche le suit sous un autre identifiant. */
+export const memePersonne = (ent: SceneEntity): SceneEntity => (ent.label ? { ...ent, individu: ent.individu ?? ent.id } : ent);
+
 /** `ent` nommé `nom` ; si `nom` est vide, individu anonyme (sans `label`), ou au libellé de son statbloc, qui n'a pas
  *  d'individu anonyme. */
 export function nomme(ent: SceneEntity, nom: string): SceneEntity {
@@ -741,7 +744,7 @@ export function ajouterAuStatbloc(sb: Statbloc, sorte: 'skills' | 'talents' | 't
 
 /** `ent` à l'identifiant `ent.id` marqué de la graine `graine` : ce sur quoi le noyau tire un nom et une apparence neufs
  *  (`nomDEntite`, `ficheEditee`). MyEdO/game#5815 */
-const aLaGraine = (ent: SceneEntity, graine: number): SceneEntity => ({ ...ent, id: `${ent.id}~${graine}` });
+const aLaGraine = (ent: SceneEntity, graine: number): SceneEntity => ({ ...ent, id: `${ent.id}~${graine}`, individu: undefined });
 
 /** Le nom que le noyau tire à `ent` sur la graine `graine` (`nomDEntite`), son nom d'auteur retiré : celui d'un individu
  *  de son espèce et de son sexe, sinon celui de sa fiche. MyEdO/game#5815 */
@@ -1203,7 +1206,7 @@ export const refusDeTirerLaBourse = (ent: SceneEntity): string | undefined =>
 /** La somme que le noyau tire à la bourse de `ent` sur la graine `graine` : celle de la fiche d'un `ent` d'identifiant
  *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 11 l.44). MyEdO/game#5816 */
 export function bourseTiree(ent: SceneEntity, graine: number): Money {
-  const r = ficheDuPersonnage(aLaBourse({ ...ent, id: `${ent.id}~${graine}` }, undefined));
+  const r = ficheDuPersonnage(aLaBourse(aLaGraine(ent, graine), undefined));
   return 'fiche' in r ? r.fiche.bourse : { gold: 0, silver: 0, brass: 0 };
 }
 

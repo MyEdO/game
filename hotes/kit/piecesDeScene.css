@@ -190,7 +190,7 @@ button.gs-ligne:not(.tenu, [aria-disabled="true"]):is(:hover, :focus-visible) { 
 .gs-rond > .portrait { overflow: hidden; border-radius: 50% !important; background: var(--gs-rond) !important; box-shadow: 0 0 0 calc(2 * var(--u)) var(--gs-toile) !important; }
 .gs-pied { position: relative; display: block; min-height: 0; container-type: size; }
 .gs-pied::before { content: ""; position: absolute; left: 50%; bottom: 0; width: min(80cqw, 52cqh); aspect-ratio: 5; background: radial-gradient(closest-side, #000d, transparent); transform: translateX(-50%); }
-.gs-pied > svg.figurine { position: absolute; left: 50%; bottom: 0; width: min(147cqw / var(--ampleur), 96cqh / var(--stature)); aspect-ratio: 2 / 3; overflow: visible; transform: translate(-50%, 9.3%); }
+.gs-pied > svg.figurine { position: absolute; left: 50%; bottom: 0; width: min(147cqw / var(--ampleur), 96cqh / var(--stature)); aspect-ratio: 2 / 3; overflow: visible; pointer-events: none; transform: translate(-50%, 9.3%); }
 .gs-pied > svg.figurine > :not(defs, .corps) { display: none; }
 .gs-insigne { display: inline-grid; place-items: center; box-sizing: border-box; border-radius: 50%; }
 .gs-insigne > svg { width: 66%; height: 66%; fill: currentColor; }

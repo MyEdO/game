@@ -10,6 +10,7 @@ import {
   auNomFixe,
   editionDeLaRencontre,
   libelleDe,
+  memePersonne,
   nomme,
   personnageDuProfil,
   sceneEditee,
@@ -45,9 +46,9 @@ export function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
 /** Le nom `nom` sans le numéro que `numerote` lui donne. */
 export const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
 
-/** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, sa case, son étage, son numéro et la disposition de
+/** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, l'identité de ses tirages, sa case, son étage, son numéro et la disposition de
  *  ses raccourcis. */
-function pnjDe({ id: _i, pos: _p, z: _z, label, combat: { barre: _b, ...combat } = {}, ...entite }: SceneEntity) {
+function pnjDe({ id: _i, individu: _n, pos: _p, z: _z, label, combat: { barre: _b, ...combat } = {}, ...entite }: SceneEntity) {
   return { entite: Object.keys(combat).length ? { ...entite, combat } : entite, nom: label && sansNumero(label) };
 }
 type Barre = NonNullable<NonNullable<SceneEntity['combat']>['barre']>;
@@ -145,7 +146,7 @@ function sansLesExemplaires(r: RencontreGardee, ids: readonly string[]): Rencont
 
 /** `r` où le PNJ `entite` entre `fois` fois au camp `camp`, dans sa ligne s'il y est déjà. */
 export function ajouter(r: RencontreGardee, camp: Equipe, entite: SceneEntity, fois: number): Resultat {
-  const { rencontre, refus } = poserAuCamp(r, camp, [{ entite, fois }]);
+  const { rencontre, refus } = poserAuCamp(r, camp, [{ entite: memePersonne(entite), fois }]);
   return { rencontre, refus };
 }
 
@@ -170,7 +171,7 @@ export function changerDeTerrain(r: RencontreGardee, terrain: Omit<RencontreGard
   let rencontre: RencontreGardee = { nom: r.nom, ...terrain };
   const refus: string[] = [];
   for (const camp of ['allie', 'ennemi'] as const) {
-    const posee = poserAuCamp(rencontre, camp, lignesDe(r, camp).map((l) => ({ entite: l[0].entite, fois: l.length, ia: l[0].membre.ai })));
+    const posee = poserAuCamp(rencontre, camp, lignesDe(r, camp).map((l) => ({ entite: memePersonne(l[0].entite), fois: l.length, ia: l[0].membre.ai })));
     rencontre = posee.rencontre;
     refus.push(...posee.refus);
   }

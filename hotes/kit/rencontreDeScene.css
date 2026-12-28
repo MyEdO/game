@@ -47,7 +47,7 @@
   .gs-rencontre > footer > .gs-appel { position: sticky; z-index: 2; bottom: 0; width: 100%; }
   .gs-chrome.gs-rencontre > footer > .gs-appel[aria-disabled="true"] { background: rgb(var(--gs-fond)); }
   .gs-ecran:is(.gs-rencontre, .gs-rencontres, .gs-personnages) > header > .gs-outils { order: 0; flex-wrap: nowrap; justify-content: space-between; margin-left: 0; }
-  .gs-ecran:is(.gs-rencontre, .gs-rencontres, .gs-personnages) > header > .gs-outils > .gs-outil { padding-inline: 0; font-size: 15px; white-space: nowrap; }
+  .gs-ecran:is(.gs-rencontre, .gs-rencontres, .gs-personnages) > header > .gs-outils > .gs-outil { padding-inline: 0; font-size: max(15px, calc(20 * var(--u))); white-space: nowrap; }
   .gs-terrain > .gs-libre { margin-right: 56px; }
 }
 @media (max-width: 899px) { .gs-chrome .gs-titre { font-size: max(24px, 1em); } }

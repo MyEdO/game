@@ -6,6 +6,7 @@ import { plateauxDesProjets } from '../../../src/hote/plateauxDesProjets';
 import { chebyshev, editer, type GesteDEdition } from '../../../src/noyau';
 import {
   editionDeLaRencontre,
+  ficheDuPersonnage,
   nomme,
   personnageDuProfil,
   sceneEditee,
@@ -98,6 +99,25 @@ describe('ajouter', () => {
     const { rencontre, refus } = ajouter(vide(), 'ennemi', GOBELIN, cases + 1);
     const [[, poses]] = lignes(rencontre, 'ennemi');
     expect(refus).toEqual([`Gobelin : posé ${poses} fois sur ${cases + 1}, faute de place`]);
+  });
+});
+
+describe('la fiche d’un personnage gardé', () => {
+  const garde = varie(nomme(personnageDuProfil('humain', 'pnj-3'), 'Berta'), true, 7);
+  const fiche = (ent: Scene['entities'][number]) => ficheDuPersonnage(nomme(ent, 'Berta'));
+
+  it('est la même dans la rencontre, à chaque exemplaire et sur un autre terrain', () => {
+    const { rencontre } = ajouter(vide(), 'ennemi', garde, 2);
+    const ailleurs = changerDeTerrain(rencontre, { scene: plateaux[0], combat: null }).rencontre;
+    const poses = [rencontre, ailleurs].flatMap((r) => ids(r, 'ennemi').map((id) => pion(r, id)));
+    expect(poses).toHaveLength(4);
+    for (const p of poses) expect(fiche({ ...p, id: garde.id })).toEqual(fiche(garde));
+  });
+
+  it('un profil sans nom tire la sienne à chaque exemplaire', () => {
+    const { rencontre } = ajouter(vide(), 'ennemi', varie(personnageDuProfil('humain'), true), 2);
+    const [a, b] = ids(rencontre, 'ennemi').map((id) => fiche(pion(rencontre, id)));
+    expect(a).not.toEqual(b);
   });
 });
 

@@ -15,10 +15,11 @@ import { FORMES, VERBES } from './verbes.generated';
 /** Le brouillon écrit `brut` lu sous le catalogue `cat`, ou son écart, sans jamais lever : à la forme du paramètre
  *  `brouillon` d'`ouvrirLaCreation` (`lireALaForme`) ; ses choix à celle de la donnée (`champsDeChoix`), ses Compétences
  *  d'espèce à celle de `speciesSkillAdvances` ; les clés de ses Augmentations (`parseRefKey`), sa Classe ouverte, ses jets
- *  de carrière, ses astres et sa Motivation au catalogue ; puis le héros qu'il bâtit (`apercuDuHeros`) et chacune de ses pages (`rubriquesDeLaPage`).
+ *  de carrière, ses astres et sa Motivation au catalogue ; puis le héros qu'il bâtit (`apercuDuHeros`) et chacune de ses pages
+ *  (`rubriquesDeLaPage`), ou la seule page `enRoute.page` d'un brouillon en route, qui ne bâtit pas encore son héros.
  *  `ecart` : le fait technique ; `refus` : la phrase de jeu du brouillon à la forme (`refusDeLEdition`,
  *  `refusDuBrouillon`), `null` sans elle. Un brouillon refusé dont chaque page se rend est rendu : l'appelant juge. */
-export function brouillonALaForme(brut: unknown, cat: Catalogue): { brouillon: CreatorDraft } | { ecart: string; refus: string | null } {
+export function brouillonALaForme(brut: unknown, cat: Catalogue, enRoute?: { page: unknown }): { brouillon: CreatorDraft } | { ecart: string; refus: string | null } {
   const lu = lireALaForme(brut, VERBES.ouvrirLaCreation[1].forme, 'brouillon', () => undefined, FORMES);
   if ('ecart' in lu) return { ecart: lu.ecart, refus: null };
   const brouillon = lu.valeur as CreatorDraft;
@@ -40,8 +41,8 @@ export function brouillonALaForme(brut: unknown, cat: Catalogue): { brouillon: C
       const [faute] = choix.error.issues;
       return { ecart: `${['brouillon', ...faute.path].join('.')} : ${faute.message}`, refus };
     }
-    apercuDuHeros(brouillon, cat);
-    for (const page of pagesDeCreation(brouillon, cat)) rubriquesDeLaPage(brouillon, page, undefined, cat);
+    if (!enRoute) apercuDuHeros(brouillon, cat);
+    for (const page of pagesDeCreation(brouillon, cat).filter((p) => !enRoute || p === enRoute.page)) rubriquesDeLaPage(brouillon, page, undefined, cat);
     return { brouillon };
   } catch (err) {
     return { ecart: (err as Error).message, refus };

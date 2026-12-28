@@ -5,6 +5,7 @@ import * as dialogues from './dialoguesDAtelier';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { esc, plaque } from '../kit/kit';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
+import type { CreationAMener } from './creationDAtelier';
 import type { VueDuPersonnage } from '../kit/personnageDeScene';
 import type { GesteDeScene } from '../kit/piecesDeScene';
 import { champ, type ReglageDePage } from '../kit/saisies';
@@ -84,6 +85,8 @@ function saisieDAtelier(v: OngletDAtelier): string {
 interface Personnage { id: string; nom: string; sousTitre: string; valeur: string; figure?: Omit<FigureDAtelier, 'id'> }
 /** Ce qu'une création pas à pas crée : un PNJ, un Personnage Joueur, ou le personnage affiché, repris. */
 export type SorteDeCreation = 'pnj' | 'pj' | 'reprise';
+/** Une création laissée en route : le brouillon d'où elle est partie, celui où elle en est, et l'étape montrée. */
+export type CreationLaissee = Record<'depart' | 'brouillon', CreationAMener['brouillon']> & Required<Pick<CreationAMener, 'page'>>;
 export interface PersonnagesDAtelier {
   /** Les créations laissées en route, à reprendre. */
   laissees: readonly SorteDeCreation[];
@@ -181,7 +184,7 @@ export function ouvertEnScene(f: FicheOuverte, lue: FicheLue, regard: Regard): V
     outils: [
       { nom: 'Personnages', attrs: 'data-a="liste"' }, { nom: 'Modifier', attrs: 'data-a="modifier"' },
       ...(f.duHasard ? [{ nom: 'Tirer un autre', attrs: 'data-a="unAutre"' }] : []),
-      { nom: 'En troupe…', attrs: 'data-a="troupe"' }, { nom: 'Imprimer…', attrs: 'data-a="sortirLaFiche"' },
+      { nom: 'En troupe…', attrs: 'data-a="troupe"' }, { nom: 'Imprimer ou envoyer…', attrs: 'data-a="sortirLaFiche"' },
       ...(f.neuve ? [] : [{ nom: 'Supprimer', attrs: 'data-a="supprimer"' }]),
     ],
     appel: f.neuve ? { nom: 'Garder ce personnage', attrs: 'data-a="garder"' } : { nom: 'Ajouter à une rencontre', attrs: 'data-a="dansUneRencontre" data-k="fiche"' },

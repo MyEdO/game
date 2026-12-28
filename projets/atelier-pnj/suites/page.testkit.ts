@@ -105,7 +105,7 @@ export function cocher(racine: HTMLElement, a: string, oui: boolean, k?: string)
 /** Le dialogue qui porte chaque geste de fichier ou de sortie, à ouvrir d'abord. */
 const DIALOGUE_DU_GESTE: Readonly<Record<string, string>> = {
   importerFichier: 'fichiersEtTheme', exporterTout: 'fichiersEtTheme', theme: 'fichiersEtTheme',
-  imprimer: 'sortirLaFiche', copier: 'sortirLaFiche', exporterPourFoundry: 'sortirLaFiche',
+  imprimer: 'sortirLaFiche', copier: 'sortirLaFiche', exporterLaFiche: 'sortirLaFiche', exporterPourFoundry: 'sortirLaFiche',
   apparenceDansLEncadre: 'sortirLaFiche', notesDansLEncadre: 'sortirLaFiche', bourseDansLEncadre: 'sortirLaFiche', descriptionDe: 'sortirLaFiche', longueur: 'sortirLaFiche',
 };
 /** Ouvre le dialogue qui porte le geste `a`, si un autre ne l'est déjà. */

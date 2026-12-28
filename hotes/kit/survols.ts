@@ -14,12 +14,14 @@ import { lignesDApercu } from './pages';
  *  l'intérieur des autres. */
 const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?])|(?<=«) |(?<=\d) (?=(?:CO|sc|j|km|m|L|Enc|DR|PX|%)(?![\p{L}\d]))|(?<=\d CO) (?=\d)/gu, '\u00a0');
 
+/** Ce dont le texte ne se met pas en forme : une saisie, qui reste au joueur, et ce qui n'est pas du texte. */
+const BRUT = 'textarea, style, script';
 /** Rend insécables (`insecables`) les espaces des textes d'une racine ; ceux d'une saisie restent au joueur. */
 export function poserLesInsecables(racine: ParentNode): void {
   const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
   while (marcheur.nextNode()) {
     const n = marcheur.currentNode as Text, dit = insecables(n.data);
-    if (dit !== n.data && !n.parentElement?.closest('textarea, style, script')) n.data = dit;
+    if (dit !== n.data && !n.parentElement?.closest(BRUT)) n.data = dit;
   }
 }
 
@@ -31,7 +33,7 @@ export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNo
   return (racine) => {
     poserLesInsecables(racine);
     const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement?.closest('button, [data-bulle], [data-apercu], svg, .bulle-du-jeu, .apercu-du-jeu') || !presente.test(n.nodeValue ?? '') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      acceptNode: (n) => (n.parentElement?.closest(`${BRUT}, button, [data-bulle], [data-apercu], svg, .bulle-du-jeu, .apercu-du-jeu`) || !presente.test(n.nodeValue ?? '') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
     const noeuds: Text[] = [];
     while (marcheur.nextNode()) noeuds.push(marcheur.currentNode as Text);

@@ -13,7 +13,7 @@ type Session = Parameters<typeof jouerDansLEdition>[0];
 /** La scène d'une rencontre, à placer : le combat qu'elle lance, sa session (`tenue` si elle montre encore cette scène, une neuve
  *  sinon), et ce que ses gestes en écrivent. */
 export interface RencontreAPlacer {
-  combat: () => string | null;
+  combat: string | null;
   edition: (tenue?: Session) => Session;
   editer: (session: Session) => void;
 }
@@ -57,9 +57,8 @@ export function monterLaSceneDesRencontres(racine: HTMLElement, { donnees, renco
     const nom = page.ouverte?.nom;
     if (ouverte?.nom !== nom) fermer();
     if (nom !== undefined) {
-      const { combat, edition } = rencontre(nom);
-      const session = edition(ouverte?.session);
-      ouverte = { nom, session, scene: ouverte?.scene ?? monterLaSceneDEdition(surface, dessins, jouer, { pions: (s) => pionsDuPlacement(s, combat()), libre }) };
+      const session = rencontre(nom).edition(ouverte?.session);
+      ouverte = { nom, session, scene: ouverte?.scene ?? monterLaSceneDEdition(surface, dessins, jouer, { pions: (s) => pionsDuPlacement(s, rencontre(nom).combat), libre }) };
     }
     const { sel, historique } = ouverte?.session ?? {};
     const vue = rencontresEnScene(page, {

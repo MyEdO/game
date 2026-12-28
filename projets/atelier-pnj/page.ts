@@ -182,6 +182,7 @@ import {
   type RencontreGardee,
   REFUS_DE_LA_VERSION_1,
 } from './mesPnj';
+import { garderLesCreations, lireLesCreations } from './creationsLaissees';
 import { gestesDesRencontres } from './gestesDesRencontres';
 import { reunir } from './reunion';
 
@@ -765,7 +766,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   function rencontre(nom: string): ReturnType<ProjetDAtelier['rencontre']> {
     const r = e.rencontres.find((x) => x.nom === nom)!;
     return {
-      combat: () => r.combat,
+      combat: r.combat,
       edition: (tenue) => (tenue && sceneEditee(tenue) === r.scene ? tenue : editionDeLaRencontre(r.nom, r.scene)),
       editer(s: SessionDEdition) {
         const scene = sceneEditee(s);
@@ -777,10 +778,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     };
   }
 
-  /** Le document à télécharger : les seuls personnages choisis, ou, `tout`, le document entier. */
-  function exporter(tout: boolean) {
-    if (tout) return { nom: 'Atelier des PNJ', contenu: ecrireLeDocument(e.mes, e.rencontres, ecartes) };
-    const pnj = selection();
+  /** Le document à télécharger : les seuls personnages choisis, celui de la fiche ouverte, ou le document entier. */
+  function exporter(quoi: Parameters<ProjetDAtelier['exporter']>[0]) {
+    if (quoi === 'tout') return { nom: 'Atelier des PNJ', contenu: ecrireLeDocument(e.mes, e.rencontres, ecartes) };
+    const pnj = quoi === 'fiche' ? [courant()] : selection();
     return { nom: pnj.length === 1 ? nomDe(pnj[0].entite) : `Mes personnages (${pnj.length})`, contenu: ecrireLeDocument(pnj, []) };
   }
 
@@ -1331,6 +1332,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         garder: (rendu) => garderLaCreation(rendu, avant),
       };
     },
+    laissees: { lire: lireLesCreations, garder: garderLesCreations },
     rencontre, importer, exporter, exporterPourFoundry, reprendre,
     fiches: (choisies) => (choisies ? selection() : e.ouvert ? [courant()] : []).map(encadreDe),
   };

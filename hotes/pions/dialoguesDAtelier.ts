@@ -45,7 +45,7 @@ const gestes = (liste: readonly { nom: string; precision: string; a: string; ref
 export const dialogueDesFichiers = ({ vide, theme }: { vide: boolean; theme: ReglageDePage }): Dialogue => ({
   titre: 'Fichiers et thème', fermer,
   corps: gestes([
-    { nom: 'Importer un fichier', precision: 'Un export de l’atelier, l’ancien compris.', a: 'importerFichier' },
+    { nom: 'Importer un fichier', precision: 'Un fichier sorti d’ici, même il y a longtemps.', a: 'importerFichier' },
     { nom: 'Exporter tout', precision: 'Vos personnages ne sont gardés que dans ce navigateur : l’export les sauve ailleurs.', a: 'exporterTout', ...(vide ? { refus: 'Rien à exporter.' } : {}) },
   ]) + rubrique({ texte: esc(theme.nom) }) + segments(theme.valeurs.map(([k, n]) => [k, esc(n)] as const), theme.tenue, `data-a="${esc(theme.a)}"`),
 });
@@ -54,10 +54,11 @@ export const dialogueDesFichiers = ({ vide, theme }: { vide: boolean; theme: Reg
 export const dialogueDeSortie = (papier: string, o: {
   apparence?: boolean; notes?: boolean; bourse: boolean; sortes: (readonly [string, string, boolean])[]; longueurs: readonly (readonly [string, string])[]; longueur: string;
 }): Dialogue => ({
-  titre: 'Imprimer ou copier', fermer,
+  titre: 'Imprimer ou envoyer', fermer,
   corps: `<div class="sortie-de-la-fiche"><div class="papier">${papier}</div><div>${gestes([
     { nom: 'Imprimer', precision: 'Sur papier ou en PDF.', a: 'imprimer' },
     { nom: 'Copier', precision: 'À coller dans Word, un message, un carnet de notes.', a: 'copier' },
+    { nom: 'Envoyer à quelqu’un', precision: 'Un fichier à lui transmettre : l’atelier l’importe.', a: 'exporterLaFiche' },
     { nom: 'Exporter pour Foundry', precision: 'Un fichier pour le système Warhammer de Foundry VTT.', a: 'exporterPourFoundry' },
   ])}${rubrique({ texte: 'Y ajouter' })}<div class="barre">${o.apparence === undefined ? '' : coche('Apparence', 'data-a="apparenceDansLEncadre"', o.apparence)}${
     o.notes === undefined ? '' : coche('Notes du MJ', 'data-a="notesDansLEncadre"', o.notes)}${coche('Bourse', 'data-a="bourseDansLEncadre"', o.bourse)}</div>${
@@ -68,5 +69,5 @@ export const dialogueDeSortie = (papier: string, o: {
 export const dialogueDImpression = (texte: string): Dialogue => ({ titre: 'Imprimer', fermer, corps: `<p>${esc(texte)}</p>` });
 /** Le texte que le navigateur a refusé de copier. */
 export const dialogueDeCopie = (texte: string): Dialogue => ({
-  titre: 'Copier', fermer, corps: `<p>Copie refusée par ce navigateur : le texte est sélectionné ci-dessous, faites Ctrl+C.</p>${champ('', 'readonly aria-label="Le texte à copier"', { valeur: texte, nature: 'lignes' })}`,
+  titre: 'Copier', fermer, corps: `<p>Ce navigateur refuse la copie : le texte est sélectionné ci-dessous, copiez-le.</p>${champ('', 'readonly aria-label="Le texte à copier"', { valeur: texte, nature: 'lignes' })}`,
 });
