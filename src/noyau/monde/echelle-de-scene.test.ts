@@ -48,7 +48,6 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 
   { fichier: 'noyau/monde/exploreNav.ts', texte: 'return !pos.altitude && distanceEntre(echelleDe(scene), pos, ent.pos) <= Math.max(porteeDuContact(scene), allonge / sceneMetresPerTile(scene)) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);', role: 'ALLONGE d’un effet (m) → cases de la portée des gestes d’exploration' },
-  { fichier: 'noyau/monde/zones.ts', texte: 'const loin = rayon + Math.max(1, rayonM / sceneMetresPerTile(scene));', role: 'RECUL d’un corps (son rayon, m) au bord d’une porte magique → cases, au déplacement libre' },
   { fichier: 'noyau/monde/combatGeometry.ts', texte: 'const echelle = echelleDe(scene), pas = PAS_CONTINU_M / sceneMetresPerTile(scene);', role: 'PAS d’un chemin au déplacement libre (m) → longueur en cases de ses segments' },
 
   // ── LE MONDE NAVAL (portées de coque, en mètres au RAW)

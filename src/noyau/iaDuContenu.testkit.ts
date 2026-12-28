@@ -268,22 +268,24 @@ function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeL
   };
 }
 
-/** Ce qu'un sort exige du lieu où il se lance : le milieu de sa région, son support, et la bête qu'il vise. */
-interface SiteDuSort { milieu?: string; support?: string; bete: boolean }
+/** Ce qu'un sort exige du lieu où il se lance : le milieu de sa région, le phénomène de la magie qui l'ouvre, son support, et la
+ *  bête qu'il vise. */
+interface SiteDuSort { milieu?: string; phenomene?: string; support?: string; bete: boolean }
 
-/** Le site qu'exige `sort` : le milieu que lisent ses Conditions, l'objet posé où il se frappe, la bête qu'il vise. */
+/** Le site qu'exige `sort` : le milieu que lisent ses Conditions, le phénomène où il se lance, l'objet posé où il se frappe, la bête qu'il vise. */
 function siteQuExige(sort: SpellData, cat: Catalogue): SiteDuSort {
   const exiges = valeursDuChamp([sort.conditionDeLancement, sort.effects], 'est').flat();
-  return { milieu: collectionDuCatalogue('milieux', cat).find((m) => exiges.includes(m.id))?.id, support: supportDeFrappe(sort, cat)?.id, bete: sort.target?.kind === 'bete' };
+  const lancement = valeursDuChamp([sort.conditionDeLancement], 'est').flat();
+  return { milieu: collectionDuCatalogue('milieux', cat).find((m) => exiges.includes(m.id))?.id, phenomene: cat['arcane-phenomena.json'].phenomena.find((p) => lancement.includes(p.id))?.id, support: supportDeFrappe(sort, cat)?.id, bete: sort.target?.kind === 'bete' };
 }
 
-/** Le `site` posé sur la scène `scene` : la région de son milieu, où se tient la compagnie, son support à côté du porteur, et
+/** Le `site` posé sur la scène `scene` : la région de son milieu, où se tient la compagnie, son phénomène, son support à côté du porteur, et
  *  l'allié, bête de celui-ci s'il en faut une. */
-function siteDuSort({ compagnies, compagnieDuGroupe }: Jeu, scene: Scene, { milieu, support, bete }: SiteDuSort): Pick<Jeu, 'scene' | 'worldMap' | 'compagnies' | 'possessions' | 'travelPlan'> {
+function siteDuSort({ compagnies, compagnieDuGroupe }: Jeu, scene: Scene, { milieu, phenomene, support, bete }: SiteDuSort): Pick<Jeu, 'scene' | 'worldMap' | 'compagnies' | 'possessions' | 'travelPlan'> {
   const region = { id: 'region', label: 'Région', ...(milieu ? { milieux: [milieu] } : {}) };
   return {
     travelPlan: null,
-    scene: support ? { ...scene, entities: [{ id: support, kind: 'prop', decor: { id: support }, pos: { x: 2, y: 5 } }] } as Scene : scene,
+    scene: { ...scene, ...(phenomene ? { magie: { phenomena: [{ id: phenomene }] } } : {}), ...(support ? { entities: [{ id: support, kind: 'prop', decor: { id: support }, pos: { x: 2, y: 5 } }] } : {}) } as Scene,
     worldMap: { id: 'carte', label: 'Carte', routes: [], regions: [region], places: [{ id: 'site', label: 'Site', scene: { id: scene.id }, region: { id: region.id } }] } as unknown as Jeu['worldMap'],
     possessions: bete ? [{ uid: 'allie', ownerId: PORTEUR, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] }] as unknown as Jeu['possessions'] : [],
     compagnies: compagnies.map((c) => (c.id === compagnieDuGroupe ? { ...c, position: { lieu: 'site' } as unknown as typeof c.position } : c)),
@@ -341,7 +343,7 @@ function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): ReleveDesSorts
     { nom: 'allieSousUnSort', situation: situations.groupeADistance, preparer: () => lancer(banc, durable, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
     { nom: 'allieAuContactSousUnSort', situation: situations.allieEffraye, preparer: () => lancer(banc, malefice, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')) },
     { nom: 'aBordParCalmePlat', situation: situations.aBord, preparer: () => banc.setState({ travelPlan: { sea: { heading: 'nord', windFrom: 'est', weather: { vent: 'calme-plat' } } } as unknown as Jeu['travelPlan'] }) },
-    { nom: 'devantUneFlamme', situation: situations.groupeADistance, scene: { entities: [{ id: 'torche', kind: 'prop', decor: { id: 'torche-plantee' }, pos: { x: 6, y: 5 } }] as Scene['entities'] } },
+    { nom: 'devantUneFlamme', situation: situations.groupeADistance, scene: { entities: [{ id: 'torche', kind: 'prop', decor: { id: 'torche-plantee' }, pos: { x: 4, y: 5 } }] as Scene['entities'] } },
     { nom: 'adversaireConnu', situation: situations.contact, scene: { entities: [{ id: 'adversaire-1', kind: 'personnage', pos: { x: 4, y: 5 }, creature: { id: 'humain' } }] as unknown as Scene['entities'] }, preparer: () => banc.setState(({ scene }) => ({ personnesVues: { [scene!.id]: { 'adversaire-1': 'Adversaire' } } }) as unknown as Partial<Jeu>) },
     { nom: 'dansLeNoir', situation: situations.contact, scene: { ambientLight: 'tenebres' } },
     { nom: 'nocturneDansLeNoir', situation: situations.adversaireNocturne, scene: { ambientLight: 'tenebres' } },
