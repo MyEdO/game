@@ -20,10 +20,10 @@ poserLeDataset('creatureTemplates', (livre) => [...livre,
     spells: { mineure: 3, domain: 2, parDomaine: [{ domain: { id: 'necromancie' }, count: 1 }] }, dotations: [{ id: 'dague' }],
     options: [
       { id: 'arc', dotations: [{ id: 'arc' }] },
-      { id: 'tireur', skills: [{ plus: 10, emplacements: [{ id: 'projectiles', spec: 'arc' }] }], requiert: 'arc', pour: ['gobelin'] },
+      { id: 'tireur', skills: [{ plus: 10, emplacements: [{ id: 'projectiles', spec: 'arc' }] }], requiert: { id: 'arc' }, pour: ['gobelin'] },
       { id: 'cuirasse', ajouteTraits: [{ id: 'armure', value: 5, matiere: 'chaos' }] },
     ],
-    exclut: ['troll'], exclusif: 'groupe-de-test', requiert: 'voisin-de-test',
+    exclut: ['troll'], exclusif: 'groupe-de-test', requiert: { id: 'voisin-de-test' },
   }),
   gabarit('voisin-de-test', { exclusif: 'groupe-de-test', seulement: ['ogre'], admet: { traits: ['vol'], tailleMax: 'grande' } }),
 ] as never);

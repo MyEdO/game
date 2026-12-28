@@ -22,11 +22,11 @@ export const colonneDeCarrieres = (id: string | undefined, cat: Catalogue): Docu
 
 /** MDG 09 l.9 */
 export const portionDeLaColonne = (colonne: string | undefined, cat: Catalogue) =>
-  collectionDuCatalogue('carrieresAleatoires', cat).find((d) => d.kind === 'portion' && colonne !== undefined && d.colonne === colonne);
+  collectionDuCatalogue('carrieresAleatoires', cat).find((d) => d.kind === 'portion' && colonne !== undefined && d.colonne?.id === colonne);
 
 /** MDG 09 l.9 */
 export const porteurDuDeDeCarrieres = (d: TableDeCarrieres, cat: Catalogue) =>
-  d.colonne !== undefined ? colonneDeCarrieres(d.colonne, cat) : d;
+  d.colonne !== undefined ? colonneDeCarrieres(d.colonne.id, cat) : d;
 
 /** LDB 05 l.210-214 ; MDG 09 l.9 */
 export function tableDeCarrieres(
@@ -64,7 +64,7 @@ export const carriereSousLEdition = (id: string, cat: Catalogue): string | undef
 type EntreeARaces = CareerData | EntreeDuDataset<'talents'> | EntreeDuDataset<'skills'> | NonNullable<EntreeDuDataset<'skills'>['specs']>[number] | NonNullable<EntreeDuDataset<'talents'>['specs']>[number];
 
 /** Les `races` de `e` nomment-elles celle de l'espèce `sp` ? */
-const nommeLaRace = (e: EntreeARaces, sp: SpeciesData): boolean => e.races?.some((race) => race === sp.refChar) ?? false;
+const nommeLaRace = (e: EntreeARaces, sp: SpeciesData): boolean => e.races?.some((race) => race === sp.refChar.id) ?? false;
 
 /** Le Talent, la Compétence ou la Spécialisation `e` est-il réservé à d'autres races que celle de l'espèce `speciesId` : sans `races`, ou
  *  pour un porteur sans espèce au catalogue, jamais. DPG 21 l.5, l.37 */
@@ -90,9 +90,9 @@ export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue):
 
 /** AA 02 l.109-128 ; VDM 03 l.17-31 */
 export function varianteDe(tiree: string, sp: SpeciesData, cat: Catalogue): DocumentDeCarrieres<'variante'> | undefined {
-  if (!colonneDeCarrieres(sp.refCareer, cat).tableauDuLdb) return undefined;
+  if (!colonneDeCarrieres(sp.refCareer?.id, cat).tableauDuLdb) return undefined;
   return collectionDuCatalogue('carrieresAleatoires', cat)
-    .find((d): d is DocumentDeCarrieres<'variante'> => d.kind === 'variante' && d.carriere === tiree);
+    .find((d): d is DocumentDeCarrieres<'variante'> => d.kind === 'variante' && d.carriere?.id === tiree);
 }
 
 /** La carrière tirée par `jet`, puis ses substitutions et celles de la carrière du premier lancer, chacune sous l'édition
@@ -106,7 +106,7 @@ export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: st
  *  VDM 03 l.17-31 */
 export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Catalogue): CareerData[] {
   if (sp.refCareer === undefined) return [];
-  const ids = new Set(tableDeCarrieres(sp.refCareer, avecPortion, cat).entries.flatMap(({ id }) => [
+  const ids = new Set(tableDeCarrieres(sp.refCareer.id, avecPortion, cat).entries.flatMap(({ id }) => [
     ...offreDuJet(sp, { id }, cat),
     ...(varianteDe(id, sp, cat)?.entries ?? []).flatMap((second) => offreDuJet(sp, { id, second }, cat)),
   ]));
@@ -120,7 +120,7 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Ca
 const tablesDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<string, { table: ReadonlySet<string>; ouvertes: readonly CareerData[] }>());
 function surLaTable(sp: SpeciesData, cat: Catalogue): { table: ReadonlySet<string>; ouvertes: readonly CareerData[] } {
   const tables = tablesDuCatalogue(cat);
-  const cle = `${sp.id}|${sp.refCareer}|${sp.refChar}`;
+  const cle = `${sp.id}|${sp.refCareer?.id}|${sp.refChar.id}`;
   let lue = tables.get(cle);
   if (!lue) {
     const table = new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)));
@@ -143,7 +143,7 @@ export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue)
 export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
   if (ignoreRestrictions && !sp?.horsDeLaCreation) {
     const especes = collectionDuCatalogue('species', cat);
-    const [connues, deLaCreation] = [especes, especes.filter((e) => !e.horsDeLaCreation)].map((x) => new Set<string | undefined>(x.map((e) => e.refChar)));
+    const [connues, deLaCreation] = [especes, especes.filter((e) => !e.horsDeLaCreation)].map((x) => new Set<string | undefined>(x.map((e) => e.refChar.id)));
     return collectionDuCatalogue('careers', cat).filter((c) => carriereOfferte(c, cat) && (!c.races?.some((race) => connues.has(race)) || c.races.some((race) => deLaCreation.has(race))));
   }
   return sp ? [...surLaTable(sp, cat).ouvertes] : [];

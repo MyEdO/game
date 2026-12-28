@@ -56,5 +56,5 @@ Statut **NON VÉRIFIÉ par défaut**. Un juge neuf statue par signe identitaire 
 se consigne verbatim et datée au ticket, et son pointeur dans la provenance, avant d’entériner l’élément ;
 une consigne qui en naît va à son porteur (cette procédure, une règle, un agent), et une fiche
 `.claude/memory/user-*.md` n'en garde que le verbatim, avec sa ligne `Porteur :`. Ni un rendu Blender,
-ni un évaluateur vert sur ses seules gardes présentes ne prouvent le fini dans Godot.
+ni un évaluateur vert sur ses seules gardes présentes ne prouvent le fini en jeu.
 Pour un défaut visible, lire le cas ciblé dans [diagnostics](references/diagnostics.md).

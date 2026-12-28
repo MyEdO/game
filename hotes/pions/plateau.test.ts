@@ -352,7 +352,7 @@ describe('le hors-carte du plateau (#6438)', () => {
     for (const c of cases) for (const k of [0, 1, 2]) expect(canal(c.getAttribute('fill')!, k)).toSatisfy((v: number) => v <= canal(TEINTES[0], k) && v >= canal(TEINTES[1], k));
   });
 
-  it('perd chaque case du pourtour dans la pénombre à mesure que son centre s’éloigne de la carte, comme Godot', () => {
+  it('perd chaque case du pourtour dans la pénombre à mesure que son centre s’éloigne de la carte', () => {
     const el = plateau(3, 2, { terrain: 'sol', teintes: TEINTES, bati: false });
     const voile = (cle: string) => Number(el.querySelector(`.hors-carte[data-cle="${cle}"]`)!.closest('g')!.getAttribute('opacity'));
     expect(voile('-1,0')).toBeCloseTo(1 - (3 * (0.5 / 4) ** 2 - 2 * (0.5 / 4) ** 3), 3);
@@ -371,7 +371,7 @@ describe('le hors-carte du plateau (#6438)', () => {
     expect(voile('1,-1')).toBeCloseTo(voile('2,-1') * 0.45, 3);
   });
 
-  it('montre le hors-carte que le noyau sert à Godot : le sol du pourtour, son fondu et la pénombre', () => {
+  it('montre le hors-carte que le noyau sert : le sol du pourtour, son fondu et la pénombre', () => {
     const etat = o.partie.etat();
     const lumiere = lumiereDeLaScene({ ...etat, scene: etat.scene! }, 'tactique');
     const pourtour = terrainDuPourtour(etat.scene!);

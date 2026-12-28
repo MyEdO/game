@@ -6,7 +6,7 @@ import { applyEffects } from './effets/effets';
 import { nePeutPasDifferer } from './effets/marche';
 import { type EntreeDuJournal } from '../engine/journal';
 import { sleepParty } from './restFlow';
-import type { CouvertDuJour } from './upkeep';
+import type { CouvertDuJour } from './entretien/journee';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';

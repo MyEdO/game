@@ -74,7 +74,7 @@ const CAT = catalogueDeTest({
   ],
   'planDeBestiaire.json': [apparenceDuPersonnage, { ...apparenceDuPersonnage, id: especeDuGuetteur }],
   'species.json': [{
-    id: especeDuGuetteur, type: 'species', label: 'Espèce du guetteur', refChar: 'humain', refCareer: 'humain',
+    id: especeDuGuetteur, type: 'species', label: 'Espèce du guetteur', refChar: { id: 'humain' }, refCareer: { id: 'humain' },
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: personnage.char,
     skills: [], talents: [], grantGroups: [], source: personnage.source,
   }],

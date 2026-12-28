@@ -13,9 +13,9 @@ pointe. Les crânes gravés sur les fuseaux sont des motifs : ils ne sont pas mo
 figure est voûtée, la mesure sous-estime sa taille d'environ 5 %. Origine des cotes : l'emplacement, pris au point
 (x 507, y 278 px), juste sous le départ des deux brins.
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/pont/CONTRAT.md`, `bases`) : rangé,
+Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/asset/evaluateur/ranger.ts`) : rangé,
 +Y descend le long du corps, +Z sort sur la normale de l'emplacement, l'origine est sur
-l'emplacement ; la face arrière se pose sur ce qui est porté dessous (`MontageDeComposition._appuyer`). Tout le collier
+l'emplacement ; la face arrière se pose sur ce qui est porté dessous (`hotes/godot/asset/evaluateur/ranger.ts`). Tout le collier
 pend sous l'origine (y > 0). Mètres.
 """
 
@@ -37,7 +37,7 @@ BUDGET_TRIANGLES = 800           # procédure du skill, section 7 : accessoire (
 
 PLAN = 0.10
 """La cote z de la face arrière de tout le collier sous le foulard (ailes, petit crâne, chaîne, crâne d'os, fuseaux) :
-un plan, que l'hôte recule et fait pivoter sur ce qui est porté (`MontageDeComposition._appuyer`). Seul le haut des
+un plan, que l'hôte recule et fait pivoter sur ce qui est porté (`hotes/godot/asset/evaluateur/ranger.ts`). Seul le haut des
 brins s'en écarte, couché sur le foulard (`BRINS`). Valeur relative : l'hôte la ramène à son jeu
 (recul simulé : 3 mm)."""
 

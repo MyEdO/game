@@ -1,6 +1,6 @@
 /**
  * L'HISTORIQUE D'ÉDITION d'un document (#3508) : annuler et rétablir, chaque cran un instantané du document `D`, au plus
- * `CRANS_MAX`. PUR et immuable, sans hôte : l'éditeur web y tient sa scène, l'éditeur Godot son projet (#3606). Un
+ * `CRANS_MAX`. PUR et immuable, sans hôte : la session y tient le projet ouvert et sa scène (#3606). Un
  * geste glissé ouvre un seul cran à son premier pas et prolonge le document sans cran aux suivants (`poser`).
  */
 

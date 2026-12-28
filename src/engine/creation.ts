@@ -58,12 +58,12 @@ export function randomSpeciesTable(
   cat: Catalogue = catalogueDuProcessus(),
 ): { die: DeDeTable; entries: RangeeDeRaces[] } {
   const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
-  const table = tableDesRacesAleatoires(new Set(especes.map((s) => s.refChar)), cat);
+  const table = tableDesRacesAleatoires(new Set(especes.map((s) => s.refChar.id)), cat);
   return {
     die: deDeLaTableTiree(table),
     entries: table.entries.map(({ id, min, max }) => {
-      const race = garanti(entreeDe('species', id, cat), id, 'espèce du Tableau des Races aléatoires').refChar;
-      return { min, max, ids: [id, ...especes.filter((s) => s.refChar === race && s.id !== id).map((s) => s.id)] };
+      const race = garanti(entreeDe('species', id, cat), id, 'espèce du Tableau des Races aléatoires').refChar.id;
+      return { min, max, ids: [id, ...especes.filter((s) => s.refChar.id === race && s.id !== id).map((s) => s.id)] };
     }),
   };
 }
@@ -90,7 +90,7 @@ export function rangeesAdmissibles(
  * la porte des jets ; ce que ce jet offre au joueur se lit par `offreDuJet`.
  */
 export function carriereAuJet(sp: EntreeDuDataset<'species'>, avecPortion: boolean, jet: number, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
-  return { roll: jet, id: findTableEntry(tableDeCarrieres(sp.refCareer, avecPortion, cat).entries, jet).id };
+  return { roll: jet, id: findTableEntry(tableDeCarrieres(sp.refCareer?.id, avecPortion, cat).entries, jet).id };
 }
 
 /** La carrière que le second lancer `jet` atteint sur la table de sa variante (`varianteDe`). AA 02 l.109-113 ;

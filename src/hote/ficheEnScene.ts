@@ -5,6 +5,7 @@
  */
 import {
   catalogueDu,
+  etatInitialDuJeu,
   ficheDuPorteur,
   humanizeRefus,
   LOCALISATIONS_DE_COUP,
@@ -13,6 +14,7 @@ import {
   rangeSpecLabel,
   type Catalogue,
   type CatalogueDeLaPartie,
+  type Combatant,
   type FicheDuPorteur,
   type Jeu,
   type Renvoyable,
@@ -24,7 +26,7 @@ import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { bandeEnScene, type MembreDeLaBande } from './enScene';
 import type { Apercu, Entite, FicheOuverte } from './elements';
-import { achatsDuHeros, objetDeLaFiche, voletDuTerme } from './fiche';
+import { achatsDuHeros, objetDeLaFiche, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 
 /** Un texte du livre, verbatim (Markdown), et ce qu'il décrit quand ce n'est pas la chose ouverte. */
@@ -45,6 +47,8 @@ export interface FicheEnScene {
   textes: TexteDuLivre[];
   /** Le Test de l'arme ouverte, part après part, son score au bout. */
   test: PartDuCalcul[];
+  /** Les Traits que disent déjà ses armes, et ceux que dit une armure qu'il porte, à leur puce. */
+  dits: Record<'armes' | 'armure', string[]>;
 }
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
@@ -53,8 +57,10 @@ type Arme = FicheDuPorteur['armes'][number];
 /** L'id au volet de l'arme de rang `i`. */
 const ARME = /^arme\/(\d+)$/;
 
-/** Le Test qui emploie l'arme `a` : sa Caractéristique, les Augmentations de sa Compétence, ce qui le change encore, son score. */
+/** Le Test qui emploie l'arme `a` : sa Caractéristique, les Augmentations de sa Compétence, ce qui le change encore, son score ; rien quand la
+ *  Caractéristique seule fait le score. */
 function testDeLArme(f: FicheDuPorteur, a: Arme): PartDuCalcul[] {
+  if (!a.avances && !a.modificateurs.length) return [];
   const carac = garanti(f.caracteristiques.find((c) => c.cle === a.caracteristique), a.caracteristique, 'Caractéristique de la fiche');
   return [
     { nom: carac.libelle, valeur: String(carac.valeur) },
@@ -78,6 +84,9 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
   const arme = rang === undefined ? undefined : f.armes[Number(rang)];
   const possession = f.possessions.find((p) => p.uid === (arme ? arme.uid : ouverte.objet))
     ?? (arme && f.possessions.find((p) => p.renvoi !== null && p.renvoi.id === arme.renvoi?.id));
+  const textes = [...(possession ? texteDe(possession, null) : []), ...(arme?.qualites ?? []).flatMap((q) => texteDe(q, q.libelle))];
+  // Une arme que rien d'autre ne décrit est celle que dit son Trait.
+  const dite = arme && !arme.renvoi && f.traits.find((x) => x.renvoi?.id === (arme.profil.portee === null ? 'arme' : 'a-distance'));
   const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat);
   return {
     bande: bandeEnScene(etat),
@@ -88,8 +97,27 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
       return c ? [{ cle: c.cle, nom: c.libelle, valeur: c.valeur, px: o.cout, refus: humanizeRefus(o.refus, cat) }] : [];
     }),
     arme: volet,
-    textes: [...(possession ? texteDe(possession, null) : []), ...(arme?.qualites ?? []).flatMap((q) => texteDe(q, q.libelle))],
+    textes: textes.length || !dite ? textes : texteDe(dite, null),
     test: arme ? testDeLArme(f, arme) : [],
+    dits: { armes: traitsDits(f, D_ARMES), armure: traitsDits(f, D_ARMURE) },
+  };
+}
+
+/** La fiche en scène du personnage `c` qu'aucune partie ne porte, ouverte à sa chose `objet` : ses zones, sans Compendium où aller, ni
+ *  carrière à suivre, ni réserves de Points toutes vides, et ce que la scène y ajoute. */
+export function ficheSansPartie(c: Combatant, cat: Catalogue, objet?: string): { zones: ZonesDeLaFiche; scene: FicheEnScene } {
+  const etat = { ...etatInitialDuJeu(), catalogue: cat, pnjsHeberges: [{ fiche: c, sceneId: '' }] } as Partie;
+  const ouverte = { porteur: c.id, ...(objet === undefined ? {} : { objet }) };
+  const zones = zonesDeLaFiche(etat, ouverte), scene = garanti(ficheEnScene(etat, ouverte), c.id, 'porteur de la fiche');
+  const [porteur] = zones['fiche.porteur'], reserves = porteur.elements.filter((x) => x.id.startsWith('reserve/'));
+  const tus = ['espece', 'carriere', ...(reserves.some((x) => x.type === 'puce' && x.valeur !== '0') ? [] : reserves.map((x) => x.id))];
+  const sansRenvoi = (e: Entite): Entite => ({ ...e, elements: e.elements.filter((x) => x.type !== 'bouton' || !('compendium' in x.jeu)) });
+  return {
+    zones: {
+      ...zones, 'fiche.source': [], 'fiche.objet': zones['fiche.objet'].map(sansRenvoi),
+      'fiche.porteur': [{ ...porteur, elements: porteur.elements.filter((x) => !tus.includes(x.id)) }],
+    },
+    scene: { ...scene, arme: scene.arme && sansRenvoi(scene.arme) },
   };
 }
 
@@ -97,8 +125,10 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
 export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; precision: string; apercu?: Apercu }[]; sac: string[]; distingue: { nom: string; apercu?: Apercu }[] }
 
 const ESQUIVE_ET_CALME = ['esquive', 'calme'];
-/** Les Traits que disent déjà les armes et l'armure d'un membre. */
-const D_EQUIPEMENT = ['arme', 'a-distance', 'armure'];
+/** Les Traits que disent déjà les armes d'un membre, puis son armure. */
+const D_ARMES = ['arme', 'a-distance'], D_ARMURE = ['armure'], D_EQUIPEMENT = [...D_ARMES, ...D_ARMURE];
+/** La puce de chaque Trait de `f` que nomme `ids`. */
+const traitsDits = (f: FicheDuPorteur, ids: readonly string[]): string[] => f.traits.flatMap((x, i) => (ids.includes(x.renvoi?.id ?? '') ? [`trait/${i}`] : []));
 
 function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
   const lu = (x: Renvoyable) => ({ apercu: apercuDuRenvoyable(x, cat) });

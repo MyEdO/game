@@ -1,6 +1,6 @@
 /** LE CONTENU DU COMMUN (#4936) : la campagne de test, le paquet de test (`defs-scenes/paquet-de-test.ts`) lu par
- *  `campagneDuPaquet`, une fiche de dossier de test, et le contenu d'un jeu qui les remet seules à l'affichage (`ContenuDUnJeu`, `src/hote/contenu.ts`) :
- *  celui que remettent l'entrée commune du pont (`hotes/godot/pont/entree-commune.ts`) et l'hôte texte sans `--contenu`
+ *  `campagneDuPaquet`, une fiche de dossier de test, et le contenu d'un jeu qui ne remet que cette campagne à l'affichage (`ContenuDUnJeu`, `src/hote/contenu.ts`) :
+ *  celui que remet l'hôte texte sans `--contenu`
  *  (`scripts/hote-texte.mjs`), et que les suites du commun jouent. */
 import { campagneDuPaquet, type BuiltinCampaign } from '../../noyau/index';
 import { file } from '../../data/schemas/defs-scenes/paquet-de-test';
@@ -29,6 +29,8 @@ const ficheDeTest = {
   matiereCompagnons: [],
 };
 
-/** Le contenu d'un jeu qui ne remet que la campagne de test, aucun scénario hors du catalogue commun, et la fiche de
- *  test. */
-export const contenu = { id: 'commun', formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} }, tailleDuGroupe: 4, campagnes: [campagneDeTest], scenarios: [], dossiers: lireLesFiches('src/scenes/fixtures', { 'TEST/01.json': ficheDeTest }) };
+/** Les fiches de dossier du commun : la fiche de test. */
+export const fichesDuCommun = lireLesFiches('src/scenes/fixtures', { 'TEST/01.json': ficheDeTest });
+
+/** Le contenu d'un jeu qui ne remet que la campagne de test, aucun scénario hors du catalogue commun. */
+export const contenu = { id: 'commun', formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} }, tailleDuGroupe: 4, campagnes: [campagneDeTest], scenarios: [] };

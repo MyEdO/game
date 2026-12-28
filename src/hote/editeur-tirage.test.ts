@@ -31,7 +31,7 @@ import { zonesDeLEditeur } from './editeur/vues';
 /** Le livre du générateur et ses générateurs, ses espèces d'une race qui a un plan de bestiaire. */
 const LIVRE = {
   ...LIVRE_DU_GENERATEUR, 'generateurs.json': [PNJ, AFFAIRE, TAVERNE, BOUTIQUE],
-  'species.json': LIVRE_DU_GENERATEUR['species.json']!.map((sp) => ({ ...sp, refChar: 'humain' as const })),
+  'species.json': LIVRE_DU_GENERATEUR['species.json']!.map((sp) => ({ ...sp, refChar: { id: 'humain' as const } })),
 };
 const CAT = catalogueAvec(LIVRE);
 const TIRER = { geste: 'tirer', generateur: PNJ.id } as const;

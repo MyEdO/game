@@ -155,7 +155,7 @@ function oppositionDue(get: Get, pc: LancerRetenu, lanceur: Combatant, cibles: r
   const { catalogue: cat, gameTime: now } = get();
   const { opposed } = spell;
   if (!opposed || pc.opposedOutcome) return undefined;
-  const test: TestDesigne = opposed.skill ? { skill: opposed.skill } : { characteristic: garanti(opposed.characteristic, spell.id, 'opposition au Sort') };
+  const test: TestDesigne = opposed.skill ? { skill: structuredClone(opposed.skill) } : { characteristic: garanti(opposed.characteristic, spell.id, 'opposition au Sort') }; // #2097
   const opposants = cibles
     .filter((c) => !isOutOfAction(c, cat) && peutLancerLeTest(c, test))
     .filter((c) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(c, { caster: lanceur, now }, faitsDuLieu(get))));

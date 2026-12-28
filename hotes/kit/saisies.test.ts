@@ -165,7 +165,7 @@ describe('la liste à choisir', () => {
   const rect = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
   const pose = (panneau: HTMLElement) => (['left', 'top', 'height', 'maxHeight'] as const).map((k) => panneau.style[k]);
 
-  it('déroulée, elle se pose hors de ce qui défile, dans le repère de ce qui la contient, au-dessus de son champ s’il n’y a pas la place dessous ; ce qui défile hors d’elle la replie', () => {
+  it('déroulée, elle se pose hors de ce qui défile, dans le repère de ce qui la contient, au-dessus de son champ s’il n’y a pas la place dessous ; ce qui défile autour d’elle l’emmène avec son champ, et la replie quand il en sort', () => {
     const liste = monter();
     liste.querySelector<HTMLElement>('.tete')!.getBoundingClientRect = () => rect(300, innerHeight - 68, 172, 24);
     const panneau = deroulant();
@@ -179,8 +179,16 @@ describe('la liste à choisir', () => {
     expect(panneau.hidden, 'ses colonnes défilent sans la replier').toBe(false);
     document.querySelector('.liste-a-choisir > .tete')!.dispatchEvent(new Event('scroll'));
     expect(panneau.hidden, 'son champ défile sans la replier').toBe(false);
-    document.querySelector('main')!.dispatchEvent(new Event('scroll'));
-    expect(panneau.hidden, 'ce qui défile hors d’elle la replie').toBe(true);
+    const autour = document.querySelector<HTMLElement>('main')!;
+    const defiler = (haut: number, e: EventTarget = autour) => {
+      liste.querySelector<HTMLElement>('.tete')!.getBoundingClientRect = () => rect(300, haut, 172, 24);
+      e.dispatchEvent(new Event('scroll'));
+      return panneau.hidden ? 'repliée' : panneau.style.top;
+    };
+    autour.getBoundingClientRect = () => rect(0, 30, 800, innerHeight - 30);
+    expect(defiler(60), 'sous son champ remonté à 60').toBe(`${(60 + 24 + 4 - 50) / 2}px`);
+    expect(defiler(40, document), 'la page défile aussi').toBe(`${(40 + 24 + 4 - 50) / 2}px`);
+    expect(defiler(0), 'son champ sorti de ce qui défile').toBe('repliée');
   });
 
   it('ouvrir un groupe ou une fiche ne déplace pas la liste déroulée, dessous comme dessus, même quand elle grandit', () => {

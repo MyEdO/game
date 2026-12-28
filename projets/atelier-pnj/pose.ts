@@ -13,29 +13,45 @@ type Case = { x: number; y: number };
  *  `camp`. */
 export type Ancrage = (s: SessionDEdition, combat: string | null, camp: Equipe) => Case | undefined;
 
-/** Les cases dont `s` montre les personnages de l'autre camp que `camp` dans la rencontre `combat`, ou, sans lui, le
- *  départ des héros, chacune à son étage. */
-function enFace(s: SessionDEdition, combat: string | null, camp: Equipe): (Case & { z?: number })[] {
+/** Les cases dont `s` montre les personnages de l'autre camp que `camp` dans la rencontre `combat`, chacune à son étage. */
+function autreCamp(s: SessionDEdition, combat: string | null, camp: Equipe): (Case & { z?: number })[] {
   const scene = sceneEditee(s);
   const autres = (scene.encounters.find((r) => r.id === combat)?.members ?? []).filter((m) => (m.side ?? 'ennemi') !== camp);
-  const cases = scene.entities.filter((e) => autres.some((m) => m.entityId.id === e.id)).map((e) => ({ ...e.pos, ...(e.z ? { z: e.z } : {}) }));
-  const depart = startOf(scene);
+  return scene.entities.filter((e) => autres.some((m) => m.entityId.id === e.id)).map((e) => ({ ...e.pos, ...(e.z ? { z: e.z } : {}) }));
+}
+
+/** L'autre camp (`autreCamp`), ou, sans lui, le départ des héros. */
+function enFace(s: SessionDEdition, combat: string | null, camp: Equipe): (Case & { z?: number })[] {
+  const cases = autreCamp(s, combat, camp);
+  const depart = startOf(sceneEditee(s));
   return cases.length ? cases : depart ? [depart] : [];
 }
 
 /** L'écart visé entre une bande et l'autre camp, en cases : valeur d'adaptation de l'atelier. */
 const ECART = 8;
 
-/** À `ECART` cases au moins de tout l'autre camp (`enFace`) et au plus près de l'un des siens ; sinon plus près de case
- *  en case, puis plus loin. */
+/** Les alliés au plus près du départ des héros, à `ECART` cases au moins de tout l'autre camp ; sinon, comme les adversaires, à
+ *  `ECART` cases de tout l'autre camp (`enFace`) et au plus près de l'un des siens, puis plus près de case en case, puis plus loin.
+ *  Les alliés se cherchent à la gauche de l'écran et les adversaires à sa droite, chacun du côté où la page montre son camp. */
 export const faceALAutreCamp: Ancrage = (s, combat, camp) => {
   const vue = sceneEnJeu(sceneEditee(s), s.catalogue);
-  const face = enFace(s, combat, camp).map((p) => ({ p, tient: tientDebout(vue, p, new Set(), s.catalogue) }));
   const portee = Math.max(vue.dimensions.w, vue.dimensions.h);
+  const depart = startOf(sceneEditee(s));
+  if (camp === 'allie' && depart && (depart.z ?? 0) === s.z) {
+    const tient = tientDebout(vue, depart, new Set(), s.catalogue);
+    const autres = autreCamp(s, combat, camp);
+    const auDepart = premiereCaseEnAnneaux(depart, 0, portee, (x, y) => tient(x, y, s.z) && autres.every((p) => chebyshev({ x, y }, p) >= ECART));
+    if (auDepart) return auDepart;
+  }
+  const face = enFace(s, combat, camp).map((p) => ({ p, tient: tientDebout(vue, p, new Set(), s.catalogue) }));
   const ecarts = [...Array.from({ length: ECART }, (_, i) => ECART - i), ...Array.from({ length: Math.max(0, portee - ECART) }, (_, i) => ECART + 1 + i)];
   for (const ecart of ecarts) for (const { p, tient } of face) {
-    const trouvee = premiereCaseEnAnneaux(p, ecart, ecart, (x, y) => tient(x, y, s.z) && face.every((f) => chebyshev({ x, y }, f.p) >= ecart));
-    if (trouvee) return trouvee;
+    const deSonCote = (x: number, y: number): Case => (camp === 'allie' ? { x, y: 2 * p.y - y } : { x: 2 * p.x - x, y });
+    const trouvee = premiereCaseEnAnneaux(p, ecart, ecart, (x, y) => {
+      const c = deSonCote(x, y);
+      return tient(c.x, c.y, s.z) && face.every((f) => chebyshev(c, f.p) >= ecart);
+    });
+    if (trouvee) return deSonCote(trouvee.x, trouvee.y);
   }
   return undefined;
 };

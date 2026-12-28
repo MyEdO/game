@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { nomEtId, tableauMarkdown } from '../../scripts/docs/lib/tableauMarkdown.mjs';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import { entreeDe, paquetDuJeu, rangeeDeSite } from '../../src/noyau';
-import { METIERS, POSTES, RELAIS } from './colons';
+import { COLONNES, METIERS, POSTES, RELAIS } from './colons';
 import { COTE } from './cote';
 import { rencontreDuSite } from './maitre';
 import { JEU } from './partie';
@@ -17,14 +17,13 @@ export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', impor
 export function catalogue(): string {
   const cat = composerLeJeu(JEU.composition);
   const objet = (id: string): string => nomEtId(entreeDe('trappings', id, cat)?.label ?? id, id);
-  const colonnes = ['humain', 'norse', 'nain', 'halfling', 'haut-elfe', 'elfe-sylvain'] as const;
   const carrieres = tableauMarkdown(
     ['Poste', 'Carrière', 'Humain', 'Nordique', 'Nain', 'Halfling', 'Haut Elfe', 'Elfe Sylvain', 'Complément de départ'],
     POSTES.flatMap((poste) => RELAIS[poste].map(({ id, poids, complement }) => {
       const carriere = entreeDe('careers', id, cat);
       if (!carriere) throw new Error('Carrière absente du catalogue de Lustrie ' + id);
       return [
-        METIERS[poste], nomEtId(carriere.label, id), ...colonnes.map((origine) => String(poids[origine] ?? '–')),
+        METIERS[poste], nomEtId(carriere.label, id), ...COLONNES.map((origine) => String(poids[origine] ?? '–')),
         complement?.map(({ ref, n }) => (n && n > 1 ? n + ' × ' : '') + objet(ref.id)).join(', ') ?? '–',
       ];
     })),

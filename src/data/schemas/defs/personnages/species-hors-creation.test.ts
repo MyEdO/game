@@ -17,7 +17,7 @@ const fautes = (plus: object): string[] => {
   const r = parserSousCatalogue(schema, [{ ...ESPECE, ...plus }], catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => i.path.join('.')).sort();
 };
-const ANIMALE = { refChar: 'renard', mutationsDeLaRace: { id: 'humain' }, baseChar: bases({ des: 1, fixe: 5 }) };
+const ANIMALE = { refChar: { id: 'renard' }, mutationsDeLaRace: { id: 'humain' }, baseChar: bases({ des: 1, fixe: 5 }) };
 const NAISSANCE = { plus5: 2, plus3: 2, talents: 2 };
 
 describe('species.json — espèce hors de la création', () => {
@@ -27,17 +27,17 @@ describe('species.json — espèce hors de la création', () => {
 
   it('accepte les mêmes champs hors de la création, et une espèce offerte complète', () => {
     expect(fautes({ ...ANIMALE, naissance: NAISSANCE, horsDeLaCreation: true })).toEqual([]);
-    expect(fautes({ refChar: 'humain', refCareer: 'humain', baseChar: bases(20) })).toEqual([]);
+    expect(fautes({ refChar: { id: 'humain' }, refCareer: { id: 'humain' }, baseChar: bases(20) })).toEqual([]);
   });
 
   it('une espèce sans race nomme celle dont elle suit les mutations, une espèce à race jamais (ADE3 70 l.47)', () => {
     expect(fautes({ ...ANIMALE, naissance: NAISSANCE, horsDeLaCreation: true, mutationsDeLaRace: undefined })).toEqual(['0.mutationsDeLaRace']);
-    expect(fautes({ refChar: 'humain', refCareer: 'humain', baseChar: bases(20), mutationsDeLaRace: { id: 'nain' } })).toEqual(['0.mutationsDeLaRace']);
+    expect(fautes({ refChar: { id: 'humain' }, refCareer: { id: 'humain' }, baseChar: bases(20), mutationsDeLaRace: { id: 'nain' } })).toEqual(['0.mutationsDeLaRace']);
   });
 
   it('une espèce hors de la création, et elle seule, fixe ses quotas de naissance (ADE3 68 l.41 ; VDM 13 l.424)', () => {
     expect(fautes({ ...ANIMALE, horsDeLaCreation: true })).toEqual(['0.naissance']);
-    expect(fautes({ refChar: 'humain', refCareer: 'humain', baseChar: bases(20), naissance: NAISSANCE })).toEqual(['0.naissance']);
+    expect(fautes({ refChar: { id: 'humain' }, refCareer: { id: 'humain' }, baseChar: bases(20), naissance: NAISSANCE })).toEqual(['0.naissance']);
     expect(fautes({ ...ANIMALE, horsDeLaCreation: true, naissance: { plus5: 3, plus3: 3, talents: 'tous' } })).toEqual([]);
     expect(fautes({ ...ANIMALE, horsDeLaCreation: true, naissance: { ...NAISSANCE, talents: 'aucun' } })).toEqual(['0.naissance.talents']);
   });

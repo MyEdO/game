@@ -1,4 +1,5 @@
 import { placeAPrendre, stationsAPrendre } from '../stationABord';
+import { partsDuSort } from '../../engine/grimoire';
 import type { StationAPrendre } from '../stationABord';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { gestesDesEffets } from '../../engine/gesteOffert';
@@ -50,7 +51,8 @@ import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { isOutOfAction } from '../../engine/conditions';
 import { attaqueDeCle, selfManeuversOf } from '../../engine/creatureAttacks';
-import type { PoseDeZone } from '../monde/zones';
+import { portesMagiquesPour, type PoseDeZone } from '../monde/zones';
+import { placeDArrivee } from '../combatPlacement';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { effectiveWeapon } from '../../engine/weaponDamage';
 import { lancerDe, isSpellActive } from '../../engine/dispel';
@@ -107,11 +109,21 @@ import { activeCombatant, assiege, resolveSpell, refusDeLArmeSansCible, paireDeL
 import { empoignerParLeGeste, jouerLeGesteVoulu, jouerSousLePiloteIA, jouerLOffre, frappePiloteeEnAttente, offreDuGeste } from './tourPilote';
 import { poserLaFileDesGratuites, cibleDeLaGratuite, conduiteAuChoixDuJoueur } from './gratuites';
 import type { ManeuverDef } from './arme';
-import { casesDuMouvement, sortSansVoirSaCible, sautVersLaCase, resteAussiLoinDe, fearedSourcesTowards, cheminDuDeplacement } from './deplacement';
+import {
+  casesDuMouvement,
+  sortSansVoirSaCible,
+  sautVersLaCase,
+  resteAussiLoinDe,
+  fearedSourcesTowards,
+  cheminDuDeplacement,
+  estPrudent,
+  refusDuPrudent,
+} from './deplacement';
 import {
   contreLanceurDOffice,
   runesAPortee,
   refusDIncanter,
+  autrePart,
   refusDuSupport,
   sortAuSupport,
   jetNaturelDIncantation,
@@ -254,15 +266,17 @@ function zoneDuDesengagementAVenir(scene: Scene, battle: BattleState, enemy: Com
   return moveDeFuite ? { zonePosee: casesDuMouvement(scene, { ...battle, moveDeFuite }, enemy, cat) } : {};
 }
 
-/** Les adversaires que le dieu de `c`, que nul joueur ne tient, lui interdit, tant qu'une autre cible lui reste ; jamais celle
- *  que son tour lui impose (`cibleImposee`). LDB 40 l.25-31 ; LDB 21 l.33 */
+/** Les adversaires que le dieu de `c`, que nul joueur ne tient, lui interdit, tant qu'une autre cible lui reste, et ceux que
+ *  sa prudence refuse (`refusDuPrudent`) ; jamais celle que son tour lui impose (`cibleImposee`). LDB 40 l.25-31 ; LDB 21 l.33 ;
+ *  VDM 08 l.548 */
 export function ciblesInterdites(get: Get, c: Combatant): ReadonlySet<string> {
   const { battle, gameTime, catalogue: cat } = get();
   const campAdverse = campOf(c) === 'hostile' ? 'groupe' : 'hostile';
   const adversaires = (battle?.combatants ?? []).filter((x) => campOf(x) === campAdverse && !isOutOfAction(x, cat));
   const imposee = cibleImposee(get(), () => voileDuLieu(get(), c), c, cat);
-  const reprouvees = adversaires.filter((x) => x.id !== imposee?.id && enfreint(c, [agressionDe(x)], gameTime, cat));
-  return new Set(reprouvees.length < adversaires.length ? reprouvees.map((x) => x.id) : []);
+  const libres = adversaires.filter((x) => x.id !== imposee?.id);
+  const reprouvees = libres.filter((x) => enfreint(c, [agressionDe(x)], gameTime, cat));
+  return new Set([...(reprouvees.length < adversaires.length ? reprouvees : []), ...libres.filter((x) => refusDuPrudent(get, c, { cible: x }))].map((x) => x.id));
 }
 
 export const buildAiInput = (enemy: Combatant, get: Get): EntreeDeLIA => surFichesFigees([enemy, ...get().battle!.combatants], () => entreeDeLIA(enemy, get));
@@ -304,6 +318,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const tour = tourEnCoursDe(battle, enemy.id);
   const refuses = new Set(tour?.casesRefusees ?? []);
   const ciblesRefusees = new Set(tour?.ciblesRefusees ?? []);
+  const prudent = estPrudent(enemy);
   const perceived = (altitude?: number) => perceivedTiles(get(), enemy, altitude);
   // Aucune source ne vient du sort : la cible du Test n'apporte rien à la modulation de son porteur.
   const modulationMagique = (jet: { teste: TestDesigne } & Partial<Pick<JetDeTest, 'contexte' | 'domaine'>>, sources: readonly LigneDeSource[] = []) => modulationDuJet(get(), { porteur: enemy.id, ...jet, composeSonDR: true }, { ...cibleDuTest(0), sources });
@@ -333,6 +348,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   for (const { id, supportUid, prixDeLaLecture, pose } of lances) {
     const spell = resolveSpell(id, get().catalogue);
     if (!spell || spell.isRitual || (refusDeMagieDuTour(battle, spell) ?? refusDIncanter(get(), enemy, spell, supportUid) ?? refusDuSupport(get(), enemy, spell, supportUid))) continue; // `refusDuRituel`
+    if (partsDuSort(spell, get().catalogue).length && !autrePart(get(), enemy, spell, get().catalogue)) continue; // seule, sa part reste sans effet. VDM 15 l.407
     const data = supportUid === undefined ? spell : sortAuSupport(get(), enemy, spell, supportUid);
     const affects = filtreDeCiblesDuSort(data.target, undefined);
     const offensif = spellIsOffensive(data, get().catalogue);
@@ -352,12 +368,12 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       };
     };
     const landProb = chancesContre(enemy);
-    // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`) est routé 'self' AVANT toute logique de zone — la machinerie
+    // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`), hors de celui qui vise un navire, est routé 'self' AVANT toute logique de zone — la machinerie
     // `castArea` = zone de DÉGÂTS (centre sur un paquet d'ennemis) ne convient pas (un summon sans ennemi dans
     // la zone ne se résout pas, tour gâché). En 'self', le chemin `cast` normal déclenche le summon (`applyCast`)
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La zone d'un tel sort (Réanimation)
     // se centre alors sur le lanceur, d'où ses invoqués sortent (`applySummon`).
-    const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
+    const hasAllySummon = data.target?.kind !== 'navire' && spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
     const focalisee = !ready && supportUid === undefined && !refusDeFocalisation(enemy, data, get().catalogue) ? focalisationTestee(enemy, data, get().catalogue) : undefined;
     const naturel = focalisee ? jetNaturelDeFocalisation(get(), enemy, data, get().catalogue, false) : undefined;
     const rounds = focalisee && naturel
@@ -396,11 +412,13 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, enemy) : undefined; // LDB 10 l.767-773
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
-    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
+    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
+    portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui
-    // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27).
-    deplacementRetenu: (to) => refuses.has(tileKey(to.x, to.y, to.z ?? 0)) || resteAussiLoinDe(scene, enemy, to, imposee) || (battle.fearGate === 'failed' && fearedSourcesTowards(get, battle, enemy, to).length > 0),
+    // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27), ou que sa prudence refuse (VDM 08 l.548).
+    deplacementRetenu: (to) => refuses.has(tileKey(to.x, to.y, to.z ?? 0)) || resteAussiLoinDe(scene, enemy, to, imposee) || (battle.fearGate === 'failed' && fearedSourcesTowards(get, battle, enemy, to).length > 0)
+      || (prudent && !!refusDuPrudent(get, enemy, { chemin: cheminDuDeplacement(scene, battle, geom, geom.pos!, to, get().catalogue) ?? [] })),
     attaqueRetenue: (id) => ciblesRefusees.has(id),
     ...(interdites.size ? { cibleInterdite: (id) => interdites.has(id), defensiveOuverte: engages.some((c) => interdites.has(c.id)) && offres().some((o) => o.def.run === 'prendreLaDefensive' && o.gate.ok) } : {}),
     // Ce que la porte du joueur imposera au geste : l'attaque qu'elle refuse sur l'arme qu'elle teste pour l'offre que le

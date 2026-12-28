@@ -1,7 +1,7 @@
 import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
 // Mécanique de scan du garde-fou « tout champ d'un document édité a un chemin d'écriture d'auteur » (#841, #4234) :
-// pour chaque racine de `RACINES` (scène, carte du monde, narratif), l'éditeur Godot, méthode `editer` du pont
-// (`hotes/godot/pont/CONTRAT.md`, #3508 décision 8), est la seule interface d'auteur.
+// pour chaque racine de `RACINES` (scène, carte du monde, narratif), le verbe `editer` de l'éditeur de campagne
+// (`src/noyau/edition/session.ts`), que tout hôte appelle, est la seule interface d'auteur.
 //
 // Le défaut fermé : un champ du document qui n'est joignable QUE par le compilateur d'authoring
 // (`mapSpec.ts`), un script `.mjs` ou l'interface web (`src/ui/**`) — donc jamais par l'éditeur de l'auteur.
@@ -30,8 +30,8 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
 //     lecture à un contexte d'évaluation ne créditent rien : leur type porteur n'est pas celui du
 //     document de scène.
 //  3. CRÉDIT RATTACHÉ À UN APPELANT. Une primitive d'édition (`AUTHOR_PATH`) ne crédite que
-//     si sa fonction porteuse est ATTEINTE depuis la méthode `editer` du pont
-//     Godot (`ENTREE_GODOT`) par une chaîne d'appels résolue au TypeChecker
+//     si sa fonction porteuse est ATTEINTE depuis les zones de l'éditeur ou le verbe `editer`
+//     de la session d'édition (`ENTREES_DE_L_AUTEUR`) par une chaîne d'appels résolue au TypeChecker
 //     (`auteurReachableScopes`). L'EXISTENCE d'un écrivain ne prouve rien : une primitive
 //     complète, testée, ré-exportée par l'éditeur et jamais appelée EST le défaut de #841.
 //  4. CRÉDIT PAR ALLER-RETOUR. Une écriture qu'un aller-retour a JOUÉE en jouant `editer` (le geste `valeur` du
@@ -110,24 +110,26 @@ export { cheminsCreditesJoues };
 /** `rel` (relatif à la racine, séparateurs quelconques) est-il sous le dossier `dossier` ? */
 const sous = (dossier) => (rel) => norm(rel).startsWith(`${dossier}/`);
 
-/** Les zones des hôtes du noyau, dérivées de `COUCHES` (`porteeDeGarde`, qui lève si l'une quitte la table ou cesse de
- *  survivre à la bascule) : `hote`, le modèle de vue commun ; `godot`, l'affichage du pont Godot. */
-const [DOSSIER_HOTE, DOSSIER_GODOT] = porteeDeGarde(['hote', 'godot']);
+/** La zone du modèle de vue commun des hôtes, dérivée de `COUCHES` (`porteeDeGarde`, qui lève si elle quitte la table ou
+ *  cesse de survivre à la bascule). */
+const [DOSSIER_HOTE] = porteeDeGarde(['hote']);
 
-/** Le point d'entrée de l'éditeur Godot : la méthode `editer` du pont (`hotes/godot/pont/CONTRAT.md`, #3508). Il est la
- *  seule racine de la fermeture d'appels : le pont sert aussi la partie, que l'auteur n'édite pas. */
-const PONT = `${DOSSIER_GODOT}/pont`;
-const ENTREE_GODOT = { fichier: `${PONT}/pont.ts`, methode: 'editer' };
+/** Les points d'entrée de l'éditeur de campagne, que tout hôte appelle, les seules racines de la fermeture d'appels : les
+ *  zones qui offrent les gestes à l'auteur, le geste que son jeu porte, et le verbe qui le joue. */
+const ENTREES_DE_L_AUTEUR = [
+  { fichier: `${DOSSIER_HOTE}/editeur/vues.ts`, fonction: 'zonesDeLEditeur' },
+  { fichier: `${DOSSIER_HOTE}/editeur/gestes.ts`, fonction: 'gesteDuJeuDeLEdition' },
+  { fichier: `${dossierDe('noyau')}/edition/session.ts`, fonction: 'editer' },
+];
 
-/** Le chemin d'écriture de l'AUTEUR : le pont Godot et le modèle de vue commun des hôtes (`src/hote/`), les modules
+/** Le chemin d'écriture de l'AUTEUR : le modèle de vue commun des hôtes (`src/hote/`), les modules
  *  d'édition du noyau (`src/noyau/*Edit*.ts`, `src/noyau/sceneEdit/`), la session,
  *  le pointeur et l'historique de l'éditeur (`src/noyau/edition/`, #3508).
  *  Une écriture qui y vit ne crédite QUE si sa fonction porteuse est ATTEINTE par une
- *  chaîne d'appels partant d'`ENTREE_GODOT`. Une définition, fût-elle exportée, testée et ré-exportée par l'éditeur, ne
+ *  chaîne d'appels partant d'`ENTREES_DE_L_AUTEUR`. Une définition, fût-elle exportée, testée et ré-exportée par l'éditeur, ne
  *  crédite rien : `Scene.flags` ← `setSceneFlags`, exportée, testée et appelée par AUCUN geste d'édition, est
  *  précisément le défaut de #841 — le travail s'arrête à la porte de l'éditeur. */
 const AUTHOR_PATH = [
-  sous(PONT),
   sous(DOSSIER_HOTE),
   (rel) => path.posix.dirname(norm(rel)) === dossierDe('noyau') && /Edit[^/]*\.ts$/.test(rel),
   sous(`${dossierDe('noyau')}/sceneEdit`),
@@ -763,7 +765,7 @@ function writtenNames(checker, prop) {
  * champ dans le document : les mappings (`Partial<WallSeg>`, `Pick`, accès indexé) sont donc suivis,
  * les homonymes d'autres types écartés.
  * `creditable(node)` filtre les sites d'écriture retenus — c'est par lui que passe l'exigence
- * d'ATTEIGNABILITÉ depuis `ENTREE_GODOT` pour les fichiers d'`AUTHOR_PATH`.
+ * d'ATTEIGNABILITÉ depuis `ENTREES_DE_L_AUTEUR` pour les fichiers d'`AUTHOR_PATH`.
  * @returns {Set<string>} ids de champ (`Porteur.champ`)
  */
 function fieldsWrittenIn(checker, sourceFile, cles, fieldNames, creditable = () => true) {
@@ -1024,8 +1026,8 @@ function calleeDeclarations(checker, call) {
 }
 
 /**
- * Portées d'exécution ATTEIGNABLES par l'auteur, par fermeture transitive des appels depuis une racine : l'éditeur
- * Godot (`ENTREE_GODOT`, la seule méthode `editer` du pont). Le crédit d'un fichier d'`AUTHOR_PATH` en dépend : une
+ * Portées d'exécution ATTEIGNABLES par l'auteur, par fermeture transitive des appels depuis les zones de
+ * l'éditeur et le verbe `editer` de la session d'édition (`ENTREES_DE_L_AUTEUR`). Le crédit d'un fichier d'`AUTHOR_PATH` en dépend : une
  * primitive que personne n'appelle n'est pas un chemin d'édition, c'est une définition.
  *
  * CE QUE CETTE FERMETURE NE VOIT PAS — donc autant de sources d'orphelins RAPPORTÉS à tort :
@@ -1035,8 +1037,8 @@ function calleeDeclarations(checker, call) {
  *   - une écriture au CORPS DE MODULE d'un fichier d'`AUTHOR_PATH` (table de constantes, corps neuf par défaut) : elle
  *     ne crédite jamais, un défaut posé n'est pas un geste d'auteur ;
  *   - à l'inverse elle SUR-crédite : un callback jamais rappelé compte pour sa porteuse. La frontière mesurée est
- *     celle de la méthode `editer` : tout ce qu'elle appelle, l'essai de la scène compris.
- * Un pont présent au programme sans sa méthode `editer` lève : la racine Godot ne se perd pas en silence.
+ *     celle de ces entrées : tout ce qu'elles appellent.
+ * Un module d'entrée présent au programme sans sa fonction lève : la racine ne se perd pas en silence.
  * @returns {Set<import('typescript/ast').Node>}
  */
 function auteurReachableScopes(checker, program, root) {
@@ -1048,15 +1050,16 @@ function auteurReachableScopes(checker, program, root) {
       queue.push(n);
     }
   };
-  const pont = fichierSource(program, root, ENTREE_GODOT.fichier);
-  if (pont) {
+  for (const { fichier, fonction } of ENTREES_DE_L_AUTEUR) {
+    const module = fichierSource(program, root, fichier);
+    if (!module) continue;
     const entrees = [];
     const chercher = (n) => {
-      if (ts.isMethodDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === ENTREE_GODOT.methode) entrees.push(n);
+      if (ts.isFunctionDeclaration(n) && n.name?.text === fonction) entrees.push(n);
       n.forEachChild(chercher);
     };
-    chercher(pont);
-    if (entrees.length !== 1) throw new Error(`${ENTREE_GODOT.fichier} : ${entrees.length} méthode(s) \`${ENTREE_GODOT.methode}\`, l’entrée de l’éditeur Godot en attend une`);
+    chercher(module);
+    if (entrees.length !== 1) throw new Error(`${fichier} : ${entrees.length} fonction(s) \`${fonction}\`, l’entrée de l’auteur en attend une`);
     seed(entrees[0]);
   }
 
@@ -1161,7 +1164,7 @@ export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [
       for (const id of fieldsWrittenIn(checker, sf, cles, fieldNames, juge)) if (restants.has(id)) rows.get(id)[colonne].push(norm(rel));
     }
   };
-  // Une écriture d'auteur ne crédite que si l'une de ses portées d'exécution est atteinte depuis `ENTREE_GODOT` : le
+  // Une écriture d'auteur ne crédite que si l'une de ses portées d'exécution est atteinte depuis `ENTREES_DE_L_AUTEUR` : le
   // crédit exige un APPELANT, jamais la seule existence d'une définition.
   chercher('authors', isAuthorPath, () => {
     const reachable = auteurReachableScopes(checker, program, root);

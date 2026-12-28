@@ -60,7 +60,7 @@ def pose(pente, rang, longueur):
 
 def pose_de_l_hote(piece, long, metres_par_case):
     """La pose de la pièce de toit posée `piece` (`PieceDeToitPosee`, `src/noyau/monde/piecesDeToit.ts`) d'un modèle long
-    de `long` mètres, comme l'hôte la pose (`MiseEnPage.echelle_de_faitiere`, `VolumeDeScene.transform_d_instance`),
+    de `long` mètres, comme l'hôte la pose,
     dans le repère de Blender, en mètres, la case (x, y) du noyau en (x, -y) : étirée en longueur à son tronçon en
     plan et en hauteur à l'écart des pentes de ses pans, tournée sur son sens, cisaillée de son gradient, à son milieu
     et à sa cote."""

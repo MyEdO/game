@@ -147,7 +147,6 @@ export const coiffureEtPiecesSchema = affinerAvecCatalogues(nommerChamps(
   champsDeComposition.pick({ coiffure: true, pieces: true, variantesPieces: true }),
   { coiffure: metaDesChampsDuPreset.coiffure, pieces: metaDesChampsDuPreset.pieces, variantesPieces: metaDesChampsDuPreset.variantesPieces },
 ), affiner);
-export const surchargesDEmblemesSchema = z.record(z.string(), emblemeSchema.nullable());
 
 const doc = document(
   'presets-de-personnage',

@@ -115,7 +115,7 @@ import { idDansLaSequence, jouerLaSequence, monoStep, openChoice, openSequence, 
 import type { BuiltCascadeStep } from './stepBrand';
 import { maxBy } from '../engine/pick';
 import { garanti } from '../lib/garanti';
-import { designeGaranti } from './ligneDeJet';
+import { designeGaranti, rollLine } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
@@ -1146,7 +1146,7 @@ function etapesDeDefense(
     const reaction = isOutOfAction(actor, cat) ? null : reactionDe(actor, defense, cat);
     return reaction ? monoStep({
       id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', actor, enDefense: true, label, rollLabel: maneuverDefenseLabel(actor, defense, cat),
-      teste: reaction.teste, difficulty: 'intermediaire', montee: { base: reaction.valeur, target: reaction.valeur },
+      teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true }, cat),
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test, attackerLabel: label },

@@ -71,7 +71,7 @@ const longueur = (valeur: string): string | null => {
  *  `class`, sans espace de noms préfixé) ou qui sort de son `repere`, `null` sinon. Un repère de `REPERES` ou un cadre calculé
  *  (`CadreDeRepere`, `cadreDeLaCoque`) est un `viewBox` exact ; celui d'un
  *  emblème, un `viewBox` carré à taille intrinsèque carrée : `width` et `height`, chacun remplacé à défaut par le côté du
- *  `viewBox`, la taille que l'hôte Godot rastérise (`hotes/godot/pont/CONTRAT.md`, « Atelier 3D »). */
+ *  `viewBox`, la taille à laquelle il se rastérise. */
 export function refusDeSvg(svg: string, repere: Repere | CadreDeRepere): string | null {
   const corps = svg.replace(PROLOGUE_SVG, '').trimEnd();
   const ouverture = /^<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(corps);

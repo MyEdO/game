@@ -291,6 +291,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   cibleHorsDesBetes: [{ sort: { id: 'drain' } }],
   sansLigneDeVue: [{ sort: { id: 'drain' } }],
   domaineNonPratique: [{ qui: HILDA, domaine: { id: 'feu' } }],
+  sortDeDeuxLanceurs: [{ sort: { id: 'drain' } }],
   sansObjetVise: [{ sort: { id: 'drain' } }],
   sansPorteVisee: [{ sort: { id: 'drain' } }],
   sortOublie: [{ qui: HILDA, sort: { id: 'drain' } }],

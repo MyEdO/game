@@ -1,7 +1,5 @@
 /**
- * Les arêtes de la scène posées par les pièces des kits `arete--<famille>` : jumeau de la pose de l'hôte Godot
- * (`VolumeDeScene._groupe`, `noeud_de_la_piece`, `piece_peinte` ; `MiseEnPage.centre_d_arete`, `lacet_d_arete`,
- * `echelle_d_arete_servie`, `echelle_de_motif_etire`), en mètres.
+ * Les arêtes de la scène posées par les pièces des kits `arete--<famille>`, en mètres.
  */
 import { BufferAttribute, type BufferGeometry, Vector3 } from 'three';
 import type { AreteDessinee } from '../../src/noyau/index';

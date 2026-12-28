@@ -21,13 +21,13 @@ export const outilAccorde = (fiche, outil) => (fiche.tools === null || fiche.too
 /**
  * La fiche d'un type, lue à son frontmatter (`readFrontmatter`). PURE.
  * `tools` vaut `null` quand le champ est absent : le type hérite alors de TOUS les outils ; `model` et
- * `effort` valent `null` sans leur champ.
+ * `effort` valent `null` sans leur champ, et `metier` de même (`scripts/agents/consignesDeMetier.mjs`).
  * @param {string} texte @param {string} [fichier]
- * @returns {{ name: string, tools: string[] | null, disallowedTools: string[], model: string | null, effort: string | null }}
+ * @returns {{ name: string, tools: string[] | null, disallowedTools: string[], model: string | null, effort: string | null, metier: string | null }}
  */
 export function ficheDAgent(texte, fichier) {
   const { attributes } = readFrontmatter(texte, fichier)
-  return { name: attributes.get('name') ?? '', tools: liste(attributes.get('tools')), disallowedTools: liste(attributes.get('disallowedTools')) ?? [], model: attributes.get('model') ?? null, effort: attributes.get('effort') ?? null }
+  return { name: attributes.get('name') ?? '', tools: liste(attributes.get('tools')), disallowedTools: liste(attributes.get('disallowedTools')) ?? [], model: attributes.get('model') ?? null, effort: attributes.get('effort') ?? null, metier: attributes.get('metier') ?? null }
 }
 
 /** Les fiches de `<racine>/.claude/agents/*.md`, par `name:`. @param {string} racine @returns {Map<string, ReturnType<typeof ficheDAgent>>} */

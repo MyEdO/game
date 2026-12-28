@@ -53,13 +53,13 @@ const GROUPE_TIRE = idDeFixture('groupe', 'groupe-tire-du-livre-de-test');
 const REGLE = 'regle-du-livre-de-test';
 
 /** Les champs d'une espèce que les jeux de races ne lisent pas. */
-const PROFIL_D_ESPECE = { refCareer: 'humain' as const, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: tableTotale(CHAR_KEYS, () => 0), skills: [], talents: [], grantGroups: [], source: SOURCE };
+const PROFIL_D_ESPECE = { refCareer: { id: 'humain' as const }, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: tableTotale(CHAR_KEYS, () => 0), skills: [], talents: [], grantGroups: [], source: SOURCE };
 /** Les races des deux espèces. */
 const RACES = ['humain', 'gnome'].map((race) => documentDeRaceDeTest(race, SOURCE));
 /** Une espèce ouverte (humaine) et une espèce gnome gardée par la règle du livre de test. */
 const ESPECES: LivreDeTest['species.json'] = [
-  { ...PROFIL_D_ESPECE, id: ESPECE_OUVERTE, type: 'species', label: 'Humains du livre de test', refChar: 'humain' },
-  { ...PROFIL_D_ESPECE, id: ESPECE, type: 'species', label: 'Gnomes du livre de test', refChar: 'gnome', gatedByRule: { id: idDeFixture('regleOptionnelle', REGLE) } },
+  { ...PROFIL_D_ESPECE, id: ESPECE_OUVERTE, type: 'species', label: 'Humains du livre de test', refChar: { id: 'humain' } },
+  { ...PROFIL_D_ESPECE, id: ESPECE, type: 'species', label: 'Gnomes du livre de test', refChar: { id: 'gnome' }, gatedByRule: { id: idDeFixture('regleOptionnelle', REGLE) } },
 ];
 /** Les Tableaux des Races aléatoires des deux jeux de races atteignables : sans la règle, et avec. */
 const TABLEAUX_DES_RACES = [

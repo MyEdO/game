@@ -26,8 +26,6 @@ interface Pose {
   premier: Element | null;
   squelette: string;
   zones: Map<string, Zone>;
-  /** Par cadre montré, où l'écran étroit défilait et sur quoi. */
-  hauts: Map<string, { cle: string | undefined; haut: number }>;
 }
 const poses = new WeakMap<HTMLElement, Pose>();
 
@@ -156,7 +154,7 @@ function parRepere<E extends HTMLElement>(racine: ParentNode, selecteur: string)
 
 /** L'état où chaque `details` a été dessiné : s'il en diffère, l'utilisateur l'a changé. */
 const dessines = new WeakMap<HTMLDetailsElement, boolean>();
-const DEFILES = '.ecran-plein, .fond, .defile, .dialogue > .corps, .gs-corps[data-cle], .gs-lecture, .gs-page, .gs-rayons';
+const DEFILES = '.ecran-plein, .fond, .defile, .dialogue > .corps, .gs-corps[data-cle], .gs-lecture, .gs-page, .gs-rayons, .gs-ecran, .gs-galerie, .gs-toutes';
 
 // ───────── le remplacement
 
@@ -290,7 +288,7 @@ export function decorPose(racine: ParentNode): (() => string) | undefined {
 }
 
 /** L'écran `ecran` en son squelette et ses zones. */
-function lire(ecran: string): { squelette: string; zones: Map<string, Zone>; montre: string | undefined } {
+function lire(ecran: string): { squelette: string; zones: Map<string, Zone> } {
   const modele = document.createElement('template');
   modele.innerHTML = ecran;
   const zones = new Map<string, Zone>();
@@ -299,10 +297,7 @@ function lire(ecran: string): { squelette: string; zones: Map<string, Zone>; mon
     el.replaceChildren();
     el.removeAttribute('data-cle');
   }
-  const porteur = modele.content.querySelector<HTMLElement>('[data-montre]');
-  const montre = porteur?.dataset.montre;
-  porteur?.removeAttribute('data-montre');
-  return { squelette: modele.innerHTML, zones, montre };
+  return { squelette: modele.innerHTML, zones };
 }
 
 const zoneDe = (racine: ParentNode, nom: string) => racine.querySelector<HTMLElement>(`[data-zone-posee="${nom}"]`)!;
@@ -326,15 +321,10 @@ function poserEntier(racine: HTMLElement, ecran: string, { forcer = [], repartir
 }
 
 function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly string[] | true, { repartir, apres }: Pick<OptionsDePose, 'repartir' | 'apres'>): void {
-  const { squelette, zones, montre } = lire(ecran);
+  const { squelette, zones } = lire(ecran);
   const avant = poses.get(racine);
   racine.dataset.ecranPose = '';
   const posee = avant && avant.premier === racine.firstElementChild ? avant : undefined;
-  const hauts = posee?.hauts ?? new Map<string, { cle: string | undefined; haut: number }>();
-  const montreAvant = racine.querySelector<HTMLElement>('[data-montre]')?.dataset.montre;
-  const tenaitLeFocus = racine.contains(document.activeElement);
-  if (posee && montreAvant !== undefined) hauts.set(montreAvant, { cle: posee.zones.get(montreAvant)?.cle, haut: racine.querySelector('.ecran-plein')!.scrollTop });
-
   if (posee?.squelette === squelette && zones.size) {
     // Un autre écran de la page a pu poser son échelle entre-temps.
     ajusterLaScene(HAUTEUR);
@@ -346,7 +336,6 @@ function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly str
       if (cle !== undefined) el.dataset.cle = cle;
       remplacer(el, html, memes, apres);
     }
-    if (montre !== undefined) racine.querySelector<HTMLElement>('[data-montre]')!.dataset.montre = montre;
   } else if (posee?.squelette !== squelette || forcees === true) {
     const identiteAvant = identite(racine);
     const neuve = fragment(ecran);
@@ -355,19 +344,7 @@ function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly str
       apres?.(r);
     });
   }
-  poses.set(racine, { premier: racine.firstElementChild, squelette, zones, hauts });
-
-  if (montre === undefined) return;
-  // Sur l'écran étroit, c'est lui qui défile : il revient où l'on lisait ce cadre, à son haut s'il montre autre chose.
-  const lu = hauts.get(montre);
-  racine.querySelector('.ecran-plein')!.scrollTop = lu && lu.cle === zones.get(montre)?.cle ? lu.haut : 0;
-  const actif = document.activeElement;
-  // Une zone vidée ou cachée ne tient pas le focus : il va à ce que l'écran montre.
-  if (tenaitLeFocus && (!racine.contains(actif) || actif?.checkVisibility?.() === false)) {
-    const el = zoneDe(racine, montre);
-    el.tabIndex = -1;
-    el.focus({ preventScroll: true });
-  }
+  poses.set(racine, { premier: racine.firstElementChild, squelette, zones });
 }
 
 // ───────── les couches d'une page

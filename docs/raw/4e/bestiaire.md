@@ -456,6 +456,8 @@ Arbitrages utilisateur du 2026-11-08 sur les ajouts de Talent et les montures (#
 
 Jeu sans MJ (règle 7) : l'auteur du PNJ choisit dans l'éditeur ses Talents, ses Compétences « Au choix » et ses dotations au choix. Ce qu'il laisse libre est tiré d'une graine stable, l'id du PNJ.
 
+Ce qui est tiré s'accorde à ce que le PNJ tient déjà (#7945, lecture d'ingénierie, révisable) : la spécialisation d'un Talent lié à une Compétence (Maître artisan, `LDB 10 l.745` ; Travailleur qualifié, `LDB 11 l.126-132`) est celle d'une Compétence désignée par sa carrière, son auteur ou un autre de ses Talents, et une Compétence « Au choix » suit de même ses Talents. Sans rien à suivre, elle reste au sort.
+
 **Sorts d'un PNJ lanceur de sorts** (#3715). Un PNJ, du Bestiaire comme de carrière, dont le profil n'imprime aucun sort reçoit d'office ce que ses Talents de lanceur chiffrent :
 
 > « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.715` (Magie mineure)

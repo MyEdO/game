@@ -37,8 +37,7 @@ LOT = 20000
 """Le nombre de triplets essayés ensemble par `enveloppe`."""
 NOEUD_EMISSIF = "emet"
 """Le nœud du GLB d'un décor qui porte ce qui luit, présent si et seulement si sa recette a une primitive `emet`
-(`test_decor.py`), que l'hôte allume sur une pose qui éclaire (`NOEUD_EMISSIF`,
-`hotes/godot/projet/scripts/montage_des_modeles.gd`)."""
+(`test_decor.py`), que l'hôte allume sur une pose qui éclaire ."""
 
 
 def fiche(id_):

@@ -26,14 +26,14 @@ const base = catalogueDuBanc();
 const bibliotheque = bibliothequeDe(base);
 const documents = (fichier: string) => bibliotheque[fichier] as readonly Entree[];
 const race = documentDeRaceDeTest(RACE, SOURCE);
-const natureDe = (r: string) => ({ ...documents('mutation-nature.json')[0], id: `mutation-nature-${r}`, race: r });
+const natureDe = (r: string) => ({ ...documents('mutation-nature.json')[0], id: `mutation-nature-${r}`, race: { id: r } });
 const livre: Livre = {
   'races.json': [
     { ...race, nomDEmprunt: { id: PRETEUSE }, yeux: { ...race.yeux, tirages: 2 } },
     { ...documentDeRaceDeTest(PRETEUSE, SOURCE), maleFirstNames: ['Emprunt-m'], femaleFirstNames: ['Emprunt-f'], lastNames: ['Emprunte'] },
   ],
   'mutation-nature.json': [natureDe(RACE), natureDe(PRETEUSE)],
-  'species.json': [{ ...documents('species.json')[0], id: ESPECE, refChar: RACE }],
+  'species.json': [{ ...documents('species.json')[0], id: ESPECE, refChar: { id: RACE } }],
   'especesCrb.json': [{ ...documents('especesCrb.json')[0], id: ESPECE }],
   'especes-aleatoires.json': documents('especes-aleatoires.json').map((d) => ({
     ...d,

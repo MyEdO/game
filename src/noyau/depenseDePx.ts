@@ -177,7 +177,7 @@ function especeFermee(hero: Combatant, careerId: string, cat: Catalogue): boolea
 /** Le Niveau `niveau` est-il réservé (`races`) à d'autres peuples que celui de `hero` ? #7492 */
 export function niveauFerme(hero: Combatant, niveau: NiveauDeCarriere, cat: Catalogue = catalogueDuProcessus()): boolean {
   const espece = entreeDe('species', hero.species, cat);
-  return niveau.races !== undefined && !(espece && niveau.races.some((race) => race === espece.refChar));
+  return niveau.races !== undefined && !(espece && niveau.races.some((race) => race === espece.refChar.id));
 }
 
 /** La Carrière `careerId` est-elle de la Classe de celle de `hero`, ou en compte-t-elle pour lui (`carriereDeSaClasse`) ?

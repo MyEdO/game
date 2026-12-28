@@ -9,9 +9,9 @@ visible à son bout avant, une sangle de cuir qui monte de son dos vers la ceint
 médaillon doré du plat sont un décor peint : omis (contrat, SIMPLIFIER). Échelle relevée : de la tête aux plantes,
 environ 800 px pour la hauteur de la base (1,82 m), soit environ 440 px/m.
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/pont/CONTRAT.md`, `bases`) : rangée,
+Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/asset/evaluateur/ranger.ts`) : rangée,
 +Y descend le long du corps, +Z sort sur la normale de l'emplacement, l'origine est sur l'emplacement ; la face arrière se
-pose sur ce qui est porté dessous (`MontageDeComposition._appuyer`). À `ceinture_g`, le +X de ce repère est l'avant du
+pose sur ce qui est porté dessous (`hotes/godot/asset/evaluateur/ranger.ts`). À `ceinture_g`, le +X de ce repère est l'avant du
 personnage. Le livre pend sous l'origine (y > 0), son plat arrière sur z = 0, le dos vers l'arrière (-X), la tranche
 avant vers +X. Mètres.
 """

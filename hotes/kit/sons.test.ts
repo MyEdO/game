@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { DOSSIER_DES_SONS, lecteurDeSons, type Son } from './sons';
+import { DOSSIER_DES_SONS, lecteurDeMusique, lecteurDeSons, type Son } from './sons';
 import { audioEnregistre } from './audioEnregistre.testkit';
 
 const pas: Son = { id: 'pas', fichiers: ['pas-1.ogg', 'pas-2.ogg', 'pas-3.ogg'], volume: 0.6, canal: 'effets' };
@@ -52,6 +52,15 @@ describe('le lecteur de sons du kit (#5792)', () => {
     expect(audio.lus.map((a) => a.joue)).toEqual([false, true]);
     lecteur.couper();
     expect(audio.lus.map((a) => a.joue)).toEqual([false, false]);
+  });
+
+  it('la musique de fond boucle la piste qui vient à son tour, tant que sa sélection ne change pas, et se tait à `null`', () => {
+    const audio = enregistrer();
+    const piste = (id: string): Son => ({ id, fichiers: [`${id}.mp3`], volume: 1, canal: 'musique' });
+    const ville = { cle: 'ctx:ville-3825', pistes: [piste('a-3825'), piste('b-3825')] }, combat = { cle: 'def:c-3825', pistes: [piste('c-3825')] };
+    const { jouer } = lecteurDeMusique(() => 1);
+    for (const m of [ville, { ...ville }, combat, ville, null]) jouer(m);
+    expect(audio.lus.map((a) => [a.src, a.loop, a.joue])).toEqual(['a', 'c', 'b'].map((f) => [`${DOSSIER_DES_SONS}${f}-3825.mp3`, true, false]));
   });
 
   it('se tait sans erreur sans audio : aucun `Audio`, aucun Ogg Vorbis lisible (jsdom), lecture refusée par le navigateur', async () => {

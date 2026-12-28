@@ -105,7 +105,7 @@ export interface EntreeDEvaluation {
   readonly clipsAuSol?: readonly string[];
   /** Par clip de la base, le nombre d'écarts `membre-dans-un-vetement` que la tenue admet (`gardeMembreDansUnVetement`). */
   readonly plafondsDesMembres?: Readonly<Record<string, number>>;
-  /** Les poses des rigides que le jeu range, au repos puis à chaque instant échantillonné (`rangement.ts`) ; sans lui,
+  /** Les poses des rigides que la tenue range, au repos puis à chaque instant échantillonné (`rangement.ts`) ; sans lui,
    *  tout rigide reste pendu à l'os de sa prise. */
   readonly ranger?: Rangeur;
   /** Les rangs, dans `elements`, des éléments de la portée (#4814) : les gardes ne mesurent que ce qui nomme un mesh de
@@ -303,7 +303,7 @@ export async function evaluer(entree: EntreeDEvaluation): Promise<FicheDeMesures
 
   const instantsRanges = entree.ranger ? [{ clip: '', t: 0 }, ...clips.flatMap((c) => instants(c, pas).map((t) => ({ clip: c.name, t })))] : [];
   const rangDeLInstant = new Map(instantsRanges.map((i, rang) => [`${i.clip}\u0000${i.t}`, rang]));
-  const rangement = entree.ranger ? rangerLesRigides(base, elements, await entree.ranger(instantsRanges.map((i) => ({ ...(pose ? { gabarit: pose } : {}), morphes: poids, ...i })))) : null;
+  const rangement = entree.ranger ? rangerLesRigides(base, elements, await entree.ranger({ ...(pose ? { gabarit: pose } : {}), morphes: poids }, instantsRanges)) : null;
   rangement?.poser(0);
   const repos = poseDeRepos(base.scene, meshes);
   const suiviDesChaines = suivreLesChaines(base.scene, chaines, repos);

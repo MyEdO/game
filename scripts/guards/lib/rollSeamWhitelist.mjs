@@ -27,7 +27,7 @@
 export const ROLL_SEAM_CORE = new Set([
   'src/noyau/rollSeam.ts',
   'src/noyau/testSansFenetre.ts',
-  'src/noyau/rollFlowFactory.ts',
+  'src/noyau/fluxDeJet/depenses.ts',
   'src/noyau/cascade.ts',
   'src/noyau/etalLotFlow.ts',
   'src/noyau/rollFlowSpecs.ts',

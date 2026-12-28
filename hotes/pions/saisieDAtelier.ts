@@ -16,9 +16,9 @@ const VERROU = dessinDeLIcone('interface/verrou');
 export const choix = (libelle: string, attrs: string, branche: Branche, la: string | undefined, attente?: string): string =>
   listeAChoisir(branche, la ?? '', attrs, { libelle, coche: COCHE, ...(attente ? { attente } : {}) });
 export const coche = (libelle: string, attrs: string, oui: boolean): string => caseACocher(esc(libelle), attrs, { cochee: oui, coche: COCHE });
-/** Un bloc de la saisie sous sa rubrique, un filet entre deux blocs. */
+/** Un bloc de la saisie sous sa rubrique, vide quand son onglet la dit déjà ; un filet entre deux blocs. */
 export const bloc = (titre: string, corps: readonly string[], classe = '', attrs = ''): string =>
-  `<section class="bloc${classe ? ` ${classe}` : ''}"${attrs}>${filet()}${rubrique({ texte: esc(titre) })}${corps.join('')}</section>`;
+  `<section class="bloc${classe ? ` ${classe}` : ''}"${attrs}>${filet()}${titre && rubrique({ texte: esc(titre) })}${corps.join('')}</section>`;
 export const fautesDeSaisie = (messages: readonly string[]) => `<ul class="fautes">${messages.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
 
 interface Verrou { cle: string; titre: string; fige: boolean }
@@ -80,7 +80,7 @@ interface IdentiteDeCreation {
   description: string; notes: string;
 }
 export function identiteDeCreation(i: IdentiteDeCreation): string {
-  return bloc('Identité', [
+  return bloc('', [
     `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: i.nom, attente: i.nomParDefaut })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}${cadenasDe(i.nomFige)}</div>`,
     `<div class="genre">${rubrique({ texte: 'Genre' })}${segments([['M', 'Homme'], ['F', 'Femme']], i.genre, 'data-a="sexe"')}${cadenasDe(i.genreFige)}</div>`,
     i.peuple,
@@ -102,18 +102,6 @@ export function entreesDuStatbloc({ sorte, titre, entrees, offerts }: {
   const lignes = entrees.map((x, rang) => `<div class="entree-du-statbloc" data-sorte="${esc(sorte)}" data-rang="${rang}"><span>${esc(x.nom)}</span>${x.champs.map(({ cle, libelle, nature, valeur }) =>
     champ(esc(libelle), `data-a="champDuStatbloc" data-champ="${esc(cle)}"${nature === 'nombre' && valeur !== undefined && typeof valeur !== 'number' ? ' disabled' : ''}`,
       { valeur: typeof valeur === 'number' || typeof valeur === 'string' ? String(valeur) : '', nature })).join('')}${plaque('Retirer', 'data-a="retirerDuStatbloc"', { taille: 'petite' })}</div>`).join('');
-  return bloc(titre, [lignes, choix('', `data-a="ajouterAuStatbloc" data-sorte="${esc(sorte)}" data-codex="${esc(sorte)}"`, offerts, '', `Ajouter : ${titre.toLowerCase()}`)],
+  return bloc(titre, [lignes, choix('', `data-a="ajouterAuStatbloc" data-sorte="${esc(sorte)}" data-codex="${esc(sorte)}"`, offerts, '', `Ajouter à « ${titre} »`)],
     'statbloc', ` data-sorte="${esc(sorte)}"`);
-}
-
-/** Ce que la fiche imprime, replié sous elle : l'apparence, les notes, la bourse, les descriptions et leur longueur. */
-export function optionsDeLaFiche(o: {
-  ouvertes: boolean; apparence: boolean; notes: boolean; bourse: boolean;
-  sortes: (readonly [string, string, boolean])[]; longueurs: readonly (readonly [string, string])[]; longueur: string;
-}): string {
-  return `<details class="options-de-la-fiche"${o.ouvertes ? ' open' : ''}><summary>${rubrique({ texte: 'Ce que la fiche imprime' })}</summary><div class="barre">${
-    coche('Apparence', 'data-a="apparenceDansLEncadre"', o.apparence)}${coche('Notes du MJ', 'data-a="notesDansLEncadre"', o.notes)}${coche('Bourse', 'data-a="bourseDansLEncadre"', o.bourse)
-    }</div>${rubrique({ texte: 'Descriptions' })}<div class="barre">${
-    o.sortes.map(([k, n, oui]) => coche(n, `data-a="descriptionDe" data-k="${esc(k)}"`, oui)).join('')}${
-    segments(o.longueurs.map(([k, n]) => [k, esc(n)] as const), o.longueur, 'data-a="longueur"')}</div></details>`;
 }

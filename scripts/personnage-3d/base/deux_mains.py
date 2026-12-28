@@ -51,8 +51,7 @@ SECONDES = {'lourde2m': (-0.35, 0.0), 'hampe': (0.5, -90.0)}
 """Par maniement, la seconde prise de ses clips dérivés dans le repère de la prise `main` : sa cote en mètres sur le +Y,
 et son tour en degrés autour de ce +Y. Sur une arme lourde, la main gauche sous la droite, vers le talon, les jointures du
 même côté ; sur une hampe, la main droite au talon et la gauche devant, vers le fer, du côté du pied avancé, la paume
-tournée sous la hampe. La seconde prise propre à chaque arme se rejoint à l'exécution (`SecondePrise`,
-`hotes/godot/projet/scripts/seconde_prise.gd`) ; son tour est celui de son maniement (`liaison.secondePrise.rotation`)."""
+tournée sous la hampe. La seconde prise propre à chaque arme se rejoint à l'exécution (`liaison.secondePrise`) ; son tour est celui de son maniement (`liaison.secondePrise.rotation`)."""
 
 CLAVICULES = ('clavicle_r', 'clavicle_l')
 """Les clavicules, au repos dans un clip dérivé : la pose du bras source est remplacée, celle de sa clavicule avec. Les

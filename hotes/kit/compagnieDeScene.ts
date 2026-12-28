@@ -61,10 +61,10 @@ const SUR_UN_RANG = 8;
 const FAMILLES = [['marche', 'Aider le groupe'], ['vivres', 'Trouver à manger'], ['exercice', 'S’entraîner']] as const;
 
 /** Ce qui se lit sous le nom d'un membre : blessé, le rang qu'il tient, sinon son métier. */
-const sousLeNom = ({ rang, vie, qui }: Pick<MarcheurEnScene, 'rang' | 'vie' | 'qui'>): string | null => (!rang ? qui : vie[0] < vie[1] ? MOTS.blesse : MOTS[rang]);
-/** Un membre du groupe en pied, son nom, ce qu'il est, ses PX à dépenser, ses Blessures et ses États. */
-export const compagnonDebout = ({ id, nom, qui, vie, etats, rang, px = 0 }: Pick<MarcheurEnScene, 'id' | 'nom' | 'qui' | 'vie' | 'etats' | 'rang'> & Partial<Pick<MarcheurEnScene, 'px'>>, d: DessinsDeLHote): string =>
-  `${piedDeScene(id, rang, d)}<b>${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vieDeScene(vie)}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
+const sousLeNom = ({ rang, vie, qui }: Pick<MarcheurEnScene, 'rang' | 'qui'> & { vie: MarcheurEnScene['vie'] | null }): string | null => (!rang ? qui : vie && vie[0] < vie[1] ? MOTS.blesse : MOTS[rang]);
+/** Un membre du groupe en pied, son nom, ce qu'il est, ses PX à dépenser, ses Blessures (`null` hors d'une partie) et ses États. */
+export const compagnonDebout = ({ id, nom, qui, vie, etats, rang, px = 0 }: Pick<MarcheurEnScene, 'id' | 'nom' | 'qui' | 'etats' | 'rang'> & Partial<Pick<MarcheurEnScene, 'px'>> & { vie: MarcheurEnScene['vie'] | null }, d: DessinsDeLHote): string =>
+  `${piedDeScene(id, rang, d)}<b>${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vie ? vieDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
 
 const membre = (m: MarcheurEnScene, choisi: boolean, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-compagnon" data-membre-en-scene="${esc(m.id)}" aria-pressed="${choisi}">${compagnonDebout(m, d)}${chargeDeScene(m.charge)}</button>`;

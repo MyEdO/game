@@ -44,7 +44,7 @@ const FICHE = {
 } satisfies FicheDeHerosEcrite;
 const PRETIRE = {
   ...FICHE, id: 'pretire-du-banc-de-lecture', type: 'pregens', label: 'Passeur du banc',
-  desc: 'Prétiré de test.', xp: 7, motivation: 'curieux', age: 31, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 3 } }, source: SOURCE,
+  desc: 'Prétiré de test.', xp: 7, motivation: { id: 'curieux' }, age: 31, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 3 } }, source: SOURCE,
 } satisfies NonNullable<LivreDeTest['pregens.json']>[number];
 const CAT = catalogueDeTest({
   'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
@@ -56,7 +56,7 @@ const CAT = catalogueDeTest({
   ],
   'species.json': [{
     id: ESPECE, type: 'species', label: 'Espèce de test', source: { book: 'livre-de-base', page: 1 },
-    refChar: 'humain', refCareer: 'humain', movement: M, fate: { fate: 0, resilience: 0, extra: 0 },
+    refChar: { id: 'humain' }, refCareer: { id: 'humain' }, movement: M, fate: { fate: 0, resilience: 0, extra: 0 },
     baseChar: caracteristiques, skills: [], talents: [], grantGroups: [],
     profilStandard: { id: idDeFixtureSousCatalogue('creature', STANDARD.id, undefined, VIDE) },
   }],

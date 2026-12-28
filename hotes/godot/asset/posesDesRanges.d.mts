@@ -1,6 +1,7 @@
 // Types des poses des objets rangés et de la tenue d'un preset : mêmes signatures que posesDesRanges.mjs.
 
 import type { PorteeDeComposition } from '../../../src/noyau/index';
+import type { BaseMontee, CorpsDeRangement, InstantDeRangement, Monte } from './tenue';
 
 export function manifesteVoisin(glb: string): string | undefined;
 
@@ -12,15 +13,14 @@ export function porteeDuPreset(preset: string): Promise<PorteeDeComposition>;
 
 export function tenueDesGlb(demande: { manifeste: string; portee: PorteeDeComposition; locales?: Record<string, string> }): Promise<string[]>;
 
-type Instant = { gabarit?: unknown; morphes: Record<string, number>; clip: string; t: number };
 type Pose = number[] | null;
 
 export function montageDesElements(demande: { base: string; manifeste: string; elements: readonly string[]; portee: PorteeDeComposition }): Promise<{
-  modeles: unknown; montes: unknown[]; fichiers: Record<string, string>;
-  lignes: (string | undefined)[]; palettes: Record<string, string>[]; sans: string[];
+  montee: BaseMontee; montes: Monte[]; glbs: Map<string, string>;
+  lignes: (string | undefined)[]; palettes: Readonly<Record<string, string>>[]; sans: string[];
 }>;
 
-export function posesDesRanges(demande: { base: string; manifeste: string; elements: readonly string[]; preset: string; instants: readonly Instant[] }): Promise<{
+export function posesDesRanges(demande: { base: string; manifeste: string; elements: readonly string[]; preset: string; corps: CorpsDeRangement; instants: readonly InstantDeRangement[] }): Promise<{
   elements: ({ ligne: string; meshes: Record<string, Pose[]>; offrants: number[]; os: string } | null)[];
   palettes: Record<string, string>[];
   sans: string[];

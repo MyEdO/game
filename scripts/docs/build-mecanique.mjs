@@ -417,7 +417,7 @@ Documents porteurs :
 
 ${tablePorteurs('capabilities')}
 
-## 5. Éditer dans le Compendium Godot
+## 5. Éditer dans le Compendium
 
 Le formulaire d’atelier lit le schéma du document. Pour \`passive\` et les opérations au sein d’un
 \`effects[].flow\`, le sélecteur propose les charges déclarées au nœud \`gameOpSchema\`. Les champs

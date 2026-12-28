@@ -22,11 +22,11 @@ import {
   expectedSpellOutput,
   opValue,
   oppositionDiscount,
-  hitProbability,
   spellActionValue,
   spellTargetHarm,
   type OpEvalCtx,
 } from './aiSpellValue';
+import { hitProbability } from './chanceDeToucher';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';

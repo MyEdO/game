@@ -47,6 +47,10 @@ const doc = document(
   famille,
   {
     kind: enumNomme(KINDS),
+    /** #7946 */
+    foundry: z.string().min(1).optional(),
+    /** #7946 */
+    munitionsFoundry: z.string().min(1).optional(),
     matiere: matiereDArmureSchema.optional(),
     combat: genreDArmeSchema.optional(),
     /** Qualités COMMUNES à toute la famille, mergées par `resolveQualities` (LDB 62 l.99 ; CRB 086 l.196). */
@@ -104,6 +108,8 @@ const doc = document(
       label: 'Type de Groupe',
       hint: 'Arme, munition, armure ou inventaire',
     },
+    foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
+    munitionsFoundry: { label: 'Clé Foundry des munitions', hint: 'Clé que le système « wfrp4e » de Foundry VTT donne aux munitions du Groupe ; vide : aucune' },
     matiere: {
       label: 'Matière (armure)',
       hint: 'Matériau typé de l’armure (Perforante, Domaines des Cieux et du Métal, exemptions de Magie des Arcanes) — présent seulement sur les Groupes d’armure',

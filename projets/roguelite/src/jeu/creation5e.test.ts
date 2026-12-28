@@ -124,7 +124,7 @@ describe('recrues : la création 5e du noyau', () => {
     for (const [p, recrues] of recruesDesProfils()) {
       for (const h of recrues) {
         const sexe = h.c.appearance?.sex;
-        const banque = races.find((n) => n.id === findSpeciesById(h.c.species)?.refChar)!;
+        const banque = races.find((n) => n.id === findSpeciesById(h.c.species)?.refChar.id)!;
         const [prenom, ...reste] = h.c.label.split(' ');
         const prenoms = sexe === 'F' ? banque.femaleFirstNames : banque.maleFirstNames;
         const suffixes = banque.lastNameSuffixes?.[sexe!];

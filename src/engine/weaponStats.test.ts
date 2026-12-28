@@ -44,7 +44,7 @@ describe('weaponStatParts (le profil d’une arme en texte)', () => {
   });
 
   it('Dégâts plats sans BF (« +9 ») : total = la valeur fixe', () => {
-    expect(texte(item({ damage: { plusBF: false, flat: 9 } }), 5)).toEqual(['Dégâts +9 (9)']);
+    expect(texte(item({ damage: { plusBF: false, flat: 9 } }), 5)).toEqual(['Dégâts +9']);
   });
 
   it('Dégâts littéraux (« Spécial ») : total 0', () => {

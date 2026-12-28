@@ -1,14 +1,16 @@
-// La tenue d'une portée résolue par la chaîne du pont, et ses GLB locaux (#4338), sur les modèles commités et une
-// composition de fixture.
+// La tenue d'une portée et ses GLB locaux (#4338), sur les modèles commités et une composition de fixture, et les règles
+// du montage sur une base de test.
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { findTeinteById, lireComposition, porteeDeComposition } from '../../../src/noyau/index';
-import { modelesCommites } from '../pont/pont.testkit';
+import { cataloguesDeComposition, emplacementsDeRangement, findTeinteById, lireComposition, porteeDeComposition } from '../../../src/noyau/index';
+import { listage } from '../listage.mjs';
+import { empreinte } from './empreinte.ts';
+import { baseDeTest, elementSchema3, glbDElement } from './modeles.testkit.ts';
 import { avecModelesCommites } from './modelesCommites.testkit.ts';
 import { lireLocales, montageDesElements, tenueDesGlb } from './posesDesRanges.mjs';
-import { porteeDuPreset, tenueDeLaPortee } from './tenue';
+import { baseMontee, monterSurLaBase, porteeDuPreset, tenueDeLaPortee } from './tenue';
 
 /** Une tête, une coiffure, une pièce sous sa variante, un objet tenu et un objet rangé, lue au schéma (`lireComposition`). */
 const COMPOSITION = (() => {
@@ -51,7 +53,7 @@ function copieLocale(dossier: string, id: string): string {
 
 describe('la tenue d’une portée (#4338)', () => {
   it('rend les éléments de la composition dans l’ordre de ses lignes : tête, coiffure, pièces, objet tenu, objets rangés', async () => {
-    const { manifestes, osDesRigides } = await modelesCommites();
+    const { manifestes, osDesRigides } = await avecModelesCommites(listage);
     expect(tenueDeLaPortee(porteeDeComposition(COMPOSITION), 'humanoide', manifestes, osDesRigides)).toEqual(TENUE);
     expect(() => porteeDuPreset('inconnu')).toThrow(/« inconnu » n’en est aucun/);
   }, 180_000);
@@ -83,5 +85,66 @@ describe('la tenue d’une portée (#4338)', () => {
   it('refuse une paire --local sans GLB', () => {
     expect(() => lireLocales(['humanoide--rigide--epee'])).toThrow(/attendu <id>=<glb>/);
     expect(() => lireLocales(['humanoide--rigide--epee=/nulle/part/humanoide--rigide--epee.glb'])).toThrow(/attendu humanoide--rigide--epee\.glb à côté/);
+  });
+});
+
+describe('le montage sur une base (#3086)', () => {
+  const attache = (os: string) => ({ os, position: [0, 0, 0], rotation: [0, 0, 0] });
+  const dos = attache('spine');
+  const humanoide = { ...baseDeTest('humanoide'), os: ['root', 'spine', 'main_d', 'main_g'], emplacements: { dos, epaule_d: attache('root') }, prises: { main: attache('main_d'), secondaire: attache('main_g') } };
+  const piece = (cle: string, categorie: string, reste: object = {}) => ({
+    schema: 3, base: 'humanoide', categorie, cle: { piece: cle }, liaison: { mode: 'squelette' }, couche: 'tenue', couvre: ['torse'],
+    surfaces: [{ nom: 'tissu', palette: 'tissu' }], glb: empreinte(glbDElement('root', ['tissu'])), ...reste,
+  });
+  const objet = (apparence: string, reste: object = {}) => ({ ...elementSchema3('humanoide'), cle: { apparence }, ...reste });
+  const accessoire = (cle: string) => ({ ...elementSchema3('humanoide'), categorie: 'accessoire', cle: { piece: cle }, liaison: { mode: 'surface' }, couvre: [] });
+  const montee = (elements: Record<string, unknown>, os: Record<string, string[]> = {}) => baseMontee({ humanoide, ...elements }, os, 'humanoide');
+  const elementsDesPoints = (elements: Record<string, unknown>, os: Record<string, string[]>) => Object.fromEntries(montee(elements, os).points.map((p) => [p.id, p.elements]));
+  const soldat = cataloguesDeComposition().presets.find((p) => p.id === 'soldat')!.composition;
+  const monter = (elements: Record<string, unknown>, brut: unknown, os: Record<string, string[]> = {}) => {
+    const lue = lireComposition(brut);
+    if (!lue.ok) throw new Error(JSON.stringify(lue.fautes));
+    return Object.fromEntries(monterSurLaBase(montee(elements, os), elements, porteeDeComposition(lue.valeur)).map((m) => [m.ligne, m.element]));
+  };
+
+  it('un objet tenu va à chaque prise et aux emplacements où sa forme se range, un objet porté à ceux de son os (#3319)', () => {
+    expect(emplacementsDeRangement('epee')).toContain('dos');
+    expect(emplacementsDeRangement('epee')).not.toContain('epaule_d');
+    expect(elementsDesPoints({ epee: objet('epee'), bouclier: objet('rond') }, { epee: ['main_d'], bouclier: ['spine'] }))
+      .toEqual({ dos: ['epee', 'bouclier'], epaule_d: [], main: ['epee'], secondaire: ['epee'] });
+  });
+
+  it('un emplacement que des pièces offrent porte le repère de chacune (#3844) ; une pièce et un accessoire ne vont à aucun point', () => {
+    const casque = piece('casque', 'armure', { couche: 'armure', emplacements: { cimier: dos } });
+    const base = montee({ casque, baudrier: accessoire('baudrier') }, { casque: [], baudrier: ['root'] });
+    expect(base.points.find((p) => p.id === 'cimier')).toEqual({ id: 'cimier', genre: 'emplacement', attache: dos, elements: [], offertPar: { casque: dos } });
+    expect(base.points.flatMap((p) => p.elements)).toEqual([]);
+    expect(base.pieces).toEqual(['casque', 'baudrier']);
+  });
+
+  it('chaque élément à seconde prise donne le maniement de sa forme, nul si sa racine n’en déclare pas', () => {
+    const liaison = { mode: 'rigide', secondePrise: { position: [0, -0.4, 0], rotation: [0, Math.PI, 0] } };
+    const base = montee({ epee: objet('epee'), hallebarde: objet('hallebarde', { liaison }), estoc: objet('epee_soldat', { liaison }) }, { hallebarde: ['main_d'], estoc: ['main_d'] });
+    expect([...base.secondesPrises]).toEqual([['hallebarde', 'hampe'], ['estoc', null]]);
+  });
+
+  it('une variante monte son élément à la ligne de sa pièce, à défaut celui de sa racine (#3446)', () => {
+    const { variantesPieces: _variantes, ...sansVariantes } = soldat;
+    const varie = { ...sansVariantes, variantesPieces: { bas: { id: 'bas-de-chausses' } } };
+    const [bas, chausses] = [piece('bas', 'vetement'), piece('bas-de-chausses', 'vetement')];
+    expect(monter({ bas, chausses }, sansVariantes)).toMatchObject({ 'piece/bas': 'bas' });
+    expect(monter({ bas, chausses }, varie)).toMatchObject({ 'piece/bas': 'chausses' });
+    expect(monter({ bas }, varie)).toMatchObject({ 'piece/bas': 'bas', 'piece/plastron': null });
+  });
+
+  it('un accessoire va à la ligne de son emplacement, et le deuxième objet d’un point à la ligne `<point>#2`', () => {
+    expect(monter({ broche: accessoire('baudrier-sur-armure') }, soldat)).toMatchObject({ 'emplacement/epaule_d': 'broche' });
+    const objets = { ...soldat, prises: {}, objets: ['arme-simple', 'besace'], rangementsObjets: { 'arme-simple': { id: 'epaule_d' }, besace: { id: 'epaule_d' } } };
+    expect(monter({ besace: objet('besace'), epee: objet('epee') }, objets, { besace: ['root'], epee: ['root'] })).toMatchObject({ epaule_d: 'epee', 'epaule_d#2': 'besace' });
+  });
+
+  it('lève sur un refus de l’index et sur une base absente', () => {
+    expect(() => montee({ orpheline: { ...objet('hache'), base: 'nain' } })).toThrow(/\[base-absente\] orpheline : nain/);
+    expect(() => baseMontee({ humanoide }, {}, 'nain')).toThrow(/base « nain » absente/);
   });
 });

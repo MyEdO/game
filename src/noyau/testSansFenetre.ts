@@ -1,7 +1,7 @@
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
-import { combatTestPenalty } from '../engine/conditions';
+import { cibleDuTesteur, combatTestPenalty } from '../engine/conditions';
 import { avecLeContexteDEtat, contreLIncantation } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -54,12 +54,13 @@ export function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Fl
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const teste = designeGaranti(ft, skillLabel);
-  const apports = apportsAuJetBrut(c, ft, difficulty, cc, cat, get().battle);
+  const apports = apportsAuJetBrut(c, ft, cc, cat, get().battle);
   if (surfaceDuJet(get, c.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${c.label} ») — router par openRoll/flow.`);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   const malus = combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + apports.value;
-  const res = rollTest(jet, base, difficulty, battleRng(), malus, undefined, catalogueDu(get()), [], apports.dr);
+  const cible = cibleDuTesteur(c, ft, difficulty, cat, { valeur: base, points: malus, dr: apports.dr });
+  const res = jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat);
   // LDB 12 l.92-94
   const issue = issueDeTest(res, { requis: ft.drRequis ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;

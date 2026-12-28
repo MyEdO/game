@@ -31,7 +31,7 @@ import { arena } from './mapSpec';
 import { openRestNight, sleepParty } from './restFlow';
 import { jetSurfaced, siegeDe } from './sieges';
 import { premierTour } from './tourDeCampagne/reglage';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import type { WorldMap } from './worldMap';
 import { fixtureText } from '../i18n/fixtureText';
 

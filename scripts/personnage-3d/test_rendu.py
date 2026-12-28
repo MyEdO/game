@@ -296,8 +296,7 @@ class DansBlender(unittest.TestCase):
 
 class ReliefProjete(unittest.TestCase):
     """La normale du monde que `habiller` pose en projeté, cuite par Cycles sur un carré de 6 cm (texels `Closest`),
-    égale à celle de `art/monde.gdshader` rejouée dans le repère de Godot (Y haut, V vers le bas) : poids, plans de
-    `triplanar_texture`, base de `vertex()`, `NORMAL_MAP` ; sur une face oblique, et sur une face d'axe dont l'origine
+    égale à celle du jeu rejouée dans le repère glTF (Y haut, V vers le bas) : poids, plans, base et relief ; sur une face oblique, et sur une face d'axe dont l'origine
     est à un dixième de texel de la grille du relief (1024 px sur `METRES_PAR_MOTIF`), qu'aucun point lu ne tombe sur
     une frontière de texel."""
 
@@ -352,8 +351,8 @@ class ReliefProjete(unittest.TestCase):
         largeur, hauteur = relief.size
         texels = numpy.array(relief.pixels[:]).reshape(hauteur, largeur, 4)[::-1, :, :3]
         lire = lambda s, t: texels[int((t % 1) * hauteur), int((s % 1) * largeur)]
-        vers_godot = lambda b: numpy.array([b[0], b[2], -b[1]])
-        ng = vers_godot(n)
+        vers_gltf = lambda b: numpy.array([b[0], b[2], -b[1]])
+        ng = vers_gltf(n)
         a = numpy.abs(ng)
         poids = a ** NETTETE_DU_MOTIF / (a ** NETTETE_DU_MOTIF).sum()
         tangente = unite(a[0] * numpy.array([0, 0, -1.0]) + (a[1] + a[2]) * numpy.array([1.0, 0, 0]))
@@ -361,7 +360,7 @@ class ReliefProjete(unittest.TestCase):
         ecarts = []
         for i in range(4, self.PIXELS, 16):
             for j in range(4, self.PIXELS, 16):
-                p = vers_godot(p0 + self.COTE * ((j + 0.5) * u + (i + 0.5) * v) / self.PIXELS) / METRES_PAR_MOTIF * [1, -1, 1]
+                p = vers_gltf(p0 + self.COTE * ((j + 0.5) * u + (i + 0.5) * v) / self.PIXELS) / METRES_PAR_MOTIF * [1, -1, 1]
                 lu = lire(p[0], p[1]) * poids[2] + lire(p[0], p[2]) * poids[1] + lire(-p[2], p[1]) * poids[0]
                 xy = lu[:2] * 2 - 1
                 g = unite(tangente * xy[0] + bitangente * xy[1] + ng * numpy.sqrt(max(0, 1 - xy @ xy)))

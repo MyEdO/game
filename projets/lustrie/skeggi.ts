@@ -201,7 +201,6 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   tailleDuGroupe: 4,
   campagnes: [paquet],
   scenarios: [],
-  dossiers: [],
 };
 
 /** Ce que chaque membre fait d'office de sa semaine, dans l'ordre : servir le maître qui le tient captif, guérir l'esprit qui souffre,

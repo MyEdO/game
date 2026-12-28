@@ -79,6 +79,13 @@ describe('le réglage d’une préférence', () => {
     expect(s.contenu.has(CLE)).toBe(false);
   });
 
+  it('n’écrit que la préférence réglée : la cadence qu’une partie pose à elle n’efface pas celle que le joueur a gardée (#7945)', () => {
+    const s = avec({ 'combat-cadence': CADENCE_HORS_DEFAUT });
+    reglerUnePreference(s, 'volume-musique', 0.35);
+    expect(cadence()).toBe(CADENCE_DEFAULT);
+    expect(JSON.parse(s.contenu.get(CLE)!)).toEqual({ 'combat-cadence': CADENCE_HORS_DEFAUT, 'volume-musique': 0.35 });
+  });
+
   it('un id inconnu : rien n’est écrit, aucune entrée rendue', () => {
     const s = stockageEnMemoire();
     expect(reglerUnePreference(s, 'preference-hors-table', true)).toBeUndefined();

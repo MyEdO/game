@@ -24,7 +24,7 @@ const cat = catalogueDeTest({
     ...(livre['planDeBestiaire.json'] ?? []).map((e) => (e.id === RACE ? { ...e, localisations: 'araignee' as const } : e)),
     plan(SERPENTINE, 'serpent'),
   ],
-  'species.json': [...(livre['species.json'] ?? []), { ...entreeDe('species', 'humains-reiklander', banc)!, id: JOUABLE, refChar: RACE }],
+  'species.json': [...(livre['species.json'] ?? []), { ...entreeDe('species', 'humains-reiklander', banc)!, id: JOUABLE, refChar: { id: RACE } }],
 });
 const donneur = entreeDe('creatures', 'humain', banc)!;
 const ne = (species: string) => creatureToCombatant({ ...donneur, appearance: { species } } as typeof donneur, `${species}-1`, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);

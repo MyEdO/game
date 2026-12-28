@@ -23,7 +23,6 @@ export type PerteDuTour = 'tour' | 'action' | 'mouvement';
  * Une marque durable (`vue.marques`, #3834) montre une entité qui dure sur son porteur, tant qu'il la porte : sa teinte,
  * son visuel, son son en boucle et s'il couche son porteur, en donnée (`marqueCouleur`, `marqueVisuel`, `marqueSon`,
  * `couche`). L'hôte la nomme par son entité (`id`).
- * @contrat Effets
  */
 export interface MarqueDEtat {
   /** l'entité qui la porte ; d'une perte (`perte`), sa cause. */
@@ -34,7 +33,7 @@ export interface MarqueDEtat {
   perte: PerteDuTour | null;
   /** sa teinte `#rrggbb`. */
   couleur: string;
-  /** le visuel qui entoure le porteur (`res://effets/<famille>/<visuel>.tscn`) ; `null` : son nom seul. */
+  /** le visuel qui entoure le porteur ; `null` : son nom seul. */
   visuel: VisuelDeMarque | null;
   /** la famille de scènes de son visuel : `flammes` pour un visuel de lumière, `marques` pour une marque de figure ;
    *  `null` sans visuel. */

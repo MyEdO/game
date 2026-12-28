@@ -69,8 +69,8 @@ const CHAMP_DE_PROVENANCE = 'provenances';
  * PUITS DE DIAGNOSTIC — `throw`, `new …Error(…)`, `console.*(…)` et `garanti` (`src/lib/garanti.ts` : « un
  * défaut interne […] — jamais un affichage »). Leur texte n'est pas muet : un `throw` du noyau remonte
  * au CANAL DE DÉFAUT des hôtes — `envoyerLIntention` (`src/hote/geste.ts`) le relaie en
- * `ErreurDeGeste` « `<verbe>` a levé : … », que le serveur texte (`reponseDErreur`, `hotes/texte/serveur.ts`) et le
- * pont Godot (`repondre`, `hotes/godot/pont/pont.ts`) rendent. Ce canal porte une VIOLATION D'INVARIANT (un
+ * `ErreurDeGeste` « `<verbe>` a levé : … », que le serveur texte (`reponseDErreur`, `hotes/texte/serveur.ts`)
+ * rend. Ce canal porte une VIOLATION D'INVARIANT (un
  * producteur qui manque à sa garantie, une forme impossible), pas une phrase de jeu : le refus qu'un
  * joueur doit lire passe par le catalogue (`t()`, balayé sans dispense) ou par l'`ErreurDeGeste` que
  * l'hôte compose lui-même (périmètre `hôtes`, balayé sans dispense). La dispense est donc juste pour
@@ -144,7 +144,7 @@ function refsDuTexte(rel: string, text: string, horsDiagnostic = false) {
  * sans composer d'`ErreurDeGeste` ; leurs `throw` sont des violations d'invariant (au canal de défaut à l'exécution,
  * au terminal de l'auteur à la génération) : leurs puits de diagnostic sont taillés, comme au noyau.
  *
- * `src/scenes/test-scenarios/**` : le menu « Scénarios de test » (le pont Godot) rend leurs titres et descriptions, c'est une surface de jeu.
+ * `src/scenes/test-scenarios/**` : le menu « Scénarios de test » rend leurs titres et descriptions, c'est une surface de jeu.
  */
 const PERIMETRES_DE_JEU = [
   { nom: 'catalogue i18n', racines: [`${dossierDe('i18n')}/messages`], horsDiagnostic: false },

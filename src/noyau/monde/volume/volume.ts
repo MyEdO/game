@@ -55,28 +55,25 @@ import { mapLights } from '../vision';
 import type { Face } from './types';
 
 /**
- * @contrat Monde
  * D'où viennent les faces d'une surface du volume (`surfaces`) : rien pour le sol, le relief et les crêtes hors d'un
  * navire.
  */
 interface Provenance {
   /**
    * l'id de l'entité du navire dont les ponts posent ses faces (`provenanceDesNavires`, `src/noyau/planDeNavire.ts`) :
-   * le monde la touche (`cases`, rayon du pointeur, marche de l'œil) sans la peindre (`VolumeDeScene._maillage_de`),
-   * le navire se montrant par son modèle (section « Corps d'un combattant », `coques`) ; ses décors n'en portent pas.
+   * le monde la touche (`cases`, rayon du pointeur, marche de l'œil) sans la peindre,
+   * le navire se montrant par son modèle (`coques`) ; ses décors n'en portent pas.
    */
   navire?: string;
   /**
    * l'id de l'entité du navire dont elle est la mer, sur le rectangle de ses ponts à la couche de son pont le plus
    * bas (`MER`, le terrain du glyphe `~`, à la hauteur 0, à la place du sol de la scène hors de ses ponts) : le rayon
-   * du pointeur la traverse, le monde la peint hors de la coque du modèle posé, sous la hauteur 0
-   * (`VolumeDeScene.border_la_mer`, `MontageDeVehicule.contour_sous`, recette `projet/recettes/coupe-du-navire.gd`).
+   * du pointeur la traverse, le monde la peint hors de la coque du modèle posé, sous la hauteur 0.
    */
   flottaison?: string;
   /**
    * présent sur les faces d'un décor qui éclaire (`mapLights`, `src/noyau/monde/vision.ts`) : le monde les peint, et
-   * n'en porte pas l'ombre sous la lampe d'un foyer, que son luminaire masquerait (`VolumeDeScene._morceau`, section
-   * « Lumière », #3811).
+   * n'en porte pas l'ombre sous la lampe d'un foyer, que son luminaire masquerait (#3811).
    */
   luminaire?: true;
   /**
@@ -85,7 +82,7 @@ interface Provenance {
    */
   decor?: string;
   /**
-   * présent sur les surfaces dont le modèle est servi par `decors` de la vue (section « Corps d'un combattant »).
+   * présent sur les surfaces dont le modèle est servi par `decors` de la vue.
    * Leurs `positions` et `cases` restent dans le morceau pour le rayon du pointeur. Le modèle porte leur rendu.
    */
   priseSeulement?: true;
@@ -123,7 +120,6 @@ const RETIREE = 255;
 const terrainDeLaMer = (cat: Catalogue) => garanti(terrainsAvecGlyphe(cat)['~'], '~', 'terrain de la mer');
 
 /**
- * @contrat Monde
  * Des faces du monde triangulées, en tableaux plats que l'hôte charge tels quels.
  */
 interface GeometrieDuMonde {
@@ -132,7 +128,7 @@ interface GeometrieDuMonde {
    * dehors que lui donne la loi d'orientation (`orienterPoly`, `src/noyau/monde/volume/worldTris.ts`) : celui que la face
    * porte (une paroi vers sa voisine plus basse, une coquille de décor vers son dehors), sinon vers le haut une face
    * horizontale et hors de la carte une face verticale sans dehors (un montant) ; une face peut donc tourner le dos à la
-   * caméra, et le monde de Godot rend et touche le volume des deux côtés.
+   * caméra, et l'hôte rend et touche le volume des deux côtés.
    */
   positions: number[];
   /** Normale unitaire de la face de chaque sommet, 3 nombres par sommet, hors des surfaces `priseSeulement`. */
@@ -161,7 +157,6 @@ interface GeometrieDuMonde {
 }
 
 /**
- * @contrat Monde
  * Un morceau du volume (`MorceauDuMonde`) : les faces d'un genre des cases d'un bloc de `CASES_PAR_MORCEAU` ×
  * `CASES_PAR_MORCEAU` cases d'une couche de la scène, triangulées avec tout le volume. La face d'une case va au morceau
  * de sa case sur la carte (`caseSurLaCarte`, `cases`) : le sol, la mer, le décor à sa case d'ancrage, la crête à la case
@@ -189,7 +184,6 @@ export interface MorceauDuMonde extends GeometrieDuMonde {
 }
 
 /**
- * @contrat Monde
  * Le volume du monde (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) est la géométrie que les builders purs du
  * noyau dérivent de la scène, triangulée, orientée et colorée depuis la donnée : le sol de toutes les couches (terrain
  * par case et sa variance de teinte, relief, raccords, piliers), la crête de chaque arête de façade couronnée
@@ -220,7 +214,6 @@ export interface VolumeDuMonde {
 }
 
 /**
- * @contrat Monde
  * Le masque de ce qu'un regard retire du volume (`retraitDuMonde`) : des rangées d'octets, un plan de `h` rangées par
  * couche et par genre, dans l'ordre des couches de `hauteurs`. La couche d'indice `i` a son plan `sol` aux rangées
  * `2·i·h` à `2·i·h + h − 1`, son plan `pose` aux rangées `(2·i + 1)·h` à `(2·i + 2)·h − 1`. Une case retirée vaut
@@ -239,7 +232,6 @@ export interface RetraitDuMonde {
 }
 
 /**
- * @contrat Monde
  * La nappe de toit d'une masse de bâtiment (`nappeKey`) : ses pans, ses pignons (`buildRoofs`) et les ornements
  * du bâti qu'elle porte (`PoseDeDecor.nappe`), que l'hôte lève ensemble quand le groupe est dessous (`toitsLeves`).
  * Un ornement servi par un modèle contribue aux rangs coplanaires de la nappe. Ses triangles sont portés par le modèle.
@@ -389,7 +381,6 @@ type PoseAuVolume = Readonly<{ pose: PoseDeDecor; cell: Case }>;
 type DecorPose = PoseAuVolume & Readonly<{ faces: readonly Face[] }>;
 
 /**
- * @contrat Monde
  * Un décor posé dans le volume (`posesDesDecors`) : ce que ses faces (`facesDuDecor`) portent, le seul calcul de son
  * ancre, de son cap et de son pied, que le volume et le pont lisent tous deux.
  */

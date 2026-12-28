@@ -46,8 +46,9 @@ export function profilDArme(it: ItemInstance | Weapon, force: { bf: number; pass
  *  de ses Dégâts conditionnels. */
 export function weaponStatParts(p: ProfilDArme, cat: Catalogue = catalogueDuProcessus()): string[] {
   const note = noteDesConditionnels(p.conditionnels, cat);
+  const spec = p.degats ? damageString(p.degats.formule) : '';
   return [
-    ...(p.degats ? [t('ws.degats', { spec: damageString(p.degats.formule), total: p.degats.total })] : []),
+    ...(p.degats ? [t(spec === avecSigne(p.degats.total) ? 'ws.degatsFixes' : 'ws.degats', { spec, total: p.degats.total })] : []),
     ...(p.portee !== null ? [t('ws.portee', { m: p.portee })] : p.allonge ? [t('ws.allonge', { reach: p.allonge })] : []),
     ...(note ? [note] : []),
   ];

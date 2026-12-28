@@ -1,0 +1,16 @@
+// Construit une page qui écrit au dépôt et la sert sur lui : le Compendium, dont l'atelier écrit les fichiers de `src/data`,
+// ou l'éditeur, qui écrit les projets manuscrits. MyEdO/game#5004
+// Usage : npm run compendium:ouvrir | npm run editeur:ouvrir
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { servir } from '../../hotes/godot/servir.mjs';
+
+const DEPOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+
+if (import.meta.main) {
+  const page = process.argv[2];
+  execFileSync(process.execPath, [join(DEPOT, `hotes/pions/${page}/construire.mjs`)], { stdio: 'inherit' });
+  const { url } = await servir({ web: join(DEPOT, 'dist', page), depot: DEPOT });
+  console.log(`Ouvert sur ${DEPOT} : ${url}?depot`);
+}

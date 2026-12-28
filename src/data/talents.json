@@ -14868,6 +14868,7 @@
           "skill": {
             "id": "metier"
           },
+          "specFromInstance": true,
           "manual": true
         }
       ]
@@ -15967,7 +15968,15 @@
     "type": "talents",
     "label": "Sang Neuf",
     "max": 1,
-    "test": null,
+    "test": {
+      "raw": "Tous les Tests de Sociabilité avec un autre Éonir",
+      "matches": [
+        {
+          "characteristic": "sociabilite",
+          "manual": true
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "06",

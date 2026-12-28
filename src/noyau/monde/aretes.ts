@@ -527,7 +527,6 @@ export const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, n
 });
 
 /**
- * @contrat Vue
  * Le plateau de la scène (`plateauDeLaScene`, `src/noyau/monde/aretes.ts`). Le regard retire pour le groupe posé sur
  * ses cases (chaque héros posé en combat, sinon la case du groupe, `casesDuGroupe`) : en tactique, par la loi de
  * dégagement (`clearedSpace`, `src/noyau/monde/volume/toits.ts`), les nappes de toit qui couvrent l'espace où il se
@@ -536,7 +535,7 @@ export const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, n
  * arêtes qu'il dégage ; au plateau, toutes les nappes de toit, les couches au-dessus de la plus haute où il se tient,
  * arêtes et cases du volume, et les cases d'une couche plus basse dont le sol dépasse celui de cette couche à leur
  * verticale et le pied le plus haut du groupe ; en immersion, rien.
- * Le masque du retrait (`retrait`, section « Monde ») nomme les cases que le regard retire. Le volume se calcule sur
+ * Le masque du retrait (`retrait`) nomme les cases que le regard retire. Le volume se calcule sur
  * la scène et son catalogue.
  */
 export interface PlateauDeLaScene {

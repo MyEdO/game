@@ -251,7 +251,7 @@ function servisDe(corpus?: unknown): { fileName: string; source: string }[] {
 
 describe('plugin `wfrp:prose-source` — le `Source/` ne sort du dépôt QU’EN DEV', () => {
   it('un build de PRODUCTION n’émet aucun asset `source/**` — les livres VF ne partent pas sur le web', () => {
-    // `deploy.yml` pousse `dist/.` sur GitHub Pages : un seul appel à `emitFile` publierait le corpus
+    // `pages.yml` publie les constructions sur GitHub Pages : un seul appel à `emitFile` publierait le corpus
     // intégral (11,0 Mo). La garde est STRUCTURELLE — elle lit le plugin, pas une sortie de build.
     //
     // DEUX volets, parce qu'aucun ne suffit :

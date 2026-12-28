@@ -5,7 +5,7 @@ import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, plageSchema } from '../../grammaire/valeurs/plages';
 import { mutationKindSchema } from '../../grammaire/valeurs/enums';
 import type { DiceSpec } from '../../../../engine/dice';
-import { idDe, raffinementDeCatalogue, ref } from '../../grammaire/ref';
+import { raffinementDeCatalogue, ref } from '../../grammaire/ref';
 
 export const file = 'mutation-nature.json';
 export const famille = 'entite';
@@ -19,7 +19,7 @@ export const rangee = ref('mutationTable', {
   max: nommerNoeud(z.number(), { nom: plage.max.label }),
 });
 
-type Document = { id: string; race: string; die: DiceSpec; entries: z.output<typeof rangee>[] };
+type Document = { id: string; race: { id: string }; die: DiceSpec; entries: z.output<typeof rangee>[] };
 
 /** Chaque race du catalogue a son document, et un seul. LDB 19 l.76-81 */
 const verifierUnDocumentParRace = raffinementDeCatalogue((lire) => {
@@ -27,9 +27,9 @@ const verifierUnDocumentParRace = raffinementDeCatalogue((lire) => {
   return (v, ctx) => {
     const premiers = new Map<string, string>();
     for (const [i, d] of (v as Document[]).entries()) {
-      const premier = premiers.get(d.race);
-      if (premier === undefined) premiers.set(d.race, d.id);
-      else ctx.addIssue({ code: 'custom', path: [i, 'race'], message: `${file} › ${d.id} : la race « ${d.race} » est déjà celle du document « ${premier} » : un seul document par race.` });
+      const premier = premiers.get(d.race.id);
+      if (premier === undefined) premiers.set(d.race.id, d.id);
+      else ctx.addIssue({ code: 'custom', path: [i, 'race'], message: `${file} › ${d.id} : la race « ${d.race.id} » est déjà celle du document « ${premier} » : un seul document par race.` });
     }
     for (const race of [...races.ids()].filter((r) => !premiers.has(r))) {
       ctx.addIssue({ code: 'custom', path: [], message: `${file} : aucun document ne tire la nature de la mutation de la race « ${race} ».` });
@@ -40,7 +40,7 @@ const verifierUnDocumentParRace = raffinementDeCatalogue((lire) => {
 const doc = document(
   'mutation-nature',
   famille,
-  { race: idDe('race') },
+  { race: ref('race') },
   { race: { label: 'Race', hint: 'Race dont ce tableau tire la nature de la mutation' } },
   {
     codex: { keys: ['mutationNature'] },

@@ -266,6 +266,7 @@ export { parserSousCatalogue } from '../data/schemas/catalogue/references';
 export { fluxDeCreation } from '../engine/character';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+export { HORS_DE_LA_FICHE_DE_HEROS } from '../data/schemas/defs-scenes/scene';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
@@ -292,9 +293,6 @@ export {
   lightLevels,
   lightTones,
   refLabel,
-  seasonLabel,
-  siegeEngines,
-  structureAppearances,
 } from '../data';
 export { ammoFamily, chargeLArme } from '../engine/items/munitions';
 export { contexteDeNaissanceDObjet } from '../engine/items/naissance';
@@ -374,10 +372,8 @@ export { cleEntree, RANGS_RAPIDES } from './dispositionConsole';
 export { emplacementsRapides, garnituresDe } from './emplacementsRapides';
 export { ACTIONS } from '../data/index';
 export { DESSINS_DES_PARTS } from '../data/schemas/defs/combat/actions';
-export { CADRE_DES_ICONES, ICON_DEFS, type IconId } from '../data/schemas/icons';
-export { CADRE_DES_CADRES, CADRES } from '../data/schemas/cadres';
-export { CADRE_DES_FONDS, FONDS } from '../data/schemas/fonds';
-export { CADRE_DES_PAYSAGES, COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
+export { ICON_DEFS, type IconId } from '../data/schemas/icons';
+export { COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
 export {
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
@@ -386,10 +382,9 @@ export {
   type IdDeMotif,
 } from '../data/schemas/motifs';
 export { entreesDesFiches } from '../data/schemas/dossiers';
-export type { FicheLue } from '../data/schemas/source/dossier';
 export { findTeinteById, gardeRobe } from '../data/index';
 export type { LigneDeGardeRobe } from '../data/index';
-export { definitionDeVehicule, libelleDeCleDElement } from './apparence/cleDElement';
+export { definitionDeVehicule } from './apparence/cleDElement';
 export {
   pieceRacine,
   emblemeDuPorteur,
@@ -410,48 +405,36 @@ export type { GabaritResolu } from './apparence/gabarit';
 export {
   cataloguesDeComposition,
   emplacementsDeRangement,
-  lireApparenceDAuteur,
   lireCoiffureEtPieces,
   lireComposition,
-  lireSurchargesDEmblemes,
   porteeDeComposition,
   porteesDeCoiffureEtPieces,
   porteesDeLaTenueDeRace,
-  presetDeComposition,
   type CoiffureEtPieces,
-  type Composition,
   type Palette,
-  type LectureAuSchema,
   type Portee,
   type PorteeDeComposition,
-  type SurchargesDEmblemes,
 } from './apparence/composition';
 export {
   formeDuCombattant,
   porteeDuCombattant,
   vehiculeDuCombattant,
   type FormeDuCombattant,
-  type PosteDuVehicule,
   type VehiculeDuCombattant,
 } from './apparence/combattant';
 export { aLEchelleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 export {
   capEnCombat,
   CAPS_DES_PONTS,
-  estPoseParSesPonts,
   coquesDeLaScene,
   provenanceDesNavires,
   seMontreParLeMonde,
-  stationsDuNavire,
   typesDeNavire,
-  type CoqueDeLaScene,
-  type StationDeNavire,
 } from './planDeNavire';
 export { libelleDeValeur } from '../data/schemas/grammaire/meta';
 export { formeDeTeteSchema, formesDeTeteSchema, type FormesDeTete } from '../data/schemas/grammaire/valeurs/objets';
 export { type Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 export { estFormeDeTete } from '../lib/formesDeTete';
-export { SLOTS } from '../lib/palette';
 export { corpsQuiPorte, mouvementDuTour } from './mount';
 export { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
 export { coteDeLEmpreinte, entiteFootTiles, footprintN, pointsDuCorps, rayonDuCorps } from './monde/footprint';
@@ -560,14 +543,9 @@ export {
   masqueDuRegard,
   murDeLApparence,
   oeilsSousPlafond,
-  paletteDeLApparence,
-  plateauDeLaScene,
-  regardDuJeu,
-  REGARDS,
   toutesLesAretesDeLaScene,
   type AreteDessinee,
   type PlateauDeLaScene,
-  type Regard,
 } from './monde/aretes';
 export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
@@ -600,23 +578,18 @@ export { carreDeLaDistanceAuSegment, dansLeContour } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { angleDuDecor } from '../data/schemas/props.types';
 export type { PorteDuBati } from './monde/bati/portesDuBati';
-export { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches } from './monde/cotesDeMarches';
-export { piecesDeToitDeLaScene, type PieceDeToitPosee } from './monde/piecesDeToit';
+export { cotesDeMarchesDeLaCouche } from './monde/cotesDeMarches';
 export type { Dialogue, DialogueChoice, DialogueNode, Scene, SceneEntity } from './monde/scene';
 export { emptyNarratif } from './monde/campaignNarratif';
 export { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
-export { planDeLaCouche, type OeilDuPlan } from './monde/sceneToAscii';
 export {
   couronnesDuMonde,
   posesDesDecors,
-  retraitDuMonde,
   toitsDuMonde,
   volumeDuMonde,
   type MorceauDuMonde,
-  type NappeDuMonde,
   type PoseDeDecor,
-  type RetraitDuMonde,
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
@@ -630,7 +603,6 @@ export { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
-export { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type EchantillonDessine, type FamilleDEchantillons } from './monde/echantillons';
 export { PLAN_DEFECT_FAMILIES } from './planDefects';
 export {
   avertissementsDeLaSession,
@@ -759,10 +731,10 @@ export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
 export { ciblesDAncreDeBataille } from './massBattleFlow';
 export { allMusicDefs } from '../data/schemas/sons/musique';
+export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
 export { toitureEffective } from './sceneEdit/toitures';
 export { ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
-export { libelleDuBord } from './monde/fireArc';
 export { ambitionsDeLaPartie, objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
 export {
   calquesAStocker,
@@ -826,30 +798,25 @@ export {
   sourceDuBati,
   sourcesPoseesDeLaScene,
   terrainDuPourtour,
-  type LumiereDeLaScene,
   type SourceDeLumiere,
 } from './lumiereDeLaScene';
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
 export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
 export { entreesDeLaVue, regardsDuGroupe } from './visionState';
-export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
+export { effetsDeLAppel, zonesQuiDurentEnVue, type Effet } from './effetsDeLAppel';
 export {
-  cleDeLaVision,
   combattantEnVue,
   formeInapercue,
-  coquesEnVue,
   entiteConnue,
   nomEnVue,
   nomDuMembre,
   pnjDeSceneEnVue,
   porteurEnVue,
   visionDuMonde,
-  type VisionDuMonde,
 } from './visionDuGroupe';
 export { campDuGroupe } from './visionState';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
-export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
-export { fxDuLieu, meteoDuRegard, meteoSurLesBandes, voilesDuLieu, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
+export { fxDuLieu, meteoSurLesBandes, voilesDuLieu, type FxDuLieu } from './monde/meteo';
 export { meteoDuLieu, type MeteoDuLieu } from './meteoDuLieu';
 export { sceneSun } from './monde/soleil';
 export {
@@ -978,7 +945,6 @@ export {
 } from './carteEnVue';
 export { etatsPosesDuLieu } from './etatsPosesDesLieux';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
-export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { visiteursEnVue, type VisiteurEnVue } from './accueil';
 export { accueilDeLArrivee, lieuEnVue, type EngagementDeLOffre, type GesteDuService } from './lieuEnVue';
 export { porteParoleAuLieu, type PorteParole } from './porteParole';
@@ -1089,7 +1055,7 @@ export {
 } from './verbesOuverts';
 export { cleDuGeste, surfaceTientLaMain, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
-export { FERMETURES_DITES } from './rollFlowFactory';
+export { FERMETURES_DITES } from './fluxDeJet/fermetures';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
 export { declarationDuReglageNomme, REGLAGES_DE_L_ATTAQUE, REGLAGES_DE_L_INCANTATION, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
@@ -1105,7 +1071,7 @@ export {
   type DeDeTable,
   findTableEntry,
 } from '../engine/tables';
-export { charAbr, refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
+export { charAbr, displayLabelForSex, refLabel as refLabelSousCatalogue, sexeDuPorteur } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './lexique';
 export {
@@ -1239,7 +1205,6 @@ export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,
   preferenceDef,
-  preferencesAPersister,
   poserLesPreferencesPersistees,
   valeurDEntree,
   type IdDePreference,
@@ -1247,7 +1212,7 @@ export {
   type PrefValue,
 } from './preferences';
 export {
-  snapshotSave, nomDeLaScene, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder, unpackHouseRules,
+  snapshotSave, nomDeLaScene, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
 export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS } from './persistance/formats.generated';

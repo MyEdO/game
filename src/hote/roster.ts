@@ -10,7 +10,7 @@
 import {
   humanizeRefus,
   cumulerLesRetraits, ecrireLeRoster, engagement, lireLesRetraits, lireLeRoster,
-  nommerLesRetraits, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
+  nommerLesRetraits, partieEnCours, type Partie, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
   FORMAT_EXPORT_HEROS, type EntreeDeLEngagement, type FabriqueDuRoster, type RetraitsDElagage, type RosterEntry,
 } from '../noyau/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -76,23 +76,27 @@ export function prendreLesTemoinsDuRoster(r: RosterDuJeu | null): TemoinsDuRoste
   return r && prendreLeTemoin(r.stockage, cleDesTemoins(r), TEMOINS_DU_ROSTER);
 }
 
-/** Ce que disent les témoins `temoins` du roster : ses héros élagués, sinon son retrait ; `null` sans témoin. */
-export function avisDuRoster(temoins: TemoinsDuRoster | null): string | null {
-  if (temoins?.elagage) return t('picker.roster.elague', { liste: nommerLesRetraits(temoins.elagage) });
-  return temoins?.retire ? t('picker.roster.retire') : null;
-}
-
 /** Le roster qu'un écran montre : ses entrées, et l'avis de ce que leur chargement a retiré (`null` : rien). */
 export interface RosterMontre {
   heros: readonly RosterEntry[];
   avis: string | null;
 }
 
-/** Le roster `r` à montrer, lu sous le catalogue `cat` de son jeu : ses entrées, et l'avis des témoins de son
- *  chargement (`avisDuRoster`), pris ; sans témoin neuf, l'avis `dit` jusque-là reste. */
-export function rosterAMontrer(r: RosterDuJeu | null, cat: Catalogue, dit: string | null): RosterMontre {
-  const heros = chargerLeRoster(r, cat);
-  return { heros, avis: avisDuRoster(prendreLesTemoinsDuRoster(r)) ?? dit };
+/** Le roster `de` que tient l'hôte d'une partie, et l'avis que son écran en garde. */
+export interface RosterTenu {
+  readonly de: RosterDuJeu;
+  avis: string | null;
+}
+
+/** Le roster `r` à montrer dans la partie à l'état `etat`, `null` une fois en cours : ses entrées, et l'avis des témoins de
+ *  son chargement, pris : ses héros élagués, sinon son retrait ; sans témoin neuf, celui que `r` garde. */
+export function rosterAMontrer(r: RosterTenu, etat: ReturnType<Partie['etat']>): RosterMontre | null {
+  if (partieEnCours(etat)) return null;
+  const heros = chargerLeRoster(r.de, etat.catalogue);
+  const temoins = prendreLesTemoinsDuRoster(r.de);
+  if (temoins?.elagage) r.avis = t('picker.roster.elague', { liste: nommerLesRetraits(temoins.elagage) });
+  else if (temoins?.retire) r.avis = t('picker.roster.retire');
+  return { heros, avis: r.avis };
 }
 
 /** Ajoute `entry` au roster `r`, lu sous le catalogue `cat` de son jeu, en remplaçant l'entrée du même héros. */

@@ -50,8 +50,7 @@ recopiée ni traduite (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-
 
 ## Poser un PNJ dans une scène
 
-Le détail de chaque champ vit dans `docs/campagne-authoring.md` ; l'inspecteur Godot (`src/hote/editeur/`,
-`hotes/godot/pont/CONTRAT.md`) porte chaque geste.
+Le détail de chaque champ vit dans `docs/campagne-authoring.md` ; l'inspecteur (`src/hote/editeur/`) porte chaque geste.
 
 - **Équipement réel** : `inventaire` (`inventaireDAuteurSchema`), un record possession → portée. L'objet
   réel fait céder le Trait qui le résumait (arme de mêlée tenue → Trait Arme, arme de tir → À distance,

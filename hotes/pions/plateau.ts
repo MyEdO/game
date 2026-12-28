@@ -11,7 +11,7 @@
  * ponts (`TerrainEnVue.coques`). Ce qui se dresse hors de la zone jouable ou n'est qu'exploré s'assombrit de la
  * pénombre sans laisser voir derrière lui (`voilesDuPlateau`).
  */
-import { depth, diamondPath, screenToTileF, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
+import { depth, diamondPath, HAUTEUR_D_ARETE, screenToTileF, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
 import {
   cleDeLaCase,
@@ -90,8 +90,6 @@ export interface Plateau extends SolDuCombat {
 export const ECHELLE_DES_FIGURINES = TW / 92;
 /** Les cases du hors-carte que la boîte du dessin comprend autour de la carte. */
 const MARGE = 3;
-/** La hauteur d'un pan d'arête, en pixels. */
-const HAUTEUR_D_ARETE = TH * 1.25;
 /** La place au-dessus de la carte que le cadrage garde pour les figurines. */
 export const TETE = 150 * ECHELLE_DES_FIGURINES;
 /** Le trait qui cerne chaque face du plateau et de ses décors. */
@@ -1020,7 +1018,7 @@ function voilesDuPlateau(penombre: string): { defs: () => string; voile: (opacit
   };
 }
 
-/** Le hors-carte de `terrain` (`TerrainEnVue.horsCarte`), comme Godot le pose (`art/hors-carte.gdshader`), sur la
+/** Le hors-carte de `terrain` (`TerrainEnVue.horsCarte`), sur la
  *  pénombre : s'il a un sol, ses cases autour de la carte, aux tons et aux marques du sol des
  *  cases, chacune voilée comme la case du bord la plus proche (absente si elle est inconnue, voilée si elle n'est
  *  qu'explorée) et perdue dans la pénombre à mesure que son centre s'éloigne de la zone jouable

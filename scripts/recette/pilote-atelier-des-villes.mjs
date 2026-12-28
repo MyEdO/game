@@ -1,6 +1,6 @@
 // Le pilote de l'Atelier des villes : il joue un lot de tracé (`<lot>.txt`) dans la page de l'Atelier, comme l'humain,
 // sur la ville `--ville` du dépôt `--depot`, que la page écrit par sa file d'écriture. Le serveur est
-// `hotes/godot/servir.mjs --web dist/atelier-des-villes --statique --depot <racine>`, lancé comme processus ; le
+// `hotes/godot/servir.mjs --web dist/atelier-des-villes --depot <racine>`, lancé comme processus ; le
 // navigateur, le lanceur épinglé (`scripts/recette/navigateur.mjs`). Aucun serveur ni navigateur ne lui survit.
 //
 // Lot : un titre `<secteur> X Z L H` (secteur ouvert, centre et largeur du cadrage en mètres, hauteur de la fenêtre),
@@ -115,7 +115,7 @@ function lireLeLot(texte) {
 
 /** Le serveur du dépôt `depot`, lancé comme processus, et l'adresse qu'il imprime. */
 async function lancerLeServeur(depot) {
-  const serveur = spawn(process.execPath, ['hotes/godot/servir.mjs', '--web', 'dist/atelier-des-villes', '--statique', '--depot', depot],
+  const serveur = spawn(process.execPath, ['hotes/godot/servir.mjs', '--web', 'dist/atelier-des-villes', '--depot', depot],
     { cwd: RACINE, stdio: ['ignore', 'pipe', 'inherit'] });
   const origine = await new Promise((ok, ko) => {
     serveur.stdout.once('data', (b) => ok(String(b).trim().replace(/\/$/, '')));

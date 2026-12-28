@@ -1395,7 +1395,7 @@ describe('evaluer : étirement contre la longueur de repos sous gabarit, silhoue
   });
 });
 
-// Capture Godot de Walk_Loop au corps neutre, pied gauche (#3086).
+// Capture en jeu de Walk_Loop au corps neutre, pied gauche (#3086).
 const CAPTURE_MARCHE_GAUCHE = [
   [0.0707085, 0, 0, -0.11246191, -0.11284936, 0.09574059, -0.26655561, -0.12011719, 0.00010814, -0.25937098, -0.09849565, 0.0435616, -0.43306649],
   [0.10256667, 0, 0, -0.14569519, -0.11304501, 0.09497812, -0.27678993, -0.12012406, 0.00045212, -0.25902572, -0.09876552, 0.02206329, -0.43532777],

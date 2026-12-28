@@ -4,7 +4,7 @@
  * ops de son flux laissent passer (`fermeturesDeLaFenetre`), et chaque verbe fermé dit pourquoi
  * (`FermetureDuJet`). Le duel est celui de `combatDeTest.testkit.ts`, ses pendings posés comme `jetsEnVue`.
  */
-import { describe, it, expect } from 'vitest';
+import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   VERBE_DE_REGLAGE,
@@ -49,6 +49,9 @@ function leDuel() {
 }
 
 const { H, E, etat: BASE } = leDuel();
+
+beforeAll(() => setDesFixes(ENTREES.desFixes));
+afterAll(() => setDesFixes(false));
 
 const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, cibleDuTest(target)), base: target });
 const bd = (label: string, roll: number, target: number): RollBreakdown => {

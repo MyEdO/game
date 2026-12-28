@@ -9,7 +9,7 @@
  * (`src/noyau/banc.testkit.ts`) est encore branché ici. Après chaque FICHIER, le propriétaire qu'il a laissé ouvert se
  * suspend (`suspendreLeJeuBranche`) : sa plateforme retirée, ses écoutes coupées, son jeu débranché. Le graphe est
  * partagé par worker (`isolate: false`, `vitest.config.ts`), et un fichier dont les tests jouent une même partie
- * (le pont, `hotes/godot/pont/`) la tient jusqu'à son dernier test.
+ * la tient jusqu'à son dernier test.
  */
 import { afterAll, afterEach, beforeEach } from 'vitest';
 import './data/overrides';

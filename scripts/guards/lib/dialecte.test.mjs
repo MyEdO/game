@@ -1,7 +1,7 @@
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { API, Program } from 'typescript/sync';
-import { analyserCorpus, analyserTexte, ast, declarationQuiPorte, EXTENSION_GDSCRIPT, scriptKindDe, typescript } from './dialecte.mjs';
+import { analyserCorpus, analyserTexte, ast, declarationQuiPorte, scriptKindDe, typescript } from './dialecte.mjs';
 import path from 'node:path';
 import { espionner } from './apiTypeScript.testkit.mjs';
 
@@ -112,13 +112,6 @@ test('dialectes, positions UTF16, diagnostics séparés et AST après fermeture'
   assert.equal(ts.getTokenAtPosition(result.sourceFile, 20).getText(), 'const');
   assert.equal(ast({ rel: 'inconnu', text: 'const x = 1;' }).scriptKind, scriptKindDe('fixture.ts'));
   assert.deepEqual(analyserTexte({ rel: 'inconnu', text: '}' }, { inconnu: 'refus' }), { fichier: { rel: 'inconnu', text: '}' }, sourceFile: null, diagnostics: [] });
-});
-
-test('#2940 : un dialecte étranger (GDScript) n’est jamais lu en TypeScript, `inconnu` par défaut compris', () => {
-  const gdscript = { rel: `hotes/godot/projet/script${EXTENSION_GDSCRIPT}`, text: 'func f():\n\tpass # }' };
-  assert.equal(scriptKindDe(gdscript.rel), null);
-  assert.deepEqual([...analyserCorpus([gdscript, { rel: 'voisin.ts', text: 'const x = 1;' }])].map((a) => a.fichier.rel), ['voisin.ts']);
-  assert.deepEqual(analyserTexte(gdscript), { fichier: gdscript, sourceFile: null, diagnostics: [] });
 });
 
 for (const mode of ['épuisement', 'break', 'exception']) test(`une API par corpus, libérée sur ${mode}`, () => {

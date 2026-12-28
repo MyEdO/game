@@ -98,6 +98,8 @@ export const fiche = {
   'picker.tab.roster': 'Mes personnages',
   'picker.tab.pregens': 'Pré-tirés',
   'picker.roster.create': 'Créer un personnage',
+  'picker.roster.elague': 'Personnages enregistrés : cette version du jeu ne connaît plus {liste} ; ils ont été retirés de leurs fiches.',
+  'picker.roster.retire': 'Personnages enregistrés d’un autre format : ils ont été retirés.',
   'picker.hero.inParty': 'Déjà choisi',
   'picker.hero.choose': 'Choisir',
   'picker.hero.purse': 'Bourse',
@@ -106,9 +108,7 @@ export const fiche = {
   'picker.hero.delete': 'Supprimer',
   'picker.import.btn': 'Importer un personnage…',
   'picker.import.btn.title': 'Importer un personnage depuis un fichier JSON exporté',
-  'picker.roster.elague': 'Personnages enregistrés : cette version du jeu ne connaît plus {liste} ; ils ont été retirés de leurs fiches.',
   'picker.import.elague': 'Personnage importé sans ce que cette version du jeu ne connaît plus : {liste}.',
-  'picker.roster.retire': 'Personnages enregistrés d’un autre format : ils ont été retirés.',
   // ── Narration moteur (États, upkeep). ──
   'cond.natureEtat': 'État',
   'cond.natureAura': 'Aura',
@@ -310,7 +310,7 @@ export const fiche = {
   'ref.runeAuChoix': '{base} (rune au choix)',
   'ref.runeMaitresseAuChoix': '{base} (rune maîtresse au choix)',
   'ref.valant': '{base} valant {somme}',
-  // Réf de source d'une entrée (`data/index.ts#sourceRefLabel`) : titre du livre, puis la page.
+  // Réf de source d'une entrée (`sourceRefLabel`, `data/schemas/catalogue/libelles.ts`) : titre du livre, puis la page.
   'ref.sourcePage': '{livre} p. {page}',
   'ref.libelleAvecSigle': '{label} ({sigle})',
   'slot.maxNone': 'Aucun',

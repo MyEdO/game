@@ -300,12 +300,12 @@
      `outils/editeur.js`), ou la carte du monde comme la surface de l'éditeur web (`hotes/pions/carteDEdition.ts`), le plan
      de la zone `editeur.carte` dessiné par le kit aux symboles du projet (`Kit.DESSINS_DES_MOTIFS`) sous le titre de la
      zone `editeur.titre` et la rose, puis annoté des cartouches de ses lieux et des distances de ses routes
-     (`Kit.annoterLePlan`) ; le kit s'accroche aux classes `edition edition-complete` de l'écran (`hotes/kit/ecran.css`),
+     (`Kit.annoterLePlan`) ; le kit s'accroche à la classe `edition` de l'écran (`hotes/kit/ecran.css`),
      ses feuilles celles du thème `edition` (`scripts/web/construire-une-page.mjs`) */
   GABARITS.edition = {
     feuilles: ['page', 'ecran', 'barreDEdition', 'voletsDEdition', 'inspecteurDEdition', '../pions/carteDEdition'].map((f) => `../../../../kit/${f}.css`), scripts: ['outils/editeur.js'],
     poser: (e) => {
-      ecran.classList.add('edition', 'edition-complete');
+      ecran.classList.add('edition');
       const d = { icone: (id) => Kit.ICON_DEFS[id], motifs: { ...Kit.CADRE_DES_MOTIFS, dessins: Kit.DESSINS_DES_MOTIFS }, decor: { largeur: 100, hauteur: 64 } };
       const carte = e.zones['editeur.carte'];
       const zoom = Kit.rondsDuZoom({ zoomAvant: d.icone('interface/zoom-avant'), zoomArriere: d.icone('interface/zoom-arriere') });

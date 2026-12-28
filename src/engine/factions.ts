@@ -358,7 +358,7 @@ export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly
  *  `races` déclarées ou sans espèce de création (une créature du bestiaire porte sa race), oui. MyEdO/game#5215 */
 export function admetLEspece(faction: string | undefined, espece: string | undefined, cat: Catalogue): boolean {
   const admises: readonly string[] | undefined = faction === undefined ? undefined : entreeDe('factions', faction, cat)?.races;
-  const race = espece === undefined ? undefined : entreeDe('species', espece, cat)?.refChar;
+  const race = espece === undefined ? undefined : entreeDe('species', espece, cat)?.refChar.id;
   return admises === undefined || race === undefined || admises.includes(race);
 }
 

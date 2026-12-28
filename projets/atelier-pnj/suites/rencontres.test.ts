@@ -6,15 +6,14 @@ import { plateauxDesProjets } from '../../../src/hote/plateauxDesProjets';
 import { chebyshev, editer, type GesteDEdition } from '../../../src/noyau';
 import {
   editionDeLaRencontre,
-  mesurerLaRencontre,
   nomme,
   personnageDuProfil,
   sceneEditee,
   valeurDuPersonnage,
   varie,
-  type MesureDeLaRencontre,
   type Scene,
 } from '../atelier';
+import { mesurerLaRencontre, type MesureDeLaRencontre } from '../combatDeRencontre';
 import { ecrireLeDocument, lireLeDocument, rencontreNeuve, type RencontreGardee } from '../mesPnj';
 import {
   ajouter,

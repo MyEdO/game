@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
 /** L'aperçu d'une chose du catalogue au survol, sur chaque écran qui la nomme : la création (une option de liste, un
- *  Talent de race, un objet du bagage), la fiche du héros et l'encadré de l'atelier, d'un seul producteur
+ *  Talent de race, un objet du bagage) et la fiche du héros, d'un seul producteur
  *  (`termeDuCodex`, `apercuDuTerme`). MyEdO/game#7066 */
 import { describe, expect, it } from 'vitest';
-import { catalogueDu, ficheDuPorteur, type Catalogue, type Jeu as Partie } from '../../../src/noyau';
+import { ficheDuPorteur, type Catalogue, type Jeu as Partie } from '../../../src/noyau';
 import type { Apercu } from '../../../src/hote/elements';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
-import { SANS_COMPLEMENT, termeDuCodex } from '../../../src/hote/ficheDePnj';
 import { ficheDuHeros } from '../../../hotes/kit/fiche';
 import { MONTREE } from '../../../hotes/kit/survols';
-import { ficheEnHtml } from '../../../hotes/pions/ficheDePnj';
 import { dessinsDeLaPage } from '../../../hotes/pions/page';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
@@ -78,19 +76,16 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
 
     const etat = gardee();
     const heros = etat.party[0];
-    const cat = catalogueDu(etat);
     const fiche = pose(ficheDuHeros(zonesDeLaFiche(etat, { porteur: heros.id }), dessinsDeLaPage(() => etat), { pressee: 'section/talents' }));
     const cases = [...fiche.querySelectorAll<HTMLElement>('.carac')].map((c) => c.dataset.apercu && JSON.parse(c.dataset.apercu) as Apercu);
     expect([cases.length > 0, cases.every((a) => a && a.nom.length > 2 && a.pied)], 'chaque case du profil de la fiche : son nom entier, sa source').toEqual([true, true]);
     const f = ficheDuPorteur(etat, heros.id)!;
-    const encadre = pose(ficheEnHtml(f, {}, { ...SANS_COMPLEMENT, lire: (r) => termeDuCodex(r, cat) }));
     const communs = f.talents.flatMap((x) => {
       const aLaCreation = vus.talent.find((a) => a.nom === x.libelle);
       const aLaFiche = apercusDe(fiche, '[data-apercu]').find((y) => y.apercu.nom === x.libelle)?.apercu;
-      const aLAtelier = x.renvoi && apercusDe(encadre, `[data-renvoi="talents:${x.renvoi.id}"]`)[0]?.apercu;
-      return aLaCreation ? [[aLaCreation, aLaFiche, aLAtelier]] : [];
+      return aLaCreation ? [[aLaCreation, aLaFiche]] : [];
     });
-    expect(communs.length, 'un Talent nommé à la création, à la fiche et à l’atelier').toBeGreaterThan(0);
-    for (const [creation, ...ailleurs] of communs) expect(ailleurs, creation!.nom).toEqual([creation, creation]);
+    expect(communs.length, 'un Talent nommé à la création et à la fiche').toBeGreaterThan(0);
+    for (const [creation, fiche] of communs) expect(fiche, creation!.nom).toEqual(creation);
   }, 120_000);
 });

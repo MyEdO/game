@@ -14,6 +14,8 @@ import type { DetailRecipe } from '../data/schemas/materials.types';
 import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
+import { dansLeContour } from '../geometry/contour';
+import { HAUTEUR_D_ARETE, TH, TW } from '../geometry/iso';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
@@ -241,7 +243,6 @@ export function horsDesNoms(monde: PlanMisEnPage, niveau: number, echelle: numbe
  *  elles reviennent ; puis celle d'une compagnie sans faction. */
 const TEINTES = Array.from({ length: 12 }, (_, n) => `carte-teinte-${n}`);
 const SANS_FACTION = 'carte-sans-faction';
-export const JETONS_DES_FACTIONS: readonly string[] = [...TEINTES, SANS_FACTION];
 
 /** Ce que la teinte d'une faction lit d'elle : son id, et sa couleur au catalogue (absente sans elle). */
 interface FactionTeintee { readonly id: string; readonly couleur?: string }
@@ -540,10 +541,10 @@ export interface TerrainEnVue {
   toits: { cle: string; faces: FaceEnVue[]; tuile: string | null; vue: 1 | 2 }[];
   /** Le palier de la lumière ambiante de la scène (`ambientScalar`, de 0 les ténèbres à 1 le plein jour). MyEdO/game#6441 */
   palier: number;
-  /** Les sources de lumière posées (`sourcesPoseesDeLaScene`) à la couche montrée de leur case, connue, celles que Godot
+  /** Les sources de lumière posées (`sourcesPoseesDeLaScene`) à la couche montrée de leur case, connue, celles que l'hôte
    *  allume : leur foyer en cases, leur rayon en cases et leur couleur. MyEdO/game#6441 */
   lueurs: { x: number; y: number; rayonCases: number; couleur: string }[];
-  /** Ce qui se voit au-delà des bords de la carte (`horsCarteEnVue`, le hors-carte que Godot pose) : le sol du
+  /** Ce qui se voit au-delà des bords de la carte (`horsCarteEnVue`, le hors-carte que l'hôte pose) : le sol du
    *  pourtour (`solDuTerrain` de son terrain, `null` en intérieur), la largeur en cases du fondu où il se perd, et la
    *  pénombre où il se perd. MyEdO/game#6438 */
   horsCarte: { sol: { terrain: string; teintes: [clair: string, sombre: string]; bati: boolean } | null; fonduCases: number; penombre: string };
@@ -614,7 +615,6 @@ export interface BornesDeLaProjection {
 export const PROJECTION_SANS_BORNE: BornesDeLaProjection = { autres: Infinity, offres: Infinity, cibles: Infinity, gestes: Infinity, entites: Infinity };
 
 /**
- * @contrat Vue
  * L'étape de cascade que la fenêtre rend.
  */
 export interface EtapeProjetee {
@@ -989,7 +989,7 @@ function formesBaties(scene: Scene, cat: Catalogue) {
     return volume ? [[idDeLaPose(pose), volume.map((f) => faceEnVue(f, cat))] as const] : [];
   }));
   const toits = buildRoofs(scene, undefined, cat).map((r) => ({
-    cle: r.key, z: r.cell.z, egoutM: r.eaveHeightM, couche: scene.layers.findIndex((l) => l.z === r.cell.z), cases: r.cells, faces: r.faces.map((f) => faceEnVue(f, cat)), tuile: roofMaterial(r.material, cat).motif ?? null,
+    cle: r.key, corps: r.bodyId, z: r.cell.z, egoutM: r.eaveHeightM, couche: scene.layers.findIndex((l) => l.z === r.cell.z), cases: r.cells, faces: r.faces.map((f) => faceEnVue(f, cat)), tuile: roofMaterial(r.material, cat).motif ?? null,
   }));
   const dessins = new Map(poses.flatMap((pose) => {
     const svg = entreeDe('props', pose.prop, cat)?.svg;
@@ -1078,9 +1078,26 @@ const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): Te
   }));
 };
 
+/** La hauteur du buste d'un corps au-dessus de ses pieds, en mètres. */
+const BUSTE_M = 1.2;
+
+/** Les nappes de toit de `scene` (`RoofEl.key`) que le plateau dresserait devant un membre du groupe, dont `groupe` donne les cases : celles du corps de bâtiment (`RoofEl.bodyId`) dont une
+ *  face couvre à l'écran ses pieds ou son buste. MyEdO/game#5004 */
+function toitsDevant(scene: Scene, groupe: readonly Pt[], cat: Catalogue): string[] {
+  const { toits, hauteursParCouche } = formesDeLaScene(scene, cat), metresParCase = sceneMetresPerTile(scene);
+  const aLEcran = (x: number, y: number, hM: number) => ({ x: (x - y) * (TW / 2), y: (x + y) * (TH / 2) - (hM * HAUTEUR_D_ARETE) / metresParCase });
+  const vus = groupe.flatMap(({ x, y, z = 0 }) => [0, BUSTE_M].map((hM) => aLEcran(x, y, hauteursParCouche[z][y * scene.dimensions.w + x] + hM)));
+  const couvre = ({ sommets }: FaceEnVue) => {
+    const face = sommets.map((s) => aLEcran(...s));
+    return vus.some((p) => dansLeContour(p, face));
+  };
+  const corps = new Set(toits.filter(({ faces }) => faces.some(couvre)).map((t) => t.corps));
+  return toits.flatMap((t) => (corps.has(t.corps) ? [t.cle] : []));
+}
+
 /** Le terrain que le groupe connaît (`TerrainEnVue`) au regard `tactique` du noyau, dégagé au-dessus de chacun de ses
  *  pions (`casesDesPions`), le groupe et les autres (`masqueDuRegard`, MyEdO/game#6953) : les cases que montre
- *  `masqueDuRegard`, les toits que ne lève pas `buildRoofs` (`roofOccupied`), puisqu'un pion se pose par-dessus le
+ *  `masqueDuRegard`, les toits que ne lève ni `buildRoofs` (`roofOccupied`) ni un membre du groupe qu'ils cacheraient (`toitsDevant`), puisqu'un pion se pose par-dessus le
  *  plateau. Le même objet tant que ce que le groupe en connaît ne change pas : le masque du regard, les toits levés,
  *  celui de la vision (`VisionDuMonde.masque`, 0 inconnue, 128 explorée, 255 vue), les décors connus, le palier de la
  *  lumière, les buts au sol de la bataille (`butsEnVue`) et le catalogue de l'état (`catalogueDu`). Une scène au déplacement libre n'en calcule rien (`terrainLibre`). */
@@ -1091,7 +1108,7 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const { groupe, autres } = casesDesPions(etat);
   const pions = [...groupe, ...autres];
   const regard = masqueDuRegard(scene, groupe, 'tactique', cat, autres).masque;
-  const leves = buildRoofs(scene, { allies: pions }, cat).flatMap((r) => (r.states.roofOccupied ? [r.key] : []));
+  const leves = [...new Set([...buildRoofs(scene, { allies: pions }, cat).flatMap((r) => (r.states.roofOccupied ? [r.key] : [])), ...toitsDevant(scene, groupe, cat)])].sort();
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');
   const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel, cat);
@@ -1419,7 +1436,7 @@ export interface Designation {
   occupants: Record<string, string>;
 }
 
-/** En combat, le clic du champ sur le combattant `id`, comme Godot le joue (`combat.gd`) : le verbe de `champ`, la case
+/** En combat, le clic du champ sur le combattant `id` : le verbe de `champ`, la case
  *  où `occupants` le tient, puis l'id ; `null` hors combat, sans champ cliquable ou sans case du combattant. */
 export function clicDuCombattant({ projection, champ, occupants }: Designation, id: string): { type: typeof CLIC_DU_CHAMP; args: [Pt, string] } | null {
   if (!projection.combat || !champ) return null;
@@ -1430,14 +1447,14 @@ export function clicDuCombattant({ projection, champ, occupants }: Designation, 
 }
 
 /**
- * @contrat Vue
+ * La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, chaque liste à ses `bornes`.
+ *
  * `projection.jets` porte les rangées de la fenêtre dans l'ordre de lecture. Chaque rangée donne son identifiant,
  * sa référence connue, son état et les valeurs publiées pour le siège. Le verdict propre du Test et l'opposition
  * tranchée sont des données distinctes. Les zones de l'écran reprennent cette lecture pour présenter les jets.
  * Un résultat masqué ne se publie pas par une autre zone ni par les réglages de ce jet. La valeur du marchand
  * reste cachée après révélation de son dé. La présentation filtre les données à partir du calendrier du noyau.
  */
-/** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, chaque liste à ses `bornes`. */
 export function projeter(etat: EtatPourLaProjection, pas: number, journal: number, bornes: BornesDeLaProjection): Projection {
   const b = etat.battle;
   const actif = actifEnVue(etat);

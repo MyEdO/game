@@ -5,17 +5,19 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { idDe, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
 import {
   admissionDeGabaritSchema,
   competencesDeGabaritSchema,
   dotationsDeGabaritSchema,
   moitieDeGabaritSchema,
+  OPTIONS_DU_GABARIT,
   optionDeGabaritSchema,
   sortsDeGabaritSchema,
   talentDeGabaritSchema,
 } from '../../grammaire/gabaritDeCreature';
+import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { traitInstanceSchema, traitsRetiresSchema } from '../../grammaire/reference';
 
@@ -48,7 +50,7 @@ const doc = document(
     /** TT 10 l.227 */
     sortsConnus: refs('spell', { min: 1 }).optional(),
     /** TT 03 l.425, l.443 */
-    options: listeSansCle(z.array(optionDeGabaritSchema)).optional(),
+    options: listeCle(optionDeGabaritSchema, 'id').optional(),
     /** TT 03 l.110, l.220, l.276, l.324 */
     exclut: refs('creature', { min: 1 }).optional(),
     /** TT 10 l.97 */
@@ -57,7 +59,7 @@ const doc = document(
     /** TT 10 l.99 */
     exclusif: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
     /** TT 10 l.111 */
-    requiert: idDe('gabaritDeCreature').optional(),
+    requiert: ref('gabaritDeCreature').optional(),
   },
   {
     characteristics: { label: 'Caractéristiques', hint: 'Bonus ajouté à chaque Caractéristique de la créature de base' },
@@ -85,23 +87,21 @@ const doc = document(
   {
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
-      entree.superRefine((v, ctx) => {
-        type Options = readonly { id: string; dotations?: readonly unknown[]; skills?: readonly unknown[]; talents?: readonly unknown[]; ajouteTraits?: readonly unknown[]; monture?: unknown; requiert?: string }[];
+      ouvrirPortees(entree.superRefine((v, ctx) => {
+        type Options = readonly { id: string; dotations?: readonly unknown[]; skills?: readonly unknown[]; talents?: readonly unknown[]; ajouteTraits?: readonly unknown[]; monture?: unknown; requiert?: { id: string } }[];
         const g = v as { id: string; characteristics: object; caracteristiquesFixees?: object; options?: Options; variants?: readonly { options?: Options }[] };
         for (const k of Object.keys(g.caracteristiquesFixees ?? {})) {
           if (k in g.characteristics) ctx.addIssue({ code: 'custom', path: ['caracteristiquesFixees', k], message: `creatureTemplates.json : « ${g.id} » fixe et augmente la même Caractéristique « ${k} ».` });
         }
         const juger = (options: Options, chemin: (string | number)[]): void => {
-          const ids = options.map((o) => o.id);
           for (const [i, o] of options.entries()) {
-            if (ids.indexOf(o.id) !== i) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'id'], message: `creatureTemplates.json : « ${g.id} » porte deux options « ${o.id} ».` });
             if (!o.dotations?.length && !o.skills?.length && !o.talents?.length && !o.ajouteTraits?.length && !o.monture) ctx.addIssue({ code: 'custom', path: [...chemin, i], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » n’ajoute rien.` });
-            if (o.requiert !== undefined && (o.requiert === o.id || !ids.includes(o.requiert))) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'requiert'], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » requiert « ${o.requiert} », qui n’est aucune autre de ses options.` });
+            if (o.requiert !== undefined && o.requiert.id === o.id) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'requiert'], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » se requiert elle-même.` });
           }
         };
         juger(g.options ?? [], ['options']);
         for (const [i, variante] of (g.variants ?? []).entries()) juger(variante.options ?? [], ['variants', i, 'options']);
-      }),
+      }), [OPTIONS_DU_GABARIT]),
   },
 );
 
