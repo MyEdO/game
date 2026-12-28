@@ -6,7 +6,7 @@ paths:
   - "src/hote/ecran/**"
   - "hotes/texte/**"
   - "hotes/godot/pont/pont.ts"
-  - "hotes/godot/recette.mjs"
+  - "hotes/godot/parcours/vision.mjs"
   - "hotes/godot/projet/art/monde.gdshader"
   - "hotes/godot/projet/art/voile.gdshader"
   - "hotes/godot/projet/art/vision.gdshaderinc"
