@@ -12,6 +12,7 @@ import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
+import { feuxAuContact } from './feuDuDecor';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
@@ -123,12 +124,13 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: ({ vers, feuMaxM = Infinity, qui }) => {
+      regarde: ({ vers, feuMaxM = Infinity, auContact, qui }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
         const cat = catalogueDu(s);
         const { scene } = s, de = caseDuCorps(s, c);
         if (!scene || !de) return false;
+        if (auContact) return feuxAuContact(scene, de, cat).length > 0;
         const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);
         const vu = (but: Pt | undefined, corps?: Combatant): boolean => {

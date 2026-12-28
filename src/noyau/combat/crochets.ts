@@ -376,10 +376,15 @@ function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeT
   return possibles;
 }
 
+/** Les cases (`tileKey`) de l'empreinte du décor `id`. */
+function casesDeLEmpreinte(scene: Scene, id: string, cat: Catalogue): Set<string> {
+  const ent = decorDeLaScene(scene, id);
+  return new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
+}
+
 /** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 08 l.403 */
 function occupantsDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, id: string, cat: Catalogue): Combatant[] {
-  const ent = decorDeLaScene(scene, id);
-  const cases = new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
+  const cases = casesDeLEmpreinte(scene, id, cat);
   return b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(tileKey(Math.round(o.pos.x), Math.round(o.pos.y), o.pos.z)));
 }
 
@@ -449,13 +454,16 @@ function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: read
 
 /** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 08 l.403 */
 export function teleporterLeDecor(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
-  const { battle, scene, catalogue: cat } = get();
+  const { battle, scene, catalogue: cat, partyPos } = get();
   if (!scene || !c.pos) return;
-  const { x, y, z = 0 } = c.pos;
+  const { x, y, z = 0 } = c.pos, d = { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z };
+  const suivre = (p: Pt): Pt => ({ ...p, x: p.x + d.dx, y: p.y + d.dy, ...(d.dz ? { z: (p.z ?? 0) + d.dz } : {}) });
+  const cases = casesDeLEmpreinte(scene, c.id, cat), surLui = (p: Pt): boolean => cases.has(tileKey(Math.round(p.x), Math.round(p.y), p.z));
   const emmenes = battle ? occupantsDuDecor(scene, battle, c.id, cat) : [];
-  const apres = deplacerLEntite(scene, c.id, pt, cat);
-  set({ scene: apres });
-  if (battle) deplacerLesOccupants(battle, apres, emmenes, { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z }, cat);
+  const personnes = scene.entities.filter((e) => e.kind === 'personnage' && !inBattleId(battle, e.id) && surLui({ ...e.pos, z: e.z }));
+  const apres = personnes.reduce((s, e) => deplacerLEntite(s, e.id, suivre({ ...e.pos, z: e.z }), cat), deplacerLEntite(scene, c.id, pt, cat));
+  set({ scene: apres, ...(!battle && surLui(partyPos) ? { partyPos: suivre(partyPos) } : {}) });
+  if (battle) deplacerLesOccupants(battle, apres, emmenes, d, cat);
 }
 
 type OpDeTeleportation = Teleportation['op'];

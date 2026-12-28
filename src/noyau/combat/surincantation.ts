@@ -101,12 +101,13 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Pendin
     return ajouts.length ? { sum: [valeur, ...ajouts] } : valeur;
   };
   const { target, duration } = change;
-  const auMur = options.some(({ ajoute }) => ajoute?.lengthMeters !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
+  const duMur = (['lengthMeters', 'largeurM', 'hauteurM', 'courbeDeg', 'ouvertures'] as const).filter((quoi) => options.some(({ ajoute }) => ajoute?.[quoi] !== undefined));
   return {
     ...change,
-    ...(auMur && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' || o.shape !== 'wall' ? o : {
+    ...(duMur.length && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' || o.shape !== 'wall' ? o : {
       ...o, lengthMeters: plus(garanti(o.lengthMeters, 'lengthMeters', 'longueur du mur'), 'lengthMeters'),
       ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }), ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
+      ...(duMur.includes('courbeDeg') ? { courbeDeg: plus(o.courbeDeg ?? 0, 'courbeDeg') } : {}), ...(duMur.includes('ouvertures') ? { ouvertures: plus(o.ouvertures ?? 0, 'ouvertures') } : {}),
     })) } : {}),
     ...(target?.kind === 'area' ? { target: { ...target, meters: plus(target.meters, 'zone') } } : {}),
     ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'cibles') } } : {}),

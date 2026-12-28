@@ -65,6 +65,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'foeInLoS': return { kind: 'foeInLoS' };
     case 'cibleEnVue': return cond.kind === 'cibleEnVue' ? cond : { kind: 'cibleEnVue' };
     case 'domaineDeLObjet': return cond.kind === 'domaineDeLObjet' ? cond : { kind: 'domaineDeLObjet', parmi: [''] as string[] as Extract<Condition, { kind: 'domaineDeLObjet' }>['parmi'] };
+    case 'objetVise': {
+      if (cond.kind === kind) return cond;
+      const [qualite] = collectionDuCatalogue('qualities', cat);
+      return qualite && { kind, est: [qualite.id] };
+    }
     case 'visiblePassive': return cond.kind === 'visiblePassive' ? cond : { kind: 'visiblePassive', who: ACTEUR };
     case 'ouvrage': return cond.kind === kind ? cond : { kind, who: ACTEUR, sortes: [ouvrageSchema.options[0]] };
     case 'navire': return cond.kind === 'navire' ? cond : { kind: 'navire', who: ACTEUR };

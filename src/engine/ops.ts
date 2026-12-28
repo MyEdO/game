@@ -1744,7 +1744,7 @@ function ajouterUneDose(item: ItemInstance, origine: CodexTarget | undefined, ca
 }
 
 /**
- * ZONE d'une AURA DE GARDE (Dôme, Bouclier anti-flèches) — elle n'est PAS un paramètre de l'op : elle
+ * ZONE d'une AURA DE GARDE (Dôme, Bouclier anti-flèches) ou de ce que révèle un sort (LDB 43 l.28) — elle n'est PAS un paramètre de l'op : elle
  * est déclarée UNE fois, par la ligne « Cible » du sort qui la pose (ZdE en DIAMÈTRE, LDB 47 l.28), et
  * arrive ici DÉJÀ RÉSOLUE (`OpsCtx.sourceSpell.zde`). Aucune arithmétique de zone dans l'op.
  *
@@ -4296,7 +4296,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         const lu = (n: NonNullable<typeof o.nombre>, perSL?: typeof o.perSL) => Math.max(0, nombreParDR({ nombre: n, perSL }, sujets, ctx));
-        const quantite = lu(o.radiusMeters ?? o.nombre ?? 1, quoi === 'mort' ? undefined : o.perSL), nombre = o.nombre === undefined ? undefined : quoi === 'mort' ? lu(o.nombre, o.perSL) : o.radiusMeters === undefined ? quantite : lu(o.nombre);
+        const deLaZone = (quoi === 'presences' || quoi === 'objets') && o.radiusMeters === undefined;
+        const quantite = deLaZone ? rayonDeGarde(ctx, 'reveler') : lu(o.radiusMeters ?? o.nombre ?? 1, quoi === 'mort' ? undefined : o.perSL), nombre = o.nombre === undefined ? undefined : quoi === 'mort' ? lu(o.nombre, o.perSL) : o.radiusMeters === undefined ? quantite : lu(o.nombre);
         const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)), { perSL: _parDR, ...permanente } = sansDuree(o);
         if ((quoi === 'presences' || quoi === 'objets' || quoi === 'passages') && duree.scale !== 'permanent') {
           target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ ...structuredClone(permanente), radiusMeters: quantite }], ...(source ? { source } : {}) }];

@@ -307,8 +307,11 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   lengthMeters: formuleSansTirageSchema.optional(),
   largeurM: formuleSansTirageSchema.optional(),
   hauteurM: formuleSansTirageSchema.optional(),
+  /** VDM 04 l.359 */
+  courbeDeg: formuleSansTirageSchema.optional(),
+  ouvertures: formuleSansTirageSchema.optional(),
 }).superRefine((v, ctx) => {
-  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Zone d’Effet, les Cibles, la Durée ou la dimension du mur que l’option ajoute, ou retirer « ajoute ».' });
+  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Zone d’Effet, les Cibles, la Durée, ou la dimension, la courbure ou les ouvertures du mur que l’option ajoute, ou retirer « ajoute ».' });
 }), {
   zone: { label: 'Mètres de Zone d’Effet' },
   cibles: { label: 'Cibles' },
@@ -316,6 +319,8 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   lengthMeters: { label: 'Longueur du mur (m)' },
   largeurM: { label: 'Largeur du mur (m)' },
   hauteurM: { label: 'Hauteur du mur (m)' },
+  courbeDeg: { label: 'Courbure du mur (degrés)' },
+  ouvertures: { label: 'Ouvertures dans le mur' },
 });
 
 /** Une option à prix fixe, prise une fois, ou plusieurs (`chaque`) ; à 0 DR, une forme du Sort qui en remplace l'effet, ou l'effet qu'ouvre la marge de son groupe.
@@ -344,7 +349,7 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
 }).superRefine((v, ctx) => {
   if (!v.sort && !v.ajoute && !v.epreuve && !v.effects && !v.epargne && !v.attribut) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), en augmente une valeur (« ajoute »), lui ajoute des effets (« effects », « attribut »), ou épargne son contrecoup au lanceur (« epargne »).' });
   if (v.max !== undefined && !v.chaque) ctx.addIssue({ code: 'custom', path: ['max'], message: '« max » borne les prises d’une option « chaque » : écrire « chaque », ou retirer « max ».' });
-  if (v.chaque && !v.dr) ctx.addIssue({ code: 'custom', path: ['chaque'], message: 'une option gratuite se prend une fois : lui donner un coût en DR, ou retirer « chaque ».' });
+  if (v.chaque && !v.dr && v.max === undefined) ctx.addIssue({ code: 'custom', path: ['chaque'], message: 'une option gratuite se prend une fois, ou « max » fois : lui donner un coût en DR, borner ses prises, ou retirer « chaque ».' });
   if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« sort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
   for (const [i, e] of (v.attribut ?? []).entries())
     if (e.trigger !== 'onHit' && e.trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['attribut', i, 'trigger'], message: 'un attribut du sort joue à la touche (« onHit ») ou une fois le sort lancé (« onCastResolved »).' });
@@ -390,7 +395,7 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
   if (v.marge === undefined && !v.condition) for (const [i, o] of (v.options ?? []).entries())
-    if (!o.dr && !o.remplace) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace »), ou s’ouvre à la « marge » ou à la « condition » de son groupe.' });
+    if (!o.dr && !o.remplace && !o.ajoute) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace ») ou augmente une valeur (« ajoute »), ou s’ouvre à la « marge » ou à la « condition » de son groupe.' });
   if (v.condition) walkConditionLeaves(v.condition, (f) => {
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
   });

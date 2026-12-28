@@ -292,6 +292,22 @@ describe('Lustrie (Lustria 35 et 53)', () => {
     lancer(b, 'ligne-tellurique', { sur: ['e'], test });
     expect(blessuresPerdues(b, 'e')).toBe(perdues);
   });
+  it('Ligne tellurique : sur une ligne de force seule ; +4 DR, un pont de terre des heures durant, +6, un chemin à travers bois qui reste (Lustria 53 l.136-149)', () => {
+    const b = ouvrir('4e', [mage(), loin()]);
+    expect(refus(b, 'ligne-tellurique')).toBe('conditionDeLancement');
+    b.setState((s) => ({ scene: { ...noyerLaCase(noyerLaCase(s.scene!, 9, 5), 9, 0), magie: { phenomena: [{ id: 'ligne-de-force-naturelle' }] } } as never, enSceneDepuis: 0 }));
+    expect(refus(b, 'ligne-tellurique')).toBeUndefined();
+    const sols = (option: string, sur: string) => {
+      b.setState((s) => ({ scene: { ...s.scene!, layers: s.scene!.layers.map((l) => ({ ...l, tiles: l.tiles.map((x, i) => (i === 5 * 30 + 9 ? sur : x)) })) } as never }));
+      lancer(b, 'ligne-tellurique', { sur: ['mage'], test: 5, centre: { x: 9, y: 5 }, options: [`spells:ligne-tellurique:${option}` as CleDOption] });
+      const { scene, battle } = b.getState();
+      return [scene!.layers[0].tiles[5 * 30 + 9], battle!.zones?.slice(-1)[0]?.duration];
+    };
+    expect([sols('pont', 'eau'), sols('chemin', 'bois')]).toEqual([['terre', { scale: 'clock', until: 720 + 4 * 60 }], ['terre', { scale: 'rounds', left: 1 }]]);
+    finDuRound(b);
+    finDuRound(b);
+    expect(b.getState().scene!.layers[0].tiles[5 * 30 + 9], 'le chemin reste').toBe('terre');
+  });
   it.each([['porte', undefined, true], ['mur-en-pierre', undefined, false], ['mur-en-pierre', 'fortifiee', true]] as const)('Ruine des cités sur « %s », option %s : effondrée %s', (structure, option, tombe) => {
     const w = { x: 9, y: 5, side: 'E', door: structure === 'porte', structure } as never as NonNullable<Scene['walls']>[number];
     const b = ouvrir('4e', [mage(), loin()], { walls: [w] } as never);
@@ -397,12 +413,17 @@ describe('Le reste', () => {
     const [nu, doue] = [portee({}), portee({ talents: [...INVOCATION as never as object[], { talentId: 'vision-nocturne', times: 1 }] as never })];
     expect([nu[0], nu[1] > 0, doue[1] === 2 * doue[0] && doue[0] > 0]).toEqual([0, true, true]);
   });
-  it.each(['squelette', 'zombie'] as const)('Invitation de Vanhel : chaque cadavre se relève, %s, au camp du lanceur, et le lanceur se corrompt', (id) => {
-    const mort = (x: string, ou: number, plus: object = {}) => pion(x, 'ennemi', ou, { dead: true, groups: ['vivant'], wounds: { ...blessuresDeBase(10), current: 0 }, ...plus } as never);
-    const b = ouvrir('4e', [mage(), mort('a', 8), mort('b', 12), loin()]);
-    lancer(b, 'invitation-de-vanhel-a-la-danse-macabre', { sur: ['a', 'b'], choix: id });
-    const leves = b.getState().battle!.combatants.filter((c) => c.creatureId === id);
-    expect([leves.length, leves.map((c) => campOf(c)), corruptionDe(b, 'mage')]).toEqual([2, ['groupe', 'groupe'], 4]);
+  const filtre = (b: Banc) => (sort(b, 'invitation-de-vanhel-a-la-danse-macabre').target as { affects: Condition }).affects;
+  it.each(['squelette', 'zombie'] as const)('Invitation de Vanhel : chaque mort, et lui seul, se relève, %s, au camp du lanceur, corrompu d’un point par 100 mètres (AU2 05 l.205)', (id) => {
+    const mort = (x: string, ou: number, plus: object = {}) => pion(x, 'ennemi', ou, { dead: true, deces: { genre: 'maladie' }, groups: ['vivant'], wounds: { ...blessuresDeBase(10), current: 0 }, ...plus } as never);
+    const joue = (tranches: number) => {
+      const b = ouvrir('4e', [mage(), mort('a', 8), mort('b', 12), loin()]);
+      const vivant = (id: string, plus: object) => evalCondition(filtre(b), combatConditionCtx({ ...lu(b, 'a'), id, ...plus } as Combatant, { caster: lu(b, 'mage'), catalogue: cat(b) }), cat(b));
+      lancer(b, 'invitation-de-vanhel-a-la-danse-macabre', { sur: ['a', 'b'], choix: id, options: Array(tranches).fill('spells:invitation-de-vanhel-a-la-danse-macabre:rayon') });
+      const leves = b.getState().battle!.combatants.filter((c) => c.creatureId === id);
+      return [vivant('tombe', { dead: false, deces: undefined }), leves.length, leves.map((c) => campOf(c)), corruptionDe(b, 'mage')];
+    };
+    expect([joue(0), joue(3)]).toEqual([[false, 2, ['groupe', 'groupe'], 1], [false, 2, ['groupe', 'groupe'], 4]]);
   });
   it('Joie de Halétha : le couple qui consent conçoit, une grossesse', () => {
     const b = ouvrir('5e', [mage({ species: 'humains-reiklander', appearance: { sex: 'M' } as never }), pion('h', 'heros', 6, { species: 'humains-reiklander', appearance: { sex: 'F' } as never })], {}, false);

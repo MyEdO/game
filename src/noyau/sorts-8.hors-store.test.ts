@@ -42,6 +42,7 @@ import { sansVoix } from '../engine/voix';
 import { texteAuJournal } from '../hote/journal';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { personnesHorsJeu } from './revelation';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -455,6 +456,14 @@ describe('Les miracles de Handrich (ADE3 34)', () => {
     get().partirEnVoyage('route', 'pied');
     draineCascade(get, 200, () => 5);
     expect([get().travelRecap?.status, ...portent()]).toEqual(['arrived', true, []]);
+  });
+  it('Porte mes fardeaux, hors combat : la bête de la scène suit aussitôt le mage, et quitte la scène (ADE3 34 l.29)', () => {
+    const b = ouvrir('4e', [mage({ skills: [{ id: 'dressage', characteristic: 'intelligence', advances: 40 }] } as never)], { entities: [{ id: 'mule', kind: 'personnage', creature: { id: 'loup' }, pos: { x: 6, y: 5 } }] as never }, false);
+    const mule = personnesHorsJeu(b.getState()).find((c) => c.id === 'mule')!;
+    applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [mule], sort(b, 'porte-mes-fardeaux'), jet(0), false);
+    lesDesA(2, 2, () => draineCascade(b.getState, 40, () => 2));
+    expect(b.getState().possessions.filter((p) => !p.destroyed)).toMatchObject([{ nature: 'bete', ownerId: 'mage' }]);
+    expect(b.getState().scene!.entities.map((e) => e.id)).toEqual([]);
   });
   it('Topez là : la cible liée ne peut plus attaquer le lanceur, qui pèche s’il l’attaque', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('f', 'ennemi', 7), loin()]);

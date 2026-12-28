@@ -205,7 +205,7 @@ import {
 } from '../rollSeam';
 import type { HostSpec, LigneDuGroupe } from '../rollSeam';
 import { rollLine } from '../ligneDeJet';
-import { libelleDuDecor } from '../revelation';
+import { libelleDuDecor, personnesHorsJeu } from '../revelation';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneEnPose, zoneNonPosee } from '../targetingHolder';
 import type { ZoneEnPose } from '../targetingHolder';
@@ -1247,9 +1247,10 @@ export function viseParLeSort(
   return affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: ctx.now, centreDeZone: ctx.centreDeZone, issue: issueDeMarge(spellSLFor(sousLaResistance(ctx, [c], spell, cat).res.sl, c, undefined, cat, auDomaineDuLancement(caster, spell, cat))), catalogue: cat }, lieu), cat);
 }
 
-/** Les acteurs en jeu de `s`, chacun à la case où il se tient (`caseDuCorps`). */
+/** Ceux sur qui un Sort peut tenir et, hors combat, les personnes de la scène, chacun à la case où il se tient (`caseDuCorps`) ; la coque du trajet, à celle
+ *  du groupe qu'elle porte. */
 const acteursPlaces = (s: JeuAvecCatalogue): { acteur: Combatant; place: Combatant }[] =>
-  acteursEnJeu(s).flatMap((acteur) => { const pos = caseDuCorps(s, acteur); return pos ? [{ acteur, place: { ...acteur, pos } }] : []; });
+  [...porteursDeSorts(s), ...(s.battle ? [] : personnesHorsJeu({ ...s, catalogue: catalogueDu(s) }))].flatMap((acteur) => { const pos = !s.battle && acteur.id === s.travelPlan?.vehicle?.id ? s.partyPos : caseDuCorps(s, acteur); return pos ? [{ acteur, place: { ...acteur, pos } }] : []; });
 
 /** Hors combat, ceux que vise la Zone d'Effet de `spell` autour de la place du groupe, sans placeur (`occupantsVises`) ; `undefined` en combat, et
  *  pour un Sort sans Zone chiffrée, ancré à sa cible ou qui agit après sa pose. LDB 47 l.28 */

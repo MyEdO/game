@@ -83,7 +83,7 @@ describe('Ce que la donnée seule joue', () => {
     const esprit = invoque(c);
     expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(c.qui('l'), CAT), effectiveMovement(esprit, CAT) > 0, apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit.traits, 'ethere', CAT)]).toEqual([true, 0, true, false, true]);
     scene(c, { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 4, y, side: 'E', material: { id: 'pierre' } })) as never });
-    expect([atteint(c, esprit.id, 6), narrees('chevaucher-l-obscurite')]).toEqual([true, 1]);
+    expect([atteint(c, esprit.id, 6), narrees('chevaucher-l-obscurite')]).toEqual([true, 0]);
   });
 
   it.each([['un cheval', 'cheval-de-monte', REUSSIT, true], ['un homme leste', undefined, REUSSIT, false], ['un homme lent', undefined, RATE, true]] as const)('Crevasse : %s y tombe ou non (VDM 04 l.339)', (_, creatureId, de, tombe) => {
@@ -159,6 +159,14 @@ describe('Les dimensions d’une zone', () => {
     const passe = (prises: string[], m: number) => atteint(c(prises, m), 'e', 3);
     expect([passe([], 0), passe([], 1), passe(['hauteur'], 1), passe(['hauteur'], 2)]).toEqual([false, true, false, true]);
     expect(lignes(c(['longueur'], 0)).length).toBeGreaterThan(lignes(c([], 0)).length);
+  });
+
+  it('Édifice érigé : à +2 DR il se courbe autour du lanceur, et une ouverture le perce sans rien coûter (VDM 04 l.359)', () => {
+    const mur = (prises: string[]) => zones(lancer(auCombat(E('e', 28)), 'edifice-erige', { en: { x: 3, y: 4 }, prises }))[0].tiles.map(({ x, y }) => [x, y]);
+    const [droit, courbe, perce] = [mur(['longueur', 'longueur']), mur(['longueur', 'longueur', 'courbe']), mur(['longueur', 'longueur', 'ouverture'])];
+    const milieu = (cases: number[][]) => cases.filter(([, y]) => y === 4);
+    expect([new Set(droit.map(([x]) => x)).size, new Set(courbe.map(([x]) => x)).size > 1, Math.max(...courbe.map(([x]) => x))]).toEqual([1, true, 3]);
+    expect([milieu(droit).length, milieu(perce).length, perce.length]).toEqual([1, 0, droit.length - 1]);
   });
 
   it('Édifice érigé : chaque +2 DR passe un Round de plus à bâtir, l’Action du lanceur prise à autant de ses tours (VDM 04 l.361)', () => {

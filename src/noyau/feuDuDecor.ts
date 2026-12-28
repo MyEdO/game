@@ -53,6 +53,10 @@ export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent:
     return !!light?.feu && leFeuBrule(scene, e.id) === brulent && (max === undefined || (e.light?.radiusM ?? light.radiusM) <= max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
   });
 
+/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 10 l.312 */
+export const feuxAuContact = (scene: Scene, centre: Parameters<typeof discTiles>[0], cat: Catalogue): SceneEntity[] =>
+  feuxDuDecor(scene, discTiles(centre, 1, centre.z, echelleDe(scene)), true, cat);
+
 /** L'Influence corruptrice de l'objet `it`, le plus haut degré d'Exposition de sa fiche et de ses Qualités, hors du Sort qu'on y lit.
  *  LDB 19 l.23-75 ; LDB 48 l.296 */
 function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefined {

@@ -191,11 +191,16 @@ function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] =
   };
 }
 
+/** Les personnes de la scène que ni le combat ni l'état ne tient encore en jeu, chacune sur sa fiche (`ficheDuPnjDeScene`). */
+export const personnesHorsJeu = (s: EtatLu): Combatant[] => {
+  const enJeu = new Set(acteursEnJeu(s).map((c) => c.id));
+  return (s.scene?.entities ?? []).filter((e) => e.kind === 'personnage' && !enJeu.has(e.id)).flatMap((e) => ficheDuPnjDeScene(s, e.id, accueilDuGroupe(s)) ?? []);
+};
+
 /** Les corps en jeu et ceux de la scène que nul combat ne mène, chacun à sa case. */
 function corpsDeLaScene(s: EtatLu): Combatant[] {
   const acteurs = acteursEnJeu(s).map((c): Combatant => (s.battle || !s.party.some((h) => h.id === c.id) ? c : { ...c, pos: s.partyPos }));
-  return [...acteurs, ...(s.scene?.entities ?? []).filter((e) => e.kind === 'personnage' && !acteurs.some((c) => c.id === e.id))
-    .flatMap((e) => ficheDuPnjDeScene(s, e.id, accueilDuGroupe(s)) ?? [])];
+  return [...acteurs, ...personnesHorsJeu(s)];
 }
 
 /** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 09 l.465 */

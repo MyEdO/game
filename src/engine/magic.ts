@@ -916,8 +916,8 @@ export function zdeDiameterMeters(spell: { target?: SpellTarget | null } & AuxVa
 
 /** Forme d'une Zone d'Effet en CASES, à l'échelle de la scène : un disque de Chebyshev de `rayon` cases autour de la
  *  visée, une ligne partie du lanceur vers la visée, bande de `largeur` cases (impaire) bornée à `longueur` cases de
- *  Chebyshev du lanceur, ou un mur de `longueur` cases en travers de la visée, large de `largeur` (une case sans elle), ou `dansLAxe` du lanceur à elle. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
-export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number } | { kind: 'mur'; longueur: number; largeur?: number; dansLAxe?: true };
+ *  Chebyshev du lanceur, ou un mur de `longueur` cases en travers de la visée, large de `largeur` (une case sans elle), ou `dansLAxe` du lanceur à elle, courbé de `courbeDeg` autour de lui et percé d'`ouvertures`. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
+export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number } | { kind: 'mur'; longueur: number; largeur?: number; dansLAxe?: true; courbeDeg?: number; ouvertures?: number };
 
 /** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
  *  (`rayonDuDisque`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
@@ -925,10 +925,12 @@ export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; la
 export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): Extract<FormeDeZdE, { kind: 'ligne' }> =>
   ({ kind: 'ligne', largeur: enUnites(largeurM, echelle, (n) => 2 * Math.max(0, Math.floor(n / 2)) + 1), longueur: casesDansLaPortee(longueurM, echelle) });
 
-/** Le mur de l'op `mur`, long de `longueurM` mètres. LDB 48 l.286 ; LDB 47 l.471 */
-export const formeDuMur = (mur: Pick<Extract<GameOp, { op: 'zone' }>, 'largeurM' | 'dansLAxe'>, longueurM: number, caster: Combatant, echelle: Echelle, cat: Catalogue): Extract<FormeDeZdE, { kind: 'mur' }> => ({
+/** Le mur de l'op `mur`, long de `longueurM` mètres, une ouverture au plus par section de 2 mètres. LDB 48 l.286 ; LDB 47 l.471 ; VDM 04 l.359 */
+export const formeDuMur = (mur: Pick<Extract<GameOp, { op: 'zone' }>, 'largeurM' | 'dansLAxe' | 'courbeDeg' | 'ouvertures'>, longueurM: number, caster: Combatant, echelle: Echelle, cat: Catalogue): Extract<FormeDeZdE, { kind: 'mur' }> => ({
   kind: 'mur', longueur: porteeEnCases(longueurM, echelle),
   ...(mur.largeurM === undefined ? {} : { largeur: Math.max(1, porteeEnCases(valeurSansTirage(mur.largeurM, caster, cat), echelle)) }), ...(mur.dansLAxe ? { dansLAxe: true } : {}),
+  ...(mur.courbeDeg === undefined ? {} : { courbeDeg: valeurSansTirage(mur.courbeDeg, caster, cat) }),
+  ...(mur.ouvertures === undefined ? {} : { ouvertures: Math.min(valeurSansTirage(mur.ouvertures, caster, cat), Math.floor(longueurM / 2)) }),
 });
 
 /** La Portée et la Durée de `spell` quand `lanceur` porte un bien de la cible, qu'il n'a plus à voir ; sinon null. CRB 072 l.124-130 */

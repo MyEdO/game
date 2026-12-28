@@ -47,6 +47,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
+import { expositionsDues } from './corruptionFlow';
 import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
@@ -411,6 +412,11 @@ describe('Les Sorts d’Arcane des Fabriqués et des objets', () => {
     applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'h')], sort(b, 'decrypter-une-malediction'), jet(0), false, undefined, { objetsVises: { h: 'epee' } });
     lesDesA(REUSSIT, REUSSIT, () => draineCascade(b.getState, 40));
     expect(lu(b, 'h').items!.find((i) => i.uid === 'epee')!.identified).not.toBe(false);
+  });
+  it.each([['epee-de-retenue', true], ['corde', false]] as const)('Décrypter une malédiction n’expose à la Corruption que devant un objet maudit : %s, %s (VDM 02 l.300)', (id, expose) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { items: [{ ...itemFromTrappingById(id, idsDeTest)!, uid: 'objet' }] }), loin()]);
+    lancer(b, 'decrypter-une-malediction', { sur: ['h'], de: 95 });
+    expect(!!lu(b, 'mage').corruption || expositionsDues(b.getState()).length > 0).toBe(expose);
   });
 });
 

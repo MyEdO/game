@@ -1435,7 +1435,7 @@ export const DECLARATIONS_D_OPS = {
     exige('objet', [], ['objet', 'direction']);
     exige('cibleObjet', ['objets']);
     exige('nature', ['lieux']);
-    exige('radiusMeters', ['presences', 'objets', 'lieux', 'passages'], ['mort']);
+    exige('radiusMeters', ['lieux', 'passages'], ['presences', 'objets', 'mort']);
     exige('parmi', [], ['presences']);
     exige('enVue', [], ['presences']);
     exige('nombre', ['meteo'], ['indice', 'mort', 'personne', 'objet']);
@@ -1453,7 +1453,7 @@ export const DECLARATIONS_D_OPS = {
     parmi: { label: "seulement si", hint: "Jugée sur chaque être du rayon" }, enVue: { label: "seulement en vue du groupe" },
     perSL: { label: "par DR", hint: "Accroît le rayon, à défaut le nombre ; d’une mort, les mois" },
     sensMagique: { label: "par les sens magiques", hint: "Rien ne se dit d’un être qui leur semble ordinaire" }, vents: { label: "ces Vents seulement", texte: { regime: "technique" } },
-    radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+    radiusMeters: { label: "rayon en mètres", hint: "Êtres et objets, absent : celui de la Zone d’Effet du sort", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
     nombre: { label: "nombre", hint: "Indices, absent : un seul ; Traits ou dangers, absent : tous ; aucun à zéro ; jours de temps à venir ; mois où sont tombés les morts", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
     durationRounds: META_D_ECHEANCE.durationRounds,
   }),

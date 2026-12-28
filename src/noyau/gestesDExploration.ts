@@ -19,7 +19,7 @@ import { cheminMarchable, gesteDeLaPorte, marcheOuverte, moyensDeLaPorte, porteA
 import { offresDesHeros, offresDExploration } from './interactionsDExploration';
 import { garanti } from '../lib/garanti';
 import { estDebout, meneurDuMonde } from './monde/combatants';
-import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
+import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe, solsDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
 import { climbEdgeBetween, escaladeDuPas, metresDEscalade } from './monde/scene';
@@ -56,7 +56,7 @@ export interface GesteDExploration {
 function marcheVers(s: Jeu & Partial<CatalogueDeLaPartie>, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDuNoyau[]; pas: number } | null {
   const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, (e) => entiteConnue(s, e), catalogueDu(s)) : null;
   const fin = plan?.path[plan.path.length - 1];
-  return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path, catalogueDu(s)) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
+  return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path, catalogueDu(s), solsDuGroupe(s.scene!, s.party, catalogueDu(s))) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
 }
 
 /** Les dénivelés que borde le contrôleur de `ctx`, chacun avec son geste (`gesteDeDenivele`). */

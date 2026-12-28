@@ -410,10 +410,10 @@ export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeD
 }
 
 /** Cases de la ZdE `forme` : le disque centré sur `visee`, le mur en travers d'elle, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
- *  chaque case, comme `discTiles`, celles de la carte de `scene` seules. À une échelle continue, la forme même. */
+ *  chaque case, comme `discTiles`, celles de la carte de `scene` seules. À une échelle continue, et pour un disque hors de toute carte, la forme même. */
 export function casesDeLaZdE(forme: FormeDeZdE, origine: PiedPose, visee: PiedPose, z?: number, scene?: Pick<Scene, 'dimensions' | 'metresPerTile' | 'deplacement'> | null): PartDeZone[] {
   const echelle = echelleDe(scene), dims = scene?.dimensions;
-  if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z, echelle, dims);
+  if (forme.kind === 'disque') return dims ? discTiles(visee, forme.rayon, z, echelle, dims) : [{ ...ancreDePart(visee, z), forme }];
   if (forme.kind === 'mur') return clampZoneTiles(wallTiles(origine, visee, forme.longueur, z, echelle, forme), dims);
   if (estContinue(echelle)) return [{ ...ancreDePart(origine, z), forme, vers: { x: visee.x, y: visee.y } }];
   return discTiles(origine, forme.longueur, z, undefined, dims).filter((p) => dansLaLigne(p, origine, visee, forme));
@@ -677,10 +677,11 @@ const EPAISSEUR_D_UN_MUR_M = 1;
  *  lanceur→centre, centré sur `center`, de `lengthTiles` cases (épaisseur 1 case). Lanceur sur
  *  le centre (axe nul) : mur horizontal par défaut. `z` propagé sur chaque case (défaut absent/0,
  *  byte-identique sans lui) — même patron que `discTiles`/`zoneAreaTiles`. À une échelle continue, la bande d'un mètre
- *  d'épaisseur, droite au plus juste sur l'axe. LDB 48 l.286 */
-export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number, z?: number, echelle?: Echelle, { largeur, dansLAxe }: Pick<Extract<FormeDeZdE, { kind: 'mur' }>, 'largeur' | 'dansLAxe'> = {}): PartDeZone[] {
+ *  d'épaisseur, droite au plus juste sur l'axe. Courbé ou percé, `murPerce`. LDB 48 l.286 ; VDM 04 l.359 */
+export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number, z?: number, echelle?: Echelle, { largeur, dansLAxe, courbeDeg = 0, ouvertures = 0 }: Omit<Extract<FormeDeZdE, { kind: 'mur' }>, 'kind' | 'longueur'> = {}): PartDeZone[] {
   const dx = center.x - from.x, dy = center.y - from.y, l = Math.hypot(dx, dy);
   const u = !l ? { x: 1, y: 0 } : dansLAxe ? { x: dx / l, y: dy / l } : { x: -dy / l, y: dx / l };
+  if (courbeDeg || ouvertures) return murPerce(center, u, lengthTiles, { courbeDeg, ouvertures }, z, echelle);
   if (estContinue(echelle)) {
     const bout = (s: number) => ({ x: center.x + s * u.x * lengthTiles / 2, y: center.y + s * u.y * lengthTiles / 2 });
     return [{ ...ancreDePart({ ...center, ...bout(-1) }, z), forme: { kind: 'ligne', longueur: lengthTiles, largeur: largeur ?? porteeEnCases(EPAISSEUR_D_UN_MUR_M, echelle) }, vers: bout(1) }];
@@ -701,6 +702,32 @@ export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number,
     out.push(z ? { ...p, z } : p);
   }
   return out;
+}
+
+/** Les cases du mur d'axe `u` centré sur `center`, long de `longueur`, qui décrit un arc de `courbeDeg` degrés autour de ce qui le regarde de face, moins
+ *  ses `ouvertures`, larges d'une case (un mètre à une échelle continue) et également réparties. VDM 04 l.359 */
+function murPerce(center: PiedPose, u: Pt, longueur: number, { courbeDeg, ouvertures }: { courbeDeg: number; ouvertures: number }, z?: number, echelle?: Echelle): PartDeZone[] {
+  const arc = courbeDeg * Math.PI / 180, continu = estContinue(echelle), baie = continu ? porteeEnCases(EPAISSEUR_D_UN_MUR_M, echelle) : 1;
+  const en = (s: number): Pt => {
+    const [long, creux] = arc ? [Math.sin(s * arc / longueur) * longueur / arc, (1 - Math.cos(s * arc / longueur)) * longueur / arc] : [s, 0];
+    return { x: center.x + long * u.x - creux * u.y, y: center.y + long * u.y + creux * u.x };
+  };
+  const jours = Array.from({ length: ouvertures }, (_, i) => ((i + 1) / (ouvertures + 1) - 0.5) * longueur);
+  const plein = (s: number): boolean => !jours.some((j) => Math.abs(s - j) < baie / 2 - EPSILON);
+  if (!continu) {
+    const cle = (p: Pt): string => `${Math.round(p.x)},${Math.round(p.y)}`, percees = new Set(jours.map((j) => cle(en(j))));
+    const avant = Math.floor((longueur - 1) / 2), pas = 4 * (avant + Math.ceil((longueur - 1) / 2));
+    const cases = new Map(Array.from({ length: pas + 1 }, (_, i) => en(i / 4 - avant)).map((p) => [cle(p), { x: Math.round(p.x), y: Math.round(p.y), ...(z ? { z } : {}) }]));
+    return [...cases].flatMap(([k, p]) => (percees.has(k) ? [] : [p]));
+  }
+  const pans = Math.max(1, Math.ceil(Math.abs(courbeDeg) / 30));
+  const bornes = [...Array.from({ length: pans + 1 }, (_, i) => (i / pans - 0.5) * longueur), ...jours.flatMap((j) => [j - baie / 2, j + baie / 2])].sort((a, b) => a - b);
+  return bornes.slice(1).flatMap((fin, i): PartDeZone[] => {
+    const debut = bornes[i];
+    if (fin - debut < EPSILON || !plein((debut + fin) / 2)) return [];
+    const [de, vers] = [en(debut), en(fin)];
+    return [{ ...ancreDePart({ ...center, ...de }, z), forme: { kind: 'ligne', longueur: Math.hypot(vers.x - de.x, vers.y - de.y), largeur: baie }, vers }];
+  });
 }
 
 /** Une bande droite large de `metres`, d'un bord à l'autre de `scene` le long de `cap`, un cap cardinal, centrée sur `centre` :

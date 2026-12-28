@@ -140,7 +140,7 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
   it.each([['sons-lointains', false], ['empathie-parfaite', true], ['detection-du-vice', true]] as const)('%s : l’intention ou la Motivation de la cible se dit au lanceur (Motivation : %s)', (id, motive) => {
     const b = ouvrir('4e', [mage({ characteristics: { initiative: 90 } as never }), pion('e', 'ennemi', 7, { characteristics: { 'force-mentale': 5 } as never })]);
     lancer(b, id, { sur: ['e'], test: 60 });
-    expect([/veut votre perte/.test(dites(b)), /pousse e /.test(dites(b))]).toEqual([id !== 'detection-du-vice', motive]);
+    expect([/veut votre perte/.test(dites(b)), /pousse e /.test(dites(b)), /e n’a rien à vous apprendre/.test(dites(b))]).toEqual([id !== 'detection-du-vice', motive, id === 'sons-lointains']);
   });
   it('Règne du silence rend sourd qui est dedans, et ce qu’ils disent s’entend dehors', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 15), pion('hors', 'heros', 22)]);
