@@ -7,28 +7,23 @@ import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import {
   advanceTurn,
-  aiAvailableFreeAttack,
-  aiCreatureFreeAttacks,
   applyAttackResult,
-  buildAiInput,
   castCommitZone,
   crochetDePoussee,
-  poursuivreLesFrappes,
   applyCast,
-  applyOups,
   armerLaSuite,
-  castSpell,
-  castZoneSpell,
-  drainerLesGratuites,
-  jouerLeSortLance,
-  fuirDevant,
   resumeCleaveChain,
   runEnemyAI,
   runPreemptShots,
   jouerLApresCoup,
-  surincantationDuMoteur,
-  tirerLaBordeeDeLIA,
-} from './combatFlow';
+} from './combat/enchainement';
+import { aiAvailableFreeAttack, drainerLesGratuites } from './combat/attaque';
+import { aiCreatureFreeAttacks, buildAiInput } from './combat/vueIA';
+import { poursuivreLesFrappes, fuirDevant } from './combat/gratuites';
+import { applyOups } from './combat/oups';
+import { castSpell, castZoneSpell, surincantationDuMoteur } from './combat/incantation';
+import { jouerLeSortLance } from './combat/imparfaite';
+import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { confierLaSuite, runFlow } from './combatEffects';
 import { runCombatFlow } from './combat/triggeredTest';

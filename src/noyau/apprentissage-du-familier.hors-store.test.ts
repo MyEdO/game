@@ -19,7 +19,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { buildAdvancementView, offresDeSort } from './monde/advancement';

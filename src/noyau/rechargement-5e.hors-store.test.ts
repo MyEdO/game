@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { catalogueDuJeu5e, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bibliothequeDe, composer, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { applyAttackResult, runEnemyAI } from './combatFlow';
+import { applyAttackResult, runEnemyAI } from './combat/enchainement';
 import { applyShipPostes, rechargeDuTour } from './monde/shipPostes';
 import { actionsDeRecharge } from '../engine/combatFeatures/dispatch';
 import { loadRegister, reloadProgressOf, weaponLoaded } from '../engine/weaponLoad';

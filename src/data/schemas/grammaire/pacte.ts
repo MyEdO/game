@@ -1,7 +1,7 @@
 /** LE SOMBRE PACTE : ce qu'une règle y ajoute aux personnages de certains Groupes. HEPG 48 l.29 */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
-import { triggeredEffectSchema } from './mecanique';
+import { triggeredEffectSchema } from './mecanique/opsRecursives';
 import { nommerChamps } from './meta';
 import { refs } from './ref';
 import { CIBLE_D_APPARTENANCE } from './sousListes';

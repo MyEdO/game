@@ -89,7 +89,7 @@ function mesurer(graine: number, site: Site) {
       agir({ type: vente.verbe, args: vente.args });
     }
     const vendu = bourse(etat()) - avant;
-    if (vendu !== butin.reduce((n, p) => n + p.nombre * toBrass(p.gain), 0)) throw new Error('Écart sur le prix de vente');
+    if (vendu !== butin.reduce((n, p) => n + p.uids.length * toBrass(p.gain), 0)) throw new Error('Écart sur le prix de vente');
     agir({ type: NOM_DE_VERBE.fenetreFermer, args: ['marchand'] });
     avancer();
     agir(commande(COLONIE));

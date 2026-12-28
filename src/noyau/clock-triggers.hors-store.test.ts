@@ -10,7 +10,7 @@ import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { findMutationById, findTraitById, findSpellById } from '../data';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import type { Combatant } from '../engine/types';
 import type { Mutation } from '../engine/corruption';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -196,7 +196,7 @@ describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 09 l.280) vi
     const { sort, op } = grantDesespoir();
     const victime = hero('Victime');
     set({ party: [victime, hero('Témoin', 2)], gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: 0, battle: null, pendingCascade: null });
-    // Incantation à midi du jour 0 (le chemin de sort passe `now`, cf. combatFlow) — les réveils suivants
+    // Incantation à midi du jour 0 (le chemin de sort passe `now`, cf. combat/) — les réveils suivants
     // sont à 8 h : la semaine RAW en couvre exactement sept.
     applyOps(victime, [op], { auteurId: null, idNeuf: idsDeTest, now: get().gameTime, label: sort.label, source: { kind: 'sort', id: sort.id } });
     expect((get().party[0].traits ?? []).some((t) => t.id === 'desespoir')).toBe(true);

@@ -1146,7 +1146,7 @@ résultat au-delà de 100 donne la météo la plus rude de la saison.
 > journée de voyage — le tir encaisse la pénalité de temps (Pluie −10 / Pluie diluvienne −20), la poudre
 > exposée meurt, le Blizzard rend le tir impossible, et le Corps à corps (Test de CC) encaisse le −10
 > « Tests physiques » de la pluie diluvienne, ligne LIBELLÉE « Météo : … » dans le détail du jet
-> (`attackEnv`, `src/noyau/combatFlow.ts`). « Tests physiques » = liste MAISON éditable
+> (`attackEnv`, `src/noyau/combat/environnement.ts`). « Tests physiques » = liste MAISON éditable
 > (`weather.json` `physicalTestChars` : CC/CT/F/E/Ag/Dex). **Différé (STOP-and-report, seams identifiés) :**
 > (a) mod « Tests physiques » sur les Tests d'ACTIVITÉ non-combat (les rangées BATCH d'Activité n'exposent
 > pas de breakdown de mods — surface UI à créer) ; (b) éclairs → montures Nerveux (couture `fireTriggers(onStartled, 'noise')` existante, mais la CADENCE

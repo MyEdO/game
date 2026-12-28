@@ -5,7 +5,10 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import {
+  applyEffects,
+  applyLeafOps,
+} from './combatEffects';
 import { crochetsDeCorruption, gainCorruption, corruptionTarget } from './corruptionFlow';
 import { draineCascade, avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import type { RevealEntry } from './pendings';
@@ -13,20 +16,24 @@ import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit';
-import { fenetreDeCorruption } from './fenetreDeCorruption';
+import { expositionEnJeu } from './corruptionFlow';
 import { jetsEnVue } from './jetsEnVue';
-import { FLOWS } from './rollFlowSpecs';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { nomDe } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { corruptionThreshold } from '../engine/corruption';
+import {
+  corruptionGain,
+  corruptionThreshold,
+} from '../engine/corruption';
 import type { ActiveEffect } from '../engine/types';
 import type { ExposureLevel } from '../engine/corruption';
 import type { EntreeDuJournal } from '../engine/journal';
 import { actorIn } from './monde/combatants';
+import { corruptionDue, corruptionsDues, poserLeDeDeCorruption, reniementAPoser, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
 
 const REGLES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['regles.json'].map((r) => r.id === 'influences-corruptrices'
   ? { ...r, tests: r.tests?.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
@@ -44,25 +51,25 @@ function party2() {
 }
 
 beforeEach(() => {
-  banc.setState({ catalogue: catalogueDeCorruption(), battle: null, party: [], journal: [], pendingCorruption: null, pendingTest: null, pendingRenounce: null, corruptionQueue: [] });
+  banc.setState({ catalogue: catalogueDeCorruption(), battle: null, party: [], journal: [], pendingCascade: null, suspendedCascades: [], pendingTest: null });
   banc.getState().ensemencerLeTirage(13);
 });
 
 describe('Effet corruptionExposure → modale → jetValider@corruption', () => {
-  it('ouvre pendingCorruption sur le héros visé ; le gain suit corruptionGain (niveau + DR)', () => {
+  it('ouvre le Test du héros visé ; le gain suit corruptionGain (niveau + DR)', () => {
     const { a, party } = party2();
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
-    const pc = banc.getState().pendingCorruption;
+    const pc = corruptionDue(banc.getState());
     expect(pc).toBeTruthy();
     expect(pc!.heroId).toBe(a.id);
-    banc.getState().jetLancer('corruption');
-    const rolled = banc.getState().pendingCorruption!;
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    const rolled = corruptionDue(banc.getState())!;
     expect(rolled.roll).not.toBeNull();
     // On force l'échec pour un résultat déterministe (mineure + échec → +1).
-    banc.setState({ pendingCorruption: { ...rolled, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
-    expect(banc.getState().pendingCorruption).toBeNull();
+    poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
+    expect(corruptionDue(banc.getState())).toBeNull();
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(1);
     expect(faitsDe(banc.getState().journal)).toContainEqual(expect.objectContaining({ genre: 'corruption', cible: a.id, valeur: 1, total: 1 }));
   });
@@ -70,46 +77,38 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
   it('les Points que la source ajoute à l’échec voyagent jusqu’au gain (Salzenmund 24 l.28)', () => {
     const { a, party } = party2();
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'corruptionExposure', level: 'moderee', surEchec: 1 }], on: 'heros', heroId: a.id } as never]);
-    expect(banc.getState().pendingCorruption).toMatchObject({ level: 'moderee', surEchec: 1 });
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique', surEchec: 1 }], on: 'heros', heroId: a.id } as never]);
+    expect(corruptionDue(banc.getState())).toMatchObject({ level: 'moderee', surEchec: 1 });
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(3);
   });
 
-  it('nature IMPOSÉE par la source → figée, réglage corruption.nature sans effet', () => {
-    const { a, party } = party2();
-    banc.setState({ party, catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION }) });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: a.id }]);
-    expect(banc.getState().pendingCorruption).toMatchObject({
-      nature: 'spirituelle', natureFixee: true, test: { label: 'Test du catalogue de la partie' },
-    });
-    banc.getState().jetRegler('corruption', 'nature', 'physique'); // figée → ignoré
-    expect(banc.getState().pendingCorruption!.nature).toBe('spirituelle');
-  });
-
-  it('nature INDÉTERMINÉE (absente) → première nature, choix joueur autorisé', () => {
+  it('la nature vient de la source : son Test est celui du catalogue de la partie, à sa cible', () => {
     const { a, party } = party2();
     a.characteristics.intelligence = 70;
-    banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: a.id }]);
-    expect(banc.getState().pendingCorruption!.nature).toBe('physique'); // défaut affiché
-    expect(banc.getState().pendingCorruption!.natureFixee).toBeFalsy();
-    banc.setState({ catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION, 'skills.json': COMPETENCES_DE_CORRUPTION }) });
-    expect(fenetreDeCorruption(banc.getState())?.nature?.options.find((o) => o.valeur === 'spirituelle'))
-      .toMatchObject({ libelle: 'Test du catalogue de la partie', competence: 'Calme du banc', cible: 70 });
-    banc.getState().jetRegler('corruption', 'nature', 'spirituelle'); // le joueur tranche
-    expect(banc.getState().pendingCorruption).toMatchObject({ nature: 'spirituelle', test: { label: 'Test du catalogue de la partie' } });
+    banc.setState({ party, catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION, 'skills.json': COMPETENCES_DE_CORRUPTION }) });
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: a.id }]);
     const s = banc.getState();
-    expect(FLOWS.corruption.picker?.(s.pendingCorruption, a, s)?.cible.valeur).toBe(70);
-    expect(jetsEnVue(s).find((jet) => jet.flux === 'corruption')?.lignes[0])
-      .toMatchObject({ test: 'Calme du banc', cible: 70 });
-    // Après le jet, plus de changement possible.
-    banc.getState().jetLancer('corruption');
-    expect(banc.getState().pendingCorruption?.target).toBe(70);
-    banc.getState().jetRegler('corruption', 'nature', 'physique');
-    expect(banc.getState().pendingCorruption!.nature).toBe('spirituelle');
+    expect(corruptionDue(s)).toMatchObject({ test: { skill: { id: 'calme' } }, target: 70 });
+    expect(jetsEnVue(s).find((jet) => jet.flux === 'cascadeEnBande')?.lignes[0])
+      .toMatchObject({ reference: { genre: 'competence', id: 'calme' }, cible: 70 });
+    s.jetLancer('cascadeEnBande', corruptionDue(s)!.heroId);
+    expect(corruptionDue(banc.getState())?.target).toBe(70);
+  });
+
+  it('avant le dé, la fenêtre dit ce qui expose et ce que coûte chaque issue, « sur un échec » compris ; le dé tombé, plus rien', () => {
+    const { a, party } = party2();
+    banc.setState({ party });
+    applyLeafOps(banc.getState, banc.setState, a, { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'majeure', nature: 'physique', surEchec: 1 }] } as never, { label: 'Quartier pauvre', auteurId: null, idNeuf: idsDeTest });
+    const { origine, issues } = expositionEnJeu(banc.getState())!;
+    expect(origine).toBe('Quartier pauvre');
+    const { catalogue } = banc.getState();
+    expect(issues[0]).toEqual({ reussi: false, de: 0, points: corruptionGain('majeure', false, 0, catalogue, 1) });
+    for (const { de, a: fin, points } of issues.slice(1)) for (const dr of [de, fin ?? de + 5]) expect(points, `réussite à ${dr} DR`).toBe(corruptionGain('majeure', true, dr, catalogue));
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    expect(expositionEnJeu(banc.getState())).toBeNull();
   });
 
   it('l’exposition sans siège jette sur la caractéristique du catalogue de la partie', () => {
@@ -119,7 +118,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
 
     const lignes = onCorruptionExposure(npc, { niveau: 'mineure', auteurId: null }, 'spirituelle');
     expect(lignes[0]).toMatchObject({ sorte: 'jet', camp: { cible: 70 } });
-    expect(banc.getState().pendingCorruption).toBeNull();
+    expect(corruptionDue(banc.getState())).toBeNull();
   });
 
   it('seuil (LDB 19 l.70) : le Test de `corrompu`, sans nature à choisir', () => {
@@ -127,13 +126,11 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     a.corruption = 99; // au-delà du seuil BFM+BE
     banc.setState({ party });
     gainCorruption(banc.getState, banc.setState, a, 1);
-    const pc = banc.getState().pendingCorruption;
+    const pc = corruptionDue(banc.getState());
     expect(pc?.kind).toBe('seuil');
-    expect(pc?.test).toEqual(testDeRegle('corrompu', 'contenir', banc.getState().catalogue));
+    expect(pc?.test).toEqual({ skill: { id: 'resistance' }, difficulty: testDeRegle('corrompu', 'contenir', banc.getState().catalogue).difficulty });
     expect(pc?.nature).toBeUndefined();
-    const avant = pc!.test;
-    banc.getState().jetRegler('corruption', 'nature', 'spirituelle'); // seuil → ignoré
-    expect(banc.getState().pendingCorruption!.test).toEqual(avant);
+    expect(expositionEnJeu(banc.getState()), 'le seuil n’expose à rien').toBeNull();
   });
 
   /** Un Test de SEUIL affiché (LDB 19 l.70) garde sa fenêtre quand une Exposition arrive : la porte du slot. #1282 */
@@ -142,29 +139,29 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     a.corruption = 99; // au-delà du seuil (BFM+BE) : le prochain gain fait déborder
     banc.setState({ party });
     gainCorruption(banc.getState, banc.setState, a, 1);
-    const seuil = banc.getState().pendingCorruption!;
+    const seuil = corruptionDue(banc.getState())!;
     expect(seuil.kind, 'la fenêtre en place est le Test de seuil de a').toBe('seuil');
 
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: b.id }]);
 
-    expect(banc.getState().pendingCorruption, 'le seuil n’a pas été écrasé').toEqual(seuil);
-    expect(banc.getState().corruptionQueue.map((q) => q.heroId), 'l’Exposition prend RANG').toEqual([b.id]);
+    expect(corruptionDue(banc.getState()), 'le seuil n’a pas été écrasé').toEqual(seuil);
+    expect(corruptionsDues(banc.getState()).slice(1).map((q) => q.heroId), 'l’Exposition prend RANG').toEqual([b.id]);
 
     // Le seuil acquitté (réussite : Corruption contenue), la fenêtre passe à l'Exposition en file.
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 1, target: 40, sl: drFixe(4), success: verdictFixe(true) } });
-    banc.getState().jetValider('corruption');
-    expect(banc.getState().pendingCorruption?.heroId, 'les deux fenêtres se succèdent').toBe(b.id);
-    expect(banc.getState().pendingCorruption?.level).toBe('majeure');
-    expect(banc.getState().corruptionQueue).toEqual([]);
+    poserLeDeDeCorruption(banc, { roll: 1, target: 40, sl: drFixe(4), success: verdictFixe(true) });
+    banc.getState().jetValider('cascade');
+    expect(corruptionDue(banc.getState())?.heroId, 'les deux fenêtres se succèdent').toBe(b.id);
+    expect(corruptionDue(banc.getState())?.level).toBe('majeure');
+    expect(corruptionsDues(banc.getState()).slice(1)).toEqual([]);
   });
 
   it('exposition repoussée (DR suffisant) → aucun Point', () => {
     const { a, party } = party2();
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'spirituelle', heroId: a.id }]);
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 5, target: 45, sl: drFixe(4), success: verdictFixe(true) } });
-    banc.getState().jetValider('corruption');
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 5, target: 45, sl: drFixe(4), success: verdictFixe(true) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption ?? 0).toBe(0);
   });
 });
@@ -178,7 +175,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
     const { a, party } = party2();
     banc.setState({ party });
     expect(crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(a, { niveau: 'mineure', auteurId: null }, 'physique')).toEqual([jalonDExposition(a, 'mineure')]);
-    expect(banc.getState().pendingCorruption).toMatchObject({ heroId: a.id, level: 'mineure' });
+    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: a.id, level: 'mineure' });
   });
 
   // LDB 19 l.70
@@ -207,15 +204,15 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       const { a, party } = party2();
       banc.setState({ party });
       expect(jouer(a.id, 'mineure')).toEqual([jalonDExposition(a, 'mineure')]);
-      expect(banc.getState().pendingCorruption).toMatchObject({ heroId: a.id, level: 'mineure' });
+      expect(corruptionDue(banc.getState())).toMatchObject({ heroId: a.id, level: 'mineure' });
     });
 
     it('sans héros désigné, elle vise le porteur du Flow, sinon le premier du groupe ; un héros désigné prime (MyEdO/game#7431)', () => {
       const { a, b, party } = party2();
       const vise = (heroId: string | undefined, porteur?: string) => {
-        banc.setState({ party, pendingCorruption: null });
+        banc.setState({ party, pendingCascade: null, suspendedCascades: [] });
         applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId }], undefined, undefined, porteur === undefined ? undefined : { heroId: porteur });
-        return banc.getState().pendingCorruption?.heroId;
+        return corruptionDue(banc.getState())?.heroId;
       };
       expect([vise(undefined, b.id), vise('', b.id), vise(undefined), vise(a.id, b.id)]).toEqual([b.id, b.id, a.id, a.id]);
     });
@@ -225,7 +222,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       a.activeEffects = ABRI;
       banc.setState({ party });
       expect(jouer(a.id, 'majeure')).toEqual([jalonDExposition(a, 'mineure')]);
-      expect(banc.getState().pendingCorruption).toMatchObject({ level: 'mineure' });
+      expect(corruptionDue(banc.getState())).toMatchObject({ level: 'mineure' });
     });
 
     it('sous un abri de deux crans, une Modérée est écartée par la protection (VDM 05 l.269)', () => {
@@ -233,7 +230,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       a.activeEffects = ABRI;
       banc.setState({ party });
       expect(jouer(a.id, 'moderee')).toEqual([entreeDeFait(a, { genre: 'corruption', cible: a.id, camp: campOf(a), valeur: 0, contre: 'protection' })]);
-      expect(banc.getState().pendingCorruption).toBeNull();
+      expect(corruptionDue(banc.getState())).toBeNull();
     });
 
     it('porteur que personne ne tient : le Test se joue sans fenêtre, comme par le crochet', () => {
@@ -244,11 +241,11 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       };
       surLaBataille(banc, ennemi());
       const tranche = jouer('e', 'mineure');
-      expect(banc.getState().pendingCorruption).toBeNull();
+      expect(corruptionDue(banc.getState())).toBeNull();
       expect(tranche.length, 'l’oracle n’est pas vide').toBeGreaterThan(0);
 
       const jumeau = ouvrirLeBanc();
-      jumeau.setState({ catalogue: banc.getState().catalogue, party: [], journal: [], pendingCorruption: null, pendingTest: null, pendingRenounce: null, corruptionQueue: [] });
+      jumeau.setState({ catalogue: banc.getState().catalogue, party: [], journal: [], pendingCascade: null, suspendedCascades: [], pendingTest: null });
       const e = ennemi();
       surLaBataille(jumeau, e);
       expect(tranche).toEqual(crochetsDeCorruption(jumeau.getState, jumeau.setState).onCorruptionExposure(e, { niveau: 'mineure', auteurId: null }, 'physique'));
@@ -295,15 +292,15 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     banc.setState({ party });
     gainCorruption(banc.getState, banc.setState, a, 1);
     // « Un jet = une modale » : le Test du seuil est DIFFÉRÉ — visible, avec Chance/Pacte.
-    const pc = banc.getState().pendingCorruption;
+    const pc = corruptionDue(banc.getState());
     expect(pc).toBeTruthy();
     expect(pc!.kind).toBe('seuil');
     expect(pc!.heroId).toBe(a.id);
     expect(a.mutations ?? []).toHaveLength(0); // rien n'est appliqué avant la résolution
-    banc.getState().jetLancer('corruption');
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
     // Échec forcé (déterministe) puis acquittement → mutation (−BFM) + révélation témoin.
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
+    poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
     // Les dés de la mutation sont des étapes : elle tombe en les jouant, et la RÉVÉLATION est une
     // étape d'AFFICHAGE de la MÊME séquence — on la cueille au passage, avant la clôture.
     let reveal: RevealEntry | undefined;
@@ -326,13 +323,13 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     a.resilience = 0;
     banc.setState({ party });
     const echouer = () => {
-      banc.getState().jetLancer('corruption');
-      banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
-      banc.getState().jetValider('corruption');
+      banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+      poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
+      banc.getState().jetValider('cascade');
     };
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: a.id, ops: [{ op: 'corruptionExposure', level: 'moderee', mutation: { id: 'visions-torturees' } }] } as never]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: a.id, ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique', mutation: { id: 'visions-torturees' } }] } as never]);
     echouer();
-    expect(banc.getState().pendingCorruption).toMatchObject({ kind: 'seuil', mutation: 'visions-torturees' });
+    expect(corruptionDue(banc.getState())).toMatchObject({ kind: 'seuil', mutation: 'visions-torturees' });
     echouer();
     expect(banc.getState().pendingCascade?.participants.some((s) => s.table) ?? false).toBe(false);
     draineCascade(banc.getState);
@@ -348,9 +345,9 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
       a.characteristics['force-mentale'] = fm;
       a.corruption = 5;
       a.resilience = 1;
-      banc.setState({ party, pendingRenounce: { heroId: a.id, testRoll: 99, testTarget: 30 } });
+      banc.setState({ party, ...reniementAPoser(a.id) });
       const entrees = capterLesEntrees(banc);
-      banc.getState().fenetreChoisir('renier', 'renier', false);
+      trancherLeReniement(banc.getState, false);
       draineCascade(banc.getState);
       const genres = entrees.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte));
       const corruption = faitsDe(entrees).filter((f) => f.genre === 'corruption');
@@ -368,12 +365,12 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     a.resilience = 0; // mutation directe
     banc.setState({ party });
     gainCorruption(banc.getState, banc.setState, a, 1, { align: 'nurgle' }); // source alignée Nurgle
-    const pc = banc.getState().pendingCorruption!;
+    const pc = corruptionDue(banc.getState())!;
     expect(pc.kind).toBe('seuil');
     expect(pc.align).toBe('nurgle'); // l'alignement voyage source → modale
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState);
     const after = banc.getState().party.find((h) => h.id === a.id)!;
     expect(after.mutations?.length).toBe(1);
@@ -392,12 +389,12 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     a.corruption = 4;
     banc.setState({ party });
     gainCorruption(banc.getState, banc.setState, a, 1);
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 3, target: 30, sl: drFixe(2), success: verdictFixe(true) } });
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 3, target: 30, sl: drFixe(2), success: verdictFixe(true) });
     const entrees = capterLesEntrees(banc);
-    banc.getState().jetValider('corruption');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().party.find((h) => h.id === a.id)!.mutations ?? []).toHaveLength(0);
-    expect([entrees, banc.getState().pendingRenounce], 'la rangée de la fenêtre a dit le verdict ; contenue, rien ne suit').toEqual([[], null]);
+    expect([entrees, reniementDu(banc.getState())], 'la rangée de la fenêtre a dit le verdict ; contenue, rien ne suit').toEqual([[], null]);
   });
 
   it('limites dépassées : damné, il quitte le groupe vivant, dit par son fait (LDB 19 l.87-89)', () => {
@@ -408,11 +405,11 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     a.resilience = 1; // AVEC Résilience : la mutation est suspendue (« Je te renie ! ») → on choisit de SUBIR
     banc.setState({ party });
     gainCorruption(banc.getState, banc.setState, a, 1);
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
-    expect(banc.getState().pendingRenounce).toBeTruthy();
-    banc.getState().fenetreChoisir('renier', 'renier', false); // subir la mutation
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
+    expect(reniementDu(banc.getState())).toBeTruthy();
+    trancherLeReniement(banc.getState, false); // subir la mutation
     draineCascade(banc.getState);
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(party.slice(1).map((h) => h.id));
@@ -421,12 +418,12 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     expect(s.partyWiped).toBe(false);
   });
 
-  it('PNJ (pas de modale) : seuil auto-résolu — la mutation tombe sans pendingCorruption', () => {
+  it('PNJ (pas de fenêtre) : seuil auto-résolu — la mutation tombe sans étape de Test', () => {
     const { a, party } = party2();
     const npc = { ...a, id: 'npc-1', kind: 'ennemi', followsCharacterRules: true, characteristics: { ...a.characteristics, endurance: 1, 'force-mentale': 1 }, corruption: 5, resilience: 0, mutations: [] } as unknown as Combatant;
     banc.setState({ party, battle: { combatants: [npc], order: [npc.id], turn: 0, log: [] } as never });
     gainCorruption(banc.getState, banc.setState, npc, 1);
-    expect(banc.getState().pendingCorruption).toBeNull();
+    expect(corruptionDue(banc.getState())).toBeNull();
     draineCascade(banc.getState);
     const [lui] = banc.getState().battle!.combatants;
     expect([lui.mutations?.length, lui.damned, lui.outOfRencontre], 'sans place au groupe, il mute sans quitter la rencontre (LDB 19 l.87-89)').toEqual([1, undefined, undefined]);
@@ -508,12 +505,12 @@ describe('Effet ops { op: corruption } (gain direct via ops generiques)', () => 
     a.resilience = 0; // mutation directe
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: a.id, ops: [{ op: 'corruption', amount: 1, align: 'nurgle' }] }]);
-    const pc = banc.getState().pendingCorruption!;
+    const pc = corruptionDue(banc.getState())!;
     expect(pc.kind).toBe('seuil');
     expect(pc.align).toBe('nurgle'); // l\'alignement voyage source -> modale
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState);
     const after = banc.getState().party.find((h) => h.id === a.id)!;
     expect(after.mutations?.length).toBe(1);
@@ -525,7 +522,7 @@ describe('Effet ops { op: corruption } (gain direct via ops generiques)', () => 
   });
 });
 
-// #152 (suite #143) : `corruptionTarget` (utilisé par `resolveRenounce` / « Je te renie ! ») filtrait
+// #152 (suite #143) : `corruptionTarget` (utilisé par « Je te renie ! ») filtrait
 // encore `kind === 'heros'` — reconditionné sur `followsCharacterRules` (engine/relations.ts), le MÊME
 // prédicat que le reste de la boucle de fin de combat/Corruption (#143).
 describe('corruptionTarget — #152 : reconditionné sur followsCharacterRules (pas kind===\'hero\')', () => {
@@ -551,15 +548,15 @@ describe('corruptionTarget — #152 : reconditionné sur followsCharacterRules (
     expect(corruptionTarget(banc.getState(), monster.id, banc.getState().catalogue)).toBeUndefined();
   });
 
-  it('« Je te renie ! » (resolveRenounce) résout sur un PNJ ennemi flagué : la Résilience est bien décomptée', () => {
+  it('« Je te renie ! » résout sur un PNJ ennemi flagué : la Résilience est bien décomptée', () => {
     const npc = npcPersonnage({ resilience: 1 });
     banc.setState({
       party: [],
-      battle: { combatants: [npc], log: [] } as never,
-      pendingRenounce: { heroId: npc.id, testRoll: 99, testTarget: 30 },
+      battle: { combatants: [npc], order: [npc.id], turn: 0, round: 1, log: [] } as never,
+      ...reniementAPoser(npc.id),
     });
-    banc.getState().fenetreChoisir('renier', 'renier', true);
-    expect(banc.getState().pendingRenounce).toBeNull();
+    trancherLeReniement(banc.getState, true);
+    expect(reniementDu(banc.getState())).toBeNull();
     expect(npc.resilience).toBe(0); // trouvé via followsCharacterRules → « Je te renie ! » a pu s'appliquer
   });
 });

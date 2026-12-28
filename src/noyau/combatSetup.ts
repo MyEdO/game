@@ -1,6 +1,6 @@
 /**
  * L'Initiative de combat et l'ordre qu'elle donne, à l'ouverture et à sa relance. MODULE FEUILLE : n'importe rien de
- * combatFlow.
+ * combat/.
  */
 import type { Combatant } from '../engine/types';
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';

@@ -15,8 +15,8 @@ import { itemFromTrappingById } from '../engine/items';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
-import type { PendingCorruption } from './pendings';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { corruptionsDues, type CorruptionAttendue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,18 +27,18 @@ const heros = (id: string, x: number): Combatant => ({
 });
 
 /** Porteur en (5,5) ; adjacent 1 case (2 m), 2 cases (4 m), 3 cases (6 m), 5 cases (10 m) — 2 m/case. */
-function frontiereDeRound(equipe: boolean): Map<string, PendingCorruption['level'][]> {
+function frontiereDeRound(equipe: boolean): Map<string, CorruptionAttendue['level'][]> {
   const porteur = heros('porteur', 5);
   const encensoir = itemFromTrappingById('encensoir-de-la-peste', idsDeTest)!;
   porteur.items = [...(porteur.items ?? []), { ...encensoir, equipped: equipe }];
   const autres = [heros('adjacent', 6), heros('a4m', 7), heros('a6m', 8), heros('a10m', 10)];
   const combatants = [porteur, ...autres];
-  banc.setState({ party: combatants, battle: { combatants, zones: [], round: 1 } as never, pendingCorruption: null, corruptionQueue: [] });
+  banc.setState({ party: combatants, battle: { combatants, zones: [], round: 1 } as never, pendingCascade: null, suspendedCascades: [] });
   const battle = banc.getState().battle!;
   runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle, sink: () => {} });
   const s = banc.getState();
-  const expositions = new Map<string, PendingCorruption['level'][]>();
-  for (const p of [s.pendingCorruption, ...s.corruptionQueue]) {
+  const expositions = new Map<string, CorruptionAttendue['level'][]>();
+  for (const p of corruptionsDues(s)) {
     if (p?.menace !== 'corruption' || !p.level) continue;
     expositions.set(p.heroId, [...(expositions.get(p.heroId) ?? []), p.level]);
   }

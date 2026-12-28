@@ -11,7 +11,8 @@ import { draineCascade } from './cascade.testkit';
 import { herosPlaces } from './compagnies';
 import { deuxCompagnies } from './compagnies.testkit';
 import { engage } from './creation/engagement.testkit';
-import { checkBattleOver, constaterLesMisesHorsDeCombat, franchirLeTour, runEnemyAI } from './combatFlow';
+import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { franchirLeTour, runEnemyAI } from './combat/enchainement';
 import { membresDe } from './deroute';
 import { buildScene } from './mapSpec';
 import { pursuitOf } from './pursuitFlow';
@@ -250,6 +251,6 @@ describe('la remise au vainqueur précède la fin de la rencontre (MyEdO/game#52
     tomber(...ADVERSES);
     checkBattleOver(get, banc.setState);
     expect([porte('b1'), get().battle!.scenario!.exposes]).toEqual([[ECLAT], ['b1']]);
-    expect(get().pendingCascade!.participants.map((x) => x.kind)).toEqual(['corruptionDeFinDeCombat']);
+    expect(get().pendingCascade!.participants.map((x) => x.kind)).toEqual(['expositionALaCorruption']);
   });
 });

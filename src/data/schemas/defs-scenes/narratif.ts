@@ -20,7 +20,7 @@ import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../gramm
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures';
 import { entreeEmbarquee as trappingEntree } from '../defs/trappings';
-import { flowDeConsommableSchema } from '../grammaire/mecanique';
+import { flowDeConsommableSchema } from '../grammaire/mecanique/usages';
 import { rangeesNommees } from '../catalogue/effectTables';
 import { enjeuParle } from '../catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
@@ -195,7 +195,7 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
           faute([...chemin, ...relatif, 'test', 'stake'], 'Le Test d’un objet de campagne doit déclarer son enjeu.');
         if (noeud.kind === 'effet') {
           for (const porte of carriedFlows(noeud.effet))
-            verifierEnjeux(porte.flow as z.output<typeof flowDeConsommableSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // `FLOW_D_OP` → `FlowAuteur` (`grammaire/mecanique.ts`)
+            verifierEnjeux(porte.flow as z.output<typeof flowDeConsommableSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // `FLOW_D_OP` → `FlowAuteur` (`grammaire/mecanique/typesDesOps.ts`)
         }
       });
     };

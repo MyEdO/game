@@ -88,6 +88,7 @@ import { blessuresPosees, caracDeProfil } from './characteristics';
 import { cleDeProgression, modeleDe, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
 import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
+import { parsePsychTraits } from './psych/registry';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 
@@ -883,6 +884,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     skills: r.skills,
     talents,
     traits: traits.length ? traits : undefined,
+    ...parsePsychTraits(traits, cat), // LDB 85
     ...(variante.length ? { liveTraits: variante } : {}),
     movement: sp.movement,
     fate: r.reserves.fate,

@@ -7,6 +7,7 @@ import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
+import type { Set } from './flowTypes';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -163,11 +164,14 @@ export function enPartance<S extends EtatDuDepart>(s: S, voyageurs: VoyageursDuT
   };
 }
 
+/** Le héros `heros` est-il loin de la compagnie `id`, parti en éclaireur (`Compagnie.eclaireur`) ? PUR. MyEdO/game#7875 */
+export const auLoinEnEclaireur = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie, heros: string): boolean => compagnieParId(s, id)?.eclaireur?.membre === heros;
+
 /** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat
- *  (`isOutOfAction`), morts compris, sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
+ *  (`isOutOfAction`), morts compris, ni son éclaireur au loin (`auLoinEnEclaireur`), sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
-  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
+  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)) && !auLoinEnEclaireur(s, id, h.id));
 
 /** Le nombre d'hommes par qui la compagnie `id` se bat : ses membres debout (`membresDebout`) et ses hommes en nombre
  *  (`Compagnie.effectif`). MyEdO/game#7672 */
@@ -231,6 +235,11 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 /** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
+
+/** La compagnie `id` de la partie devient `changer` d'elle-même (`avecLaCompagnie`). */
+export function changerLaCompagnie(set: Set, id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): void {
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, changer) }));
+}
 
 /** Les drapeaux de la partie (`EtatDeJeu.flags`) et les compagnies de `s` quand `compagnie` y devient celle du groupe :
  *  l'ancienne reprend ceux de la partie (`Compagnie.flags`), `compagnie` y porte les siens et les marques d'épuisement du

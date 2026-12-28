@@ -6,7 +6,7 @@
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert
  * (`bancDeLInterlude`) et celui d'un mercenaire de scène qui sert l'interlude suivant (`auMercenaire`).
  */
-import { type ExpertConnu } from '../data/schemas/grammaire/mecanique';
+import { type ExpertConnu } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { lesDesA } from './battleRng.testkit';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { avecLaPosition } from './compagnies';

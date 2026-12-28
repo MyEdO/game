@@ -9,7 +9,7 @@ import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { aiCreatureFreeAttacks } from './combatFlow';
+import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { availableAttacks } from './combatManeuvers';
 import { ACTION_GATES } from './actionRegistry';
 import { createHero } from '../engine/character';

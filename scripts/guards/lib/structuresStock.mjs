@@ -69,7 +69,7 @@ export const STRUCTURES_CIBLES = [
   // CIBLES, ce sont les formes que `worldmap.ts` et `narratif.ts` valident, rien à migrer.
   { concept: "marchandage-de-billet", signature: "paliers,presetId", date: "2026-10-16" },
   { concept: "marchandage-de-billet", signature: "presetId", date: "2026-10-16" },
-  // #2779 (2026-10-18) — le Test NOMMÉ : `flowTestSchema` (`src/data/schemas/grammaire/mecanique.ts`)
+  // #2779 (2026-10-18) — le Test NOMMÉ : `flowTestSchema` (`src/data/schemas/grammaire/mecanique/tests.ts`)
   // désigne sa Compétence (`skill`) ou sa caractéristique (`characteristic`) avec sa `difficulty`, et
   // `testDeRegleSchema` exige `skill` + `difficulty` : ces deux graphies SONT la forme que la porte valide.
   // `char,difficulty` reste historique (`char` → `characteristic`, #1657 B2c).
@@ -176,7 +176,7 @@ export const STRUCTURES_CIBLES = [
   // projection réunit les deux buckets qu'un optionnel peuplé (`source`) séparait.
   // Portes : `ouvertureSchema` / `clotureSchema` (`src/data/schemas/grammaire/campagne.ts`), `formeNarratif`
   // (`src/data/schemas/defs-scenes/narratif.ts`) et `conditionSchema`
-  // (`src/data/schemas/grammaire/mecanique.ts`, variante `flag`).
+  // (`src/data/schemas/grammaire/mecanique/conditions.ts`, variante `flag`).
   { concept: "ouverture", signature: "pitch,titre", date: "2026-09-01" },
   { concept: "ouverture", signature: "pitch,titre+…", date: "2026-09-01" },
   { concept: "cloture", signature: "id,titre,when", date: "2026-12-22" },

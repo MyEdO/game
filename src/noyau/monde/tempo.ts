@@ -1,6 +1,6 @@
 /**
  * Tempo du combat — délais de chorégraphie CENTRALISÉS (fin des nombres magiques dispersés
- * 350/450/500/750 dans combatFlow). Un seul endroit pour régler le rythme.
+ * 350/450/500/750 dans combat/). Un seul endroit pour régler le rythme.
  *
  * Ce sont les BASES : le Réalisateur (`combatDirector.beatHold`) les lit et les ALLONGE sur un temps
  * fort (critique / mise à mort / Peur) pour qu'on ait le temps de le lire. Valeurs recentrées vers une

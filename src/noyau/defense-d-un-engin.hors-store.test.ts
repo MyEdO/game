@@ -11,7 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { MELEE } from './combatDeTest.testkit';
-import { previewAttack } from './combatFlow';
+import { previewAttack } from './combat/apercu';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { apaiser, corpsDuBanc, homme, lancerLEngin, tourDe, type Mise, poserLesEngins } from './enginQuiEperonne.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

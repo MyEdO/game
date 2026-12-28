@@ -19,7 +19,7 @@ import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { BattleState } from './etat';
 import { emptyScene, type SceneEntity } from './monde/scene';
-import { instantaneAvantLeCoup } from './combatFlow';
+import { instantaneAvantLeCoup } from './combat/critique';
 import { applierDe } from './cascade';
 import { draineEtapes, avanceEtapeCascade } from './cascade.testkit';
 import { bandStep } from './rollSeam';
@@ -141,7 +141,7 @@ describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la ran
     ];
   };
 
-  /** MUTATION : le fait de la Phobie placé avant `applique` (`combatFlow.ts`, `resolveCombatPsychRow`) — rouge. */
+  /** MUTATION : le fait de la Phobie placé avant `applique` (`combat/psychologie.ts`, `resolveCombatPsychRow`) — rouge. */
   it('C8d — en combat, au seuil : `[...applique, octroi]`', () => {
     const h = hardi({ terreursSubies: [{ brise: 2, groupes: ['skaven'] }] });
     const foe = spectre();

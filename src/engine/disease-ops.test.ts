@@ -8,7 +8,7 @@ import { cureDiseases } from './rest';
 import { avecSequelles } from './trauma';
 import { contractDisease } from './disease';
 import { auxDes, enJours, tickDisease, vivreUnJour } from './maladie.testkit';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { MINUTES_PER_DAY } from './clock';
 import { stacks, syncDerivedConditions } from './conditions';

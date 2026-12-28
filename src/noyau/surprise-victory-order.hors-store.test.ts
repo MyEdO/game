@@ -2,7 +2,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applySurprise, checkBattleOver } from './combatFlow';
+import { applySurprise } from './combat/protection';
+import { checkBattleOver } from './combat/finDeCombat';
 import { seedBattleRng } from './battleRng';
 import { pickActiveModalKey } from './modalArbiter';
 import { createHero } from '../engine/character';
@@ -104,7 +105,7 @@ describe('F3 — Surprise (cascade de setup) vs Victoire : ordonnancement de che
     const fin = get().pendingCascade;
     expect(fin).toBeTruthy();
     expect(fin!.combatEndBoundary).toBe('victoire');
-    expect(fin!.participants.some((s) => s.kind === 'corruptionDeFinDeCombat')).toBe(true);
+    expect(fin!.participants.some((s) => s.kind === 'expositionALaCorruption')).toBe(true);
     expect(get().battle!.over).toBeNull(); // victoire ENCORE différée (derrière la cascade de fin)
     expect(get().pendingVictory).toBeNull();
 

@@ -39,6 +39,7 @@ import type { GameOp } from '../engine/ops';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { findTalentById, spells } from '../data';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -140,7 +141,7 @@ function sourceDuSort(node: NoeudTest): EffectSource {
  *  dont la modale de Corruption s'ouvre chez le héros qui l'encaisse — elle dit LEQUEL des deux acteurs a
  *  reçu la conséquence. */
 function porteurDeLExposition(): string {
-  const pc = get().pendingCorruption;
+  const pc = corruptionDue(get());
   expect(pc, 'la branche `on:caster` n’a produit AUCUNE conséquence').toBeTruthy();
   return pc!.heroId;
 }

@@ -183,7 +183,7 @@ import {
   type Difficulty,
   DIFFICULTY_NAMES,
 } from '../../engine/types';
-import { stageOutcomeSchema, type SujetDuJet } from '../../data/schemas/grammaire/mecanique';
+import { stageOutcomeSchema, type SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { weatherAttackLine, type Weather } from '../../engine/travelStages';
 import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
 import { testsDeLActivite } from '../../engine/activities';
@@ -3021,7 +3021,7 @@ const CODEX_SPECS = {
   weatherConditions: {
     ordre: 'livre', label: 'codex.fiche.conditionsMeteo', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
     // Effets par condition (EDOC 8) — cible Codex des chips « Météo : … » des lignes de jet
-    // (`engine/weatherTestMod.ts`, `noyau/combatFlow.ts`, `noyau/travelPostes.ts`).
+    // (`engine/weatherTestMod.ts`, `noyau/combat/`, `noyau/travelPostes.ts`).
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => {
       const auTir = weatherAttackLine(c.id as Weather, 'distance', cat);
       return depuisEnveloppe(c, {

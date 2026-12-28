@@ -15,7 +15,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './
 import { subirLaSeverite } from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { checkPartyWiped } from './partyWipe';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 

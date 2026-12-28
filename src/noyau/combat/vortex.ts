@@ -32,12 +32,10 @@ import { t } from '../../i18n';
 import { bus, EVT } from '../bus';
 import { battleRng } from '../battleRng';
 import { changerLesZones, revealPurpose } from '../combatEffects';
-import {
-  collapseStructure,
-  domaineDe,
-  toucherLesCouverts,
-  eprouverLApproche,
-} from '../combatFlow';
+import { collapseStructure } from './critique';
+import { domaineDe } from './incantation';
+import { toucherLesCouverts } from './enchainement';
+import { eprouverLApproche } from './tourPilote';
 import { journaliser } from '../combatLog';
 import { agressionDe, choixAverti, consentir, franchirLaPorte, sortSEnPrendA } from '../infraction';
 import { jouerLAgression } from '../triggeredEffects';

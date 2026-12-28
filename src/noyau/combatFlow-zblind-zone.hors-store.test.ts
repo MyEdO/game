@@ -1,5 +1,5 @@
 /**
- * z-blindness du placement de ZONE (#798) — deux sites `combatFlow.ts` :
+ * z-blindness du placement de ZONE (#798) — deux sites `combat/enchainement.ts` :
  *  - `castCommitZone` (pose au CLIC d'un sort à ZdE, LDB 46/47) : `inZone` filtrait en Chebyshev 2D
  *    (`chebyshev(c.pos, pt)`) SANS comparer l'étage — une cible de même (x,y) à un autre étage que le
  *    point cliqué se retrouvait dans la zone.
@@ -12,7 +12,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castCommitZone, applyCast } from './combatFlow';
+import { castCommitZone, applyCast } from './combat/enchainement';
 import { zoneCovers } from './monde/zones';
 import { emptyScene } from './monde/scene';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';

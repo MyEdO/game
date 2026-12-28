@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { flowDeConsommableSchema } from '../grammaire/mecanique';
+import { flowDeConsommableSchema } from '../grammaire/mecanique/usages';
 import { refs } from '../grammaire/ref';
 
 export const file = 'etats-d-objet.json';

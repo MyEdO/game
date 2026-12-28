@@ -9,8 +9,8 @@
 import { garnitureDuRapide, zonesDeLEcran } from '../../src/hote/ecran';
 import type { PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { clesARetenir, fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
-import { recitDeLaFenetre } from '../../src/hote/recit';
+import { clesARetenir, fenetreDuCombat, fenetreSansLecture, seDeploie } from '../../src/hote/fenetreDeCombat';
+import { recitDeLaFenetre, recitEnScene } from '../../src/hote/recit';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import {
   casesAtteignables,
@@ -19,7 +19,7 @@ import {
   cleDeLaCase,
   clicDuCombattant,
   consigneDeLaCarte,
-  motsDeLaCase,
+  motsDeLaCase, motsDuCombattant,
   occupantsEnVue,
   projeter,
   PROJECTION_SANS_BORNE,
@@ -29,6 +29,7 @@ import { avisDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc } from '../kit/kit';
+import { poserLEcran } from '../kit/pose';
 
 /** Les rangs de l'ordre du tour qui jouent encore ce round (`combat.ordre`). */
 export const RANGS_A_JOUER = '[data-entite][data-id^="ordre/"]';
@@ -38,7 +39,7 @@ export const idDuRang = (el: HTMLElement): string => el.dataset.id!.slice('ordre
 /** Pose sur le plateau `plateau`, dans le `chrome` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), la case ce qu'il en coûte d'y aller, les cibles marquées (`ciblable`),
  *  au plateau comme à leur rang de l'ordre du tour ; un héros qui n'est pas une cible laisse armée l'action qui en vise d'autres ;
- *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitDeLaFenetre`), monté au gabarit du kit, ou
+ *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitDeLaFenetre`, en scène `recitEnScene`), en scène la fenêtre à la pièce de `fenetreDeScene`, monté au gabarit du kit, ou
  *  sinon les zones de la main, dessinés par `dessins`, `refus` dit au-dessus, la valeur de clé `retenue` armée, l'onglet ou la liste que `pressee` nomme ouvert dans la barre (`tourDeCombat`), l'emplacement rapide `garnie` ouvert sur ce qu'on y range (`garnitureDuRapide`). Rend les
  *  identifiants visibles des participants au jet et les clés des valeurs à retenir avant de les jouer (`clesARetenir`). */
 export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null, pressee?: string, garnie?: string | null): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
@@ -64,6 +65,7 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     const vise = el.dataset.id! in cibles;
     const jeu = viseur && !vise && el.classList.contains('camp-heros') ? null : clicDuCombattant(designation, el.dataset.id!);
     el.classList.toggle('ciblable', vise);
+    el.dataset.bulle = motsDuCombattant(etat, el.dataset.id!, vise) ?? el.dataset.bulle;
     if (jeu) el.dataset.jeu = JSON.stringify(jeu);
     else delete el.dataset.jeu;
   }
@@ -73,6 +75,11 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     if (jeu) el.dataset.jeu = JSON.stringify(jeu);
     else delete el.dataset.jeu;
   }
+  const enScene = !!main.closest('.en-scene'), enImages = enScene ? recitEnScene(etat) : null;
+  if (enImages) {
+    poserLEcran(main, monterLeGabarit('recitDeScene', { recit: enImages, refus }, dessins));
+    return { jeteurs: [], aRetenir: new Set() };
+  }
   const recit = recitDeLaFenetre(etat);
   if (recit) {
     main.innerHTML = `${monterLeGabarit('recit', recit, dessins)}${refus ? `<div class="scene-fixe">${avisDeLaScene(esc(refus))}</div>` : ''}`;
@@ -81,10 +88,15 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const fenetre = fenetreADessiner(etat);
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
   const sansChrome = { ...zones, 'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [] };
-  const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, garniture: (garnie && garnitureDuRapide(etat, garnie)) || undefined });
+  const jeteurs = zones['fenetre.corps'].flatMap((e) => (e.type === 'jet' && e.combattant ? [e.combattant] : []));
+  if (enScene && fenetre) {
+    poserLEcran(main, monterLeGabarit('fenetreDeScene', { zones: fenetreDuCombat(etat, projection, fenetre, zones), rencontre: null, refus, passe: fenetreSansLecture(etat), sansAttendre: true, enBandeau: seDeploie(etat) }, dessins));
+    return { jeteurs, aRetenir: new Set() };
+  }
+  const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, enScene, garniture: (garnie && garnitureDuRapide(etat, garnie)) || undefined });
   const consigne = fenetre ? null : consigneDeLaCarte(etat);
   main.innerHTML = `<div class="scene-fixe">${scene}${refus ? avisDeLaScene(esc(refus)) : consigne ? avisDeLaScene(esc(consigne), { consigne: true }) : ''}</div>`;
-  return { jeteurs: zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []), aRetenir: fenetre ? clesARetenir(zones) : new Set() };
+  return { jeteurs, aRetenir: fenetre ? clesARetenir(zones) : new Set() };
 }
 
 /** Montre sur le plateau `plateau` ce que couvrirait la zone en pose déposée sur la case ou le combattant `survole`
@@ -109,8 +121,8 @@ export function montrerLaZone(plateau: HTMLElement, etat: Parameters<typeof zone
 export function retirerLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement): void {
   for (const el of [...plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]'), ...chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)]) delete el.dataset.jeu;
   for (const el of plateau.querySelectorAll('.porte-du-tour, .plateau-sol > .zone-visee')) el.remove();
-  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable')) {
-    el.classList.remove('jouable', 'ciblable');
+  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable, .a-placer')) {
+    el.classList.remove('jouable', 'ciblable', 'a-placer', 'en-main');
     delete el.dataset.bulle;
   }
   main.innerHTML = '';

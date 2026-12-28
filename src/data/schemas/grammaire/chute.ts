@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { diceSpecSchema } from './valeurs';
-import { executeesDe, flowSchema, noeudTestFixe } from './mecanique';
+import { executeesDe, flowSchema } from './mecanique/opsRecursives';
+import { noeudTestFixe } from './mecanique/tests';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Ce que subit un tombant dont les Blessures dépassent le Bonus d'Endurance : une conséquence certaine (`ops`) ou un

@@ -5,15 +5,9 @@ import { ref } from '../grammaire/ref';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import {
-  executeesDe,
-  flowDuSymptomeSchema,
-  luSansStore,
-  noeudTestFixe,
-  perteLocaliseeSchema,
-  triggeredEffectSchema,
-  passifQuiSuspend,
-} from '../grammaire/mecanique';
+import { executeesDe, triggeredEffectSchema, passifQuiSuspend } from '../grammaire/mecanique/opsRecursives';
+import { flowDuSymptomeSchema, perteLocaliseeSchema } from '../grammaire/mecanique/usages';
+import { luSansStore, noeudTestFixe } from '../grammaire/mecanique/tests';
 import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { incisionSchema } from '../grammaire/maladie';
 import { difficultySchema, dureeEnJoursSchema, hitLocationSchema } from '../grammaire/valeurs';

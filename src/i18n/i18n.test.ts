@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { t, accorder, interpolate, getLocale, compteEnLettres, contracter, deElide, enTete } from './index';
+import { t, accorder, interpolate, getLocale, compteEnLettres, contracter, deElide, dire, enTete } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
 import { DEFENSE_LABEL } from '../engine/combat';
@@ -37,6 +37,18 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
   it('un nombre s’écrit à la virgule ; « de » s’élide devant une voyelle, jamais devant « onze » (#7160)', () => {
     expect(interpolate('{n} CO, {v}', { n: 1.5, v: '1.5' })).toBe('1,5 CO, 1.5');
     expect(interpolate('Loin de {a}, près de {b}.', { a: 'Altdorf', b: 'onze lieues' })).toBe('Loin d’Altdorf, près de onze lieues.');
+  });
+
+  it('un verbe s’accorde au nom qu’il suit, « Les » ou un compte au pluriel ; sans valeur, le trou reste (MyEdO/game#7875)', () => {
+    const accorde = (qui?: string | number) => interpolate('{qui} {qui:tient|tiennent}', qui === undefined ? {} : { qui });
+    expect(['Le clan Eshin', 'Les Peaux-vertes', 'les forçats', 'vos gens', 1, 3].map(accorde)).toEqual(['Le clan Eshin tient', 'Les Peaux-vertes tiennent', 'les forçats tiennent', 'vos gens tiennent', '1 tient', '3 tiennent']);
+    expect(accorde()).toBe('{qui} {qui:tient|tiennent}');
+  });
+
+  it('une phrase met ses noms au fil du texte, sa tête en capitale, et garde un titre entre guillemets (MyEdO/game#7875)', () => {
+    expect(dire('tour.journal.arrivee', { compagnie: 'Les choses du Bois mort', lieu: 'L’Amphithéâtre' })).toBe('Les choses du Bois mort arrivent à l’Amphithéâtre.');
+    expect(dire('tour.journal.mort', { heros: 'Olaf', compagnie: 'Les mercenaires de Marienburg' })).toBe('Olaf, des mercenaires de Marienburg, meurt.');
+    expect(dire('tour.journal.objectifRempli', { porteur: 'Les forçats', objectif: 'Le trésor' })).toBe('Les forçats remplissent l’objectif « Le trésor ».');
   });
 
   it('accorde chaque « (s) » au dernier nombre qui le précède (#7160)', () => {

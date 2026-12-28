@@ -13,6 +13,7 @@ import {
   humanizeRefus,
   desFixes, fermerLeSiege, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
   rencontreAuxDesDuMonde, sceneAuteurDuRegistre, sceneDuScenario, scenarioDeLaRencontre,
+  surfaceTientLaMain,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
 import { combatParReprise, type IssueDuCombat } from './combat';
@@ -100,11 +101,11 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
 export const partieFinie = (s: Jeu): boolean => s.screen === 'menu' || s.partyWiped;
 
 /** La première affaire du monde `s` qui attend l'hôte : la tête de la file du tour (`TourDeCampagne.rencontres`), le monde
- *  au repos, sans cascade en attente (`Jeu.pendingCascade`) ni suspendue (`Jeu.suspendedCascades`), ni bataille
- *  (`Jeu.massBattle`), la partie en cours (`partieFinie`) ; rien sinon. Une escarmouche résumée en cours, ou la bataille que le groupe y joue, garde sa rencontre
+ *  au repos, sans fenêtre qui tienne la main, l'écran du lieu excepté (`surfaceTientLaMain` ; le monde refuserait son rapport), ni cascade
+ *  suspendue (`Jeu.suspendedCascades`) ni bataille (`Jeu.massBattle`), la partie en cours (`partieFinie`) ; rien sinon. Une escarmouche résumée en cours, ou la bataille que le groupe y joue, garde sa rencontre
  *  en tête de file. MyEdO/game#7230 */
 export const affaireEnAttente = (s: Jeu): RencontreDuTour | undefined =>
-  (s.pendingCascade || s.suspendedCascades.length || s.massBattle || partieFinie(s) ? undefined : s.tourDeCampagne?.rencontres[0]);
+  (surfaceTientLaMain(s, 'ecranDuLieu') || s.suspendedCascades.length || s.massBattle || partieFinie(s) ? undefined : s.tourDeCampagne?.rencontres[0]);
 
 /** Ce qui retient la visite du site `lieu` dans sa partie dérivée d'état `s` : le site encore ouvert ou jamais visité ;
  *  `null` : elle se rend au tour (`rendreLeRapport`). MyEdO/game#7024 ; MyEdO/game#7230 */

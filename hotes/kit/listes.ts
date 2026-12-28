@@ -58,7 +58,8 @@ export function defilerAuBesoin(racine: ParentNode): void {
 export function defilerAuPied(racine: ParentNode): void {
   for (const d of racine.querySelectorAll<HTMLElement>('.defile.au-pied')) {
     d.scrollTop = d.scrollHeight;
-    if (getComputedStyle(d).overflowX !== 'hidden') d.scrollLeft = d.scrollWidth;
+    // Rangé à rebours, son pied est à gauche.
+    if (getComputedStyle(d).overflowX !== 'hidden') d.scrollLeft = d.firstElementChild && getComputedStyle(d.firstElementChild).flexDirection === 'row-reverse' ? 0 : d.scrollWidth;
   }
 }
 

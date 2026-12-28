@@ -23,7 +23,9 @@ import { atteindre, champDeCharge, cleDesLibellesDeLaSource, collectionDe, noeud
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from './exposition-derivee';
 import { valeursDe, valeursSous, metaDesChamps, nomDeNoeud, libellesDesCles, type MetaChamp } from './grammaire/meta';
 import { proseNonMaterialisee, versDisque } from './grammaire/prose';
-import { mecaniqueDe, regimesDuNoeud, type Regimes } from './grammaire/mecanique';
+import { mecaniqueDe } from './grammaire/mecanique/opsRecursives';
+import { regimesDuNoeud } from './grammaire/mecanique/libellesDesOps';
+import { type Regimes } from './grammaire/mecanique/regimes';
 import type { Catalogue } from './catalogue/catalogue';
 import { parserSousCatalogue } from './catalogue/references';
 import { idsDeLEspaceSous } from './catalogue/ids';

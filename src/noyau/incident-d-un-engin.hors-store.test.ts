@@ -23,7 +23,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
-import { buildAiInput, checkBattleOver } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
+import { checkBattleOver } from './combat/finDeCombat';
 import { availableAttacks, refusDeLaManoeuvre, refusDeLaPiece } from './combatManeuvers';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { lieuxVisables } from './fenetreDAttaque';

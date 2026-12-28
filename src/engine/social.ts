@@ -6,7 +6,7 @@ import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut'
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros, premierNiveau, type NiveauDeCarriere, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
-import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique';
+import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique/conditions';
 import { qualitesQuiServent } from './pieceDArmure';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
 import type { IdDeRegion } from '../lib/idDeLieu';

@@ -3,7 +3,8 @@
 import { z } from 'zod';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
-import { executeesDe, porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { executeesDe } from './mecanique/opsRecursives';
+import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { nommerChamps } from './meta';
 import { ref, refs, type PorteeLocale } from './ref';
 import { diceSpecSchema, difficultySchema, maisonSchema, sourceRefSchema } from './valeurs';

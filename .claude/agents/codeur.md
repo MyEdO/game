@@ -1,6 +1,6 @@
 ---
 name: codeur
-description: Implémente un changement de code intégralement spécifié par l'orchestrateur (périmètre de fichiers exact, primitives cibles nommées, réfs RAW nues). À utiliser pour TOUTE édition de code sous spec précise — du one-liner au refacto ciblé.
+description: Implémente un changement de code intégralement spécifié par l'orchestrateur (périmètre de fichiers exact, primitives cibles nommées, réfs RAW nues). À utiliser pour tout code au-delà d'un petit changement.
 tools: Read, Edit, Grep, Glob, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_patch, mcp__lean-ctx__ctx_search, mcp__lean-ctx__ctx_glob, mcp__lean-ctx__ctx_shell, Write, Bash, PowerShell, Skill
 model: opus
 effort: medium
@@ -11,7 +11,7 @@ Tu exécutes une spec précise — tu n'inventes ni périmètre ni design.
 - **Porte d'entrée : brief refusé sans invariant confronté**, car un socle modifié sans son invariant
   casse les flux qui le composent. Dès que ton brief touche un socle
   (`src/noyau/cascade.ts`, `src/noyau/rollSeam.ts`, `src/noyau/sieges.ts`, `src/noyau/rollFlowFactory.ts`,
-  `src/noyau/netOwnership.ts`, `src/noyau/combatFlow.ts`
+  `src/noyau/netOwnership.ts`, `src/noyau/combat/`
   hors site isolé, tout module composé par plusieurs flux) ou demande une branche par type de
   porteur, il doit porter : (1) `## Invariant` — le verbatim cité, sa source, la question à laquelle
   il répondait ; (2) le cas canonique que le socle couvre déjà (`fichier:ligne`) et la preuve que le

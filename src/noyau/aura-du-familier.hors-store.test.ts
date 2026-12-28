@@ -18,7 +18,7 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { creerPartie } from './index';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';

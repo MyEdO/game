@@ -13,7 +13,7 @@ import { engage } from '../engine/engagement';
 import { elanDe, gagnerLElan, perdreLElan, plafondDElan, poserLElan } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import { spawnEnemy } from './monde/spawn';
-import { applyAttackResult, resolveRoundBoundary } from './combatFlow';
+import { applyAttackResult, resolveRoundBoundary } from './combat/enchainement';
 import { campGain, spendableAdvantage } from './combat/advantagePool';
 import { dismount, mountUp } from './mount';
 import { TABLES } from './combat/roundHooks';

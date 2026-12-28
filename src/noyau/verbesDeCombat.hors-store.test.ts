@@ -24,7 +24,7 @@ import type { Intention } from './partie';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { EtatDeJeu, Jeu } from './etat';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
-import { computeMoveReach, computeRunReach } from './combatFlow';
+import { computeMoveReach, computeRunReach } from './combat/deplacement';
 import { mountMovement, mountUp, metresDuMouvement, mouvementDeMarche, mouvementDeCourse } from './mount';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { testScene } from '../scenes/test-fixture';

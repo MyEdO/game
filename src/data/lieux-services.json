@@ -3,6 +3,7 @@
     "id": "auberge",
     "type": "lieux-services",
     "label": "Auberge",
+    "metier": "Aubergiste",
     "icon": "repos/lit",
     "hostLine": "Approchez, approchez ! Un lit chaud, un bon repas et pas de questions — c’est tout ce qu’on demande ici.",
     "backdrop": {
@@ -99,6 +100,8 @@
     "id": "marche",
     "type": "lieux-services",
     "label": "Marché",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/panier",
     "hostLine": "Bonnes gens, approchez ! Étoffes, grains, fer et bon vin — la halle est ouverte, et mes prix ne mordent pas plus que ma voix !",
     "backdrop": {
@@ -124,6 +127,8 @@
     "id": "temple",
     "type": "lieux-services",
     "label": "Temple",
+    "metier": "Prêtre",
+    "metierF": "Prêtresse",
     "icon": "foi/chapelle",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -163,6 +168,8 @@
     "id": "forgeron",
     "type": "lieux-services",
     "label": "Forgeron",
+    "metier": "Forgeron",
+    "metierF": "Forgeronne",
     "icon": "objet/arme",
     "merchantArchetype": {
       "id": "armurier"
@@ -199,6 +206,8 @@
     "id": "taverne",
     "type": "lieux-services",
     "label": "Taverne",
+    "metier": "Tavernier",
+    "metierF": "Tavernière",
     "icon": "repos/chope",
     "merchantArchetype": {
       "id": "taverniere"
@@ -571,6 +580,8 @@
     "id": "boutique",
     "type": "lieux-services",
     "label": "Boutique",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "avitailleur"
@@ -595,6 +606,8 @@
     "id": "boulangerie",
     "type": "lieux-services",
     "label": "Boulangerie",
+    "metier": "Boulanger",
+    "metierF": "Boulangère",
     "icon": "marchand/panier",
     "merchantArchetype": {
       "id": "commerce-de-vivres"
@@ -619,6 +632,8 @@
     "id": "charcuterie",
     "type": "lieux-services",
     "label": "Charcuterie",
+    "metier": "Charcutier",
+    "metierF": "Charcutière",
     "icon": "marchand/panier",
     "merchantArchetype": {
       "id": "commerce-de-vivres"
@@ -643,6 +658,8 @@
     "id": "costumier",
     "type": "lieux-services",
     "label": "Costumier",
+    "metier": "Costumier",
+    "metierF": "Costumière",
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "costumier"
@@ -667,6 +684,8 @@
     "id": "fournitures-d-expedition",
     "type": "lieux-services",
     "label": "Fournitures d’expédition",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "fournitures-d-expedition"
@@ -691,6 +710,8 @@
     "id": "materiel-d-explorateur",
     "type": "lieux-services",
     "label": "Matériel d’explorateur",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "materiel-d-explorateur"
@@ -715,6 +736,8 @@
     "id": "magasin-de-luxe",
     "type": "lieux-services",
     "label": "Magasin de luxe",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "magasin-de-luxe"
@@ -739,6 +762,8 @@
     "id": "uniformes",
     "type": "lieux-services",
     "label": "Uniformes",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "uniformes"
@@ -763,6 +788,8 @@
     "id": "marche-aux-bestiaux",
     "type": "lieux-services",
     "label": "Marché aux bestiaux",
+    "metier": "Maquignon",
+    "metierF": "Maquignonne",
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "maquignon"
@@ -787,6 +814,8 @@
     "id": "etals-de-marche",
     "type": "lieux-services",
     "label": "Étals de marché",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/panier",
     "merchantArchetype": {
       "id": "marche-couvert"
@@ -811,6 +840,8 @@
     "id": "marche-couvert",
     "type": "lieux-services",
     "label": "Marché couvert",
+    "metier": "Marchand",
+    "metierF": "Marchande",
     "icon": "marchand/panier",
     "backdrop": {
       "id": "halle-marchande"
@@ -838,6 +869,7 @@
     "id": "apothicairerie",
     "type": "lieux-services",
     "label": "Apothicairerie",
+    "metier": "Apothicaire",
     "icon": "objet/pot",
     "merchantArchetype": {
       "id": "herboriste"

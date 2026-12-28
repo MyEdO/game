@@ -38,9 +38,13 @@ describe('le plan suivi d’office (MyEdO/game#7875)', () => {
     expect(px(lu)).toEqual([false, true, true, false, true]);
     const [groupe, autre] = lu.banc.getState().compagnies.map((c) => c.id);
     expect(lu.banc.getState().journal.slice(avant)).toMatchObject([
-      { sorte: 'tour', fait: { genre: 'plans-suivis', numero: 3, compagnie: { id: groupe }, hommes: 2 } },
+      { sorte: 'tour', fait: { genre: 'plans-suivis', numero: 3, compagnie: { id: groupe }, hommes: 2, progres: [{ heros: { id: 'a2' } }, { heros: { id: 'a3' } }] } },
       { sorte: 'tour', fait: { genre: 'plans-suivis', compagnie: { id: autre }, hommes: 1 } },
     ]);
+    for (const e of lu.banc.getState().journal.slice(avant)) {
+      if (e.sorte !== 'tour' || e.fait.genre !== 'plans-suivis') throw new Error('un fait des plans suivis');
+      expect(e.fait.progres.every((p) => p.acquis.length > 0), 'ce que chacun a acquis').toBe(true);
+    }
     expect([lu.banc.getState().levee, lu.banc.getState().refus]).toEqual([null, null]);
   });
 

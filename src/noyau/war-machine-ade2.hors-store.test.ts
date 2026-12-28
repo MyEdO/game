@@ -1,7 +1,7 @@
 import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { firedAttackBlock } from './combatFlow';
+import { firedAttackBlock } from './combat/environnement';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
 import { fireTriggers } from './triggeredEffects';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items';

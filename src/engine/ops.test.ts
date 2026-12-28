@@ -159,7 +159,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
 
 describe('corruptionExposure ramenée à rien par l’abri : le fait de Corruption écarté par une protection (LDB 19 l.29 ; VDM 05 l.269)', () => {
   const ABRI = [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 5 }] as Combatant['activeEffects'];
-  const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', level: 'mineure' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+  const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
 
   it('qui reçoit la Corruption : exactement le fait écarté, aucune ligne, la Corruption inchangée', () => {
     const c = hero({ activeEffects: ABRI, corruption: 2 });
@@ -853,7 +853,7 @@ describe('applyOps — opérations unitaires', () => {
 
 describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveChar', () => {
   const sort = (id: string, casterId = 'm') => ({ source: { kind: 'sort' as const, id }, sourceSpell: { spellId: id, ni: 5, casterId, label: id } });
-  /** ctx de `runCastFlow` (`src/noyau/combatFlow.ts`) : `source.kind` vaut `sort` pour TOUT lancement. */
+  /** ctx de `runCastFlow` (`src/noyau/combat/lancer.ts`) : `source.kind` vaut `sort` pour TOUT lancement. */
   const priere = (id: string) => ({ source: { kind: 'sort' as const, id }, sourceSpellId: id });
   const pose = (c: Combatant, mod: number, ctx: object) => applyOps(c, [{ op: 'charMod', characteristic: 'force', mod }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Effet', defaultDurationRounds: 6, ...ctx });
   it('deux Prières DIFFÉRENTES se somment ; la MÊME Prière ne se cumule pas (LDB 40 l.19)', () => {
@@ -959,7 +959,7 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
   });
   it('sans crochet (moteur pur) : le Test dû est dit par le jalon `corruption`, au niveau, sans être joué', () => {
     const c = hero();
-    const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'moderee' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+    const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(lines).toEqual([{ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: c.id, nom: nomDe(c) }, test: 'exposition', niveau: 'moderee' } }]);
     expect(c.corruption ?? 0).toBe(0);
   });

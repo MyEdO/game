@@ -15,7 +15,7 @@ import { parseProject } from './worldMap';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { firedAttackBlock } from './combatFlow';
+import { firedAttackBlock } from './combat/environnement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';

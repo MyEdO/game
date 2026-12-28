@@ -15,7 +15,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/enchainement';
 import { immuneToSpellDomain, domainesImmunises } from '../engine/traits/dispatch';
 import { hasCondition } from '../engine/conditions';
 import { effectiveChar } from '../engine/characteristics';

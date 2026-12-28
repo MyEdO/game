@@ -19,7 +19,7 @@ import { applyOps } from './ops';
 import { spellOps } from './flowCore';
 import { miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { schema as etatsSchema } from '../data/schemas/defs/etats';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';

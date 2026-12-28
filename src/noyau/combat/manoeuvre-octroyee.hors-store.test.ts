@@ -15,7 +15,7 @@ import { projeter } from '../../hote/projection';
 import { testScene } from '../../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
-import { fileDesGratuites } from '../combatFlow';
+import { fileDesGratuites } from './gratuites';
 import { availableAttacks } from '../combatManeuvers';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';

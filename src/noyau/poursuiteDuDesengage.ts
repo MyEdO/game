@@ -16,15 +16,10 @@ import { echelleDe } from '../geometry/grid';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
-import {
-  bestAdjacentReachable,
-  checkBattleOver,
-  cheminDuDeplacement,
-  eloigneDeSaCibleImposee,
-  fearedSourcesTowards,
-  menerLeCouple,
-  sealApproachMoves,
-} from './combatFlow';
+import { bestAdjacentReachable, cheminDuDeplacement, eloigneDeSaCibleImposee, fearedSourcesTowards } from './combat/deplacement';
+import { checkBattleOver } from './combat/finDeCombat';
+import { menerLeCouple } from './combat/crochets';
+import { sealApproachMoves } from './combat/tourPilote';
 import { adversairesEngages } from './combat/surnombre';
 import type { Get, Set } from './flowTypes';
 import { corpsDuCouple, inBattleId } from './monde/combatants';

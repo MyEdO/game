@@ -585,19 +585,31 @@ export function jeton(apparence: ApparenceDePion): string {
   return `<svg class="figurine" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" aria-hidden="true"><ellipse class="halo" cx="0" cy="0" rx="${rx}" ry="${rx / 2}"/></svg>`;
 }
 
+/** Ce que tient un humanoïde à l'échelle 1 dans son cadre, en unités : la largeur de son corps, la hauteur de sa tête au-dessus du pied. */
+const AU_GABARIT = { largeur: 68, hauteur: 98 };
+/** Combien de fois la figurine de `apparence` passe ce gabarit, en largeur (`--ampleur`) et en hauteur (`--stature`), 1 au moins : ce dont
+ *  la place où elle se montre en pied la réduit. */
+function gabaritEnStyle(apparence: ApparenceDePion): string {
+  const g = apparence.vue ? undefined : gabaritDe(apparence);
+  const largeur = apparence.vue ? cadreDuDessin(apparence.vue.svg)[2] : (g!.creature ? CADRE.largeur : AU_GABARIT.largeur) * g!.taille;
+  const fois = (mesure: number, gabarit: number) => +Math.max(1, mesure / gabarit).toFixed(2);
+  return `--ampleur:${fois(largeur, AU_GABARIT.largeur)};--stature:${fois(hauteurDeLaFigurine(apparence), AU_GABARIT.hauteur)}`;
+}
+
 /** La figurine sur son socle : un `<svg>` dont le pied est au bas, tournée vers la droite (héros) ou la gauche ; celle
- *  d'un véhicule, son dessin entier à son cap, sans socle, sur un halo à la largeur de son empreinte. MyEdO/game#6491 */
+ *  d'un véhicule, son dessin entier à son cap, sans socle, sur un halo à la largeur de son empreinte ; `basse` : une bête plus longue
+ *  que haute. MyEdO/game#6491 */
 export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): string {
   if (apparence.vue) {
     const largeur = cadreDuDessin(apparence.vue.svg)[2];
-    return `<svg class="figurine" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" aria-hidden="true">
+    return `<svg class="figurine" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" style="${gabaritEnStyle(apparence)}" aria-hidden="true">
     <ellipse class="halo" cx="0" cy="0" rx="${largeur / 4}" ry="${largeur / 8}"/>
     <g class="corps">${vehicule(apparence.vue)}</g>
   </svg>`;
   }
   const g = gabaritDe(apparence);
   const anneau = camp === 'ennemi' ? '#d2553a' : '#e9dcc0';
-  return `<svg class="figurine" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" aria-hidden="true">${degradeDe(g.teinte)}
+  return `<svg class="figurine${g.creature && -g.creature.sommet < CADRE.largeur * .75 ? ' basse' : ''}" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" style="${gabaritEnStyle(apparence)}" aria-hidden="true">${degradeDe(g.teinte)}
     <ellipse class="halo" cx="0" cy="0" rx="42" ry="20"/>
     <ellipse cx="7" cy="7" rx="29" ry="12" fill="#000" opacity=".5"/>
     <path d="M-24,0v5a24,11 0 0 0 48,0v-5z" fill="#0b0807"/>

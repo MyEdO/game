@@ -21,7 +21,7 @@ import { t } from '../i18n';
 import { applyEffects, effectTargets, messageOpHorsDeSaCible, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { corruptionTarget } from './corruptionFlow';
 import { refusPersonneNePeutTenter } from '../engine/skills';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { membreParId } from './compagnies';
 import { flowFromEffects, testFlow } from './monde/flow';
 import { lesDesA } from './battleRng.testkit';

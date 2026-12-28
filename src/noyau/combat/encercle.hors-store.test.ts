@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv, resolveAttack } from '../combatFlow';
+import { attackEnv } from './environnement';
+import { resolveAttack } from './resolution';
 import { battleRng, poserBattleRng } from '../battleRng';
 import { initialNet } from '../etat';
 import type { JeuDuNoyau } from '../machinerieDuNoyau';

@@ -6,7 +6,9 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyCast, castOvercastAxes, castSpell } from './combatFlow';
+import { applyCast } from './combat/enchainement';
+import { castOvercastAxes } from './combat/surincantation';
+import { castSpell } from './combat/incantation';
 import { resolveManeuver } from './combatManeuvers';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { attaqueDeCle } from '../engine/creatureAttacks';
@@ -25,6 +27,7 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import type { Scene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { corruptionDue, draineJusquALaCorruption } from './corruptionDue.testkit';
 
 const source = { book: 'livre-de-base', page: 257 };
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
@@ -362,9 +365,10 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
     it.each([true, false])('héros tenu par un humain, Test réussi = %s : l’issue, puis la fenêtre d’exposition Modérée', (reussi) => {
       setCadence('manuel');
       souffler(combat('ennemi', [victime('v', 'heros', 5)], SOUFFLEUR), 'v');
-      expect(draineCascade(get, 200, (e) => (e.kind === 'testDeclenche' ? (reussi ? 1 : 99) : undefined))).toEqual(['defenseDeManoeuvre', 'testDeclenche', ...(reussi ? ['operationsDe'] : [])]);
+      draineJusquALaCorruption(get, (e) => (e.kind === 'testDeclenche' ? (reussi ? 1 : 99) : undefined));
       issue(reussi);
-      expect(get().pendingCorruption).toMatchObject({ heroId: 'v', level: 'moderee' });
+      expect(corruptionDue(get())).toMatchObject({ heroId: 'v', level: 'moderee' });
+      draineCascade(get);
     });
   });
 });

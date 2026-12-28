@@ -19,7 +19,7 @@ import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { ouvrirAuMonument, prierSousLaColere } from './colere.testkit';
 import { auContact, reluDans } from './combatDeTest.testkit';
 import { actionGate } from './actionRegistry';
-import { castSpell } from './combatFlow';
+import { castSpell } from './combat/incantation';
 import { chooseEnemyAction, type CastableSpell } from './monde/ai';
 import { emptyScene } from './monde/scene';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
@@ -147,7 +147,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
     expect(banniAuMonument(pretre).dieu).toBe('shallya');
   });
 
-  /** MUTATION : inverser `absent` de la conséquence perdue (`finishMiscast`, `noyau/combatFlow.ts`). */
+  /** MUTATION : inverser `absent` de la conséquence perdue (`finishMiscast`, `noyau/combat/enchainement.ts`). */
   it('la cible sortie avant la table : la conséquence de la rangée est perdue, faute de cible', () => {
     const { pretre, allie } = pretreEtAllie(3);
     const journal = colere41(pretre, allie, () => banc.setState({ party: [heros(pretre.id)] }));

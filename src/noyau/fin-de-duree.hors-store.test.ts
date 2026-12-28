@@ -14,7 +14,7 @@ import { itemFromTrappingById } from '../engine/items';
 import type { EntreeDuJournal } from '../engine/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import type { BattleState } from './etat';
-import { franchirLeTour } from './combatFlow';
+import { franchirLeTour } from './combat/enchainement';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { applyOps, type OpsCtx } from '../engine/ops';

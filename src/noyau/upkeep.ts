@@ -227,6 +227,7 @@ import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
 import { fromBrass, fromBrassParCle, toBrass, type Money } from '../engine/money';
 import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
+import { REGLE_DU_STATUT } from '../engine/ruleRefs';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
@@ -576,7 +577,7 @@ export type CouvertDuJour = 'offert' | 'paye';
 type Carnet = Map<string, { cotisation: Cotisation | undefined; du: number; parts: Record<string, number> }>;
 
 /** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
-const SOURCE_DU_COUVERT = { entite: { kind: 'regle', id: 'statut' } } as const;
+const sourceDuCouvert = () => ({ entite: { kind: 'regle', id: REGLE_DU_STATUT }, libelle: t('upkeep.couvert') }) as const;
 
 /** Un Test d'entretien, à l'id de son enjeu de nuit (#1117 point 5) : un `kind` inventé ne compile pas. */
 type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficulty }>;
@@ -1481,7 +1482,7 @@ export function runDailyUpkeep(
   for (const [cle, { cotisation, du, parts }] of couverts) {
     const debits = garanti(payFromGroup(get, set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
     const payeurs = Object.keys(debits);
-    lines.push(...faitsDuMouvement(get(), debits, -1, SOURCE_DU_COUVERT).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+    lines.push(...faitsDuMouvement(get(), debits, -1, sourceDuCouvert()).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
   }
   // AA 09 l.167 ; LDB 66 l.14. La bourse d'un seul maître paie avant la cotisation où elle entre.
   const frais = [['upkeep.pitanceDesBetes', pitances], ['upkeep.ecurieDesBetes', ecuries]] as const;

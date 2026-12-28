@@ -1,5 +1,5 @@
 /**
- * `aiSelectLoadout` (combatFlow), appelée de façon synchrone en tête de `runEnemyAI` : on lit le set actif
+ * `aiSelectLoadout` (combat/pieces), appelée de façon synchrone en tête de `runEnemyAI` : on lit le set actif
  * juste après l'appel. LDB 18 l.263
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeVitrineDeScenario, idDuHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/enchainement';
 import { applyOps } from '../engine/ops';
 import { itemFromTrappingById, loadoutSetSlot } from '../engine/items';
 import { draineEtapes } from './cascade.testkit';

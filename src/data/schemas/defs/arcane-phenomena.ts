@@ -6,7 +6,7 @@ import { ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { chiffresDuTestSchema } from '../grammaire/sort';
-import { conditionSurLaVue } from '../grammaire/mecanique';
+import { conditionSurLaVue } from '../grammaire/mecanique/conditions';
 import { offresDuCatalogueSchema } from '../grammaire/offre';
 import {
   diceSpecSchema,

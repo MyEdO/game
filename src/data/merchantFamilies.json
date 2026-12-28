@@ -3,6 +3,7 @@
     "id": "melee",
     "type": "merchantFamilies",
     "label": "Armes de mêlée",
+    "nomCourt": "Corps à corps",
     "match": {
       "categorie": "melee"
     }
@@ -11,6 +12,7 @@
     "id": "ranged",
     "type": "merchantFamilies",
     "label": "Armes à distance",
+    "nomCourt": "Tir",
     "match": {
       "categorie": "distance"
     }
@@ -43,6 +45,7 @@
     "id": "unites",
     "type": "merchantFamilies",
     "label": "Montures & véhicules",
+    "nomCourt": "Montures",
     "match": {
       "unit": true
     }

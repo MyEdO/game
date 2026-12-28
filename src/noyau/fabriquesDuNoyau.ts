@@ -62,8 +62,10 @@ import {
 } from './merchantFlow';
 import { creerActionsDuPlan } from './delegationDuPlan';
 import { creerActionsDesLieutenants } from './lieutenantsFlow';
+import { creerActionsDuDeploiement } from './deploiement';
 import { creerActionsDeLaProgression } from './progressionDOffice';
 import { creerActionsDeReparation } from './reparationFlow';
+import { creerActionsDeLaCharge } from './repartitionDeLaCharge';
 import { creerActionsDuMecanisme } from './usureDArmure';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
 import { creerActionsDesDes } from './battleRng';
@@ -73,7 +75,6 @@ import { choixDuRepos, creerActionsDuRepos, sortiesDuRepos, validationsDuRepos }
 import { choixDeLEquipage, creerActionsDeLEquipage, sortiesDeLEquipage } from './shipCrew';
 import { cloturesDesTestsDeScene, creerActionsDesTestsDeScene, reglagesDesTestsDeScene } from './testsDeScene';
 import { cloturesDuLotDEtal } from './etalLotFlow';
-import { choixDeCorruption, cloturesDeCorruption, reglagesDeCorruption } from './corruptionFlow';
 import { creerActionsDuJournal } from './journal';
 import { creerActionsDuReseau } from './reseau';
 import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
@@ -103,7 +104,7 @@ import { creerActionsDeLaPlongee } from './plongee';
 import { choixDeLaSemaineEnMer, creerActionsDesActivitesEnMer, validationsDeLaSemaineEnMer } from './seaActivities';
 import type { BattleState, NetState, ShootingStanceKey } from './etat';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
-import type { AttackPlan, MovementResolution } from './combatFlow';
+import type { AttackPlan, MovementResolution } from './combat/deplacement';
 import type {
   CounterDeclaration,
   EnchainementDuCoup,
@@ -208,6 +209,7 @@ type ActionDuLexique =
   | 'engager'
   | 'entrainer'
   | 'entrer'
+  | 'envoyer'
   | 'epingler'
   | 'equiper'
   | 'eteindre'
@@ -271,6 +273,7 @@ type ActionDuLexique =
   | 'renommer'
   | 'renvoyer'
   | 'reparer'
+  | 'repartir'
   | 'reprendre'
   | 'resoudre'
   | 'restaurer'
@@ -736,6 +739,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'designee'
   | 'dessoulage'
   | 'destin'
+  | 'destinataire'
   | 'destinee'
   | 'destructions'
   | 'detail'
@@ -798,6 +802,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'echelle'
   | 'echelon'
   | 'echouage'
+  | 'eclaireur'
   | 'ecluse'
   | 'ecouler'
   | 'ecran'
@@ -813,6 +818,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'eloigne'
   | 'embuscade'
   | 'embusquer'
+  | 'sortir'
+  | 'camper'
   | 'reperer'
   | 'infiltrer'
   | 'empetrer'
@@ -1941,7 +1948,6 @@ void verrousDuLexique;
 function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
   return {
     ...cloturesDuCombat(get, set),
-    ...cloturesDeCorruption(get, set),
     ...cloturesDuLotDEtal(get, set),
     ...cloturesDInterlude(get, set),
     ...cloturesDuMedecin(get, set),
@@ -1954,7 +1960,6 @@ function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
 function reglagesDuJet(get: Get, set: SetDesClesReservees): CorpsDesReglages {
   return {
     ...reglagesDuCombat(get, set),
-    ...reglagesDeCorruption(get, set),
     ...reglagesDesTestsDeScene(get, set),
   } satisfies CorpsDesReglages;
 }
@@ -1964,7 +1969,6 @@ function reglagesDuJet(get: Get, set: SetDesClesReservees): CorpsDesReglages {
 function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
   return {
     ...choixDuCombat(get, set),
-    ...choixDeCorruption(get, set),
     ...choixDuMedecin(get, set),
     ...choixDeConversation(get, set),
     ...choixDeCampagne(get, set),
@@ -2060,6 +2064,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
     ...creerActionsDesLieutenants(get, set),
+    ...creerActionsDuDeploiement(get, set),
+    ...creerActionsDeLaCharge(get, set),
     ...creerActionsDeLaProgression(get, set),
     ...creerActionsDeReparation(get, set),
     ...creerActionsDuMecanisme(get, set),

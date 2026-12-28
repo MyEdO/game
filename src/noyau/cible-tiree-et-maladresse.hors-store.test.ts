@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { createHero } from '../engine/character';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';

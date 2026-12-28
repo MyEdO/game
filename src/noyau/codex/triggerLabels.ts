@@ -1,6 +1,6 @@
 import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
+import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique/declencheurs';
 import { genreDArmeSchema, type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, estPeriodeDHorloge } from '../../engine/clock';
 import { pluriel, t } from '../../i18n';
@@ -35,7 +35,7 @@ export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
 };
 
 /** Le moment d'un effet déclenché : la période de l'effet d'horloge, sinon le nom de son déclencheur. */
-const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (estPeriodeDHorloge(tousLes) ? libelleDePeriode(tousLes) : libelleDeValeur(effectTriggerSchema, trigger));
+export const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (estPeriodeDHorloge(tousLes) ? libelleDePeriode(tousLes) : libelleDeValeur(effectTriggerSchema, trigger));
 
 /** L'en-tête d'un effet déclenché : son moment et le type d'attaque qui le filtre, puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>

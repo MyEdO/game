@@ -15,7 +15,7 @@ import { openSkillTest } from './combatEffects';
 import { condCtx } from './bourseFlow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { startCascade } from './cascade';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/enchainement';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { findSpellById } from '../data';

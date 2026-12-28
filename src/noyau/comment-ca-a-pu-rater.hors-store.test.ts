@@ -18,7 +18,7 @@ import {
 import { faitsDuJournal } from './combatLog.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
 import { fireTriggers } from './triggeredEffects';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
@@ -36,6 +36,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -441,7 +442,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   };
   type LeBanc = ReturnType<typeof ouvrirLeBanc>;
   /** Le niveau de chaque Exposition due, le slot puis la file ; `seuil` pour un Test de seuil. */
-  const dues = ({ getState }: LeBanc) => [getState().pendingCorruption, ...getState().corruptionQueue].flatMap((p) => (p ? [[p.heroId, p.level ?? 'seuil']] : []));
+  const dues = ({ getState }: LeBanc) => corruptionsDues(getState()).flatMap((p) => (p ? [[p.heroId, p.level ?? 'seuil']] : []));
   const exposer = (banc: LeBanc, h: Combatant, level: 'moderee' | 'majeure') => crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(h, { niveau: level, auteurId: null }, 'physique', undefined);
   /** Le coup létal de E, la mort suspendue au Destin. */
   const coupLetal = (banc: LeBanc, H: Combatant, E: Combatant, arme: Weapon = MALEPIERRE) => {
@@ -450,6 +451,13 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
   };
   const eviter = (banc: LeBanc) => banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+  /** La mort-auto de H Inconscient, suspendue au Destin sans aucune étape : les Expositions dues attendent encore. */
+  const mortSansEtape = (banc: LeBanc, H: Combatant, E: Combatant) => {
+    H.wounds.current = 0;
+    poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
+    frapper(banc, E, H, [30], MALEPIERRE);
+    expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
+  };
 
   for (const relue of [false, true]) {
     it(`l’Exposition du coup létal, seule due${relue ? ', partie relue avant `eviter`' : ''}`, () => {
@@ -464,11 +472,11 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
       expect({ ...etatDuPorteur(h), corruption: h.corruption }).toEqual(avant);
     });
 
-    it(`les Expositions d’avant le coup, au slot et en file, restent dans leur ordre${relue ? ', partie relue avant `eviter`' : ''}`, () => {
-      const { banc, H, E } = duel();
+    it(`les Expositions d’avant le coup restent dans leur ordre${relue ? ', partie relue avant `eviter`' : ''}`, () => {
+      const { banc, H, E } = duel(catalogueDeCibleInconsciente('mort-auto', REGLES));
       exposer(banc, H, 'majeure');
       exposer(banc, H, 'moderee');
-      coupLetal(banc, H, E);
+      mortSansEtape(banc, H, E);
       if (relue) { vi.restoreAllMocks(); chargerSurLeBanc(banc, sauverLeBanc(banc)); }
       eviter(banc);
       expect(dues(banc)).toEqual([[H.id, 'majeure'], [H.id, 'moderee']]);
@@ -480,29 +488,27 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     coupLetal(banc, H, E);
     exposer(banc, H, 'majeure');
     eviter(banc);
-    expect([banc.getState().pendingCorruption?.level, banc.getState().corruptionQueue]).toEqual(['majeure', []]);
+    expect([corruptionDue(banc.getState())?.level, corruptionsDues(banc.getState()).slice(1)]).toEqual(['majeure', []]);
   });
 
   it('l’Exposition d’un coup précédent et celle d’un autre porteur restent', () => {
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(REGLES) });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDeCibleInconsciente('mort-auto', REGLES) });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
     H.wounds.current = 12;
+    const dUnAutreCoup = [[T!.id, 'mineure'], [H.id, 'mineure']];
     frapper(banc, E, T!, [10, 90], MALEPIERRE);
-    draineCascade(banc.getState, 50, poseSurDeNonTombe(1));
     frapper(banc, E, H, [13, 90], MALEPIERRE);
-    draineCascade(banc.getState, 50, poseSurDeNonTombe(1));
-    expect([banc.getState().pendingFateSave, dues(banc)], 'chemin : deux coups survécus').toEqual([null, [[T!.id, 'mineure'], [H.id, 'mineure']]]);
-    vivant(banc, H.id).wounds.current = 1;
-    coupLetal(banc, vivant(banc, H.id), E);
+    expect([banc.getState().pendingFateSave, dues(banc)], 'chemin : deux coups survécus').toEqual([null, dUnAutreCoup]);
+    mortSansEtape(banc, vivant(banc, H.id), E);
     eviter(banc);
-    expect(dues(banc)).toEqual([[T!.id, 'mineure'], [H.id, 'mineure']]);
+    expect(dues(banc)).toEqual(dUnAutreCoup);
   });
 
   it.each([['eviter', false], ['survivre', true]] as const)('l’Exposition que le coup impose à un voisin de sa victime : %s', (issue, due) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(REGLES) });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
     H.wounds.current = 1;
-    const effet = { trigger: 'onHit', on: { near: 'victime', radiusMeters: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } } };
+    const effet = { trigger: 'onHit', on: { near: 'victime', radiusMeters: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } };
     coupLetal(banc, H, E, { ...MELEE, onHitEffects: [effet] } as Weapon);
     banc.getState().fenetreChoisir('destin', 'issue', issue);
     expect(dues(banc).some(([id]) => id === T!.id)).toBe(due);
@@ -513,24 +519,21 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     if (!E.traits?.some((x) => x.id === 'vomi-corrupteur')) E.traits = [...(E.traits ?? []), { id: 'vomi-corrupteur' }];
     const avant = etatDuPorteur(cible);
     frapper(banc, E, cible, [10, 90], { ...MELEE, damage: { flat: 0 }, qualities: [{ id: 'inoffensive' }] } as Weapon);
-    expect([etatDuPorteur(cible), banc.getState().pendingCascade], 'chemin : aucune trace').toEqual([avant, null]);
+    expect([etatDuPorteur(cible), dues(banc).slice(-1)[0]], 'chemin : aucune trace que son Exposition').toEqual([avant, [cible.id, 'moderee']]);
   };
-  const fenetres = ({ getState }: LeBanc) => [getState().pendingCorruption, ...getState().corruptionQueue].flatMap((p) => p ?? []);
 
   for (const [voie, porter] of [
     ['une touche', (banc, H, E) => frapper(banc, E, H, [10, 90], { ...MELEE, damage: { flat: 30 } } as Weapon)],
     ['un Sort', (banc, H, E) => sortCritique(banc, E, [H])],
   ] as [string, (banc: LeBanc, H: Combatant, E: Combatant) => void][]) {
-    it(`l’Exposition d’un premier coup sans trace reste, le second, ${voie}, évité ; celle d’un autre porteur garde la marque du sien`, () => {
+    it(`l’Exposition d’un premier coup sans trace reste, le second, ${voie}, évité ; celle d’un autre porteur aussi`, () => {
       const { banc, H, E, T } = deuxHerosBlindes();
       coupSansTrace(banc, E, T);
       coupSansTrace(banc, E, H);
-      const [deT, deH] = fenetres(banc);
-      expect([deT, deH], 'chemin : une fenêtre par héros, chacune à son coup').toMatchObject([{ heroId: T.id, avantLeCoup: { id: T.id } }, { heroId: H.id, avantLeCoup: { id: H.id } }]);
+      expect(dues(banc), 'chemin : une Exposition par héros, chacune à son coup').toEqual([[T.id, 'moderee'], [H.id, 'moderee']]);
       porter(banc, H, E);
       subirJusquAuDestin(banc);
-      expect(banc.getState().pendingFateSave, 'chemin : les deux instantanés égaux').toMatchObject({ heroId: H.id, avantLeCoup: structuredClone(deH!.avantLeCoup) });
-      expect(fenetres(banc)[0], 'celle de l’autre porteur').toEqual(deT);
+      expect(banc.getState().pendingFateSave, 'chemin : la mort du second coup').toMatchObject({ heroId: H.id });
       eviter(banc);
       expect(dues(banc)).toEqual([[T.id, 'moderee'], [H.id, 'moderee']]);
     });
@@ -541,14 +544,13 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     H.weapons = [MELEE];
     applyAttackResult(banc.getState, banc.setState, H, E, MELEE, { hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
     coupSansTrace(banc, E, H);
-    const premier = structuredClone(banc.getState().pendingCorruption!.avantLeCoup);
     imposerLesD100(1, 100);
     applyAttackResult(banc.getState, banc.setState, H, E, MELEE, {
       hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, parryWeapon: { ...MELEE, uid: 'parade' } as Weapon,
       defenderDetail: { roll: 11, target: 60, sl: drFixe(5), success: true, mode: 'parade' },
     } as never, { suite: { passe: PASSE } });
     subirJusquAuDestin(banc);
-    expect(banc.getState().pendingFateSave, 'chemin : les deux instantanés égaux').toMatchObject({ heroId: H.id, avantLeCoup: premier });
+    expect(banc.getState().pendingFateSave, 'chemin : le Critique de la défense').toMatchObject({ heroId: H.id });
     eviter(banc);
     expect(dues(banc)).toEqual([[H.id, 'moderee']]);
   });
@@ -557,7 +559,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   const sortQuiExpose = (banc: LeBanc, E: Combatant, H: Combatant) => {
     const sort = { ...(SORT_A_DEGATS as object), effects: { kind: 'sequence', etapes: [
       ...(SORT_A_DEGATS as { effects: { etapes: object[] } }).effects.etapes,
-      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } },
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } },
     ] } } as never;
     imposerLesD100(1, 100);
     applyCast(banc.getState, banc.setState, PASSE, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
@@ -567,25 +569,13 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     it(`l’Exposition posée avant le choix Dévier/Subir tombe avec le coup${entreDeux ? ', un autre coup venu avant le choix' : ''}`, () => {
       const { banc, H, E } = deuxHerosBlindes();
       sortQuiExpose(banc, E, H);
-      expect([dues(banc), banc.getState().critiquesSuspendus.length], 'chemin : l’Exposition due avant le choix').toEqual([[[H.id, 'mineure']], 1]);
+      expect([dues(banc), banc.getState().critiquesSuspendus.length], 'chemin : l’Exposition due avant le choix').toEqual([[[H.id, 'mineure']], 2]);
       if (entreDeux) applyAttackResult(banc.getState, banc.setState, E, H, MELEE, { hit: false, attackerRoll: 90, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
       expect(subirJusquAuDestin(banc), 'chemin : le Critique suspendu à l’étape Dévier/Subir').toBe(1);
       eviter(banc);
       expect(dues(banc)).toEqual([]);
     });
   }
-
-  it('changée de nature à sa fenêtre, l’Exposition reste celle du coup', () => {
-    const { banc, H, E } = deuxHerosBlindes();
-    sortQuiExpose(banc, E, H);
-    banc.getState().jetRegler('corruption', 'nature', 'spirituelle');
-    banc.getState().jetLancer('corruption');
-    expect(banc.getState().pendingCorruption, 'chemin : la fenêtre changée puis jetée').toMatchObject({ nature: 'spirituelle', roll: expect.any(Number) });
-    imposerLesD100(1, 100);
-    subirJusquAuDestin(banc);
-    eviter(banc);
-    expect(dues(banc)).toEqual([]);
-  });
 
   it.each([['eviter', [], 20], ['survivre', ['seuil'], 21]] as const)('le Test de seuil que le coup ouvre (LDB 19 l.70) : %s', (issue, niveaux, corruption) => {
     const { banc, H, E } = duel();

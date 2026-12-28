@@ -8,6 +8,7 @@ import {
   ambitionsDuPorteur,
   argentEnMots,
   autresCarrieres,
+  butinDuSac,
   buildAdvancementView,
   carriereSousLEdition,
   cleDuContact,
@@ -35,6 +36,7 @@ import {
   favorRequiredActivities,
   ficheDuPorteur,
   formatMoney,
+  fromBrass,
   gestesDeLObjet,
   offresDesGestesOfferts,
   itemLabel,
@@ -66,6 +68,7 @@ import {
   possessionsEnVue,
   rangeSpecLabel,
   rangsDeLaBande,
+  sansCommandement,
   refKey,
   refusDeDesignerLeMeneur,
   refusDeFixerLaProgression,
@@ -79,6 +82,8 @@ import {
   ligneDuHeros,
   setADeuxMains,
   toDate,
+  unitesDeLObjet,
+  valeurDeLObjet,
   weaponStatParts,
   wornArmourPoints,
   type Catalogue,
@@ -87,6 +92,7 @@ import {
   type CatalogueDeLaPartie,
   type ChampDeReserve,
   type Combatant,
+  type RangDuMembre,
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type FaitAccompli,
@@ -94,6 +100,7 @@ import {
   avertissementDInfraction,
   objetsPrevusEnVue,
   objetsPrisEnMain,
+  type GesteDuNoyau,
   type GesteFermable,
   type Jeu,
   type PossessionDeLaFiche,
@@ -117,7 +124,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
-import { elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
@@ -591,14 +598,19 @@ function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string):
   ];
 }
 
+/** Le rang `rang` d'un membre et ce qu'il vaut, `homme` sans rang. MyEdO/game#7875 */
+export const puceDuRang = (rang: RangDuMembre | 'homme'): Puce => puce(`rang-de-bande/${rang}`, t(`ecran.bande.${rang}`), null, t(`ecran.bande.${rang}.detail`));
+
 /** Le rang du membre `id` dans la bande du groupe (`rangsDeLaBande`), et le geste qui le nomme lieutenant ou le lui retire ; vide sans
- *  lieutenants au jeu (`ReglageDuTour.lieutenants`). MyEdO/game#7875 */
-function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
+ *  lieutenants au jeu (`ReglageDuTour.lieutenants`), et à qui ne commande personne (`sansCommandement`). MyEdO/game#7875 */
+export function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
   if (!etat.reglageDuTour?.lieutenants) return [];
   const cat = catalogueDu(etat);
   const rang = rangsDeLaBande(etat, etat.compagnieDuGroupe)(id);
+  const h = membreParId(etat, id);
+  if (!h || (!rang && sansCommandement(h, cat))) return [];
   return [
-    ...(rang ? [puce('rang-de-bande', t(`ecran.bande.${rang}`), null)] : []),
+    puceDuRang(rang ?? 'homme'),
     ...(rang === 'chef' ? [] : [rang
       ? boutonDeGeste('lieutenant', t('ecran.bande.retirer'), { verbe: NOM_DE_VERBE.retirerLeLieutenant, args: [id] }, humanizeRefus(refusDeRevoquer(etat, id), cat))
       : boutonDeGeste('lieutenant', t('ecran.bande.nommer'), { verbe: NOM_DE_VERBE.designerLeLieutenant, args: [id] }, humanizeRefus(refusDeNommer(etat, id), cat))]),
@@ -674,6 +686,23 @@ const SECTIONS_DU_STATBLOC = {
 const idDuTalent = (r: { id: string; spec?: string }) => `talent/${refKey(r.id, r.spec)}`;
 /** Les Talents de `f` sous le catalogue `cat`, chacun en puce (`terme`, `idDuTalent`) et son nombre. */
 export const talentsDeLaFiche = (f: FicheDuPorteur, cat: Catalogue): Puce[] => f.talents.map((x) => terme(puce(idDuTalent(x), x.libelle, nombre(x.fois)), x, cat));
+
+/** Les Attaques de `f` (`pageDesAttaques`), la meilleure au contact et la meilleure à distance d'abord, puis par valeur de Test, chacune sous la puce qui la nomme (`arme`). */
+function attaquesParValeur(f: FicheDuPorteur, cat: Catalogue): Entite[] {
+  const parValeur = [...f.armes].sort((a, b) => b.valeur - a.valeur);
+  const tetes = [parValeur.find((a) => a.profil.portee === null), parValeur.find((a) => a.profil.portee !== null)].filter((a) => a !== undefined);
+  const armes = [...tetes, ...parValeur.filter((a) => !tetes.includes(a))];
+  return pageDesAttaques({ ...f, armes }, cat, (p) => p).elements.flatMap((a, i) => (a.type === 'entite' ? [{ ...a, elements: [terme(puce('arme', a.nom, null), armes[i], cat), ...a.elements] }] : []));
+}
+
+/** La fiche de `f` hors de l'écran de la fiche, sous le catalogue `cat` : son profil (`profilDeLaFiche`), chacune de ses Attaques, la meilleure d'abord (`attaquesParValeur`), ses Compétences par nom, ses Talents puis ses Traits ; chaque terme montre au survol ce qu'en dit le livre (`terme`). */
+export const ficheEnBref = (f: FicheDuPorteur, cat: Catalogue): Element[] => [
+  ...profilDeLaFiche(f, cat),
+  ...attaquesParValeur(f, cat),
+  ...[...f.competences].sort((a, b) => parLibelle(a.libelle, b.libelle)).map((x, i) => terme(puce(`competence/${i}`, x.libelle, String(x.valeur)), x, cat)),
+  ...talentsDeLaFiche(f, cat),
+  ...f.traits.map((x, i) => terme(puce(`trait/${i}`, x.libelle, null), x, cat)),
+];
 
 /** L'intertitre des choses qu'un héros peut apprendre, à la suite de celles qu'il a, et elles ; rien sans elles. */
 const aApprendre = (puces: Puce[]): Element[] => (puces.length ? [ligne('groupe/offerts', t('ecran.progression.offertes')), ...puces] : []);
@@ -913,6 +942,7 @@ const pageDesAttaques = (f: FicheDuPorteur, cat: Catalogue, ouvrir: Ouvrir): Ent
     ...(degats ? [puce('degats', t('codex.fiche.degats'), damageString(degats.formule)), puce('degats/total', t('codex.fiche.degats'), String(degats.total))] : []),
     ...(portee !== null ? [puce('portee', t('codex.fiche.portee'), rangeSpecLabel(portee))] : allonge ? [puce('allonge', t('codex.fiche.allonge'), allonge)] : []),
     ...(note ? [puce('conditionnels', note, null)] : []),
+    ...(a.munitionManquante ? [puce('munition', t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) }), null, null, 'alerte')] : []),
     ...qualitesOuvrables(a, i, cat, ouvrir),
     ...boutonDuRenvoi(a),
   ]);
@@ -937,6 +967,19 @@ const pageDeLExpert = (etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
 /** Le dessin d'une Faveur. */
 const ICONE_DE_FAVEUR = iconeDe('fichier/document');
 
+/** Poser d'un coup le butin du sac de `h` (`butinDuSac`) : une liste dont le seul choix dit combien d'objets et leur valeur ; aucune sous deux. MyEdO/game#7875 */
+function poseDuButin(etat: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, cat: Catalogue): Choix[] {
+  const butin = butinDuSac(etat, h);
+  const nombre = butin.reduce((n, i) => n + unitesDeLObjet(i), 0);
+  if (nombre < 2) return [];
+  const valeur = butin.reduce((n, i) => n + valeurDeLObjet(i, cat), 0);
+  return [choix('poser-le-butin', t('ecran.fiche.poserLeButin'), [{
+    ...boutonDeGeste('poser-le-butin/tout', t('ecran.fiche.poserLeButin.tout', { nombre }), { verbe: NOM_DE_VERBE.poserLObjet, args: [butin[0].uid] }, null),
+    detail: t('ecran.fiche.poserLeButin.detail', { valeur: argentEnMots(fromBrass(Math.round(valeur))) }),
+    jeu: { suite: butin.map(({ uid }) => ({ type: NOM_DE_VERBE.poserLObjet, args: [uid] })) },
+  }], 'liste')];
+}
+
 /** La page des possessions de `f` : son armure portée (`armure`), une rangée par localisation (`localisation/<id>`),
  *  la pièce de chaque couche (`couche/<couche>`, `emplacementDArmure`), son nom ou `null`, qui ouvre l'objet, au ton
  *  `reussite` quand il est ouvert, et ses Points d'Armure (`pa`, `wornArmourPoints`), puis la cape (`emplacementDeCape`) ;
@@ -946,7 +989,7 @@ const ICONE_DE_FAVEUR = iconeDe('fichier/document');
  *  les panoplies d'un héros du groupe (`panoplie/<id>`, celle qu'il tient au ton
  *  `reussite`), chaque main en puce, au ton `ferme` quand l'arme de l'autre main la prend, les gestes qui la prennent et
  *  qui l'ôtent, puis celui qui en crée une ; ce qu'il porte d'autre (`porte`) et ce qui est en vrac ou rangé (`vrac`), les
- *  boutons `possessions` ; ses Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre (`objetDeLaFiche`), sa page, son
+ *  boutons `possessions`, et le geste qui pose tout son butin (`poseDuButin`) ; ses Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre (`objetDeLaFiche`), sa page, son
  *  niveau et les Activités consécutives qui l'acquittent. LDB 14 l.138 ; LDB 23 l.141-151 ; LDB 63 l.60, l.74 */
 function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, possessions: Bouton[], ouverte: FicheOuverte, ouvrir: Ouvrir): Entite {
   const heros = placeDuHeros(etat, f.id) ? membreParId(etat, f.id) : undefined;
@@ -1034,6 +1077,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     ...panoplies,
     entite('porte', t('ecran.fiche.porte'), parSorte(true)),
     entite('vrac', t('ecran.fiche.vrac'), parSorte(false)),
+    ...(heros ? poseDuButin(etat, heros, cat) : []),
     ...(faveurs.length ? [entite('faveurs', t('ecran.fiche.faveurs'), faveurs)] : []),
     ...(contacts.length ? [entite('contacts', t('ecran.fiche.contacts'), contacts)] : []),
     ...(expert ? [entite('experts', t('ecran.fiche.expert'), [{ ...boutonDeFiche('expert', expert.nom ?? '', { porteur: f.id, ...(choisi ? {} : { objet: 'expert' }) }, choisi), page: expert }])] : []),
@@ -1080,6 +1124,9 @@ function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPor
   return [{ ...entite('expert', nom, boutonDuRenvoi(renvoyable('careers', carriereSousLEdition(carriere, cat) ?? carriere, nom, cat))), page }];
 }
 
+/** Combien d'étapes du plan son geste nomme. */
+const ETAPES_NOMMEES = 3;
+
 /** Le parcours de `f`, chaque part une entité : pour un héros (`achats`), sa carrière, son niveau et son Statut, ce que ce
  *  niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant, celui qui ouvre toutes les carrières au
  *  volet, et, là où un plan se suit d'office (`PlanEnVue.dOffice`), celui qui le suit et ce réglage ; ses Ambitions en cours et celles de la partie, leur récit, leurs étapes franchies au ton `reussite` et la première qui reste ; la
@@ -1098,7 +1145,7 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
       ...(suivant ? [achatAuVolet('passer', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
       boutonDeFiche('carrieres', t('ecran.parcours.carrieres'), { porteur: heros.id, objet: 'carriere' }, false),
       ...(plan?.dOffice ? [
-        boutonDeGeste('suivre-le-plan', t('plan.suivre'), plan.suivre.geste, humanizeRefus(plan.suivre.refus, cat)),
+        { ...boutonDeGeste('suivre-le-plan', t('plan.suivre'), plan.suivre.geste, humanizeRefus(plan.suivre.refus, cat)), detail: plan.etapes.length ? t('plan.dAbord', { etapes: listeEt(plan.etapes.slice(0, ETAPES_NOMMEES).map((e) => enPhrase(e.label))) }) : null },
         boutonDeGeste('plan-d-office', t('plan.dOffice', { valeur: t(plan.dOffice.suivi ? 'codex.fiche.oui' : 'codex.fiche.non') }), plan.dOffice.geste, humanizeRefus(plan.dOffice.refus, cat), plan.dOffice.suivi),
       ] : []),
     ]),
@@ -1133,11 +1180,25 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalog
   ];
 }
 
-/** Un geste à choix sur un objet : une liste dont chaque choix joue son geste, refusé avec elle ou pour sa raison propre. */
-const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>, cat: Catalogue): Choix => {
+/** Un geste à choix sur un objet : une liste dont chaque choix joue son geste (`jouer`), refusé avec elle ou pour sa raison propre. */
+const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>, cat: Catalogue, jouer: (g: GesteDuNoyau) => Pick<Bouton, 'jeu'> | null = () => null): Choix => {
   const refus = humanizeRefus(g.refus, cat);
-  return { type: 'liste', id, ton: 'neutre', libelle, focus: false, refus, valeurs: g.choix.map((c, i) => boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, refus ?? humanizeRefus(c.refus ?? null, cat))) };
+  return { type: 'liste', id, ton: 'neutre', libelle, focus: false, refus, valeurs: g.choix.map((c, i) => ({ ...boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, refus ?? humanizeRefus(c.refus ?? null, cat)), ...jouer(c.geste) })) };
 };
+
+/** Le geste `g`, écrit pour le premier exemplaire de la possession `p`, joué sur `n` de ses unités. */
+function surLesUnites({ verbe, args: [, ...reste] }: GesteDuNoyau, { exemplaires }: PossessionDeLaFiche, n: number): Pick<Bouton, 'jeu'> {
+  let dues = n;
+  const suite = exemplaires.flatMap(({ uid, unites }) => {
+    const part = Math.min(dues, unites);
+    dues -= part;
+    return part ? [{ type: verbe, args: [uid, ...reste, ...(part < unites ? [part] : [])] }] : [];
+  });
+  return { jeu: suite.length > 1 ? { suite } : suite[0] };
+}
+
+/** Combien se donnent ou se posent à la fois d'une possession en `total` unités, entre une et toutes. */
+const nombresOfferts = (total: number): number[] => [1, 2, 3, 5, 10, 20, 50].filter((n) => n < total).concat(total);
 
 type FormeDuBien = NonNullable<ReturnType<typeof dossierDuBien>>['nature'];
 
@@ -1312,7 +1373,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
  *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
  *  de sa fiche au Compendium (`codexLookupById`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis chacun de ses gestes
  *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter (et ce qui s'ôte avec elle), en ouvrir la visière, la tenir dans une main, l'utiliser, lancer le Sort qu'on y lit, y écrire un Sort, y verser une dose de poison, la nourrir chaque matin, libérer ce qu'elle retient, la ranger dans un
- *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, l'évaluer, la détecter. */
+ *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, à plusieurs exemplaires autant à la fois que `combien` le dit, l'évaluer, la détecter. */
 export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, volets: ReadonlyMap<string, () => Entite>): Entite[] {
   if (ouverte.objet === undefined) return [];
   if (ouverte.objet.startsWith('bien/')) return dossierDeLaFiche(etat, f, ouverte.objet);
@@ -1333,6 +1394,9 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
   const objet = heros?.items?.find((i) => i.uid === p.uid);
   const prise = objet ? trahison(etat, heros, [{ trigger: 'onPort', objets: [objet] }]) : null;
   const essai = heros && objet ? essaiPour(objet, heros, cat) ?? 'aEssayer' : 'bien';
+  const combien = Math.min(ouverte.nombre ?? 1, p.nombre);
+  const poser = simple('poser');
+  const seDefait = p.nombre > 1 && (!poser?.refus || (!!g.donner && !g.donner.refus));
   const elements: (Element | null)[] = [
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
@@ -1369,8 +1433,10 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
     g.nourrir && boutonDeGeste('nourrir', t('ecran.objet.nourrir'), g.nourrir.geste, humanizeRefus(g.nourrir.refus, cat), g.nourrir.nourri),
     simple('liberer'),
     simple('sortir'),
-    g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat),
-    simple('poser'),
+    seDefait ? choix('combien', t('ecran.objet.combien'), nombresOfferts(p.nombre).map((n) =>
+      boutonDeFiche(`combien/${n}`, n === 1 ? t('ecran.objet.combien.un') : n === p.nombre ? t('ecran.objet.combien.tout') : String(n), { porteur: f.id, objet: p.uid, nombre: n }, n === combien))) : null,
+    g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat, (x) => surLesUnites(x, p, combien)),
+    poser && { ...poser, ...surLesUnites(g.poser.geste, p, combien) },
     simple('evaluer'),
     simple('detecter'),
     simple('reparer'),

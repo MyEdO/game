@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { seatPoseOf, type SeatOccupant } from './monde/seating';
-import { constaterLesMisesHorsDeCombat, releaseSeatsOfDowned } from './combatFlow';
+import { constaterLesMisesHorsDeCombat, releaseSeatsOfDowned } from './combat/finDeCombat';
 import { TIME_COST } from '../engine/timeCost';
 import { catalogueDeTest, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
@@ -133,7 +133,7 @@ describe('transition de scène — une scène quittée ne garde pas un héros ab
 
 /**
  * MORT / INDISPONIBILITÉ — un corps mis hors d'action ne tient plus sa chaise. La couture est UNIQUE
- * (`combatFlow.releaseSeatsOfDowned`) et branchée aux deux endroits où la mise hors de combat est
+ * (`combat/finDeCombat.releaseSeatsOfDowned`) et branchée aux deux endroits où la mise hors de combat est
  * ACTÉE : `constaterLesMisesHorsDeCombat` (tous les chemins de mort d'un combattant) et l'entretien hors combat de
  * `avancerLeTemps` (agonie, Hémorragie, Poison, Flammes).
  */

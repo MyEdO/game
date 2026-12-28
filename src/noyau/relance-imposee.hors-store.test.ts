@@ -20,7 +20,9 @@ import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, runCombatFlow } from
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { applyAttackResult, doAttack, resolveAttack, startDisengage } from './combatFlow';
+import { applyAttackResult, doAttack } from './combat/enchainement';
+import { resolveAttack } from './combat/resolution';
+import { startDisengage } from './combat/deplacement';
 import { modalOwnerOf } from './modalArbiter';
 import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';

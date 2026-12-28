@@ -5,7 +5,8 @@
  */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
-import { executeesDe, mecaniqueDe, REGIMES_DES_HEROS_VISES } from './mecanique';
+import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps } from './meta';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';

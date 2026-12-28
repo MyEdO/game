@@ -27,6 +27,7 @@ import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
+import { corruptionDue, poserLeDeDeCorruption, reniementDu } from './corruptionDue.testkit';
 
 const CHANCE_5E = [depense('relancer', '5e', { surEchecSeulement: false })];
 const RESERVES = [
@@ -156,13 +157,13 @@ describe('« Je te renie ! » (LDB 17 l.67)', () => {
     const a = combattantDeTest({ id: 'a', kind: 'heros', species: 'humains-reiklander', corruption: 5, resilience: 1 });
     a.characteristics.endurance = 1;
     a.characteristics['force-mentale'] = 1;
-    banc.setState({ battle: null, party: [a], journal: [], pendingCorruption: null, pendingRenounce: null, corruptionQueue: [] });
+    banc.setState({ battle: null, party: [a], journal: [], pendingCascade: null, suspendedCascades: [] });
     banc.getState().ensemencerLeTirage(13);
     gainCorruption(banc.getState, banc.setState, a, 1);
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
-    expect(!!banc.getState().pendingRenounce).toBe(offert);
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
+    expect(!!reniementDu(banc.getState())).toBe(offert);
   });
 });
 

@@ -17,7 +17,7 @@ import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { refusDuLancer } from './combatFlow';
+import { refusDuLancer } from './combat/incantation';
 import { humanizeRefus } from './codex/refus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

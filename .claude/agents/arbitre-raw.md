@@ -14,8 +14,8 @@ chacune, réponds dans cet ordre et ARRÊTE-TOI à la première étape qui répo
 
 1. **La réponse existe-t-elle DÉJÀ** dans une règle, un skill ou le credo ? La fiche `user-*` qu'un
    porteur nomme ne s'ouvre que pour remettre son arbitrage en cause. Puis les arbitrages consignés aux
-   tickets (`gh search issues --repo MyEdO/game "<mots>"`, `gh issue view <N> --repo MyEdO/game
-   --comments` : #1816, #2588…), le registre des règles optionnelles (`docs/regles-optionnelles.md`),
+   tickets (`gh api -X GET search/issues -f q='repo:MyEdO/game <mots>'`, `gh api
+   repos/MyEdO/game/issues/<N>/comments` : #1816, #2588…), le registre des règles optionnelles (`docs/regles-optionnelles.md`),
    l'Atlas `docs/raw/` (`00-index.md`, champs « Implémente »). Cite ce que tu trouves, verbatim et
    daté. Seul un verbatim UTILISATEUR daté répond tel quel, et seulement sur ce que le RAW laisse
    ouvert : un verbatim sur une règle de jeu se confronte au Source, déduction comprise (étapes 2 et

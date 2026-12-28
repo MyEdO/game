@@ -13,11 +13,11 @@ import { installerLesListesAChoisir } from '../kit/saisies';
 import { entreeDeLAccueil } from './accueil.testkit';
 import { cliquer, memoireNeuve, passer, PLAQUE_DE_LA_FENETRE, prochainClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
-import { AUX_ORDRES } from './joueurDeCampagne.testkit';
+import { AUX_ORDRES, PREDICTION, SUITES } from './joueurDeCampagne.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
-/** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
-const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
+/** Le geste de la carte qui ouvre la page de la semaine au camp. */
+export const RESTER = '.gs-cite [data-interlude]';
 
 /** La compression du navigateur (`compression.ts`), rendue d'un coup : un monde nu dépasse ce que le relay porte. */
 export const lire = (b64: string) => inflateRawSync(Buffer.from(b64, 'base64')).toString();
@@ -171,10 +171,13 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         await clic(`.rang-des-ecus [data-id="faction/${faction}"]`);
         await clic(`.fonder [data-id="choisir/${faction}"]:enabled`);
       },
-      /** Fonde sa bande de cinq, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
+      /** Fonde sa bande de trois, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
       async fonder() {
         await clic('[data-id^="recruter/chef-pret/"]:enabled');
-        for (let n = 0; n < 12 && j.membres().length < 3; n++) await clic('[data-id^="engager/"]:enabled');
+        for (let n = 0; n < 12 && j.membres().length < 3; n++) {
+          await clic('.gs-fondation [data-regarde^="recrue/"]');
+          await clic('[data-id^="engager/"]:not([aria-disabled="true"])');
+        }
         return j.membres();
       },
       /** Répond à la question de l'écran titre : reprendre la campagne en hôte, ou ouvrir le salon. */
@@ -182,7 +185,15 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         racine.querySelector<HTMLElement>(`[data-en-ligne="${reponse}"]`)!.click();
         await livrer();
       },
-      membres: () => tous('.membre .nom-du-membre').map((e) => e.textContent!),
+      /** Les noms de sa bande à la fondation, lus à son onglet. */
+      membres(): string[] {
+        const onglet = $('.gs-fondation [data-regarde^="membre/"]');
+        if (!onglet) return [];
+        onglet.click();
+        const noms = tous('.gs-fondation .gs-compagnon[data-regarde^="membre/"] > b').map((e) => e.textContent!);
+        $('.gs-fondation [data-regarde=""]')!.click();
+        return noms;
+      },
       /** Chaque siège de la table : son nom, sa faction, où il en est. */
       sieges: () => tous('.table-en-ligne .siege .pied').map((p) => [...p.children].map((c) => c.textContent)),
       titre: () => $('.table-en-ligne [role="heading"]')?.textContent,
@@ -190,23 +201,20 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       table: () => ($('.table-en-ligne')?.textContent ?? '').replace(/\s/g, ' '),
       /** Ce que la table dit sur son écran de combat. */
       avis: () => (combat()?.querySelector('.avis-de-la-table:not([hidden])')?.textContent ?? '').replace(/\s/g, ' '),
-      /** Mène ses fenêtres jusqu'à sa scène, puis y finit sa semaine depuis la carte. */
+      /** Mène ses fenêtres jusqu'à sa scène, passe sa semaine au camp depuis la carte, puis mène ce qu'elle lui demande. */
       async ordonner() {
         await j.mener();
         await clic(AUX_ORDRES);
-        for (let n = 0; n < 50 && j.suite() && !$('[data-tour]:enabled'); n++) await j.pas();
-        await clic('[data-tour]:enabled');
+        // La mort que son geste révèle se tranche avant la carte.
+        while ($(PREDICTION)) await j.pas();
+        await clic(RESTER);
+        await j.mener();
       },
-      /** Ce que son écran attend de lui : sa fenêtre, sa visite d'un site, ou, devant une bande qu'il croise, de l'attaquer. */
-      suite: () => [
-        '[data-repartir]:enabled', '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
-        PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`),
-        ...['fouillerLeSite', 'quitterLeSite'].map((v) => `.gs-conversation [data-jeu*="${v}"]`), '.gs-lieu:has([data-touche="A"]) [data-offre="site"]', '.vue [data-jeu*="fenetreFermer"]:enabled',
-        '.vue [data-jeu*=\'"attaquer"\']:enabled',
-      ].find((s) => $(s)),
+      /** Ce que son écran attend de lui (`SUITES`), ou de rendre la visite finie. */
+      suite: () => ['[data-repartir]:enabled', ...SUITES].find((s) => $(s)),
       /** Presse ce que son écran attend de lui. */
       pas: () => clic(j.suite() ?? 'une suite'),
-      /** Mène ses fenêtres et sa visite d'un site jusqu'à la table ou à sa scène. */
+      /** Mène ses fenêtres et sa fouille jusqu'à la table ou à sa scène. */
       async mener() {
         for (let n = 0; n < 300 && !$('.table-en-ligne') && ($(PREDICTION) || !$(AUX_ORDRES)) && !j.seBat(); n++) await j.pas();
       },

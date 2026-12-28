@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openRoundEndCascade } from './combatFlow';
+import { openRoundEndCascade } from './combat/enchainement';
 import { createHero } from '../engine/character';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

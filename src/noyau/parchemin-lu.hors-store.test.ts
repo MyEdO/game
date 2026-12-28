@@ -23,6 +23,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { spawnEnemy } from './monde/spawn';
 import { materialiserLaBarre } from './dispositionConsole';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const PARCHEMIN = 'parchemin-de-test';
@@ -54,7 +55,7 @@ const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
     specsSource: 'sorts', qualities: [], source: LIVRE,
     lecture: {
       talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile',
-      effets: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee' }] } } },
+      effets: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }] } } },
     } as never,
   }],
 };
@@ -88,10 +89,7 @@ function lire(h: Combatant, item: ItemInstance, de: number) {
   banc.getState().jetValider('incantation');
   return { res, fenetre };
 }
-const expositions = () => {
-  const { pendingCorruption, corruptionQueue } = banc.getState();
-  return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => p.level);
-};
+const expositions = () => corruptionsDues(banc.getState()).map((p) => p.level);
 
 describe('lire un parchemin', () => {
   it('réussi, lance le Sort sans que son NI compte et détruit le parchemin (ADE II 04 l.422)', () => {

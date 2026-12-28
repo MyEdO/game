@@ -5,16 +5,10 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  applyCast,
-  applyMiscast,
-  buildAiInput,
-  effectiveSpellOf,
-  etapeDeFocalisation,
-  jetNaturelDIncantation,
-  refusDuLancer,
-  toucherLesCouverts,
-} from './combatFlow';
+import { applyCast, applyMiscast, toucherLesCouverts } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etapeDeFocalisation, jetNaturelDIncantation, refusDuLancer } from './combat/incantation';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { interludeCatalog } from './interludeFlow';

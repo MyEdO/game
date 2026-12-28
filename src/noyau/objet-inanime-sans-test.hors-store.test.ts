@@ -20,7 +20,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { adversairesAIntimider, distraireFoes, resolveManeuver } from './combatManeuvers';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
-import { openCastOpposition } from './combatFlow';
+import { openCastOpposition } from './combat/incantation';
 import type { PendingCast } from './pendings';
 import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';

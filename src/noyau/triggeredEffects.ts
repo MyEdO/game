@@ -891,7 +891,7 @@ function mesurerCibleEnVue(get: Get, actor: Combatant, affliction: PsychAfflicti
 
 /** ENVELOPPE d'un effet déclenché : les combattants où `eff` s'exerce pour `trigger` dans `ctx` — vide
  *  quand l'effet ne réagit pas à cet événement — ou le dé que son ciblage attend. SOURCE UNIQUE lue par le bus (`applyTriggeredEffects`) et par le
- *  résolveur des attaques gratuites (`resolveFreeAttacks`, combatFlow) : un effet s'exerce aux MÊMES conditions
+ *  résolveur des attaques gratuites (`resolveFreeAttacks`, combat/gratuites) : un effet s'exerce aux MÊMES conditions
  *  quel que soit son émetteur. L'effet y ressort ses valeurs liées tombées (`lierLesValeurs`). */
 export function ciblesDeLEffet(
   get: Get, actor: Combatant, eff: TriggeredEffect, trigger: EffectTrigger,
@@ -1057,7 +1057,7 @@ export function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell
  *  Un effet dont le Flow est un nœud `test` ET pour lequel `ctx.set` est fourni (hook
  *  `onGainCondition`) est ROUTÉ vers la voie cadence-aware (jamais la branche succès silencieuse).
  *  Un Flow qui accorde une attaque gratuite (`flowHasFreeAttack`) n'est joué ici que pour une manœuvre (`ctx.frappes`) ;
- *  sinon son seul émetteur est `resolveFreeAttacks` (combatFlow), qui tient le tiers visé (LDB 10 l.500). */
+ *  sinon son seul émetteur est `resolveFreeAttacks` (combat/gratuites), qui tient le tiers visé (LDB 10 l.500). */
 export function applyTriggeredEffects(
   get: Get, actor: Combatant, effects: TriggeredEffect[], trigger: EffectTrigger, ctx: TriggerCtx,
 ): EntreeDuJournal[] {

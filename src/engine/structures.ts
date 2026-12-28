@@ -17,7 +17,7 @@
  * N'importe JAMAIS `combat`/`ops` (`woundsCalc` peut le greffer).
  */
 import type { Combatant, Weapon, StructureData } from './types';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { traitsSansTirage } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { resolveQualities, type QualityCarrier } from './qualities/dispatch';

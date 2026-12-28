@@ -4,7 +4,7 @@ import talentsJson from '../../talents.json';
 import traitsJson from '../../traits.json';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { validateDataset } from '../validate';
-import { gameOpSchema } from './mecanique';
+import { gameOpSchema } from './mecanique/opsRecursives';
 
 const passive = [{ op: 'testMod', amount: -20 }];
 /** Perturbant tel que la donnée le porte, son aura remplacée par `aura`. */

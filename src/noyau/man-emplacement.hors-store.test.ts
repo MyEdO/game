@@ -15,7 +15,11 @@ import {
   posteCrewSplit,
   isCrewQualified,
 } from './monde/shipPostes';
-import { firedWeapon, resolveAttack, buildAiInput, runEnemyAI, aiTurnLog, clearAiTurnLog } from './combatFlow';
+import { firedWeapon } from './combat/arme';
+import { resolveAttack } from './combat/resolution';
+import { buildAiInput } from './combat/vueIA';
+import { runEnemyAI } from './combat/enchainement';
+import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { availableAttacks } from './combatManeuvers';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { hydratePoste, recomputeLoadout, unarmedWeapon } from '../engine/items';

@@ -15,7 +15,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { fireTurnStartTriggers } from './combat/turnHooks';
-import { castCommitZone, castZoneSpell, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { castCommitZone } from './combat/enchainement';
+import { castZoneSpell } from './combat/incantation';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { runCombatHooks } from './combatHooks';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { applyZoneCrossings } from './combatPlacement';
@@ -29,6 +31,7 @@ import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { gainCorruption } from './corruptionFlow';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { corruptionDue, corruptionsDues, draineJusquALaCorruption } from './corruptionDue.testkit';
 
 const DR = 7;
 const BFM = 4;
@@ -173,10 +176,10 @@ describe('Une Mutation à la suite du Sort', () => {
   /** Le seuil raté, chaque dé de table sur 1 : les genres d'étape joués. */
   const jouerLeSeuil = (banc: Banc): string[] => {
     const jeu = banc.getState;
-    expect(jeu().pendingCorruption).toMatchObject({ kind: 'seuil' });
-    jeu().jetLancer('corruption');
-    jeu().jetImposerLeResultat('corruption', 99);
-    jeu().jetValider('corruption');
+    expect(corruptionDue(jeu())).toMatchObject({ kind: 'seuil' });
+    jeu().jetLancer('cascadeEnBande', corruptionDue(jeu())!.heroId);
+    jeu().jetImposerLeResultat('cascadeEnBande', 99, corruptionDue(jeu())!.heroId);
+    jeu().jetValider('cascade');
     return draineEtapes(jeu).map((e) => e.kind);
   };
 
@@ -188,7 +191,7 @@ describe('Une Mutation à la suite du Sort', () => {
   it('saute le jet corps ou esprit, tire au tableau mental, et enflamme', () => {
     const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
     lancer(banc, ESPRIT);
-    draineCascade(banc.getState);
+    draineJusquALaCorruption(banc.getState);
     const etapes = jouerLeSeuil(banc);
     expect(etapes).not.toContain('mutationNature');
     attendreLaSuite(banc);
@@ -197,7 +200,7 @@ describe('Une Mutation à la suite du Sort', () => {
   it('la partie sauvée après la rencontre, au Test de seuil, reprend avec la suite du Sort', () => {
     const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
     lancer(banc, ESPRIT);
-    draineCascade(banc.getState);
+    draineJusquALaCorruption(banc.getState);
     banc.setState({ battle: null, party: banc.getState().battle!.combatants.filter((c) => c.kind === 'heros') });
     const save = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-23T00:00:00.000Z')), null, banc.getState().catalogue);
     if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
@@ -207,35 +210,53 @@ describe('Une Mutation à la suite du Sort', () => {
     attendreLaSuite(reprise);
   });
 
-  it('le Test de seuil attend son rang derrière un autre, puis garde la suite du Sort', () => {
+  it('le Test de seuil d’un autre attend son rang derrière celui du Sort, qui garde sa suite', () => {
     const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
     vivant(banc, 'lanceur').corruption = 40;
     vivant(banc, 'lanceur').species = 'humains-reiklander';
     armer(banc, ESPRIT);
     gainCorruption(banc.getState, banc.setState, vivant(banc, 'lanceur'), 1);
     banc.getState().jetValider('incantation');
-    draineCascade(banc.getState);
-    expect([banc.getState().pendingCorruption, ...banc.getState().corruptionQueue].map((p) => p?.heroId)).toEqual(['lanceur', 'cible']);
-    banc.getState().jetLancer('corruption');
-    banc.getState().jetImposerLeResultat('corruption', 1);
-    banc.getState().jetValider('corruption');
-    expect(banc.getState().pendingCorruption?.heroId).toBe('cible');
-    expect(jouerLeSeuil(banc)).not.toContain('mutationNature');
+    draineJusquALaCorruption(banc.getState);
+    expect(corruptionsDues(banc.getState()).map((p) => p?.heroId)).toEqual(['cible', 'lanceur']);
+    banc.getState().jetLancer('cascadeEnBande', 'cible');
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 99, 'cible');
+    banc.getState().jetValider('cascade');
+    draineJusquALaCorruption(banc.getState);
+    expect(corruptionDue(banc.getState())?.heroId).toBe('lanceur');
+    banc.getState().jetLancer('cascadeEnBande', 'lanceur');
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 1, 'lanceur');
+    banc.getState().jetValider('cascade');
+    expect(draineEtapes(banc.getState).map((e) => e.kind)).not.toContain('mutationNature');
     attendreLaSuite(banc);
     expect(vivant(banc, 'lanceur').mutations ?? []).toEqual([]);
+  });
+
+  it('la mutation reçue en bataille se lit aussi au journal de la partie, une fois (MyEdO/game#7875)', () => {
+    const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
+    lancer(banc, ESPRIT);
+    draineJusquALaCorruption(banc.getState);
+    banc.getState().jetLancer('cascadeEnBande', 'cible');
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 99, 'cible');
+    banc.getState().jetValider('cascade');
+    draineCascade(banc.getState);
+    attendreLaSuite(banc);
+    expect(vivant(banc, 'cible').mutations).toHaveLength(1);
+    expect(banc.getState().battle, 'prémisse : la bataille dure').not.toBeNull();
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'mutation' ? [e.fait.cible] : []))).toEqual(['cible']);
   });
 
   it('le siège distant qui tient la victime voit et joue son seuil, puis sa table mentale', () => {
     const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
     lancer(banc, ESPRIT);
-    draineCascade(banc.getState);
+    draineJusquALaCorruption(banc.getState);
     banc.setState({ net: netDuTest('hote', 0, 'cible') });
     const chezLInvite = () => appliquerLInstantane(JSON.parse(JSON.stringify(instantaneDeLaCoop(banc.getState()))), { ...etatInitialDuJeu(), net: netDuTest('invite', 1, 'cible') }).etat;
     const joue = (action: string, ...args: unknown[]) => expect(appliquerLIntentionDUnSiege(banc.getState, 1, action, args)).toBe('appliquee');
-    expect(chezLInvite().pendingCorruption).toMatchObject({ heroId: 'cible', kind: 'seuil', natureDeLaMutation: 'mentale', source: lancePar('lanceur', ESPRIT) });
-    joue('jetLancer', 'corruption');
-    joue('jetImposerLeResultat', 'corruption', 99);
-    joue('jetValider', 'corruption');
+    expect(corruptionDue(chezLInvite())).toMatchObject({ heroId: 'cible', kind: 'seuil', natureDeLaMutation: 'mentale', source: lancePar('lanceur', ESPRIT) });
+    joue('jetLancer', 'cascadeEnBande', 'cible');
+    joue('jetImposerLeResultat', 'cascadeEnBande', 99, 'cible');
+    joue('jetValider', 'cascade');
     const { participants, cursor } = chezLInvite().pendingCascade!;
     expect(participants[cursor]).toMatchObject({ kind: 'mutationTable', actorId: 'cible', mutation: { heroId: 'cible', natureDeLaMutation: 'mentale', source: lancePar('lanceur', ESPRIT) } });
     joue('jetLancer', 'cascadeTirage', participants[cursor].id);

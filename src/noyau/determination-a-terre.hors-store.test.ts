@@ -14,7 +14,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { actionGate } from './actionRegistry';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { hasCondition, raisonRefusDetermination, projeterLesEtats } from '../engine/conditions';
 import { findConditionById } from '../data/index';
 import type { Combatant, ConditionInstance } from '../engine/types';

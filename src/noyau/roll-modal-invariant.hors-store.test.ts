@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
 /**
  * Garde-fou « un Test REMONTE à un humain vs se résout INLINE » — au CHOKE-POINT du prédicat, pas par
@@ -28,7 +29,12 @@ import { fileURLToPath } from 'node:url';
 let silence = false;
 
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openRoundEndCascade, openCombatEndCascade, aiCreatureFreeAttacks, firedWeapon, resolveAttack, attackerFumbled } from './combatFlow';
+import { openRoundEndCascade } from './combat/enchainement';
+import { openCombatEndCascade } from './combat/finDeCombat';
+import { aiCreatureFreeAttacks } from './combat/vueIA';
+import { firedWeapon } from './combat/arme';
+import { resolveAttack } from './combat/resolution';
+import { attackerFumbled } from './combat/focalisation';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
@@ -39,6 +45,7 @@ import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,8 +74,9 @@ function stripComments(src: string): string {
     .join('\n');
 }
 const readCode = (f: string) => stripComments(readFileSync(join(DOSSIER, f), 'utf8'));
+const codeDuCombat = () => readCorpus(['src/noyau/combat']).map(({ text }) => stripComments(text)).join('\n');
 const SRC: Record<string, string> = {
-  combatFlow: readCode('../noyau/combatFlow.ts'),
+  get combat() { return codeDuCombat(); },
   combatManeuvers: readCode('../noyau/combatManeuvers.ts'),
   corruptionFlow: readCode('../noyau/corruptionFlow.ts'),
   roundHooks: readCode('../noyau/combat/roundHooks.ts'),
@@ -102,17 +110,17 @@ function bodyOf(src: string, name: string): string {
 
 /** Sites de surfaçage connus (B1/B2 + Famille A) → prédicat de contrôleur qu'ils DOIVENT référencer. */
 const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
-  { file: 'combatFlow', fn: 'verdictDeDefenseReactive', pred: /defenseSurfaced/ }, // la porte de `maybeOpenDefense`
-  { file: 'combatFlow', fn: 'openSurfacedDefense', pred: /surfacedDefensePending/ },
-  { file: 'combatFlow', fn: 'resolveDualSecond', pred: /defenseSurfaced/ }, // #998 : la 2ᵉ frappe d'un défenseur surfacé passe par SA fenêtre
-  { file: 'combatFlow', fn: 'resolveAttack', pred: /defenseSurfaced/ },
-  { file: 'combatFlow', fn: 'autoCleave', pred: /aiDriven/ },
-  { file: 'combatFlow', fn: 'maybeHeroCleave', pred: /tenuParUnHumain/ }, // #1426 : la SURFACE, pas l'affordance locale
-  { file: 'combatFlow', fn: 'ouvrirLaFinDeRencontre', pred: /surfaceOf/ }, // #1262 V1 lot 5c : la SURFACE, pas l'affordance locale
-  { file: 'combatFlow', fn: 'passeDePsy', pred: /surfaceRow/ }, // #1262 V1 lot 5c : idem ; LDB 21 l.9, l.25
-  { file: 'combatFlow', fn: 'applySurprise', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
-  { file: 'combatFlow', fn: 'eprouverLApproche', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : idem pour le craintif
-  { file: 'combatFlow', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
+  { file: 'combat', fn: 'verdictDeDefenseReactive', pred: /defenseSurfaced/ }, // la porte de `maybeOpenDefense`
+  { file: 'combat', fn: 'openSurfacedDefense', pred: /surfacedDefensePending/ },
+  { file: 'combat', fn: 'resolveDualSecond', pred: /defenseSurfaced/ }, // #998 : la 2ᵉ frappe d'un défenseur surfacé passe par SA fenêtre
+  { file: 'combat', fn: 'resolveAttack', pred: /defenseSurfaced/ },
+  { file: 'combat', fn: 'autoCleave', pred: /aiDriven/ },
+  { file: 'combat', fn: 'maybeHeroCleave', pred: /tenuParUnHumain/ }, // #1426 : la SURFACE, pas l'affordance locale
+  { file: 'combat', fn: 'ouvrirLaFinDeRencontre', pred: /surfaceOf/ }, // #1262 V1 lot 5c : la SURFACE, pas l'affordance locale
+  { file: 'combat', fn: 'passeDePsy', pred: /surfaceRow/ }, // #1262 V1 lot 5c : idem ; LDB 21 l.9, l.25
+  { file: 'combat', fn: 'applySurprise', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
+  { file: 'combat', fn: 'eprouverLApproche', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : idem pour le craintif
+  { file: 'combat', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
   { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /surfaceDuJet[^]*aSonPilote/ }, // #1262 V1 lot 2 ; #5385
   { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceDuChoix/ }, // #5385 : la SURFACE, porteur en action ; #7854
   { file: 'turnHooks', fn: 'resolveActGates', pred: /surfaceDuJet/ }, // #1262 V1 : la SURFACE, pas l'affordance locale
@@ -123,7 +131,7 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
 ];
 
 /** Sites AUTORISÉS à faire jouer une défense (jet du défenseur / choix de sa meilleure défense RAW à
- *  distance) dans `combatFlow` — INVENTAIRE EXPLICITE. Toute nouvelle fonction qui roule une défense
+ *  distance) dans `noyau/combat/` — INVENTAIRE EXPLICITE. Toute nouvelle fonction qui roule une défense
  *  échoue la garde : la défense d'un défenseur SURFACÉ doit passer par une FENÊTRE. */
 const DEFENDER_ROLL_SITES = new Set([
   'resolveAttack',        // repli non surfacé seulement (`defenseSurfaced` → undefined / defense:'none')
@@ -145,16 +153,16 @@ function enclosingFn(src: string, at: number): string {
 
 describe('Défense JAMAIS roulée en silence — inventaire des rouleurs (#989)', () => {
   it('aucun appel à `rollMeleeDefender`/`bestRangedDefense` hors des sites enregistrés', () => {
-    const offenders = [...SRC.combatFlow.matchAll(/\b(rollMeleeDefender|bestRangedDefense)\s*\(/g)]
-      .map((m) => ({ fn: enclosingFn(SRC.combatFlow, m.index!), call: m[1] }))
+    const offenders = [...SRC.combat.matchAll(/\b(rollMeleeDefender|bestRangedDefense)\s*\(/g)]
+      .map((m) => ({ fn: enclosingFn(SRC.combat, m.index!), call: m[1] }))
       .filter((x) => !DEFENDER_ROLL_SITES.has(x.fn));
     expect(offenders.map((o) => `${o.fn} → ${o.call}`)).toEqual([]);
   });
 
   it('les coups portés hors du geste d’attaque passent par `porterLeCoup`, qui ouvre la fenêtre (`maybeOpenDefense`) avant de résoudre', () => {
     for (const fn of PORTEURS_DE_COUP)
-      expect(bodyOf(SRC.combatFlow, fn), `${fn} doit passer par porterLeCoup`).toMatch(/porterLeCoup\(/);
-    expect(bodyOf(SRC.combatFlow, 'porterLeCoup')).toMatch(/maybeOpenDefense\(/);
+      expect(bodyOf(SRC.combat, fn), `${fn} doit passer par porterLeCoup`).toMatch(/porterLeCoup\(/);
+    expect(bodyOf(SRC.combat, 'porterLeCoup')).toMatch(/maybeOpenDefense\(/);
   });
 });
 
@@ -187,7 +195,7 @@ function freshCombat() {
   enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source ennemie
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 20, y: 20 };
-  set({ battle: { ...b }, pendingCascade: null, pendingCorruption: null, pendingDefense: null, pendingLogQueue: [], net: { ...get().net, gmSeat: undefined } });
+  set({ battle: { ...b }, pendingCascade: null, pendingDefense: null, pendingLogQueue: [], net: { ...get().net, gmSeat: undefined } });
   return { H, E };
 }
 
@@ -220,7 +228,7 @@ function behavioralFloor(): void {
     const { H, E } = freshCombat();
     E.traits = [{ id: 'corruption', arg: 'mineure' }];
     openCombatEndCascade(get, set, 'victoire');
-    expect(get().pendingCascade?.participants.some((s) => s.kind === 'corruptionDeFinDeCombat' && s.actorId === H.id), 'exposition Corruption doit REMONTER').toBeTruthy();
+    expect(get().pendingCascade?.participants.some((s) => s.kind === 'expositionALaCorruption' && s.actorId === H.id), 'exposition Corruption doit REMONTER').toBeTruthy();
   }
   // 4) Test déclenché (Mâchoires d'acier onGainCondition, LDB 10) — gaté `humanControlled`.
   {
@@ -258,14 +266,14 @@ function behavioralFloor(): void {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'C', seed: 1 });
     hero.aiControlled = silence; // volet (d) : ré-silençage réel
     hero.characteristics.endurance = 1; hero.characteristics['force-mentale'] = 1; hero.corruption = 5; // seuil 0 → dépassé
-    set({ party: [hero], battle: null, pendingCorruption: null, net: { ...get().net, gmSeat: undefined } });
+    set({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...get().net, gmSeat: undefined } });
     gainCorruption(get, set, hero, 1);
-    expect(get().pendingCorruption, 'seuil de Corruption doit REMONTER').toBeTruthy();
+    expect(corruptionDue(get()), 'seuil de Corruption doit REMONTER').toBeTruthy();
   }
 }
 
 describe('Surfaçage « remonte-à-un-humain » — behavioral (b) + garde-du-garde (d)', () => {
-  beforeEach(() => { silence = false; set({ battle: null, pendingCascade: null, pendingCorruption: null }); });
+  beforeEach(() => { silence = false; set({ battle: null, pendingCascade: null }); });
   afterEach(() => { silence = false; });
 
   it('(b) chaque contexte d’un combattant piloté-humain OUVRE un pending influençable', () => {

@@ -8,14 +8,10 @@ import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyLeafOps } from './combatEffects';
-import {
-  advanceTurn,
-  applyCast,
-  castTargetBlock,
-  constaterLesMisesHorsDeCombat,
-  effectiveSpellOf,
-  refusDIncanter,
-} from './combatFlow';
+import { advanceTurn, applyCast } from './combat/enchainement';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { effectiveSpellOf } from './combat/surincantation';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
@@ -361,6 +357,7 @@ describe('Parole de Tzeentch (EDOC 13 l.528)', () => {
 });
 
 describe('Projection astrale (VDM 07 l.445)', () => {
+  const expositionsDe = (etapes: readonly string[]) => etapes.filter((e) => e === 'expositionALaCorruption').length;
   it.each([[true, 0], [false, 1]] as const)('le lanceur rentré (%s) dans son corps à la fin du Sort s’expose %i fois à la Corruption', (rentre, exposition) => {
     const b = ouvrir('4e', [mage(), loin()]);
     lancer(b, 'projection-astrale');
@@ -372,15 +369,15 @@ describe('Projection astrale (VDM 07 l.445)', () => {
       finDuRound(b, { de: 96 });
     }
     b.getState().avancerLHorloge(4 * 60);
-    jouer(b, { choix: 'rester' });
-    expect([effetsDe(lu(b, 'mage'), 'projection-astrale').length, b.getState().pendingCorruption ? 1 : 0]).toEqual([0, exposition]);
+    const etapes = jouer(b, { choix: 'rester' });
+    expect([effetsDe(lu(b, 'mage'), 'projection-astrale').length, expositionsDe(etapes)]).toEqual([0, exposition]);
   });
   it.each([['revenir', 0], ['rester', 1]] as const)('en campagne, le lanceur choisit de « %s » : %i exposition', (choix, exposition) => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)], false);
     lancer(b, 'projection-astrale');
     b.getState().avancerLHorloge(5 * 60);
-    jouer(b, { choix });
-    expect([effetsDe(lu(b, 'mage'), 'projection-astrale').length, b.getState().pendingCorruption ? 1 : 0]).toEqual([0, exposition]);
+    const etapes = jouer(b, { choix });
+    expect([effetsDe(lu(b, 'mage'), 'projection-astrale').length, expositionsDe(etapes)]).toEqual([0, exposition]);
   });
 });
 

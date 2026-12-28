@@ -7,7 +7,10 @@
 import type { Camp } from '../engine/relations';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
-import { buildAiInput, castSpell, etapeDeDissipation, etapeDeFocalisation, jetNaturelDeFocalisation, previewCast, refusDuLancer } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
+import { castSpell, etapeDeDissipation, etapeDeFocalisation, refusDuLancer } from './combat/incantation';
+import { jetNaturelDeFocalisation } from './combat/etapes';
+import { previewCast } from './combat/apercu';
 import { imposerLesD100 } from './battleRng.testkit';
 import { refusDeFocalisation } from './actionRegistry';
 import { progresDeFocalisation, roundsDeFocalisationAttendus } from './progresEtendu';

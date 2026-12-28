@@ -16,7 +16,7 @@ import {
   valeurNeuveDe,
 } from '../noyau/index';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { compendiumOuvert, gesteDuCompendium, zonesDuCompendium } from './compendium';
 import type { Bouton, Choix, Entite } from './elements';
 

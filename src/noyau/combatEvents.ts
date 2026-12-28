@@ -5,7 +5,7 @@
  *       qui ne nomment AUCUNE entité (tick de durées, zones, mort…) ; PUIS
  *   (b) diffuse l'événement aux TRIGGERS DE DONNÉES des entités de `audience` (`fireTriggers` →
  *       `TraitData`/`QualityData`/`Talent`/`État` `.effects`).
- * Les deux journalisent via le même `sink`. Module FEUILLE : n'importe RIEN de combatFlow (ré-exporté
+ * Les deux journalisent via le même `sink`. Module FEUILLE : n'importe RIEN de combat/ (ré-exporté
  * par le baril) → pas de cycle. Voir docs/combat-events-coherence.md.
  *
  * `battle` nul (coup encaissé hors bataille, #3984) : la machinerie, qui lit la bataille (`CombatHookCtx.battle`), ne

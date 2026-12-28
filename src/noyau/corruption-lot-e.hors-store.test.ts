@@ -13,6 +13,7 @@ import { corruptionThresholdExceeded } from '../engine/corruption';
 import { bonus } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { corruptionDue, poserLeDeDeCorruption, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -25,7 +26,7 @@ function hero(): Combatant {
 }
 
 beforeEach(() => {
-  banc.setState({ battle: null, party: [], journal: [], pendingCorruption: null, pendingRenounce: null });
+  banc.setState({ battle: null, party: [], journal: [], pendingCascade: null, suspendedCascades: [] });
   banc.getState().ensemencerLeTirage(7);
 });
 
@@ -61,20 +62,20 @@ describe('« Je te renie ! » (LDB 17 l.67)', () => {
     h.corruption = 10; // largement au-delà du seuil (BFM+BE = 0)
     banc.setState({ party: [h] });
     gainCorruption(banc.getState, banc.setState, lu(), 1);
-    expect(banc.getState().pendingCorruption?.kind).toBe('seuil'); // le jet est VISIBLE
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
+    expect(corruptionDue(banc.getState())?.kind).toBe('seuil'); // le jet est VISIBLE
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
   }
-  it('héros avec Résilience → la mutation est SUSPENDUE (pendingRenounce)', () => {
+  it('héros avec Résilience → la mutation est SUSPENDUE à son choix', () => {
     const h = hero();
     h.resilience = 1;
     corruptPastThreshold(h);
-    expect(banc.getState().pendingRenounce).toBeTruthy();
+    expect(reniementDu(banc.getState())).toBeTruthy();
     expect(lu().mutations ?? []).toEqual([]);
     const before = lu().corruption!;
-    banc.getState().fenetreChoisir('renier', 'renier', true);
-    expect(banc.getState().pendingRenounce).toBeNull();
+    trancherLeReniement(banc.getState, true);
+    expect(reniementDu(banc.getState())).toBeNull();
     expect(lu().resilience).toBe(0); // 1 Point de Résilience dépensé
     expect(lu().mutations ?? []).toEqual([]); // pas de mutation
     expect(lu().corruption).toBe(before); // « vous ne perdez aucun Point de Corruption »
@@ -83,8 +84,8 @@ describe('« Je te renie ! » (LDB 17 l.67)', () => {
     const h = hero();
     h.resilience = 1;
     corruptPastThreshold(h);
-    expect(banc.getState().pendingRenounce).toBeTruthy();
-    banc.getState().fenetreChoisir('renier', 'renier', false);
+    expect(reniementDu(banc.getState())).toBeTruthy();
+    trancherLeReniement(banc.getState, false);
     draineCascade(banc.getState); // les dés de la mutation sont des étapes : elle tombe en les jouant
     expect((lu().mutations ?? []).length).toBe(1);
   });
@@ -92,7 +93,7 @@ describe('« Je te renie ! » (LDB 17 l.67)', () => {
     const h = hero();
     h.resilience = 0;
     corruptPastThreshold(h);
-    expect(banc.getState().pendingRenounce).toBeNull();
+    expect(reniementDu(banc.getState())).toBeNull();
     draineCascade(banc.getState); // idem : l'acquittement pousse les étapes, il ne mute pas sur place
     expect((lu().mutations ?? []).length).toBe(1);
   });

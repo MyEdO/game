@@ -9,7 +9,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
 import type { PendingCast, SortJoue } from './pendings';
-import { effectiveSpellOf, surincantationFermee } from './combatFlow';
+import { effectiveSpellOf, surincantationFermee } from './combat/surincantation';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { choixDuLancement } from '../engine/spellRange';

@@ -37,7 +37,7 @@ import type { DescRef as DescRefParseur } from '../source/decoupe';
 import { ref, refs, specRef, refOuSpec, pick, tirageSurTable, idDe, type Id } from './ref';
 import { estSpecialisable, refusDeSpec } from '../catalogue/ids';
 import { entreeOuverte } from '../catalogue/marqueurs';
-import { flowTestSchema } from './mecanique';
+import { flowTestSchema } from './mecanique/tests';
 import { byId, skills, talents, traits, type SkillData, type TypeResolu } from '../../index';
 import { avancement, talentDEspece } from './avancement';
 import { SANS_LIVRE_DEFINITIF } from './sans-livre';

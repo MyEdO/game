@@ -3,7 +3,8 @@
 import { z } from 'zod';
 import { critiqueSurBlessuresSchema } from '../grammaire/critiqueSurBlessures';
 import { document } from '../grammaire/document';
-import { executeesDe, refuserLesDes } from '../grammaire/mecanique';
+import { executeesDe } from '../grammaire/mecanique/opsRecursives';
+import { refuserLesDes } from '../grammaire/mecanique/valeursDOp';
 import { ecartsDeCouverture, enumNomme } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';

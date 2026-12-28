@@ -3,7 +3,7 @@
 Compte rendu des onze états dessinés (six d'origine, trois ajoutés par l'audit des verbes, deux par l'audit des
 dispositions, #4411) pour la coop, l'éditeur
 de campagne et le Compendium, des écrans sans image d'intention ni cible écrite. Contenu lu au code (`src/hote/`,
-`src/noyau/`, `server/`, `src/i18n/messages/fr.ts`), jamais le design d'un écran existant. Sources au dépôt : quatre
+`src/noyau/`, `server/`, `src/i18n/messages/fr/`), jamais le design d'un écran existant. Sources au dépôt : quatre
 écrans de `sources/maquettes/` et un état de la halle, chacun la liste de ses états au format de
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `coop` (`ouvrir`, `salon`), `halle` (`la-main`), `editeur-de-scene` (`porte`,
@@ -18,8 +18,8 @@ extrait de ses 187 Talents (`extrait`). La coop s'écrit en zones du salon (`Zon
 le kit monte (`GABARITS.salon`, `hotes/kit/salon.ts`).
 Premières maquettes de la coop et du Compendium : chaque « choix à valider » attend l'utilisateur.
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`coop.*` l.1419-1441, `ecran.salon.*` l.1484-1495,
-`party.slot.invite` l.1286, `refus.decideParUnAutreSiege`, `ecran.editeur.*`, `ecran.compendium.*` l.892-932) ; talent
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (`coop.*`, `ecran.salon.*`,
+`party.slot.invite`, `refus.decideParUnAutreSiege`, `ecran.editeur.*`, `ecran.compendium.*`) ; talent
 « Négociateur » verbatim de `src/data/talents.json:3325` ; scènes, lieux et routes de
 `projets/jeu-de-role/campagnes/diligence/diligence-projet.json`.
 
@@ -142,7 +142,7 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
 - Gestes de l'atelier (`GesteDuCompendium`, `src/noyau/codex/session.ts` ; `atelierDuCompendium`,
   `src/hote/compendium.ts`) : `valeur { chemin, valeur }` par champ, `identifier { id }`, `enregistrer`
   (plaque pleine, à gauche), `abandonner`, `supprimer`. « Supprimer » est fermée, sa raison au survol
-  (`ecran.compendium.refus.designee`, `fr.ts:945`).
+  (`ecran.compendium.refus.designee`).
 - À valider : les désignations en liens dans la colonne des renvois, la raison au survol de « Supprimer » qui les
   compte ; les champs absents en puces plutôt qu'en champs vides ; « Supprimer » ouvert se joue en deux pressions sur
   place (« Confirmer la suppression », « Annuler »), comme l'abandon d'une possession : le compendium n'a pas

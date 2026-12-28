@@ -6359,7 +6359,8 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "majeure"
+                    "level": "majeure",
+                    "nature": "physique"
                   },
                   {
                     "op": "phenomene",

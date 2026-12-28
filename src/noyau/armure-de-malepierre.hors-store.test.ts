@@ -8,9 +8,10 @@ import { tableTotale } from '../lib/tableTotale';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { jetDe } from '../engine/journal.testkit';
+import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
 
 const PIECES = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'];
 const ID_DU_PORTEUR = 'enemy-enc-armure-0';
@@ -48,8 +49,7 @@ function finDuDernierTour(banc: Banc) {
 }
 
 function expositions(banc: Banc) {
-  const { pendingCorruption, corruptionQueue } = banc.getState();
-  return [pendingCorruption, ...corruptionQueue].flatMap((p) => p ? [
+  return corruptionsDues(banc.getState()).flatMap((p) => p ? [
     [p.heroId, p.level, p.test?.skill?.id, p.test?.difficulty, p.menace],
   ] : []);
 }
@@ -58,9 +58,10 @@ const mineure = (id: string) => [id, 'mineure', 'resistance', 'intermediaire', '
 
 function resister(banc: Banc, id: string) {
   const jeu = banc.getState();
-  expect(jeu.pendingCorruption?.heroId).toBe(id);
-  jeu.jetImposerLeResultat('corruption', 1);
-  banc.getState().jetValider('corruption');
+  expect(corruptionDue(jeu)?.heroId).toBe(id);
+  jeu.jetLancer('cascadeEnBande', id);
+  jeu.jetImposerLeResultat('cascadeEnBande', 1, id);
+  banc.getState().jetValider('cascade');
 }
 
 function piecesDeMalepierre(porteur: Combatant) {

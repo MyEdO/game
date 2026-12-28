@@ -3,7 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { bornesSchema, coeurSchema, ecartDeCoPresenceDesBornes, enumNomme, idDIconeSchema, ruleValueSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { triggeredEffectSchema } from '../grammaire/mecanique';
+import { triggeredEffectSchema } from '../grammaire/mecanique/opsRecursives';
 import { estObjet } from '../../../lib/objet.mjs';
 import { ecartDeValeur, type FormeDeControle } from '../grammaire/formeDeControle';
 

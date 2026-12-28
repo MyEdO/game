@@ -5,7 +5,7 @@
  * `maybeRunEnemyTurn`) lisent UNE définition de la liste des `pending*` bloquants ; ce que chacun
  * surveille en propre (`pendingCast` ? `pendingRoundStart` ?) est explicite via `opts`.
  *
- * Module FEUILLE : n'importe RIEN de `combatFlow`.
+ * Module FEUILLE : n'importe RIEN de `combat/`.
  */
 import type { ArbiterState } from './modalArbiter';
 import { enAttenteDUnRetour } from './sieges';

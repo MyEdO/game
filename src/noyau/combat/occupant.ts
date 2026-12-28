@@ -17,7 +17,8 @@ import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } f
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { tableTotale } from '../../lib/tableTotale';
 import { battleRng } from '../battleRng';
-import { castTargetBlock, jouerLeSortLance } from '../combatFlow';
+import { castTargetBlock } from './incantation';
+import { jouerLeSortLance } from './imparfaite';
 import type { Get, Set } from '../flowTypes';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { jetSansPorteur } from '../testSansFenetre';

@@ -18,7 +18,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../engine/flowCore';
 import type { Scene } from './monde/scene';
 import { lesDesA } from './battleRng.testkit';
-import { franchirLeTour } from './combatFlow';
+import { franchirLeTour } from './combat/enchainement';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { testScene } from '../scenes/test-fixture';
 import { modalOwnerOf } from './modalArbiter';

@@ -17,11 +17,13 @@ import { projetDoc } from '../../../src/data/schemas/defs-scenes/projet';
 import type { SchemaDef } from '../../../src/data/schemas/types';
 import { estFeuilleDId, mesureDuParse, reperesDuParse, type CibleDeReference } from '../../../src/data/schemas/grammaire/ref';
 import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
-import { composerLeJeu } from '../../../src/hote/catalogue';
+import { BIBLIOTHEQUE } from '../../../src/data/_racines-vivantes.generated';
+import { composerSansJuger, type Livre } from '../../../src/data/schemas/catalogue/composition';
 import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { defDe, descendre, enfantsDe, declarationDEnfants } from '../../../src/data/schemas/grammaire/descente';
-import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique';
+import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { nomDeDocument, RACINE_DES_PAQUETS, type OccurrenceDeReference, type ReferencesParPorteur } from './structures-scan.mjs';
+import { memoParIdentite } from '../../../src/lib/memoParIdentite';
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs';
 import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
 
@@ -31,7 +33,9 @@ const LIVRES = new Map(listerProjetsLivres().map((rel) =>
 
 /** Le catalogue sous lequel le document `file` se juge : la base et, pour un paquet livré, le livre de son projet.
  *  MyEdO/game#5215 */
-const catalogueDuDocument = (file: string): Catalogue => composerLeJeu({ regles: {}, livre: LIVRES.get(file) });
+const catalogueDuDocument = (file: string): Catalogue => catalogueDuLivre(LIVRES.get(file) ?? AUCUN_LIVRE);
+const AUCUN_LIVRE: Livre = {};
+const catalogueDuLivre = memoParIdentite((livre: Livre): Catalogue => composerSansJuger(BIBLIOTHEQUE, { regles: {}, livre }));
 
 /**
  * Les defs des DEUX racines, keyées comme le scan key ses documents : par BASENAME. Les defs de

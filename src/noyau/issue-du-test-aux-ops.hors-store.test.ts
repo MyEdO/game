@@ -12,7 +12,7 @@ import { testScene } from '../scenes/test-fixture';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { openRoundStartPsych } from './combatFlow';
+import { openRoundStartPsych } from './combat/psychologie';
 import { openScriptedPsych } from './encounterPsychFlow';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 

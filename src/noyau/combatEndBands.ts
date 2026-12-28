@@ -16,12 +16,18 @@
  * `makeBandFactory`) tient l'unicité de rangée : une rangée dont l'id est DÉJÀ pris dans la bande de
  * sa clé ouvre une bande de PLUS.
  */
+import type { Applique } from '../engine/faits';
+import type { Combatant } from '../engine/types';
+import { denouerLaRangee, type CascadeApplier } from './cascade';
+import { touchActors } from './combatOrParty';
+import type { Get, Set as SetState } from './flowTypes';
+import { porteurParId } from './monde/combatants';
 import type { CascadeStep, CascadeStepMeta, BatchParticipant } from './pendings';
-import { bandRowOfStep, bandCommonMeta, makeBandFactory } from './rollSeam';
+import { bandRowOfStep, bandCommonMeta, bandStep, makeBandFactory } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 
 /** Les `kind` d'étape que cette fabrique regroupe — ceux dont l'applier exige des RANGÉES. */
-const COMBAT_END_KINDS = new Set(['maladieDeFinDeCombat', 'corruptionDeFinDeCombat']);
+const COMBAT_END_KINDS: ReadonlySet<string> = new Set(['maladieDeFinDeCombat', 'expositionALaCorruption', 'seuilDeCorruption']);
 
 /** Discriminants d'ENTRÉE DE RÈGLE d'une étape de fin de combat, lus dans son `meta` : l'entrée
  *  (`entry` — Infection post-critique vs Contagion vs suites d'opération), la maladie visée et le
@@ -29,15 +35,18 @@ const COMBAT_END_KINDS = new Set(['maladieDeFinDeCombat', 'corruptionDeFinDeComb
  *  porte pas d'`entry`). */
 const ENTRY_KEYS = ['entry', 'disease', 'level'] as const;
 
-/** Fragments d'entrée de règle d'une étape, dans l'ordre de `ENTRY_KEYS` (vides écartés). */
-function entryParts(meta: CascadeStepMeta | undefined): string[] {
-  return ENTRY_KEYS.map((k) => (meta?.[k] === undefined ? '' : String(meta[k]))).filter(Boolean);
-}
+/** Fragments d'entrée de règle d'une étape, dans l'ordre de `ENTRY_KEYS`, puis ce que la source ajoute à un échec
+ *  (`CorruptionDue.surEchec`), que l'enjeu de la bande chiffre ; vides à leur place. */
+const entryKey = (meta: CascadeStepMeta | undefined): string[] =>
+  [...ENTRY_KEYS.map((k) => meta?.[k]), meta?.corruption?.surEchec].map((v) => (v === undefined ? '' : String(v)));
+
+/** Les fragments (`entryKey`) que porte l'étape. */
+const entryParts = (meta: CascadeStepMeta | undefined): string[] => entryKey(meta).filter(Boolean);
 
 /** CLÉ de bande d'une étape de fin de combat : (`kind`, entrée de règle). PRIVÉE — la clé n'est le
  *  vocabulaire de personne au-dehors ; la fabrique est la seule surface publique. */
 function combatEndBandKey(step: CascadeStep): string {
-  return `${step.kind}|${ENTRY_KEYS.map((k) => (step.meta?.[k] === undefined ? '' : String(step.meta[k]))).join('|')}`;
+  return `${step.kind}|${entryKey({ ...step.meta, ...step.participants?.[0]?.meta }).join('|')}`;
 }
 
 /** Une étape MONO peut-elle rejoindre une bande ? Test de bilan de combat à JET porté par un acteur —
@@ -88,4 +97,41 @@ export const combatEndBands = makeBandFactory<BuiltCascadeStep>({
  *  appliers — une bande venue d'une save porte l'un, l'autre, ou les deux. */
 export function combatEndRowMeta(band: CascadeStep, row: BatchParticipant): CascadeStepMeta {
   return { ...band.meta, ...row.meta };
+}
+
+/** Les rangées de la bande `neuve` jointes à celles de la bande `tenue`, de la même entrée de règle et qu'aucun dé n'a jetée ; `null` : `neuve` tient
+ *  la sienne. MyEdO/game#7875 */
+export function bandesReunies(tenue: CascadeStep, neuve: CascadeStep): BuiltCascadeStep | null {
+  const [siennes, entrantes] = [tenue.participants, neuve.participants];
+  if (!siennes || !entrantes || tenue.committed || combatEndBandKey(tenue) !== combatEndBandKey(neuve)) return null;
+  if (siennes.some((r) => r.result || entrantes.some((x) => x.id === r.id))) return null;
+  const { id, kind, label, icon, stake, menace } = tenue, rows = [...siennes, ...entrantes], meta = bandCommonMeta(rows.map((r) => r.meta));
+  const reunie = bandStep({
+    id, kind, ...(label === undefined ? {} : { label }), ...(icon ? { icon } : {}), ...(stake ? { stake } : {}), ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
+  }, rows);
+  return reunie ? { ...reunie, ...(tenue.survitAuCombat ? { survitAuCombat: true } : {}), ...(tenue.attendLaFin ? { attendLaFin: true } : {}) } : null;
+}
+
+/**
+ * La conséquence d'un `kind` de fin de combat SOUS FORME DE BANDE (#1117 L4) : la boucle PAR RANGÉE
+ * (verdict sur SA rangée, conséquence attribuée à SON porteur) est écrite ICI une fois pour toutes —
+ * calque de `bandeDeNuit`. Une étape sans rangées RENONCE (fail-closed) : un jet de bilan de combat
+ * ne s'applique qu'en bande.
+ *
+ * Aucune `applique` d'étape : les lignes partent au journal PAR RANGÉE (`denouerLaRangee`, `row.outcome` les rend
+ * dans la fenêtre), jamais en bloc d'étape — deux porteurs ne partagent pas une issue.
+ */
+export function bandeDeFinDeCombat(
+  rowFn: (get: Get, set: SetState, band: CascadeStep, row: BatchParticipant, hero: Combatant, meta: CascadeStepMeta) => Applique,
+): CascadeApplier {
+  return (get, set, step) => {
+    if (!step.participants) return;
+    for (const row of step.participants) {
+      const hero = porteurParId(get(), row.id);
+      if (!hero || !row.result) { row.outcome = []; continue; }
+      for (const l of denouerLaRangee(row, rowFn(get, set, step, row, hero, combatEndRowMeta(step, row)))) get().ecrireAuJournal(l.entree);
+    }
+    set(touchActors(get()));
+    return {};
+  };
 }

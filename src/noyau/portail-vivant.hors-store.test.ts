@@ -9,7 +9,7 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { offresDeLActif } from './actionRegistry';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 import { chooseEnemyAction } from './monde/ai';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';

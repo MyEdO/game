@@ -32,10 +32,6 @@ export type PendingKey = { [K in keyof EtatDeJeu]-?: K extends `pending${string}
  *  (clé fantôme ou `init` mal typé = compile rouge). */
 const STATE_FIELDS = {
   pendingTest: { init: null, resetOn: ['scene'] },
-  // Fenêtres de Corruption d'un HÉROS (LDB 19 l.70), comme `pendingRenounce` qui les suit : la fin de rencontre d'un
-  // combat quitté (`quitterLaScene` → `cloreLeCombatQuitte`) les ouvre avant la transition, la scène d'arrivée les joue. #5612
-  pendingCorruption: { init: null, resetOn: [] },
-  corruptionQueue: { init: [], resetOn: [] },
   expositionsDesLies: { init: [], resetOn: ['combatStart'] },
   pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
@@ -48,7 +44,6 @@ const STATE_FIELDS = {
   // n'entre pas dans le checkpoint d'entrée de scène (`quitterLaScene` → `autoSave`).
   refus: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingDefense: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingRenounce: { init: null, resetOn: [] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },
   pendingDisengage: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingInteract: { init: null, resetOn: ['scene', 'combatStart'] },

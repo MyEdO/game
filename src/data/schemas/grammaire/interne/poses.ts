@@ -31,7 +31,8 @@ import {
 } from '../campagne';
 import { specialSchema } from '../jeu-de-taverne';
 import { couchageDAubergeSchema } from '../hebergement';
-import { extendedTestSchema, testDeReperageSchema, testFixeDEquipageSchema } from '../mecanique';
+import { extendedTestSchema } from '../mecanique/opsRecursives';
+import { testDeReperageSchema, testFixeDEquipageSchema } from '../mecanique/tests';
 
 /** La classe de produit `(fabrique, rôles, clés d'extra)`. */
 const classe = (fabrique: string, roles: readonly string[], clesDExtra: readonly string[] = []): ClasseDePose => ({ fabrique, roles, clesDExtra });

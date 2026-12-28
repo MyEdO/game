@@ -3,14 +3,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  applyAttackResult,
-  applyCriticalToTarget,
-  applyCast,
-  weaponContextOf,
-  resolveRoundBoundary,
-  STRUCTURE_CRIT_TABLE,
-} from './combatFlow';
+import { applyAttackResult, applyCast, resolveRoundBoundary } from './combat/enchainement';
+import { applyCriticalToTarget, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { weaponContextOf } from './combat/arme';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
 import { isOutOfAction, usesSuddenDeath, inDeathCondition, tickDeath, hasCondition } from '../engine/conditions';

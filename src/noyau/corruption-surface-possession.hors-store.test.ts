@@ -14,6 +14,7 @@ import { pilotedByHuman } from './netOwnership';
 import { tenuParUnHumain } from './sieges';
 import { initialNet } from './etat';
 import type { Combatant } from '../engine/types';
+import { corruptionDue, reniementDu } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -36,8 +37,7 @@ function heroAuSeuil(): Combatant {
 
 beforeEach(() => {
   banc.setState({
-    battle: null, party: [], journal: [], pendingCorruption: null, pendingRenounce: null,
-    corruptionQueue: [], net: { ...NET0, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
+    battle: null, party: [], journal: [], pendingCascade: null, suspendedCascades: [], net: { ...NET0, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   });
   g().ensemencerLeTirage(7);
 });
@@ -47,8 +47,8 @@ describe('Seuil de Corruption — la SURFACE, pas l’affordance locale (#1426)'
     const h = heroAuSeuil();
     banc.setState({ party: [h] });
     gainCorruption(banc.getState, banc.setState, h, 1);
-    expect(g().pendingCorruption?.kind).toBe('seuil');
-    expect(g().pendingCorruption?.heroId).toBe(h.id);
+    expect(corruptionDue(g())?.kind).toBe('seuil');
+    expect(corruptionDue(g())?.heroId).toBe(h.id);
     expect(h.mutations ?? []).toEqual([]); // rien d'appliqué d'office
   });
 
@@ -63,10 +63,10 @@ describe('Seuil de Corruption — la SURFACE, pas l’affordance locale (#1426)'
     expect(tenuParUnHumain(g(), h.id), 'surface : un siège humain tient ce porteur').toBe(true);
 
     gainCorruption(banc.getState, banc.setState, h, 1);
-    expect(g().pendingCorruption?.kind, 'le seuil doit REMONTER en fenêtre').toBe('seuil');
-    expect(g().pendingCorruption?.heroId).toBe(h.id);
-    expect(g().pendingCorruption?.roll ?? null, 'le dé appartient au siège distant : rien de roulé ici').toBeNull();
+    expect(corruptionDue(g())?.kind, 'le seuil doit REMONTER en fenêtre').toBe('seuil');
+    expect(corruptionDue(g())?.heroId).toBe(h.id);
+    expect(corruptionDue(g())?.roll ?? null, 'le dé appartient au siège distant : rien de roulé ici').toBeNull();
     expect(h.mutations ?? [], 'aucune mutation appliquée d’office').toEqual([]);
-    expect(g().pendingRenounce, 'aucun « Je te renie ! » sauté').toBeNull();
+    expect(reniementDu(g()), 'aucun « Je te renie ! » sauté').toBeNull();
   });
 });

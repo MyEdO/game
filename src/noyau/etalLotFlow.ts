@@ -4,7 +4,7 @@
  * qu'il demande (`DeDuLot`) et rend ce qu'ils décident (`RenduDuLot`) ; il ne reçoit ni aléa ni fenêtre.
  *
  * La surface tranche : un lot dont un dé au moins est public s'ouvre à la pose quand un siège tient le monde
- * (`surfaceOf`), un lot tout au MJ quand ses dés se montrent (`desDuMJMontres`) ; sinon il s'applique sans fenêtre.
+ * (`surfaceDuMonde`), un lot tout au MJ quand ses dés se montrent (`desDuMJMontres`) ; sinon il s'applique sans fenêtre.
  * La validation rejoue le générateur sur les dés du lot : un dé posé qui en appelle de neufs les fait tomber dans la
  * fenêtre, qui reste ouverte. Le lot appliqué dit ses dés au journal.
  */
@@ -27,8 +27,7 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { piloteIAAgit, tirageVisible } from './netOwnership';
-import { surfaceOf } from './rollSeam';
-import { WORLD_STEP_OWNER } from './pendings';
+import { surfaceDuMonde } from './rollSeam';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { tablesPosees } from './tablesPosees';
 
@@ -125,7 +124,7 @@ function appliquerLeLot(get: Get, set: Set, label: PlayerText, des: readonly Eta
 /** Ouvre le lot `lot`, titré `label` : ses dés tombent, puis la fenêtre les offre à la pose, ou ils s'appliquent. */
 export function ouvrirLeLot(get: Get, set: Set, lot: LotDuMarche, label: PlayerText): void {
   const { rendu, des } = jouerLeLot(get(), lot, [], rngDuLot(lot));
-  const montre = des.some((d) => !d.auMJ) ? surfaceOf(get, WORLD_STEP_OWNER) : des.length > 0 && desDuMJMontres(get());
+  const montre = des.some((d) => !d.auMJ) ? surfaceDuMonde(get) : des.length > 0 && desDuMJMontres(get());
   if (montre) set({ pendingEtalLot: { label, lot, participants: des } });
   else appliquerLeLot(get, set, label, des, rendu);
 }

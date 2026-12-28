@@ -14,7 +14,7 @@ import { seedBattleRng } from './battleRng';
 import { MELEE } from './combatDeTest.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { poserLObservateurDesJets } from '../engine/tests';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { initialNet, type BattleState } from './etat';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { armeDefensiveAUneMain, gabaritDObjet, profilDArmeDuGabarit } from './index';

@@ -612,11 +612,12 @@
       ]
     },
     "kind": "physique",
-    "note": "Le MJ choisit une mutation ou un Trait de Créature.",
+    "note": "Le MJ choisit une mutation ou un Trait de Créature. Maison : elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon.",
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "subTable": "edoc-phys-toute"
   },
   {
     "id": "atroces-desirs",

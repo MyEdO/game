@@ -17,7 +17,9 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
-import { buildAiInput, constaterLesMisesHorsDeCombat, previewAttack } from '../combatFlow';
+import { buildAiInput } from './vueIA';
+import { constaterLesMisesHorsDeCombat } from './finDeCombat';
+import { previewAttack } from './apercu';
 import { chooseEnemyAction } from '../monde/ai';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { combatConditionCtx } from './flowEval';

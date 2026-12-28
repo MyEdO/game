@@ -3,7 +3,7 @@
  * SEULE lecture. ADE II 04 l.245 ; DPG 34 l.53, l.59, l.401
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { EnversDuPassifDArme } from '../data/schemas/grammaire/mecanique';
+import type { EnversDuPassifDArme } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { mouvementDeVol } from './encumbrance';
 import { groupesDe, groupMatch } from './groups';
 import { ciblePsyLue, selonCible } from './psych/ciblage';

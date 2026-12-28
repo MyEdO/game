@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc } from './banc.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { buildScene } from './mapSpec';
 import { unitIdsOfKind, catalogEntryOf } from '../engine/articles';
 import { livrerLUnite } from './merchantFlow';

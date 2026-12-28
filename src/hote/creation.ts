@@ -35,6 +35,8 @@ import {
   refusDOuvrirLaCreation,
   renvoyable,
   rubriquesDeLaPage,
+  spellMoney,
+  toBrass,
   type Catalogue,
   type CharKey,
   type DeDeTable,
@@ -122,9 +124,11 @@ const puceDuGain = (id: string, part: keyof Gain, n: number): Puce => puce(id, t
 /** Le gain `g` en puces, une par part non nulle (`gain/<part>`), dans l'ordre de `PARTS_DU_GAIN`. */
 const pucesDuGain = (g: Gain): Puce[] => PARTS_DU_GAIN.flatMap((part) => (g[part] ? [puceDuGain(`gain/${part}`, part, g[part])] : []));
 
+/** Le tirage de l'espèce, au dé `de` de sa table ; d'une table d'une seule espèce, sans dé. */
+const tirageDEspece = (cle: 'crea.vue.tirerEspece' | 'crea.vue.tirageEspece', de: Parameters<typeof formatDice>[0]): string => (de.sides === 1 ? t('crea.vue.especeAuHasard') : t(cle, { die: formatDice(de) }));
+
 /** Le nom d'un tirage, au dé de sa table, par son verbe. */
 const NOM_DU_TIRAGE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
-  tirerLEspece: 'crea.vue.tirerEspece',
   tirerLeSigne: 'crea.vue.tirerSigne',
   tirerLaCarriere: 'crea.vue.tirerCarriere',
 };
@@ -132,7 +136,7 @@ const NOM_DU_TIRAGE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
 /** Le nom nu d'un geste qui vaut un gain : ce qu'il tire, au dé de sa table (`NOM_DU_TIRAGE`), sinon son verbe
  *  (`LIBELLE_DU_GESTE`). */
 const nomDuGesteAGain = (r: Rubrique<'geste'>, d: Extract<Rubrique<'geste'>['donnees'], { genre: 'tirage' | 'gain' }>): string =>
-  (d.genre === 'tirage' ? t(NOM_DU_TIRAGE[r.geste.geste]!, { die: formatDice(d.de) }) : t(LIBELLE_DU_GESTE[r.geste.geste]!));
+  (d.genre === 'tirage' ? r.geste.geste === 'tirerLEspece' ? tirageDEspece('crea.vue.tirerEspece', d.de) : t(NOM_DU_TIRAGE[r.geste.geste]!, { die: formatDice(d.de) }) : t(LIBELLE_DU_GESTE[r.geste.geste]!));
 
 /** La page d'un geste qui vaut un gain : son nom nu, son gain en puces (`gain/<part>`), « sans PX » quand le geste qui
  *  retire ne vaut rien. */
@@ -175,7 +179,7 @@ function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
   const j = r.jet;
   const [libelle, resultat, detail] = ((): [string, string, string | null] => {
     switch (j.tirage) {
-      case 'espece': return [t('crea.vue.tirageEspece', { die: formatDice(j.de) }), String(j.jet), listeEt(j.especes.map((e) => e.nom))];
+      case 'espece': return [tirageDEspece('crea.vue.tirageEspece', j.de), String(j.jet), listeEt(j.especes.map((e) => e.nom))];
       case 'carriere': return [
         t('crea.vue.tirageCarriere', { die: formatDice(j.de) }),
         j.jets.map((x) => (x.second === null ? String(x.jet) : t('crea.vue.jetEtSecondLancer', { jet: x.jet, second: x.second }))).join(t('crea.vue.separateur')),
@@ -190,12 +194,12 @@ function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
 }
 
 /** La page de la bourse tombée `j`, nommée `libelle` : ses dés et leurs faces quand son Statut en a, ce
- *  Statut et la formule de son gain par Standing. LDB 05 l.576-578 */
+ *  Statut et la formule de son gain. LDB 05 l.576-578 ; CRB 016 l.15-21 */
 function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>, libelle: string): Entite {
   return entite('bourse', libelle, [
     ...(j.faces.length ? [puce('de', formatDice(j.de), j.faces.join(t('crea.vue.separateur')))] : []),
     puce('statut', t('codex.fiche.statut'), libelleDuStatut(j.statut)),
-    ligne('formule', t('crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier) })),
+    ligne('formule', t(toBrass(j.fixe) ? 'crea.vue.formuleDeLaBourseEtFixe' : 'crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier), fixe: spellMoney(j.fixe) })),
   ]);
 }
 
@@ -228,6 +232,7 @@ function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>
 const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
   famille: 'crea.vue.race',
   lignee: 'crea.vue.lignee',
+  variante: 'crea.page.variante',
   tirees: 'crea.vue.tirees',
   classe: 'crea.vue.classe',
   carriere: 'crea.vue.carriere',

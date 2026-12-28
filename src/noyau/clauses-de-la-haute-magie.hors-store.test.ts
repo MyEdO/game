@@ -16,8 +16,9 @@ import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
-import { castTargetBlock, checkBattleOver } from './combatFlow';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { castTargetBlock } from './combat/incantation';
+import { checkBattleOver } from './combat/finDeCombat';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';

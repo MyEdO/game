@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, SANS_DEROUTE } from './banc.testkit';
-import { souffleDuSort } from './combatFlow';
+import { souffleDuSort } from './combat/crochets';
 import { sortDeTest } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';

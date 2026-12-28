@@ -77,7 +77,7 @@ export const PORTEES_D_INTENTION = ['portee-mouvement', 'portee-course', 'portee
 export type PorteeDIntention = (typeof PORTEES_D_INTENTION)[number];
 
 /** Les modes ARMABLES de `battle.action` (`BattleState.action`) : le `mode` d'une action `armed`, et `teleportation`,
- *  armé par la résolution d'un sort de Téléportation (`combatFlow`), jamais par une case. */
+ *  armé par la résolution d'un sort de Téléportation (`combat/`), jamais par une case. */
 export const MODES_ARMABLES = ['incantation', 'soins', 'dissipation', 'bordee', 'poussee', 'teleportation'] as const;
 export type BattleActionMode = (typeof MODES_ARMABLES)[number];
 

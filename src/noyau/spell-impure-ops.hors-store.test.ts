@@ -11,7 +11,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast, effectiveSpellOf } from './combatFlow';
+import { applyCast } from './combat/enchainement';
+import { effectiveSpellOf } from './combat/surincantation';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findCreatureById, findSpellById } from '../data';
 import { spellEffectOps } from '../engine/flowCore';

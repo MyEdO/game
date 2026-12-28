@@ -5,7 +5,7 @@ import { degatsSubis } from '../engine/repair';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { seedBattleRng } from './battleRng';
-import { jouerLesTirsDeBordee } from './combatFlow';
+import { jouerLesTirsDeBordee } from './combat/enchainement';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { draineCascade, draineEtapes, tirerLesLocalisations } from './cascade.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';

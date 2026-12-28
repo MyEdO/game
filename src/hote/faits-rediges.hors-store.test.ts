@@ -166,9 +166,9 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     }));
     const epee = { id: 'epee', nom: fixtureText('Épée') };
     const matrice: [FaitApplique, string | null][] = [
-      [{ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }, 'Cobaye : son armure perd 1 PA (Corps).'],
+      [{ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }, 'Cobaye : son armure s’abîme (Corps).'],
       [{ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'brisee' }, 'Cobaye : son armure devient inutilisable (Corps).'],
-      [{ genre: 'objet', ...sur, objet: { armure: 'brasG' }, forme: 'quadrupede', valeur: -1, issue: 'usee' }, 'Cobaye : son armure perd 1 PA (Membre antérieur gauche).'],
+      [{ genre: 'objet', ...sur, objet: { armure: 'brasG' }, forme: 'quadrupede', valeur: -1, issue: 'usee' }, 'Cobaye : son armure s’abîme (Membre antérieur gauche).'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'usee' }, 'Cobaye : Épée subit 1 Dégât.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'brisee' }, 'Cobaye : Épée se brise.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'lachee' }, 'Cobaye lâche Épée.'],

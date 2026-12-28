@@ -21,7 +21,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { inBattleId } from './monde/combatants';
 import type { EtatDeJeu } from './etat';
-import type { SourceDOptions } from '../data/schemas/grammaire/mecanique';
+import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { buildActorView } from '../engine/actorView';
 import { valeurSansTirage } from '../engine/formule';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';

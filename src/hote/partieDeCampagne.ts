@@ -51,6 +51,8 @@ export interface PartieDeCampagne {
   contenu: JeuOuvert<Livre>;
   /** Ses héros prêts ; vide, le groupe se compose à sa table. */
   prets: readonly HerosPret[];
+  /** Les Activités que la semaine d'une bande préfère pour chacun, la première qui lui est offerte l'emportant (`preparerLaSemaine`). MyEdO/game#7875 */
+  semaine: readonly string[];
   /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
    *  du paquet, ses scènes et ses compagnies de départ, celles des factions `humaines` à des joueurs, ouverte à l'écran de
    *  campagne au tour 1. */
@@ -85,11 +87,12 @@ export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, con
   return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { campaignDoc, worldMap, screen: 'campaign', ...(ouverture ? { gameTime: ouverture.date } : {}) }, humaines);
 }
 
-/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`. */
-export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [] }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[] } = {}): PartieDeCampagne {
+/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`. */
+export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [] }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[] } = {}): PartieDeCampagne {
   return {
     contenu,
     prets,
+    semaine,
     recrues: ouverture?.recrues,
     ouvrir: (graine, coeur, humaines) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), sansPersistance, 0, ouverture, humaines),
     jouerLOuverture(o) {

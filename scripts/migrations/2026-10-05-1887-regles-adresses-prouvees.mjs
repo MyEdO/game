@@ -20,8 +20,7 @@
  * (`scripts/migrations/lib/adressesFigees.mjs`). Une preuve qui échoue : RIEN n'est écrit, sortie 1
  * nominative.
  *
- * `migrer(brut)` lit le Source sur le disque, `migrer(brut, adresses, lecteur)` au lecteur reçu : `src/data/regles-migration-fidelite.test.ts`
- * la rejoue sur la pré-image, `src/data/regles-adresses-prouvees.test.ts` prouve la table.
+ * `migrer(brut)` lit le Source sur le disque, `migrer(brut, adresses, lecteur)` au lecteur reçu.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

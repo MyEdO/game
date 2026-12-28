@@ -1,7 +1,7 @@
 /**
  * RÉSOLVEUR D'AIRE des munitions/armes à effet de zone — SOURCE UNIQUE, appelée par la couture du coup
- * (`combatFlow.applyAttackResult`), bordée comprise, et par le pilonnage indirect. Module FEUILLE
- * n'importe RIEN de combatFlow.
+ * (`combat/enchainement.applyAttackResult`), bordée comprise, et par le pilonnage indirect. Module FEUILLE
+ * n'importe RIEN de combat/enchainement.
  *
  * Lit GÉNÉRIQUEMENT les capacités d'arme (`resolveQualities` → `caps`) — aucun id d'arme ni chemin naval bespoke :
  *  - Tir de zone (`areaFire`), par bande de portée : AA 08 l.89-95 ; MDG 12 l.468-474 ;
@@ -21,7 +21,7 @@
  */
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import type { JeuAvecCatalogue } from './combatFlow';
+import type { JeuAvecCatalogue } from './combat/arme';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, EffectSource, ItemInstance, Weapon, HitLocation } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -145,7 +145,7 @@ export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): nu
  *  - autre qu'un navire → les combattants vivants, de tout camp, dans le rayon de l'aire de `qualite` (`blastRadiusTiles`), qu'aucun bord fermé ne sépare de la primaire (`bordQuiSepare`), un véhicule touché l'étant du dehors, du plus proche au plus loin ;
  *  - navire (`estNavire`) → son ÉQUIPAGE EXPOSÉ (`crewOf` → `exposedCrew`) ; le rayon métrique ne
  *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice (Tir de zone) est appliqué par `aireDuTirDeZone`.
- * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combatFlow renvoie [] : pas d'équipage en person-scale).
+ * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combat/ renvoie [] : pas d'équipage en person-scale).
  */
 export function areaTargets(scene: Scene | null, combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
   return (qualite) => (hit, cat) => {

@@ -4,7 +4,6 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { flowStakeRef } from '../data/index';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -16,13 +15,10 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, ContexteDeTest } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { gestesDeLaFenetre } from './combatAuto';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { applyEffects, runFlow } from './combatEffects';
-import { libelleDuGeste } from './libelles';
-import { cleDuGeste, MODAL_DEFS, type ModalDef } from './modalArbiter';
 import type { Flow } from '../engine/flowCore';
 import { testFlow } from './monde/flow';
 import { cleDeFixture } from './noyau.testkit';
@@ -30,6 +26,7 @@ import type { CascadeStep } from './pendings';
 import { FLOWS } from './rollFlowSpecs';
 import { bandRowOfStep, monoStep } from './rollSeam';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { corruptionDue } from './corruptionDue.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const COEURS = ['4e', '5e'] as const;
@@ -225,11 +222,6 @@ describe('l’issue décidée selon le contexte du Test', () => {
     expect(dits()).toEqual([expect.objectContaining({ source: { category: 'talents', id: DECIDEUR } })]);
   });
 
-  it('un geste par issue, la réussite d’un Test de Corruption nommée comme à sa maquette validée', () => {
-    const gestes = gestesDeLaFenetre(garanti((MODAL_DEFS as readonly ModalDef[]).find((m) => m.key === 'corruption'), 'corruption', 'fenêtre')).filter((g) => g.verbe === 'jetDeciderLIssue');
-    expect(gestes.map((g) => [cleDuGeste(g), libelleDuGeste(g, catalogueDuProcessus())])).toEqual([['jetDeciderLIssue@corruption#reussite', 'Résistance'], ['jetDeciderLIssue@corruption#echec', 'Échouer d’office']]);
-  });
-
   it.each([
     ['mono', 'reussite', { success: true, sl: 4 }], ['mono', 'echec', { success: false, sl: 0 }],
     ['bande', 'reussite', { success: true, sl: 4 }], ['bande', 'echec', { success: false, sl: 0 }],
@@ -280,8 +272,8 @@ describe('ce que l’usage déclenche à la clôture du Test (HEPG 17 l.21)', ()
   it('Test de Corruption et opposition à un sort', () => {
     const corrompu = banc('4e', [{ talentId: VOISIN, times: 1 }, { talentId: GARDIEN, spec: 'corruption', times: 1 }]);
     applyEffects(corrompu.getState, corrompu.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'H' }]);
-    corrompu.getState().jetDeciderLIssue('corruption', 'reussite');
-    corrompu.getState().jetValider('corruption');
+    corrompu.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(corrompu.getState())!.heroId);
+    corrompu.getState().jetValider('cascade');
     expect(posees(corrompu), 'corruption').toEqual([true, false]);
 
     const b = banc();

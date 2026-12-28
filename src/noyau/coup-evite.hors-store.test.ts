@@ -8,7 +8,8 @@ import { heroDuDuel, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } 
 import { frapper } from './coupHorsBataille.testkit';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tirerLesLocalisations } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyAttackResult, applyCast, type ApplicationDuCoup } from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
+import { type ApplicationDuCoup } from './combat/coup';
 import { PASSE } from './laissezPasser.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { createHero } from '../engine/character';

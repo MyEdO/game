@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { advanceTurn, applyAttackResult } from './combatFlow';
+import { advanceTurn, applyAttackResult } from './combat/enchainement';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';

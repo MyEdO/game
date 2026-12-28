@@ -3,7 +3,7 @@
  * la MÊME variante, sur de VRAIES entités du catalogue (jamais un id synthétique) : (1) la capacité
  * MÉCANIQUE (`dispatch.ts`, `featuresOf` sur l'entrée effective du catalogue), (2) l'affichage Codex (le registre RÉEL
  * `noyau/codex/registry.ts`, prouvé par `src/noyau/codex/codex-talents-variantes.test.ts`), (3) le
- * câblage `combatFlow` (Frappe blessante →
+ * câblage `combat/arme` (Frappe blessante →
  * `lanceDeuxFois` `critique`/`gardeDuCritique`), (4) la table de NON-RÉGRESSION de la `CombatFeature`
  * effective de CHAQUE talent à variante (liste DÉRIVÉE du catalogue) sous la sémantique REPLACE. Chaque cas couvre les DEUX modes
  * (règle `combat-aa-avantage-groupe` active/inactive).
@@ -134,7 +134,7 @@ describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564
   });
 });
 
-describe('provenance 3 — câblage combatFlow (Frappe blessante variante AA → lanceDeuxFois critique, même point que Bénédiction de Sauvagerie)', () => {
+describe('provenance 3 — câblage combat/ (Frappe blessante variante AA → lanceDeuxFois critique, même point que Bénédiction de Sauvagerie)', () => {
   it('un porteur de Frappe blessante ne porte le drapeau permanent QUE sous la règle active', () => {
     const c = mk(['Frappe blessante']);
     expect(lanceDeuxFois(c, 'critique')).toBe(false);

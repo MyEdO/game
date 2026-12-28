@@ -11,7 +11,9 @@ import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { applyOps } from '../../engine/ops';
 import { faitsDe } from '../../engine/faits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { advanceTurn, etatDeTourNeuf, checkBattleOver } from '../combatFlow';
+import { advanceTurn } from './enchainement';
+import { etatDeTourNeuf } from './tour';
+import { checkBattleOver } from './finDeCombat';
 import { emptyScene } from '../monde/scene';
 import { deDeCombat } from '../ouvertureDuTour.testkit';
 

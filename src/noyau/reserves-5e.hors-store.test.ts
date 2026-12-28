@@ -14,6 +14,7 @@ import { applyActiveEffect } from '../engine/effetsActifs';
 import { fortuneMax, resolveMax, maximaDesReserves, reporterLaHausseDesMaxima, reservesPropres, resilienceDe, varierLaReserve } from '../engine/talentEffects';
 import { actorInfluenceView, fermetureDeLaResilience } from './rollFlowFactory';
 import type { Combatant, ConditionInstance } from '../engine/types';
+import { reniementAPoser, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,10 +68,10 @@ describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
 
   it('« Je te renie ! » retire 1 à la Fortune maximale sans toucher au Destin', () => {
     const h = en5e(heros());
-    banc.setState({ party: [h], battle: null, pendingRenounce: { heroId: h.id, testRoll: 99, testTarget: 30 } });
-    banc.getState().fenetreChoisir('renier', 'renier', true);
+    banc.setState({ party: [h], battle: null, ...reniementAPoser(h.id) });
+    trancherLeReniement(banc.getState, true);
     const lu = banc.getState().party.find((c) => c.id === h.id)!;
-    expect(banc.getState().pendingRenounce).toBeNull();
+    expect(reniementDu(banc.getState())).toBeNull();
     expect(fortuneMax(lu)).toBe(2);
     expect(lu.fate).toBe(5);
   });

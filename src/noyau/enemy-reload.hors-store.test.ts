@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult, runEnemyAI } from './combatFlow';
+import { applyAttackResult, runEnemyAI } from './combat/enchainement';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { spawnEnemy } from './monde/spawn';
 import { findTrappingById } from '../data';

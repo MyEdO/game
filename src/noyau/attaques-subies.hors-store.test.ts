@@ -20,7 +20,8 @@ import { seedBattleRng } from './battleRng';
 import { applyEffects, rendreALEquipage } from './combatEffects';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { checkBattleOver, fermerLaSerieSubie } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
+import { fermerLaSerieSubie } from './combat/attaque';
 import { flowFromEffects } from './monde/flow';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -41,7 +42,8 @@ import { resolveStake } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
-import { gameOpSchema, mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { coupApplique, type AttackResult } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import type { Combatant } from '../engine/types';
@@ -309,7 +311,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   /** Les étapes de fin de rencontre ouvertes (Contraction, Exposition à la Corruption). */
   const etapesDeFinDeRencontre = (s: ReturnType<Banc['getState']>) =>
-    (s.pendingCascade?.participants ?? []).filter((x) => x.kind === 'maladieDeFinDeCombat' || x.kind === 'corruptionDeFinDeCombat');
+    (s.pendingCascade?.participants ?? []).filter((x) => x.kind === 'maladieDeFinDeCombat' || x.kind === 'expositionALaCorruption');
 
   it('Critique encaissé pendant la série, maladies « full » : l’Infection mineure s’ouvre à la fermeture et frappe le héros rendu au groupe : LDB 20 l.90', () => {
     const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));

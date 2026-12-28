@@ -1,6 +1,6 @@
 /**
  * Schéma de `stations.json` — catalogue des stations à bord de tout véhicule, et seule cible de
- * `ShipCrewHit.crewTarget.stations` (`grammaire/mecanique.ts`).
+ * `ShipCrewHit.crewTarget.stations` (`grammaire/mecanique/`).
  *
  * Une entrée par présence que les livres nomment : `pont` (`MDG 13 l.730`, `MSRC 07 l.78`), `greement`
  * (`MDG 13 l.714`), `nid-de-pie` (`MDG 13 l.680`, `MDG 12 l.305`), `avirons` (`MDG 13 l.751`,
@@ -16,7 +16,8 @@
 import { z } from 'zod';
 import { estRegleAUneRangee } from '../../../engine/ruleRefs';
 import { document } from '../grammaire/document';
-import { passifsDe, refuserLesDes } from '../grammaire/mecanique';
+import { passifsDe } from '../grammaire/mecanique/opsRecursives';
+import { refuserLesDes } from '../grammaire/mecanique/valeursDOp';
 import { ref, refs } from '../grammaire/ref';
 import { deckCoverSchema } from '../grammaire/valeurs';
 

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './qualities';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
-import { gameOpSchema } from '../grammaire/mecanique';
+import { gameOpSchema } from '../grammaire/mecanique/opsRecursives';
 import { qualityRefSchema } from '../grammaire/reference';
 
 const LIVRE_4E = { id: 'livre-du-coeur-4e', type: 'books', label: 'Livre du cœur 4e', abbr: 'L4', language: 'VF', folder: null, coeur: '4e' } as const;

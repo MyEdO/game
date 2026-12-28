@@ -13,7 +13,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { franchirLesEtapes } from './paieDesAmbitions';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';

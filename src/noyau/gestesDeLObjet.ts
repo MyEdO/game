@@ -8,7 +8,7 @@
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
  * hôtes du noyau (`hote/ecran.ts`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
  */
-import { refractionDObjetSchema } from '../data/schemas/grammaire/mecanique';
+import { refractionDObjetSchema } from '../data/schemas/grammaire/mecanique/usages';
 import { estIncessible } from '../engine/gages';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { Jeu } from './etat';

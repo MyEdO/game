@@ -3,7 +3,7 @@ import { META_PROSE, proseAdressable } from '../grammaire/prose';
 /** LDB 09 l.475-485 ; CRB 028 l.212-224. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { executeesDe, flowSchema } from '../grammaire/mecanique';
+import { executeesDe, flowSchema } from '../grammaire/mecanique/opsRecursives';
 import { drunkennessOutcomeSchema, plageSchema } from '../grammaire/valeurs';
 
 export const file = 'drunkenness.json';

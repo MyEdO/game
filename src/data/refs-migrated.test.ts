@@ -17,7 +17,8 @@ import {
   findWeaponGroupById, findGroupById,
   specLabel, refLabel, specEntryId, specEntryLabel, SPEC_SOURCES, type SpecsSource, type SpecEntry, books,
 } from './index';
-import { mecaniqueDe, REGIMES_DE_SCENE } from './schemas/grammaire/mecanique';
+import { mecaniqueDe } from './schemas/grammaire/mecanique/opsRecursives';
+import { REGIMES_DE_SCENE } from './schemas/grammaire/mecanique/regimes';
 import type { SchemaDef } from './schemas/types';
 import { mesureDuParse } from './schemas/grammaire/ref';
 import { refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';

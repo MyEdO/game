@@ -48,6 +48,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDeLaPartie } from './contenu';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
 import { avecLaPosition } from '../noyau/compagnies';
+import { corruptionDue } from '../noyau/corruptionDue.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -226,20 +227,20 @@ describe('projection du verdict propre et de l’opposition', () => {
     const h = heros();
     const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [h] } });
     const get = banc.getState;
-    const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'corruption');
+    const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascadeEnBande');
     applyEffects(get, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: h.id }]);
     const avant = jet()!;
-    expect(avant).toMatchObject({ sorte: 'simple', oppose: null });
+    expect(avant).toMatchObject({ sorte: 'multiple', oppose: null });
     expect(avant.lignes[0]).toMatchObject({
       qui: h.id, id: expect.any(String), etat: 'aJouer', reference: { genre: 'competence', id: 'resistance' }, jet: null,
     });
     imposerLesD100(18);
-    get().jetLancer('corruption');
+    get().jetLancer('cascadeEnBande', corruptionDue(get())!.heroId);
     expect(jet()!.lignes[0]).toMatchObject({ id: avant.lignes[0].id, etat: 'revele', jet: { d100: 18 } });
-    get().jetImposerLeResultat('corruption', 99);
+    get().jetImposerLeResultat('cascadeEnBande', 99, corruptionDue(get())!.heroId);
     expect(jet()!.lignes[0]).toMatchObject({ id: avant.lignes[0].id, etat: 'revele', jet: { d100: 99, verdict: 'echec' } });
     expect(get().party[0].corruption ?? 0).toBe(0);
-    get().jetValider('corruption');
+    get().jetValider('cascade');
     expect(get().party[0].corruption).toBe(1);
     expect(jet()).toBeUndefined();
   });

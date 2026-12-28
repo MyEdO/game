@@ -13,7 +13,8 @@ import { reachable, tileKey, type Pt } from '../monde/path';
 import { occupied } from '../monde/combatGeometry';
 import { placeCombatant } from '../monde/spawn';
 import { chooseEnemyAction } from '../monde/ai';
-import { aiApproachPlan, bestAdjacentReachable, budgetDeCharge, budgetDeCourse, buildAiInput } from '../combatFlow';
+import { aiApproachPlan, bestAdjacentReachable, budgetDeCharge, budgetDeCourse } from '../combat/deplacement';
+import { buildAiInput } from '../combat/vueIA';
 import { canMount } from '../mount';
 import type { Combatant, Weapon } from '../../engine/types';
 

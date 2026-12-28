@@ -1,7 +1,8 @@
 /**
  * LA FOUILLE D'APRÈS BATAILLE (MyEdO/game#5274, MyEdO/game#5215) : sous `ReglageDuTour.fouille`, le site d'un lieu ne se
  * fouille qu'après une bataille à ce lieu, chaque camp y ayant une fouille neuve, le vainqueur d'abord et au modificateur
- * du réglage ; la compagnie de l'IA la joue hors scène avant les affaires suivantes, celle du groupe y entre à son gré. Banc de l'expédition
+ * du réglage, jouée d'office avant les affaires suivantes, qu'un siège tienne la compagnie ou non ; ce qui expose à la Corruption
+ * demande au joueur qui le ramasse (MyEdO/game#7875). Banc de l'expédition
  * (`bancDeLExpedition.testkit.ts`). Lustria 84 l.9-51.
  */
 import { describe, expect, it } from 'vitest';
@@ -18,13 +19,10 @@ import {
 } from '../bancDeLExpedition.testkit';
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { GameOp } from '../engine/ops';
 import { auSiege } from '../hote/geste.testkit';
 import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';
-import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
-import { humanizeRefus } from './codex/refus';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import type { Compagnie } from './etat';
 import { engage } from './creation/engagement.testkit';
@@ -60,8 +58,6 @@ const etat = (o: PartieAuGroupe) => o.partie.etat();
 const affaires = (o: PartieAuGroupe) => etat(o).tourDeCampagne!.rencontres;
 /** L'or de fixture que portent les membres de la compagnie `id`. */
 const or = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(etat(o), id).flatMap(objets).filter((x) => x === OBJETS.or).length;
-/** Le refus de l'entrée au site offerte à l'écran du lieu. */
-const refusDEntrer = (o: PartieAuGroupe) => siteDuLieuEnVue(etat(o))?.refus ?? null;
 /** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à l'écran ; `null` : le verbe ne refuse rien. */
 function geste(o: PartieAuGroupe, type: string, args: unknown[] = []): RaisonDuRefus | null {
   const { refus } = etat(o);
@@ -84,12 +80,6 @@ function gagner(o: PartieAuGroupe, id: string): void {
   if (!r || 'visite' in r) throw new Error('une rencontre attend');
   rendreLIssue(o, r.camps[0].includes(id) ? 'victoire' : 'defaite');
 }
-
-/** La fin de campagne du drapeau `fini`, et le geste qui le lève. MyEdO/game#7432 */
-const FIN: ClotureBlock = { id: 'fini', when: { kind: 'flag', expr: 'fini' }, titre: 'Fin' };
-const finir = (o: PartieAuGroupe) =>
-  expect(o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'setFlag', flag: FIN.id, value: true } } }).refus).toBeUndefined();
-const recap = (o: PartieAuGroupe) => etat(o).pendingChapterRecap?.titre ?? null;
 
 /** La compagnie du groupe et son héros `h1`, de la guilde, à `lieu`. */
 function leGroupe(o: PartieAuGroupe, lieu: string): string {
@@ -148,7 +138,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
   }, 120_000);
 
   /** Les rangées de site dites au journal de la partie `o`, dans leur ordre. */
-  const tirees = (o: PartieAuGroupe) => etat(o).journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'rangeesDeSite' ? [e.cible.id] : []));
+  const tirees = (o: PartieAuGroupe) => etat(o).journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));
 
   it('la fouille repart de zéro : la visite passée effacée, une rangée tirée neuve à chaque camp', () => {
     const { o, g } = face(undefined, {});
@@ -242,51 +232,25 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
     });
   }, 120_000);
 
-  it('un détaché du siège, vainqueur ou vaincu : sa visite attend le rendu, l’autre camp joue la sienne, sauvegarde relue entre combat et visite, puis le tour se clôt sans révéler de nouveau l’impasse du comptoir', () => {
+  it('la compagnie où sert un détaché du siège, victorieuse ou vaincue, fouille d’office elle aussi, puis le tour se clôt sans révéler de nouveau l’impasse du comptoir', () => {
     for (const vainqueur of ['c', 'ligue'] as const) {
-      const jeuATenir = jeuAccompagne(APRES_BATAILLE);
-      const o = lancer(carteAuSite(PROFANEE), jeuATenir);
-      const c = defricheurs(o);
-      deplacer(o, c, RUINES);
-      const ligue = poserSous(o, 'Ligue aux ruines', ['l2'], RUINES, LIGUE, 'explorateurs');
-      poserSous(o, 'Guilde au comptoir', ['g1'], COMPTOIR, GUILDE, undefined);
-      poserSous(o, 'Ligue au comptoir', ['l1'], COMPTOIR, LIGUE, 'explorateurs');
-      resoudreLeTour(o);
-      for (let i = 0; i < 2; i++) {
-        const [r] = affaires(o);
-        if ('camps' in r && r.camps.flat().includes(c)) gagner(o, vainqueur === 'c' ? c : ligue);
-        else rendreLIssue(o, 'impasse');
-      }
-      expect(affaires(o).map((r) => 'visite' in r && r.visite), 'la visite attend le siège').toEqual(vainqueur === 'c' ? [c, ligue] : [c]);
-      avec(rouverte(o, jeuATenir, (data) => data), (relue) => {
-        const { numero } = etat(relue).tourDeCampagne!;
-        const derivee = ouvrirLaRencontre(relue, jeuATenir);
-        expect([geste(derivee, 'entrerAuSite'), geste(derivee, 'fouillerLeSite', ['r1', FOUILLES.sansTest])], 'en scène, le détaché fouille').toEqual([null, null]);
-        rendreLaRencontreJouee(relue, derivee);
-        draineLeTour(relue);
-        expect([affaires(relue), etat(relue).tourDeCampagne!.numero, leFait(relue, 'rencontre').length, etat(relue).sitesVisites, or(relue, c), or(relue, ligue)]).toEqual([[], numero + 1, 2, {}, 1, 1]);
+      const o = lancer(carteAuSite(PROFANEE), jeuAccompagne(APRES_BATAILLE));
+      avec(o, () => {
+        const c = defricheurs(o);
+        deplacer(o, c, RUINES);
+        const ligue = poserSous(o, 'Ligue aux ruines', ['l2'], RUINES, LIGUE, 'explorateurs');
+        poserSous(o, 'Guilde au comptoir', ['g1'], COMPTOIR, GUILDE, undefined);
+        poserSous(o, 'Ligue au comptoir', ['l1'], COMPTOIR, LIGUE, 'explorateurs');
+        resoudreLeTour(o);
+        const { numero } = etat(o).tourDeCampagne!;
+        for (let i = 0; i < 2; i++) {
+          const [r] = affaires(o);
+          if ('camps' in r && r.camps.flat().includes(c)) gagner(o, vainqueur === 'c' ? c : ligue);
+          else rendreLIssue(o, 'impasse');
+        }
+        expect([affaires(o), etat(o).tourDeCampagne!.numero, leFait(o, 'rencontre').length, etat(o).sitesVisites, or(o, c), or(o, ligue)]).toEqual([[], numero + 1, 2, {}, 1, 1]);
       });
     }
-  }, 120_000);
-
-  it('une fin de campagne due pendant que la visite du vainqueur attend le siège se pose une fois la visite rendue (MyEdO/game#7432)', () => {
-    const jeuATenir = jeuAccompagne(APRES_BATAILLE);
-    const o = lancer(carteAuSite(PROFANEE), jeuATenir, {}, { clotures: [FIN] });
-    avec(o, () => {
-      const c = defricheurs(o);
-      deplacer(o, c, RUINES);
-      const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
-      resoudreLeTour(o);
-      gagner(o, c);
-      expect(affaires(o).map((r) => 'visite' in r && r.visite), 'prémisse : la visite attend').toEqual([c, l]);
-      finir(o);
-      expect(recap(o), 'la visite attend').toBeNull();
-      const { numero } = etat(o).tourDeCampagne!;
-      const derivee = ouvrirLaRencontre(o, jeuATenir);
-      expect([geste(derivee, 'entrerAuSite'), geste(derivee, 'fouillerLeSite', ['r1', FOUILLES.sansTest])]).toEqual([null, null]);
-      rendreLaRencontreJouee(o, derivee);
-      expect([or(o, c), affaires(o), etat(o).tourDeCampagne!.numero, recap(o)]).toEqual([1, [], numero + 1, 'Fin']);
-    });
   }, 120_000);
 
   it('la compagnie du groupe que l’IA mène fouille comme une autre', () => {
@@ -343,116 +307,62 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
 
 describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', () => {
   /** Le groupe aux ruines, tenu par le siège, face à la Ligue de l'IA. */
-  const face = (reglage: ReglageDuTour = APRES_BATAILLE, clotures: readonly ClotureBlock[] = []) => {
-    const o = lancer(carteAuSite(PROFANEE), jeuDeLExpedition(reglage), {}, { clotures });
+  const face = (reglage: ReglageDuTour = APRES_BATAILLE) => {
+    const o = lancer(carteAuSite(PROFANEE), jeuDeLExpedition(reglage));
     const g = leGroupe(o, RUINES);
     const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
     return { o, g, l };
   };
 
-  it('en quartier libre, l’entrée au site est refusée, à l’écran comme au verbe ; sans le réglage, elle est ouverte', () => {
-    const { o } = face();
+  it('l’entrée au site ne s’offre pas et le verbe la refuse, bataille livrée ou non ; sans le réglage, elle est ouverte', () => {
+    const { o, g } = face();
     avec(o, () => {
-      expect(refusDEntrer(o)).toEqual({ motif: 'siteSansBataille' });
-      etat(o).entrerAuSite();
-      expect([etat(o).refus?.raison, etat(o).site]).toEqual([{ motif: 'siteSansBataille' }, null]);
+      const fermee = () => {
+        expect(siteDuLieuEnVue(etat(o))).toBeNull();
+        expect([geste(o, 'entrerAuSite'), etat(o).site]).toEqual([{ motif: 'siteSansBataille' }, null]);
+      };
+      fermee();
+      tourTenu(o, g);
+      gagner(o, g);
+      fermee();
     });
     const libre = face(REGLAGE);
     avec(libre.o, () => {
-      expect(refusDEntrer(libre.o)).toBeNull();
-      libre.o.partie.etat().entrerAuSite();
+      expect(siteDuLieuEnVue(etat(libre.o))).toMatchObject({ geste: { verbe: 'entrerAuSite' }, refus: null });
+      etat(libre.o).entrerAuSite();
       expect(etat(libre.o).site?.lieu).toBe(RUINES);
     });
   }, 120_000);
 
-  it('après sa victoire, sauvegarde relue, il entre et fouille à son gré ; l’ordre et le tour attendent qu’il quitte le site ; la fouille close le reste, une seconde victoire la rouvre', () => {
+  it('victorieuse, elle fouille d’office au modificateur du réglage, la première, et le tour se clôt ; vaincue ou à l’impasse, elle fouille aussi ; une seconde bataille rouvre le site', () => {
+    const fouillees = (o: PartieAuGroupe) => leFait(o, 'fouille').flatMap(({ fait }) => (fait.genre === 'fouille' ? [[fait.compagnie.id, fait.rangee.id]] : []));
     const { o, g, l } = face();
-    tourTenu(o, g);
-    gagner(o, g);
-    expect([affaires(o), etat(o).site, or(o, g)], 'le groupe n’a rien joué d’office').toEqual([[], null, 0]);
-    avec(rouverte(o, jeuDeLExpedition(APRES_BATAILLE), (data) => data), (relue) => {
-      const heros = etat(relue).party[0].id;
-      const fouiller = () => {
-        if (!etat(relue).lieuOuvert) etat(relue).ouvrirLeLieu();
-        expect(refusDEntrer(relue)).toBeNull();
-        etat(relue).entrerAuSite();
-        etat(relue).fouillerLeSite(heros, FOUILLES.sansTest);
-        draineLeTour(relue);
-      };
-      fouiller();
-      expect([or(relue, g), etat(relue).site?.closes]).toEqual([1, [FOUILLES.sansTest]]);
-      expect([geste(relue, 'ordonner', [g, TENIR]), geste(relue, 'resoudreLeTour')]).toEqual([{ motif: 'siteDejaOuvert' }, { motif: 'siteDejaOuvert' }]);
-      etat(relue).quitterLeSite();
-      etat(relue).entrerAuSite();
-      expect(etat(relue).site?.closes, 'aucune fouille neuve sans bataille').toEqual([FOUILLES.sansTest]);
-      etat(relue).quitterLeSite();
+    avec(o, () => {
+      const { numero } = etat(o).tourDeCampagne!;
+      tourTenu(o, g);
+      gagner(o, g);
+      expect([fouillees(o), or(o, g), affaires(o), etat(o).site, etat(o).sitesVisites, etat(o).tourDeCampagne!.numero])
+        .toEqual([[[g, RANGEES.profanee], [l, RANGEES.profanee]], 1, [], null, {}, numero + 1]);
+      deplacer(o, l, RUINES);
+      tourTenu(o, g);
+      gagner(o, l);
+      for (const id of [g, l]) deplacer(o, id, RUINES);
+      tourTenu(o, g);
+      rendreLIssue(o, 'impasse');
+      expect([fouillees(o).filter(([id]) => id === g).length, or(o, g)]).toEqual([3, 3]);
+    });
 
-      deplacer(relue, l, RUINES);
-      tourTenu(relue, g);
-      gagner(relue, g);
-      fouiller();
-      expect(or(relue, g), 'une seconde trouvaille').toBe(2);
-      etat(relue).quitterLeSite();
-
-      deplacer(relue, l, COMPTOIR);
-      tourTenu(relue, g);
-      expect(refusDEntrer(relue), 'un tour sans bataille referme le site').toEqual({ motif: 'siteSansBataille' });
-      return relue;
+    const inconnu = lancer(carteAuSite(), jeuDeLExpedition({ ...APRES_BATAILLE, fouille: { vainqueur: 100 } }));
+    avec(inconnu, () => {
+      const groupe = leGroupe(inconnu, RUINES);
+      poserSous(inconnu, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
+      tourTenu(inconnu, groupe);
+      gagner(inconnu, groupe);
+      expect([fouillees(inconnu)[0], etat(inconnu).pendingCascade], 'son Test tombe sans fenêtre').toEqual([[groupe, RANGEES.vivante], null]);
     });
   }, 120_000);
 
-  it('une fin de campagne due pendant sa fouille : le récap se pose, le tour se refuse par la fin, et il quitte le site, le récap ajourné comme validé (MyEdO/game#7432)', () => {
-    for (const sortie of ['fenetreFermer', 'fenetreValider']) {
-      const { o, g } = face(APRES_BATAILLE, [FIN]);
-      avec(o, () => {
-        tourTenu(o, g);
-        gagner(o, g);
-        expect([geste(o, 'entrerAuSite'), geste(o, 'fouillerLeSite', [etat(o).party[0].id, FOUILLES.sansTest])]).toEqual([null, null]);
-        draineLeTour(o);
-        expect([etat(o).site?.lieu, recap(o)], 'prémisse : au site, sans fin due').toEqual([RUINES, null]);
-        etat(o).fenetreFermer('ecranDuLieu');
-        finir(o);
-        expect([etat(o).site?.lieu, recap(o), geste(o, 'resoudreLeTour')], sortie).toEqual([RUINES, 'Fin', { motif: 'campagneFinie' }]);
-        expect(geste(o, sortie, ['finDeChapitre'])).toBeNull();
-        expect([geste(o, 'quitterLeSite'), etat(o).site, etat(o).sitesVisites[RUINES]?.closes], sortie).toEqual([null, null, [FOUILLES.sansTest]]);
-        expect([recap(o), etat(o).clotureConsommee], sortie).toEqual(sortie === 'fenetreFermer' ? ['Fin', false] : [null, true]);
-        expect(geste(o, 'resoudreLeTour')).toEqual({ motif: 'campagneFinie' });
-      });
-    }
-  }, 120_000);
-
-  it('vaincu, ou à l’impasse, il fouille aussi à son gré, sans le modificateur ; vainqueur, il l’a, quoi que demande l’hôte ; l’IA a eu sa propre rangée, et sortir puis rentrer ne relance pas le dé', () => {
-    const reglage = { ...APRES_BATAILLE, fouille: { vainqueur: 100 } };
-    const rangee = (issue: 'victoire' | 'defaite' | 'impasse') => {
-      const o = lancer(carteAuSite(), jeuDeLExpedition(reglage));
-      let lue = '';
-      avec(o, () => {
-        const g = leGroupe(o, RUINES);
-        const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
-        tourTenu(o, g);
-        if (issue === 'impasse') rendreLIssue(o, 'impasse');
-        else gagner(o, issue === 'victoire' ? g : l);
-        const tirees = () => etat(o).journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'rangeesDeSite' ? [e.cible.id] : []));
-        expect([tirees().length, affaires(o), etat(o).sitesVisites], 'l’IA seule a fouillé').toEqual([1, [], {}]);
-        if (!etat(o).lieuOuvert) etat(o).ouvrirLeLieu();
-        expect(refusDEntrer(o)).toBeNull();
-        etat(o).entrerAuSite(undefined, issue === 'victoire' ? 0 : 100);
-        const mod = etat(o).pendingCascade?.participants.find((x) => x.table)?.table?.mod;
-        draineLeTour(o);
-        lue = etat(o).site!.rangee;
-        expect([tirees().length, mod], issue).toEqual([2, issue === 'victoire' ? 100 : undefined]);
-        etat(o).quitterLeSite();
-        etat(o).entrerAuSite();
-        expect([etat(o).site?.rangee, tirees().length]).toEqual([lue, 3]);
-      });
-      return lue;
-    };
-    expect(rangee('victoire')).toBe(RANGEES.vivante);
-    rangee('defaite');
-    rangee('impasse');
-  }, 120_000);
-
-  it('un camp sans membre debout à l’issue ne fouille pas, groupe comme IA, même relevé ensuite', () => {
+  it('sans membre debout à l’issue, elle ne fouille pas, ni l’IA', () => {
     for (const qui of ['groupe', 'ia'] as const) {
       const { o, g, l } = face();
       avec(o, () => {
@@ -464,14 +374,12 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
         for (const h of [...rapport.party, ...rapport.compagnies.flatMap((c) => c.reserve.map((m) => m.heros))]) if (vises.has(h.id)) Object.assign(h, { wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] });
         expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [] }))).toMatchObject({ issue: 'appliquee' });
         draineLeTour(o);
-        for (const h of effectifDeLaCompagnie(etat(o), perdant)) Object.assign(h, { wounds: { ...h.wounds, current: h.wounds.max }, conditions: [] });
-        expect([or(o, perdant), refusDEntrer(o)], qui).toEqual([0, qui === 'groupe' ? { motif: 'siteSansBataille' } : null]);
+        expect([or(o, perdant), or(o, qui === 'groupe' ? l : g)], qui).toEqual([0, 1]);
       });
     }
-    expect(humanizeRefus({ motif: 'siteSansBataille' }), 'vrai sans bataille, sans membre debout, et derrière une alliée').toMatch(/bataille livrée ici.*première bande de chaque camp encore debout/);
   }, 120_000);
 
-  it('refusée après la bataille d’une autre au même lieu, derrière une compagnie de son camp qui a fouillé, et après la sienne ailleurs', () => {
+  it('elle ne fouille ni après la bataille d’une autre, ni derrière une alliée de son camp qui fouille, et fouille au lieu qu’elle gagne en marchant', () => {
     const autre = lancer(carteAuSite(PROFANEE), jeuDeLExpedition(APRES_BATAILLE));
     avec(autre, () => {
       const g = leGroupe(autre, COMPTOIR);
@@ -479,8 +387,7 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
       poserSous(autre, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
       tourTenu(autre, g);
       gagner(autre, a);
-      deplacer(autre, g, RUINES);
-      expect(refusDEntrer(autre), 'la bataille d’une autre').toEqual({ motif: 'siteSansBataille' });
+      expect([or(autre, g), or(autre, a)]).toEqual([0, 1]);
     });
 
     const { o: partage, g: groupe } = face();
@@ -491,21 +398,9 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
       const camp = 'camps' in r ? r.camps.find((c) => c.includes(groupe))! : [];
       expect(camp, 'prémisse : deux compagnies au camp').toHaveLength(2);
       gagner(partage, groupe);
-      expect(camp.map((id) => or(partage, id) + (id === groupe && refusDEntrer(partage) === null ? 1 : 0)), 'un seul fouilleur au camp').toEqual([1, 0]);
+      expect(camp.map((id) => or(partage, id)), 'un seul fouilleur au camp').toEqual([1, 0]);
     });
 
-    const ailleurs = lancer(carteAuSite(PROFANEE), jeuDeLExpedition(APRES_BATAILLE));
-    avec(ailleurs, () => {
-      const g = leGroupe(ailleurs, COMPTOIR);
-      poserSous(ailleurs, 'Ligue', ['l1'], COMPTOIR, LIGUE, 'explorateurs');
-      tourTenu(ailleurs, g);
-      gagner(ailleurs, g);
-      deplacer(ailleurs, g, RUINES);
-      expect(refusDEntrer(ailleurs), 'sa victoire à un autre lieu').toEqual({ motif: 'siteSansBataille' });
-    });
-  }, 120_000);
-
-  it('arrivé par la marche et vainqueur au lieu, le groupe y entre', () => {
     const o = lancer(carteAuSite(PROFANEE), jeuDeLExpedition(APRES_BATAILLE));
     avec(o, () => {
       const g = leGroupe(o, COMPTOIR);
@@ -514,7 +409,7 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
       ordonner(o, g, { verbe: 'deplacer', route: ROUTE, vers: { lieu: RUINES }, mode: 'pied' });
       resoudreLeTour(o);
       gagner(o, g);
-      expect([siteDuLieuEnVue(etat(o))?.geste.verbe, refusDEntrer(o)]).toEqual(['entrerAuSite', null]);
+      expect(or(o, g)).toBe(1);
     });
   }, 120_000);
 });

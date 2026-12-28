@@ -709,11 +709,14 @@ export function probabiliteDeReussite(
   return reussis.reduce((n, r) => n + paires(r), 0) / 10000;
 }
 
-/** Le DR de chacun des cent dés contre `cible` (avant bornage). LDB 12 l.28 */
-export function drDesCentDes(cible: Cible, cat: Catalogue = catalogueDuProcessus()): number[] {
+/** Le jet de chacun des cent dés contre `cible`. LDB 12 l.28 */
+export function jetsDesCentDes(cible: Cible, cat: Catalogue = catalogueDuProcessus()): JetPose[] {
   const policy = getTestPolicy(cat);
-  return Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible, undefined, policy, cat).sl);
+  return Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible, undefined, policy, cat));
 }
+
+/** Le DR de chacun des cent dés contre `cible` (avant bornage). LDB 12 l.28 */
+export const drDesCentDes = (cible: Cible, cat: Catalogue = catalogueDuProcessus()): number[] => jetsDesCentDes(cible, cat).map(({ sl }) => sl);
 
 /** La `Cible` que mesure `t`, ses modificateurs de DR au total `dr`. */
 const cibleMesureeAu = (t: CibleMesuree, dr: number, reussite?: number): Cible => fabriquerCible({

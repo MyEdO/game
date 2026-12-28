@@ -18,7 +18,7 @@ import { tenantDe } from '../engine/factions';
 import { fromBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { garanti } from '../lib/garanti';
-import { creditBourse, payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie } from './bourseFlow';
+import { encaisserLePaiement, faitsDuMouvement, payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie } from './bourseFlow';
 import {
   captifDAilleurs,
   CAPTIFS_PAR_GARDE,
@@ -36,11 +36,12 @@ import {
 } from './captifs';
 import { posteDuHeros } from './chefsDePoste';
 import {
-  avecLaCompagnie,
+  changerLaCompagnie,
   compagnieParId,
   designeLaCompagnie,
   effectifDeLaCompagnie,
   hommesDebout,
+  auLoinEnEclaireur,
   membresDebout,
   partieDUneBande,
   reserveDuHeros,
@@ -51,6 +52,7 @@ import { capturer, ecrireLeDetenu, liberer, payerLAmende, remettreALaCompagnie }
 import { chefDeLaCompagnie, constater, leChef, type RefDeChef } from './viesDesChefs';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu } from './worldMap';
+import { t } from '../i18n';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -96,7 +98,7 @@ export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly Id
     if (c.garde || !connaitLesPrisonniers(get(), c)) continue;
     const debout = new Set(membresDebout(get(), id).map((h) => h.id));
     for (const h of effectifDeLaCompagnie(get(), id)) {
-      if (h.dead || debout.has(h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
+      if (h.dead || debout.has(h.id) || auLoinEnEclaireur(get(), id, h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
       direLeSort(get, 'pris', leCaptif(get(), h.id), 1);
     }
   }
@@ -179,7 +181,9 @@ export function racheterLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdD
     payerLAmende(get, set, c.id);
     return !get().detenus.some((d) => d.heros.id === c.id);
   }
-  if (!payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende' }, { compagnie })) return false;
+  const debits = payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende' }, { compagnie });
+  if (!debits) return false;
+  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('bourse.source.rancon') }));
   const rachat = { captif: c.id, sort: 'rachat', montant: c.rancon } as const;
   if (captifDAilleurs(get(), c)) laisserAuMonde(set, compagnie, rachat);
   else acheverLeRachat(get, set, compagnie, rachat);
@@ -191,7 +195,7 @@ export function acheverLeRachat(get: Get, set: SetFn, compagnie: IdDeCompagnie, 
   const c = captifsEnJeu(get()).find((x) => x.id === captif);
   if (!c) {
     const tresorier = tresorierDeLaCompagnie(get(), compagnie);
-    if (tresorier) creditBourse(get, set, tresorier.id, fromBrass(montant));
+    if (tresorier) get().ecrireAuJournal(encaisserLePaiement(get, set, {}, { id: tresorier.id, montant: fromBrass(montant) }, { libelle: t('bourse.source.rancon') }), compagnie);
     return;
   }
   toucherLaRancon(get, set, c, montant);
@@ -214,7 +218,7 @@ export function enrolerLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdDe
   const hommes = retirerDuLot(get, set, c, nombre);
   const { nom } = c;
   if (nom !== undefined && engagerEnFiche(get, set, compagnie, troupesDe(hommes)[0].id, { nom })) return;
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (x) => ({ ...x, effectif: reunis(x.effectif ?? {}, hommes) })) }));
+  changerLaCompagnie(set, compagnie, (x) => ({ ...x, effectif: reunis(x.effectif ?? {}, hommes) }));
 }
 
 /** Le captif `c` est-il aux mains de l'IA : sa compagnie gardienne est la sienne, ou nulle compagnie d'un joueur ne commande le lieu. PUR. */

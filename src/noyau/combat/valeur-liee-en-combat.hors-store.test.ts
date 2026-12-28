@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { runCombatFlow } from './triggeredTest';
-import '../combatFlow'; // effet de bord : enregistre la clôture `reprendreFlowDeCombat`
+import './registre'; // effet de bord : enregistre la clôture `reprendreFlowDeCombat`
 import { createHero } from '../../engine/character';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';

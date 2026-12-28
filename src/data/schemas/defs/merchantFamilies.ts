@@ -13,6 +13,8 @@ const doc = document(
   'merchantFamilies',
   famille,
   {
+    /** Le nom de la famille sur l'onglet de l'étal, quand le sien y est trop long. */
+    nomCourt: z.string().optional(),
     match: nommerChamps(z.strictObject({
       /** CATÉGORIE de catalogue classée par cette famille (`TrappingData.categorie`). */
       categorie: trappingCategorieSchema.optional(),
@@ -25,6 +27,7 @@ const doc = document(
     }),
   },
   {
+    nomCourt: { label: 'Nom sur l’onglet', texte: { regime: 'designation' } },
     match: { label: 'Critère de rattachement', hint: 'Condition qui range un objet dans cette famille de présentation' },
   },
   {

@@ -47,3 +47,16 @@ describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l�
       .toThrow(`modification orpheline : aucune entrée « ${GROUPE_A_MODIFIER} » dans weaponGroups`);
   });
 });
+
+describe('la prose d’un livre en VO, d’un jeu à l’autre (`Composition.proseVO` ; MyEdO/game#7875)', () => {
+  const lu = (prose: { proseVO?: 'enClair' }) => {
+    const cat = composerLeJeu({ regles: {}, coeur: '5e', ...prose });
+    return [cat['criticals.json']?.find((d) => d.id === 'criticals-crb-tete')?.entries.find((e) => e.id === 'crb-tete-01')?.desc, entreeDe('talents', 'guerrier-ne', cat)?.desc];
+  };
+  it('en clair, le Critique dit son effet et le Talent se lit au livre français ; sans elle, le livre garde ses mots', () => {
+    const [critique, talent] = lu({ proseVO: 'enClair' });
+    expect(critique).toBe('Gagne Hémorragique.');
+    expect(talent).toMatch(/^Vous gagnez un bonus permanent de \+5/);
+    expect(lu({})[1]).toMatch(/Weapon Skill/);
+  });
+});

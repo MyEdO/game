@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
-import { castCommitZone } from './combatFlow';
+import { castCommitZone } from './combat/enchainement';
 import { auCombat, compte, incanter, jeter, plan, pose, prendre, sort, valider, verifierLOffre } from './optionsDeSurincantation.testkit';
 
 interface Dit { texte: string; nombre?: number }

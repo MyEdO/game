@@ -2,7 +2,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
-import { applyAttackResult, runEnemyAI } from './combatFlow';
+import { applyAttackResult, runEnemyAI } from './combat/enchainement';
 import { availableAttacks } from './combatManeuvers';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -173,7 +173,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     expect([areGrappling(vif('h'), vif('e')), hasCondition(vif('h'), COND.empetre), g().battle!.acted, g().pendingCascade]).toEqual([false, false, false, null]);
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startGrapple` (`noyau/combatFlow.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startGrapple` (`noyau/combat/incantation.ts`) — rouge. */
   it('en cadence Rapide, le choix d’ouverture attend le joueur, le Test choisi se joue d’office (#7103)', () => {
     lutte({ advantage: elanFixe(2) });
     try {

@@ -2,7 +2,7 @@
  * Combat monté (LDB 14 l.175-187) — APPAIRAGE cavalier↔monture, DYNAMIQUE (Monter/Descendre en jeu).
  * Un cavalier (`mountId`) et sa monture (`riderId`) sont deux Combattants distincts ; le couple PARTAGE
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
- * combatFlow) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
+ * combat/) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
  */
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';

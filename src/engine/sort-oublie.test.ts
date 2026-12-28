@@ -10,7 +10,7 @@ import { opSansObjet, applyOps, type GameOp } from './ops';
 import { demandesDeDes } from './faitsDOp';
 import { opsAuxFaces } from './opsAuxDes.testkit';
 import { sortsAOublier, sortsConnus, sortsDisponibles } from './sortsDuPnj';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant } from './types';

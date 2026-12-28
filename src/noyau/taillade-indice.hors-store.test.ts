@@ -7,7 +7,7 @@
  *
  * Chaîne mesurée ICI, de bout en bout : catalogue → `weaponFromItem` → `effectSourcesOf` (branche
  * QUALITÉ, `withArg` substitue `$indice`) → `emitCombatEvent('onCrit')` (le MÊME appel que
- * `combatFlow` fait sur un Critique) → `resolveFlowChoice` → étape de cascade `choixDeclenche` →
+ * `combat/` fait sur un Critique) → `resolveFlowChoice` → étape de cascade `choixDeclenche` →
  * `jetRegler('cascade', 'choix')` → dépense d'Avantage + 2ᵉ État.
  */
 import { poserLElan } from '../engine/elan';
@@ -20,7 +20,8 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
 import type { Combatant, Weapon } from '../engine/types';
-import { applyAttackResult, firedWeapon } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
+import { firedWeapon } from './combat/arme';
 import type { AttackResult } from '../engine/combat';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -39,7 +40,7 @@ function hemorragies(c: Combatant | undefined): number {
   return c?.conditions?.find((x) => x.id === 'hemorragique')?.value ?? 0;
 }
 
-/** Le Critique, tel que `combatFlow` l'émet (`apresLeCritiqueDe`, `combatFlow.ts`) — porteur, victime, arme. */
+/** Le Critique, tel que `combat/enchainement` l'émet (`apresLeCritiqueDe`, `combat/enchainement.ts`) — porteur, victime, arme. */
 function porterUnCritique(attaquant: Combatant, victime: Combatant, weapon: Weapon): void {
   const get = banc.getState, set = banc.setState;
   emitCombatEvent('onCrit', {

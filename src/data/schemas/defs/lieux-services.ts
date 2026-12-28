@@ -28,6 +28,9 @@ const doc = document(
     /** Réplique de boniment (donnée d'auteur, saveur maison — pas de RAW à sourcer) affichée par le
      *  bandeau d'interlocuteur statique (`SpeakerBanner` variant `boniment`) du service. */
     hostLine: z.string().optional(),
+    /** Le métier de qui tient un établissement de cette sorte, et sa forme féminine, absente quand elle est la même. MyEdO/game#7875 */
+    metier: z.string().min(1).optional(),
+    metierF: z.string().min(1).optional(),
     /** Bande d'ambiance par défaut du service. */
     backdrop: ref('fond').optional(),
     /** Archétype marchand ouvert par ce service (`src/data/merchants.json`, ex. `armurier` pour
@@ -91,6 +94,8 @@ const doc = document(
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
+    metier: { label: 'Métier', hint: 'Ce que l’on lit sous le nom de qui tient un établissement de cette sorte', texte: { regime: 'designation' } },
+    metierF: { label: 'Métier au féminin', texte: { regime: 'designation' } },
     backdrop: { label: 'Bande d’ambiance', hint: 'Illustration d’arrière-plan par défaut du service' },
     merchantArchetype: { label: 'Archétype marchand ouvert', hint: 'Marchand ouvert par ce service (catalogue des marchands)' },
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },

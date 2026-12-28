@@ -15,8 +15,7 @@
  * l'adresse résout, contient la desc avec cet `ajoute`, UN seul lieu du livre la contient (la suite des
  * blocs 4-5) et l'adresse en est la plus petite unité. Une preuve qui échoue : RIEN n'est écrit, sortie 1.
  *
- * IDEMPOTENT : une entrée adressée n'a plus de `desc`, elle est sautée. `src/data/regles-migration-fidelite.test.ts`
- * la rejoue sur la pré-image ; `src/data/regles-adresses-prouvees.test.ts` prouve sa table.
+ * IDEMPOTENT : une entrée adressée n'a plus de `desc`, elle est sautée.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

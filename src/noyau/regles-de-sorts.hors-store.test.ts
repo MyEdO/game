@@ -23,18 +23,12 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { catalogueDuJeu5e } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import {
-  applyCriticalToTarget,
-  castCommitZone,
-  castTargetBlock,
-  checkBattleOver,
-  crochetDePoussee,
-  crochetDuCavalier,
-  coupEnCours,
-  finalizeBattle,
-  openRoundEndCascade,
-  critSeverityDecl,
-} from './combatFlow';
+import { applyCriticalToTarget, critSeverityDecl } from './combat/critique';
+import { castCommitZone, crochetDePoussee, openRoundEndCascade } from './combat/enchainement';
+import { castTargetBlock } from './combat/incantation';
+import { checkBattleOver, finalizeBattle } from './combat/finDeCombat';
+import { crochetDuCavalier } from './combat/crochets';
+import { coupEnCours } from './combat/defense';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runCombatHooks } from './combatHooks';
 import { cliquerSurLeCombattant } from './combatOrParty';

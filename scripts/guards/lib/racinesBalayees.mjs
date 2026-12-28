@@ -2280,6 +2280,7 @@ const RESOUDRE = 'path#resolve'
 const CHEMIN_D_URL = 'url#fileURLToPath'
 const URL_DE_CHEMIN = 'url#pathToFileURL'
 const LISTER = `${MODULE_LISTER}#listerEntrees`
+const LISTER_ARBRE = `${MODULE_LISTER}#listerArbre`
 /** Les modules de Node que lit ce régime, sous leurs deux spécificateurs. */
 const MODULES_DE_NODE = Object.freeze({ 'node:path': 'path', path: 'path', 'node:url': 'url', url: 'url' })
 
@@ -2311,7 +2312,8 @@ const parentsDe = (arbre) => {
  *   · l'élément d'une constante GELÉE à sa déclaration (`Object.freeze(<tableau d'objets littéraux>.map(Object.freeze))`,
  *     le global `Object` non lié) rendu par `find`, et ses champs ;
  *   · la DESCENTE directe `join(<dossier>, <entrée>.nom)`, où `<entrée>` est le paramètre du rappel de `map` sur
- *     `listerEntrees(<dossier>).entrees` (filtré ou non par `filter`) et `<dossier>` un chemin du dépôt : `{ dossier }`.
+ *     `listerEntrees(<dossier>).entrees` (filtré ou non par `filter`) et `<dossier>` un chemin du dépôt, ou
+ *     `join(<dossier>, <chemin>)`, où `<chemin>` est celui du rappel de `map` sur `listerArbre(<dossier>, …)` : `{ dossier }`.
  * Un chemin exact rend `{ fichier }`. Les liaisons se résolvent par portée lexicale ; une liaison multiple, un
  * paramètre (relais) ou une forme non lue rendent `non`.
  * @param {string} rel chemin POSIX du module, relatif au dépôt
@@ -2407,8 +2409,9 @@ export function valeursDAcquisition(rel, arbre, argument, { arbreDe, cible }) {
     return 'chemin' in v ? v : { non: `hors du dépôt : ${t}` }
   }
 
-  /** Le dossier listé que nomme le paramètre `prm`, entrée du rappel de `map` sur `listerEntrees(<dossier>).entrees`. */
-  const dossierDEntree = (prm, m, profondeur) => {
+  /** Le dossier listé que nomme le paramètre `prm` du rappel de `map`, entrée de `listerEntrees(<dossier>).entrees`, ou
+   *  chemin de `listerArbre(<dossier>, …)` sous `arbreEntier`. */
+  const dossierDEntree = (prm, m, profondeur, arbreEntier = false) => {
     const fn = m.parents.get(prm)
     const appel = fn && m.parents.get(fn)
     if (!fn || !(ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)) || fn.parameters[0] !== prm || !ts.isIdentifier(prm.name) || !appel ||
@@ -2416,11 +2419,12 @@ export function valeursDAcquisition(rel, arbre, argument, { arbreDe, cible }) {
       return { non: `paramètre ${texteDe(prm, m)} : relais` }
     let recu = appel.expression.expression
     while (ts.isCallExpression(recu) && ts.isPropertyAccessExpression(recu.expression) && recu.expression.name.text === 'filter') recu = recu.expression.expression
-    if (!ts.isPropertyAccessExpression(recu) || recu.name.text !== 'entrees' || !ts.isCallExpression(recu.expression) ||
-      fonctionDe(recu.expression.expression, m) !== LISTER || recu.expression.arguments.length !== 1)
-      return { non: `paramètre ${prm.name.text} : relais hors d'une descente de listerEntrees` }
-    const dossiers = evaluer(recu.expression.arguments[0], m, profondeur + 1)
-    return dossiers.length === 1 && 'chemin' in dossiers[0] ? { dossier: dossiers[0].chemin } : { non: `dossier listé non ancré : ${texteDe(recu.expression.arguments[0], m)}` }
+    const liste = arbreEntier ? recu : ts.isPropertyAccessExpression(recu) && recu.name.text === 'entrees' ? recu.expression : null
+    if (!liste || !ts.isCallExpression(liste) || fonctionDe(liste.expression, m) !== (arbreEntier ? LISTER_ARBRE : LISTER) ||
+      liste.arguments.length < 1 || liste.arguments.length > (arbreEntier ? 2 : 1))
+      return { non: `paramètre ${prm.name.text} : relais hors d'une descente de ${arbreEntier ? 'listerArbre' : 'listerEntrees'}` }
+    const dossiers = evaluer(liste.arguments[0], m, profondeur + 1)
+    return dossiers.length === 1 && 'chemin' in dossiers[0] ? { dossier: dossiers[0].chemin } : { non: `dossier listé non ancré : ${texteDe(liste.arguments[0], m)}` }
   }
 
   /** La valeur d'une liaison `id` du module `m` (constante locale, export constant d'un module du dépôt). */
@@ -2481,6 +2485,11 @@ export function valeursDAcquisition(rel, arbre, argument, { arbreDe, cible }) {
         const echec = vs.find((v) => 'non' in v)
         if (echec) return echec
         if (vs.length === 2 && 'chemin' in base && 'nomDEntree' in segments[0] && segments[0].nomDEntree === base.chemin) return { descente: base.chemin }
+        if (vs.length === 2 && 'chemin' in base && 'parametre' in segments[0]) {
+          const d = dossierDEntree(segments[0].parametre, segments[0].m, profondeur, true)
+          if ('non' in d) return d
+          if (d.dossier === base.chemin) return { descente: base.chemin }
+        }
         if (!base || !('chemin' in base)) return { non: `join sur une base non ancrée : ${texteDe(n, m)}` }
         if (!segments.every((s) => 'texte' in s)) return { non: `join d'un segment hors de la liste : ${texteDe(n, m)}` }
         return ancre(base.chemin, posix.join('.', ...segments.map((s) => s.texte)))

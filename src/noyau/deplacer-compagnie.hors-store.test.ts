@@ -13,7 +13,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../engine/ops';
-import type { Condition } from '../data/schemas/grammaire/mecanique';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import type { WorldMap } from './worldMap';
 import { avecLaPosition, compagnieParId, positionDuGroupe } from './compagnies';

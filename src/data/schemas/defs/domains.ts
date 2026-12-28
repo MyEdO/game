@@ -11,7 +11,9 @@ import {
   environnementDeSceneSchema,
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
+import { effetDeclencheHorsSourcesSchema } from '../grammaire/mecanique/usages';
+import { executeesDe } from '../grammaire/mecanique/opsRecursives';
+import { flowTestSchema } from '../grammaire/mecanique/tests';
 import { composantDuDomaineSchema } from '../grammaire/incantation';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
 import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../grammaire/sort';

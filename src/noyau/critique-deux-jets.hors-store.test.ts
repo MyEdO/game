@@ -14,7 +14,7 @@ import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { emptyScene } from './monde/scene';
-import { applyAttackResult, applyCoupCritiqueSec } from './combatFlow';
+import { applyAttackResult, applyCoupCritiqueSec } from './combat/enchainement';
 import { jeuDeCritique, resolveCritique } from '../engine/critical';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

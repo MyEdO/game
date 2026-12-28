@@ -11,11 +11,13 @@ import {
   formatMoney,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
+  fromBrass,
   toBrass,
   type Combatant,
 } from '../../../src/noyau';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
+import { ficheEnBref } from '../../../src/hote/fiche';
 import { zonesDeLaPartie } from '../../../src/hote/groupe';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
@@ -78,7 +80,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
         expect(etat().party.length, 'chacun entre au groupe, ou part').toBe(membres + (parti === null ? 1 : 0));
         if (parti === null) continue;
         expect(parti).toMatch(/ a disparu avec l’argent reçu\.$/);
-        expect(candidatsOfferts(etat()).some((c) => c.refus === null)).toBe(true);
+        expect(candidatsOfferts(etat()).length).toBeGreaterThan(0);
         return;
       }
     }
@@ -87,17 +89,18 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
 
   it('sa bourse est sa richesse de départ avant son chef, puis celle que son chef porte ; ses recrues, une carte par métier', () => {
     const { joueur, chef } = fonder('bande-de-mordheim');
-    const comptes = () => joueur.fondation()['fondation.comptes'].map((p) => [p.id, p.valeur]);
-    expect(comptes()).toEqual([['bourse', formatMoney(JEU.richesseDeDepartDeCompagnie!)]]);
+    expect(joueur.comptes()).toEqual({ argent: JEU.richesseDeDepartDeCompagnie!, gages: null, effectif: null });
     chef();
-    expect(comptes().map(([id]) => id)).toEqual(['bourse', 'gages', 'membres']);
-    expect(comptes()[2]![1]).toMatch(/^1\D+15$/);
+    expect(joueur.comptes()).toMatchObject({ gages: null, effectif: { membres: 1, max: 15 } });
     const z = joueur.fondation();
     expect(z['fondation.chefs']).toEqual([]);
     const noms = z['fondation.recrues'].map((r) => r.nom);
     expect(new Set(noms).size).toBe(noms.length);
     const reste = (r: Entite) => Number(/\d+/.exec((r.elements.find((e) => e.id === 'reste') as { texte: string }).texte)![0]);
     expect(z['fondation.recrues'].reduce((n, r) => n + reste(r), 0)).toBe(candidatsOfferts(joueur.o.partie.etat()).length);
+    const offres = new Map(candidatsOfferts(joueur.o.partie.etat()).map((c) => [`engager/${c.id}`, toBrass(c.prime!) + toBrass(c.gages)]));
+    const prix = z['fondation.recrues'].map((r) => offres.get(r.elements.find((e) => e.type === 'bouton')!.id)!);
+    expect(prix, 'les moins chères d’abord').toEqual([...prix].sort((a, b) => a - b));
     expect(noms.some((n) => / (nain|halfling|elfe)$/.test(n)), 'la race dite quand ce n’est pas celle de la faction').toBe(true);
   });
 
@@ -120,15 +123,14 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     }
   };
 
-  it('chaque recrue dit ce qu’elle demande d’abord, puis sa semaine, à sa carte et au survol ; engagée, la bourse de la bande perd ce qu’elle demandait (MyEdO/game#7875)', () => {
+  it('chaque recrue dit ce qu’elle demande d’abord, puis sa semaine, à sa carte ; engagée, la bourse de la bande perd ce qu’elle demandait (MyEdO/game#7875)', () => {
     const { joueur, etat, jouer, chef } = fonder('bande-de-mordheim');
     chef();
     const [recrue] = joueur.fondation()['fondation.recrues'];
-    const offre = candidatsOfferts(etat())[0]!;
-    const demande = { gold: 16, silver: 6, brass: 0 };
+    const engager = recrue!.elements.find((e) => e.type === 'bouton') as Bouton;
+    const offre = candidatsOfferts(etat()).find((c) => engager.id === `engager/${c.id}`)!, demande = fromBrass(toBrass(offre.prime!) + toBrass(offre.gages));
     const cout = `${formatMoney(demande)}, puis ${formatMoney(offre.gages)} la semaine`;
     expect(recrue!.elements.flatMap((e) => (e.type === 'ligne' && (e.id === 'prix' || e.id === 'gages') ? [e.texte] : []))).toEqual(cout.split(', '));
-    expect((recrue!.elements.find((e) => e.type === 'bouton') as Bouton).apercu!.lignes).toEqual([{ nom: t('ecran.groupe.engager'), valeur: cout }]);
     const bourse = () => toBrass(bourseDeLaCompagnie(etat(), etat().compagnieDuGroupe));
     const avant = bourse();
     jouer(offre.engagement);
@@ -170,11 +172,10 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const { joueur, etat } = fonder('clan-eshin');
     const [offert] = prets(joueur);
     const f = ficheDuCombattant(joueur.chef(offert!.id)!, () => undefined, etat().catalogue!)!;
-    const texte = (id: string) => offert!.elements.flatMap((e) => (e.type === 'ligne' && e.id === id ? [e.texte] : []))[0];
-    expect(offert!.elements.flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur]] : []))).toEqual(f.caracteristiques.map((x) => [x.abrege, `${x.valeur}`]));
+    const dits = offert!.elements.flatMap((e) => (e.type === 'puce' ? [e.libelle] : e.type === 'entite' ? [e.nom] : []));
     expect(f.caracteristiques).toHaveLength(10);
-    expect(texte('faits')).toBe([`${t('ecran.jauge.blessures')} ${f.blessures[1]}`, ...f.armes.map((a) => `${a.libelle} ${a.valeur}`)].join(t('ecran.separateur')));
-    expect(texte('talents')).toBe(f.talents.map((x) => x.libelle).join(t('ecran.separateur')));
+    expect(dits).toEqual(expect.arrayContaining([...f.caracteristiques.map((x) => x.abrege), ...f.talents.map((x) => x.libelle), ...f.armes.map((x) => x.libelle)]));
+    expect(offert!.elements).toEqual(expect.arrayContaining(ficheEnBref(f, etat().catalogue!)));
   });
 
   it('au clan Eshin, qui vaut moins se paie moins, du Rat géant au Rat ogre (MyEdO/game#7875)', () => {

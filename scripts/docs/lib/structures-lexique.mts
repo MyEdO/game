@@ -661,7 +661,7 @@ export const CONCEPTS: readonly Concept[] = [
   // aux clés DISJOINTES, `{literal}` et `{plusBF, flat, bare?}` — d'où `noyauMin: 1`. `flat` n'est pas
   // au noyau. La
   // `coPresence` écarte `plusBF` SANS `flat` : les `grantNaturalWeapon` (`mutations`, `traits`,
-  // `grammaire/mecanique.ts`) l'étalent sur l'op, mesurés à la dette d'ops. `literal` ne vit que sous
+  // `grammaire/mecanique/`) l'étalent sur l'op, mesurés à la dette d'ops. `literal` ne vit que sous
   // `trappings › damage` (mesuré 2026-10-13 sur les 2 racines) : aucun site.
   {
     id: 'degats-arme',
@@ -692,7 +692,7 @@ export const CONCEPTS: readonly Concept[] = [
   //   (1) le RANG, après `plage` : une rangée de table à bornes NUMÉRIQUES reste une rangée, même
   //       quand elle porte la Difficulté de sa ligne ;
   //   (2) `coPresence` : le Test NOMME son sujet, invariant de `flowTestSchema`
-  //       (`src/data/schemas/grammaire/mecanique.ts`, #1657 B3-3). Un porteur de `difficulty` sans
+  //       (`src/data/schemas/grammaire/mecanique/tests.ts`, #1657 B3-3). Un porteur de `difficulty` sans
   //       `skill` ni `characteristic` sert un Test dont le sujet vit AILLEURS : au code (paramètre
   //       de règle, `critical.ts`, `landMarketFlow.ts`), sous une autre clé
   //       (`testType`) ou sur le Test parent (`etats › difficultyBy`, `tavernGames › volley.rows`) ;
@@ -792,7 +792,7 @@ export const CONCEPTS: readonly Concept[] = [
     id: 'condition',
     label: 'Condition à EXPRESSION (`kind` + `expr`)',
     strate: 'Document',
-    // Porte : `conditionSchema` (`src/data/schemas/grammaire/mecanique.ts`), union discriminée sur
+    // Porte : `conditionSchema` (`src/data/schemas/grammaire/mecanique/conditions.ts`), union discriminée sur
     // `kind` ; `expr` n'est requis que par la variante `flag`, seule variante que ce noyau capte.
     //
     // RÉSIDU NOMMÉ, et il est plus large que la variante `flag` : toutes les autres variantes de

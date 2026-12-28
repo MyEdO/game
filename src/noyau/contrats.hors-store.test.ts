@@ -453,7 +453,7 @@ describe('le fait « contrat offert » (MyEdO/game#7018)', () => {
     besoin(banc);
     relire(banc);
     expect(banc.getState().faitsDuTour.map((f) => f.fait)).toEqual([
-      { genre: 'contrat-offert', numero: 1, contrat: { id: 'besoin', nom: 'Le besoin' }, etablissement: { id: BUREAU, nom: 'Bureau' }, lieu: { id: BOURG, nom: 'Bourg' } },
+      { genre: 'contrat-offert', numero: 1, contrat: { id: 'besoin', nom: 'Chasser' }, etablissement: { id: BUREAU, nom: 'Bureau' }, lieu: { id: BOURG, nom: 'Bourg' } },
     ]);
     const relue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-16T00:00:00Z')), null, CATALOGUE);
     expect(typeof relue === 'string' ? relue : relue.data.contratsOffertsAuGroupe).toEqual([{ lieu: BOURG, etablissement: BUREAU, offre: 'besoin' }]);

@@ -20,7 +20,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { openCastCascade } from './combatFlow';
+import { openCastCascade } from './combat/incantation';
 import { texteRedige } from '../hote/journal.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';

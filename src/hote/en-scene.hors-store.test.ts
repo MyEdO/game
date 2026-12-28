@@ -174,13 +174,13 @@ describe('où mène l’objectif', () => {
   it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {
     const banc = auPort();
     jouer(banc, vers(RUINE));
-    const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, enScene(s)!.bourse, groupeEnScene(s).bourse]; };
+    const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, groupeEnScene(s).bourse]; };
     const bourse = argentEnMots(fromBrass(2400));
-    expect(lire()).toEqual([0, 0, bourse, bourse]);
+    expect(lire()).toEqual([0, 0, bourse]);
     banc.setState({ reglageDuTour: { ...REGLAGE, giteEtCouvert: 'payes' } });
     const { party: [heros], catalogue } = banc.getState();
     const semaine = `${bourse} · ${t('ecran.enScene.parSemaine', { prix: argentEnMots(fromBrass(joursParSemaine(catalogue) * coutDUnJour(heros, catalogue))) })}`;
-    expect(lire()).toEqual([null, null, semaine, semaine]);
+    expect(lire()).toEqual([null, null, semaine]);
   });
 
   it('l’Ambition du meneur est le fil au-dessus : ses étapes ne prennent jamais la place de l’objectif', () => {
@@ -231,7 +231,7 @@ describe('la conversation', () => {
     const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
     expect(corps).toEqual(expect.arrayContaining([
       expect.objectContaining({ type: 'ligne', texte: enjeu, ton: 'alerte' }),
-      expect.objectContaining({ type: 'jet', chances: expect.stringMatching(/^\d+ % de chances/) }),
+      expect.objectContaining({ type: 'jet', chances: { pourcent: expect.any(Number), dit: expect.stringMatching(/^\d+ % de chances/) } }),
     ]));
   });
 

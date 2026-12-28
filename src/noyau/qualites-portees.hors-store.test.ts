@@ -11,7 +11,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';

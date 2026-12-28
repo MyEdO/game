@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { Combatant } from '../../../src/noyau/index';
 import { surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
-import { castSpell } from '../../../src/noyau/combatFlow';
+import { castSpell } from '../../../src/noyau/combat/incantation';
 import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { snapshotSave, type SaveGame } from '../../../src/noyau/persistance/save';
 import { combattantEnVue } from '../../../src/noyau/visionDuGroupe';

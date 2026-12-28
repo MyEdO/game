@@ -13,7 +13,7 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { combatAdvanceBlocked } from './combatGate';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 import { gesteVoulu } from './gestesDeLIA';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { tientLeTour } from './monde/combatants';
@@ -50,7 +50,7 @@ const CAT = catalogueAvec({
     objet(DROGUE, { consumable: ops({ op: 'heal', amount: 4 }, { op: 'delayed', afterHours: 3, ops: [{ op: 'wounds', amount: 9, ignoreTB: true, ignoreAP: true }] }) }),
     objet(PARCHEMIN_NOIR, {
       specsSource: 'sorts',
-      lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile', effets: ops({ op: 'corruptionExposure', level: 'moderee' }) },
+      lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile', effets: ops({ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }) },
     }),
     objet(PARCHEMIN, { specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile' } }),
     objet(ANNEAU, { subType: { id: 'vetements-et-accessoires' }, specsSource: 'sorts', lecture: { sansTest: true }, recharge: { heures: 24 } }),

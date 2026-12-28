@@ -1,10 +1,10 @@
 /**
  * Réalisateur de combat — couche de CADENCE pure (le « rythme » lisible des beats).
  *
- * Module FEUILLE : n'importe RIEN de combatFlow ; tout passe par `get()`. Unique
+ * Module FEUILLE : n'importe RIEN de combat/ ; tout passe par `get()`. Unique
  * rôle = calculer la TENUE d'un beat = base `TEMPO` recentrée × facteur d'importance du dernier
  * évènement marquant (un critique / une mise à mort / une Peur tiennent plus longtemps à l'écran).
- * C'est la SOURCE UNIQUE du couplage cadence × importance : les sites d'IA (`combatFlow`) et
+ * C'est la SOURCE UNIQUE du couplage cadence × importance : les sites d'IA (`combat/`) et
  * d'auto-cadence (`combatAuto`) l'appellent au lieu d'un délai `TEMPO` brut.
  *
  * Pas d'état nouveau : le ton est dérivé de `battle.log` (source unique des résultats) via `lastEventTone`.

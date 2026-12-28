@@ -38,7 +38,7 @@ import {
 } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
@@ -111,7 +111,7 @@ export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], 
 }
 
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,
- *  `grammaire/mecanique.ts`), défense armée (`defenseTestOf` hors mode social). */
+ *  `grammaire/mecanique/tests.ts`), défense armée (`defenseTestOf` hors mode social). */
 export function designeGaranti(test: SujetDuJet, ou: string): TestDesigne {
   return garanti(designeDuSujet(test), ou, 'sujet du Test');
 }

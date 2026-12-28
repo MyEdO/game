@@ -6,7 +6,7 @@
  * Ce test prouve la CHAÎNE RÉELLE, pas un contexte forgé : il part de la donnée committée
  * (`spells.json`), passe par le point de lecture unique (`findSpellById`, `src/data/index.ts`), et
  * assène le résultat sur les consommateurs RÉELS — `castLandProbability` (`engine/magic.ts`, NI),
- * `spellFlowFor` (`engine/flowCore.ts`, le Flow que `combatFlow` exécute) et `learnableSpells`
+ * `spellFlowFor` (`engine/flowCore.ts`, le Flow que `combat/` exécute) et `learnableSpells`
  * (`engine/grimoire.ts`, énumération du catalogue) ; le registre Codex (`noyau/codex/registry.ts`) :
  * `src/noyau/codex/codex-vdm-spells-variantes.test.ts`.
  * Débrancher la lecture du catalogue composé de l'un de ces sites rend le volet correspondant.
@@ -148,7 +148,7 @@ describe('Durée — Forme bestiale : (Bonus de Force Mentale) minutes → (Forc
 });
 
 describe('Flow — Lumière de guérison : Résistance Difficile (−20) → Très Difficile (−30) (VDM folio 65)', () => {
-  /** Difficulté du nœud `test` du Flow RÉELLEMENT exécuté par `combatFlow` (`spellFlowFor`, l.4112). */
+  /** Difficulté du nœud `test` du Flow RÉELLEMENT exécuté par `combat/` (`spellFlowFor`, l.4112). */
   const difficulte = (): string | undefined => {
     const f = spellFlowFor(findSpellById('lumiere-de-guerison')!.effects, 'target');
     const walk = (n: { kind: string; etapes?: unknown[]; alors?: unknown; test?: { difficulty?: string } }): string | undefined => {

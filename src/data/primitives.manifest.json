@@ -94,7 +94,7 @@
     "type": "primitives.manifest",
     "label": "JalonDeFlux/entreeDeJalon/texteDuJalon",
     "fichier": "src/engine/journal.ts",
-    "concept": "la phase qu'un flux ouvre, titre ou clôt, en données : une union fermée par `flux` et `moment`, lieux, navires, armées, joueurs et rescapés en `Designe`, une Scène de bataille en `CodexTarget`, les nombres bruts ; l'entrée `jalon` du journal la porte, l'évènement de combat qui la pousse garde son `kind`, `poserLIssueDuCombat` (`src/noyau/combatFlow.ts`) pose l'issue d'un combat avec son jalon, et seul `src/hote/journal.ts` la rédige (`texteDuJalon`)",
+    "concept": "la phase qu'un flux ouvre, titre ou clôt, en données : une union fermée par `flux` et `moment`, lieux, navires, armées, joueurs et rescapés en `Designe`, une Scène de bataille en `CodexTarget`, les nombres bruts ; l'entrée `jalon` du journal la porte, l'évènement de combat qui la pousse garde son `kind`, `poserLIssueDuCombat` (`src/noyau/combat/finDeCombat.ts`) pose l'issue d'un combat avec son jalon, et seul `src/hote/journal.ts` la rédige (`texteDuJalon`)",
     "perimetre": "combat, pause, interlude, repos, voyage, naufrage, poursuite, borne de séquence, jeu de taverne, tourbillon, Scène et issue d'une bataille de masse",
     "verrou": "jalons-de-flux.hors-store.test.ts"
   },
@@ -383,7 +383,7 @@
     "label": "pointVise/cibleDegagee/CibleVisee",
     "fichier": "src/noyau/monde/lineOfSight.ts",
     "concept": "le point (case et hauteur) qu'un combattant vise sur une cible, seule visée de toute Ligne de Vue de combat, distance de tir et site qui vise une cible : la `pos` d'une créature ; pour une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`), la face exposée d'une structure (`structureAimCell`) ou, pour un navire sur ses ponts, la case du pont le plus haut de son empreinte la plus proche que la Ligne de Vue dégage ; `cibleDegagee` tranche la Ligne de Vue vers ce point (#4106)",
-    "perimetre": "attaque à distance et couvert (`attackEnv`, `combatFlow.ts`), Ligne de Vue d'un sort vers sa cible (`castTargetSightBlocked`), tir réflexe, Tir rapide du joueur (`declencherLeTirPreventif`, `combatSlice.ts`), survol des cibles hors de vue d'un sort (`castOutOfSightTargetIds`), cibles d'un sort de zone (`spellSightBlocked`), contre-sort (`counterspellCandidates`), IA (`ai.ts`), combattants vus d'un porteur (`porteurs.ts`), hauteur visée de la distance de combat (`distanceDeCombat`)",
+    "perimetre": "attaque à distance et couvert (`attackEnv`, `combat/environnement.ts`), Ligne de Vue d'un sort vers sa cible (`castTargetSightBlocked`), tir réflexe, Tir rapide du joueur (`declencherLeTirPreventif`, `combatSlice.ts`), survol des cibles hors de vue d'un sort (`castOutOfSightTargetIds`), cibles d'un sort de zone (`spellSightBlocked`), contre-sort (`counterspellCandidates`), IA (`ai.ts`), combattants vus d'un porteur (`porteurs.ts`), hauteur visée de la distance de combat (`distanceDeCombat`)",
     "verrou": "src/noyau/scenarios/visee-de-la-coque.hors-store.test.ts"
   },
   {
@@ -417,7 +417,7 @@
     "id": "resolveFreeAttacks",
     "type": "primitives.manifest",
     "label": "resolveFreeAttacks",
-    "fichier": "src/noyau/combatFlow.ts",
+    "fichier": "src/noyau/combat/gratuites.ts",
     "concept": "attaque gratuite déclenchée, kind-agnostique",
     "perimetre": "toute source de Frappe réactive/Assaut féroce/Trait/État",
     "verrou": "creatureFreeAttacks.hors-store.test.ts"
@@ -520,15 +520,6 @@
     "concept": "format d'une donnée persistée SANS schéma, dérivé de la forme canonique de son type sérialisé (racines déclarées dans `RACINES`) : la constante que l'écrivain stampe dans `version` et que le lecteur compare (#2404)",
     "perimetre": "save de partie, roster, export de héros, calques de trace, `hello` coop",
     "verrou": "scripts/gen-formats.test.mjs, P3 de scripts/guards/lib/versionsDerivees.mjs"
-  },
-  {
-    "id": "pointDEntree",
-    "type": "primitives.manifest",
-    "label": "import.meta.main",
-    "fichier": "scripts/guards/lib/pointDEntree.mjs",
-    "concept": "ce module est-il le point d'entrée du processus (lancé, pas importé)",
-    "perimetre": "tout script de scripts/ et server/ qui porte un main",
-    "verrou": "src/point-d-entree-guard.test.ts"
   },
   {
     "id": "descendre",
@@ -753,7 +744,7 @@
     "fichier": "scripts/source/lieux.mjs",
     "concept": "lieux d'un texte dans son livre par la relation de texte (aligner) : les suites minimales de blocs contigus au fil qui le contiennent, un bloc seul compris ; plusPetiteUnite est l'adresse la plus petite qui contient un lieu (le tableau entier par adresseDe quand une table l'ouvre) ; prouver établit une adresse figée (résolution, contenance et ajoute consigné, unicité du lieu, plus petite unité)",
     "perimetre": "raison d'un ECHEC de judge (scripts/source/derive-decoupes.mjs) et migrations qui adressent une prose par table figée (scripts/migrations/lib/adressesFigees.mjs)",
-    "verrou": "src/data/regles-adresses-prouvees.test.ts ; src/data/schemas/source/aligner-oracle.test.ts"
+    "verrou": "src/data/schemas/source/aligner-oracle.test.ts"
   },
   {
     "id": "freeAttackWeapon",
@@ -804,7 +795,7 @@
     "id": "suiteDuCoup",
     "type": "primitives.manifest",
     "label": "applyAttackResult / jouerLApresCoup / APRES_COUP / SuiteDeCoup / SuiteDeDefense",
-    "fichier": "src/noyau/combatFlow.ts",
+    "fichier": "src/noyau/combat/enchainement.ts",
     "concept": "un COUP = application + après-coup, une écriture : l'après-coup est une liste ordonnée de temps (`APRES_COUP` : Maladresses, réaction, suite, seconde arme) ; ce qu'un site fera APRÈS son coup est déclaré en DONNÉE à l'entrée, et une fenêtre ouverte emporte le TEMPS où reprendre — y compris quand une fenêtre de défense s'interpose",
     "perimetre": "toute frappe qui peut être suspendue : balayage, gratuites de créature et de talent, attaque pilotée, sauvegarde, Déviation, Maladresse, casse d'arme",
     "verrou": "src/noyau/apres-coup.hors-store.test.ts"
@@ -834,7 +825,7 @@
     "fichier": "src/noyau/monde/sceneMemo.ts",
     "concept": "mémoïsation par IDENTITÉ datée par la version des datasets : `memoByRef` par référence de la clé (gelée en développement), `memoByRefDeps` un `memoByDeps` par clé ; tous deux oublient toute valeur retenue à une écriture au catalogue (`versionDesDatasets`), et composent le cœur sans version `memoParIdentite`/`memoParIdentiteEtDeps` (`src/lib/memoParIdentite.ts`)",
     "perimetre": "tout cache dérivé de la `Scene` ou d'un objet de donnée (volume du monde, toits, arêtes, opacité, cuisson du rendu web)",
-    "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
+    "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
   {
     "id": "memoParIdentite",
@@ -843,7 +834,7 @@
     "fichier": "src/lib/memoParIdentite.ts",
     "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
     "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
-    "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
+    "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
   {
     "id": "paresseux",
@@ -1239,7 +1230,7 @@
     "fichier": "scripts/guards/lib/tsProgram.mjs",
     "concept": "sessions natives avec libération explicite et collective conservant toutes les erreurs : dépôt recouvert, vérification de types de sources virtuelles isolées ou analyse syntaxique d'un corpus fermé aux noms originaux ; membres d'une union ou d'une intersection lus une fois par type (`membresDe`)",
     "perimetre": "toute garde ou tout générateur qui a besoin d'un vérificateur de types ; syntaxProgram pour les AST et diagnostics syntaxiques, avec deux chemins réservés et des références aux chemins originaux sans encodage, refus nommé des chemins contenant les deux guillemets ou un séparateur de ligne",
-    "verrou": "ts-program-fabrique-guard.test.ts, analyse-retention-guard.test.ts, scripts/guards/lib/tsProgram.test.mjs, scripts/guards/lib/dialecte.test.mjs"
+    "verrou": "ts-program-fabrique-guard.test.ts, scripts/guards/lib/tsProgram.test.mjs, scripts/guards/lib/dialecte.test.mjs"
   },
   {
     "id": "gardeCleDeSite",
@@ -1580,7 +1571,7 @@
     "label": "acquerirLeTrait/ouvrirLeTrauma/poserLeTraitAcquis/subirLaTerreur",
     "fichier": "src/noyau/cibleAcquise.ts",
     "concept": "la Cible d’un Trait psy acquis envers une Cible, retenue par le porteur surfacé à l’étape `cibleAcquise` (`combat/triggeredTest.ts`) quand plusieurs s’offrent ou sans Cible par défaut, sinon la Cible par défaut posée d’office (`acquerirLeTrait`) ; le Trait d’un Trauma choisi à l’étape `traitDeTraumatisme`, sans défaut, avant sa Cible (`ouvrirLeTrauma`) ; seul poseur d’un Trait acquis envers une Cible et du fait `effet` de son octroi (`poserLeTraitAcquis`, par `grantPsychTrait`) ; seul point d’écriture d’une Terreur subie, par un combattant qui suit les règles de Personnage (`subirLaTerreur`, `followsCharacterRules`)",
-    "perimetre": "Animosité sur un Destin dépensé (`combatSlice.ts`), Trauma sur une Ambition anéantie (Effet `ambitionLost`, `combatEffects.ts`), Phobie du noir sur une Terreur ratée (`combatFlow.ts`, `combat/turnHooks.ts`, `encounterPsychFlow.ts`, sa cause parmi les sources de la scène)",
+    "perimetre": "Animosité sur un Destin dépensé (`combatSlice.ts`), Trauma sur une Ambition anéantie (Effet `ambitionLost`, `combatEffects.ts`), Phobie du noir sur une Terreur ratée (`combat/psychologie.ts`, `combat/turnHooks.ts`, `encounterPsychFlow.ts`, sa cause parmi les sources de la scène)",
     "verrou": "src/noyau/psych-acquisition.hors-store.test.ts"
   },
   {
@@ -1595,10 +1586,10 @@
   {
     "id": "schemaFieldConsumers",
     "type": "primitives.manifest",
-    "label": "mesurerChampsDeSchema/ciblesDeCatalogue",
+    "label": "ciblesDeCatalogue",
     "fichier": "scripts/guards/lib/schemaFieldConsumers.mjs",
-    "concept": "mesure des lecteurs et des vues explicites des champs déclarés par les schémas de datasets, avec provenance par dataset ; sur la même jointure des chargements, le type explicite de l'entrée de chaque catalogue (`ciblesDeCatalogue`), ou la raison mesurée de son absence",
-    "perimetre": "toute garde ou tout diagnostic de consommation des champs de schéma ; les cibles de catalogue du rapport des consommateurs par champ",
+    "concept": "sur la jointure des chargements de datasets, le type explicite de l'entrée de chaque catalogue, ou la raison mesurée de son absence",
+    "perimetre": "les cibles de catalogue du rapport des consommateurs par champ",
     "verrou": "src/data/field-consumers.test.ts"
   },
   {

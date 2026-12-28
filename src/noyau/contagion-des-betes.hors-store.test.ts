@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { openCombatEndCascade, finishCombatEnd, contagionsDues, ouvrirLesContagions } from './combatFlow';
+import { openCombatEndCascade, finishCombatEnd, contagionsDues, ouvrirLesContagions } from './combat/finDeCombat';
 import { sleepParty } from './restFlow';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
@@ -110,7 +110,7 @@ describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', (
     const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST, traits: [{ id: 'corruption', arg: 'mineure' }] });
     const { b } = enRencontre(adverse, (c) => applyOps(c, [{ op: 'exposeDisease', disease: { id: MALADIE } }], ops));
     openCombatEndCascade(b.getState, b.setState, 'victoire');
-    expect(etapesDeFin(b)).toEqual(['maladieDeFinDeCombat:h1', 'maladieDeFinDeCombat:chien', 'corruptionDeFinDeCombat:h1']);
+    expect(etapesDeFin(b)).toEqual(['maladieDeFinDeCombat:h1', 'maladieDeFinDeCombat:chien', 'expositionALaCorruption:h1']);
     resoudre(b, ECHEC);
     finishCombatEnd(b.getState, b.setState, 'victoire');
     expect(maladies(b, 'chien')).toEqual([MALADIE]);

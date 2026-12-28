@@ -30,12 +30,16 @@ function arriveAilleurs(s: Jeu, entree: EntreeDuJournal, porteur: string | undef
 }
 
 /** Le fait du tour `fait` est-il un secret pour le groupe : la rumeur qu'apprend une compagnie loin de lui
- *  (`placePourLeGroupe`), ce que font les seules bandes qu'il ne voit pas (`horsDeSaVue`, MyEdO/game#7875), ou un fait qui nomme un lieu hors de son brouillard (`visiblePlaces`) ; aucun sans un héros au
+ *  (`placePourLeGroupe`), ce que font les seules bandes qu'il ne voit pas (`horsDeSaVue`, MyEdO/game#7875), ou un fait qui nomme un lieu caché (`nommeUnLieuCache`) ; aucun sans un héros au
  *  groupe. MyEdO/game#7128 */
 export function estUnSecret(s: Jeu, fait: FaitDuTour): boolean {
   if (!s.party.length) return false;
   if (fait.genre === 'rumeur' && placePourLeGroupe(s, fait.compagnie.id) === 'loin') return true;
-  if (horsDeSaVue(s, s.compagnieDuGroupe, fait)) return true;
+  return horsDeSaVue(s, s.compagnieDuGroupe, fait) || nommeUnLieuCache(s, fait);
+}
+
+/** Le fait du tour `fait` nomme-t-il un lieu hors du brouillard du groupe (`visiblePlaces`) ? MyEdO/game#7128 */
+export function nommeUnLieuCache(s: Jeu, fait: FaitDuTour): boolean {
   const caches = new Set<string>((s.worldMap?.places ?? []).filter((p) => p.when !== undefined).map((p) => p.id));
   if (!caches.size) return false;
   for (const p of visiblePlaces(s.worldMap!, conditionCtxDe(s))) caches.delete(p.id);

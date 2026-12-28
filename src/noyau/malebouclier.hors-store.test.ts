@@ -7,7 +7,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

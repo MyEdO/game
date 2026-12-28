@@ -4,7 +4,10 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyMiscast, buildAiInput, castSpell, checkFocusInterruption, refusDuLancer } from './combatFlow';
+import { applyMiscast } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { castSpell, refusDuLancer } from './combat/incantation';
+import { checkFocusInterruption } from './combat/focalisation';
 import { runCombatFlow } from './combat/triggeredTest';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { deDeCombat, franchirLeRound, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';

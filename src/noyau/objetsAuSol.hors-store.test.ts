@@ -14,7 +14,7 @@ import { faitsDe } from '../engine/faits';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { BattleState } from './etat';
 import { resolveCritique } from '../engine/critical';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
 import { draineCascade } from './cascade.testkit';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { estUneVraieArme, itemLabel } from '../engine/items';

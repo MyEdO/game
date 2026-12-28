@@ -22,7 +22,7 @@ import {
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { applyEffects, applyLeafOps } from './combatEffects';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { applyZoneCrossings } from './combatPlacement';
 import { applyTriggeredEffects } from './triggeredEffects';
 

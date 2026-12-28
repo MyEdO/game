@@ -28,6 +28,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon, Main } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { reniementAPoser } from './corruptionDue.testkit';
 
 const NET0 = initialNet();
 const CHARS = { 'capacite-de-combat': 55, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -42,7 +43,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number })
      resolve: 2, fortune: 2, armour: ARM(), movement: 4 }) as unknown as Combatant);
 
 /** Arène coop : `h2` (siège 1) au contact de `e1`/`e2` et ACTIF ; `h3` (siège 2) est la VICTIME dont
- *  le `destin` s'ouvre par-dessus. `turn: -1` = pause de début de Round (combatFlow:5959) : aucun
+ *  le `destin` s'ouvre par-dessus. `turn: -1` = pause de début de Round (combat/) : aucun
  *  combattant actif — l'état RÉEL pendant `pendingRoundStart`. */
 function setup(net: Record<string, unknown> = {}, turn = 0) {
   seedBattleRng(7);
@@ -158,7 +159,7 @@ describe('#1016 — hors détenteur, la route ne déplace AUCUN verdict (différ
     { nom: 'balayage dont la frappe est OUVERTE (pendingAttack)', etat: { pendingCleave: { attackerId: 'h2', hitIds: [], count: 0 }, pendingAttack: { attackerId: 'h2', targetId: 'e1', location: null, result: null } } },
     { nom: 'Surincantation « +Cible » (fenêtre de MODALE)', etat: { pendingCast: { casterId: 'h2', spellId: 's', pickingTargets: true } } },
     { nom: 'pose de zone d’un SORT (placing, sans centre)', etat: { pendingCast: { casterId: 'h2', spellId: 's', zone: { placing: true } } } },
-    { nom: 'modale prioritaire « Renoncer » sur tour normal', etat: { pendingRenounce: { heroId: 'h3' } } },
+    { nom: 'modale prioritaire « Je te renie ! » sur tour normal', etat: reniementAPoser('h3') },
   ];
 
   for (const e of ETATS) {

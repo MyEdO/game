@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDuDestin } from './destin.testkit';
 import type { BattleState } from './etat';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/enchainement';
 import { resolveManeuver } from './combatManeuvers';
 import { draineCascade } from './cascade.testkit';
 import { sortDeTest } from './sortDeTest.testkit';

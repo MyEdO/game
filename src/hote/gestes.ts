@@ -54,6 +54,7 @@ import {
   catalogueDu,
   type Designation,
   type FlowKey,
+  type FenetreDuJeu,
   type GesteDuJeu,
   type Jeu,
   type Reglage,
@@ -134,6 +135,8 @@ export interface GesteDeLaFenetre {
   rendu: 'bouton' | 'choix' | 'liste' | 'selection' | 'formulaire';
   aChoisir: string | null;
   attendu: boolean;
+  /** La rangée que vise ce geste, quand la fenêtre en joue plusieurs. */
+  rangee?: string;
   ouvert: boolean;
   raison: string | null;
   reglage: boolean;
@@ -269,6 +272,13 @@ function gesteAttendu(drive: readonly GesteDuJeu[] | undefined, fermetures: Read
   return g ? cleDuGeste(g) : null;
 }
 
+/** Le geste `g` influence-t-il le jet d'une rangée, sans changer la rangée due : tout verbe de jet qui en vise une, hors
+ *  son lancer et le résultat imposé ? */
+const influenceUneRangee = (g: GesteDuJeu): boolean => {
+  const verbe = verbeDeJetDe(g.verbe);
+  return !!verbe && !!g.flux && !g.toutes && viseUneRangee(g.flux, verbe) && verbe !== 'lancer' && verbe !== 'imposerLeResultat';
+};
+
 /**
  * @contrat Méthodes
  * La fenêtre qui tient la main est une modale, une situation hors modale, ou une surface partagée qui se valide ou se
@@ -287,37 +297,48 @@ function gesteAttendu(drive: readonly GesteDuJeu[] | undefined, fermetures: Read
  * (`src/hote/verbes.generated.ts`, produit par `scripts/gen-verbes.mjs`) : ni le pont, ni ce contrat, ni le GDScript
  * n'en nomment aucun.
  */
-/** La fenêtre qui tient la main, prête à dessiner ; `null` : rien ne tient la main. */
+/** La fenêtre qui tient la main, prête à dessiner, l'influence de chaque rangée qui se joue comprise ; `null` : rien ne
+ *  tient la main. */
 export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner | null {
   const fenetre = fenetreDuJeu(etat);
   if (!fenetre) return null;
   const { reglages: lus, regle } = reglagesDeLaFenetre(etat, fenetre);
   const reglages = new Map<string, Reglage[]>();
   for (const r of lus) reglages.set(cleDuGeste(r.geste), [...(reglages.get(cleDuGeste(r.geste)) ?? []), r]);
-  const fermetures = fermeturesDeLaFenetre(etat, fenetre);
-  const attendu = gesteAttendu(fenetre.drive, fermetures);
-  const gestes = fenetre.gestes.map((g): GesteDeLaFenetre => {
-    const { verbe } = g;
-    const cle = cleDuGeste(g);
-    const poses: Readonly<Record<string, string | undefined>> = argumentsPosesDuGeste(fenetre, g);
-    const duVerbe = reglages.get(cle) ?? [];
-    const lu = duVerbe.find((r) => r.parametre === undefined);
-    // L'argument libre d'un réglage de jet est sa valeur, nommée par le réglage.
-    const valeurRegle = g.flux && g.reglage ? { libelle: libelleDuReglage(g.flux, g.reglage, catalogueDu(etat)), nom: g.reglage } : undefined;
-    let libre = lu;
-    const args = parametresDuGeste(g).map((p): ArgumentDuGeste => {
-      const pose = poses[p.nom];
-      if (pose !== undefined) return { nom: p.nom, optionnel: p.optionnel, saisie: 'fixe', libelle: null, valeur: pose, valeurs: null, bornes: null, note: null, champs: null };
-      const nomme = duVerbe.find((r) => r.parametre === p.nom);
-      const a = argument(etat, verbe, { ...p, optionnel: p.optionnel && !(nomme && verbe === VERBE_DE_CHOIX) }, nomme ?? libre, valeurRegle);
-      if (!nomme) libre = undefined;
-      return a;
+  // En route, chacun jette sur sa carte.
+  const offerts = fenetre.gestes.filter((g) => !(g.toutes && g.flux === 'cascadeEnBande' && voyageEnVue(etat)));
+  const deLaBande = offerts.find((g) => g.toutes && g.flux === 'cascadeEnBande');
+  const deLaRangee = (f: FenetreDuJeu, seules: readonly GesteDuJeu[], due: boolean): GesteDeLaFenetre[] => {
+    const fermetures = fermeturesDeLaFenetre(etat, f);
+    const attendu = !due ? null : deLaBande ? cleDuGeste(deLaBande) : gesteAttendu(f.drive, fermetures);
+    return seules.map((g): GesteDeLaFenetre => {
+      const { verbe } = g;
+      const cle = cleDuGeste(g);
+      const poses: Readonly<Record<string, string | undefined>> = argumentsPosesDuGeste(f, g);
+      const duVerbe = reglages.get(cle) ?? [];
+      const lu = duVerbe.find((r) => r.parametre === undefined);
+      // L'argument libre d'un réglage de jet est sa valeur, nommée par le réglage.
+      const valeurRegle = g.flux && g.reglage ? { libelle: libelleDuReglage(g.flux, g.reglage, catalogueDu(etat)), nom: g.reglage } : undefined;
+      let libre = lu;
+      const args = parametresDuGeste(g).map((p): ArgumentDuGeste => {
+        const pose = poses[p.nom];
+        if (pose !== undefined) return { nom: p.nom, optionnel: p.optionnel, saisie: 'fixe', libelle: null, valeur: pose, valeurs: null, bornes: null, note: null, champs: null };
+        const nomme = duVerbe.find((r) => r.parametre === p.nom);
+        const a = argument(etat, verbe, { ...p, optionnel: p.optionnel && !(nomme && verbe === VERBE_DE_CHOIX) }, nomme ?? libre, valeurRegle);
+        if (!nomme) libre = undefined;
+        return a;
+      });
+      const fermeture = fermetures.get(cle) ?? null;
+      const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
+      const ouvert = (!regle(g) || reglages.has(cle)) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
+      return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, f.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ...(f.autres && f.pid && influenceUneRangee(g) ? { rangee: f.pid } : {}), ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
     });
-    const fermeture = fermetures.get(cle) ?? null;
-    const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
-    const ouvert = (!regle(g) || reglages.has(cle)) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
-    return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, fenetre.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
-  });
+  };
+  const influences = fenetre.gestes.filter(influenceUneRangee);
+  const gestes = [
+    ...deLaRangee(fenetre, offerts, true),
+    ...(fenetre.autres ?? []).flatMap((pid) => deLaRangee({ ...fenetre, pid }, influences, false).filter((g) => g.ouvert && !g.raison)),
+  ];
   const pc = fenetre.etape || fenetre.cle === 'cascade' ? etat.pendingCascade : null;
   const etape = fenetre.etape ? (fenetre.etape.label ?? (fenetre.etape.jet ? libelleDuJet(fenetre.etape.jet) : null)) : null;
   const duel = fenetre.etape?.meta?.opposed && !fenetre.etape.participants && fenetre.etape.target != null && !fenetre.etape.second;

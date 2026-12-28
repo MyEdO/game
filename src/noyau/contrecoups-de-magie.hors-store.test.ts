@@ -14,7 +14,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { miscastTableRows } from '../engine/miscast';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
-import { castNearCorruption, checkFocusInterruption } from './combatFlow';
+import { castNearCorruption } from './combat/finDeCombat';
+import { checkFocusInterruption } from './combat/focalisation';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 
 const VDM = 'magie-vdm-incantation';

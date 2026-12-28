@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
 import { resolveCritique, type CriticalResolved } from '../engine/critical';
 import { lancerDuTableau } from '../engine/critical.testkit';
 import { ouvrirLeBanc } from './banc.testkit';

@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts } from './skills';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { volatileCharLines } from './characteristics';
 import { COND, passivePartLine, poserLEtat } from './conditions';
 import { talentPassiveMods } from './talentEffects';

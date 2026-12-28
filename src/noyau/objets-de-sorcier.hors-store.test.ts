@@ -24,6 +24,7 @@ import { gestesDeLObjet } from './gestesDeLObjet';
 import { niDuSortPour } from './fenetreDIncantation';
 import type { MerchantState } from './merchantFlow';
 import { sortDeTest } from './sortDeTest.testkit';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 type Domaine = NonNullable<LivreDeTest['domains.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -243,9 +244,8 @@ describe('le bâton qui attire Dhar (VDM 12 l.50)', () => {
     const niveaux: string[] = [];
     for (let j = 0; j < jours; j++) {
       b.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
-      const { pendingCorruption, corruptionQueue } = b.getState();
-      niveaux.push(...[pendingCorruption, ...corruptionQueue].flatMap((p) => (p ? [`${p.heroId}:${p.level}`] : [])));
-      b.setState({ pendingCorruption: null, corruptionQueue: [], pendingCascade: null, suspendedCascades: [] } as never);
+      niveaux.push(...corruptionsDues(b.getState()).flatMap((p) => (p ? [`${p.heroId}:${p.level}`] : [])));
+      b.setState({ pendingCascade: null, suspendedCascades: [] } as never);
     }
     return niveaux;
   };

@@ -15,7 +15,7 @@ import type { ExposureSeverity } from '../engine/exposure';
 import { refusDeRecuperation, type MotifDeRefusDeRecuperation } from '../engine/rest';
 import { toBrass, type Money } from '../engine/money';
 import { fenetreDuJeu } from './combatAuto';
-import { expositionDeLaNuit, nuitDispenseeParPleinAir } from './combatFlow';
+import { expositionDeLaNuit, nuitDispenseeParPleinAir } from './combat/meteo';
 import { offresDeLaNuit, couchagesDeLaNuit, noteDAubergeCouverte, restCost, toitDeLaNuit, type CouchageDeLaNuit, type ToitDeLaNuit } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

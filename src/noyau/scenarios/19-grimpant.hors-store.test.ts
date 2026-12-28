@@ -2,7 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/19-grimpant';
-import { runEnemyAI } from '../../noyau/combatFlow';
+import { runEnemyAI } from '../combat/enchainement';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 
 const CAT = catalogueDuBanc();

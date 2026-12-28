@@ -22,7 +22,7 @@
  *    `nausea` (combat).
  */
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { findTableEntry } from './tables';
 import {
   Combatant,

@@ -3,17 +3,19 @@
  * d'engagement, la Haute Sorcière choisit son sort dans la liste de ses sorts (une offre par candidat), puis sa cible
  * au clic : la fenêtre d'incantation s'ouvre sur ce sort.
  */
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { corpsDe, drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Choix } from '../../../src/hote/elements';
 import { type Pont, type Suite } from './pont';
+import { imposerLesD100 } from '../../../src/noyau/battleRng.testkit';
 import { clicDuCombattant } from '../../../src/hote/projection';
 
 let ouvert: Pont | null = null;
 afterEach(() => {
   ouvert?.appeler('quitter');
   ouvert = null;
+  vi.restoreAllMocks();
 });
 
 function ouvrirLeCombatDeMagie() {
@@ -59,6 +61,7 @@ describe('l’incantation par le pont', () => {
     expect(corps().jet, 'la Compétence du lanceur, à jeter').toMatchObject({ qui: 'Aelindra, Haute Sorcière', libelle: 'Langue (Magick)', resultat: null });
     expect(suite.vue.zones['fenetre.reglages'], 'avant le jet, aucun pas de Surincantation').toEqual([]);
 
+    imposerLesD100(16, 15);
     suite = jouer(appel('jouer', enFocus(suite.vue)!.jeu));
     expect(corps().jet, 'le jet tombe, DR +8 : Succès Stupéfiant (LDB 12 l.104-114)').toMatchObject({ resultat: '16', dr: 'DR +8', verdict: 'Succès Stupéfiant' });
     expect(corps().ni).toMatchObject({ texte: 'Sort · Niveau d’incantation 0' });

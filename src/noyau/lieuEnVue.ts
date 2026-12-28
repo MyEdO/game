@@ -52,7 +52,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './combatEffects';
 import { gagesDeLaPersonne } from './creation/engagement';
 import { referentDeScene } from './navireOps';
-import { walkFlow } from '../engine/flowCore';
+import { fermeALaFaction, walkFlow } from '../engine/flowCore';
+import { conditionCtxDe } from './bourseFlow';
 import { garanti } from '../lib/garanti';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/journal';
 import { compagnieParId, compagnieTenante } from './compagnies';
@@ -74,8 +75,8 @@ export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJou
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), le
  *  prix et le Test de l'offre qu'il prend, ce qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou engage à gages, ou l'affiche à laquelle il répond et,
- *  quand elle lui est proposée, le geste qui la décline ; `note` : ce que ce geste engage. */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; note?: string; prix?: Money; test?: TestAnnonce; engage?: EngagementDeLOffre; affiche?: AfficheEnVue; decliner?: Pick<GesteDuService, 'libelle' | 'geste'> }
+ *  quand elle lui est proposée, le geste qui la décline ; `note` : ce que ce geste engage ; `jamais` : la faction du groupe n'y a pas accès (`fermeALaFaction`). */
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; note?: string; prix?: Money; test?: TestAnnonce; engage?: EngagementDeLOffre; affiche?: AfficheEnVue; decliner?: Pick<GesteDuService, 'libelle' | 'geste'>; jamais?: true }
 
 /** La rangée tirée d'une étape que le générateur d'un établissement montre (`vues`) : l'étape, son libellé, celui de la
  *  rangée et sa prose, `null` sans elle. MyEdO/game#7489 */
@@ -167,10 +168,11 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
  *  qu'elle engage (`engagementDuFlow`) ; puis le recrutement (`recrutementAuService`).
  *  MyEdO/game#7025 ; MyEdO/game#5602 */
 function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
+  const ctx = conditionCtxDe(s), ferme = fermeALaFaction(svc.acces ?? {}, ctx);
   const offres = svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre): GesteDuService => {
     const engage = engagementDuFlow(s, offre.flow);
     const test = testAnnonce(offre.flow, { cc: condCtx(() => s), groupe: s.party, catalogue: catalogueDu(s) });
-    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(offre.prix ? { prix: prixHorsChoix(s, offre.prix).montant } : {}), ...(test ? { test } : {}), ...(engage ? { engage } : {}) };
+    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(offre.prix ? { prix: prixHorsChoix(s, offre.prix).montant } : {}), ...(test ? { test } : {}), ...(engage ? { engage } : {}), ...(ferme || fermeALaFaction(offre, ctx) ? { jamais: true } : {}) };
   });
   return [...offres, ...recrutementAuService(s, svc)];
 }

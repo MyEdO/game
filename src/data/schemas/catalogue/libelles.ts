@@ -87,6 +87,14 @@ export function careerLabelFor(c: { career?: string } & PorteurDeSexe, cat: Cata
   return displayLabelForSex(sexeDuPorteur(c, cat), career.label, career.labelF);
 }
 
+/** Ce qu'est la personne `c` à côté de son nom : sa Carrière, sinon la créature du Bestiaire qu'elle est ; `null` quand son nom le dit
+ *  déjà, ou que rien ne le dit. MyEdO/game#7875 */
+export function metierDe(c: { readonly career?: string; readonly label: string } & PorteurDeSexe, cat: Catalogue): PlayerText | null {
+  if (c.career) return careerLabelFor(c, cat);
+  const creature = entreeDe('creatures', c.creatureId, cat)?.label;
+  return creature && creature !== c.label ? dataLabel(creature) : null;
+}
+
 /** Le libellé d'authoring qui distingue deux entrées homonymes par le sigle de leur livre. */
 export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }, cat: Catalogue): PlayerText {
   const label = dataLabel(entree.label);

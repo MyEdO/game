@@ -4,7 +4,8 @@
  * traits/qualités).
  */
 import { document } from '../grammaire/document';
-import { executeesDe, refuserLesDes } from '../grammaire/mecanique';
+import { executeesDe } from '../grammaire/mecanique/opsRecursives';
+import { refuserLesDes } from '../grammaire/mecanique/valeursDOp';
 
 export const file = 'sea-shanties.json';
 export const famille = 'entite';

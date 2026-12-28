@@ -19,7 +19,9 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { draineCascade } from './cascade.testkit';
-import { aiOvercastPlan, castCommitZone, finalizeBattle } from './combatFlow';
+import { aiOvercastPlan } from './combat/incantation';
+import { castCommitZone } from './combat/enchainement';
+import { finalizeBattle } from './combat/finDeCombat';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
 import {

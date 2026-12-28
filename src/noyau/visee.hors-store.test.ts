@@ -18,7 +18,10 @@ import { drFixe, issue } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { attackEnv, crochetDePoussee, doAttack, previewAttack, startVisee } from './combatFlow';
+import { attackEnv } from './combat/environnement';
+import { crochetDePoussee, doAttack } from './combat/enchainement';
+import { previewAttack } from './combat/apercu';
+import { startVisee } from './combat/etapes';
 import { willAutoResolve } from './combatAuto';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { resolveManeuver } from './combatManeuvers';
@@ -263,7 +266,7 @@ describe('La cible de la visée (CRB 036 l.175)', () => {
     expect([ligne(c4, 'e'), ligne(c4, 'f')]).toEqual([true, true]);
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startVisee` (`noyau/combatFlow.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startVisee` (`noyau/combat/etapes.ts`) — rouge. */
   it('5e, cadence Rapide : le choix de la cible attend le joueur ; cadence Auto : la première, d’office (#7103)', () => {
     const c = deux('5e');
     const g = c.banc.getState;

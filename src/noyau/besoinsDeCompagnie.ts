@@ -3,6 +3,7 @@
  * elle (`leveUneRecrue`) ou les cherche hors de ses rangs (`recruesCherchees`), et ce qu'elle répond à qui veut partir avec
  * elle (`refusDeLaCompagnie`). Lu par son pilote, son tour, ses affiches et l'écran du lieu.
  */
+import { nomDe } from '../engine/nom';
 import type { RaisonDuRefus } from '../engine/journal';
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -51,16 +52,18 @@ const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) 
   'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => h.career === carriereDeLaRecrue(r, cat);
 
 /** Les recrues du profil `p` qu'aucun des membres vivants `vivants` ne couvre, dans leur ordre, chacun couvrant une recrue qui
- *  l'apparie (`appariement`), et les membres `enPlus` qui n'en couvrent aucune. */
+ *  l'apparie (`appariement`), d'abord une dont le nom est pris (`nomDeLaRecrue`), et les membres `enPlus` qui n'en couvrent aucune. */
 function rangsDuProfil(p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: readonly Combatant[], cat: Catalogue): { vides: RecrueDuProfil<Livre>[]; enPlus: Combatant[] } {
   const enPlus = [...vivants];
-  const vides = p.recrues.filter((r) => {
-    const i = enPlus.findIndex(appariement(r, cat));
-    if (i < 0) return true;
-    enPlus.splice(i, 1);
-    return false;
-  });
-  return { vides, enPlus };
+  const portes = new Set<string>(vivants.map((h) => nomDe(h)));
+  const nomPris = (r: RecrueDuProfil<Livre>): boolean => 'fiche' in r && r.fiche.nom !== undefined && portes.has(r.fiche.nom);
+  const rangs = [...p.recrues.keys()];
+  const couverts = new Set([...rangs.filter((k) => nomPris(p.recrues[k]!)), ...rangs.filter((k) => !nomPris(p.recrues[k]!))].filter((k) => {
+    const i = enPlus.findIndex(appariement(p.recrues[k]!, cat));
+    if (i >= 0) enPlus.splice(i, 1);
+    return i >= 0;
+  }));
+  return { vides: p.recrues.filter((_, k) => !couverts.has(k)), enPlus };
 }
 
 /** Les recrues de la liste du profil `p` qu'aucun des vivants `vivants` ne couvre (`rangsDuProfil`). MyEdO/game#5958 ; MyEdO/game#5215 */

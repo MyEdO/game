@@ -82,13 +82,13 @@ describe('la valeur d’un réglage de jet ou d’un choix de fenêtre se contr�
 
     it('une valeur à la forme de son choix passe', () => {
       expect(choix(['destin', 'issue', 'accepter'])).toBeNull();
-      expect(choix(['renier', 'renier', false])).toBeNull();
+      expect(choix(['relacheATerre', 'accorder', false])).toBeNull();
       expect(choix(['infirmerie', 'patient', etat.party[0].id])).toBeNull();
     });
 
     it('une valeur d’une autre forme, un id que l’état ne désigne pas, un choix ou une fenêtre que la partie ne déclare pas se refusent', () => {
       expect(choix(['destin', 'issue', 'fuir']), 'une issue hors du Destin').not.toBeNull();
-      expect(choix(['renier', 'renier', 'oui']), 'renier est un booléen').not.toBeNull();
+      expect(choix(['relacheATerre', 'accorder', 'oui']), 'accorder est un booléen').not.toBeNull();
       expect(choix(['infirmerie', 'patient', 'pas-un-heros'])).toContain('pas-un-heros');
       expect(choix(['infirmerie', 'paie', 'x'])).toContain('n’est pas un choix de la fenêtre infirmerie');
       expect(choix(['cascade', 'abandon', true])).toContain('n’est pas une fenêtre à choix');

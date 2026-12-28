@@ -19,8 +19,8 @@ import { tableDuLivre, type TableDuLivre } from './texteDuLivre';
 /** Le renvoi d'un terme de la fiche au catalogue : sa catégorie et son id. */
 export interface Renvoi { categorie: string; id: string }
 /** Ce que l'encadré lit du catalogue pour un terme : sa nature, ses faits (ses chiffres, ses Atouts et Défauts), son
- *  texte (Markdown), sa source. */
-export interface Terme { nature?: string; faits?: string; texte?: string; source?: string }
+ *  texte (Markdown), les valeurs que sa règle chiffre, sa source. */
+export interface Terme { nature?: string; faits?: string; valeurs?: readonly { nom: string; valeur: string }[]; texte?: string; source?: string }
 
 /** Le folio d'une source du Compendium, à la suite de son livre ; rien sous un livre sans folio. */
 export const folioDe = ({ page }: { page?: number }): string => (page === undefined ? '' : ` p.${page}`);
@@ -37,19 +37,35 @@ const faitsDe = (x: CodexItem): string => [
 export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefined {
   const x = r ? codexLookupById(r.categorie, r.id, bibliothequeDe(cat), cat) : undefined;
   const faits = x && faitsDe(x);
-  return x && { ...(x.sub ? { nature: x.sub } : {}), ...(faits ? { faits } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${x.source.book}${folioDe(x.source)}` } : {}) };
+  const valeurs = r?.categorie === 'regles' ? (x?.sections ?? []).flatMap((s) => s.rows.flatMap((l) => (l.t === 'kv' ? [{ nom: l.k, valeur: l.v }] : []))) : [];
+  return x && { ...(valeurs.length ? { valeurs } : {}), ...(x.sub ? { nature: x.sub } : {}), ...(faits ? { faits } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${x.source.book}${folioDe(x.source)}` } : {}) };
 }
 
-/** La rangée du paragraphe en liste `md` qui commence par `nom`, sans sa puce ; `md` entier sans elle. */
-const rangeeDe = (md: string, nom: string): string =>
-  md.split('\n').flatMap((l) => /^\s*[-*]\s+(.*)$/.exec(l)?.[1] ?? []).find((l) => l.startsWith(`${nom} `)) ?? md;
+/** Les cases d'une ligne de tableau Markdown. */
+const casesDe = (l: string): string[] => l.split('|').slice(1, -1).map((c) => c.trim());
+
+/** La rangée du paragraphe `md` qui dit `nom` : dans une liste, celle qui commence par lui, sans sa puce, ou `md` entier sans elle ; dans un
+ *  tableau, celle qui le nomme, sa dernière case après les autres, ou rien. */
+const rangeeDe = (md: string, nom: string): string => {
+  if (enTableau(md)) {
+    const cases = md.split('\n').map(casesDe).find((c) => c[c.length - 1].toLocaleLowerCase('fr').split(/[^\p{L}]+/u).includes(nom.toLocaleLowerCase('fr')));
+    return cases ? [cases.slice(0, -1).filter(Boolean).join(' '), cases[cases.length - 1]].filter(Boolean).join(' : ') : '';
+  }
+  return md.split('\n').flatMap((l) => /^\s*[-*]\s+(.*)$/.exec(l)?.[1] ?? []).find((l) => l.startsWith(`${nom} `)) ?? md;
+};
+/** Le paragraphe `md` est-il un tableau ? */
+const enTableau = (md: string): boolean => md.startsWith('|');
 
 /** L'aperçu d'une chose nommée `nom` dont le catalogue lit le terme `lu` : sa nature, ses faits puis le premier
- *  paragraphe de son texte (`rangeeDe`), sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
-export const apercuDuTerme = (nom: string, lu: Terme | undefined): Apercu | undefined => lu && {
-  nom, ...(lu.nature ? { nature: lu.nature } : {}),
-  ...(lu.faits ? { faits: lu.faits } : {}), ...(lu.texte ? { texte: rangeeDe(coupe(lu.texte, 'paragraphe'), nom) } : {}), ...(lu.source ? { pied: lu.source } : {}),
-};
+ *  paragraphe de son texte (`rangeeDe`), ou, son tableau ne la nommant pas, ses valeurs ; sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
+export function apercuDuTerme(nom: string, lu: Terme | undefined): Apercu | undefined {
+  if (!lu) return undefined;
+  const texte = lu.texte && rangeeDe(coupe(lu.texte, 'paragraphe'), nom);
+  return {
+    nom, ...(lu.nature ? { nature: lu.nature } : {}), ...(lu.faits ? { faits: lu.faits } : {}),
+    ...(texte ? { texte } : lu.valeurs ? { lignes: lu.valeurs } : {}), ...(lu.source ? { pied: lu.source } : {}),
+  };
+}
 
 /** L'aperçu de la chose `r` (`renvoyable`) sous le catalogue `cat` : celui du terme du Compendium qu'elle désigne
  *  (`termeDuCodex`), sous son libellé (`apercuDuTerme`), `tete` en tête de son texte (ce que l'écran en dit : un calcul,

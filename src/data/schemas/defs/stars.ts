@@ -1,7 +1,7 @@
 /** ADE II 03 l.36-63. */
 import { z } from 'zod';
 import { document, sousTirage } from '../grammaire/document';
-import { executeesDe, mecaniqueDe } from '../grammaire/mecanique';
+import { executeesDe, mecaniqueDe } from '../grammaire/mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageEntiereSchema, sourceRefSchema } from '../grammaire/valeurs';

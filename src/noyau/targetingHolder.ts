@@ -4,9 +4,9 @@
  * possession réseau `netOwnership.intentAllowedFor` (quel siège a le droit de cliquer).
  *
  * Module VOLONTAIREMENT LÉGER (le type de l'état, et `slotsDeJet` qui n'importe aucun runtime) : `netOwnership`
- * est importé par `combatFlow`, et `targetingModes` se déclare module FEUILLE du moteur de combat —
+ * est importé par `combat/`, et `targetingModes` se déclare module FEUILLE du moteur de combat —
  * router le clic en important l'aiguilleur depuis `netOwnership` créerait le cycle
- * `netOwnership → targetingModes → combatFlow → netOwnership`. La dépendance va donc du LOURD vers
+ * `netOwnership → targetingModes → combat/ → netOwnership`. La dépendance va donc du LOURD vers
  * le LÉGER : l'aiguilleur consomme ce verdict, jamais l'inverse. Les deux bouts lisent le même
  * `detenteurDuCiblage` : la possession (`targetingHolder`) et la tête de l'aiguilleur en sont deux
  * projections, et un genre de détenteur non projeté casse la compilation.
@@ -19,7 +19,7 @@ import { enchainementOuvert, sansCorps } from './slotsDeJet';
 type PendingCastEnCours = NonNullable<Jeu['pendingCast']>;
 
 /** La zone EN POSE — le gabarit qui suit le curseur, et la fenêtre qui l'a ouverte. Choix de source
- *  seul : libellé, ancre et portée se projettent dans `combatFlow.placingZoneOf`. */
+ *  seul : libellé, ancre et portée se projettent dans `combat/incantation.placingZoneOf`. */
 export type ZoneEnPose =
   | { source: 'incantation'; cast: PendingCastEnCours; zone: NonNullable<PendingCastEnCours['zone']> }
   | { source: 'siege'; aim: NonNullable<Jeu['pendingSiegeAim']> }

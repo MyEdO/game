@@ -37,7 +37,7 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { estDotationDObjet, estMention } from '../../data/schemas/catalogue/objets';
+import { estDotationDArgent, estDotationDObjet, estMention } from '../../data/schemas/catalogue/objets';
 import { isNamed, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { competencesLuesSous, poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import type { CreatureData } from '../../data/schemas/creatures.types';
@@ -90,7 +90,10 @@ import {
   type TrappingResolver,
 } from '../../engine/items';
 import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
-import { doterLePorteur } from '../../engine/bourse';
+import {
+  doterLePorteur,
+  reunirLesBourses,
+} from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
@@ -822,12 +825,13 @@ function equiperDeLInventaire(
   trappings: CreatureData['trappings'] | undefined,
   traitsImprimes: TraitsDesignes,
   des: SourceDeDes,
+  sansBourse: boolean,
   cat: Catalogue,
 ): void {
   const contexte = contexteDeNaissanceDObjet(c, cat);
   const objetsDeLaFiche = trappings ?? [];
   const armureDecriteParLeTrait = new Set<string>(objetsDeLaFiche.flatMap((r) => 'decritLeTraitArmure' in r ? [r.id] : []));
-  const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r));
+  const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r) || (!sansBourse && estDotationDArgent(r)));
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
   const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
@@ -865,6 +869,7 @@ function equiperDeLInventaire(
     if (o.equipped) for (const x of equipConflicts({ items: dotations }, o, cat)) x.equipped = false;
   }
   c.items = armuresSousLesRegles([...dotations, ...auteurSeul], cat);
+  reunirLesBourses(c);
   const deLaFiche = new Set(duProfil.map((o) => o.uid));
   ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: fiche.items.filter(retire) }, cat);
   const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
@@ -966,7 +971,7 @@ export function spawnEnemy(
   const trappings = portes ? undefined : porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
   const dotations = deplierLesDotations(gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
   if (trappings?.length || c.items?.length || Object.keys(dotations.inventaire).length) {
-    equiperDeLInventaire(c, dotations.inventaire, resolveTrapping, trappings, profil?.traits ?? [], des, cat);
+    equiperDeLInventaire(c, dotations.inventaire, resolveTrapping, trappings, profil?.traits ?? [], des, !!opts?.sansBourse, cat);
   }
   if (portes) {
     panoplierChaqueArme(c, cat);

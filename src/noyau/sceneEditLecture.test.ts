@@ -17,7 +17,7 @@ import { OBJET_DE_L_ATELIER } from '../data/schemas/catalogue/valeursNeuves.test
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { AFFAIRE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import type { z } from 'zod';
-import type { conditionSchema } from '../data/schemas/grammaire/mecanique';
+import type { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import type { FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 
 const VIDE = catalogueDeTest({});

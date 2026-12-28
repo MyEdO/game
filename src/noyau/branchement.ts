@@ -66,7 +66,7 @@ import {
   jouerLEtatPsychologique,
   handleWoundsLost,
 } from './combat/triggeredTest';
-import { interrompreParUnePerte } from './combatFlow';
+import { interrompreParUnePerte } from './combat/focalisation';
 import { rateSurDouble } from '../engine/magic';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';

@@ -5,7 +5,7 @@ import { nommerChamps, variante } from '../grammaire/meta';
  * (`src/engine/spellRange.ts`) et `SpellDuration` (`src/engine/spellDuration.ts`) ; ses formules sont
  * `Formula` (`src/engine/ops.ts`).
  * `effects` (`Flow<EffectOp>`) : MÊME algèbre que talents/etats (`engine/flowCore.ts`), PROMUE dans
- * `grammaire/mecanique.ts` (famille `mecaniqueDe`, `conditionSurLaVue`) et `grammaire/valeurs.ts` (`formulaSchema`).
+ * `grammaire/mecanique/opsRecursives.ts` (famille `mecaniqueDe`, `conditionSurLaVue`) et `grammaire/valeurs.ts` (`formulaSchema`).
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -17,18 +17,10 @@ import {
   castingNumberModSchema,
   coeurSchema,
 } from '../grammaire/valeurs';
-import {
-  armourBypassSchema,
-  portesSansDuree,
-  sujetDuJetSchema,
-  triggeredEffectSchema,
-  mecaniqueDe,
-  objetsDuPrixSchema,
-  REGIMES_DES_EFFETS_DECLENCHES,
-  conditionAuxKinds,
-  conditionSurLaVue,
-  cibleObjetSchema,
-} from '../grammaire/mecanique';
+import { armourBypassSchema, sujetDuJetSchema, objetsDuPrixSchema, cibleObjetSchema } from '../grammaire/mecanique/valeursDOp';
+import { portesSansDuree, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique/regimes';
+import { triggeredEffectSchema, mecaniqueDe } from '../grammaire/mecanique/opsRecursives';
+import { conditionAuxKinds, conditionSurLaVue } from '../grammaire/mecanique/conditions';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
@@ -50,7 +42,7 @@ export const file = 'spells.json';
 export const famille = 'entite';
 
 /** Ce que lit la Condition de lancement d'un sort : la vue du lanceur et de la cible, le lieu où ils se tiennent, la fiche de la
- *  cible et l'heure (`refusSelonLaCible`, `noyau/combatFlow.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
+ *  cible et l'heure (`refusSelonLaCible`, `noyau/combat/incantation.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'profane',
   'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',

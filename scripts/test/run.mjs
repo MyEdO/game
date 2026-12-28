@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Lanceur de Vitest pour le dépôt. WFRP_TEST_PARTIE=i/K sélectionne une tranche disjointe (CI), prise dans la
-// sélection de la zone WFRP_TEST_ZONE quand elle est posée (#5037 L2).
+// sélection de la zone WFRP_TEST_ZONE quand elle est posée (#5037 L2), sans les essais de WFRP_TEST_ECARTES (#5041).
 // Le régime demandé borne les workers par la mémoire disponible. La sortie et le verdict sont
 // enregistrés au fil de l’eau sous node_modules/.cache/vitest-run-<pid>.txt.
 import os from 'node:os'
@@ -24,6 +24,7 @@ import {
   refusDePartie,
   trancher,
   VARIABLE_PARTIE,
+  VARIABLE_ECARTES,
   VARIABLE_ZONE,
   resumeLancement,
   SENTINELLES,
@@ -320,6 +321,13 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
       process.stdout.write(ligneZone)
       ecrireCapture(ligneZone)
       suite = selection.fichiers
+    }
+    const ecartes = new Set((env[VARIABLE_ECARTES] ?? '').split(' ').filter((f) => suite.includes(f)))
+    if (ecartes.size) {
+      const ligneEcartes = `[écartés] ${ecartes.size} fichier(s) dont le push ne touche pas le sujet, joués sur \`main\` après la fusion :\n${[...ecartes].map((f) => `  ${f}\n`).join('')}`
+      process.stdout.write(ligneEcartes)
+      ecrireCapture(ligneEcartes)
+      suite = suite.filter((f) => !ecartes.has(f))
     }
     const tranche = trancher(suite, PARTIE)
     const ligne =

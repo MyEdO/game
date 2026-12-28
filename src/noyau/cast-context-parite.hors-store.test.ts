@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { castingValue, incantationArcane } from '../engine/magic';
-import { castContextMods } from './combatFlow';
+import { castContextMods } from './combat/contexteDuSort';
 import { domainEnvironmentBonus } from '../engine/domainAttributes';
 import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';

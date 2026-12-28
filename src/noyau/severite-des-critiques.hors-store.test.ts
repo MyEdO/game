@@ -13,7 +13,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tirerLesLocalisations } from './cascade.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
 import { runCombatFlow } from './combat/triggeredTest';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';

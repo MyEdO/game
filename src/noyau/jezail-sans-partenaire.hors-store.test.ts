@@ -11,7 +11,7 @@ import { COND, poserLEtat } from '../engine/conditions';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, Weapon } from '../engine/types';
 import { findTrappingById, findCreatureById } from '../data';
-import { firedWeapon } from './combatFlow';
+import { firedWeapon } from './combat/arme';
 import { spawnEnemy } from './monde/spawn';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';

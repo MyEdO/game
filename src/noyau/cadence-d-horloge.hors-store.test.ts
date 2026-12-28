@@ -25,7 +25,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { applyEffects } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { testScene } from '../scenes/test-fixture';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { fixtureText } from '../i18n/fixtureText';

@@ -17,7 +17,7 @@ import { personneDuDecideurAuto, personnesCandidates, personnesConnues } from '.
 import { runCombatFlow } from './combat/triggeredTest';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
-import { castSpell, surincantationDuMoteur } from './combatFlow';
+import { castSpell, surincantationDuMoteur } from './combat/incantation';
 import { aiDriven } from './netOwnership';
 import { actorIn } from './monde/combatants';
 import { castOvercastSurplus } from '../engine/magic';

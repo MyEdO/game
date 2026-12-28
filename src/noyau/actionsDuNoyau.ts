@@ -23,6 +23,7 @@ import type { GesteDeplacant } from './aretes';
 import type {
   IdDAffliction,
   IdDeCombattant,
+  IdDeCombattantAPlacer,
   IdDeHeros,
   IdDeMembre,
   IdDePatient,
@@ -358,6 +359,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
   designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
   retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Place un combattant à son bord pendant la pause du premier Round d'une bataille à scénario ; refusé et dit par `refusDePlacer`
+   *  (`noyau/deploiement.ts`). MyEdO/game#7875 */
+  poserLeCombattant: (aPlacerId: IdDeCombattantAPlacer, vers: Pt) => void;
   /** Règle si un membre suit son plan d'office ou à la main (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
   fixerLaProgression: (herosPlaceId: IdDeHerosPlace, dOffice: boolean) => void;
   /** Loge un membre de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, où le temps lui
@@ -408,10 +412,13 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;
   /** Donne un objet de son porteur à `destinataireId` (transfert d'inventaire). Arrive NON équipé chez le
-   *  destinataire ; recalcule les deux loadouts. Permet de confier une arme/armure au bon porteur. */
-  transmettreLObjet: (uid: IdDObjet, destinataireId: IdDePorteur) => void;
-  /** Pose au sol, à la case du groupe, un objet d'un porteur du groupe et le contenu de son contenant (`objetsAuSol.ts`). */
-  poserLObjet: (uid: IdDObjet) => void;
+   *  destinataire ; recalcule les deux loadouts. Permet de confier une arme/armure au bon porteur. `unites` : d'un paquet, ce qui en part. */
+  transmettreLObjet: (uid: IdDObjet, destinataireId: IdDePorteur, unites?: number) => void;
+  /** Pose au sol, à la case du groupe, un objet d'un porteur du groupe et le contenu de son contenant (`objetsAuSol.ts`) ; `unites` : d'un
+   *  paquet, hors combat, ce qui s'en pose. */
+  poserLObjet: (uid: IdDObjet, unites?: number) => void;
+  /** Passe le butin des membres trop chargés du groupe à ceux qui ont de la place (`repartitionDeLaCharge.ts`). LDB 61 l.5 */
+  repartirLaCharge: () => void;
   /** Choisit un id du catalogue d’apparences admis par l’objet ; le défaut retire la clé (#2113). */
   poserLApparence: (uid: IdDObjet, apparence: IdDApparence) => void;
   /** Achète une Augmentation de Caractéristique (coût in/hors-carrière auto, recalc Blessures). */
@@ -556,6 +563,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  révélation. Une marche dans sa ville se fait sur-le-champ, sans prendre le tour (MyEdO/game#7024). Le siège qui la tient le donne (`siegeDeLaCompagnie`). Refus DIT (`refusDOrdonner`). MyEdO/game#5753 ;
    *  MyEdO/game#5221 */
   ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
+  /** Passe sans prendre le tour la compagnie `compagnie` à son camp ou à un lieu qu'elle tient (`lieuxChezSoi`, `noyau/camps.ts`), refusé
+   *  par `refusDePasserChezSoi`. MyEdO/game#7875 */
+  passerChezSoi: (compagnie: IdDeCompagnie, lieu: IdDeLieu) => void;
+  /** Le meilleur éclaireur de la compagnie `compagnie` part au lieu `lieu`, qu'elle ne voit pas, jusqu'à la fin du tour (`noyau/eclaireurs.ts`), refusé
+   *  par `refusDEnvoyerUnEclaireur`. MyEdO/game#7875 */
+  envoyerUnEclaireur: (compagnie: IdDeCompagnie, lieu: IdDeLieu) => void;
   /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
    *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les travaux de défense du lieu, ou les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
   affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;

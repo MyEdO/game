@@ -10,16 +10,12 @@ import { draineCascade } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { startIntimider } from './combatManeuvers';
 import { runCombatFlow } from './combat/triggeredTest';
-import {
-  advanceTurn,
-  applyCast,
-  constaterLesMisesHorsDeCombat,
-  effectiveSpellOf,
-  etapeDeDissipation,
-  etatDeTourNeuf,
-  openCastCascade,
-  pousserLeContreSort,
-} from './combatFlow';
+import { advanceTurn, applyCast } from './combat/enchainement';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etapeDeDissipation, openCastCascade } from './combat/incantation';
+import { etatDeTourNeuf } from './combat/tour';
+import { pousserLeContreSort } from './combat/contreSort';
 import { actionDePlusOfferte } from './endTurnGuard';
 import { testFlow } from './monde/flow';
 import { emptyScene, type Scene } from './monde/scene';

@@ -22,6 +22,9 @@ import { JEU, partie } from '../partie';
 const apercusDe = (racine: ParentNode, sel: string): { el: HTMLElement; apercu: Apercu }[] =>
   [...racine.querySelectorAll<HTMLElement>(sel)].map((el) => ({ el, apercu: JSON.parse(el.dataset.apercu!) as Apercu }));
 
+/** Les Caractéristiques d'une étape de la création : celle qui se règle, celles du personnage. */
+const CASES = '.gs-creation :is(.gs-compteur > :first-child[data-detail^="carac/"], .gs-scores [data-id^="carac/"])';
+
 /** Le HTML `html` posé sous un conteneur neuf. */
 const pose = (html: string) => {
   const div = document.createElement('div');
@@ -39,7 +42,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
     choisir('bande-de-mordheim');
     const mener = () => {
       for (let n = 0; n < 40; n++) {
-        const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee');
+        const armee = $('.gs-fenetre .gs-appel');
         if (!armee) return;
         cliquer(armee);
       }
@@ -50,16 +53,16 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
       const montre = document.querySelector<HTMLElement>('.apercu-du-jeu')!;
       expect([montre.hidden, montre.textContent!.includes(a.nom), !a.pied || montre.textContent!.includes(a.pied)], `l’aperçu de ${a.nom} montré au survol`).toEqual([false, true, true]);
     };
-    cliquer($('.chefs [data-id="creation"]'));
+    cliquer($('.gs-fondation [data-id="creation"]'));
     menerLaCreation(racine, cliquer, gardee, () => {
       mener();
-      const etape = $('[data-piece="etapes"] .en-cours')?.dataset.id ?? '';
-      const options = apercusDe(racine, '[data-piece="choix"] .ligne-de-liste[data-apercu]');
+      const etape = $('.gs-etapes > .tenu')?.dataset.id ?? '';
+      const options = apercusDe(racine, '.gs-creation .gs-lignes [data-apercu]');
       if (etape === 'species' || etape === 'career') vus.option.push(...options.map((x) => x.apercu));
-      if (etape.includes('talent')) vus.talent.push(...apercusDe(racine, '.ligne-de-liste[data-apercu]').map((x) => x.apercu));
-      for (const c of racine.querySelectorAll<HTMLElement>('.carac')) vus.cases.push(c.dataset.apercu ? JSON.parse(c.dataset.apercu) as Apercu : null);
-      for (const x of apercusDe(racine, '.carac[data-apercu]').filter((x) => !x.el.matches(MONTREE)).slice(0, 1)) survole(x.el, x.apercu);
-      for (const x of apercusDe(racine, '.objet[data-apercu]')) {
+      if (etape.includes('talent')) vus.talent.push(...apercusDe(racine, '.gs-creation :is(.gs-lignes, .gs-puces) [data-apercu]').map((x) => x.apercu));
+      for (const c of racine.querySelectorAll<HTMLElement>(CASES)) vus.cases.push(c.dataset.apercu ? JSON.parse(c.dataset.apercu) as Apercu : null);
+      for (const x of apercusDe(racine, CASES).filter((x) => !x.el.matches(MONTREE)).slice(0, 1)) survole(x.el, x.apercu);
+      for (const x of apercusDe(racine, '.gs-creation [data-cle="trappings/bagage"] [data-apercu]')) {
         vus.bagage.push(x.apercu);
         survole(x.el, x.apercu);
       }

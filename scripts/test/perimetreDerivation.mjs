@@ -37,7 +37,7 @@ import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { CONFIG_VITEST, setupFilesDe } from './setupDeVitest.mjs'
 const RACINE = fileURLToPath(new URL('../..', import.meta.url))
 /** Les fichiers dont un changement invalide toute dérivation : la suite entière est retenue. */
-const TOOLCHAIN = Object.freeze([...LECTURES_DES_DEPENDANCES, 'vitest.config.ts', 'tsconfig.json', 'scripts/guards/lib/racinesDeLaSuite.mjs'])
+export const TOOLCHAIN = Object.freeze([...LECTURES_DES_DEPENDANCES, 'vitest.config.ts', 'tsconfig.json', 'scripts/guards/lib/racinesDeLaSuite.mjs'])
 
 /** Le RANG d'un lien, du plus proche au plus lointain : touché, racine balayée (à rang égal, la plus
  *  SPÉCIFIQUE : `specificite`), import par distance, puis `setup` (le fichier n'est atteint que par les

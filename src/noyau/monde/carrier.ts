@@ -12,6 +12,7 @@ import {
   armuresSansLeurDoublure,
   armuresSousLesRegles,
   cocherLesDotationsRecues,
+  partagerLeLot,
   porteurALEquipementEffectif,
   quitterSonPorteur,
   recomputeLoadout,
@@ -23,6 +24,7 @@ import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../..
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
+import type { Get, Set as SetFn } from '../flowTypes';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { fromBrass, toBrass } from '../../engine/money';
 import {
@@ -34,6 +36,7 @@ import {
 import { crewPosteOf } from './shipPostes';
 import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros, possessionLaOuEstLeGroupe } from '../compagnies';
 import { faitsDesGriefs, type GriefDetenu } from '../griefs';
+import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 
 export type Carrier = { kind: 'heros'; hero: Combatant } | { kind: 'possession'; possession: Possession };
@@ -197,6 +200,17 @@ export function ecrireLesPorteurs(
   };
 }
 
+/** Met à part `unites` du paquet `uid` du porteur `porteurId` (`partagerLeLot`) et en rend l'uid ; le sien quand il part entier. */
+export function mettreAPart(get: Get, set: SetFn, porteurId: string, uid: string, unites: number | undefined): string {
+  const porteur = resolveCarrier(get(), porteurId);
+  const total = unitesDeLObjet(garanti(porteur && objetsDuPorteur(porteur).find((i) => i.uid === uid), uid, 'objet du porteur'));
+  const n = Math.max(1, Math.trunc(unites ?? total));
+  if (n >= total) return uid;
+  const neuf = get().forgerUnId('it');
+  set((s) => ecrireLesPorteurs(s, { [porteurId]: (items) => partagerLeLot(items, uid, n, neuf) }, get().catalogue));
+  return neuf;
+}
+
 /** La faction du porteur `id` : celle dont est membre le héros, ou le propriétaire d'une possession (`factionDuMembre`). */
 function factionDuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, id: string) {
   const c = resolveCarrier(s, id);
@@ -229,7 +243,7 @@ export function patchDuTransfert(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>,
   transferts: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
   cat: Catalogue,
-  source?: SourceDuFait,
+  source: SourceDuFait | undefined,
 ): { patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>>; faits: EntreeDuJournal[]; lots: ItemInstance[][] } {
   const proprietaire = (etat: typeof s, id: string | undefined): Combatant | undefined => {
     const c = id === undefined ? undefined : resolveCarrier(etat, id);

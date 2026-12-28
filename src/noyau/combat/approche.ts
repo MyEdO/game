@@ -2,7 +2,8 @@
 import { isHelplessTarget } from '../../engine/combat';
 import type { Combatant } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import { armerLaSuite, emettreLApproche, journaliserLEscalade } from '../combatFlow';
+import { armerLaSuite } from './enchainement';
+import { emettreLApproche, journaliserLEscalade } from './tourPilote';
 import { applyZoneCrossings, displaceSmaller } from '../combatPlacement';
 import { apresLaMarche } from './etrier';
 import type { Get, Set } from '../flowTypes';

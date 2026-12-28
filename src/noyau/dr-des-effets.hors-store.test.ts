@@ -26,7 +26,7 @@ import { resolveFlowTest } from './combat/triggeredTest';
 import { heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { previsualiserLeTest, runFlow } from './combatEffects';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
-import { previewCast } from './combatFlow';
+import { previewCast } from './combat/apercu';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
 import { tableTotale } from '../lib/tableTotale';

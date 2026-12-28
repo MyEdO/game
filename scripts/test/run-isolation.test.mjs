@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { lancerTests } from './run.mjs'
 import { prendreVerrou } from './verrou.mjs'
-import { VARIABLE_PARTIE, VARIABLE_ZONE, partieDuFichier } from './partition.mjs'
+import { VARIABLE_ECARTES, VARIABLE_PARTIE, VARIABLE_ZONE, partieDuFichier } from './partition.mjs'
 import { estPidVivantDepuis } from '../guards/lib/pid.mjs'
 import { IDENTITE_MESUREE } from './identiteMesuree.mjs'
 import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
@@ -42,6 +42,7 @@ const fixtureRun = (t) => {
   const env = { ...process.env, WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536', TRACE_DOSSIER: traces }
   delete env[VARIABLE_PARTIE]
   delete env[VARIABLE_ZONE]
+  delete env[VARIABLE_ECARTES]
   return { racine, traces, verrou: { chemin: join(racine, 'geste.verrou'), libelle: 'fixture' }, env }
 }
 
@@ -235,6 +236,17 @@ test('lancerTests : sous PARTIE et ZONE, Vitest joue la sélection de la zone ; 
     assert.deepEqual(demandes.map(({ suite: s, zone }) => [s, zone]), [[suite, 'roguelite']], nom)
     assert.deepEqual(lancementsDe(p.traces).flatMap(([, , include]) => include).sort(), [...attendus].sort(), nom)
   }
+})
+
+test('lancerTests : sous PARTIE, les essais écartés ne se jouent pas ; un écarté absent de la suite ne change rien (#5041)', async (t) => {
+  const suite = Array.from({ length: 4 }, (_, n) => `moteur${n}.test.ts`)
+  const p = fixtureRun(t)
+  writeFileSync(join(p.racine, 'node_modules/vitest/vitest.mjs'), VITEST_DE_PARTIE)
+  for (const n of suite) writeFileSync(join(p.racine, n), 'export {}\n')
+  const code = await lancerTests({ ...p, argv: [], enumerer: () => suite,
+    env: { ...p.env, WFRP_TEST_COEURS: '16', [VARIABLE_PARTIE]: '1/1', [VARIABLE_ECARTES]: 'moteur1.test.ts supprime.test.ts' } })
+  assert.equal(code, 0)
+  assert.deepEqual(lancementsDe(p.traces).flatMap(([, , include]) => include).sort(), suite.filter((f) => f !== 'moteur1.test.ts'))
 })
 
 test('lancerTests : sous ZONE, une tranche vide rend 0 sans lancer Vitest ; sans ZONE, la sélection n’est pas consultée (#5037 L2)', async (t) => {

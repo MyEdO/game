@@ -50,6 +50,9 @@ import { nomDe } from '../engine/nom';
 import { entreeDeGeste } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { accueilDuGroupe } from './accueil';
+import { campDe } from './camps';
+import { compagnieParId } from './compagnies';
+import type { Jeu } from './etat';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { estDeLAccueil, type AccueilDuGroupe } from './monde/accueil';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -129,6 +132,9 @@ const psychBands = (get: Get, cat: Catalogue) => makeBandFactory<PsychDue>({
   }),
 });
 
+/** Le groupe est-il au lieu où il vit (`campDe`) : ses gens ne s'y rencontrent pas à chaque retour. LDB 21 l.19 ; MyEdO/game#7875 */
+const aSonCamp = (s: Jeu): boolean => { const c = compagnieParId(s, s.compagnieDuGroupe); return !!c?.position && campDe(s, c) === c.position.lieu; };
+
 /** Ouvre la CASCADE des Tests de Psychologie de rencontre dus (hors combat) — une BANDE par entrée de
  *  règle, une RANGÉE par héros concerné. No-op en combat, si une cascade est déjà ouverte, ou sans
  *  scène ni source (PNJ, étiquette de la scène). Auto-appelé à l'entrée de scène. */
@@ -148,11 +154,12 @@ export function openEncounterPsych(get: Get, set: Set): void {
   const s = get();
   if (s.pendingCascade || !s.scene) return;
   const cat = s.catalogue;
+  const rencontres = aSonCamp(s) ? [] : npcs;
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const sourcesDeRencontre: SourceEnVue[] = [
-    ...npcs.map(sourceCombattant),
+    ...rencontres.map(sourceCombattant),
     ...etiquetteDeScene(s.scene),
-    ...npcs.flatMap((pnj) => etiquettesDesObjetsPortes(pnj, resolveTrapping, cat)),
+    ...rencontres.flatMap((pnj) => etiquettesDesObjetsPortes(pnj, resolveTrapping, cat)),
   ];
   const objetsDesHeros = s.party.map((h) => ({ porteur: h.id, sources: etiquettesDesObjetsPortes(h, resolveTrapping, cat) }));
   if (!sourcesDeRencontre.length && !objetsDesHeros.some(({ sources }) => sources.length > 0)) return;
@@ -179,7 +186,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
         : stepDetail(stepPsych(trig.kind, trig.indice), libelleDeSource(src) || dataLabel(undefined, '?')),
     });
   }
-  dues.push(...calmesDesGensDuLieu(get, set, s.scene.id, npcs));
+  dues.push(...calmesDesGensDuLieu(get, set, s.scene.id, rencontres));
   const steps = psychBands(get, cat)(aJouer(get, set, dues));
   if (!steps.length) return;
   openSequence(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });

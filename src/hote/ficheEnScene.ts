@@ -8,24 +8,24 @@ import {
   ficheDuPorteur,
   humanizeRefus,
   LOCALISATIONS_DE_COUP,
-  maxEncumbrance,
   membreParId,
   porteurEnVue,
   rangeSpecLabel,
-  totalEncumbrance,
+  type Catalogue,
   type CatalogueDeLaPartie,
   type FicheDuPorteur,
   type Jeu,
   type Renvoyable,
 } from '../noyau/index';
 import { testSkillLabel } from '../data/index';
-import { t } from '../i18n';
+import { enPhrase, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
+import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { bandeEnScene, type MembreDeLaBande } from './enScene';
-import type { Entite, FicheOuverte } from './elements';
+import type { Apercu, Entite, FicheOuverte } from './elements';
 import { achatsDuHeros, objetDeLaFiche, voletDuTerme } from './fiche';
-import { termeDuCodex } from './ficheDePnj';
+import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 
 /** Un texte du livre, verbatim (Markdown), et ce qu'il décrit quand ce n'est pas la chose ouverte. */
 export interface TexteDuLivre { nom: string | null; texte: string }
@@ -34,8 +34,8 @@ export interface PartDuCalcul { nom: string; valeur: string }
 
 export interface FicheEnScene {
   bande: MembreDeLaBande[];
-  /** L'Encombrement qu'il porte et sa limite ; `null` pour qui n'est pas du groupe. LDB 61 l.5 */
-  charge: [porte: number, limite: number] | null;
+  /** Sa charge ; `null` pour qui n'est pas du groupe. */
+  charge: ChargeDuMembre | null;
   bourse: FicheDuPorteur['bourse'] | null;
   /** L'Augmentation de chaque Caractéristique que sa carrière offre, par sa clé. LDB 07 l.45 */
   caracs: { cle: string; nom: string; valeur: number; px: number | null; refus: string | null }[];
@@ -81,7 +81,7 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
   const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat);
   return {
     bande: bandeEnScene(etat),
-    charge: membre ? [totalEncumbrance(membre, cat), maxEncumbrance(membre, cat)] : null,
+    charge: membre ? chargeDuMembre(membre, cat) : null,
     bourse: membre ? f.bourse : null,
     caracs: [...achatsDuHeros(etat, f.id)?.caracs.values() ?? []].flatMap((o) => {
       const c = f.caracteristiques.find((x) => x.cle === o.id);
@@ -93,15 +93,15 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
   };
 }
 
-/** Ce qu'un membre montre de lui à la page de la bande, ou ce que plusieurs ont en commun : ses scores, ce qu'il porte, ce qu'il a dans son sac, ses Talents et ses Traits. */
-export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; precision: string }[]; sac: string[]; distingue: string[] }
+/** Ce qu'un membre montre de lui à la page de la bande, ou ce que plusieurs ont en commun : ses scores, ce qu'il porte, ce qu'il a dans son sac, ses Talents et ses Traits ; `apercu` : ce qu'en dit le livre. */
+export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; precision: string; apercu?: Apercu }[]; sac: string[]; distingue: { nom: string; apercu?: Apercu }[] }
 
 const ESQUIVE_ET_CALME = ['esquive', 'calme'];
 /** Les Traits que disent déjà les armes et l'armure d'un membre. */
 const D_EQUIPEMENT = ['arme', 'a-distance', 'armure'];
 
-function ceQueMontre(etat: Partie, f: FicheDuPorteur): CommunDesMembres {
-  const membre = membreParId(etat, f.id), cat = catalogueDu(etat);
+function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
+  const lu = (x: Renvoyable) => ({ apercu: apercuDuRenvoyable(x, cat) });
   const meilleure = (nom: string, armes: readonly Arme[]): PartDuCalcul[] => (armes.length ? [{ nom, valeur: String(Math.max(...armes.map((a) => a.valeur))) }] : []);
   const [tete, ...reste] = f.armure;
   const armure = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => l.pa === tete.pa) ? t('ecran.bande.partout', { pa: tete.pa }) : f.armure.map((l) => `${l.localisation.nom} ${l.pa}`).join(', ');
@@ -113,26 +113,26 @@ function ceQueMontre(etat: Partie, f: FicheDuPorteur): CommunDesMembres {
       ...meilleure(t('ecran.bande.tir'), f.armes.filter((a) => a.profil.portee !== null)),
       ...ESQUIVE_ET_CALME.flatMap((id) => f.competences.filter((c) => c.id === id).map((c) => ({ nom: c.libelle, valeur: String(c.valeur) }))),
       { nom: t('ecran.jauge.blessures'), valeur: f.blessures.join('/') },
-      ...(membre ? [{ nom: t('ecran.bande.charge'), valeur: `${totalEncumbrance(membre, cat)}/${maxEncumbrance(membre, cat)}` }] : []),
     ],
     porte: [
       ...f.armes.map((a) => {
         const portee = rangeSpecLabel(a.profil.portee);
-        return { nom: a.libelle, precision: [
+        return { ...lu(a), nom: a.libelle, precision: [
           t('ecran.bande.test', { valeur: a.valeur }), ...(a.profil.degats ? [t('ecran.bande.degats', { valeur: avecSigne(a.profil.degats.total) })] : []),
           ...(portee ? [t('ecran.bande.portee', { valeur: portee })] : a.profil.allonge ? [t('ecran.bande.allonge', { valeur: a.profil.allonge.toLowerCase() })] : []),
+          ...(a.munitionManquante ? [t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) })] : []),
         ].join(', ') };
       }),
       ...(portees.length || armure ? [{ nom: portees.join(', ') || t('ecran.bande.armure'), precision: armure }] : []),
     ],
     sac: f.possessions.filter((p) => p.etat === null || !['enMain', 'portee', 'autrePanoplie'].includes(p.etat.sorte)).map(nombre),
-    distingue: [...new Set([...f.talents.map((x) => (x.fois > 1 ? `${x.libelle} ${x.fois}` : x.libelle)), ...f.traits.filter((x) => !D_EQUIPEMENT.includes(x.renvoi?.id ?? '')).map((x) => x.libelle)])],
+    distingue: [...f.talents.map((x) => ({ ...lu(x), nom: x.fois > 1 ? `${x.libelle} ${x.fois}` : x.libelle })), ...f.traits.filter((x) => !D_EQUIPEMENT.includes(x.renvoi?.id ?? '')).map((x) => ({ ...lu(x), nom: x.libelle }))],
   };
 }
 
 /** Ce que les membres `ids` ont tous, dans l'ordre du premier : à un seul, tout ce qu'il montre. MyEdO/game#7875 */
 export function enCommun(etat: Partie, ids: readonly string[]): CommunDesMembres {
-  const montres = ids.flatMap((id) => { const f = ficheDuPorteur(etat, id); return f ? [ceQueMontre(etat, f)] : []; });
+  const montres = ids.flatMap((id) => { const f = ficheDuPorteur(etat, id); return f ? [ceQueMontre(f, catalogueDu(etat))] : []; });
   const partage = <T>(lire: (m: CommunDesMembres) => readonly T[]): T[] => {
     const [premier, ...autres] = montres.map((m) => new Map(lire(m).map((x) => [JSON.stringify(x), x])));
     return premier ? [...premier].flatMap(([cle, x]) => (autres.every((a) => a.has(cle)) ? [x] : [])) : [];

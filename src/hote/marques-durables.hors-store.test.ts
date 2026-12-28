@@ -13,7 +13,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../noyau
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { heroDuDuel, ouvrirLeCombat } from '../noyau/combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from '../noyau/ouvertureDuTour.testkit';
-import { etapeDeFrenesie } from '../noyau/combatFlow';
+import { etapeDeFrenesie } from '../noyau/combat/etapes';
 import { ouvrirLEtape } from '../noyau/rollSeam';
 import { seedBattleRng } from '../noyau/battleRng';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';

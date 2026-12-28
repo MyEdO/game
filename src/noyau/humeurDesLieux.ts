@@ -181,7 +181,7 @@ export function creerActionsDeLHumeur(get: Get, set: Set) {
       const refus = refusDIndemniser(s, compagnie);
       if (refus) return void refuserGeste(get, set, refus);
       const { lieu } = compagnieParId(s, compagnie)!.position!;
-      payerLesGages(get, set, indemniteDuLieu(s, lieu), { compagnie });
+      payerLesGages(get, set, indemniteDuLieu(s, lieu), { libelle: t('bourse.source.indemnite') }, { compagnie });
       constaterAuLieu(get, set, lieu, 'indemnise');
     },
   } satisfies FabriqueDuNoyau;

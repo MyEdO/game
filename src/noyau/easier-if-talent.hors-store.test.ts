@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { flowTestSchema } from '../data/schemas/grammaire/mecanique';
+import { flowTestSchema } from '../data/schemas/grammaire/mecanique/tests';
 import type { Combatant } from '../engine/types';
 import { hasTalent } from '../engine/magic';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

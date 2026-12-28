@@ -16,7 +16,7 @@ import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { z } from 'zod';
-import type { FormuleParDR } from '../data/schemas/grammaire/mecanique';
+import type { FormuleParDR } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { sinPointsSchema } from '../data/schemas/grammaire/valeurs';
 import type { DesAuDR, Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
 

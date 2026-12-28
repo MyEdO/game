@@ -19,7 +19,7 @@ import { rule } from '../engine/policy';
 import { isPsychImmune } from '../engine/psychology';
 import { campOf, type Camp } from '../engine/relations';
 import type { Combatant } from '../engine/types';
-import { combatStakeRef } from '../data';
+import { flowStakeRef } from '../data';
 import { t } from '../i18n';
 import { avantLeCoupEnSuspens } from './combat/hitModifiers';
 import type { CombatHook } from './combatHooks';
@@ -122,7 +122,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   if (!chef) return [];
   pushMono(set, (index) => ({
     id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...COMMANDEMENT, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty: abordage?.difficulte ?? morale.difficulte,
-    label: t('deroute.test'), meta: { bande: camp }, stake: combatStakeRef('combat-deroute'),
+    label: t('deroute.test'), meta: { bande: camp }, stake: flowStakeRef('deroute-test'),
   }));
   return [];
 }
