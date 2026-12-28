@@ -106,7 +106,7 @@ describe('Identité', () => {
     presser(racine, 'terminer');
     expect(racine.querySelector('.mes-personnages [aria-current="true"]')!.textContent).toContain(nom);
     const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
-    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, false);
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
     try {
       expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([nom, nom]);
     } finally {

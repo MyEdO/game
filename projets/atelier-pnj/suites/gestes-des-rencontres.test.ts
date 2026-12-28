@@ -126,7 +126,7 @@ describe('les camps', () => {
     expect(p.page.dialogue()).toMatchObject({ sorte: 'fiche', nom: 'Loup', nombre: 2, camp: 'ennemi', fiche: { fiche: { nom: 'Loup' } } });
     p.jouer('passerEnFace', { id: id(), k: 'allie' });
     expect([p.lignes('ennemi'), p.lignes('allie')[0], p.page.dialogue()]).toEqual([[], ['Loup', 2], undefined]);
-    expect(p.ouverte().refus).toBe('Ajoutez au moins un personnage aux adversaires pour lancer la rencontre.');
+    expect(p.ouverte().refus).toBe('Ajoutez un adversaire pour jouer.');
     p.jouer('moinsDUn', { id: p.camp('allie').lignes[1].id });
     expect(p.lignes('allie')).toEqual([['Loup', 2]]);
   });
@@ -209,7 +209,7 @@ describe('mesurer et jouer', () => {
     const p = peuplee();
     expect(p.page.avancerLaMesure()).toBe(false);
     p.jouer('mesurerLaRencontre');
-    expect(p.ouverte().mesure).toEqual({ enCours: true, joues: 0, combats: 20, lecture: undefined });
+    expect(p.ouverte().mesure).toEqual({ enCours: true, joues: 0, lecture: undefined });
     expect([p.page.avancerLaMesure(), p.page.avancerLaMesure()]).toEqual([true, true]);
     expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 2, lecture: { phrase: expect.stringMatching(/^Sur 2 combats/) } });
     p.jouer('arreterLaMesure');

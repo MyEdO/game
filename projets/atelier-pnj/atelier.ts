@@ -1315,6 +1315,7 @@ export function aFaireEnMagie(ent: SceneEntity): string[] {
 }
 
 export type { IssueDuCombat } from '../../src/hote/combat';
+export { pionsDuPlacement } from '../../src/hote/editeur';
 export { texteDeLEtat } from '../../src/hote/journal';
 
 /** La session d'édition de la scène `scene` de la rencontre `nom`, son projet d'une scène sans narratif
@@ -1328,14 +1329,16 @@ const lancer = (scene: Scene, combat: string, entrees: EntreesDeLEntete): Partie
   ouvrirLeLancement(entrees, JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: combat }), () => {});
 
 /** Ouvre à la graine `graine` la rencontre `combat` de la scène `scene` (`lancer`), à la cadence et aux dés fixés des
- *  préférences (`entreesDuJeu`) ; les ennemis tenus aussi à la main si `ennemisALaMain`, le siège de la page pris au
- *  rôle de MJ que le noyau offre (`offreDuRoleDeMJ`) et sa cadence sortie d'Auto, qui donnerait ses alliés à l'IA. Rend la partie, que l'appelant ferme à l'issue, et les résultats
+ *  préférences (`entreesDuJeu`), chaque camp tenu par le joueur ou par l'IA (`aLaMain`) : la cadence Auto donne les alliés
+ *  à l'IA, toute autre au joueur ; les ennemis reviennent au siège de la page au rôle de MJ que le noyau offre
+ *  (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les résultats
  *  de ses appels. MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
-export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, ennemisALaMain: boolean): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
+export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, aLaMain: Record<Equipe, boolean>): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
   const entrees = entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles);
-  const o = lancer(scene, combat, ennemisALaMain && entrees.cadence === 'auto' ? { ...entrees, cadence: 'manuel' } : entrees);
+  const cadence = !aLaMain.allie ? 'auto' : entrees.cadence === 'auto' ? 'manuel' : entrees.cadence;
+  const o = lancer(scene, combat, { ...entrees, cadence });
   const recus = [o.lancement];
-  if (ennemisALaMain) {
+  if (aLaMain.ennemi) {
     const { net } = o.partie.etat();
     const auSiege = offreDuRoleDeMJ(net).choix.find((c) => c.siege === net.mySeat);
     if (auSiege) recus.push(o.partie.envoyer(auSiege.intention));

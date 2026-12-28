@@ -24,7 +24,7 @@ import {
   type SceneEntity,
 } from '../atelier';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
-import { cat, choisir, cles, cocher, garder, gardes, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
+import { cat, choisir, cles, garder, gardes, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -119,16 +119,17 @@ describe('la page Rencontres', () => {
 
   it('un gardé et un profil entrent à leur camp, le champ reprend le focus ; le nombre se règle, la fiche passe en face', () => {
     const racine = ouverte([{ entite: CARRIERE }], [rencontreNeuve('Pont'), rencontreNeuve('Autre')], 'Pont');
-    expect([bouton(racine, 'jouerLaRencontre')!.disabled, bouton(racine, 'mesurerLaRencontre')!.disabled]).toEqual([true, true]);
+    expect([bouton(racine, 'jouerLaRencontre')!.disabled, bouton(racine, 'mesurerLaRencontre')]).toEqual([true, null]);
     choisir(racine, 'ajouterALaRencontre', cles(racine, 'ajouterALaRencontre', 'allie')[0], { sorte: 'allie' });
     expect(document.activeElement!.closest('[data-camp]')!.getAttribute('data-camp')).toBe('allie');
     choisir(racine, 'ajouterALaRencontre', 'profil|loup', { sorte: 'ennemi' });
     expect(bouton(racine, 'jouerLaRencontre')!.disabled).toBe(false);
-    presser(racine, 'plusDUn');
-    presser(racine, 'plusDUn');
-    presser(racine, 'moinsDUn');
+    const ennemis = () => racine.querySelector<HTMLElement>('[data-camp="ennemi"]')!;
+    presser(ennemis(), 'plusDUn');
+    presser(ennemis(), 'plusDUn');
+    presser(ennemis(), 'moinsDUn');
     expect([lignes(racine, 'ennemi'), lignes(racine, 'allie')]).toEqual([[['Loup', 2]], [['Carrière de test', 1]]]);
-    presser(racine, 'ficheDeLaRencontre');
+    presser(ennemis(), 'ficheDeLaRencontre');
     presser(racine, 'passerEnFace');
     expect([lignes(racine, 'ennemi'), lignes(racine, 'allie'), dialogue(racine)]).toEqual([[], [['Carrière de test', 1], ['Loup', 2]], null]);
     expect(membres('Autre')).toEqual([]);
@@ -202,16 +203,16 @@ describe('la page Rencontres', () => {
     expect(mesure(racine)).toMatch(/^Combat 2 sur 20/);
     presser(racine, 'arreterLaMesure');
     vi.runAllTimers();
-    expect(mesure(racine)).toMatch(/Sur 1 combat, .+Mesurer$/);
+    expect(mesure(racine)).toMatch(/Sur 1 combat, .+Refaire l’essai$/);
     presser(racine, 'plusDUn');
-    expect(mesure(racine)).toMatch(/^Difficulté/);
+    expect(mesure(racine)).toMatch(/^Est-ce équilibré/);
     presser(racine, 'mesurerLaRencontre');
     vi.runOnlyPendingTimers();
     presser(racine, 'lieu', 'personnages');
     vi.runOnlyPendingTimers();
     expect(vi.getTimerCount()).toBe(0);
     presser(racine, 'lieu', 'rencontres');
-    expect(mesure(racine)).toMatch(/^Difficulté/);
+    expect(mesure(racine)).toMatch(/^Est-ce équilibré/);
   }, 120_000);
 
   it('« Jouer » joue le combat jusqu’à son issue, et revient à la rencontre avec son bilan', () => {
@@ -329,7 +330,7 @@ describe('la page Rencontres', () => {
       toucher(racine, 'Duel');
       cliquer(boutonDeLEditeur(racine, 'pion/ennemi'));
       const ferme = boutonDeLEditeur(racine, 'jouer');
-      expect([ferme.disabled, texte(lieu, '.edition-pied')]).toEqual([true, expect.stringContaining('Ajoutez au moins un personnage aux alliés pour lancer la rencontre.')]);
+      expect([ferme.disabled, texte(lieu, '.edition-pied')]).toEqual([true, expect.stringContaining('Ajoutez un allié pour jouer.')]);
       cliquer(boutonDeLEditeur(racine, 'annuler'));
       expect(boutonDeLEditeur(racine, 'jouer').disabled).toBe(false);
     });
@@ -414,11 +415,11 @@ describe('la page Rencontres', () => {
   });
 });
 
-/** Joue « Duel », le PNJ de carrière allié contre `adversaire`, « Jouer aussi les adversaires » coché si
- *  `adversairesALaMain` ; rend l'écran de combat. */
-function jouerLeDuel(adversaire: SceneEntity, adversairesALaMain = false): HTMLElement {
+/** Joue « Duel », le PNJ de carrière allié contre `adversaire`, les adversaires dirigés par le joueur si
+ *  `lesDeuxCamps` ; rend l'écran de combat. */
+function jouerLeDuel(adversaire: SceneEntity, lesDeuxCamps = false): HTMLElement {
   const racine = ouverte([], [rencontreComposee('Duel', [[CARRIERE, 'allie'], [adversaire, 'ennemi']])], 'Duel');
-  if (adversairesALaMain) cocher(racine, 'adversairesALaMain', true);
+  if (lesDeuxCamps) racine.querySelector<HTMLElement>('[data-a="quiDirige"][data-sorte="ennemi"][data-k="joueur"]')!.click();
   presser(racine, 'jouerLaRencontre');
   return racine.querySelector<HTMLElement>('.combat')!;
 }
@@ -458,7 +459,7 @@ describe('« Jouer » en cadence manuelle', () => {
     expect(combatOuvert()).toBe(false);
   }, 120_000);
 
-  it('« Jouer aussi les adversaires » coché, au tour de l’ennemi, la main montre ses offres et le combat attend le geste du MJ', () => {
+  it('les adversaires dirigés par « Vous », au tour de l’ennemi, la main montre ses offres et le combat attend le geste du MJ', () => {
     const combat = jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' }, true);
     const ecran = combat.firstElementChild as HTMLElement;
     vi.runAllTimers();
@@ -483,9 +484,9 @@ describe('« Jouer » en cadence manuelle', () => {
 
 describe('la cadence du joueur', () => {
   sousLaCadence();
-  const deQui = ({ adversairesALaMain }: { adversairesALaMain: boolean }) => {
+  const deQui = (aLaMain: { allie: boolean; ennemi: boolean }) => {
     const r = duel();
-    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, adversairesALaMain);
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, aLaMain);
     try {
       const jeu = partie.partie.etat();
       return jeu.battle!.combatants.map((c) => [c.label, aiDriven(jeu, c) ? 'IA' : 'joueur']);
@@ -494,10 +495,12 @@ describe('la cadence du joueur', () => {
     }
   };
 
-  it.each(['manuel', 'rapide', 'auto'] as const)('« Jouer aussi les adversaires » coché, en cadence %s, le joueur mène les deux camps', (cadence) => {
-    reglerUnePreference(null, 'combat-cadence', cadence);
-    expect(deQui({ adversairesALaMain: true })).toEqual([[CARRIERE.label, 'joueur'], [PROFIL.label, 'joueur']]);
-  });
+  it.each((['manuel', 'rapide', 'auto'] as const).flatMap((cadence) => [true, false].flatMap((allie) => [true, false].map((ennemi) => ({ cadence, allie, ennemi })))))(
+    'en cadence $cadence, chaque camp va à qui le dirige : les alliés au joueur ($allie), les adversaires au joueur ($ennemi)', ({ cadence, allie, ennemi }) => {
+      reglerUnePreference(null, 'combat-cadence', cadence);
+      expect(deQui({ allie, ennemi })).toEqual([[CARRIERE.label, allie ? 'joueur' : 'IA'], [PROFIL.label, ennemi ? 'joueur' : 'IA']]);
+      expect(preferenceDef('combat-cadence')!.get(), 'le réglage du joueur reste le sien').toBe(cadence);
+    });
 
   it('un combat mesuré et un personnage tiré au hasard rendent au joueur sa cadence et ses dés fixés : il mène ses alliés au combat suivant', () => {
     const lues = () => [preferenceDef('combat-cadence')!.get(), preferenceDef('des-fixes')!.get()];
@@ -506,11 +509,11 @@ describe('la cadence du joueur', () => {
     onTestFinished(() => { reglerUnePreference(null, 'des-fixes', false); });
     const r = duel();
     mesurerLaRencontre(r.scene, r.combat!, 1, 1).next();
-    expect(lues(), 'après « Mesurer »').toEqual(['manuel', true]);
+    expect(lues(), 'après l’essai').toEqual(['manuel', true]);
     tirageDuHasard(1, {});
     expect(lues(), 'après « Au hasard »').toEqual(['manuel', true]);
     reglerUnePreference(null, 'des-fixes', false);
-    expect(deQui({ adversairesALaMain: false })).toEqual([[CARRIERE.label, 'joueur'], [PROFIL.label, 'IA']]);
+    expect(deQui({ allie: true, ennemi: false })).toEqual([[CARRIERE.label, 'joueur'], [PROFIL.label, 'IA']]);
   });
 });
 

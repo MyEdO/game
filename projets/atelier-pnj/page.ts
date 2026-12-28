@@ -75,6 +75,7 @@ import {
   competencesDuPersonnage,
   dEspece,
   editionDeLaRencontre,
+  type Equipe,
   duSexe,
   especeDuPersonnage,
   especesDeCreation,
@@ -265,8 +266,8 @@ interface Etat {
   troupe: { nombre: number; nomsDifferents: boolean; varies: boolean };
   /** Ce que dit le dernier combat de chaque rencontre, par son nom (MyEdO/game#5817, MyEdO/game#6541). */
   bilans: Map<string, BilanDeLaRencontre>;
-  /** Les adversaires d'une rencontre jouée se tiennent aussi à la main (MyEdO/game#6541). */
-  ennemisALaMain: boolean;
+  /** Les camps d'une rencontre jouée que dirige le joueur (MyEdO/game#6541). */
+  aLaMain: Record<Equipe, boolean>;
   /** Les rangs choisis dans Mes personnages, absents hors de la sélection. */
   choisis?: Set<number>;
   message: string;
@@ -337,7 +338,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   const e: Etat = {
     ouvert: false, ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, tirage: 0,
     notes: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false,
-    descriptions: DESCRIPTIONS_D_OFFICE, mes: lu.pnj, rencontres: lu.rencontres, recherche: '', tri: 'ajout', troupe: { nombre: 5, nomsDifferents: true, varies: true }, bilans: new Map(), ennemisALaMain: false,
+    descriptions: DESCRIPTIONS_D_OFFICE, mes: lu.pnj, rencontres: lu.rencontres, recherche: '', tri: 'ajout', troupe: { nombre: 5, nomsDifferents: true, varies: true }, bilans: new Map(), aLaMain: { allie: true, ennemi: false },
     message: '', aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 

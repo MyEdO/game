@@ -227,7 +227,7 @@ export function tirer(r: RencontreGardee, { lieu, danger, graine }: Ordre, prece
   return { rencontre, refus, visee, bande, valeur, memoire: membresDe(rencontre).filter((m) => ids.includes(m.entite.id)) };
 }
 
-/** Combien de combats « Mesurer » joue d'une rencontre, et combien disent si une bande tirée est à retirer ; combien de
+/** Combien de combats l’essai joue d’une rencontre, et combien disent si une bande tirée est à retirer ; combien de
  *  bandes un tirage essaie au plus. Valeurs d'adaptation de l'atelier. MyEdO/game#7799 */
 export const COMBATS_MESURES = 20;
 const COMBATS_D_ESSAI = 10;

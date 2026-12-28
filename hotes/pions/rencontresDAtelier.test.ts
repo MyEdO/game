@@ -2,15 +2,17 @@
 /** La vue de la page Rencontres, montée par le gabarit de l'atelier dans chacun de ses états, et ses dialogues.
  *  MyEdO/game#7507, MyEdO/game#6553 */
 import { afterEach, describe, expect, it } from 'vitest';
+import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
+import { apparenceDuCombattant } from '../../src/hote/projection';
 import { dialogue } from '../kit/dialogues';
 import { monterLeGabarit } from '../kit/gabarits';
 import { dialogueDesRencontres, rencontresDAtelier, type DialogueDesRencontres, type PageDesRencontres, type RencontreOuverte } from './rencontresDAtelier';
 
 const OUVERTE: RencontreOuverte = {
-  nom: 'Embuscade <du> pont', terrain: 'Pont en forêt', offre: { entrees: [{ cle: 'profil|gobelin', nom: 'Gobelin' }] }, adversairesALaMain: false, journaux: 0,
+  nom: 'Embuscade <du> pont', terrain: 'Pont en forêt', offre: { entrees: [{ cle: 'profil|gobelin', nom: 'Gobelin' }] }, essais: 20, journaux: 0,
   camps: [
-    { camp: 'ennemi', titre: 'Adversaires', valeur: '5 890', lignes: [{ id: 'e1', nom: 'Otto le Borgne', sousTitre: 'Hors-la-loi', nombre: 1 }, { id: 'e2', nom: 'Gobelin', sousTitre: 'Bestiaire', nombre: 5 }] },
-    { camp: 'allie', titre: 'Alliés', valeur: '4 380', lignes: [{ id: 'a1', nom: 'Greta Holz', sousTitre: 'Agitatrice', nombre: 1 }] },
+    { camp: 'allie', titre: 'Alliés', valeur: '4 380', main: 'joueur', lignes: [{ id: 'a1', nom: 'Greta Holz', sousTitre: 'Agitatrice', nombre: 1 }] },
+    { camp: 'ennemi', titre: 'Adversaires', valeur: '5 890', main: 'ordinateur', lignes: [{ id: 'e1', nom: 'Otto le Borgne', sousTitre: 'Hors-la-loi', nombre: 1 }, { id: 'e2', nom: 'Gobelin', sousTitre: 'Bestiaire', nombre: 5 }] },
   ],
 };
 const LISTE = [
@@ -50,26 +52,52 @@ describe('la rencontre ouverte', () => {
   it('ses gestes en tête, son nom à la place du titre, son terrain, ses deux camps et leurs lignes', () => {
     monter({ liste: LISTE, ouverte: OUVERTE });
     expect(montre()).toBe('atelier-droite/corps');
-    expect(gestes(zone('atelier-droite/gestes'))).toEqual(['quitterLaRencontre', 'jouerLaRencontre', 'placerSurLePlateau', 'exporterLaRencontre', 'supprimerLaRencontre']);
+    expect(gestes(zone('atelier-droite/gestes'))).toEqual(['quitterLaRencontre', 'exporterLaRencontre', 'supprimerLaRencontre']);
+    expect(gestes(zone('atelier-droite/pied'))).toEqual(['jouerLaRencontre']);
     const corps = zone('atelier-droite/corps');
     expect(corps.querySelector<HTMLInputElement>('.en-titre > input')!.value).toBe('Embuscade <du> pont');
-    expect(corps.textContent).toContain('Terrain : Pont en forêt');
-    const [adversaires, allies] = [...corps.querySelectorAll<HTMLElement>('[data-camp]')];
-    expect(adversaires.querySelector('.libelle-valeur')!.textContent).toBe('Adversairesvaleur 5 890');
+    const lieu = corps.querySelector<HTMLElement>('[data-a="changerDeTerrain"]')!.closest<HTMLElement>('.ligne-de-liste')!;
+    expect([lieu.querySelector('b')!.textContent, ...gestes(lieu)]).toEqual(['Pont en forêt', 'changerDeTerrain', 'placerSurLePlateau']);
+    const [allies, adversaires] = [...corps.querySelectorAll<HTMLElement>('[data-camp]')];
+    expect(adversaires.querySelector('.tete-du-camp')!.textContent).toBe('Adversairesvaleur 5 890');
     expect([...adversaires.querySelectorAll('.ligne-de-liste')].map((l) => l.textContent)).toEqual(['Otto le BorgneHors-la-loi1', 'GobelinBestiaire5']);
     expect([...adversaires.querySelectorAll<HTMLElement>('[data-a="moinsDUn"], [data-a="plusDUn"]')].map((b) => [b.dataset.a, b.dataset.id])).toEqual([['moinsDUn', 'e1'], ['plusDUn', 'e1'], ['moinsDUn', 'e2'], ['plusDUn', 'e2']]);
     expect([adversaires, allies].map((c) => /data-sorte="(\w+)"/.exec(c.querySelector<HTMLElement>('.liste-a-choisir')!.dataset.attrs!)![1])).toEqual(['ennemi', 'allie']);
     expect([gestes(adversaires).includes('tirerUneBande'), gestes(allies).includes('tirerUneBande')]).toEqual([true, false]);
   });
 
-  it('un camp vide ferme « Jouer » et « Mesurer », la raison au survol et au pied', () => {
-    const refus = 'Ajoutez au moins un personnage aux alliés pour lancer la rencontre.';
+  it('chaque camp dit qui le dirige, et le pied ce que « Jouer » va faire', () => {
+    const dit = (allie: 'joueur' | 'ordinateur', ennemi: 'joueur' | 'ordinateur') => {
+      monter({ liste: LISTE, ouverte: { ...OUVERTE, camps: OUVERTE.camps.map((c) => ({ ...c, main: c.camp === 'allie' ? allie : ennemi })) } });
+      return [
+        ...['allie', 'ennemi'].map((c) => document.querySelector<HTMLElement>(`[data-a="quiDirige"][data-sorte="${c}"][aria-pressed="true"]`)!.dataset.k),
+        zone('atelier-droite/pied').querySelector('.glose')!.textContent, zone('atelier-droite/pied').querySelector('button')!.textContent,
+      ];
+    };
+    expect([dit('joueur', 'ordinateur'), dit('joueur', 'joueur'), dit('ordinateur', 'joueur'), dit('ordinateur', 'ordinateur')]).toEqual([
+      ['joueur', 'ordinateur', 'Vous dirigez les alliés, l’ordinateur les adversaires.', 'Jouer le combat'],
+      ['joueur', 'joueur', 'Vous dirigez les deux camps.', 'Jouer le combat'],
+      ['ordinateur', 'joueur', 'Vous dirigez les adversaires, l’ordinateur les alliés.', 'Jouer le combat'],
+      ['ordinateur', 'ordinateur', 'L’ordinateur dirige les deux camps, vous regardez.', 'Regarder le combat'],
+    ]);
+  });
+
+  it('le portrait d’une ligne montre son personnage, à la teinte de son camp ; une fiche fautive n’en a pas', () => {
+    const figure = { ...apparenceDuCombattant(combattantDeTest()), camp: 'ennemi' as const };
+    monter({ liste: LISTE, ouverte: { ...OUVERTE, camps: OUVERTE.camps.map((c) => (c.camp === 'ennemi' ? { ...c, lignes: c.lignes.map((l, i) => (i ? l : { ...l, figure })) } : c)) } });
+    expect([...document.querySelectorAll('[data-camp] .ligne-de-liste')].map((l) => l.querySelector('.portrait.ennemi svg') !== null)).toEqual([false, true, false]);
+  });
+
+  it('un camp vide ferme « Jouer », la raison au survol et au pied, et n’offre pas d’essai ; personne ferme « Placer les pions »', () => {
+    const refus = 'Ajoutez un allié pour jouer.';
     monter({ liste: LISTE, ouverte: { ...OUVERTE, refus } });
-    for (const a of ['jouerLaRencontre', 'mesurerLaRencontre']) {
-      const b = document.querySelector<HTMLButtonElement>(`[data-a="${a}"]`)!;
-      expect([b.disabled, b.dataset.bulle], a).toEqual([true, refus]);
-    }
-    expect(zone('atelier-droite/pied').textContent).toBe(refus);
+    const jouer = document.querySelector<HTMLButtonElement>('[data-a="jouerLaRencontre"]')!;
+    expect([jouer.disabled, jouer.dataset.bulle, zone('atelier-droite/pied').querySelector('.glose')!.textContent]).toEqual([true, refus, refus]);
+    expect(document.querySelector('[data-a="mesurerLaRencontre"]')).toBeNull();
+    const placer = () => document.querySelector<HTMLButtonElement>('[data-a="placerSurLePlateau"]')!;
+    expect(placer().disabled).toBe(false);
+    monter({ liste: LISTE, ouverte: { ...OUVERTE, refus, camps: OUVERTE.camps.map((c) => ({ ...c, lignes: [] })) } });
+    expect([placer().disabled, placer().dataset.bulle]).toEqual([true, 'Ajoutez d’abord un personnage.']);
   });
 
   it('le tirage dit offre de tirer à nouveau, à côté', () => {
@@ -89,23 +117,23 @@ describe('la rencontre ouverte', () => {
     };
     const lecture = { libelle: 'Difficile', phrase: 'Sur 6 combats, vos alliés en gagnent 2.' };
     expect(lire({})[2]).toBe('mesurerLaRencontre');
-    expect(lire({ mesure: { enCours: true, joues: 0, combats: 20 } })).toEqual(['Combat 1 sur 20', 'Les deux camps se battent seuls.', 'arreterLaMesure']);
-    expect(lire({ mesure: { enCours: true, joues: 6, combats: 20, lecture } })).toEqual(['Combat 7 sur 20 · Difficile', lecture.phrase, 'arreterLaMesure']);
-    expect(lire({ mesure: { enCours: false, joues: 6, combats: 20, lecture } })).toEqual(['Difficile', lecture.phrase, 'mesurerLaRencontre']);
+    expect(lire({ mesure: { enCours: true, joues: 0 } })).toEqual(['Combat 1 sur 20', 'L’ordinateur joue les deux camps.', 'arreterLaMesure']);
+    expect(lire({ mesure: { enCours: true, joues: 6, lecture } })).toEqual(['Combat 7 sur 20 · Difficile', lecture.phrase, 'arreterLaMesure']);
+    expect(lire({ mesure: { enCours: false, joues: 6, lecture } })).toEqual(['Difficile', lecture.phrase, 'mesurerLaRencontre']);
     lire({ bilan: { issue: 'Le camp allié l’emporte', camps: [{ titre: 'Alliés debout', survivants: [{ nom: 'Greta <Holz>', etat: '9/12 Blessures, À Terre' }] }, { titre: 'Adversaires debout', survivants: [] }] } });
     const bilan = document.querySelector('.bilan')!;
     expect([bilan.querySelector('.issue')!.textContent, [...bilan.querySelectorAll('.rub, .rubrique')].map((x) => x.textContent), [...bilan.querySelectorAll('.ligne-de-liste')].map((l) => [...l.querySelectorAll('.n > *')].map((x) => x.textContent))])
       .toEqual(['Le camp allié l’emporte', ['Dernier combat', 'Alliés debout (1)', 'Adversaires debout (0)'], [['Greta <Holz>', '9/12 Blessures, À Terre']]]);
   });
 
-  it('ses journaux se lisent et s’exportent dès qu’un combat en garde un', () => {
+  it('le récit des combats se lit dès qu’un combat en garde un', () => {
     const offerts = (journaux: number) => {
       monter({ liste: LISTE, ouverte: { ...OUVERTE, journaux } });
       const ligne = document.querySelector<HTMLElement>('[data-a="lireLesCombats"]')?.closest('.ligne-de-liste');
       return ligne && [ligne.querySelector('.n > span')!.textContent, ...gestes(ligne)];
     };
     expect([offerts(0), offerts(1), offerts(20)]).toEqual([
-      undefined, ['Journal du combat', 'lireLesCombats', 'exporterLesJournaux'], ['Journaux des 20 combats', 'lireLesCombats', 'exporterLesJournaux'],
+      undefined, ['Le récit du combat', 'lireLesCombats'], ['Le récit des 20 combats', 'lireLesCombats'],
     ]);
   });
 });

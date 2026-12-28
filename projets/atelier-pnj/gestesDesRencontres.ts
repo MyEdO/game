@@ -7,7 +7,7 @@ import { enListe } from '../../src/lib/enListe';
 import { numerote } from '../../src/lib/numerote';
 import { parseRefKey, refKey } from '../../src/noyau';
 import {
-  libelleDe, mesurerLaRencontre, ouvrirLaRencontre, survivantsDeLaRencontre, texteDeLEtat,
+  editionDeLaRencontre, libelleDe, mesurerLaRencontre, ouvrirLaRencontre, pionsDuPlacement, survivantsDeLaRencontre, texteDeLEtat,
   type Equipe, type IssueDuCombat, type MesureDeLaRencontre, type SceneEntity,
 } from './atelier';
 import { compteRendu, enTexte, type CombatGarde } from './compteRendu';
@@ -25,7 +25,7 @@ const EXEMPLAIRES_MAX = 30;
 /** La source de « Mes personnages » dans la clé d'un ajout (`refKey`), à côté de celles d'`arbreDesPnj`. */
 const MIEN = 'mien';
 /** Les camps d'une rencontre et leur titre. */
-const CAMPS = [['ennemi', 'Adversaires'], ['allie', 'Alliés']] as const satisfies readonly (readonly [Equipe, string])[];
+const CAMPS = [['allie', 'Alliés'], ['ennemi', 'Adversaires']] as const satisfies readonly (readonly [Equipe, string])[];
 
 const nombreLu = (n: number): string => Math.round(n).toLocaleString('fr-FR');
 
@@ -33,8 +33,8 @@ const nombreLu = (n: number): string => Math.round(n).toLocaleString('fr-FR');
  *  MyEdO/game#6549 */
 export function refusDeLancer(r: RencontreGardee): string | undefined {
   const membres = membresDe(r);
-  const vides = CAMPS.filter(([camp]) => !membres.some((m) => campDe(m) === camp)).map(([, titre]) => titre.toLowerCase());
-  return vides.length ? `Ajoutez au moins un personnage ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;
+  const vides = CAMPS.map(([camp]) => camp).filter((camp) => !membres.some((m) => campDe(m) === camp));
+  return vides.length === 2 ? 'Ajoutez un allié et un adversaire pour jouer.' : vides.length ? `Ajoutez un ${vides[0] === 'allie' ? 'allié' : 'adversaire'} pour jouer.` : undefined;
 }
 
 /** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
@@ -57,7 +57,8 @@ interface Document {
   rencontres: RencontreGardee[];
   /** Ce que dit le dernier combat de chaque rencontre, par son nom. */
   bilans: Map<string, BilanDeLaRencontre>;
-  ennemisALaMain: boolean;
+  /** Les camps que dirige le joueur ; l'ordinateur dirige les autres. */
+  aLaMain: Record<Equipe, boolean>;
   message: string;
 }
 interface Portes {
@@ -179,7 +180,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
   }
 
   /** Joue le geste `a` de la page Rencontres, ou de ses dialogues. */
-  function saisir(a: string, { valeur, id, k, sorte, cochee }: SaisieDAtelier): void {
+  function saisir(a: string, { valeur, id, k, sorte }: SaisieDAtelier): void {
     e.message = '';
     switch (a) {
       case 'nouvelleRencontre': {
@@ -230,7 +231,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
       case 'arreterLaMesure': if (mesure) mesure.enCours = false; return;
       case 'lireLesCombats': dialogue = { sorte: 'journaux', rang: 0 }; return;
       case 'combatALire': dialogue = { sorte: 'journaux', rang: Number(valeur) }; return;
-      case 'adversairesALaMain': e.ennemisALaMain = cochee; return;
+      case 'quiDirige': e.aLaMain = { ...e.aLaMain, [sorte as Equipe]: k === 'joueur' }; return;
       case 'changerDeTerrain': dialogue = { sorte: 'terrain' }; return;
       case 'terrainVide': return poserSurLeTerrain();
       case 'supprimerLaRencontre': dialogue = { sorte: 'supprimer' }; return;
@@ -282,7 +283,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
     jouer() {
       const r = courante();
       effacer(r.nom);
-      const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.ennemisALaMain);
+      const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.aLaMain);
       const clore = (combat: CombatGarde): void => {
         joue = combat;
         const { rencontre, mes } = auxBarresDuCombat(r, e.mes, combat.combattants);
@@ -323,15 +324,16 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
       const r = courante();
       const lue = lireLaRencontre(r);
       const tirage = tirages.get(ouverte);
+      const figures = new Map(pionsDuPlacement(editionDeLaRencontre(r.nom, r.scene), r.combat).map((p) => [p.id, p]));
       /** Ce qu'est un personnage sans espèce ni carrière. */
       const source = (id: string) => (r.scene.entities.find((x) => x.id === id)!.creature ? 'Bestiaire' : 'Saisi à la main');
       return {
         liste,
         ouverte: {
-          nom: ouverte, terrain: terrainDe(r), refus: refusDeLancer(r), bilan: e.bilans.get(ouverte), adversairesALaMain: e.ennemisALaMain,
+          nom: ouverte, terrain: terrainDe(r), refus: refusDeLancer(r), bilan: e.bilans.get(ouverte), essais: COMBATS_MESURES,
           camps: CAMPS.map(([camp, titre]) => ({
-            camp, titre, valeur: nombreLu(lue[camp].valeur),
-            lignes: lue[camp].lignes.map(({ ids: [id], nom, sousTitre, nombre }) => ({ id, nom, sousTitre: sousTitre || source(id), nombre })),
+            camp, titre, valeur: nombreLu(lue[camp].valeur), main: e.aLaMain[camp] ? 'joueur' as const : 'ordinateur' as const,
+            lignes: lue[camp].lignes.map(({ ids: [id], nom, sousTitre, nombre }) => ({ id, nom, sousTitre: sousTitre || source(id), nombre, figure: figures.get(id) })),
           })),
           offre: { groupes: [
             ...(e.mes.length ? [{ nom: 'Mes personnages', entrees: e.mes.map((p) => ({ ...mien(p), cle: refKey(MIEN, p.entite.id) })) }] : []),
@@ -339,7 +341,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
           ] },
           tirage: tirage && intactsDuTirage(r, tirage.memoire).length ? tirage.dit : undefined,
           mesure: mesure && {
-            enCours: mesure.enCours, joues: mesure.lue?.combats ?? 0, combats: COMBATS_MESURES, lecture: mesure.lue && lireLaMesure(mesure.lue),
+            enCours: mesure.enCours, joues: mesure.lue?.combats ?? 0, lecture: mesure.lue && lireLaMesure(mesure.lue),
             bande: mesure.essai?.essai,
           },
           journaux: combats().length,
