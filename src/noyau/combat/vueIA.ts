@@ -50,7 +50,7 @@ import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { isOutOfAction } from '../../engine/conditions';
 import { attaqueDeCle, selfManeuversOf } from '../../engine/creatureAttacks';
-import type { PoseDeZone } from '../monde/zones';
+import { portesOuvertesA, type PoseDeZone } from '../monde/zones';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { effectiveWeapon } from '../../engine/weaponDamage';
 import { lancerDe, isSpellActive } from '../../engine/dispel';
@@ -352,12 +352,12 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       };
     };
     const landProb = chancesContre(enemy);
-    // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`) est routé 'self' AVANT toute logique de zone — la machinerie
+    // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`), hors de celui qui vise un navire, est routé 'self' AVANT toute logique de zone — la machinerie
     // `castArea` = zone de DÉGÂTS (centre sur un paquet d'ennemis) ne convient pas (un summon sans ennemi dans
     // la zone ne se résout pas, tour gâché). En 'self', le chemin `cast` normal déclenche le summon (`applyCast`)
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La zone d'un tel sort (Réanimation)
     // se centre alors sur le lanceur, d'où ses invoqués sortent (`applySummon`).
-    const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
+    const hasAllySummon = data.target?.kind !== 'navire' && spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
     const focalisee = !ready && supportUid === undefined && !refusDeFocalisation(enemy, data, get().catalogue) ? focalisationTestee(enemy, data, get().catalogue) : undefined;
     const naturel = focalisee ? jetNaturelDeFocalisation(get(), enemy, data, get().catalogue, false) : undefined;
     const rounds = focalisee && naturel
@@ -397,6 +397,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
+    portes: portesOuvertesA(battle.zones ?? [], enemy),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui
     // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27).

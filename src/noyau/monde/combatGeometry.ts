@@ -168,7 +168,7 @@ export const barrieresContre = (scene: Scene, battle: ZonesPosees, mover: Combat
  * ne déplace personne → il ne peut finir sur AUCUNE autre créature (les ≥ via `occupied`, les < via ici).
  * Au déplacement libre, ce sont les `MoveEnv.corpsTraverses` (`moveEnv`).
  */
-export function cannotStopOn(scene: Scene | null, battle: BattleState, mover: Combatant, cat: Catalogue): Set<string> {
+export function cannotStopOn(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, mover: Combatant, cat: Catalogue): Set<string> {
   // Taille ≥ → déjà dans `occupied` (transit-bloqué).
   return scene?.deplacement === 'libre' ? new Set() : casesTenues(battle.combatants, mover.altitude, traverseSansArret(mover, cat));
 }
@@ -253,7 +253,7 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  * Au déplacement libre s'y ajoutent les corps des autres (`corpsEnPlace`), son couple excepté, son rayon, et les
  * barrières, dont le disque arrête son centre.
  */
-export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combatant, cat: Catalogue): MoveEnv {
+export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combatant, cat: Catalogue): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
   const swim = [...requiredTerrains(mover, cat, () => 0), ...(scene ? casesOuvertesA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat) : [])];

@@ -16,11 +16,13 @@ import type { Combatant } from '../engine/types';
 import type { Banc } from './banc.testkit';
 import { applyMiscast } from './combat/enchainement';
 import { openAttackCascade } from './combat/attaque';
+import { buildAiInput } from './combat/vueIA';
 import { avanceEtapeCascade, draineEtapes, jouerLaFrappe } from './cascade.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { meteoDuLieu } from './meteoDuLieu';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
+import { decisionNotee } from './monde/ai';
 import { poserLesSorts } from './sortDeTest.testkit';
 
 const RIEN = enSequence();
@@ -106,6 +108,20 @@ describe('Les portes jumelles (TOS 28 l.27-33)', () => {
     incanterEnCombat(banc, PORTES);
     incanterEnCombat(banc, POUSSE, { vise: 'passant' });
     expect(acteur('passant').pos!.x).toBeGreaterThan(14);
+  });
+
+  it('l’IA marche vers la porte qui raccourcit sa route, et droit sur son adversaire sans elle', () => {
+    const but = (ouvertes: boolean) => {
+      const { banc, acteur } = ouvrir({ pos: { x: 16, y: 6 } }, [temoin('passant', 18, 9, { movement: 4, weapons: [{ uid: 'epee', label: 'Épée', type: 'melee', damage: { flat: 6, plusBF: false }, qualities: [] }] })]);
+      incanterEnCombat(banc, PORTES);
+      if (!ouvertes) banc.setState((s) => ({ battle: { ...s.battle!, zones: [] } }));
+      ouvrirLeTourSuivant(banc, 'lanceur', 'passant');
+      const { action } = decisionNotee(buildAiInput(acteur('passant'), banc.getState));
+      const { zones = [] } = banc.getState().battle!;
+      const vers = 'to' in action ? action.to : undefined;
+      return { marche: !!vers, franchie: zones.some((z) => !!vers && z.tiles.some((t) => t.x === vers.x && t.y === vers.y)) };
+    };
+    expect([but(true), but(false)]).toEqual([{ marche: true, franchie: true }, { marche: true, franchie: false }]);
   });
 });
 

@@ -4,20 +4,21 @@
  */
 import { PASSE } from './laissezPasser.testkit';
 import { describe, expect, it } from 'vitest';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { syncDerivedConditions } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { regleDElanJoue } from '../engine/elan';
 import { sensibleAuCharme } from '../engine/influence';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
 import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import { opIsDamage, sortDansSaZone, spellAffinity } from '../engine/polariteDesOps';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { vehicleCombatant } from '../engine/vehicle';
 import type { SpellData } from '../data';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
@@ -35,9 +36,10 @@ type Coeur = keyof typeof CATALOGUES;
 
 const PROFIL = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 60 } as const;
 
-/** Un auteur et son adversaire, armés d'`auteurArme` et d'`armes`, sur une scène de jour ou de nuit. */
-function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste-de-cuir'], auteurArme = ['epee', 'veste-de-cuir'], nuit = false, sorts = [] }: { sorts?: SpellData[];  over?: SurchargeDeCombattant; auteurEst?: SurchargeDeCombattant; armes?: string[]; auteurArme?: string[]; nuit?: boolean } = {}) {
-  const cat = sorts.length ? catalogueAvec({ 'spells.json': sorts }, CATALOGUES[coeur].composition) : CATALOGUES[coeur];
+/** Un auteur et son adversaire, armés d'`auteurArme` et d'`armes`, sur une scène de jour ou de nuit ; `sorts` : ceux que le
+ *  catalogue compte en plus. */
+function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste-de-cuir'], auteurArme = ['epee', 'veste-de-cuir'], nuit = false, sorts = [] }: { sorts?: readonly SpellData[]; over?: SurchargeDeCombattant; auteurEst?: SurchargeDeCombattant; armes?: string[]; auteurArme?: string[]; nuit?: boolean } = {}) {
+  const cat = sorts.length ? catalogueAvec({ 'spells.json': [...sorts] }, CATALOGUES[coeur].composition) : CATALOGUES[coeur];
   const pion = (id: string, kind: 'heros' | 'ennemi', x: number, porte: string[], reste: SurchargeDeCombattant = {}): Combatant => {
     const c = combattantDeTest({ id, label: id, kind, characteristics: PROFIL, wounds: blessuresDeBase(14, 9), pos: { x, y: 5 }, ...reste });
     c.items = porte.map((a) => ({ ...garanti(itemFromTrappingById(a, idsDeTest, undefined, undefined, cat), a, 'objet'), uid: `${a}-${id}`, equipped: true }));
@@ -610,6 +612,204 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(dissiper(sort, [PERTE], autrePerte), 'un Tour qu’un autre effet prend encore').toBeCloseTo(0);
     // La Haine qu'il éveille affermit ses coups.
     expect(dissiper(sort, [GENE, envers('haine')])).toBeLessThan(dissiper(sort, [GENE]));
+  });
+
+  /** La cogue d'un camp, ses pièces et ce qu'elle porte. */
+  const cogue = (cat: Catalogue, kind: 'heros' | 'ennemi', reste: Partial<Combatant> = {}): Combatant =>
+    ({ ...garanti(vehicleCombatant(garanti(entreeDe('vehicles', 'cogue', cat), 'cogue', 'véhicule'), `navire-${kind}`, 'maritime', cat), 'cogue', 'coque'), kind, pos: { x: 5, y: 5 }, ...reste });
+  /** Ce que valent pour l'auteur les `ops` posées sur la coque de son camp, sur celle d'en face, et sur l'adversaire à terre. */
+  const enMer = (ops: GameOp[], reste: Partial<Combatant> = {}): { sienne: number; adverse: number; aTerre: number } => {
+    const { auteur, cat, ctx } = face(coeur);
+    const sur = (kind: 'heros' | 'ennemi'): number => spellActionValue(auteur, sortDe(ops), { kind: 'unit', subject: cogue(cat, kind, reste) }, ctx());
+    return { sienne: sur('ennemi'), adverse: sur('heros'), aTerre: mal(coeur, ops) };
+  };
+  const PRISE_D_EAU = { conditions: [{ id: 'voie-d-eau', value: 2 }] };
+  const DES_PIECES = { postes: [hydratePoste({ engin: { id: 'canon-petit' }, side: 'babord' }, 'piece', CATALOGUES[coeur])] };
+  const ENCALMINEE: Partial<Combatant> = { activeEffects: [{ label: 'calme', bonus: 0, duration: { scale: 'rounds', left: 6 }, passive: [{ op: 'vent', force: { id: 'calme-plat' } }] }] };
+  it.each<[string, GameOp[], 1 | -1, Partial<Combatant>?]>([
+    ['le calme plat', [{ op: 'vent', force: { id: 'calme-plat' } }], -1],
+    ['un vent favorable sur une coque encalminée', [{ op: 'vent', favorable: true }], 1, ENCALMINEE],
+    ['la manœuvre gênée', [{ op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 }], -1],
+    ['la batterie de qui porte des pièces', [{ op: 'skillDRBonus', testType: { id: 'batterie' }, bonus: 1 }], 1, DES_PIECES],
+    ['la voie d’eau', [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 2 }], -1, PRISE_D_EAU],
+    ['la garde contre le naufrage', [{ op: 'conditionWard', etats: ['naufrage'] }], 1],
+  ])('en mer, %s sert ou dessert la coque, et rien à terre', (_nom, ops, signe, reste) => {
+    const { sienne, adverse, aTerre } = enMer(ops, reste);
+    expect([Math.sign(sienne), Math.sign(adverse)]).toEqual([signe, -signe]);
+    expect(aTerre).toBeCloseTo(0);
+  });
+
+  it('en mer, un point de Mouvement de moins ralentit la coque, et rien celle qui n’avance déjà plus', () => {
+    const ralentir: GameOp[] = [{ op: 'moveMod', mod: -1 }];
+    expect(enMer(ralentir).adverse).toBeGreaterThan(0);
+    expect(enMer(ralentir, ENCALMINEE).adverse).toBeCloseTo(0);
+  });
+
+  it('en mer, une coque sans pièces ne gagne rien à mieux tirer, et une voie d’eau plus large coule plus tôt', () => {
+    expect(enMer([{ op: 'skillDRBonus', testType: { id: 'batterie' }, bonus: 1 }]).sienne).toBeCloseTo(0);
+    const eau = (value: number): number => enMer([{ op: 'condition', id: { id: 'voie-d-eau' }, value }]).adverse;
+    expect(eau(4)).toBeGreaterThan(eau(2));
+    expect(enMer([{ op: 'condition', id: { id: 'naufrage' } }]).adverse).toBeGreaterThan(eau(4));
+  });
+
+  /** Une bande `terrain`, de haut en bas de la scène, entre l'auteur en (3, 5) et l'adverse en (8, 5). */
+  const separes = (terrain: string, situation: Parameters<typeof face>[1] = {}) => {
+    const f = face(coeur, situation);
+    f.auteur.pos = { x: 3, y: 5 };
+    f.adverse.pos = { x: 8, y: 5 };
+    const nue = emptyScene('separes', 12, 12);
+    const scene: Scene = { ...nue, layers: nue.layers.map((c) => ({ ...c, tiles: c.tiles.map((t, i) => (i % 12 === 5 ? terrain : t)) })) } as Scene;
+    f.banc.setState({ scene });
+    return { ...f, ctx: () => ({ ...f.ctx(), scene }) };
+  };
+
+  it('fouler un terrain infranchissable vaut là où il barre la route, à qui se bat au contact', () => {
+    const marcher = (terrain: string, situation?: Parameters<typeof face>[1]): number => {
+      const { auteur, ctx } = separes(terrain, situation);
+      return spellActionValue(auteur, sortDe([{ op: 'offTerrainMod', terrain: { id: 'eau' } }]), { kind: 'self' }, ctx());
+    };
+    expect(marcher('eau')).toBeGreaterThan(0);
+    expect(marcher('herbe')).toBe(0);
+    expect(marcher('vide')).toBe(0);
+    expect(marcher('eau', { auteurArme: ['arc'] })).toBe(0);
+  });
+
+  it('un sol posé sur ce qui barre la route vaut la route qu’il ouvre, là où il tombe', () => {
+    const pont = (terrain: string, x: number): number => {
+      const { auteur, ctx } = separes(terrain);
+      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', sol: { terrain: { id: 'planches' } } }] } };
+      return spellActionValue(auteur, { ...sortDe([]), effects } as unknown as SpellData, { kind: 'area', covered: [] }, { ...ctx(), pose: [{ x, y: 5 }] });
+    };
+    expect(pont('eau', 5)).toBeGreaterThan(0);
+    expect(pont('eau', 9)).toBe(0);
+    expect(pont('herbe', 5)).toBe(0);
+  });
+
+  it('prêter sa vue vaut à qui ne voit pas l’adversaire que le lanceur voit', () => {
+    const preter = (mur: boolean, contre: readonly number[] = [6]): number => {
+      const { banc, auteur, adverse, ctx } = face(coeur);
+      auteur.pos = { x: 3, y: 5 };
+      adverse.pos = { x: 10, y: 5 };
+      const allie: Combatant = { ...structuredClone(auteur), id: 'allie', pos: { x: 3, y: 6 } };
+      const nue = emptyScene('masque', 12, 12);
+      poser(banc, [auteur, allie, adverse], auteur.id);
+      banc.setState({ scene: { ...nue, layers: nue.layers.map((c) => ({ ...c, tiles: c.tiles.map((t, i) => (mur && contre.some((y) => i === y * 12 + 4) ? 'mur' : t)) })) } as Scene });
+      return spellActionValue(auteur, sortDe([{ op: 'regardDepuis', corps: 'lanceur' }]), { kind: 'unit', subject: allie }, ctx());
+    };
+    expect(preter(true)).toBeGreaterThan(0);
+    expect(preter(false)).toBe(0);
+    expect(preter(true, [5, 6])).toBe(0);
+  });
+
+  /** Un Sort de contact dont les `ops` jouent sur l'objet de métal qu'il vise. */
+  const surLObjet = (...ops: GameOp[]): SpellData => ({ ...sortDe(ops), cibleObjet: { dans: 'possessions', matiere: 'metal' } }) as SpellData;
+  it('un défaut posé sur l’arme de l’adversaire vaut les coups qu’elle rate mieux, et rien sans arme de métal', () => {
+    const gater = (armes: string[]): number => {
+      const { auteur, adverse, ctx } = face(coeur, { armes });
+      return spellActionValue(auteur, surLObjet({ op: 'poserDesQualites', qualites: [{ id: 'peu-fiable' }] } as GameOp), { kind: 'unit', subject: adverse }, ctx());
+    };
+    expect(gater(['epee'])).toBeGreaterThan(0);
+    expect(gater(['veste-de-cuir'])).toBe(0);
+  });
+
+  it('réparer l’arme d’un des siens vaut les Dégâts qu’elle retrouve, et rien intacte', () => {
+    const reparer = (degats: number): number => {
+      const { auteur, cat, ctx } = face(coeur);
+      const allie: Combatant = { ...structuredClone(auteur), id: 'allie' };
+      if (degats) allie.items![0].damageTaken = degats;
+      recomputeLoadout(allie, cat);
+      return spellActionValue(auteur, surLObjet({ op: 'reparerUnObjet' }), { kind: 'unit', subject: allie }, ctx());
+    };
+    expect(reparer(2)).toBeGreaterThan(0);
+    expect(reparer(0)).toBe(0);
+  });
+
+  it('une mutation vaut l’attente de sa table, et rien à qui n’en tire pas', () => {
+    const muter = (over: SurchargeDeCombattant, table?: string): number => mal(coeur, [{ op: 'rollMutation', ...(table ? { table: { id: table } } : {}) } as GameOp], { over });
+    const nature = (['physique', 'mentale'] as const).map((id) => muter({}, id));
+    expect(muter({ species: 'humains-reiklander' })).toBeCloseTo((nature[0] + nature[1]) / 2);
+    expect(muter({ species: 'humains-reiklander' })).not.toBe(0);
+    expect(muter({})).toBe(0);
+  });
+
+  it('dissiper compte les Sorts que le jeu lève, ceux qui servent l’adversaire compris', () => {
+    const fixture = (id: string, op: GameOp): SpellData => ({ ...sortDe([op]), id, family: 'arcane', duration: { kind: 'rounds', value: 6 } }) as SpellData;
+    const [faveur, malefice] = [fixture('faveur', { op: 'testMod', amount: 30 }), fixture('malefice', { op: 'testMod', amount: -30 })];
+    const leve = (porte: SpellData, sorts: 'tous' | 'hostiles'): number => {
+      const { banc, auteur, adverse, ctx } = face(coeur, { sorts: [faveur, malefice] });
+      applyCast(banc.getState, banc.setState, PASSE, adverse, [adverse], porte, { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false }, false, undefined, {});
+      return spellActionValue(auteur, sortDe([{ op: 'dissiper', sorts }]), { kind: 'unit', subject: adverse }, ctx());
+    };
+    expect(leve(faveur, 'tous')).toBeGreaterThan(0);
+    expect(leve(faveur, 'hostiles')).toBe(0);
+    expect(leve(malefice, 'tous')).toBeLessThan(0);
+    expect(leve(malefice, 'hostiles')).toBeLessThan(0);
+  });
+
+  it('une créature invoquée vaut par le camp qu’elle sert, à la chance qu’un Test la rallie', () => {
+    const rallier = (dur: boolean): GameOp => ({ op: 'effetsDeclenches', effects: [{ trigger: 'onCastResolved', on: 'invocation', flow: {
+      kind: 'test', test: { characteristic: 'force-mentale', difficulty: dur ? 'tresDifficile' : 'tresFacile' }, reussite: { kind: 'sequence', etapes: [] },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'allegeance', conduite: 'lanceur' }] } },
+    } }] }) as unknown as GameOp;
+    const invoquer = (camp: 'lanceur' | 'adverse' | 'neutre', ...suite: GameOp[]): number => {
+      const { auteur, ctx } = face(coeur);
+      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: 'loup' }, count: 1, camp }, ...suite] } };
+      return spellActionValue(auteur, { ...sortDe([]), effects } as unknown as SpellData, { kind: 'self' }, ctx());
+    };
+    expect(invoquer('lanceur')).toBeGreaterThan(0);
+    expect(invoquer('neutre')).toBeCloseTo(0);
+    expect(invoquer('adverse')).toBeCloseTo(-invoquer('lanceur'));
+    expect(invoquer('adverse', rallier(true))).toBeGreaterThan(invoquer('adverse', rallier(false)));
+    expect(invoquer('adverse', rallier(false))).toBeGreaterThan(invoquer('adverse'));
+  });
+
+  it('l’incantation aux doubles funestes coûte à qui incante', () => {
+    expect(mal(coeur, [{ op: 'castPenalty', doublesImparfaits: 'mineure' }], { over: LANCEUR })).toBeGreaterThan(0);
+    expect(mal(coeur, [{ op: 'castPenalty', doublesImparfaits: 'mineure' }])).toBe(0);
+  });
+
+  it('un DR qui frappe une Caractéristique pèse sur les Tests qu’elle sert, et sur eux seuls', () => {
+    const gener = (characteristic: string): number => mal(coeur, [{ op: 'testMod', amount: -4, unite: 'dr', characteristic } as GameOp]);
+    expect(gener('force-mentale')).toBeGreaterThan(0);
+    expect(gener('dexterite')).toBe(0);
+  });
+
+  it('en mer, une aura posée sur la coque sert ceux qui la montent, et un critique infligé la dessert', () => {
+    const { auteur, cat, ctx } = face(coeur);
+    const aura = sortDe([{ op: 'aura', radius: { metres: 20 }, affects: 'allies', passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }] } as unknown as GameOp]);
+    const sur = (crewIds: string[]): number => spellActionValue(auteur, aura, { kind: 'unit', subject: cogue(cat, 'ennemi', { crewIds }) }, ctx());
+    expect(sur([auteur.id])).toBeGreaterThan(sur([]));
+    const { adverse, sienne } = enMer([{ op: 'shipCritical', location: { id: 'greement' }, count: 1 } as GameOp]);
+    expect([Math.sign(sienne), Math.sign(adverse)]).toEqual([-1, 1]);
+  });
+
+  it('relever un mort des siens vaut ce que vaut son retour, et rien à qui vit', () => {
+    const relever = (dead: boolean): number => {
+      const { auteur, ctx } = face(coeur);
+      const allie = { ...structuredClone(auteur), id: 'allie', ...(dead ? { dead: true, deces: {}, wounds: { ...auteur.wounds, current: 0 } } : {}) } as Combatant;
+      return spellActionValue(auteur, sortDe([{ op: 'ranimer', depuis: { minutes: 60 }, blessures: 5 }]), { kind: 'unit', subject: allie }, ctx());
+    };
+    expect(relever(true)).toBeGreaterThan(0);
+    expect(relever(false)).toBe(0);
+  });
+
+  it('tenir en sommeil le seul Sort d’un lanceur vaut ses incantations, et rien à qui n’en porte aucun', () => {
+    const taire = (over: SurchargeDeCombattant): number => mal(coeur, [{ op: 'suspendreLObjet', auChoix: true }], { over, armes: [] });
+    expect(taire(LANCEUR)).toBeGreaterThan(0);
+    expect(taire({})).toBe(0);
+  });
+
+  it('une porte magique vaut les Rounds d’approche qu’elle épargne à qui se bat au contact', () => {
+    const ouvrir = (x: number, auteurArme?: string[]): number => {
+      const { auteur, adverse, ctx } = face(coeur, { ...(auteurArme ? { auteurArme } : {}), armes: ['arc'] });
+      auteur.pos = { x: 1, y: 5 };
+      adverse.pos = { x: 28, y: 5 };
+      const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', jumelle: true }] } };
+      return spellActionValue(auteur, { ...sortDe([]), effects } as unknown as SpellData, { kind: 'area', covered: [] }, { ...ctx(), scene: emptyScene('porte', 30, 12), pose: [{ x, y: 5 }] });
+    };
+    expect(ouvrir(27)).toBeGreaterThan(ouvrir(6));
+    expect(ouvrir(6)).toBeGreaterThan(0);
+    expect(ouvrir(27, ['arc'])).toBe(0);
   });
 
   it('une décision ne refait pas une mesure, et n’en change aucune', () => {

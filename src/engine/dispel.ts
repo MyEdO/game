@@ -94,6 +94,7 @@ export function dispellableSpellsOn(
   });
 }
 
+
 /** Le Sort ou la Prière `spellId`, qui dure, est-il encore actif (`sortsActifs`) sur `porteurs` ou dans `zones` : celui du
  *  lanceur `casterId`, ou de quiconque ? LDB 46 l.119 ; LDB 40 l.16-19 ; VDM 02 l.118 */
 export function isSpellActive(spellId: string, casterId: string | undefined, porteurs: readonly Combatant[], zones: Parameters<typeof sortsActifs>[1], cat: Catalogue): boolean {

@@ -28,7 +28,7 @@ import { campOf, effectivelyHostile } from '../../engine/relations';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../engine/types';
-import { Scene } from './scene';
+import { isWalkable, type Scene } from './scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../../geometry/grid';
 import { parUnitesDeCode } from '../../lib/ordre.mjs';
 import { bordQuiSepare } from './shipPostes';
@@ -45,6 +45,7 @@ import {
   distancesDeTirVers,
   manhattan,
   placesAPortee,
+  pointDeCase,
   Pt,
   tileKey,
   tileFromKey,
@@ -312,6 +313,8 @@ export interface EnemyTurnInput {
   /** Les sauts de la scène que la réussite du Test couvre pour le corps qui se déplace (`sautsDeLaScene`), que sa route
    *  emprunte ; ABSENT = aucun. LDB 15 l.76 ; CRB 032 l.39 */
   sauts?: readonly SautDeLaScene[];
+  /** Les portes magiques qu'il peut franchir en y marchant (`portesOuvertesA`). TOS 28 l.31 */
+  portes?: readonly SautDeLaScene[];
   /** Le saut vers `arrivee`, de sa case, est-il ouvert au geste du joueur (`sautsOuverts`) ? ABSENT = non. */
   sautOuvert?: (arrivee: Pt) => boolean;
   /** La zone que le geste du joueur accepte, posée sur la bataille (`battle.reachable`, `displayedReach`) : celle d'une
@@ -552,16 +555,16 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
 const centreSur = (c: Combatant): PoseDeZone['centre'] => ({ ...c.pos!, ...(c.altitude ? { altitude: c.altitude } : {}) });
 
 /** Ceux de `pool` que couvre la ZdE `forme` visée en `centre` par un lanceur en `origine` (`occupants`, comme `castCommitZone`). */
-const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, centre: PoseDeZone['centre'], cat: Catalogue): ((pool: readonly Combatant[]) => Combatant[]) => {
+const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, centre: PoseDeZone['centre'], cat: Catalogue, admis?: (c: Combatant) => boolean): ((pool: readonly Combatant[]) => Combatant[]) => {
   const cases = casesDeLaZdE(forme, origine, centre, centre.z, scene);
-  return (pool) => occupants(scene, pool, { centre, cases }, cat, { forme, origine });
+  return (pool) => occupants(scene, pool, { centre, cases }, cat, { forme, origine }, admis);
 };
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
- *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`) : au plus un franchissement, compté du Mouvement qu'il
+ *  (`franchissementsDeLaScene`), un gouffre d'un saut ou une porte magique (`passages`) : au plus un franchissement, compté du Mouvement qu'il
  *  coûte. */
-function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche {
+function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, passages: readonly SautDeLaScene[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche {
   const marche = distancesDeMarcheVers(scene, buts, env, cat);
-  const relais = [...franchissementsDeLaScene(scene, cat, echelle), ...sauts.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))].flatMap((f) => {
+  const relais = [...franchissementsDeLaScene(scene, cat, echelle), ...passages.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))].flatMap((f) => {
     const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
     return apres === undefined ? [] : [{ ...f.de, distance: f.mouvement + apres }];
   });
@@ -1025,7 +1028,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
 
   // La route de marche jusqu'à l'une des `buts` sur `terrain`, `null` si aucune n'y mène.
   const aPied = (terrain: Scene, buts: readonly Pt[], env = envDeMarche): Approche | null => {
-    const route = routeAvecFranchissements(terrain, buts, env, input.sauts ?? [], input.catalogue, input.echelleDeMarche);
+    const route = routeAvecFranchissements(terrain, buts, env, [...input.sauts ?? [], ...input.portes ?? []], input.catalogue, input.echelleDeMarche);
     // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
     // Au déplacement libre, celui que balaie une porte ouverte de `terrain` : elle en sort par toute son atteinte.
     const enSort = (d: number) => (scene.deplacement === 'libre' ? terrain !== scene : d === 1);
@@ -1491,7 +1494,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   // === SORTS : un seul calcul du meilleur lancer, pour toute forme et toute polarité, lues des OPS (`spellActionValue`). Un
   // sort se mesure abouti, une fois par décision et par cible (`MemoDeLaDecision.lancers`) ; sa chance s'y applique, celle de son
   // incantation d'un jet ou celle du NI 0 de sa Focalisation. Un frénétique ne lance rien (LDB 21 l.33).
-  const evaluation = (sp: CastableSpell) => ({ landProb: 1, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee, combatants: combattants });
+  const evaluation = (sp: CastableSpell) => ({ landProb: 1, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee, combatants: combattants, scene });
   /** Ce que vaut `sp` abouti (`mesure`), prix de sa lecture déduit, sur ce que nomme `cle`. */
   const abouti = (sp: CastableSpell, cle: string, mesure: () => LancerAbouti): LancerAbouti => {
     const k = `${sp.id}|${sp.supportUid ?? ''}|${cle}`;
@@ -1521,31 +1524,42 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   /** Ceux qu'il combat au corps à corps sans les apercevoir. */
   const caches = combattants.filter((c) => enemy.engagedWith?.includes(c.id) && effectivelyHostile(enemy, c) && !isOutOfAction(c, cat) && !apercoit(enemy, c, cat, 'adversaire'));
 
-  /** Les placements de zone utiles de `sp` : centrée sur son ancre, sinon sur chacun de ceux qu'elle sert ou combat. Une zone
+  /** Les cases du segment qui mène à `h` et qu'on ne foule pas : là où un sol posé ouvre une route. */
+  const infranchissablesVers = (h: Combatant): Pt[] => {
+    const n = Math.ceil(distanceEntre(echelleDe(scene), pos, h.pos!));
+    return Array.from({ length: Math.max(0, n - 1) }, (_, i) => pointDeCase(Math.round(pos.x + (h.pos!.x - pos.x) * (i + 1) / n), Math.round(pos.y + (h.pos!.y - pos.y) * (i + 1) / n), pos.z))
+      .filter((p) => !isWalkable(scene, p.x, p.y, p.z, undefined, cat));
+  };
+
+  /** Les placements de zone utiles de `sp` : centrée sur son ancre, sinon sur chacun de ceux qu'elle sert ou combat, et, pour un
+   *  sol à fouler, sur ce qui barre la route de ceux-ci. Une zone
    *  touche les deux camps (`valeurNetteDeZone`). LDB 47 l.28 */
   const zonesDe = (sp: CastableSpell, forme: FormeDeZdE, sort: { spell: string }): Placement[] => {
     const offensive = spellIsOffensive(sp.data, cat);
     const admis = (c: Combatant): boolean => sp.vise?.(c) !== false;
     const siens = [...auCamp, ...tombes.filter((c) => c.dead && viseLesMorts(sp.data))];
+    const zonesPosees = spellOps(sp.data.effects, 'caster').filter((o) => o.op === 'zone');
+    const ouvreUnSol = zonesPosees.some((o) => !!entreeDe('terrains', o.sol?.terrain?.id, cat)?.walkable), ouvreUnePorte = zonesPosees.some((o) => o.jumelle);
+    const ouvreUneRoute = ouvreUnSol || ouvreUnePorte;
     const auLanceur = sp.pose || ancreDeLaZdE(sp.data) === 'caster';
     const centres: PoseDeZone['centre'][] = auLanceur ? (admis(enemy) ? [sp.pose ?? pos] : [])
-      : (sp.pourLesDeuxCamps ? [...siens, ...shootableHeroes] : offensive ? shootableHeroes : siens).filter(admis).map(centreSur).filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
+      : [...(sp.pourLesDeuxCamps || ouvreUnePorte ? [...siens, ...shootableHeroes] : offensive ? shootableHeroes : siens).filter(admis).map(centreSur), ...(ouvreUnSol ? shootableHeroes.flatMap(infranchissablesVers) : [])].filter((p) => (sp.range == null || distanceEntre(echelleDe(scene), pos, p) <= sp.range) && losAt(p));
     const placement = (centre: PoseDeZone['centre'], adverses: Combatant[], chance: Placement['chance'], valeur: number, seul: (c: Combatant) => number): Placement => ({
       action: { kind: 'incantationDeZone', ...sort, center: centre }, targetId: '', coord: centre, abouti: valeur, chance,
       ...(offensive && adverses.length ? { utilite: (v: number) => utiliteSurTous(adverses, v, seul, v / valeur) } : surLesSiens),
     });
     // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
-    if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
+    if (forme.kind === 'disque' && auLanceur && toucheApresSaPose(sp.data.effects)) {
       const chance: Placement['chance'] = (fiabilite) => fiabilite(null);
       if (!aboutit(sp, chance)) return [];
       const presents = [...auCamp, ...shootableHeroes].filter((c) => c.pos);
       const { valeur, cases = [] } = abouti(sp, 'pose', () => meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt({ ...c.pos!, altitude: c.altitude }), scene, evaluation(sp), cat));
       return centres.map((centre) => placement(centre, shootableHeroes.filter((c) => casesCouvrent(cases, c, scene, cat)), chance, valeur, () => 0));
     }
-    const nette = (adverses: Combatant[], proches: Combatant[]): number =>
-      abouti(sp, `zone|${[...adverses, ...proches].map((c) => c.id).join()}`, () => ({ valeur: valeurNetteDeZone(enemy, sp.data, adverses, proches, evaluation(sp)) })).valeur;
+    const nette = (centre: Pt, adverses: Combatant[], proches: Combatant[]): number =>
+      abouti(sp, `zone|${[...adverses, ...proches].map((c) => c.id).join()}${ouvreUneRoute ? `|${cleCase(centre)}` : ''}`, () => ({ valeur: valeurNetteDeZone(enemy, sp.data, adverses, proches, { ...evaluation(sp), ...(ouvreUneRoute ? { pose: casesDeLaZdE(forme, pos, centre, centre.z, scene) } : {}) }) })).valeur;
     const poses = centres.flatMap((centre) => {
-      const couverts = couvertureDeLaZdE(scene, forme, pos, centre, cat);
+      const couverts = couvertureDeLaZdE(scene, forme, pos, centre, cat, viseLesMorts(sp.data) ? (c) => c.dead || !isOutOfAction(c, cat) : undefined);
       const touches = (qui: readonly Combatant[]): Combatant[] => couverts(qui).filter((c) => sp.touche?.(c, centre) !== false);
       if (offensive && !touches(heroes).every(permise)) return [];
       const adverses = touches([...shootableHeroes, ...caches]), proches = touches(siens);
@@ -1553,12 +1567,12 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
       const tous = [...adverses, ...proches];
       return aboutit(sp, chance) ? [{ centre, adverses, proches, chance, ...(sp.pourLesDeuxCamps ? { voulus: tous, subis: tous } : offensive ? { voulus: adverses, subis: proches } : { voulus: proches, subis: adverses }) }] : [];
     });
-    // Une pose qui n'en atteint pas plus de voulus, ni moins de subis, ni plus sûrement qu'une autre ne se mesure pas.
+    // Hors d'un sol qu'elle ouvre là où elle tombe, une pose qui n'en atteint pas plus de voulus, ni moins de subis, ni plus sûrement qu'une autre ne se mesure pas.
     const parmi = (a: readonly Combatant[], b: readonly Combatant[]): boolean => a.every((c) => b.includes(c));
     const vautAuMoins = (a: typeof poses[number], b: typeof poses[number]): boolean => parmi(b.voulus, a.voulus) && parmi(a.subis, b.subis)
       && a.chance(sp.landProb) >= b.chance(sp.landProb) && (!focalisable(sp) || a.chance(sp.focusState.landProbNI0) >= b.chance(sp.focusState.landProbNI0));
-    return poses.filter((p, i) => !poses.some((q, j) => vautAuMoins(q, p) && (j < i || !vautAuMoins(p, q))))
-      .map(({ centre, adverses, proches, chance }) => placement(centre, adverses, chance, nette(adverses, proches), (c) => blessuresDuSort(sp, c)));
+    return poses.filter((p, i) => ouvreUneRoute || !poses.some((q, j) => vautAuMoins(q, p) && (j < i || !vautAuMoins(p, q))))
+      .map(({ centre, adverses, proches, chance }) => placement(centre, adverses, chance, nette(centre, adverses, proches), (c) => blessuresDuSort(sp, c)));
   };
 
   /** Les placements de `sp`, sur lui-même, sur une cible ou en zone, où il vaut quelque chose s'il aboutit. */

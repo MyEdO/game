@@ -830,6 +830,12 @@ export function portesJumelles(zone: BattleZone, centre: Pt, lanceur: Pt, idNeuf
   return [porte(zone, loin, centre, proche), porte({ ...zone, tiles: tuiles }, proche, pres, loin)];
 }
 
+/** Ce que les portes de `zones` ouvrent à la marche de `c` : de chaque case d'une porte où il ne se tient pas déjà, la sortie de sa jumelle. TOS 28 l.31 */
+export const portesOuvertesA = (zones: readonly BattleZone[], c: Pick<Combatant, 'id'>): { de: Pt; arrivee: Pt; cases: number }[] => zones.flatMap((z) => {
+  const sortie = z.porte && !z.porte.dedans.includes(c.id) ? zones.find((x) => x.id === z.porte!.sortie)?.porte : undefined;
+  return sortie ? z.tiles.map(({ x, y, z: etage }) => ({ de: { x, y, z: etage }, arrivee: sortie.centre, cases: 0 })) : [];
+});
+
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */
 export function resolveZoneMeters(
   base: FormuleSansTirage,
