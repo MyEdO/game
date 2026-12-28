@@ -19,7 +19,7 @@ import { hasCondition } from '../engine/conditions';
 import { avecLaPosition } from './compagnies';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { draineEtapes } from './cascade.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;

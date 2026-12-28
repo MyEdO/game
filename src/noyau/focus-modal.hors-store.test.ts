@@ -14,7 +14,7 @@ import { focalisationAboutie } from '../engine/magic';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 
 /** Sort d'Arcane de la fixture, à NI 7. */
 const SORT = 'sort-a-focaliser-de-la-fixture';

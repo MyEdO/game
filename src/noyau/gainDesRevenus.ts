@@ -54,7 +54,7 @@ function crediterLeGain(get: Get, set: Set, h: Combatant, { gain, credit }: Gain
   }
   if (!brass) return [];
   creditBourse(get, set, h.id, fromBrass(brass));
-  return [entreeDeFait(h, fait)];
+  return [entreeDeFait(h, fait, { entite: { kind: 'activite', id: 'revenus' } })];
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

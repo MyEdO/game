@@ -174,7 +174,7 @@ describe('Incantation opposée en COOP — la cible d’un autre siège tient sa
         result: { cast: true, roll: 30, target: 70, sl: drFixe(6), base: castingBaseValue(H, incantationArcane()), isCritical: false, isFumble: false },
       },
     });
-    const { openCastCascade, openCastOpposition } = await import('./combatFlow');
+    const { openCastCascade, openCastOpposition } = await import('./combat/incantation');
     openCastCascade(banc.getState, banc.setState, H); // fenêtre = étape `jet:'incantation'` du lanceur
     const ouvert = openCastOpposition(banc.getState, banc.setState, banc.getState().pendingCast!, [T]);
     expect(ouvert).toBe(true);

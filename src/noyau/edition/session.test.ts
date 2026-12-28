@@ -112,7 +112,7 @@ import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession } from '../../hote/editeur';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
-import { prixSchema } from '../../data/schemas/grammaire/mecanique';
+import { prixSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { sourceDeLaGraine } from '../rollSeam';
 

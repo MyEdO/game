@@ -11,7 +11,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
 import { avecLaPosition } from './compagnies';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { offresDesGestesOfferts } from './combatSlice';

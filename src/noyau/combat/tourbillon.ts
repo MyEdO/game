@@ -26,7 +26,7 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import { battleRng } from '../battleRng';
-import { porteeDuSort } from '../combatFlow';
+import { porteeDuSort } from './incantation';
 import { journaliser } from '../combatLog';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { damageHull } from '../monde/shipDamage';

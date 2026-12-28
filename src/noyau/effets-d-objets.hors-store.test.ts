@@ -25,6 +25,7 @@ import { fermeturesDuFlux } from './verbesOuverts';
 import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 const CINQ = catalogueDuJeu5e();
 const QUATRE = catalogueDuProcessus();
@@ -111,8 +112,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
   const [BRUTE, RAFFINEE] = ['malepierre-brute', 'malepierre-raffinee'];
   const semaine = minutesParSemaine(CINQ);
   const tests = (banc: Banc) => {
-    const { pendingCorruption, corruptionQueue } = banc.getState();
-    return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => [p.heroId, p.level, p.nature]);
+    return corruptionsDues(banc.getState()).map((p) => [p.heroId, p.level, p.nature]);
   };
   const garder = (ids: string[], over: SurchargeDeCombattant = {}) => banc5e(ids.map((id, i) => objet(id, `m${i}`)), over);
 
@@ -155,7 +155,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
     const gardes = deux();
     passer(gardes, semaine - TROIS);
     expect(tests(gardes)).toEqual([['a', 'majeure', 'physique']]);
-    gardes.setState({ pendingCorruption: null, corruptionQueue: [] });
+    gardes.setState({ pendingCascade: null, suspendedCascades: [] });
     passer(gardes, TROIS);
     expect(tests(gardes), 'le second n’a pas le sien').toEqual([]);
     const vendu = deux();
@@ -180,7 +180,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
     const jouees = [1, 2].map(() => {
       passer(banc, semaine);
       const n = tests(banc).length;
-      banc.setState({ pendingCorruption: null, corruptionQueue: [] });
+      banc.setState({ pendingCascade: null, suspendedCascades: [] });
       return n;
     });
     banc.setState({ party: banc.getState().party.map((h) => ({ ...h, items: [] })) });

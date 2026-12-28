@@ -31,6 +31,7 @@ import { t } from '../i18n';
 import { chancesDeLaLigne, jetsEnVue } from './jetsEnVue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Jeu } from './index';
+import { corruptionDue } from './corruptionDue.testkit';
 
 /** Les puces de la Chance que l'écran de jet de la fenêtre de `etat` montre, chacune par la valeur qu'elle affiche. */
 const pucesDeLaChance = (etat: Jeu): unknown[] =>
@@ -111,9 +112,9 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
     const puces = (achete: boolean): unknown[] => {
       const { banc: b } = banc('5e');
       applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'H' }]);
-      expect(b.getState().pendingCorruption?.heroId, 'prémisse : l’Exposition de H').toBe('H');
-      if (achete) b.getState().jetGagnerUnAvantage('corruption');
-      b.getState().jetLancer('corruption');
+      expect(corruptionDue(b.getState())?.heroId, 'prémisse : l’Exposition de H').toBe('H');
+      if (achete) b.getState().jetGagnerUnAvantage('cascadeEnBande', corruptionDue(b.getState())!.heroId);
+      b.getState().jetLancer('cascadeEnBande', corruptionDue(b.getState())!.heroId);
       return pucesDeLaChance(b.getState());
     };
     expect(puces(false), 'témoin : sans achat').toEqual([]);

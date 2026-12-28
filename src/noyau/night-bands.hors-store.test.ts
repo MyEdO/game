@@ -27,7 +27,7 @@ import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { pushStep } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { applyEffects } from './combatEffects';
 import { poserLEtat } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';

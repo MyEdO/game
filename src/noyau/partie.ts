@@ -9,7 +9,7 @@
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import type { Prix } from '../data/schemas/grammaire/mecanique';
+import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { payerLePrix, prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
@@ -20,7 +20,6 @@ import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from './marquesD
 import { garanti } from '../lib/garanti';
 import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
-import { sourceDuLot } from '../engine/faits';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Suite } from './pendings';
 import type { Get } from './flowTypes';
@@ -43,7 +42,7 @@ import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { acheverLesEffetsSansEtat } from './combat/triggeredTest';
-import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { travailEnCours } from './reprises';
 import { franchirLesEtapesSansSiege } from './cascade';
 import { jouerLesAppelsEnAttente } from './summonFlow';
@@ -451,7 +450,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
-        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), sourceDuLot({ label }));
+        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), { libelle: dataLabel(label, t('eff.titreDeFlux')) });
         const { flags, scheduledEffects } = get();
         const clotures: Suite = [
           ...(commun ? [{ verbe: 'donnerAuxAutresBandes' as const, avant: { flags, scheduledEffects } }] : []),

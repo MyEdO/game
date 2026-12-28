@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { dansLeContour, tileKey, porteesDuTour, etatInitialDuJeu, type Jeu } from '../noyau/index';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
 import { naitreDOffice } from '../noyau/cascade.testkit';
-import { casesDeLaFuite } from '../noyau/combatFlow';
+import { casesDeLaFuite } from '../noyau/combat/deplacement';
 import { computeStateVisible } from '../noyau/visionState';
 import { effetsDeLAppel } from '../noyau/effetsDeLAppel';
 import type { BattleZone, PartDeZone } from '../noyau/monde/zones';

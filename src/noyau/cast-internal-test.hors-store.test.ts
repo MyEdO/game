@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openCastCascade } from './combatFlow'; // effet de bord : installe l'applier `testDeclenche` + le routeur de Test
+import { openCastCascade } from './combat/incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur de Test
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';

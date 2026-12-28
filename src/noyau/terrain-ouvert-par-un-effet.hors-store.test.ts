@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { etatDeTourNeuf } from './combatFlow';
+import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene, type Scene } from './monde/scene';
 import { moveEnv } from './monde/combatGeometry';
 import { reachable } from './monde/path';

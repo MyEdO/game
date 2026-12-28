@@ -4,7 +4,7 @@
  * (`siegesOfferts`) ; ce module n'en nomme aucun verbe.
  */
 import { catalogueDu, siegeDuHeros, siegesDeLaTable, siegesOfferts, type Catalogue, type ObjetDeSiege, type TableDesSieges } from '../noyau/index';
-import { careerLabelFor } from '../data/schemas/catalogue/libelles';
+import { metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { estObjet } from '../lib/objet.mjs';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -69,9 +69,9 @@ function lienDeLInvite(net: TableDesSieges['net']): Ligne {
 export function zonesDuSalon(etat: (TableDesSieges & { catalogue?: Catalogue }) | null, ouverture: OuvertureDuSalon, reseau: boolean): ZonesDuSalon {
   const net = etat?.net ?? null;
   const enSession = net !== null && net.mode !== 'local';
-  /** Les héros du siège `seat`, chacun sa carrière. */
+  /** Les héros du siège `seat`, chacun son métier (`metierDe`). */
   const herosDuSiege = (seat: number) => (etat === null ? [] : etat.party.filter((h) => siegeDuHeros(etat.net, h) === seat)
-    .map((h) => ({ id: h.id, carriere: h.career ? careerLabelFor(h, catalogueDu(etat)) : null })));
+    .map((h) => ({ id: h.id, carriere: metierDe(h, catalogueDu(etat)) })));
   const enCours = ouverture !== null && 'enCours' in ouverture;
   const etatDuSalon: Ligne[] = enSession
     ? [

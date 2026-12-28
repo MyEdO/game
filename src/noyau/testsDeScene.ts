@@ -30,7 +30,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
-import { markActed } from './combatFlow';
+import { markActed } from './combat/tourPilote';
 import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { contexteDuJet, type JetDeTest } from '../engine/tests';

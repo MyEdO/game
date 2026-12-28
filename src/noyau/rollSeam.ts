@@ -102,7 +102,7 @@ import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import { maxBy } from '../engine/pick';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { memeSource } from '../engine/suspension';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { payeurDeLEtape, payeurHumain } from './relanceImposee';
 import { piloteTientLeMonde } from './netOwnership';
@@ -132,7 +132,7 @@ import {
   type EchecSansJet,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import type { DiceSpec } from '../engine/dice';
+import type { DiceSpec, FacesDeNaissance } from '../engine/dice';
 import {
   hashSeed,
   makeRNG,
@@ -253,7 +253,7 @@ export function composeRollLabel(actor: Combatant | undefined, action: string, t
 
 /*
  * FABRIQUES DE FORME du libellé d'étape (#1318 V8a₁) — minteur (c), la famille de `composeRollLabel`.
- * Chacune rend un GABARIT du catalogue (`step.*`, `i18n/messages/fr.ts`) : une étape N+1 d'une forme
+ * Chacune rend un GABARIT du catalogue (`step.*`, `i18n/messages/fr/`) : une étape N+1 d'une forme
  * déjà connue est UN appel, ZÉRO clé neuve. Les parties variables sont elles-mêmes des `PlayerText` —
  * un littéral FR ne s'y glisse pas, et une 2ᵉ langue réordonne le gabarit sans toucher aux call-sites.
  */
@@ -371,9 +371,9 @@ export function surfaceDeLEtape(get: Get, step: CascadeStep): Surface {
  */
 export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surface {
   const s = get();
-  const tenus = steps.flatMap((st) => porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id)));
+  const tenus = steps.flatMap((st) => (deDuMondeDOffice(s, st) ? [] : porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id))));
   // MOMENT PARTAGÉ : une étape qui DÉCLARE `groupOwner` SANS rangées (l'incantation d'un ennemi,
-  // `combatFlow.openCastCascade`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
+  // `combat/incantation.openCastCascade`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
   // tenue par construction, quel que soit son porteur. Une BANDE, elle, répond par ses rangées.
   const partage = steps.some((st) => st.groupOwner && !st.participants);
   return surfaceDesTenus(s, tenus, steps.map((st) => st.kind), partage);
@@ -419,9 +419,25 @@ export function surfaceDuChoix(get: Get<Jeu>, porteurId: string | undefined): bo
  *  LDB 48 l.197 */
 export const surfaceDuJet = (get: Get<Jeu>, porteurId: string | undefined): boolean => surfaceOf(get, porteurId) || !!payeurHumain(get(), porteurId);
 
+/** Le jeu `s` jette-t-il sans fenêtre les dés qui ne sont à aucun personnage (`ReglageDuTour.desDuMondeDOffice`), sans meneur pour les
+ *  jeter ? MyEdO/game#7875 */
+const jetteLesDesDuMonde = (s: Pick<Jeu, 'reglageDuTour' | 'net'>): boolean => !!s.reglageDuTour?.desDuMondeDOffice && s.net.gmSeat == null;
+
+/** Le dé de l'étape `step`, tombé ou non, n'est-il à aucun personnage dans un jeu qui le jette sans fenêtre (`jetteLesDesDuMonde`) ? MyEdO/game#7875 */
+export const deDuMondeDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net'>, step: CascadeStep): boolean =>
+  !step.actorId && !!(step.table ?? step.de ?? (step.target != null)) && jetteLesDesDuMonde(s);
+
+/** La table ou le dé nu de l'étape `step`, tombé ou non, se tire-t-il à l'arrivée de la séquence d'une bataille, son porteur tenu ou non ? Un Test
+ *  reste à qui le passe. MyEdO/game#7875 */
+export const deNuDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net' | 'battle'>, step: CascadeStep): boolean =>
+  !!s.battle && !!(step.table ?? step.de) && jetteLesDesDuMonde(s);
+
+/** Les dés du monde se montrent-ils à qui le tient (`surfaceOf`) ? MyEdO/game#7875 */
+export const surfaceDuMonde = (get: Get<Jeu>): boolean => !jetteLesDesDuMonde(get()) && surfaceOf(get, WORLD_STEP_OWNER);
+
 /** L'étape `step` se surface-t-elle : son jet (`surfaceDuJet`, une relance déjà payée comprise), sinon son porteur (`surfaceOf`). */
 export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: string | undefined): boolean =>
-  surfaceOf(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId));
+  !deDuMondeDOffice(get(), step) && (surfaceOf(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId)));
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
@@ -458,7 +474,7 @@ export interface BandSpec {
   stake?: StakeRef;
   menace?: MenaceId;
   /** CHARGES d'applier — l'entrée de règle affrontée (type, source, cible, Indice) dont chaque rangée
-   *  joue le Test : « Psychologie de combat » (`combatFlow`) et « Psychologie de rencontre »
+   *  joue le Test : « Psychologie de combat » (`combat/`) et « Psychologie de rencontre »
    *  (`encounterPsychFlow`). Recopiées telles quelles — une charge n'est pas une forme : elle ne rend
    *  rien et ne change pas l'interaction de la bande, elle est ce que l'applier LIT pour chaque rangée
    *  résolue. */
@@ -1246,8 +1262,8 @@ export interface ChoiceSpec {
   groupOwner?: never;
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
-   *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`). */
-  options: readonly { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[];
+   *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`) ; `exige` = le Test que la voie coûte. */
+  options: readonly { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
   /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */
@@ -1261,11 +1277,11 @@ export interface ChoiceSpec {
   /** Lignes de conséquence DÉJÀ écrites qui exposent l'enjeu du choix (Piège-lame : ce que chaque voie
    *  coûte). Structurées (`RecapLine[]`), rendues par le renderer partagé. */
   outcome?: RecapLine[];
-  /** CHARGE de l'applier « déviation » (`combatFlow`) : le Critique pré-tiré et le contexte d'attaque
+  /** CHARGE de l'applier « déviation » (`combat/`) : le Critique pré-tiré et le contexte d'attaque
    *  dont la voie choisie décide. Recopiée telle quelle — une charge n'est pas une forme : elle ne
    *  rend rien et ne change pas l'interaction de l'étape, elle est ce que l'applier LIT au commit. */
   deviation?: PendingDeviation;
-  /** CHARGE de l'applier « piège-lame » (`combatFlow`) : le contexte du Test opposé de Force. */
+  /** CHARGE de l'applier « piège-lame » (`combat/`) : le contexte du Test opposé de Force. */
   piegeLame?: PendingBladeTrap;
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
@@ -1276,6 +1292,8 @@ export interface ChoiceSpec {
   annulable?: CascadeStep['annulable'];
   /** L'étape reste due quand on quitte le combat (`CascadeStep.survitAuCombat`). */
   survitAuCombat?: true;
+  /** L'étape se joue quand rien d'autre n'attend dans sa séquence (`CascadeStep.attendLaFin`). */
+  attendLaFin?: true;
 }
 
 /**
@@ -1320,6 +1338,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
     ...(spec.survitAuCombat ? { survitAuCombat: true } : {}),
+    ...(spec.attendLaFin ? { attendLaFin: true } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
@@ -1617,15 +1636,15 @@ export interface TableSpec {
   options?: readonly { key: string; label: PlayerText; detail?: string }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE — l'une des `options`. */
   defaultChoice?: string;
-  /** CHARGE de l'applier « déviation » (`combatFlow`) quand elle est connue AU MINT (aucune table à
+  /** CHARGE de l'applier « déviation » (`combat/`) quand elle est connue AU MINT (aucune table à
    *  tirer : variante Aux Armes, chemins auto-contenus). Avec une table, c'est le PLI post-dé
    *  (table `plis`) qui la pose — le Critique n'existe qu'après le tirage. */
   deviation?: PendingDeviation;
-  /** CHARGE de l'applier « sévérité du Critique » (`combatFlow`) : de quel coup le d100 posé décide.
+  /** CHARGE de l'applier « sévérité du Critique » (`combat/`) : de quel coup le d100 posé décide.
    *  Recopiée telle quelle — une charge n'est pas une forme : elle ne rend rien et ne change pas
    *  l'interaction de l'étape, elle est ce que l'applier LIT quand le dé est posé. */
   critSeverity?: PendingCritSeverity;
-  /** CHARGE de l'applier « Imparfaite/Colère » (`combatFlow`) : sévérité, domaine, relance en cours. */
+  /** CHARGE de l'applier « Imparfaite/Colère » (`combat/`) : sévérité, domaine, relance en cours. */
   incantationImparfaite?: PendingMiscastStep;
   /** CHARGE des appliers de MUTATION (`corruptionFlow`) : le porteur, l'alignement de la source, la
    *  nature déjà tirée et la table en cours — ce que l'applier LIT pour chaîner le tirage suivant. */
@@ -1815,7 +1834,7 @@ interface DisplayBase {
   outcome?: RecapLine[];
   /** Les faits appliqués dont `outcome` est la lecture (#4574). */
   faits?: FaitApplique[];
-  /** CHARGE de l'applier « reprise de fuite » (`combatFlow`) : qui fuit, devant qui, et combien de
+  /** CHARGE de l'applier « reprise de fuite » (`combat/`) : qui fuit, devant qui, et combien de
    *  rangs de Brisé attendent la fin du coup gratuit (LDB 15 l.68). */
   fuite?: NonNullable<CascadeStep['fuite']>;
   meta?: CascadeStepMeta;
@@ -2115,7 +2134,7 @@ export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
  * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) se résout sur place, quel que
- * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. MyEdO/game#7875
+ * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. Un dé qui n'est à aucun personnage n'ouvre pas de fenêtre (`deDuMondeDOffice`). MyEdO/game#7875
  *
  * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
  * sans borne peut se résoudre sur place. Les bornes de repos passent par `openRestNight` → `startCascade`.
@@ -2257,6 +2276,13 @@ export function sourceAuxFaces(faces: ReadonlyMap<string, number>): { des: Sourc
     return tombe ? face : jet.graine;
   });
   return { des, jets: () => [...demandes.values()] };
+}
+
+/** Les faces moyennes des dés que `naitre` demande à la source qu'il reçoit : la fiche d'un PNJ avant ses dés, sans sa chance. MyEdO/game#7875 */
+export function facesMoyennes(naitre: (des: SourceDeDes) => void): FacesDeNaissance {
+  const { des, jets } = sourceAuxFaces(new Map());
+  naitre(des);
+  return Object.fromEntries(jets().map(({ cle, spec: { n, sides } }) => [cle, Math.round((n * (sides + 1)) / 2)]));
 }
 
 /** La source sans dé : lève `DeSansPorte` au premier dé demandé. */

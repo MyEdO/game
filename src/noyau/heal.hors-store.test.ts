@@ -8,7 +8,7 @@ import { creditBourse } from './bourseFlow';
 import { ouvrirLeMedecin } from './medicFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { applyEffects } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { testScene } from '../scenes/test-fixture';

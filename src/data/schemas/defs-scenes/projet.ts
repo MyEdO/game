@@ -36,12 +36,6 @@ import { narratifSchema, type NarratifBlock } from './narratif';
 import { refsNarrativesPendantes, type NarratifAReferences } from './refs-narratives';
 import { PREFIXES_D_ID_DE_HEROS } from '../../../lib/idDeHerosDuRoster';
 
-/** Provenance d'une campagne AUTHORÉE À L'ÉDITEUR : aucun livre ne la publie, et un folio ne se
- *  devine pas. SOURCE UNIQUE — posée par l'éditeur sur un projet qu'il nomme pour la première fois
- *  (`src/ui/editor/Editor.tsx`). */
-export const MAISON_PROJET_AUTHORE =
-  'campagne authorée à l’éditeur de scènes — aucun livre ne la publie, le document ne cite aucun folio à sa racine';
-
 const scenesDuPaquet = listeCle(sceneSchema, 'id', {
   min: { taille: 1, message: 'le projet ne porte aucune scène : il en faut au moins une pour l’ouvrir ou le jouer.' },
 });
@@ -78,7 +72,7 @@ export const projetDoc = document(
       },
     },
     edit: {
-      none: "édité par l'ÉDITEUR DE SCÈNES (`src/ui/editor/Editor.tsx`), jamais par un formulaire d'atelier du Codex — aucune catégorie Codex ne l'expose",
+      none: "édité par la session d'édition (`src/noyau/edition/session.ts`), jamais par un formulaire d'atelier du Codex — aucune catégorie Codex ne l'expose",
     },
   },
   {
@@ -88,7 +82,7 @@ export const projetDoc = document(
         id: { label: 'Identifiant', texte: { regime: 'technique', usage: 'id stable du projet' } },
         label: { label: 'Nom', texte: { regime: 'designation' } },
         labelF: { label: 'Nom féminin', texte: { regime: 'designation' } },
-        desc: { label: 'Description', texte: { regime: 'document', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/ui/editor/Editor.tsx:Avancé' } } },
+        desc: { label: 'Description', texte: { regime: 'document', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/noyau/sceneEditLecture.ts:DOCUMENTS' } } },
         maison: { label: 'Maison', texte: { regime: 'technique', usage: 'diagnostic de provenance documentaire du projet' } },
         icon: { label: 'Icône', texte: { regime: 'technique', usage: 'id de l’icône du projet' } },
       }).superRefine((valeur, ctx) => {

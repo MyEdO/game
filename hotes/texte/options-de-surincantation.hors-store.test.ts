@@ -7,7 +7,7 @@ import type { SpellData } from '../../src/data';
 import { drFixe } from '../../src/engine/tests.testkit';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
-import { openCastCascade } from '../../src/noyau/combatFlow';
+import { openCastCascade } from '../../src/noyau/combat/incantation';
 import { poserLesSorts, sortDeTest } from '../../src/noyau/sortDeTest.testkit';
 import { projeter } from './vue';
 

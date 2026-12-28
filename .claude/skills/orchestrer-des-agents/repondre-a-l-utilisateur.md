@@ -2,7 +2,8 @@
 
 Annexe du skill `orchestrer-des-agents` (`.claude/skills/orchestrer-des-agents/SKILL.md`).
 
-- **Toute décision passe par AskUserQuestion** : plusieurs questions par appel, un item par question,
+- **Toute décision passe par l'outil de la surface** (`AskUserQuestion` dans Claude Code, carte de décision
+  dans un fil de Projet) : un item par question,
   jamais en prose de fin de message ni dans une spec. Un arbitrage de règle passe d'abord par
   `arbitre-raw` (#2601), puis arrive avec verbatim du livre, situation chiffrée de nos données, code
   (`fichier:ligne`) et ce que l'arbitre a établi ; un bloc manque → pas de question. Une réponse libre

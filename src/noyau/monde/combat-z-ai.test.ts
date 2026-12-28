@@ -5,7 +5,7 @@ import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
 import { emptyScene, heightAt, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import { aiApproachPlan } from '../combatFlow';
+import { aiApproachPlan } from '../combat/deplacement';
 import { tileKey, type Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 

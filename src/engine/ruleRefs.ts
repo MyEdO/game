@@ -199,6 +199,9 @@ export const RANGEES_DE_REGLE = {
  *  `engine/skills.ts`). LDB 08 l.57-83 ; CRB 028 l.78-82 */
 export const REGLE_DU_STATUT = 'statut' satisfies keyof typeof RANGEES_DE_REGLE;
 
+/** La règle qui fixe ce qu'on paie à qui l'on engage. LDB 75 l.5-7 */
+export const REGLE_DES_GAGES = 'mercenaires' satisfies IdsParEspace['regles.json'];
+
 /** La table d'accueil de la règle : les Traits des gens d'un établissement envers un visiteur, par écart de Statut. GMB 33 l.23-29 */
 export const TABLE_D_ACCUEIL = 'accueil-selon-le-statut' satisfies IdsParEspace['tables.json'];
 
@@ -252,6 +255,7 @@ export const TESTS_DE_REGLE = {
   'compagnies-franches': ['commander', 'defier'],
   diplomatie: ['negocier'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
+  'eclaireurs-en-campagne': ['approcher', 'observer'],
   'suivre-une-bande': ['pister', 'se-cacher'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],

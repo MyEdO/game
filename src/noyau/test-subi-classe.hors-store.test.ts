@@ -258,7 +258,7 @@ function exigencesDuNoeud(n: Noeud): { skills: Combatant['skills']; activeEffect
  *  `poses` = les porteurs que la porte a dû ajouter au décor (coque), à exclure du diff. */
 type Jouee = { jouee: boolean; poses: readonly string[] };
 
-/** La Durée du Sort porteur dans l'échelle qu'il imprime, comme `dureeDuLancer` la pose (`noyau/combatFlow.ts`) ; un Sort sans
+/** La Durée du Sort porteur dans l'échelle qu'il imprime, comme `dureeDuLancer` la pose (`noyau/combat/lancer.ts`) ; un Sort sans
  *  durée chiffrée n'en pose aucune. */
 function dureeDuSort(n: Noeud): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
   const echelle = (n.entree as { duration?: { kind: string } | null }).duration?.kind;

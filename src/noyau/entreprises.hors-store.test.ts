@@ -50,7 +50,7 @@ import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { validateDataset } from '../data/schemas/validate';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { customTrapping } from '../engine/items';
 import { draineEtapes, type ChoisitCle, type PoseDe, jetSansEffet, tomberLesDes } from './cascade.testkit';
 import type { CascadeStep } from './pendings';

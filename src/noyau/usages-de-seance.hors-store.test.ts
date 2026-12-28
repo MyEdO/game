@@ -42,6 +42,7 @@ import { objetsPrevusEnVue, refusDeLObjetPrevu } from './objetPrevu';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { viseeDuSoinDeclare } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { corruptionDue } from './corruptionDue.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -189,6 +190,11 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
   const AVANT: Partial<Talent> = { passive: [REUSSITE_AVANT], specs: [SPEC, 'poison'].map((id) => ({ id, label: id })) as Talent['specs'], test: { matches: [{ menaceDeLInstance: true, apresLUsage: true, donne: 'avantage' }] } };
   const cat = catAvec({}, '5e', AVANT);
   const immunise = (over: Parameters<typeof combattantDeTest>[0] = {}) => heros({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }], ...over });
+  /** L'Exposition en cours menace de `SPEC`. */
+  const contreLaMenace = (b: Banc) => {
+    const p = b.getState().pendingCascade!;
+    b.setState({ pendingCascade: { ...p, participants: p.participants.map((e) => ({ ...e, participants: e.participants!.map((r) => ({ ...r, menace: SPEC as MenaceId })) })) } });
+  };
   const contre = (b: Banc, menace: string) => ouvrirLeTest(b, 'intermediaire', menace as MenaceId);
 
   it('réussit au DR +0, compte l’usage, puis donne l’Avantage à tout autre Test contre cette menace', () => {
@@ -200,11 +206,11 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
     b.getState().jetValider('test');
     const exposer = () => applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: 'H' }]);
     exposer();
-    b.setState({ pendingCorruption: { ...b.getState().pendingCorruption!, menace: SPEC as never } });
-    b.getState().jetDeciderLIssue('corruption', 'reussite');
-    expect(b.getState().pendingCorruption).toMatchObject({ success: true, sl: 0 });
+    contreLaMenace(b);
+    b.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(b.getState())!.heroId);
+    expect(corruptionDue(b.getState())).toMatchObject({ success: true, sl: 0 });
     expect(usages(b)).toEqual({ [`${TALENT}|${SPEC}`]: 1 });
-    b.getState().jetValider('corruption');
+    b.getState().jetValider('cascade');
     expect(b.getState().party[0].corruption, 'Majeure à +0 DR : CRB 043 l.40').toBe(2);
     contre(b, SPEC);
     imposerLesD100(72);
@@ -221,10 +227,10 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
     const essai = (catalogue: Catalogue) => {
       const b = seul(catalogue, immunise());
       applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'H' }]);
-      b.setState({ pendingCorruption: { ...b.getState().pendingCorruption!, menace: SPEC as never } });
+      contreLaMenace(b);
       imposerLesD100(98);
-      b.getState().jetLancer('corruption');
-      return fermeturesDuFlux(b.getState(), 'corruption').deciderLIssue;
+      b.getState().jetLancer('cascadeEnBande', corruptionDue(b.getState())!.heroId);
+      return fermeturesDuFlux(b.getState(), 'cascadeEnBande', 'H').deciderLIssue;
     };
     expect([essai(cat), essai(catAvec({}, '4e', { specs: AVANT.specs, passive: [{ ...REUSSITE_AVANT, moment: 'toutMoment', dr: { bonusOf: 'endurance' } }] }))]).toEqual(['jetLance', null]);
   });

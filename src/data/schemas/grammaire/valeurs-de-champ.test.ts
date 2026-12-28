@@ -13,7 +13,8 @@ import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { z } from 'zod';
 import { DEFS_DE_DOCUMENT } from '../validate';
-import { capaciteDeCombatSchema, domaineDuChaosSchema, hasWhatSchema, OP_DEFS } from './mecanique';
+import { capaciteDeCombatSchema, domaineDuChaosSchema, hasWhatSchema } from './mecanique/conditions';
+import { OP_DEFS } from './mecanique/opsRecursives';
 import { descendre, noeudsAuChemin } from './descente';
 import { valeursDe } from './meta';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
@@ -552,7 +553,7 @@ const NOMMES = [
   'avant-foret|brume-haute|brume-basse|relief-montagnes|relief-collines|relief-lisiere|relief-route|relief-fleuve|relief-galerie|relief-mer',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
-  // `cout.en` d'un nœud `choix` (`grammaire/mecanique.ts`, #7491) : la réserve débitée. LDB 14 l.219 ; LDB 17
+  // `cout.en` d'un nœud `choix` (`grammaire/mecanique/`, #7491) : la réserve débitée. LDB 14 l.219 ; LDB 17
   'avantage|fortune|determination|fate',
   // `copierCaracteristique.contre`. DSLF 022 l.37
   'cibleDuSort',
@@ -636,7 +637,7 @@ const NOMMES = [
   // `matiereDObjetSchema` (`grammaire/valeurs.ts`) : la matière d'un objet (`trappings.matiere`). LDB 47 l.238
   'metal|leather|chaos|peau|verre|organique',
   // Payloads d'`OP_DEFS` : `loseTurnWhatSchema`, `zoneShapeSchema`
-  // (`grammaire/mecanique.ts`) ;
+  // (`grammaire/mecanique/valeursDOp.ts`) ;
   // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.
   'melee|distance|all',
   // `attaqueAIssueSchema` (#6255) : l'attaque dont `issueDuTest` donne l'issue. VDM 09 l.362
@@ -717,7 +718,7 @@ const NOMMES = [
   'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare|abri|rencontreInversee',
   // `tableTirableSchema` (`grammaire/generateur.ts`, MyEdO/game#7489) : ce que tire une étape de générateur.
   'table|especesAleatoires',
-  // `refDEtatSchema` (`grammaire/mecanique.ts`, #3606 M2a2) : les marqueurs narratifs, réserve de la référence d'État.
+  // `refDEtatSchema` (`grammaire/mecanique/valeursDOp.ts`, #3606 M2a2) : les marqueurs narratifs, réserve de la référence d'État.
   'petrifie',
   // `signalDuPortSchema` (#4357) : le signal d'un port, phare ou clocher (MDG 13 l.333-351).
   'phare|clocher',
@@ -727,9 +728,9 @@ const NOMMES = [
   'engagesAvecPorteur|etrangersAuPorteur|autresRacesQueLePorteur',
   // `mouvement` d'une manœuvre (`defs/maneuvers.ts`, #7491). CRB 115 l.374
   'entier',
-  // `status.carriere` (`grammaire/mecanique.ts`, #5477) : le Statut lu à l'entrée de la carrière. LDB 09 l.99
+  // `status.carriere` (`grammaire/mecanique/`, #5477) : le Statut lu à l'entrée de la carrière. LDB 09 l.99
   'entree',
-  // `marcheDuPort` (`grammaire/mecanique.ts`, #1652 lot 9) : les colonnes de l'Index qu'une escale bascule.
+  // `marcheDuPort` (`grammaire/mecanique/`, #1652 lot 9) : les colonnes de l'Index qu'une escale bascule.
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
@@ -745,7 +746,7 @@ const NOMMES = [
   'sourceALArret|lameAPortee',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
   'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
-  // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
+  // `payeurSchema` (`grammaire/mecanique/valeursDOp.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
   Object.keys(traitCapabilitiesSchema.shape).join('|'),
@@ -764,7 +765,7 @@ const NOMMES = [
   'incantation',
   // `reveler.vers`. LDB 47 l.241-247 ; RM 48 l.315
   'nord|cible|objetPerdu',
-  // `topUpAdvantage.amount` (`grammaire/mecanique.ts`, `ouReserve`) : le gabarit d'instance `INDICE_TEMPLATE`
+  // `topUpAdvantage.amount` (`grammaire/mecanique/`, `ouReserve`) : le gabarit d'instance `INDICE_TEMPLATE`
   // (`engine/flowCore`), réservé à côté de la formule et nommé « valeur de l'indice ».
   '$indice',
   // `grantFreeAttack.frappeurs`, `.contre` et `pourChaque.qui` (#7491) : ceux du bord de l'auteur, le corps que choisit leur

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv, defenseEnv, previewAttack, previewDefense, resolveAttack } from './combatFlow';
+import { attackEnv, defenseEnv } from './combat/environnement';
+import { previewAttack, previewDefense } from './combat/apercu';
+import { resolveAttack } from './combat/resolution';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { runFlow } from './combatEffects';

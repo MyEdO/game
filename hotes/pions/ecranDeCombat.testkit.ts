@@ -6,6 +6,8 @@ import type { Entete } from '../../src/hote/partieDeTest';
 /** Le geste qui ferme le récit de la fin du combat (`GABARITS.recit`) : le rond de la fin, ou la plaque sous la bannière
  *  d'issue. */
 export const GESTE_DU_RECIT = '.ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]';
+/** Ce qu'une fenêtre ou un récit en scène met en avant, sinon les choix qu'elle laisse à trancher (`fenetreDeScene`, `recitDeScene`). */
+const EN_AVANT = ':is(.gs-devant .gs-appel, .gs-fenetre .gs-ligne.tenu, .gs-fenetre:not(:has(.gs-appel, .gs-ligne.tenu)) .gs-ligne)[data-jeu]';
 
 /** Le plafond des clics d'une rencontre jouée par l'automate. */
 const PLAFOND = 800;
@@ -62,7 +64,7 @@ const zonesDuJeu = (racine: HTMLElement) => {
 export function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   const { main, plateau, pions } = zonesDuJeu(racine);
   const jouables = (zone: Element, sel: string) => [...zone.querySelectorAll(sel)].filter((e) => !e.hasAttribute('disabled'));
-  const fenetre = jouables(main, `[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}`)[0] ?? jouables(main, '[data-zone="fenetre.gestes"] [data-jeu]')[0]
+  const fenetre = jouables(main, `[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}, ${EN_AVANT}`)[0] ?? jouables(main, '[data-zone="fenetre.gestes"] [data-jeu]')[0]
     ?? jouables(main, '#jet [data-place^="fenetre/carte-"] [data-jeu]:not([aria-pressed="true"])')[0];
   if (fenetre) return (m.compte.fenetre++, fenetre);
   const actif = pions.querySelector<HTMLElement>('.pion.actif.camp-heros');
@@ -136,7 +138,7 @@ export function avancerJusquALaMain(ecran: HTMLElement, racine: HTMLElement): nu
 }
 
 /** La plaque armée de la fenêtre que la main montre, ou le geste qui ferme son récit de la fin du combat. */
-export const PLAQUE_DE_LA_FENETRE = `.main [data-zone^="fenetre."] .plaque.armee[data-jeu], .main ${GESTE_DU_RECIT}`;
+export const PLAQUE_DE_LA_FENETRE = `.main [data-zone^="fenetre."] .plaque.armee[data-jeu], .main ${GESTE_DU_RECIT}, .main ${EN_AVANT}`;
 
 /** Presse la plaque de la fenêtre que la main montre (`PLAQUE_DE_LA_FENETRE`). */
 export const presserLaFenetre = (racine: HTMLElement) => {

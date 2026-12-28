@@ -25,7 +25,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
-import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combatFlow';
+import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { avecLaPosition } from './compagnies';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';

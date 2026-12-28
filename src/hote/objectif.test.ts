@@ -97,7 +97,7 @@ describe('le bilan de l’issue (MyEdO/game#5215)', () => {
     const h = { ...mk('h', 'heros', 4), items: [objet('u', 'coffre', 'Coffre', { container: { capacity: 8 } }), objet('j1', 'joyau', 'Joyau', { inside: 'u' }), objet('j2', 'joyau', 'Joyau', { inside: 'u' }), objet('e', 'epee', 'Épée')] } as never as Combatant;
     const e = { ...mk('e', 'ennemi', 14), items: [objet('v', 'coffre', 'Coffre')] } as never as Combatant;
     const scenario = { label: '', annonce: { groupe: '', ennemis: '' }, objets: ['u', 'v'], exposes: [] };
-    expect(bilan('victoire', { genre: 'elimination' }, [h, e], { scenario })).toEqual(['L’adversaire n’a plus personne au combat.', 'Vous emportez : Coffre, Joyau ×2.']);
+    expect(bilan('victoire', { genre: 'elimination' }, [h, e], { scenario })).toEqual(['L’adversaire n’a plus personne au combat.', 'Vous emportez : Coffre, 2 × Joyau.']);
     expect(bilan('victoire', undefined, [mk('h', 'heros', 4), e], { scenario })).toEqual([]);
   });
 

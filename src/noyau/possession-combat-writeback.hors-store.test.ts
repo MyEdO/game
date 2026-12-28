@@ -8,7 +8,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { testScene } from '../scenes/test-fixture';

@@ -17,16 +17,13 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AuthoredShipPoste, Combatant, ShipPoste } from '../engine/types';
 import { emptyScene, type Scene } from './monde/scene';
 import { applyShipPostes, armeDeLaRecharge, seuilDeRecharge, serveChef } from './monde/shipPostes';
-import {
-  applyOups,
-  attackEnv,
-  jouerLesTirsDeBordee,
-  openAttackCascade,
-  ouvrirLaRecharge,
-  placedZoneValidAt,
-  runEnemyAI,
-  tirerLaBordeeDeLIA,
-} from './combatFlow';
+import { applyOups } from './combat/oups';
+import { attackEnv } from './combat/environnement';
+import { jouerLesTirsDeBordee, runEnemyAI } from './combat/enchainement';
+import { openAttackCascade } from './combat/attaque';
+import { ouvrirLaRecharge } from './combat/etapes';
+import { placedZoneValidAt } from './combat/incantation';
+import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';

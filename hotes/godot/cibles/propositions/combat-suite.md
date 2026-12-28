@@ -13,7 +13,7 @@ ou la fenêtre du bas qui prend sa place ; le Test spectaculaire de Puissance et
 au-dessus du bandeau (gabarit 7). `bataille-de-masse-preparation` est un état de l'écran `interlude`.
 Rien n'est validé : chaque « choix à valider » attend l'utilisateur.
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (« Surincantation », « {restant} pas sur {budget} »,
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (« Surincantation », « {restant} pas sur {budget} »,
 « Cibles supplémentaires : … à cliquer sur la carte », « Contrer seul », « S’unir », « Passer », « Déclarer »,
 « Dissipation », « Dissiper », « Focalisation », « Focalisation : {dr}/{ni} DR. », « Incantation Critique », « Puissance
 totale », « Force inéluctable », « Résistance », « Corruption », « Nature de la Corruption », « Je te renie ! », « Maladresse », « Se désengager »,
@@ -67,7 +67,7 @@ exemple.
   seuils et la condition de portée (LDB 46 l.156 : la cible à une distance en mètres égale à la Force Mentale),
   « S’unir » est fermée quand aucun autre lanceur n'est là, « Passer » rappelle qu'un seul Sort se dissipe par Round
   (LDB 46 l.156). Chaque candidat tenu déclare à son tour, en étape de la séquence (`pousserLeContreSort`,
-  `src/noyau/combatFlow.ts`) ; « Déclarer » valide son choix, « Annuler » vaut « Passer ». Toutes les déclarations faites,
+  `src/noyau/combat/contreSort.ts`) ; « Déclarer » valide son choix, « Annuler » vaut « Passer ». Toutes les déclarations faites,
   la bande des jeteurs suit (seconde image), puis l'hôte d'incantation reprend au jet figé.
 - Le Test tombé : `apresLeDe` du socle, « Relancer » et « Résilience » fermées sur la réussite (LDB 17 l.23, l.68),
   « Chance : +1 DR » ouverte (LDB 17 l.24), les trois réserves à gauche des gestes.
@@ -92,7 +92,7 @@ exemple.
   centre le Dôme, son Niveau d'incantation et le cumul déjà acquis, « Encore 5 DR pour dissiper le Dôme. » ; à droite
   le lanceur du Sort ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68),
   « Annuler ».
-- Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combatFlow.ts`) :
+- Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combat/incantation.ts`) :
   `jetLancer('cascade', etapeId)`, `jetForcerLaReussite('cascade', etapeId)`, `jetValider('cascade')`
   (`FLOW_VERBS.cascade`, `src/noyau/flowVerbs.ts`) ; un seul réglage, `jetRegler('cascade', 'participants', ids, etapeId)`,
   les lanceurs du même Domaine qui s'ajoutent au Test (LDB 46 l.162). « Annuler » n'a pas de verbe sur l'étape.
@@ -114,7 +114,7 @@ exemple.
 
 ## focalisation
 - La Focalisation en Test étendu (LDB 46 l.128-136), étape `focalisation` de la cascade (`etapeDeFocalisation`,
-  `src/noyau/combatFlow.ts`), dans le gabarit de la Dissipation :
+  `src/noyau/combat/incantation.ts`), dans le gabarit de la Dissipation :
   à gauche le lanceur et son jet de Focalisation ; au centre le Sort, son Niveau d'incantation et le cumul des DR en
   losanges, « Focalisation : 4/7 DR. » (`etendu.focalisation.avance`) ; à droite ce que la Focalisation ouvre : le NI ramené à
   0 au Round suivant (l.132), le Critique qui rend le Sort lançable au Round suivant quel que soit le cumul (l.136),
@@ -148,7 +148,7 @@ exemple.
   dit `etendu.focalisation.atteint`), la ligne « 7 DR cumulés » de la colonne
   de droite en cire (LDB 46 l.132). Critique : un double réussi, « Critique » sous le sceau, la ligne « Critique » en
   cire, le Sort lançable au Round suivant quel que soit le cumul (LDB 46 l.136, `appliquerLaFocalisation`,
-  `src/noyau/combatFlow.ts`).
+  `src/noyau/combat/enchainement.ts`).
   Gestes d'après le dé du socle, « Relancer » et « Résilience » fermées sur la réussite.
 - Verbes : `jetValider('cascade')` sur « Appliquer » ; `jetAjouterUnDR`, `jetPactiser` sur `('cascade', etapeId)` restent
   ouverts.
@@ -175,7 +175,7 @@ exemple.
 - Hors combat (LDB 19 l.29 : l'exposition n'est pas une Action du tour) : la cour sans adversaires, sans ordre ni
   Round ni « Fin du tour ». Avant le dé : à gauche le héros, la force de l'exposition et ses Points de Corruption sur
   son seuil (LDB 19 l.70) ; au centre la nature en deux cartes, Résistance ou Calme (LDB 19 l.29,
-  `src/noyau/fenetreDeCorruption.ts:32`) ; à droite ce que le Test décide pour une exposition modérée
+  `src/noyau/corruptionFlow.ts`) ; à droite ce que le Test décide pour une exposition modérée
   (LDB 19 l.47-53) ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68). Pas
   d'« Annuler » : le flux n'en a pas.
 - À valider : la table des enjeux affichée avant le dé ; les sous-titres « Influence physique » et « Corruption
@@ -188,9 +188,9 @@ exemple.
   tombée en cire ; `apresLeDe` du socle sur un échec (« Relancer », « Chance : +1 DR », « Pacte », « Résilience »
   ouvertes), puis la plaque « Résistance » du flux, fermée ici : la raison se lit au survol (« Rien ne
   permet de décider l’issue de ce Test. », `refus.jetFerme.sansIssueOfferte`).
-- Verbes : `jetDeciderLIssue('corruption', 'reussite')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
+- Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
   réussit d'office, une fois par séance), `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`,
-  `jetValider` sur `'corruption'` (`src/noyau/flowVerbs.ts:84`).
+  `jetValider` sur `'cascade'` (`src/noyau/flowVerbs.ts`).
 - À valider : la ligne tombée marquée dans la table ; « Résistance » en sixième plaque, à droite de « Résilience » ;
   la plaque ouverte est `test-de-corruption-resistance`.
 - À valider : la grande ligne dit « Échec », la conséquence `corruption` +2 dessous (aucune à la Résilience, qui dit
@@ -200,7 +200,7 @@ exemple.
 ## test-de-corruption-resistance
 - Le même Test tombé pour un héros doté du Talent Résistance (Corruption) : le Talent nommé à côté du nom, la plaque
   « Résistance » ouverte en sixième geste (LDB 10 l.1016-1020, `src/noyau/rollFlowFactory.ts:516-520`).
-- Verbes : `jetDeciderLIssue('corruption', 'reussite')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
+- Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
 - À valider : le Talent écrit en étiquette à droite du nom ; Berta dotée du Talent pour l'exemple.
 
 ## test-de-corruption-resilience
@@ -208,9 +208,9 @@ exemple.
   + et valent 01 par défaut, le sceau est vert, « Réussite · DR +4 » ; la Motivation du héros est dite sous son nom ;
   au centre « Aucun Point », la ligne « Succès, 2 DR et plus » en cire ; la réserve de Résilience est tombée à 0,
   « Relancer » et « Résilience » fermées.
-- Verbes : `jetForcerLaReussite('corruption')` a ouvert l'état ; chaque − ou + pose
-  `jetImposerLeResultat('corruption', valeur)` (`src/noyau/rollFlowFactory.ts:144-147`, `:160-169`) ;
-  `jetValider('corruption')` sur « Appliquer ».
+- Verbes : `jetForcerLaReussite('cascadeEnBande')` a ouvert l'état ; chaque − ou + pose
+  `jetImposerLeResultat('cascadeEnBande', valeur)` (`src/noyau/rollFlowFactory.ts:144-147`, `:160-169`) ;
+  `jetValider('cascade')` sur « Appliquer ».
 - À valider : les − et + au-dessus et au-dessous de chaque dé, proches des réserves ; le dé choisi borné aux
   réussites ; « Je ne faillirai pas ! » en Motivation d'exemple ; cet état vaut pour tout Test du bandeau, il n'est
   dessiné qu'ici.

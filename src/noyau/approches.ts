@@ -44,7 +44,7 @@ const ACTIVITES = { reperer: 'reperage', infiltrer: 'infiltration' } as const sa
 /** Les crans que coûte à l'infiltré une place où nul homme n'est de sa Race. Valeur maison. ADE II 08 l.77 */
 const CRANS_D_UNE_AUTRE_RACE = 2;
 /** Le DR où un Repérage raté met les éclaireurs ennemis sur ses traces, et celui où il ne rapporte rien à temps. Le second, valeur maison. ADE II 08 l.102 */
-const DR_DE_LA_POURSUITE = -6;
+export const DR_DE_LA_POURSUITE = -6;
 const DR_SANS_NOUVELLE = -4;
 /** Sur cent, la chance par semaine qu'un lieu découvre un complice : gardé par un Guet, ou sans. Valeur maison. */
 const DECOUVERTE = { guet: 20, sans: 5 } as const;
@@ -79,17 +79,21 @@ export function refusDApprocher(s: EnJeu, c: Compagnie, approche: Approche, lieu
 const raceDe = (c: Combatant, cat: Catalogue) => entreeDe('species', c.species, cat)?.refChar ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.species;
 
 /** Le Test `test` de `acteur`, à la Difficulté `difficulte`, tel qu'il se tire en secret. PUR. */
-const enSecret = (acteur: Combatant, test: TestDesigne, difficulte: Difficulty, cat: Catalogue): TestSecret =>
+export const enSecret = (acteur: Combatant, test: TestDesigne, difficulte: Difficulty, cat: Catalogue): TestSecret =>
   ({ jet: { porteur: acteur.id, teste: test }, cible: cibleDe(effectiveTarget(acteur, test, difficulte, undefined, cat)), base: skillBaseValue(acteur, test, cat) });
 
-/** `heros` sème-t-il les hommes du lieu `lieu` : son Test opposé de Discrétion contre la meilleure Perception de sa garde ; sans garde, oui. ADE II 08 l.77, l.102 */
-function semeLaGarde(s: EnJeu, heros: Combatant, lieu: IdDeLieu): boolean {
+/** `heros` sème-t-il ses poursuivants `hommes` : son Test opposé de Discrétion contre la meilleure de leurs Perceptions ; sans personne, oui. ADE II 08 l.77, l.102 */
+export function semeLesHommes(s: EnJeu, heros: Combatant, hommes: readonly Combatant[]): boolean {
   const cat = catalogueDu(s);
   const [discretion, perception]: TestDesigne[] = [{ skill: { id: 'discretion' } }, { skill: { id: 'perception' } }];
-  const garde = gardeDuLieu(s, lieu);
-  const guetteurs = garde ? hommesEnNombre({ compagnies: [garde] }, [garde.id], cat).map(({ homme }) => enSecret(homme, perception, 'intermediaire', cat)) : [];
-  const meilleur = guetteurs.reduce<TestSecret | undefined>((a, b) => (a && a.cible.valeur >= b.cible.valeur ? a : b), undefined);
+  const meilleur = hommes.map((homme) => enSecret(homme, perception, 'intermediaire', cat)).reduce<TestSecret | undefined>((a, b) => (a && a.cible.valeur >= b.cible.valeur ? a : b), undefined);
   return !meilleur || lEmporteEnSecret(enSecret(heros, discretion, 'intermediaire', cat), meilleur, cat);
+}
+
+/** Les hommes de la garnison du lieu `lieu`, un par sorte. PUR. */
+function guetteursDuLieu(s: EnJeu, lieu: IdDeLieu): Combatant[] {
+  const garde = gardeDuLieu(s, lieu);
+  return garde ? hommesEnNombre({ compagnies: [garde] }, [garde.id], catalogueDu(s)).map(({ homme }) => homme) : [];
 }
 
 /** Le nombre que rapporte un éclaireur trompé d'une garnison de `hommes` hommes : l'une des `PARTS_DU_MENSONGE`, jamais le vrai. ADE II 08 l.102 */
@@ -126,7 +130,7 @@ function approcher(get: Get, set: Ecrire, id: IdDeCompagnie, approche: Approche,
   }
   const garde = gardeDuLieu(s, lieu);
   if (!reussi && (approche === 'infiltrer' || sl <= DR_DE_LA_POURSUITE)) {
-    if (garde && connaitLesPrisonniers(s, garde) && !semeLaGarde(s, heros, lieu)) return prendreAuLieu(get, set, heros.id, lieu);
+    if (garde && connaitLesPrisonniers(s, garde) && !semeLesHommes(s, heros, guetteursDuLieu(s, lieu))) return prendreAuLieu(get, set, heros.id, lieu);
     return dire({ issue: approche === 'infiltrer' ? 'repousse' : 'rien' });
   }
   if (!reussi && sl <= DR_SANS_NOUVELLE) return dire({ issue: 'rien' });

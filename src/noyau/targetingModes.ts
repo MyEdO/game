@@ -8,7 +8,7 @@
  *
  * `.claude/memory/user-arbitrage-survol-rt-strict-refus-au-clic.md`
  *
- * Importe combatFlow, qui l'atteint en retour par combatOrParty (`touchActors`…) : un cycle de modules
+ * Importe combat/, qui l'atteint en retour par combatOrParty (`touchActors`…) : un cycle de modules
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
@@ -97,48 +97,33 @@ import { bus, EVT } from './bus';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { attackPlan, apercuDeLaSeconde, ciblesDeLaDoubleFrappe } from './combat/resolution';
+import { previewAttack, previewCast, outOfSightTargetIds, difficultyOf, type AttackPreview } from './combat/apercu';
+import { firedAttackBlock } from './combat/environnement';
+import { refusDuDetourne, firedWeapon, armeDeLaGratuite, activeCombatant } from './combat/arme';
+import { refusDuPrudent, castOutOfSightTargetIds, retenuParLaPeur, castTargetSightBlocked, type AttackPlan } from './combat/deplacement';
+import { noteApproachMove, frappePiloteeEnAttente } from './combat/tourPilote';
 import {
-  attackPlan,
-  previewAttack,
-  previewCast,
-  firedAttackBlock,
-  refusDuDetourne,
-  refusDuPrudent,
-  outOfSightTargetIds,
-  castOutOfSightTargetIds,
-  retenuParLaPeur,
-  noteApproachMove,
   placingZoneOf,
   placedZoneValidAt,
-  commitPlacedZone,
   overcastTargetCandidates,
-  ciblesDuBalayage,
-  apercuDeLaSeconde,
-  ciblesDeLaDoubleFrappe,
-  etapeDeProtection,
-  atteintsDeLAttaque,
-  withArmedStance,
   castZoneSpell,
-  souffleDuSort,
   castSpell,
   sortElu,
   spellSightOf,
-  firedWeapon,
-  armeDeLaGratuite,
-  difficultyOf,
-  activeCombatant,
   castTargetBlock,
-  castTargetSightBlocked,
-  declarerLaCharge,
-  frappePiloteeEnAttente,
-  poserLeTeleporte,
-  type AttackPreview,
-  type AttackPlan,
-  jouerLaManoeuvreSansTest,
   sortsDissipables,
-  piecesQuiTirent,
-  effectiveSpellOf,
-} from './combatFlow';
+} from './combat/incantation';
+import { commitPlacedZone } from './combat/enchainement';
+import { ciblesDuBalayage } from './combat/attaque';
+import { etapeDeProtection } from './combat/protection';
+import { atteintsDeLAttaque } from './combat/critique';
+import { withArmedStance } from './combat/defense';
+import { souffleDuSort, poserLeTeleporte } from './combat/crochets';
+import { declarerLaCharge } from './combat/gratuites';
+import { jouerLaManoeuvreSansTest } from './combat/passive';
+import { piecesQuiTirent } from './combat/meteo';
+import { effectiveSpellOf } from './combat/surincantation';
 import { voileDuLieu } from './meteoDuLieu';
 import {
   selectedAttackOption,
@@ -403,21 +388,22 @@ export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, acti
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
 }
 
-/**
- * L'aperçu d'attaque de l'aperçu tap-1 ARMÉ (`battle.preview`) — MÊME chemin que le réticule (option armée, arme
- * épinglée, case d'arrivée). `undefined` hors aperçu à cible ou hors Test d'arme (`gesteAuTestDArme`).
- */
-export function apercuDuPreview(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): AttackPreview | undefined {
+/** L'aperçu de l'attaque armée de l'actif sur le combattant `cible` — MÊME chemin que le réticule (option armée, arme
+ *  épinglée), porté de `dest`. `undefined` sans attaque armée ou hors Test d'arme (`gesteAuTestDArme`). */
+export function apercuSurLaCible(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, cible: string, dest?: Pt): AttackPreview | undefined {
   const s = get();
-  const battle = s.battle;
-  const pv = battle?.preview;
-  if (!battle || !pv || !('targetId' in pv)) return undefined;
-  const active = activeCombatant(battle);
-  const target = inBattleId(battle, pv.targetId);
+  const { battle } = s;
+  const active = battle && activeCombatant(battle), target = battle && inBattleId(battle, cible);
   if (!active || !target) return undefined;
   const option = selectedAttackOption(s.scene, active, battle, catalogueDu(s));
   if (!option || !gesteAuTestDArme(get, active, target, option)) return undefined;
-  return apercuDuGeste(get, active, target, option, 'dest' in pv ? pv.dest : undefined);
+  return apercuDuGeste(get, active, target, option, dest);
+}
+
+/** L'aperçu d'attaque de l'aperçu tap-1 ARMÉ (`battle.preview`), de sa case d'arrivée ; `undefined` hors aperçu à cible. */
+export function apercuDuPreview(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): AttackPreview | undefined {
+  const pv = get().battle?.preview;
+  return pv && 'targetId' in pv ? apercuSurLaCible(get, pv.targetId, 'dest' in pv ? pv.dest : undefined) : undefined;
 }
 
 /** La ligne du couvert de la cible qu'un aperçu d'attaque applique (`attackEnv`), telle quelle ; `null` sans couvert. */

@@ -6,7 +6,7 @@
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
+import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -239,7 +239,7 @@ function libererLesBetesDeCharge(get: Get, set: Set, betes: readonly Possession[
     if (p.cargo?.length && !autre) return [];
     if (p.cargo?.length && autre) set((s) => persistCarriersCargo(s, [{ carrierId: autre.id, cargo: [...autre.cargo, ...p.cargo!] }, { carrierId: p.uid, cargo: [] }]));
     const racines = p.items.filter((i) => i.inside === undefined);
-    const { patch, faits } = patchDuTransfert(get(), racines.map((i) => ({ de: p.uid, vers: p.ownerId, lot: lotDeLObjet(p.items, i.uid) })), catalogue);
+    const { patch, faits } = patchDuTransfert(get(), racines.map((i) => ({ de: p.uid, vers: p.ownerId, lot: lotDeLObjet(p.items, i.uid) })), catalogue, { libelle: t('bourse.source.chargeDeLaBete') });
     set(patch);
     const engagee = inBattleId(get().battle, p.uid);
     const sortie: EntreeDuJournal[] = [];

@@ -19,16 +19,10 @@ import { vapeursPercees } from '../engine/perception';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { livrerLeButin } from './combatEffects';
-import {
-  applyAttackResult,
-  applyCast,
-  attackPlan,
-  budgetDeCharge,
-  castTargetSightBlocked,
-  computeMoveReach,
-  computeRunReach,
-  firedAttackBlock,
-} from './combatFlow';
+import { applyAttackResult, applyCast } from './combat/enchainement';
+import { attackPlan } from './combat/resolution';
+import { budgetDeCharge, castTargetSightBlocked, computeMoveReach, computeRunReach } from './combat/deplacement';
+import { firedAttackBlock } from './combat/environnement';
 import type { BattleState, Jeu } from './etat';
 import { emptyScene, type Scene } from './monde/scene';
 import { applyShipPostes } from './monde/shipPostes';
@@ -174,7 +168,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
         const b = banc([corps('h', 0, { items: n ? [grave(CHATIMENT, n)] : [] })]);
         b.setState({ battle: null, partyPos: { x: 0, y: 1 } });
         const lot = [{ ...itemFromTrappingById('epee', idsDeTest)!, uid: 'epee-du-mort' }];
-        livrerLeButin(b.getState, b.setState, [{ uid: 'l', label: 'Épée', magic: false, transfert: { porteur: 'mort', lot } }] as never);
+        livrerLeButin(b.getState, b.setState, [{ uid: 'l', label: 'Épée', magic: false, transfert: { porteur: 'mort', lot } }] as never, { l: 'h' });
         const [h] = b.getState().party;
         return [flammes(h), h.items!.some((i) => i.uid === 'epee-du-mort')];
       };

@@ -1,12 +1,14 @@
 /**
- * `OP_DEFS` (`grammaire/mecanique.ts`) — payload strict par op, refus au site.
+ * `OP_DEFS` (`grammaire/mecanique/opsRecursives.ts`) — payload strict par op, refus au site.
  */
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { elanFixe } from '../../../engine/elan.testkit';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
-import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
+import { gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';

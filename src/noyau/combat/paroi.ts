@@ -11,7 +11,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { bus, EVT } from '../bus';
 import { evDuGeste, prolonger } from '../combatLog';
-import { tenirLaPanoplie } from '../combatFlow';
+import { tenirLaPanoplie } from './pieces';
 import { touchActors } from '../combatOrParty';
 import { libelleDeLEntite } from '../codex/humanize';
 import type { Get, Set } from '../flowTypes';

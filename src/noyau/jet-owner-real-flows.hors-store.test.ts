@@ -18,7 +18,6 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { draineCascade } from './cascade.testkit';
-import { openAttackCascade } from './combatFlow';
 import { gainCorruption } from './corruptionFlow';
 import { ouvrirLeMedecin } from './medicFlow';
 import { intentAllowedFor, withActingSeat } from './netOwnership';
@@ -30,6 +29,7 @@ import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { pratiquer } from './interlude.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +66,7 @@ const seats = (cle: string, etape?: string) => [0, 1, 2].map((seat) => intentAll
 const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind === 'course');
 
 const INFLUENCE: RollVerb[] = ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat'];
-const CORRUPTION_VERBS = verbs('corruption', [...INFLUENCE, 'deciderLIssue']);
+const CORRUPTION_VERBS = verbs('cascadeEnBande', [...INFLUENCE, 'deciderLIssue']);
 const HEAL_VERBS = verbs('soins', INFLUENCE);
 const RUN_VERBS = verbs('cascade', ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser']);
 const DISENGAGE_VERBS = verbs('desengagement', ['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat']);
@@ -79,16 +79,14 @@ describe('#1015 — sonde 1 : `corruption` sous une fenêtre PRIORITAIRE d’un 
     const b = mk('b', 'heros', { x: 2, y: 0 });
     const e = mk('e', 'ennemi', { x: 3, y: 0 });
     banc.setState({ battle: arena([a, b, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a, b] });
-    // Flux RÉEL : le seuil de Corruption est franchi → `gainCorruption` POSE `pendingCorruption`.
+    // Flux RÉEL : le seuil de Corruption est franchi → `gainCorruption` pousse l'étape du seuil.
     gainCorruption(g, banc.setState, a, 12);
-    expect(g().pendingCorruption?.heroId, 'précondition : le Test de seuil du héros `a` est ouvert').toBe('a');
-    // …puis une fenêtre d'ATTAQUE du héros `b` (siège 1) s'ouvre PAR-DESSUS : `corruption` est la
-    // dernière entrée de `MODAL_DEFS`, la cascade lui prend le owner de modale.
-    banc.setState({ battle: { ...g().battle!, turn: 1 } });
-    openAttackCascade(g, banc.setState, { attackerId: 'b', targetId: 'e', location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    expect(corruptionDue(g())?.heroId, 'précondition : le Test de seuil du héros `a` est ouvert').toBe('a');
+    // …puis le Destin du héros `b` (siège 1) s'ouvre PAR-DESSUS et prend le owner de modale.
+    banc.setState({ pendingFateSave: { heroId: 'b', source: 'slow', cause: { genre: 'agonie' } } } as never);
     expect(modalOwnerOf(g()), 'précondition : la fenêtre ACTIVE est celle d’un AUTRE acteur').toBe('b');
     for (const i of CORRUPTION_VERBS) {
-      expect(seats(i), `${i} : la Corruption du corrompu ne se dépense que depuis SON siège`).toEqual([true, false, false]);
+      expect(seats(i, 'a'), `${i} : la Corruption du corrompu ne se dépense que depuis SON siège`).toEqual([true, false, false]);
     }
   });
 });

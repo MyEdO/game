@@ -4,7 +4,7 @@ import type { customStatblockSchema } from '../defs-scenes/communs';
 import { attitudeSchema } from '../grammaire/faction';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
 import { LIEU_NEUF } from '../grammaire/lieu';
-import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
+import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique/conditions';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema, ouvrageSchema } from '../grammaire/valeurs';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import {

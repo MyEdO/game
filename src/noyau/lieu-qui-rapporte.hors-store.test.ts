@@ -24,7 +24,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { jeuBranche } from './branchement';
 import { effectifDeLaCompagnie } from './compagnies';
 import { tenantDe } from '../engine/factions';
-import { fenetreDeCorruption } from './fenetreDeCorruption';
+import { expositionEnJeu } from './corruptionFlow';
 import { jetsEnVue } from './jetsEnVue';
 import { ecrireActeur } from './monde/combatants';
 import { heros } from './herosDeRencontre.testkit';
@@ -33,6 +33,7 @@ import type { Combatant } from '../engine/types';
 import type { MapPlace } from './worldMap';
 import { A, B, C, D, E, ENTREES, JEU, LIEUX, carte, faitsDuTour, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
+import { corruptionDue, draineJusquALaCorruption, corruptionsDues, poserLeDeDeCorruption } from './corruptionDue.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -97,7 +98,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       expect([gains(o, groupe, avant[0]), gains(o, ligue, avant[1])]).toEqual([[SOUS], [SOUS]]);
       expect(rapports(o), 'dans l’ordre de la carte').toEqual([[1, B, groupe], [1, D, ligue]]);
       expect(faitsDuTour(o).map((f) => f.genre).slice(-3)).toEqual(['rapport', 'rapport', 'cloture']);
-      expect(redigerLEntree(o.partie.etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'rapport' && e.fait.lieu.id === D)!)).toBe('Lieu 3 rapporte à Ligue.');
+      expect(redigerLEntree(o.partie.etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'rapport' && e.fait.lieu.id === D)!)).toBe('Lieu 3 rapporte 1 CO à Ligue.');
 
       expect(o.partie.etat().pendingLoot?.gold, 'le butin du groupe se montre').toEqual(fromBrass(SOUS));
       o.partie.etat().fenetreFermer('butin');
@@ -121,10 +122,9 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       clore(o, groupe, ligue);
       expect(eclats(), 'l’objet à l3').toEqual([0, 0, 1, 0]);
       const { journal } = o.partie.etat();
-      const auRapport = journal.slice(journal.findIndex((e) => e.sorte === 'tour' && e.fait.genre === 'rapport'));
-      const exposes = auRapport.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []));
+      const exposes = journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []));
       expect(exposes, 'le Test de l3, joué d’office').toEqual([membre(o, ligue, 'l3').label]);
-      expect(o.partie.etat().pendingCorruption, 'aucun héros du joueur exposé').toBeNull();
+      expect(corruptionDue(o.partie.etat()), 'aucun héros du joueur exposé').toBeNull();
       expect([membre(o, ligue, 'l2').corruption, membre(o, ligue, 'l4').corruption ?? 0, membre(o, groupe, 'meneur').corruption ?? 0]).toEqual([3, 0, 0]);
     } finally {
       o.partie.fermer();
@@ -155,7 +155,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const avant = [fortune(o, groupe), fortune(o, ligue)];
       clore(o, groupe, ligue);
       expect(o.partie.etat().pendingTest?.actorId).toBe('meneur');
-      expect([tour(o), rapports(o).length, gains(o, ligue, avant[1])], 'le lieu suivant attend').toEqual([1, 1, [0]]);
+      expect([tour(o), rapports(o).length, gains(o, ligue, avant[1])], 'le lieu suivant attend, et rien n’est dit avant le jet').toEqual([1, 0, [0]]);
       draineCascade(() => o.partie.etat());
       expect([tour(o), gains(o, groupe, avant[0]), gains(o, ligue, avant[1])]).toEqual([2, [2 * SOUS], [SOUS]]);
       expect(rapports(o)).toEqual([[1, A, groupe], [1, B, ligue], [1, D, groupe]]);
@@ -166,20 +166,20 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
   });
 
   it('l’exposition d’un réserviste du groupe ouvre sa fenêtre, et son jet lui donne ses Points', () => {
-    const o = lancer({ [B]: { faction: GUILDE, rapporte: flowFromEffects([{ type: 'corruptionExposure', level: 'majeure' }]) } }, [heros('meneur', 40, [])]);
+    const o = lancer({ [B]: { faction: GUILDE, rapporte: flowFromEffects([{ type: 'corruptionExposure', level: 'majeure', nature: 'physique' }]) } }, [heros('meneur', 40, [])]);
     try {
       const groupe = groupeALaGuilde(o);
       jeuBranche()!.set((s) => ({ compagnies: s.compagnies.map((c) => (c.id === groupe ? { ...c, reserve: [...c.reserve, { heros: heros('renfort', 40, []), lieu: null }] } : c)) }));
       changer('meneur', (h) => ({ ...h, corruption: 2 }));
       clore(o, groupe);
-      draineCascade(o.partie.etat); // LDB 09 l.554 : le camp du renfort
+      draineJusquALaCorruption(o.partie.etat); // LDB 09 l.554 : le camp du renfort
       const etat = () => o.partie.etat();
-      expect(etat().pendingCorruption).toMatchObject({ heroId: 'renfort', level: 'majeure' });
-      expect(fenetreDeCorruption(etat())?.nature?.options.map((x) => x.cible), 'la nature se choisit, chacune à sa cible').toEqual([expect.any(Number), expect.any(Number)]);
-      expect(jetsEnVue(etat()).find((j) => j.flux === 'corruption')?.lignes, 'la cible du jet s’annonce').toMatchObject([{ genre: 'test', cible: expect.any(Number) }]);
-      etat().jetLancer('corruption');
-      jeuBranche()!.set((s) => ({ pendingCorruption: { ...s.pendingCorruption!, success: false as never } }));
-      etat().jetValider('corruption');
+      expect(corruptionDue(etat())).toMatchObject({ heroId: 'renfort', level: 'majeure' });
+      expect(expositionEnJeu(etat())?.origine, 'le lieu qui expose se nomme').toBe(etat().worldMap!.places.find((p) => p.id === B)!.label);
+      expect(jetsEnVue(etat()).find((j) => j.flux === 'cascadeEnBande')?.lignes, 'la cible du jet s’annonce').toMatchObject([{ genre: 'test', cible: expect.any(Number) }]);
+      etat().jetLancer('cascadeEnBande', corruptionDue(etat())!.heroId);
+      poserLeDeDeCorruption({ getState: etat, setState: (x) => jeuBranche()!.set(x) }, { roll: 99, target: 40, sl: -5, success: false });
+      etat().jetValider('cascade');
       expect([membre(o, groupe, 'renfort').corruption, membre(o, groupe, 'meneur').corruption]).toEqual([expect.any(Number), 2]);
       expect(membre(o, groupe, 'renfort').corruption).toBeGreaterThan(0);
     } finally {
@@ -194,8 +194,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const groupe = groupeALaGuilde(o);
       changer('second', (h) => ({ ...h, corruption: 1 }));
       clore(o, groupe);
-      const { pendingCorruption, corruptionQueue } = o.partie.etat();
-      expect([pendingCorruption, ...corruptionQueue].map((p) => p?.heroId), 'à 0, puis 3 contre 1, puis 3 contre 4').toEqual(['meneur', 'second', 'meneur']);
+      expect(corruptionsDues(o.partie.etat()).map((p) => p?.heroId), 'à 0, puis 3 contre 1, puis 3 contre 4').toEqual(['meneur', 'second', 'meneur']);
     } finally {
       o.partie.fermer();
     }
@@ -210,7 +209,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const groupe = groupeALaGuilde(o);
       const avant = fortune(o, groupe);
       clore(o, groupe);
-      for (const lieux of [1, 2]) {
+      for (const lieux of [0, 1]) {
         expect([tour(o), rapports(o).length]).toEqual([1, lieux]);
         avanceEtapeCascade(() => o.partie.etat(), undefined, () => 'oui');
       }
@@ -235,7 +234,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
         avanceEtapeCascade(() => o.partie.etat());
       }
       o = rouverteChangee(o, (data) => data, JEU);
-      expect(vus, 'A attend, puis D').toEqual([1, 4]);
+      expect(vus, 'A attend, puis D').toEqual([0, 3]);
       expect(rapports(o)).toEqual([[1, A, groupe], [1, B, ligue], [1, C, groupe], [1, D, groupe]]);
       expect([tour(o), gains(o, groupe, avant[0]), gains(o, ligue, avant[1])]).toEqual([2, [3 * SOUS], [SOUS]]);
       expect(faitsDuTour(o).filter((f) => f.genre === 'cloture')).toHaveLength(1);

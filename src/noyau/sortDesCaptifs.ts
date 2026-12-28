@@ -34,7 +34,7 @@ import {
   detentionDe,
   membresDebout,
   placeDuHeros,
-  avecLaCompagnie,
+  changerLaCompagnie,
 } from './compagnies';
 import { ouvrirLEvasion } from './evasionFlow';
 import { commandeLeLieu, ecrireLesPrisonniers } from './garde';
@@ -284,7 +284,7 @@ function reglerLesCaptifs(get: Get, set: SetFn): void {
   const c = get().compagnies.find((x) => x.captifsARegler);
   if (!c) return;
   const { captifsARegler: [affaire, ...reste] = [], ...sans } = c;
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, c.id, () => (reste.length ? { ...sans, captifsARegler: reste } : sans)) }));
+  changerLaCompagnie(set, c.id, () => (reste.length ? { ...sans, captifsARegler: reste } : sans));
   const avant = comptePorteursDeSuite(get());
   if (affaire) reglerLeCaptif(get, set, c.id, affaire);
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'reglerLesCaptifs' }]);

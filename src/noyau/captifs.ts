@@ -22,7 +22,7 @@ import {
   estDetention,
   estDUnJoueur,
   hommesDebout,
-  avecLaCompagnie,
+  changerLaCompagnie,
   partieDUneBande,
   seJoueAilleurs,
 } from './compagnies';
@@ -30,6 +30,7 @@ import { estEnferme, lieuAffame } from './etatsDesLieux';
 import { compteLesSiens, factionDuTenant, tenantEnPersonne } from './garde';
 import { ecrireLaVille, gouvernementEnPlace, villeDe } from './villes';
 import { placeById } from './worldMap';
+import { t } from '../i18n';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -131,12 +132,12 @@ export function nourrir(get: Get, set: Set, g: Garde, nombre: number, jours: num
   if (cout === 0 || bourse === null) return true;
   if ('ville' in bourse) return puiserALaVille(get, set, bourse.ville, bourse.g, cout);
   const c = garanti(compagnieParId(s, bourse.compagnie), bourse.compagnie, 'compagnie gardienne');
-  return (c.pilotage !== undefined && compteLesSiens(s, c.faction)) || payerLesGages(get, set, fromBrass(cout), bourse) === null;
+  return (c.pilotage !== undefined && compteLesSiens(s, c.faction)) || payerLesGages(get, set, fromBrass(cout), { libelle: t('bourse.source.vivresDesCaptifs') }, bourse) === null;
 }
 
 /** La compagnie `compagnie` laisse `affaire` au monde, qui la règle au départ du tour (`reglerLesCaptifs`). */
 export const laisserAuMonde = (set: Set, compagnie: IdDeCompagnie, affaire: CaptifARegler): void =>
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({ ...c, captifsARegler: [...c.captifsARegler ?? [], affaire] })) }));
+  changerLaCompagnie(set, compagnie, (c) => ({ ...c, captifsARegler: [...c.captifsARegler ?? [], affaire] }));
 
 /** La garde `g` touche `montant` sous de rançon, au départ du tour si sa bourse se joue ailleurs : le groupe en garde la dette (`laisserAuMonde`). */
 export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): void {
@@ -147,7 +148,7 @@ export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): 
     return laisserAuMonde(set, s.compagnieDuGroupe, { verse: montant, lieu: g.lieu, ...(g.gardien === undefined ? {} : { gardien: g.gardien }) });
   }
   if ('ville' in bourse) return ecrireLaVille(get, set, bourse.ville, bourse.g, (v) => ({ ...v, caisse: v.caisse + montant }));
-  get().ecrireAuJournal(toucherPourLaCompagnie(get, set, bourse.compagnie, fromBrass(montant)), bourse.compagnie);
+  get().ecrireAuJournal(toucherPourLaCompagnie(get, set, bourse.compagnie, fromBrass(montant), { libelle: t('bourse.source.rancon') }), bourse.compagnie);
 }
 
 /** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Valeur maison. DSLF 086 l.11 */

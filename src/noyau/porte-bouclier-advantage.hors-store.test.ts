@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';

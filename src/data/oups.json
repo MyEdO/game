@@ -34,7 +34,7 @@
               "id": "arme-qui-ne-part-pas",
               "min": 1,
               "max": 8,
-              "label": "The weapon fails to fire. If a gun, it must be reloaded. If an explosive, it is a dud.",
+              "label": "Le coup ne part pas : une arme à feu est à recharger, un explosif est perdu.",
               "source": {
                 "book": "core-rulebook-5e",
                 "page": 165,
@@ -45,7 +45,7 @@
               "id": "arme-qui-explose",
               "min": 9,
               "max": 10,
-              "label": "Catastrophe! The weapon explodes, dealing full Damage to your primary arm with +0 SL for the hit.",
+              "label": "L’arme explose : le bras qui la tient subit tous ses Dégâts, à +0 DR.",
               "explosion": {
                 "dr": 0
               },
@@ -75,7 +75,7 @@
               "id": "arme-enrayee",
               "min": 1,
               "max": 45,
-              "label": "The weapon fails to fire. The weapon can be cleared and reloaded in 1d3 rounds.",
+              "label": "Le coup ne part pas : l’arme se dégage et se recharge en 1d3 Rounds.",
               "degagement": {
                 "n": 1,
                 "sides": 3
@@ -90,7 +90,7 @@
               "id": "long-feu",
               "min": 46,
               "max": 85,
-              "label": "Hang fire. The weapon fails to fire as above, but there is a 50% chance it will fire in the next round.",
+              "label": "Long feu : le coup ne part pas, mais il a une chance sur deux de partir au Round suivant.",
               "degagement": {
                 "n": 1,
                 "sides": 3
@@ -106,7 +106,7 @@
               "id": "arme-qui-explose-sur-ses-servants",
               "min": 86,
               "max": 100,
-              "label": "Catastrophe! The weapon explodes, dealing its maximum damage to the crew.",
+              "label": "L’arme explose : ses servants subissent ses Dégâts maximums.",
               "explosion": {
                 "dr": 9
               },

@@ -18,7 +18,8 @@ import {
   tirageSchema,
   critTableSchema,
 } from '../grammaire/valeurs';
-import { executeesDe, flowSchema, noeudTest, passifsDe } from '../grammaire/mecanique';
+import { executeesDe, flowSchema, passifsDe } from '../grammaire/mecanique/opsRecursives';
+import { noeudTest } from '../grammaire/mecanique/tests';
 import { idDe, refs } from '../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../grammaire/sousListes';
 

@@ -63,7 +63,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 - Verbes : `fouillerLaPiece()`, `ramasserLObjet(entityId, key, heroId?)`, `franchirLArete(vers, geste)`,
   `ouvrirLeRepos(hebergementId?)`, `ouvrirLeMedecin(patientId?)` (`src/noyau/actionsDuNoyau.ts`). L'ouverture du
   carnet est un geste d'hôte. Libellés : `fouille.geste`, `usable.ramasser`, `arete.enjamberFenetre`,
-  `ecran.offre.soins` (`src/i18n/messages/fr.ts`).
+  `ecran.offre.soins` (`src/i18n/messages/fr/`).
 - RAW : LDB 12 l.200 ; LDB 15 l.55 ; LDB 18 l.296-298.
 - À valider : les gestes du groupe en pastilles empilées, absentes quand la situation les ferme ; le ramassage par
   le héros qui mène ; l'arête franchissable dite sur la scène, pas dans une liste.
@@ -121,7 +121,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   dans la fenêtre du bas les quatre héros, en liste (quatre choix), Aldric armé, plaque « Désigner ». Aucune sortie : la fenêtre reste
   tant qu'un héros vivant n'est pas désigné.
 - Verbe : `fenetreChoisir('designationHeros','heros', id)` (`src/noyau/campagne.ts:57-73`). Libellés
-  `fenetre.designationHeros`, `verbe.designationHeros.heros` (`src/i18n/messages/fr.ts:470`, `:319`).
+  `fenetre.designationHeros`, `verbe.designationHeros.heros` (`src/i18n/messages/fr/`).
 - RAW : EDO 02 l.89-91.
 - À valider : carte puis plaque, quand le verbe désigne d'un seul geste ; le bandeau à cartes repris du combat.
 
@@ -143,7 +143,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   `src/hote/ecran.ts`) : le compte « Épinglés » et celui de chaque affaire se dérivent des indices, l'affaire ouverte
   est la tenue `pressee` (#7160 ; « Épinglés 0 », accord du 2026-12-19).
 - Verbes : `epinglerLIndice(indiceId, epingle)`, `marquerLesIndices(affiches)` (`src/noyau/campagne.ts`) ;
-  `carnet.nouveau` (`src/i18n/messages/fr.ts`).
+  `carnet.nouveau` (`src/i18n/messages/fr/`).
 - À créer : `relireLeDocument(documentId)` pour la boîte « Documents remis ».
 - À valider : rail et page de parchemin plutôt que le livre ouvert du Compendium (son gabarit vit dans
   `outils`) ; la page commence à 76 sous la croix, et non à 60 (`../dispositions.md`, gabarit 2) ; les lectures

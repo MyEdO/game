@@ -55,7 +55,8 @@ import {
 } from './seaVoyageFlow';
 import { membreDuBord, membresExposes, navigationDuNavire, porteurDuPoste, estUnGrandNavire, shipboardSouls, shipCrewAssignments } from './shipCrew';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { payerLesActions, saggrave } from './combatFlow';
+import { payerLesActions } from './combat/etapes';
+import { saggrave } from './combat/equipage';
 import { etapeDeRecuperation, type CollectifDuBord } from './combat/recover';
 import { etatsDesCritiques, pionsSansLigne } from '../engine/shipCritical';
 import type { BuiltCascadeStep } from './stepBrand';

@@ -1,7 +1,7 @@
 /**
  * POLARITÉ DES OPS ET DES SORTS, data-driven (jamais un nom) : une op est-elle de Dégâts, bénéfique ou hostile, et un sort
  * est-il hostile (`spellIsOffensive`), et par ce qu'il joue sur sa cible (`sortAttaqueSaCible`). Lue par l'IA (`noyau/monde/aiSpellValue`, `noyau/monde/ai`), le
- * ciblage du joueur (`noyau/targetingModes`) et le Destin avant les Dégâts d'un sort (`noyau/combatFlow`). CRB 025 l.25 ;
+ * ciblage du joueur (`noyau/targetingModes`) et le Destin avant les Dégâts d'un sort (`noyau/combat/`). CRB 025 l.25 ;
  * #6035 ; #6166
  */
 import { ELAN_NUL } from './elan';

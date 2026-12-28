@@ -27,6 +27,7 @@ import {
   qualiteDeReposSchema,
   rectDeCasesSchema,
   roleAmbiantSchema,
+  sujetDeNouvelleSchema,
   tailleDeGrilleSchema,
   environnementDeSceneSchema,
 } from '../grammaire/valeurs';
@@ -53,17 +54,10 @@ import {
   tauxDeRachatSchema,
 } from '../defs/merchants';
 import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
-import {
-  barriereDeSceneSchema,
-  franchissementDeZoneSchema,
-  conditionSchema,
-  conditionSurLaVue,
-  executeesDe,
-  lecturesDuDR,
-  porteeDeCotisationSchema,
-  prixSchema,
-  testDeSceneSansVoiesSchema,
-} from '../grammaire/mecanique';
+import { barriereDeSceneSchema, executeesDe } from '../grammaire/mecanique/opsRecursives';
+import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema } from '../grammaire/mecanique/valeursDOp';
+import { conditionSchema, conditionSurLaVue } from '../grammaire/mecanique/conditions';
+import { testDeSceneSansVoiesSchema } from '../grammaire/mecanique/tests';
 import {
   dotationDeTexteSchema,
   navalTraitRefSchema,
@@ -687,10 +681,6 @@ export const dialogueChoiceSchema = nommerChamps(z.strictObject({
   path: ['offre'],
   message: 'une réponse qui prend une offre en a le prix et le Flow : elle n’écrit ni « prix » ni « flow ».',
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, prix: { label: "prix" }, offre: { label: "offre prise" }, aliment: { label: "Aliment vendu" }, note: { label: "ce qu’elle engage", texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
-/** Ce dont parle qui raconte des nouvelles : les places et ceux qui les tiennent, les routes, le travail et les primes. MyEdO/game#7917 */
-const sujetDeNouvelleSchema = enumNomme({ places: 'Les places', routes: 'Les routes', travail: 'Le travail' });
-export type SujetDeNouvelle = z.infer<typeof sujetDeNouvelleSchema>;
-
 /** `DialogueNode` — `speakerId` = personnage de la scène dont le portrait/nom porte CE nœud. Réplique :
  *  `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`). */
 export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({
@@ -759,7 +749,7 @@ export const threatTierSchema = z.enum(['dangereuse', 'tresDangereuse', 'extreme
  *  à 0 Blessure » (`NADJ 06 l.175-177`) — les DEUX fins restent actives en parallèle, la seconde étant
  *  la fin standard (0 Blessure, `isOutOfAction`) déjà couverte hors `VictoryCondition`. `threshold`
  *  reste ÉDITABLE (défaut 3, seule valeur chiffrée par le RAW) — sévérité de la charge, AGENTS.md
- *  règle 7. Testé PAR-COUP (`resolveFirstBlood`, combatFlow.ts) — pas un seuil cumulatif comme
+ *  règle 7. Testé PAR-COUP (`resolveFirstBlood`, combat/finDeCombat.ts) — pas un seuil cumulatif comme
  *  `woundsThreshold`. */
 export const victoryConditionSchema = z.discriminatedUnion('type', [
   variante('Tous les ennemis hors d’action', nommerChamps(z.strictObject({ type: z.literal('allEnemiesDead') }), { type: { label: "type"  } })),

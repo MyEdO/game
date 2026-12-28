@@ -10,6 +10,7 @@ import { engage } from './creation/engagement.testkit';
 import type { EtatDeJeu } from './etat';
 import { chefDeBande, compterLaBataille, lieutenantsDe, rangerLesBandes, rangsDeLaBande } from './lieutenants';
 import { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
+import { interludeCatalog } from './interludeFlow';
 import { ecrireActeur } from './monde/combatants';
 import { crediterLesPx } from './partyFlow';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
@@ -113,6 +114,16 @@ describe('les lieutenants d’une bande (MyEdO/game#7875)', () => {
     rangerLesBandes(banc.getState, banc.setState);
     expect([chefDeBande(banc.getState(), id)?.id, lieutenantsDe(banc.getState(), id).map((h) => h.id), heros(banc, 'r2').patron]).toEqual(['r1', ['r7', 'r6', 'r5', 'r4', 'r3'], 'r1']);
     expect(lieutenants(banc), 'la bande du joueur garde les siens').toEqual(['b', 'c']);
+  });
+
+  it('une bête ne commande pas : la fondation passe au suivant, et nul ne la nomme (LDB 85 l.59)', () => {
+    const banc = bande();
+    banc.setState((s) => ecrireActeur(s, ['d'], (h) => ({ ...h, traits: [{ id: 'bestial' }] })));
+    banc.getState().retirerLeLieutenant('b');
+    expect([refusDeNommer(banc.getState(), 'd')?.motif, refusDeNommer(banc.getState(), 'e')?.motif]).toEqual(['sansRang', undefined]);
+    const catalogue = (career?: string) => interludeCatalog(banc.getState(), { ...heros(banc, 'd'), career } as never).map((d) => d.id);
+    expect(catalogue().every((id) => id.startsWith('entrainement-au-combat')), 'sans Carrière, l’Entraînement au Combat seul').toBe(true);
+    expect(catalogue('soldat').length, 'une Carrière les lui rend').toBeGreaterThan(catalogue().length);
   });
 
   it('une save les garde', () => {

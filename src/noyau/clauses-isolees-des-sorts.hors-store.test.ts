@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { attackModifiers } from '../engine/combat';
 import { testValue } from '../engine/skills';
 import { crochetDeRevelation } from './revelation';

@@ -35,7 +35,8 @@ import { typeDuDocument } from '../../guards/lib/proseInline.mjs';
 import { REGISTRIES } from './cibles-registres.mjs';
 import { defsDeDocument } from './slots-registre.mjs';
 import { choixDeclares, choixDesPayloadsDOp, introspecterDefs } from './zod-introspect.mjs';
-import { famillesConstruites, OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique';
+import { famillesConstruites } from '../../../src/data/schemas/grammaire/mecanique/familles';
+import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { IDS_PAR_ESPACE } from '../../../src/data/_ids.generated';
 import { collectionsDesDocuments } from '../../../src/data/schemas/grammaire/collection-cle';
 import { carteDuRecord, lireCleDEspace } from '../../../src/data/schemas/grammaire/cle-d-espace';
@@ -1546,7 +1547,7 @@ export function mesurerEnveloppe(groupes: readonly GroupeEnveloppe[]): Divergenc
 /** Les fichiers de la GRAMMAIRE partagée (`src/data/schemas/grammaire/`) — un schéma commun y vit,
  *  jamais dans un def. LUS AU DOSSIER : un module de grammaire ajouté est couvert sans liste à tenir. */
 const fichiersGrammaire = (root: string) =>
-  listerDossier(join(root, 'src/data/schemas/grammaire')).filter((f) => estModule(f) && !f.includes('.test.'));
+  listerArbre(join(root, 'src/data/schemas/grammaire'), { filtre: (f) => estModule(f) && !f.includes('.test.') });
 const sourcesGrammaire = (root: string) =>
   [...analyserCorpus(fichiersGrammaire(root).map((nom) => {
     const fichier = join(root, 'src/data/schemas/grammaire', nom);

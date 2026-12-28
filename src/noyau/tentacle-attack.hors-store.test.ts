@@ -9,7 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { armeDeLaGratuite, attackWeaponOf } from './combatFlow';
+import { armeDeLaGratuite, attackWeaponOf } from './combat/arme';
 import { spawnEnemy, statblockToCombatant } from './monde/spawn';
 import { findTrappingById } from '../data/index';
 import { forceDuPorteur } from '../engine/characteristics';

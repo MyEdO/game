@@ -5,7 +5,9 @@
 import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn, buildAiInput, castSpell } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { castSpell } from './combat/incantation';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { combatAdvanceBlocked } from './combatGate';
 import { cliquerSurLeCombattant } from './combatOrParty';

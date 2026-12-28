@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { opPsy, traitOctroye } from './opsPsy';
 import { ciblePsy } from './ciblage';
 import { groups, psychologies } from '../../data';
-import { gameOpSchema } from '../../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../../data/schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 

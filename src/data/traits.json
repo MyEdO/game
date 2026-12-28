@@ -893,7 +893,12 @@
       "book": "livre-de-base",
       "page": 338
     },
+    "maison": "Activités d’un porteur sans Carrière : l’Entraînement au Combat seul, aucun livre ne les dit. Valeur maison révisable, MyEdO/game#7875.",
     "capabilities": {
+      "activites": [
+        "entrainement-au-combat",
+        "entrainement-au-combat-5e"
+      ],
       "bestial": true,
       "grantGroups": [
         "sans-raison"
@@ -2491,8 +2496,12 @@
       "book": "livre-de-base",
       "page": 339
     },
-    "maison": "DR d’une réussite d’office : celui du succès automatique de chaque cœur, +1 au 4e (LDB 12 l.119), +0 au 5e (CRB 024 l.39). Une Caractéristique que le profil porteur du Trait imprime se jette, à tout Test (LSS 55 l.19 ; CRB 106 l.183, l.209 ; EERC 080 l.21). Valeur maison révisable, MyEdO/game#7422",
+    "maison": "DR d’une réussite d’office : celui du succès automatique de chaque cœur, +1 au 4e (LDB 12 l.119), +0 au 5e (CRB 024 l.39). Une Caractéristique que le profil porteur du Trait imprime se jette, à tout Test (LSS 55 l.19 ; CRB 106 l.183, l.209 ; EERC 080 l.21). Valeur maison révisable, MyEdO/game#7422. Activités d’un porteur sans Carrière : l’Entraînement au Combat seul, aucun livre ne les dit. Valeur maison révisable, MyEdO/game#7875.",
     "capabilities": {
+      "activites": [
+        "entrainement-au-combat",
+        "entrainement-au-combat-5e"
+      ],
       "mindless": true,
       "woundsUseForce": true,
       "psychImmune": true,
@@ -2536,6 +2545,10 @@
           "note": "CRB 115 l.70 ; CRB 040 l.23"
         },
         "capabilities": {
+          "activites": [
+            "entrainement-au-combat",
+            "entrainement-au-combat-5e"
+          ],
           "mindless": true,
           "woundsUseForce": true,
           "substitueLaCaracteristique": {
@@ -5586,8 +5599,12 @@
       "book": "livre-de-base",
       "page": 341
     },
-    "maison": "« aux côtés d'un allié » (LDB 85 l.335) et « near any allies » (CRB 115 l.304) se lisent au contact (`allieAuContact`) : aucun des deux livres ne chiffre la distance, et « near » n'a de définition nulle part au CRB, qui ne pose que l'Engagement (CRB 035 l.29) (#6027).",
+    "maison": "« aux côtés d'un allié » (LDB 85 l.335) et « near any allies » (CRB 115 l.304) se lisent au contact (`allieAuContact`) : aucun des deux livres ne chiffre la distance, et « near » n'a de définition nulle part au CRB, qui ne pose que l'Engagement (CRB 035 l.29) (#6027). Activités d’un porteur sans Carrière : l’Entraînement au Combat seul, aucun livre ne les dit. Valeur maison révisable, MyEdO/game#7875.",
     "capabilities": {
+      "activites": [
+        "entrainement-au-combat",
+        "entrainement-au-combat-5e"
+      ],
       "stupid": true
     },
     "effects": [
@@ -10242,7 +10259,8 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee"
+                "level": "moderee",
+                "nature": "physique"
               }
             ]
           }

@@ -5,7 +5,10 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene, type Scene } from './monde/scene';
-import { approachFearTrigger, checkFocusInterruption, computeRunReach, displayedReach, openCombatEndCascade } from './combatFlow';
+import { approachFearTrigger } from './combat/tourPilote';
+import { checkFocusInterruption } from './combat/focalisation';
+import { computeRunReach, displayedReach } from './combat/deplacement';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { applyEffects } from './combatEffects';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
@@ -32,6 +35,7 @@ import { pratiquer } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -105,7 +109,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     banc = ouvrirLeBanc();
     poserFicheDeTest();
     banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), 'regles.json': [...regles] }));
-    banc.setState({ battle: null, journal: [], pendingCorruption: null, pendingRenounce: null, corruptionQueue: [] });
+    banc.setState({ battle: null, journal: [], pendingCascade: null, suspendedCascades: [] });
     g().ensemencerLeTirage(4);
   });
   afterEach(() => {
@@ -229,15 +233,13 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     expect({ rollLabel: etape.rollLabel, difficulty: etape.difficulty }).toEqual({ rollLabel: refLabel('skills', skill), difficulty });
   });
 
-  it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à la clé choisie, posé puis jeté', () => {
+  it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à sa nature, posé puis jeté', () => {
     const hero = heros();
     banc.setState({ party: [hero] });
-    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: hero.id }]);
-    expect(g().pendingCorruption).toMatchObject({ nature: 'physique', test: testDeFiche('influences-corruptrices', 'physique') });
-    g().jetRegler('corruption', 'nature', 'spirituelle');
-    expect(g().pendingCorruption).toMatchObject({ nature: 'spirituelle', test: testDeFiche('influences-corruptrices', 'spirituelle') });
-    g().jetLancer('corruption');
-    expect(g().pendingCorruption!.target).toBe(cible(hero, 'influences-corruptrices', 'spirituelle'));
+    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: hero.id }]);
+    expect(corruptionDue(g())).toMatchObject({ test: testDeFiche('influences-corruptrices', 'spirituelle') });
+    g().jetLancer('cascadeEnBande', corruptionDue(g())!.heroId);
+    expect(corruptionDue(g())!.target).toBe(cible(hero, 'influences-corruptrices', 'spirituelle'));
   });
 
   it('Exposition d’une Activité d’interlude : le même Test de `influences-corruptrices`', () => {
@@ -257,14 +259,14 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     g().jetLancer('activite');
     banc.setState({ pendingActivity: { ...g().pendingActivity!, roll: 98, success: verdictFixe(false), sl: drFixe(-5) } });
     g().jetValider('activite');
-    expect(g().pendingCorruption).toMatchObject({ nature: 'physique', test: testDeFiche('influences-corruptrices', 'physique') });
+    expect(corruptionDue(g())).toMatchObject({ nature: 'physique', test: testDeFiche('influences-corruptrices', 'physique') });
   });
 
   it('Exposition de fin de combat : la rangée porte le Test de `influences-corruptrices`', () => {
     const { H, E } = auCombat();
     E.traits = [...(E.traits ?? []), { id: 'corruption', arg: 'mineure' }] as Combatant['traits'];
     openCombatEndCascade(g, banc.setState, 'victoire');
-    const bande = g().pendingCascade!.participants.find((s) => s.kind === 'corruptionDeFinDeCombat')!;
+    const bande = g().pendingCascade!.participants.find((s) => s.kind === 'expositionALaCorruption')!;
     const rangee = bande.participants!.find((p) => p.id === H.id)!;
     const { skill, difficulty } = testDeFiche('influences-corruptrices', 'physique');
     expect({ label: rangee.label, difficulty: rangee.difficulty }).toEqual({ label: refLabel('skills', skill), difficulty });
@@ -282,7 +284,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
       E.corruption = 99;
       g().ensemencerLeTirage(graine);
       const lignes = gainCorruption(g, banc.setState, E, 1);
-      expect(g().pendingCorruption).toBeNull();
+      expect(corruptionDue(g())).toBeNull();
       const contenue = reussit(graine, skill, d);
       const [, jet, ...mutation] = lignes;
       expect(jet?.sorte === 'jet' ? { sujet: jet.camp.sujet, reussi: jet.reussi } : jet, `graine ${graine}`).toEqual({
@@ -301,9 +303,9 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     hero.corruption = 99;
     banc.setState({ party: [hero] });
     gainCorruption(g, banc.setState, hero, 1);
-    expect(g().pendingCorruption).toMatchObject({ kind: 'seuil', test: testDeFiche('corrompu', 'contenir') });
-    g().jetLancer('corruption');
-    expect(g().pendingCorruption!.target).toBe(cible(hero, 'corrompu', 'contenir'));
+    expect(corruptionDue(g())).toMatchObject({ kind: 'seuil', test: testDeFiche('corrompu', 'contenir') });
+    g().jetLancer('cascadeEnBande', corruptionDue(g())!.heroId);
+    expect(corruptionDue(g())!.target).toBe(cible(hero, 'corrompu', 'contenir'));
   });
 });
 

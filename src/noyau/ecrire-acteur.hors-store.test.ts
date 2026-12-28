@@ -5,7 +5,7 @@ import type { BattleState } from './etat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { applyEffects, jouerFlowEntier } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
 import { bourseOf } from '../engine/bourse';

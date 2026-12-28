@@ -24,7 +24,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { accueilDuMonde, compteurDeSequence, ouvrirAuSlotLibre, pushStep, type TableStepDef } from './cascade';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import type { ContractionEntry } from './combatFlow';
+import type { ContractionEntry } from './combat/finDeCombat';
 import { hebergerLePnjGarde } from './combatPlacement';
 import { touchActors } from './combatOrParty';
 import { ligneDeContraction } from './contraction';

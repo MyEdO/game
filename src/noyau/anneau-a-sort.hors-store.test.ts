@@ -12,7 +12,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { effectiveSpellOf, isDispellableCast } from './combatFlow';
+import { effectiveSpellOf } from './combat/surincantation';
+import { isDispellableCast } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -24,6 +25,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { makeRNG } from '../engine/dice';
+import { corruptionDue } from './corruptionDue.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const NOIR = { ...DOMAINE_B, id: 'domaine-noir-de-test' };
@@ -39,7 +41,7 @@ const RUBIS = 'anneau-a-trois-sorts-de-test';
 const OBSCUR = 'anneau-obscur-de-test';
 const ECORCE = 'ecorce-de-test';
 const TABLE = 'table-des-sorts-de-test';
-const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee' }] } } };
+const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee', nature: 'physique' }] } } };
 const bijou = (id: string, champs: object) => ({
   id, type: 'trappings', accord: 'masculin', availability: null, price: null, label: `Objet ${id}`, categorie: 'trapping',
   subType: { id: 'vetements-et-accessoires' }, qualities: [], source: LIVRE, ...champs,
@@ -139,10 +141,10 @@ describe('l’anneau de sort', () => {
     const joue = (sortId: string) => {
       const a = objet(ANNEAU, sortId);
       const h = porteur(a);
-      banc.setState({ party: [h], pendingCorruption: null });
+      banc.setState({ party: [h], pendingCascade: null, suspendedCascades: [] });
       vise(h, a, sortId);
       etat().jetValider('incantation');
-      return etat().pendingCorruption?.level ?? null;
+      return corruptionDue(etat())?.level ?? null;
     };
     expect(joue(SORT)).toBeNull();
     expect(joue(SORT_NOIR)).toBe('moderee');

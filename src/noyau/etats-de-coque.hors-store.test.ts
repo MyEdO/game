@@ -20,7 +20,7 @@ import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { fixtureText } from '../i18n/fixtureText';
 import { applierDe } from './cascade';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
 import type { CampaignVessel } from './etat';

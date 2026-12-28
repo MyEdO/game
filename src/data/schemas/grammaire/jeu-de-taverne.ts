@@ -5,7 +5,8 @@ import { nommerChamps } from './meta';
  */
 import { z } from 'zod';
 import { enumNomme, sourceRefSchema } from './valeurs';
-import { facilitationSchema, jetSchema } from './mecanique';
+import { facilitationSchema } from './mecanique/tests';
+import { jetSchema } from './mecanique/valeursDOp';
 
 /** Le paramètre que chaque effet de Spécial exige — et lui seul. */
 const PARAMETRE_DE_L_EFFET = { cran: 'steps', difficulte: 'difficulty' } as const;

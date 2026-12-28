@@ -12,7 +12,9 @@ import {
   plageOuverteSchema,
   plageSchema,
 } from '../grammaire/valeurs';
-import { executeesDe, testFixeSchema, porteurDeTestFixe, jetSchema, refuserLesDes, sujetDuJetSchema } from '../grammaire/mecanique';
+import { executeesDe } from '../grammaire/mecanique/opsRecursives';
+import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique/tests';
+import { jetSchema, refuserLesDes, sujetDuJetSchema } from '../grammaire/mecanique/valeursDOp';
 import { specialSchema } from '../grammaire/jeu-de-taverne';
 import { idDe } from '../grammaire/ref';
 import { EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE, type DepartageDeSequence, type SequenceTableRow } from '../../../engine/sequenceVocab';

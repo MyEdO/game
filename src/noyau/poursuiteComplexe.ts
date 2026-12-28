@@ -8,7 +8,7 @@ import { objetsAuMonde } from '../engine/capabilities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { GameOp } from '../data/schemas/grammaire/mecanique';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { CourseComplexe, ObstacleDeCourse } from '../data/schemas/grammaire/poursuite';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { catalogueDu } from '../engine/catalogueDu';

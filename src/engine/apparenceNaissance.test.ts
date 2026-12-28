@@ -16,7 +16,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { applyOps } from './ops';
 import { makeRNG } from './dice';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { dotationDeCatalogueSchema, possessionDeCreatureSchema, trappingRefSchema } from '../data/schemas/grammaire/reference';
 import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaissance, varianteDeNaissance } from './apparenceNaissance.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

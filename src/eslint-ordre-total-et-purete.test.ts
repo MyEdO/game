@@ -303,16 +303,16 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['texte', 'noyau', 'src/noyau/index', null],
       ['texte', 'noyau', 'src/noyau', null],
       ['texte', 'noyau', 'src/noyau/vocabulaireDesModeles.ts', null],
-      ['texte', 'noyau', 'src/noyau/combatFlow.ts', SURFACES_DU_NOYAU],
+      ['texte', 'noyau', 'src/noyau/combat/registre.ts', SURFACES_DU_NOYAU],
       ['texte', 'noyau', 'src/noyau/monde/index.ts', SURFACES_DU_NOYAU],
       ['texte', 'scenes', 'src/scenes/x.ts', null], // aucune porte vers `scenes`
       ['godot', 'noyau', 'src/noyau/index.ts', null],
       ['godot', 'noyau', 'src/noyau/vocabulaireDesModeles', null],
-      ['godot', 'noyau', 'src/noyau/combatFlow.ts', SURFACES_DU_NOYAU],
+      ['godot', 'noyau', 'src/noyau/combat/registre.ts', SURFACES_DU_NOYAU],
       ['hote', 'noyau', 'src/noyau/monde/index.ts', SURFACES_DU_NOYAU],
       ['godot', 'hote', 'src/hote/projection.ts', null], // aucune porte vers `hote`
-      ['scenes', 'noyau', 'src/noyau/combatFlow.ts', null], // aucune porte pour `scenes`
-      ['roguelite', 'noyau', 'src/noyau/combatFlow.ts', SURFACES_DU_NOYAU], // un projet lit le noyau par ses portes (#4931)
+      ['scenes', 'noyau', 'src/noyau/combat/registre.ts', null], // aucune porte pour `scenes`
+      ['roguelite', 'noyau', 'src/noyau/combat/registre.ts', SURFACES_DU_NOYAU], // un projet lit le noyau par ses portes (#4931)
       ['constructor', 'noyau', 'src/noyau/x.ts', null],
     ];
     expect(portes.map(([de, vers, cible]) => porteManquee(de, vers, cible))).toEqual(portes.map(([, , , v]) => v));
@@ -404,7 +404,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
               return [[relatif(rel, module), 'passe'], [alias(porte), 'passe'], [`/${module}`, 'passe']];
             }),
             [relatif(rel, dossier), portesVers.includes(dossier + '/index.ts') ? 'passe' : REGLE],
-            [relatif(rel, `${dossier}/combatFlow`), REGLE], [alias(`${dossier}/monde/index`), REGLE], [`/${dossier}/etat.ts`, REGLE],
+            [relatif(rel, `${dossier}/combat/registre`), REGLE], [alias(`${dossier}/monde/index`), REGLE], [`/${dossier}/etat.ts`, REGLE],
           ];
           for (const [p, attendu] of specs.filter((s): s is [string, string] => s[0] !== null)) {
             for (const f of FORMES.filter((x) => x.nom !== 'import.meta.glob')) {
@@ -687,7 +687,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       { filePath: 'hotes/texte/zz.testkit.ts', code: "import { p } from '../../projets/roguelite/p';\nexport const t = p;\n" },
       { filePath: 'projets/roguelite/src/zz-e.ts', code: "import { rollD100 } from '../../../src/engine/dice';\nexport const e = rollD100;\n" },
       { filePath: 'projets/roguelite/src/zz-g.ts', code: "import { pont } from '../../../hotes/godot/pont/pont';\nexport const g = pont;\n" },
-      { filePath: 'projets/roguelite/src/zz-n.ts', code: "import { X } from '../../../src/noyau/combatFlow';\nexport const n = X;\n" },
+      { filePath: 'projets/roguelite/src/zz-n.ts', code: "import { X } from '../../../src/noyau/combat/registre';\nexport const n = X;\n" },
       ...['../projets/*/x.ts', '../projets/**/*.ts', '../*/roguelite/**/*.ts', '../projets/{roguelite,zz}/x.ts', '../projets/roguelit?/x.ts', '../projets/[r]oguelite/x.ts']
         .map((motif, i) => ({ filePath: `src/zz-joker-${i}.test.ts`, code: `export const g = import.meta.glob('${motif}');\n` })),
       { filePath: 'hotes/godot/zz-joker.ts', code: "export const g = import.meta.glob('../../projets/*/x.ts');\n" },

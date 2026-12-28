@@ -7,7 +7,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { runCombatFlow } from './triggeredTest';
-import '../combatFlow';
+import './registre';
 import { createHero } from '../../engine/character';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';

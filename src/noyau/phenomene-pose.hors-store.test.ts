@@ -14,7 +14,7 @@ import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lignesDuTestDeMagie } from '../engine/magic';
-import { refusDuLancer } from './combatFlow';
+import { refusDuLancer } from './combat/incantation';
 import { magieDuLieu } from './magieDuLieu';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';

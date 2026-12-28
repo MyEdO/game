@@ -12,7 +12,6 @@ import type { ShipManeuverParticipant } from './pendings';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
@@ -139,12 +138,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   chirurgie: {
     state: { pendingSurgery: { healerId: 'H', targetId: 'H', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } },
     read: flatRead('pendingSurgery'),
-  },
-  // Exposition à une Influence corruptrice (LDB 19 l.29) : un Test, donc la Résilience (LDB 17 l.68) et son
-  // dé choisi.
-  corruption: {
-    state: { pendingCorruption: { heroId: 'H', kind: 'exposition', level: 'mineure', nature: 'physique', test: testDeRegle('influences-corruptrices', 'physique'), natureFixee: true, menace: 'corruption', ...rate } },
-    read: flatRead('pendingCorruption'),
   },
   chansonDeMarin: { state: { pendingShanty: { singerId: 'H', shantyId: 'x', result: rate } }, read: resultRead('pendingShanty') },
   testEtendu: {

@@ -11,7 +11,7 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 // second socle) : un site est un APPEL, jamais une occurrence textuelle.
 // Deux conséquences mesurées (#918) : les lignes rapportées sont EXACTES (le scan lexical
 // précédent supprimait commentaires bloc et imports multi-lignes sans conserver leurs retours-ligne —
-// dérive mesurée jusqu'à +662 lignes sur `combatFlow.ts`), et deux FORMES de non-violation sont
+// dérive mesurée jusqu'à +662 lignes sur le module du combat), et deux FORMES de non-violation sont
 // reconnues STRUCTURELLEMENT au lieu d'être portées par une entrée de whitelist :
 //
 //  (S) POSITION DE SPEC — le site est dans un callback (`resolve`/`reresolve`/`rollActor`/`actorTR`/

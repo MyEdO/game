@@ -4,7 +4,7 @@ import { tableTotale } from '../lib/tableTotale';
 import type { Scene } from './monde/scene';
 import type { Banc } from './banc.testkit';
 import { initialNet, type NetState } from './etat';
-import { castSpell } from './combatFlow';
+import { castSpell } from './combat/incantation';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
 

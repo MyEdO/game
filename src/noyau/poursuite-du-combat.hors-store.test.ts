@@ -16,7 +16,8 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { deAuDR, draineCascade, draineEtapes, naitreDOffice } from './cascade.testkit';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { tickCombatAuto } from './combatAuto';
-import { advanceTurn, checkBattleOver } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
+import { checkBattleOver } from './combat/finDeCombat';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
 import { inBattleId } from './monde/combatants';

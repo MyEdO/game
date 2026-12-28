@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { computeMoveReach } from './combatFlow';
+import { computeMoveReach } from './combat/deplacement';
 import { chooseEnemyAction } from './monde/ai';
 import { hasCondition } from '../engine/conditions';
 import { chebyshev } from '../engine/grid';

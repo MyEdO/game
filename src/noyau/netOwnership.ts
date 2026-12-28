@@ -326,7 +326,7 @@ const repondant = (id: string, result: unknown): ParticipantDeJetFige[] => [{ id
 export const JET_FIGE = {
   defense: (pd: PendingDefense): JetFige => ({ ownerId: pd.attackerId, participants: repondant(pd.defenderId, pd.result) }),
   /** Les répondants de l'incantation : l'opposition de cible, et les candidats au Contre-sort dont la déclaration
-   *  reste due (`attendus`, `combatFlow.contreSortAttendu`), à qui le jet du lanceur reste caché. Fiche
+   *  reste due (`attendus`, `combat/contreSort.contreSortAttendu`), à qui le jet du lanceur reste caché. Fiche
    *  `user-doctrine-declaration-avant-jets` */
   incantation: (s: Pick<Jeu, 'pendingCastOpposition'>, pc: PendingCast, attendus: readonly { id: string }[]): JetFige => ({
     ownerId: pc.casterId,
@@ -730,6 +730,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   pivoterLeGroupe: null,
   designerLeMeneur: PAR_ARG0.sujets,
   fixerLaDestinee: PAR_ARG0.sujets,
+  repartirLaCharge: null,
   entrerAuSite: null,
   quitterLeSite: null,
   affronterLaGarde: null,
@@ -810,6 +811,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, la place qu'elle assiège ou défend, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
+    ['passerChezSoi', PAR_LA_COMPAGNIE_ARG0],
+    ['envoyerUnEclaireur', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
     ['fixerLaSolde', PAR_LA_COMPAGNIE_ARG0],
     ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
@@ -868,6 +871,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
     ['reveillerLaRune', PAR_ARG0],
+    ['poserLeCombattant', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
     // l'embarquée décide de son embarquement, et la bête de son attelage, dont l'hôte ou le véhicule, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.

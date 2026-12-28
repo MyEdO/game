@@ -21,7 +21,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - La compagnie de dos sur une crête, Altdorf au couchant, la comète à deux queues ; titre gothique doré ; trois
   entrées de jeu en plaques ; les outils en pastilles libellées en bas à droite.
 - Entrées : Continuer (l'entrée `reprendre`), Jouer, Jouer en ligne, Combat, Atelier, Éditeur, Compendium (`src/hote/accueil.ts:37-45`),
-  Options (`:83`) ; titre `menu.title` (`src/i18n/messages/fr.ts`).
+  Options (`:83`) ; titre `menu.title` (`src/i18n/messages/fr/`).
 - Au kit (`GABARITS.accueil`, `hotes/kit/ouverture.ts`) : le titre et « Continuer » sur la sauvegarde la plus récente
   viennent des zones `accueil.titre` et `accueil.reprise` (`zonesDeLEcranTitre`, `src/hote/accueil.ts:64`), les outils
   de la `place` `outils` des entrées ; le décor est la `decor` de `TitreDuJeu`, des couches de paysage que chaque jeu nomme.

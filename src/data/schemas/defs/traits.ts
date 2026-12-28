@@ -26,18 +26,10 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
-import {
-  champsDAura,
-  exigerLeRenduDuGeste,
-  mecaniqueDe,
-  passifsDe,
-  porteLaCondition,
-  psychParTailleSchema,
-  reussiteDOfficeSchema,
-  substitutionDeCaracteristiqueSchema,
-  REGIMES_DES_EFFETS_DECLENCHES,
-  type EntreeAGeste,
-} from '../grammaire/mecanique';
+import { champsDAura, psychParTailleSchema, reussiteDOfficeSchema, substitutionDeCaracteristiqueSchema } from '../grammaire/mecanique/valeursDOp';
+import { exigerLeRenduDuGeste, type EntreeAGeste } from '../grammaire/mecanique/usages';
+import { mecaniqueDe, passifsDe } from '../grammaire/mecanique/opsRecursives';
+import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique/regimes';
 
 export const file = 'traits.json';
 export const famille = 'entite';
@@ -142,6 +134,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   /** LDB 85 l.314 */
   freeTrample: ref('maneuver').optional(),
   bestial: z.boolean().optional(),
+  /** Les seules Activités d'un porteur sans Carrière. LDB 85 l.59, l.142, l.335 ; MyEdO/game#7875 */
+  activites: refs('activity', { min: 1 }).optional(),
   coldBlooded: z.boolean().optional(),
   stupid: z.boolean().optional(),
   territorial: z.boolean().optional(),
@@ -229,6 +223,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychCible: { label: 'Cible psychologique' },
   psychReciproque: { label: 'Psychologie réciproque', hint: 'Les membres de la Cible psychologique portent le même type envers les Groupes accordés, perçus' },
   grantGroups: { label: 'Groupes accordés' },
+  activites: { label: 'Activités ouvertes', hint: 'Les seules qu’entreprend un porteur sans Carrière ; un porteur qui a une Carrière les garde toutes' },
   frenzyCapable: { label: 'Frénésie' },
   mindless: { label: 'Sans esprit' },
   woundsUseForce: { label: 'Blessures calculées avec la Force' },

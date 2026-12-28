@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { giveTrappingSchema } from '../defs-scenes/effets';
-import { gameOpSchema } from './mecanique';
+import { gameOpSchema } from './mecanique/opsRecursives';
 import { apparencesAdmissiblesDObjet } from '../../apparencesObjets';
 import { entityAppearanceSchema } from './valeurs';
 import { sceneSchema } from '../defs-scenes/scene';

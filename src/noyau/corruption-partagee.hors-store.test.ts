@@ -24,15 +24,16 @@ import type { Combatant, EffectSource } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyLeafOps } from './combatEffects';
-import { openCombatEndCascade } from './combatFlow';
-import { fenetreDeCorruption } from './fenetreDeCorruption';
+import { expositionEnJeu } from './corruptionFlow';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { gainCorruption } from './corruptionFlow';
 import { initialNet } from './etat';
 import { jetsEnVue } from './jetsEnVue';
-import { modalOwnerOf } from './modalArbiter';
+import { seatOwns } from './sieges';
 import { porteurParId } from './monde/combatants';
 import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { corruptionDue, corruptionsDues, poserLeDeDeCorruption } from './corruptionDue.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -65,12 +66,12 @@ const exposer = (id: string, { source = MALEPIERRE, level = 'moderee' }: { sourc
   applyLeafOps(banc.getState, banc.setState, porteur(id), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level, nature: 'spirituelle', difficulty: 'difficile' }] },
     { idNeuf: idsDeTest, auteurId: null, source });
 /** Les Tests en attente, la fenêtre ouverte d'abord. */
-const fenetres = () => [...(g().pendingCorruption ? [g().pendingCorruption!] : []), ...g().corruptionQueue];
+const fenetres = () => corruptionsDues(g());
 const tests = () => fenetres().map((p) => p.heroId).sort();
 /** Joue le Test ouvert à l'issue `reussi` et l'acquitte. */
 const jouer = (reussi: boolean) => {
-  banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: reussi ? 1 : 99, target: 30, success: verdictFixe(reussi), sl: drFixe(reussi ? 3 : -6) } });
-  g().jetValider('corruption');
+  poserLeDeDeCorruption(banc, { roll: reussi ? 1 : 99, target: 30, success: verdictFixe(reussi), sl: drFixe(reussi ? 3 : -6) });
+  g().jetValider('cascade');
 };
 const rater = () => jouer(false);
 
@@ -79,7 +80,7 @@ describe('l’Exposition se partage, dans les deux sens (ADE3 70 l.47)', () => {
     poser(familier('pos-a', maitre.id));
     exposer(qui === 'maitre' ? maitre.id : 'pos-a');
     expect(tests()).toEqual([maitre.id, 'pos-a'].sort());
-    for (const p of fenetres()) expect(p).toMatchObject({ level: 'moderee', nature: 'spirituelle', natureFixee: true, difficulteFixee: 'difficile' });
+    for (const p of fenetres()) expect(p).toMatchObject({ level: 'moderee', nature: 'spirituelle', test: { difficulty: 'difficile' } });
   });
 
   it('une même source qui frappe les deux : un Test chacun ; deux coups, deux chacun', () => {
@@ -95,7 +96,6 @@ describe('l’Exposition se partage, dans les deux sens (ADE3 70 l.47)', () => {
   it('une même source une fois les Tests joués : aucun de plus ; une autre source expose de nouveau', () => {
     poser(familier('pos-a', maitre.id));
     exposer(maitre.id);
-    jouer(true);
     jouer(true);
     expect(tests()).toEqual([]);
     exposer('pos-a');
@@ -152,7 +152,6 @@ describe('l’Exposition se partage, dans les deux sens (ADE3 70 l.47)', () => {
     exposer(maitre.id);
     expect(tests()).toEqual([maitre.id, 'pos-a'].sort());
     rater();
-    rater();
     expect(corps('pos-a').corruption).toBe(2);
   });
 
@@ -181,12 +180,12 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
   it('son Test s’ouvre au siège de son maître, sa fenêtre et son jet le nomment', () => {
     poser(familier('pos-a', maitre.id));
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [maitre.id]: 1 }, slots: [0, 1, 0, 0] } });
-    applyLeafOps(banc.getState, banc.setState, porteur('pos-a'), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] }, { idNeuf: idsDeTest, auteurId: null });
-    expect(g().pendingCorruption?.heroId).toBe('pos-a');
-    expect(modalOwnerOf(g())).toBe('pos-a');
-    expect(fenetreDeCorruption(g())?.nature?.options.length).toBeGreaterThan(0);
-    banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, success: verdictFixe(false), sl: drFixe(-6) } });
-    expect(jetsEnVue(g()).find((j) => j.flux === 'corruption')?.lignes[0].consequences, 'le gain prévu').toMatchObject([{ qui: 'pos-a', valeur: 1 }]);
+    applyLeafOps(banc.getState, banc.setState, porteur('pos-a'), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] }, { idNeuf: idsDeTest, auteurId: null });
+    expect(tests()).toEqual([maitre.id, 'pos-a'].sort());
+    expect([0, 1].map((siege) => seatOwns(g(), siege, 'pos-a')), 'sa rangée est au siège du maître').toEqual([false, true]);
+    expect(expositionEnJeu(g())?.issues[0]).toMatchObject({ reussi: false, points: 1 });
+    poserLeDeDeCorruption(banc, { roll: 99, target: 30, success: verdictFixe(false), sl: drFixe(-6) });
+    expect(jetsEnVue(g()).find((j) => j.flux === 'cascadeEnBande')?.lignes[0].consequences, 'le gain prévu').toMatchObject([{ qui: 'pos-a', valeur: 1 }]);
   });
 
   it('passe son seuil, tire la nature d’un humain et mute', () => {
@@ -195,8 +194,8 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
     poser({ ...bete, corps: { ...bete.corps, corruption: seuil, resilience: 0 } });
     expect(recoitLaCorruption(porteur('pos-a'), cat())).toBe(true);
     exposer('pos-a');
-    while (g().pendingCorruption && g().pendingCorruption!.kind !== 'seuil') rater();
-    expect(g().pendingCorruption).toMatchObject({ heroId: 'pos-a', kind: 'seuil' });
+    while (corruptionDue(g()) && corruptionDue(g())!.kind !== 'seuil') rater();
+    expect(corruptionDue(g())).toMatchObject({ heroId: 'pos-a', kind: 'seuil' });
     rater();
     const etape = g().pendingCascade?.participants.find((e) => e.kind === 'mutationNature');
     expect(etape).toMatchObject({ actorId: 'pos-a', table: { tableId: natureDeMutationDe('humains-reiklander', cat()).id } });
@@ -244,7 +243,7 @@ describe('la fin de rencontre partage l’Exposition (LDB 19 l.27 ; ADE3 70 l.47
     const ennemis = g().battle!.combatants.filter((c) => c.kind === 'ennemi');
     ennemis[0].traits = [{ id: 'corruption', arg: 'mineure' }];
     openCombatEndCascade(banc.getState, banc.setState, 'victoire');
-    return (g().pendingCascade?.participants ?? []).filter((e) => e.kind === 'corruptionDeFinDeCombat')
+    return (g().pendingCascade?.participants ?? []).filter((e) => e.kind === 'expositionALaCorruption')
       .flatMap((e) => e.participants?.map((r) => r.id) ?? [e.actorId]).sort();
   };
 

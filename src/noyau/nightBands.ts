@@ -4,7 +4,7 @@
  * « Une situation = une fenêtre » : les Tests de nuit qui répondent à la MÊME entrée de règle le MÊME
  * jour ne sont plus N étapes MONO qui défilent, mais UNE bande dont les héros appelés sont les RANGÉES
  * (`BatchParticipant`, jets INDÉPENDANTS `aggregate:'none'`) — calque exact des bandes de Psychologie
- * (L1/L2, `encounterPsychFlow`/`combatFlow`).
+ * (L1/L2, `encounterPsychFlow`/`combat/`).
  *
  * CLÉ d'une bande = (entrée de RÈGLE, JOUR). Le jour EN FAIT PARTIE : `runDailyUpkeep` boucle sur les
  * journées franchies (`upkeep.ts`), donc un saut de 3 jours émet 3 Tests de Dessoûlage pour le MÊME

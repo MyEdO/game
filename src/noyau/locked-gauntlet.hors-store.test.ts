@@ -1,7 +1,9 @@
 /** AA 08 l.234-238 */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyBladeTrap, applyCriticalToTarget, openAttackCascade } from './combatFlow';
+import { applyBladeTrap } from './combat/piege';
+import { applyCriticalToTarget } from './combat/critique';
+import { openAttackCascade } from './combat/attaque';
 import { resolveCritique } from '../engine/critical';
 import { lancerDuTableau } from '../engine/critical.testkit';
 import { desEnSuite } from '../engine/dice.testkit';

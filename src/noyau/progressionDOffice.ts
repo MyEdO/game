@@ -5,6 +5,7 @@
  */
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur, membreParId, placeDuHeros } from './compagnies';
 import { jouerPourLIA } from './cascade';
@@ -25,22 +26,24 @@ export function refusDeFixerLaProgression(s: Jeu, heros: string): RaisonDuRefus 
   return placeDuHeros(s, heros) ? null : { motif: 'horsDesPlaces' };
 }
 
-/** Les plans suivis d'office de la semaine, une entrée au journal par bande qui y a dépensé des PX : ce que chaque achat écrit se
+/** Les plans suivis d'office de la semaine, une entrée au journal par bande qui y a dépensé des PX, ce que chacun a acquis compris : ce que chaque achat écrit se
  *  range à la levée ouverte (`Jeu.levee`) et n'en sort pas. */
 export function suivreLesPlansDOffice(get: Get, set: SetFn): void {
   const s = get();
   if (!s.reglageDuTour?.planDOffice) return;
   for (const { id } of s.compagnies.filter((c) => estDUnJoueur(c) && !c.candidats)) {
     const suivants = effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && suitDOffice(h) && (h.xp ?? 0) > 0);
-    const progresse = get().leverUneRecrue(() => {
-      const hommes = suivants.filter((h) => {
+    const progres = get().leverUneRecrue(() => {
+      const acquis = suivants.flatMap((h) => {
+        const avant = get().levee!.entrees.length;
         jouerPourLIA(get, h.id, () => depenserLesPxDuPlan(get, set, h.id));
-        return (membreParId(get(), h.id)?.xp ?? 0) < (h.xp ?? 0);
-      }).length;
+        return (membreParId(get(), h.id)?.xp ?? 0) < (h.xp ?? 0)
+          ? [{ heros: { id: h.id, nom: nomDe(h) }, acquis: get().levee!.entrees.slice(avant).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'acquis' ? [e.fait.acquis] : [])) }] : [];
+      });
       set((etat: Jeu) => ({ levee: { ...garanti(etat.levee, 'levee', 'levée en cours'), entrees: [] } }));
-      return hommes;
+      return acquis;
     }, id);
-    if (progresse) get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'plans-suivis', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), hommes: progresse } }, id);
+    if (progres.length) get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'plans-suivis', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), hommes: progres.length, progres } }, id);
   }
 }
 

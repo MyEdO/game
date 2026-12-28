@@ -4,7 +4,7 @@
  */
 import { collectionDuCatalogue, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mutationById, mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
-import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
+import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { conditionLockCtx } from './actorView';

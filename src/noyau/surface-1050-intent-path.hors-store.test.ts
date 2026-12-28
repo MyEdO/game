@@ -23,7 +23,7 @@ import { seedBattleRng } from './battleRng';
 import { bonus } from '../engine/characteristics';
 import type { Combatant, Weapon } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

@@ -1067,11 +1067,14 @@ function auteurReachableScopes(checker, program, root) {
     const sf = portee.getSourceFile();
     const rel = path.relative(root, sf.fileName);
     if (!ts.isFunctionLikeDeclaration(portee) || sf.isDeclarationFile || rel.startsWith('..') || isTestFile(rel) || !isAuthorPath(rel)) continue;
+    const appels = [];
     const walk = (node) => {
-      if (ts.isCallExpression(node)) for (const to of calleeDeclarations(checker, node)) seed(to);
+      if (ts.isCallExpression(node)) appels.push(node);
       node.forEachChild(walk);
     };
     walk(portee);
+    checker.getSymbolAtLocation(appels.map((appel) => appel.expression)); // une seule question pour toute la portée, que `calleeDeclarations` relit
+    for (const appel of appels) for (const to of calleeDeclarations(checker, appel)) seed(to);
   }
   return reachable;
 }

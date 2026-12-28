@@ -1,7 +1,7 @@
 /** La relance que garde un porteur pour un genre de jet (op `relanceTenue`) : sans dépense, une par jet, son résultat tient.
  *  TT 11 l.96, l.100, l.104, l.294 */
 import type { z } from 'zod';
-import type { jetRelanceSchema } from '../data/schemas/grammaire/mecanique';
+import type { jetRelanceSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { relancer, type De, type Jeteur, type RelanceOfferte, type TestResult } from './tests';
 import { passifsAvecLesTraits, passivePartLine } from './trauma';

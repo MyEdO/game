@@ -10,7 +10,7 @@ import { applyEffects } from './combatEffects';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { combatTestPenalty, pendingPlusExtensions } from '../engine/conditions';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
 import { seedBattleRng } from './battleRng';
 import { attackModifiers } from '../engine/combat';
 import { dissipateSpell } from '../engine/dispel';

@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { formesDeTeteSchema, mutationKindSchema } from '../grammaire/valeurs';
-import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
+import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../grammaire/mecanique/opsRecursives';
 
 export const file = 'mutations.json';
 export const famille = 'entite';

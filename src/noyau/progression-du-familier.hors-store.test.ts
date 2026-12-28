@@ -23,7 +23,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { DESIGNATIONS } from './designations';
 import { initialNet, type Jeu } from './etat';

@@ -8,7 +8,7 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (BRAISES, COTES, CYLINDRE, FRONT, HAUT, MAT, PIERRE, POTEAU, X, Y, appareil, cercle, charbons,
+from geometrie import (BRAISES, COTES, CYLINDRE, FRONT, HAUT, MAT, PIERRE, POTEAU, X, Y, apotheme, appareil, cercle, charbons,
                        cheville, clou, coque, decoupee, fil, pave, piece, planche, profilee, rond, tourne,
                        tournee)
 from gabarit import NOEUD_EMISSIF
@@ -26,34 +26,41 @@ def pince(m, a, b, travers, rayon, ecart, rivet):
     clou(m, axe + travers.cross(b - a).normalized() * rayon * 0.6, travers.cross(b - a).normalized(), (1.0, 0.7), rayon * 1.6, "fer")
 
 
-def bac(D, G, pieces, a):
-    """Un bac de trempe d'après `BAC`."""
-    B, bois, fer = D["BAC"], pieces[MAT], pieces["fer"]
-    c, (lx, ly, lz) = pave(G.primitives[B["cuve"]])
-    e = B["paroi"]
-    haut = lz / B["planches"]
-    for k in range(B["planches"]):
-        z = HAUT * (haut * (k + 0.5) - lz / 2)
-        for cote in COTES:
-            flanc, bout = c + z + Y * (cote * (ly - e) / 2), c + z + X * (cote * (lx - e) / 2)
-            planche(bois, flanc - X * (lx / 2), flanc + X * (lx / 2), Y, HAUT, e / 2, haut / 2 - 0.003, D["ARETE"])
-            planche(bois, bout - Y * (ly / 2 - e), bout + Y * (ly / 2 - e), X, HAUT, e / 2, haut / 2 - 0.003, D["ARETE"])
-    planche(bois, c - HAUT * (lz / 2 - e / 2) - X * (lx / 2 - e), c - HAUT * (lz / 2 - e / 2) + X * (lx / 2 - e), Y, HAUT, ly / 2 - e, e / 2, D["ARETE"])
-    w, (wx, wy, wz) = pave(G.primitives[B["eau"]])
-    planche(pieces["eau"], w - X * (lx / 2 - e), w + X * (lx / 2 - e), Y, HAUT, ly / 2 - e, wz / 2, 0.002, "eau")
-    for rang in B["patins"]:
-        piece(bois, G.primitives[rang], D["ARETE"], MAT)
-    f = B["cercle"]
+def baquet(D, G, pieces, a):
+    """Un baquet de trempe d'après `BAQUET`."""
+    B, bois, fer = D["BAQUET"], pieces[MAT], pieces["fer"]
+    etages = [rond(G.primitives[rang]) for rang in B["cuve"]]
+    axe, e, pas = etages[0][0], B["paroi"], 2 * math.pi / B["douves"]
+    pied, bord = etages[0][0].z - etages[0][2] / 2, etages[-1][0].z + etages[-1][2] / 2
+    bas, haut = (apotheme(G.primitives[B["cuve"][k]]) for k in (0, -1))
+
+    def rayon(z):
+        """Le rayon du dehors de la cuve à la hauteur `z`."""
+        return bas + (haut - bas) * (z - pied) / (bord - pied)
+    for k in range(B["douves"]):
+        bords = [pas * (k + part) for part in (B["joint"], 1 - B["joint"])]
+        coque(bois, [[Vector((axe.x + math.cos(t) * r, axe.y + math.sin(t) * r, z))
+                      for r, t in ((rayon(z), bords[0]), (rayon(z), bords[1]), (rayon(z) - e, bords[1]), (rayon(z) - e, bords[0]))]
+                     for z in (pied, bord)], MAT)
+
+    def disque(m, z, epais, mat):
+        """Un disque qui entre à mi-paroi, son dessus à `z`."""
+        tournee(m, Vector((axe.x, axe.y, z - epais)), Vector((axe.x, axe.y, z)), X, Y, rayon(z - epais) - e / 2, CYLINDRE, B["douves"], mat)
+    disque(bois, pied + B["fond"], B["fond"] / 2, MAT)
+    eau, _, epais = rond(G.primitives[B["eau"]])
+    disque(pieces["eau"], eau.z + epais / 2 - e, epais, "eau")
     for rang in B["cercles"]:
-        p, (large, _, _) = pave(G.primitives[rang])
-        for cote in COTES:
-            q = Vector((p.x, c.y + cote * (ly + f) / 2, c.z))
-            planche(fer, q - HAUT * (lz / 2), q + HAUT * (lz / 2), X, Y, large / 2, f / 2, f * 0.3, "fer")
-            for part in (-0.33, 0.0, 0.33):
-                clou(fer, q + Y * (cote * f / 2) + HAUT * (lz * part), Y * cote, (0.7, 0.4), large * 0.4, "fer")
-    p, (px, _, pz) = pave(G.primitives[B["pince"]])
-    rayon, ecart, rivet = B["branches"]
-    pince(fer, p - X * (px / 2) - HAUT * (pz / 2 - rayon), p + X * (px / 2) - HAUT * (pz / 2 - rayon), Y, rayon, ecart, rivet)
+        c, _, large = rond(G.primitives[rang])
+        cercle(fer, "z", c, rayon(c.z) + B["cercle"] / 2, large, B["cercle"], 2 * B["douves"], "fer")
+    rougi, (large, plat, long) = pave(G.primitives[B["rougi"]])
+    lame, (_, _, reste) = pave(G.primitives[B["lame"]])
+    raccord = lame - HAUT * (reste / 2)
+    droit = ((0.0, 1.0, 1.0, 0.3), (1.0, 1.0, 1.0, 0.3))
+    profilee(pieces["rougi"], rougi - HAUT * (long / 2 + e), raccord, (large / 2, plat / 2), droit, "rougi")
+    profilee(pieces["acier"], raccord, lame + HAUT * (reste / 2), (large / 2, plat / 2), droit, "acier")
+    piece(pieces["laiton"], G.primitives[B["garde"]], D["ARETE"], "laiton")
+    tourne(pieces["cuir"], G.primitives[B["poignee"]], ((0.0, 0.9), (0.5, 1.0), (1.0, 0.8)), 8, "cuir")
+    tourne(pieces["laiton"], G.primitives[B["pommeau"]], ((0.0, 0.5), (0.3, 1.0), (0.7, 1.0), (1.0, 0.5)), 8, "laiton")
 
 
 def meule(D, G, pieces, a):
@@ -178,7 +185,7 @@ def fourneau(D, G, pieces, a):
     piece(m, G.primitives[F["linteau"]], 0.02, PIERRE)
 
 
-BATIR = {"bac-de-trempe": bac, "meule-de-remouleur": meule, "outils-muraux": outils,
+BATIR = {"bac-de-trempe": baquet, "meule-de-remouleur": meule, "outils-muraux": outils,
          "presentoir-de-lames": presentoir, "bas-fourneau": fourneau}
 
 

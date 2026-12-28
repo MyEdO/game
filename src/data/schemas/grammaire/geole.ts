@@ -7,7 +7,8 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { graviteSchema } from './justice';
-import { executeesDe, mecaniqueDe, REGIMES_DU_MONDE } from './mecanique';
+import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { difficultySchema, favorLevelSchema } from './valeurs';

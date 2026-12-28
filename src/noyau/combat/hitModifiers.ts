@@ -7,7 +7,7 @@
  * (`applyCast`/`appliquerTouchePourCible`), qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`. La décision du Destin avant
  * les Dégâts (`destinAvantLesDegats`) y vit aussi pour le sort non Projectile et la manœuvre, qui n'ont pas de chaîne.
  *
- * N'importe RIEN de combatFlow que `crochetsDeBlessure` (`./perteHorsCoup`), lu à l'écriture. Les helpers propres aux sauvegardes (`martyrGuardOf`,
+ * N'importe aucun module du flux (`derouleDuTour`, `coup`…), seulement `crochetsDeBlessure` (`./perteHorsCoup`), lu à l'écriture. Les helpers propres aux sauvegardes (`martyrGuardOf`,
  * `wardedAgainst`, `organicProjectile`) vivent ici.
  *
  * SÉMANTIQUE DE CHAÎNAGE : `runHitModifiers` enchaîne les modifiers dans l'ordre `order`, chacun
@@ -447,7 +447,7 @@ export interface HitModifierCtx {
   /** Le Projectile magique qui porte cette touche. */
   spell?: SpellData;
   /** Un TIERS a encaissé à la place de la cible (Martyr) — l'appelant en tire ce qui ne relève pas des
-   *  modificateurs (l'interruption de Focalisation vit dans `combatFlow`, que ce module n'importe pas). */
+   *  modificateurs (l'interruption de Focalisation vit dans `combat/focalisation`, que ce module n'importe pas). */
   encaisse?: (c: Combatant, pb: number) => void;
 }
 

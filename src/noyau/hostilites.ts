@@ -3,6 +3,7 @@
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import { cranEntre, estAllieDe, relationsDe, type Partie } from '../engine/factions';
+import { enTreve } from './camps';
 import { enLice } from './compagnies';
 import { unionDesVilles } from './ententes';
 import type { Jeu } from './etat';
@@ -13,7 +14,7 @@ import { enVille, type OuSurLaCarte } from './worldMap';
 
 /** Les parties `a` et `b` (une compagnie, ou la seule faction d'une compagnie à venir) se battent-elles à l'endroit `ou`
  *  du monde `s` : la faction de l'une réclame un objet à l'autre (`reclame`), même sans faction ; un
- *  membre de l'une a refusé de se rendre à l'autre, qui le chasse (`compagniesQuiRefusent`) ; ou leur cran
+ *  membre de l'une a refusé de se rendre à l'autre, qui le chasse (`compagniesQuiRefusent`) ; ou, hors d'un camp en trêve (`enTreve`), leur cran
  *  (`cranEntre`) est `guerre`, ou `hostile` hors de la ville (`enVille`). Dans une ville attaquée (`unionDesVilles`), les siennes se battent avec qui
  *  l'attaque, sauf l'alliée d'une assaillante (`estAllieDe`), et jamais entre elles. Lu par les rencontres, les forces hostiles, le
  *  ralliement et la levée. Valeur maison. PUR. DSLF 060 l.49-51 ; Lustria 18 l.11-17 ; Lustria 20 l.9 ;
@@ -28,6 +29,7 @@ export function seBattent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Partie, b:
   const union = unionDesVilles(s, (c) => enLice(s, c));
   return (a, b, ou) => {
     if (reclameA(a, b) || reclameA(b, a) || chasse(a, b) || chasse(b, a)) return true;
+    if ('lieu' in ou && enTreve(s, ou.lieu)) return false;
     const rang = 'lieu' in ou && enVille(s.worldMap, ou, cat) ? union(ou.lieu) : null;
     const [rangDeA, rangDeB] = [rang?.(a), rang?.(b)];
     if (rangDeA && rangDeB) return rangDeA === rangDeB ? rangDeA === 'assaillante' && cranEntre(relations, a, b) === 'guerre' : !estAllieDe(relations, a, b) && !estAllieDe(relations, b, a);

@@ -46,6 +46,7 @@ import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { chefDeLaCompagnie, factionDuPoste } from './viesDesChefs';
 import { lieuxParDistance } from './worldMap';
+import { t } from '../i18n';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -206,7 +207,7 @@ export function traiterAvecUneFranche(get: Get, set: Set, id: IdDeCompagnie, fra
   const { label: title } = garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, s.catalogue), REGLE_DES_FRANCHES.id, 'règle des compagnies franches');
   switch (geste) {
     case 'engager':
-      payerLesGages(get, set, prixDeLEngagement(s, id, c), { compagnie: id });
+      payerLesGages(get, set, prixDeLEngagement(s, id, c), { libelle: t('bourse.source.franche') }, { compagnie: id });
       if (estLibre(c)) changerDEmployeur(get, set, franche, { compagnie: id });
       else prolonger(get, set, franche);
       return direLaFranche(get, franche, { suite: 'engagee', employeur: designeLEmployeur(s, { compagnie: id }) });

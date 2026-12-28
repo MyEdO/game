@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ELAN_NUL } from '../../engine/elan';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
-import { applyCast } from '../combatFlow';
+import { applyCast } from './enchainement';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { draineCascade } from '../cascade.testkit';
 import { emptyScene } from '../monde/scene';

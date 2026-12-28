@@ -2,7 +2,7 @@
  *  MDG 13 l.656-766 ; MSRC 07 l.72-94 ; MDG 12 l.315-354 ; MSRC 12 l.255-265. */
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
-import { shipCritEntrySchema as rangee } from '../grammaire/mecanique';
+import { shipCritEntrySchema as rangee } from '../grammaire/mecanique/usages';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 

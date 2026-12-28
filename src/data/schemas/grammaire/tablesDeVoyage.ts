@@ -6,7 +6,8 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { flowSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { flowSchema } from './mecanique/opsRecursives';
+import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 

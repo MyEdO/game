@@ -21,7 +21,9 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
 import { CHAR_LABELS, type Combatant, type Weapon } from '../engine/types';
-import { attackPlan, firedAttackBlock, heldGroundStanceBlock } from './combatFlow';
+import { attackPlan } from './combat/resolution';
+import { firedAttackBlock } from './combat/environnement';
+import { heldGroundStanceBlock } from './combat/defense';
 import { refusActionDepensee, refusEngage, refusSetDejaChange } from './refusDuTour';
 import { refusDEmpoignade, refusDuPrixDeLEmpoignade, selectedAttackOption } from './combatManeuvers';
 import { refusDAttaque } from './targetingModes';
@@ -194,6 +196,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   sansRancuneDeSang: [{ qui: HILDA, qualite: { id: 'rune-de-rancune' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  sommeAChoisir: [{ min: { gold: 0, silver: 0, brass: 1 }, max: { gold: 1, silver: 2, brass: 3 } }],
   gesteOffertFerme: [{ rouvre: 1450 }],
   intrigueTropTot: [{ a: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],

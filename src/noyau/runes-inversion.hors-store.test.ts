@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { passifsDe } from '../data/schemas/grammaire/mecanique';
+import { passifsDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { resolveMelee, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite, desDe } from '../engine/dice.testkit';
@@ -19,7 +19,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { avanceJusquAuGenre } from './cascade.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { runFlow } from './combatEffects';
 import { applyMutation, crochetsDeCorruption, gainCorruption } from './corruptionFlow';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
@@ -30,6 +30,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { soldeAttendu } from './soldeDuJet';
 import { PASSE } from './laissezPasser.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { corruptionDue } from './corruptionDue.testkit';
 
 const CATS = { '4e': catalogueAvec({}, { regles: {}, coeur: '4e' }), '5e': catalogueAvec({}, { regles: {}, coeur: '5e' }) } as const;
 type Coeur = keyof typeof CATS;
@@ -64,7 +65,7 @@ function auCombat(coeur: Coeur, combatants: Combatant[], ...faces: number[]): Ba
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   return banc;
 }
-type FluxMono = 'attaque' | 'defense' | 'incantation' | 'corruption' | 'test' | 'cascade' | 'opposition';
+type FluxMono = 'attaque' | 'defense' | 'incantation' | 'cascadeEnBande' | 'test' | 'cascade' | 'opposition';
 /** Lance le jet du flux `flux`, l'inverse s'il l'offre, et rend le dé retenu. */
 function joue(banc: Banc, flux: FluxMono, de: () => number | null | undefined, pid?: string): number | null | undefined {
   const { getState: get, setState: set } = banc;
@@ -165,9 +166,9 @@ describe.each(COEURS)('le jet du porteur, cœur %s', (coeur) => {
     const jet = (ouvre: (b: Banc, n: Combatant) => void, ...runes: string[]) => {
       const banc = auCombat(coeur, allies(...runes), 82);
       ouvre(banc, banc.getState().battle!.combatants[1]);
-      return joue(banc, 'corruption', () => banc.getState().pendingCorruption?.roll);
+      return joue(banc, 'cascadeEnBande', () => corruptionDue(banc.getState())?.roll, 'n');
     };
-    const exposition = (b: Banc, n: Combatant) => { crochetsDeCorruption(b.getState, b.setState).onCorruptionExposure(n, { niveau: 'mineure', auteurId: null }, undefined, undefined); };
+    const exposition = (b: Banc, n: Combatant) => { crochetsDeCorruption(b.getState, b.setState).onCorruptionExposure(n, { niveau: 'mineure', auteurId: null }, 'physique'); };
     const seuil = (b: Banc, n: Combatant) => { gainCorruption(b.getState, b.setState, n, 1); };
     expect([jet(exposition), jet(exposition, BANNISSEMENT), jet(seuil), jet(seuil, BANNISSEMENT)]).toEqual([82, 28, 82, 28]);
   });

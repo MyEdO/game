@@ -6,7 +6,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/enchainement';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import type { CastResult } from '../engine/magic';

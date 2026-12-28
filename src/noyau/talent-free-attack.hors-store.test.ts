@@ -8,7 +8,7 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { resolveFreeAttacks } from './combatFlow';
+import { resolveFreeAttacks } from './combat/gratuites';
 import { avanceEtapeCascade, jouerLaMaladresse, jouerLaFrappe } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';

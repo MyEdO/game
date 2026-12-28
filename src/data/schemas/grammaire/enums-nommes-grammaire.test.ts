@@ -24,17 +24,9 @@ import {
   dir8Schema,
   shipSizeSchema,
 } from './valeurs';
-import {
-  actorRefSchema,
-  actorFieldSchema,
-  hasWhatSchema,
-  partyWhoSchema,
-  relationOrCampSchema,
-  startleCauseSchema,
-  effectOnSchema,
-  effectTriggerSchema,
-  senseSchema,
-} from './mecanique';
+import { actorRefSchema, actorFieldSchema, hasWhatSchema, partyWhoSchema, relationOrCampSchema, startleCauseSchema } from './mecanique/conditions';
+import { effectOnSchema, effectTriggerSchema } from './mecanique/declencheurs';
+import { senseSchema } from './mecanique/valeursDOp';
 import { SPEC_SOURCES } from '../../index';
 
 /** Un vocabulaire migré : son nœud, et la table FR ATTENDUE — dans l'ordre de ses options. */

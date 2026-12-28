@@ -28,7 +28,7 @@
 import type { z } from 'zod';
 import type { Combatant, CharKey, TalentInstance } from './types';
 import type { OpPassive } from './ops';
-import type { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
+import type { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { ChampDeReserve, FaitDeReserve } from './faits';
 import type { GameOp } from './ops';
 import { campOf } from './relations';

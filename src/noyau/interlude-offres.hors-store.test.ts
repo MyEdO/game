@@ -49,7 +49,8 @@ function intermede(party: Combatant[]): Banc {
 }
 
 const restantes = (banc: Banc, id: string) => banc.getState().interlude!.perHero[id].left;
-const journalDepuis = (banc: Banc, n: number) => banc.getState().journal.slice(n).map((e) => texteRedige(e));
+/** Les textes du journal après sa ligne `n`, sans le nom de qui a pratiqué l'Activité. */
+const journalDepuis = (banc: Banc, n: number) => banc.getState().journal.slice(n).map((e) => texteRedige(e.sorte === 'narration' ? { ...e, acteur: undefined } : e));
 /** Le texte de la note de l'entrée `id` : le verbatim que porte la feuille `journal` de la `branche` de son premier Test, sinon de son Flow. */
 const noteDe = (id: string, branche: 'reussite' | 'echec'): string => {
   const flow = activityById(id)!.flow!;

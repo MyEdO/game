@@ -527,16 +527,17 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `formulaForShape`/`shapeOf`, `newEffect`. Celles qui ne lisent que schémas et
                             donnée vivent dans `data/valeursNeuves.ts` (`recast`,
                             les blocs neufs d'un Flow authoré `noeudTestNeuf`/`blocNeuf`, `emptyStatblock`).
-  combatFlow.ts               flux de combat tour par tour (IA, attaques, effets, fin de combat).
-                              Les clusters FEUILLES extraits sont des modules séparés, que chaque importeur
-                              nomme directement : monde/combatGeometry.ts (géométrie pure),
+  combat/                     flux de combat tour par tour (IA, attaques, effets, fin de combat), un module
+                              par sujet : registre.ts (tables posées au jeu), derouleDuTour.ts, tourPilote.ts,
+                              attaque.ts, defense.ts, resolution.ts, coup.ts, critique.ts, deplacement.ts,
+                              incantation.ts, lancer.ts, surincantation.ts, psychologie.ts, finDeCombat.ts…
+                              Chaque importeur nomme le module qui déclare ce qu'il lit. Hors du dossier :
+                              monde/combatGeometry.ts (géométrie pure),
                               combatPlacement.ts (gestes de placement qui écrivent la bataille),
                               combatEffects.ts (effets de scène/campagne : applyEffects, butin attribuable,
-                              checkTriggers, pushReveal), combatManeuvers.ts, combatHooks.ts, combatSetup.ts,
-                              combat/. Un module feuille n'importe RIEN de combatFlow (tout passe par
-                              get().xxx / modules feuilles). NE PAS extraire le preview
-                              (previewAttack/Defense) : il partage attackEnv/defenseEnv/bestDefenseMode avec la
-                              résolution → cycle. La cohésion preview↔résolution est voulue.
+                              checkTriggers, pushReveal), combatManeuvers.ts, combatHooks.ts, combatSetup.ts.
+                              L'aperçu (apercu.ts, previewAttack/Defense) lit les mêmes attackEnv/defenseEnv/
+                              bestDefenseMode que la résolution : cette cohésion est voulue.
   rollFlowFactory.ts / rollFlowSpecs.ts  FABRIQUE générique des flux de jet différé (« une situation = une modale ») +
                               specs des flux (attack/defense/cast/disengage/run/focus/psych/
                               frenzy/approach/test/heal + reload/recover/activity/corruption/appraise/

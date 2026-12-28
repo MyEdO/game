@@ -27,7 +27,7 @@ import { jouerDesOps } from './combatEffects';
 import { availableAttacks } from './combatManeuvers';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { hoverTargeting } from './targeting';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { tientSonCamp } from './objectifDeBataille';
 import { buildScene } from './mapSpec';
 import { ouvrirLesCritiques } from './critiqueDeNavire';

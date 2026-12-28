@@ -18,7 +18,7 @@ export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 
 /** Profil de pénalité du palier `tier` au catalogue `cat` (`encumbranceTiers.json`) ; le palier immobilisé porte
  *  `movePenalty: null`, que `immobile` court-circuite. LDB 61 l.35-40 ; CRB 085 l.38-43 */
-const palier = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
+export const palierDEncombrement = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
 /** Ce qu'une bête attelée porte et tire (`enc`), sur ce qu'elle peut porter (`cap`). SWC 05 l.13 ; EDOC 07 l.103-130 */
@@ -56,7 +56,7 @@ function palierDe({ enc, cap }: ChargeDeTrait): EncumbrancePenalties['tier'] {
 /** Pénalités d'Encombrement d'un combattant, sous sa `charge` de trait s'il en a une : les VALEURS du palier atteint (`palierAtteint`), lues dans la donnée.
  *  LDB 61 l.35-40 ; CRB 085 l.38-43 */
 export function encumbrancePenalties(c: Combatant, cat: Catalogue = catalogueDuProcessus(), charge?: ChargeDeTrait): EncumbrancePenalties {
-  return palier(palierAtteint(c, cat, charge), cat);
+  return palierDEncombrement(palierAtteint(c, cat, charge), cat);
 }
 
 /** Part du Mouvement que les États de `c` lui laissent à l'allure `allure`, lue en DONNÉES (`gating.movement`) :

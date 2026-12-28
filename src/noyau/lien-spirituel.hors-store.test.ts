@@ -30,6 +30,7 @@ import type { CascadeStep } from './pendings';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { detruireLaPossession } from './possessionsFlow';
 import { niModsDuRituel, refusDuRituel } from './rituelFlow';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -218,8 +219,8 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
       applyLeafOps(banc.getState, banc.setState, mage(banc), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: niveau, nature: 'spirituelle', difficulty: 'difficile' }] },
         { idNeuf: idsDeTest, auteurId: null, source });
       const s = banc.getState();
-      const qui = [...(s.pendingCorruption ? [s.pendingCorruption] : []), ...s.corruptionQueue].map((p) => p.heroId).sort();
-      banc.setState({ pendingCorruption: null, corruptionQueue: [] });
+      const qui = corruptionsDues(s).map((p) => p.heroId).sort();
+      banc.setState({ pendingCascade: null, suspendedCascades: [] });
       return qui;
     };
     expect(exposer()).toEqual([id]);

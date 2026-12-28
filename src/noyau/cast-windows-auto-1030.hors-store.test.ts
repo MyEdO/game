@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { castSpell, openCastCascade } from './combatFlow';
+import { castSpell, openCastCascade } from './combat/incantation';
 import { tickCombatAuto } from './combatAuto';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';

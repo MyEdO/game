@@ -19,12 +19,15 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
 import { abattusParLeGroupe } from '../engine/abattus';
-import { advanceTurn, applyCast, buildAiInput, checkBattleOver } from './combatFlow';
+import { advanceTurn, applyCast } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { checkBattleOver } from './combat/finDeCombat';
 import { chooseEnemyAction } from './monde/ai';
 import { emptyScene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 type Retrait = Extract<GameOp, { op: 'retirerDuJeu' }>;
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
@@ -146,7 +149,7 @@ describe('la sortie du Labyrinthe de Cristal (VDM 09 l.383-391)', () => {
   const detenus = () => g().detenus.map((d) => [d.heros.id, d.terme]);
   /** Le tour de la proie s'achève, et son d10 de sortie tombe à `d10`. */
   const sortir = (d10: number): void => lesDesA(d10, 50, () => { passerLeRound(); draineCascade(g, 20); });
-  const corruption = () => [g().pendingCorruption ?? []].flat().map((p) => p.heroId);
+  const corruption = () => [corruptionDue(g()) ?? []].flat().map((p) => p.heroId);
 
   it('le livre l’ouvre par le retrait jusqu’à la fin du tour, et sa table de sortie', () => {
     const op = JSON.stringify(garanti(findSpellById('le-labyrinthe-de-cristal'), 'labyrinthe', 'sort livré').effects);

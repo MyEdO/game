@@ -2197,7 +2197,7 @@
     "type": "stakes",
     "label": "Désengagement — le menu",
     "cascade": "flux",
-    "template": "Sans désengagement, tu restes Engagé.",
+    "template": "Sans désengagement, vous restez Engagé.",
     "form": "descripteur",
     "rule": {
       "id": "desengagement",
@@ -2214,7 +2214,7 @@
     "type": "stakes",
     "label": "Désengagement — sacrifier l’Avantage",
     "cascade": "flux",
-    "template": "Avantage ramené à 0 : tu t’éloignes de ton adversaire sans pénalité.",
+    "template": "Avantage ramené à 0 : vous vous éloignez de votre adversaire sans pénalité.",
     "form": "descripteur",
     "rule": {
       "id": "desengagement",
@@ -2231,7 +2231,7 @@
     "type": "stakes",
     "label": "Désengagement — Retraite stratégique",
     "cascade": "flux",
-    "template": "{cout} Avantage(s) de la réserve du camp : tu t’éloignes de tes adversaires sans pénalité.",
+    "template": "{cout} Avantage(s) de la réserve du camp : vous vous éloignez de vos adversaires sans pénalité.",
     "form": "descripteur",
     "rule": {
       "id": "desengagement",
@@ -2248,7 +2248,7 @@
     "type": "stakes",
     "label": "Désengagement — Esquive",
     "cascade": "flux",
-    "template": "Test opposé d’Esquive contre le Corps à corps de l’adversaire — gagné : tu quittes le corps à corps ; perdu : tu restes Engagé. L’Action est dépensée dans les deux cas.",
+    "template": "Test opposé d’Esquive contre le Corps à corps de l’adversaire — gagné : vous quittez le corps à corps ; perdu : vous restez Engagé. L’Action est dépensée dans les deux cas.",
     "form": "descripteur",
     "rule": {
       "id": "esquive",
@@ -2282,7 +2282,7 @@
     "type": "stakes",
     "label": "Désengagement — Fuite",
     "cascade": "flux",
-    "template": "L’adversaire gagne +1 Avantage et une attaque gratuite de Corps à corps non opposée, +20 (dos tourné). Touché : +1 Avantage de plus, et un Test — échec = État Brisé, +1 par DR sous 0. Puis Course dans la direction opposée, si tu en es encore capable (pas À Terre).",
+    "template": "L’adversaire gagne +1 Avantage et une attaque gratuite de Corps à corps non opposée, +20 (dos tourné). Touché : +1 Avantage de plus, et un Test — échec = État Brisé, +1 par DR sous 0. Puis Course dans la direction opposée, si vous en êtes encore capable (pas À Terre).",
     "form": "descripteur",
     "rule": {
       "id": "fuite",
@@ -2346,62 +2346,11 @@
     }
   },
   {
-    "id": "corruption-mineure",
-    "type": "stakes",
-    "label": "Influence corruptrice mineure",
-    "cascade": "flux",
-    "template": "Échec : 1 Point de Corruption. Réussite : aucun.",
-    "form": "descripteur",
-    "rule": {
-      "id": "influences-corruptrices",
-      "type": "regle"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 182,
-      "note": "LDB 19 l.35"
-    }
-  },
-  {
-    "id": "corruption-moderee",
-    "type": "stakes",
-    "label": "Influence corruptrice modérée",
-    "cascade": "flux",
-    "template": "Échec : 2 Points de Corruption. Réussite de 0-1 DR : 1. Réussite de 2 DR ou plus : aucun.",
-    "form": "descripteur",
-    "rule": {
-      "id": "influences-corruptrices",
-      "type": "regle"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 183,
-      "note": "LDB 19 l.48"
-    }
-  },
-  {
-    "id": "corruption-majeure",
-    "type": "stakes",
-    "label": "Influence corruptrice majeure",
-    "cascade": "flux",
-    "template": "Échec : 3 Points de Corruption. Réussite de 0-1 DR : 2. De 2-3 DR : 1. De 4 DR ou plus : aucun.",
-    "form": "descripteur",
-    "rule": {
-      "id": "influences-corruptrices",
-      "type": "regle"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 183,
-      "note": "LDB 19 l.58"
-    }
-  },
-  {
     "id": "corruption-seuil",
     "type": "stakes",
     "label": "Seuil de Corruption",
-    "cascade": "flux",
-    "template": "Réussi : la Corruption est contenue, pour cette fois. Raté : une mutation est tirée — la Résilience « Je te renie ! » peut encore l’éviter.",
+    "cascade": "combat",
+    "template": "S’il réussit, la Corruption est contenue, pour cette fois. S’il échoue, une mutation le menace : il peut encore la renier.",
     "form": "descripteur",
     "rule": {
       "id": "influences-corruptrices",
@@ -2703,7 +2652,7 @@
     "type": "stakes",
     "label": "Entrée en Frénésie",
     "cascade": "flux",
-    "template": "Réussi : tu entres en Frénésie — immunisé aux autres Traits Psychologiques, aucune fuite ni retraite, déplacement maximal vers l’ennemi le plus proche pour l’attaquer.",
+    "template": "Réussi : vous entrez en Frénésie — immunisé aux autres Traits Psychologiques, aucune fuite ni retraite, déplacement maximal vers l’ennemi le plus proche pour l’attaquer.",
     "form": "descripteur",
     "rule": {
       "id": "frenesie",
@@ -2771,7 +2720,7 @@
     "type": "stakes",
     "label": "Approche d'une source de Peur",
     "cascade": "flux",
-    "template": "Réussi : tu peux te rapprocher de la source de ta Peur. Raté : tu ne peux pas t'en rapprocher.",
+    "template": "Réussi : vous pouvez vous rapprocher de la source de votre Peur. Raté : vous ne pouvez pas vous en rapprocher.",
     "form": "descripteur",
     "rule": {
       "id": "calme-d-approche",
@@ -2872,7 +2821,7 @@
         "when": {
           "coeur": "5e"
         },
-        "template": "L’un veut faire peur, l’autre garde son calme, ou son chef le garde pour lui. S’il cède, il a Peur : Indice 1, plus 1 par DR au-delà du premier.",
+        "template": "L’un menace, l’autre tient bon, ou son chef pour lui. S’il craque, il a peur, d’autant plus que la menace a réussi.",
         "source": {
           "book": "core-rulebook-5e",
           "page": 169,
@@ -3334,11 +3283,11 @@
     }
   },
   {
-    "id": "combat-fin-corruption",
+    "id": "exposition-a-la-corruption",
     "type": "stakes",
     "label": "Exposition à la Corruption",
     "cascade": "combat",
-    "template": "Échec : {gainEchec} point(s) de Corruption (exposition {niveau}) — au seuil, une mutation.",
+    "template": "Ce qu’il a affronté ou approché l’expose à la Corruption. S’il échoue, il gagne {gainEchec} Point{s} de Corruption.",
     "form": "descripteur",
     "rule": {
       "id": "influences-corruptrices",
@@ -3467,10 +3416,10 @@
     }
   },
   {
-    "id": "combat-deroute",
+    "id": "deroute-test",
     "type": "stakes",
     "label": "Déroute",
-    "cascade": "combat",
+    "cascade": "flux",
     "template": "Échec : la bande prend la fuite et perd le combat.",
     "form": "descripteur",
     "rule": {
@@ -4179,7 +4128,7 @@
     "type": "stakes",
     "label": "Éviter l’explosion à bord",
     "cascade": "combat",
-    "template": "Réussi : l’explosion ne te touche pas. Raté : tu en subis les Dégâts et les effets.",
+    "template": "Réussi : l’explosion ne vous touche pas. Raté : vous en subissez les Dégâts et les effets.",
     "form": "descripteur",
     "rule": {
       "id": "a-explosion",
@@ -5327,7 +5276,7 @@
     "type": "stakes",
     "label": "Charges du pouvoir",
     "cascade": "combat",
-    "template": "Réussite : rien de perdu, rien de gagné. Échec : un Standing perdu pour de bon dans ton Échelon ; à 0, ta carrière redescend d'un Niveau.",
+    "template": "Réussite : rien de perdu, rien de gagné. Échec : un Standing perdu pour de bon dans votre Échelon ; à 0, votre carrière redescend d'un Niveau.",
     "form": "descripteur",
     "rule": {
       "id": "charges-du-pouvoir",

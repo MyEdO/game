@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { listeCle } from '../grammaire/collection-cle';
 import { document } from '../grammaire/document';
 import { acteReconnuSchema, commandementSchema } from '../grammaire/motivation';
-import { effetDeclencheHorsSourcesSchema } from '../grammaire/mecanique';
+import { effetDeclencheHorsSourcesSchema } from '../grammaire/mecanique/usages';
 import { ref, refs } from '../grammaire/ref';
 import { prieresAuChoixSchema, verrousDePecheSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';

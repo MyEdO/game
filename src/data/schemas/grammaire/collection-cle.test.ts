@@ -38,7 +38,7 @@ import { descendre, enfantsDe, ouverts, pasDeDonnee } from './descente';
 import { champsDeChoix } from './choixDeCreation';
 import { schema as schemaDesTailles } from '../defs/sizes';
 import { idDe, ref, type PorteeLocale } from './ref';
-import { conditionSchema } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
 import { estListeSansCle, listeSansCle } from './liste-sans-cle';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';

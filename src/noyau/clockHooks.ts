@@ -38,15 +38,14 @@ import { tempsSuspendu } from '../engine/suspension';
 type ExpositionALaCorruption = NonNullable<OpsCtx['onCorruptionExposure']>;
 
 /** Une Influence corruptrice retenue jusqu'à la dernière échéance d'une même minute : sa cible, puis ce qu'en lit son Test. */
-export interface ExpositionRetenue { cible: string; source: SourceDExposition; nature?: NatureDInfluence; difficulty?: Difficulty }
+export interface ExpositionRetenue { cible: string; source: SourceDExposition; nature: NatureDInfluence; difficulty?: Difficulty }
 
 /** Une échéance d'effet `onHorloge` : l'effet de rang `rang` de la source `cle` du porteur `porteur`, due à `minute`. */
 export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number }
 
 /** Les sources d'effets `onHorloge` de `h`, par clé propre à chaque instance : un effet actif se reconnaît à son id, à sa
  *  provenance, à son échéance et à son repère, deux instances d'une même clé à leur ordre. */
-function sourcesACadence(get: Get, h: Combatant): Map<string, TriggerSource> {
-  const { campaignNarratif, catalogue } = get();
+function sourcesACadence({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 'campaignNarratif' | 'catalogue'>, h: Combatant): Map<string, TriggerSource> {
   const parCle = new Map<string, TriggerSource>();
   for (const s of effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue)) {
     if (!s.effects.some((e) => e.trigger === 'onHorloge')) continue;
@@ -97,8 +96,8 @@ function porteursDeLHorloge(get: Get): { h: Combatant; sources: Map<string, Trig
   const autres = [...acteursEnJeu(s), ...s.detenus.map((d) => d.heros), ...s.pnjsHeberges.map((p) => p.fiche)]
     .filter((c) => c.activeEffects?.some(aCadence) && !vus.has(c.id) && !!vus.add(c.id));
   return [
-    ...suivis.map((h) => ({ h, sources: sourcesACadence(get, h) })),
-    ...autres.map((h) => ({ h, sources: new Map([...sourcesACadence(get, h)].filter(([, { actif }]) => actif)) })),
+    ...suivis.map((h) => ({ h, sources: sourcesACadence(s, h) })),
+    ...autres.map((h) => ({ h, sources: new Map([...sourcesACadence(s, h)].filter(([, { actif }]) => actif)) })),
   ];
 }
 
@@ -122,6 +121,10 @@ export function releverLesCadences(get: Get): void {
 /** L'effet `e` d'un objet expose-t-il son porteur à une Influence corruptrice, à une période en minutes ? Il en rend les minutes. PUR. */
 const minutesDExposition = ({ trigger, tousLes, source, flow }: TriggeredEffect): number | undefined =>
   (trigger === 'onHorloge' && source?.kind === 'objet' && estPeriodeDHorloge(tousLes) && 'minutes' in tousLes && flowPorteUneOp(flow, (o) => o.op === 'corruptionExposure') ? tousLes.minutes : undefined);
+
+/** Le nom de l'objet que porte `h` et qui l'expose à une Influence corruptrice (`minutesDExposition`). LDB 19 l.61 ; CRB 043 l.43 */
+export const objetQuiExpose = (s: Parameters<typeof sourcesACadence>[0], h: Combatant): string | undefined =>
+  [...sourcesACadence(s, h).values()].find(({ effects }) => effects.some((e) => minutesDExposition(e) !== undefined))?.label;
 
 /** D'où se compte l'effet `e` de la source `cle` de `h`, parmi ses sources `sources` : son repère (`releverLesCadences`) ; les objets qui
  *  l'exposent à une même période se comptent ensemble, depuis celui qu'il garde depuis le plus longtemps. LDB 19 l.61 ; CRB 043 l.43 */
@@ -182,7 +185,7 @@ export function pasDeLaReserve(get: Get, minutes: number): number {
     if (!jauge) continue;
     if (horsSurete(coque, jauge, cat)) return Math.min(pas, TIME_COST.combatRound);
     const essai = structuredClone(coque);
-    const sources = sourcesACadence(get, essai);
+    const sources = sourcesACadence(get(), essai);
     for (const { minute, cle, rang } of echeancesDuPorteur(get, { h: essai, sources }, pas).sort((a, b) => a.minute - b.minute)) {
       const effet = sources.get(cle)?.effects[rang];
       if (effet?.on !== 'sonVehicule' || !walkFlow(effet.flow, (n) => (n.kind === 'effet' || n.kind === 'sequence' || n.kind === 'si' ? undefined : 'stop'))) continue;
@@ -212,7 +215,7 @@ export function reposSansReserve(get: Get, minutes: number): number | undefined 
  *  aussi ses gens sans fiche (`eprouverLesSansFiche`). Ses Influences
  *  corruptrices se retiennent dans `retenues`, au pire degré de chaque cible (`EXPOSURE_LADDER`). ADE II 04 l.166, l.183 */
 export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
-  const source = sourcesACadence(get, h).get(cle);
+  const source = sourcesACadence(get(), h).get(cle);
   if (!source) return [];
   const { stacks, affliction, actif } = source;
   const onCorruptionExposure: ExpositionALaCorruption = (cible, source, nature, difficulty) => {
@@ -228,12 +231,12 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
   return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops, effet.source)] : lignes; // DPG 30 l.117
 }
 
-/** Un Test d'Exposition par cible des Influences `retenues`. ADE II 04 l.166, l.183 */
+/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre. ADE II 04 l.166, l.183 */
 export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly ExpositionRetenue[]): EntreeDuJournal[] {
   const { onCorruptionExposure } = crochetsDeCorruption(get, set);
   return retenues.flatMap(({ cible, source, nature, difficulty }) => {
     const c = porteurParId(get(), cible);
-    return c ? onCorruptionExposure(c, source, nature, difficulty) : [];
+    return c && !c.dead && !attendSonDestin(get(), c) ? onCorruptionExposure(c, source, nature, difficulty) : [];
   });
 }
 

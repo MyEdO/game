@@ -19,7 +19,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { payerLesActions } from './combatFlow';
+import { payerLesActions } from './combat/etapes';
 import { entiteDAction } from './combatLog';
 import type { Get, Set as SetFn } from './flowTypes';
 import { inBattleId } from './monde/combatants';

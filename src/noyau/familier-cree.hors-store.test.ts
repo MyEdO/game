@@ -22,7 +22,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDuPatient } from './acteDeSoin';
 import { humanizeSansObjet } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
-import { contagionsDues } from './combatFlow';
+import { contagionsDues } from './combat/finDeCombat';
 import { spellActionValue } from './monde/aiSpellValue';
 import { projeterLaBete } from './monde/spawn';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';

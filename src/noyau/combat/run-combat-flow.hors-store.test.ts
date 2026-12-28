@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { brancheDuWalkerDeCombat, runCombatFlow } from './triggeredTest';
 import { runPureFlowLines } from './flowEval';
-import { openCastCascade } from '../combatFlow'; // effet de bord : installe l'applier `testDeclenche` + le routeur + le hook onGainCondition
+import { openCastCascade } from './incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur + le hook onGainCondition
 import { seedBattleRng } from '../battleRng';
 
 import { testScene } from '../../scenes/test-fixture';

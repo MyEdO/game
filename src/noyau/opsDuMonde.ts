@@ -3,7 +3,7 @@
  * fois sur l'état du monde, ou sur les héros que la liste vise (`ContexteDuMonde.heros`), puis rend le reste à `applyOps`
  * (qui les laisse inertes). Composé par la feuille de scène `ops` (`noyau/combatEffects.ts`) et par la rangée d'une table
  * d'effets (`jouerLaRangee`, `noyau/rangeesDeTable.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
- * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique.ts`). Celles de la tenue, du déplacement et du trajet
+ * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique/`). Celles de la tenue, du déplacement et du trajet
  * terrestre en cours (`GESTES_DU_TRAJET`) se jouent sans référent.
  * MDG 15 l.245-247, l.252, l.255, l.258, l.262 ; LDB 22 ; LDB 75 l.11
  */
@@ -436,7 +436,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const montant = Math.round(resolveFormula(o.montant.brass, ref));
   const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
-  return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: ctx.label }));
+  return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: nomDeSource(ctx) }));
 }
 
 /** Une op de l'Entreprise qui vise l'établissement d'une `sorte` nommée. */
@@ -464,7 +464,7 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
       const sorte = garanti(etablissementDe(get().worldMap, bien), etablissement, 'établissement racheté').kind.id;
       creditBourse(get, set, heroId, fromBrass(montant));
       detruireLesEtablissements(get, set, bien.lieu, [etablissement]);
-      return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'entrepriseRachetee', montant, nom: nomDe(hero) }), entreeDeFait(hero, faitDArgent(hero, montant))];
+      return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'entrepriseRachetee', montant, nom: nomDe(hero) }), entreeDeFait(hero, faitDArgent(hero, montant), { libelle: t('bourse.source.bienVendu') })];
     }
   }
 }
@@ -715,7 +715,7 @@ function racheterLEntreprise(get: Get, set: Set, ref: RefDeLieu, e: Entreprise, 
     const part = parts[i] + (i === 0 ? reste : 0);
     const hero = get().party.find((h) => h.id === id)!;
     if (part > 0) creditBourse(get, set, id, fromBrass(part));
-    return part > 0 ? [entreeDeFait(hero, faitDArgent(hero, part))] : [];
+    return part > 0 ? [entreeDeFait(hero, faitDArgent(hero, part), { libelle: t('bourse.source.bienVendu') })] : [];
   });
   detruireLesEtablissements(get, set, ref.lieu, [garanti(ref.etablissement, ref.lieu, 'établissement de l’Entreprise')]);
   return [...entree({ nature: 'entrepriseRachetee', montant }), ...faits];

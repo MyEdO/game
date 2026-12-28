@@ -24,7 +24,7 @@ import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { sansVoix, sonParvient } from '../engine/voix';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
-import { applyAttackResult, castCommitZone } from './combatFlow';
+import { applyAttackResult, castCommitZone } from './combat/enchainement';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
 import { draineEtapes } from './cascade.testkit';
 import { lancerLeGesteOffert } from './consumableFlow';

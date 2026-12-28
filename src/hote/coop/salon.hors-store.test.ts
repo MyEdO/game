@@ -157,7 +157,7 @@ describe('salon — l’hôte', () => {
       ['cliquerLaCase', [{ x: 1, y: 2 }, undefined, { confirm: true, intentionId: 'course' }]],
       ['recruterLeHeros', [{ pretire: 'harbull-piedvelu' }]],
       ['jetRegler', ['soins', 'mode', 'blessures']],
-      ['fenetreChoisir', ['renier', 'renier', false]],
+      ['fenetreChoisir', ['relacheATerre', 'accorder', false]],
     ];
     for (const [verbe, args] of intentions) ws.receive(intentionDuSiege1(verbe, args));
     await vi.advanceTimersByTimeAsync(0);

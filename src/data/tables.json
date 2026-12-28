@@ -4281,7 +4281,8 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "moderee"
+                    "level": "moderee",
+                    "nature": "spirituelle"
                   }
                 ]
               }
@@ -51602,7 +51603,8 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure"
+                  "level": "mineure",
+                  "nature": "spirituelle"
                 }
               ]
             }

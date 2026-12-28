@@ -3,7 +3,7 @@
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import type { Ligne } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { lierAuChef, optionsDuMembre } from '../../src/hote/joueurDeCampagne';
+import { lierAuChef } from '../../src/hote/joueurDeCampagne';
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../src/hote/partie';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -13,6 +13,7 @@ import {
   humanizeRefus,
   intentionDEngagement,
   intentionDeCreationDeCompagnie,
+  optionsDuMembre,
   type AdversaireDuCombat,
   type Coeur,
   type CreatorDraft,
@@ -48,8 +49,12 @@ export const RICHESSE_DU_BANC = { gold: 1000, silver: 0, brass: 0 };
 export const ouvrir = (graine: number, coeur?: Coeur, richesse = JEU.richesseDeDepartDeCompagnie): PartieDeLHote =>
   ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), { ...JEU, richesseDeDepartDeCompagnie: richesse }, () => {}), lignes: 0, jour: null });
 
+/** Ce que chaque membre fait d'office de sa semaine, dans l'ordre : guérir l'esprit qui souffre, monter de niveau, s'entraîner au
+ *  combat. Valeurs d'adaptation MyEdO/game#7875 ; ADE II 04 l.219 ; CRB 048 l.43-45, l.74-76 ; LDB 23 l.205 */
+const SEMAINE = ['convalescence', 'avancement-de-carriere-5e', 'entrainement-au-combat-5e', 'entrainement-au-combat'];
+
 /** La campagne du projet, sa carte et ses compagnies de départ, que sa page joue et observe. */
-export const partie = partieDeCampagne(malepierre, JEU, { ouverture: OUVERTURE });
+export const partie = partieDeCampagne(malepierre, JEU, { ouverture: OUVERTURE, semaine: SEMAINE });
 
 /** Le brouillon `d` levé dans la partie de `o` jusqu'à sa présentation, chaque tirage par la porte des jets
  *  (`Partie.leverLeBrouillon`). #6118 */
@@ -63,7 +68,7 @@ export function brouillonLeve(o: PartieDeLHote, d: CreatorDraft): CreatorDraft {
  *  en chef, chaque suivant à gages, son dé du monde joué (`jouerLesDes`), lié à son chef (`lierAuChef`). Rend les lignes
  *  que le journal écrit. */
 export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
-  const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: optionsDuMembre(o, compagnie) }), null).journal;
+  const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: optionsDuMembre(o.partie.etat(), compagnie) }), null).journal;
   return [...recrue, ...jouerLesDes(o), ...lierAuChef(o, compagnie, null).flatMap((x) => x.journal)];
 }
 

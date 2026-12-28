@@ -15,7 +15,8 @@ import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { RANGEES_DE_REGLE } from '../engine/ruleRefs';
 import { montantDe, type Combatant, type SkillInstance, type Weapon } from '../engine/types';
 import { effectiveWeapon } from '../engine/weaponDamage';
-import { inFiringBand, weaponContextOf } from './combatFlow';
+import { inFiringBand } from './combat/oups';
+import { weaponContextOf } from './combat/arme';
 
 type Groupe = Extract<NonNullable<LivreDeTest['weaponGroups.json']>[number], { kind: 'weapon' }>;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];

@@ -21,7 +21,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { castTargetBlock, sortsDissipables } from './combatFlow';
+import { castTargetBlock, sortsDissipables } from './combat/incantation';
 import { shipManeuverParams } from './shipManeuver';
 import { propulsionEnJeu, ventSurLaCoque } from './shipCrew';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';

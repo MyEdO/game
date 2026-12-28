@@ -22,6 +22,7 @@ import {
 } from './compagnies';
 import type { ModLine } from '../engine/combat';
 import { touchActors } from './combatOrParty';
+import { activitesDeLaBete } from '../engine/traits/dispatch';
 import { ecrireActeur, ecrireLePorteur, porteurParId } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -88,6 +89,7 @@ import {
   regionOuSeTientLeGroupe,
   jouerLOpDIntermede,
   poserLaRune,
+  mettreEnAttente,
 } from './opsDIntermede';
 import { tirerEnSecret } from './testSansFenetre';
 import { type RollLineParts, designeGaranti, rollLine } from './ligneDeJet';
@@ -202,6 +204,7 @@ import {
   activitesHorsAccueil,
   activiteDeMecenat,
   activiteDeLEdition,
+  activiteDOuvrage,
   activiteDuVerbe,
   inventionsPlanifiees,
   avecLOption,
@@ -249,6 +252,7 @@ import {
   sansLeTirageDesRevenus,
   activitesDeLaPeriode,
   activitesNettes,
+  coutDeLActivite,
   verificationDeFaillite,
   modificateursDeLActivite,
   periodeDeLInterlude,
@@ -349,7 +353,7 @@ import { ecrireLeGrimoire, jetsDeLIdentite, ecrireLesGrimoires } from '../engine
 import { accomplirLActe, jouerLAugmentation, jouerLIssueDuTest } from './triggeredEffects';
 import { franchirLaPorte } from './infraction';
 import type { FaitAccompli } from '../engine/actesReconnus';
-import { subirLEnergieEtrangere } from './combatFlow';
+import { subirLEnergieEtrangere } from './combat/enchainement';
 import { energieDe } from '../engine/energieEtrangere';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';
@@ -992,6 +996,24 @@ function purseStep(): CascadeStep {
   };
 }
 
+/** Une commande passée au comptoir : un article, ou un ouvrage. */
+type CommandeASolder = Extract<Jeu['pendingOrders'][number], { genre: 'commande' | 'ouvrage' }>;
+
+/** Les `commandes` passées au comptoir prennent à l'interlude ouvert les Activités qu'elles doivent (`aSolder`) à qui les a passées, autant qu'il lui en reste ; les
+ *  autres attendent le prochain. Rend celles qui n'en doivent plus. MyEdO/game#7875 */
+function solderLesCommandes(get: Get, set: Set, commandes: readonly CommandeASolder[]): CommandeASolder[] {
+  const cat = get().catalogue;
+  return commandes.flatMap((o): CommandeASolder[] => {
+    const h = garanti(herosDeLInterlude(get()).find((x) => x.id === o.heroId), o.heroId, 'commanditaire');
+    const { id } = o.genre === 'commande' ? activiteDeLEdition(h, 'commande', cat) : garanti(activiteDOuvrage(h, cat), h.id, 'Activité de l’ouvrage commandé');
+    let du = o.aSolder ?? 0;
+    for (; du > 0 && activitesNettes(get(), h.id) >= coutDeLActivite(get(), h.id, { id }); du--) depenserDesActivites(get, set, h.id, { id });
+    const { aSolder: _, ...soldee } = o;
+    mettreEnAttente(set, du ? { ...o, aSolder: du } : soldee);
+    return du ? [] : [soldee];
+  });
+}
+
 /** Pourquoi l'interlude ne s'ouvre pas : option éteinte (LDB 21 l.108), en combat, déjà ouvert, ou aucun héros vivant ;
  *  `null` s'il s'ouvre. Le verdict de l'effet `interlude`. PUR. */
 export function refusDeLInterlude(s: Pick<Jeu, 'battle' | 'interlude'> & EtatDesParticipants & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
@@ -1041,6 +1063,10 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const livraisons: CascadeStep[] = [];
   const expeditions: CascadeStep[] = [];
   const enAttente: Jeu['pendingOrders'] = [];
+  const aSolder: CommandeASolder[] = [];
+  const estEchu = (o: Extract<CommandeASolder, { genre: 'ouvrage' }>) => o.pretLe <= dayIndex(etat.gameTime);
+  const achever = ({ heroId, objet, commande }: Extract<CommandeASolder, { genre: 'ouvrage' }>) =>
+    commande && livraisons.push(...etapesDeLaCommande(heroId, objet, commande.artisans, sourceAuxFaces(new Map(Object.entries(commande.faces))).des, cat));
   const unitesLivrees: { hero: Combatant; unit: UniteVendue; source: SourceDuFait }[] = [];
   const differes: CascadeStep[] = [];
   for (const [rang, o] of (get().pendingOrders ?? []).entries()) {
@@ -1054,10 +1080,11 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       continue;
     }
     if (o.genre === 'ouvrage') { // ADE II 04 l.102, l.111
-      const echu = hero && o.pretLe <= dayIndex(etat.gameTime);
+      if (hero && o.aSolder) { aSolder.push(o); continue; }
+      const echu = hero && estEchu(o);
       if (echu && !o.commande) lines.push(recevoirLOuvrage(hero, o.objet, { kind: 'activite', id: creationDArtefact(cat).produitFini.id }, cat));
       else enAttente.push(o);
-      if (echu && o.commande) livraisons.push(...etapesDeLaCommande(o.heroId, o.objet, o.commande, cat));
+      if (echu) achever(o);
       continue;
     }
     if (o.genre === 'expedition') {
@@ -1065,6 +1092,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       continue;
     }
     if (!hero) continue;
+    if (o.aSolder) { aSolder.push(o); continue; }
     const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } } as const;
     const unit = catalogEntryOf(o.articleId, cat)?.unit;
     if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
@@ -1087,6 +1115,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   }
   const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: enAttente, screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
+  for (const o of solderLesCommandes(get, set, aSolder)) if (o.genre === 'ouvrage' && estEchu(o)) achever(o);
   lines.push(...jouerLesSejours(get, set));
   for (const l of lines) get().ecrireAuJournal(l);
   // Le dé d'Événement de CHAQUE héros est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun
@@ -1099,7 +1128,9 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const [premier] = party;
   const suites = [...etapesDesSuites(get, set, party), ...etapesDesVisites(party, cat), ...etapesDesCiblesARenommer(get, party, cat)];
   const steps: CascadeStep[] = [...recalculs, ...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier && !get().reglageDuTour?.sansEvenements ? [etapeDeLEvenement(premier, get())] : [])];
-  startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
+  // Une période où rien ne se tire n'ouvre aucune fenêtre. MyEdO/game#7875
+  if (steps.length || unitesLivrees.length) startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
+  else get().ecrireAuJournal(finishInterludeDraw(get, set));
   // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13
   for (const { hero, unit, source } of unitesLivrees) {
     const { uid, appris } = livrerLUnite(get, set, unit, hero.id, INTERLUDE_PURPOSE);
@@ -1224,7 +1255,7 @@ function denouementDuTirage(s: Jeu) {
 function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): EntreeDuJournal[] {
   const heros = (heroId: string) => garanti(herosDeLInterlude(s).find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   return [
-    ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct })),
+    ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct }, { libelle: t('bourse.source.coupDuSort') })),
     ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => entreeDeFait(heros(heroId), { genre: 'activites', cible: heroId, camp: campOf(heros(heroId)), valeur: m.delta }, { libelle: libelleDuModificateur(m) }))),
   ];
 }
@@ -1702,10 +1733,9 @@ function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'chant
   });
 }
 
-/** Le produit fini de l'artefact `objet` que le héros `heroId` a commandé, jeté par les artisans de `commande`, chacun un
- *  PNJ de carrière nommé par la sienne. ADE II 04 l.58, l.83, l.102 */
-function etapesDeLaCommande(heroId: string, objet: ItemInstance, { artisans, faces }: CommandeDOuvrage, cat: Catalogue): CascadeStep[] {
-  const { des } = sourceAuxFaces(new Map(Object.entries(faces)));
+/** Le produit fini de l'artefact `objet` que le héros `heroId` a commandé, jeté par les `artisans`, chacun un PNJ de carrière
+ *  nommé par la sienne, né aux dés de `des`. ADE II 04 l.58, l.83, l.102 */
+export function etapesDeLaCommande(heroId: string, objet: Pick<ItemInstance, 'uid'>, artisans: CommandeDOuvrage['artisans'], des: SourceDeDes, cat: Catalogue): BuiltCascadeStep[] {
   const { icon } = garanti(activityById(creationDArtefact(cat).produitFini.id, cat), heroId, 'Activité du produit fini');
   return etapesDuProduitFini({ ouvrageDe: heroId, objetCommande: objet.uid }, icon, (role, { skill, label }) => {
     const actor = executantDe(artisans[role], idDeLArtisan(objet, role), des, cat);
@@ -1794,18 +1824,19 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
 
 /** Activités du catalogue proposables ICI au héros `hero` (contexte 'interlude', gate géographique `where`, livre de
- *  l'édition du héros `offertASonEdition`, geôle `refusDeLaGeole`). Quand une bataille de masse est en attente de préparation
+ *  l'édition du héros `offertASonEdition`, geôle `refusDeLaGeole`, celles d'une bête `activitesDeLaBete`). Quand une bataille de masse est en attente de préparation
  *  (`massBattle.phase === 'prep'`), les Activités de PRÉPARATION (contexte 'bataille' + Discours) sont AJOUTÉES au
  *  catalogue : « Interlude c'est interlude », la préparation de bataille se joue DANS le menu d'Activités, pas sur un
  *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
  *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
  *  CRB 116 l.3-35 */
-export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'massBattle'> & EtatDesParticipants & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'id' | 'progression'>): ActivityDef[] {
+export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'massBattle'> & EtatDesParticipants & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'id' | 'progression' | 'career' | 'traits'>): ActivityDef[] {
   const cat = catalogueDu(s);
+  const ouvertes = activitesDeLaBete(hero, cat);
   const place = positionDuGroupe(s)?.lieu ?? null;
   const edition = cleDeProgression(hero);
-  const base = activitiesFor('interlude', cat).filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition, cat) && refusDeLaGeole(s, hero.id, d) === null);
-  if (s.massBattle?.phase !== 'prep' || estDetenu(s, hero.id)) return base;
+  const base = activitiesFor('interlude', cat).filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition, cat) && refusDeLaGeole(s, hero.id, d) === null && (!ouvertes || ouvertes.includes(d.id)));
+  if (s.massBattle?.phase !== 'prep' || estDetenu(s, hero.id) || ouvertes) return base;
   return [...base, ...battlePrepEntries(s.massBattle, cat).map((e) => e.def)];
 }
 
@@ -2043,8 +2074,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
       const tuteur = garanti(prixDeLEtape(get(), pa, h.id), cle, 'prix du tuteur');
-      const activite = activitySource(pa);
-      const sourceDuTuteur = activite ? { entite: activite } : undefined;
+      const sourceDuTuteur = { entite: garanti(activitySource(pa), cle, 'Activité du tuteur') };
       if (pa.success) {
         // Achat jugé avant la confirmation (`refusDeConfirmerLActivite`) : sans Talent acquis, rien n'est débité.
         const ligne = apprendreLeTalent(get, set, h, cle, tuteur, sourceDuTuteur);
@@ -2241,7 +2271,8 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
   const commande = activiteDeLEdition(h, 'commande', cat);
   const source = { entite: { kind: 'activite', id: commande.id } } as const;
   const verses = planifiee ? [] : verserLesComposants(get, set, heroId, composantsACommander(garanti(articleACommander(articleId, cat), articleId, 'article commandé')), source).faits;
-  set({ ...touchActors(get()), pendingOrders: [...(get().pendingOrders ?? []), { genre: 'commande', heroId, articleId }] });
+  set(touchActors(get()));
+  mettreEnAttente(set, { genre: 'commande', heroId, articleId });
   depenserDesActivites(get, set, heroId, commande);
   const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, article.unit ? { custom: dataLabel(article.label) } : { trapping: parseRefKey(articleId).id, nom: dataLabel(article.label) }, 1), nom: nomDe(h) };
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), ...verses, differe]) get().ecrireAuJournal(e);
@@ -2249,17 +2280,17 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
 
 /** Paie le tuteur de l'Activité `source` : son prix `tuteur`, ou la Faveur que lui doit un détenu (`enGeole.faveur`).
  *  DSLF 094 l.9-11 */
-function payerLeTuteur(get: Get, set: Set, heroId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): void {
+function payerLeTuteur(get: Get, set: Set, heroId: string, tuteur: PrixResolu, source: SourceDuFait): void {
   const detenu = detentionDe(get(), heroId);
   if (!detenu) return void payerLePrix(get, set, tuteur, source);
-  const faveur = source?.entite ? activityById(source.entite.id, get().catalogue)?.enGeole?.faveur : undefined;
+  const faveur = source.entite ? activityById(source.entite.id, get().catalogue)?.enGeole?.faveur : undefined;
   if (faveur) get().accorderLaFaveur(heroId, faveur, t('favor.tuteurDeGeole.owedTo', { lieu: nomDuLieu(get().worldMap, detenu.lieu.lieu) }), t('favor.tuteurDeGeole.desc'), 'due');
 }
 
 /** Acquiert le Talent de clé `cle` (`cleDuTalentAApprendre`) hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
  *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend l'entrée du
  *  Talent acquis, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
-function apprendreLeTalent(get: Get, set: Set, h: Combatant, cle: IdDeTalentAApprendre, tuteur: PrixResolu, source: SourceDuFait | undefined): EntreeDuJournal | null {
+function apprendreLeTalent(get: Get, set: Set, h: Combatant, cle: IdDeTalentAApprendre, tuteur: PrixResolu, source: SourceDuFait): EntreeDuJournal | null {
   const cat = get().catalogue;
   const talent = parseRefKey(cle);
   let r: ReturnType<typeof engineBuyTalent> | undefined;

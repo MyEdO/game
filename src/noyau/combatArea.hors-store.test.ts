@@ -5,7 +5,8 @@ import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/ca
 import { makeRNG } from '../engine/dice';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { hasCondition, isOutOfAction } from '../engine/conditions';
-import { applyAttackResult, battleAreaTargets, jouerLesTirsDeBordee } from './combatFlow';
+import { applyAttackResult, jouerLesTirsDeBordee } from './combat/enchainement';
+import { battleAreaTargets } from './combat/critique';
 import { draineEtapes } from './cascade.testkit';
 import type { AttackResult } from '../engine/combat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';

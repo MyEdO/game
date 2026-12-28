@@ -6,7 +6,7 @@ import { contexteImports, estAppelDeclare } from '../../guards/lib/canonUnique.m
 // scripts/docs/build-effects.mjs (union `effectSchema` de src/data/schemas/defs-scenes/effets.ts) et
 // scripts/docs/build-vocabulaire.mjs (unions `GameOp` de src/engine/ops.ts,
 // `Condition`/`Flow` de src/engine/flowCore.ts, schémas `effectTriggerSchema`/`effectTargetingSchema` de
-// src/data/schemas/grammaire/mecanique.ts par `readSchemaUnionMembers`).
+// src/data/schemas/grammaire/mecanique/declencheurs.ts par `readSchemaUnionMembers`).
 import * as ts from 'typescript/ast'
 import { TypeFlags, SymbolFlags } from 'typescript/sync'
 import { existsSync, readFileSync } from 'node:fs'
@@ -364,11 +364,21 @@ export function proprietesZod(node, entree) {
   return ordre.map(nom => ({ ...propres.find(p => p.nom === nom), ...final.champs.find(c => c.nom === nom) }))
 }
 
+/** Le fichier et les modules de son dossier qu'il atteint par imports (`./x`) : chemin ↦ texte. */
+function avecSesVoisins(chemin, texte, lus = {}) {
+  lus[chemin] = texte
+  for (const [, nom] of texte.matchAll(/from '\.\/([\w-]+)'/g)) {
+    const voisin = path.join(path.dirname(chemin), `${nom}.ts`)
+    if (!(voisin in lus) && existsSync(voisin)) avecSesVoisins(voisin, readFileSync(voisin, 'utf8'), lus)
+  }
+  return lus
+}
+
 /**
  * Déclaration RÉELLE d'une constante d'index dont l'initialiseur est un ACCÈS DE PROPRIÉTÉ
- * (`export const x = FAMILLE.x`, `mecaniqueDe`, `src/data/schemas/grammaire/mecanique.ts`) : le
+ * (`export const x = FAMILLE.x`, `mecaniqueDe`, `src/data/schemas/grammaire/mecanique/opsRecursives.ts`) : le
  * vérificateur de types suit le membre jusqu'à la `const` qui le porte, à toute profondeur. Programme
- * sur le texte déjà lu de l'entrée, bibliothèque standard comprise, sans import (`virtualProgram`).
+ * sur le texte déjà lu de l'entrée et sur ses voisins (`avecSesVoisins`), bibliothèque standard comprise.
  * Rend `{ decl, statement, sf, text }` ; l'entrée elle-même si son initialiseur n'est pas un accès.
  */
 function declarationReelle(entree, programmes) {
@@ -376,7 +386,7 @@ function declarationReelle(entree, programmes) {
   if (!init || !ts.isPropertyAccessExpression(init)) return entree
   let programme = programmes.get(entree.chemin)
   if (!programme) {
-    programme = virtualProgram({ [entree.chemin]: entree.text })
+    programme = virtualProgram(avecSesVoisins(entree.chemin, entree.text))
     programmes.set(entree.chemin, programme)
   }
   const checker = programme.checker

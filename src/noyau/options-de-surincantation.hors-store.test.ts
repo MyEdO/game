@@ -22,13 +22,10 @@ import { elementsDesGestes } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import {
-  aiOvercastPlan,
-  applyCast,
-  applyCounterspellOutcome,
-  effectiveSpellOf,
-  drDeSurincantation,
-} from './combatFlow';
+import { aiOvercastPlan } from './combat/incantation';
+import { applyCast } from './combat/enchainement';
+import { applyCounterspellOutcome } from './combat/contreSort';
+import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, type BattleState } from './etat';

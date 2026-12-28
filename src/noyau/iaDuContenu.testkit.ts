@@ -12,7 +12,6 @@ import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { hydratePoste, itemFromTrappingById, lacherLaTenue, recomputeLoadout, sertLeMetier, unloadWeapon } from '../engine/items';
-import { OPTIONAL_RULES } from '../engine/policy';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { runCombatFlow } from './combat/triggeredTest';
 import { spellOps, type Condition } from '../engine/flowCore';
@@ -23,9 +22,7 @@ import {
   collectionDuCatalogue,
   composer,
   entreeDe,
-  regleOffertePour,
   type Catalogue,
-  type Composition,
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
@@ -44,7 +41,9 @@ import type { Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, ouvrirLeCombat, poser } from './combatDeTest.testkit';
-import { aiTurnLog, applyCast, buildAiInput, clearAiTurnLog } from './combatFlow';
+import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
+import { applyCast } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
 import { availableAttacks } from './combatManeuvers';
 import { consumeAiRanking, decisionNotee, setAiTrace, type EnemyAction } from './monde/ai';
 import type { Jeu } from './etat';
@@ -67,15 +66,8 @@ import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 
-/** Le catalogue du cœur `coeur`, ses règles optionnelles à leur défaut, ou toutes actives : chaque interrupteur mis, chaque
- *  mode éteint à son premier choix. */
-export function catalogueDeLaPasse(coeur: Coeur, toutesLesRegles: boolean): Catalogue {
-  const regles = !toutesLesRegles ? {} : Object.fromEntries(OPTIONAL_RULES.filter((r) => regleOffertePour(r, coeur)).flatMap((r): [string, string | boolean][] => {
-    if (r.kind === 'flag') return [[r.id, true]];
-    return r.kind === 'mode' && r.default === 'off' ? [[r.id, garanti(r.options?.find((o) => o !== 'off'), r.id, 'choix du mode')]] : [];
-  }));
-  return composer(BIBLIOTHEQUE, { regles: regles as Composition['regles'], coeur });
-}
+/** Le catalogue du cœur `coeur`, ses règles optionnelles à leur défaut. */
+export const catalogueDeLaPasse = (coeur: Coeur): Catalogue => composer(BIBLIOTHEQUE, { regles: {}, coeur });
 
 /** Les sorts que l'IA peut lancer en combat sous `cat` : ceux de son édition, rituels exclus. */
 export const sortsDuCombat = (cat: Catalogue): SpellData[] => collectionDuCatalogue('spells', cat).filter((s) => !s.isRitual && sortDeLEdition(s, cat));
@@ -952,9 +944,6 @@ export const ecartsAuStock = (nonServis: readonly NonServie[], coeur: Coeur, fam
 
 /** Le stock du `coeur` ne porte-t-il pas l'entrée `id` de la `famille` ? */
 const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean => !(id in STOCK[coeur][famille]);
-
-/** Celles des `entrees` de la `famille` que le stock du `coeur` ne porte pas : l'IA les sert. */
-export const servies = <E extends { id: string }>(entrees: readonly E[], coeur: Coeur, famille: Famille): E[] => entrees.filter(({ id }) => horsDuStock(coeur)(famille, id));
 
 /** L'entrée `id` de la `famille` est-elle au stock des deux cœurs pour un même motif, hors d'un défaut de l'IA : son relevé en 4e vaut-il pour la 5e ? */
 export const jugeeEn4e = (coeur: Coeur, famille: Famille, id: string): boolean => {

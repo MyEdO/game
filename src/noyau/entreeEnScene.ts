@@ -18,7 +18,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
 import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
-import { cloreLeCombatQuitte } from './combatFlow';
+import { cloreLeCombatQuitte } from './combat/finDeCombat';
 import { emmenerLesInvocations } from './summonFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';

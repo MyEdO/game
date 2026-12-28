@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
+import { finDeCampagneEnScene } from './recit';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre } from './tour';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -155,6 +156,17 @@ describe('une fin arrête la partie', () => {
     expect([recap(o), o.partie.etat().clotureConsommee, refus(o)]).toEqual([null, true, { motif: 'campagneFinie' }]);
     refuseDeResoudre(o);
     expect(() => jouerLeTourDeCampagne(o, JEU)).toThrow(t('refus.campagneFinie'));
+  });
+
+  it('se lit en scène : son titre et ce qui l’a faite, le geste qui la clôt ; close, la page qui rend le menu', () => {
+    const o = monde(fin('perdue', drapeau('perdue'), { perdue: true, sousTitre: { texte: 'Nul ne reprend la bande.' } }));
+    poserSous(o, 'Ligue', ['l1'], E, LIGUE, 'conquerants');
+    const lue = () => { const r = finDeCampagneEnScene(o.partie.etat()); return r && [r.victoire, r.titre, r.suite, r.geste.map((b) => b.jeu)]; };
+    expect(lue(), 'la partie se joue').toBeNull();
+    jouer(o, lever('perdue'));
+    expect(lue()).toEqual([false, 'Fin perdue', ['Nul ne reprend la bande.'], [{ type: 'fenetreValider', args: ['finDeChapitre'] }]]);
+    o.partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
+    expect(lue()).toEqual([false, t('ecran.table.campagneFinie'), ['Fin perdue', 'Nul ne reprend la bande.'], [{ quitter: true }]]);
   });
 
   it('une fin atteinte le reste, sa condition retombée : ajournée, le tour reste refusé et le récap se repose, sauvée et rouverte comprise', () => {

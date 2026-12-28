@@ -16,7 +16,7 @@ import { hasQuality, qualityDamageStep } from '../engine/qualities/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { etatDeTourNeuf } from './combatFlow';
+import { etatDeTourNeuf } from './combat/tour';
 import { initiativeDue } from './combatSetup';
 import { wastesAction } from './endTurnGuard';
 import { emptyScene } from './monde/scene';

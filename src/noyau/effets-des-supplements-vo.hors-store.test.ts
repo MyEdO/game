@@ -17,7 +17,8 @@ import { fearSourceFor, parsePsychTraits, sourceCombattant } from '../engine/psy
 import { immuniseAuSort } from '../engine/traits/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { apresLeCritiqueDe, instantaneAvantLeCoup } from './combatFlow';
+import { apresLeCritiqueDe } from './combat/enchainement';
+import { instantaneAvantLeCoup } from './combat/critique';
 import { emptyScene } from './monde/scene';
 import { poserBattleRng } from './battleRng';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';

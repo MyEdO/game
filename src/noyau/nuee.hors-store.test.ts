@@ -4,7 +4,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/enchainement';
 import { statblockToCombatant } from './monde/spawn';
 import { attackModifiers } from '../engine/combat';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

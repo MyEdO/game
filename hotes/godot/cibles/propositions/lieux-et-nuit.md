@@ -84,7 +84,7 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 
 ### bivouac
 - Clairière de nuit (lune, lisière, feu, tente, diligence dételée). La nourriture se choisit par héros, sur sa carte
-  du bandeau (« Ration » ou « Rien », `src/i18n/messages/fr.ts:439-444`, choix de `src/noyau/restFlow.ts:163`).
+  du bandeau (« Ration » ou « Rien », `src/i18n/messages/fr/`, choix de `src/noyau/restFlow.ts:163`).
 - Qui dort où : l'abri se choisit, « Petite tente », « Belle étoile » ou « Abri de fortune » (Test de Survie en
   extérieur, LDB 09 l.554) ; les places de la petite tente (deux, toutes prises), ceux qui restent dehors, ceux qui
   dorment dans leur sac de couchage (+20 au froid, LDB 74 l.60) ; le temps ; « Ce que la nuit jouera » : le froid

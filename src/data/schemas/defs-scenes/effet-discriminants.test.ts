@@ -24,14 +24,14 @@ import { entreeDe, readCorpus } from '../../../../scripts/guards/lib/sourceCorpu
  * ANGLES MORTS MESURÉS (2026-11-05) :
  * — le côté TYPE lit un membre `z.infer<typeof xSchema>` dans `effets.ts` et dans chaque module
  *   relatif dont `effets.ts` IMPORTE un nom de membre (`modulesDesSchemas`, lus à ses imports :
- *   `grammaire/mecanique.ts` pour `extendedTestSchema`, #1657 ; `grammaire/campagne.ts`, #3012). Un
+ *   `grammaire/mecanique/opsRecursives.ts` pour `extendedTestSchema`, #1657 ; `grammaire/campagne.ts`, #3012). Un
  *   membre qu'aucun de ces modules ne déclare sort `<symbole introuvable…>` et fait rougir le verrou.
  *   Une COLLISION de nom entre deux modules est refusée nommément ;
  * — `lit ??=` retient le PREMIER `z.literal(…)` porté par une clé `type` rencontré dans le schéma, y
  *   compris IMBRIQUÉ (un `type: z.literal(…)` d'un sous-objet du schéma serait pris pour le
  *   discriminant de l'effet). Aucun schéma de ces modules n'est dans ce cas : les `type:
  *   z.literal(…)` y sont tous à la RACINE de leur `export const`, zéro imbriqué (mesuré à l'AST
- *   2026-11-05 — 54 dans `effets.ts`, 2 dans `mecanique.ts`, 4 dans `campagne.ts`).
+ *   2026-11-05 — 54 dans `effets.ts`, 2 dans `mecanique/`, 4 dans `campagne.ts`).
  */
 import { describe, it, expect } from 'vitest';
 import { dirname, resolve } from 'node:path';

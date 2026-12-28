@@ -4,7 +4,9 @@
  * N. EDOC 08 l.227
  */
 import { describe, expect, it } from 'vitest';
-import { flowDeConsommableSchema, flowSchema, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE, triggeredEffectSchema } from './mecanique';
+import { flowDeConsommableSchema } from './mecanique/usages';
+import { flowSchema, mecaniqueDe, triggeredEffectSchema } from './mecanique/opsRecursives';
+import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { parserSousCatalogue } from '../catalogue/references';
 import { CATALOGUE_DES_SPECS as CAT, SANS as COMPETENCE } from '../../specs.testkit';
 

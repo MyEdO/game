@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
-/** Les écrans d'une bande qui se fonde et de la table en ligne, sur des zones typées : la faction à choisir et ses factions
- *  prises, les chefs puis la bande, les sièges de la table, l'écu et les poses. MyEdO/game#5215, MyEdO/game#5325 */
+/** La faction à choisir et la table en ligne, sur des zones typées : ses factions prises, les sièges de la table, l'écu.
+ *  MyEdO/game#5215, MyEdO/game#5325 */
 import { describe, expect, it } from 'vitest';
 import { bouton, entite, ligne, portraitDe, puce, type Blason, type Bouton, type Entite, type Jeu } from '../../src/hote/elements';
 import type { ZonesDeLaTable } from '../../src/hote/table';
 import { ecu } from './ecu';
 import { ajusterLaScene } from './ecran';
 import type { DessinsDeLHote } from './elements';
-import { posesDeLaBande } from './fondation';
 import { monterLeGabarit } from './gabarits';
 
 const DESSINS: DessinsDeLHote = {
@@ -52,39 +51,6 @@ describe('la faction à choisir', () => {
 
   it('la faction que la partie tient se regarde sans que rien ne soit pressé', () => {
     expect(choix([faction('a', 'Les A'), faction('b', 'Les B', { presse: true })]).$('h1')!.textContent).toBe('Les B');
-  });
-});
-
-const TITRE = { ...entite('compagnie', 'Les A', [ligne('etape', 'Qui la mène ?')]), blason };
-const chef = (id: string, elements: Entite['elements'], focus = false): Entite => entite(id, `Le ${id}`, [ligne('metier', 'Soldat'), ...elements, { ...bouton(`prendre/${id}`, 'Prendre la tête', RIEN), focus }]);
-const membre = (id: string, refus: string | null = null): Entite => entite(`membre/${id}`, `Le ${id}`, [ligne('metier', 'Soldat · 6 pistoles'), portraitDe(id), bouton(`fiche/${id}`, 'Ouvrir la fiche', { fiche: { porteur: id } }), bouton(`renvoyer/${id}`, 'Renvoyer', RIEN, false, refus)]);
-const ENTRER = { id: 'commencer', libelle: 'Entrer', refus: 'Quatre membres de moins' };
-const VIDE = { 'fondation.titre': [TITRE], 'fondation.comptes': [puce('bourse', 'Bourse', '100 CO')], 'fondation.chefs': [], 'fondation.membres': [], 'fondation.recrues': [] };
-
-describe('la bande à lever', () => {
-  it('sans chef : chacun en pied, ce qu’il vaut et son geste, celui que le joueur crée sans figure ni valeurs, et rien qui parte', () => {
-    const { $, $$ } = monter(monterLeGabarit('fondation', { ...VIDE, 'fondation.chefs': [chef('halpern', [portraitDe('halpern'), puce('profil/CC', 'CC', '45'), ligne('faits', 'Blessures 12'), ligne('talents', 'Discret')]), chef('sien', [], true)] }, DESSINS, { geste: ENTRER }));
-    expect($$('.chefs button').map((b) => [b.getAttribute('aria-label'), b.classList.contains('armee')])).toEqual([['Prendre la tête, Le halpern', false], ['Prendre la tête, Le sien', true]]);
-    expect($$('.carte-chef').map((c) => [...c.querySelectorAll('.profil div, p')].map((e) => e.textContent))).toEqual([['CC45', 'Blessures 12', 'Discret'], []]);
-    expect([$$('.chefs [data-figure]').length, $$('.chefs .neuf').length, $('[data-geste="commencer"]')]).toEqual([1, 1, null]);
-  });
-
-  it('avec son chef : ses membres en scène de gauche à droite, chacun sa fiche et son renvoi à son nom, le refus dit ; la bande part par son geste', () => {
-    const recrue = entite('recrue/r', 'Voleur halfling', [ligne('reste', '2 à recruter'), ligne('prix', '8 CO'), ligne('gages', 'puis 6 pistoles la semaine'), portraitDe('r'), bouton('engager/r', 'Engager', RIEN)]);
-    const { $, $$ } = monter(monterLeGabarit('fondation', { ...VIDE, 'fondation.membres': [membre('chef', 'Il mène'), membre('un'), membre('deux')], 'fondation.recrues': [recrue] }, DESSINS, { geste: ENTRER }));
-    expect($$('.membre [data-figure]').map((e) => [e.dataset.figure, e.dataset.gauche])).toEqual([['un', 'false'], ['chef', 'false'], ['deux', 'true']]);
-    expect($$('.nom-du-membre').map((b) => [b.tagName, b.textContent])).toEqual([['BUTTON', 'Le un'], ['BUTTON', 'Le chef'], ['BUTTON', 'Le deux']]);
-    expect($$('[data-id^="renvoyer/"]').map((b) => [b.getAttribute('aria-label'), (b as HTMLButtonElement).disabled])).toEqual([['Renvoyer Le un', false], ['Renvoyer Le chef', true], ['Renvoyer Le deux', false]]);
-    expect($('.recrue')!.getAttribute('aria-label')).toBe('Engager, Voleur halfling, 2 à recruter, 8 CO, puis 6 pistoles la semaine');
-    expect(($('[data-geste="commencer"]') as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it.each([1, 5, 9, 15, 20])('%i membres : le chef au centre, chacun dans la scène, nul à la place d’un autre, huit au plus autour du chef', (n) => {
-    const poses = posesDeLaBande(n);
-    expect([poses.length, poses[0]!.x]).toEqual([n, 640]);
-    expect(poses.every((p) => p.x >= 60 && p.x <= 1220)).toBe(true);
-    expect(new Set(poses.map((p) => `${p.x}/${p.pied}`)).size).toBe(n);
-    expect(poses.filter((p) => p.loin)).toHaveLength(Math.max(0, n - 9));
   });
 });
 

@@ -23,7 +23,8 @@ import {
 import { entreeDe } from '../catalogue/catalogue';
 import { formuleSansActeurSchema, idDeCoucheSchema } from '../grammaire/valeurs';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
-import { mecaniqueDe, passifsDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
+import { mecaniqueDe, passifsDe } from '../grammaire/mecanique/opsRecursives';
+import { REGIMES_DE_SCENE } from '../grammaire/mecanique/regimes';
 
 export const file = 'profils-de-voyage.json';
 export const famille = 'entite';

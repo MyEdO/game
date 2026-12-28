@@ -7,7 +7,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import type { CoutChiffre } from '../data/schemas/grammaire/mecanique';
+import type { CoutChiffre } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Flow as CoreFlow } from '../engine/flowCore';
 import { formatMoney, toBrass } from '../engine/money';
 import { deployerLesOptions } from '../engine/optionsDuChoix';

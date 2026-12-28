@@ -14,7 +14,11 @@ import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Ba
 import { poserBattleRng } from './battleRng';
 import { bus, EVT, type ChargeDAttaque } from './bus';
 import { draineCascade } from './cascade.testkit';
-import { buildAiInput, applyAttackResult, castCommitZone, finalizeBattle, openAttackCascade, previewAttack, previewCast } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
+import { applyAttackResult, castCommitZone } from './combat/enchainement';
+import { finalizeBattle } from './combat/finDeCombat';
+import { openAttackCascade } from './combat/attaque';
+import { previewAttack, previewCast } from './combat/apercu';
 import { armesDuCombattant } from './equipementDessine';
 import type { BattleState } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';
@@ -241,10 +245,10 @@ describe('Alaric (ACE 05 l.708)', () => {
       const res = resolveMelee(a, blinde, a.weapons[0], desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
       const { entree } = coupSansJet(a.weapons[0], a, blinde, 'corps', 8, jetPourToucherDe(res), catalogueDuBanc());
       const appliquee = coupApplique(res);
-      return [redigerLEntree(appliquee)?.match(/\((rien|BE\+PA)\)/)?.[1], ...[appliquee, entree].map((e) => (e.issue.id === 'touche' ? e.issue.mitigation : null))];
+      return [redigerLEntree(appliquee)?.match(/\((rien|Endurance[^)]*)\)/)?.[1], ...[appliquee, entree].map((e) => (e.issue.id === 'touche' ? e.issue.mitigation : null))];
     };
     const deduits = { pa: 'touches', be: 'deduit' }, ignores = { pa: 'ignores', be: 'ignore' };
-    expect([dits([]), dits(['rune-maitresse-d-alaric-le-fou'])]).toEqual([['BE+PA', deduits, deduits], ['rien', ignores, ignores]]);
+    expect([dits([]), dits(['rune-maitresse-d-alaric-le-fou'])]).toEqual([['Endurance et armure', deduits, deduits], ['rien', ignores, ignores]]);
   });
 });
 

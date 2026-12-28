@@ -17,7 +17,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import { entreeDeRefus } from '../engine/journal';
-import { applyCounterspellOutcome } from './combatFlow';
+import { applyCounterspellOutcome } from './combat/contreSort';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;

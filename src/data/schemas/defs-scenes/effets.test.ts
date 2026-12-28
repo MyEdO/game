@@ -32,7 +32,7 @@ import {
   crewHireSchema,
   type Effect, type DelayedEffect, type PetitePriere, type FlowDeScene, type TestDeScene,
 } from './effets';
-import type { testDeSceneSchema } from '../grammaire/mecanique';
+import type { testDeSceneSchema } from '../grammaire/mecanique/tests';
 import type { Flow } from '../../../engine/flowCore';
 import type { PursuitSpec } from '../../../noyau/pursuitFlow';
 import type { MassBattleSpec } from '../../../engine/massBattle';
@@ -101,7 +101,7 @@ function cheminsParFiltreDeChemin(): string[] {
 }
 
 /** Le champ d'une entrée de dataset de `src/data`, ou d'un document qui n'en est pas une liste, qui porte la feuille posée en `chemin`, et le nœud que déclare
- *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique.ts`, `CHAMPS_RESERVES`,
+ *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique/opsRecursives.ts`, `CHAMPS_RESERVES`,
  *  `CONDITIONS_RESERVEES`) et ses ops à chemin restreint (`OPS_A_CHEMIN_RESTREINT`), que la famille de scène
  *  d'`effectSchema` refuse. Il se juge ENTIER, dans sa forme déclarée. */
 const champDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } | undefined => {

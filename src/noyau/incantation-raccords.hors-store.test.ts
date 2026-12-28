@@ -11,7 +11,7 @@ import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
-import { castSpell, isDispellableCast } from './combatFlow';
+import { castSpell, isDispellableCast } from './combat/incantation';
 import { ruleDef } from '../engine/policy';
 import type { PendingCast } from './pendings';
 import { spells, findSpellById } from '../data/index';

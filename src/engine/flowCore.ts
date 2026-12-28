@@ -31,24 +31,19 @@ import {
   INDICE_TEMPLATE,
 } from './indiceDeLInstance';
 import type { z } from 'zod';
+import type { ArbreDeFlow, FormesDeFlow, NoeudsCommuns } from '../data/schemas/grammaire/mecanique/fabrique';
+import type { CoutDuChoix } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import type { EffetDeclencheMoteur } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { EcartDeStatut, Condition, partyWhoSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import type {
-  ArbreDeFlow,
-  CoutDuChoix,
-  EffetDeclencheMoteur,
-  FormesDeFlow,
-  NoeudsCommuns,
-  EcartDeStatut,
   JetDecidable,
   Opposition,
-  Condition,
-  effectTargetingSchema,
-  effectTriggerSchema,
-  partyWhoSchema,
   flowTestSchema,
   flowTestDeSceneSchema,
   testFixeSchema,
   testDeSceneSchema,
-} from '../data/schemas/grammaire/mecanique';
+} from '../data/schemas/grammaire/mecanique/tests';
+import type { effectTargetingSchema, effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
 import type { MatiereDObjet, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
@@ -352,7 +347,7 @@ export type Quantificateur = z.output<typeof partyWhoSchema>;
  *  Référence non désignée → le prédicat sélectionné est faux. */
 export type PartySelector = Quantificateur | { etat: string };
 
-export type { Condition } from '../data/schemas/grammaire/mecanique';
+export type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 
 /** Ce que lisent d'un objet et de son porteur les Conditions de sa magie. ADE II 04 l.159-167 */
 export interface MagieEnLecture {
@@ -990,6 +985,18 @@ export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: Condition
   return { motif: 'accesReserve', texte: dataLabel((refus.cas?.find((c) => evalCondition(c.when, ctx, cat)) ?? refus).texte) };
 }
 
+/** Ce que la faction du groupe décide seule de la condition `cond` sous `ctx`, tout le reste pouvant changer ; `undefined` : elle n'en décide pas. */
+function verdictDeLaFaction(cond: Condition, ctx: ConditionCtx): boolean | undefined {
+  if (cond.kind === 'factionDuGroupe') return evalCondition(cond, ctx);
+  if (cond.kind === 'not') { const v = verdictDeLaFaction(cond.of, ctx); return v === undefined ? undefined : !v; }
+  if (cond.kind !== 'all' && cond.kind !== 'any') return undefined;
+  const verdicts = cond.of.map((c) => verdictDeLaFaction(c, ctx)), decisif = cond.kind === 'any';
+  return verdicts.includes(decisif) ? decisif : verdicts.includes(undefined) ? undefined : !decisif;
+}
+
+/** L'accès `acces` est-il fermé à la faction du groupe, quoi qu'elle fasse ? PUR. MyEdO/game#7875 */
+export const fermeALaFaction = ({ when }: Pick<Offre, 'when'>, ctx: ConditionCtx): boolean => when !== undefined && verdictDeLaFaction(when, ctx) === false;
+
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
 export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>>; devoirs?: Readonly<Record<string, true>> }): ConditionCtx {
@@ -997,7 +1004,7 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
 }
 
 /** Spécification d'un jet de compétence/caractéristique différé (→ modale) : la sortie de `flowTestSchema`
- *  (`data/schemas/grammaire/mecanique.ts`), sans les branches (portées par le nœud Flow `test`), dont l'enjeu
+ *  (`data/schemas/grammaire/mecanique/tests.ts`), sans les branches (portées par le nœud Flow `test`), dont l'enjeu
  *  s'élargit aux formes du MOTEUR (`StakeRef` : valeurs calculées, enjeu dérivé du porteur). Sa décision
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
 export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | 'opposed' | keyof JetDecidable>, JetDecidable {
@@ -1041,14 +1048,14 @@ export const CHAMPS_DE_DECISION = ['gate', 'onlyGroups', 'exceptGroups', 'diffic
 /** Un champ de `CHAMPS_DE_DECISION`. */
 export type ChampDeDecision = (typeof CHAMPS_DE_DECISION)[number];
 
-/** Le Test que son PORTEUR fixe (`testFixeSchema`, `porteurDeTestFixe`, `grammaire/mecanique.ts`) : les champs `K`
+/** Le Test que son PORTEUR fixe (`testFixeSchema`, `porteurDeTestFixe`, `grammaire/mecanique/tests.ts`) : les champs `K`
  *  exigés, aucune décision. */
 export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof testFixeSchema> & Required<Pick<z.output<typeof testFixeSchema>, K>>;
 
 /**
  * Un nœud de Flow, GÉNÉRIQUE sur le type de sa FEUILLE `E` (défaut `EffectOp` — engine pur ; la couche
  * `state` instancie `Flow<Effect>`), du Test `T` de ses nœuds `test` et du coût d'Avantage `C` de ses
- * `choix`, et de la Condition `D` des nœuds `si`. `arbreDeFlow` (`grammaire/mecanique.ts`) compose les
+ * `choix`, et de la Condition `D` des nœuds `si`. `arbreDeFlow` (`grammaire/mecanique/fabrique.ts`) compose les
  * sorties de ces schémas dans chaque arbre (par exemple le Flow de scène, `FlowDeScene`). Huit formes, RÉCURSIVES, jamais cycliques :
  *  - `sequence` : exécute `etapes` dans l'ordre (forme Flow d'une liste d'effets) ;
  *  - `effet`    : une feuille — applique un effet `E` (action) ;
@@ -1066,7 +1073,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  */
 export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
-/** Mot RÉSERVÉ de `scheduleRespawn.creature`, la créature DÉFUNTE elle-même (`noyau/combatFlow › programmerLaReconstitution`). */
+/** Mot RÉSERVÉ de `scheduleRespawn.creature`, la créature DÉFUNTE elle-même (`noyau/combat/crochets › programmerLaReconstitution`). */
 export const SELF_REF = 'self';
 /** Une donnée (effets, passifs, variantes) lit-elle l'argument de son instance quelque part : par le gabarit `ARG_TEMPLATE`,
  *  ou par un Test `argGroup` ? Une option à source d'entrées (`parmi`) remplit le sien. */
@@ -1086,7 +1093,7 @@ export type OptionDeChoix<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condi
 export type NoeudDeRepartition<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'repartition' }>;
 
 /** L'option qui se joue sans décision quand les autres se ferment ou se refusent : la dernière, toujours ouverte
- *  (`refuserLesOptions`, `grammaire/mecanique.ts`). */
+ *  (`refuserLesOptions`, `grammaire/mecanique/fabrique.ts`). */
 export const optionDOffice = <O>(options: readonly O[]): O => options[options.length - 1];
 
 /** Le même `choix`, le `flow` de chaque option réécrit par `f`. */
@@ -1097,10 +1104,10 @@ export const parOption = <E, T, C, D>(noeud: Extract<ArbreDeFlow<E, T, C, D>, { 
  *  par la donnée comme par l'état : gelé à sa définition (#2097). */
 export const EMPTY_FLOW = gelerLaConstante<{ kind: 'sequence'; etapes: [] }>({ kind: 'sequence', etapes: [] });
 
-/** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique.ts`). */
+/** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique/declencheurs.ts`). */
 export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
-/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combatFlow.ts`), joue
+/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combat/finDeCombat.ts`), joue
  *  l'attaque gratuite d'un effet déclenché, dont le `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
 export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onCombatEnd'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
@@ -1118,10 +1125,10 @@ export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement',
  *  clôture `echeancesDHorloge`). #7587 */
 export const DECLENCHEURS_SANS_DE = ['onWake', 'onOwnTestFailed', 'onAgression', 'onPort', 'onActivite', 'onAugmentation'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
 
-/** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
+/** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique/declencheurs.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
 
-/** Effet DÉCLENCHÉ : la sortie de `triggeredEffectSchema` (`data/schemas/grammaire/mecanique.ts`), plus ce que le
+/** Effet DÉCLENCHÉ : la sortie de `triggeredEffectSchema` (`data/schemas/grammaire/mecanique/opsRecursives.ts`), plus ce que le
  *  jeu lui pose. */
 export type TriggeredEffect = EffetDeclencheMoteur & {
   /** ENTITÉ SOURCE — JAMAIS authorée : posée à l'ÉNUMÉRATION par `effectSourcesOf`
@@ -1445,7 +1452,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
 /** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) ? Si oui, son exécution ne passe
  *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
  *  crochets, rangées d'une table écrite sur place comprises (`joueUneOpACrochet`). Une famille n'admet ces ops qu'au
- *  régime de leur classe (`data/schemas/grammaire/mecanique.ts`) ; `sauf` : celles que l'émetteur joue. #5676 */
+ *  régime de leur classe (`data/schemas/grammaire/mecanique/typesDesOps.ts`) ; `sauf` : celles que l'émetteur joue. #5676 */
 export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>, sauf: readonly GameOp['op'][] = []): boolean => flowSeRejoue(flow) || flowPorteUneOp(flow, (o) => !sauf.includes(o.op) && joueUneOpACrochet(o));
 const joueUneOpACrochet = (o: GameOp): boolean =>
   estNomDOpACrochet(o.op) || (o.op === 'rollTable' && !!o.entries?.some((r) => r.ops.some(joueUneOpACrochet)));

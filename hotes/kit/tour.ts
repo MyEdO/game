@@ -164,7 +164,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
     objectif ? `<p id="objectif" class="ombre" data-piece="objectif" ${place(CADRES.objectif)}>${esc(objectif.texte)}</p>` : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,
-    fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: gesteDuBouton(fin), ferme: fin.refus !== null, bulle: armee ? '' : esc(aide ?? ''), avis: armee && bulle(esc(armee.texte)) }) : '',
+    fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: `${gesteDuBouton(fin)} data-touche="F"`, ferme: fin.refus !== null, bulle: armee ? '' : esc(aide ?? ''), avis: armee && bulle(esc(armee.texte)) }) : '',
     entier,
   ].join('');
 }
@@ -320,8 +320,8 @@ const garnitureDuTour = (g: Entite, d: DessinsDeLHote): string => {
  *  portrait et son nom ; la liste qu'une offre par candidat ouvre, l'aperçu de ce que le curseur survole (`survol` : un
  *  emplacement rapide, un candidat de la liste) ou de la cible visée, les pastilles du champ (une par candidat, sur l'entité qui le porte). L'onglet
  *  ouvert, ou la `garniture` d'un emplacement rapide (`garnitureDuTour`) : celui du contrôle pressé (`pressee`), l'onglet que `pressee` nomme (`onglet/<place>`), sinon le premier qui
- *  a des offres. L'adversaire qui joue n'offre que la fin du tour : sa barre ne montre que ses Blessures. */
-export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { pressee, survol, garniture }: { pressee?: string; survol?: string; garniture?: Entite } = {}): string {
+ *  a des offres ; `enScene` : sans onglet, les offres de l'action nommées et les autres en petit, celles du champ comprises, sur une même rangée. L'adversaire qui joue n'offre que la fin du tour : sa barre ne montre que ses Blessures. */
+export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { pressee, survol, garniture, enScene }: { pressee?: string; survol?: string; garniture?: Entite; enScene?: boolean } = {}): string {
   const actif = z['combat.actif']?.[0];
   const fin = finDesOffres(z);
   const offres: OffreDeLaBarre[] = (z['combat.offres'] ?? []).flatMap((c): OffreDeLaBarre[] => (c.place ? [c] : c.valeurs.filter((b) => b !== fin)));
@@ -341,9 +341,13 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
   };
   const plaques = (p: string) => enRangee('plaque', aLaPlaceDe(p).map((o) => plaque(esc(o.libelle), `${attrs(o)} aria-pressed="${armee(o)}"`, { icone: o.icone ? d.icone(o.icone) : undefined, armee: armee(o), fermee: o.refus !== null, titre: esc(o.refus ?? ''), taille: o.libelle.length > SIGNES_D_UNE_LIGNE ? 'geste' : 'moyenne' })));
   const gestes = (p: string) => enRangee('geste', aLaPlaceDe(p).map((o) => outil(d.icone(o.icone ?? ''), esc(o.libelle), attrs(o), { ouvert: o.id === pressee, ferme: o.refus !== null })));
-  const famille = ouverte === undefined ? '' : ouverte === 'gestes' ? gestes(ouverte) : plaques(ouverte);
+  const dOffice = (o: OffreDeLaBarre, petite: boolean) => plaque(petite ? '' : esc(o.libelle), `${attrs(o)} aria-label="${esc(o.libelle)}" aria-pressed="${armee(o) || o.id === pressee}"`, {
+    icone: d.icone(o.icone ?? ''), armee: armee(o) || o.id === pressee, fermee: o.refus !== null, titre: esc([petite && !('apercu' in o && o.apercu) ? o.libelle : '', o.refus ?? ''].filter(Boolean).join('\n')),
+  });
+  const surUneRangee = () => `${aLaPlaceDe('action').map((o) => dOffice(o, false)).join('')}<div class="petits">${[...aLaPlaceDe('champ'), ...aLaPlaceDe('situation'), ...aLaPlaceDe('gestes')].map((o) => dOffice(o, true)).join('')}</div>`;
+  const famille = enScene ? surUneRangee() : ouverte === undefined ? '' : ouverte === 'gestes' ? gestes(ouverte) : plaques(ouverte);
   const presents = ONGLETS.filter((p) => aLaPlaceDe(p).length);
-  const onglets = ouverte === undefined ? '' : ongletsDuKit(presents.map((p) => [p, MOTS.onglets[p]]), ouverte, { place: (id) => aLaPlace('socle', `onglet-${ONGLETS.indexOf(id as (typeof ONGLETS)[number]) + 1}`, 'tourDeCombat') });
+  const onglets = enScene || ouverte === undefined ? '' : ongletsDuKit(presents.map((p) => [p, MOTS.onglets[p]]), ouverte, { place: (id) => aLaPlace('socle', `onglet-${ONGLETS.indexOf(id as (typeof ONGLETS)[number]) + 1}`, 'tourDeCombat') });
   const surLesEtats = new Map(aLaPlaceDe('etat').flatMap((o) => ('valeurs' in o ? o.valeurs : [o]).map((b) => [`etat/${b.sur}`, b] as const)));
   const outils = aLaPlaceDe('outils').map((o) => rond(d.icone(o.icone ?? ''), esc(o.libelle), attrs(o), 'petit', { ferme: o.refus !== null })).join('');
   const visage = actif?.elements.find((e) => e.type === 'portrait');
@@ -361,7 +365,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
   const sort = survole?.type === 'bouton' && survole.page ? `<div id="apercu-sort" class="rapide">${apercuDuSort(survole.page, MOTS.touche(rapide + 1), 'bas')}</div>`
     : candidat?.page ? `<div id="apercu-sort" class="liste">${apercuDuSort(candidat.page, MOTS.sort, 'droite')}</div>` : '';
   const cible = z['combat.apercu']?.[0]?.page;
-  const pastilles = aLaPlaceDe('champ').flatMap((o) => ('valeurs' in o ? o.valeurs : [o]).map((b) => `<div class="pastille-entite" data-piece="pastille ${esc(o.libelle)}" data-mobile data-ancre="scene" data-sur="${esc(b.sur ?? '')}">${rond(d.icone(o.icone ?? ''), esc(o.libelle), gesteDuBouton(b), 'petit')}<span class="rubrique ombre">${esc(o.libelle)}</span></div>`)).join('');
+  const pastilles = (enScene ? [] : aLaPlaceDe('champ')).flatMap((o) => ('valeurs' in o ? o.valeurs : [o]).map((b) => `<div class="pastille-entite" data-piece="pastille ${esc(o.libelle)}" data-mobile data-ancre="scene" data-sur="${esc(b.sur ?? '')}">${rond(d.icone(o.icone ?? ''), esc(o.libelle), gesteDuBouton(b), 'petit')}<span class="rubrique ombre">${esc(o.libelle)}</span></div>`)).join('');
   return [
     chromeDuCombat(z, d, { pressee, cede: cible !== undefined }),
     barre,
@@ -377,15 +381,15 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
 }
 
 /** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
-const REGLAGE = (flux: 'attaque' | 'cascade' | 'corruption' | 'defense' | 'incantation' | 'manoeuvreDuNavire' | 'test' | 'testEtendu' | 'tirDeBatterie' | 'chansonDeMarin') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
+const REGLAGE = (flux: 'attaque' | 'cascade' | 'defense' | 'incantation' | 'manoeuvreDuNavire' | 'test' | 'testEtendu' | 'tirDeBatterie' | 'chansonDeMarin') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
 const REGLAGE_D_ATTAQUE = REGLAGE('attaque');
 const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
-/** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, renier une mutation, la cible d'un cavalier,
+/** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, la cible d'un cavalier,
  *  qui agit en premier et la visée préemptée au début du round, l'alternative qu'une étape pose, l'usage de la Détermination, la voie du désengagement, du
  *  Contre-sort, le Sort à dissiper, l'effet d'une Incantation Critique. */
 const CHOIX_EN_CARTES = [
-  'fenetreChoisir@destin#issue', 'fenetreChoisir@renier#renier', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir',
+  'fenetreChoisir@destin#issue', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir',
   'fenetreChoisir@debutDuRound#viser', 'fenetreChoisir@determination#usage', 'fenetreChoisir@desengagement#voie', 'fenetreChoisir@contreSort#voie',
   'fenetreChoisir@dissipation#sort', REGLAGE('incantation')('effetCritique'), 'jetRegler@cascade#choix',
 ];
@@ -419,7 +423,7 @@ export const FENETRE_DE_COMBAT = {
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
         figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
-        cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('corruption')('nature')] },
+        cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('chansonDeMarin')('chanson')] },
         equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('manoeuvreDuNavire')('distance'), REGLAGE('tirDeBatterie')('munition')] },
         reglages: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('arme'), REGLAGE_D_ATTAQUE('atoutOptionnel'), REGLAGE('cascade')('voie'), REGLAGE('test')('voie')] },
@@ -720,7 +724,7 @@ export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote, entiere = false): 
   return carte({
     nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), titre: entiere && !lignes.length ? '' : esc(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
-    armee: b.presse || b.focus, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
+    armee: b.presse, recommandee: b.focus, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });
 }
 

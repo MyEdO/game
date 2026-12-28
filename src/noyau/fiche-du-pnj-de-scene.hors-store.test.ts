@@ -12,7 +12,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { inBattleId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';

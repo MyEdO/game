@@ -18,7 +18,7 @@ import type {
   OuvrageEnCours,
 } from './types';
 import type { Formula, GameOp } from './ops';
-import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique';
+import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';

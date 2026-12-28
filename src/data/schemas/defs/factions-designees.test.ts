@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { parserSousCatalogue } from '../catalogue/references';
 import { schema as factionsSchema } from './factions';
 import { mapPlaceSchema } from '../defs-scenes/worldmap';
-import { conditionSchema, mecaniqueDe, REGIMES_DU_MONDE } from '../grammaire/mecanique';
+import { conditionSchema } from '../grammaire/mecanique/conditions';
+import { mecaniqueDe } from '../grammaire/mecanique/opsRecursives';
+import { REGIMES_DU_MONDE } from '../grammaire/mecanique/regimes';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../../../engine/factionsDeTest.testkit';
 
 const CAT = bibliothequeAvecLesFactions();
@@ -26,6 +28,7 @@ const PORTEURS: { porteur: string; schema: Parameters<typeof parserSousCatalogue
     avec: (f) => [{ type: 'factions', id: GUILDE, label: 'La guilde', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: f }, attitude: 'hostile' }] }] },
   { porteur: 'worldMap.places[].tenant', schema: mapPlaceSchema, chemin: 'tenant.faction.id', avec: (f) => lieu({ tenant: { faction: { id: f } } }) },
   { porteur: 'worldMap.places[].presences', schema: mapPlaceSchema, chemin: 'presences.0', avec: (f) => lieu({ presences: [f] }) },
+  { porteur: 'worldMap.places[].heberge', schema: mapPlaceSchema, chemin: 'heberge.0', avec: (f) => lieu({ heberge: [f] }) },
   { porteur: 'op poserAttitude', schema: mecaniqueDe(REGIMES_DU_MONDE).gameOp, chemin: 'relation.faction.id GameOp « poserAttitude » :',
     avec: (f) => ({ op: 'poserAttitude', faction: { id: GUILDE }, relation: { faction: { id: f }, attitude: 'allie' } }) },
   { porteur: 'Condition presente', schema: conditionSchema, chemin: 'faction.id',

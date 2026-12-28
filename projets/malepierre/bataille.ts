@@ -3,12 +3,14 @@
 import { jouerLeCombat, type IssueDuCombat } from '../../src/hote/combat';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import type { EcouteDeLaRencontre } from '../../src/hote/rencontre';
-import type { AdversaireDuCombat } from '../../src/noyau';
+import type { AdversaireDuCombat, ResultatDeLAppel } from '../../src/noyau';
 import { RENCONTRE_DE_LA_BATAILLE, sceneDuPaquet } from './contenu';
 
-/** Le groupe de `o` entre dans les ruines contre la bande `adversaire` et l'y affronte jusqu'à l'issue, `ecoute` répondant
- *  aux choix et recevant les reprises de l'horloge (`jouerLeCombat`). */
-export function livrerBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat, ecoute?: Omit<EcouteDeLaRencontre, 'ecouter'>): IssueDuCombat {
-  const entree = o.partie.entrer({ scene: sceneDuPaquet('ruines'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] } } });
-  return jouerLeCombat(o, [entree], ecoute);
-}
+/** Le groupe de `o` entre dans les ruines contre la bande `adversaire`. */
+export const entrerDansLesRuines = (o: PartieAuGroupe, adversaire: AdversaireDuCombat): ResultatDeLAppel =>
+  o.partie.entrer({ scene: sceneDuPaquet('ruines'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] } } });
+
+/** `entrerDansLesRuines`, puis le combat jusqu'à l'issue, `ecoute` répondant aux choix et recevant les reprises de
+ *  l'horloge (`jouerLeCombat`). */
+export const livrerBataille = (o: PartieAuGroupe, adversaire: AdversaireDuCombat, ecoute?: Omit<EcouteDeLaRencontre, 'ecouter'>): IssueDuCombat =>
+  jouerLeCombat(o, [entrerDansLesRuines(o, adversaire)], ecoute);

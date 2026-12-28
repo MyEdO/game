@@ -6,16 +6,21 @@
 import type { CaractereDeChef } from '../data/schemas/grammaire/jauge';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { listeEt, t } from '../i18n';
-import { designeLaCompagnie, enLice, membresDebout } from './compagnies';
+import type { Designe } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import type { Combatant } from '../engine/types';
+import { compagnieParId, designeLaCompagnie, enLice, hommesDebout, membresDebout } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import { gardeDuLieu } from './garde';
 import { seBattent } from './hostilites';
+import { chefDeBande } from './lieutenants';
 import type { CascadeStep } from './pendings';
 import { placeAssiegee } from './placeAssiegee';
 import { choiceStep } from './rollSeam';
 import { estTenueParUnSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
+import { effectifEnVue } from './vueDesBandes';
 import { designeLeLieu } from './worldMap';
 
 /** Ce que fait le chef d'une bande de l'IA devant des hostiles. Il attaque au-delà de `rapport`, ses hommes sur les leurs ; un lieu
@@ -75,6 +80,34 @@ export function choixDuTemperament({ rapport, lieuAPrendre, guerre, allie }: Tem
   return allie && devant.allie !== undefined ? { allie: devant.allie } : 'laisserPasser';
 }
 
+/** Le lieu `lieu` a-t-il un site à fouiller ? */
+const aFouiller = (s: Jeu, lieu: IdDeLieu): boolean => !!s.worldMap?.places.find((p) => p.id === lieu)?.site;
+
+/** Ce qu'une bande fait au lieu où une autre la croise : elle le garde, sa faction le tient, elle le fouille, ou elle passe ; `neutre` : elles ne se battent pas. */
+export type PresenceAuCroisement = 'garde' | 'tient' | 'fouille' | 'passe' | 'neutre';
+/** Une bande que croise celle qui choisit : ses hommes tels qu'elle les voit (`effectifEnVue`), son chef, ce qu'elle fait là, ou qu'elle ne se bat pas avec elle (`neutre`). */
+export interface BandeCroisee { readonly bande: Compagnie; readonly effectif: number; readonly chef: Designe | undefined; readonly presence: PresenceAuCroisement }
+
+const designeLeMembre = (h: Combatant | undefined): Designe | undefined => h && { id: h.id, nom: nomDe(h) };
+
+/** Les bandes que croise, les hostiles d'abord, au lieu de nom `lieu`, celle de l'étape `etape`, de genre `croisement`, et les hommes debout de celle-ci (`siens`) ;
+ *  `undefined` : une autre étape. PUR. */
+export function bandesCroisees(s: Jeu, etape: CascadeStep | null | undefined): { lieu: string; siens: number; bandes: BandeCroisee[] } | undefined {
+  const { lieu, compagnies: [id] = [], allies } = (etape?.kind === 'croisement' && etape.meta) || {};
+  const bande = id === undefined ? undefined : compagnieParId(s, id);
+  const x = lieu && croisementAuLieu(s, lieu, allies);
+  if (!x || !bande) return undefined;
+  const tenant = s.worldMap?.places.find((p) => p.id === lieu)?.tenant?.faction?.id;
+  const hostiles = hostilesDe(x, bande);
+  return {
+    lieu: designeLeLieu(s.worldMap, x.lieu).nom, siens: hommesDebout(s, bande.id),
+    bandes: [...hostiles, ...x.presentes.filter((d) => d !== bande && !hostiles.includes(d))].map((d) => ({
+      bande: d, effectif: effectifEnVue(s, bande, d), chef: designeLeMembre(chefDeBande(s, d.id)),
+      presence: !hostiles.includes(d) ? 'neutre' : gardeSonLieu(s, d) ? 'garde' : tenant !== undefined && tenant === d.faction ? 'tient' : aFouiller(s, lieu) ? 'fouille' : 'passe',
+    })),
+  };
+}
+
 const ALLIANCE = 'alliance:';
 
 /** Le choix qu'a pris l'étape `etape` d'un croisement. */
@@ -96,13 +129,35 @@ export function etapesDuCroisement(s: Jeu, x: Croisement, allies?: readonly IdDe
       id: `croisement-${x.lieu}-${c.id}${allies ? '-rupture' : ''}`, kind: 'croisement', actorId: membresDebout(s, c.id)[0].id,
       label: t(allies ? 'step.croisement.rupture' : 'step.croisement', { bande: nom(c), autres: listeEt(hostilesDe(x, c).map(nom)), lieu }),
       options: [
-        { key: 'attaquer', label: t('opt.croisement.attaquer') },
-        { key: 'laisserPasser', label: t('opt.croisement.laisserPasser') },
-        ...alliablesDe(x, c).map((d) => ({ key: `${ALLIANCE}${d.id}`, label: t('opt.croisement.allier', { bande: nom(d) }) })),
+        { key: 'attaquer', label: t('opt.croisement.attaquer'), detail: t('opt.croisement.attaquer.detail') },
+        { key: 'laisserPasser', label: t('opt.croisement.laisserPasser'), detail: t(aFouiller(s, x.lieu) && !allies ? 'opt.croisement.laisserPasser.fouille' : 'opt.croisement.laisserPasser.detail') },
+        ...alliablesDe(x, c).map((d) => ({ key: `${ALLIANCE}${d.id}`, label: t('opt.croisement.allier', { bande: nom(d) }), detail: t('opt.croisement.allier.detail') })),
       ],
       defaultChoice: 'laisserPasser',
       meta: { lieu: x.lieu, compagnies: [c.id], ...(allies ? { allies: [...allies] } : {}), differeLaSuite: true },
     }) ?? []);
+}
+
+/** L'étape `etape` d'un croisement n'a qu'à se lire : la réponse à une alliance (`reponsesALAlliance`), et non un choix. PUR. */
+export const litLaReponse = ({ kind, options }: Pick<CascadeStep, 'kind' | 'options'>): boolean => kind === 'croisement' && options?.length === 1;
+
+/** Les étapes où les bandes d'un siège lisent, au croisement `x`, ce que répond celle à qui elles ont proposé l'alliance, une fois les
+ *  choix `choix` connus ; chacune y garde son choix. PUR. */
+export function reponsesALAlliance(s: Jeu, x: Croisement, choix: ReadonlyMap<IdDeCompagnie, ChoixAuCroisement>): BuiltCascadeStep[] {
+  return x.bandes.flatMap((c) => {
+    const pris = choix.get(c.id);
+    const allie = estTenueParUnSiege(s, c.id) && typeof pris === 'object' ? pris.allie : undefined;
+    if (allie === undefined) return [];
+    const siens = choix.get(allie);
+    const reponse = typeof siens === 'object' && siens.allie === c.id ? 'accepte' : siens === 'attaquer' ? 'attaque' : 'passe';
+    return choiceStep({
+      id: `croisement-${x.lieu}-${c.id}-reponse`, kind: 'croisement', actorId: membresDebout(s, c.id)[0].id,
+      label: t(`step.croisement.reponse.${reponse}`, { bande: designeLaCompagnie(s, allie).nom }),
+      options: [{ key: `${ALLIANCE}${allie}`, label: t('opt.croisement.entendu') }],
+      defaultChoice: `${ALLIANCE}${allie}`,
+      meta: { lieu: x.lieu, compagnies: [c.id], differeLaSuite: true },
+    }) ?? [];
+  });
 }
 
 /** Qui se bat avec qui au croisement `x`, une fois les choix `choix` de ses bandes connus : celles qui ne choisissent pas, comme

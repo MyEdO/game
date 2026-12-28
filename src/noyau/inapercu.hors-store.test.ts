@@ -14,20 +14,12 @@ import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import {
-  applyCast,
-  attackEnv,
-  buildAiInput,
-  caseDeLaMontureEmportee,
-  castOutOfSightTargetIds,
-  castTargetBlock,
-  computeMoveReach,
-  counterspellCandidates,
-  defenseEnv,
-  lancerLAttaque,
-  doAttack,
-  runPreemptShots,
-} from './combatFlow';
+import { applyCast, lancerLAttaque, doAttack, runPreemptShots } from './combat/enchainement';
+import { attackEnv, defenseEnv } from './combat/environnement';
+import { buildAiInput } from './combat/vueIA';
+import { caseDeLaMontureEmportee, castOutOfSightTargetIds, computeMoveReach } from './combat/deplacement';
+import { castTargetBlock } from './combat/incantation';
+import { counterspellCandidates } from './combat/contreSort';
 import { jeterLeD100 } from './battleRng.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { faitsDuLieu } from './faitsDuLieu';

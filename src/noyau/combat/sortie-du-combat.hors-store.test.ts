@@ -15,7 +15,7 @@ import { faitsDuJournal } from '../combatLog.testkit';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { actionGate } from '../actionRegistry';
 import { fenetreDuJeu } from '../combatAuto';
-import { checkBattleOver } from '../combatFlow';
+import { checkBattleOver } from './finDeCombat';
 import { inBattleId } from '../monde/combatants';
 import { COND, poserLEtat } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
@@ -189,7 +189,7 @@ describe('quitter le combat', () => {
     banc.getState().quitterLeCombat();
     const { pendingCascade, battle } = banc.getState();
     expect(battle!.over, 'l’écran attend la séquence').toBeNull();
-    const etape = pendingCascade!.participants.find((e) => e.kind === 'corruptionDeFinDeCombat')!;
+    const etape = pendingCascade!.participants.find((e) => e.kind === 'expositionALaCorruption')!;
     expect(etape.participants!.map((r) => [r.id, r.interactive])).toEqual([['h1', true]]);
     banc.getState().jetLancer('cascadeEnBande', 'h1');
     expect(banc.getState().pendingCascade!.participants.find((e) => e.id === etape.id)!.participants![0].result, 'jeté à la main').toBeTruthy();

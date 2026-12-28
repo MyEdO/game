@@ -17,7 +17,7 @@ import { drFixe } from '../../engine/tests.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
-import { applyAttackResult, applyCast } from '../combatFlow';
+import { applyAttackResult, applyCast } from './enchainement';
 import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { sortDeTest } from '../sortDeTest.testkit';

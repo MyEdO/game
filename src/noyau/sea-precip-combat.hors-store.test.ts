@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { previewAttack } from './combatFlow';
+import { previewAttack } from './combat/apercu';
 import { crewRoleTestMods } from '../engine/crewMorale';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';

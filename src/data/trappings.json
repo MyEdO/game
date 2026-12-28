@@ -32237,7 +32237,8 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure"
+                  "level": "mineure",
+                  "nature": "spirituelle"
                 }
               ]
             }
@@ -32712,7 +32713,8 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee"
+                "level": "moderee",
+                "nature": "spirituelle"
               }
             ]
           }
@@ -32734,7 +32736,8 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure"
+                  "level": "mineure",
+                  "nature": "spirituelle"
                 }
               ]
             }
@@ -35050,7 +35053,8 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure"
+                "level": "mineure",
+                "nature": "spirituelle"
               }
             ]
           }
@@ -43842,7 +43846,8 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee"
+                "level": "moderee",
+                "nature": "spirituelle"
               }
             ]
           }
@@ -43863,7 +43868,8 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure"
+                  "level": "mineure",
+                  "nature": "spirituelle"
                 }
               ]
             }
@@ -45871,7 +45877,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.73"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "heaume-ouvert-en-gromril",
@@ -45921,7 +45928,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.74"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "brassards-en-gromril",
@@ -45966,7 +45974,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.75"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "jambieres-en-gromril",
@@ -46019,7 +46028,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.76"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "heaume-en-gromril",
@@ -46072,7 +46082,8 @@
       "book": "guide-des-nains",
       "page": 95,
       "note": "DPG 25 l.77"
-    }
+    },
+    "horsCommerce": true
   },
   {
     "id": "eclat-de-pierre-gardienne",
@@ -46718,7 +46729,8 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "mineure"
+                    "level": "mineure",
+                    "nature": "physique"
                   }
                 ]
               }
@@ -46815,7 +46827,8 @@
                       "ops": [
                         {
                           "op": "corruptionExposure",
-                          "level": "moderee"
+                          "level": "moderee",
+                          "nature": "physique"
                         }
                       ]
                     }
@@ -46827,7 +46840,8 @@
                       "ops": [
                         {
                           "op": "corruptionExposure",
-                          "level": "mineure"
+                          "level": "mineure",
+                          "nature": "physique"
                         }
                       ]
                     }
@@ -46843,7 +46857,8 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure"
+                  "level": "mineure",
+                  "nature": "physique"
                 }
               ]
             }
@@ -48925,7 +48940,8 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee"
+            "level": "moderee",
+            "nature": "spirituelle"
           }
         ]
       }
@@ -49020,7 +49036,8 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee"
+            "level": "moderee",
+            "nature": "spirituelle"
           }
         ]
       }
@@ -49121,7 +49138,8 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee"
+            "level": "moderee",
+            "nature": "spirituelle"
           }
         ]
       }
@@ -49213,6 +49231,7 @@
           {
             "op": "corruptionExposure",
             "level": "moderee",
+            "nature": "spirituelle",
             "surEchec": 1
           }
         ]
@@ -49304,7 +49323,8 @@
           },
           {
             "op": "corruptionExposure",
-            "level": "moderee"
+            "level": "moderee",
+            "nature": "spirituelle"
           }
         ]
       }
@@ -49397,7 +49417,8 @@
                 "ops": [
                   {
                     "op": "corruptionExposure",
-                    "level": "moderee"
+                    "level": "moderee",
+                    "nature": "spirituelle"
                   }
                 ]
               }
@@ -49900,6 +49921,7 @@
           {
             "op": "corruptionExposure",
             "level": "moderee",
+            "nature": "spirituelle",
             "mutation": {
               "id": "atroces-desirs"
             }

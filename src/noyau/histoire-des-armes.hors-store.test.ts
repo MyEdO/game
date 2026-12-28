@@ -13,7 +13,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
-import { etatDeTourNeuf } from './combatFlow';
+import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene } from './monde/scene';
 
 const JETE = 'groupe-fx', AUTRE = 'autre-groupe-fx';

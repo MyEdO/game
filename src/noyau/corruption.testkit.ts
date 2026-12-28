@@ -69,6 +69,10 @@ export const LIVRE_DE_CORRUPTION = {
     { id: 'calme', type: 'skills', label: 'Calme', characteristic: 'force-mentale', acces: 'base', source },
   ],
   'stakes.json': [
+    { id: 'exposition-a-la-corruption', type: 'stakes', label: 'Exposition', cascade: 'combat', form: 'descripteur',
+      template: 'Ce que coûte un échec', source },
+    { id: 'corruption-seuil', type: 'stakes', label: 'Seuil de Corruption', cascade: 'combat', form: 'descripteur',
+      template: 'Contenir, ou muter', source },
     { id: 'mutation-nature', type: 'stakes', label: 'Dissolution', cascade: 'combat', form: 'descripteur',
       template: 'Choix de la nature', entryCategory: 'mutationTables', source },
     { id: 'mutation-tableau', type: 'stakes', label: 'Mutation', cascade: 'combat', form: 'descripteur',

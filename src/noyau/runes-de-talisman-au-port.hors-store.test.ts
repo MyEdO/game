@@ -15,7 +15,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { etapesDExpositionHydrique } from './combatEffects';
-import { attackEnv, modificateursDeVisibiliteDuTir } from './combatFlow';
+import { attackEnv, modificateursDeVisibiliteDuTir } from './combat/environnement';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import type { BattleZone } from './monde/zones';

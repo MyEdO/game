@@ -7,7 +7,7 @@
  * Ce test ÉCHOUE sur l'ancien code (résolution inline muette → aucun `pendingCascade`) et PASSE sur le
  * neuf. Il vérifie AUSSI le cas défenseur IA (un héros active la zone sur des ennemis) : reste silencieux.
  *
- * Le garde statique `roll-modal-invariant` exempte en bloc combatFlow/combatManeuvers (scan incapable de
+ * Le garde statique `roll-modal-invariant` exempte en bloc `combat/` et `combatManeuvers` (scan incapable de
  * distinguer défenseur héros vs IA) — d'où ce garde COMPORTEMENTAL complémentaire.
  */
 import { projeterLesEtats } from '../engine/conditions';
@@ -16,7 +16,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { reluDans } from './combatDeTest.testkit';
-import { aiCreatureFreeAttacks } from './combatFlow';
+import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { resolveManeuver } from './combatManeuvers';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';

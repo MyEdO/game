@@ -115,7 +115,7 @@ test('FORME — une pierre tombale stagée est AVERTIE (site, geste, step de CI)
 })
 
 test('FORME — une JSDoc orpheline et un renvoi de ligne stagés sont AVERTIS (site, geste, step de CI), et le commit passe', () => {
-  const fautes = 'export const a = 1\n/** Perdue. */\n/** Doc de f. */\nexport function f() {}\n// voir combatFlow.' + 'ts l.12\n'
+  const fautes = 'export const a = 1\n/** Perdue. */\n/** Doc de f. */\nexport function f() {}\n// voir registre.' + 'ts l.12\n'
   const { racine, jouer } = depotDuHook({ 'scripts/a.mjs': fautes })
   try {
     const r = jouer()

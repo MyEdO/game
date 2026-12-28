@@ -4,6 +4,7 @@
  * objet utilisé, et la purge de l'aventure. VDM 13 l.501-510 ; VDM 02 l.511-533
  */
 import { describe, expect, it } from 'vitest';
+import { fixtureText } from '../i18n/fixtureText';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -242,7 +243,7 @@ describe('un familier devant un Rituel de familier (VDM 02 l.511-513)', () => {
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: [objet('baton-de-combat', 'du-maitre')] })) }));
     creditBourse(banc.getState, banc.setState, 'pos-7', { gold: 0, silver: 0, brass: 10 });
     const prix = () => resoudreLePrix(banc.getState(), { montant: { brass: 4 }, objets: [{ objet: { id: 'baton-de-combat' }, count: 2 }], payeur: 'heros' }, 'pos-7');
-    expect(payerLePrix(banc.getState, banc.setState, prix(), undefined)).toBeNull();
+    expect(payerLePrix(banc.getState, banc.setState, prix(), { libelle: fixtureText('essai') })).toBeNull();
     const maitre = banc.getState().party[0];
     expect([toBrass(bourseOf(maitre)), maitre.items!.some((i) => i.uid === 'du-maitre'), banc.getState().possessions[0].items.some((i) => i.uid === 'sien')]).toEqual([6, false, false]);
     expect(refusDuPrix(banc.getState(), prix())).toMatchObject({ motif: 'paiementEnObjetsRefuse', stock: 0 });

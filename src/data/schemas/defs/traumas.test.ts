@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { schema } from './traumas';
 import { critEscalationSchema } from './criticals';
-import { executeesDe } from '../grammaire/mecanique';
+import { executeesDe } from '../grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 

@@ -32,7 +32,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { effectRef, type ActiveEffect, type Combatant } from '../engine/types';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import type { SpellData } from '../data';
-import { useSpellComponent } from './combatFlow';
+import { useSpellComponent } from './combat/gratuites';
 import { applyEffects } from './combatEffects';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import type { PendingCast } from './pendings';

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { expectedDamage } from './aiSpellValue';
-import { firedWeapon } from '../combatFlow';
+import { firedWeapon } from '../combat/arme';
 import { creatureToCombatant, spawnEnemy, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';

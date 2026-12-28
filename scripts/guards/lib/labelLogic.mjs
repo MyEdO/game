@@ -1148,7 +1148,7 @@ export function scanLabelResolverCalls(relPath, contenu, resolverNames, sourceFi
 // (d) Dans le corps d'une fonction de `src/data/index.ts` au retour `PlayerText` (exportée ou non : un
 //     assembleur privé comme `ouListe` compose le même texte), un littéral chaîne, une
 //     tête ou un morceau de gabarit d'au moins deux lettres qui PRODUIT du texte est refusé : un liant
-//     de composition vit au catalogue (`src/i18n/messages/fr.ts`). Ne produisent pas de texte : un
+//     de composition vit au catalogue (`src/i18n/messages/fr/`). Ne produisent pas de texte : un
 //     argument d'appel (clé de `t()`, catégorie de `refLabel`, id), hors les méthodes qui ASSEMBLENT
 //     du texte (`join`, `concat`, `padStart`, `padEnd`, `replace`, `dataLabel`) ; un opérande de
 //     comparaison ou de `in` ; une clé d'index.

@@ -139,7 +139,7 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
   it('un candidat créature montre son nom et son espèce ; engagé, il est du groupe (MyEdO/game#5215)', () => {
     const { o, groupe } = partieAu(E);
     offrir(o, 'creatures');
-    expect(candidatsOfferts(o.partie.etat()).map((c) => [c.nom, c.espece, c.carriere])).toEqual([['Gobelin', 'Gobelin', null], ['Zombie', 'Zombie', null]]);
+    expect(candidatsOfferts(o.partie.etat()).map((c) => [c.nom, c.espece, c.carriere])).toEqual([[expect.any(String), 'Gobelin', null], ['Zombie', 'Zombie', null]]);
     engager(o);
     expect(effectifDeLaCompagnie(o.partie.etat(), groupe).map((h) => h.kind)).toEqual(['heros', 'heros']);
   });

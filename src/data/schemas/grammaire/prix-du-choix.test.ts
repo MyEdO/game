@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { conditionSchema, prixDuChoixSchema, prixSchema } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
+import { prixDuChoixSchema, prixSchema } from './mecanique/valeursDOp';
 
 /** CONTRAT (MyEdO/game#5489) : seul le prix d'un nœud `choix` DÉFINIT une valeur liée (`{tire, de}`, `de` requis), tirée
  *  à la porte au départ du Flow ; le prix des autres porteurs reste sans tirage ; la Condition `money` ne lit qu'un

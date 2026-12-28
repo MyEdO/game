@@ -41,7 +41,7 @@ function hero(p: Partial<Combatant>): Combatant {
   }) as Combatant;
 }
 
-/** Un combat en cours : un adversaire loin tient la rencontre ouverte (sa fin purge `woundDressed`, `combatFlow`). */
+/** Un combat en cours : un adversaire loin tient la rencontre ouverte (sa fin purge `woundDressed`, `combat/`). */
 function combat(allies: Combatant[]) {
   const combatants = [...allies, hero({ id: 'gob', label: 'Gob', kind: 'ennemi', pos: { x: 9, y: 9 } })];
   const order = combatants.map((c) => c.id);

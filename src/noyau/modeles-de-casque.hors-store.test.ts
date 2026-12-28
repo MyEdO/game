@@ -6,13 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import {
-  applyAttackResult,
-  applyCriticalToTarget,
-  reprendreApresSauvegarde,
-  resolveAttack,
-  type ApplicationDuCoup,
-} from './combatFlow';
+import { applyAttackResult, reprendreApresSauvegarde } from './combat/enchainement';
+import { applyCriticalToTarget } from './combat/critique';
+import { resolveAttack } from './combat/resolution';
+import { type ApplicationDuCoup } from './combat/coup';
 import { resolveManeuver } from './combatManeuvers';
 import { butinDesVaincus, livrerLeButin } from './combatEffects';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
@@ -449,7 +446,8 @@ describe('le mécanisme bloqué (ADE3 27 l.28)', () => {
   it('pris sur un vaincu, il ne se porte pas avant sa réparation', () => {
     const f = place([]);
     const e = combattantDeTest({ id: 'e', kind: 'ennemi', items: [bloque()], dead: true });
-    livrerLeButin(f.banc.getState, f.banc.setState, butinDesVaincus([e], 'hostile', new Set(), idsDeTest, ADE3));
+    const [ligne] = butinDesVaincus([e], idsDeTest, ADE3);
+    livrerLeButin(f.banc.getState, f.banc.setState, [ligne], { [ligne.uid]: 'h' });
     const lu = () => garanti(f.s().party[0].items!.find((i) => i.trappingId === 'armet'), 'armet', 'butin');
     const { uid } = lu();
     const gestes = () => gestesDeLObjet(f.s(), 'h', uid)!;

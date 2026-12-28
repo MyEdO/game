@@ -11,7 +11,7 @@ import { aretesUtilisables } from './aretes';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { flowFromEffects } from './monde/flow';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { buildScene } from './mapSpec';

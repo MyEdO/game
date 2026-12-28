@@ -5,7 +5,7 @@
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { CLES_CODEX, DATASET_DE_LA_CATEGORIE, type CleCodex } from '../_cles-de-dataset.generated';
 import type { z } from 'zod';
-import type { authoredStakeSchema } from '../grammaire/mecanique';
+import type { authoredStakeSchema } from '../grammaire/mecanique/tests';
 import type * as criticalsDef from '../defs/criticals';
 import type * as structureCriticalsDef from '../defs/structure-criticals';
 import type * as artilleryMisfireDef from '../defs/artillery-misfire';

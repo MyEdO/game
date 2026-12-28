@@ -28,7 +28,7 @@
 // PRIX : le corpus est RETENU par le worker jusqu'à sa fin — ses TEXTES, rien de dérivé. Un AST, un
 // index, une liste `map`/`flatMap`/`filter`, un texte `join`, un mémo sur l'identité du corpus vivent
 // chez l'appelant, le temps de l'appel ou du fichier de test qui les a demandés (`tsProgram.mjs`,
-// en-tête ; garde `analyseRetenue.mjs`). Un chemin n'a qu'UNE entrée, donc qu'UN texte, quelle que
+// en-tête). Un chemin n'a qu'UNE entrée, donc qu'UN texte, quelle que
 // soit la clé qui le lit (`ENTREES`) : les clés qui se recouvrent (`src` dans `['src']`,
 // `['src','scripts']`, `SCAN_DIRS` de `registryIdBranch.mjs`) ne paient qu'une fois le texte commun.
 // Mesure #1801 (2026-09-27), trois clés co-résidentes (`src` + tests ; `src`+`scripts` × 4

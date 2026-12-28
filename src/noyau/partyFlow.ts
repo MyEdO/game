@@ -1,6 +1,6 @@
 /**
  * Actions GROUPE (hors combat) — module à part du store, même patron
- * `(get, set)` que combatFlow : équipement (équiper/transférer), avancement PX
+ * `(get, set)` que combat/ : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
 import { entreeDeDonnee, entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
@@ -87,6 +87,7 @@ import {
   refusSansPorteur,
   refusDuHerosPorteur,
   lotDeLObjet,
+  mettreAPart,
   objetsDuPorteur,
   ecrireLesPorteurs,
   patchDuTransfert,
@@ -95,7 +96,7 @@ import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { portDe, type LaissezPasser } from '../engine/actesReconnus';
-import { objetsPrisEnMain } from './combatFlow';
+import { objetsPrisEnMain } from './combat/pieces';
 import type { GesteRetenu } from './pendings';
 import { franchirLaPorte, retirerLesConsentements } from './infraction';
 import { accomplirLActe, jouerLAugmentation, jouerLePort } from './triggeredEffects';
@@ -245,11 +246,11 @@ import {
 } from '../engine/faits';
 import { ensureBourse, bourseOf, reunirLesBourses, withBourseMoney } from '../engine/bourse';
 import { fabriqueLocale, type FabriqueDId } from '../engine/fabriqueDId';
-import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
+import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 import { ACTION_GATES, etatDeLaBarre } from './actionRegistry';
-import { finishPlayerAction } from './combatFlow';
+import { finishPlayerAction } from './combat/finDeCombat';
 
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
@@ -283,7 +284,7 @@ import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement, refusDuChangementDeCarriere, savoirsDuHeros } from './verdictsDInterlude';
 import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { applyMiscast } from './combatFlow';
+import { applyMiscast } from './combat/enchainement';
 import { competencesDuTalent } from '../engine/skills';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
@@ -724,8 +725,9 @@ function prendreEnMain(get: Get, set: Set, hero: Combatant, fn: (c: Combatant, c
 /** Donne un objet de son PORTEUR (héros ou possession) à un autre — #620 généralise le don héros→héros
  *  aux 4 combinaisons (héros↔héros, héros↔possession, possession↔possession). `recomputeLoadout`
  *  reste réservé aux Combatant (armes actives) — une possession n'a pas de loadout. En combat, rien ne
- *  change de mains (`refusDInventaire`) : un don à sa mule contournerait le verrou d'`equiperLObjet`. */
-export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: string): void {
+ *  change de mains (`refusDInventaire`) : un don à sa mule contournerait le verrou d'`equiperLObjet`. `unites` : d'un paquet, ce
+ *  qui en part (`mettreAPart`). */
+export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: string, unites?: number): void {
   if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   const fromCarrierId = porteurQuiSEnDefait(get, set, uid);
   if (!fromCarrierId) return;
@@ -745,7 +747,8 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
     return void refuserGeste(get, set, { motif: 'giveNotColocated', porteur: nomDuPorteur(from, cat), destinataire: nomDuPorteur(to, cat), objet });
   }
-  const { patch, faits } = patchDuTransfert(state, [{ de: fromCarrierId, vers: toCarrierId, lot }], cat, { libelle: t('pf.don') });
+  const part = mettreAPart(get, set, fromCarrierId, uid, unites);
+  const { patch, faits } = patchDuTransfert(get(), [{ de: fromCarrierId, vers: toCarrierId, lot: lotDeLObjet(objetsDuPorteur(resolveCarrier(get(), fromCarrierId)!), part) }], cat, { libelle: t('pf.don') });
   set(patch);
   const rangement = !faits.some((e) => e.sorte === 'fait' && e.fait.genre === 'possession');
   const don = entreeDeGeste({ id: fromCarrierId, nom: nomDuPorteur(from, cat) }, { verbe: 'transmettre', objet: objetTenu(item), a: { id: toCarrierId, nom: nomDuPorteur(to, cat) } });
@@ -1962,8 +1965,13 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
 }
 
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie ; `promis` : les gages de la
- *  semaine que son affiche annonce, en sous de cuivre. MyEdO/game#5222 ; MyEdO/game#5602 */
-export interface OptionsDeRecrutement { aGages?: true; promis?: number }
+ *  semaine que son affiche annonce, en sous de cuivre ; `dejaPaye` : l'effectif de départ d'une compagnie du monde, dont
+ *  l'avance n'est pas due. MyEdO/game#5222 ; MyEdO/game#5602 ; MyEdO/game#7875 */
+export interface OptionsDeRecrutement { aGages?: true; promis?: number; dejaPaye?: true }
+
+/** Les options d'un membre engagé dans la compagnie `compagnie` : à gages quand elle a déjà son chef. PUR. CRB 101 l.17 ; MyEdO/game#7875 */
+export const optionsDuMembre = (s: Parameters<typeof effectifDeLaCompagnie>[0], compagnie: IdDeCompagnie): OptionsDeRecrutement =>
+  (effectifDeLaCompagnie(s, compagnie).some((h) => h.patron === undefined && !h.dead) ? { aGages: true } : {});
 
 /** L'avance d'un engagé : son montant, ce qu'il en garde en bourse (`recu`), les gages promis, la compagnie qui la paie et son refus. */
 interface AvanceDesGages extends Pick<OptionsDeRecrutement, 'promis'> { montant: Money; recu: Money; compagnie: IdDeCompagnie; refus: RaisonDuRefus | null }
@@ -1971,13 +1979,14 @@ interface AvanceDesGages extends Pick<OptionsDeRecrutement, 'promis'> { montant:
 /** La première semaine de gages d'un engagé à gages `heros` au Statut `statut` (`contratDe` ; son id s'il est déjà bâti), et sa
  *  prime s'il n'était pas à gages, qu'un franc-tireur garde et qui paie l'équipement de tout autre, payées d'avance par la compagnie `compagnie` qu'il rejoint, refusée quand elle ne peut l'en payer
  *  (`refusDesGages`) ; rien sans gages, ni pour une semaine qu'il a déjà
- *  reçue (`Combatant.gages`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 ; MyEdO/game#7875 */
+ *  reçue (`Combatant.gages`) ; nulle pour l'effectif de départ (`OptionsDeRecrutement.dejaPaye`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 ; MyEdO/game#7875 */
 function avanceDesGages(
   s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, heros: Parameters<typeof contratDe>[0] & Partial<Pick<Combatant, 'id'>>, statut: Status,
   compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
 ): AvanceDesGages | undefined {
   if (!options.aGages || (heros.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
   const { promis } = options;
+  if (options.dejaPaye) return { montant: fromBrass(0), recu: fromBrass(0), ...(promis !== undefined && { promis }), compagnie, refus: null };
   const { semaine, avance: montant } = contratDe(heros, statut, catalogueDu(s), promis);
   return { montant, recu: francTireur(heros, catalogueDu(s)) ? montant : semaine, ...(promis !== undefined && { promis }), compagnie, refus: refusDesGages(s, compagnie, heros.id, montant) };
 }
@@ -2478,8 +2487,8 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     creerLaPanoplie: (heroId) => creerLaPanoplie(get, set, heroId),
     supprimerLaPanoplie: (heroId, id) => supprimerLaPanoplie(get, set, heroId, id),
     garnirLaPanoplie: (heroId, id, slot, uid) => garnirLaPanoplie(get, set, heroId, id, slot, uid),
-    transmettreLObjet: (uid, destinataireId) => transmettreLObjet(get, set, uid, destinataireId),
-    poserLObjet: (uid) => poserLObjet(get, set, uid),
+    transmettreLObjet: (uid, destinataireId, unites) => transmettreLObjet(get, set, uid, destinataireId, unites),
+    poserLObjet: (uid, unites) => poserLObjet(get, set, uid, unites),
     poserLApparence: (uid, apparence) => poserLApparence(get, set, uid, apparence),
     acheterLaCaracteristique: (heroId, char) => acheterLaCaracteristique(get, set, heroId, char),
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),

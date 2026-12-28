@@ -17,7 +17,10 @@ import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { sortirDeLHote } from './cascade';
-import { applyAttackResult, counterspellCandidates, openAttackCascade, openCastCascade, pousserLeContreSort } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
+import { counterspellCandidates, pousserLeContreSort } from './combat/contreSort';
+import { openAttackCascade } from './combat/attaque';
+import { openCastCascade } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { voileDuLieu } from './meteoDuLieu';

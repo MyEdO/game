@@ -4,6 +4,7 @@
  */
 import type { FaitDuTour } from '../engine/journal';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { campDe, lieuxAPortee } from './camps';
 import { compagnieParId, compagniesDuParticipant, hommesDebout, participantDeLaCompagnie, videeParLaMort } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { BandeVue, Compagnie, Jeu } from './etat';
@@ -21,17 +22,26 @@ function lieuxDe(s: Jeu, c: Compagnie): IdDeLieu[] {
   return trajet ? [trajet.depuis.lieu, trajet.vers.lieu] : [];
 }
 
-/** Les lieux que voit la compagnie `c` : ceux où elle se tient (`lieuxDe`), et d'un lieu, ceux qu'une route y joint. */
+/** Les lieux que voit la compagnie `c` : ceux où elle se tient (`lieuxDe`), d'un lieu, ceux qu'une route y joint, et de son camp (`campDe`),
+ *  lui et ceux à sa portée (`lieuxAPortee`). */
 function lieuxEnVue(s: Jeu, c: Compagnie): ReadonlySet<IdDeLieu> {
   const ici = c.position?.lieu;
   const voisins = ici === undefined ? [] : (s.worldMap?.routes ?? []).flatMap(({ a, b }) => (a.id === ici ? [b.id] : b.id === ici ? [a.id] : []));
-  return new Set([...lieuxDe(s, c), ...voisins]);
+  const camp = campDe(s, c);
+  return new Set([...lieuxDe(s, c), ...voisins, ...(camp === undefined ? [] : [camp, ...lieuxAPortee(s, c).map((p) => p.id)])]);
 }
 
 /** Les compagnies dont la compagnie `c` partage les yeux : celles de son joueur, sinon elle seule. */
 function memesYeux(s: Jeu, c: Compagnie): readonly Compagnie[] {
   const siennes = compagniesDuParticipant(s, participantDeLaCompagnie(s, c.id));
   return siennes.some((x) => x.id === c.id) ? siennes : [c];
+}
+
+/** Les lieux de la carte que la compagnie `c` ne voit pas en ce moment, par ses yeux ni par ceux de son joueur ; aucun sans `ReglageDuTour.vue`. PUR. */
+export function lieuxHorsDeVue(s: Jeu, c: Compagnie): IdDeLieu[] {
+  if (!s.reglageDuTour?.vue) return [];
+  const portees = memesYeux(s, c).map((x) => lieuxEnVue(s, x));
+  return (s.worldMap?.places ?? []).map((p) => p.id).filter((l) => !portees.some((vus) => vus.has(l)));
 }
 
 const estEnVue = (s: Jeu, vus: ReadonlySet<IdDeLieu>, x: Compagnie): boolean => {
@@ -85,6 +95,27 @@ export function bandesVuesNotees(s: Jeu): Partial<Pick<Jeu, 'compagnies'>> {
   };
 }
 
+/** Les compagnies qu'un éclaireur de la compagnie `c` trouve au lieu `lieu` : elles s'y tiennent, ou y ont leur camp (`campDe`). PUR. */
+export const bandesTrouveesA = (s: Jeu, c: Compagnie, lieu: IdDeLieu): Compagnie[] =>
+  s.compagnies.filter((x) => !memesYeux(s, c).some((y) => y.id === x.id) && !x.garde && !x.candidats && !x.cachee && !videeParLaMort(s, x.id) && (x.position?.lieu === lieu || campDe(s, x) === lieu));
+
+/** Les compagnies que la compagnie `c`, sans les voir, se rappelle au lieu `lieu`, et ce qu'elle s'en rappelle. PUR. */
+export function bandesRappeleesA(s: Jeu, c: Compagnie, lieu: IdDeLieu): { bande: Compagnie; souvenir: BandeVue }[] {
+  const regard = regardDe(s, c);
+  return s.compagnies.flatMap((x) => {
+    const vu = regard(x);
+    return !vu.vue && vu.souvenir?.lieu === lieu ? [{ bande: x, souvenir: vu.souvenir }] : [];
+  });
+}
+
+/** Les compagnies de `s` où celles dont la compagnie `c` partage les yeux ont le rapport `vues` du lieu `lieu` pour seul souvenir de
+ *  ce lieu (`Compagnie.aVu`). PUR. ADE II 08 l.102 */
+export function avecLeRapport(s: Jeu, c: Compagnie, lieu: IdDeLieu, vues: Readonly<Record<IdDeCompagnie, BandeVue>>): Pick<Jeu, 'compagnies'> {
+  const yeux = new Set(memesYeux(s, c).map((x) => x.id));
+  const oubliees = new Set(bandesRappeleesA(s, c, lieu).map(({ bande }) => bande.id));
+  return { compagnies: s.compagnies.map((x) => (!yeux.has(x.id) ? x : { ...x, aVu: { ...Object.fromEntries(Object.entries(x.aVu ?? {}).filter(([id]) => !oubliees.has(id))), ...vues } })) };
+}
+
 /** La compagnie `c` connaît-elle les membres de la compagnie `x` : elles ont le même joueur. PUR. */
 export const montreSesMembres = (s: Jeu, c: Compagnie, x: Compagnie): boolean => memesYeux(s, c).some((y) => y.id === x.id);
 
@@ -102,7 +133,7 @@ export const bandesDuFait = (fait: FaitDuTour): IdDeCompagnie[] =>
     .flatMap((x) => (typeof x === 'object' && x !== null && 'id' in x ? [String(x.id)] : []));
 
 /** Les faits du tour qu'une bande garde pour elle, dite ou non en vue : elle seule les apprend. */
-const FAITS_SECRETS: ReadonlySet<FaitDuTour['genre']> = new Set(['piste', 'plans-suivis', 'hommes-equipes']);
+const FAITS_SECRETS: ReadonlySet<FaitDuTour['genre']> = new Set(['eclaireur', 'piste', 'plans-suivis', 'hommes-equipes']);
 
 /** Le fait `fait` se passe-t-il hors de la vue de la compagnie `id` : il ne nomme que des bandes de la partie qu'elle ne voit pas
  *  (`regardDe`), la garde d'un lieu à part, ou il est le secret d'une autre (`FAITS_SECRETS`). PUR. */

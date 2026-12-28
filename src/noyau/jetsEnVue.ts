@@ -101,13 +101,10 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { accorder, t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
-import {
-  attackWeaponOf,
-  contreSortAttendu,
-  effectiveSpellOf,
-  faitsPrevusDeLaRangee,
-  faitsPrevusDuCritique,
-} from './combatFlow';
+import { attackWeaponOf } from './combat/arme';
+import { contreSortAttendu } from './combat/contreSort';
+import { effectiveSpellOf } from './combat/surincantation';
+import { faitsPrevusDuCritique } from './combat/critique';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
@@ -143,7 +140,7 @@ import {
   type EtapeDeConvalescence,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
-import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
+import { faitsPrevusDeLaRangee } from './corruptionFlow';
 import { actorIn, porteurParId } from './monde/combatants';
 import { ventsAnnonces } from './combatOrParty';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
@@ -1198,17 +1195,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     return p && vue('chirurgie', [ligneFixe(p.healerId, p.test ?? 'guerison', p.roll != null
       ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p, undefined, cat)],
     null, undefined, p.drCible == null ? 'simple' : 'etendu');
-  },
-  corruption: (s, cat) => {
-    const p = s.pendingCorruption;
-    if (!p) return null;
-    const hero = porteurParId(s, p.heroId);
-    const gain = gainDeLExposition(p, cat);
-    const fait = hero && gain > 0 ? faitDuGainDeCorruption(s, hero, gain, cat) : null;
-    const libelle = refLabel('skills', p.test.skill, undefined, cat);
-    const cible = cibleDuLecteur(s, p.heroId, (c) => ligneDuTestNomme(c, p.test, cat));
-    return vue('corruption', [{ ...ligne(p.heroId, libelle, p.roll != null ? { ...cibleMesuree({ ...p, target: p.target ?? 0 }), roll: p.roll, sl: p.sl, success: p.success } : null, cible, { reference: referenceDuSujet(p.test) }, cat),
-      ...(fait ? { faits: [fait] } : {}) }]);
   },
   test: (s, cat) => {
     const p = s.pendingTest;

@@ -42,7 +42,7 @@ import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatal
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
 import type { z } from 'zod';
-import type { authoredStakeSchema } from './schemas/grammaire/mecanique';
+import type { authoredStakeSchema } from './schemas/grammaire/mecanique/tests';
 import { slugId } from './schemas/slug';
 import { emplacementsDesPieces } from '../engine/classementDeTrait';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -412,7 +412,7 @@ export type ActionId = IdsParEspace['actions.json'];
 export const findActionById = (id: string): ActionDef | undefined => ACTIONS.find((a) => a.id === id);
 
 /** RÉFÉRENCE d'enjeu vers un DATASET, forme du MOTEUR : la clé de la donnée + les valeurs CALCULÉES par le flux
- *  pour ses trous. Un document n'en écrit que la clé (`catalogStakeSchema`, `grammaire/mecanique.ts`). Seule
+ *  pour ses trous. Un document n'en écrit que la clé (`catalogStakeSchema`, `grammaire/mecanique/tests.ts`). Seule
  *  forme ouverte au MOTEUR — un littéral de texte au call-site n'y compile pas (arbitrage Z5 appliqué à la zone
  *  d'enjeu), les producteurs passent par la porte fail-closed `stakeRef`, sous ses signatures typées par famille
  *  (`combatStakeRef`, `flowStakeRef`, `nightStakeRef`, `voyageStakeRef`, `activityStakeRef`). */

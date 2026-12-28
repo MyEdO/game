@@ -27,7 +27,6 @@ import type {
   PendingTest,
   PendingHeal,
   PendingSurgery,
-  PendingCorruption,
   PendingAttack,
   PendingDefense,
   PendingCast,
@@ -93,26 +92,15 @@ import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
 import { zoneEnPose } from './targetingHolder';
 import { nomEnVue } from './visionDuGroupe';
-import {
-  lancerLAttaque,
-  lancerLIncantation,
-  renoncerALIncantation,
-  jeterLAttaqueEnAttente,
-  jeterLIncantation,
-  attackWeaponOf,
-  firedWeapon,
-  effectiveSpellOf,
-  disengageOutcome,
-  jetNaturelDIncantation,
-  clearApproachMoves,
-  overcastReset,
-  surincantationDuMoteur,
-  defenseEnv,
-  previewAttack,
-  previewCast,
-  ligneDeDefense,
-  corpsACorpsFige,
-} from './combatFlow';
+import { lancerLAttaque, renoncerALIncantation } from './combat/enchainement';
+import { lancerLIncantation, jeterLIncantation, jetNaturelDIncantation, surincantationDuMoteur } from './combat/incantation';
+import { jeterLAttaqueEnAttente } from './combat/resolution';
+import { attackWeaponOf, firedWeapon } from './combat/arme';
+import { effectiveSpellOf, overcastReset } from './combat/surincantation';
+import { disengageOutcome, corpsACorpsFige } from './combat/deplacement';
+import { clearApproachMoves } from './combat/tourPilote';
+import { defenseEnv } from './combat/environnement';
+import { previewAttack, previewCast, ligneDeDefense } from './combat/apercu';
 import {
   bestDefenseMode,
 } from './combatManeuvers';
@@ -162,7 +150,6 @@ import {
   type CibleMesuree,
   jetPose,
   type JetPose,
-  ISSUE_AVANT_LE_JET,
   avecModificateur,
   avecSource,
   estJete,
@@ -2164,42 +2151,6 @@ export const FLOWS = paresseux({
         const issue = issueDuDeDuTest(s, p, actor, tr);
         return { patch: () => issue, issue };
       },
-    },
-  }),
-
-  /** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70) : le
-   *  Test est celui du pending (`p.test`, posé par son producteur) ;
-   *  le gain de Points dépend du niveau ET du DR (cf. corruptionGain) — la Chance « +1 DR » peut donc
-   *  réduire le gain d'une exposition modérée/majeure. */
-  corruption: () => makeRollFlow<PendingCorruption>({
-    key: 'pendingCorruption',
-    malus: (s, p, actor) => actor && malusDeLaLigne(ligneDuTestNomme(actor, p.test, catalogueDu(s)), catalogueDu(s)),
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.heroId),
-    // Issue décidée (LDB 10, `caps.deciderLIssue`) : exposition → menace 'Corruption' ; seuil (échec =
-    // mutation) → menace 'Mutation'. Résilience (LDB 17 l.68, `caps.forced`) : ce Test en est un comme
-    // un autre. Test SIMPLE → aucun plancher opposé ; l'accesseur de dé vient de la lentille.
-    caps: { forcer: true, deciderLIssue: true },
-    resolve: (_s, p, actor, get) => {
-      if (!actor) return null;
-      const ligne = ligneDuTestNomme(actor, p.test, get().catalogue);
-      return { sansDe: undefined, ...jetPose(jetDeLaLigne(jetDuTestNomme(actor, p.test, p.menace), ligne)) } as Partial<PendingCorruption>;
-    },
-    outcome: (p) => rollOutcome(p),
-    // Chance « +1 DR » (`bumpSL`, success intact), Résilience (LDB 17 l.68 — dé par défaut ET dé choisi,
-    // l'accesseur étant dérivé d'`actorTR`/`applyRoll`) et issue décidée (LDB 10 l.1016-1020) GLOBALES via la lentille :
-    // cible = valeur du Test.
-    lens: {
-      actorTR: (p) => p.roll != null ? hydrateTR({ roll: p.roll, ...cibleMesuree({ ...p, target: p.target ?? 0 }), success: p.success ?? ISSUE_AVANT_LE_JET.success, sl: p.sl ?? ISSUE_AVANT_LE_JET.sl }) : null,
-      applyRoll: (_s, _slot, _actor, _get, tr) => patchDeLIssue(tr),
-      dieTarget: (p, actor, s) => cibleDe(ligneDuTestNomme(actor, p.test, catalogueDu(s ?? {}))),
-      teste: (_s, p) => designeGaranti(p.test, p.test.label),
-    },
-    // DPG 34 l.337
-    reverse: {
-      skillOf: (_s, p) => ({ skill: p.test.skill, ...contexteDuJet(p) }),
-      current: ({ roll, target, ...p }) => (roll == null ? null : { roll, ...cibleMesuree({ ...p, target: target ?? 0 }) }),
-      evaluate: (_s, _p, _actor, _get, tr) => ({ patch: () => jetPose(tr) as Partial<PendingCorruption>, issue: tr }),
     },
   }),
 

@@ -12,7 +12,7 @@ import { testScene } from '../scenes/test-fixture';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { poserLElan } from '../engine/elan';
-import { openRoundEndCascade, runEnemyAI } from './combatFlow';
+import { openRoundEndCascade, runEnemyAI } from './combat/enchainement';
 import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';

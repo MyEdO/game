@@ -40,7 +40,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import {
-  avecLaCompagnie,
+  changerLaCompagnie,
   avecLaReserve,
   compagnieDeLaPlace,
   compagnieParId,
@@ -232,7 +232,7 @@ export function engagerAuPlateau(get: Get, set: Set, camps: readonly (readonly I
     for (const { nombre, ...homme } of troupesDe(compagnieParId(get(), id)?.effectif)) {
       for (let i = 0; i < nombre; i++) {
         if (!engagerEnFiche(get, set, id, homme.id, { homme })) continue;
-        set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, effectif: avecLesHommes(c.effectif!, homme, -1) })) }));
+        changerLaCompagnie(set, id, (c) => ({ ...c, effectif: avecLesHommes(c.effectif!, homme, -1) }));
       }
     }
   }
@@ -417,7 +417,7 @@ function deplacerDesHommes(get: Get, set: Set, id: IdDeCompagnie, de: Rang, vers
     const { lieu, homme } = rang;
     if (rang.travail !== undefined) ecrireLEquipe(get, set, rang.lieu, rang.travail, (e) => avecLesHommes(e, homme, n));
     else if (lieu !== undefined) ecrireLEffectif(get, set, lieu, (e) => avecLesHommes(e, homme, n));
-    else set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, effectif: avecLesHommes(c.effectif ?? {}, homme, n) })) }));
+    else changerLaCompagnie(set, id, (c) => ({ ...c, effectif: avecLesHommes(c.effectif ?? {}, homme, n) }));
   }
 }
 
@@ -620,7 +620,7 @@ export function aguerrirLesSurvivants(get: Get, set: Set, ids: readonly IdDeComp
     if (!montent.length) return [];
     const hommes = montent.reduce((n, m) => n + m.nombre, 0);
     reste -= hommes;
-    set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (x) => montent.reduce(avecLaMontee, x)) }));
+    changerLaCompagnie(set, compagnie, (x) => montent.reduce(avecLaMontee, x));
     return [{ compagnie, hommes }];
   });
 }
@@ -643,6 +643,6 @@ export function perdreUnHomme(get: Get, set: Set, id: IdDeCompagnie, homme: Homm
 
 /** Écrit les hommes `effectif` qui restent à la compagnie `c`, les autres morts et à remplacer (`compterLesMorts`). */
 function ecrireLesPertes(get: Get, set: Set, c: Compagnie, effectif: EffectifDuLieu): void {
-  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, c.id, (x) => ({ ...x, effectif })) }));
+  changerLaCompagnie(set, c.id, (x) => ({ ...x, effectif }));
   compterLesMorts(get, set, c, manquantsEntre(c.effectif!, effectif));
 }

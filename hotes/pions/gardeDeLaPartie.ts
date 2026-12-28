@@ -1,0 +1,50 @@
+/**
+ * CE QUE LE JOUEUR FAIT DE SES SAUVEGARDES depuis la pause d'une partie en scène (MyEdO/game#7875) : les relire, en écrire une de plus,
+ * reprendre celle d'un emplacement ou d'un fichier, l'effacer, l'emporter en fichier.
+ */
+import {
+  ecrireLaSauvegarde, fichierDeLaSauvegarde, lireLaSauvegarde, retirerLaSauvegarde, sauvegardeDuFichier, sauvegardesEnScene,
+  type AnySlot, type JeuQuiRelitSesSauvegardes, type SauvegardeEnScene, type SaveSlot,
+} from '../../src/hote/sauvegardes';
+import { t } from '../../src/i18n';
+import { depuisBase64 } from '../../src/lib/base64';
+import type { Stockage } from '../../src/lib/stockage';
+import { choisirUnFichier, enregistrerLeFichier } from '../kit/fichier';
+
+type Sauvegarde = NonNullable<ReturnType<typeof lireLaSauvegarde>>;
+
+/** L'instant de la partie : ce qui empêche de la garder (`refus`), si l'emplacement automatique le tient déjà (`aJour`), si ses semaines se
+ *  taisent (`auJourLeJour`), ce qu'elle écrit, et la reprise d'une autre à sa place. */
+interface InstantDeLaPartie { refus: string | null; aJour: boolean; auJourLeJour: boolean; sauver(): Sauvegarde; reprendre(save: Sauvegarde): void }
+
+/** Les gestes d'une garde, une raison rendue ou remise à `refuser` quand l'un d'eux échoue. */
+export interface GardeDeLaPartie extends Pick<InstantDeLaPartie, 'refus' | 'aJour'> {
+  lire(): SauvegardeEnScene[];
+  garder(slot: SaveSlot): string | null;
+  charger(slot: AnySlot): void;
+  effacer(slot: AnySlot): void;
+  enregistrer(slot: AnySlot): void;
+  ouvrir(refuser: (raison: string) => void): void;
+}
+
+/** La garde de la partie dont `instant` dit le moment présent, du jeu `jeu` sur `stockage`. */
+export function gardeDeLaPartie(stockage: Stockage, jeu: JeuQuiRelitSesSauvegardes, { refus, aJour, auJourLeJour, sauver, reprendre }: InstantDeLaPartie): GardeDeLaPartie {
+  const lue = (slot: AnySlot) => lireLaSauvegarde(stockage, jeu, slot)!;
+  return {
+    refus, aJour,
+    lire: () => sauvegardesEnScene(stockage, jeu, { maintenant: new Date(), auJourLeJour }),
+    garder: (slot) => (ecrireLaSauvegarde(stockage, jeu, slot, sauver()) ? null : t('saveload.error.save')),
+    charger: (slot) => reprendre(lue(slot)),
+    effacer: (slot) => retirerLaSauvegarde(stockage, jeu, slot),
+    enregistrer: (slot) => {
+      const { nom, texte } = fichierDeLaSauvegarde(lue(slot));
+      enregistrerLeFichier(nom, new Blob([texte], { type: 'application/json' }));
+    },
+    ouvrir: (refuser) => choisirUnFichier('.json', (contenu) => {
+      if (!contenu) return;
+      const save = sauvegardeDuFichier(new TextDecoder().decode(depuisBase64(contenu)), jeu);
+      if ('refus' in save) refuser(save.refus);
+      else reprendre(save);
+    }),
+  };
+}

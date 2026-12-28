@@ -19,7 +19,7 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
-import { applyAttackResult, applyCast, perdreDesBlessures, subirUneBlessureCritique } from './combatFlow';
+import { applyAttackResult, applyCast, perdreDesBlessures, subirUneBlessureCritique } from './combat/enchainement';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { refusDePorter } from './partyFlow';

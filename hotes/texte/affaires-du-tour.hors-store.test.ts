@@ -31,7 +31,7 @@ import { CONQUERANTS, sceneDu } from '../../src/noyau/tourDeCampagne.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, RUINES, carteAuSite } from '../../src/noyau/sites.testkit';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../../src/engine/factionsDeTest.testkit';
 import { campagneDuPaquet } from '../../src/noyau';
-import { activeCombatant } from '../../src/noyau/combatFlow';
+import { activeCombatant } from '../../src/noyau/combat/arme';
 import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 import { placesOffertes } from '../../src/noyau/creation/engagement';
 import { metierDeLEngage } from '../../src/noyau/creation/engagement.testkit';

@@ -6,7 +6,7 @@ import { lesDesA } from './battleRng.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
 import { runSeaDay } from './seaVoyageFlow';

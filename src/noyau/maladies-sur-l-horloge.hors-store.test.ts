@@ -19,7 +19,7 @@ import { lesDesA } from './battleRng.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
-import { constaterLesMisesHorsDeCombat, openCombatEndCascade } from './combatFlow';
+import { constaterLesMisesHorsDeCombat, openCombatEndCascade } from './combat/finDeCombat';
 import { avecLaPosition, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { emptyScene } from './monde/scene';
 import { openRestNight, type PendingRest } from './restFlow';

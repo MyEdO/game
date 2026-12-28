@@ -11,7 +11,7 @@ import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInsta
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { garanti } from '../lib/garanti';
 import { armeAEnchanter } from './ops';
-import type { SourceDOptions } from '../data/schemas/grammaire/mecanique';
+import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { avecLArgument, type OptionDeChoix } from './flowCore';
 import { slBonus } from './formule';
 import { itemLabel, weaponFromItem } from './items';

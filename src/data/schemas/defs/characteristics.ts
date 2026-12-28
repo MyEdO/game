@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { sourceRefSchema, charKeySchema } from '../grammaire/valeurs';
-import { fenetreDeDeterminationSchema, momentDuDestinSchema, reserveVarieeSchema } from '../grammaire/mecanique';
+import { fenetreDeDeterminationSchema, momentDuDestinSchema, reserveVarieeSchema } from '../grammaire/mecanique/valeursDOp';
 import { META_PROSE, proseAdressable } from '../grammaire/prose';
 
 export const file = 'characteristics.json';

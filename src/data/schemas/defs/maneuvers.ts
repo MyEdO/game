@@ -14,11 +14,9 @@ import {
 import { ref, refOuSpec } from '../grammaire/ref';
 import { surLAttaqueSchema } from '../grammaire/manoeuvreDuCoup';
 import { document } from '../grammaire/document';
-import {
-  conditionSurLaVue,
-  coutEnReserveSchema,
-  effetDeclencheDeManoeuvreSchema,
-} from '../grammaire/mecanique';
+import { conditionSurLaVue } from '../grammaire/mecanique/conditions';
+import { coutEnReserveSchema } from '../grammaire/mecanique/valeursDOp';
+import { effetDeclencheDeManoeuvreSchema } from '../grammaire/mecanique/usages';
 import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../engine/flowCore';
 import { estNomDOpDuWalkerDeCombat } from '../../../engine/faitsDOp';
 import type { GameOp } from '../../../engine/ops';

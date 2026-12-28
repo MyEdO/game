@@ -56,7 +56,7 @@ const refusDit = (o: PartieDeLHote, r: Parameters<typeof humanizeRefus>[0]) => h
 /** La bourse des membres du groupe, en sous de cuivre. */
 const bourse = (o: PartieDeLHote) => toBrass(totalDesBourses(o.partie.etat().party));
 /** Les refus, dits au joueur, des offres de l'établissement `id` à l'écran du lieu ; `null` : l'offre se prend. */
-const refusDesOffres = (o: PartieDeLHote, id: string) => vue(o).services.find((s) => s.id === id)!.gestes.map((g) => g.refus && refusDit(o, g.refus));
+const refusDesOffres = (o: PartieDeLHote, id: string) => vue(o).services.find((s) => s.id === id)!.gestes.filter((g) => !g.jamais).map((g) => g.refus && refusDit(o, g.refus));
 /** Entre à l'échoppe `id`, les tirages de son étal joués. */
 const entrer = (o: PartieDeLHote, id: string) => {
   auSiege(o, 'prendreLOffre', [id, 'entrer']);
@@ -159,7 +159,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     ['baraquements', 'forge', ['base', 'cuir-souple']], ['quartier-nain', 'armurerie', ['base', 'cuir-souple', 'mailles', 'plate']],
     ['artisans', 'ateliers', ['outils-et-necessaires', 'possessions-diverses']], ['receleurs', 'empoisonneuse', ['drogues-et-poisons']],
     ['temple-de-morr', 'herboristerie', ['herbes-et-potions']], ['roc', 'herboristerie', ['herbes-et-potions']], ['temple-de-sigmar', 'herboristerie', ['herbes-et-potions']],
-    ['marche', 'luxe', ['vetements-et-accessoires', 'escrime', 'livres-et-documents']], ['marchands', 'magasin', ['possessions-diverses']], ['marchands', 'etals', ['vetements-et-accessoires']],
+    ['marche', 'luxe', ['vetements-et-accessoires', 'escrime', 'livres-et-documents']], ['marchands', 'magasin', ['poudre-noire-et-ingenierie']], ['marchands', 'etals', ['cuir-souple', 'possessions-diverses']],
   ] as const;
 
   it.each(ETALS)('« %s », « %s » : ouvert à la bande qui tient le quartier, il vend ce que promet la table ; fermé sinon', (lieu, id, familles) => {
@@ -213,7 +213,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     const deMetier = venus.filter((c) => !estFranc(c));
     expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(manquants);
     expect(venus.filter(estFranc).map((c) => fiche(c.id).creatureId)).toEqual(francs);
-    if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(4).fill('halflings'));
+    if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(manquants.length).fill('halflings'));
     expect(refusDesOffres(o, 'recruteur')).toEqual([refusDit(o, { motif: 'candidatsDejaLa' })]);
     const [recrue] = venus;
     expect(recrue!.refus).toBeNull();

@@ -5,7 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, castTargetBlock, etatDeTourNeuf } from './combatFlow';
+import { applyCast } from './combat/enchainement';
+import { castTargetBlock } from './combat/incantation';
+import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene, structureIsDown, type Scene, type WallSeg } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';

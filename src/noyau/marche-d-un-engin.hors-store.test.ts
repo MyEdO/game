@@ -20,7 +20,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 import { refusDeLaManoeuvre } from './combatManeuvers';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

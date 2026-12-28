@@ -24,7 +24,16 @@ export interface Composition {
   readonly modifications?: ModificationsJugees;
   readonly livre?: LivreJuge;
   readonly coeur?: Coeur;
+  readonly proseVO?: ProseVO;
 }
+
+/** Ce qui se lit d'une entrée dont le livre n'est qu'en VO : sa prose (absent), ou son effet en clair (`DireLaVO`), pour un jeu dont le
+ *  joueur ne lit que du français. MyEdO/game#7875 */
+export type ProseVO = 'enClair';
+
+/** Le texte français d'un nœud `noeud` dont la prose est en VO, `base` son entrée hors de toute variante quand le
+ *  texte de celle-ci est français ; `undefined` : il n'en a pas. */
+export type DireLaVO = (noeud: object, base: object | undefined, cat: Catalogue) => string | undefined;
 
 /** Une clé de dataset dont la collection est une liste d'entrées à `id`. */
 export type CleDeListe = { [K in keyof CollectionDuDataset]: CollectionDuDataset[K] extends readonly { readonly id: string }[] ? K : never }[keyof CollectionDuDataset];
@@ -294,7 +303,7 @@ const copie = (v: unknown): unknown =>
  * modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
  * `bibliothequeDe` rend `bibliotheque`, sans le livre.
  */
-export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
+export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition, dire?: DireLaVO): Catalogue {
   const documents = avecLeLivre(bibliotheque, composition.livre);
   const brut = enCatalogue(documents, composition);
   const lire: LectureDeRegle = (id) => regleActive(id, brut);
@@ -324,5 +333,47 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
   );
   const cat = enCatalogue(effectifs, composition);
   bibliotheques.set(cat, bibliotheque);
-  return cat;
+  if (composition.proseVO !== 'enClair' || !dire) return cat;
+  const enClair = enCatalogue(proseDite(effectifs, documents, cat, dire), composition);
+  bibliotheques.set(enClair, bibliotheque);
+  return enClair;
 }
+
+/** La langue d'un livre dont la prose n'est qu'en VO (`books.json`). */
+const LANGUE_VO = 'VO';
+
+/** Les racines `effectifs`, chaque prose VO remplacée par ce que `dire` en rend ; `documents` : les entrées hors de toute variante. Une
+ *  racine ou une entrée sans prose VO garde son identité. */
+function proseDite(effectifs: Readonly<Record<string, unknown>>, documents: Readonly<Record<string, unknown>>, cat: Catalogue, dire: DireLaVO): Record<string, unknown> {
+  const enVO = (n: Champs): boolean => typeof n.desc === 'string' && estObjet(n.descRef) && entreeDe('books', n.descRef.book as string, cat)?.language === LANGUE_VO;
+  /** `racine` : l'entrée de `v` hors de toute variante, quand il est une entrée de racine ; un autre nœud muet garde son nom. */
+  function dite(v: unknown, racine?: { readonly base: unknown }): unknown {
+    if (Array.isArray(v)) {
+      const copie = v.map((x) => dite(x));
+      return copie.some((x, i) => x !== v[i]) ? copie : v;
+    }
+    if (!estObjet(v)) return v;
+    const champs = Object.entries(v).flatMap(([k, x]) => {
+      const y = HORS_DE_LA_LECTURE.has(k) ? x : dite(x);
+      return y === x ? [] : [[k, y] as const];
+    });
+    if (!enVO(v)) return champs.length ? { ...v, ...Object.fromEntries(champs) } : v;
+    const { desc: _desc, ...reste } = v;
+    const base = racine?.base, desc = dire(v, estObjet(base) && !enVO(base) ? base : undefined, cat) ?? (racine ? undefined : v.label);
+    return { ...reste, ...Object.fromEntries(champs), ...(desc === undefined ? {} : { desc }) };
+  }
+  return Object.fromEntries(Object.entries(effectifs).map(([fichier, racine]) => {
+    if (!Array.isArray(racine)) return [fichier, dite(racine)];
+    const bases = documents[fichier] as readonly unknown[];
+    const neuve = racine.map((e, i) => {
+      const x = dite(e, { base: bases[i] });
+      const origine = x !== e && origineParEntreeEffective.get(e as object);
+      if (origine) origineParEntreeEffective.set(x as object, origine);
+      return x;
+    });
+    return [fichier, neuve];
+  }));
+}
+
+/** Les champs d'une entrée qu'aucun écran ne lit : ses variantes et ses autres mentions. */
+const HORS_DE_LA_LECTURE: ReadonlySet<string> = new Set(['variants', 'alsoIn']);

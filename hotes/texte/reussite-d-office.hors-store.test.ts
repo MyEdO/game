@@ -32,6 +32,7 @@ import { cibleDuTest, evaluateTest, forcedTR, jeterLeDe, jetPose } from '../../s
 import type { Combatant } from '../../src/engine/types';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { projeter, rendreLaVue } from './vue';
+import { corruptionDue } from '../../src/noyau/corruptionDue.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -154,21 +155,21 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
       banc.setState({ party: [fiche('h', { talents: RESISTANT, resilience: 1 })] });
       applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: 'h' }]);
       geste(banc.getState());
-      expect(banc.getState().pendingCorruption!.success).toBe(true);
+      expect(corruptionDue(banc.getState())!.success).toBe(true);
       return elementsDesZones(zonesDeLEtat(banc.getState())).some((e) => e.id.includes('jetImposerLeResultat'));
     };
-    expect([choisir((jeu) => jeu.jetForcerLaReussite('corruption')), choisir((jeu) => jeu.jetDeciderLIssue('corruption', 'reussite'))]).toEqual([true, false]);
+    expect([choisir((jeu) => jeu.jetForcerLaReussite('cascadeEnBande', corruptionDue(jeu)!.heroId)), choisir((jeu) => jeu.jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(jeu)!.heroId))]).toEqual([true, false]);
   });
 
   it('une exposition à la Corruption le dit, et rien n’influe plus sur son issue décidée (LDB 10 l.1016-1020)', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({ party: [fiche('h', { talents: RESISTANT, fortune: 1 })] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: 'h' }]);
-    banc.getState().jetDeciderLIssue('corruption', 'reussite');
+    banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     expect(lus(banc).fenetre).toEqual([D_OFFICE]);
-    const { ajouterUnDR, pactiser } = fermeturesDuFlux(banc.getState(), 'corruption');
+    const { ajouterUnDR, pactiser } = fermeturesDuFlux(banc.getState(), 'cascadeEnBande', 'h');
     expect([ajouterUnDR, pactiser]).toEqual(['jetImpose', 'jetImpose']);
-    banc.getState().jetAjouterUnDR('corruption');
+    banc.getState().jetAjouterUnDR('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
     expect([banc.getState().party[0].fortune, lus(banc).fenetre]).toEqual([1, [D_OFFICE]]);
   });
 });

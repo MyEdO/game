@@ -13,7 +13,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact, MELEE } from './combatDeTest.testkit';
 import { applyEffects, runFlow } from './combatEffects';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import { etatInitialDuJeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testFlow } from './monde/flow';

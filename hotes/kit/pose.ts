@@ -156,7 +156,7 @@ function parRepere<E extends HTMLElement>(racine: ParentNode, selecteur: string)
 
 /** L'état où chaque `details` a été dessiné : s'il en diffère, l'utilisateur l'a changé. */
 const dessines = new WeakMap<HTMLDetailsElement, boolean>();
-const DEFILES = '.ecran-plein, .fond, .defile, .dialogue > .corps, .gs-corps[data-cle], .gs-lecture, .gs-page';
+const DEFILES = '.ecran-plein, .fond, .defile, .dialogue > .corps, .gs-corps[data-cle], .gs-lecture, .gs-page, .gs-rayons';
 
 // ───────── le remplacement
 
@@ -227,7 +227,7 @@ function dUnBloc(faire: () => void): void {
 }
 
 /** Remplace le contenu de `el` par `html`. `memes` : il montre la même chose qu'avant, et garde ce que l'utilisateur y a
- *  déroulé et ouvert ; sinon il repart de son haut. */
+ *  déroulé et ouvert ; sinon il repart de son haut. L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
 function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: OptionsDePose['apres']): void {
   const neuf = fragment(html);
   const actif = el.contains(document.activeElement) ? document.activeElement : null;
@@ -252,7 +252,8 @@ function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: Option
   }
 
   if (!actif || el.contains(document.activeElement)) return;
-  const suivant = cle === undefined ? undefined : retrouver(el, cle);
+  const famille = actif.matches('.gs-appel') && actif instanceof HTMLElement && actif.dataset.id?.split('/')[0];
+  const suivant = (cle === undefined ? undefined : retrouver(el, cle)) ?? (famille ? el.querySelector<HTMLElement>(`.gs-appel[data-id^="${CSS.escape(famille)}/"]`) ?? undefined : undefined);
   if (!suivant) {
     // Son geste a disparu : le clavier repart de la zone, pas du haut de la page.
     el.tabIndex = -1;

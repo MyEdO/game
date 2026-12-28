@@ -3,7 +3,7 @@
  * `jetOwner.{pending,field}` déclaré en DONNÉE désigne-t-il bien l'acteur que le flux DÉBITE ?
  *
  * Pourquoi elle est nécessaire : `netOwnership` et `rollFlowSpecs` portent la même information deux
- * fois (la dérivation directe est impossible — cycle d'initialisation `rollFlowSpecs`→`combatFlow`→
+ * fois (la dérivation directe est impossible — cycle d'initialisation `rollFlowSpecs`→`combat/`→
  * `netOwnership`), et la garde nominative voisine (`cast-intent-ownership.test.ts`) POSE sa fixture
  * d'après la table elle-même : inverser `field` y reste VERT. Ici les deux côtés sont INDÉPENDANTS —
  *  - GAUCHE : `FLOWS[flux].actorOf(get)`, qui traverse `spec.actor`, l'entrée exacte de `opReroll`/
@@ -72,7 +72,8 @@ describe('#1015 — le porteur déclaré (`FLOW_VERBS.jetOwner`) EST l’acteur 
     // 13 → 12 (#6639, 2026-12-12) : `approche` devient une étape de la cascade (LDB 21 l.27).
     // 12 → 11 (#6639, 2026-12-12) : `course` devient une étape de la cascade (LDB 15 l.41).
     // 11 → 10 (#7317, 2026-12-22) : `mainEnsanglantee` devient une étape de la cascade (AA 07 l.117).
-    expect(MONO.length).toBeGreaterThanOrEqual(10);
+    // 10 → 9 (#6639, 2026-12-27) : `corruption` devient une étape de la cascade (LDB 19 l.35, l.48, l.58).
+    expect(MONO.length).toBeGreaterThanOrEqual(9);
     expect(MONO.filter(([, w]) => !w.jetOwner).map(([k]) => k)).toEqual([]);
   });
 

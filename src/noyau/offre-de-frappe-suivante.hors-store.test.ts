@@ -20,7 +20,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
 import { coupFerme, champAttendSaFenetre } from './targetingHolder';
 import { pushDisplay } from './rollSeam';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;

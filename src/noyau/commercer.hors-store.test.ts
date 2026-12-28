@@ -315,7 +315,7 @@ describe('l’or de la partie (MyEdO/game#7016)', () => {
     const depart = or();
     banc.setState((s) => ({ possessions: [...s.possessions, { uid: 'coffre', ownerId: 'b1', nature: 'bete', ref: { id: 'cheval' }, location: { kind: 'avec-son-proprietaire' }, items: [] }] } as never));
     const bourseDeB1 = garanti(heros('b1').items!.find((i) => i.trappingId === 'bourse'), 'bourse', 'bourse de b1');
-    banc.setState(patchDuTransfert(g(), [{ de: 'b1', vers: 'coffre', lot: [bourseDeB1] }], CATALOGUE).patch as never);
+    banc.setState(patchDuTransfert(g(), [{ de: 'b1', vers: 'coffre', lot: [bourseDeB1] }], CATALOGUE, { libelle: fixtureText('essai') }).patch as never);
     expect(or(), 'une Bourse dans une possession').toBe(depart);
     const bourseDeC1 = garanti(heros('c1').items!.find((i) => i.trappingId === 'bourse'), 'bourse', 'bourse de c1');
     banc.setState((s) => ({ ...ecrireActeur(s, 'c1', (h) => ({ ...h, items: h.items!.filter((i) => i.uid !== bourseDeC1.uid) })), objetsAuSol: { sol: [bourseDeC1] } }));

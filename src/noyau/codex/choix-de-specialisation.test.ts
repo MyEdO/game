@@ -6,7 +6,8 @@
  * de Standing entier de 0, écrits en ids. LDB 08 l.9, l.101
  */
 import { describe, expect, it } from 'vitest';
-import { conditionSchema, menaceSchema, testDeSceneSchema } from '../../data/schemas/grammaire/mecanique';
+import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditions';
+import { menaceSchema, testDeSceneSchema } from '../../data/schemas/grammaire/mecanique/tests';
 import { projetSchema } from '../../data/schemas/defs-scenes/projet';
 import { schema as talentsSchema } from '../../data/schemas/defs/talents';
 import { noeudsAuChemin } from '../../data/schemas/grammaire/descente';

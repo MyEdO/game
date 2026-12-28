@@ -13,7 +13,7 @@ import { redigerLEntree } from '../hote/journal';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { heroDuDuel } from './combatDeTest.testkit';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import type { CampaignVessel } from './etat';
 import { buildScene } from './mapSpec';

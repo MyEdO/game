@@ -14,7 +14,8 @@ import { garanti } from '../lib/garanti';
 import { drFixe } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
-import { applyCounterspellOutcome, refusDuLancer } from './combatFlow';
+import { applyCounterspellOutcome } from './combat/contreSort';
+import { refusDuLancer } from './combat/incantation';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
@@ -68,7 +69,7 @@ const HAINEUSE = { ...RANGEE, test: { test: RANGEE.test.test, onFail: [{ op: 'gr
 const DOMINANT = { id: 'vent-de-fixture', label: 'Vent dominant', kind: 'site', testMods: [], source: { book: 'livre-de-base', page: 1 }, seulsSesVents: true };
 const VENTEUSE = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'phenomene', pose: { id: DOMINANT.id, winds: ['feu'] }, auLieu: true }], duree: { durationRounds: 5 } };
 /** L'éclat fiché où se tient le lanceur. TOS 27 l.46 */
-const ECLAT = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'zone', shape: 'disc', radiusMeters: 8, durationRounds: 600, perRound: ops('target', { op: 'corruptionExposure', level: 'majeure' }) }] };
+const ECLAT = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'zone', shape: 'disc', radiusMeters: 8, durationRounds: 600, perRound: ops('target', { op: 'corruptionExposure', level: 'majeure', nature: 'physique' }) }] };
 /** Un Talent qui se déclenche à l'incantation résolue. LDB 46 */
 const TEMOIN = { id: 'temoin-de-fixture', type: 'talents', label: 'Témoin', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 }, effects: [auSoi('onCastResolved', ops('target', { op: 'condition', id: { id: 'aveugle' } }))] };
 const cle = (id: string) => `talents:${PACTE}:${id}`;
@@ -101,7 +102,7 @@ function combat(pactes: string[] = [], groupesDeLaCible: string[] = [], characte
   const combatants = [lanceur, cible];
   const order = combatants.map((c) => c.id);
   banc.setState({
-    pendingCast: null, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], pendingCorruption: null, corruptionQueue: [],
+    pendingCast: null, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
     mode: 'battle', scene: { ...emptyScene('dhar'), metresPerTile: 2 }, party: [lanceur], net: { ...g().net, gmSeat: 0 },
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
   });
@@ -213,7 +214,7 @@ describe('les rangées d’une Complication jouées au lancer (TOS 27 l.40-46)',
   });
   it('l’éclat laisse au sol une zone qui expose chaque Round', () => {
     subirLa(ECLAT);
-    expect(g().battle!.zones).toMatchObject([{ perRound: ops('target', { op: 'corruptionExposure', level: 'majeure' }) }]);
+    expect(g().battle!.zones).toMatchObject([{ perRound: ops('target', { op: 'corruptionExposure', level: 'majeure', nature: 'physique' }) }]);
   });
 });
 

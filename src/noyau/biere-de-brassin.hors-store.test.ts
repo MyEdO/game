@@ -12,7 +12,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/enchainement';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';

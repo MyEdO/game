@@ -3,7 +3,8 @@
  * lumière ; puis le combat dans un vrai boyau, sans lumière et à la torche. LSS 38 l.13-76
  */
 import { describe, it, expect } from 'vitest';
-import { attackEnv, declarerLaCharge } from './combatFlow';
+import { attackEnv } from './combat/environnement';
+import { declarerLaCharge } from './combat/gratuites';
 import { poserBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';

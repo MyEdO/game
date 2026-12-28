@@ -323,7 +323,7 @@ function returnExpressionLiterals(body: string): string[] {
 
 /**
  * 10ᵉ FORME (#3041) : un GABARIT accentué AFFECTÉ, `x = `…é…``, ternaire compris — le cas réel est
- * `phobieLine = `… développe une Phobie durable : …`` (`noyau/combatFlow.ts`), une ligne de journal posée
+ * `phobieLine = `… développe une Phobie durable : …`` (`noyau/combat/psychologie.ts`), une ligne de journal posée
  * dans une variable avant d'être rendue : aucune forme d'émission ne la voyait. Seul le gabarit (`` ` ``)
  * porteur d'un ACCENT compte : une affectation de chaîne simple est le plus souvent un id ou une clé.
  */
@@ -498,7 +498,7 @@ describe('garde-fou i18n — narration moteur (Phase C, #410 inversé)', () => {
   });
 
   it('10ᵉ FORME : un gabarit accentué AFFECTÉ compte, ternaire compris', () => {
-    // Le site réel (`noyau/combatFlow.ts`, Phobie du noir, #3041).
+    // Le site réel (`noyau/combat/psychologie.ts`, Phobie du noir, #3041).
     expect(refsFormesTardives('phobieLine = `${h} développe une Phobie durable : ${c}.`;')).toHaveLength(1);
     expect(refsFormesTardives('line = ok ? `${h} garde son sang-froid, éveillé.` : `${h} est terrifié.`;')).toHaveLength(2);
     // Ni comparaison, ni flèche, ni `=` écrit dans une chaîne, ni gabarit sans accent (un id, une clé).

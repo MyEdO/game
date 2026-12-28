@@ -12,7 +12,7 @@ import { issueDeTest } from './issueDeTest';
 import { issue } from './tests.testkit';
 import { applyOps } from './ops';
 import { applique, porteEntretien } from './upkeepPorte.testkit';
-import type { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import type { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGLES_DES_FLUX, catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 type OpDAuteur = z.output<typeof gameOpSchema>;

@@ -20,7 +20,7 @@ import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
-import { refusDuLancer } from './combatFlow';
+import { refusDuLancer } from './combat/incantation';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import type { CascadeStep, PendingCast } from './pendings';
 
