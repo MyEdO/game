@@ -83,13 +83,13 @@ export function sortsActifs(combatants: readonly Combatant[], zones: readonly (T
   return [...actifs.values()];
 }
 
-/** Les Sorts actifs qui se dissipent : ceux dont un effet porte le NI, ou à qui `niDe` en donne un. LDB 46 l.160 */
+/** Les Sorts actifs qui se dissipent (`indissipable`) : ceux dont un effet porte le NI, ou à qui `niDe` en donne un. LDB 46 l.160 ; Lustria 35 l.135 */
 export function dispellableSpellsOn(
   combatants: readonly Combatant[], zones: Parameters<typeof sortsActifs>[1],
   niDe: (sort: SortActif) => number | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): DispellableSpell[] {
   return sortsActifs(combatants, zones, cat).flatMap((sort) => {
-    const ni = sort.ni ?? niDe(sort);
+    const ni = entreeDe('spells', sort.spellId, cat)?.indissipable ? undefined : sort.ni ?? niDe(sort);
     return ni === undefined ? [] : [{ ...sort, ni }];
   });
 }

@@ -12078,8 +12078,19 @@
                       }
                     ],
                     "quand": {
-                      "kind": "interlocuteur",
-                      "cibleDuSort": "$arg"
+                      "kind": "all",
+                      "of": [
+                        {
+                          "kind": "interlocuteur",
+                          "cibleDuSort": "$arg"
+                        },
+                        {
+                          "kind": "not",
+                          "of": {
+                            "kind": "agglomeration"
+                          }
+                        }
+                      ]
                     }
                   },
                   {
@@ -12089,10 +12100,6 @@
                       "kind": "interlocuteur",
                       "cibleDuSort": "$arg"
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Si votre proie entre dans une zone habitée, la piste s'arrête là."
                   }
                 ]
               }
@@ -15515,39 +15522,6 @@
               }
             ]
           }
-        },
-        "sinon": {
-          "kind": "si",
-          "condition": {
-            "kind": "not",
-            "of": {
-              "kind": "relation",
-              "who": "target",
-              "is": "adversaire"
-            }
-          },
-          "alors": {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 2,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
-                  }
-                ]
-              }
-            }
-          }
         }
       }
     }
@@ -15954,79 +15928,258 @@
     "avant": "2f50a9bcefa43baa",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": ">=",
+          "value": 4,
+          "de": "option"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 100
+                        },
+                        "entries": [
+                          {
+                            "min": 1,
+                            "max": 4,
+                            "ops": [
+                              {
+                                "op": "poserLEtatDuLieu",
+                                "etatDuLieu": "pourrie",
+                                "duree": {
+                                  "n": 1,
+                                  "unite": "annees"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 5,
+                            "max": 100,
+                            "ops": [
+                              {
+                                "op": "poserLEtatDuLieu",
+                                "etatDuLieu": "garantie",
+                                "duree": {
+                                  "n": 1,
+                                  "unite": "annees"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "reveler",
+                        "quoi": "tempetes"
+                      },
+                      {
+                        "op": "gesteOffert",
+                        "cout": "gratuit",
+                        "minutes": 60,
+                        "durationRounds": {
+                          "times": {
+                            "of": 365,
+                            "factor": 14400
+                          }
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "reveler",
+                                "quoi": "meteo",
+                                "nombre": 365
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 2,
+            "de": "option"
+          },
+          "alors": {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Almanach : À la fin de la journée, vous pouvez prévoir les principaux évènements saisonniers et météorologiques de l'année à venir (comme la dernière gelée, une bonne ou une mauvaise récolte, une tempête importante…)"
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "die": {
+                            "n": 1,
+                            "sides": 100
+                          },
+                          "entries": [
+                            {
+                              "min": 1,
+                              "max": 4,
+                              "ops": [
+                                {
+                                  "op": "poserLEtatDuLieu",
+                                  "etatDuLieu": "pourrie",
+                                  "duree": {
+                                    "n": 1,
+                                    "unite": "annees"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "min": 5,
+                              "max": 100,
+                              "ops": [
+                                {
+                                  "op": "poserLEtatDuLieu",
+                                  "etatDuLieu": "garantie",
+                                  "duree": {
+                                    "n": 1,
+                                    "unite": "annees"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "op": "reveler",
+                          "quoi": "tempetes"
+                        },
+                        {
+                          "op": "gesteOffert",
+                          "cout": "gratuit",
+                          "minutes": 60,
+                          "durationRounds": {
+                            "times": {
+                              "of": 365,
+                              "factor": 14400
+                            }
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "reveler",
+                                  "quoi": "meteo",
+                                  "nombre": 7
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
           },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 4,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Almanach : avec +4 DR, ce sera au jour près."
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "die": {
+                            "n": 1,
+                            "sides": 100
+                          },
+                          "entries": [
+                            {
+                              "min": 1,
+                              "max": 4,
+                              "ops": [
+                                {
+                                  "op": "poserLEtatDuLieu",
+                                  "etatDuLieu": "pourrie",
+                                  "duree": {
+                                    "n": 1,
+                                    "unite": "annees"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "min": 5,
+                              "max": 100,
+                              "ops": [
+                                {
+                                  "op": "poserLEtatDuLieu",
+                                  "etatDuLieu": "garantie",
+                                  "duree": {
+                                    "n": 1,
+                                    "unite": "annees"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "op": "reveler",
+                          "quoi": "tempetes"
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "slThreshold",
-                "op": ">=",
-                "value": 2,
-                "de": "option"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Almanach : Si votre résultat est de +2 DR, vous pourrez affiner vos prédictions à la semaine près"
-                    }
-                  ]
                 }
-              },
-              "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Almanach : vous n'en connaissez pas les dates exactes."
-                    }
-                  ]
-                }
-              }
+              ]
             }
           }
-        ]
+        }
       }
     }
   },

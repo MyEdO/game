@@ -17,6 +17,7 @@ import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import { auteurDeLaCause, entiteDeLaCause } from '../engine/fortune';
 import { rangDuMois } from '../engine/clock';
 import { prevoirLaMeteo } from './travelFlow';
+import { tempeteDuLieu } from './meteoDuLieu';
 import { garanti } from '../lib/garanti';
 import { EMPTY_FLOW, evalCondition, opsRetenues, reecrireFlow, type EffectTrigger } from '../engine/flowCore';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
@@ -42,7 +43,7 @@ import { accueilDuGroupe } from './accueil';
 import { conditionCtxDe } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
 import { applyEffects, flowRestant, nePeutPasDifferer } from './combatEffects';
-import { compagnieTenante } from './compagnies';
+import { compagnieTenante, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import { faitsDuLieu } from './faitsDuLieu';
 import { predictionDeLaFiche } from './ficheDuPorteur';
@@ -100,6 +101,13 @@ const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsAct
 /** Les Attributs du corps. VDM 05 l.350 */
 const ATTRIBUTS_PHYSIQUES = ['force', 'endurance', 'initiative', 'agilite', 'dexterite'] as const satisfies readonly CharKey[];
 
+/** L'alliage de l'objet `uid` de `c` : la Qualité qui le nomme (`capabilities.alliage`), aucune pour l'acier. ISS 10 l.55 */
+function alliageDe(c: Combatant, uid: string, cat: Catalogue): { alliage?: string } {
+  const objet = (c.items ?? []).find((i) => i.uid === uid) ?? c.weapons.find((w) => w.uid === uid);
+  const alliage = objet?.qualities.find((q) => entreeDe('qualities', q.id, cat)?.capabilities?.alliage)?.id;
+  return alliage === undefined ? {} : { alliage };
+}
+
 /** Ce que `champ` dit de `c` : `nombre`, au plus tant de Traits ; `auRegard`, ce qui s'en voit seulement ; `sensMagique`, ce qu'en livrent les sens magiques,
  *  rien d'un être qui leur semble ordinaire ; `vents`, ces Domaines seuls. LDB 47 l.342 ; ISS 14 l.43 */
 function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: ChampDUnePersonne, { nombre, auRegard, sensMagique, vents }: { nombre?: number; auRegard?: true } & Pick<RevelationAuLanceur, 'sensMagique' | 'vents'> = {}): FaitDUnePersonne {
@@ -132,7 +140,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
       quoi: champ, nom, vents: [...new Set([...domainesPratiques(c, cat).filter(duVent), ...sorts().flatMap((x) => entreeDe('spells', x.spellId, cat)?.domainId?.id ?? [])])].filter((d) => entreeDe('domains', d, cat)?.wind),
       ...(sorts().length ? { sort: true as const } : {}),
     };
-    case 'metal': return { quoi: champ, nom, objets: objetsVisables(c, { dans: 'possessions', matiere: 'metal' }, cat).map((o) => o.label), pistoles: bourseOf(c).silver };
+    case 'metal': return { quoi: champ, nom, objets: objetsVisables(c, { dans: 'possessions', matiere: 'metal' }, cat).map((o) => ({ nom: o.label, ...alliageDe(c, o.uid, cat) })), pistoles: bourseOf(c).silver };
     case 'auteur': return { quoi: champ, nom, ...(lanceur.id === c.id ? {} : { auteur: nomDe(lanceur) }) };
     case 'corruption': return { quoi: champ, nom, points: c.corruption ?? 0, ...(degresDExposition(c, cat).length ? { trait: true as const } : {}) };
     case 'motivation': return { quoi: champ, nom, ...(c.motivation === undefined ? {} : { motivation: c.motivation }) };
@@ -320,7 +328,7 @@ export const pnjsAReveler = (s: Jeu, spell: Pick<SpellData, 'effects'>): Combata
  *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.382 ; ADE I 04 l.125 */
 function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, connu: string | undefined): FaitRevele {
   const s = get(), loin = connu === undefined ? undefined : personnesRencontrees(s, {}, lanceur).find((p) => p.id === connu);
-  const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? nomEnVue(s, cible.id) ?? nomDe(cible);
+  const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));
   const dialogue = connu !== undefined && !loin ? undefined : dialogueDe({ scene }, id);
   if (dialogue && !s.dialogue && (!s.battle || s.battle.over) && lanceur.kind === 'heros') {
     set({ dialogue: ouvrirDialogue(s, dialogue, id, loin && loin.scene.id !== s.scene?.id ? loin.scene.id : undefined) });
@@ -389,6 +397,10 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
         case 'mort': return [dire(op.radiusMeters === undefined ? { quoi: 'mort', nom: nomDe(cible), ...(cible.deces ? { mort: mortDe(s, cible, op.champs) } : {}) }
           : { quoi: 'morts', metres: quantite, morts: mortsAutour(s, cible, quantite, nombre ?? quantite).map((c) => mortDe(s, c, op.champs)) })];
         case 'meteo': return prevoirLaMeteo(get, set, quantite, lanceur) ? [] : [dire({ quoi: 'aucuneMeteo' })];
+        case 'tempetes': {
+          const tempete = tempeteDuLieu(s);
+          return [dire(tempete ? { quoi: 'tempete', ...tempete } : { quoi: 'aucuneTempete' })];
+        }
         case 'presences': {
           const vus = presencesAutour(s, cible, lanceur, quantite, op);
           return op.champs && vus.length ? vus.flatMap((p) => p.faits ?? []).map(dire) : [dire({ quoi: 'presences', noms: vus.map((p) => p.nom), metres: quantite })];

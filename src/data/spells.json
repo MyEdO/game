@@ -39947,8 +39947,19 @@
                     }
                   ],
                   "quand": {
-                    "kind": "interlocuteur",
-                    "cibleDuSort": "$arg"
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "interlocuteur",
+                        "cibleDuSort": "$arg"
+                      },
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "agglomeration"
+                        }
+                      }
+                    ]
                   }
                 },
                 {
@@ -39958,10 +39969,6 @@
                     "kind": "interlocuteur",
                     "cibleDuSort": "$arg"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Si votre proie entre dans une zone habitée, la piste s'arrête là."
                 }
               ]
             }
@@ -39982,7 +39989,7 @@
       "page": 227
     },
     "family": "invocation",
-    "maison": "Valeur maison : la proie est une personne déjà vue ou le recherché d’un mandat pris (LDB 43 l.206), #6255.",
+    "maison": "Valeur maison : la proie est une personne déjà vue ou le recherché d’un mandat pris (LDB 43 l.206), #6255. La piste s’arrête quand le chasseur l’a suivie jusque dans un lieu habité.",
     "variants": [
       {
         "when": {
@@ -40033,8 +40040,19 @@
                         }
                       ],
                       "quand": {
-                        "kind": "interlocuteur",
-                        "cibleDuSort": "$arg"
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "interlocuteur",
+                            "cibleDuSort": "$arg"
+                          },
+                          {
+                            "kind": "not",
+                            "of": {
+                              "kind": "agglomeration"
+                            }
+                          }
+                        ]
                       }
                     },
                     {
@@ -40045,10 +40063,6 @@
                         "kind": "interlocuteur",
                         "cibleDuSort": "$arg"
                       }
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Should your quarry enter a settlement, the trail ends there."
                     }
                   ]
                 }
@@ -47684,39 +47698,6 @@
             }
           ]
         }
-      },
-      "sinon": {
-        "kind": "si",
-        "condition": {
-          "kind": "not",
-          "of": {
-            "kind": "relation",
-            "who": "target",
-            "is": "adversaire"
-          }
-        },
-        "alors": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 2,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
-                }
-              ]
-            }
-          }
-        }
       }
     },
     "source": {
@@ -48467,79 +48448,258 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
+      "kind": "si",
+      "condition": {
+        "kind": "slThreshold",
+        "op": ">=",
+        "value": 4,
+        "de": "option"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "atExpiry",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 100
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 4,
+                          "ops": [
+                            {
+                              "op": "poserLEtatDuLieu",
+                              "etatDuLieu": "pourrie",
+                              "duree": {
+                                "n": 1,
+                                "unite": "annees"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "min": 5,
+                          "max": 100,
+                          "ops": [
+                            {
+                              "op": "poserLEtatDuLieu",
+                              "etatDuLieu": "garantie",
+                              "duree": {
+                                "n": 1,
+                                "unite": "annees"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "reveler",
+                      "quoi": "tempetes"
+                    },
+                    {
+                      "op": "gesteOffert",
+                      "cout": "gratuit",
+                      "minutes": 60,
+                      "durationRounds": {
+                        "times": {
+                          "of": 365,
+                          "factor": 14400
+                        }
+                      },
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "reveler",
+                              "quoi": "meteo",
+                              "nombre": 365
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": ">=",
+          "value": 2,
+          "de": "option"
+        },
+        "alors": {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Almanach : À la fin de la journée, vous pouvez prévoir les principaux évènements saisonniers et météorologiques de l'année à venir (comme la dernière gelée, une bonne ou une mauvaise récolte, une tempête importante…)"
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 100
+                        },
+                        "entries": [
+                          {
+                            "min": 1,
+                            "max": 4,
+                            "ops": [
+                              {
+                                "op": "poserLEtatDuLieu",
+                                "etatDuLieu": "pourrie",
+                                "duree": {
+                                  "n": 1,
+                                  "unite": "annees"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 5,
+                            "max": 100,
+                            "ops": [
+                              {
+                                "op": "poserLEtatDuLieu",
+                                "etatDuLieu": "garantie",
+                                "duree": {
+                                  "n": 1,
+                                  "unite": "annees"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "reveler",
+                        "quoi": "tempetes"
+                      },
+                      {
+                        "op": "gesteOffert",
+                        "cout": "gratuit",
+                        "minutes": 60,
+                        "durationRounds": {
+                          "times": {
+                            "of": 365,
+                            "factor": 14400
+                          }
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "reveler",
+                                "quoi": "meteo",
+                                "nombre": 7
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
         },
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 4,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Almanach : avec +4 DR, ce sera au jour près."
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 100
+                        },
+                        "entries": [
+                          {
+                            "min": 1,
+                            "max": 4,
+                            "ops": [
+                              {
+                                "op": "poserLEtatDuLieu",
+                                "etatDuLieu": "pourrie",
+                                "duree": {
+                                  "n": 1,
+                                  "unite": "annees"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 5,
+                            "max": 100,
+                            "ops": [
+                              {
+                                "op": "poserLEtatDuLieu",
+                                "etatDuLieu": "garantie",
+                                "duree": {
+                                  "n": 1,
+                                  "unite": "annees"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "reveler",
+                        "quoi": "tempetes"
+                      }
+                    ]
+                  }
                 }
-              ]
-            }
-          },
-          "sinon": {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 2,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Almanach : Si votre résultat est de +2 DR, vous pourrez affiner vos prédictions à la semaine près"
-                  }
-                ]
               }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Almanach : vous n'en connaissez pas les dates exactes."
-                  }
-                ]
-              }
-            }
+            ]
           }
         }
-      ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -48548,7 +48708,8 @@
     "domainId": {
       "id": "vie"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : à la fin de la journée, la récolte de l’année du lieu tombe d’avance, mauvaise 4 fois sur 100 comme aux Événements (LDB 22 l.64), bonne sinon, et s’y tient un an. À +2 DR, le lanceur lit pendant un an la Météo des Étapes d’un voyage une semaine d’avance ; à +4 DR, jusqu’au bout de la saison (#6255)."
   },
   {
     "id": "apotheose-verdoyante",
@@ -71804,10 +71965,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Après avoir commis un crime (cambriolage…)"
               }
             ]
           }
@@ -71821,6 +71978,14 @@
     "titreVO": "The Heat is Off",
     "livreVO": {
       "id": "deft-steps-light-fingers"
+    },
+    "conditionDeLancement": {
+      "kind": "has",
+      "who": "caster",
+      "what": "group",
+      "ref": {
+        "id": "criminel"
+      }
     }
   },
   {
@@ -74610,7 +74775,66 @@
     "target": {
       "kind": "area",
       "span": "diameter",
-      "meters": 9
+      "meters": 9,
+      "enChemin": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 5,
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                }
+              ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "push",
+                    "meters": {
+                      "sum": [
+                        {
+                          "sl": "incantation"
+                        },
+                        {
+                          "sl": true
+                        }
+                      ]
+                    },
+                    "versTerrain": {
+                      "id": "eau"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -74631,10 +74855,6 @@
                 "amount": 10,
                 "ignoreTB": false,
                 "ignoreAP": false
-              },
-              {
-                "op": "narrative",
-                "text": "Celles qui sont entre la source d’eau et la zone d’effet encaissent 5 Points de Dégâts."
               }
             ]
           }
@@ -74659,8 +74879,20 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "elles sont entraînées par le reflux et se retrouvent à l’eau à (DR Test Langue (Magick) + DR Test Athlétisme)."
+                  "op": "push",
+                  "meters": {
+                    "sum": [
+                      {
+                        "sl": "incantation"
+                      },
+                      {
+                        "sl": true
+                      }
+                    ]
+                  },
+                  "versTerrain": {
+                    "id": "eau"
+                  }
                 }
               ]
             }
@@ -74692,7 +74924,7 @@
         }
       ]
     },
-    "maison": "Valeur maison : « à proximité immédiate d’un fleuve ou d’un lac » est un site de lac ou de rivière, ou une case d’eau (HCVM p. 503), #6255."
+    "maison": "Valeur maison : « à proximité immédiate d’un fleuve ou d’un lac » est un site de lac ou de rivière, ou une case d’eau (HCVM p. 503), #6255. La vague part du mage et couvre la largeur de la Zone d’Effet ; le reflux mène à l’eau la plus proche, à la distance dite de son bord, le bord même quand les DR s’annulent."
   },
   {
     "id": "forme-spectrale",
@@ -76471,10 +76703,6 @@
                 ]
               }
             }
-          },
-          {
-            "op": "narrative",
-            "text": "Vous pouvez choisir les autres propriétés du métal que l'objet acquiert lorsque vous lancez ce Sort."
           }
         ]
       }
@@ -76592,10 +76820,6 @@
                     "etapes": []
                   }
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "l'alliage exact utilisé dans la fabrication d'une épée"
               }
             ]
           }
@@ -79245,10 +79469,19 @@
                     "factor": 1000
                   }
                 }
-              },
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
-                "op": "narrative",
-                "text": "for a decent price."
+                "op": "effetDurable",
+                "effet": "receleur-indique"
               }
             ]
           }
@@ -79259,7 +79492,8 @@
       "book": "deft-steps-light-fingers",
       "page": 18,
       "note": "DSLF 018 l.25"
-    }
+    },
+    "maison": "Valeur maison : le prix honnête est celui d’un Marchandage de vente gagné (DSLF 040 l.11), pour tout ce que le lanceur vend tant que dure le Miracle."
   },
   {
     "id": "regne-du-silence",
@@ -83149,10 +83383,23 @@
           "condition": {
             "kind": "not",
             "of": {
-              "kind": "terrain",
-              "who": "target",
-              "est": [
-                "eau"
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "terrain",
+                  "who": "target",
+                  "est": [
+                    "eau"
+                  ]
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "possession",
+                  "ref": {
+                    "id": "seau"
+                  }
+                }
               ]
             }
           },
@@ -83179,10 +83426,23 @@
               {
                 "op": "tantQue",
                 "si": {
-                  "kind": "terrain",
-                  "who": "target",
-                  "est": [
-                    "eau"
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "terrain",
+                      "who": "target",
+                      "est": [
+                        "eau"
+                      ]
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "possession",
+                      "ref": {
+                        "id": "seau"
+                      }
+                    }
                   ]
                 },
                 "passive": [
@@ -83202,10 +83462,23 @@
                       "condition": {
                         "kind": "not",
                         "of": {
-                          "kind": "terrain",
-                          "who": "target",
-                          "est": [
-                            "eau"
+                          "kind": "any",
+                          "of": [
+                            {
+                              "kind": "terrain",
+                              "who": "target",
+                              "est": [
+                                "eau"
+                              ]
+                            },
+                            {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "possession",
+                              "ref": {
+                                "id": "seau"
+                              }
+                            }
                           ]
                         }
                       },
@@ -83225,10 +83498,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "require only a bucketful for breathing."
               }
             ]
           }
@@ -83254,7 +83523,8 @@
           }
         ]
       }
-    ]
+    ],
+    "maison": "Valeur maison : la cible qui porte un seau l’a plein d’eau et y respire."
   },
   {
     "id": "manteau-de-mathlann",
@@ -83296,43 +83566,216 @@
       ]
     },
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "target",
-        "ops": [
+      "kind": "si",
+      "condition": {
+        "kind": "any",
+        "of": [
           {
-            "op": "inapercu",
-            "forme": "invisible",
-            "reperage": {
-              "skill": {
-                "id": "perception"
-              },
-              "difficulty": "intermediaire"
-            }
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "mats"
+            },
+            "op": "<=",
+            "value": 1
           },
           {
-            "op": "aura",
-            "rangeMeters": 0,
-            "affects": "allies",
-            "passive": [
+            "kind": "all",
+            "of": [
               {
-                "op": "inapercu",
-                "forme": "invisible",
-                "reperage": {
-                  "skill": {
-                    "id": "perception"
-                  },
-                  "difficulty": "intermediaire"
-                }
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 2
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 2,
+                "de": "option"
               }
             ]
           },
           {
-            "op": "narrative",
-            "text": "Ships with more than a single mast require +2 SL per extra mast to cloak."
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 3
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 4
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 6,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 5
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 8,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 6
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 10,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 7
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 12,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 8
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 14,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 9
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 16,
+                "de": "option"
+              }
+            ]
           }
         ]
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "inapercu",
+              "forme": "invisible",
+              "reperage": {
+                "skill": {
+                  "id": "perception"
+                },
+                "difficulty": "intermediaire"
+              }
+            },
+            {
+              "op": "aura",
+              "rangeMeters": 0,
+              "affects": "allies",
+              "passive": [
+                {
+                  "op": "inapercu",
+                  "forme": "invisible",
+                  "reperage": {
+                    "skill": {
+                      "id": "perception"
+                    },
+                    "difficulty": "intermediaire"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "source": {
@@ -83399,10 +83842,6 @@
             "shape": "disc",
             "vueMaxM": 10,
             "vapeur": true
-          },
-          {
-            "op": "narrative",
-            "text": "cannot be Dispelled."
           }
         ]
       }
@@ -83411,7 +83850,8 @@
       "book": "lustria",
       "page": 81,
       "note": "Lustria 35 l.127"
-    }
+    },
+    "indissipable": true
   },
   {
     "id": "apotheose",
@@ -94141,8 +94581,21 @@
                 "contreLePorteur": true
               },
               {
-                "op": "narrative",
-                "text": "The language spoken is unintelligible to everyone else, although characters who know Anoqeyån can attempt an **Average (+20) Language (Magick)** Test to understand the exchange."
+                "op": "reveler",
+                "quoi": "parole"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "parle-aux-betes"
               }
             ]
           }
@@ -95021,8 +95474,16 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "In addition to other minerals, you detect the presence of ithilmar."
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "minerai-d-ithilmar"
+                    },
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
                   }
                 ]
               }
@@ -95071,7 +95532,7 @@
       "page": 103,
       "note": "HEPG 45 l.157"
     },
-    "maison": "HEPG 45 l.169 laisse au MJ la présence des minéraux et leur quantité : le Sort réussi en trouve partout, 1d10 unités prises sur place. Valeur maison révisable."
+    "maison": "HEPG 45 l.169 laisse au MJ la présence des minéraux et leur quantité : le Sort réussi en trouve partout, 1d10 unités prises sur place, et 1d10 de minerai d’ithilmar par l’option. Valeur maison révisable."
   },
   {
     "id": "feux-de-la-perfection",
@@ -95248,17 +95709,39 @@
             "label": "Fragiliser un objet d’ithilmar",
             "dr": 4,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "You can instantly weaken an ithilmar item, making it brittle as dry wood."
+              "kind": "choix",
+              "invite": "Quel objet d’ithilmar rendre cassant ?",
+              "options": [
+                {
+                  "id": "objet",
+                  "label": "Fragiliser",
+                  "parmi": {
+                    "de": "objetsDeLaCible",
+                    "avec": {
+                      "id": "ithilmar"
+                    },
+                    "enc": 99
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "objet": "$arg",
+                          "fragile": true
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "id": "aucun",
+                  "label": "Aucun objet"
+                }
+              ]
             }
           }
         ]
@@ -95296,12 +95779,25 @@
             "effects": {
               "kind": "si",
               "condition": {
-                "kind": "has",
-                "who": "caster",
-                "what": "possession",
-                "ref": {
-                  "id": "minerai-d-ithilmar"
-                }
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "caster",
+                    "what": "possession",
+                    "ref": {
+                      "id": "minerai-d-ithilmar"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "caster",
+                    "what": "possession",
+                    "ref": {
+                      "id": "mineraux-rares"
+                    }
+                  }
+                ]
               },
               "alors": {
                 "kind": "effet",
@@ -95316,19 +95812,6 @@
                     }
                   ]
                 }
-              },
-              "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "You can make an item of ithilmar using a *Crafting* Endeavour, provided you have the required ore and other rare minerals."
-                    }
-                  ]
-                }
               }
             },
             "remplace": true
@@ -95339,12 +95822,25 @@
     "effects": {
       "kind": "si",
       "condition": {
-        "kind": "has",
-        "who": "caster",
-        "what": "possession",
-        "ref": {
-          "id": "minerai-d-ithilmar"
-        }
+        "kind": "all",
+        "of": [
+          {
+            "kind": "has",
+            "who": "caster",
+            "what": "possession",
+            "ref": {
+              "id": "minerai-d-ithilmar"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "caster",
+            "what": "possession",
+            "ref": {
+              "id": "mineraux-rares"
+            }
+          }
+        ]
       },
       "alors": {
         "kind": "effet",
@@ -95356,19 +95852,6 @@
               "op": "ouvrageEnCours",
               "sur": "ordinaire",
               "enc": -2
-            }
-          ]
-        }
-      },
-      "sinon": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "caster",
-          "ops": [
-            {
-              "op": "narrative",
-              "text": "You can make an item of ithilmar using a *Crafting* Endeavour, provided you have the required ore and other rare minerals."
             }
           ]
         }
@@ -95655,7 +96138,75 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "affects": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "creature-marine"
+            }
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "predateur"
+              }
+            }
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "magique"
+              }
+            }
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "fabrique"
+              }
+            }
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "demoniaque"
+              }
+            }
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "mort-vivant"
+              }
+            }
+          }
+        ]
+      }
     },
     "duration": {
       "kind": "clock",
@@ -95665,16 +96216,63 @@
       "unit": "minutes"
     },
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "target",
-        "ops": [
-          {
-            "op": "narrative",
-            "text": "You befriend a non-magical, non-predatory fish of any Size (assume any fish that would not normally attack an Elf to be non-predatory). Hostile creatures become neutral and will not attack you (but they might still attack your allies). Neutral creatures become friendly and protect you if possible. Friendly creatures can be mounted using the appropriate *Ride* Skill."
+      "kind": "si",
+      "condition": {
+        "kind": "relation",
+        "who": "target",
+        "is": "adversaire"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "detourneDeLAuteur"
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "si",
+        "condition": {
+          "kind": "relation",
+          "who": "target",
+          "is": "neutre"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "soi"
+              }
+            ]
           }
-        ]
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "soi"
+              },
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "porteur-sans-dressage"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "descRef": {
@@ -95695,7 +96293,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 106,
       "note": "HEPG 46 l.89"
-    }
+    },
+    "maison": "Valeur maison : est un poisson toute Créature marine sans magie qui n’est pas du Groupe des prédateurs."
   },
   {
     "id": "sens-des-tempetes",
@@ -95726,8 +96325,8 @@
         "on": "caster",
         "ops": [
           {
-            "op": "narrative",
-            "text": "You receive knowledge of all nearby storms. Information includes direction and speed of movement, storm intensity, whether it is gathering or subsiding, and storm duration. You can also discern if a storm is magical."
+            "op": "reveler",
+            "quoi": "tempetes"
           }
         ]
       }
@@ -95750,7 +96349,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 106,
       "note": "HEPG 46 l.101"
-    }
+    },
+    "maison": "Valeur maison : les tempêtes alentour sont celle du ciel où se tient le groupe ; elle ne se déplace pas, le jeu tenant un seul ciel par lieu."
   },
   {
     "id": "fureur-de-l-ocean",
@@ -95789,8 +96389,56 @@
         "on": "caster",
         "ops": [
           {
-            "op": "narrative",
-            "text": "You summon a storm in the region. For the first Willpower Bonus minutes, the storm's intensity is a *Near Gale* (**Sea of Claws**, page 107). It then builds to a *Strong Gale* for the next WPB minutes, and finally a *Violent Storm* for the remainder of the spell's duration. The storm is non-magical and cannot be Dispelled."
+            "op": "meteoImposee",
+            "minutes": {
+              "times": {
+                "of": {
+                  "bonusOf": "force-mentale"
+                },
+                "factor": 3
+              }
+            },
+            "temps": {
+              "id": "tempete-tropicale"
+            },
+            "meteo": {
+              "vent": {
+                "id": "violente-tempete"
+              }
+            }
+          },
+          {
+            "op": "meteoImposee",
+            "minutes": {
+              "times": {
+                "of": {
+                  "bonusOf": "force-mentale"
+                },
+                "factor": 2
+              }
+            },
+            "temps": {
+              "id": "pluie-torrentielle"
+            },
+            "meteo": {
+              "vent": {
+                "id": "vent-violent"
+              }
+            }
+          },
+          {
+            "op": "meteoImposee",
+            "minutes": {
+              "bonusOf": "force-mentale"
+            },
+            "temps": {
+              "id": "pluie-diluvienne"
+            },
+            "meteo": {
+              "vent": {
+                "id": "vent-modere"
+              }
+            }
           }
         ]
       }
@@ -95813,7 +96461,9 @@
       "book": "guide-des-hauts-elfes",
       "page": 106,
       "note": "HEPG 46 l.113"
-    }
+    },
+    "indissipable": true,
+    "maison": "Valeur maison : à terre, les trois forces du vent valent la pluie diluvienne, la pluie torrentielle puis la tempête (HEPG 46 l.121 ne nomme que celles de la mer)."
   },
   {
     "id": "esprits-des-vagues",
@@ -96188,38 +96838,197 @@
         ],
         "options": [
           {
-            "id": "dr-2",
-            "label": "Un navire à un mât de plus",
-            "dr": 2,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "navire",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "For every +2 SL, you can armour a larger ship, equivalent to one additional mast in size."
-                  }
-                ]
-              }
-            }
-          },
-          {
             "id": "dr-4",
             "label": "Armure 3",
             "dr": 4,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "navire",
-                "ops": [
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
                   {
-                    "op": "ap",
-                    "amount": 3
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "mats"
+                    },
+                    "op": "<=",
+                    "value": 1
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 2
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 2,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 3
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 4,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 4
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 6,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 5
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 8,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 6
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 10,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 7
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 12,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 8
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 14,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 9
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 16,
+                        "de": "option"
+                      }
+                    ]
                   }
                 ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "ap",
+                      "amount": 3
+                    }
+                  ]
+                }
               }
             },
             "remplace": true
@@ -96229,33 +97038,396 @@
             "label": "Protéger aussi le gréement et l’équipage des tirs",
             "dr": 6,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "navire",
-                "ops": [
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
                   {
-                    "op": "narrative",
-                    "text": "Against missile attacks, the rigging and crew are also protected."
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "mats"
+                    },
+                    "op": "<=",
+                    "value": 1
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 2
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 2,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 3
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 4,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 4
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 6,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 5
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 8,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 6
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 10,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 7
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 12,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 8
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 14,
+                        "de": "option"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "mats"
+                        },
+                        "op": "<=",
+                        "value": 9
+                      },
+                      {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 16,
+                        "de": "option"
+                      }
+                    ]
                   }
                 ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "aura",
+                      "rangeMeters": 0,
+                      "affects": "allies",
+                      "passive": [
+                        {
+                          "op": "ap",
+                          "amount": 2,
+                          "attackType": "distance"
+                        }
+                      ]
+                    }
+                  ]
+                }
               }
             }
           }
-        ]
+        ],
+        "echelle": true
       }
     ],
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "navire",
-        "ops": [
+      "kind": "si",
+      "condition": {
+        "kind": "any",
+        "of": [
           {
-            "op": "ap",
-            "amount": 2
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "mats"
+            },
+            "op": "<=",
+            "value": 1
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 2
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 2,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 3
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 4
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 6,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 5
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 8,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 6
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 10,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 7
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 12,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 8
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 14,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 9
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 16,
+                "de": "option"
+              }
+            ]
           }
         ]
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "ap",
+              "amount": 2
+            }
+          ]
+        }
       }
     },
     "descRef": {
@@ -96348,12 +97520,34 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "summon",
-                    "creature": {
-                      "id": "wyrm-des-mers"
-                    },
-                    "count": 1,
-                    "camp": "lanceur"
+                    "op": "atExpiry",
+                    "durationRounds": 1,
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "summon",
+                            "creature": {
+                              "id": "wyrm-des-mers"
+                            },
+                            "count": 1,
+                            "camp": "lanceur",
+                            "addTraits": [
+                              {
+                                "id": "creature-marine"
+                              }
+                            ],
+                            "conduite": "soi",
+                            "durationRounds": {
+                              "bonusOf": "force-mentale"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }
@@ -96371,13 +97565,32 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "summon",
-                    "creature": {
-                      "id": "wyrm-des-mers"
-                    },
-                    "count": 1,
-                    "camp": "neutre",
-                    "demeure": true
+                    "op": "atExpiry",
+                    "durationRounds": 1,
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "summon",
+                            "creature": {
+                              "id": "wyrm-des-mers"
+                            },
+                            "count": 1,
+                            "camp": "neutre",
+                            "demeure": true,
+                            "addTraits": [
+                              {
+                                "id": "creature-marine"
+                              }
+                            ],
+                            "conduite": "soi"
+                          }
+                        ]
+                      }
+                    }
                   },
                   {
                     "op": "jauge",
@@ -96408,16 +97621,34 @@
         "on": "caster",
         "ops": [
           {
-            "op": "summon",
-            "creature": {
-              "id": "wyrm-des-mers"
-            },
-            "count": 1,
-            "camp": "neutre"
-          },
-          {
-            "op": "narrative",
-            "text": "The monster takes 1 full Round to emerge from the churning waves (not counted towards the spell's duration). You cannot communicate with the monster or control its actions. The **Merwyrm** counts as a non-predatory fish and neutral for purposes of casting *Fishbonding* during the duration of this spell."
+            "op": "atExpiry",
+            "durationRounds": 1,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "wyrm-des-mers"
+                    },
+                    "count": 1,
+                    "camp": "neutre",
+                    "addTraits": [
+                      {
+                        "id": "creature-marine"
+                      }
+                    ],
+                    "conduite": "soi",
+                    "durationRounds": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
           }
         ]
       }
@@ -96502,89 +97733,260 @@
         ],
         "options": [
           {
-            "id": "dr-2",
-            "label": "Un navire à un mât de plus",
-            "dr": 2,
+            "id": "dr-8",
+            "label": "Voiler un monstre marin",
+            "dr": 8,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 1,
+                "affects": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "navire",
+                      "who": "target"
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "monstres-marins"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
             "effects": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
-                "on": "navire",
+                "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "For every +2 SL, you can cloak a larger ship, equivalent to one additional mast in size."
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "yenlui"
+                    },
+                    "delta": {
+                      "sign": -1,
+                      "dice": {
+                        "n": 0,
+                        "sides": 10,
+                        "plus": 1
+                      }
+                    }
                   }
                 ]
               }
             }
-          },
-          {
-            "id": "dr-8",
-            "label": "Voiler une arche noire ou un monstre marin",
-            "dr": 8,
-            "effects": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "navire",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Black arks and sea monsters can be cloaked."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "jauge",
-                        "jauge": {
-                          "id": "yenlui"
-                        },
-                        "delta": {
-                          "sign": -1,
-                          "dice": {
-                            "n": 0,
-                            "sides": 10,
-                            "plus": 1
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
           }
-        ]
+        ],
+        "echelle": true
       }
     ],
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "navire",
-        "ops": [
+      "kind": "si",
+      "condition": {
+        "kind": "any",
+        "of": [
           {
-            "op": "incomingAttackMod",
-            "mode": "distance",
-            "amount": -3,
-            "unite": "dr"
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "mats"
+            },
+            "op": "<=",
+            "value": 1
           },
           {
-            "op": "narrative",
-            "text": "Tests made to perceive the ship or target it with ranged attacks suffer from –3 SL. Cloaked ships still leave a wake behind them and create eddies in the fog, which might be noticed with a **Challenging (+0) Perception** Test."
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 2
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 2,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 3
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 4
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 6,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 5
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 8,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 6
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 10,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 7
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 12,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 8
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 14,
+                "de": "option"
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "mats"
+                },
+                "op": "<=",
+                "value": 9
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 16,
+                "de": "option"
+              }
+            ]
           }
         ]
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "incomingAttackMod",
+              "mode": "distance",
+              "amount": -3,
+              "unite": "dr"
+            },
+            {
+              "op": "incomingTestMod",
+              "skills": [
+                {
+                  "id": "perception"
+                }
+              ],
+              "amount": -3,
+              "unite": "dr"
+            }
+          ]
+        }
       }
     },
     "descRef": {
@@ -96814,24 +98216,6 @@
         ],
         "options": [
           {
-            "id": "sens-sous-l-eau",
-            "label": "Des sens intacts sous l’eau",
-            "dr": 4,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "The target's senses (sight, hearing, and smell) also work underwater as if they were in air."
-                  }
-                ]
-              }
-            }
-          },
-          {
             "id": "noyade-a-l-air",
             "label": "L’air noie la cible",
             "dr": 4,
@@ -96839,17 +98223,125 @@
               "kind": "sequence",
               "etapes": [
                 {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "terrain",
+                          "who": "target",
+                          "est": [
+                            "eau"
+                          ]
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "possession",
+                          "ref": {
+                            "id": "seau"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "suffocate",
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
                     "on": "target",
                     "ops": [
                       {
-                        "op": "suffocate"
+                        "op": "tantQue",
+                        "si": {
+                          "kind": "any",
+                          "of": [
+                            {
+                              "kind": "terrain",
+                              "who": "target",
+                              "est": [
+                                "eau"
+                              ]
+                            },
+                            {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "possession",
+                              "ref": {
+                                "id": "seau"
+                              }
+                            }
+                          ]
+                        },
+                        "passive": [
+                          {
+                            "op": "noBreath"
+                          }
+                        ]
                       },
                       {
-                        "op": "narrative",
-                        "text": "In air, the target is subject to **Drowning and Suffocation** (**WFRP**, page 181). The target feels drawn to water and requires only a bucketful for breathing."
+                        "op": "effetsDeclenches",
+                        "effects": [
+                          {
+                            "trigger": "onRoundStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "not",
+                                "of": {
+                                  "kind": "any",
+                                  "of": [
+                                    {
+                                      "kind": "terrain",
+                                      "who": "target",
+                                      "est": [
+                                        "eau"
+                                      ]
+                                    },
+                                    {
+                                      "kind": "has",
+                                      "who": "target",
+                                      "what": "possession",
+                                      "ref": {
+                                        "id": "seau"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "suffocate",
+                                      "durationRounds": 1
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   }
@@ -96916,7 +98408,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 107,
       "note": "HEPG 46 l.211"
-    }
+    },
+    "maison": "Valeur maison : la cible qui porte un seau l’a plein d’eau et y respire."
   },
   {
     "id": "brumes-tournoyantes",
@@ -97300,8 +98793,8 @@
             ]
           },
           {
-            "op": "narrative",
-            "text": "Enlightened animals can understand and communicate more complex concepts, but they might not retain everything they have been told after the spell expires."
+            "op": "reveler",
+            "quoi": "parole"
           }
         ]
       }
@@ -97360,47 +98853,12 @@
               {
                 "op": "reveler",
                 "quoi": "objetsMagiques"
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
+              },
               {
-                "op": "narrative",
-                "text": "Its abilities, curses, and bound entities (e.g. elementals, Daemons, spirits) become known."
+                "op": "reveler",
+                "quoi": "objet"
               }
             ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "characteristic": "intelligence",
-            "difficulty": "intermediaire",
-            "jeteur": "auteur",
-            "label": "Perspicacité arcanique"
-          },
-          "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "You learn how the item was created. Bonus SL reveals information about the item's creator."
-                }
-              ]
-            }
-          },
-          "echec": {
-            "kind": "sequence",
-            "etapes": []
           }
         }
       ]
@@ -97423,6 +98881,10 @@
       "book": "guide-des-hauts-elfes",
       "page": 110,
       "note": "HEPG 47 l.111"
+    },
+    "cibleObjet": {
+      "dans": "possessions",
+      "sol": true
     }
   },
   {
@@ -97451,17 +98913,8 @@
       "unit": "minutes"
     },
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "caster",
-        "ops": [
-          {
-            "op": "narrative",
-            "text": "This spell increases the normal 4-yard range of *Animal Telepathy* and Companion Traits (see **Archives of the Empire Vol. III**, pages 81–82) to Willpower miles. Familiars cannot assist spellcasting through a long-range bond."
-          }
-        ]
-      }
+      "kind": "sequence",
+      "etapes": []
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -97621,10 +99074,6 @@
                     "qualites": [
                       "rapide"
                     ]
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Only one attempt is allowed per sword."
                   }
                 ]
               }
@@ -97765,10 +99214,6 @@
                       ],
                       "ouContexte": "incantation"
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "There must be a reasonable in-game explanation for having been exposed to the knowledge in question."
                   }
                 ]
               }
@@ -97779,18 +99224,52 @@
             "label": "Effacer un souvenir",
             "dr": 3,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "The spell can be used to erase one specific memory from the target. You cannot erase the memory of skills or spells."
+              "kind": "choix",
+              "invite": "Quel souvenir effacer ?",
+              "options": [
+                {
+                  "id": "oublier",
+                  "label": "Celui de",
+                  "parmi": {
+                    "de": "personnesConnues"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "detourneDeLAuteur",
+                          "connu": "$arg",
+                          "effet": "souvenir-efface",
+                          "sansEcheance": true
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
-            }
+                },
+                {
+                  "id": "lanceur",
+                  "label": "Celui du lanceur",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "detourneDeLAuteur",
+                          "effet": "souvenir-efface",
+                          "sansEcheance": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "remplace": true
           }
         ]
       }
@@ -97818,10 +99297,6 @@
                 }
               ]
             }
-          },
-          {
-            "op": "narrative",
-            "text": "There must be a reasonable in-game explanation for having been exposed to the knowledge in question."
           }
         ]
       }
@@ -97864,8 +99339,8 @@
       "text": "(Force Mentale) milles"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "special",
+      "text": "1"
     },
     "duration": {
       "kind": "instant"
@@ -97908,56 +99383,92 @@
         },
         "options": [
           {
-            "id": "dr-3",
-            "label": "Joindre une image",
-            "dr": 3,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "You can transmit a mental image along with your message."
-                  }
-                ]
-              }
-            }
-          },
-          {
             "id": "dr-4",
             "label": "Un inconnu dont on sait le nom",
             "dr": 4,
+            "remplace": true,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "You can communicate with a stranger provided you know their full name."
+              "kind": "choix",
+              "invite": "À qui parler ?",
+              "options": [
+                {
+                  "id": "joindre",
+                  "label": "Parler à l’esprit de",
+                  "parmi": {
+                    "de": "personnesConnues",
+                    "rangeKm": {
+                      "times": {
+                        "of": {
+                          "charOf": "force-mentale"
+                        },
+                        "factor": 1.6
+                      }
+                    },
+                    "recherches": true
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "parole",
+                          "connu": "$arg"
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "id": "personne",
+                  "label": "Personne"
+                }
+              ]
             }
           }
         ]
       }
     ],
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "target",
-        "ops": [
-          {
-            "op": "narrative",
-            "text": "You mentally transmit a long-distance verbal message. The recipient must be someone with whom you've previously met or corresponded. Messages can be up to a minute in length and are heard in your speaking voice."
+      "kind": "choix",
+      "invite": "À qui parler ?",
+      "options": [
+        {
+          "id": "joindre",
+          "label": "Parler à l’esprit de",
+          "parmi": {
+            "de": "personnesConnues",
+            "rangeKm": {
+              "times": {
+                "of": {
+                  "charOf": "force-mentale"
+                },
+                "factor": 1.6
+              }
+            }
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "parole",
+                  "connu": "$arg"
+                }
+              ]
+            }
           }
-        ]
-      }
+        },
+        {
+          "id": "personne",
+          "label": "Personne"
+        }
+      ]
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -97977,7 +99488,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 111,
       "note": "HEPG 47 l.183"
-    }
+    },
+    "maison": "Valeur maison : l’inconnu dont on sait le nom est le recherché d’un mandat pris ; il reçoit le message où qu’il soit."
   },
   {
     "id": "protections-sacrees",
@@ -98252,10 +99764,6 @@
           "ops": [
             {
               "op": "banish"
-            },
-            {
-              "op": "narrative",
-              "text": "You bind a Ghost into a waystone or leyline. The entity and vessel must both be within range when the spell is cast."
             }
           ]
         }
@@ -98279,6 +99787,20 @@
       "book": "guide-des-hauts-elfes",
       "page": 111,
       "note": "HEPG 47 l.218"
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "ligne-de-force-naturelle",
+        "ligne-de-force-artificielle",
+        "pierre-gardienne-attraction",
+        "pierre-gardienne-refraction",
+        "pierre-gardienne-attenuation",
+        "pierre-gardienne-isolation",
+        "pierre-gardienne-amplification",
+        "cercle-d-oghams",
+        "ligne-de-dhar"
+      ]
     }
   },
   {
@@ -98353,8 +99875,59 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Allows advanced communication with elder species that predated the Old Ones, such as Dragons, Great Eagles, Fimir, and most animals."
+                    "op": "gesteOffert",
+                    "cout": "gratuit",
+                    "viseUnEtre": true,
+                    "parmi": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "bestial"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "dragons"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "fimir"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "griffons-hippogriffes-et-demigriffons"
+                          }
+                        }
+                      ]
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "reveler",
+                            "quoi": "parole"
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }
@@ -98371,8 +99944,76 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Allows basic communication with any spirit, elemental, or Daemon."
+                    "op": "effetDurable",
+                    "effet": "parmi-les-esprits"
+                  },
+                  {
+                    "op": "gesteOffert",
+                    "cout": "gratuit",
+                    "viseUnEtre": true,
+                    "parmi": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "ethere"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "demoniaque"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "demon"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "morts-vivants-etheres"
+                          }
+                        }
+                      ]
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "intelligence",
+                        "difficulty": "intermediaire",
+                        "jeteur": "auteur",
+                        "label": "Se faire comprendre"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "reveler",
+                              "quoi": "parole"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
                   }
                 ]
               }
@@ -98388,8 +100029,83 @@
         "on": "caster",
         "ops": [
           {
-            "op": "narrative",
-            "text": "You can communicate on a basic level with any mortal creature or animal. Conveying or understanding advanced concepts might require an **Intelligence** Test by one or both parties. The exchange sounds like gibberish to bystanders unless they know Anoqeyån, in which case an **Average (+20) Language** (**Magick)** Test allows them to comprehend the gist of it."
+            "op": "effetDurable",
+            "effet": "parle-aux-betes"
+          },
+          {
+            "op": "effetDurable",
+            "effet": "toutes-les-langues"
+          },
+          {
+            "op": "gesteOffert",
+            "cout": "gratuit",
+            "viseUnEtre": true,
+            "parmi": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "ethere"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "demoniaque"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "demon"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "morts-vivants-etheres"
+                    }
+                  }
+                ]
+              }
+            },
+            "flow": {
+              "kind": "test",
+              "test": {
+                "characteristic": "intelligence",
+                "difficulty": "intermediaire",
+                "jeteur": "auteur",
+                "label": "Se faire comprendre"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "parole"
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
           }
         ]
       }
@@ -98412,7 +100128,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 111,
       "note": "HEPG 47 l.230"
-    }
+    },
+    "maison": "Valeur maison : une question vaut un sujet élevé, à un Test d’Intelligence Intermédiaire (+0), gratuit, une fois par heure et par interlocuteur ; les espèces aînées y répondent sans Test (HEPG 47 l.242-244)."
   },
   {
     "id": "coruscation-de-finreir",
@@ -101702,8 +103419,12 @@
         "on": "caster",
         "ops": [
           {
-            "op": "narrative",
-            "text": "Living plants will eventually grow to their maximum sizes and productivities at their natural speeds, even if the growing conditions are poor. Dead plants return to life within a day, at their previous living states."
+            "op": "poserLEtatDuLieu",
+            "etatDuLieu": "garantie",
+            "duree": {
+              "n": 1,
+              "unite": "annees"
+            }
           }
         ]
       }
@@ -101726,7 +103447,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 80,
       "note": "HEPG 36 l.31"
-    }
+    },
+    "maison": "Valeur maison : les plantes ranimées et prospères valent au lieu une récolte garantie pendant un an, quoi qu’ait subi la terre."
   },
   {
     "id": "enchanter-une-plante",
@@ -101751,17 +103473,96 @@
       "kind": "instant"
     },
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "caster",
-        "ops": [
-          {
-            "op": "narrative",
-            "text": "You imbue a non-magical plant with a permanent magical property. Each plant can have only one enchantment, and enchantments can be Dispelled."
+      "kind": "choix",
+      "invite": "Quel enchantement donner ?",
+      "options": [
+        {
+          "id": "nourriciere",
+          "label": "Nourricière",
+          "parmi": {
+            "de": "objetsDeLaCible",
+            "nature": "aliment",
+            "enc": 99
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "transformerLObjet",
+                  "en": {
+                    "memeObjet": true
+                  },
+                  "quantite": 2,
+                  "objet": "$arg"
+                },
+                {
+                  "op": "augmentWeapon",
+                  "objet": "$arg",
+                  "addQualities": [
+                    "magique"
+                  ]
+                }
+              ]
+            }
           }
-        ]
-      }
+        },
+        {
+          "id": "rustique",
+          "label": "Rustique",
+          "parmi": {
+            "de": "objetsDeLaCible",
+            "nature": "aliment",
+            "enc": 99
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "conserve"
+                  },
+                  "objet": "$arg"
+                },
+                {
+                  "op": "augmentWeapon",
+                  "objet": "$arg",
+                  "addQualities": [
+                    "magique"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "receptacle",
+          "label": "Réceptacle",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "A Lesser Daemon, Minor Elemental, or soul can be bound into the plant as if it was a Power Stone."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "aucune",
+          "label": "Aucune plante"
+        }
+      ]
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -101781,7 +103582,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 81,
       "note": "HEPG 37 l.13"
-    }
+    },
+    "maison": "Valeur maison : la plante est un vivre du lanceur ; Nourricière, elle nourrit deux fois plus au même poids ; Rustique, elle ne se gâte pas ; magique, elle ne s’enchante plus."
   },
   {
     "id": "horreur-noire-d-arnzipal",

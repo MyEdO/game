@@ -101,6 +101,8 @@ export type FaitRevele =
   | { quoi: 'morts'; morts: readonly MortRevelee[]; metres: number }
   /** Le temps prévu : l'Étape de rang `etape` (1 la première à venir) et son temps (`weather.json`). */
   | { quoi: 'meteo'; etape: number; temps: string }
+  /** La tempête du lieu : son temps à terre (`weather.json`) ou son vent en mer (`sea-weather.json`), la minute où elle change et comment, si un Sort la tient. HEPG 46 l.111 */
+  | { quoi: 'tempete'; temps?: string; vent?: string; jusquA: number; evolution?: 'forcit' | 'faiblit'; magique?: true }
   | { quoi: 'ambitions'; nom: PlayerText; ambitions: readonly { sorte: string; titre: PlayerText }[] }
   | { quoi: 'sante'; nom: PlayerText; blessures: number; max: number; etats: readonly string[]; critiques: number; maladies: readonly string[] }
   | { quoi: 'attributPhysique'; nom: PlayerText; attribut: CharKey }
@@ -115,7 +117,7 @@ export type FaitRevele =
   | { quoi: 'apparenceFardee'; nom: PlayerText }
   | { quoi: 'sorcier'; nom: PlayerText; oui: boolean }
   | { quoi: 'specialisation'; nom: PlayerText; domaine?: string }
-  | { quoi: 'metal'; nom: PlayerText; objets: readonly PlayerText[]; pistoles: number }
+  | { quoi: 'metal'; nom: PlayerText; /** Chaque objet, et la Qualité de son alliage (`capabilities.alliage`), d'acier sans elle. ISS 10 l.55 */ objets: readonly { nom: PlayerText; alliage?: string }[]; pistoles: number }
   | { quoi: 'auteur'; nom: PlayerText; auteur?: PlayerText }
   | { quoi: 'danger'; objet: PlayerText; dangers: readonly ('poison' | 'gate' | 'piege')[] }
   | { quoi: 'objets'; objets: readonly ObjetRevele[]; metres: number }
@@ -123,7 +125,7 @@ export type FaitRevele =
   | { quoi: 'passages'; nombre: number; metres: number }
   /** La réponse de `nom`, `muette` quand il n'a rien à apprendre. */
   | { quoi: 'parole'; nom: PlayerText; muette?: true }
-  | { quoi: 'objetSansSecret' | 'aucunIndice' | 'aucuneMeteo' };
+  | { quoi: 'objetSansSecret' | 'aucunIndice' | 'aucuneMeteo' | 'aucuneTempete' };
 
 /** Un maléfice : son Sort, ce qu'il lui reste à courir, et les événements qui le lèvent. RM 48 l.51 */
 export interface MaleficeRevele { sort: string; reste?: { rounds: number } | { jusquA: number }; levee: readonly EffectTrigger[] }

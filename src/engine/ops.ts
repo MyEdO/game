@@ -372,7 +372,7 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
-import { contreLIncantation, flowPorteUneOp, reecrireFlow, reecrireLesOps, type ActorView, type TriggeredEffect } from './flowCore';
+import { attendUnArgument, contreLIncantation, flowPorteUneOp, reecrireFlow, reecrireLesOps, type ActorView, type TriggeredEffect } from './flowCore';
 import { dosageDe, effectiveSize, possessionASaTaille, type SizeCategory } from './size';
 import type { Flow, FlowTestNode } from './flowCore';
 import {
@@ -2281,10 +2281,11 @@ function talentDuContrecoup(c: Combatant, ctx: Pick<OpsCtx, 'sortDuContrecoup'>,
 }
 
 /** La raison pour laquelle les ops de RÉUSSITE `ops` d'un geste délibéré (Activité, consommable) n'auraient
- *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon. */
+ *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon, ou quand l'une attend encore son argument
+ *  (`attendUnArgument`). */
 export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   if (!ops.length) return null;
-  const raisons = ops.map((o) => opSansObjet(c, o, ctx));
+  const raisons = ops.map((o) => (attendUnArgument(o) ? null : opSansObjet(c, o, ctx)));
   return raisons.every((r) => r != null) ? raisons[0] : null;
 }
 
@@ -4324,9 +4325,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(...(ctx.onZoneDeplacee?.(target, ctx) ?? []));
         break;
       case 'meteoImposee': {
-        const minutes = minutesDHorloge({ durationHours: o.heures, durationDays: o.jours }, sujets, ctx) ?? 0;
-        const { heures: _heures, jours: _jours, ...posee } = o;
-        if (ctx.onMeteo?.(target, o, minutes, ctx)) appliquer({ ...posee, heures: minutes / 60 }, { scale: 'clock', until: (ctx.now ?? 0) + minutes });
+        const minutes = minutesDHorloge({ durationMinutes: o.minutes, durationHours: o.heures, durationDays: o.jours }, sujets, ctx) ?? 0;
+        const { minutes: _minutes, heures: _heures, jours: _jours, ...posee } = o;
+        if (ctx.onMeteo?.(target, o, minutes, ctx)) appliquer({ ...posee, ...(minutes % 60 ? { minutes } : { heures: minutes / 60 }) }, { scale: 'clock', until: (ctx.now ?? 0) + minutes });
         break;
       }
       case 'aLAutreEnSelle':

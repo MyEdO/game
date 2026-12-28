@@ -480,7 +480,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): st
   if ('ecart' in s) return t('codex.sujet.ecart', { ecart: libelleDeLEcart(s.ecart), qui: who, autre: whoLabel(s.who === 'caster' ? 'target' : 'caster') });
   const FIELD: Record<typeof s.field, string> = {
     woundsCurrent: 'les PB', woundsMax: 'les PB maximum', altitude: 'la hauteur au-dessus du sol', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
-    armureDuCorps: "l'Armure portée au corps", armureDeMetal: "l'Armure de métal portée", enCourse: 'la course en cours', meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', piecesEnEtat: 'les pièces en état de tirer', allonge: 'le rang d’Allonge de l’arme de mêlée', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin', mouvement: 'le Mouvement', altitudeEnPieds: "l'altitude", excesDeProfondeur: 'la profondeur au-delà de la profondeur sûre',
+    armureDuCorps: "l'Armure portée au corps", armureDeMetal: "l'Armure de métal portée", enCourse: 'la course en cours', meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', piecesEnEtat: 'les pièces en état de tirer', allonge: 'le rang d’Allonge de l’arme de mêlée', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin', mouvement: 'le Mouvement', altitudeEnPieds: "l'altitude", excesDeProfondeur: 'la profondeur au-delà de la profondeur sûre', mats: 'le nombre de mâts',
     chance: 'les Points de Chance', focalisation: 'le DR de Focalisation en cours', minutesDepuisCorruption: 'les minutes depuis le dernier gain de Corruption',
     heuresDepuisLaMort: 'les heures depuis la mort', corruption: 'les Points de Corruption', peche: 'les Points de Péché', echelonDeStatut: "l'Échelon de Statut (0 Bronze, 1 Argent, 2 Or)",
   };
@@ -630,6 +630,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
     case 'calculDHumeur': return t(neg ? 'codex.c.calculDHumeur.non' : 'codex.c.calculDHumeur');
     case 'milieu': return t(neg ? 'codex.c.milieu.non' : 'codex.c.milieu', { est: c.est.map((id) => refLabel('milieux', { id }, undefined, cat)).join(t('codex.ou')) });
+    case 'phenomene': return t(neg ? 'codex.c.phenomene.non' : 'codex.c.phenomene', { est: c.est.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'enEspaceClos': return t(neg ? 'codex.c.enEspaceClos.non' : 'codex.c.enEspaceClos');
     case 'engaged':
       if (c.auDebutDuTour) return t(neg ? 'codex.c.engaged.auDebutDuTour.non' : 'codex.c.engaged.auDebutDuTour', { qui: auteur ?? t('codex.c.engaged.auDebutDuTour.sujet') });
@@ -988,7 +989,7 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
     case 'objets': return complete(t('codex.op.reveler.objets', { n, objets: o.cibleObjet ? mentionDeLObjetVise(o.cibleObjet, cat) : '' }),
       (fait) => o.durationRounds !== undefined && t('codex.op.reveler.objets.duree', { fait, rounds: humanizeFormula(o.durationRounds, cat) }));
     case 'lieux': return t('codex.op.reveler.lieux', { n, nature: libelleDeValeur(natureDesLieuxSchema, o.nature ?? 'naturels') });
-    case 'parole': return t('codex.op.reveler.parole');
+    case 'parole': case 'tempetes': return t(`codex.op.reveler.${o.quoi}`);
     case 'passages': return t('codex.op.reveler.passages', { n });
     case 'mort': return o.radiusMeters === undefined ? t('codex.op.reveler.mort', { champs }) : t('codex.op.reveler.morts', { champs, n, mois: humanizeFormula(o.nombre ?? 1, cat) });
     case 'maladies': case 'objetsMagiques': return t(`codex.op.reveler.${o.quoi}`);
@@ -1449,6 +1450,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
           degats: impact.degats === 'distance' ? '' : humanizeFormula(impact.degats, cat),
         }) + (impact.attaque ? t('codex.op.poussee.attaque') : '')
         : o.renverse ? t('codex.op.poussee.renverse') : '';
+      if (o.versTerrain) return t('codex.op.poussee.terrain', { terrain: refLabel('terrains', o.versTerrain, undefined, cat).toLowerCase(), n: humanizeFormula(o.meters, cat) });
       if (o.direction === 'lanceur') return t('codex.op.poussee.lanceur', { distance: deFormule(o.meters, cat), parDR: metresParDR(o.perSL, cat), collision });
       return t('codex.op.poussee', {
         distance: deFormule(o.meters, cat), parDR: metresParDR(o.perSL, cat), collision,
@@ -1941,14 +1943,14 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       ].join(', '),
       duree: o.jusqua === 'carenage' ? t('eff.jusquAuCarenage') : o.jusqua === 'evenementDeBord' ? t('eff.jusquAuProchainEvenement') : t('codex.op.pendantJours', { n: humanizeFormula(o.jusqua.jours, cat), s: plural(o.jusqua.jours, '', 's') }),
     });
-    case 'meteoImposee': return t(o.heures === undefined ? 'codex.op.meteoImposee' : 'codex.op.meteoImposee.ciel', {
+    case 'meteoImposee': return t(o.jours !== undefined ? 'codex.op.meteoImposee' : o.heures === undefined ? 'codex.op.meteoImposee.ciel.minutes' : 'codex.op.meteoImposee.ciel', {
       meteo: [
         ...(o.temps ? [refLabel('weatherConditions', o.temps, undefined, cat)] : []),
         ...(o.meteo ? [seaWeatherLabel(axesImposes(o.meteo), cat)] : []),
         ...(o.auChoix ? [t('codex.op.meteoImposee.auChoix', { axes: o.auChoix.map((axe) => libelleDeValeur(axeDuCielSchema, axe)).join(', ') })] : []),
         ...(o.ventInverse ? [t('codex.op.meteoImposee.ventInverse')] : []),
       ].join(', '),
-      n: humanizeFormula(o.jours ?? o.heures ?? 0, cat), s: plural(o.jours ?? o.heures ?? 0, '', 's'),
+      n: humanizeFormula(o.jours ?? o.heures ?? o.minutes ?? 0, cat), s: plural(o.jours ?? o.heures ?? o.minutes ?? 0, '', 's'),
     });
     case 'cargaison': return o.perteAuDechargement !== undefined
       ? t('codex.op.cargaison.perte', { enc: humanizeFormula(o.perteAuDechargement, cat) })

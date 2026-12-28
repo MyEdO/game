@@ -1609,11 +1609,12 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
 }
 
 /** Ce que la portée d'un `testMod` de `c` lit de son jet `jet` ; `null` : un jet qui n'est pas un Test. */
-function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue): EtatTestCtx | null {
+function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, monde?: () => ConditionCtx['monde']): EtatTestCtx | null {
   const { teste, contexte, psych, domaine, menace, attaque, autrePartie } = jet;
   return 'puissance' in teste ? null : {
     skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
     ...(attaque ? { attaque: attaque.mode, autrePartie: attaque.contre } : {}),
+    get monde() { return monde?.(); },
   };
 }
 
@@ -1634,10 +1635,10 @@ const donneLIssue = (c: Combatant, op: GameOp, ctx: EtatTestCtx, empoigne: boole
 const issueDe = ({ plancher, reussite, echec }: Extract<GameOp, { op: 'issueDuTest' }>): IssueImposee => ({ plancher, reussite, echec });
 
 /** Les issues que les passifs de `c` donnent à son jet `jet` (`issueDuTest`), hors celles qu'il choisit de jouer
- *  (`modificateurAuChoix`), chacune une source que son dé lit ; `empoigne` : celles de son attaque d'Empoignade.
- *  LDB 43 l.162, l.204 ; VDM 09 l.362 */
-export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, empoigne = false): LigneDeSource[] {
-  const ctx = contexteDuJetDe(c, jet, cat);
+ *  (`modificateurAuChoix`), chacune une source que son dé lit ; `empoigne` : celles de son attaque d'Empoignade ; `monde` : celui où il
+ *  se jette, que lit leur Condition. LDB 43 l.162, l.204 ; VDM 09 l.362 */
+export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, empoigne = false, monde?: () => ConditionCtx['monde']): LigneDeSource[] {
+  const ctx = contexteDuJetDe(c, jet, cat, monde);
   if (!ctx) return [];
   return passifsAvecLesTraits(c, cat).flatMap(({ op, src }) => {
     if (!donneLIssue(c, op, ctx, empoigne, cat) || op.usage) return [];

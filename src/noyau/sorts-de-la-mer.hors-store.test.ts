@@ -15,7 +15,7 @@ import { applyCast } from './combat/enchainement';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
-import { refusDuLancer } from './combat/incantation';
+import { refusDeLaCibleNommee, refusDuLancer } from './combat/incantation';
 import { emptyScene } from './monde/scene';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { CastResult } from '../engine/magic';
@@ -35,6 +35,13 @@ import type { Combatant } from '../engine/types';
 import { auCombat } from './optionsDeSurincantation.testkit';
 import { E, lancer as incanterEn, passerLeRound, perdues, zones, type Combat } from './sortJoue.testkit';
 import type { MapRoute } from './worldMap';
+import * as joue from './sortsJoues.testkit';
+import { tempeteDuLieu } from './meteoDuLieu';
+import { mountablesNear } from './mount';
+import { effectiveArmourAt } from '../engine/characteristics';
+import { suffocationAuRound } from '../engine/suffocation';
+import { dispellableSpellsOn } from '../engine/dispel';
+import { detourneDe } from '../engine/engagement';
 
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
 const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
@@ -294,5 +301,104 @@ describe('les Détroits et les Tourbillons en voyage', () => {
     expect(crise()).toMatchObject({ kind: 'tourbillon', whirlpoolId: 'rotation-lente', need: 10 });
     lancer(b, 'apaiser-les-eaux');
     expect(crise()).toBeUndefined();
+  });
+});
+
+describe('la mer de Mathlann', () => {
+  const nef = (vehicule: string) => combattantDeTest({ id: 'nef', label: 'nef', kind: 'heros', bodyShape: 'vehicule', creatureId: vehicule, pos: { x: 9, y: 5 }, conditions: [], weapons: [] } as Partial<Combatant>);
+  /** Une rive d'eau dans les `n` premières colonnes. */
+  const rive = (n: number) => { const vide = emptyScene('scene-test', 30, 11); return { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 30 < n ? 'eau' : t)) }] }; };
+
+  it.each([['barge-fluviale', 0, true], ['caraque', 0, false], ['caraque', 2, true], ['barque-tempete', 2, false], ['barque-tempete', 4, true]] as const)('Manteau, Brume et Armure sur « %s » à %i DR d’option : le navire couvert %s (HEPG 11 l.58 ; HEPG 46 l.149, l.191)', (vehicule, option, couvert) => {
+    const pose = (sort: string) => {
+      const b = joue.ouvrir('4e', [joue.mage(), nef(vehicule), joue.loin()]);
+      joue.lancer(b, sort, { sur: ['nef'], option });
+      return (joue.lu(b, 'nef').activeEffects ?? []).length > 0;
+    };
+    expect(['manteau-de-mathlann', 'brume-de-mathlann', 'armure-de-mathlann'].map(pose)).toEqual([couvert, couvert, couvert]);
+  });
+
+  it('Vague scélérate : dix Dégâts sous elle et cinq sur son chemin ; le Test raté emporte au plus loin dans l’eau (HCVM p.503)', () => {
+    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('chemin', 'ennemi', 12), joue.pion('dessous', 'ennemi', 22), joue.pion('ecart', 'ennemi', 12, { pos: { x: 12, y: 0 } }), joue.loin()], true, rive(4));
+    const avant = joue.lu(b, 'dessous').wounds.current;
+    lesDesA(5, 99, () => joue.lancer(b, 'vague-scelerate', { sur: ['dessous'], centre: { x: 22, y: 5 }, rayon: 4, dr: 6, de: 99 }));
+    const perdues = (id: string) => avant - joue.lu(b, id).wounds.current;
+    expect([perdues('dessous') - perdues('chemin'), perdues('ecart')]).toEqual([5, 0]);
+    expect(['dessous', 'chemin'].map((id) => joue.lu(b, id).pos!.x < 4)).toEqual([true, true]);
+    expect(joue.lu(b, 'ecart').pos).toEqual({ x: 12, y: 0 });
+  });
+
+  it.each([[true, false], [false, true]])('Poumons d’eau, un seau en main : %s, la cible étouffe à l’air : %s (Lustria 35 l.113)', (seau, etouffe) => {
+    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('noye', 'ennemi', 7, seau ? { items: [{ uid: 's', trappingId: 'seau', label: 'Seau', qty: 1, qualities: [] }] as never } : {}), joue.loin()]);
+    joue.lancer(b, 'poumons-d-eau', { sur: ['noye'] });
+    expect(suffocationAuRound(joue.lu(b, 'noye'), cat(b))).toBe(etouffe);
+  });
+
+  it('Poumons marins à +4 DR : l’air noie la cible, sinon l’eau lui est respirable (HEPG 46 l.229)', () => {
+    const suffoque = (options: string[]) => {
+      const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.pion('a', 'ennemi', 7), joue.loin()]);
+      joue.lancer(b, 'poumons-marins', { sur: ['a'], options });
+      return suffocationAuRound(joue.lu(b, 'a'), cat(b));
+    };
+    expect([suffoque([]), suffoque(['dr-4']), suffoque(['noyade-a-l-air'])]).toEqual([false, false, true]);
+  });
+
+  it.each([['monstre', { groups: ['monstres-marins'] }, true], ['homme', {}, false]] as const)('Brume de Mathlann : « %s » se vise, l’option prise : %s (HEPG 46 l.191)', (id, plus, admis) => {
+    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.pion(id, 'ennemi', 7, plus as never), joue.loin()]);
+    const spell = effectiveSpellOf({ spellId: 'brume-de-mathlann' } as never, joue.lu(b, 'mage'), cat(b))!;
+    expect(refusDeLaCibleNommee(b.getState(), joue.lu(b, 'mage'), spell, joue.lu(b, id)) === null).toBe(admis);
+  });
+
+  it('Armure de Mathlann à +6 DR : l’équipage est protégé des tirs seuls (HEPG 46 l.155)', () => {
+    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), nef('barge-fluviale'), joue.pion('marin', 'heros', 9), joue.pion('nageur', 'heros', 15), joue.loin()]);
+    const pa = (id: string, type: 'melee' | 'distance') => effectiveArmourAt(joue.lu(b, id), 'corps', cat(b), { type });
+    joue.lancer(b, 'armure-de-mathlann', { sur: ['nef'], options: ['dr-6'] });
+    b.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants] } }));
+    expect([pa('marin', 'distance'), pa('marin', 'melee'), pa('nageur', 'distance')]).toEqual([2, 0, 0]);
+  });
+
+  it('Fureur de l’océan : la tempête monte par tiers, puis retombe, sans Sort qui la tienne ; Sens des tempêtes la dit (HEPG 46 l.111, l.121)', () => {
+    const b = joue.ouvrir('4e', [joue.mage()], false);
+    joue.lancer(b, 'fureur-de-l-ocean');
+    const a = (minutes: number) => tempeteDuLieu({ ...b.getState(), gameTime: 720 + minutes });
+    expect([0, 5, 9, 13].map((m) => a(m)?.temps)).toEqual(['pluie-diluvienne', 'pluie-torrentielle', 'tempete-tropicale', undefined]);
+    expect([a(0)?.evolution, a(9)?.evolution, a(0)?.magique, a(0)?.jusquA]).toEqual(['forcit', 'faiblit', undefined, 724]);
+    joue.lancer(b, 'sens-des-tempetes');
+    expect(b.getState().journal.flatMap((e) => (e.sorte === 'revelation' ? [e.revele.quoi] : []))).toEqual(['tempete']);
+  });
+
+  it.each([['linceul-de-brume', []], ['alarme-magique', ['alarme-magique']]])('%s : les Sorts que l’on peut dissiper sont %j (Lustria 35 l.135)', (sort, dissipables) => {
+    const b = joue.ouvrir('4e', [joue.mage(), joue.loin()]);
+    joue.lancer(b, sort, { sur: [], centre: { x: 20, y: 5 } });
+    expect(b.getState().battle!.zones).toHaveLength(1);
+    expect(dispellableSpellsOn(b.getState().battle!.combatants, b.getState().battle!.zones!, () => 1, cat(b)).map((x) => x.spellId)).toEqual(dissipables);
+  });
+
+  it('Sens des tempêtes, au beau temps : aucune (HEPG 46 l.111)', () => {
+    const b = joue.ouvrir('4e', [joue.mage()], false);
+    joue.lancer(b, 'sens-des-tempetes');
+    expect(b.getState().journal.flatMap((e) => (e.sorte === 'revelation' ? [e.revele.quoi] : []))).toEqual(['aucuneTempete']);
+  });
+
+  it.each([[undefined, 'pnj', false], ['dr-5', 'heros', false], ['dr-8', 'pnj', true]] as const)('Appel des mers, option %s : le wyrm vient au Round suivant, du camp « %s », et demeure : %s (HEPG 46 l.167, l.173)', (option, camp, demeure) => {
+    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.loin()]);
+    const wyrm = () => b.getState().battle!.combatants.find((c) => c.creatureId === 'wyrm-des-mers');
+    joue.lancer(b, 'appel-des-mers', { options: option ? [option] : [] });
+    expect(wyrm()).toBeUndefined();
+    joue.finDuRound(b);
+    if (!wyrm()) joue.finDuRound(b);
+    expect([wyrm()?.kind, wyrm()?.traits?.some((t) => t.id === 'creature-marine')]).toEqual([camp, true]);
+    for (let i = 0; i < 6; i++) joue.finDuRound(b);
+    expect(!!wyrm()).toBe(demeure);
+  });
+
+  it('Lien avec les poissons : la bête amie se laisse monter, l’hostile se détourne (HEPG 46 l.99)', () => {
+    const MARINE = { traits: [{ id: 'creature-marine' }], size: 'grande' } as unknown as Partial<Combatant>;
+    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('amie', 'heros', 6, MARINE), joue.pion('hostile', 'ennemi', 9, MARINE), joue.loin()]);
+    const montables = () => { const s = b.getState(); return mountablesNear(s, s.battle!, s.scene, joue.lu(b, 'mage')).map((m) => m.id); };
+    expect(montables()).toEqual([]);
+    joue.lancer(b, 'lien-avec-les-poissons', { sur: ['amie'] });
+    joue.lancer(b, 'lien-avec-les-poissons', { sur: ['hostile'] });
+    expect([montables(), detourneDe(joue.lu(b, 'hostile'), joue.lu(b, 'mage'), b.getState().battle!.combatants)]).toEqual([['amie'], true]);
   });
 });

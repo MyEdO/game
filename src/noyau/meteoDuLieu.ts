@@ -23,6 +23,8 @@ import { nomDeSource } from '../engine/faits';
 import type { AxeDuCiel } from '../data/schemas/grammaire/valeurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import type { FaitRevele } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import { isIndoor } from './monde/scene';
 import { corpsDe, distanceAuSol } from './monde/footprint';
@@ -53,6 +55,8 @@ export interface MeteoDuLieu {
  *  qu'elle recouvre. TOS 28 l.164 */
 export interface MeteoDuCiel extends Pick<MeteoImposeeDuNavire, 'label' | 'jusqua' | 'meteo'> {
   compagnie: IdDeCompagnie;
+  /** Un Sort qui se dissipe la tient (`SpellData.indissipable`). HEPG 46 l.111, l.121 */
+  magique?: true;
   temps?: Weather;
   avant?: SeaWeather;
 }
@@ -171,7 +175,7 @@ export function crochetDuCiel(get: Get, set: Set): Required<Pick<OpsCtx, 'onMete
     const { weather } = sea ?? {};
     set({
       meteosDuCiel: [...meteosActives(meteosDuCiel, gameTime), {
-        compagnie, label: nomDeSource(ctx), jusqua: gameTime + minutes, ...(o.temps ? { temps: o.temps.id } : {}), ...(o.meteo ? { meteo: o.meteo } : {}),
+        compagnie, label: nomDeSource(ctx), jusqua: gameTime + minutes, ...(ctx.source?.kind === 'sort' && !entreeDe('spells', ctx.source.id, cat)?.indissipable ? { magique: true as const } : {}), ...(o.temps ? { temps: o.temps.id } : {}), ...(o.meteo ? { meteo: o.meteo } : {}),
         ...(weather && !cielDe(get(), compagnie).some((m) => m.avant) ? { avant: weather } : {}),
       }],
       ...(travelPlan && sea && weather && o.meteo ? { travelPlan: { ...travelPlan, sea: { ...sea, weather: { ...weather, ...axesImposes(o.meteo) } } } } : {}),
@@ -179,6 +183,26 @@ export function crochetDuCiel(get: Get, set: Set): Required<Pick<OpsCtx, 'onMete
     return true;
   };
   return { onMeteo };
+}
+
+/** Ce que dit le lieu du groupe à la minute `a` : le temps à terre, le vent en mer, la force du vent qu'on lui connaît (-1, aucune), et la météo du ciel qui les impose. */
+function cielA(s: EtatDeLaMeteo, a: number): { ciel: { temps?: string; vent?: string }; force: number; impose?: MeteoDuCiel } {
+  const duCiel = cielDe({ ...s, gameTime: a }, s.compagnieDuGroupe), sea = s.travelPlan?.sea;
+  const impose = duCiel.filter((m) => (sea ? m.meteo?.vent : m.temps)).pop();
+  const naturel = duCiel.length || !s.meteosDuCiel?.some((m) => m.avant) ? sea?.weather : s.meteosDuCiel.find((m) => m.avant)?.avant;
+  const vent = impose?.meteo?.vent?.id ?? naturel?.vent;
+  return { ciel: sea ? { vent } : { temps: meteoDuLieu({ ...s, gameTime: a }).temps }, force: windForces(catalogueDu(s)).indexOf(vent ?? ''), impose };
+}
+
+/** La tempête qu'il fait où se tient le groupe et celles qui la suivent sous le même Sort, `undefined` : aucune. HEPG 46 l.111 */
+export function tempeteDuLieu(s: EtatDeLaMeteo): Omit<Extract<FaitRevele, { quoi: 'tempete' }>, 'quoi'> | undefined {
+  const cat = catalogueDu(s), { ciel, force, impose } = cielA(s, s.gameTime);
+  const forte = ({ temps, vent }: typeof ciel): boolean => !!entreeDe('weatherConditions', temps, cat)?.tempete || !!meteoDeMer(cat).vents.find((v) => v.id === vent)?.tempete;
+  if (!forte(ciel)) return undefined;
+  if (!impose) return { ...ciel, jusquA: (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY };
+  const suite = cielA(s, impose.jusqua);
+  const evolution = !forte(suite.ciel) || suite.force < force ? 'faiblit' as const : suite.force > force ? 'forcit' as const : undefined;
+  return { ...ciel, jusquA: impose.jusqua, ...(evolution ? { evolution } : {}), ...(impose.magique ? { magique: true as const } : {}) };
 }
 
 /** L'aube a tiré la météo du jour de mer sous celles du ciel : aucune ne recouvre plus la veille. */

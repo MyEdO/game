@@ -331,7 +331,7 @@ import { emitCombatEvent } from '../combatEvents';
 import { passerLOccasion } from '../poursuiteDuCombat';
 import { proposerLaPoursuite } from '../poursuiteDuDesengage';
 import { tientSaLigne } from '../grappins';
-import { moveEnv, occupants } from '../monde/combatGeometry';
+import { caseDansLeTerrain, moveEnv, occupants } from '../monde/combatGeometry';
 import { reculPerturbant } from '../combatPlacement';
 import { combatAdvanceBlocked } from '../combatGate';
 import { cadenceAutoCombat } from '../../engine/cadence';
@@ -350,6 +350,7 @@ import {
   jouerFlowEntier,
   MAIN_RENDUE,
   changerLesZones,
+  openWaterExposure,
 } from '../combatEffects';
 import type { SignalDeSuite } from '../combatEffects';
 import { passerLeRoundDesInfluences } from '../../engine/influence';
@@ -491,6 +492,7 @@ import {
   filtreHorsPoseDuSort,
   lieuDuContact,
   aireDuSort,
+  toucherEnChemin,
   toucherLesStructures,
   opDeChaine,
   mesuresDuRebond,
@@ -3578,7 +3580,10 @@ export function applyCast(
     ...(extras?.formeChoisie ? { formeChoisie: extras.formeChoisie } : {}),
     ...(sourceSpell ? { sourceSpell } : {}), ...(critique ? { critique } : {}), ...(aire ? { aire } : {}),
   });
-  if (res.cast && !res.dispelled && extras?.pose?.cases) logLines.push(...toucherLesStructures(get, set, caster, lancer(), { centre: extras.pose.centre, cases: extras.pose.cases }));
+  if (res.cast && !res.dispelled && extras?.pose?.cases) {
+    const pose = { centre: extras.pose.centre, cases: extras.pose.cases };
+    logLines.push(...toucherLesStructures(get, set, caster, lancer(), pose), ...toucherEnChemin(get, set, caster, lancer(), pose, targets));
+  }
   const poserLaZone = (): void => {
     if (!res.cast || res.dispelled || renonce) return;
     if (agitApresSaPose(spell)) {
@@ -4039,6 +4044,12 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const cases = casesDansLaPortee(metres, echelleDe(scene));
       const aire = decor ? sansLeDecor(scene, corps.id) : scene;
       const env = battle ? moveEnv(aire, battle, corps, get().catalogue) : { blocked: new Set([get().partyPos, ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ ...e.pos, z: e.z }))].map((p) => tileKey(p.x, p.y, p.z))) };
+      if (op.versTerrain) {
+        const dest = battle && !decor ? caseDansLeTerrain(scene, op.versTerrain.id, corps.pos, cases, env.blocked) : undefined;
+        if (!dest || !poserLeRecul(get, set, cible, { dest, chemin: [] }).bouge) return immobile;
+        openWaterExposure(get, set, [cible], { mode: 'immersion' });
+        return { ...immobile, parcourus: metres };
+      }
       if (op.direction === 'lanceur') {
         if (!auteur) return immobile;
         const { pulled, ...r } = pullToward(aire, auteur, corps.pos, cases, env, get().catalogue);

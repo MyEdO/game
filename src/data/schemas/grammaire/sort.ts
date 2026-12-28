@@ -84,6 +84,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
     /** Joué sur chaque structure, mur ou porte que la Zone d'Effet franchit. LRCC 23 l.195-197 */
     structures: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
+    /** Joué sur chacun qui se tient entre le lanceur et la Zone d'Effet. HCVM p.503 */
+    enChemin: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     maison: maisonSchema.optional(),
   }).superRefine((t, ctx) => {
     refuserLesLecturesDuDR(ctx, 'affects', t.affects, true);
@@ -107,6 +109,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     affects: { label: 'Cibles affectées' },
     choixDeCibles: { label: 'Choix des cibles' },
     structures: { label: 'Effets sur les structures franchies' },
+    enChemin: { label: 'Effets entre le lanceur et la Zone' },
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
   nommerChamps(z.strictObject({

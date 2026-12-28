@@ -6653,7 +6653,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "matiereSeule": true
+      "matiereSeule": true,
+      "alliage": true
     },
     "forgeeParGroupes": [
       "nain"
@@ -6757,7 +6758,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "encDelta": -2
+      "encDelta": -2,
+      "alliage": true
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -7211,7 +7213,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "encDelta": -1
+      "encDelta": -1,
+      "alliage": true
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -7255,7 +7258,8 @@
       "protectriceMajoree": {
         "valeur": 1
       },
-      "matiereSeule": true
+      "matiereSeule": true,
+      "alliage": true
     },
     "forgeeParGroupes": [
       "nain"
@@ -8176,7 +8180,8 @@
     "capabilities": {
       "encDelta": -2,
       "encTransporteMin": 1,
-      "facteurDePrix": 8
+      "facteurDePrix": 8,
+      "alliage": true
     }
   },
   {

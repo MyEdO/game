@@ -256,7 +256,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
     case 'meteoImposee': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       const now = get().gameTime;
-      const minutes = o.heures !== undefined ? Math.max(0, Math.round(quantite(o.heures))) * 60 : joursTires(garanti(o.jours, o.op, 'durée')) * MINUTES_PER_DAY;
+      const minutes = o.minutes !== undefined ? Math.max(0, Math.round(quantite(o.minutes))) : o.heures !== undefined ? Math.max(0, Math.round(quantite(o.heures))) * 60 : joursTires(garanti(o.jours, o.op, 'durée')) * MINUTES_PER_DAY;
       const label = nomDeSource(ctx);
       const meteo = {
         label, jusqua: now + minutes,
@@ -265,8 +265,8 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
         ...(o.aggravation ? { aggravation: structuredClone(o.aggravation) } : {}), // #2097
       };
       set({ vessel: { ...vessel, meteosImposees: [...meteosActives(vessel.meteosImposees, now), meteo] } });
-      const { heures, jours: _jours, ...posee } = o;
-      return poser({ ...posee, ...(heures !== undefined ? { heures: minutes / 60 } : { jours: minutes / MINUTES_PER_DAY }) });
+      const { minutes: enMinutes, heures, jours: _jours, ...posee } = o;
+      return poser({ ...posee, ...(enMinutes !== undefined ? { minutes } : heures !== undefined ? { heures: minutes / 60 } : { jours: minutes / MINUTES_PER_DAY }) });
     }
     case 'cargaison': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');

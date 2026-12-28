@@ -210,7 +210,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -332,6 +332,8 @@ export interface ActorView {
   altitudeEnPieds?: number;
   /** `excesDeProfondeur`. DPG 30 l.119 */
   excesDeProfondeur?: number;
+  /** Les mâts du navire (`matsDuNavire`), 0 de tout autre corps. HEPG 46 l.149 */
+  mats?: number;
   /** Score de chaque jauge que tient l'acteur, personnage ou véhicule (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
   /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
@@ -375,6 +377,8 @@ export interface FaitsDuLieu {
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
+  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`). HEPG 47 l.228 */
+  readonly phenomenes: readonly string[];
   readonly enEspaceClos: boolean;
   /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
   readonly foeInLoS: boolean;
@@ -819,6 +823,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
+    case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.includes(id));
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'parCeSort': {
@@ -939,7 +944,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
 }
 
 /** Les Conditions vraies d'un monde ou d'un site entiers, quel que soit le corps jugé. */
-const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'calculDHumeur', 'milieu', 'astreVisible', 'environnement', 'casterChaosDomain']);
+const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'casterChaosDomain']);
 
 /** Le côté `c` d'une comparaison se lit-il sur le lanceur, sans l'autre acteur ? */
 const luDuLanceurSeul = (c: object): boolean => 'who' in c && c.who === 'caster' && !('ecart' in c);
@@ -1703,7 +1708,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'mitigateIncoming' && op.mode === 'diviser' && designeLArgument(op.groupe)) {
     return arg === undefined ? null : { ...op, groupe: { id: arg } };
   }
-  if ('quand' in op && attendLaPersonne(op.quand)) return arg === undefined ? null : { ...op, quand: { ...op.quand, cibleDuSort: arg } } as GameOp;
+  if ('quand' in op && typeof op.quand === 'object' && attendSonArgument(op.quand)) return arg === undefined ? null : { ...op, quand: conditionRemplie(op.quand, arg) } as GameOp;
   if (op.op === 'castingNumberMod' && op.modificateur.scope?.domains?.includes(ARG_TEMPLATE)) {
     if (arg === undefined) return null;
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
@@ -1715,14 +1720,12 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     return arg === undefined ? null : { ...op, groupes: op.groupes.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
   }
   if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
-  if (op.op === 'objetPerdu' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
+  if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
     return { ...don, objet: { id: arg } };
   }
-  if (op.op === 'reveler' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
   if ((op.op === 'reveler' || op.op === 'detourneDeLAuteur' || (op.op === 'tourImpose' && op.geste === 'attaquer')) && op.connu === ARG_TEMPLATE) return arg === undefined ? op : { ...op, connu: arg };
-  if (op.op === 'augmentWeapon' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
   if (op.op === 'augmentWeapon' && attendUnArgument(op)) {
     return { ...op, ...(op.addQualities ? { addQualities: remplir(op.addQualities) } : {}), ...(op.removeQualities ? { removeQualities: remplir(op.removeQualities) } : {}) };
   }
@@ -1747,17 +1750,18 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** `cond` désigne-t-elle l'interlocuteur par le gabarit `ARG_TEMPLATE` ? LDB 43 l.200 */
-const attendLaPersonne = (cond: unknown): cond is Extract<Condition, { kind: 'interlocuteur' }> =>
-  !!cond && typeof cond === 'object' && 'cibleDuSort' in cond && cond.cibleDuSort === ARG_TEMPLATE;
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, ou l'interlocuteur que désigne `ARG_TEMPLATE` ? LDB 43 l.200 */
+function attendSonArgument(cond: Condition): boolean {
+  let attend = false;
+  walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE); });
+  return attend;
+}
 
 /** L'op attend-elle l'argument d'une option : le gabarit `ARG_TEMPLATE`, ou la spécialisation au choix d'un Talent ? */
 export const attendUnArgument = (op: GameOp): boolean =>
-  ('quand' in op && attendLaPersonne(op.quand)) || (op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
-      : op.op === 'augmentWeapon' ? op.objet === ARG_TEMPLATE || [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
-      : op.op === 'reveler' ? op.objet === ARG_TEMPLATE || op.connu === ARG_TEMPLATE
-      : op.op === 'detourneDeLAuteur' || (op.op === 'tourImpose' && op.geste === 'attaquer') ? op.connu === ARG_TEMPLATE
-      : op.op === 'objetPerdu' ? op.objet === ARG_TEMPLATE
+  ('quand' in op && typeof op.quand === 'object' && attendSonArgument(op.quand)) || ('objet' in op && op.objet === ARG_TEMPLATE) || (op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
+      : op.op === 'augmentWeapon' ? [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
+      : op.op === 'reveler' || op.op === 'detourneDeLAuteur' || (op.op === 'tourImpose' && op.geste === 'attaquer') ? op.connu === ARG_TEMPLATE
       : op.op === 'testMod' ? !!op.skills?.some(designeLArgument) || !!op.domains?.includes(ARG_TEMPLATE)
       : op.op === 'giveTrapping' ? op.aChoisir === true
         : op.op === 'grantTalent' && op.talent.choix === true);
@@ -1766,20 +1770,16 @@ export const attendUnArgument = (op: GameOp): boolean =>
 const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
   n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
 
-/** Une Condition du nœud `n` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix ? */
-export function conditionAttendUnArgument<E>(n: Flow<E>): boolean {
-  let attend = false;
-  for (const condition of conditionsDuNoeud(n))
-    walkConditionLeaves(condition, (c) => { attend ||= c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined; });
-  return attend;
-}
+/** Une Condition du nœud `n` attend-elle l'argument d'une option (`attendSonArgument`) ? */
+export const conditionAttendUnArgument = <E>(n: Flow<E>): boolean => conditionsDuNoeud(n).some(attendSonArgument);
 
-/** La Condition `c`, le Talent de `has` à la spécialisation au choix rempli par `arg`. Immuable. */
+/** La Condition `c`, son argument (`attendSonArgument`) rempli par `arg`. Immuable. */
 function conditionRemplie(c: Condition, arg: string): Condition {
   switch (c.kind) {
     case 'all': case 'any': return { ...c, of: c.of.map((x) => conditionRemplie(x, arg)) };
     case 'not': return { ...c, of: conditionRemplie(c.of, arg) };
     case 'has': return c.what === 'talent' && c.ref.choix === true ? { ...c, ref: { id: c.ref.id, spec: arg } } : c;
+    case 'interlocuteur': return c.cibleDuSort === ARG_TEMPLATE ? { ...c, cibleDuSort: arg } : c;
     default: return c;
   }
 }
