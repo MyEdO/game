@@ -28,7 +28,7 @@ import { idDeFixture } from './idDeFixture.testkit';
  *   Tzeentch — destinée uniquement aux PNJ … utilisée par les PJ avec la permission du MJ ») : AUCUNE
  *   carrière/mutation de nos livres ne l'accorde à un PJ (vérifié `careerLevels.json`/mutations table
  *   Physique+Mentale EDOC 12 — aucune entrée « Magie du Chaos », seule « Fuite aethyrique » octroie
- *   le Talent DISTINCT `sorcier`). `codexOnly:true` — cascade sur les 10 Sorts `family:'chaos'` orphelins
+ *   le Talent DISTINCT `sorcier`). `codexOnly:true` — cascade sur les 10 Sorts `famille:'chaos'` orphelins
  *   (`allure-demoniaque`, `aspect-sublime`, `decharge-de-corruption`, `dechirer-l-aethyr`,
  *   `esclave-des-tenebres`, `explosion-de-corruption`, `obsession`, `odieux-messager`,
  *   `pouvoir-du-chaos`, `flot-de-corruption`) + `consentement` : exemptés via le même flag

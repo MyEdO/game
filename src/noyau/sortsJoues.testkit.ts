@@ -4,7 +4,8 @@ import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, ouvrirLeBanc, SANS_D
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { menerLeCouple } from './combat/crochets';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene, type Scene } from './monde/scene';

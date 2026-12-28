@@ -3,7 +3,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { availableAttacks } from './combatManeuvers';
 import { createHero } from '../engine/character';
-import { attacherLaMutation, recomputeLoadout, damageString } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { damageString } from '../engine/items/arme';
 import { hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { deFixe } from '../engine/dice.testkit';
@@ -16,6 +18,8 @@ import { forceDuPorteur } from '../engine/characteristics';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import { sourceDeLaGraine } from './rollSeam';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -94,13 +98,13 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     // Chemin d'attaque UNIFIÉ : on arme l'attaque Tentacule puis on clique l'ennemi (adjacent → frappe directe).
     banc.getState().armerLAttaque('tentacule');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa?.freeManeuverId).toBe('tentacules');
     expect(pa?.weaponUid).toBe(H.weapons.find((w) => w.attackKind === 'tentacules')?.uid);
     expect(pa?.result).toBeNull(); // rien n'est tiré avant Lancer
-    banc.getState().jetLancer('attaque');
-    expect(banc.getState().pendingAttack?.result).toBeTruthy();
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    expect(attaqueEnCours(banc.getState())?.result).toBeTruthy();
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     const e2 = st.battle!.combatants.find((c) => c.id === E.id)!;
     const h2 = st.battle!.combatants.find((c) => c.id === H.id)!;
@@ -168,7 +172,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     banc.getState().armerLAttaque('tentacule');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa?.freeManeuverId).toBe('tentacules');
     expect(pa?.fromCharge).toBe(true); // s'est ruée au contact
   });

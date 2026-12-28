@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { avecLaValeur } from './formulaire';
-import { avecLaValeurDuPorteur } from '../sceneEdit';
+import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
 import type { CadreDuPorteur, ProjetDEdition } from '../sceneEditLecture';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene } from '../monde/scene';
@@ -22,7 +22,7 @@ const CARGAISON = 'cargaison-du-livre-de-test';
 
 /** La créature que seule la suite déclare. */
 const creature: NonNullable<LivreDeTest['creatures.json']>[number] = {
-  id: CREATURE, type: 'creatures', label: CREATURE, source: { book: 'LDB', page: 1 }, title: null, folder: null,
+  id: CREATURE, type: 'creatures', label: CREATURE, source: { book: 'LDB', page: 1 }, titre: null, folder: null,
   char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
 };
 /** La cargaison maritime que seule la suite déclare. */

@@ -19,7 +19,7 @@ import {
 import { avecSigne } from '../lib/avecSigne';
 import { dire, pluriel, t } from '../i18n';
 import { avecIcone, page, type TenueAuCommerce } from './commerce';
-import type { ZonesDeLEcran } from './ecran';
+import type { ZonesDeLEcran } from './ecran/zones';
 import { boutonDuNoyau, choix, entite, jauge, ligne, puce, type Bouton, type Entite } from './elements';
 import { quitterLeLieu, sousDuLieu } from './lieuTenu';
 

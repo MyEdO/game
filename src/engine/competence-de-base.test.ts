@@ -57,7 +57,7 @@ describe('Compétence donnée par un Trait (CRB 115 l.33, l.280, l.288)', () => 
   });
 
   it('au choix, la Focalisation suit le Domaine que nomme l’instance, ou vaut pour tous sans lui', () => {
-    const sort = (domaine: string): SpellLike => garanti(CAT['spells.json'].find((s) => s.domainId?.id === domaine), domaine, 'sort') as SpellLike;
+    const sort = (domaine: string): SpellLike => garanti(CAT['spells.json'].find((s) => s.domain?.id === domaine), domaine, 'sort') as SpellLike;
     const mage = (arg?: string) => porteur(MAGE.id, { traits: [{ id: MAGE.id, ...(arg ? { arg } : {}) }] });
     const specs = (c: Combatant) => [!!focusSkillFor(c, sort('feu'), CAT), !!focusSkillFor(c, sort('ombres'), CAT)];
     expect([specs(mage('feu')), specs(mage()), specs(combattantDeTest())]).toEqual([[true, false], [true, true], [false, false]]);

@@ -6,7 +6,7 @@
  * (`terrainDeLaScene`), avec ce qui n'y porte pas encore de dessin. Montée par `hotes/pions/galerieDesDecors.ts`.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { NOM_DE_LA_PIECE } from '../data/schemas/defs/structureAppearance';
+import { NOM_DE_LA_PIECE } from '../data/schemas/defs/scene/structureAppearance';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../data/schemas/grammaire/svg';

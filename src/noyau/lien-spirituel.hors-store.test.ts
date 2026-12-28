@@ -9,7 +9,7 @@ import { dureeEnJours } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixProposes } from '../engine/naissanceDuFamilier';
-import type { SourceDExposition } from '../engine/ops';
+import type { SourceDExposition } from '../engine/ops/contexte';
 import { estNeeEnPersonnage, partageLaCorruption, type Possession } from '../engine/possession';
 import { refKey } from '../engine/careerSlots';
 import type { Combatant, EffectSource } from '../engine/types';
@@ -20,17 +20,19 @@ import { nourri } from '../engine/privation.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { applyLeafOps } from './combatEffects';
+import { applyLeafOps } from './effets/ops';
 import { avecLaPosition } from './compagnies';
 import { harmoniserLesBetes } from './dressageDInterlude';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { pratiquer } from './interlude.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { detruireLaPossession } from './possessionsFlow';
 import { niModsDuRituel, refusDuRituel } from './rituelFlow';
 import { corruptionsDues } from './corruptionDue.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -73,7 +75,7 @@ function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?:
   return { banc, id: h.id };
 }
 
-const semaine = (b: Banc) => dureeEnJours(entreeDe('traits', 'dresse-magie', b.getState().catalogue)!.harmonie!.duree, b.getState().catalogue);
+const semaine = (b: Banc) => dureeEnJours(entreeDe('traits', 'dresse-magie', b.getState().catalogue)!.harmonie!.duration, b.getState().catalogue);
 /** `jours` jours de vie commune, par la porte que l'entretien quotidien appelle (`upkeep.ts`), sans l'épuisement de nuits sans repos. */
 const passer = (b: Banc, jours: number) => { for (let j = 0; j < jours; j++) harmoniserLesBetes(b.getState, b.setState); };
 const mage = (b: Banc) => b.getState().party[0];
@@ -96,10 +98,10 @@ const focaliser = (b: Banc, ni: number) => {
 const incanter = (b: Banc, de = REUSSI) => {
   surLeTour(b);
   jouer(b, 'incanter');
-  expect(b.getState().pendingCast?.spellId).toBe(RITUEL);
-  b.actions.jetLancer('incantation');
-  b.actions.jetImposerLeResultat('incantation', de);
-  b.actions.jetValider('incantation');
+  expect(incantationEnCours(b.getState())?.spellId).toBe(RITUEL);
+  jeterLIncantation(b.getState());
+  b.actions.jetImposerLeResultat('cascade', de, idDeLIncantation(b.getState()));
+  b.actions.jetValider('cascade');
 };
 /** Le NI que dit le tour ouvert. */
 const niDit = (b: Banc) => { surLeTour(b); return garanti(b.getState().pendingCascade, RITUEL, 'séquence').participants.slice(-1)[0].meta!.rituel!.niMods; };
@@ -137,7 +139,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     expect(nee.corps!.talents!.map((x) => refKey(x.talentId, x.spec))).toEqual(attendus.talents.map((x) => refKey(x.id, x.spec)));
     expect(lie(banc)).toBe(true);
     expect(natures(banc)).toContainEqual(expect.objectContaining({ nature: 'beteLiee', caracteristiques: nee.charsRolled }));
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
   it('« Choisir » pose un choix par emplacement, retire les options prises, et la naissance les suit', () => {
@@ -173,10 +175,10 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     banc.actions.incanterLeSort(id, RITUEL, 'pos-chat');
     focaliser(banc, NI);
     jouer(banc, 'incanter');
-    banc.actions.jetLancer('incantation');
-    banc.actions.jetImposerLeResultat('incantation', CRITIQUE);
-    banc.actions.jetRegler('incantation', 'effetCritique', 'ineluctable');
-    banc.actions.jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.actions.jetImposerLeResultat('cascade', CRITIQUE, idDeLIncantation(banc.getState()));
+    banc.actions.jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect(etape(banc)?.kind).toBe('naissanceDuFamilier');
     tuer(banc);
     draineCascade(banc.getState);
@@ -216,7 +218,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     const exposer = () => {
       const source = { kind: 'objet', id: 'malepierre-brute' } as EffectSource;
       const niveau: SourceDExposition['niveau'] = 'moderee';
-      applyLeafOps(banc.getState, banc.setState, mage(banc), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: niveau, nature: 'spirituelle', difficulty: 'difficile' }] },
+      applyLeafOps(banc.getState, banc.setState, mage(banc), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: niveau, nature: 'spirituelle', difficulty: 'difficile' }] },
         { idNeuf: idsDeTest, auteurId: null, source });
       const s = banc.getState();
       const qui = corruptionsDues(s).map((p) => p.heroId).sort();

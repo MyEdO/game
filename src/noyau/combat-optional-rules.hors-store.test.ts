@@ -3,7 +3,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult, applyCoupCritiqueSec } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { instantaneAvantLeCoup, faitsAuJet } from './combat/critique';
 import { attackEnv } from './combat/environnement';
 import { engagesDuTirDansLaMelee } from './combat/arme';
@@ -22,7 +23,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

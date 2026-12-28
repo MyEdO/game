@@ -4,7 +4,7 @@ import { enTete } from '../../../i18n';
 import type { PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
-import type * as tablesDeCorruption from '../defs/mutationTables';
+import type * as tablesDeCorruption from '../defs/sante/mutationTables';
 import { deDeTirageDe } from '../rangees';
 import { stripBookMarker } from './bookMarker';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';

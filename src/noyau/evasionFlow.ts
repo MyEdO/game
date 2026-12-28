@@ -8,20 +8,20 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActivityDef } from '../engine/activities';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import type { TestDOption } from '../data/schemas/defs/activities';
+import type { TestDOption } from '../data/schemas/defs/regles/activities';
 import { activityById, designeDe } from '../engine/activities';
 import type { VoieDuTest } from '../engine/skills';
-import { cibleMesuree, isImpressiveFailure } from '../engine/tests';
+import { isImpressiveFailure } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { depenserDesActivites } from './opsDIntermede';
 import { detentionDe } from './compagnies';
 import { jugerLeTour, type GesteDeJustice } from './justiceDuTour';
-import { candidatsDuTest, participantsDuJet } from './rollSeam';
-import { activiteALaPeriode, evadeursPossibles, ligneDeLaPeriode, tarifDeLEvasion } from './verdictsDInterlude';
+import { candidatsDuTest } from './rollSeam';
+import { activiteALaPeriode, ligneDeLaPeriode } from './verdictsDInterlude/periode';
+import { evadeursPossibles } from './verdictsDInterlude/revenus';
+import { tarifDeLEvasion } from './verdictsDInterlude/accueil';
 import { placeById } from './worldMap';
 
 const detenuDe = (s: Jeu, heroId: string) => garanti(detentionDe(s, heroId), heroId, 'détenu qui s’évade');
@@ -45,9 +45,8 @@ export function ouvrirLEvasion(get: Get, heroId: string, def: ActivityDef): void
   const cat = s.catalogue;
   const { drCible, tentativesMax } = garanti(tarifDeLEvasion(s, heroId, def), heroId, 'geôle du détenu');
   const { propose, candidats } = jeteursDeLEvasion(s, heroId, def);
-  const teste = garanti(propose.teste, heroId, 'Compétence de l’évasion');
   s.ouvrirLeTestEtendu({
-    actorId: propose.id, label: dataLabel(def.label), skillLabel: testSkillLabel(teste, cat), ...teste, ...cibleMesuree(propose), candidats,
+    jet: propose, label: def.label, candidats,
     drCible, tentativesMax, outcome: { kind: 'evasion', meta: { heroId, activite: def.id } }, stake: detentionDe(s, heroId)?.captif ? derivedStake({ kind: 'regle', id: 'prisonniers-de-guerre' }, cat) : stakeRef('activite', def.id, undefined, cat),
   });
 }
@@ -61,7 +60,7 @@ export const TABLES = {
     /** Chacun de ceux qui l'ont jetée ou soutenue dépense une Activité, à l'interlude, puis chacun subit sa rangée : à la réussite le détenu s'évade, et ses
      *  complices sont reconnus quand un Round a échoué ; manquée, ils sont pris d'un Échec impressionnant ou pire, ou de tout
      *  échec dans une prison notoire. DSLF 095 l.15-19 */
-    evasion: (get, set, p, _total, reussie) => {
+    evasion: (get, set, p, reussie) => {
       const { catalogue } = get();
       const heroId = String(p.outcome?.meta?.heroId);
       const def = garanti(activityById(String(p.outcome?.meta?.activite), catalogue), heroId, 'Activité d’évasion');
@@ -69,14 +68,12 @@ export const TABLES = {
       const notoire = get().worldMap && placeById(get().worldMap!, lieu.lieu)?.services?.find((sv) => sv.id === lieu.etablissement)?.evasion;
       const issues = garanti(def.evasion, def.id, 'issues de l’évasion');
       const table = captif ? issues.captif : notoire ?? issues.table;
-      const rates = p.rounds.flatMap((r) => (r.result && !r.result.success ? [r.result] : []));
       const { paliers } = getTestPolicy(catalogue);
-      const evadeurs = [...new Set([...p.impliques ?? [], ...participantsDuJet(p)])];
-      if (get().interlude) for (const id of evadeurs) depenserDesActivites(get, set, id, def);
-      const complices = evadeurs.filter((id) => id !== heroId);
-      const geste = (heros: string, valeur: number, detenu?: true): GesteDeJustice => ({ heros, op: { op: 'rangeeDeTable', table, valeur }, ...(detenu ? { detenu } : {}) });
-      const pris = !!notoire || rates.some((r) => isImpressiveFailure(r.success, r.sl, paliers));
-      if (reussie) jugerLeTour(get, set, [geste(heroId, 1, true), ...complices.map((id) => geste(id, rates.length ? 2 : 4))]);
+      if (get().interlude) for (const id of p.impliques) depenserDesActivites(get, set, id, def);
+      const complices = p.impliques.filter((id) => id !== heroId);
+      const geste = (heros: string, valeur: number, detenu?: true): GesteDeJustice => ({ heros, op: { op: 'rangeeDeTable', table, value: valeur }, ...(detenu ? { detenu } : {}) });
+      const pris = !!notoire || p.rates.some((sl) => isImpressiveFailure(false, sl, paliers));
+      if (reussie) jugerLeTour(get, set, [geste(heroId, 1, true), ...complices.map((id) => geste(id, p.rates.length ? 2 : 4))]);
       else if (pris) jugerLeTour(get, set, complices.map((id) => geste(id, 3)));
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,

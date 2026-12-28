@@ -12,7 +12,8 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { applyHealWounds } from '../engine/healing';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { applyAttackResult, applyCast } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver } from './combat/finDeCombat';
 import { evaluateMissile } from '../engine/magic';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -21,7 +22,8 @@ import { draineCascade } from './cascade.testkit';
 import { heroDuDuel, ouvrirLeDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { resolveMelee } from '../engine/combat';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats, stacks } from '../engine/conditions';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
@@ -101,7 +103,7 @@ function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
     .toEqual({ misPar: a.id, onSlain: true, onKill: true, fait: [v.id] });
 }
 /** Projectile arcane de test (LDB 46 l.101) : Dégâts 8 + DR + BFM. */
-const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
   applyOps(cible, ops, { idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });

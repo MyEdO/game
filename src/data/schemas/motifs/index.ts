@@ -21,7 +21,7 @@ export const DESSINS_DES_MOTIFS: Record<string, string> = Object.fromEntries(
 );
 
 /** Le libellé de chaque motif du registre d'une des `natures`, par id : les valeurs d'un nœud d'id de motif
- *  (`schemas/grammaire/valeurs.ts`). */
+ *  (`schemas/grammaire/valeurs/`). */
 export const libellesDesMotifs = <N extends NatureDeMotif>(...natures: N[]): Readonly<Record<IdDeMotifDe<N>, string>> =>
   Object.fromEntries(MOTIFS.filter((m) => (natures as NatureDeMotif[]).includes(m.nature)).map((m) => [m.id, m.label])) as Readonly<Record<IdDeMotifDe<N>, string>>;
 

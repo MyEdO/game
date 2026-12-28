@@ -7,9 +7,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtLit, avanceEtapeCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { checkFocusInterruption } from './combat/focalisation';
-import { openCastCascade } from './combat/incantation';
+import { ouvrirLIncantation } from './combat/incantation';
 import { refLabel } from '../data';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -24,10 +24,11 @@ import { reluDans } from './combatDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 /** Un Sort de NI 8 du Domaine A, et une Prière. */
 const GRAND = { ...SORT_A, id: 'grand-sort-de-critique', label: 'Grand sort de critique', cn: 8 };
-const PRIERE = { ...SORT_COMMUN, id: 'priere-de-critique', label: 'Prière de critique', family: 'beni' as const };
+const PRIERE = { ...SORT_COMMUN, id: 'priere-de-critique', label: 'Prière de critique', famille: 'beni' as const };
 
 let banc: Banc;
 let fond: Catalogue;
@@ -89,24 +90,20 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
 
   // FOLD : le Critique de Sort ET l'Imparfaite/Colère sont des ÉTAPES de la cascade d'incantation
   // ACTIVE (comme l'attaque enchaîne Critique/Déviation), jamais une cascade séparée.
-  it('FOLD : une Imparfaite via jetValider@incantation APPEND à la cascade d\'incantation (pas de cascade séparée)', () => {
+  it('FOLD : une Imparfaite via jetValider@cascade APPEND à la cascade d\'incantation (pas de cascade séparée)', () => {
     const w = wiz();
     w.spells = [SORT_COMMUN.id];
-    banc.setState({ party: [w] as Combatant[], pendingCast: null, pendingCascade: null });
+    banc.setState({ party: [w] as Combatant[], pendingCascade: null });
     // Jet figé : Maladresse d'un Sort → Imparfaite Mineure (LDB 46) — appendue par applyMiscast. Posé
-    // AVANT l'ouverture, comme sur le chemin de prod (`castSpell` pose `pendingCast` puis hôte).
-    banc.setState({
-      pendingCast: {
+    // AVANT l'ouverture, comme sur le chemin de prod.
+    ouvrirLIncantation(banc.getState, banc.setState, w, {
         casterId: w.id, targetId: w.id, spellId: SORT_COMMUN.id, missile: false,
         result: { cast: false, roll: 99, target: 40, sl: drFixe(-3), isCritical: false, isFumble: true },
-      },
-    });
-    // Situation d'incantation HÔTÉE par la cascade (comme l'aurait ouverte castSpell → openCastCascade).
-    openCastCascade(banc.getState, banc.setState, w);
-    expect(banc.getState().pendingCascade?.title).toBe('Incantation'); // étape jet:'incantation' au curseur 0
-    banc.getState().jetValider('incantation');
+      });
+    expect(banc.getState().pendingCascade?.title).toBe('Incantation');
+    banc.getState().jetValider('cascade');
     const c = banc.getState().pendingCascade;
-    expect(banc.getState().pendingCast).toBeNull(); // le JET est clos (sa fenêtre disparaît)
+    expect(incantationEnCours(banc.getState())).toBeNull(); // le JET est clos (sa fenêtre disparaît)
     expect(c).toBeTruthy(); // la cascade reste OUVERTE : la conséquence s'y joue
     expect(c!.title).toBe('Incantation'); // MÊME cascade (pas une « Conséquences » neuve) = le fold
     expect(c!.cursor).toBe(1); // curseur avancé au-delà de l'étape cast (cursor 0)
@@ -119,16 +116,13 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   it('FOLD : un Sort SANS conséquence ferme la cascade d\'incantation (rien à enchaîner)', () => {
     const w = wiz();
     w.spells = [SORT_COMMUN.id];
-    banc.setState({ party: [w] as Combatant[], pendingCast: null, pendingCascade: null });
-    banc.setState({
-      pendingCast: {
+    banc.setState({ party: [w] as Combatant[], pendingCascade: null });
+    ouvrirLIncantation(banc.getState, banc.setState, w, {
         casterId: w.id, targetId: w.id, spellId: SORT_COMMUN.id, missile: false,
         result: { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false },
-      },
-    });
-    openCastCascade(banc.getState, banc.setState, w);
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast).toBeNull();
+      });
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull(); // aucune conséquence → la situation se clôt
   });
 });
@@ -176,7 +170,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     const source = SORT_A.source;
     const marques: NonNullable<LivreDeTest['tables.json']>[number] = {
       id: 'marques-de-test' as never, type: 'tables', kind: 'tiree', label: 'Marques de test', die: { n: 1, sides: 10 }, source,
-      entries: [{ min: 1, max: 10, label: 'Marque de test', ops: [{ op: 'narrative', text: 'Marque du Vent A.' }] }],
+      entries: [{ min: 1, max: 10, label: 'Marque de test', ops: [{ op: 'narrative', texte: 'Marque du Vent A.' }] }],
     };
     const livre = livreDe(catalogueDesVents(fond, { 'magie-vdm-incantation': true }));
     banc.recomposer(catalogueDeTest({

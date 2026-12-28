@@ -212,7 +212,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       { type: 'garde-robe', id: tenueDeRace, kind: 'tenue', label: 'Tenue de race de test' }, ensemble(tenueDeRace, 'deRace'),
       { type: 'garde-robe', id: tenueParDefaut, kind: 'tenue', label: 'Tenue par défaut de test', parDefaut: true }, ensemble(tenueParDefaut, 'parDefaut'),
     ]);
-    poserLeDataset('materials', (livre) => [...livre, { type: 'materials', id: COULEUR, label: 'Couleur de test', domain: 'couleur', color: TEINTE_FIXE }]);
+    poserLeDataset('materials', (livre) => [...livre, { type: 'materials', id: COULEUR, label: 'Couleur de test', domain: 'couleur', couleur: TEINTE_FIXE }]);
     poserLeDataset('raceAppearance', (livre) => [...livre,
       ...ALLURES.flatMap((allure) => [true, false].map((nu) => ({ type: 'raceAppearance', id: race(allure, nu), label: 'Race de test', gabarit: { id: 'moyen' }, allure, ...(nu ? { nu } : {}) }) as const)),
       { type: 'raceAppearance', id: 'race-de-tenue-des-figures', label: 'Race vêtue de test', gabarit: { id: 'moyen' }, nu: true, tenue: { id: tenueDeRace } },

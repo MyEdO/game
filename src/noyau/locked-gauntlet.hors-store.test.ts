@@ -13,14 +13,16 @@ import { estEquipee, ficheDuPorteur } from './ficheDuPorteur';
 import { auContact, heroDuDuel, ouvrirLeCombat, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
 import { activeCharTestMod, finDEffet, tickDurations } from '../engine/conditions';
 import type { Combatant, Main } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import type { BladeTrapFreeze } from './pendings';
+import type { BladeTrapFreeze } from './pendings/gels';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -156,9 +158,9 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
     const { H, E, arme } = gate();
     openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, 'Attaque', 'action/attaquer');
     expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');
-    banc.jusquA((st) => !!st.pendingAttack);
+    banc.jusquA((st) => !!attaqueEnCours(st));
     expect(tient(H(), arme)).toBe(true);
-    expect(banc.getState().pendingAttack?.weaponUid).toBe(arme);
+    expect(attaqueEnCours(banc.getState())?.weaponUid).toBe(arme);
     expect(malusCC(H(), 'main')).toBe(-20);
   });
 
@@ -173,7 +175,7 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
     openAttackCascade(banc.getState, banc.setState, { attackerId: E.id, targetId: H().id, location: null, result: null }, 'Attaque', 'action/attaquer');
     expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: false }));
     expect(ennemi().weapons.map((w) => w.uid)).toEqual(armes);
-    expect(banc.getState().pendingDefense).toMatchObject({ attackerId: E.id, defenderId: H().id });
+    expect(defenseEnCours(banc.getState())).toMatchObject({ attackerId: E.id, defenderId: H().id });
   });
 });
 

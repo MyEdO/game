@@ -26,7 +26,7 @@ beforeEach(() => {
 
 /** Les influences du Test de Charme de la scène sur le premier héros, vieux de `age` ans. */
 const influences = (age: number): (string | undefined)[] => {
-  const { flow } = get().scene!.dialogues[0].nodes[0].choices!.find((c) => c.id === 'charme-la-noble')!;
+  const { flow } = get().scene!.dialogues[0].nodes[0].choix!.find((c) => c.id === 'charme-la-noble')!;
   if (flow?.kind !== 'test') throw new Error('le choix ouvre un Test');
   const heros = { ...get().party[0], details: { ...get().party[0].details, age } };
   return testValueParts(heros, { ...(flow.test as FlowTest), monde: condCtx(get).monde } as FlowTest).map((p) => p.label);

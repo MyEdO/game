@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { giveTrappingSchema } from '../defs-scenes/effets';
 import { gameOpSchema } from './mecanique/opsRecursives';
 import { apparencesAdmissiblesDObjet } from '../../apparencesObjets';
-import { entityAppearanceSchema } from './valeurs';
+import { entityAppearanceSchema } from './valeurs/apparence';
 import { sceneSchema } from '../defs-scenes/scene';
 import { emptyScene } from '../../../noyau/monde/scene';
 import { validateDataset } from '../validate';
@@ -37,8 +37,8 @@ describe('apparences d’objets d’auteur : références validées au parse de 
 
   it('refuse les apparences connues étrangères à leur objet dans les trois formes d’auteur', () => {
     const refus = [
-      parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: 'cape' } }, catalogueDuProcessus()),
-      parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: 'cape' } }, catalogueDuProcessus()),
+      parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: 'arme-simple' }, appearance: { id: 'cape' } }, catalogueDuProcessus()),
+      parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' }, appearance: { id: 'cape' } }, catalogueDuProcessus()),
       parserSousCatalogue(sceneSchema, scene({ 'arme-simple': 'cape' }), catalogueDuProcessus()),
     ];
     for (const r of refus) {
@@ -52,8 +52,8 @@ describe('apparences d’objets d’auteur : références validées au parse de 
 
   it('les trois portes acceptent exactement la liste canonique pour un objet', () => {
     for (const apparence of apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' })) {
-      expect(parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: apparence.id } }, catalogueDuProcessus()).success).toBe(true);
-      expect(parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: apparence.id } }, catalogueDuProcessus()).success).toBe(true);
+      expect(parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: 'arme-simple' }, appearance: { id: apparence.id } }, catalogueDuProcessus()).success).toBe(true);
+      expect(parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' }, appearance: { id: apparence.id } }, catalogueDuProcessus()).success).toBe(true);
       expect(parserSousCatalogue(entityAppearanceSchema, { apparencesObjets: { 'arme-simple': { id: apparence.id } } }, catalogueDuProcessus()).success).toBe(true);
     }
   });
@@ -61,7 +61,7 @@ describe('apparences d’objets d’auteur : références validées au parse de 
   it('un custom sans identité de catalogue n’admet aucune apparence', () => {
     for (const [schema, discriminant] of [[giveTrappingSchema, { type: 'giveTrapping' }], [gameOpSchema, { op: 'giveTrapping' }]] as const) {
       expect(parserSousCatalogue(schema, { ...discriminant, custom: 'Souvenir' }, catalogueDuProcessus()).success).toBe(true);
-      const refus = parserSousCatalogue(schema, { ...discriminant, custom: 'Souvenir', apparence: { id: 'cape' } }, catalogueDuProcessus());
+      const refus = parserSousCatalogue(schema, { ...discriminant, custom: 'Souvenir', appearance: { id: 'cape' } }, catalogueDuProcessus());
       expect(refus.success).toBe(false);
       if (!refus.success) expect(refus.error.message).toContain('custom');
     }

@@ -16,14 +16,15 @@ import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
 import { faitsDe } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, charDRBonusOf } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { charDRBonusOf } from '../engine/ops/passifs';
 import { testValue } from '../engine/skills';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { runDailyUpkeep } from './upkeep';
@@ -32,7 +33,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 const source = { book: 'mer-des-griffes', page: 130 };
 const [HUMEUR, LUNE] = [idDeFixture('jauge', 'humeur-du-banc'), idDeFixture('jauge', 'lune-du-banc')];
 const pas = (sign: 1 | -1) => ({ sign, dice: { n: 0, sides: 10, plus: 1 } });
-const facteurs = [{ id: 'ombre', label: 'Un acte d’ombre', effect: pas(-1), source }, { id: 'lumiere', label: 'Un acte de lumière', effect: pas(1), source }];
+const facteurs = [{ id: 'ombre', label: 'Un acte d’ombre', effet: pas(-1), source }, { id: 'lumiere', label: 'Un acte de lumière', effet: pas(1), source }];
 const paliers = [
   { id: 'sombre', label: 'Sombre', desc: 'Sombre.', min: -1, max: -1, source, passive: [
     { op: 'skillMod', skill: { id: 'charme' }, mod: -10 }, { op: 'skillDRBonus', skill: { id: 'charme' }, bonus: -1 }, { op: 'charDRBonus', characteristic: 'force', bonus: -2 }, { op: 'testMod', amount: -10 },
@@ -54,7 +55,7 @@ const tableDuBanc = (id: string, op: object) =>
 poserLeDataset('effectTables', (livrees) => [
   tableDuBanc(TABLE, HAUSSE),
   tableDuBanc(TABLE_EN_LIGNE, { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [HAUSSE] }] }),
-  tableDuBanc(TABLE_A_SEUIL, { op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [HAUSSE] }] }),
+  tableDuBanc(TABLE_A_SEUIL, { op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [HAUSSE] }] }),
   ...livrees,
 ]);
 
@@ -64,7 +65,7 @@ const jouer = (...ops: object[]) => applyEffects(banc.getState, banc.setState, [
 const glisser = (jauge: string, facteur: string) => ({ op: 'jauge', jauge: { id: jauge }, facteur: { id: facteur } });
 /** L'horloge posée à midi du jour `day` de mars, l'entretien à jour. */
 const aLaDate = (day: number): number => {
-  const debut = fromDate({ year: 2512, mois: 2, day, hour: 12, minute: 0 });
+  const debut = fromDate({ annee: 2512, mois: 2, jour: day, heure: 12, minute: 0 });
   banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut) });
   return debut;
 };

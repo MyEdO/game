@@ -12,8 +12,8 @@ import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 type Fiche = NonNullable<LivreDeTest['traumas.json']>[number];
-const lesion = (id: string, kind: Fiche['kind'], severity: Fiche['severity']): Fiche => ({
-  id, kind, severity, type: 'traumas', label: id, desc: 'Ancien régime', source,
+const lesion = (id: string, kind: Fiche['kind'], severity: Fiche['gravite']): Fiche => ({
+  id, kind, gravite: severity, type: 'traumas', label: id, desc: 'Ancien régime', source,
   ops: [{ op: 'charMod', characteristic: 'agilite', mod: -17 }],
 });
 const livre: LivreDeTest = {

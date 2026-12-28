@@ -60,7 +60,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
     avecLesTables({ appliers: {
       ...tablesDuJeu().appliers,
       ...tableTotale(['seam-hero', 'seam-enemy', 'seam-subi', 'seam-batch'], () => sonde),
-      // Le VRAI applier `equipage-progression` (`seaVoyageFlow.ts`) lit `travelPlan.sea`, absent des plans SYNTHÉTIQUES
+      // Le VRAI applier `equipage-progression` (`voyageEnMer/`) lit `travelPlan.sea`, absent des plans SYNTHÉTIQUES
       // de ce bloc : il isole la POLICY de la porte (surface I), pas la conséquence métier réelle.
       'equipage-progression': spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success, sl: step.result?.sl ?? 0 })),
     } });

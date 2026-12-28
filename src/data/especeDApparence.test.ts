@@ -5,7 +5,7 @@ import { tableTotale } from '../lib/tableTotale';
 import type { Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
-import { especeDApparenceSchema, messageDEspeceInconnue } from './schemas/grammaire/valeurs';
+import { especeDApparenceSchema, messageDEspeceInconnue } from './schemas/grammaire/valeurs/objets';
 
 const vide = catalogueDeTest({});
 const source = { book: idDeFixtureSousCatalogue('book', 'livre-des-especes-d-apparence-de-test', undefined, vide), page: 1 };

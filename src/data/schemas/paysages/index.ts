@@ -10,7 +10,7 @@ export type IdDeCouche = IdDeCoucheGenere;
 /** Le cadre du dessin d'une couche (`CoucheDePaysage.svg`). */
 export const CADRE_DES_PAYSAGES = { largeur: 1600, hauteur: 900 };
 
-/** Le libellé de chaque couche du registre, par id : les valeurs du nœud `idDeCoucheSchema` (`schemas/grammaire/valeurs.ts`). */
+/** Le libellé de chaque couche du registre, par id : les valeurs du nœud `idDeCoucheSchema` (`schemas/grammaire/valeurs/motifs.ts`). */
 export const LIBELLES_DES_COUCHES = Object.fromEntries(FAMILLES_DE_COUCHES.flat().map((c) => [c.id, c.label])) as Readonly<Record<IdDeCouche, string>>;
 
 /** Lookup par id, table dérivée du registre. */

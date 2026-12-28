@@ -4,9 +4,8 @@ import type { ArbiterState } from './modalArbiter';
 import { cascadeDeTest } from './cascade.testkit';
 
 /**
- * Garde unique de reprise (A1) — strictement ISO aux 4 gardes historiques. Les `opts` reflètent
- * ce que CHAQUE site surveillait : `resumeSuspendedAI` ignorait `pendingCast` (`{cast:false}`),
- * seul `maybeRunEnemyTurn` testait `pendingRoundStart` ici (`{roundStart:true}`).
+ * Garde unique de reprise (A1) — strictement ISO aux 4 gardes historiques. Seul
+ * `maybeRunEnemyTurn` y ajoute `pendingRoundStart` (`{roundStart:true}`).
  */
 const battle = { over: false } as unknown as ArbiterState['battle'];
 const s = (extra: Partial<ArbiterState>): ArbiterState => ({ battle, ...extra });
@@ -27,11 +26,6 @@ describe('combatAdvanceBlocked — garde de reprise unifiée (A1, iso)', () => {
     // `pendingCascade` (#942 L8) — un seul terme les couvre toutes.
     expect(combatAdvanceBlocked(s({ pendingCascade: cascadeDeTest([]) }))).toBe(true);
     expect(combatAdvanceBlocked(s({ pendingCascade: cascadeDeTest([{ id: 'r', kind: 'round', reveal: { kind: 'round', title: 'x', lines: [] } }]) }))).toBe(true);
-  });
-
-  it('pendingCast : bloque par défaut, MAIS pas avec {cast:false} (iso resumeSuspendedAI)', () => {
-    expect(combatAdvanceBlocked(s({ pendingCast: {} as never }))).toBe(true);
-    expect(combatAdvanceBlocked(s({ pendingCast: {} as never }), { cast: false })).toBe(false);
   });
 
   it('pendingRoundStart : ignoré par défaut, MAIS bloque avec {roundStart:true} (iso maybeRunEnemyTurn)', () => {

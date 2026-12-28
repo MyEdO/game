@@ -1,0 +1,187 @@
+/** Les gestes du tour. */
+import type { Get, Set } from '../../flowTypes';
+import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
+import { actorIn, inBattleId } from '../../monde/combatants';
+import { caseDeLaMontureEmportee } from '../deplacement';
+import { adversairesEngages } from '../surnombre';
+import { activeCombatant } from '../arme';
+import { actionDePlusOfferte, endTurnArmed, ouvrirLActionDePlus, turnEconomyStamp, wastesAction } from '../../endTurnGuard';
+import { catalogueDu } from '../../../engine/catalogueDu';
+import { advanceTurn, maybeRunEnemyTurn } from '../passageDuTour';
+import { barreDuGeste } from './porte';
+import { refuserGesteDuSiege } from '../../refusVisible';
+import { refusDeLOffreHorsDuTour } from '../../actionRegistry';
+import { controlsCombatant, decidingSeat } from '../../netOwnership';
+import { entiteDAction, evDuGeste, journaliser, prolonger } from '../../combatLog';
+import { entreeDeGeste } from '../../../engine/journal';
+import { tickCombatAuto } from '../../combatAuto';
+import { actionDuVerbe, regle } from '../../../data/schemas/catalogue/catalogue';
+import { canTakeAction } from '../../../engine/conditions';
+import { markActed } from '../tourPilote';
+import { nomDe } from '../../../engine/nom';
+import { EVT, bus } from '../../bus';
+import { ouvrirUnCombat } from '../ouverture';
+import { type OptionDeDetermination, depenseDeDetermination } from '../determination';
+import { refusDeDepenserLaDetermination, testEtenduSansCritiques } from '../../determinationDuJet';
+import { gacherLaVisee, gestesAuGreDe } from '../../visee';
+import { jetImmunise } from '../../rollFlowSpecs';
+import { touchActors } from '../../combatOrParty';
+import { corrompreParLaChance } from '../../corruptionFlow';
+import { libererLesPnjsHeberges, passerLeTestSansObjet } from '../../cascade';
+import { ouvrirLaRecuperation, refusDeJouerLeGesteOffert, refusDeSeRemettre, secourirLaCoque } from './offerts';
+import { garanti } from '../../../lib/garanti';
+import { consignerLeGesteGratuit } from '../../../engine/gesteOffert';
+import { prendreToutLeMouvement } from '../../mount';
+import { echelleDe } from '../../../geometry/grid';
+import { pnjsEnVue } from '../../visionDuGroupe';
+import { lancerLeGesteOffert } from '../../consumableFlow';
+import { hebergerLePnjGarde } from '../../combatPlacement';
+import { decorVise } from '../../monde/decorVise';
+import { drainPendingLog } from '../../effets/journal';
+import { checkBattleOver } from '../finDeCombat';
+
+/** La monture Brisée de l'actif part avec lui (`caseDeLaMontureEmportee`), Désengagée d'abord : libre, elle repart aussitôt ; sinon le
+ *  joueur tranche. Faux quand rien n'a bougé. AA 09 l.63 ; LDB 15 l.43-49 */
+function laMontureLEmporte(get: Get, set: Set, id: string): boolean {
+  const { battle } = get();
+  const cavalier = inBattleId(battle, id);
+  const but = cavalier && caseDeLaMontureEmportee(get, cavalier);
+  if (!battle || !but) return false;
+  const engage = () => adversairesEngages({ active: cavalier, battle }, get().catalogue).length > 0;
+  const etaitEngage = engage();
+  set({ battle: { ...battle, action: null } });
+  get().cliquerLaCaseDuCombat(but, { confirm: true });
+  const { pendingCascade: pc } = get();
+  if (pc?.participants[pc.cursor].kind === 'desengagement' || get().battle?.movementUsed !== battle.movementUsed) return true;
+  return etaitEngage && !engage() && laMontureLEmporte(get, set, id);
+}
+
+/** Les gestes du tour : l'ouvrir, le jouer, le rendre. */
+export function gestesDuTour(get: Get, set: Set) {
+  return {
+    // Le garde-fou « tour gâché » (spec §1c-bis COIN) : finir avec l'Action intacte ARME la fin, le geste suivant
+    // passe la main. L'IA et les flux internes passent, eux, par `advanceTurn`.
+    terminerLeTour: () => {
+      const s = get();
+      const b = s.battle;
+      const active = b ? activeCombatant(b) : undefined;
+      if (active && laMontureLEmporte(get, set, active.id)) return;
+      if (b && active && wastesAction(active, b, s.pendingCleave, catalogueDu(s)) && !endTurnArmed(b)) { s.armerLaFinDuTour(); return; }
+      advanceTurn(get, set);
+    },
+    /** ARMEMENT du garde-fou « tour gâché » : le 1er geste de fin de tour EMPREINT l'économie du tour
+     *  (`turnEconomyStamp`), le 2ᵉ passe la main. L'état vit dans `battle` — donc répliqué (l'invité
+     *  voit son propre armement revenir de l'hôte) et lisible par la plaque de sortie. */
+    armerLaFinDuTour: () => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      set({ battle: { ...barre.battle, endTurnArmed: turnEconomyStamp(barre.battle) } });
+    },
+    /** DEMANDE DE PAUSE au prochain Round, POSÉE (`levee`) ou RETIRÉE PAR SON SIÈGE : le siège vient de `decidingSeat`
+     *  (le siège agissant quand l'hôte applique l'intent d'un invité, sinon le siège local), jamais d'un argument — la
+     *  demande d'un joueur ne peut pas être signée d'un autre. Le retrait est gratuit : tant que le Round n'a pas tourné,
+     *  un joueur qui s'est ravisé rend la table à son enchaînement ; il ne retire QUE son siège, la pause tient tant
+     *  qu'un autre siège la demande. Refusée, et dite, au verdict de l'offre qui la déclare (`pause`). */
+    leverLaMain: (levee: boolean) => {
+      const b = get().battle;
+      if (!b) return;
+      const refus = refusDeLOffreHorsDuTour(get(), 'pause');
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const seat = decidingSeat(get());
+      const deja = b.handRaisedBy ?? [];
+      if (deja.includes(seat) === levee) return;
+      const handRaisedBy = levee ? [...deja, seat] : deja.filter((s) => s !== seat);
+      set({ battle: { ...b, handRaisedBy } });
+      journaliser(get, set, [entreeDeGeste(null, { verbe: 'demanderLaPause', levee })], 'information');
+    },
+    /** Reprise après un CHANGEMENT DE CADENCE en plein combat. Le passage en Auto/Rapide ne traverse NI la boucle de tours NI la
+     *  souscription de `combatAuto` (aucun `set`) : le combat se figeait sur le tour courant. On RÉ-ENTRE donc
+     *  explicitement : `tickCombatAuto` auto-résout une éventuelle modale ouverte, `maybeRunEnemyTurn` joue le
+     *  tour de l'acteur si l'IA le pilote. La reprise requiert un combat en cours. */
+    reprendreLaCadence: () => {
+      const b = get().battle;
+      if (!b || b.over) return;
+      tickCombatAuto(get, set);
+      maybeRunEnemyTurn(get, set);
+    },
+    prendreLaDefensive: () => {
+      if (!regle('combat-sur-la-defensive', get().catalogue)) return; // règle optionnelle : Action « Sur la Défensive » désactivée (LDB 13 l.118)
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active) return;
+      if (!canTakeAction(active, get().catalogue)) return; // Sonné : pas d'Action (LDB 16 l.125)
+      active.defensiveStance = true;
+      set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('defensive', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'defensive' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits
+     *  (`ouvrirLActionDePlus`). ADE II 04 l.238 */
+    prendreLActionDePlus: () => {
+      const battle = get().battle;
+      const active = battle && activeCombatant(battle);
+      if (!battle || battle.over || !active || !actionDePlusOfferte(active, battle, get().catalogue)) return;
+      set({ battle: { ...ouvrirLActionDePlus(active, battle, get().catalogue), action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    lancerLeCombat: (encounterId, onVictory, opts) => ouvrirUnCombat(get, set, encounterId, onVictory, opts),
+    /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses options (LDB 17 l.59-61 ; LDB 09 l.487),
+     *  l'actif à sa barre, un défenseur à sa modale, le porteur d'un jet de Psychologie dans sa fenêtre
+     *  (`fenetreDeDetermination`), un acteur de l'IA Brisé qui se ressaisit : verdict `refusDeDetermination`, celui de
+     *  l'immunité `refusDImmunite`, dit au siège qui pilote le porteur (`controlsCombatant`), muet pour un acteur de
+     *  l'IA ; les Critiques et l'ivresse ignorés durent des Rounds, et se refusent hors combat, sauf les Critiques au Test étendu
+     *  de qui le peut (`testEtenduSansCritiques`, HEPG 45 l.73). L'immunité frappe le jet de
+     *  Psychologie ouvert du porteur (`jetImmunise`). */
+    depenserLaDetermination: (combattantId: string, option: OptionDeDetermination, etat?: string) => {
+      const s = get();
+      const porteur = actorIn(s, combattantId);
+      if (!porteur) return;
+      const refus = refusDeDepenserLaDetermination(s, porteur, option, etat);
+      if (refus) {
+        if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
+        return;
+      }
+      const etendu = option === 'ignorerLesCritiques' ? testEtenduSansCritiques(s, porteur) : null;
+      const lignes = depenseDeDetermination(porteur, option, etat, s.gameTime, s.catalogue, !!etendu);
+      if (!lignes) return; // rien à lever : le point n'est pas débité
+      gacherLaVisee(s.battle, porteur, 'autre', s.catalogue);
+      const jet = option === 'immuniserALaPsychologie' ? jetImmunise(get(), porteur) : null;
+      set({ ...jet?.patch, ...etendu, ...touchActors(get()) });
+      journaliser(get, set, lignes, 'information', { actorId: porteur.id, entite: entiteDAction(actionDuVerbe(s.catalogue, option)) });
+      for (const l of lignes) if (l.sorte === 'fait' && l.fait.genre === 'reserve') corrompreParLaChance(get, set, porteur, l.fait);
+      passerLeTestSansObjet(get, set);
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    seRemettre: (porteurId: string, affliction: string, coque?: string | null, autrement = false) => {
+      const s = get(), coqueId = coque ?? undefined;
+      const porteur = actorIn(s, porteurId);
+      if (!porteur) return;
+      const refus = refusDeSeRemettre(s, porteur, affliction, coqueId, autrement);
+      if (!refus && coqueId !== undefined) return secourirLaCoque(get, set, porteur, affliction, garanti(inBattleId(s.battle, coqueId), coqueId, 'véhicule secouru'));
+      if (!refus) return ouvrirLaRecuperation(get, set, porteur, affliction, autrement);
+      if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
+    },
+    jouerLeGesteOffert: (porteurId: string, gesteId: string, cibleId?: string) => {
+      const s = get();
+      const porteur = actorIn(s, porteurId);
+      if (!porteur) return;
+      const refus = refusDeJouerLeGesteOffert(s, porteur, gesteId, cibleId);
+      if (refus) {
+        if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
+        return;
+      }
+      const offert = garanti(gestesAuGreDe(s.battle?.combatants ?? [], porteur, s.catalogue).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
+      const { cout } = offert.effet.gesteOffert;
+      if (s.battle && offert.coque) consignerLeGesteGratuit(offert.coque, offert.ref, s.battle.round);
+      if (s.battle && cout === 'mouvement') set({ battle: { ...s.battle, ...prendreToutLeMouvement(s.battle, porteur, echelleDe(s.scene), s.catalogue), action: null } });
+      else if (s.battle && cout === 'gratuit') consignerLeGesteGratuit(porteur, offert.ref, s.battle.round);
+      else if (s.battle) set({ battle: { ...markActed(get, set), action: null } });
+      const auPNJ = actorIn(s, cibleId ?? porteurId) ? undefined : pnjsEnVue(s).find((c) => c.id === cibleId);
+      lancerLeGesteOffert(get, set, porteur, offert, cibleId === undefined ? undefined : garanti(auPNJ ? hebergerLePnjGarde(get, set, s.scene?.id, auPNJ) : actorIn(s, cibleId) ?? decorVise(s.scene, cibleId, s.catalogue), cibleId, 'cible du geste offert'));
+      journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
+      if (get().battle) checkBattleOver(get, set);
+      else libererLesPnjsHeberges(get, set);
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+  } satisfies FabriqueDuNoyau;
+}

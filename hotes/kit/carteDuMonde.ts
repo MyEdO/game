@@ -4,7 +4,7 @@
  * départ au pied ; au bas le groupe et ses bourses, ou la fenêtre qui tient la main. Chaînes HTML que dessine
  * `carteDuMonde.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Plan, PointDuPlan } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';

@@ -21,13 +21,14 @@ import { placeDuHeros } from './compagnies';
 import { withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import { dropBattleSequences, resumeSuspendedCascade } from './cascade';
 import { crediterLesPx } from './partyFlow';
 import { checkPartyWiped } from './partyWipe';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import { lireSave, snapshotSave } from './persistance/save';
 import { carnetEnVue, emplacementsDAmbition } from './campagne';
 import { intentAllowedFor } from './netOwnership';
@@ -45,25 +46,25 @@ const CARTE = { id: 'carte', label: 'Carte', routes: [], places: [{ id: BOURG, l
 const VENGEANCE: Ambition = {
   id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.', sorte: { id: 'ambition-longue' },
   etapes: [
-    { id: 'premier', desc: 'Réunir la prime.', quand: { kind: 'money', atLeast: { brass: 150 } } },
-    { id: 'second', desc: 'Abattre le dernier.', quand: { kind: 'flag', expr: 'second' } },
+    { id: 'premier', desc: 'Réunir la prime.', when: { kind: 'money', atLeast: { brass: 150 } } },
+    { id: 'second', desc: 'Abattre le dernier.', when: { kind: 'flag', expr: 'second' } },
   ],
 };
 
 /** L'Ambition de groupe `huatl`, à court terme : l'étape `carte`, au drapeau `carte` de son porteur. */
 const HUATL: Ambition = {
   id: 'huatl', titre: 'Trouver une carte de Huatl.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-courte' },
-  etapes: [{ id: 'carte', desc: 'Tenir la carte.', quand: { kind: 'flag', expr: 'carte' } }],
+  etapes: [{ id: 'carte', desc: 'Tenir la carte.', when: { kind: 'flag', expr: 'carte' } }],
 };
 /** L'Ambition de groupe `tlaxtlan`, à long terme : l'étape `monuments`, au drapeau `monuments` de son porteur. */
 const TLAXTLAN: Ambition = {
   id: 'tlaxtlan', titre: 'Abattre les monuments.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-longue' },
-  etapes: [{ id: 'monuments', desc: 'Abattre les monuments.', quand: { kind: 'flag', expr: 'monuments' } }],
+  etapes: [{ id: 'monuments', desc: 'Abattre les monuments.', when: { kind: 'flag', expr: 'monuments' } }],
 };
 /** L'Ambition personnelle `dette`, à court terme : l'étape `dette-payee`, au drapeau `dette` de son héros. */
 const DETTE: Ambition = {
   id: 'dette', titre: 'Payer sa dette.', desc: 'Le récit.', sorte: { id: 'ambition-courte' },
-  etapes: [{ id: 'dette-payee', desc: 'Payer.', quand: { kind: 'flag', expr: 'dette' } }],
+  etapes: [{ id: 'dette-payee', desc: 'Payer.', when: { kind: 'flag', expr: 'dette' } }],
 };
 
 /** Le banc au Bourg, le paquet portant `VENGEANCE`, `DETTE`, `HUATL` et `TLAXTLAN`, au cœur 4e, ou 5e sous `coeur5e` : les
@@ -239,7 +240,7 @@ describe('une Ambition de groupe de la partie, accomplie (LDB 05 l.837, l.841 ; 
   it('5e : +1 Destin à chaque héros au solde, réserve comprise, rien de plus à la séance, qui consomme son solde et garde l’objectif libre', () => {
     const banc = ouvrir();
     poserAuFlowDe(banc, 'huatl', 'a1');
-    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'libre', titre: 'Un objectif libre.', desc: 'Un objectif libre.', quand: { kind: 'flag', expr: 'carte' } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'libre', titre: 'Un objectif libre.', desc: 'Un objectif libre.', when: { kind: 'flag', expr: 'carte' } }]);
     banc.getState().mettreEnReserve('a2');
     const avant = destins(banc, ['a1', 'a2']);
     applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'carte' }]);
@@ -335,7 +336,7 @@ describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', ()
 
   it('accomplie en combat, son choix survit à la bataille qu’on quitte, seul de sa séquence', () => {
     const banc = accomplir('vengeance', 'a1', []);
-    const duCombat = cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'a1' }], { purpose: 'combat' });
+    const duCombat = cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', actorId: 'a1' }], { purpose: 'combat' });
     banc.setState({ battle: { combatants: [] } as never, pendingCascade: duCombat });
     drapeau(banc, 'second');
     expect(banc.getState().pendingCascade?.participants).toHaveLength(duCombat.participants.length + 1);
@@ -497,7 +498,7 @@ describe('une étape franchie se consigne et ne se repaie jamais (MyEdO/game#731
   it('le paiement précède l’`auSolde` du même passage : son `sessionEnd` ajoute le progrès', () => {
     const banc = ouvrir(true);
     poser(banc, 'a1');
-    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'contrat', titre: 'Le contrat', desc: 'Le contrat.', quand: { kind: 'flag', expr: 'second' }, auSolde: { kind: 'effet', effet: { type: 'sessionEnd' } } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'contrat', titre: 'Le contrat', desc: 'Le contrat.', when: { kind: 'flag', expr: 'second' }, auSolde: { kind: 'effet', effet: { type: 'sessionEnd' } } }]);
     enBourse(banc, 'a1', 200);
     drapeau(banc, 'second');
     expect(px(banc, 'a1')).toBe(300);
@@ -625,7 +626,7 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     const banc = ouvrir();
     au4e(banc);
     const narratif = garanti(banc.getState().campaignNarratif, 'narratif', 'campagne');
-    const courte = (id: string): Ambition => ({ id, titre: id, desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: `${id}-faite`, desc: 'Faire.', quand: { kind: 'flag', expr: id } }] });
+    const courte = (id: string): Ambition => ({ id, titre: id, desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: `${id}-faite`, desc: 'Faire.', when: { kind: 'flag', expr: id } }] });
     banc.setState({ campaignNarratif: { ...narratif, ambitions: [...narratif.ambitions, courte('livre'), courte('cheval')] } });
     const deA1 = () => [pile(banc).map(([, id]) => id), choix(banc).filter(([qui, place]) => qui === 'a1' && place === 'ambition-courte').map((c) => c.slice(2))];
     banc.getState().fixerLAmbition('dette', 'a1');

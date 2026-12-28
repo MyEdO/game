@@ -5,7 +5,7 @@ import type { TraitInstance } from './statEntry';
  * ÉTAT DE CHARGE — module FEUILLE (aucun import runtime) : les LECTEURS purs du cycle de charge.
  * Arbitrage utilisateur 2026-08-16 : « quand on charge une arme on sélectionne une munition » et « si j'ai
  * 2 armes à distance elles gèrent chacune leur propre rechargement et munition ».
- * Les ÉCRIVAINS (`loadWeapon`/`unloadWeapon`, engine/items.ts) sont les seuls à poser/effacer.
+ * Les ÉCRIVAINS (`loadWeapon`/`unloadWeapon`, engine/items/munitions.ts) sont les seuls à poser/effacer.
  */
 export interface WeaponLoadState {
   ammoUid?: string;

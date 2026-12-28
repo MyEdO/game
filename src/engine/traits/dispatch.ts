@@ -18,8 +18,8 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
-import type { TraitCapabilities } from '../../data/schemas/defs/traits';
-import type { PassiveMod } from '../ops';
+import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
+import type { PassiveMod } from '../ops/passifs';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ChaosAlign } from '../corruption';
 import { t, type MsgKey } from '../../i18n';
@@ -80,7 +80,7 @@ function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | unde
     return (carac?.nature === 'roll' ? carac.abr : undefined) ?? cle;
   });
   const rel = relatif ? ` (${relatif})` : '';
-  const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulte ? `Difficulté ${libelleDeDifficulte(t.difficulte, coeurDeLaPartie(cat))}` : ''].filter(Boolean).join(', ');
+  const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulty ? `Difficulté ${libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat))}` : ''].filter(Boolean).join(', ');
   const arg = t.parLocalisation ? ` (${formaterParLocalisation(t.parLocalisation)})` : aspect ? ` (${aspect})` : '';
   const range = t.range != null ? ` (${t.range})` : '';
   const conferes = (t.confere ?? []).map((c) => ` (${formaterTrait(c, lireArg, cat)})`).join('');
@@ -226,7 +226,7 @@ export function mutationsAtSpawn(traits: TraitList | undefined, cat: Catalogue =
   return (traits ?? []).flatMap((t) => {
     const kind = entreeDe('traits', t.id, cat)?.capabilities?.mutationAtSpawn;
     if (!kind) return [];
-    const tirage = t.alignement ? { kind, alignement: t.alignement } : { kind };
+    const tirage = t.align ? { kind, alignement: t.align } : { kind };
     return Array.from({ length: t.value ?? 1 }, (_, i) => (i === 0 && t.arg ? { kind, mutationId: t.arg } : tirage));
   });
 }
@@ -351,7 +351,7 @@ export function degatsDeLEtatIgnores(traits: TraitList | undefined, etatId: stri
 export function domainesImmunises(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
   return [
     ...(traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.spellDomainImmunity?.id ?? []),
-    ...immunityTypes(traits, cat).flatMap((id) => entreeDe('damageTypes', id, cat)?.domaine?.id ?? []),
+    ...immunityTypes(traits, cat).flatMap((id) => entreeDe('damageTypes', id, cat)?.domain?.id ?? []),
   ];
 }
 
@@ -361,10 +361,10 @@ export function immuneToSpellDomain(traits: TraitList | undefined, spellDomainId
   return spellDomainId != null && domainesImmunises(traits, cat).includes(spellDomainId);
 }
 
-/** Le porteur est-il immunisé au Sort de famille `family` et de Domaine `spellDomainId` : à ce Domaine, ou à tout Sort
+/** Le porteur est-il immunisé au Sort de famille `famille` et de Domaine `spellDomainId` : à ce Domaine, ou à tout Sort
  *  hors Prière (capability `spellImmunity`) ? RM 06 l.119-121 ; VDM 13 l.24 */
-export const immuniseAuSort = (traits: TraitList | undefined, sort: { family?: string; domaine: string | null | undefined }, cat: Catalogue): boolean =>
-  immuneToSpellDomain(traits, sort.domaine, cat) || (!isPrayerFamily(sort.family) && traitCapability(traits, 'spellImmunity', cat));
+export const immuniseAuSort = (traits: TraitList | undefined, sort: { famille?: string; domaine: string | null | undefined }, cat: Catalogue): boolean =>
+  immuneToSpellDomain(traits, sort.domaine, cat) || (!isPrayerFamily(sort.famille) && traitCapability(traits, 'spellImmunity', cat));
 
 /** Le porteur paie-t-il la manœuvre `maneuverId` de son Action de Mouvement (capability `freeTrample`,
  *  lue PAR ID) ? LDB 85 l.314 */

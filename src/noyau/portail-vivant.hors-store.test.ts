@@ -21,7 +21,7 @@ const PORTAIL = 'portail-de-test';
 const DEMON = 'demon-de-test';
 
 poserLeDataset('creatures', (livre) => [...livre, {
-  id: DEMON, type: 'creatures', label: 'Démon de test', title: null, folder: null, source,
+  id: DEMON, type: 'creatures', label: 'Démon de test', titre: null, folder: null, source,
   char: { M: 4, 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 40, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 10, B: 14 },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
 } as never]);

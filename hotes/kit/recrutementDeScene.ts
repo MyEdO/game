@@ -14,7 +14,7 @@ import { auxSeparateurs } from './listes';
 import { appelDeScene, outilsDeScene, pageDeScene, panneauDeScene, type GesteDeScene } from './piecesDeScene';
 
 export interface VueDuRecrutement {
-  /** Les éléments du recrutement que l'écran du départ compose (`recrutement` de `src/hote/ecran.ts`). */
+  /** Les éléments du recrutement que l'écran du départ compose (`recrutement` de `src/hote/ecran/`). */
   offre: readonly Element[];
   membres: readonly Pick<MarcheurEnScene, 'id' | 'nom' | 'qui' | 'vie' | 'etats' | 'rang'>[];
   /** Ce que le groupe a en bourse et la place qu'il lui reste, en une ligne. */

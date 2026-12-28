@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE as EPEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
-import { lancerLAttaque } from './combat/enchainement';
+import { lancerLAttaque } from './combat/lancement';
 import { resolveAttack } from './combat/resolution';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { dmgProxyDuCoup } from './mount';
@@ -15,8 +15,12 @@ import { sousLesTaillesDuCoup } from '../engine/tailles.testkit';
 import { bonusDeForce } from '../engine/characteristics';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
-import type { PendingAttack, SuiteDeCoup } from './pendings';
+import type { AttaqueDue } from './pendings/attaque';
+import type { SuiteDeCoup } from './pendings/coup';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee } from './attaque.testkit';
 
 const CAT = sousLesTaillesDuCoup(DUEL_5E);
 const GRATUITE = { gratuite: true };
@@ -32,12 +36,12 @@ function duel(): { H: Combatant; E: Combatant } {
   return { H: vif(H), E: vif(E) };
 }
 /** Le résultat du jet de l'attaque en attente `pa` du héros. */
-function jete(pa: Partial<PendingAttack>, avant: (h: Combatant) => void = () => {}) {
+function jete(pa: Partial<AttaqueDue>, avant: (h: Combatant) => void = () => {}) {
   const { H, E } = duel();
   avant(H);
-  banc.setState({ pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: null, ...pa } as PendingAttack });
+  banc.setState({ ...attaquePosee({ attackerId: H.id, targetId: E.id, location: null, result: null, ...pa } as AttaqueDue) });
   lancerLAttaque(banc.getState, banc.setState, jeterLeD100);
-  return banc.getState().pendingAttack!.result!;
+  return attaqueEnCours(banc.getState())!.result!;
 }
 
 describe('la marque de l’attaque gratuite ou supplémentaire', () => {
@@ -56,7 +60,7 @@ describe('la marque de l’attaque gratuite ou supplémentaire', () => {
     const porte = (suite: SuiteDeCoup = { passe: PASSE }) => {
       const { H, E } = duel();
       expect(ouvrirLaDefense(banc.getState, banc.setState, E, H, MELEE, suite), 'la fenêtre s’ouvre').toBe(true);
-      return banc.getState().pendingDefense!.dmgProxy;
+      return defenseEnCours(banc.getState())!.dmgProxy;
     };
     expect(porte()).toBeUndefined();
     expect(porte({ passe: PASSE, gratuitesALaTouche: true, enchainement: { mode: 'auto' } })).toBeUndefined();

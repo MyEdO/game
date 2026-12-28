@@ -12,7 +12,10 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import type { CombatEventCtx } from './combatEvents';
 import { hasCondition, COND } from '../engine/conditions';
-import { applyAttackResult, applyCoupCritiqueSec, applyCast, resolveDeviation } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { resolveDeviation } from './combat/suiteDuCoup';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -25,8 +28,8 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
-import { stepInteraction } from './cascade';
-import { MAIN_RENDUE } from './combatEffects';
+import { stepInteraction } from './interactionDEtape';
+import { MAIN_RENDUE } from './effets/marche';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, tirerLesLocalisations, tirerLaSeverite } from './cascade.testkit';
 import { t as tr } from '../i18n';
 import { avecLesTables } from './noyau.testkit';
@@ -62,7 +65,7 @@ const mage = (kind: Combatant['kind'], id: string): Combatant =>
 
 // Sort Projectile arcane MINIMAL (curé=non → pas de Flow d'effet) ; `damage` ADDITIF (+ DR + BFM).
 const missileSpell = (over: Record<string, unknown> = {}): never =>
-  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8, ...over }) as never;
+  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8, ...over }) as never;
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {
@@ -116,7 +119,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   });
 
   it('D2 Domaine des Ombres, pièce non magique : la fenêtre offre la Déviation', () => {
-    expect(voies(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ domainId: { id: 'ombres' } }))).toEqual(['devier', 'subir']);
+    expect(voies(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ domain: { id: 'ombres' } }))).toEqual(['devier', 'subir']);
   });
 
   it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.277)', () => {
@@ -146,7 +149,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   it("F5' Métal contre mailles, dévié : les Blessures du coup restent celles de la frappe (LDB 48 l.399)", () => {
     const caster = mage('ennemi', 'e-mage');
     const sansDomaine = evaluateMissile(caster, mk('heros', 'T', mailles()), missileSpell(), cr).woundsLost ?? 0;
-    const { aPleinesPA, cible } = devie(mk('heros', 'T', mailles()), missileSpell({ domainId: { id: 'metal' } }));
+    const { aPleinesPA, cible } = devie(mk('heros', 'T', mailles()), missileSpell({ domain: { id: 'metal' } }));
     expect(aPleinesPA, 'le Métal ignore les mailles et ajoute leurs PA').toBeGreaterThan(sansDomaine);
     expect(cible.wounds.current).toBe(30 - aPleinesPA);
     expect(cible.criticalWounds ?? 0).toBe(0);

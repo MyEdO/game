@@ -7,7 +7,7 @@
  * fin de Round si aucune attaque échangée. Tout vient de la Source (aucune invention).
  */
 import type { ActiveEffect, Combatant, Weapon } from './types';
-import { REACH_IDS, reachIdOf, reachRankOf } from './items';
+import { REACH_IDS, reachIdOf, reachRankOf } from './items/arme';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './conditions';

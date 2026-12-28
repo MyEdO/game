@@ -16,6 +16,7 @@ import { emptyScene } from './monde/scene';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { hoverTargeting, validTargets } from './targeting';
 import { currentTargetingMode } from './targetingModes';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const ETAT = { type: 'etats', marqueCouleur: '#885555', source: SOURCE } as const;
@@ -34,7 +35,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
     'etats.json': [
       ...ETATS_DU_COMBAT,
       { ...ETAT, id: 'munition-logee', label: 'Munition du témoin' },
-      { ...ETAT, id: 'hemorragique', label: 'Hémorragie du témoin', retireParSoins: { libelle: 'Arrêter l’Hémorragie du témoin', difficulty: 'intermediaire' },
+      { ...ETAT, id: 'hemorragique', label: 'Hémorragie du témoin', retireParSoins: { label: 'Arrêter l’Hémorragie du témoin', difficulty: 'intermediaire' },
         ...(a ? {} : { lockedUntil: { kind: 'has', who: 'target', what: 'group', ref: { id: 'nain' } } }) },
     ],
     'skills.json': [CORPS_A_CORPS,
@@ -42,7 +43,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
     ],
     'psychology.json': [{
       id: PULSION, type: 'psychology', label: 'Pulsion du témoin', marqueCouleur: '#885555', rendu: null, source: SOURCE,
-      cibles: ['individu'], ...(a ? { attaqueSaCible: true } : {}),
+      targets: ['individu'], ...(a ? { attaqueSaCible: true } : {}),
     }],
   });
 }
@@ -72,7 +73,7 @@ it('la Pulsion privée ouvre le réticule et l’aperçu du premier clic sur cet
     const reticule = hoverTargeting(get, actif, allie).kind;
     currentTargetingMode(get).commitCombatant!(get, banc.setState, actif, allie.id);
     const etat = get();
-    expect(etat.pendingAttack).toBeNull();
+    expect(attaqueEnCours(etat)).toBeNull();
     expect(etat.battle?.acted).toBe(false);
     return [reticule, etat.battle?.preview ?? null];
   });

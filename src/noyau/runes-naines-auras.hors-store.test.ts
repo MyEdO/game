@@ -7,7 +7,9 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { attackModifiers } from '../engine/combat';
-import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { weaponFromItem } from '../engine/items/lots';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { combatTestPenalty, COND, hasCondition } from '../engine/conditions';
 import { testValue, type SujetContextualise } from '../engine/skills';

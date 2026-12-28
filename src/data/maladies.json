@@ -23,24 +23,24 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "facile"
       }
     ],
@@ -77,28 +77,28 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       }
     ],
     "source": {
@@ -140,15 +140,15 @@
             "n": 1,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "duration": "jusquAuTraitement",
         "symptoms": [
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           }
         ],
         "apresGuerison": null,
@@ -182,25 +182,25 @@
         "n": 0,
         "sides": 0
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "fievre",
-        "severity": "grave"
+        "symptom": "fievre",
+        "gravite": "grave"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "toxine"
+        "symptom": "toxine"
       }
     ],
     "source": {
@@ -240,24 +240,24 @@
             "n": 0,
             "sides": 0
           },
-          "unit": "hours"
+          "unite": "hours"
         },
         "duration": {
           "dice": {
             "n": 1,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "toxine"
+            "symptom": "toxine"
           },
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           }
         ],
         "apresGuerison": null,
@@ -308,25 +308,25 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "intoxication",
-        "severity": "moderee"
+        "symptom": "intoxication",
+        "gravite": "moderee"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "source": {
@@ -366,24 +366,24 @@
             "n": 1,
             "sides": 10
           },
-          "unit": "hours"
+          "unite": "hours"
         },
         "duration": {
           "dice": {
             "n": 1,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "intoxication"
+            "symptom": "intoxication"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           },
           {
-            "symptomId": "nausee"
+            "symptom": "nausee"
           }
         ],
         "apresGuerison": null,
@@ -430,7 +430,7 @@
         "sides": 10,
         "plus": 5
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
@@ -438,26 +438,26 @@
         "sides": 10,
         "plus": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       },
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "accessible"
       }
     ],
@@ -499,7 +499,7 @@
             "sides": 10,
             "plus": 5
           },
-          "unit": "days"
+          "unite": "days"
         },
         "duration": {
           "dice": {
@@ -507,17 +507,17 @@
             "sides": 10,
             "plus": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           },
           {
-            "symptomId": "demangeaisons"
+            "symptom": "demangeaisons"
           }
         ],
         "apresGuerison": null,
@@ -567,31 +567,31 @@
         "n": 2,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "intoxication",
-        "severity": "grave"
+        "symptom": "intoxication",
+        "gravite": "grave"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       }
     ],
@@ -632,24 +632,24 @@
             "n": 1,
             "sides": 10
           },
-          "unit": "hours"
+          "unite": "hours"
         },
         "duration": {
           "dice": {
             "n": 1,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "intoxication"
+            "symptom": "intoxication"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           }
         ],
         "apresGuerison": null,
@@ -696,31 +696,31 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "minutes"
+      "unite": "minutes"
     },
     "duration": {
       "dice": {
         "n": 3,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "bubons"
+        "symptom": "bubons"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "gangrene"
+        "symptom": "gangrene"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "toxine",
-        "severity": "moderee"
+        "symptom": "toxine",
+        "gravite": "moderee"
       }
     ],
     "source": {
@@ -760,24 +760,24 @@
             "n": 1,
             "sides": 10
           },
-          "unit": "hours"
+          "unite": "hours"
         },
         "duration": {
           "dice": {
             "n": 3,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "toxine"
+            "symptom": "toxine"
           },
           {
-            "symptomId": "bubons"
+            "symptom": "bubons"
           },
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           }
         ],
         "apresGuerison": "testQuotidienAvecAvantage",
@@ -823,21 +823,21 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
         "n": 5,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       }
     ],
@@ -878,21 +878,21 @@
             "n": 1,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "duration": {
           "dice": {
             "n": 5,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "demangeaisons"
+            "symptom": "demangeaisons"
           },
           {
-            "symptomId": "blesse"
+            "symptom": "blesse"
           }
         ],
         "apresGuerison": null,
@@ -939,7 +939,7 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
@@ -947,14 +947,14 @@
         "sides": 10,
         "plus": 7
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       }
     ],
     "apresGuerison": "immunite",
@@ -995,7 +995,7 @@
             "n": 1,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "duration": {
           "dice": {
@@ -1003,11 +1003,11 @@
             "sides": 10,
             "plus": 7
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "demangeaisons"
+            "symptom": "demangeaisons"
           }
         ],
         "apresGuerison": "immunite",
@@ -1053,21 +1053,21 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       }
     ],
     "source": {
@@ -1107,21 +1107,21 @@
             "n": 1,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "duration": {
           "dice": {
             "n": 1,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "touxEternuements"
+            "symptom": "touxEternuements"
           },
           {
-            "symptomId": "malaise"
+            "symptom": "malaise"
           }
         ],
         "apresGuerison": null,
@@ -1167,7 +1167,7 @@
         "n": 0,
         "sides": 0
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
@@ -1175,14 +1175,14 @@
         "sides": 0,
         "plus": 1
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "endTestDifficulty": "intermediaire",
@@ -1224,7 +1224,7 @@
             "n": 0,
             "sides": 0
           },
-          "unit": "hours"
+          "unite": "hours"
         },
         "duration": {
           "dice": {
@@ -1232,11 +1232,11 @@
             "sides": 0,
             "plus": 1
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           {
-            "symptomId": "nausee"
+            "symptom": "nausee"
           }
         ],
         "apresGuerison": "accoutumance",
@@ -1282,7 +1282,7 @@
         "n": 0,
         "sides": 0
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
@@ -1290,14 +1290,14 @@
         "sides": 0,
         "plus": 1
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "symptoms": [
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "endTestDifficulty": "intermediaire",
@@ -1338,7 +1338,7 @@
             "n": 0,
             "sides": 0
           },
-          "unit": "hours"
+          "unite": "hours"
         },
         "duration": {
           "dice": {
@@ -1346,11 +1346,11 @@
             "sides": 0,
             "plus": 1
           },
-          "unit": "hours"
+          "unite": "hours"
         },
         "symptoms": [
           {
-            "symptomId": "nausee"
+            "symptom": "nausee"
           }
         ],
         "apresGuerison": null,
@@ -1396,28 +1396,28 @@
         "n": 0,
         "sides": 0
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "dureeAuFrais": true,
     "symptoms": [
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       },
       {
-        "symptomId": "intoxication"
+        "symptom": "intoxication"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "source": {
@@ -1438,28 +1438,28 @@
         "sides": 0,
         "plus": 2
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 2,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "crampes-abdominales"
+        "symptom": "crampes-abdominales"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       },
       {
-        "symptomId": "intoxication",
-        "severity": "moderee"
+        "symptom": "intoxication",
+        "gravite": "moderee"
       }
     ],
     "source": {
@@ -1479,7 +1479,7 @@
         "sides": 10,
         "plus": 5
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
@@ -1487,11 +1487,11 @@
         "sides": 1,
         "plus": 1
       },
-      "unit": "weeks"
+      "unite": "weeks"
     },
     "symptoms": [
       {
-        "symptomId": "vers-de-carie"
+        "symptom": "vers-de-carie"
       }
     ],
     "source": {
@@ -1511,7 +1511,7 @@
         "sides": 10,
         "plus": 85
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
@@ -1519,11 +1519,11 @@
         "sides": 1,
         "plus": 7
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "vers-du-reik"
+        "symptom": "vers-du-reik"
       }
     ],
     "infectionPassive": [
@@ -1561,36 +1561,36 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "delire"
+        "symptom": "delire"
       },
       {
-        "symptomId": "fievre",
-        "severity": "grave"
+        "symptom": "fievre",
+        "gravite": "grave"
       },
       {
-        "symptomId": "gonflement",
+        "symptom": "gonflement",
         "spec": "Visage et tête"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "difficile"
       },
       {
-        "symptomId": "toxine"
+        "symptom": "toxine"
       }
     ],
     "source": {
@@ -1624,7 +1624,7 @@
         "sides": 10,
         "plus": 5
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
@@ -1632,24 +1632,24 @@
         "sides": 10,
         "plus": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "bubons"
+        "symptom": "bubons"
       },
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "accessible"
       },
       {
-        "symptomId": "rage-meurtriere"
+        "symptom": "rage-meurtriere"
       }
     ],
     "source": {
@@ -1681,24 +1681,24 @@
         "n": 0,
         "sides": 0
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 3,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       }
     ],
     "dailyTest": {
@@ -1727,8 +1727,8 @@
                 "symptom": {
                   "id": "fievre"
                 },
-                "severity": "grave",
-                "otherwise": [
+                "gravite": "grave",
+                "sinon": [
                   {
                     "op": "grantSymptom",
                     "disease": {
@@ -1745,7 +1745,7 @@
           }
         }
       },
-      "symptomId": "fievre"
+      "symptom": "fievre"
     },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -1778,21 +1778,21 @@
         "sides": 10,
         "plus": 20
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       }
     ],
     "mutation": {
@@ -1805,7 +1805,7 @@
           "n": 1,
           "sides": 10
         },
-        "unit": "days"
+        "unite": "days"
       }
     },
     "source": {
@@ -1842,7 +1842,7 @@
         "sides": 10,
         "plus": 5
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
@@ -1850,18 +1850,18 @@
         "sides": 10,
         "plus": 8
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       },
       {
-        "symptomId": "defaillance-d-un-organe",
+        "symptom": "defaillance-d-un-organe",
         "spec": "Yeux"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       }
     ],
@@ -1895,24 +1895,24 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       }
     ],
     "source": {
@@ -1953,24 +1953,24 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 3,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "symptoms": [
       {
-        "symptomId": "toxine"
+        "symptom": "toxine"
       },
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       }
     ],
     "source": {
@@ -2016,7 +2016,7 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
@@ -2024,21 +2024,21 @@
         "sides": 10,
         "plus": 4
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "bubons"
+        "symptom": "bubons"
       },
       {
-        "symptomId": "gangrene",
+        "symptom": "gangrene",
         "localisation": "jambe"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "blesse"
+        "symptom": "blesse"
       }
     ],
     "source": {
@@ -2081,25 +2081,25 @@
         "n": 1,
         "sides": 5
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "intoxication",
-        "severity": "moderee"
+        "symptom": "intoxication",
+        "gravite": "moderee"
       }
     ],
     "source": {
@@ -2133,15 +2133,15 @@
         "sides": 10,
         "plus": 5
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": "jusquAuTraitement",
     "symptoms": [
       {
-        "symptomId": "demangeaisons"
+        "symptom": "demangeaisons"
       },
       {
-        "symptomId": "honte"
+        "symptom": "honte"
       }
     ],
     "source": {
@@ -2180,40 +2180,40 @@
         "n": 2,
         "sides": 10
       },
-      "unit": "minutes"
+      "unite": "minutes"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "suite": [
       {
-        "duree": {
+        "duration": {
           "dice": {
             "n": 2,
             "sides": 10
           },
-          "unit": "hours"
+          "unite": "hours"
         },
         "symptoms": [
           "fievre"
         ]
       },
       {
-        "duree": {
+        "duration": {
           "dice": {
             "n": 2,
             "sides": 10
           },
-          "unit": "days"
+          "unite": "days"
         },
         "symptoms": [
           "malaise"
@@ -2251,27 +2251,27 @@
         "n": 2,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant"
+        "symptom": "persistant"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       }
     ],
     "epargne": {
@@ -2312,24 +2312,24 @@
         "n": 2,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
         "n": 2,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "convulsions"
+        "symptom": "convulsions"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant"
+        "symptom": "persistant"
       }
     ],
     "neToucheQue": {
@@ -2440,7 +2440,7 @@
         "sides": 0,
         "plus": 0
       },
-      "unit": "minutes"
+      "unite": "minutes"
     },
     "duration": {
       "dice": {
@@ -2448,11 +2448,11 @@
         "sides": 0,
         "plus": 1
       },
-      "unit": "weeks"
+      "unite": "weeks"
     },
     "symptoms": [
       {
-        "symptomId": "desorientation-lustria"
+        "symptom": "desorientation-lustria"
       }
     ],
     "epargne": {
@@ -2493,32 +2493,32 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
         "n": 2,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "toxine",
-        "severity": "grave"
+        "symptom": "toxine",
+        "gravite": "grave"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "nausee"
+        "symptom": "nausee"
       }
     ],
     "contaminatesWaterBarrel": true,
@@ -2553,7 +2553,7 @@
         "n": 1,
         "sides": 10
       },
-      "unit": "days"
+      "unite": "days"
     },
     "duration": {
       "dice": {
@@ -2561,21 +2561,21 @@
         "sides": 10,
         "plus": 7
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "touxEternuements"
+        "symptom": "touxEternuements"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "intermediaire"
       },
       {
-        "symptomId": "malaise"
+        "symptom": "malaise"
       },
       {
-        "symptomId": "blesse",
+        "symptom": "blesse",
         "epargne": {
           "kind": "has",
           "who": "target",
@@ -2614,7 +2614,7 @@
         "n": 4,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
@@ -2622,18 +2622,18 @@
         "sides": 10,
         "plus": 4
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "ecoulement-oculaire",
-        "severity": "moderee"
+        "symptom": "ecoulement-oculaire",
+        "gravite": "moderee"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "accessible"
       }
     ],
@@ -2650,19 +2650,19 @@
         "contractDifficulty": "intermediaire",
         "symptoms": [
           {
-            "symptomId": "ecoulement-oculaire",
-            "severity": "grave"
+            "symptom": "ecoulement-oculaire",
+            "gravite": "grave"
           },
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "persistant",
+            "symptom": "persistant",
             "difficulty": "intermediaire"
           },
           {
-            "symptomId": "toxine",
-            "severity": "moderee"
+            "symptom": "toxine",
+            "gravite": "moderee"
           }
         ]
       },
@@ -2678,10 +2678,10 @@
         "contractDifficulty": "facile",
         "symptoms": [
           {
-            "symptomId": "ecoulement-oculaire"
+            "symptom": "ecoulement-oculaire"
           },
           {
-            "symptomId": "persistant",
+            "symptom": "persistant",
             "difficulty": "facile"
           }
         ]
@@ -2739,7 +2739,7 @@
         "n": 4,
         "sides": 10
       },
-      "unit": "hours"
+      "unite": "hours"
     },
     "duration": {
       "dice": {
@@ -2747,22 +2747,22 @@
         "sides": 10,
         "plus": 4
       },
-      "unit": "days"
+      "unite": "days"
     },
     "symptoms": [
       {
-        "symptomId": "ecoulement-oculaire",
-        "severity": "moderee"
+        "symptom": "ecoulement-oculaire",
+        "gravite": "moderee"
       },
       {
-        "symptomId": "fievre"
+        "symptom": "fievre"
       },
       {
-        "symptomId": "persistant",
+        "symptom": "persistant",
         "difficulty": "accessible"
       },
       {
-        "symptomId": "rancoeur-bilieuse"
+        "symptom": "rancoeur-bilieuse"
       }
     ],
     "selonLePorteur": [
@@ -2778,22 +2778,22 @@
         "contractDifficulty": "intermediaire",
         "symptoms": [
           {
-            "symptomId": "ecoulement-oculaire",
-            "severity": "grave"
+            "symptom": "ecoulement-oculaire",
+            "gravite": "grave"
           },
           {
-            "symptomId": "fievre"
+            "symptom": "fievre"
           },
           {
-            "symptomId": "persistant",
+            "symptom": "persistant",
             "difficulty": "intermediaire"
           },
           {
-            "symptomId": "toxine",
-            "severity": "moderee"
+            "symptom": "toxine",
+            "gravite": "moderee"
           },
           {
-            "symptomId": "rancoeur-bilieuse"
+            "symptom": "rancoeur-bilieuse"
           }
         ]
       },
@@ -2809,14 +2809,14 @@
         "contractDifficulty": "facile",
         "symptoms": [
           {
-            "symptomId": "ecoulement-oculaire"
+            "symptom": "ecoulement-oculaire"
           },
           {
-            "symptomId": "persistant",
+            "symptom": "persistant",
             "difficulty": "facile"
           },
           {
-            "symptomId": "rancoeur-bilieuse"
+            "symptom": "rancoeur-bilieuse"
           }
         ]
       }
@@ -2830,7 +2830,7 @@
             "symptom": {
               "id": "rancoeur-bilieuse"
             },
-            "severity": "moderee"
+            "gravite": "moderee"
           }
         ]
       },
@@ -2842,7 +2842,7 @@
             "symptom": {
               "id": "rancoeur-bilieuse"
             },
-            "severity": "grave"
+            "gravite": "grave"
           }
         ]
       },

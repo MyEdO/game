@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castOvercastAxes } from './combat/surincantation';
 import { castSpell } from './combat/incantation';
 import { resolveManeuver } from './combatManeuvers';
@@ -28,6 +28,7 @@ import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import type { Scene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, draineJusquALaCorruption } from './corruptionDue.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const source = { book: 'livre-de-base', page: 257 };
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
@@ -46,20 +47,20 @@ const ENDORT = {
   alors: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'difficile' }, reussite: rien, echec: rien },
 };
 const TYPES = [
-  { id: 'endort-de-test', type: 'breath-types', label: 'Endort', source, bypass: 'all', effets: ENDORT, rendu },
+  { id: 'endort-de-test', type: 'breath-types', label: 'Endort', source, bypass: 'all', effects: ENDORT, rendu },
   { id: 'corrosif-de-test', type: 'breath-types', label: 'Corrosif', source, endommageLEquipement: true, rendu },
   { id: 'poison-de-test', type: 'breath-types', label: 'Poison', source, bypass: 'all', etat: 'empoisonne', rendu },
-  { id: 'flot-de-test', type: 'breath-types', label: 'Flot', source, types: [{ id: 'corrosif-de-test' }, { id: 'poison-de-test' }], effets: INFECTION, rendu },
+  { id: 'flot-de-test', type: 'breath-types', label: 'Flot', source, types: [{ id: 'corrosif-de-test' }, { id: 'poison-de-test' }], effects: INFECTION, rendu },
   { ...entreeDe('breathTypes', 'maleflamme', catalogueDuProcessus())!, id: 'maleflamme-de-test' },
 ];
 const sort = (id: string, breathType?: string) => ({
-  id, type: 'spells', label: id, ecole: 'Magie du Chaos', subType: null, family: 'chaos', cn: 0, desc: '', source,
-  range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
-  effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
+  id, type: 'spells', label: id, ecole: 'Magie du Chaos', subType: null, famille: 'chaos', cn: 0, desc: '', source,
+  range: { kind: 'special', texte: 'Spécial' }, target: { kind: 'special', texte: 'Spécial' }, duration: { kind: 'instant' },
+  effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
 /** TOS 28 l.5, l'attribut d'un Domaine à la forme de sa donnée. */
-const ATTRIBUT = { trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] }, alors: ops([{ op: 'wounds', amount: { sl: true }, ignoreTB: true, ignoreAP: true }]) } };
-const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('souffle-a-attribut'), cn: 1, attributs: [ATTRIBUT] }, { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
+const ATTRIBUT = { trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] }, alors: ops([{ op: 'wounds', amount: { dr: true }, ignoreTB: true, ignoreAP: true }]) } };
+const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('souffle-a-attribut'), cn: 1, attributs: [ATTRIBUT] }, { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damageParDR: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
 /** LDB 85 l.320, à la forme de sa donnée. */
 const SOUFFLE = {
   id: 'souffle', type: 'maneuvers', label: 'Souffle', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir', defense: 'esquive',
@@ -125,11 +126,12 @@ function incanter(lanceur: Combatant, id: string, ancre: Combatant, sl: number, 
 }
 const perdues = (id: string, avant = 40) => avant - relu(id).wounds.current;
 
-/** Les Tests de Résistance joués et leur issue : au puits du journal (victime silencieuse) et au journal du combat
+/** Les Tests de Résistance joués, ceux de la manœuvre `de` seule si elle est dite, et leur issue : au puits du journal (victime silencieuse) et au journal du combat
  *  (conséquence d'une étape de cascade). */
-const testsDeResistance = (): boolean[] => [...entrees, ...get().battle!.log.map((l) => l.entree)].flatMap((entree) => {
+const testsDeResistance = (de?: string): boolean[] => [...entrees, ...get().battle!.log.map((l) => l.entree)].flatMap((entree) => {
   const sujet = entree.sorte === 'jet' ? entree.camp.sujet : undefined;
-  return entree.sorte === 'jet' && sujet && 'teste' in sujet && 'skill' in sujet.teste && sujet.teste.skill?.id === 'resistance' ? [entree.reussi] : [];
+  return entree.sorte === 'jet' && sujet && 'teste' in sujet && 'skill' in sujet.teste && sujet.teste.skill?.id === 'resistance'
+    && (!de || ('precision' in sujet && sujet.precision && sujet.precision.entite?.id === de)) ? [entree.reussi] : [];
 });
 /** Les Tests de Force Mentale joués. */
 const testsDeForceMentale = (): number => [...entrees, ...get().battle!.log.map((l) => l.entree)]
@@ -183,7 +185,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
       spells: ['flot-de-test'],
     } as Partial<Combatant>);
     castSpell(get, banc.setState, lanceur, relu('t1'), 'flot-de-test', null);
-    expect(get().pendingCast?.missile).toBe(false);
+    expect(incantationEnCours(get())?.missile).toBe(false);
   });
 });
 
@@ -204,7 +206,7 @@ describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80
 
   it('la cible à 2 Blessures qui en reçoit 11 teste aussi', () => {
     incanter(combat('heros', [victime('t1', 'ennemi', 5, { wounds: blessuresDeBase(40, 2) })]), 'flot-de-test', relu('t1'), 4);
-    expect(testsDeResistance()).toHaveLength(1);
+    expect(testsDeResistance('souffle')).toHaveLength(1);
     draineCascade(get);
   });
 
@@ -372,7 +374,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
       souffler(combat('ennemi', [victime('v', 'heros', 5)], SOUFFLEUR), 'v');
       draineJusquALaCorruption(get, (e) => (e.kind === 'testDeclenche' ? (reussi ? 1 : 99) : undefined));
       issue(reussi);
-      expect(corruptionDue(get())).toMatchObject({ heroId: 'v', level: 'moderee' });
+      expect(corruptionDue(get())).toMatchObject({ heroId: 'v', niveau: 'moderee' });
       draineCascade(get);
     });
   });

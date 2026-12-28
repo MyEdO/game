@@ -7,10 +7,11 @@ import type { StationData } from '../data';
 import { isOutOfAction, refusVerrouDAction, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import type { RaisonDuRefus } from '../engine/journal';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { isVehicle } from '../engine/coque';
 import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { campOf, effectivelyHostile } from '../engine/relations';
@@ -58,7 +59,7 @@ export interface StationAPrendre { vehicule: Combatant; station: StationData }
 function placeALAbordage(combatants: readonly Combatant[], c: Combatant, vehicule: Combatant, { id, passive, cover }: StationData, cat: Catalogue): boolean {
   const fiche = entreeDe('vehicles', vehicule.creatureId, cat), bord = fiche?.stations?.find((s) => s.station.id === id)?.bord?.id;
   return !passive?.length && !cover && (!fiche?.marche || !vehiculeDeBord(combatants, c, cat))
-    && !!fiche?.bords?.some((b) => b.id === bord && !b.ferme) && !fiche.bords.some((b) => b.trappe?.id === id);
+    && !!fiche?.bords?.some((b) => b.id === bord && !b.closed) && !fiche.bords.some((b) => b.trappe?.id === id);
 }
 
 /** Les stations que `c`, à pied, peut demander : celles qu'ouvre chaque véhicule de son camp où il est à bord ou qu'il
@@ -108,7 +109,7 @@ const exposesDuBord = (combatants: readonly Combatant[], vehicule: Combatant, ca
 const tenantsDe = (combatants: readonly Combatant[], vehicule: Combatant, station: string, cat: Catalogue): Combatant[] =>
   exposesDuBord(combatants, vehicule, cat).filter((x) => x.station === station);
 const nombreDePlaces = (vehicule: Combatant, station: string, cat: Catalogue): number =>
-  entreeDe('vehicles', vehicule.creatureId, cat)?.stations?.find((s) => s.station.id === station)?.nombre ?? Infinity;
+  entreeDe('vehicles', vehicule.creatureId, cat)?.stations?.find((s) => s.station.id === station)?.count ?? Infinity;
 
 /** La place que `c` prend à `station` à bord de `vehicule`, pour y servir `piece` si elle est dite : libre, ou `avec` l'allié
  *  qui la tient et prend la sienne ; sinon ce qui la ferme. Seuls comptent ceux qui se tiennent à bord en état ; un bord compte ses

@@ -12,7 +12,9 @@ import { battleRng } from './battleRng';
 import { jeterLeD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { applyAttackResult, applyCast, frapperLeMarin } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { frapperLeMarin } from './combat/toucheSansJet';
 import { faitsAuJet } from './combat/critique';
 import { openAttackCascade } from './combat/attaque';
 import { resolveAttack, tirAuHasard } from './combat/resolution';
@@ -32,10 +34,15 @@ import { elanDe } from '../engine/elan';
 import { evaluateMissile } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { choisirApparenceDObjet, itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
+import { choisirApparenceDObjet } from '../engine/items/apparence';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { weaponFromItem } from '../engine/items/lots';
 import { findTrappingById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -95,7 +102,7 @@ function effetDuCoup(jouer: () => void) {
 }
 /** Un Projectile magique qui Sonne ce qu'il touche. */
 const DARD = {
-  id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
+  id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
   source: { book: 'LDB', page: 0 }, missile: true, damage: 8,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
 } as never;
@@ -134,11 +141,11 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
     d.H.characteristics['capacite-de-combat'] = 95;
     const elans = [elanDe(d.H), elanDe(d.v)];
     ouvrirLaFenetre(d);
-    banc.getState().jetLancer('attaque');
+    lancerLAttaque(banc.getState());
     // La défense du porc se rejette à chaque pose : le jet qui la perd reste.
-    for (let i = 0; i < 40 && (i === 0 || banc.getState().pendingAttack!.result!.issue.id === 'manque'); i++) banc.getState().jetImposerLeResultat('attaque', roll);
-    const res = banc.getState().pendingAttack!.result!;
-    banc.getState().jetValider('attaque');
+    for (let i = 0; i < 40 && (i === 0 || attaqueEnCours(banc.getState())!.result!.issue.id === 'manque'); i++) banc.getState().jetImposerLeResultat('cascade', roll, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
+    banc.getState().jetValider('cascade');
     const etapes = draineCascade(banc.getState);
     return { res, etapes, perdues: 60 - vivant(d.v.id).wounds.current, gains: [elanDe(vivant(d.H.id)) - elans[0], elanDe(vivant(d.v.id)) - elans[1]] };
   }
@@ -394,10 +401,10 @@ describe.each(COEURS)('la fenêtre d’attaque, %s', (coeur) => {
     const d = ouvrirSur(coeur, 'carcasse-de-porc');
     ouvrirLaFenetre(d);
     expect(fenetreDAttaque(banc.getState())!.localisation!.options.map((o) => o.valeur)).toEqual([null, 'corps', 'brasD', 'jambeD']);
-    banc.getState().jetRegler('attaque', 'localisation', 'tete');
-    expect(banc.getState().pendingAttack!.location).toBeNull();
-    banc.getState().jetRegler('attaque', 'localisation', 'jambeD');
-    expect(banc.getState().pendingAttack!.location).toBe('jambeD');
+    banc.getState().jetRegler('cascade', 'localisation', 'tete', idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.location).toBeNull();
+    banc.getState().jetRegler('cascade', 'localisation', 'jambeD', idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.location).toBe('jambeD');
   });
 });
 
@@ -407,17 +414,17 @@ it('4e, Critique d’un jet forcé dont le dé inversé dit le Bras gauche absen
   d.H.characteristics['capacite-de-combat'] = 60;
   ouvrirLaFenetre(d);
   vi.spyOn(battleRng(), 'int').mockImplementation((_min, max) => max);
-  banc.getState().jetLancer('attaque');
-  banc.getState().jetForcerLaReussite('attaque');
-  banc.getState().jetImposerLeResultat('attaque', 11);
+  lancerLAttaque(banc.getState());
+  banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', 11, idDeLAttaque(banc.getState()));
   const choix = () => fenetreDAttaque(banc.getState())!.critiqueALocaliser;
   expect(choix()!.options.map((o) => o.valeur)).toEqual(['corps', 'brasD', 'jambeD']);
-  banc.getState().jetRegler('attaque', 'localisationDuCritique', 'tete');
-  expect(banc.getState().pendingAttack!.result!.critLocation).toBe('aTirer');
-  banc.getState().jetRegler('attaque', 'localisationDuCritique', 'corps');
+  banc.getState().jetRegler('cascade', 'localisationDuCritique', 'tete', idDeLAttaque(banc.getState()));
+  expect(attaqueEnCours(banc.getState())!.result!.critLocation).toBe('aTirer');
+  banc.getState().jetRegler('cascade', 'localisationDuCritique', 'corps', idDeLAttaque(banc.getState()));
   expect(choix()!.choisie).toBe('corps');
   vi.restoreAllMocks();
-  banc.getState().jetValider('attaque');
+  banc.getState().jetValider('cascade');
   draineCascade(banc.getState);
   expect(60 - vivant(d.v.id).wounds.current).toBeGreaterThan(0);
 });

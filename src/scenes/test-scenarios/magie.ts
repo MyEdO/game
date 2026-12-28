@@ -6,7 +6,7 @@ import { makePriest, makeSorceress, makeFlagellant } from './_casters';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Combatant, CharKey } from '../../engine/types';
-import { sexeSchema } from '../../data/schemas/grammaire/valeurs';
+import { sexeSchema } from '../../data/schemas/grammaire/valeurs/apparence';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
@@ -38,7 +38,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       once: true,
       flow: flowFromEffects([
         { type: 'journal', desc: 'Une veine de malepierre suinte entre les dalles — l’air poisse (Influence corruptrice modérée).' },
-        { type: 'corruptionExposure', level: 'moderee', nature: 'physique' },
+        { type: 'corruptionExposure', niveau: 'moderee', nature: 'physique' },
       ]),
     },
     {
@@ -114,7 +114,8 @@ function makeMagicParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
     pr.appearance.sex = sexeSchema.options[i % sexeSchema.options.length];
   });
 
-  const flagellant = makeFlagellant(idNeuf, 'pr-flagellant', 'Konrad le Flagellant', 'ulric', { sociabilite: 60, 'force-mentale': 56, 'capacite-de-combat': 60, force: 52, endurance: 50 }, { x: 6, y: 10 }, cat);
+  const flagellant = makeFlagellant(idNeuf, 'pr-flagellant', 'Konrad le Flagellant', 'ulric', { sociabilite: 60, 'force-mentale': 56, 'capacite-de-combat': 60, force: 52, endurance: 50 }, { x: 6, y: 11 }, cat);
+  flagellant.wounds.current = Math.max(1, flagellant.wounds.max - 6); // un blessé au contact du Tueur, à soigner dès le premier Round
 
   const grunni = herosDeScenario(idNeuf, 'tueur');
   grunni.pos = { x: 6, y: 12 };

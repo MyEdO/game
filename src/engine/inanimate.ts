@@ -5,7 +5,7 @@
 import { ELAN_NUL } from './elan';
 import type { Combatant, Characteristics, BodyShape, CharKey } from './types';
 import type { TraitList } from './statEntry';
-import { emptyArmour } from './items';
+import { emptyArmour } from './items/charge';
 import { parsePsychTraits } from './psych/registry';
 import { blessuresPosees } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

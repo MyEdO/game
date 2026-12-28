@@ -12,7 +12,8 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { effectiveChar } from '../engine/characteristics';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -23,7 +24,8 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet, runCombatFlow } from './combat/triggeredTest';
 import { castSpell } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
-import { estCibleDeScene, messageCibleHorsScene } from './combatEffects';
+import { estCibleDeScene } from './effets/cibles';
+import { messageCibleHorsScene } from './effets/equipage';
 import { spellFlowSection } from './codex/describe';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
@@ -31,6 +33,8 @@ import { meilleureOption } from './monde/aiSpellValue';
 import { optionsAdmises } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
 import { formesEnAttente, optionsDuSortEnAttente } from './reglagesDIncantation';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const CAT = catalogueDuProcessus();
 const sort = (id: string) => entreeDe('spells', id, CAT)!;
@@ -53,7 +57,7 @@ function auCombat(cibleEn: Partial<Combatant> = {}) {
     runCombatFlow({ get: banc.getState, set: banc.setState, target: qui(sur), caster: qui('l'), label: spell.label, opsCtx: { defaultDurationRounds: 4, drDOption, drDIncantation: drDOption, ...(formeChoisie ? { formeChoisie } : {}), source: { kind: 'sort', id }, sourceSpellId: id } }, spell.effects as Flow);
   };
   const lancer = (id: string, sur = 'l') => {
-    banc.setState({ pendingCast: null });
+    banc.setState({ pendingCascade: null });
     castSpell(banc.getState, banc.setState, qui('l'), qui(sur), id, null);
     return optionsDuSortEnAttente(banc.getState());
   };
@@ -81,10 +85,10 @@ describe('Le choix se fait au lancer, une fois', () => {
   it('Forme bestiale : le réglage de la fenêtre retient la forme et refuse celle qu’il n’offre pas', () => {
     const { banc, lancer } = auCombat();
     lancer('forme-bestiale');
-    banc.getState().jetRegler('incantation', 'formeConjuree', 'cheval');
-    expect(banc.getState().pendingCast?.formeChoisie).toBe('cheval');
-    banc.getState().jetRegler('incantation', 'formeConjuree', 'griffon');
-    expect(banc.getState().pendingCast?.formeChoisie).toBe('cheval');
+    banc.getState().jetRegler('cascade', 'formeConjuree', 'cheval', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())?.formeChoisie).toBe('cheval');
+    banc.getState().jetRegler('cascade', 'formeConjuree', 'griffon', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())?.formeChoisie).toBe('cheval');
   });
 
   it('Transformation de Kadon : l’une des bêtes citées pour le lanceur', () => {
@@ -256,7 +260,7 @@ describe('La grammaire et l’IA', () => {
   });
 
   it('un prix a un montant, des objets, ou les deux', () => {
-    const paye = (prix: object) => refus(flowSchema, choix({ id: 'a', label: 'A', prix }, { id: 'b', label: 'B' }));
+    const paye = (price: object) => refus(flowSchema, choix({ id: 'a', label: 'A', price }, { id: 'b', label: 'B' }));
     expect(paye({ objets: [{ objet: { id: 'ration' }, count: 1 }], payeur: 'heros' })).toEqual([]);
     expect(paye({ payeur: 'heros' })).toHaveLength(1);
   });

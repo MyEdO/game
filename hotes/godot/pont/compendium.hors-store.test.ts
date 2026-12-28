@@ -16,8 +16,8 @@ import type { Bouton, Choix, Entite, Formulaire } from '../../../src/hote/elemen
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import { datasetArray, datasetObject, setDataset, setEnTete } from '../../../src/data/overrides';
 import { hash32 } from '../../../src/lib/hash';
-import { rangee } from '../../../src/data/schemas/defs/mutationTables';
-import { traitCapabilitiesSchema } from '../../../src/data/schemas/defs/traits';
+import { rangee } from '../../../src/data/schemas/defs/sante/mutationTables';
+import { traitCapabilitiesSchema } from '../../../src/data/schemas/defs/creatures/traits';
 import { versDisque } from '../../../src/data/schemas/grammaire/prose';
 import { validateDataset } from '../../../src/data/schemas/validate';
 import { categoryByKey } from '../../../src/noyau/index';
@@ -64,7 +64,7 @@ describe('compendium', () => {
     const { idDe, ref } = await import('../../../src/data/schemas/grammaire/ref');
     const source = { book: 'codex-test-livre-renvois', page: 1 };
     const desc = 'Entrée de recette du pont.';
-    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTR', language: null, folder: null }]);
+    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTR', langue: null, folder: null }]);
     const competence = {
       id: 'codex-test-competence-renvois', label: 'Cartographie des brumes', type: 'skills' as const,
       characteristic: 'intelligence' as const, acces: 'base' as const, source, desc,
@@ -83,9 +83,9 @@ describe('compendium', () => {
       const level = index + 1;
       return {
         id: `${carriere.id}-${level}`, label: `Traceur au rang ${level}`, type: 'careerLevels' as const,
-        career: referenceDeCarriere, level, characteristics: [...characteristics],
+        carriere: referenceDeCarriere, niveau: level, characteristics: [...characteristics],
         skills: level === 1 || level === 4 ? [{ id: competence.id }] : [], talents: [], trappings: [],
-        status: { tier: 'bronze' as const, standing: 1 }, source,
+        statut: { tier: 'bronze' as const, standing: 1 }, source,
       };
     });
     setDataset('careerLevels', [...datasetArray('careerLevels'), ...niveaux]);
@@ -231,7 +231,7 @@ describe('compendium', () => {
 
   it('offre les psychologies qualifiées d’un Trait, enregistre le choix et peut le vider', () => {
     const source = { book: 'codex-test-livre-psychologie', page: 1 };
-    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTP', language: null, folder: null }]);
+    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTP', langue: null, folder: null }]);
     const initiale = { id: 'codex-test-psychologie-initiale', label: 'Psychologie initiale', type: 'psychology' as const, marqueCouleur: '#c0301e', rendu: null, desc: 'Psychologie de test.', source };
     const autre = { ...initiale, id: 'codex-test-psychologie-remplacement', label: 'Psychologie de remplacement' };
     const exclue = { ...initiale, id: 'codex-test-psychologie-exclue', label: 'Immunité de test', psychImmune: true };
@@ -386,7 +386,7 @@ describe('compendium', () => {
     const signe = { id: 'signe-test', label: 'Un signe', min: 1, max: 100, source: { book: 'archives-de-l-empire-2', page: 39 }, sub: { min: 1, max: 5 } };
     const rangeeDuSigne = {
       id: 'rangee-test', label: 'Une rangée', min: 1, max: 100, desc: 'Une rangée', signe: 'Signe', classique: 'Classique',
-      ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence', source: signe.source,
+      ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', appearance: 'Apparence', source: signe.source,
     };
     const formulaire = (zones: ZonesDuCompendium, chemin: string): Formulaire => {
       const trouve = zones['compendium.atelier'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === `valeur/${chemin}`);
@@ -399,9 +399,9 @@ describe('compendium', () => {
 
     it.each([
       {
-        categorie: 'races', id: 'gnome', chemin: 'hairs/entries/0', max: 20,
+        categorie: 'races', id: 'gnome', chemin: 'cheveux/entries/0', max: 20,
         poser: () => {
-          setDataset('races', datasetArray('races').map((race) => (race.id === 'gnome' ? { ...race, hairs: { ...race.hairs, entries: [couleur] } } : race)));
+          setDataset('races', datasetArray('races').map((race) => (race.id === 'gnome' ? { ...race, cheveux: { ...race.cheveux, entries: [couleur] } } : race)));
         },
       },
       {

@@ -30,7 +30,7 @@ const cat = catalogueDeTest({
     surcharge: { pctPlafond: 100, seuilInclus: false, paliers: [], source },
     opportunite: {
       encInvestiMax: false, test: { skill: { id: 'marchandage' }, difficulty: 'intermediaire' },
-      drCible: 10, tentativesMax: 1, outcomes: [], source,
+      drCible: 10, tentativesMax: 1, issues: [], source,
     },
   },
   'land-cargo.json': {

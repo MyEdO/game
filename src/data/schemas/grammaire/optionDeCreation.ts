@@ -9,7 +9,8 @@ import { conditionSchema } from './mecanique/conditions';
 import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from './meta';
 import { ref } from './ref';
-import { diceSpecSchema, plageOuverteSchema } from './valeurs';
+import { diceSpecSchema } from './valeurs/des';
+import { plageOuverteSchema } from './valeurs/plages';
 
 const RAISON = { raison: 'une option de création : seul son catalogue (`options-de-creation.json`) la déclare', ticket: 7492 };
 

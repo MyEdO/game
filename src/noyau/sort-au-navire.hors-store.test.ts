@@ -6,7 +6,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { effetsDeSortSchema, spellTargetSchema } from '../data/schemas/grammaire/sort';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -22,29 +23,30 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { applierDe } from './cascade';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, sortsDissipables } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { faitsDuLieu } from './faitsDuLieu';
 import { PASSE } from './laissezPasser.testkit';
-import { damageVesselHull } from './seaVoyageFlow';
+import { damageVesselHull } from './voyageEnMer/coque';
 import { fixtureText } from '../i18n/fixtureText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { shipManeuverParams } from './shipManeuver';
 import { propulsionEnJeu, ventSurLaCoque } from './shipCrew';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { jeterLIncantation } from './incantation.testkit';
 
 const feuille = (on: string, ...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as NonNullable<SpellData['effects']>;
 const surLaCoque = (nom: string, ...ops: object[]) => sortDeTest(nom, {
-  range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'navire' }, duration: { kind: 'clock', value: 30, unit: 'minutes' }, effects: feuille('target', ...ops),
+  range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'navire' }, duration: { kind: 'clock', value: 30, unite: 'minutes' }, effects: feuille('target', ...ops),
 });
-const COURANTS = surLaCoque('courants', { op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 });
-const VOIE = { ...surLaCoque('voie', { op: 'condition', id: { id: 'voie-d-eau' }, value: { surLaCible: { condition: 'voie-d-eau' } } }), target: { kind: 'navire', affects: { kind: 'compare', subject: { who: 'target', condition: 'voie-d-eau' }, op: '>=', value: 1 } } } as typeof COURANTS;
+const COURANTS = surLaCoque('courants', { op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', crewTestType: { id: 'manoeuvre' }, bonus: -1 });
+const VOIE = { ...surLaCoque('voie', { op: 'condition', id: { id: 'voie-d-eau' }, value: { surLaCible: { etat: 'voie-d-eau' } } }), target: { kind: 'navire', affects: { kind: 'compare', subject: { who: 'target', etat: 'voie-d-eau' }, op: '>=', value: 1 } } } as typeof COURANTS;
 const HUMEUR = sortDeTest('humeur', { effects: feuille('navire', { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 3 } } }) });
 /** Un Sort à plusieurs cibles dont la feuille du navire lit le DR, et une avarie tirée au dé. */
 const BENIE = sortDeTest('benie', { target: { kind: 'targets', n: 3 }, effects: { kind: 'sequence', etapes: [
-  feuille('navire', { op: 'navireMod', m: 1, jusqua: { jours: { sum: [2, { sl: true }] } } }),
-  feuille('navire', { op: 'meteoImposee', jours: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { sl: true }, factor: 100 } }] }, ventInverse: true }),
+  feuille('navire', { op: 'navireMod', m: 1, jusqua: { jours: { sum: [2, { dr: true }] } } }),
+  feuille('navire', { op: 'meteoImposee', jours: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { dr: true }, facteur: 100 } }] }, ventInverse: true }),
 ] } } as never);
 const VOILES = { ...surLaCoque('voiles', { op: 'moveMod', mod: 1 }, { op: 'skillDRBonus', skill: { id: 'voile' }, bonus: 1 }), target: { kind: 'navire', affects: { kind: 'navire', who: 'target', voiles: true } } } as typeof COURANTS;
 poserLesSorts(COURANTS, VOIE, HUMEUR, BENIE, VOILES);
@@ -60,7 +62,7 @@ const mage = (): Combatant => {
 const embarquer = (vent = 'legere-brise', vehicleId = 'cogue') => {
   banc.setState({
     party: [mage()], battle: null, worldMap: carteDeMer, travelPlan: null, pendingCascade: null, gameTime: 8 * 60, lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId, jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] },
+    vessel: { uid: 'navire-1', vehicleId, jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] },
   } as never);
   const plan = planEnMer(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
   banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather!, vent } } } } as never);
@@ -70,8 +72,8 @@ const lancer = (spellId: string, cible?: string) => {
   g().incanterLeSort(g().party[0].id, spellId, cible);
   if (g().refus) return g().refus!.raison;
   imposerLesD100(21);
-  g().jetLancer('incantation');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  g().jetValider('cascade');
   draineEtapes(g);
   return null;
 };
@@ -95,7 +97,7 @@ describe('Cible « navire »', () => {
 
   it('en voyage : la coque du trajet, sans la nommer ; à terre, refus', () => {
     expect(lancer(COURANTS.id)).toBeNull();
-    expect(coque().activeEffects?.flatMap((e) => e.passive ?? [])).toEqual([{ op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 }]);
+    expect(coque().activeEffects?.flatMap((e) => e.passive ?? [])).toEqual([{ op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', crewTestType: { id: 'manoeuvre' }, bonus: -1 }]);
     banc.setState({ travelPlan: null });
     expect(lancer(COURANTS.id)).toMatchObject({ motif: 'conditionDeLancement' });
   });

@@ -2,7 +2,11 @@ import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IconId } from '../../data/schemas/icons';
 import type { Jeu, BattleState, PosteDuBord } from '../etat';
 import type { Get, PatchDeFlux, Set as SetFn } from '../flowTypes';
-import type { PendingAttack, CascadeStep, DepenseDuTir, TirsDeBordee, CoupRetenu, SuiteDeCoup, Suite } from '../pendings';
+import type { AttaqueDue } from '../pendings/attaque';
+import type { CascadeStep } from '../pendings/cascade';
+import type { DepenseDuTir, TirsDeBordee, SuiteDeCoup } from '../pendings/coup';
+import type { CoupRetenu } from '../pendings/gels';
+import type { Suite } from '../pendings/cloture';
 import type { Combatant, Weapon, Main } from '../../engine/types';
 import { brasDeLaMain } from '../../engine/localisations';
 import { entiteDAction, journaliser } from '../combatLog';
@@ -17,7 +21,7 @@ import { qualiteACapacite } from '../../engine/qualities/dispatch';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { applyOps } from '../../engine/ops';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar, bonus } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
 import { porteurDuPoste } from '../shipCrew';
@@ -25,7 +29,7 @@ import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import { checkPartyWiped } from '../partyWipe';
 import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
-import type { TrappingResolver } from '../../engine/items';
+import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
@@ -43,13 +47,17 @@ import type { Pt } from '../monde/path';
 import { displaceSmaller, ancreSurLaCaseLiberee } from '../combatPlacement';
 import { combatAdvanceBlocked } from '../combatGate';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { cloturer, comptePorteursDeSuite, confierLaSuite, revealPurpose, jouerLesClotures, rendreALEquipage, MAIN_RENDUE } from '../combatEffects';
-import type { SignalDeSuite } from '../combatEffects';
+import { cloturer, comptePorteursDeSuite, confierLaSuite, jouerLesClotures } from '../effets/suites';
+import { revealPurpose } from '../effets/journal';
+import { rendreALEquipage } from '../effets/equipage';
+import { MAIN_RENDUE } from '../effets/marche';
+import type { SignalDeSuite } from '../effets/marche';
 import { aiDriven } from '../netOwnership';
 import { tenuParUnHumain } from '../sieges';
-import { sansCorps } from '../slotsDeJet';
-import { pushStep, sortirDeLHote, etapesDeLaFenetre, purposeDeLaCascadeEnCours } from '../cascade';
-import { monoStep, hostStep, idDansLaSequence, openSequence, pushHost, pushDie, ouvrirLEtape } from '../rollSeam';
+import { laisserTomberLesEtapes, pushStep, purposeDeLaCascadeEnCours } from '../cascade';
+import { chargeDuCoup } from '../etapeDAttaque';
+import { declarerSurLOffre, frappeSuivante, offreEnAttente } from './attaqueEnCours';
+import { displayStep, monoStep, idDansLaSequence, openSequence, pushDie, ouvrirLEtape } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { withArmedStance } from './defense';
@@ -70,11 +78,9 @@ import { aiCreatureFreeAttacks } from './vueIA';
  * hostile (`etapeDeProtection`), que `cliquerLeCombattant` joue pour tout autre geste ; puis le Test de main (`testerLaMain`) quand
  * l'arme du coup est tenue dans une main gatée (`attackHandGate`), dont l'applier ouvre l'attaque ; sinon le Test qui
  * pointe l'arme (`pointerLArme`) ; sinon la fenêtre d'attaque. `pa.weaponUid` résolu ; absent, la main directrice. Le
- * balayage et la 2ᵉ frappe continuent la MÊME Action.
- * RENVOIE si une fenêtre est ouverte ou un Test joué : la pose peut REFUSER l'étape hôte, et l'appelant décide alors de
- * l'Action sans fenêtre. AA 07 l.117 ; DPG 27 l.133
+ * balayage et la 2ᵉ frappe continuent la MÊME Action. AA 07 l.117 ; DPG 27 l.133
  */
-export function openAttackCascade(get: Get, set: SetFn, pa0: PendingAttack, title: string, icon: IconId, franchis: readonly 'protection'[] = []): boolean {
+export function openAttackCascade(get: Get, set: SetFn, pa0: AttaqueDue, title: string, icon: IconId, franchis: readonly 'protection'[] = []): void {
   const pa = withArmedStance(get, pa0);
   const attacker = actorIn(get(), pa.attackerId);
   const cible = pa.interrupt && !franchis.includes('protection') ? actorIn(get(), pa.targetId) : undefined;
@@ -82,14 +88,14 @@ export function openAttackCascade(get: Get, set: SetFn, pa0: PendingAttack, titl
   const etape = attacker && cible && etapeDeProtection(get, attacker, cible, { coupRetenu: garde });
   if (etape) {
     jouerAvantLeCoup(get, set, garde, () => etape);
-    return true;
+    return;
   }
   const hand = attacker ? attackHandGate(attacker, pa.weaponUid) : null;
   if (attacker && hand) {
     testerLaMain(get, set, attacker, hand, { mode: 'declaration', pa, title, icon });
-    return true;
+    return;
   }
-  return (attacker && pointerLArme(get, set, attacker, { mode: 'declaration', pa, title, icon })) || poserLEtapeDAttaque(get, set, pa, title, icon);
+  if (!attacker || !pointerLArme(get, set, attacker, { mode: 'declaration', pa, title, icon })) poserLEtapeDAttaque(get, set, pa, title, icon);
 }
 
 /** Joue le Test qui pointe l'arme du coup déclaré `coup`, si une de ses qualités en demande un : l'étape `pointage`, dont
@@ -104,7 +110,7 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
   if (!test || !uid) return false;
   jouerAvantLeCoup(get, set, coup, () => monoStep({
     id: idDansLaSequence(get, 'pointage'), kind: 'pointage', label: tr('fenetre.visee', { weapon: arme.label }), actor: tireur,
-    ligne: { test: { skill: test.competence } }, difficulty: test.difficulty,
+    ligne: { test: { skill: test.skill } }, difficulty: test.difficulty,
     stake: stakeRef('flux', 'pointage-test', undefined, cat),
     meta: { source: entiteDAction('attaque'), armePointee: uid, malusParDR: test.parDR, coupRetenu: coup },
     annulable: {},
@@ -152,28 +158,26 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
   if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
   if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
-  const frappe: PendingAttack = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
+  const frappe: AttaqueDue = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
   if (!passe) return;
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
   const { res, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
-  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
-  // défense que le jet a lues.
-  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, passe, dualSecond: true, weaponUid: off.uid } });
+  // Elle se déclare avec les lignes de défense que son jet a lues.
+  declarerSurLOffre(get, set, { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, passe, dualSecond: true, weaponUid: off.uid });
 }
 
-/** Pose `pa` dans son slot et l'étape `attack` qui le rend, appendue à la séquence de combat ouverte ou
- *  dans une séquence neuve (`openAttackCascade`). La frappe suivante d'un enchaînement pose son slot sur
- *  l'offre que le coup a poussée (`reconcilierLOffre`). */
-export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: PendingAttack, title: string, icon?: IconId): boolean {
-  set({ pendingAttack: pa });
-  // Une chaîne d'attaques (balayage, deux armes, gratuite) rejoint la séquence déjà ouverte : l'id se
-  // distingue par le compteur de la séquence d'accueil (#1852).
-  const step = hostStep(get, { id: idDansLaSequence(get, 'attack-jet', 'combat'), kind: 'jetDAttaque', jet: 'attaque', actorId: pa.attackerId });
-  if (!step) return false;
-  openSequence(get, set, { title, icon, purpose: 'combat', steps: [step] });
-  return true;
+/** Pose l'étape qui joue l'attaque `pa`, appendue à la séquence de combat ouverte ou dans une séquence neuve
+ *  (`openAttackCascade`). La frappe suivante d'un enchaînement se déclare sur l'offre que le coup a poussée (`declarerSurLOffre`). */
+export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: AttaqueDue, title: string, icon?: IconId): void {
+  // Une chaîne d'attaques (gratuite, volée) rejoint la séquence déjà ouverte : l'id se distingue par le compteur de la
+  // séquence d'accueil (#1852).
+  openSequence(get, set, { title, icon, purpose: 'combat', steps: [etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId, pa)] });
 }
+
+/** L'étape d'attaque `id` de `acteurId`, qui joue `coup` ; sans lui, l'offre de frappe suivante. */
+const etapeDAttaque = (id: string, acteurId: string, coup?: AttaqueDue): BuiltCascadeStep =>
+  displayStep({ id, kind: 'jetDAttaque', label: tr('jet.attaque'), actorId: acteurId, annulable: {}, ...(coup ? { meta: chargeDuCoup(coup) } : {}) });
 
 /** Le Test de Main ensanglantée raté de `attacker` : l'objet de la main `hand` glisse (op `disarm`). Rend les lignes, et
  *  `tient` quand rien n'a glissé (gantelet verrouillé, objet qu'on n'arrache pas) : l'Action se poursuit alors.
@@ -219,7 +223,7 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
     kind: 'nombreDAttaquesSubies',
     label: tr('step.nombreDAttaquesSubies'),
     icon: 'action/attaquer',
-    spec: op.nombre.dice,
+    spec: op.count.dice,
     ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true }),
     meta: { differeLaSuite: true, attaquesSubies: [op], ...('poste' in cible ? { posteDuMembre: cible.poste } : {}) },
   }, revealPurpose('sequence', false));
@@ -371,34 +375,30 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   return false;
 }
 
-/** Une OFFRE de frappe suivante de `acteurId` : son étape `attaque` non validée, sans frappe posée (#5636). */
-function estUneOffre(s: Jeu, st: CascadeStep, acteurId: string): boolean {
-  return st.jet === 'attaque' && !st.committed && st.actorId === acteurId && sansCorps(s, st);
-}
-
 /**
  * L'OFFRE DE FRAPPE SUIVANTE (#5636), jouée au temps `suite` de l'après-coup juste après `jouerLaSuiteDuCoup`, donc
  * après les gratuites « à la touche » et la défense qu'elles ouvrent : un
- * enchaînement ouvert (`pendingCleave`, `pendingDualStrike`) de l'attaquant a UNE étape `attaque` sans donnée dans
+ * enchaînement ouvert (`pendingCleave`, `pendingDualStrike`) de l'attaquant a UNE étape d'attaque sans coup déclaré dans
  * la séquence de combat, poussée derrière ce que le coup a poussé ; un enchaînement fermé n'en garde aucune
  * (`fermerLEnchainement`). Réconciliation : un coup qui rouvre l'enchaînement déjà offert n'en pousse pas une seconde.
  */
 export function reconcilierLOffre(get: Get, set: SetFn, attacker: Combatant): void {
   const s = get();
   const ouvert = s.pendingCleave?.attackerId === attacker.id || s.pendingDualStrike?.attackerId === attacker.id;
-  const etapes = s.pendingCascade?.purpose === 'combat' ? [...s.pendingCascade.participants, ...etapesDeLaFenetre()] : etapesDeLaFenetre();
-  const offerte = etapes.some((st) => estUneOffre(s, st, attacker.id));
-  if (ouvert && !offerte) pushHost(get, set, (index) => ({ id: `attack-jet-${index}`, kind: 'jetDAttaque', jet: 'attaque', actorId: attacker.id }));
+  const offerte = offreEnAttente(s, attacker.id);
+  if (ouvert && !offerte) pushStep(set, (index) => etapeDAttaque(`attack-jet-${index}`, attacker.id), 'combat');
   else if (!ouvert && offerte) fermerLEnchainement(get, set, {});
 }
 
 /**
  * FERMER L'ENCHAÎNEMENT (#5636) — renoncer, 2ᵉ main ratée, arme absente, maillon annulé, fermeture par un coup :
- * l'offre de frappe suivante sort par la sortie d'hôte, dans le même état que la fenêtre fermée (`libere` : le pending
+ * la frappe suivante (`frappeSuivante`) tombe (`laisserTomberLesEtapes`), dans le même état que la fenêtre fermée (`libere` : le pending
  * d'enchaînement, la restitution de l'Action).
  */
 export function fermerLEnchainement(get: Get, set: SetFn, libere: Pick<PatchDeFlux, 'pendingCleave' | 'pendingDualStrike' | 'battle'>): void {
-  sortirDeLHote(get, set, { pendingAttack: null, ...libere }, () => {});
+  const suivante = frappeSuivante(get());
+  if (suivante) laisserTomberLesEtapes(get, set, [suivante.id], libere);
+  else set(libere);
 }
 
 // ---------------------------------------------------------------------------

@@ -8,7 +8,9 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
-import { cleDeDe, type DemandeDe, type FormuleLiee, type GameOp } from '../engine/ops';
+import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
+import type { FormuleLiee } from '../engine/ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { etablissementDe } from '../engine/factions';
 import { conscienceDe } from '../engine/gages';
 import { compteDeLaMarque, effectifsEnPlace, estALOeuvre, marqueDeLaSorte, marquesActives, tenuALOeuvre, type MarquePosee } from '../engine/croissances';
@@ -89,7 +91,7 @@ export function marquer(get: Get, set: Set, ref: RefDeLieu, o: Pick<Extract<Game
   else {
     const posee = service.marques?.find((m) => m.id === marque.id);
     const compte = ajout === undefined ? undefined : (posee ? posee.compte ?? 1 : 0) + ajout;
-    const reste = marque.duree && Math.max(posee?.reste ?? 0, o.reste === undefined ? marque.duree.n : valeurDe(o.reste));
+    const reste = marque.duration && Math.max(posee?.reste ?? 0, o.reste === undefined ? marque.duration.n : valeurDe(o.reste));
     const neuve: MarquePosee = { id: marque.id, ...(compte === undefined ? {} : { compte }), ...(reste ? { reste } : {}), ...(marque.desLInterludeSuivant ? { attente: true } : {}) };
     ecrireLesMarques(get, set, ref, (marques) => [...marques.filter((m) => m.id !== marque.id), neuve]);
   }
@@ -206,14 +208,14 @@ const declaree = (s: EtatDesMarques, service: Pick<PlaceService, 'kind'>, m: Pic
 /** Use d'une unité, à la borne `borne`, les marques agissantes de l'établissement `ref` : à zéro, la marque meurt ; à
  *  l'ouverture d'un interlude (`aventure`), celles qui attendaient agissent ; à sa clôture, l'ordre donné à ses gens s'oublie.
  *  SEULE purge des marques. DSLF 060 ; ADE3 09 l.27 ; AA 09 l.467 */
-export function userLesMarquesDe(get: Get, set: Set, ref: RefDeLieu, borne: NonNullable<MarqueDeSorte['duree']>['borne']): void {
+export function userLesMarquesDe(get: Get, set: Set, ref: RefDeLieu, borne: NonNullable<MarqueDeSorte['duration']>['borne']): void {
   const service = etablissementDe(get().worldMap, ref);
   if (borne === 'cloture' && service?.ordre) ecrireLEtablissement(get, set, ref, ({ ordre: _, ...sans }) => sans);
   if (!service?.marques) return;
   ecrireLesMarques(get, set, ref, (marques) => marques.flatMap((m): MarquePosee[] => {
     const { attente, ...agissante } = m;
     if (attente) return [borne === 'aventure' ? agissante : m];
-    if (m.reste === undefined || declaree(get(), service, m).duree?.borne !== borne) return [m];
+    if (m.reste === undefined || declaree(get(), service, m).duration?.borne !== borne) return [m];
     return m.reste > 1 ? [{ ...m, reste: m.reste - 1 }] : [];
   }));
 }

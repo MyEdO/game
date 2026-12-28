@@ -45,7 +45,7 @@ const SITES: readonly Site[] = [
   { nom: 'narratif.indices[].stades[]', schema: indiceStadeSchema, nu: { id: 's1', prose: 'Une trace.' }, verbatim: 'source', valeurVerbatim: SOURCE },
   { nom: 'narratif.presetsPnj[]', schema: presetPnjSchema, nu: { id: 'pnj', base: { id: 'humain' } }, verbatim: 'source', valeurVerbatim: SOURCE },
   { nom: 'narratif.ouverture', schema: ouvertureSchema, nu: { titre: 'Titre', pitch: 'Un pitch.' }, verbatim: 'source', valeurVerbatim: SOURCE },
-  { nom: 'dialogues[].nodes[]', schema: dialogueNodeSchema, nu: { id: 'n1', choices: [] }, verbatim: 'descRef', valeurVerbatim: DESC_REF },
+  { nom: 'dialogues[].nodes[]', schema: dialogueNodeSchema, nu: { id: 'n1', choix: [] }, verbatim: 'descRef', valeurVerbatim: DESC_REF },
   { nom: 'journal', schema: journalSchema, nu: { type: 'journal' }, verbatim: 'descRef', valeurVerbatim: DESC_REF },
 ];
 
@@ -75,7 +75,7 @@ describe.each(SITES)('adapteDe — site $nom', (site) => {
 
 describe('adapteDe — la prose d’un nœud de dialogue et d’un journal reste exigée', () => {
   it.each([
-    ['dialogues[].nodes[]', dialogueNodeSchema, { id: 'n1', choices: [], adapteDe: ADAPTE }],
+    ['dialogues[].nodes[]', dialogueNodeSchema, { id: 'n1', choix: [], adapteDe: ADAPTE }],
     ['journal', journalSchema, { type: 'journal', adapteDe: ADAPTE }],
   ] as const)('%s : `adapteDe` sans texte est refusé (prose obligatoire)', (_site, schema, valeur) => {
     const r = parserSousCatalogue(schema, valeur, catalogueDuProcessus());

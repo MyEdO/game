@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { humanizeFlowSentence } from './humanize';
+import { humanizeFlowSentence } from './mots/flux';
 import { effectsSection } from './describe';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 

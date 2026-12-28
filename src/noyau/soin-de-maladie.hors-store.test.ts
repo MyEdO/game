@@ -3,6 +3,7 @@
  * l'incision d'un symptôme par un chirurgien, son échec et le Test quotidien qui le ramène. CRB 039 l.67, l.153 ;
  * CRB 020 l.141 ; CRB 038 l.31
  */
+import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
@@ -24,14 +25,14 @@ const patient = (): Combatant => garanti(g().party.find((h) => h.id === 'p'), 'p
 function infirmerie(maladie: string, chirurgien: boolean): void {
   const doc = combattantDeTest({ id: 'doc', label: 'Doc', kind: 'heros', characteristics: { intelligence: 40 }, skills: [{ id: 'guerison', advances: 20, characteristic: 'intelligence' }], talents: chirurgien ? [{ talentId: 'chirurgie', times: 1 }] : [] });
   const p = combattantDeTest({ id: 'p', label: 'Patient', kind: 'heros', diseases: [maladieDeclareeDeTest(maladie, g().catalogue)] });
-  banc.setState({ mode: 'exploration', battle: null, party: [doc, p], pendingHeal: null, pendingSurgery: null, medic: { patientId: 'p' }, journal: [], refus: null });
+  banc.setState({ mode: 'exploration', battle: null, party: [doc, p], medic: { patientId: 'p' }, journal: [], refus: null });
 }
 function soigner(mode: 'maladie' | 'incision', d100: number): void {
-  g().jetRegler('soins', 'mode', mode);
-  expect(g().pendingHeal?.mode).toBe(mode);
-  g().jetLancer('soins');
-  g().jetImposerLeResultat('soins', d100);
-  g().jetValider('soins');
+  reglerLeSoin(banc, 'acte', mode);
+  expect(soinTenu(g())?.mode).toBe(mode);
+  lancerLeSoin(banc);
+  imposerAuSoin(banc, d100);
+  validerLeSoin(banc);
 }
 const maladies = () => (patient().diseases ?? []).map((d) => d.id);
 const malus = () => diseasePassiveOps(patient(), g().catalogue).map(({ op }) => op);
@@ -39,8 +40,8 @@ const malus = () => diseasePassiveOps(patient(), g().catalogue).map(({ op }) => 
 describe('une maladie qui dure jusqu’à sa guérison (CRB 039 l.67)', () => {
   it('se guérit par un Test de Guérison Complexe réussi', () => {
     infirmerie(PLAIE_DE_TEST, false);
-    g().jetRegler('soins', 'mode', 'maladie');
-    expect(g().pendingHeal?.difficulty).toBe('complexe');
+    reglerLeSoin(banc, 'acte', 'maladie');
+    expect(soinTenu(g())?.difficulty).toBe('complexe');
     soigner('maladie', 2);
     expect(maladies()).toEqual([]);
   });
@@ -72,7 +73,7 @@ describe('l’incision d’un symptôme (CRB 039 l.153)', () => {
     banc.setState({ medic: null });
     g().avancerLeTemps(MINUTES_PER_DAY);
     const etape = avanceJusquAuGenre(g, 'maladie-test-quotidien', () => 50);
-    expect([etape.meta?.symptomId, etape.participants?.[0]?.difficulty ?? etape.difficulty]).toEqual([ABCES_DE_TEST, 'complexe']);
+    expect([etape.meta?.symptom, etape.participants?.[0]?.difficulty ?? etape.difficulty]).toEqual([ABCES_DE_TEST, 'complexe']);
     avanceEtapeCascade(g, () => d100);
     expect(malus()).toHaveLength(revenus);
   });

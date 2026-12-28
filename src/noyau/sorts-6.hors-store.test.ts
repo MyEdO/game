@@ -7,7 +7,10 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyAttackResult, applyCast, castCommitZone } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { castCommitZone } from './combat/lancement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -28,14 +31,15 @@ import { isWeatherWarded } from '../engine/exposure';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
-import { resolveBackstabAttack } from '../engine/combat';
+import { composeAttack, compositionDuCoupDansLeDos, rederivePassiveAttack } from '../engine/combat';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition, issuesDuTest, removeActiveEffects, stacks } from '../engine/conditions';
 import { evalCondition } from '../engine/flowCore';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { incomingDamageNullified } from '../engine/mitigation';
@@ -50,6 +54,8 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -220,7 +226,7 @@ describe('Morr', () => {
   });
   it('Seuil du Portail : 8 mètres, fermés au mort-vivant Fabriqué, tenus à un Test par les autres morts-vivants, ouverts aux vivants', () => {
     const b = ouvrir('4e', [mage(), pion('mv', 'ennemi', 14, traits('mort-vivant')), pion('fab', 'ennemi', 15, traits('mort-vivant', 'fabrique')), pion('v', 'ennemi', 16)]);
-    b.setState({ battle: { ...b.getState().battle!, action: 'incantation', selectedSpellId: 'seuil-du-portail' }, pendingCast: { casterId: 'mage', targetId: 'mage', spellId: 'seuil-du-portail', missile: false, result: jet(0), zone: { center: null, placing: true } } as never });
+    b.setState({ battle: { ...b.getState().battle!, action: 'incantation', selectedSpellId: 'seuil-du-portail' }, ...incantationPosee({ casterId: 'mage', targetId: 'mage', spellId: 'seuil-du-portail', missile: false, result: jet(0), zone: { center: null, placing: true } } as never) });
     castCommitZone(b.getState, b.setState, { x: 6, y: 5 });
     const zones = b.getState().battle!.zones!;
     expect(zones.map((z) => z.tiles.length)).toEqual([8, 8]);
@@ -252,7 +258,9 @@ describe('les serviteurs divins', () => {
       return lu(b, cible).wounds.current < avant;
     });
     const frapper = (b: Banc, cible: string) => {
-      applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, cible), lu(b, 'e').weapons[0], resolveBackstabAttack(lu(b, 'e'), lu(b, cible), { roll: 1 }, cat(b)), { suite: { passe: PASSE } });
+      const [e, vise] = [lu(b, 'e'), lu(b, cible)], [arme] = e.weapons;
+      const coup = rederivePassiveAttack(e, vise, arme, evaluateTest(1, cibleDuTest(70)), 'melee', { catalogue: cat(b) }, undefined, false, composeAttack(compositionDuCoupDansLeDos(e, vise, arme, cat(b)), cat(b)));
+      applyAttackResult(b.getState, b.setState, e, vise, arme, coup, { suite: { passe: PASSE } });
       draineCascade(b.getState, 20);
     };
     expect([perdent(frapper), perdent((b, cible) => lancer(b, 'lame-de-fond', { sur: [cible], dr: 6 }))]).toEqual([[true, false], [true, false]]);

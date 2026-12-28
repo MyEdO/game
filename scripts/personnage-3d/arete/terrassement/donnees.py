@@ -1,6 +1,6 @@
 """Données du terrassement (#4471) : le GLB `arete--terrassement`, les pièces que l'hôte pose sur les arêtes des
 apparences dont `kit` vaut `terrassement` dans `src/data/structureAppearance.json` : un contrefort de terre (
-AA 10 l.92). Sa forme se lit dans ce fichier, aux seuls champs de forme de `TALUS_DE_REFERENCE` (`detail.courses` : `hM`,
+AA 10 l.92). Sa forme se lit dans ce fichier, aux seuls champs de forme de `TALUS_DE_REFERENCE` (`detail.courses` : `hauteurM`,
 `edgeWobble`). Aucune couleur ne s'y lit : chaque surface nomme l'emplacement de palette que l'hôte teint de la
 couleur de l'apparence posée.
 
@@ -56,7 +56,7 @@ arêtes."""
 # (fraction de celle du lit).
 TALUS = {
     **{cote: apparence(KIT, TALUS_DE_REFERENCE)["detail"]["courses"][champ]
-       for cote, champ in (("lit", "hM"), ("ondulation", "edgeWobble"))},
+       for cote, champ in (("lit", "hauteurM"), ("ondulation", "edgeWobble"))},
     "profil": ((0.0, 0.3), (0.19, 0.23), (0.5, 0.13), (1.0, 0.05)),
     "bombe": 0.035, "pas": 0.25, "epaule": (0.7, 0.7),
 }

@@ -236,7 +236,7 @@
   },
   "factions": {
    "repurgateurs": {
-    "especes": [
+    "races": [
      "humain"
     ],
     "effectifMax": 12,
@@ -439,7 +439,7 @@
   },
   "merchants": {
    "armurier": {
-    "category": {
+    "categorie": {
      "categories": [
       "melee",
       "distance",
@@ -556,7 +556,7 @@
     ]
    },
    "avitailleur": {
-    "category": {
+    "categorie": {
      "subTypes": [
       "drogues-et-poisons",
       "explosifs",
@@ -707,7 +707,7 @@
       "difficulty": "difficile"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "money",
       "montant": {
@@ -719,7 +719,7 @@
            "sides": 10
           }
          },
-         "factor": 12
+         "facteur": 12
         }
        }
       }
@@ -753,7 +753,7 @@
       "difficulty": "intermediaire"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "money",
       "montant": {
@@ -765,7 +765,7 @@
            "sides": 10
           }
          },
-         "factor": 12
+         "facteur": 12
         }
        }
       }
@@ -799,7 +799,7 @@
       "difficulty": "intermediaire"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "money",
       "montant": {
@@ -811,7 +811,7 @@
            "sides": 10
           }
          },
-         "factor": 12
+         "facteur": 12
         }
        }
       }
@@ -845,7 +845,7 @@
       "difficulty": "intermediaire"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "money",
       "montant": {
@@ -857,7 +857,7 @@
            "sides": 10
           }
          },
-         "factor": 12
+         "facteur": 12
         }
        }
       }
@@ -898,7 +898,7 @@
       "difficulty": "intermediaire"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "giveTrapping",
       "objet": {
@@ -926,7 +926,7 @@
      "page": 28
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "onSuccess": [
+    "reussite": [
      {
       "op": "giveTrapping",
       "objet": {
@@ -935,7 +935,7 @@
      },
      {
       "op": "corruptionExposure",
-      "level": "moderee",
+      "niveau": "moderee",
       "nature": "physique"
      }
     ],
@@ -959,7 +959,7 @@
      "page": 28
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "onSuccess": [
+    "reussite": [
      {
       "op": "giveTrapping",
       "objet": {
@@ -969,7 +969,7 @@
      },
      {
       "op": "corruptionExposure",
-      "level": "moderee",
+      "niveau": "moderee",
       "nature": "physique"
      }
     ],
@@ -994,7 +994,7 @@
     },
     "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
     "couleur": "#d8a93a",
-    "especes": [
+    "races": [
      "humain",
      "nain",
      "halfling",
@@ -1085,7 +1085,7 @@
     },
     "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
     "couleur": "#b03a3a",
-    "especes": [
+    "races": [
      "humain"
     ],
     "effectifMax": 15,
@@ -1155,7 +1155,7 @@
       "attitude": "hostile"
      }
     ],
-    "sexe": "F",
+    "sex": "F",
     "tenues": {
      "pretre-guerrier": {
       "id": "habit-de-soeur-de-sigmar"
@@ -1175,7 +1175,7 @@
     },
     "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
     "couleur": "#7a2f8f",
-    "especes": [
+    "races": [
      "humain",
      "homme-bete"
     ],
@@ -1275,7 +1275,7 @@
     },
     "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
     "couleur": "#4f6b3a",
-    "especes": [
+    "races": [
      "skaven"
     ],
     "effectifMax": 20,
@@ -1374,7 +1374,7 @@
     },
     "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
     "couleur": "#2f6f9f",
-    "especes": [
+    "races": [
      "humain",
      "nain",
      "halfling",
@@ -1465,7 +1465,7 @@
     },
     "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
     "couleur": "#5a5a6a",
-    "especes": [
+    "races": [
      "humain",
      "goule"
     ],
@@ -1565,7 +1565,7 @@
     },
     "maison": "Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.",
     "couleur": "#7fb02e",
-    "especes": [
+    "races": [
      "orc",
      "gobelin"
     ],
@@ -2160,7 +2160,7 @@
     "id": "gladiateur-a-louer",
     "type": "creatures",
     "label": "Gladiateur",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 4,
@@ -2196,7 +2196,7 @@
        "id": "arc"
       },
       "profilDArme": {
-       "qualites": [
+       "qualities": [
         {
          "id": "empaleuse"
         }
@@ -2272,7 +2272,7 @@
     "id": "ogre-a-louer",
     "type": "creatures",
     "label": "Ogre",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 6,
@@ -2340,7 +2340,7 @@
       "arg": "poing-de-fer",
       "value": 7,
       "profilDArme": {
-       "qualites": [
+       "qualities": [
         {
          "id": "protectrice",
          "value": 2
@@ -2404,7 +2404,7 @@
     "id": "halfling-a-louer",
     "type": "creatures",
     "label": "Archer halfling",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 3,
@@ -2443,7 +2443,7 @@
        "id": "fronde"
       },
       "profilDArme": {
-       "qualites": [
+       "qualities": [
         {
          "id": "assommante"
         }
@@ -2513,7 +2513,7 @@
     "id": "mage-a-louer",
     "type": "creatures",
     "label": "Mage",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 4,
@@ -2549,7 +2549,7 @@
        "id": "arc"
       },
       "profilDArme": {
-       "qualites": [
+       "qualities": [
         {
          "id": "empaleuse"
         }
@@ -2629,7 +2629,7 @@
     "id": "chevalier-solitaire",
     "type": "creatures",
     "label": "Chevalier solitaire",
-    "title": "Argent 5",
+    "titre": "Argent 5",
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 4,
@@ -2719,7 +2719,7 @@
     "maison": "Franc-tireur de la campagne de Mordheim, profil « chevalier », valeurs d’adaptation MyEdO/game#5215.",
     "trappings": [
      {
-      "text": "armure de plates et de mailles"
+      "texte": "armure de plates et de mailles"
      },
      {
       "id": "lance-de-cavalerie"
@@ -2766,7 +2766,7 @@
     "id": "eclaireur-elfe",
     "type": "creatures",
     "label": "Éclaireur elfe",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 5,
@@ -2805,7 +2805,7 @@
        "id": "arc_long"
       },
       "profilDArme": {
-       "qualites": [
+       "qualities": [
         {
          "id": "empaleuse"
         }
@@ -2877,7 +2877,7 @@
     "id": "tueur-de-trolls-a-louer",
     "type": "creatures",
     "label": "Tueur de trolls",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 3,
@@ -2923,7 +2923,7 @@
        "id": "arbalete"
       },
       "profilDArme": {
-       "qualites": [
+       "qualities": [
         {
          "id": "empaleuse"
         },
@@ -3004,7 +3004,7 @@
     "id": "aenur",
     "type": "creatures",
     "label": "Aenur, l’épée du crépuscule",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 5,
@@ -3043,7 +3043,7 @@
        "id": "arc_long"
       },
       "profilDArme": {
-       "qualites": [
+       "qualities": [
         {
          "id": "empaleuse"
         }
@@ -3116,7 +3116,7 @@
     "id": "johann-le-surin",
     "type": "creatures",
     "label": "Johann le Surin",
-    "title": "Niveau 3",
+    "titre": "Niveau 3",
     "folder": "Protagoniste",
     "char": {
      "M": 4,
@@ -3325,7 +3325,7 @@
     "id": "bertha-bestraufrung",
     "type": "creatures",
     "label": "Bertha Bestraufrung",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 4,
@@ -3361,7 +3361,7 @@
        "id": "arc"
       },
       "profilDArme": {
-       "qualites": [
+       "qualities": [
         {
          "id": "empaleuse"
         }
@@ -3443,7 +3443,7 @@
     "id": "veskit",
     "type": "creatures",
     "label": "Veskit",
-    "title": "Niveau 3",
+    "titre": "Niveau 3",
     "folder": "Clan Eshin",
     "char": {
      "M": 5,
@@ -3811,7 +3811,7 @@
       }
      ]
     },
-    "competences": {
+    "skills": {
      "1": [
       {
        "id": "corps-a-corps"
@@ -3857,7 +3857,7 @@
       }
      ]
     },
-    "caracteristiques": {
+    "characteristics": {
      "1": [
       "capacite-de-combat",
       "force-mentale"
@@ -3950,7 +3950,7 @@
       }
      ]
     },
-    "competences": {
+    "skills": {
      "1": [
       {
        "id": "priere"
@@ -3996,7 +3996,7 @@
       }
      ]
     },
-    "caracteristiques": {
+    "characteristics": {
      "1": [
       "sociabilite",
       "intelligence"
@@ -4058,8 +4058,8 @@
      "id": "hors-la-loi"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-combat"
      ]
@@ -4108,8 +4108,8 @@
      "id": "gladiateur"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-combat"
      ]
@@ -4158,8 +4158,8 @@
      "id": "spadassin"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-combat"
      ]
@@ -4208,8 +4208,8 @@
      "id": "flagellant"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-combat"
      ]
@@ -4255,8 +4255,8 @@
      "id": "arquebusier"
     },
     "talents": {},
-    "competences": {},
-    "caracteristiques": {
+    "skills": {},
+    "characteristics": {
      "1": [
       "capacite-de-tir"
      ]

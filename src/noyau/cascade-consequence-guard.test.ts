@@ -42,9 +42,9 @@ function dupCounts(src: string): { journalArrays: number; jetDup: number; verdic
 
 /** Les fichiers des appliers migrés : Lot 1 et mort du canal (#295). */
 const scope = () => [
-  'src/noyau/travelFlow.ts', 'src/noyau/travelPostes.ts', 'src/noyau/seaVoyageFlow.ts', 'src/noyau/shipwreck.ts',
+  'src/noyau/travelFlow.ts', 'src/noyau/travelPostes.ts', ...readCorpus(['src/noyau/voyageEnMer']).map(({ rel }) => rel), 'src/noyau/shipwreck.ts',
   'src/noyau/pursuitFlow.ts', ...readCorpus(['src/noyau/combat']).map(({ rel }) => rel), 'src/noyau/restFlow.ts', 'src/noyau/riverVoyageFlow.ts', 'src/noyau/airVoyageFlow.ts',
-  'src/noyau/combatEffects.ts', 'src/noyau/combatManeuvers.ts', 'src/noyau/encounterPsychFlow.ts',
+  ...readCorpus(['src/noyau/effets']).map(({ rel }) => rel), 'src/noyau/combatManeuvers.ts', 'src/noyau/encounterPsychFlow.ts',
 ];
 
 describe('composeur — canal journal: déprécié des CascadeApplier (#295, verrou 2, mort du canal)', () => {

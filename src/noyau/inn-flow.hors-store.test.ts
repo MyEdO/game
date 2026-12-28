@@ -11,7 +11,7 @@ import { recueillirLesRumeurs } from './innFlow';
 import { rumeursDePrix } from './rumeurs';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';
-import type { FormuleSansTirage } from '../engine/ops';
+import type { FormuleSansTirage } from '../engine/ops/formules';
 import { applierDe } from './cascade';
 import { seedBattleRng } from './battleRng';
 import { buildScene } from './mapSpec';
@@ -110,7 +110,7 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
   });
 
   it('une offre à `temps: { minutes: <formule> }` avance de sa valeur évaluée', () => {
-    launch(60, 7, { sum: [15, { times: { of: 2, factor: { rule: REGLE_DU_BANC } } }] });
+    launch(60, 7, { sum: [15, { times: { of: 2, facteur: { rule: REGLE_DU_BANC } } }] });
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
     draineCascade(get);

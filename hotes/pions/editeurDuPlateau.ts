@@ -1,7 +1,8 @@
 /** L'éditeur 2D et le placement de personnages sur le gabarit d'édition. MyEdO/game#6789, #6787 */
-import {
-  calqueAffiche, jouerDansLEdition, reperesDuPlan, VERBES_DE_FORMULAIRE, zonesDeLEditeur, zonesDuPlacement, type ZonesDeLEditeur,
-} from '../../src/hote/editeur';
+import { calqueAffiche } from '../../src/hote/editeur/calques';
+import { jouerDansLEdition, VERBES_DE_FORMULAIRE } from '../../src/hote/editeur/gestes';
+import { reperesDuPlan, zonesDeLEditeur, zonesDuPlacement } from '../../src/hote/editeur/vues';
+import { type ZonesDeLEditeur } from '../../src/hote/editeur/zones';
 import { ligne } from '../../src/hote/elements';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { ajusterLaScene } from '../kit/ecran';

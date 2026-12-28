@@ -13,7 +13,7 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
 import { buildScene } from './mapSpec';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { entrerDansLaSceneConstruite } from './lancementDeScenario';
 import { surfaceTientLaMain } from './modalArbiter';
 import { fenetreDuJeu } from './combatAuto';

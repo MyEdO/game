@@ -283,13 +283,17 @@ export function piloterLaPartie({ partie, jetons }: PartieAuGroupe, ecouter: (r:
   return { partie, recevoir, envoyer, pomper, jouerDansLaFenetre };
 }
 
+/** Les fenêtres où l'achat, le patient et l'acte se choisissent avant de valider. */
+const REGLEES_PAR_QUI_LES_OUVRE = ['marchand', 'infirmerie'] as const;
+
 /** Joue la fenêtre qui tient la main : son drive, à défaut sa validation, si rien ne la ferme
  *  (`fermeturesDeLaFenetre`), à défaut le choix d'un combat sans joueur (`choisirSansJoueur`). Faux s'il n'y a rien à
- *  jouer (aucune fenêtre, ou une fenêtre qui attend un autre choix sans défaut). */
+ *  jouer : aucune fenêtre, une fenêtre qui attend un autre choix sans défaut, ou une dont qui l'ouvre règle l'acte
+ *  (`REGLEES_PAR_QUI_LES_OUVRE`). */
 function jouerLaFenetre(partie: PartieOuverte, recevoir: (r: Resultat) => void): boolean {
   const s = partie.etat();
   const f = fenetreDuJeu(s);
-  if (!f || f.cle === 'marchand') return false;
+  if (!f || REGLEES_PAR_QUI_LES_OUVRE.some((cle) => cle === f.cle)) return false;
   const suite = f.drive?.length ? f.drive : f.gestes.filter((g) => g.verbe === VERBE_DE_VALIDATION && !fermeturesDeLaFenetre(s, f).get(cleDuGeste(g)));
   if (suite.length) {
     for (const g of suite) recevoir(partie.envoyer(intentionDuGeste(g)));

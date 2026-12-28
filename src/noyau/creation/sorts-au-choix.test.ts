@@ -13,7 +13,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant, TalentInstance } from '../../engine/types';
 import { refusDAchatDuSort } from '../depenseDePx';
 import { sourceDeLaGraine } from '../rollSeam';
-import { divinitesABatir } from '../verdictsDInterlude';
+import { divinitesABatir } from '../verdictsDInterlude/benedictions';
 import {
   buildHero,
   choixDeSortsDuBrouillon,
@@ -108,7 +108,7 @@ describe('le prix d’une Bénédiction de la Vieille Foi (ADE3 53 l.13-15)', ()
 describe('le barème de chaque Talent de lanceur, par cœur', () => {
   /** Le prix du sort qui suit les `n` premiers que le Talent ouvre. */
   const prix = (talent: TalentInstance, famille: string, cat: Catalogue, domaine?: string) => (n: number) => {
-    const ids = collectionDuCatalogue('spells', cat).filter((s) => s.family === famille && !s.ritual && (!domaine || s.commun || s.domainId?.id === domaine)
+    const ids = collectionDuCatalogue('spells', cat).filter((s) => s.famille === famille && !s.ritual && (!domaine || s.commun || s.domain?.id === domaine)
       && spellCost(lanceur([talent], []), s, cat) !== null).map((s) => s.id);
     expect(ids.length).toBeGreaterThan(n);
     return spellCost(lanceur([talent], ids.slice(0, n)), sp(ids[n], cat), cat);

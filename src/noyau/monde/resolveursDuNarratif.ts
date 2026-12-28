@@ -121,7 +121,7 @@ export function resolvePresetCreature(
   if (preset.base) {
     const base = entreeDe('creatures', preset.base.id, cat);
     if (!base) return undefined;
-    return { creature: mergeCreatureProfile(base, preset.profil), apparence: preset.apparence };
+    return { creature: mergeCreatureProfile(base, preset.profil), apparence: preset.appearance };
   }
-  return { creature: { ...preset.profil, id: preset.id } as CreatureData, apparence: preset.apparence };
+  return { creature: { ...preset.profil, id: preset.id } as CreatureData, apparence: preset.appearance };
 }

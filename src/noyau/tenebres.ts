@@ -2,14 +2,14 @@
  * Les TÉNÈBRES du lieu (`regles.json › tenebres`), que désigne la règle de la scène (`Scene.integrite`) : courir sans voir,
  * et porter la seule lumière. LSS 38 l.47, l.76
  */
-import type { PassiveMod } from '../engine/ops';
+import type { PassiveMod } from '../engine/ops/passifs';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { routeTriggeredTest } from './combat/triggeredTest';
-import { drainPendingLog } from './combatEffects';
+import { drainPendingLog } from './effets/journal';
 import { journaliser } from './combatLog';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -19,7 +19,7 @@ import { caseDuRegard, eclairagePourLePorteur } from './visionState';
 
 type RegleDeTenebres = EntreeDuDataset<'regles'> & { tenebres: NonNullable<EntreeDuDataset<'regles'>['tenebres']> };
 const regleDesTenebres = (s: Pick<Jeu, 'scene'> & Partial<CatalogueDeLaPartie>): RegleDeTenebres | undefined => {
-  const regle = entreeDe('regles', s.scene?.integrite?.regle.id, catalogueDu(s));
+  const regle = entreeDe('regles', s.scene?.integrite?.rule.id, catalogueDu(s));
   return regle?.tenebres && { ...regle, tenebres: regle.tenebres };
 };
 

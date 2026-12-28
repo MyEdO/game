@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { chooseEnemyAction, EnemyTurnInput } from './monde/ai';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { spawnEnemy } from './monde/spawn';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';

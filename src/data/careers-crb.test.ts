@@ -166,7 +166,7 @@ describe('soldat-5e : les listes de CRB 018 l.3179-3209, en ids 4e', () => {
       { id: 'projectiles', choix: true },
     ]);
     expect(recrue.talents).toEqual([{ id: 'coude-a-coude' }, { id: 'savoir-vivre', spec: 'soldats' }, { id: 'infatigable' }, { id: 'guerrier-ne' }]);
-    expect(recrue.status).toEqual({ tier: 'bronze', standing: 5 });
+    expect(recrue.statut).toEqual({ tier: 'bronze', standing: 5 });
     expect(recrue.characteristics).toEqual(['capacite-de-combat', 'capacite-de-tir', 'force']);
   });
 
@@ -177,21 +177,21 @@ describe('soldat-5e : les listes de CRB 018 l.3179-3209, en ids 4e', () => {
       { id: 'survie-en-exterieur' }, { id: 'perception' }, { id: 'musicien', choix: ['tambour', 'flute', 'cor'] },
     ]);
     expect(soldat.talents).toEqual([{ id: 'maitrise-des-des' }, { id: 'tireur-de-precision' }, { id: 'rechargement-rapide' }, { id: 'porte-bouclier' }]);
-    expect(soldat.status).toEqual({ tier: 'argent', standing: 2 });
+    expect(soldat.statut).toEqual({ tier: 'argent', standing: 2 });
     expect(soldat.characteristics).toEqual(['force-mentale']);
   });
 
   it('Sergent — CRB 018 l.3195-3199', () => {
     expect(sergent.skills).toEqual([{ id: 'guerison' }, { id: 'commandement' }, { id: 'savoir', spec: 'guerre' }, { id: 'orientation' }]);
     expect(sergent.talents).toEqual([{ id: 'vigilance' }, { id: 'combattant-en-espace-clos' }, { id: 'inebranlable' }, { id: 'seigneur-de-guerre' }]);
-    expect(sergent.status).toEqual({ tier: 'argent', standing: 3 });
+    expect(sergent.statut).toEqual({ tier: 'argent', standing: 3 });
     expect(sergent.characteristics).toEqual(['endurance']);
   });
 
   it('Officier — CRB 018 l.3203-3207', () => {
     expect(officier.skills).toEqual([{ id: 'savoir', spec: 'heraldique' }, { id: 'chevaucher', spec: 'cheval' }]);
     expect(officier.talents).toEqual([{ id: 'exaltant' }, { id: 'orateur' }, { id: 'lire-ecrire' }, { id: 'coeur-vaillant' }]);
-    expect(officier.status).toEqual({ tier: 'or', standing: 1 });
+    expect(officier.statut).toEqual({ tier: 'or', standing: 1 });
     expect(officier.characteristics).toEqual(['initiative']);
   });
 });
@@ -199,7 +199,7 @@ describe('soldat-5e : les listes de CRB 018 l.3179-3209, en ids 4e', () => {
 describe('Schéma de progression des Carrières -5e : 3/1/1/1 nouvelles par niveau, comme la donnée 4e (CRB 018 l.41-43)', () => {
   it.each(CRB.map((c) => c.id))('%s', (id) => {
     const niveaux = niveauxDe(id);
-    expect(niveaux.map((l) => l.level)).toEqual([1, 2, 3, 4]);
+    expect(niveaux.map((l) => l.niveau)).toEqual([1, 2, 3, 4]);
     expect(niveaux.map((l) => l.characteristics.length)).toEqual([3, 1, 1, 1]);
     expect(new Set(niveaux.flatMap((l) => l.characteristics)).size).toBe(6);
   });

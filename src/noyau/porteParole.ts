@@ -13,7 +13,7 @@ import type { IdDAccord } from './designations';
 import { collectionDuCatalogue, entreeDe, regleActive } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { favorLevelSchema } from '../data/schemas/grammaire/valeurs';
+import { favorLevelSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { drQuIlFaut, rangDansLAccord, SEMAINES_DU_DU } from '../engine/accords';
 import { minutesParSemaine } from '../engine/clock';
@@ -59,7 +59,8 @@ import { commandantDeLaGarnison, hommesDeLaPlace, hommesDuCamp, placeAssiegee, R
 import { sourceDeLaGraine } from './rollSeam';
 import { assiegeantDuLieu, capitaine, chancesDeSommer, refusDeRendre, refusDeSommer, yConsent } from './siegesDuTour';
 import { semaineDesEpees } from './soldeDesTroupes';
-import { ASSAILLIR, refusDOrdonner } from './tourDeCampagne';
+import { ASSAILLIR } from './tourDeCampagne/reglage';
+import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { leChef } from './viesDesChefs';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;

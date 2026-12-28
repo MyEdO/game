@@ -12,7 +12,7 @@ import { versDisque } from './prose';
 import { noeudDuChamp, schemaForFile } from '../validate';
 import traitsJson from '../../traits.json';
 import talentsJson from '../../talents.json';
-import { rangee as signeAstrologique } from '../defs/stars';
+import { rangee as signeAstrologique } from '../defs/personnages/stars';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
@@ -58,7 +58,7 @@ const effetPortant = (op: unknown) => [{ trigger: 'onHorloge', tousLes: { jours:
 
 describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (EDO 11 l.190 ; #1853)', () => {
   it('les champs réservés sont DÉRIVÉS des déclarations d’op ; `charMod` est typé', () => {
-    expect([...CHAMPS_RESERVES].sort()).toEqual(['aura.rayonRunique', 'avancerLaCoque.reste', 'avancerLaCoque.vers', 'charMod.max', 'charMod.min', 'ecouler.objet', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantFreeAttack.aLaRonde', 'grantFreeAttack.bonusDegats', 'grantFreeAttack.contre', 'grantFreeAttack.enCharge', 'grantFreeAttack.frappeurs', 'grantFreeAttack.nue', 'grantFreeAttack.qualites', 'grantFreeAttack.sansAction', 'grantFreeAttack.surLeJetDeLAuteur', 'grantPsychTrait.auChoix', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationRounds', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.groupeAdverse', 'grantPsychTrait.remplacant', 'grantPsychTrait.resistanceSiAmis', 'grantTalent.envers', 'grantTalent.sAjoute', 'grantTrait.choix', 'grantTrait.sAjoute', 'identiteDEmprunt.region', 'identiteDEmprunt.statut', 'money.groupe', 'testMod.groupesAdverses', 'testMod.terrain']);
+    expect([...CHAMPS_RESERVES].sort()).toEqual(['aura.rayonRunique', 'avancerLaCoque.reste', 'avancerLaCoque.vers', 'charMod.max', 'charMod.min', 'ecouler.objet', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantFreeAttack.aLaRonde', 'grantFreeAttack.bonusDegats', 'grantFreeAttack.contre', 'grantFreeAttack.enCharge', 'grantFreeAttack.frappeurs', 'grantFreeAttack.nue', 'grantFreeAttack.qualities', 'grantFreeAttack.sansAction', 'grantFreeAttack.surLeJetDeLAuteur', 'grantPsychTrait.auChoix', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationRounds', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.groupeAdverse', 'grantPsychTrait.remplacant', 'grantPsychTrait.resistanceSiAmis', 'grantTalent.envers', 'grantTalent.sAjoute', 'grantTrait.choix', 'grantTrait.sAjoute', 'identiteDEmprunt.region', 'identiteDEmprunt.statut', 'money.groupe', 'testMod.groupesAdverses', 'testMod.terrain']);
     expect(OPS_NON_TYPEES).not.toContain('charMod');
     expect(gameOpSchema.safeParse({ ...sansPlancher, champInvente: 1 }).success).toBe(false);
   });
@@ -113,7 +113,7 @@ describe('champs RÉSERVÉS aux Sorts — `grantPsychTrait` envers, résistance,
 
 describe('fin d’une affliction ciblée — `endPsych.instance` et Condition `cibleEnVue` réservées à `psychology.effects` (LDB 21 l.19, l.39, l.48)', () => {
   const finDInstance = { op: 'endPsych', instance: 'courante' };
-  const siPlusEnVue = (cond: unknown, op: unknown = { op: 'endPsych', type: { id: 'haine' } }) =>
+  const siPlusEnVue = (cond: unknown, op: unknown = { op: 'endPsych', psychType: { id: 'haine' } }) =>
     [{ trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: cond }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } } }];
 
   it('contrat positif : ADMISES dans les `effects` d’un Trait psychologique', () => {
@@ -132,7 +132,7 @@ describe('fin d’une affliction ciblée — `endPsych.instance` et Condition `c
     }
   });
 
-  it('`endPsych` porte EXACTEMENT l’un de `type` et `instance`', () => {
+  it('`endPsych` porte EXACTEMENT l’un de `psychType` et `instance`', () => {
     const effets = noeud('psychology.json', 'effects');
     expect(parserSousCatalogue(effets, siPlusEnVue({ kind: 'cibleEnVue' }, { ...finDInstance, type: { id: 'haine' } }), catalogueDuProcessus()).success).toBe(false);
     expect(effets.safeParse(siPlusEnVue({ kind: 'cibleEnVue' }, { op: 'endPsych' })).success).toBe(false);

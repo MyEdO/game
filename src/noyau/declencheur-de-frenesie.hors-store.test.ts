@@ -16,6 +16,7 @@ import { testScene } from '../scenes/test-fixture';
 import { attachMutation } from '../engine/corruption';
 import { isFrenzied } from '../engine/psychology';
 import type { Combatant, Weapon } from '../engine/types';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const source = { book: 'livre-de-test', page: 1 };
 const rien = { kind: 'sequence', etapes: [] };
@@ -32,7 +33,7 @@ poserLeDataset('maneuvers', (livre) => [...livre, {
   defense: 'auto', ciblage: 'melee', source, rendu: null,
   effects: [{ trigger: 'onHit', on: 'victime', flow: {
     kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'difficile' },
-    reussite: rien, echec: ops([{ op: 'beginPsych', type: { id: 'frenesie' } }]),
+    reussite: rien, echec: ops([{ op: 'beginPsych', psychType: { id: 'frenesie' } }]),
   } }],
 } as never]);
 poserLeDataset('traits', (livre) => [...livre, { id: TOUCHER, type: 'traits', label: 'Toucher de test', desc: 'Texte.', source, grantsManeuvers: [{ id: TOUCHER }] } as never]);
@@ -101,7 +102,7 @@ describe('Déclencheur de Frénésie (EERC 024 l.21)', () => {
     if (frenetique) H.psychState = [{ type: 'frenesie' }] as never;
     expect(isFrenzied(H)).toBe(frenetique);
     jouerLeTourDeLIA(banc, H.id, E.id);
-    expect(g().pendingDefense?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
+    expect(defenseEnCours(g())?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
     expect(g().pendingCascade?.participants.some((p) => p.kind === 'defenseDeManoeuvre') ?? false).toBe(false);
   });
 
@@ -118,7 +119,7 @@ describe('Déclencheur de Frénésie (EERC 024 l.21)', () => {
     deDeCombat(1);
     try { jouerLeTourDeLIA(banc, H.id, E.id); } finally { fin(); }
     expect(cascades.has('defenseDeManoeuvre')).toBe(false);
-    expect(acted || g().pendingDefense?.attackerId === E.id, 'l’arc a tiré').toBe(true);
+    expect(acted || defenseEnCours(g())?.attackerId === E.id, 'l’arc a tiré').toBe(true);
     expect(g().battle!.log.some((e) => JSON.stringify(e).includes(TOUCHER)), 'aucun toucher au journal').toBe(false);
   });
 });

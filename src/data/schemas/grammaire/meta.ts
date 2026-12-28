@@ -148,7 +148,7 @@ export function derouleEnum(noeud: unknown): EnumDeroule | undefined {
 
 /**
  * Valeurs NOMMÉES d'un nœud énuméré (`valeur → libellé FR`), telles que `enumNomme` les a posées SUR
- * LE NŒUD (`grammaire/valeurs.ts`) — `undefined` si le nœud n'est pas un enum, ou si son enum n'est
+ * LE NŒUD (`grammaire/valeurs/enums.ts`) — `undefined` si le nœud n'est pas un enum, ou si son enum n'est
  * pas nommé (stock décroissant, `valeurs-de-champ.test.ts`). L'ordre des clés EST celui des options :
  * elles en sont la source. C'est ce qui fait d'un champ un `select` : ses options ET leurs noms
  * viennent de la déclaration du nœud.

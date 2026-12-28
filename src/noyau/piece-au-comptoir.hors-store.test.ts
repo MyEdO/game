@@ -98,7 +98,7 @@ describe('la commande', () => {
     draineCascade(banc.getState);
     expect(avant - bourse(banc)).toBe(toBrass(prix!));
     expect(banc.getState().pendingOrders).toMatchObject([{ genre: 'ouvrage', heroId: 'anna', aSolder: 2, pretLe: jour + 16 * 8, objet: { trappingId: 'epee' } }]);
-    expect(banc.getState().favors).toMatchObject([{ heroId: 'anna', level: 'mineure', sens: 'due' }]);
+    expect(banc.getState().favors).toMatchObject([{ heroId: 'anna', niveau: 'mineure', sens: 'due' }]);
     expect(banc.getState().merchant!.piece).toBeUndefined();
     composer(banc);
     expect(vue(banc)!.refus).toMatchObject({ motif: 'commandeDejaPassee' });

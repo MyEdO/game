@@ -9,7 +9,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
-import { methodeDeFourrageSchema, saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { methodeDeFourrageSchema } from '../data/schemas/grammaire/valeurs/enums';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
@@ -25,12 +26,12 @@ import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRe
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
 
-/** Une saison de météo (`weather.json › seasons[]`), que tire une Étape ou que nomme le calendrier. */
+/** Une saison de météo (`weather.json › saisons[]`), que tire une Étape ou que nomme le calendrier. */
 export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
 
 /** La saison du calendrier à la minute `gameTime` : celle des saisons de `saisonSchema` dont le début (`weather.json`)
@@ -42,11 +43,11 @@ export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProc
 
 /** La minute où finit la `n`-ième saison qui suit celle de `gameTime`, celle-ci à 0. EDOC 08 l.52-59 */
 export function finDeSaison(gameTime: number, n: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const { year } = toDate(gameTime, cat);
+  const { annee: year } = toDate(gameTime, cat);
   const annees = Array.from({ length: Math.ceil((n + 1) / saisonSchema.options.length) + 1 }, (_, i) => year + i);
   const debuts = annees.flatMap((an) => saisonSchema.options.map((id) => {
-    const { month, day } = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
-    return fromDate({ year: an, mois: month, day, hour: 0, minute: 0 }, cat);
+    const { mois: month, jour: day } = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
+    return fromDate({ annee: an, mois: month, jour: day, heure: 0, minute: 0 }, cat);
   }));
   return garanti(debuts.filter((d) => d > gameTime).sort((a, b) => a - b)[n], String(n), 'saison à venir');
 }
@@ -110,7 +111,7 @@ export function stageCount(
   const base = trajet.etapes ?? Math.min(profil.etapesMax ?? Infinity, Math.max(1, Math.ceil(trajet.km / valeurSansActeur(profil.kmParEtape, cat))));
   const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
   const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) };
-  const modifie = profil.modificateurs.reduce((n, { quand, effet }) => {
+  const modifie = profil.modificateurs.reduce((n, { when: quand, effet }) => {
     if (!evalCondition(quand, ctx, cat)) return n;
     return 'ajoute' in effet ? n + Math.floor(valeurSansActeur(effet.ajoute, cat)) : Math.floor(n / effet.divise);
   }, stages);
@@ -171,7 +172,7 @@ export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogu
   const { label, contraction } = weatherCondition(w, cat);
   const ligne = { label: t('tp.modWeather', { weather: label }), famille: 'circonstance', ref: weatherRef(w) } as const;
   return {
-    mods: contraction?.cible === undefined ? [] : [{ ...ligne, value: contraction.cible }],
+    mods: contraction?.target === undefined ? [] : [{ ...ligne, value: contraction.target }],
     modsDR: contraction?.dr === undefined ? [] : [{ ...ligne, dr: contraction.dr }],
   };
 }
@@ -211,16 +212,16 @@ const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
  *  CRB 030 l.25, l.27 */
 export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
   if (!test.success) return 0;
-  const { aLaReussite, perSL } = rendementDuFourrage(methode, cat);
-  return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, perSL);
+  const { aLaReussite, parDR } = rendementDuFourrage(methode, cat);
+  return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR);
 }
 
 /** Ce que rapporte au chasseur un Test réussi de la méthode `methode`, au DR du Test : le `gibier` visé, autant de bêtes que
  *  le rendement (`rendementDuFourrage`) nourrit ses jours, une au moins ; sans lui, le rendement en rations.
  *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
 export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
-  const { aLaReussite: count, perSL } = rendementDuFourrage(methode, cat);
-  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, perSL, provenance: 'nature' };
+  const { aLaReussite: count, parDR } = rendementDuFourrage(methode, cat);
+  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, parDR, provenance: 'nature' };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
-  return { op: 'giveTrapping', objet: { id: gibier }, count, perSL, parTranche: jours };
+  return { op: 'giveTrapping', objet: { id: gibier }, count, parDR, parTranche: jours };
 }

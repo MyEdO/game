@@ -9,15 +9,12 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { bandesDe, findTrappingEnVente, trappingsEnVente } from './schemas/catalogue/objets';
 import { trappingsInstanciables } from './schemas/catalogue/trappingsInstanciables';
 import type { Catalogue } from './schemas/catalogue/catalogue';
-import {
-  armuresSousLesRegles,
-  cocherLesDotationsRecues,
-  equipConflicts,
-  itemFromTrappingById,
-  itemsEncumbrance,
-  paParMatiereA,
-  wornArmourPoints,
-} from '../engine/items';
+import { armuresSousLesRegles, equipConflicts } from '../engine/items/armesDuPorteur';
+import { cocherLesDotationsRecues } from '../engine/items/reception';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemsEncumbrance } from '../engine/items/charge';
+import { paParMatiereA } from '../engine/items/usure';
+import { wornArmourPoints } from '../engine/items/armure';
 import { metalAPAt, nonMetalTypedAPAt } from '../engine/armourBypass';
 import { couvre } from '../engine/casesDeCarriere';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -54,7 +51,7 @@ const typeDArmure = (id: Type, couche: number, champs: Partial<TypeDArmure> = {}
   ({ id, type: 'weaponGroups', label: id, kind: 'armour', matiere: id === 'mailles' || id === 'plate' ? 'metal' : 'leather', couche, source: LDB, ...champs }) as TypeDArmure;
 
 const piece = (id: string, type: Type, loc: string, pa: number, qualites: Armure['qualities'] = [], champs: Partial<Armure> = {}): Armure => ({
-  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: type }, enc: 1, loc, pa,
+  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: type }, enc: 1, localisation: loc, pa,
   availability: 'commune', qualities: qualites, price: { gold: 1, silver: 0, brass: 0 }, source: LDB, ...champs,
 });
 
@@ -272,8 +269,8 @@ describe('dotations de carrière couvertes (CRB 018 l.25 ; #4208)', () => {
     const CLASSE = idDeFixtureSousCatalogue('classe', 'classe-de-fixture', undefined, vide);
     const niveau = (level: number, trappings: { id: string }[]) => ({
       id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: LDB,
-      career: { id: CARRIERE }, level, skills: [], talents: [], characteristics: [],
-      status: { tier: 'argent', standing: 1 }, trappings,
+      carriere: { id: CARRIERE }, niveau: level, skills: [], talents: [], characteristics: [],
+      statut: { tier: 'argent', standing: 1 }, trappings,
     });
     const cat = catalogueDeTest({
       ...livreDe(C5),

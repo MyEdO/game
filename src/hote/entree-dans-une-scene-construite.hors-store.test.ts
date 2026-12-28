@@ -67,7 +67,7 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
   it('sous une couche narrative dont une Ambition désigne un lieu de la carte, l’entrée la juge sur la carte de la partie (MyEdO/game#7315)', () => {
     const lieu = lieuDeTest('havre');
     const worldMap: WorldMap = { id: 'carte', label: 'Carte', routes: [], places: [{ id: lieu, label: 'Havre', pos: { x: 0, y: 0 }, scene: { id: 'depart' } }] };
-    const etapes = [{ id: 'arrivee', desc: 'Arriver au havre.', quand: { kind: 'position' as const, lieu: { lieu: { id: lieu } } } }];
+    const etapes = [{ id: 'arrivee', desc: 'Arriver au havre.', when: { kind: 'position' as const, lieu: { lieu: { id: lieu } } } }];
     const narratif = { ...emptyNarratif(), ambitions: [{ id: 'voyage', titre: 'Voyager', desc: 'Voyager.', sorte: { id: 'ambition-longue' as const }, etapes }] };
     const { partie } = ouvrirLeLancement(ENTREES, JEU_DE_TEST, () => ({ party: [herosDEpee('h1')], scene: arene('depart'), worldMap, narratif, projet: null }), () => {});
     try {

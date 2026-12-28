@@ -3,7 +3,7 @@
  * (`fiche.objet`, `dossierDeLaFiche` de `src/hote/fiche.ts`) en quatre cadres, l'identité, le profil, la figure et les
  * sections, le groupe au bandeau. Chaînes HTML que dessine `dossier.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Ligne, Portrait, Puce, Saisie } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { BUSTES } from './bustes';

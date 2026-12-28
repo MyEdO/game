@@ -10,7 +10,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Verrouillage #210 résidu — `autoFormCrews` (shipPostes.ts) câblé au spawn (`combatSlice.lancerLeCombat`) :
+ * Verrouillage #210 résidu — `autoFormCrews` (shipPostes.ts) câblé au spawn (`ouverture.lancerLeCombat`) :
  * un servant de poste terrestre CREWÉ dont la SceneEntity n'a reçu AUCUNE position propre (pos == celle de
  * la coque, défaut de qui ne place pas la formation à la main) atterrit sur une case de `crewFormationSlots`
  * (formation d'interface #210). Une position AUTHORÉE distincte de la

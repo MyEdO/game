@@ -17,43 +17,18 @@ import {
   type Layers,
   type Sel,
 } from './sceneEditLecture';
-import {
-  eraseAt,
-  moveSel,
-  pasteEntity,
-  resizeSel,
-  deleteSel,
-  changePropRef,
-  paintTiles,
-  fillTerrainRect,
-  addLayer,
-  removeLayer,
-  paintHeight,
-  placeEntity,
-  placeEntry,
-  renameEntry,
-  addTrigger,
-  addRestZone,
-  addEffectZone,
-  addMember,
-  addEnemyMember,
-  removeMember,
-  placeEmplacement,
-  setPosteCrew,
-  setPosteSide,
-  setPosteEngine,
-  addArchitectureBody,
-  addArchitectureStorey,
-  patchWall,
-  addArchitecturePart,
-  addFacadeSection,
-  addBuildingMass,
-  paintEffectZone,
-  clearEffectZoneCarve,
-  patchZone,
-  setSceneRest,
-  type Pt,
-} from './sceneEdit';
+import { eraseAt, moveSel, resizeSel, deleteSel, placeEntity } from './sceneEdit/selection';
+import { pasteEntity } from './sceneEdit/copies';
+import { addMember, addEnemyMember, removeMember } from './sceneEdit/rencontres';
+import { changePropRef } from './sceneEdit/entites';
+import { paintTiles, fillTerrainRect, addLayer, removeLayer } from './sceneEdit/terrain';
+import { paintHeight, patchWall } from './sceneEdit/murs';
+import { placeEntry, renameEntry, addTrigger } from './sceneEdit/entrees';
+import { addRestZone, addEffectZone, paintEffectZone, clearEffectZoneCarve, patchZone } from './sceneEdit/zonesDEffet';
+import { placeEmplacement, setPosteCrew, setPosteSide, setPosteEngine } from './sceneEdit/postes';
+import { addArchitectureBody, addArchitectureStorey, addArchitecturePart, addFacadeSection, addBuildingMass } from './sceneEdit/architecture';
+import { setSceneRest } from './sceneEdit/porteurs';
+import { type Pt } from './sceneEdit/toitures';
 import { TOUS_CALQUES } from './sceneEdit.testkit';
 import { validateScene } from './validateScene';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -141,7 +116,7 @@ function sceneWith(): Scene {
     style: { id: 'maison' },
     storeys: [{ id: 'z0', z: 0, parts: [], roomZoneIds: [] }],
     facades: [],
-    masses: [{ id: 'roof-0', z: 0, footprint: [{ x: 6, y: 6, w: 3, h: 3 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
+    masses: [{ id: 'roof-0', z: 0, footprint: [{ x: 6, y: 6, w: 3, h: 3 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
   }];
   s.encounters = [{ id: 'enc-0', members: [{ entityId: { id: 'enemy-0' } }] }];
   s.restZones = [{ rect: { x: 0, y: 5, w: 2, h: 2 }, places: { camp: true } }];
@@ -157,7 +132,7 @@ function sceneWithArchitecture(): Scene {
       style: { id: 'maison' },
       storeys: [{ id: 'z0', z: 0, parts: [{ id: 'aile', foot: { x: 1, y: 1, w: 2, h: 2 } }], roomZoneIds: [] }],
       facades: [{ id: 'facade-sud', z: 0, edges: [{ x: 1, y: 2, side: 'N' }], appearance: 'mur-a-ossature-en-bois' }],
-      masses: [{ id: 'toit-nef', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
+      masses: [{ id: 'toit-nef', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
     }],
   };
 }
@@ -208,7 +183,7 @@ describe('édition de scène — architecture', () => {
       id: 'etage', style: { id: 'maison' },
       storeys: [{ id: 'z1', z: 1, parts: [{ id: 'aile-haute', foot: { x: 1, y: 1, w: 2, h: 2 } }], roomZoneIds: [] }],
       facades: [],
-      masses: [{ id: 'toit-haut', z: 1, footprint: [{ x: 6, y: 6, w: 1, h: 2 }, { x: 7, y: 7, w: 1, h: 1 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
+      masses: [{ id: 'toit-haut', z: 1, footprint: [{ x: 6, y: 6, w: 1, h: 2 }, { x: 7, y: 7, w: 1, h: 1 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
     });
     expect(viser(scene, { x: 1, y: 1 }, TOUS_CALQUES, 1)).toEqual({ type: 'architecturePart', bodyId: 'etage', storeyId: 'z1', id: 'aile-haute' });
     expect(viser(scene, { x: 6, y: 6 }, TOUS_CALQUES, 0)).toBeNull();
@@ -369,12 +344,12 @@ describe('édition de scène — patchZone et la poignée de la sélection', () 
     expect(trig).not.toHaveProperty('once');
     expect(trig.rect).toEqual({ x: 4, y: 4, w: 2, h: 2, z: 1 });
     const repos = patchZone(s, { type: 'restZone', idx: 0 }, { lieux: { auberge: true }, qualite: 'pietre' }).restZones![0];
-    expect(repos).toMatchObject({ places: { ...s.restZones![0].places, auberge: true }, quality: 'pietre' });
-    expect((['normale', 'grande'] as const).map((qualite) => patchZone(s, { type: 'restZone', idx: 0 }, { qualite, z: 0 }).restZones![0].quality)).toEqual([undefined, 'grande']);
+    expect(repos).toMatchObject({ places: { ...s.restZones![0].places, auberge: true }, qualiteDuRepos: 'pietre' });
+    expect((['normale', 'grande'] as const).map((qualite) => patchZone(s, { type: 'restZone', idx: 0 }, { qualite, z: 0 }).restZones![0].qualiteDuRepos)).toEqual([undefined, 'grande']);
     const retiree = patchZone(patchZone(s, { type: 'restZone', idx: 0 }, { qualite: 'pietre' }), { type: 'restZone', idx: 0 }, { qualite: 'normale' }).restZones![0];
-    expect(retiree, '« normale » retire le champ, jamais ne l’écrit').not.toHaveProperty('quality');
+    expect(retiree, '« normale » retire le champ, jamais ne l’écrit').not.toHaveProperty('qualiteDuRepos');
     expect(patchZone(s, { type: 'restZone', idx: 0 }, { qualite: 'normale' }).restZones, 'normale sur une zone sans qualité ne change rien').toEqual(s.restZones);
-    expect(setSceneRest(setSceneRest(s, { quality: 'grande' }), { quality: 'normale' }).rest, 'même retrait pour la scène').not.toHaveProperty('quality');
+    expect(setSceneRest(setSceneRest(s, { qualiteDuRepos: 'grande' }), { qualiteDuRepos: 'normale' }).rest, 'même retrait pour la scène').not.toHaveProperty('qualiteDuRepos');
   });
   it('une zone d’effet découpée emporte son emprise à sa nouvelle couche ; sa nature, sa forme, son aire entière', () => {
     const { scene, id } = addEffectZone(emptyScene('z', 8, 8, CAT), { x: 1, y: 1, w: 2, h: 2 }, 0, EFFECT_ZONE_SEEDS.room);

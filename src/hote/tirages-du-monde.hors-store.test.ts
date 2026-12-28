@@ -1,5 +1,6 @@
 /** Ce que la fenêtre dit d'un tirage que nul héros ne tient : la table du monde et son dé, l'arrivage d'un marché et ses
  *  prix. MyEdO/game#7160 */
+import { lotOuvert } from '../noyau/cargaison.testkit';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -11,7 +12,7 @@ import { tableStep } from '../noyau/rollSeam';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildScene } from '../noyau/mapSpec';
 import { t } from '../i18n';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
@@ -50,7 +51,7 @@ function premierArrivageFractionnaire(): string[] {
     });
     seedBattleRng(graine);
     actions.ouvrirLeMarche();
-    if (!getState().pendingEtalLot || !offresDuLot(getState())?.some((o) => !Number.isInteger(o.basePrice))) continue;
+    if (!lotOuvert(getState()) || !offresDuLot(getState())?.some((o) => !Number.isInteger(o.basePrice))) continue;
     return corps(banc).recu.filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('issue/')).map((e) => e.texte);
   }
   throw new Error('aucun arrivage à prix fractionnaire en soixante graines');

@@ -3,7 +3,7 @@
  * (`poserLesFeux`), que lit sa lumière (`placerLesLumieres`, `monde/vision.ts`). Et ceux que l'on porte (`portes`) : une flamme nue
  * (op `light`, `feu`) brûle tant qu'on la tient ou la porte (`isHeld`, `combatantLights`), éteinte elle se range.
  */
-import type { OpsCtx } from '../engine/ops';
+import { type OpsCtx, durationFromCtx } from '../engine/ops/contexte';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -20,12 +20,14 @@ import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
 import { MAINS } from '../engine/types';
 import { decorInapercu } from './visionDuGroupe';
-import { detruireLObjetVise, loadoutSetSlot, poserLEtatDeLObjet, recomputeLoadout } from '../engine/items';
+import { detruireLObjetVise } from '../engine/items/usure';
+import { loadoutSetSlot } from '../engine/items/lots';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { poserLEtatDeLObjet } from '../engine/items/inventaire';
 import { EXPOSURE_LADDER, type ExposureLevel } from '../engine/corruption';
 import { usagesDe } from '../engine/consumables';
 import { flowPorteUneOp, walkFlow, type Flow } from '../engine/flowCore';
 import { qualitesDeLObjet } from '../engine/qualities/dispatch';
-import { durationFromCtx } from '../engine/ops';
 import { entreeDeFait, nomDeSource } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -73,7 +75,7 @@ export const feuxAuContact = (scene: Scene, centre: Parameters<typeof discTiles>
 function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefined {
   const fiche = entreeDe('trappings', it.trappingId, cat);
   const flows = [...[...(fiche?.effects ?? []), ...(fiche?.onHitEffects ?? []), ...qualitesDeLObjet(it, cat).flatMap((q) => q.effects)].map((e) => e.flow), ...usagesDe(fiche).map((u) => u.consumable)] as Flow[];
-  return [...EXPOSURE_LADDER].reverse().find((degre) => flows.some((f) => flowPorteUneOp(f, (o) => o.op === 'corruptionExposure' && o.level === degre)));
+  return [...EXPOSURE_LADDER].reverse().find((degre) => flows.some((f) => flowPorteUneOp(f, (o) => o.op === 'corruptionExposure' && o.niveau === degre)));
 }
 
 /** Consume les Influences corruptrices de degré `max` au plus qui se tiennent sur `cases` : les objets de ceux qui y sont, les objets au
@@ -94,7 +96,7 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
   if (lots.length) set({ objetsAuSol: { ...objetsAuSol, ...Object.fromEntries(lots.map((l) => [l.id, l.reste])) } });
   removeEntities(get, set, lots.flatMap((l) => (l.reste.length ? [] : [l.id])));
   const sources = scene.triggers.filter((d) => !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
-    && !walkFlow(d.flow, (n) => (n.kind === 'effet' && n.effet.type === 'corruptionExposure' && brule(n.effet.level) ? 'stop' : undefined)));
+    && !walkFlow(d.flow, (n) => (n.kind === 'effet' && n.effet.type === 'corruptionExposure' && brule(n.effet.niveau) ? 'stop' : undefined)));
   if (sources.length) set({ flags: { ...get().flags, ...Object.fromEntries(sources.map((d) => [marqueDuDeclencheur(d.id), true])) } });
   return [...lignes, ...(lots.length + sources.length ? [{ sorte: 'narration', texte: t('op.corruptionConsumee'), nombre: lots.length + sources.length } as const] : [])];
 }

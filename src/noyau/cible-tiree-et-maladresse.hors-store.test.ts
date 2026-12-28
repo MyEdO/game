@@ -22,7 +22,7 @@ import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testk
 import { onLabel } from './codex/triggerLabels';
 import { applyTriggeredTestBranch } from './combat/triggeredTest';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { applyTriggeredEffects } from './triggeredEffects';
 
@@ -75,7 +75,7 @@ const DEMONIAQUE = { kind: 'has', who: 'target', what: 'trait', ref: { id: 'demo
 describe('rayon en Formule', () => {
   it('1d10 posé à 4 : 4 m touchés, 5 m non, un seul dé, que l’étape montre en mètres ; rien avant sa chute', () => {
     arene(joueur(0), enLigne(5));
-    dejouer({ ...blesse({ near: 'soi', radiusMeters: D10 }), source: { kind: 'trait', id: 'demoniaque' } });
+    dejouer({ ...blesse({ near: 'soi', radiusM: D10 }), source: { kind: 'trait', id: 'demoniaque' } });
     expect(montre()).toEqual([['ciblesDeLEffet', 'Démoniaque — les cibles à ≤ 1d10 m de soi', 10, 'm']]);
     expect(blesses()).toEqual([]);
     pose(4);
@@ -85,21 +85,21 @@ describe('rayon en Formule', () => {
 
   it('un rayon composé se calcule sur le dé posé, avec le contexte de l’événement', () => {
     arene(joueur(0), enLigne(8));
-    dejouer({ ...blesse({ near: 'soi', radiusMeters: { sum: [{ sl: true }, { indiceOf: true }, D10] } }), trigger: 'onHit' }, { issue: issueDeMarge(2), indice: 1 });
+    dejouer({ ...blesse({ near: 'soi', radiusM: { sum: [{ dr: true }, { indiceOf: true }, D10] } }), trigger: 'onHit' }, { issue: issueDeMarge(2), indice: 1 });
     pose(3);
     expect(blesses()).toEqual(['a1', 'a2', 'a3', 'a4', 'a5', 'a6']);
   });
 
-  it.each([[3, ['a1', 'a2', 'a3']], [{ bonusOf: 'force' } as const, ['a1', 'a2', 'a3']]])('%j se lit sur le porteur, sans dé ni étape', (radiusMeters, attendus) => {
+  it.each([[3, ['a1', 'a2', 'a3']], [{ bonusOf: 'force' } as const, ['a1', 'a2', 'a3']]])('%j se lit sur le porteur, sans dé ni étape', (radiusM, attendus) => {
     arene(creature('porteur', 0), enLigne(4));
-    dejouer(blesse({ near: 'soi', radiusMeters }), {});
+    dejouer(blesse({ near: 'soi', radiusM }), {});
     expect([blesses(), etapes()]).toEqual([attendus, []]);
   });
 
   it('un effet filtré par l’événement se joue après son dé, autour de la victime', () => {
     arene(joueur(0), enLigne(6));
     const victim = banc.getState().battle!.combatants[5];
-    const effet: TriggeredEffect = { ...blesse({ near: 'victime', radiusMeters: D10 }), trigger: 'onHit', attackType: 'melee' };
+    const effet: TriggeredEffect = { ...blesse({ near: 'victime', radiusM: D10 }), trigger: 'onHit', attackType: 'melee' };
     dejouer(effet, { victim, attackType: 'distance' });
     expect(etapes()).toEqual([]);
     dejouer(effet, { victim, attackType: 'melee' });
@@ -109,12 +109,12 @@ describe('rayon en Formule', () => {
 
   it('sans store où ouvrir le dé, l’effet lève', () => {
     arene(joueur(0), enLigne(1));
-    expect(() => dejouer(blesse({ near: 'soi', radiusMeters: D10 }), { set: undefined })).toThrow(/dé du ciblage/);
+    expect(() => dejouer(blesse({ near: 'soi', radiusM: D10 }), { set: undefined })).toThrow(/dé du ciblage/);
   });
 });
 
 describe('`parmi` et `auHasard`', () => {
-  const auHasard = (reste: object = {}) => blesse({ near: 'soi', radiusMeters: 5, auHasard: true, ...reste } as Ciblage);
+  const auHasard = (reste: object = {}) => blesse({ near: 'soi', radiusM: 5, auHasard: true, ...reste } as Ciblage);
 
   it.each([1, 2, 3])('dé posé à %i : la créature qui lui répond est touchée, elle seule, et nommée', (face) => {
     arene(joueur(0), enLigne(3));
@@ -139,7 +139,7 @@ describe('`parmi` et `auHasard`', () => {
 
   it('rayon puis cible : deux dés, la cible départagée parmi celles du rayon tombé', () => {
     arene(joueur(0), enLigne(5));
-    dejouer(auHasard({ radiusMeters: D10 }));
+    dejouer(auHasard({ radiusM: D10 }));
     pose(3);
     expect([etapes()[banc.getState().pendingCascade!.cursor].de!.spec.sides, blesses()]).toEqual([3, []]);
     pose(2);
@@ -148,7 +148,7 @@ describe('`parmi` et `auHasard`', () => {
 
   it('rayon tombé sans candidat : la séquence se ferme sans second dé', () => {
     arene(joueur(0), [creature('a5', 5)]);
-    dejouer(auHasard({ radiusMeters: D10 }));
+    dejouer(auHasard({ radiusM: D10 }));
     pose(1);
     expect([blesses(), etapes()]).toEqual([[], []]);
   });
@@ -162,7 +162,7 @@ describe('`parmi` et `auHasard`', () => {
 });
 
 describe('porteur que personne ne tient, partie rechargée', () => {
-  const effet = blesse({ near: 'soi', radiusMeters: { sum: [2, D10] }, auHasard: true });
+  const effet = blesse({ near: 'soi', radiusM: { sum: [2, D10] }, auHasard: true });
 
   it('un ennemi : ses dés tombent d’office, au journal, les mêmes à la même graine', () => {
     const partie = (graine: number) => {
@@ -201,36 +201,36 @@ describe('schéma', () => {
   const fautes = (trigger: string, on: unknown) => (parserSousCatalogue(triggeredEffectSchema, { trigger, on, flow: perte(1) }, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
 
   it('refuse un dé et `auHasard` à `onRoundEnd`, les admet ailleurs', () => {
-    expect(fautes('onRoundEnd', { near: 'soi', radiusMeters: { sum: [1, D10] } })).toEqual(['on.radiusMeters']);
-    expect(fautes('onRoundEnd', { near: 'soi', radiusMeters: 2, auHasard: true })).toEqual(['on.auHasard']);
-    expect(fautes('onRoundEnd', { near: 'soi', radiusMeters: { bonusOf: 'force' }, parmi: NON_JOUEUR })).toEqual([]);
-    expect(fautes('onMiscast', { near: 'soi', radiusMeters: D10, parmi: NON_JOUEUR, auHasard: true })).toEqual([]);
+    expect(fautes('onRoundEnd', { near: 'soi', radiusM: { sum: [1, D10] } })).toEqual(['on.radiusM']);
+    expect(fautes('onRoundEnd', { near: 'soi', radiusM: 2, auHasard: true })).toEqual(['on.auHasard']);
+    expect(fautes('onRoundEnd', { near: 'soi', radiusM: { bonusOf: 'force' }, parmi: NON_JOUEUR })).toEqual([]);
+    expect(fautes('onMiscast', { near: 'soi', radiusM: D10, parmi: NON_JOUEUR, auHasard: true })).toEqual([]);
   });
 
-  it.each([{ tire: 'n' }, { surLaCible: { bonusOf: 'force' } }, { sl: 'incantation' }])('refuse au rayon %j, que le déclenchement ne sait pas valoriser', (terme) => {
-    expect(fautes('onMiscast', { near: 'soi', radiusMeters: { sum: [D10, { times: { of: terme, factor: 2 } }] } })).toEqual(['on.radiusMeters']);
+  it.each([{ tire: 'n' }, { surLaCible: { bonusOf: 'force' } }, { dr: 'incantation' }])('refuse au rayon %j, que le déclenchement ne sait pas valoriser', (terme) => {
+    expect(fautes('onMiscast', { near: 'soi', radiusM: { sum: [D10, { times: { of: terme, facteur: 2 } }] } })).toEqual(['on.radiusM']);
   });
 
   it('refuse un ciblage à dé là où rien ne peut l’attendre : déclencheur hors combat, attaque gratuite', () => {
-    const aDe = { near: 'soi', radiusMeters: D10, auHasard: true };
-    for (const trigger of ['onWake', 'onOwnTestFailed']) expect(fautes(trigger, aDe)).toEqual(['on.radiusMeters', 'on.auHasard']);
-    expect(fautes('onHorloge', aDe)).toEqual(['tousLes', 'on.radiusMeters', 'on.auHasard']);
-    expect(fautes('onOwnTestFailed', { near: 'soi', radiusMeters: { sl: true } })).toEqual([]);
+    const aDe = { near: 'soi', radiusM: D10, auHasard: true };
+    for (const trigger of ['onWake', 'onOwnTestFailed']) expect(fautes(trigger, aDe)).toEqual(['on.radiusM', 'on.auHasard']);
+    expect(fautes('onHorloge', aDe)).toEqual(['tousLes', 'on.radiusM', 'on.auHasard']);
+    expect(fautes('onOwnTestFailed', { near: 'soi', radiusM: { dr: true } })).toEqual([]);
     const gratuite = (on: unknown) => (parserSousCatalogue(triggeredEffectSchema, { trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
-    expect(gratuite(aDe)).toEqual(['on.radiusMeters', 'on.auHasard']);
+    expect(gratuite(aDe)).toEqual(['on.radiusM', 'on.auHasard']);
     expect(gratuite('soi')).toEqual([]);
   });
 
   it('refuse un filtre que la vue d’un acteur ne porte pas', () => {
-    expect(fautes('onMiscast', { near: 'soi', radiusMeters: 2, parmi: { kind: 'maladresse' } })).toEqual(['on.parmi']);
+    expect(fautes('onMiscast', { near: 'soi', radiusM: 2, parmi: { kind: 'maladresse' } })).toEqual(['on.parmi']);
   });
 });
 
 describe('Codex', () => {
   it('dit le rayon tiré, le tirage et le filtre', () => {
     const cat = catalogueDuProcessus();
-    expect(onLabel({ near: 'soi', radiusMeters: D10, parmi: NON_JOUEUR, auHasard: true }, cat)).toBe('une cible au hasard à ≤ 1d10 m de soi, si la cible n’est pas un personnage joueur');
-    expect(onLabel({ near: 'victime', radiusMeters: 2 }, cat)).toBe('les cibles à ≤ 2 m de la victime');
+    expect(onLabel({ near: 'soi', radiusM: D10, parmi: NON_JOUEUR, auHasard: true }, cat)).toBe('une cible au hasard à ≤ 1d10 m de soi, si la cible n’est pas un personnage joueur');
+    expect(onLabel({ near: 'victime', radiusM: 2 }, cat)).toBe('les cibles à ≤ 2 m de la victime');
   });
 });
 

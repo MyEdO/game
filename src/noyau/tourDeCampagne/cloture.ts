@@ -1,0 +1,127 @@
+import type { Get, Set } from '../flowTypes';
+import type { Jeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import type { IdDeCompagnie } from '../designations';
+import type { IdDeLieu } from '../../lib/idDeLieu';
+import type { RaisonDuRefus } from '../../engine/journal';
+import { changerLaCompagnie, compagnieParId, designeLaCompagnie } from '../compagnies';
+import { checkPartyWiped } from '../partyWipe';
+import { designeLeLieu, otherEnd } from '../worldMap';
+import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
+import { garanti } from '../../lib/garanti';
+import { cloturer } from '../effets/suites';
+import { delitsRecents } from '../justiceDuTour';
+import { remettreLesParts } from '../equipes';
+import { battleRng } from '../battleRng';
+import { redeployerLesGuets } from '../garde';
+import { entrainerLesPostes, pourvoirLesPostes, remplacerLesMorts } from '../chefsDePoste';
+import { menerLesApproches } from '../approches';
+import { retenirLesGarnisons } from '../renseignement';
+import { campDe, lieuxChezSoi, repliDe } from '../camps';
+import { noterEntreLesCamps } from '../ententes';
+import { bandesVuesNotees } from '../vueDesBandes';
+import { refusDEclairer } from '../eclaireurs';
+import { suivreLesPlansDOffice } from '../progressionDOffice';
+import { quitterLeLogement } from '../siegesDuTour';
+import { garderLesPrisonniers } from '../prisonniers';
+import { avancerLesTravaux } from '../travauxDuLieu';
+import { aUnMembreVivant } from './presence';
+import { journaliser, avecLeTour, deplacer } from './journal';
+import { sansLaCompagnie } from './deroule';
+import { refusDOrdonner } from './ordres';
+import { TENIR } from './reglage';
+import { vaincreAuLieu } from './rencontre';
+import { routesOuvertes } from './marche';
+import { daterLesCompagniesLibres, dissoudreLesCompagnies } from './compagnies';
+import { formerLesBandes, leverLesEquipes, leveesEchues, leverLesReponses } from './levees';
+
+/** Sous `ReglageDuTour.depuisLeCamp`, les affaires du tour réglées, chaque compagnie qui garde un membre vivant rentre à son camp (`campDe`), ou l'établit où son
+ *  ordre `camper` l'a menée sans défaite : elle quitte son trajet et son logement, et se loge au camp. Vaincue à son camp, elle l'y reste ; son repaire perdu, elle se replie (`repliDe`), dit au journal. MyEdO/game#7875 */
+export function rentrerAuxCamps(get: Get, set: Set): void {
+  if (!get().reglageDuTour?.depuisLeCamp) return;
+  const { ordres } = get().tourDeCampagne!;
+  for (const { id } of get().compagnies) {
+    const c = compagnieParId(get(), id)!;
+    const ancien = campDe(get(), c);
+    if (ancien === undefined || c.garde || !aUnMembreVivant(get(), id)) continue;
+    const ordre = ordres[id];
+    const voulu = ordre?.verbe === 'camper' && c.position?.lieu === ordre.lieu && !c.vaincue ? ordre.lieu : ancien;
+    const repli = repliDe(get(), c, voulu), camp = repli ?? voulu;
+    if (repli !== undefined) journaliser(get, { genre: 'repli', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), repaire: designeLeLieu(get().worldMap, voulu), camp: designeLeLieu(get().worldMap, repli) });
+    changerLaCompagnie(set, id, (x) => ({ ...x, camp }));
+    if (c.position?.lieu === camp) continue;
+    avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
+    gagner(get, set, id, camp);
+  }
+}
+
+/** La compagnie `id` quitte son logement et se loge au lieu `lieu`, sans route ni jour. */
+export function gagner(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu): void {
+  quitterLeLogement(get, set, id);
+  deplacer(get, set, id, { lieu });
+  logerLaCompagnieASonLieu(get, set, id);
+}
+
+/** Le refus de passer chez soi, de la compagnie `compagnie` au lieu `lieu` : celui d'un ordre (`refusDOrdonner`), ou un lieu qui n'est ni son camp ni à elle
+ *  (`lieuxChezSoi`) ; `null` : elle y passe. PUR. MyEdO/game#7875 */
+export function refusDePasserChezSoi(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, lieu: IdDeLieu): RaisonDuRefus | null {
+  const c = compagnieParId(s, compagnie);
+  return refusDOrdonner(s, compagnie, TENIR) ?? (c && lieuxChezSoi(s, c).some((p) => p.id === lieu) ? null : { motif: 'ordreNonOffert' });
+}
+
+/** Ce qui empêche la compagnie `compagnie` d'envoyer un éclaireur au lieu `lieu` avant son ordre du tour (`refusDEclairer`) ; `null` : il part. PUR. MyEdO/game#7875 */
+export const refusDEnvoyerUnEclaireur = (s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, lieu: IdDeLieu): RaisonDuRefus | null =>
+  refusDOrdonner(s, compagnie, TENIR) ?? refusDEclairer(s, compagnie, lieu);
+
+/** Le camp `perdant` cède la place au camp `gagnant` (`vaincreAuLieu`), et ses factions en gardent rancune (`noterEntreLesCamps`). CRB 028 l.158 */
+export function cederLaPlace(get: Get, set: Set, gagnant: readonly IdDeCompagnie[], perdant: readonly IdDeCompagnie[]): void {
+  vaincreAuLieu(get, set, gagnant, perdant);
+  noterEntreLesCamps(get, set, perdant, gagnant, 'aCede');
+}
+
+/** La compagnie de l'IA `id`, dont un recherché échappe à qui le chasse, gagne le premier lieu voisin par ses routes ouvertes
+ *  (`routesOuvertes`), sans délai, et s'y loge (`logerLaCompagnieASonLieu`) ; une compagnie d'un joueur reste où elle est, seule la
+ *  poursuite a échoué. Valeur maison du tour. DSLF 104 l.17 ; MyEdO/game#7467 */
+export function fuirAuLieuVoisin(get: Get, set: Set, id: IdDeCompagnie): void {
+  const c = garanti(compagnieParId(get(), id), id, 'compagnie du fuyard');
+  const ici = c.position?.lieu;
+  const [route] = c.pilotage && ici ? routesOuvertes(get(), id)(ici) : [];
+  if (!route || !ici) return;
+  quitterLeLogement(get, set, id);
+  deplacer(get, set, id, { lieu: otherEnd(route, ici) });
+  logerLaCompagnieASonLieu(get, set, id);
+}
+
+/** Étape 6, la clôture du tour : le constat du groupe (`checkPartyWiped`, avant que ses
+ *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), les parts des équipes remises à leur chef (`remettreLesParts`), celles que la mort a vidées,
+ *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les déserteurs mis en bande (`formerLesBandes`), les prisonniers gardés, nourris, rachetés ou relâchés (`garderLesPrisonniers`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les recrues entraînées, puis les chefs et les hommes morts remplacés (`entrainerLesPostes`, `pourvoirLesPostes`, `remplacerLesMorts`), les travaux avancés (`avancerLesTravaux`), puis l'humeur des
+ *  habitants comptée (`compterLHumeur`) et suivie, les places approchées (`menerLesApproches`), ce que chacun retient des garnisons (`retenirLesGarnisons`), les travaux ordonnés (`suivreLHumeur`, `ordonnerLesTravaux`), les levées échues
+ *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
+export function cloreLeTour(get: Get, set: Set): void {
+  checkPartyWiped(get, set);
+  daterLesCompagniesLibres(get, set);
+  remettreLesParts(get, set);
+  dissoudreLesCompagnies(get, set);
+  formerLesBandes(get, set);
+  garderLesPrisonniers(get, set, get().tourDeCampagne!.debut);
+  leverLesEquipes(get, set);
+  redeployerLesGuets(get, set, (lieu) => delitsRecents(get(), lieu));
+  entrainerLesPostes(get, set, get().tourDeCampagne!.debut);
+  pourvoirLesPostes(get, set);
+  remplacerLesMorts(get, set, get().tourDeCampagne!.debut);
+  avancerLesTravaux(get, set, get().tourDeCampagne!.debut);
+  menerLesApproches(get, set, get().tourDeCampagne!.debut);
+  retenirLesGarnisons(get, set, get().tourDeCampagne!.debut);
+  cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
+}
+
+/** Le tour suivant : les réponses aux griefs (`leverLesReponses`), les plans suivis d'office (`suivreLesPlansDOffice`), numéro suivant, début à `gameTime`, ordres vidés, graine
+ *  de reprise du tirage. */
+export function passerAuTourSuivant(get: Get, set: Set): void {
+  leverLesReponses(get, set);
+  set((s: Jeu) => bandesVuesNotees(s));
+  suivreLesPlansDOffice(get, set);
+  const numero = get().tourDeCampagne!.numero;
+  avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {} }));
+  journaliser(get, { genre: 'cloture', numero });
+}

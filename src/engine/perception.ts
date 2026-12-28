@@ -3,7 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { groupesDe, groupMatch } from './groups';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from './relations';
 import { effetsAgissants } from './suspension';
 import { hasTrait } from './traits/dispatch';

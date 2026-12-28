@@ -15,7 +15,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
-import { EXPRESSION_DE_DE, diceSpecSchema, fragmentBlocsSchema, fragmentCelluleSchema } from './schemas/grammaire/valeurs';
+import { EXPRESSION_DE_DE, diceSpecSchema } from './schemas/grammaire/valeurs/des';
+import { fragmentBlocsSchema } from './schemas/grammaire/valeurs/source';
+import { fragmentCelluleSchema } from './schemas/grammaire/valeurs/prose';
 
 const ROOT = process.cwd();
 const RACINES = ['src/data', 'src/scenes'];

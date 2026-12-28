@@ -142,16 +142,16 @@ export function verifierTourelles(e: Emprise, rep: RepereTrace): void {
   const m = rep.metresPerTile;
   for (const [i, tour] of tourelles.entries()) {
     verifierPoint(tour);
-    if (![tour.rayonM, tour.futM, tour.flecheM].every(Number.isFinite)
-        || tour.rayonM < 0.5 || tour.futM < 1.5 || tour.flecheM < 0.5)
+    if (![tour.radiusM, tour.futM, tour.flecheM].every(Number.isFinite)
+        || tour.radiusM < 0.5 || tour.futM < 1.5 || tour.flecheM < 0.5)
       throw new Error('Prévoyez au moins 0,5 m de rayon, 1,5 m de fût et 0,5 m de flèche pour la tourelle.');
-    const rayon2 = (tour.rayonM / m) ** 2;
+    const rayon2 = (tour.radiusM / m) ** 2;
     if (!dansLeContour(tour, e.contour) && !e.contour.some((a, k) =>
       carreDeLaDistanceAuSegment(tour, a, suivant(e.contour, k)) < rayon2))
       throw new Error(`La tourelle ${i + 1} doit recouvrir une partie du bâtiment.`);
     for (let j = 0; j < i; j++) {
       const autre = tourelles[j];
-      if (distance(tour, autre) * m < 1.2 * (tour.rayonM + autre.rayonM))
+      if (distance(tour, autre) * m < 1.2 * (tour.radiusM + autre.radiusM))
         throw new Error(`Les coiffes des tourelles ${j + 1} et ${i + 1} se chevauchent.`);
     }
   }
@@ -482,7 +482,7 @@ export function verifierLargeurDesPortes(e: Emprise, rep: RepereTrace, avant?: E
       const decale = contours.get(niveauDePiece(source, ajout)), contour = decale ?? source.contour;
       if (ajout.cote === undefined) return { ajout, decale, debord: 0 };
       const demi = ajout.type === 'enseigneSuspendue' && ajout.montage !== 'applique' ? 0
-        : 'w' in ajout ? ajout.w / 2 : 'largeur' in ajout ? ajout.largeur / 2 : 0;
+        : 'w' in ajout ? ajout.w / 2 : 'longueurM' in ajout ? ajout.longueurM / 2 : 0;
       const longueur = rep.metresPerTile * distance(contour[ajout.cote], suivant(contour, ajout.cote));
       return { ajout, decale, debord: Math.max(0, Math.abs(ajout.x) + demi - longueur / 2) };
     });

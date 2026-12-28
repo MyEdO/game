@@ -6,7 +6,9 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { ref } from './ref';
-import { enumNomme, harvestRaritySchema, maisonSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { harvestRaritySchema } from './valeurs/recolte';
+import { maisonSchema } from './valeurs/source';
 
 const admission = (raison: string) => ({ raison, ticket: 738 });
 

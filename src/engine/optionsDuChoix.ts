@@ -11,12 +11,14 @@ import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { garanti } from '../lib/garanti';
-import { armeAEnchanter } from './ops';
+import { armeAEnchanter } from './ops/sansObjet';
 import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { avecLArgument, conditionRemplie, type OptionDeChoix } from './flowCore';
 import type { RangeeDeTirage } from './faitsDOp';
 import { slBonus } from './formule';
-import { deLaNatureVisee, itemLabel, weaponFromItem } from './items';
+import { itemLabel } from './items/don';
+import { weaponFromItem } from './items/lots';
+import { deLaNatureVisee } from './items/usure';
 import { estMagique, hasQuality, isUnbreakable } from './qualities/dispatch';
 import type { Combatant, ItemInstance } from './types';
 import { groupeAPoudre } from './weaponGroup';
@@ -95,7 +97,7 @@ export function deployerLesOptions<E>(options: readonly OptionDeChoix<E>[], cibl
     if (!o.parmi) return [o];
     const { parmi, ...reste } = o;
     return entreesDe(parmi, cible, cat, drDOption, duMonde).map(({ id, label }) => ({
-      ...reste, id: `${o.id}/${id}`, label: t('opt.parmi', { option: o.label, entree: label }), ...(o.quand ? { quand: conditionRemplie(o.quand, id) } : {}), ...(o.flow ? { flow: avecLArgument(o.flow, { arg: id }) } : {}),
+      ...reste, id: `${o.id}/${id}`, label: t('opt.parmi', { option: o.label, entree: label }), ...(o.when ? { when: conditionRemplie(o.when, id) } : {}), ...(o.flow ? { flow: avecLArgument(o.flow, { arg: id }) } : {}),
     }));
   });
 }

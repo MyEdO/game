@@ -12,7 +12,8 @@ import { effectiveChar } from '../engine/characteristics';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { castingBaseValue, incantationArcane } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
@@ -22,11 +23,13 @@ import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { refusDuLancer } from './combat/incantation';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import type { CascadeStep, PendingCast } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { IncantationEnCours } from './pendings/incantation';
+import { incantationPosee } from './incantation.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const sort = (id: string, champs: object) => ({
-  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0, range: { kind: 'touch' },
+  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0, range: { kind: 'touch' },
   target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: '', source: SOURCE, ...champs,
 });
 const auCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
@@ -44,11 +47,11 @@ function documents(): Record<string, unknown> {
   return {
     ...base,
     'spells.json': [...(base['spells.json'] ?? []),
-      sort(TOUCHER, { effects: FORCE }), sort(DU_DOMAINE, { effects: FORCE, domainId: { id: 'feu' } }), sort(A_LA_MAIN, { effects: FORCE, contactALaMain: true }),
-      sort(MIRACLE, { effects: FORCE, family: 'invocation', ecole: 'Invocation' }), sort(FRAPPER, { missile: true, damage: 6 })],
+      sort(TOUCHER, { effects: FORCE }), sort(DU_DOMAINE, { effects: FORCE, domain: { id: 'feu' } }), sort(A_LA_MAIN, { effects: FORCE, contactALaMain: true }),
+      sort(MIRACLE, { effects: FORCE, famille: 'invocation', ecole: 'Invocation' }), sort(FRAPPER, { missile: true, damage: 6 })],
     'trappings.json': [...(base['trappings.json'] ?? []), {
       id: BATON, type: 'trappings', label: 'Bâton de fixture', accord: 'masculin', categorie: 'melee', subType: { id: 'armes-d-hast' }, enc: 2, availability: null, hands: 2,
-      reach: 'Très longue', loc: null, pa: null, damage: { plusBF: true, flat: 4 }, qualities: [], price: null, source: SOURCE, capabilities: { prolongeLeContact: true },
+      reach: 'Très longue', localisation: null, pa: null, damage: { plusBF: true, flat: 4 }, qualities: [], price: null, source: SOURCE, capabilities: { prolongeLeContact: true },
     }],
   };
 }
@@ -90,17 +93,17 @@ function mise({ cat = CAT, h, e, a, baton }: Mise = {}): void {
 }
 
 /** Lance `spellId` de `h` sur `cible`, au jet d'Incantation `roll` figé, la défense figée de la cible au d100 `defense`. */
-function lancer(spellId: string, cible: string, p: { defense?: number; roll?: number; champs?: Partial<PendingCast> } = {}): void {
+function lancer(spellId: string, cible: string, p: { defense?: number; roll?: number; champs?: Partial<IncantationEnCours> } = {}): void {
   deDeCombat(p.defense ?? 99);
   const lanceur = vif('h');
   banc.setState({
-    pendingCast: {
+    ...incantationPosee({
       casterId: 'h', targetId: cible, spellId, missile: spellId === FRAPPER,
       result: { cast: true, roll: p.roll ?? 32, target: 70, sl: drFixe(3), base: castingBaseValue(lanceur, incantationArcane()), isCritical: false, isFumble: false },
       ...p.champs,
-    },
+    }),
   });
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
 }
 const contacts = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'contactDuSort');
 const contactOuvert = () => contacts().map((s) => ({ jeteur: s.actorId, teste: s.teste, contexte: s.contexte, oppose: s.meta?.opposed?.attackerId }));

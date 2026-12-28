@@ -7,7 +7,8 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
-import { applyOps, resolveFormula } from './ops';
+import { applyOps } from './ops';
+import { resolveFormula } from './formule';
 import { spells, gods, findSpellById, type SpellData } from '../data';
 import { spellOps } from './flowCore';
 import { spellSupportOf } from './spellspec';
@@ -74,7 +75,7 @@ describe('registre — couverture', () => {
 describe('spellSupport — seul ce qui PRODUIT un effet compte mécanique', () => {
   const sansOp = (p: Partial<SpellData>): SpellData => ({
     ...findSpellById('explosion')!, missile: false, effects: { kind: 'sequence', etapes: [] },
-    target: { kind: 'area', span: 'diameter', meters: 8 }, ...p,
+    target: { kind: 'area', span: 'diameter', metres: 8 }, ...p,
   });
 
   it('une ZdE sans op ne fait que choisir des cibles : narratif', () => {

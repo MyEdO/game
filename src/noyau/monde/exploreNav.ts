@@ -20,7 +20,7 @@ import { zonesEnJeu } from './zones';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 
 /** Case adjacente (8-voisins) libre et ATTEIGNABLE la plus proche d'une cible, pour le move-to-interact
  *  (P5). À l'ÉTAGE de la cible (un PNJ de loge s'aborde depuis une case voisine, même z). Au déplacement libre, le point au

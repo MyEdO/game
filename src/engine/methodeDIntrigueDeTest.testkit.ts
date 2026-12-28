@@ -19,21 +19,21 @@ export const RUMEUR: MethodeDIntrigue = {
     { id: 'curieuse', label: 'Curieuse', min: 1, max: 60, tactique: { id: 'murmure' }, dr: 2 },
     { id: 'craintive', label: 'Craintive', min: 61, max: 100, tactique: { id: 'fracas' }, dr: 1 },
   ],
-  rival: { test: { characteristic: 'intelligence' }, valeur: 35, effets: { complexite: { crans: 1 } } },
+  rival: { test: { characteristic: 'intelligence' }, value: 35, effects: { complexite: { crans: 1 } } },
   actes: [
     {
       id: 'repandre', label: 'Répandre', contextes: ['jeu'], parTactique: true, difficulty: 'complexe', delai: 6, repond: true,
       issues: [
-        { on: 'reussite', minSL: 0, tactiques: ['murmure'], label: 'On écoute', effets: { adhesion: { id: 'vive' }, conclut: true } },
-        { on: 'reussite', minSL: 0, tactiques: ['fracas'], label: 'On s’attroupe', effets: { complexite: { crans: -1 } } },
-        { on: 'echec', maxSL: 0, label: 'On rit' },
+        { on: 'reussite', drMin: 0, tactiques: ['murmure'], label: 'On écoute', effects: { adhesion: { id: 'vive' }, conclut: true } },
+        { on: 'reussite', drMin: 0, tactiques: ['fracas'], label: 'On s’attroupe', effects: { complexite: { crans: -1 } } },
+        { on: 'echec', drMax: 0, label: 'On rit' },
       ],
     },
     {
       id: 'ecouter', label: 'Écouter', contextes: ['jeu', 'interlude'], test: { characteristic: 'initiative' }, difficulty: 'accessible', parInterlude: 2,
-      issues: [{ minSL: 1, label: 'On entend', effets: { revele: { precision: 'raison', contrecoup: 20 } } }, { maxSL: 0, label: 'Rien' }],
+      issues: [{ drMin: 1, label: 'On entend', effects: { revele: { precision: 'raison', contrecoup: 20 } } }, { drMax: 0, label: 'Rien' }],
     },
   ],
-  complications: [{ id: 'calme', label: 'Calme', min: 1, max: 50 }, { id: 'concurrent', label: 'Un concurrent', min: 51, max: 100, effets: { rival: { tests: 3 } } }],
+  complications: [{ id: 'calme', label: 'Calme', min: 1, max: 50 }, { id: 'concurrent', label: 'Un concurrent', min: 51, max: 100, effects: { rival: { tests: 3 } } }],
   demasque: [{ op: 'money', montant: { brass: -12 } }],
 };

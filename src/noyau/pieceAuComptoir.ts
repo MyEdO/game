@@ -11,7 +11,7 @@ import { issueDeTest } from '../engine/issueDeTest';
 import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, type Money } from '../engine/money';
 import { genreDArtefactDe, saitForger } from '../engine/qualities/craftEconomy';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDe, ECHEC_SANS_JET, jetsDesCentDes } from '../engine/tests';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -23,7 +23,7 @@ import { essaiDUnMembre, type EssaiDeLArticle } from './comptoirEnVue';
 import type { Jeu } from './etat';
 import type { Get, Set as Ecrire } from './flowTypes';
 import { conclureLaPrise } from './interactionsDExploration';
-import { etapesDeLaCommande } from './interludeFlow';
+import { etapesDeLaCommande } from './interlude/ouvrages';
 import {
   contexteDAchat,
   destinatairesDesAchats,
@@ -36,10 +36,20 @@ import {
 import { semainesDeCreation } from './opsDIntermede';
 import { refuserGeste } from './refusVisible';
 import { facesMoyennes, sourceAuxFaces } from './rollSeam';
+import { acheveSansCapacite, commandeDOuvrage, prixDeLArtefactCommande } from './verdictsDInterlude/objetCompose';
+import { activiteDOuvrage } from './verdictsDInterlude/accueil';
+import { activitesDeLEntree } from './verdictsDInterlude/offre';
 import {
-  acheveSansCapacite, activiteDOuvrage, activitesDeLEntree, brouillonDe, capacitesDeLOuvrage, commandeDOuvrage, flowDeLActivite, groupesDeLArtisan, opsDuFlow, ouvrageACommander, ouvrageCompose, prixDeLArtefactCommande, refusDeLArtefact, seCommandeEnArtefact,
+  brouillonDe,
+  capacitesDeLOuvrage,
+  groupesDeLArtisan,
+  ouvrageACommander,
+  ouvrageCompose,
+  refusDeLArtefact,
+  seCommandeEnArtefact,
   type CompositionDActivite,
-} from './verdictsDInterlude';
+} from './verdictsDInterlude/composition';
+import { flowDeLActivite, opsDuFlow } from './verdictsDInterlude/cibles';
 
 type ActiviteDeLaPiece = ActivityDef & { flow: NonNullable<ActivityDef['flow']> };
 
@@ -151,7 +161,7 @@ export function pieceEnVue(s: Jeu, m: MerchantState, cat: Catalogue): PieceEnVue
     composition, objet, prix: prixPour(client),
     essais: objet ? destinatairesDesAchats(s, m, cat).map((h) => ({ ...essaiDUnMembre(s, h, objet, [], cat), prix: prixPour(h), refus: refusDuCommanditaire(s, m, h), auPanier: 0 })) : [],
     semaines: composition.ouvrage === undefined ? null : semainesDeCreation(composition.ouvrage, cat) * garanti(commandeDOuvrage(def), def.id, 'commande de l’ouvrage').facteurDeDelai,
-    activites: activitesDeLEntree(def, client, cat), faveur: faveur?.level ?? null, chances: chancesDe(cat)(def), refus: refusDeLaPiece(s, m, cat) ?? null,
+    activites: activitesDeLEntree(def, client, cat), faveur: faveur?.niveau ?? null, chances: chancesDe(cat)(def), refus: refusDeLaPiece(s, m, cat) ?? null,
   };
 }
 
@@ -165,7 +175,7 @@ export function commanderLaPiece(get: Get, set: Ecrire): void {
   const prix = fromBrass(garanti(prixDeLArtefactCommande(client, def, ouvrage, cat), ouvrage.id, 'prix de la pièce'));
   if (!payerALEchoppe(get, set, m, contexteDAchat(s, m, cat), prix, { entite: { kind: 'activite', id: def.id } })) return void refuserGeste(get, set, garanti(refusDeLaPiece(s, m, cat), m.entityId, 'refus de la pièce impayée'));
   conclureLaPrise(get, set, {
-    offre: { ...def, prix: undefined }, flow: flowDeLActivite(def, undefined, undefined, { ouvrage }), nom: undefined, libelle: dataLabel(def.label), clotures: [], preneur: { heroId: client.id, activite: def.id },
+    offre: { ...def, price: undefined }, flow: flowDeLActivite(def, undefined, undefined, { ouvrage }), nom: undefined, libelle: dataLabel(def.label), clotures: [], preneur: { heroId: client.id, activite: def.id },
   }, 0);
   set((x) => ({ merchant: x.merchant && { ...x.merchant, piece: undefined } }));
 }

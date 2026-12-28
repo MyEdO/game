@@ -12,7 +12,7 @@ import { fromBrass } from '../engine/money';
 import { creditBourse } from './bourseFlow';
 import { testScene } from '../scenes/test-fixture';
 import { setRule, resetRule } from '../engine/policy';
-import { refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
 import { interludeEnVue } from './interludeEnVue';
 
 let banc: Banc;
@@ -48,7 +48,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');
     const favors = banc.getState().favors;
     expect(favors).toHaveLength(1);
-    expect(favors[0]).toMatchObject({ heroId, level: 'mineure', owedTo: 'un aubergiste', progress: 0 });
+    expect(favors[0]).toMatchObject({ heroId, niveau: 'mineure', owedTo: 'un aubergiste', progress: 0 });
   });
 
   it('Mineure : UNE Activité l’acquitte (LDB 23 l.147)', () => {

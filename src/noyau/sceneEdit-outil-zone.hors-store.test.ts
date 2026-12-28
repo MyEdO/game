@@ -1,11 +1,11 @@
 /**
- * L'outil `zoneTiles` de l'appui (`appliquerOutil`, `sceneEdit.ts`) : contrat déclaré, il peint l'emprise de la zone
+ * L'outil `zoneTiles` de l'appui (`appliquerOutil`, `sceneEdit/outils.ts`) : contrat déclaré, il peint l'emprise de la zone
  * d'id STABLE (`paintEffectZone`) — une case ajoutée hors de l'aire l'étend, une case retirée la découpe ; une zone
  * inconnue laisse la scène inchangée. Scène FABRIQUÉE.
  */
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
-import { appliquerOutil } from './sceneEdit';
+import { appliquerOutil } from './sceneEdit/outils';
 import { emptyScene, type Scene } from './monde/scene';
 import { sceneZoneTiles } from './monde/zones';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';

@@ -5,7 +5,7 @@ import type { Applique } from './faits';
 import { reconcilierLesBlessures } from './conditions';
 import { objetAgissant } from './passifsDObjet';
 import { magieDeFicheEndormie } from './qualities/dispatch';
-import { effetChangeLesArmes, recomputeLoadout } from './items';
+import { effetChangeLesArmes, recomputeLoadout } from './items/armesDuPorteur';
 import { effetAgissant, effetAgit } from './suspension';
 
 /** CRB 047 l.41 */

@@ -4,14 +4,14 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { rudeEpreuveMoraleDelta } from '../engine/crewMorale';
 import { shipSaboteurDR } from './shipCrew';
-import { maneuverCrewTotal } from './shipManeuver';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { offresDeLActif } from './actionRegistry';
-import { buildVoyageCrewStep } from './seaVoyageFlow';
+import { buildVoyageCrewStep } from './voyageEnMer/equipage';
 import { emptyScene } from './monde/scene';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { manoeuvreEnCours, totalDEquipage } from './equipageEnCombat.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,17 +73,16 @@ describe('Sabotage des Tests d’équipage (MDG 14 l.45-47 : −1..−5 DR)', ()
     expect(shipSaboteurDR(vesselShip({ saboteurDR: 2 }))).toBe(0); // un « saboteur » ne BONIFIE pas
   });
 
-  it('le pending d’un Test d’équipage de combat (manœuvre) porte extraDR et le total du Test le subit (maneuverCrewTotal)', () => {
+  it('l’étape d’un Test d’équipage de combat (manœuvre) porte son malus, que le total du Test subit', () => {
     seedBattleRng(7);
     const timonier = { ...cook(), skills: [{ ...NAVIGATION, advances: 20 } as SkillInstance] };
     banc.setState({
       battle: { combatants: [vesselShip({ kind: 'heros', saboteurDR: -3 }), timonier], order: ['ship'], turn: 0, round: 1, acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0 } as never,
-      party: [timonier], facing: { ship: 'N' }, pendingShipManeuver: null, scene: emptyScene('scene-test', 12, 12),
+      party: [timonier], facing: { ship: 'N' }, scene: emptyScene('scene-test', 12, 12),
     });
     banc.getState().manoeuvrerLeNavire('ship');
-    const p = banc.getState().pendingShipManeuver!;
-    expect(p.extraDR).toBe(-3);
-    const sansSabotage = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, 0);
-    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR)).toBe(sansSabotage - 3);
+    const p = manoeuvreEnCours(banc.getState())!;
+    expect(p.meta?.aggregateFlatDR).toBe(-3);
+    expect(totalDEquipage(p)).toBe(totalDEquipage({ ...p, meta: { ...p.meta, aggregateFlatDR: 0 } }) - 3);
   });
 });

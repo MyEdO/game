@@ -11,7 +11,7 @@ import { entreeDeNarration } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { approachFearTrigger } from './combat/tourPilote';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { finishPlayerAction } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -29,6 +29,8 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { testAvec } from './testDeScene.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -155,7 +157,7 @@ describe('approachFearTrigger — source de Peur qui s’approche (LDB 21 l.27)'
  * UNITÉ DE LA RÈGLE = LE DÉPLACEMENT (LDB 21 l.27, « si la source de votre *Peur* se rapproche de
  * vous ») : la phrase ne connaît ni pas, ni case, ni cadence. Le déclencheur s'évalue donc UNE fois
  * par déplacement COMPLET, sur départ→arrivée, et les cases traversées n'existent pas pour elle.
- * CALL-SITE MESURÉ (`runEnemyAI`, combat/enchainement.ts : `const fromPos = { ...enemy.pos! }` capturé AVANT
+ * CALL-SITE MESURÉ (`runEnemyAI`, combat/tourDeLIA.ts : `const fromPos = { ...enemy.pos! }` capturé AVANT
  * `placeCombatant`, un seul `approachFearTrigger` après le mouvement) : le producteur passe bien le
  * déplacement entier. Aucune garde de cadence n'existe plus (`lastApproachKey` supprimé).
  */
@@ -267,9 +269,9 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     // Charge ARMÉE (spec HUD § ARBITRAGE 2026-08-19) : hors Marche, l'approche se demande.
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche → ouvre la frappe
-    expect(banc.getState().pendingAttack?.fromCharge).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.fromCharge).toBe(true);
     expect(H.approachMoves).toHaveLength(1);
-    banc.getState().jetAnnuler('attaque');
+    banc.getState().jetAnnuler('cascade');
     expect(H.approachMoves).toBeUndefined();
     advanceTurn(banc.getState, banc.setState);
     expect(brise(E.id)).toBe(0);
@@ -333,9 +335,8 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     const { H, E } = field();
     banc.getState().cliquerLaCase({ x: 8, y: 10 }, undefined, { confirm: true });
     banc.getState().gagnerLAvantage('intuition');
-    const pt = banc.getState().pendingTest!;
-    banc.setState({ pendingTest: { ...pt, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
-    banc.getState().jetValider('test');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 99, success: verdictFixe(false), sl: drFixe(-3) }) });
+    banc.getState().jetValider('cascade');
     expect(H.approachMoves).toBeUndefined();
     expect(brise(E.id)).toBe(1);
   });

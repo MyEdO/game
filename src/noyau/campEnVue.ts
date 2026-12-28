@@ -5,7 +5,7 @@
 import type { ExposureLevel } from '../engine/corruption';
 import { evalCondition, refusDAcces, walkFlow, type ConditionCtx } from '../engine/flowCore';
 import { nomDe } from '../engine/nom';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -20,7 +20,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { logisDuCamp } from './lieuFlow';
 import { recruteAuService } from './metiers';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { gesteDeTenir, gestesDuCamp, refusDEnvoyerUnEclaireur, refusDePasserChezSoi, type GesteDuCamp } from './tourDeCampagne';
+import { gesteDeTenir, gestesDuCamp, type GesteDuCamp } from './tourDeCampagne/gestes';
+import { refusDEnvoyerUnEclaireur, refusDePasserChezSoi } from './tourDeCampagne/cloture';
 import { lieuxHorsDeVue } from './vueDesBandes';
 import { otherEnd, placeServices, routesConnues, type MapPlace } from './worldMap';
 
@@ -53,7 +54,7 @@ function apportsDeLOp(op: GameOp, faction: Id<'faction'> | undefined): ApportDuL
     case 'money': return typeof op.montant.brass === 'number' ? [{ genre: 'bourse', sous: op.montant.brass }] : [];
     case 'giveTrapping': return objetsDonnes([op]).map((o) => ({ genre: 'objet', ...o }));
     case 'rollTable': return [{ genre: 'tirage', objets: (op.entries ?? []).flatMap((e) => objetsDonnes(e.ops ?? [])) }];
-    case 'corruptionExposure': return op.level ? [{ genre: 'exposition', niveau: op.level }] : [];
+    case 'corruptionExposure': return op.niveau ? [{ genre: 'exposition', niveau: op.niveau }] : [];
     case 'poserAttitude': return op.relation.attitude === 'hostile' && op.relation.faction.id === faction ? [{ genre: 'hostilite', faction: op.faction.id }] : [];
     default: return [];
   }

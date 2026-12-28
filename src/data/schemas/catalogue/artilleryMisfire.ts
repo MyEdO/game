@@ -1,6 +1,6 @@
 import { formatDice } from '../../../engine/dice';
 import type { DeDeTable } from '../../../engine/tables';
-import type * as incidentsDeSalve from '../defs/artillery-misfire';
+import type * as incidentsDeSalve from '../defs/combat/artillery-misfire';
 import { deDeTirageDe } from '../rangees';
 import type { Catalogue } from './catalogue';
 

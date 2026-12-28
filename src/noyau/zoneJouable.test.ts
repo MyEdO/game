@@ -11,7 +11,11 @@ import { translaterFormation } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
 import { capDeLaFormation, combatantsWithinRadius, formationDeCombat } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
-import { addEnemyMember, addStation, borneALaCarte, editEntry, moveSel, pasteEntity, patchStation, placeEntity, placeEntry } from './sceneEdit';
+import { addEnemyMember } from './sceneEdit/rencontres';
+import { addStation } from './sceneEdit/racine';
+import { borneALaCarte, moveSel, patchStation, placeEntity } from './sceneEdit/selection';
+import { editEntry, placeEntry } from './sceneEdit/entrees';
+import { pasteEntity } from './sceneEdit/copies';
 import { validateScene } from './validateScene';
 import { avertissementsDeLaSession, editer, ouvrirLEdition } from './edition/session';
 import type { ProjetDEdition } from './sceneEditLecture';
@@ -199,7 +203,7 @@ describe('zone jouable — pose de l’auteur et validation', () => {
   it('la validation refuse une entité à rôle, un point d’entrée et une ancre de bataille hors zone, pas un décor', () => {
     const s = dehors({
       entities: [{ ...decor, pos: { x: 0, y: 0 } }, { ...bavard, pos: { x: 0, y: 0 } }],
-      dialogues: [{ id: 'd', nodes: [{ id: 'n', text: 'x', choices: [] }], start: 'n' }] as unknown as Scene['dialogues'],
+      dialogues: [{ id: 'd', nodes: [{ id: 'n', texte: 'x', choix: [] }], start: 'n' }] as unknown as Scene['dialogues'],
       entryPoints: { dedans: { x: 3, y: 3 }, quai: { x: 11, y: 7 } },
       stations: [{ sceneId: 'ailleurs', pos: { x: 0, y: 7 } }],
     });

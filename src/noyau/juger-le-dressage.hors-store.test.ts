@@ -9,7 +9,7 @@ import { ciblesDeDressage } from './dressageDInterlude';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { troquer } from './marchand.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -23,7 +23,7 @@ const heros = (dressage: boolean): Combatant => combattantDeTest({
 });
 function auMaquignon(dressage = true) {
   const scene = emptyScene('scene-test', 4, 4);
-  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'maquignon' }, settlement: 'ville' } } as never);
+  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'maquignon' }, settlement: 'ville' } } as never);
   banc.setState({ party: [heros(dressage)], scene, merchant: null, merchantStocks: {}, possessions: [] });
   banc.getState().ouvrirLeMarchand('pnj');
 }

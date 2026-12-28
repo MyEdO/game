@@ -7,8 +7,9 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { runFlow } from './combatEffects';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { runFlow } from './effets/effets';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { candidatesDeLIncantation, castTargetBlock, refusDIncanter } from './combat/incantation';
 import { castOvercastAxes, effectiveSpellOf } from './combat/surincantation';
 import { SANS_SURINCANTATION } from '../engine/overcast';
@@ -26,7 +27,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { projeterLesEtats, removeActiveEffects, stacks, toursImposes } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition, type Condition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 import { durationClockMinutes, evaluateCasting, evaluateMissile, type CastResult } from '../engine/magic';
@@ -54,6 +56,7 @@ import { presencesRevelees } from './revelation';
 import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -124,12 +127,12 @@ const echoir = (b: Banc, id: string, sortId: string, test?: number): void => {
 
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
 function tester(b: Banc, skill: string, de: number, auChoix = false): number {
-  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-  if (auChoix) b.getState().jetJouerLeModificateur('test');
+  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  if (auChoix) b.getState().jetJouerLeModificateur('cascade', idDuTest(b.getState()));
   imposerLesD100(de);
-  b.getState().jetLancer('test');
-  const sl = b.getState().pendingTest!.sl!;
-  b.getState().jetValider('test');
+  b.getState().jetLancer('cascade', idDuTest(b.getState()));
+  const sl = testOuvert(b.getState())!.sl!;
+  b.getState().jetValider('cascade');
   return sl;
 }
 afterEach(() => { vi.restoreAllMocks(); });
@@ -165,7 +168,7 @@ describe('Hauts Elfes (HEPG 36-37)', () => {
     lancer(b, 'reveler-la-magie', { sur: ['e'] });
     expect(presencesRevelees(b.getState()).map(({ id }) => id), 'l’objet magique dans le diamètre, lui seul').toEqual(['pres']);
     expect([passifsDuSort(b, 'e', 'reveler-la-magie'), hasSecondeVue(lu(b, 'mage'), cat(b))]).toEqual([['revele'], true]);
-    expect(sortBrut('reveler-la-magie').target).toMatchObject({ kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } });
+    expect(sortBrut('reveler-la-magie').target).toMatchObject({ kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } });
   });
   it.each([['réussite', 10, 0, 0], ['échec', 80, 2, 0], ['Maladresse', 99, 2, 1]] as const)('Purifier le corps, un poison, %s du lanceur', (_, test, cible, lanceur) => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { conditions: [{ id: 'empoisonne', value: 2 }] as never }), loin()]);
@@ -233,7 +236,7 @@ describe('Guide de Frenchy (HCVM)', () => {
     const la = ['foret', 'riviere', 'lac'].map((milieu) => { auSite(b, milieu); return refus(b, 'vague-scelerate') === 'conditionDeLancement'; });
     expect([ailleurs, la]).toEqual(['conditionDeLancement', [true, false, false]]);
   });
-  it.each([['prise-de-tete', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unit: 'm' }], ['coup-d-boule', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unit: 'm' }], ['z-oeils-de-mork', { kind: 'self' }]] as const)('%s porte où sa version d’origine le dit', (id, portee) => {
+  it.each([['prise-de-tete', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unite: 'm' }], ['coup-d-boule', { kind: 'distance', value: { bonusOf: 'force-mentale' }, unite: 'm' }], ['z-oeils-de-mork', { kind: 'self' }]] as const)('%s porte où sa version d’origine le dit', (id, portee) => {
     expect(sortBrut(id).range).toEqual(portee);
   });
 });

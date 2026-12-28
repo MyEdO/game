@@ -10,7 +10,7 @@
 // Ce fichier est une FEUILLE, et c'est ce qui tient l'invariant « un seul site ferme » : il porte le
 // GESTE et rien d'autre, le vocabulaire de LECTURE d'une plage fermante vivant dans
 // `scripts/guards/lib/plageFermante.mjs`. Rien dans le dépôt ne l'importe — cliquet dans
-// `fermer-depuis-main.test.mjs` et dans `publier.test.mjs`.
+// `fermer-depuis-main.test.mjs` et dans `publier-contexte.test.mjs`.
 //
 // Usage : node scripts/ops/fermer-depuis-main.mjs <base>..<sha>   (`npm run ops:fermer -- <plage>`)
 //         node scripts/ops/fermer-depuis-main.mjs --rattraper <before>..<sha>   (CI : base reculée, puis fermée)

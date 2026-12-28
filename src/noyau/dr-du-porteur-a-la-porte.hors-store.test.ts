@@ -13,28 +13,29 @@ import { emptyScene } from './monde/scene';
 import { bandRowOfStep, monoStep } from './rollSeam';
 import { tablesDuJeu } from './tablesDuJeu';
 import { jetsEnVue } from './jetsEnVue';
-import { forceCrewRole } from './shipManeuver';
-import { rollCrewRole } from '../engine/crewMorale';
 import { combatStakeRef } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { jeterLAttaque, resolveBackstabAttack, resolveMelee } from '../engine/combat';
+import { jeterLAttaque, resolveMelee } from '../engine/combat';
 import { deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { resolveCasting } from '../engine/magic';
 import {
   drDuCritiqueDeNavire,
   propulsionAvarieeDuNavire,
 } from '../engine/shipCritical';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDuTest, type CadreDuTest } from '../engine/tests';
 import { JET_DE_TEST, jete } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
-import type { CascadeRoll, CascadeStepMeta } from './pendings';
+import type { CascadeRoll } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { d100 } from '../engine/dice';
+import { manoeuvreEnCours, jeterLeRole, rangeeDe, rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
 
 const KIND = cleDeFixture('dr-du-porteur-a-la-porte');
 let banc: Banc;
@@ -156,16 +157,6 @@ describe('chaque jet d’un coup, au 4e', () => {
     expect(dr(false) - dr(true)).toBe(attendu);
   });
 
-  it('coup dans le dos d’une créature hors de son terrain, 45 +20 au dé 25 : DR 2 au lieu de 4 (MDG 16 l.17)', () => {
-    const dr = (offTerrain: boolean) => {
-      const a = combattantDeTest({ id: 'M', label: 'M', kind: 'ennemi', characteristics: { 'capacite-de-combat': 45 }, traits: [{ id: 'creature-marine' }], ...(offTerrain ? { offTerrain } : {}) });
-      const d = porteur('esquive', {}, true); engager(a, d);
-      const { target, sl } = resolveBackstabAttack(a, d, d100(deFixe(25))).attackerDetail!;
-      return [target, sl];
-    };
-    expect([dr(false), dr(true)]).toEqual([[65, 4], [65, 2]]);
-  });
-
   it.each([['melee', 23, 3], ['distance', 23, 3], ['melee', 78, 0], ['distance', 78, 0]] as const)('cible sans défense, %s au dé %i : DR %i (LDB 16 l.113)', (portee, de, dr) => {
     const d = adversaire({ conditions: [{ id: 'inconscient', value: 1 }] });
     const t = jeterLAttaque(JET_DE_TEST, de, cibleDuTest(50), 50, d, portee, []);
@@ -226,30 +217,33 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
     const coque = combattantDeTest({ id: 'ship', label: 'Coque', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['cap', 'tim'], pos: { x: 5, y: 5 } });
     const cap = { ...capitaine(times), shipRole: 'capitaine', pos: { x: 5, y: 5 } } as Combatant;
     const tim = combattantDeTest({ id: 'tim', label: 'Tim', kind: 'heros', skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 20 }], shipRole: 'timonier', pos: { x: 5, y: 5 } });
-    banc.setState({ battle: { combatants: [coque, cap, tim], order: ['tim'], turn: 0, round: 1, acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0 } as never, party: [cap, tim], facing: { ship: 'N' }, pendingShipManeuver: null, scene: emptyScene('scene-test', 12, 12) });
+    banc.setState({ battle: { combatants: [coque, cap, tim], order: ['tim'], turn: 0, round: 1, acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0 } as never, party: [cap, tim], facing: { ship: 'N' }, scene: emptyScene('scene-test', 12, 12), pendingCascade: null });
     banc.getState().manoeuvrerLeNavire('tim');
     jouer();
-    return jete(g().pendingShipManeuver!.participants.find((p) => p.id === 'cap')!.result).sl;
+    return jete(rangeeDe(manoeuvreEnCours(g()), 'cap').result).sl;
   };
 
   it.each<[string, () => void]>([
-    ['tiré', () => { imposerLesD100(23); g().jetLancer('manoeuvreDuNavire', 'cap'); }],
-    ['fixé', () => { setDesFixes(true); imposerLesD100(88); g().jetLancer('manoeuvreDuNavire', 'cap'); g().jetImposerLeResultat('manoeuvreDuNavire', 23, 'cap'); }],
-    ['forcé', () => { imposerLesD100(88); g().jetLancer('manoeuvreDuNavire', 'cap'); g().jetForcerLaReussite('manoeuvreDuNavire', 'cap'); }],
+    ['tiré', () => { imposerLesD100(23); g().jetLancer('cascadeEnBande', 'cap'); }],
+    ['fixé', () => { setDesFixes(true); imposerLesD100(88); g().jetLancer('cascadeEnBande', 'cap'); g().jetImposerLeResultat('cascadeEnBande', 23, 'cap'); }],
+    ['forcé', () => { imposerLesD100(88); g().jetLancer('cascadeEnBande', 'cap'); g().jetForcerLaReussite('cascadeEnBande', 'cap'); }],
   ])('dé %s : Commandant émérite compte', (_voie, jouer) => {
     expect(aLaManoeuvre(2, jouer) - aLaManoeuvre(0, jouer)).toBe(2);
   });
 
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
     const cle = 'voiles-trouees'; // MDG 13 l.710-714
-    const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
-    const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, { critEntriesSuffered: Array.from({ length: n }, () => cle), conditions: [] })!;
+    const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', resilience: 1, characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
+    const force = (n: number) => {
+      banc.setState({ party: [{ ...barreur }] });
+      return forcerLeRole(banc, rangeeDuRole(g, barreur, 'timonier', { coque: combattantDeTest({ id: 'cogue', label: 'Cogue', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'cogue', critEntriesSuffered: Array.from({ length: n }, () => cle) }) })).result!;
+    };
     const parAvarie = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' });
     expect([force(0).sl, force(9).sl], `${parAvarie} DR par avarie`).toEqual([3, 1]);
   });
 
   it('hors de la fenêtre, le même jet le compte', () => {
-    const dr = (times: number) => { const c = capitaine(times); banc.setState({ party: [c] }); return jete(rollCrewRole(c, 'capitaine', NAVIGATION, deFixe(23))!.result).sl; };
+    const dr = (times: number) => { const c = capitaine(times); banc.setState({ party: [c] }); return jeterLeRole(g, c, 'capitaine', deFixe(23)).sl; };
     expect(dr(2) - dr(0)).toBe(2);
   });
 });

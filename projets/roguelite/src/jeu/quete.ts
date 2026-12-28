@@ -23,7 +23,7 @@ export interface Palier { etablissement: IdEtablissement; niveau: number }
  *  l'étape se joue sur l'écran où l'on est ; `quand` : les drapeaux de fait qui la soldent ; `seSoldeAuPalier` : les
  *  paliers dont l'un, atteint, la solde. */
 export interface Etape {
-  id: string; quete: string; titre: string; consigne: string; mene?: EcranDeQuete; quand?: ConditionCondCtx;
+  id: string; quete: string; titre: string; consigne: string; mene?: EcranDeQuete; when?: ConditionCondCtx;
   seSoldeAuPalier?: readonly Palier[];
 }
 
@@ -48,25 +48,25 @@ const RELEVER_GRISEFOSSE = 'Relever Grisefosse';
 export const TUTORIEL: readonly Etape[] = ([
   { id: 'auberge', titre: 'Le hameau en ruine', mene: 'relais',
     consigne: 'Seuls l’Auberge, la Forge et le Cartographe tiennent debout. L’auberge engage et loge vos héros.',
-    quand: fait(faitDeLEcran('relais')) },
+    when: fait(faitDeLEcran('relais')) },
   { id: 'forge', titre: 'S’équiper', mene: 'forge',
     consigne: 'La Forge vend armes et armures : comparez-les à ce que porte chaque héros.',
-    quand: fait(faitDeLEcran('forge')) },
+    when: fait(faitDeLEcran('forge')) },
   { id: 'route', titre: 'Choisir une route', mene: 'cartographe',
     consigne: 'Le Cartographe connaît la lisière du Reikwald : préparez-y le départ.',
-    quand: lUnDe(faitDeLEcran('depart'), FAIT.expeditionPartie) },
+    when: lUnDe(faitDeLEcran('depart'), FAIT.expeditionPartie) },
   { id: 'vivres', titre: 'Emporter des vivres', mene: 'depart',
     consigne: 'Sans vivres, un héros ne guérit plus et la faim l’affaiblit : achetez-lui des rations, une par jour de route.',
-    quand: lUnDe(FAIT.vivres, FAIT.expeditionPartie) },
+    when: lUnDe(FAIT.vivres, FAIT.expeditionPartie) },
   { id: 'partir', titre: 'Partir', mene: 'depart',
     consigne: 'Choisissez quatre héros par rôle : front, tireur, soigneur, lanceur. Puis partez.',
-    quand: fait(FAIT.expeditionPartie) },
+    when: fait(FAIT.expeditionPartie) },
   { id: 'salle', titre: 'Franchir une salle',
     consigne: 'Avancez. Dans une salle à choix, le héros que vous désignez tente l’action et en subit l’échec.',
-    quand: lUnDe(FAIT.salleFranchie, FAIT.expeditionRentree) },
+    when: lUnDe(FAIT.salleFranchie, FAIT.expeditionRentree) },
   { id: 'rentrer', titre: 'Rentrer à temps',
     consigne: 'Rentrez avant que le groupe ne tombe : l’or, les trophées et les PX reviennent avec lui.',
-    quand: fait(FAIT.expeditionRentree) },
+    when: fait(FAIT.expeditionRentree) },
   { id: 'batir', titre: 'Relever une ruine', mene: 'hospice',
     consigne: 'L’or rapporté relève les ruines : l’Hospice soigne, la Salle d’armes fait progresser.',
     seSoldeAuPalier: [{ etablissement: 'hospice', niveau: 1 }, { etablissement: 'salle', niveau: 1 }] },
@@ -80,7 +80,7 @@ export const ROUTES: readonly Etape[] = DESTINATIONS.flatMap((d, i): Etape[] => 
     seSoldeAuPalier: [{ etablissement: 'cartographe' as const, niveau: d.palier }] }] : []),
   { id: `maitre-${d.id}`, quete: quete(d, i), titre: 'Vaincre son maître', mene: 'depart',
     consigne: d.recit,
-    quand: fait(drapeauDuBoss(d.id)) },
+    when: fait(drapeauDuBoss(d.id)) },
 ]);
 
 const ETAPES: readonly Etape[] = [...TUTORIEL, ...ROUTES];
@@ -99,7 +99,7 @@ export const tutorielEnCours = (e: PartieDuRoguelite): boolean => objectifsDeLaP
 /** Pose les quêtes d'une partie neuve, la première étape au sommet de la pile. */
 export function poserLesQuetes(e: PartieDuRoguelite): void {
   const flow: FlowDeScene = { kind: 'sequence', etapes: [...ETAPES].reverse().map((q) => ({
-    kind: 'effet', effet: { type: 'setObjective', id: q.id, titre: q.titre, desc: q.titre, ...(q.quand ? { quand: q.quand } : {}) },
+    kind: 'effet', effet: { type: 'setObjective', id: q.id, titre: q.titre, desc: q.titre, ...(q.when ? { when: q.when } : {}) },
   })) };
   const { refus } = auComptoir(e, flow);
   if (refus) throw new Error(refus);

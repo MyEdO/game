@@ -7,14 +7,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { spellDurationSchema } from '../data/schemas/grammaire/valeurs';
+import { spellDurationSchema } from '../data/schemas/grammaire/valeurs/plages';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, fromDate, MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { COND, combatTestPenalty, stacks } from '../engine/conditions';
 import type { Flow, TriggeredEffect } from '../engine/flowCore';
 import { durationClockMinutes, lignesDuTestDeMagie } from '../engine/magic';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { testValue } from '../engine/skills';
 import { formatSpellDuration } from '../engine/spellRangeFormat';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
@@ -27,8 +29,8 @@ import { buildAiInput } from './combat/vueIA';
 import { crochetDeTeleportation, poserLeTeleporte } from './combat/crochets';
 import { poserLeRecul } from './combat/coup';
 import { refusDuLancer } from './combat/incantation';
-import { runEnemyAI } from './combat/enchainement';
-import { cloturer } from './combatEffects';
+import { runEnemyAI } from './combat/tourDeLIA';
+import { cloturer } from './effets/suites';
 import { magieDuLieu } from './magieDuLieu';
 import { fireTriggers } from './triggeredEffects';
 import { refusDuRituel } from './rituelFlow';
@@ -118,7 +120,7 @@ describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 4
   it('téléporté, il ne joue pas', () => {
     poser(H, EPINE);
     const depart = { ...H.pos! };
-    crochetDeTeleportation(banc.getState, banc.setState).onTeleportation({ op: 'teleport', meters: 20 } as never, 20, H, ctx());
+    crochetDeTeleportation(banc.getState, banc.setState).onTeleportation({ op: 'teleport', metres: 20 } as never, 20, H, ctx());
     poserLeTeleporte(banc.getState, banc.setState, { x: depart.x, y: depart.y - 3 });
     expect([lu(H.id).pos!.y, perdu(H.id)]).toEqual([depart.y - 3, 0]);
   });
@@ -129,17 +131,17 @@ describe('la durée d’un Sort au calendrier (EDO 12 l.60-203)', () => {
   const mois = () => collectionDuCatalogue('calendarMonths', CAT);
 
   it('« 1 mois » et « 1 an » finissent au même jour, à la même heure ; une semaine a les jours du calendrier', () => {
-    const now = fromDate({ year: 2512, mois: 3, day: 12, hour: 9, minute: 30 }, CAT);
-    expect(toDate(now + minutes({ kind: 'clock', unit: 'months', value: 1 }, now), CAT)).toMatchObject({ year: 2512, mois: { index: 4 }, day: 12, hour: 9, minute: 30 });
-    expect(toDate(now + minutes({ kind: 'clock', unit: 'years', value: 1 }, now), CAT)).toMatchObject({ year: 2513, mois: { index: 3 }, day: 12, hour: 9, minute: 30 });
-    expect(minutes({ kind: 'clock', unit: 'weeks', value: 2 }, now)).toBe(2 * collectionDuCatalogue('calendarWeekdays', CAT).length * MINUTES_PER_DAY);
+    const now = fromDate({ annee: 2512, mois: 3, jour: 12, heure: 9, minute: 30 }, CAT);
+    expect(toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT)).toMatchObject({ annee: 2512, mois: { index: 4 }, jour: 12, heure: 9, minute: 30 });
+    expect(toDate(now + minutes({ kind: 'clock', unite: 'years', value: 1 }, now), CAT)).toMatchObject({ annee: 2513, mois: { index: 3 }, jour: 12, heure: 9, minute: 30 });
+    expect(minutes({ kind: 'clock', unite: 'weeks', value: 2 }, now)).toBe(2 * collectionDuCatalogue('calendarWeekdays', CAT).length * MINUTES_PER_DAY);
   });
 
   it('un mois plus court finit à son dernier jour, et l’année tourne', () => {
     const dernier = mois().length - 1;
-    const now = fromDate({ year: 2512, mois: dernier, day: mois()[dernier].days, hour: 0, minute: 0 }, CAT);
-    const fin = toDate(now + minutes({ kind: 'clock', unit: 'months', value: 1 }, now), CAT);
-    expect(fin).toMatchObject({ year: 2513, mois: { index: 0 }, day: Math.min(mois()[dernier].days, mois()[0].days) });
+    const now = fromDate({ annee: 2512, mois: dernier, jour: mois()[dernier].jours, heure: 0, minute: 0 }, CAT);
+    const fin = toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT);
+    expect(fin).toMatchObject({ annee: 2513, mois: { index: 0 }, jour: Math.min(mois()[dernier].jours, mois()[0].jours) });
   });
 
   it('« jusqu’au prochain équinoxe » finit au début du premier des jours nommés ; le jour même, au suivant', () => {
@@ -148,7 +150,7 @@ describe('la durée d’un Sort au calendrier (EDO 12 l.60-203)', () => {
     const duration = { kind: 'prochaineFete', fetes: equinoxes.map(({ id }) => id) };
     expect(parserSousCatalogue(spellDurationSchema, duration, CAT).success).toBe(true);
     expect(formatSpellDuration(duration as never, CAT)).toBe(`Jusqu’à la prochaine fête de ${equinoxes.map(({ label }) => label).join(' ou ')}`);
-    const debuts = [2512, 2513].flatMap((year) => equinoxes.map(({ id }) => fromDate({ year, intercalaire: id, hour: 0, minute: 0 }, CAT))).sort((a, b) => a - b);
+    const debuts = [2512, 2513].flatMap((year) => equinoxes.map(({ id }) => fromDate({ annee: year, intercalaire: id, heure: 0, minute: 0 }, CAT))).sort((a, b) => a - b);
     const veille = debuts[0] - 60;
     expect(veille + minutes(duration, veille)).toBe(debuts[0]);
     expect(debuts[0] + 60 + minutes(duration, debuts[0] + 60)).toBe(debuts[1]);
@@ -239,7 +241,7 @@ describe('relancer et lever un Sort', () => {
   it('l’effet à la touche d’une arme enchantée ne lève que le Sort de son lanceur (LDB 46 l.119)', () => {
     for (const casterId of [H.id, 'autre']) applyOps(E, [{ op: 'testMod', amount: -10 } as GameOp], ctx({ sourceSpell: { spellId: S, ni: 1, casterId, label: 'S' } }));
     const arme = garanti(H.weapons.find((w) => w.uid), H.id, 'arme tenue');
-    applyOps(H, [{ op: 'augmentWeapon', onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: effet('target', { op: 'leverLEffetDurable', sort: { id: S } } as unknown as GameOp) }] } as unknown as GameOp], ctx());
+    applyOps(H, [{ op: 'augmentWeapon', onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: effet('target', { op: 'leverLEffetDurable', spell: { id: S } } as unknown as GameOp) }] } as unknown as GameOp], ctx());
     const enchantee = garanti(H.weapons.find((w) => w.onHitEffects?.length), arme.uid!, 'arme enchantée');
     fireTriggers(banc.getState, H, 'onHit', { set: banc.setState, victim: E, weapon: enchantee } as never);
     expect((E.activeEffects ?? []).filter((e) => e.testMod === -10).map((e) => e.spell?.casterId)).toEqual(['autre']);

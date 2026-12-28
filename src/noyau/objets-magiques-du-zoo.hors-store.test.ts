@@ -6,7 +6,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { hasCondition, raisonVerrouEtat } from '../engine/conditions';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { castBlockedBy } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { fearSourceFor, psychImmuneToFrom } from '../engine/psychology';

@@ -7,7 +7,7 @@ import type { Catalogue, DireLaVO, EntreeDuDataset } from '../../data/schemas/ca
 import { coeurDeLaPartie } from '../../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import type { TriggeredEffect } from '../../engine/flowCore';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../engine/types';
 import {
   deElide,
@@ -15,7 +15,10 @@ import {
   pluriel,
   t,
 } from '../../i18n';
-import { dureePropre, flowMuet, humanizeFlow, humanizeFormula, humanizeOp } from './humanize';
+import { dureePropre } from './mots/portees';
+import { flowMuet, humanizeFlow } from './mots/flux';
+import { humanizeFormula } from './mots/nombres';
+import { humanizeOp } from './humanize';
 import { momentLabel, onLabel } from './triggerLabels';
 
 type Critique = EntreeDuDataset<'criticalsTete'>;
@@ -88,7 +91,7 @@ export function effetEnClair(n: Mecanique, cat: Catalogue): string {
     opsDites([...ops, ...(passive ?? [])], cat),
     test && 'kind' in test ? testDit(test, cat) : '',
     flow ? flowDit(flow, cat) : '',
-    ...(Array.isArray(effects) ? effects.filter(estSimple).map((e) => declencheDit(e, cat)) : effects ? [flowDit(effects, cat)] : []),
+    ...(Array.isArray(effects) ? effects.filter(estSimple).map((e) => declencheDit(e, cat)) : effects && 'kind' in effects ? [flowDit(effects, cat)] : []),
     amputation?.flow ? flowDit(amputation.flow, cat) : '',
     sequellesDites(traumas, cat),
     escalation?.bleedOnReinjury ? t('codex.enClair.seRouvre') : '',

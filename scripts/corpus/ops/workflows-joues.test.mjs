@@ -40,7 +40,7 @@ const ATLAS = join(RACINE, 'scripts', 'raw', 'atlas-domain.workflow.js');
 /** Un périmètre de FIXTURE : un cœur, un livre, un domaine — rien du registre réel. */
 const ARGS_ATLAS = {
   coeur: 'alpha', domaines: [{ cle: 'domaine-un', titre: 'Domaine de fixture' }], lot: ['domaine-un'],
-  livres: [{ ab: 'BKA', dir: 'Source/Fixture - Base Alpha', coeur: 'alpha', language: 'Langue-A' }],
+  livres: [{ ab: 'BKA', dir: 'Source/Fixture - Base Alpha', coeur: 'alpha', langue: 'Langue-A' }],
 };
 
 /** Un atlas qui répond à chaque phase ; `fidele: false` ouvre la correction de fidélité et la re-vérification. */

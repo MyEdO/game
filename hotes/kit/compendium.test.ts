@@ -2,7 +2,7 @@
 // MyEdO/game#7066
 import { describe, expect, it } from 'vitest';
 import { bouton, choix, entite, ligne, puce, type Formulaire, type Jeu } from '../../src/hote/elements';
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import { CADRES } from './ecran';
 import { appelDuFormulaire, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';

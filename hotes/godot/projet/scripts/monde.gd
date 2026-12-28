@@ -685,7 +685,7 @@ func _zoomer(sens: float) -> void:
 ## `art/voile.gdshader`, recettes `projet/recettes/voile-de-la-barge.gd` et `voile-de-la-caraque.gd`).
 ## La part est exacte par passe de lumière ; sous un soleil qui porte une ombre, le pilote de compatibilité somme deux
 ## passes déjà encodées en sRGB, et la part rendue s'abaisse avec la luminance du pixel, mesurée jusqu'à 0,10 sous la
-## teinte (#3950, `CREUX_DU_PILOTE` de `hotes/godot/recette.mjs`). Sous Forward+, le brouillard volumétrique
+## teinte (#3950, `CREUX_DU_PILOTE` de `hotes/godot/parcours/vision.mjs`). Sous Forward+, le brouillard volumétrique
 ## (`scenes/Lumiere.tscn`) diffuse dans l'air de chaque case la part de lumière de son état, celle de la case du bord
 ## hors de la carte (`Lumiere.brume`, `VolumeDeScene.lier_a_la_vision`, `art/brume-de-la-vision.gdshader`, #4066).
 ##

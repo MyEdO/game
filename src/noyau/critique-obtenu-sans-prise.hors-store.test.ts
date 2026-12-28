@@ -6,7 +6,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
 import { bus, EVT } from './bus';
 import { emptyScene } from './monde/scene';
@@ -59,7 +59,7 @@ function frappe(h: Combatant, cible: Combatant, res: AttackResult, grapple = fal
 const vivant = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 beforeEach(() => {
-  banc.setState({ battle: null, party: [], journal: [], pendingCast: null, pendingCascade: null });
+  banc.setState({ battle: null, party: [], journal: [], pendingCascade: null });
 });
 
 describe('Critique obtenu, touche sans prise', () => {

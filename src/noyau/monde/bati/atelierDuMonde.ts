@@ -96,7 +96,7 @@ function batirLesMaisons(scene: Scene, habiller: boolean) {
         if (p.type === 'fenetre') {
           const clos = p.volets === 'clos';
           atelier.panel(clos ? 'worn' : 'baie', clos ? couleur(p.couleur) : 0, p.x, p.y - p.h / 2, clos ? 0.08 : 0.02, p.w, p.h);
-        } else atelier.panel('door', PORTE_AU_LOIN, p.x, 0, 0.038, p.largeur, p.hauteur);
+        } else atelier.panel('door', PORTE_AU_LOIN, p.x, 0, 0.038, p.largeurM, p.hauteurM);
       }
       continue;
     }

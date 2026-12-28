@@ -163,7 +163,7 @@ describe('l’accueil de la colonie de Lustrie', () => {
     const { o: partie } = premierePartie(immobilises(coucherUnMarcheur));
     partie.partie.jouerLeFlowDeScene({ flow: flowFromEffects([
       { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] },
-      { type: 'setTime', hour: (Math.floor(partie.partie.etat().gameTime / 60) + 1) % 24 },
+      { type: 'setTime', heure: (Math.floor(partie.partie.etat().gameTime / 60) + 1) % 24 },
     ]) });
     expect(partie.partie.etat().partyWiped).toBe(true);
     document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';

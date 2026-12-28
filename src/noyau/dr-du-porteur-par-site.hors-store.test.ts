@@ -2,6 +2,7 @@
  * Le DR du porteur d'un jet, compté une fois à chaque porte de son dé (jeté, forcé, choisi, inversé, relancé) et dans ses
  * chances, son Talent à Condition compris. LDB 10 l.19 ; LDB 12 l.42 ; LDB 17 l.68 ; CRB 024 l.50-63
  */
+import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -10,37 +11,47 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { deFixe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { armourCastDRPenalty, castingValue, focalisationValue, incantationArcane } from '../engine/magic';
-import { cibleDe, cibleDuTest, estJete, jeterLeDe } from '../engine/tests';
+import { avecSource, cibleDe, cibleDuTest, estJete, jeterLeDe } from '../engine/tests';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { MELEE } from './combatDeTest.testkit';
-import { runFlow } from './combatEffects';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { runFlow } from './effets/effets';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
 import { emptyScene } from './monde/scene';
-import { fleeBackstab } from './pendings';
-import { candidatsDuTest, monoStep, openSequence } from './rollSeam';
+import { candidatsDuTest, monoStep, openSequence, rejeter } from './rollSeam';
 import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { chancesDuJet } from './soldeDuJet';
-import { rollCrewRole } from '../engine/crewMorale';
-import { forceCrewRole } from './shipManeuver';
 import { tableTotale } from '../lib/tableTotale';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import type { Jeu } from './etat';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, lancerLAttaque, idDeLAttaque } from './attaque.testkit';
+import { jeterLeRole, rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
+import { faireFuir, etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { startDisengage } from './rompreLeContact';
+import { draineEtapes } from './cascade.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import { garanti } from '../lib/garanti';
+import type { CascadeRoll } from './pendings/cascade';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
 const ARME: Weapon = { ...MELEE, uid: 'lame' };
 const effet = (id: string, bonus: number): Partial<Combatant> => ({ activeEffects: [{ label: 'DR', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ skill: { id }, bonus }] }] });
 const EXTENUE: Partial<Combatant> = { conditions: [{ id: 'extenue', value: 1 }] };
-const DESORIENTE: Partial<Combatant> = { diseases: [{ id: 'thought-fog', phase: 'active', symptoms: [{ symptomId: 'desorientation-lustria' }] }] as never };
+const DESORIENTE: Partial<Combatant> = { diseases: [{ id: 'thought-fog', phase: 'active', symptoms: [{ symptom: 'desorientation-lustria' }] }] as never };
 /** Une déchirure majeure dans sa première phase : −2 DR à tout Test. CRB 038 l.246 */
 const SEQUELLE: Partial<Combatant> = { traumas: [{ uid: 't', label: fixtureText('Déchirure'), kind: 'dechirure', severity: 'majeur', location: 'jambeG', crb: true, recoveryDays: 30, recoveryTotal: 30 }] as never };
 
@@ -61,55 +72,44 @@ function enCombat(h: Combatant, e: Combatant, cat: Catalogue): Banc {
 }
 afterEach(() => { vi.restoreAllMocks(); });
 
-type Flux = 'attaque' | 'defense' | 'fuite';
-type FluxDeFenetre = Flux | 'opposition' | 'enfoncerLaPorte' | 'chansonDeMarin' | 'desengagement';
 type Lu = { roll: number; sl: number; success: boolean };
-/** Un jet de combat du héros : son flux, la Compétence de son Test, son ouverture et son issue rangée. */
-const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
+/** Un jet de combat du héros : son étape, la Compétence de son Test, son ouverture et son issue rangée. */
+const SITES: Record<string, { idDuJet: (s: Jeu) => string; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
   attaque: {
-    flux: 'attaque', skill: 'corps-a-corps',
+    idDuJet: idDeLAttaque, skill: 'corps-a-corps',
     ouvrir: (over, cat) => {
       const banc = enCombat(heros(over), ennemi({ weapons: [], conditions: [{ id: 'surpris', value: 1 }] }), cat);
-      banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'e', location: null, result: null } as never });
+      banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null } as never) });
       return banc;
     },
-    lu: (b) => b.getState().pendingAttack!.result!.attackerDetail!,
+    lu: (b) => attaqueEnCours(b.getState())!.result!.attackerDetail!,
   },
   ...tableTotale(['parade', 'esquive'] as const, (mode) => ({
-    flux: 'defense' as const, skill: mode === 'parade' ? 'corps-a-corps' : 'esquive',
+    idDuJet: idDeLaDefense, skill: mode === 'parade' ? 'corps-a-corps' : 'esquive',
     ouvrir: (over: Partial<Combatant>, cat: Catalogue) => {
       const [h, e] = [heros(over), ennemi()];
       const banc = enCombat(h, e, cat);
       imposerLesD100(40);
       ouvrirLaDefense(banc.getState, banc.setState, e, h, ARME, { passe: PASSE });
-      banc.setState({ pendingDefense: { ...banc.getState().pendingDefense!, mode } });
+      banc.getState().jetRegler('cascade', 'reaction', mode, idDeLaDefense(banc.getState()));
       return banc;
     },
-    lu: (b: Banc) => b.getState().pendingDefense!.result!.defenderDetail!,
+    lu: (b: Banc) => defenseEnCours(b.getState())!.result!.defenderDetail!,
   })),
-  'coup dans le dos': {
-    flux: 'fuite', pid: 'h', skill: 'corps-a-corps',
-    ouvrir: (over, cat) => {
-      const banc = enCombat(heros(over), ennemi(), cat);
-      banc.setState({ pendingDisengage: { moverId: 'e', foeId: 'h', canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null, fuir: { participants: [{ id: 'h', kind: 'backstab', interactive: true, result: null }] } } as never });
-      return banc;
-    },
-    lu: (b) => fleeBackstab(b.getState().pendingDisengage!)!.result!.attackerDetail!,
-  },
 };
 const issue = ({ roll, sl, success }: Lu): Lu => ({ roll, sl, success });
 /** Les issues du dé 1 : jeté, forcé, choisi deux fois sur ce jet forcé, puis fixé deux fois sur un jet de 98. Le 5e force
  *  avant de jeter. LDB 17 l.68 ; CRB 025 l.32 */
 function auMeilleurDe(site: string, over: Partial<Combatant>, coeur: Coeur): Lu[] {
-  const { flux, pid, ouvrir, lu } = SITES[site];
+  const { idDuJet, ouvrir, lu } = SITES[site];
   const jet = (de: number, forcer: boolean): Banc => {
     const banc = ouvrir(over, JEU[coeur]);
     imposerLesD100(de);
-    if (!forcer || coeur === '4e') banc.getState().jetLancer(flux, pid);
-    if (forcer) banc.getState().jetForcerLaReussite(flux, pid);
+    if (!forcer || coeur === '4e') banc.getState().jetLancer('cascade', idDuJet(banc.getState()));
+    if (forcer) banc.getState().jetForcerLaReussite('cascade', idDuJet(banc.getState()));
     return banc;
   };
-  const choisir = (banc: Banc): Lu => { banc.getState().jetImposerLeResultat(flux, 1, pid); return issue(lu(banc)); };
+  const choisir = (banc: Banc): Lu => { banc.getState().jetImposerLeResultat('cascade', 1, idDuJet(banc.getState())); return issue(lu(banc)); };
   const [force, rate] = [jet(98, true), jet(98, false)];
   expect(lu(rate).success, 'prémisse : le dé posé rate').toBe(false);
   return [issue(lu(jet(1, false))), issue(lu(force)), choisir(force), choisir(force), choisir(rate), choisir(rate)];
@@ -126,70 +126,53 @@ describe.each(Object.keys(SITES))('%s au cœur 5e : jeté 1 = forcé = choisi 1 
   });
 });
 
-/** Les autres flux dont le jet se lance de sa fenêtre : leur Compétence, leur ouverture et leur jet rangé. */
-const FENETRES: Record<string, { enValeur?: true; flux: FluxDeFenetre; pid?: string; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => { sl: number } }> = {
-  ...SITES,
-  'coup dans le dos': { ...SITES['coup dans le dos'], enValeur: true },
+/** Un jet qu'un ajout au prochain Test vise : son étape ou sa rangée, son ouverture, son issue rangée ;
+ *  `vise` : ce que l'ajout y vise ; `coeurs` : les cœurs qui jouent ce jet, tous à défaut. */
+interface JetAide { coeurs?: Coeur[]; flux?: 'cascadeEnBande'; idDuJet: (s: Jeu) => string; vise: object; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => { sl: number } }
+const etapeAuCurseur = (s: Pick<Jeu, 'pendingCascade'>) => garanti(s.pendingCascade?.participants[s.pendingCascade.cursor], 'cascade', 'étape au curseur');
+const AIDES: Record<string, JetAide> = {
+  ...Object.fromEntries(Object.entries(SITES).map(([site, { skill, ...jet }]) => [site, { ...jet, vise: { skills: [{ id: skill }] } }])),
+  'coup dans le dos': {
+    coeurs: ['4e'], idDuJet: (s) => etapeAuCurseur(s).id, vise: { skills: [{ id: 'corps-a-corps' }] },
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros({ ...over, engagedWith: ['e'] }), ennemi({ engagedWith: ['h'] }), cat);
+      banc.setState({ battle: { ...banc.getState().battle!, turn: 1 } });
+      faireFuir(banc.getState, banc.setState, banc.getState().battle!.combatants[1]);
+      if (etapeTenue(banc.getState(), 'frapperLesFuyards')) draineEtapes(banc.getState, 1, undefined, () => 'frapper');
+      return banc;
+    },
+    lu: (b) => garanti(etapeTenue(b.getState(), 'coupDansLeDos')?.result, 'coupDansLeDos', 'jet du coup') as CascadeRoll,
+  },
   opposition: {
-    flux: 'opposition', pid: 'h', skill: 'calme',
+    flux: 'cascadeEnBande', idDuJet: () => 'h', vise: { skills: [{ id: 'calme' }] },
     ouvrir: (over, cat) => {
-      const banc = enCombat(heros(over), ennemi(), cat);
-      banc.setState({
-        pendingCast: { casterId: 'e', targetId: 'h', spellId: 'sommeil', missile: false, result: { cast: true, roll: 21, target: 60, sl: 4, isCritical: false, isFumble: false } } as never,
-        pendingCastOpposition: { test: { skill: { id: 'calme' } }, participants: [{ id: 'h', interactive: true, result: null }] } as never,
-      });
+      const banc = enCombat(heros(over), ennemi({ spells: ['facon-d-ame'] }), cat);
+      validerLeSortOppose(banc, 'e', 'h', { cast: true, roll: 21, target: 60, sl: drFixe(4), isCritical: false, isFumble: false, niRequired: 0 }, 'facon-d-ame');
       return banc;
     },
-    lu: (b) => b.getState().pendingCastOpposition!.participants[0].result!.oppose,
-  },
-  porte: {
-    flux: 'enfoncerLaPorte', pid: 'h', skill: 'corps-a-corps',
-    ouvrir: (over, cat) => {
-      const banc = enCombat(heros(over), ennemi(), cat);
-      banc.setState({ pendingForceDoor: { label: 'Porte', doorBE: 0, doorB: 99, participants: [{ id: 'h', interactive: true, result: null }] } as never });
-      return banc;
-    },
-    lu: (b) => b.getState().pendingForceDoor!.participants[0].result!,
-  },
-  chanson: {
-    flux: 'chansonDeMarin', skill: 'divertissement',
-    ouvrir: (over, cat) => {
-      const banc = enCombat(heros(over), ennemi(), cat);
-      banc.setState({ pendingShanty: { singerId: 'h', shantyId: 'x', result: null } as never });
-      return banc;
-    },
-    lu: (b) => b.getState().pendingShanty!.result!,
+    lu: (b) => rangeeOpposee(b.getState(), 'h').result!,
   },
   desengagement: {
-    flux: 'desengagement', skill: 'esquive',
+    idDuJet: (s) => etapeAuCurseur(s).id, vise: { skills: [{ id: 'esquive' }] },
     ouvrir: (over, cat) => {
-      const banc = enCombat(heros(over), ennemi(), cat);
-      banc.setState({ pendingDisengage: { moverId: 'h', foeId: 'e', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } as never });
+      const banc = enCombat(heros({ ...over, engagedWith: ['e'] }), ennemi({ engagedWith: ['h'] }), cat);
+      startDisengage(banc.getState, banc.setState, banc.getState().battle!.combatants[0]);
+      prendreLaVoie(banc.getState, 'esquive');
       return banc;
     },
-    lu: (b) => b.getState().pendingDisengage!.def!,
-  },
-  fuyard: {
-    flux: 'fuite', pid: 'h', skill: 'calme',
-    ouvrir: (over, cat) => {
-      const banc = enCombat(heros(over), ennemi(), cat);
-      const test = { label: 'Calme', skill: { id: 'calme' }, difficulty: 'intermediaire' };
-      banc.setState({ pendingDisengage: { moverId: 'h', foeId: 'e', canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null, fuir: { participants: [{ id: 'h', kind: 'touche', interactive: true, test, jet: null }] } } as never });
-      return banc;
-    },
-    lu: (b) => (b.getState().pendingDisengage!.fuir!.participants[0] as { jet: { sl: number } }).jet,
+    lu: (b) => garanti(etapeTenue(b.getState(), 'esquiveDuDesengagement')?.result, 'esquive', 'jet du Désengagement') as CascadeRoll,
   },
 };
 
-describe.each(Object.keys(FENETRES).flatMap((site) => (['4e', '5e'] as const).map((coeur) => [site, coeur] as const)))('%s au cœur %s', (site, coeur) => {
+describe.each(Object.keys(AIDES).flatMap((site) => (AIDES[site].coeurs ?? (['4e', '5e'] as const)).map((coeur) => [site, coeur] as const)))('%s au cœur %s', (site, coeur) => {
   it('le jet relancé garde l’ajout d’un seul usage que le jet refait avait pris (LDB 12 l.40)', () => {
-    const { enValeur, flux, pid, skill, ouvrir, lu } = FENETRES[site];
-    const prochain = { activeEffects: [{ label: 'Ajout', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'testMod', ...(enValeur ? { amount: 20 } : { amount: 2, unite: 'dr' }), skills: [{ id: skill }], usage: 'prochain' }] }] } as unknown as Partial<Combatant>;
+    const { flux = 'cascade', idDuJet, vise, ouvrir, lu } = AIDES[site];
+    const prochain = { activeEffects: [{ label: 'Ajout', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'testMod', amount: 2, unite: 'dr', ...vise, usage: 'prochain' }] }] } as unknown as Partial<Combatant>;
     const issues = (over: Partial<Combatant>): number[] => {
-      const jeter = (premier: number): Banc => { const banc = ouvrir(over, JEU[coeur]); imposerLesD100(premier, premier); banc.getState().jetLancer(flux, pid); return banc; };
+      const jeter = (premier: number): Banc => { const banc = ouvrir(over, JEU[coeur]); imposerLesD100(premier, premier); banc.getState().jetLancer(flux, idDuJet(banc.getState())); return banc; };
       const refait = jeter(98);
       imposerLesD100(12);
-      refait.getState().jetRelancer(flux, pid);
+      refait.getState().jetRelancer(flux, idDuJet(refait.getState()));
       return [lu(jeter(12)).sl, lu(refait).sl];
     };
     const [nu, ajoute] = [issues({}), issues(prochain)];
@@ -209,10 +192,10 @@ describe('au cœur 4e, la Désorientation d’une Esquive (Lustria 79 l.140)', (
       const jeton = { label: 'Jeton', bonus: 0, duration: { scale: 'adventure' }, reverseToken: { skill: { id: 'esquive' } } } as never;
       const banc = SITES.esquive.ouvrir({ ...over, activeEffects: [jeton] }, JEU['4e']);
       imposerLesD100(72);
-      banc.getState().jetLancer('defense');
-      banc.getState().jetInverser('defense');
+      banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+      banc.getState().jetInverser('cascade', idDeLaDefense(banc.getState()));
       const relu = issue(SITES.esquive.lu(banc));
-      banc.getState().jetImposerLeResultat('defense', 27);
+      banc.getState().jetImposerLeResultat('cascade', 27, idDeLaDefense(banc.getState()));
       expect(issue(SITES.esquive.lu(banc))).toEqual(relu);
       return relu;
     };
@@ -255,17 +238,19 @@ describe('le DR d’un Talent à Condition juge le dé 5e et entre dans ses chan
     const cat = TEMOIN[coeur];
     const joue = (over: Partial<Combatant>, de: number) => {
       const h = heros(over);
-      enCombat(h, ennemi(), cat);
-      const { result } = rollCrewRole(h, 'capitaine', { id: 'voile' }, deFixe(de), false, undefined, undefined, cat)!;
-      if (!estJete(result)) throw new Error('rôle non tentable');
-      return { h, result };
+      return jeterLeRole(enCombat(h, ennemi(), cat).getState, h, 'capitaine', deFixe(de));
     };
-    const [nu, avec] = [{}, possede('d-equipage')].map((over) => joue(over, 47).result);
+    const [nu, avec] = [{}, possede('d-equipage')].map((over) => joue(over, 47));
     expect(avec.sl - nu.sl).toBe(gagne);
-    const [reussi, bonifie] = [{}, possede('d-equipage')].map((over) => joue(over, 32).result);
+    const [reussi, bonifie] = [{}, possede('d-equipage')].map((over) => joue(over, 32));
     expect(bonifie.sl - reussi.sl, 'une réussite le reçoit une fois').toBe(1);
-    const { h } = joue(possede('d-equipage'), 1);
-    expect(forceCrewRole(h, 'capitaine', { id: 'voile' }, false, undefined, undefined, cat)!.sl).toBe(joue(possede('d-equipage'), 1).result.sl);
+  });
+
+  it('une réussite forcée le compte comme une réussite jetée (LDB 17 l.68)', () => {
+    const h = heros(possede('d-equipage'));
+    const banc = enCombat(h, ennemi(), TEMOIN['4e']);
+    const rangee = rangeeDuRole(banc.getState, h, 'capitaine');
+    expect(forcerLeRole(banc, rangee).result!.sl).toBe(jeterLeRole(banc.getState, h, 'capitaine', deFixe(1)).sl);
   });
 
   it('un Test de Commandement hors du Test d’équipage ne le reçoit pas', () => {
@@ -281,8 +266,8 @@ describe('les estimations lisent toute la modulation du jet au cœur 5e (CRB 024
     const touches = Array.from({ length: 100 }, (_, i) => {
       const banc = SITES.attaque.ouvrir(over, cat);
       imposerLesD100(i + 1);
-      banc.getState().jetLancer('attaque');
-      return banc.getState().pendingAttack!.result!.attackerDetail!.success;
+      lancerLAttaque(banc.getState());
+      return attaqueEnCours(banc.getState())!.result!.attackerDetail!.success;
     }).filter(Boolean).length;
     const { battle } = SITES.attaque.ouvrir(over, cat).getState();
     const [h, e] = battle!.combatants;
@@ -328,17 +313,28 @@ describe('l’annonce de la cascade nomme chaque DR du porteur, celui que son d�
 });
 
 describe('un jet relancé ne garde rien de l’ancien porteur (CRB 024 l.58-63)', () => {
+  it('le DR de son Avantage se recompte, une fois : deux sources, +1 DR au jet comme à sa relance (CRB 024 l.54)', () => {
+    const cat = JEU['5e'];
+    enCombat(heros(), ennemi(), cat);
+    const jet = { porteur: 'h', teste: { skill: { id: 'escalade' } } } as const;
+    const source = (cause: string) => ({ label: fixtureText(cause), famille: 'circonstance', ref: { category: 'regles', id: 'relance' }, sens: 'avantage', cause }) as const;
+    const pose = jeterLeDe(jet, 11, ['a', 'b'].reduce((c, s) => avecSource(c, source(s)), cibleDuTest(60)), undefined, undefined, cat);
+    expect(pose.drDAvantage).toBe(1);
+    imposerLesD100(11);
+    expect(rejeter(jet, pose, cat)).toEqual(pose);
+  });
+
   it('l’effet qui finit entre le jet et sa relance quitte la cible rangée du Test de scène', () => {
     const banc = ouvrirLeBanc({ catalogue: JEU['5e'], desFixes: true, cadence: 'manuel' });
     const h = heros(effet('escalade', -2));
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(72, 21);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest).toMatchObject({ drComptes: -2, drDeSequelle: -2 });
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ drComptes: -2, drDeSequelle: -2 });
     banc.setState({ party: banc.getState().party.map((c) => ({ ...c, activeEffects: [] })) });
-    banc.getState().jetRelancer('test');
-    const p = banc.getState().pendingTest!;
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
+    const p = testOuvert(banc.getState())!;
     expect(p.roll).toBe(21);
     expect([p.drComptes, p.drDeSequelle, p.drDAvantage]).toEqual([undefined, undefined, undefined]);
   });
@@ -354,8 +350,8 @@ describe('un PNJ soigneur jette sous les DR de sa fiche de scène (LDB 10 l.19 ;
       medic: { patientId: 'h', npc: { id: 'barbier', label: fixtureText('Barbier') as never, skill: { id: 'guerison', value: 43 }, intBonus: 4, acts: [{ act: 'blessures' }] } },
     });
     imposerLesD100(de);
-    banc.getState().jetLancer('soins');
-    const { success, sl } = banc.getState().pendingHeal!;
+    lancerLeSoin(banc);
+    const { success, sl } = soinTenu(banc.getState())!;
     return { success, sl };
   };
   it.each([['5e', 1, true], ['4e', 0, false]] as const)('au cœur %s, le dé juste au-dessus du seuil gagne %i DR', (coeur, dr, success) => {

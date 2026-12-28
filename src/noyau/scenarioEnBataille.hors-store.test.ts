@@ -12,7 +12,8 @@ import { herosPlaces } from './compagnies';
 import { deuxCompagnies } from './compagnies.testkit';
 import { engage } from './creation/engagement.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
-import { franchirLeTour, runEnemyAI } from './combat/enchainement';
+import { franchirLeTour } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { membresDe } from './deroute';
 import { buildScene } from './mapSpec';
 import { pursuitOf } from './pursuitFlow';
@@ -64,8 +65,8 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
 const eclat = (ou: ObjetTire['ou']): ObjetTire => ({ objet: ECLAT, contenu: [], ou });
 const TRESOR: Partial<PoseDuScenario> = { objets: [{ objet: COFFRE, contenu: [JOYAU, JOYAU], ou: { cache: 'etal' } }], aFouiller: ['puits', 'etal'] };
 const RETOUR: VictoryCondition = { type: 'reachZone', arrivees: [
-  { camp: 'groupe', rect: { x: 0, y: 0, w: 2, h: 12 }, nombre: 1, avecLObjet: true },
-  { camp: 'ennemis', rect: { x: 22, y: 0, w: 2, h: 12 }, nombre: 1, avecLObjet: true },
+  { camp: 'groupe', rect: { x: 0, y: 0, w: 2, h: 12 }, count: 1, avecLObjet: true },
+  { camp: 'ennemis', rect: { x: 22, y: 0, w: 2, h: 12 }, count: 1, avecLObjet: true },
 ] };
 
 describe('les objets du scénario (MyEdO/game#5215)', () => {

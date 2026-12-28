@@ -109,7 +109,7 @@ export function achatALEchoppe(echoppe: Echoppe, id: string, beneficiaire?: stri
   const marchand = {
     id: `echoppe-${echoppe.archetype}`, kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x, y: DEPART.y + 1 },
     merchant: {
-      archetype: { id: echoppe.archetype }, settlement: 'village', rayon: [...echoppe.rayon], buyMarkup: echoppe.majoration,
+      merchantArchetype: { id: echoppe.archetype }, settlement: 'village', rayon: [...echoppe.rayon], buyMarkup: echoppe.majoration,
       marketMode: 'sans-disponibilite', tenirComptes: false, portee: 'compagnie', resaleRate: 0, restockDays: 0,
     },
   } satisfies Scene['entities'][number];
@@ -150,10 +150,10 @@ export const etablissementDuHameau = (id: IdEtablissement): Required<RefDeLieu> 
 export const LOGEMENT_DU_RELAIS = etablissementDuHameau('relais');
 export const LOGEMENT_DE_L_HOSPICE = etablissementDuHameau('hospice');
 
-const couchageGratuit = (id: 'commune' | 'chambre' | 'repas') => ({ id, prix: { brass: 0 }, source: SOURCE_DES_COUCHAGES });
+const couchageGratuit = (id: 'commune' | 'chambre' | 'repas') => ({ id, price: { brass: 0 }, source: SOURCE_DES_COUCHAGES });
 
 /** LDB 66 l.12-16 ; LDB 18 l.296, l.337-343 ; MyEdO/game#5251 */
-const reposDeLAuberge = (quality: QualiteDeRepos): ReposDAuberge => ({ quality, couchages: [couchageGratuit('chambre'), couchageGratuit('repas')] });
+const reposDeLAuberge = (quality: QualiteDeRepos): ReposDAuberge => ({ qualiteDuRepos: quality, couchages: [couchageGratuit('chambre'), couchageGratuit('repas')] });
 
 /** Ce que chaque établissement du hameau écrit à son niveau 0 en plus de sa sorte (`SORTES_DU_HAMEAU`) : sa scène, son
  *  libellé et son repos ; ses niveaux le développent (`placeServices`). LDB 66 l.12-16 ; MyEdO/game#5474 ; MyEdO/game#5479 */

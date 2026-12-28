@@ -12,20 +12,13 @@ import type {
   DeviationCtx,
   GardeDeSeverite,
   IllusionDeCritique,
-  PendingAttack,
-  SouffleAuPoint,
-  CascadeTableDecl,
-  CritiqueDeStructureDu,
-  CascadeStep,
   RevealEntry,
-  PendingAmorti,
-  EffetDuCoup,
-  QueueDuCoup,
-  Suite,
-  SortJoue,
-  Cloture,
-  PendingCascade,
-} from '../pendings';
+} from '../pendings/critique';
+import type { AttaqueDue } from '../pendings/attaque';
+import type { SouffleAuPoint, Suite, Cloture } from '../pendings/cloture';
+import type { CascadeTableDecl, CascadeStep, PendingCascade } from '../pendings/cascade';
+import type { CritiqueDeStructureDu, SortJoue } from '../pendings/coup';
+import type { PendingAmorti, EffetDuCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
@@ -49,7 +42,7 @@ import { engagesDe, clearEngagementOf, setContact, setEngaged } from '../../engi
 import { setGrapple } from '../../engine/grapple';
 import { avantageDuCoup, avantagesAuJet, appliquerLAvantage, campGain, etatDAvantage } from './advantagePool';
 import type { AvantageDuCoup } from './advantagePool';
-import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
 import { hasQuality, resolveQualities, severiteDesCritiquesDe } from '../../engine/qualities/dispatch';
 import type { ResolvedQuality } from '../../engine/qualities/dispatch';
 import { faitsDeLArmeAdverse } from '../triggeredEffects';
@@ -59,8 +52,10 @@ import { castInfoIsPrayer } from '../../engine/magic';
 import type { SpellLike } from '../../engine/magic';
 import { demandesDeDes } from '../../engine/faitsDOp';
 import { reecrireLesOps } from '../../engine/flowCore';
-import { applyOps, attribuerLesEffetsPoses, sourceDuCtx, vientDeMagie, durationFromCtx } from '../../engine/ops';
-import type { GameOp, OpsCtx } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import { attribuerLesEffetsPoses, sourceDuCtx, durationFromCtx, type OpsCtx } from '../../engine/ops/contexte';
+import { vientDeMagie } from '../../engine/ops/passifs';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { AmortiParTest } from '../../engine/mitigation';
 import { critiqueDoc } from '../../data/schemas/catalogue/criticals';
 import type { JeuDeCritique } from '../../data/schemas/catalogue/criticals';
@@ -74,16 +69,10 @@ import { estLieeAuMaitre, partageLaVie } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile, tireSesMunitions } from '../../engine/relations';
-import {
-  recomputeLoadout,
-  weaponWithAmmo,
-  loadedAmmo,
-  blessuresDeCritiqueEnMoins,
-  damageArmour,
-  deviatableArmourAt,
-  casserLaPieceBaclee,
-} from '../../engine/items';
-import type { TrappingResolver } from '../../engine/items';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { weaponWithAmmo, loadedAmmo } from '../../engine/items/munitions';
+import { blessuresDeCritiqueEnMoins, damageArmour, deviatableArmourAt, casserLaPieceBaclee } from '../../engine/items/usure';
+import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, oterLesBlessures, COND, sansReactionAuxEtats, sortirDeLaRencontre, poserLEtat } from '../../engine/conditions';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
@@ -134,12 +123,15 @@ import { ecrireLesZones, peutSePoser } from '../combatPlacement';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, victimesDeLAire } from '../combatArea';
 import type { AreaTargets } from '../combatArea';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { pushReveal, ouvrirChute, comptePorteursDeSuite, confierLaSuite, revealPurpose, ouvrirLesDes, ouvrirLesEcheances } from '../combatEffects';
+import { pushReveal, revealPurpose } from '../effets/journal';
+import { ouvrirChute, ouvrirLesDes, ouvrirLesEcheances } from '../effets/ops';
+import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
 import { tenuParUnHumain } from '../sieges';
 import { routeTriggeredTest } from './triggeredTest';
 import { eviterLePremier } from '../../engine/premierEvite';
 import { ouvrirLaFenetreDuDestin, toucheAuJet } from './hitModifiers';
-import { laisserTomberLesEtapes, pushStep, etapesDeLaFenetre, stepInteraction, ouvrirAuSlotLibre } from '../cascade';
+import { laisserTomberLesEtapes, pushStep, etapesDeLaFenetre, ouvrirAuSlotLibre } from '../cascade';
+import { stepInteraction } from '../interactionDEtape';
 import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import { confierAuCoup, memeCoup, retenirLesEffets } from './effetsDuCoup';
 import { pushTable, pushChoice, pushMono, gardeDeDeuxJets, plusBas, choiceStep, tableStep, stepPrecision } from '../rollSeam';
@@ -211,7 +203,7 @@ export function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: s
   const parActeur: { actorId: string; lines: EntreeDuJournal[] }[] = [];
   if (!estUneBete) {
     emitCombatEvent('onMortDuMaitre', {
-      get, set, battle: get().battle, audience: autresDuLien(get(), c), 
+      get, set, battle: get().battle, audience: autresDuLien(get(), c),
       sink: (entree, bete) => parActeur.push({ actorId: bete?.id ?? c.id, lines: [entree] }),
     });
     for (const { uid } of get().possessions.filter((p) => p.ownerId === c.id && !p.destroyed && p.nature === 'bete' && !p.corps?.dead && estLieeAuMaitre(p, cat) && !partageLaVie(p, cat))) {
@@ -367,7 +359,7 @@ export function natureDuCoup(s: Jeu & Partial<CatalogueDeLaPartie>, ctx: Pick<De
   const sort = entreeDe('spells', source.sourceSpellId, cat);
   const typesDesDegats = [
     ...(ctx?.typesDesDegats ?? []), ...(source.weapon ? typesDeLArme(source.weapon, cat) : []),
-    ...(sort ? typesDuSort(sort.id, (caster ? auDomaineDuLancement(caster, sort, cat) : sort).domainId?.id, cat) : []),
+    ...(sort ? typesDuSort(sort.id, (caster ? auDomaineDuLancement(caster, sort, cat) : sort).domain?.id, cat) : []),
   ];
   return { ...(vientDeMagie(cible, source, cat) ? { magique: true } : {}), ...(typesDesDegats.length ? { typesDesDegats } : {}) };
 }
@@ -1015,7 +1007,7 @@ export function viseeDuCoup(battle: BattleState | null, cible: Combatant, res: P
  *  tir, ceux que l'aire de l'arme prend autour de chacun, ou de la case `center` d'un pilonnage, dont `cible` n'est que le
  *  repère. Lu par la porte d'infraction et la Conscience ; la résolution lit la même aire (`resolveWeaponArea`).
  *  LDB 40 l.29-31 ; LDB 14 l.106 ; LDB 62 l.254 ; AA 08 l.93 ; AA 10 l.169 */
-export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant, cible: Combatant, arme: Weapon, { dansLeTas, center, emplacement }: Pick<PendingAttack, 'dansLeTas' | 'center' | 'emplacement'> = {}): Combatant[] {
+export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant, cible: Combatant, arme: Weapon, { dansLeTas, center, emplacement }: Pick<AttaqueDue, 'dansLeTas' | 'center' | 'emplacement'> = {}): Combatant[] {
   const s = get();
   const { battle } = s;
   const cat = catalogueDu(s);
@@ -1036,7 +1028,7 @@ export const autresDuTourbillon = (battle: BattleState, attaquant: Combatant, vi
 
 /** Ceux que l'attaque déclarée `pa` peut atteindre (`atteintsDuCoup`), à l'arme qu'elle emploiera (`attackWeaponOf`), son
  *  tourbillon compris (`autresDuTourbillon`). */
-export function atteintsDeLAttaque(get: Get, pa: PendingAttack): Combatant[] {
+export function atteintsDeLAttaque(get: Get, pa: AttaqueDue): Combatant[] {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   const attaquant = inBattleId(battle, pa.attackerId);
   const cible = inBattleId(battle, pa.targetId);

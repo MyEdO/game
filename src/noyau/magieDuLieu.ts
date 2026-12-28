@@ -19,10 +19,10 @@ import { lieuxALaRonde } from './milieuxDeLaCarte';
 import { lieuDuGroupe, nomDuLieu } from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
-/** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `rayon`. TT 11 l.444 */
+/** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `radiusM`. TT 11 l.444 */
 function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { readonly catalogue?: Catalogue }, occ: NonNullable<MagicEnvironment['phenomena']>[number], lanceur: Combatant): boolean {
   const cat = catalogueDu(etat);
-  const rayon = findArcanePhenomenonById(occ.id, cat)?.rayon;
+  const rayon = findArcanePhenomenonById(occ.id, cat)?.radiusM;
   if (rayon === undefined) return true;
   const ici = etat.battle ? lanceur.pos : etat.partyPos;
   return !!ici && !!occ.case && combatantsWithinRadius(etat.scene, occ.case, undefined, porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(etat.scene)), [{ ...lanceur, pos: ici }], () => true).length > 0;
@@ -55,7 +55,7 @@ export function sceneDuLieu(etat: EtatDuLieu): Jeu['scene'] {
 
 /**
  * L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
- * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `rayon` n'y vaut que pour un lanceur qui se
+ * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un lanceur qui se
  * tient dans ce rayon de sa case. TT 11 l.444
  */
 export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'partyPos'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment {

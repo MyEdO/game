@@ -4,7 +4,7 @@ import { rollSeasonalCargo, tableDesCargaisons } from '../engine/cargo';
 import { auxDes, deFixe, deSelonLaPlage } from '../engine/dice.testkit';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
-import { schema } from './schemas/defs/cargaisons-aleatoires';
+import { schema } from './schemas/defs/commerce/cargaisons-aleatoires';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 

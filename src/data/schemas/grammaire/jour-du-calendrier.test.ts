@@ -10,7 +10,7 @@ import { validateDataset } from '../validate';
 import { MOIS_DE_FIXTURE, saisonsDuCalendrierDeFixture } from '../../../engine/profilsDeVoyageDeTest.testkit';
 
 const meteo = (saisons = saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }])) => ({
-  id: 'weather', type: 'weather', label: 'Météo de fixture', seasons: saisons, physicalTestChars: [],
+  id: 'weather', type: 'weather', label: 'Météo de fixture', saisons: saisons, physicalTestChars: [],
   conditions: [{ id: 'beau', label: 'Beau de fixture', icon: 'meteo/beau' }],
   temperatures: [],
 }) satisfies NonNullable<LivreDeTest['weather.json']>;
@@ -23,11 +23,11 @@ describe('le jour du calendrier se juge au calendrier du catalogue, aux deux por
   });
 
   for (const [debut, champ, motif] of [
-    [{ month: 12, day: 1 }, 'mois', /mois d'index 12 n'est pas au calendrier/],
-    [{ month: 1, day: 31 }, 'jour', /jour 31 n'est pas un jour de Mois 1/],
+    [{ mois: 12, jour: 1 }, 'mois', /mois d'index 12 n'est pas au calendrier/],
+    [{ mois: 1, jour: 31 }, 'jour', /jour 31 n'est pas un jour de Mois 1/],
   ] as const) {
-    it(`le Compendium refuse le début ${debut.day}/${debut.month} : ${champ} hors calendrier`, () => {
-      const [printemps] = meteo().seasons;
+    it(`le Compendium refuse le début ${debut.jour}/${debut.mois} : ${champ} hors calendrier`, () => {
+      const [printemps] = meteo().saisons;
       const r = enregistrerEntree('weather', { ...printemps, debut }, 0, [], cat);
       expect(r.ok).toBe(false);
       expect(r.ok ? [] : r.erreurs.join('\n')).toMatch(motif);
@@ -35,7 +35,7 @@ describe('le jour du calendrier se juge au calendrier du catalogue, aux deux por
   }
 
   it('la porte du fichier refuse une météo à qui manque une saison de `saisonSchema`', () => {
-    const [, ...sansPrintemps] = meteo().seasons;
+    const [, ...sansPrintemps] = meteo().saisons;
     expect(validateDataset('weather.json', meteo(sansPrintemps), cat)).toMatch(/la saison « printemps » manque/);
   });
 });

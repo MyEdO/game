@@ -39,7 +39,8 @@ import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
 import { scenario as voyageMaritime } from '../../src/scenes/test-scenarios/14-voyage-maritime';
-import { zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
+import { type ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import { projeter } from '../../src/hote/projection';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */

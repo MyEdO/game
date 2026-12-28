@@ -4,19 +4,19 @@
  * atteint, celui des fabriques (`creerActionsDuNoyau`) et des flux qui les appellent.
  */
 import type { DocumentRemis } from './campagne';
-import type { Combatant, CharKey } from '../engine/types';
+import type { Combatant, ContexteDeTest } from '../engine/types';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { JournalTenu } from './journal';
-import type { SupportDetail } from '../engine/skills';
 import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { MassBattleSpec } from '../engine/massBattle';
 import type { LignesDesArmees, SuiteDeBataille } from './massBattleFlow';
 import type { PossessionInput } from '../engine/possession';
-import type { CandidatDuTest, PendingDesignationHeros, PendingExtendedTest } from './pendings';
-import type { CibleMesuree } from '../engine/tests';
+import type { CandidatDuTest, JetDuGroupe } from './pendings/test';
+import type { SoinPret } from './pendings/soin';
+import type { PendingDesignationHeros, TestEtendu } from './pendings/testEtendu';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
@@ -46,7 +46,7 @@ export interface MachinerieDuNoyau {
    *  MyEdO/game#5325). */
   reserverDesIds: () => number;
   /** Compte un combat qui s'ouvre (`combatsOuverts`, `idsDuMonde.ts`, #3009) : appelée par la seule naissance d'un
-   *  `battle` (`combatSlice.ts`), avant sa pose. */
+   *  `battle` (`combat/ouverture.ts`), avant sa pose. */
   marquerUnCombatOuvert: () => void;
   /** Le prochain brouillon de la suite de la partie et son porteur (`creationEnCours.ts`), dont il avance le rang : écrivain
    *  unique de `suiteDesBrouillons`. #5717, #6048 */
@@ -120,10 +120,10 @@ export interface MachinerieDuNoyau {
   amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
-  /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */
-  ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; total?: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; candidats?: CandidatDuTest[]; outcome?: PendingExtendedTest['outcome']; minutesParRound?: number; contexte?: PendingExtendedTest['contexte']; stake?: StakeRef; suite?: Flow }) => void;
+  /** Ouvre le Test étendu `label` que jette `jet` : une étape par Round, jusqu'à `drCible`, depuis le `total` acquis. LDB 12 l.170-200 */
+  ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound'> & Partial<Pick<TestEtendu, 'total'>>) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
-  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string; suite?: Flow }) => void;
+  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string }) => void;
   orienterLesCombattants: () => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;
   orienterVers: (qui: Combatant, autre: Combatant) => void;
@@ -139,7 +139,7 @@ export interface MachinerieDuNoyau {
    *  se résout par la modale de jet normale et épuise le tour normal du tireur (Action + Mouvement). */
   declencherLeTirPreventif: (heroId: IdDeTireurRapide, targetId: IdDeCombattant) => void;
   /** Pilonnage INDIRECT : dépose le point d'impact choisi (clic-case du placeur 'siege') et ouvre la modale
-   *  de tir de la pièce indirecte servie (`pendingAttack` siège). Cf. `poserLePointDImpact` (combatSlice). */
+   *  de tir de la pièce indirecte servie (`AttaqueDue.siege`). Cf. `poserLePointDImpact` (combat/gestes/attaque). */
   poserLePointDImpact: (pt: Pt) => void;
   /** Balayage (Frappe Mortelle, LDB 14 l.9) : enchaîne l'attaque sur une cible adjacente (ouvre une
    *  modale d'attaque standard) ; borné à BCC enchaînements. */
@@ -147,7 +147,7 @@ export interface MachinerieDuNoyau {
   /** Maniement de deux armes (LDB 10 l.767-773) : 2ᵉ frappe (main secondaire) contre la cible choisie. */
   frapperDeLaSecondeArme: (targetId: IdDeCombattant) => void;
   /** Guérison (LDB 09-Compétences) — ouvre la modale de soin EN COMBAT (soi/allié adjacent). */
-  ouvrirLaGuerison: (targetId: IdDeCombattant) => void;
+  ouvrirLaGuerison: (targetId: IdDeCombattant, voulu?: SoinPret) => void;
   /** Ouvre l'étape du Test de Course vers `dest`, par `chemin` ou par le chemin du clic-sol (`resolveMovement`). LDB 15 l.41 */
   ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => void;
   /** Bordée (« Tir de batterie », MDG 14 l.128) : ouvre la modale du Test d'équipage des Artilleurs sur `targetId`. */

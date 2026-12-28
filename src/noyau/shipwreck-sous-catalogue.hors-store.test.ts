@@ -22,7 +22,7 @@ type Temoin = typeof a | typeof b;
 
 function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {
   return catalogueDeTest({
-    'books.json': [{ id: source.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', language: 'fr', folder: null }],
+    'books.json': [{ id: source.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', langue: 'fr', folder: null }],
     'skills.json': [{
       id: 'natation', type: 'skills', label: `Nage ${version}`, characteristic: 'intelligence',
       desc: 'Compétence du banc', acces: 'base', tool: { capability: 'lockpicks', withoutMod: mod }, source,
@@ -134,9 +134,9 @@ describe('naufrage sous le catalogue de la partie', () => {
     }
   });
 
-  it('résout le groupe IA sans enjeu de cascade sous A/B/A', () => {
-    for (const temoin of [a, b, a]) {
-      embarquer(catalogue(temoin, false), [nageur('Mousse', true)]);
+  it('résout sur place le groupe que nul siège ne tient, sous A/B/A', () => {
+    for (const { cat, temoin } of allerRetour) {
+      embarquer(cat, [nageur('Mousse', true)]);
       beginShipwreck(get, banc.setState);
       expect(banc.getState().pendingCascade).toBeNull();
       expect(banc.getState().document).toMatchObject({
@@ -144,8 +144,8 @@ describe('naufrage sous le catalogue de la partie', () => {
         heros: [{ id: 'Mousse', nom: 'Mousse', issue: temoin.issue, test: { roll: 27, target: temoin.cible, difficulty: temoin.diff } }],
       });
       expect(entrees).toContainEqual(expect.objectContaining({
-        sorte: 'jet', camp: expect.objectContaining({ nom: 'Mousse', sujet: { teste: { skill: { id: 'natation' } }, difficulte: temoin.diff }, roll: 27, cible: temoin.cible }),
-        reussi: temoin.issue === 'nage', contexte: { id: 'naufrage' },
+        sorte: 'jet', camp: expect.objectContaining({ nom: 'Mousse', sujet: expect.objectContaining({ teste: expect.objectContaining({ skill: { id: 'natation' } }), difficulte: temoin.diff }), roll: 27, cible: temoin.cible }),
+        reussi: temoin.issue === 'nage',
       }));
       expect(morts(), 'le nageur sans pilote qui échoue se noie').toEqual(temoin.issue === 'nage' ? [] : [noye('Mousse')]);
     }

@@ -13,7 +13,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-feu"
     },
-    "wind": "Aqshy",
+    "ventDeMagie": "Aqshy",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -159,7 +159,7 @@
       "compte": {
         "etat": "en-flammes"
       },
-      "rayon": {
+      "radiusM": {
         "bonusOf": "force-mentale"
       },
       "mod": 10
@@ -199,7 +199,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-lumiere"
     },
-    "wind": "Hysh",
+    "ventDeMagie": "Hysh",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -338,7 +338,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "enDegats": true
                 }
               ]
             }
@@ -494,7 +494,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-mort"
     },
-    "wind": "Shyish",
+    "ventDeMagie": "Shyish",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -581,7 +581,7 @@
                   "kind": "compare",
                   "subject": {
                     "who": "target",
-                    "condition": "extenue"
+                    "etat": "extenue"
                   },
                   "op": ">=",
                   "value": 1
@@ -798,7 +798,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-vie"
     },
-    "wind": "Ghyran",
+    "ventDeMagie": "Ghyran",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -949,7 +949,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "enDegats": true
                 }
               ]
             }
@@ -1218,7 +1218,7 @@
                       },
                       "ignoreTB": true,
                       "ignoreAP": true,
-                      "degats": true
+                      "enDegats": true
                     }
                   ]
                 }
@@ -1243,7 +1243,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-cieux"
     },
-    "wind": "Azyr",
+    "ventDeMagie": "Azyr",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -1263,7 +1263,7 @@
         "trigger": "onHit",
         "on": {
           "near": "victime",
-          "radiusMeters": 2
+          "radiusM": 2
         },
         "flow": {
           "kind": "si",
@@ -1283,10 +1283,10 @@
             "kind": "si",
             "condition": {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "magie-vdm-incantation"
               },
-              "valeur": true
+              "value": true
             },
             "alors": {
               "kind": "effet",
@@ -1331,7 +1331,7 @@
                         }
                       ]
                     },
-                    "perSL": {
+                    "parDR": {
                       "every": 1,
                       "amount": 1,
                       "de": "incantation"
@@ -1476,7 +1476,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-metal"
     },
-    "wind": "Chamon",
+    "ventDeMagie": "Chamon",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -1609,7 +1609,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-ombres"
     },
-    "wind": "Ulgu",
+    "ventDeMagie": "Ulgu",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -1831,7 +1831,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-bete"
     },
-    "wind": "Ghur",
+    "ventDeMagie": "Ghur",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -2208,7 +2208,7 @@
     "arcane": {
       "id": "poison"
     },
-    "wind": "Dhar",
+    "ventDeMagie": "Dhar",
     "descRef": {
       "book": "livre-de-base",
       "ch": "45",
@@ -2251,11 +2251,11 @@
       "pasDeSurincantation": 1,
       "chiffres": [
         {
-          "quand": {
-            "valeur": 88
+          "resultat": {
+            "value": 88
           },
           "zone": {
-            "rayon": {
+            "radiusM": {
               "charOf": "force-mentale"
             },
             "onlyGroups": [
@@ -2265,18 +2265,18 @@
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "majeure",
+              "niveau": "majeure",
               "nature": "spirituelle"
             }
           ],
           "imparfaite": "majeure"
         },
         {
-          "quand": {
+          "resultat": {
             "contient": 8
           },
           "zone": {
-            "rayon": {
+            "radiusM": {
               "charOf": "force-mentale"
             },
             "onlyGroups": [
@@ -2286,20 +2286,20 @@
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "mineure",
+              "niveau": "mineure",
               "nature": "spirituelle"
             }
           ],
           "imparfaite": "mineure"
         },
         {
-          "quand": {
+          "resultat": {
             "double": true
           },
           "ops": [
             {
               "op": "corruptionExposure",
-              "level": "mineure",
+              "niveau": "mineure",
               "nature": "spirituelle"
             }
           ]
@@ -2340,12 +2340,12 @@
                       "of": {
                         "times": {
                           "of": {
-                            "sl": true
+                            "dr": true
                           },
-                          "factor": 2
+                          "facteur": 2
                         }
                       },
-                      "factor": {
+                      "facteur": {
                         "minimum": 1,
                         "of": {
                           "sum": [
@@ -2359,7 +2359,7 @@
                                     "bonusOf": "endurance"
                                   }
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
@@ -2370,7 +2370,7 @@
                   "ignoreTB": true,
                   "ignoreAP": true,
                   "localisation": "corps",
-                  "degats": true
+                  "enDegats": true
                 }
               ]
             }
@@ -2409,7 +2409,7 @@
           "composantSansEffet": true,
           "chiffres": [
             {
-              "quand": {
+              "resultat": {
                 "unites": 8
               },
               "ops": [
@@ -2634,7 +2634,7 @@
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465. Le composant obligatoire (LDB 48 l.794 ; CRB 072 l.9) ne se refuse qu’à un héros : la fiche d’un PNJ ne note pas ses possessions, le jeu l’en tient pour muni.",
     "composant": {
       "requis": true,
-      "prix": 5
+      "price": 5
     }
   },
   {
@@ -2944,7 +2944,7 @@
           }
         ]
       },
-      "rayon": {
+      "radiusM": {
         "charOf": "force-mentale"
       },
       "tests": [
@@ -2960,7 +2960,7 @@
           "id": "miscast-waaagh"
         },
         "foule": {
-          "rayon": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "mod": 2
@@ -3032,7 +3032,7 @@
               }
             ]
           },
-          "rayon": {
+          "radiusM": {
             "charOf": "force-mentale"
           },
           "tests": [
@@ -3098,7 +3098,7 @@
           }
         ]
       },
-      "rayon": {
+      "radiusM": {
         "charOf": "force-mentale"
       },
       "tests": [
@@ -3114,7 +3114,7 @@
           "id": "miscast-waaagh"
         },
         "foule": {
-          "rayon": {
+          "radiusM": {
             "bonusOf": "force-mentale"
           },
           "mod": 2
@@ -3132,7 +3132,7 @@
         "trigger": "onCastResolved",
         "on": {
           "near": "soi",
-          "radiusMeters": {
+          "radiusM": {
             "charOf": "force-mentale"
           },
           "centreCompris": true,
@@ -3189,7 +3189,7 @@
               }
             ]
           },
-          "rayon": {
+          "radiusM": {
             "charOf": "force-mentale"
           },
           "tests": [
@@ -3238,7 +3238,7 @@
         }
       }
     ],
-    "wind": "Qhaysh",
+    "ventDeMagie": "Qhaysh",
     "plafondDeFocalisation": [
       "feu",
       "cieux",
@@ -3301,7 +3301,7 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "days": {
+                    "jours": {
                       "tire": "jours",
                       "de": {
                         "rolled": true
@@ -3389,7 +3389,7 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "days": {
+                    "jours": {
                       "tire": "jours",
                       "de": {
                         "dice": {

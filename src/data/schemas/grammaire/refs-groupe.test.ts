@@ -14,7 +14,7 @@ import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
 import { conditionSchema, hasConditionSchema, hasWhatSchema } from './mecanique/conditions';
 import { famillesConstruites } from './mecanique/familles';
 import { gameOpSchema } from './mecanique/opsRecursives';
-import { tablesDeCiblesSchema } from './valeurs';
+import { tablesDeCiblesSchema } from './valeurs/enums';
 import { descendre, ouverts, pasDeDonnee } from './descente';
 import { valeursDe } from './meta';
 import { DEFS_DE_DOCUMENT } from '../validate';
@@ -167,6 +167,6 @@ describe('Catalogue de spécialisations d’un id qui n’est aucune entrée (#4
   it('un id vide a le catalogue d’un id inconnu, sans lever ; le parse d’un Trait conféré d’id vide se juge', () => {
     for (const type of ['trait', 'talent', 'skill'] as const) expect(catalogueSpecs(type, '', catalogueDuProcessus()), type).toEqual(catalogueSpecs(type, FANTOME, catalogueDuProcessus()));
     const [table] = tablesDeCiblesSchema.options;
-    expect(parserSousCatalogue(gameOpSchema, { op: 'grantTrait', trait: { id: '' }, cible: { table: { id: table } } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantTrait', trait: { id: '' }, target: { table: { id: table } } }, catalogueDuProcessus()).success).toBe(false);
   });
 });

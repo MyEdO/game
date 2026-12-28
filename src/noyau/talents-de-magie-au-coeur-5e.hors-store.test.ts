@@ -13,7 +13,8 @@ import { elanDe, poserLElan } from '../engine/elan';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { miscastTableId, miscastTableRows } from '../engine/miscast';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { competencesDuTalent, possesses } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -21,7 +22,7 @@ import { offresDeLActif } from './actionRegistry';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { MELEE } from './combatDeTest.testkit';
 import type { BattleState } from './etat';
@@ -30,6 +31,8 @@ import { buildAdvancementView } from './monde/advancement';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { DEUX_JETS } from './rollSeam';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const talent = (nom: string, champs: object) => ({ id: idDeFixture('talent', `talent-${nom}-de-test`), type: 'talents', label: nom, source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, ...champs });
 const REDUIT = talent('imparfaite-reduite', { combat: { imparfaiteMineure: -20 } });
@@ -37,18 +40,18 @@ const DOUBLE = talent('imparfaite-doublee', { max: 2, combat: { parPrise: [{ deu
 const ZELE = talent('miracle-qui-blesse', { combat: { blessuresDeMiracle: 2 } });
 const GUERRE = talent('incantation-gratuite', { combat: { incantationLibre: { niMax: 5 } } });
 const INSTINCT = talent('sorcier-instinctif', {
-  rachat: 100, combat: { castingKind: 'arcane', apprentissage: { offerts: 1, cout: 200, pas: 100, tranche: 1, domaines: ['feu', 'mort'] } },
+  rachat: 100, combat: { castingKind: 'arcane', apprentissage: { offerts: 1, cout: 200, pas: 100, tranche: 1, domains: ['feu', 'mort'] } },
   passive: [{ op: 'competenceDeBase', skill: { id: 'langue', spec: 'magick' } }, { op: 'competenceDeBase', skill: { id: 'focalisation' }, desSortsAppris: true }],
 });
 const FOI = talent('foi-de-test', { rachat: 100, colereAuRachat: true, incompatible: [{ id: 'focalisation', type: 'skill' }], specsSource: 'cultMiracles', combat: { castingKind: 'invocation', apprentissage: { offerts: 1, cout: 100, pas: 100, tranche: 5 } } });
 
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } }) as unknown as SpellData['effects'];
-const vise = { range: { kind: 'distance', value: 50, unit: 'm' }, target: { kind: 'combattant' } } as unknown as Partial<SpellData>;
-const FEU = { domainId: { id: 'feu' } } as Partial<SpellData>;
+const vise = { range: { kind: 'distance', value: 50, unite: 'm' }, target: { kind: 'combattant' } } as unknown as Partial<SpellData>;
+const FEU = { domain: { id: 'feu' } } as Partial<SpellData>;
 const ASSOURDIR = sortDeTest('assourdir', { ...vise, ...FEU, cn: 5, effects: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) });
 const PUISSANT = sortDeTest('puissant', { ...vise, ...FEU, cn: 6, effects: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) });
 const ECLAIR = sortDeTest('eclair', { ...vise, ...FEU, cn: 4, missile: true, damage: 6 } as Partial<SpellData>);
-const MIRACLE = sortDeTest('miracle', { ...vise, family: 'invocation', cn: undefined });
+const MIRACLE = sortDeTest('miracle', { ...vise, famille: 'invocation', cn: undefined });
 poserLesSorts(ASSOURDIR, PUISSANT, ECLAIR, MIRACLE);
 poserLeDataset('talents', (livre) => [...livre, ...[REDUIT, DOUBLE, ZELE, GUERRE, INSTINCT, FOI] as unknown as typeof livre]);
 
@@ -160,8 +163,8 @@ describe('l’incantation en Action gratuite (CRB 021 l.728)', () => {
   const GRATUITE = 'incantation-gratuite';
   /** Valide l'incantation ouverte, le Contre-sort refusé, jusqu'à sa clôture. */
   const finirLeSort = (): void => {
-    for (let i = 0; g().pendingCast && i < 4; i++) {
-      g().jetValider('incantation');
+    for (let i = 0; incantationEnCours(g()) && i < 4; i++) {
+      g().jetValider('cascade');
       draineCascade(banc.getState, 60, () => 97);
     }
   };
@@ -169,8 +172,8 @@ describe('l’incantation en Action gratuite (CRB 021 l.728)', () => {
   const incanter = (de = 5): void => {
     g().incanterEnActionGratuite('w', ASSOURDIR.id);
     g().cliquerLaCase({ ...vif('e').pos! }, 'e', { confirm: true });
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', de);
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
     finirLeSort();
   };
 

@@ -96,7 +96,7 @@ formes = PackedStringArray("ligne:ligneAuCentre")
 [node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Centre/Reglages/Localisation" node_paths=PackedStringArray("masque")]
 script = ExtResource("1_zone")
 source = "fenetre.reglages"
-ids = PackedStringArray("jetRegler@attaque#localisation")
+ids = PackedStringArray("jetRegler@cascade#localisation")
 formes = PackedStringArray("choix:silhouette")
 masque = NodePath("../..")
 

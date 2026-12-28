@@ -24,7 +24,7 @@ import { imposerLesD100 } from '../../noyau/battleRng.testkit';
 import { fermetureDuReglage } from '../../noyau/rollFlowSpecs';
 import { PROJECTION_SANS_BORNE, projeter } from '../projection';
 import { fenetreADessiner } from '../gestes';
-import { zonesDeLEcran } from '../ecran';
+import { zonesDeLEcran } from '../ecran/ensemble';
 import { rendreLaVue } from '../../../hotes/texte/vue';
 import { t } from '../../i18n';
 import { testScene } from '../../scenes/test-fixture';
@@ -39,6 +39,12 @@ import { MINUTES_PER_DAY } from '../../engine/clock';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { planEnMer } from '../../noyau/aubeDeVoyage.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
+import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
+import { idDeLaDefense } from '../../noyau/defenseReactive.testkit';
+import { attaqueEnCours } from '../../noyau/combat/attaqueEnCours';
+import { lancerLAttaque } from '../../noyau/attaque.testkit';
+import { idDeLIncantation, jeterLIncantation } from '../../noyau/incantation.testkit';
+import { incantationEnCours } from '../../noyau/etapeDIncantation';
 
 const sorcierDeTest = () => herosDeScenario(idsDeTest, 'sorcier');
 
@@ -81,7 +87,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number })
 
 /** Ce que la Défense montre de l'attaque figée : son verdict de révélation, et la ligne de l'attaquant. */
 function attaqueVue(s: Jeu): { revele: boolean; ligne: unknown } {
-  const pd = s.pendingDefense!;
+  const pd = defenseEnCours(s)!;
   return { revele: jetFigeRevele(s, JET_FIGE.defense(pd)), ligne: pd.result ? pd.result.attackerDetail : pd.atk };
 }
 
@@ -127,25 +133,25 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     }
     const { guest, chezLInvite } = table(banc, 'h');
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: arme.uid }, 'Attaque', 'action/attaquer');
-    banc.getState().jetLancer('attaque');
-    const attaqueJouee = banc.getState().pendingAttack!.result!.attackerDetail!;
-    banc.getState().jetValider('attaque');
-    const pd = banc.getState().pendingDefense;
+    lancerLAttaque(banc.getState());
+    const attaqueJouee = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
+    banc.getState().jetValider('cascade');
+    const pd = defenseEnCours(banc.getState());
     expect(pd?.result, 'chemin : la Défense du héros de l’invité s’ouvre, sans réponse').toBeNull();
     const modsDR = enMer ? [expect.objectContaining({ label: 'Brouillard', dr: -2 })] : undefined;
     expect(attaqueJouee.modsDR).toEqual(modsDR);
     expect(attaqueVue(banc.getState()).revele, 'l’hôte a jeté l’attaque : il la voit').toBe(true);
     expect(attaqueVue(chezLInvite()).revele, 'l’invité n’a pas répondu : l’attaque lui est masquée').toBe(false);
     const jetDeLAttaque = { d100: attaqueJouee.roll, dr: attaqueJouee.sl, reussi: attaqueJouee.success };
-    expect(ligneEnVue(banc.getState(), 'defense', 'e'), 'jets en vue de l’hôte : l’attaque tombée')
+    expect(ligneEnVue(banc.getState(), 'cascade', 'e'), 'jets en vue de l’hôte : l’attaque tombée')
       .toMatchObject({ jet: jetDeLAttaque, ...(modsDR ? { modsDR } : {}) });
-    expect(ligneEnVue(chezLInvite(), 'defense', 'e'), 'jets en vue de l’invité : l’attaque à lancer, sans d100 ni DR ni verdict')
+    expect(ligneEnVue(chezLInvite(), 'cascade', 'e'), 'jets en vue de l’invité : l’attaque à lancer, sans d100 ni DR ni verdict')
       .toMatchObject({ genre: 'test', qui: 'e', etat: 'masque', cible: null, jet: null });
-    expect(jetsEnVue(chezLInvite()).find((v) => v.flux === 'defense')?.oppose, 'aucune gagnante ni DR net chez l’invité').toBeNull();
-    guest.sendIntent('jetLancer', ['defense']);
-    expect(banc.getState().pendingDefense?.result, 'la réponse de l’invité est posée chez l’hôte').toBeTruthy();
+    expect(jetsEnVue(chezLInvite()).find((v) => v.flux === 'cascade')?.oppose, 'aucune gagnante ni DR net chez l’invité').toBeNull();
+    guest.sendIntent('jetLancer', ['cascade', idDeLaDefense(banc.getState())]);
+    expect(defenseEnCours(banc.getState())?.result, 'la réponse de l’invité est posée chez l’hôte').toBeTruthy();
     expect(attaqueVue(chezLInvite())).toEqual({ ...attaqueVue(banc.getState()), revele: true });
-    expect(ligneEnVue(chezLInvite(), 'defense', 'e'), 'après la réponse : l’attaque tombée chez l’invité')
+    expect(ligneEnVue(chezLInvite(), 'cascade', 'e'), 'après la réponse : l’attaque tombée chez l’invité')
       .toMatchObject({ jet: jetDeLAttaque, ...(modsDR ? { modsDR } : {}) });
     expect(jetsEnVue(chezLInvite()), 'après la réponse : les mêmes jets en vue des deux côtés').toEqual(jetsEnVue(banc.getState()));
   });
@@ -156,10 +162,10 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     const get = banc.getState;
     armerLeCarreau(banc, testScene(), sorcierDeTest);
     const { guest, invites } = table(banc, repondantDuContreSort);
-    expect(get().pendingCast?.result).toBeNull();
+    expect(incantationEnCours(get())?.result).toBeNull();
 
     const vues = () => [get(), ...invites.map((invite) => invite.etat())].map(presentation);
-    const lanceur = (p: ReturnType<typeof presentation>) => p.projection.jets.find((j) => j.flux === 'incantation')!.lignes[0];
+    const lanceur = (p: ReturnType<typeof presentation>) => p.projection.jets.find((j) => j.flux === 'cascade')!.lignes[0];
     const elementDuDe = (p: ReturnType<typeof presentation>) => p.zones['fenetre.corps'].find((e) => e.id === 'jet');
     const avant = vues();
     for (const p of avant) {
@@ -169,8 +175,8 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     }
 
     lancerLeCarreau(banc, 95);
-    expect(contreSortAttendu(get(), get().pendingCast!).map((c) => c.id), 'chemin : le sorcier de l’invité doit déclarer').toEqual([repondantDuContreSort]);
-    const test = get().pendingCast!.result!;
+    expect(contreSortAttendu(get(), incantationEnCours(get())!).map((c) => c.id), 'chemin : le sorcier de l’invité doit déclarer').toEqual([repondantDuContreSort]);
+    const test = incantationEnCours(get())!.result!;
     expect(test).toMatchObject({ roll: 30, target: 75 });
     const [hote, ...avantDeclaration] = vues();
     expect(elementDuDe(hote)).toMatchObject({ resultat: '30', cible: '≤ 75', dr: 'DR +4' });
@@ -182,14 +188,14 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
       expect(lanceur(p)).toMatchObject({ etat: 'masque', cible: null, jet: null });
       expect(lanceur(p)).not.toHaveProperty('composition');
       expect(lanceur(p)).not.toHaveProperty('mods');
-      expect(p.projection.fenetre!.gestes.filter((g) => g.flux === 'incantation'), 'du jet masqué, seule la validation, qui cède la main').toEqual([{ verbe: 'jetValider', flux: 'incantation' }]);
-      expect(Object.keys(p.projection.fenetre!.fermes).every((id) => !id.includes('@incantation'))).toBe(true);
-      const ligneTexte = rendreLaVue(p.projection).find((l) => l.startsWith('jet incantation :'));
+      expect(p.projection.fenetre!.gestes.filter((g) => g.flux === 'cascade'), 'du jet masqué, seule la validation, qui cède la main').toEqual([{ verbe: 'jetValider', flux: 'cascade' }]);
+      expect(Object.keys(p.projection.fenetre!.fermes).every((id) => !/^jet.*@cascade/.test(id))).toBe(true);
+      const ligneTexte = rendreLaVue(p.projection).find((l) => l.startsWith('jet cascade :'));
       expect(ligneTexte).toContain(t('ecran.jet.cache'));
       expect(ligneTexte).not.toContain('30/75');
     }
 
-    get().jetValider('incantation');
+    get().jetValider('cascade');
     declarerSeul(get, guest);
     const bande = (p: ReturnType<typeof presentation>) => p.projection.jets.find((j) => j.flux === 'cascadeEnBande')!;
     const [hoteBande, ...avantReponse] = vues();
@@ -206,7 +212,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
       expect(bande(p).lignes[0]).toMatchObject({ etat: 'revele', jet: { d100: 30, dr: 4, verdict: 'reussite' } });
     }
     get().jetValider('cascade');
-    expect(get().pendingCast?.result).toBeTruthy();
+    expect(incantationEnCours(get())?.result).toBeTruthy();
     for (const p of vues()) {
       expect(p.projection.jets.some((j) => j.flux === 'cascadeEnBande')).toBe(false);
       expect(lanceur(p)).toMatchObject({ etat: 'revele', cible: 75, jet: { d100: 30, dr: 4, verdict: 'reussite' } });
@@ -221,34 +227,34 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     armerLeCarreau(banc, testScene(), sorcierDeTest);
     const { guest, chezLInvite } = table(banc, repondantDuContreSort);
     imposerLesD100(33, 95);
-    get().jetLancer('incantation');
-    expect(get().pendingCast!.result, 'chemin : un double réussi, Incantation Critique (LDB 46 l.26)').toMatchObject({ roll: 33, cast: true, isCritical: true });
-    const gestesDuJet = (p: ReturnType<typeof presentation>) => p.projection.fenetre!.gestes.filter((g) => g.flux === 'incantation');
+    jeterLIncantation(get());
+    expect(incantationEnCours(get())!.result, 'chemin : un double réussi, Incantation Critique (LDB 46 l.26)').toMatchObject({ roll: 33, cast: true, isCritical: true });
+    const gestesDuJet = (p: ReturnType<typeof presentation>) => p.projection.fenetre!.gestes.filter((g) => g.flux === 'cascade');
     const fuites = [/"d100":33/, /"resultat":"33"/, /"DR \+4"/, /isCritical/, /lanceCritique/, new RegExp(t('refus.jetFerme.choixCritiqueDu'))];
     const masqueChezLInvite = (moment: string) => {
-      expect(contreSortAttendu(get(), get().pendingCast!).map((c) => c.id), `${moment} : le candidat doit déclarer`).toEqual([repondantDuContreSort]);
+      expect(contreSortAttendu(get(), incantationEnCours(get())!).map((c) => c.id), `${moment} : le candidat doit déclarer`).toEqual([repondantDuContreSort]);
       const p = presentation(chezLInvite());
-      expect(p.projection.jets.find((j) => j.flux === 'incantation')!.lignes[0], moment).toMatchObject({ etat: 'masque', jet: null });
+      expect(p.projection.jets.find((j) => j.flux === 'cascade')!.lignes[0], moment).toMatchObject({ etat: 'masque', jet: null });
       for (const fuite of fuites) expect(p.json, `${moment} : ${fuite}`).not.toMatch(fuite);
       return p;
     };
-    expect(fermetureDuReglage(get, 'incantation', 'effetCritique'), 'l’hôte qui jette le lanceur choisit son effet').toBeNull();
+    expect(fermetureDuReglage(get, 'cascade', 'effetCritique', idDeLIncantation(get())), 'l’hôte qui jette le lanceur choisit son effet').toBeNull();
     expect(Object.values(presentation(get()).projection.fenetre!.fermes), 'chemin : chez l’hôte, « Valider » attend le choix').toContainEqual({ motif: 'jetFerme', fermeture: 'choixCritiqueDu' });
     expect(gestesDuJet(masqueChezLInvite('Critique sans choix')), 'la validation fermée ne se montre pas').toEqual([]);
 
-    get().jetRegler('incantation', 'effetCritique', 'puissance');
-    expect(get().pendingCast!.critChoice).toBe('puissance');
-    expect(gestesDuJet(masqueChezLInvite('Critique choisi')), 'la validation ouverte cède la main').toEqual([{ verbe: 'jetValider', flux: 'incantation' }]);
+    get().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(get()));
+    expect(incantationEnCours(get())!.critChoice).toBe('puissance');
+    expect(gestesDuJet(masqueChezLInvite('Critique choisi')), 'la validation ouverte cède la main').toEqual([{ verbe: 'jetValider', flux: 'cascade' }]);
 
-    get().jetValider('incantation');
+    get().jetValider('cascade');
     declarerSeul(get, guest);
     guest.sendIntent('jetLancer', ['cascadeEnBande', repondantDuContreSort]);
     get().jetValider('cascade');
     const seq = get().pendingCascade!;
-    expect(seq.participants[seq.cursor].jet, 'l’hôte qui reprend l’incantation tient le curseur').toBe('incantation');
-    expect(fermetureDuReglage(get, 'incantation', 'effetCritique'), 'jet figé (`RollFlowSpec.jetFige`) : le Critique est tranché avant la cession (`choixCritiqueDu`)').toBe('jetFige');
-    get().jetRegler('incantation', 'effetCritique', 'critique');
-    expect(get().pendingCast!.critChoice, 'l’effet reste celui d’avant le Contre-sort').toBe('puissance');
+    expect(seq.participants[seq.cursor].kind, 'l’hôte qui reprend l’incantation tient le curseur').toBe('incantation');
+    expect(fermetureDuReglage(get, 'cascade', 'effetCritique', idDeLIncantation(get())), 'jet figé (`RollFlowSpec.jetFige`) : le Critique est tranché avant la cession (`choixCritiqueDu`)').toBe('jetFige');
+    get().jetRegler('cascade', 'effetCritique', 'critique', idDeLIncantation(get()));
+    expect(incantationEnCours(get())!.critChoice, 'l’effet reste celui d’avant le Contre-sort').toBe('puissance');
   });
 
   it('Contre-sort : deux répondants reçoivent le jet figé de la bande après leur réponse respective', () => {
@@ -259,9 +265,9 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     const { invites } = table(banc, premier);
     lancerLeCarreau(banc, 95, 98);
     const lire = () => invites.map(({ etat }) => presentation(etat()).projection.jets);
-    expect(lire().map((jets) => jets.find((j) => j.flux === 'incantation')!.lignes[0].etat)).toEqual(['masque', 'masque', 'masque']);
+    expect(lire().map((jets) => jets.find((j) => j.flux === 'cascade')!.lignes[0].etat)).toEqual(['masque', 'masque', 'masque']);
 
-    get().jetValider('incantation');
+    get().jetValider('cascade');
     declarerSeul(get, invites[0].guest);
     declarerSeul(get, invites[1].guest);
     /** Par siège, l'état du jet figé face à chaque rangée de la bande. */

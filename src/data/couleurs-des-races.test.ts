@@ -9,7 +9,7 @@ import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 describe('couleurs des races', () => {
   it('chaque rangée tirable des tableaux de couleur désigne sa couleur du nuancier', () => {
     const sansCouleur = collectionDuCatalogue('races', catalogueDuProcessus()).flatMap((race) =>
-      (['eyes', 'hairs'] as const).flatMap((tableau) =>
+      (['yeux', 'cheveux'] as const).flatMap((tableau) =>
         race[tableau].entries.filter((r) => !r.choixLibre && r.couleur === undefined).map((r) => `${race.id} ${tableau} ${r.id}`)));
     expect(sansCouleur).toEqual([]);
   });

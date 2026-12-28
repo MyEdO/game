@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { stacks } from '../engine/conditions';
-import { weaponFromItem } from '../engine/items';
+import { weaponFromItem } from '../engine/items/lots';
 import { liveMorphRef } from '../engine/polymorph';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { effectiveSpellOf } from './combat/surincantation';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { runCombatHooks } from './combatHooks';
@@ -35,6 +35,11 @@ import {
   valider,
   verifierLOffre,
 } from './optionsDeSurincantation.testkit';
+import { rangeeOpposee } from './oppositionAuSort.testkit';
+import { mettreLeMJ } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const EPEE: ItemInstance = { uid: 'epee', label: 'Épée', kind: 'melee', matiere: 'metal', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [{ id: 'lente' }, { id: 'laid' }, { id: 'volumineux' }], enc: 1, equipped: true };
 /** Une épée lente, laide et volumineuse en main, neuve à chaque appel. */
@@ -95,8 +100,8 @@ describe('Chaque prise joue la clause', () => {
       Object.assign(qui('l'), plus);
       jeter({ banc, qui }, 'la-voie-de-paranoth');
       expect(fenetreDIncantation(banc.getState())!.surincantation!.axes.map((a) => a.axe)).toContain('option');
-      if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
-      expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
+      if (option) banc.getState().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(banc.getState()));
+      expect(incantationEnCours(banc.getState())?.overcast?.option ?? 0).toBe(option);
       prendre(banc, 'la-voie-de-paranoth', ...prises);
       valider(banc);
       return [niveau(qui('l'), 'bon-marcheur', 'regions-boisees'), qui('l').activeEffects?.some((e) => e.effectId === 'sans-trace') ?? false];
@@ -109,8 +114,8 @@ describe('Chaque prise joue la clause', () => {
     const peur = (option: number) => {
       const { banc, qui } = auCombat({ id: 'c', x: 6 }, { id: 'loin', x: 12 });
       jeter({ banc, qui }, 'horreurs-noires', 'c');
-      if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
-      expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
+      if (option) banc.getState().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(banc.getState()));
+      expect(incantationEnCours(banc.getState())?.overcast?.option ?? 0).toBe(option);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });
       expect(['c', 'loin'].flatMap((id) => qui(id).psychState ?? [])).toEqual([]);
       runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
@@ -145,8 +150,8 @@ describe('Chaque prise joue la clause', () => {
       const { banc, qui } = auCombat({ id: 'c', x: 3 });
       qui('l').talents!.push(...talents);
       jeter({ banc, qui }, 'traversee-rapide', 'l', 'terrain/marecages');
-      if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
-      expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
+      if (option) banc.getState().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(banc.getState()));
+      expect(incantationEnCours(banc.getState())?.overcast?.option ?? 0).toBe(option);
       valider(banc);
       return [niveau(qui('l'), 'grimpeur'), niveau(qui('l'), 'bon-marcheur', 'marecages'), niveau(qui('l'), 'bon-marcheur', 'regions-boisees')];
     };
@@ -160,7 +165,7 @@ describe('Chaque prise joue la clause', () => {
 
   it('Souffle pestilentiel : la ligne s’élargit d’un mètre par prise', () => {
     const meters = (...o: string[]) => effectiveSpellOf({ spellId: 'haleine-fetide', optionsDeSurincantation: o.map((x) => `spells:haleine-fetide:${x}` as const) }, auCombat().qui('l'), CAT)!.target;
-    expect([meters(), meters('largeur', 'largeur')]).toEqual([expect.objectContaining({ meters: 2 }), expect.objectContaining({ meters: { sum: [2, 1, 1] } })]);
+    expect([meters(), meters('largeur', 'largeur')]).toEqual([expect.objectContaining({ metres: 2 }), expect.objectContaining({ metres: { sum: [2, 1, 1] } })]);
   });
 
   it('Transformation de Kadon : les bêtes que le livre cite pour le lanceur', () => {
@@ -187,8 +192,8 @@ describe('Chaque prise joue la clause', () => {
   it('Transformation de Kadon : le lanceur seul, sauf à payer l’option, qui ouvre un autre au Contact', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'e', x: 1 }, { id: 'loin', x: 9, kind: 'heros' });
     jeter({ banc, qui }, 'transformation-de-kadon');
-    expect(banc.getState().pendingCast?.targetId).toBe('l');
-    const designer = (...ids: string[]) => { banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ids); return banc.getState().pendingCast?.extraTargetIds ?? []; };
+    expect(incantationEnCours(banc.getState())?.targetId).toBe('l');
+    const designer = (...ids: string[]) => { banc.getState().jetRegler('cascade', 'ciblesSupplementaires', ids, idDeLIncantation(banc.getState())); return incantationEnCours(banc.getState())?.extraTargetIds ?? []; };
     expect([capacite(banc), designer('c')]).toEqual([0, []]);
     prendre(banc, 'transformation-de-kadon', 'autrui');
     expect(fenetreDIncantation(banc.getState())!.surincantation!.cibles).toMatchObject({ capacite: 1, candidats: ['c', 'e'] });
@@ -205,9 +210,9 @@ describe('Chaque prise joue la clause', () => {
     jeter({ banc, qui }, 'transformation-de-kadon');
     prendreLaForme(banc, 'griffon');
     prendre(banc, 'transformation-de-kadon', 'autrui');
-    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['c']);
+    banc.getState().jetRegler('cascade', 'ciblesSupplementaires', ['c'], idDeLIncantation(banc.getState()));
     prendre(banc, 'transformation-de-kadon');
-    expect(banc.getState().pendingCast?.extraTargetIds).toEqual([]);
+    expect(incantationEnCours(banc.getState())?.extraTargetIds).toEqual([]);
     prendre(banc, 'transformation-de-kadon', 'autrui');
     valider(banc);
     expect([morphe(qui('c')), morphe(qui('l'))]).toEqual([undefined, 'griffon']);
@@ -219,7 +224,7 @@ describe('Chaque prise joue la clause', () => {
     expect(incanter({ banc, qui }, 'transformation-de-kadon', 'l', undefined, 1)).toBeGreaterThanOrEqual(8);
     prendreLaForme(banc, 'grand-aigle');
     prendre(banc, 'transformation-de-kadon', 'rage', 'autrui');
-    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['c']);
+    banc.getState().jetRegler('cascade', 'ciblesSupplementaires', ['c'], idDeLIncantation(banc.getState()));
     valider(banc);
     expect([acquis(qui('c')), acquis(qui('l'))]).toEqual([['rage'], [DU_DOMAINE]]);
   });
@@ -229,15 +234,14 @@ describe('Chaque prise joue la clause', () => {
     jeter({ banc, qui }, 'transformation-de-kadon');
     prendreLaForme(banc, 'griffon');
     prendre(banc, 'transformation-de-kadon', 'autrui');
-    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['e']);
+    banc.getState().jetRegler('cascade', 'ciblesSupplementaires', ['e'], idDeLIncantation(banc.getState()));
+    mettreLeMJ(banc);
     valider(banc);
-    const opposition = banc.getState().pendingCastOpposition!;
-    expect([opposition.test, opposition.participants.map((p) => p.id)]).toEqual([{ characteristic: 'force-mentale' }, ['e']]);
-    banc.getState().jetLancer('opposition', 'e');
-    banc.getState().jetImposerLeResultat('opposition', resiste ? 1 : 100, 'e');
-    expect(banc.getState().pendingCastOpposition!.participants[0].result!.resisted).toBe(resiste);
-    expect(fenetreDIncantation(banc.getState())!.issue === null).toBe(resiste);
-    valider(banc, 'opposition');
+    expect(rangeeOpposee(banc.getState(), 'e').teste).toEqual({ characteristic: 'force-mentale' });
+    banc.getState().jetLancer('cascadeEnBande', 'e');
+    banc.getState().jetImposerLeResultat('cascadeEnBande', resiste ? 1 : 100, 'e');
+    expect(rangeeOpposee(banc.getState(), 'e').result?.success).toBe(resiste);
+    draineCascade(banc.getState);
     expect([morphe(qui('e')), morphe(qui('l'))]).toEqual([forme, undefined]);
   });
 
@@ -247,8 +251,8 @@ describe('Chaque prise joue la clause', () => {
     const bfm = { bonusOf: 'force-mentale' };
     expect(sort('flamme-inextinguible').surincantation![0]!.options!.map((o) => [o.id, o.dr, o.chaque])).toEqual([['jours', 2, undefined], ['semaines', 4, undefined], ['mois', 6, undefined]]);
     expect([duree(), duree('jours'), duree('semaines'), duree('mois')]).toEqual([
-      { kind: 'clock', value: bfm, unit: 'hours' }, { kind: 'clock', value: bfm, unit: 'days' },
-      { kind: 'clock', value: { times: { of: bfm, factor: 8 } }, unit: 'days' }, { kind: 'clock', value: { times: { of: bfm, factor: 33 } }, unit: 'days' },
+      { kind: 'clock', value: bfm, unite: 'hours' }, { kind: 'clock', value: bfm, unite: 'days' },
+      { kind: 'clock', value: { times: { of: bfm, facteur: 8 } }, unite: 'days' }, { kind: 'clock', value: { times: { of: bfm, facteur: 33 } }, unite: 'days' },
     ]);
   });
 
@@ -261,7 +265,7 @@ describe('Chaque prise joue la clause', () => {
     expect(capacite(banc)).toBe(1);
     prendre(banc, 'flamme-fascinante', 'grand-feu');
     expect(capacite(banc)).toBeGreaterThanOrEqual(2);
-    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['b', 'c']);
+    banc.getState().jetRegler('cascade', 'ciblesSupplementaires', ['b', 'c'], idDeLIncantation(banc.getState()));
     valider(banc);
     expect(banc.getState().pendingCascade!.participants.filter((p) => ['a', 'b', 'c'].includes(p.actorId ?? '')).map((p) => p.actorId)).toEqual(['a', 'b', 'c']);
   });
@@ -305,7 +309,7 @@ describe('Chaque prise joue la clause', () => {
       const { banc, qui } = auCombat({ id: 'c', x: 3 });
       if (voyant) qui('l').talents!.push({ talentId: 'seconde-vue', times: 1 });
       jeter({ banc, qui }, 'nettoyage-impeccable', 'c');
-      if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
+      if (option) banc.getState().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(banc.getState()));
       valider(banc);
       return (qui('l').activeEffects ?? []).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'skillMod' ? [o.skill.id] : [])));
     };

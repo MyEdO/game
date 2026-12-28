@@ -7,8 +7,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
+import { jouerAuxDes, testEtendu } from './testEtendu.testkit';
+import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,7 +26,7 @@ const puis = (effect: Effect, flag: string): Flow => ({ kind: 'sequence', etapes
 
 beforeEach(() => {
   banc.setState({ battle: null, party: [heros('Vivant', 1), heros('Autre', 2)], flags: {}, etats: {},
-    pendingDesignationHeros: null, pendingExtendedTest: null, pendingForceDoor: null, pendingCascade: null, suspendedCascades: [] } as never);
+    pendingDesignationHeros: null, pendingCascade: null, suspendedCascades: [] } as never);
 });
 
 describe('designerHeros — la désignation porte la suite du Flow', () => {
@@ -88,18 +90,14 @@ describe('extendedTest / forceDoor — même patron, même suite', () => {
     runFlow(get, banc.setState, puis(crochetage, 'apres-test'));
     expect(get().flags['apres-test']).toBeUndefined();
     let garde = 0;
-    while (get().pendingExtendedTest && garde++ < 60) {
-      const p = get().pendingExtendedTest!;
-      get().jetLancer('testEtendu', p.rounds[p.rounds.length - 1].id);
-      get().jetValider('testEtendu');
-    }
+    while (testEtendu(get()) && garde++ < 60) jouerAuxDes(banc);
     expect(get().flags.cede).toBe(true);
     expect(get().flags['apres-test']).toBe(true);
   });
 
   it('Test étendu abandonné : la suite se joue aussi', () => {
     runFlow(get, banc.setState, puis(crochetage, 'apres-test'));
-    get().jetAnnuler('testEtendu');
+    get().jetAnnuler('cascade');
     expect(get().flags.cede).toBeUndefined();
     expect(get().flags['apres-test']).toBe(true);
   });
@@ -109,17 +107,14 @@ describe('extendedTest / forceDoor — même patron, même suite', () => {
     runFlow(get, banc.setState, puis(porte, 'apres-porte'));
     expect(get().flags['apres-porte']).toBeUndefined();
     let garde = 0;
-    while (get().pendingForceDoor && garde++ < 60) {
-      for (const part of get().pendingForceDoor!.participants) get().jetLancer('enfoncerLaPorte', part.id);
-      get().jetValider('enfoncerLaPorte');
-    }
+    while (porteFrappee(get()) && garde++ < 60) frapperLaPorte(banc);
     expect(get().flags['porte-ouverte']).toBe(true);
     expect(get().flags['apres-porte']).toBe(true);
   });
 
   it('porte abandonnée : la suite se joue aussi', () => {
     runFlow(get, banc.setState, puis(porte, 'apres-porte'));
-    get().jetAnnuler('enfoncerLaPorte');
+    get().jetAnnuler('cascade');
     expect(get().flags['apres-porte']).toBe(true);
   });
 });

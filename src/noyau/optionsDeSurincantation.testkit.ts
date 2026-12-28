@@ -16,6 +16,8 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene, type SceneEntity } from './monde/scene';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 export const CAT = catalogueDuProcessus();
 /** Le Sort `id` du catalogue. */
@@ -53,13 +55,14 @@ export function incanter({ banc, qui }: ReturnType<typeof auCombat>, id: string,
   jeu().incanterLeSort(lanceur, id);
   const decor = jeu().scene?.entities.find((e) => e.id === cible);
   if (decor) jeu().cliquerLaCase({ ...decor.pos }, undefined, { confirm: true });
-  else if (!jeu().pendingCast) cliquerSurLeCombattant(jeu, cible, { confirm: true });
+  else if (!incantationEnCours(jeu())) cliquerSurLeCombattant(jeu, cible, { confirm: true });
   if (effet) {
-    jeu().jetRegler('incantation', 'effetAuChoix', effet);
-    expect(jeu().pendingCast?.effetAuChoix, `${id} : effet au choix`).toBe(effet);
+    jeu().jetRegler('cascade', 'effetAuChoix', effet, idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.effetAuChoix, `${id} : effet au choix`).toBe(effet);
   }
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', de);
+  if (!incantationEnCours(jeu())) return 0;
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', de, idDeLIncantation(jeu()));
   return fenetreDIncantation(jeu())?.surincantation?.option?.surplus ?? 0;
 }
 
@@ -76,14 +79,14 @@ export function jeter(combat: ReturnType<typeof auCombat>, id: string, cible = '
 
 /** Retient la forme `forme` du Sort en attente. */
 export const prendreLaForme = (banc: Banc, forme: string) => {
-  banc.getState().jetRegler('incantation', 'formeConjuree', forme);
-  expect(banc.getState().pendingCast?.formeChoisie).toBe(forme);
+  banc.getState().jetRegler('cascade', 'formeConjuree', forme, idDeLIncantation(banc.getState()));
+  expect(incantationEnCours(banc.getState())?.formeChoisie).toBe(forme);
 };
 
 /** Règle les options prises de `id`, toutes retenues. */
 export const prendre = (banc: Banc, id: string, ...options: string[]) => {
-  banc.getState().jetRegler('incantation', 'optionsDeSurincantation', cles(id, ...options));
-  expect(banc.getState().pendingCast?.optionsDeSurincantation ?? []).toHaveLength(options.length);
+  banc.getState().jetRegler('cascade', 'optionsDeSurincantation', cles(id, ...options), idDeLIncantation(banc.getState()));
+  expect(incantationEnCours(banc.getState())?.optionsDeSurincantation ?? []).toHaveLength(options.length);
 };
 /** Le côté en mètres du gabarit de la fenêtre. */
 export const cote = (banc: Banc) => (fenetreDIncantation(banc.getState())!.zone!.forme as { cote: number }).cote;
@@ -93,12 +96,12 @@ function jeterLesDes(banc: Banc): void {
   for (let c = banc.getState().pendingCascade; c && ['contactDuSort', 'operationsDe'].includes(c.participants[c.cursor].kind); c = banc.getState().pendingCascade)
     avanceEtapeCascade(banc.getState, (e) => (e.target != null ? 1 : undefined));
 }
-export function valider(banc: Banc, flux: 'incantation' | 'opposition' = 'incantation'): void {
-  banc.getState().jetValider(flux);
+export function valider(banc: Banc): void {
+  banc.getState().jetValider('cascade');
   const suite = banc.getState().pendingCascade;
   if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.302
     avanceEtapeCascade(banc.getState);
-    banc.getState().jetValider(flux);
+    banc.getState().jetValider('cascade');
   }
   jeterLesDes(banc);
 }

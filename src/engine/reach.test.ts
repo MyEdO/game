@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { reachTiles, meleeReachTiles, meleeReachRank, longerThanShort } from './engagement';
-import { REACH_IDS, reachIdOf, reachRankOf } from './items';
+import { REACH_IDS, reachIdOf, reachRankOf } from './items/arme';
 import { REACH_LABELS, REACH_VARIABLE } from './types';
 import type { Weapon } from './types';
 

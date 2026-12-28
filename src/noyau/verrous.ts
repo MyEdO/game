@@ -7,14 +7,13 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { payerLesActions } from './combat/etapes';
-import { ouvrirLeTestEtenduDuGroupe } from './combatEffects';
+import { ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fermetureDe, type Fermeture } from './monde/decorVise';
 import { defaireLesVerrous, ouvrirLesPortesBaties, setStructureDown, verrouKey, verrousMis, verrouTenteKey, type Scene } from './monde/scene';
 import { aCrocheter, rangsDesCles, serrureDe, type MoyenDOuverture } from './monde/moyensDOuverture';
-import { participantsDuJet } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 const poser = (set: Set, scene: Scene): void => { set({ scene }); bus.emit(EVT.SCENE_DIRTY); };
@@ -66,7 +65,7 @@ export const ISSUES_DE_TEST_ETENDU = ['crochetage'] as const;
 export const TABLES = {
   issuesDeTestEtendu: {
     /** LDB 09 l.168 ; LDB 13 l.106 */
-    crochetage: (get, set, p, total, done) => {
+    crochetage: (get, set, p, done) => {
       const { scene, catalogue } = get();
       const { cle, moyen } = p.outcome?.meta ?? {};
       const tenu = scene && fermetureDe(scene, String(cle), catalogue);
@@ -76,8 +75,8 @@ export const TABLES = {
       else if (moyen === 'dexterite') poser(set, { ...scene, flags: { ...scene.flags, [verrouTenteKey(tenu.p.cle)]: true } });
       const { battle } = get();
       if (!battle) return;
-      set({ battle: { ...battle, serruresEntamees: { ...battle.serruresEntamees, [verrouKey(tenu.p.cle, serrure.rang)]: total } } });
-      return { applique: payerLesActions(get, set, participantsDuJet(p), { kind: 'regle', id: 'serrures' }) };
+      set({ battle: { ...battle, serruresEntamees: { ...battle.serruresEntamees, [verrouKey(tenu.p.cle, serrure.rang)]: p.total } } });
+      return { applique: payerLesActions(get, set, p.impliques, { kind: 'regle', id: 'serrures' }) };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

@@ -1,7 +1,8 @@
 import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
 import { findFallTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { describe, it, expect } from 'vitest';
-import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { entreeSansObjet, type RaisonSansObjet } from '../engine/ops/sansObjet';
 import {
   campDuJet,
   entreeDeCompte,
@@ -48,11 +49,11 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
+import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, testSkillLabel, toDate } from '../noyau/index';
 import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
@@ -338,8 +339,6 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
     const cas: [ContexteDuJet, CampDuJet, string, string][] = [
-      [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots.`],
-      [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
       [{ id: 'calfatage' }, campDe('dexterite', {}, 'difficile'), "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, la voie d'eau est colmatée (DR +2).", "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, le calfatage ne tient pas (DR +2)."],
       [{ id: 'renflouage', encombrement: { bateau: 20, cargaison: 4 } }, campDe('force'), 'renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'renflouage' }, campDe('force'), 'renflouage (Force Intermédiaire (+0)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0)) : 45/60, il faudra s'y reprendre (DR +2)."],
@@ -361,7 +360,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('la forme refuse une charge étrangère à son id, un id hors vocabulaire, une chaîne brute en libellé', () => {
     // @ts-expect-error une charge étrangère à son id
-    const charge: ContexteDuJet = { id: 'naufrage', malus: 1 };
+    const charge: ContexteDuJet = { id: 'calfatage', malus: 1 };
     // @ts-expect-error un id hors du vocabulaire fermé
     const horsVocabulaire: ContexteDuJet = { id: 'resisteALaFaim' };
     // @ts-expect-error un libellé brut ne se pose pas sur un champ `PlayerText`
@@ -901,9 +900,9 @@ describe('le journal rédige le Trait psychologique accordé envers un individu,
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const animosite = refLabel('psychologies', { id: 'animosite' });
   it.each<[string, FaitApplique, string]>([
-    ['envers un Groupe, que la donnée nomme', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { id: 'skaven' } }, valeur: 1 },
+    ['envers un Groupe, que la donnée nomme', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, target: { id: 'skaven' } }, valeur: 1 },
       `Cobaye gagne l'état psychologique ${animosite} (${refLabel('groups', { id: 'skaven' })}) (Source du banc).`],
-    ['envers un individu, nommé à la naissance du fait', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
+    ['envers un individu, nommé à la naissance du fait', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, target: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
       `Cobaye gagne l'état psychologique ${animosite} envers Grogne (Source du banc).`],
     ['les cauchemars', { genre: 'psychologie', ...sur, trauma: 'cauchemars', valeur: 1 },
       'Cobaye est marqué par un trauma : des cauchemars le hanteront chaque nuit (Source du banc).'],
@@ -923,7 +922,7 @@ describe('le journal rédige le repas du Talent (LDB 10 l.864, l.915)', () => {
 });
 
 describe('le journal rédige la Faveur par son issue, le Niveau de carrière perdu et le Standing par leur raison (LDB 23 l.33, l.139-151 ; CRB 048 l.19-25, l.206)', () => {
-  const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), level: 'majeure', owedTo: fixtureText('un noble') } as const;
+  const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), niveau: 'majeure', owedTo: fixtureText('un noble') } as const;
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, EntreeDuJournal, string]>([
     ['contractée', { ...faveur, issue: 'contractee' }, 'Cobaye contracte une Faveur majeure envers un noble.'],

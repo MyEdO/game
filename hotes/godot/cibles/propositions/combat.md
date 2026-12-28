@@ -141,7 +141,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - Berta seule est offerte : Ilyanwe est déjà en tête de l'ordre (`src/noyau/turnEconomy.ts:43`).
 - La carte porte son coût, « 1 Chance » (LDB 17 l.25 ; une arme Rapide le rendrait gratuit, LDB 62 l.298-300,
   `turnEconomy.ts:61`) ; la Chance de Berta en médaillon à gauche de la plaque.
-- Reste, hors maquette : le noyau dépense la Chance au clic de la carte (`src/noyau/combatSlice.ts:2160`), la
+- Reste, hors maquette : le noyau dépense la Chance au clic de la carte (`choixDuCombat`, `src/noyau/combat/fenetres.ts`), la
   maquette au clic de la plaque (transversal §6 n° 4) ; le Tir rapide (LDB 11 l.97-103) : `debut-du-round-tir-rapide`, plus bas.
 - À valider : cartouche « Round 2 · le round débute » ; personne d'agrandi dans l'ordre ; fin du tour fermée ;
   aucune marque au sol.
@@ -152,7 +152,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 ## fin-victoire (F1)
 - Validée sur pièce par l'utilisateur le 2026-12-06 (https://github.com/MyEdO/game/issues/5742#issuecomment-7457195974) :
   sous la bannière « Victoire », l'Expérience de chaque membre et l'argent réparti entre les bourses en une phrase ; le
-  bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory` (`src/noyau/pendings.ts:110-127`) en trois places :
+  bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory` (`src/noyau/pendings/echeances.ts`) en trois places :
   les pertes (un membre touché par ligne : mort, hors de combat, séquelle), les vaincus groupés, le butin ligne par
   ligne avec son destinataire (`listeAChoisir`, chaque membre et sa charge) ; pertes et butin défilent, de 4 à 15
   membres.
@@ -165,7 +165,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   livre chaque ligne à son destinataire, à défaut au premier héros (`destinerLaLigne`, `livrerLeButin`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
   creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
 - Réfs : dépeçage ZI 13 l.304-316, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
-  `src/noyau/combatEffects.ts:544`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
+  `src/noyau/effets/butin.ts`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
 - Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
   (charte), le libellé du jeu (`verbe.victoire.fermer`).
 
@@ -211,11 +211,11 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 - Bandeau « Défense » avant le dé du défenseur : le dé de l'Orc est tombé à droite (24 sous 35, DR +1) ; au centre la
   réaction en deux cartes à seuil (« Parade ≤ 41 », « Esquive ≤ 34 »), puis « Parer avec » et, selon l'arme qui pare,
   « Porte-bouclier (2 Av.) » (Aucun, Dégâts, Repousser) ou « Riposte » (Oui, Non).
-- Verbes : `jetRegler('defense', 'reaction' | 'armeDeParade' | 'porteBouclier' | 'riposte', valeur)`, puis
-  `jetLancer('defense')` ; « Résilience », `jetForcerLaReussite('defense')`. Pas d'« Annuler » : le flux n'en a pas.
+- Verbes : `jetRegler('cascade', 'reaction' | 'armeDeParade' | 'porteBouclier' | 'riposte', valeur, étape)`, puis
+  `jetLancer('cascade', étape)` ; « Résilience », `jetForcerLaReussite('cascade', étape)`. Pas d'« Annuler ».
 - Réfs : LDB 13 l.167 (réaction), LDB 13 l.123, AA 13 l.76-84 (Porte-bouclier : bouclier, 2 Avantages, une fois par
   Round), LDB 10 l.1028-1037 (Riposte : arme Rapide) ; ce que le noyau offre : `src/noyau/fenetreDeDefense.ts:118-140` ;
-  libellés `reglage.defense.*`, `defense.porteBouclier`, `defense.secondaire` (`src/i18n/messages/fr/`).
+  libellés `reglage.cascade.*`, `defense.porteBouclier`, `defense.secondaire` (`src/i18n/messages/fr/`).
 - À valider : deux images parce que le noyau n'offre jamais Porte-bouclier et Riposte ensemble (l'un veut un bouclier
   qui pare, l'autre une arme Rapide) ; la Rapière de `defense-riposte` est un exemple hors de la fiche de Berta ;
   colonnes inégales (330, centre, 384) pour loger le dé tombé de l'attaquant ; un réglage que le jet n'offre pas est
@@ -252,7 +252,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   « Retirer un État » déjà choisie et le sceau cerné dans l'ordre.
 - Verbes : `depenserLaDetermination(id, 'immuniserALaPsychologie' | 'ignorerLesCritiques' | 'ignorerLIvresse')`,
   `depenserLaDetermination(id, 'retirerUnEtat', etat)`.
-- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est le fait `blessures` que la dépense émet avant le retrait (`retireEtatParDetermination`, `src/noyau/combatSlice.ts`).
+- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est le fait `blessures` que la dépense émet avant le retrait (`retireEtatParDetermination`, `src/noyau/combat/determination.ts`).
 - À valider : le noyau dépense au geste, l'hôte tient donc la carte choisie jusqu'à « Dépenser », et « Annuler »
   ferme sans rien dépenser ; un héros qui porte plusieurs États aurait une carte par État ; ruban « Détermination »
   (`verbe.depenserLaDetermination`).
@@ -280,8 +280,8 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   montre son nom et la valeur qui décide (seuil, prix), le reste de son détail au survol (la chanson de marin ne
   montre que son nom) ; la sorte se lit opposée quand l'autre camp teste aussi, simple sinon (le harpon contre une
   cible qui ne teste pas).
-- Verbes : `jetRegler('attaque', 'arme' | 'localisation' | 'deuxArmes' | 'retenirSesCoups' | 'empoigner', valeur)`,
-  `jetLancer('attaque')`, `jetForcerLaReussite('attaque')`, `jetAnnuler('attaque')`.
+- Verbes : `jetRegler('cascade', 'arme' | 'localisation' | 'deuxArmes' | 'retenirSesCoups' | 'empoigner', valeur)`,
+  `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
 - Réfs : LDB 10 l.767-773, LDB 14 l.78 (main secondaire, −20), LDB 14 l.159, AA 07 l.59-61 ; conditions de chaque
   réglage : `src/noyau/fenetreDAttaque.ts:166-253` ; libellés `reglage.attaque.*`, `attaque.armeSecondaire`,
   `attaque.empoigner.note` (`src/i18n/messages/fr/`).
@@ -308,7 +308,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 - Verbes : `fenetreChoisir('debutDuRound', 'promouvoir' | 'viser', id)`, la cible par `cliquerLaCase`,
   `fenetreValider('debutDuRound')`.
 - Réfs : LDB 11 l.97-103 (le tir coûte l'Action et le Mouvement du tour à venir) ; LDB 17 l.25 ;
-  `src/noyau/choixDeFenetre.ts:358-364`, `src/noyau/combatSlice.ts:2170` ; `verbe.debutDuRound.viser`,
+  `src/noyau/choixDeFenetre.ts:358-364`, `src/noyau/combat/fenetres.ts` ; `verbe.debutDuRound.viser`,
   `valeur.viser.aucun` (`src/i18n/messages/fr/`).
 - À valider : « Préempter » est le libellé du jeu, « Tir rapide » le nom du Talent ; l'étiquette « Action et
   Mouvement » ; Berta porte ici son Arbalète.
@@ -318,7 +318,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   porte la Compétence et son seuil. Pas de « Parer avec » ni de Porte-bouclier : ils ne s'offrent qu'à la Parade.
   Sous les cartes, « À la place de Corps à corps » (mots du livre) et ce qui ouvre la substitution : « Orc a peur de
   Berta ».
-- Verbes : `jetRegler('defense', 'reaction', 'substituee:intimidation')`, `jetLancer('defense')`, `jetForcerLaReussite('defense')`.
+- Verbes : `jetRegler('cascade', 'reaction', 'substituee:intimidation', étape)`, `jetLancer('cascade', étape)`, `jetForcerLaReussite('cascade', étape)`.
 - Réfs : LDB 09 l.287 (Intimidation), LDB 09 l.207 (Dressage) ; offerte en mêlée à qui possède la Compétence, face à
   qui a peur de lui (`combatSubstitute`, `src/engine/skillCombatApps.ts` ; `src/noyau/fenetreDeDefense.ts`).
 - À valider : trois cartes serrées à la mesure de leur nom ; la raison de l'offre en étiquette ; seuil 38 d'exemple
@@ -327,8 +327,8 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 ## jet-avant-le-de-harpon (écran 6)
 - État de `jet-avant-le-de-armes`, pour un tir : la bascule « Tirer sans la corde (60 m, sans Immobilisante) »,
   éteinte, et sa note du jeu (« Corde tenue : Immobilisante, Portée 20. ») ; à droite la cible du tir, sans dé.
-- Verbes : `jetRegler('attaque', 'sansLaCorde', bool)`, `jetRegler('attaque', 'localisation', lieu)`,
-  `jetLancer('attaque')`, `jetForcerLaReussite('attaque')`, `jetAnnuler('attaque')`.
+- Verbes : `jetRegler('cascade', 'sansLaCorde', bool)`, `jetRegler('cascade', 'localisation', lieu)`,
+  `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
 - Réfs : ADE II 02 l.720 ; offerte au tir d'un héros dont l'arme porte `ropeMode` (`src/noyau/fenetreDAttaque.ts:182`,
   `:244-246`, `src/data/trappings.json`, `lance-harpon`) ; libellés `reglage.attaque.sansLaCorde`,
   `attaque.sansLaCorde.noteTenue` (`src/i18n/messages/fr/`).
@@ -340,7 +340,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   inflige un Coup Critique ; au centre la silhouette redevient pressable, « Localisation du Critique », la zone
   choisie en laiton plein (Tête). « Appliquer » commet ; « Relancer » et « Résilience » fermées (jet réussi), la
   Résilience de Berta à 0.
-- Verbes : `jetRegler('attaque', 'localisationDuCritique', lieu)`, `jetValider('attaque')`.
+- Verbes : `jetRegler('cascade', 'localisationDuCritique', lieu)`, `jetValider('cascade')`.
 - Réfs : LDB 17 l.68 ; `critiqueALocaliser` (`src/noyau/fenetreDAttaque.ts:288-291`) ;
   `reglage.attaque.localisationDuCritique` (`src/i18n/messages/fr/`).
 - À valider : la silhouette d'avant le dé reprise après le dé ; aucun malus affiché (le choix est gratuit) ; dés et
@@ -362,7 +362,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   servante, « Pilonnage », la consigne du jeu (« Cliquez la case où poser la zone. ») et « Annuler » ; sur le champ,
   l'aire du tir suit la case survolée, son centre plus marqué.
 - Verbes : la case, `cliquerLaCase` ; « Annuler », `fenetreFermer('viseeDeSiege')`.
-- Réfs : AA 10 l.169, l.171 (catapulte, mortier : tir indirect) ; `src/noyau/combatSlice.ts:1024-1031`, `:2602`,
+- Réfs : AA 10 l.169, l.171 (catapulte, mortier : tir indirect) ; `src/noyau/combat/fenetres.ts`, `src/noyau/combat/gestes/attaque.ts` (`poserLePointDImpact`),
   `src/noyau/modalArbiter.ts:340`, `src/noyau/combat/` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
   `verbe.viseeDeSiege.fermer` (`src/i18n/messages/fr/`).
 - À valider : le gabarit de `seconde-frappe` (consigne et un geste de sortie, aucune plaque pleine) ; aire d'une case

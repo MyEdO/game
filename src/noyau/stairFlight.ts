@@ -16,7 +16,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { heightAt, tileAt, solPraticable } from './monde/scene';
 import { estAbsent } from './monde/terrain';
-import { paintHeight } from './sceneEdit';
+import { paintHeight } from './sceneEdit/murs';
 import { STEP_MAX_M } from './monde/relief';
 
 /** Case d'une volée (la couche `z` est portée par la volée entière, jamais par la case). */

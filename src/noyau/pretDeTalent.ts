@@ -4,7 +4,7 @@
  */
 import { multiplicateurDAuditoire } from '../engine/combatFeatures/dispatch';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { niveauDuTalent } from '../engine/talentsPossedes';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Combatant } from '../engine/types';
@@ -14,13 +14,13 @@ import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { jouerDesOps } from './combatEffects';
+import { jouerDesOps } from './effets/ops';
 import { membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { ContexteDuMonde } from './opsDuMonde';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { choiceStep } from './rollSeam';
 import { pushStep } from './cascade';
 

@@ -20,7 +20,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { fabriqueLocale } from '../engine/fabriqueDId';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 const SANS_ARGENT = { gold: 0, silver: 0, brass: 0 };
 const brouillon = (carriere: string): CreatorDraft =>

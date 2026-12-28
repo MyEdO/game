@@ -16,7 +16,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { Cloture } from './pendings';
+import type { Cloture } from './pendings/cloture';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
 import type { Scene, SceneEntity } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
@@ -29,7 +29,8 @@ import { buildEncounter, idDeLEnnemi } from './monde/encounterAuthoring';
 import { ficheDuPnjDeScene, registreAvecLesFiches } from './monde/sceneNpc';
 import { sceneZonesToBattle } from './monde/zones';
 import { idDeLEtapeEnValidation } from './cascade';
-import { cloturer, gesteOuvert, MAIN_RENDUE, sequenceEnAttente } from './combatEffects';
+import { cloturer, gesteOuvert, sequenceEnAttente } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
 import { GRAPPLE_SOURCE } from './combat/deplacement';
 import { sortirDeLOrdre } from './combat/tour';
 import { journaliser } from './combatLog';
@@ -37,7 +38,7 @@ import { garderLesFichesDesPnj, removeEntities, retirerDeSaScene } from './comba
 import { sceneDuLieu } from './magieDuLieu';
 import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
-import { addEntity } from './sceneEdit';
+import { addEntity } from './sceneEdit/entites';
 import { posesOctroyees } from '../engine/traitOctroye';
 import { effectiveChar } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -46,13 +47,16 @@ import { areGrappling, peutEtreEmpoigne } from '../engine/grapple';
 import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 import { engage } from '../engine/engagement';
 import { grantTrait } from '../engine/grantedTraits';
-import { applyOps, resolveFormula, SERVITEUR_DIVIN, type Formula, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { SERVITEUR_DIVIN } from '../engine/ops/contexte';
+import type { Formula } from '../engine/ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { culteDe, serviteurDe } from '../engine/magic';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { TIME_COST } from '../engine/timeCost';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
-import { slBonus, valeurAuDR, valeurSansTirage } from '../engine/formule';
+import { slBonus, valeurAuDR, valeurSansTirage, resolveFormula } from '../engine/formule';
 import { suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import {
@@ -204,14 +208,14 @@ function appele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpt
 
 /** Les Traits que `summon` ajoute à ses créatures, leur Indice au DR de l'incantation. LDB 47 l.420 */
 const traitsAjoutes = (get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts) =>
-  (summon.addTraits ?? []).flatMap(({ indicePerSL, ...trait }) => posesOctroyees({ trait, indicePerSL }, caster, [], opts, get().catalogue));
+  (summon.addTraits ?? []).flatMap(({ indiceParDR, ...trait }) => posesOctroyees({ trait, indiceParDR }, caster, [], opts, get().catalogue));
 
 /** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`). DSLF 060 l.49 */
 function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts): number {
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = bienDuPoste(get, caster, summon);
   const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
-  const parDR = summon.countPerSL && { ...summon.countPerSL, amount: valeurAuDR(summon.countPerSL.amount, caster, opts, get().catalogue) };
+  const parDR = summon.countParDR && { ...summon.countParDR, amount: valeurAuDR(summon.countParDR.amount, caster, opts, get().catalogue) };
   return Math.max(0, valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR) - manque);
 }
 
@@ -245,7 +249,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   const [feu] = borne?.autour === 'feu' ? feuxAuContact(scene, lieu.centre, cat) : [];
   if (borne?.autour === 'feu' && !feu) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
   const kind = kindDeLInvoque(caster, summon.camp);
-  const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
+  const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   const ajoutes = traitsAjoutes(get, caster, summon, opts);
   const invoquer = (i: number): Combatant => {
     const revient = i === 0 ? defunt : undefined;
@@ -255,7 +259,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     c.kind = kind;
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
-    if (summon.mouvement) c.movement = effectiveMovement(caster, cat);
+    if (summon.movement) c.movement = effectiveMovement(caster, cat);
     if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => s.id !== 'perception'), { id: 'perception', characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
     for (const t of traits) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);

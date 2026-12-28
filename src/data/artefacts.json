@@ -366,7 +366,7 @@
           "pierre-de-serment"
         ]
       },
-      "rayonMeters": 6,
+      "radiusM": 6,
       "supportsAuRayonDouble": [
         "etendard"
       ]

@@ -238,7 +238,7 @@ describe('#166/#167 — câblage DONNÉE→plaie (stampCriticalEscalation) + ent
     expect(res).toMatchObject({ naturel: de, roll: jet, critique: { rangee: { id: `delai-${jeu}` } } });
     expect(res.testFlow).toMatchObject({
       kind: 'test', test: { difficulty: 'difficile' },
-      echec: { effet: { ops: [{ op: 'amputer', loc: 'jambeD', sequels: [retardee] }] } },
+      echec: { effet: { ops: [{ op: 'amputer', localisation: 'jambeD', sequels: [retardee] }] } },
     });
     expect(res.traumas).toContainEqual(expect.objectContaining({
       traumaId: 'amputation-plaie', location: 'jambeD', joursDus: { echeance: 'perteDuMembre', de: FOOT_AFTER_DELAY.jours.dice }, amputateSequel: retardee,

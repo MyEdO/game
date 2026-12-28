@@ -50,7 +50,7 @@ import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
 import { coqueQuiPlonge, refusDePlonger } from './plongee';
 import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
-import { entityPickables } from './combatEffects';
+import { entityPickables } from './effets/butin';
 import { auContact } from './monde/footprint';
 import { effectSourcesOf } from './triggeredEffects';
 import { refusDEquiperLHomme } from './lieutenants';
@@ -71,17 +71,13 @@ import { pionsSansLigne, tireLaCoque } from '../engine/shipCritical';
 import { critiquesReparables } from '../engine/critiquesAuRegistre';
 import { nomDuCritique, peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
-import {
-  compatibleAmmo,
-  activeLoadout,
-  bouclierUtilisable,
-  casqueAVisiere,
-  itemLabel,
-  loadoutLabel,
-  isUnarmed,
-  mannedPosteWeapon,
-  allongeDeLaPrise,
-} from '../engine/items';
+import { compatibleAmmo } from '../engine/items/munitions';
+import { activeLoadout, bouclierUtilisable, loadoutLabel } from '../engine/items/lots';
+import { casqueAVisiere } from '../engine/items/mecanisme';
+import { itemLabel } from '../engine/items/don';
+import { isUnarmed } from '../engine/items/arme';
+import { mannedPosteWeapon } from '../engine/items/postes';
+import { allongeDeLaPrise } from '../engine/items/reception';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
@@ -187,7 +183,7 @@ import { difficultyText } from './difficultyText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
+import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/combat/actions';
 import { garanti } from '../lib/garanti';
 import { influenceOuverte } from '../engine/influence';
 import { tableTotale } from '../lib/tableTotale';
@@ -208,6 +204,7 @@ import { aPorteeDe } from './monde/exploreNav';
 import { postesPretsAFaireFeu } from './monde/shipBattery';
 import { decorInapercu, nomEnVue } from './visionDuGroupe';
 import { nomDe } from '../engine/nom';
+import { etapeDIncantationCourante } from './etapeDIncantation';
 
 type ActionDef = EntreeDuDataset<'actions'>;
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -413,7 +410,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     et(fantassin, ACTION_GATES['action-libre-hors-frenesie'])(ctx),
   'mouvement-intact': mouvementIntact,
   'mouvement-restant-fantassin': (ctx) => et(fantassin, ACTION_GATES['mouvement-restant'])(ctx),
-  /** MIROIR de la garde de `annulerLeDeplacement` (`combatSlice.ts`) : le segment restaurable est le
+  /** MIROIR de la garde de `annulerLeDeplacement` (`combat/gestes/champ.ts`) : le segment restaurable est le
    *  SNAPSHOT, pas le compteur — `seRelever` écrit `movementUsed` sans en poser un, et le
    *  verbe n'aurait rien à défaire. Le contrôle du siège n'entre pas ici (il est au verbe
    *  et aux contextes de surface : `live` pour la console, `cur` pour la touche). */
@@ -1244,7 +1241,7 @@ export interface ContexteDOffre {
   pickKey?: IdDObjetRamassable;
   /** COQUE visée (`hullId`) — bordée, chant, rechargement de pièce, prise d'une station. */
   shipId?: IdDeCombattant;
-  /** MEMBRE D'ÉQUIPAGE qui agit sur la coque (`manoeuvrerLeNavire(crewId)`, `noyau/combatSlice.ts`) : c'est le
+  /** MEMBRE D'ÉQUIPAGE qui agit sur la coque (`manoeuvrerLeNavire(crewId)`, `noyau/combat/gestes/equipage.ts`) : c'est le
    *  barreur, pas le navire. Deux champs parce que ce sont deux entités — un seul mentait. */
   crewId?: IdDeCombattant;
   posteUid?: IdDePoste;
@@ -1464,21 +1461,21 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   // ── SORTIES D'INTERLUDE (`surface: 'interlude'`) : une entrée NOMMÉE par interlude, chacune la sortie de sa fenêtre.
   fermerLeBalayage: horsDuTour(() => geste('fenetreFermer', 'frappeMortelle')),
   renoncerALaSecondeFrappe: horsDuTour(() => geste('fenetreFermer', 'secondeFrappe')),
-  renoncerALaCarte: horsDuTour(() => geste('jetRegler', 'incantation', 'carte', null)),
+  renoncerALaCarte: horsDuTour(({ etat }) => geste('jetRegler', 'cascade', 'carte', null, etapeDIncantationCourante(etat)?.id)),
   /** Sortie du placeur de zone, ROUTÉE PAR LA SOURCE que mesure `placingZoneOf` — symétrique de `commitPlacedZone` (même
    *  aiguilleur pour poser et pour renoncer) : un sort revient à sa modale, un pilonnage referme son placeur. */
   renoncerALaZone: horsDuTour(({ etat }) => {
     const pz = placingZoneOf(etat, catalogueDu(etat));
     if (!pz) return null;
     switch (pz.source) {
-      case 'incantation': return geste('jetRegler', 'incantation', 'carte', null);
+      case 'incantation': return geste('jetRegler', 'cascade', 'carte', null, etapeDIncantationCourante(etat)?.id);
       case 'siege': return geste('fenetreFermer', 'viseeDeSiege');
       case 'deplacement': return geste('fenetreFermer', 'zoneADeplacer');
       default: return pz.source satisfies never;
     }
   }),
   /** Le sort jeté dont la zone est en pose se résout sans cible ; le pilonnage n'en a pas. LDB 47 l.28 */
-  renoncerAuSortJete: horsDuTour(({ etat }) => (placingZoneOf(etat, catalogueDu(etat))?.source === 'incantation' ? geste('jetAnnuler', 'incantation') : null)),
+  renoncerAuSortJete: horsDuTour(({ etat }) => (placingZoneOf(etat, catalogueDu(etat))?.source === 'incantation' ? geste('jetAnnuler', 'cascade') : null)),
   /** L'adversaire désigné sur la carte, validé dans la fenêtre de son étape. */
   validerLaDesignation: horsDuTour(() => geste('jetValider', 'cascade')),
   desarmerLaBatterie: horsDuTour(() => geste('desarmerLeMode')),
@@ -1645,7 +1642,7 @@ export function armerLOffre(get: Get<JeuDuNoyau>, def: ActionDef): void {
   if (def.intent && !unSiegeAgit()) get().poserLIntention(def.id);
 }
 
-/** Les corps des verbes de la barre, ceux du combat (`createCombatSlice`) : armer l'intention d'une offre est tout son
+/** Les corps des verbes de la barre, ceux du combat (`gestesDuCombat`) : armer l'intention d'une offre est tout son
  *  geste, que son verdict joue (`armerLOffre`) ; le mode du combat se désarme par `null`. */
 type CorpsDeLaBarre = Omit<VerbesDeLaBarre, 'armerLIntention' | 'armerLeMode'> & { armerLeMode: (mode: BattleActionMode | null) => void };
 

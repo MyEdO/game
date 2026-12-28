@@ -7,13 +7,15 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -138,9 +140,9 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     const battle = banc.getState().battle!;
     banc.setState({ battle: { ...battle, windsOfMagic: { roll: 5, mod, connusDe: [] } } });
     const w = battle.combatants.find((c) => c.kind === 'heros')!;
-    banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: 'arc-de-t-essla', missile: false, result: null } });
-    banc.getState().jetLancer('incantation');
-    return banc.getState().pendingCast!.result!.target;
+    banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId: 'arc-de-t-essla', missile: false, result: null }) });
+    jeterLIncantation(banc.getState());
+    return incantationEnCours(banc.getState())!.result!.target;
   }
 
   it("le mod reste appliqué au Test d'Incantation MÊME non révélé (on subit les Vents sans les avoir repérés)", () => {

@@ -3,7 +3,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drDeForceOpposee } from './combatFeatures/talents';
 import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, issuesDuTest, sourcesDAvantage } from './conditions';
 import { plafondDeDR } from './magic';
-import { charDRBonusOf, drDesEffetsDansLaCible, offTerrainTestDRLines, skillDRBonusLines } from './ops';
+import { charDRBonusOf, drDesEffetsDansLaCible, offTerrainTestDRLines, skillDRBonusLines } from './ops/passifs';
 import {
   soldeDuTest,
   inversionsPassives,

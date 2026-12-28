@@ -5,7 +5,7 @@ import { triggeredEffectSchema } from './mecanique/opsRecursives';
 import { nommerChamps } from './meta';
 import { refs } from './ref';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
-import { chaosAlignSchema, effetDurableSchema } from './valeurs';
+import { chaosAlignSchema, effetDurableSchema } from './valeurs/enums';
 
 export const faveurDuPacteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),

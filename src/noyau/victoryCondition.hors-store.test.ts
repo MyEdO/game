@@ -92,20 +92,20 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
     };
 
     it('un héros à la zone de son camp : victoire, ennemis vivants', () => {
-      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, nombre: 1 }], 'heros');
+      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, count: 1 }], 'heros');
       expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
       draineCascade(banc.getState);
       expect(banc.getState().battle!.over).toBe('victoire');
     });
 
     it('personne à la zone : le combat continue', () => {
-      aLArrivee([{ camp: 'groupe', rect: LOIN, nombre: 1 }], null);
+      aLArrivee([{ camp: 'groupe', rect: LOIN, count: 1 }], null);
       expect(checkBattleOver(banc.getState, banc.setState)).toBe(false);
       expect(banc.getState().battle!.over).toBeNull();
     });
 
     it('un ennemi à la zone de son camp, groupe debout : défaite, au journal comme à l’écran', () => {
-      aLArrivee([{ camp: 'groupe', rect: LOIN, nombre: 1 }, { camp: 'ennemis', rect: ARRIVEE, nombre: 1 }], 'ennemi');
+      aLArrivee([{ camp: 'groupe', rect: LOIN, count: 1 }, { camp: 'ennemis', rect: ARRIVEE, count: 1 }], 'ennemi');
       expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
       draineCascade(banc.getState);
       const { battle, party } = banc.getState();
@@ -115,7 +115,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
     });
 
     it('un ennemi à la zone de son camp, un critique au groupe : la défaite attend la cascade de fin, qui la porte', () => {
-      aLArrivee([{ camp: 'ennemis', rect: ARRIVEE, nombre: 1 }], 'ennemi');
+      aLArrivee([{ camp: 'ennemis', rect: ARRIVEE, count: 1 }], 'ennemi');
       const b = banc.getState().battle!;
       banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'heros' ? { ...c, tookCriticalThisFight: true } : c)) } });
       expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
@@ -126,7 +126,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
     });
 
     it('plus un adversaire debout : victoire, la zone vide', () => {
-      aLArrivee([{ camp: 'ennemis', rect: ARRIVEE, nombre: 1 }], null);
+      aLArrivee([{ camp: 'ennemis', rect: ARRIVEE, count: 1 }], null);
       const b = banc.getState().battle!;
       banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'ennemi' ? { ...c, dead: true } : c)) } });
       checkBattleOver(banc.getState, banc.setState);
@@ -135,13 +135,13 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
     });
 
     it('le nombre demandé se borne à la moitié de l’effectif engagé, arrondie au-dessus', () => {
-      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, nombre: 9 }], 'heros');
+      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, count: 9 }], 'heros');
       expect(banc.getState().battle!.combatants.filter((c) => c.kind === 'heros'), 'un seul héros engagé').toHaveLength(1);
       expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
     });
 
     it('la victoire ne compte vaincus que les adversaires tombés ou sortis', () => {
-      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, nombre: 1 }], 'heros');
+      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, count: 1 }], 'heros');
       checkBattleOver(banc.getState, banc.setState);
       draineCascade(banc.getState);
       expect(banc.getState().pendingVictory!.defeated).toEqual([]);

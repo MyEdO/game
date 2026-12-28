@@ -38,7 +38,7 @@ import { createHero } from '../engine/character';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { chaosSpellsOf, spells } from '../data';
 import { eligibleTalent } from '../engine/grimoire';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant } from '../engine/types';
 import { blessuresReconciliees } from '../engine/characteristics';
 import type { SceneEntity } from './monde/scene';
@@ -54,6 +54,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -390,7 +391,7 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
       const offre = gesteDIncantation(partie.etat(), 'p', SORT, 'c')!;
       expect(offre.refus).toBeNull();
       jouer(partie, offre.geste);
-      expect(partie.etat().pendingCast).toMatchObject({ casterId: 'p', targetId: 'c', spellId: SORT });
+      expect(incantationEnCours(partie.etat())).toMatchObject({ casterId: 'p', targetId: 'c', spellId: SORT });
     });
   });
 
@@ -399,7 +400,7 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
       refuseCommeLeVerbe(partie, gesteDIncantation(partie.etat(), 'p', SORT, 'c'));
       expect(gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu')!.refus).toEqual({ motif: 'cibleAbsente', id: 'inconnu' });
       refuseCommeLeVerbe(partie, gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu'));
-      expect(partie.etat().pendingCast).toBeFalsy();
+      expect(incantationEnCours(partie.etat())).toBeFalsy();
     });
   });
 });
@@ -479,7 +480,7 @@ describe('VERBE_DE_VALIDATION — la validation d’une fenêtre, désignée san
 
 describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui passent, hors combat', () => {
   /** Une Colique déclarée, `jours` jours de Durée. LDB 20 */
-  const colique = (jours: number) => ({ id: 'colique', phase: 'active' as const, symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: jours * MINUTES_PER_DAY, durationMinutes: jours * MINUTES_PER_DAY });
+  const colique = (jours: number) => ({ id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: jours * MINUTES_PER_DAY, durationMinutes: jours * MINUTES_PER_DAY });
   const malade = (): Combatant => ({ ...heros('soldat'), id: 'malade', diseases: [colique(10)] });
   const soignant = (): Combatant => {
     const h = { ...heros('soldat'), id: 'soignant' };

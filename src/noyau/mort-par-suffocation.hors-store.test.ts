@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { resolveRoundBoundary } from './combat/enchainement';
+import { resolveRoundBoundary } from './combat/passageDuTour';
 import { faitsDuJournal } from './combatLog.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';

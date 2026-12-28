@@ -16,12 +16,12 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema as schemaDesGabarits } from '../../data/schemas/defs/creatureTemplates';
+import { schema as schemaDesGabarits } from '../../data/schemas/defs/creatures/creatureTemplates';
 import type { Combatant } from '../../engine/types';
 
 const FIXEES = ['intelligence', 'force-mentale', 'sociabilite'] as const;
 const STATUE = { id: 'statue-animee-en-pierre' } as const;
-const ELITE: NonNullable<SpawnExtras['gabarits']>[number] = { id: 'elite', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] } };
+const ELITE: NonNullable<SpawnExtras['gabarits']>[number] = { id: 'elite', choix: { skills: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] } };
 
 describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
   const cat = composerLeJeu({ coeur, regles: {} });
@@ -83,7 +83,7 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
   });
 
   it('le schéma refuse une Caractéristique fixée et augmentée', () => {
-    const gabarit = (caracteristiques: object) => parserSousCatalogue(schemaDesGabarits, [{ id: 'g', type: 'creatureTemplates', label: 'G', source: { book: 'empire-en-ruine-compagnon', page: 23 }, caracteristiques, caracteristiquesFixees: { intelligence: 0 } }], cat);
+    const gabarit = (caracteristiques: object) => parserSousCatalogue(schemaDesGabarits, [{ id: 'g', type: 'creatureTemplates', label: 'G', source: { book: 'empire-en-ruine-compagnon', page: 23 }, characteristics: caracteristiques, caracteristiquesFixees: { intelligence: 0 } }], cat);
     expect(gabarit({ force: 5 }).success).toBe(true);
     expect(gabarit({ intelligence: 5 }).error?.issues.map((i) => i.path.join('.'))).toEqual(['0.caracteristiquesFixees.intelligence']);
   });
@@ -111,7 +111,7 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
       for (let n = 0; n < 20 && banc.getState().pendingCascade?.participants.length; n++) avanceEtapeCascade(banc.getState, () => de);
       return banc.getState().battle!.combatants.map((c) => [c.id, stacks(c, 'assourdi', cat)]);
     };
-    expect(entreeDe('traits', 'tintamarre', cat)!.effects).toMatchObject([{ on: { radiusMeters: 10 }, flow: { test: { difficulty: 'complexe' } } }]);
+    expect(entreeDe('traits', 'tintamarre', cat)!.effects).toMatchObject([{ on: { radiusM: 10 }, flow: { test: { difficulty: 'complexe' } } }]);
     expect(jouer(40, 1)).toEqual([['musicien', 0], ['heros', 1], ['loin', 0], ['allie', 1]]);
     expect(jouer(99, 1, true).filter(([id]) => id === 'heros' || id === 'allie')).toEqual([['heros', 1], ['allie', 1]]);
     expect(jouer(30, 99)).toEqual([['musicien', 0], ['heros', 0], ['loin', 0], ['allie', 0]]);

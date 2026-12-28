@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDuDestin } from './destin.testkit';
 import type { BattleState } from './etat';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { resolveManeuver } from './combatManeuvers';
 import { draineCascade } from './cascade.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
@@ -52,10 +52,10 @@ const SORT = sortDeTest('sort-du-destin', { label: 'Sort du destin', effects: BL
 const SORT_OPPOSE = sortDeTest('sort-oppose-du-destin', { label: 'Sort opposé du destin', effects: BLESSE_ET_AVEUGLE, opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>) as SpellData;
 /** Sort offensif du Domaine du destin, sans autre effet que 4 Blessures. */
 const SORT_DU_DOMAINE = sortDeTest('sort-du-domaine-du-destin', {
-  label: 'Sort du domaine', domainId: { id: DOMAINE }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 4 }] } },
+  label: 'Sort du domaine', domain: { id: DOMAINE }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 4 }] } },
 } as Partial<SpellData>) as SpellData;
 /** Projectile de fixture du Domaine du destin : Dégâts 8 + DR. */
-const PROJECTILE_DU_DOMAINE = sortDeTest('projectile-du-domaine-du-destin', { label: 'Projectile du domaine', missile: true, damage: 8, domainId: { id: DOMAINE } } as Partial<SpellData>) as SpellData;
+const PROJECTILE_DU_DOMAINE = sortDeTest('projectile-du-domaine-du-destin', { label: 'Projectile du domaine', missile: true, damage: 8, domain: { id: DOMAINE } } as Partial<SpellData>) as SpellData;
 
 /** Souffle de fixture, à la forme d'une manœuvre de zone : 4 Blessures à chaque victime, sans défense. LDB 85 l.320 */
 const SOUFFLE = {

@@ -9,7 +9,7 @@ import { auComptoir } from './outils';
 /** L'Effet qui monte d'un niveau l'établissement `id` du hameau. */
 const flowQuiDeveloppe = (id: IdEtablissement): FlowDeScene => {
   const { lieu, etablissement } = etablissementDuHameau(id);
-  return { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: lieu }, etablissement: { id: etablissement } } } };
+  return { kind: 'effet', effet: { type: 'developper', target: { lieu: { id: lieu }, etablissement: { id: etablissement } } } };
 };
 
 /** Monte l'établissement `id` jusqu'au niveau `niveau` ; le refus du noyau lève. */

@@ -23,7 +23,8 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { deElide, t } from '../i18n';
-import { pucesDeContrebande, type ZonesDeLEcran } from './ecran';
+import { pucesDeContrebande } from './ecran/commerce';
+import { type ZonesDeLEcran } from './ecran/zones';
 import {
   bouton,
   boutonDeGeste,

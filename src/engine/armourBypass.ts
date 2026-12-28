@@ -3,10 +3,11 @@ import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, ItemInstance, 
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { coucheDeLaMatiere, matieresDoublees } from '../data/schemas/catalogue/objets';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { paParMatiereA, wornArmourPoints } from './items';
+import { paParMatiereA } from './items/usure';
+import { wornArmourPoints } from './items/armure';
 import { paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { bouclierQuiCompte, estUnObjetMagique } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -122,7 +123,7 @@ type PADEffet = Pick<ActiveEffect, 'apAll' | 'apAt' | 'apContre' | 'apNonCumules
 
 /** Les PA que les auras projettent sur `c` (op `ap` de `passifsProjetes`). HEPG 46 l.155 */
 const paDesAuras = (c: Pick<Combatant, 'passifsProjetes'>): PADEffet[] => (c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'ap' && typeof op.amount === 'number'
-  ? [{ ...(op.loc ? { apAt: { [op.loc]: op.amount } } : { apAll: op.amount }), apContre: { ...(op.attackType ? { type: op.attackType } : {}), ...(op.matiere ? { matiere: op.matiere } : {}) }, apNonCumules: op.nonCumules }] : []));
+  ? [{ ...(op.localisation ? { apAt: { [op.localisation]: op.amount } } : { apAll: op.amount }), apContre: { ...(op.attackType ? { type: op.attackType } : {}), ...(op.matiere ? { matiere: op.matiere } : {}) }, apNonCumules: op.nonCumules }] : []));
 
 /** Les effets actifs et les auras subies dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à son type ou à sa matière (`apContre`).
  *  LDB 48 l.134 ; CRB 071 l.229 */

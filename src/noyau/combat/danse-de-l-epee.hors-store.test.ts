@@ -11,7 +11,10 @@ import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest
 import { drDesEffets, drPassifs, tickDurations } from '../../engine/conditions';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout, trappingDuCatalogue, weaponFromItem } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { trappingDuCatalogue } from '../../engine/items/naissance';
+import { weaponFromItem } from '../../engine/items/lots';
 import { severiteDesCritiquesDe, weaponPassiveOps } from '../../engine/qualities/dispatch';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
@@ -35,7 +38,7 @@ const EPEE = 'grande-epee-de-hoeth';
 const PASSE = {
   id: 'passe-de-test', type: 'maneuvers', label: 'passe-de-test', kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi', rendu: null, source: SOURCE,
   ouverte: { kind: 'has', who: 'caster', what: 'arme', ref: { id: 'dague' } },
-  effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'test', test: { characteristic: 'agilite', jeteur: 'auteur', requireSL: 2 }, reussite: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id: 'assourdi' } }] } }, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'spendAdvantage' }] } } } }],
+  effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'test', test: { characteristic: 'agilite', jeteur: 'auteur', drRequis: 2 }, reussite: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id: 'assourdi' } }] } }, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'spendAdvantage' }] } } } }],
 };
 poserLeDataset('maneuvers', (livre) => [...livre, PASSE] as never);
 poserLeDataset('traits', (livre) => [...livre, { id: PASSE.id, type: 'traits', label: PASSE.id, grantsManeuvers: [{ id: PASSE.id }], source: SOURCE }] as never);

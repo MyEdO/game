@@ -14,8 +14,8 @@ import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
 import { weatherDie, type Season } from '../engine/travelStages';
 import { massBattleHazardsDie, starSubDie, weather } from './index';
-import type * as obsessions from './schemas/defs/obsessions';
-import type * as miscast from './schemas/defs/miscast';
+import type * as obsessions from './schemas/defs/personnages/obsessions';
+import type * as miscast from './schemas/defs/magie/miscast';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -173,15 +173,15 @@ const TABLES_NICHEES_LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'sea-weather.json › roseDesVents': { die: { n: 1, sides: 10 }, ref: 'MDG 13 l.252' },
   'sea-weather.json › table': { die: { n: 1, sides: 10 }, ref: 'MDG 13 l.170' },
   'water-exposure.json › diseases': { die: { n: 1, sides: 100 }, ref: 'MSRC 16 l.53' },
-  'weather.json › seasons.printemps': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
-  'weather.json › seasons.ete': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
-  'weather.json › seasons.automne': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
-  'weather.json › seasons.hiver': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
-  'weather.json › seasons.lustrie-seche': { die: { n: 1, sides: 10 }, ref: 'Lustria 83 l.25' },
-  'weather.json › seasons.lustrie-inondee': { die: { n: 1, sides: 10 }, ref: 'Lustria 83 l.25' },
-  'weather.json › seasons.tunnels-ungdrin-ankor': { die: { n: 1, sides: 10 }, ref: 'LSS 35 l.17-23' },
-  'weather.json › seasons.tunnels-frontiere-naine': { die: { n: 1, sides: 10 }, ref: 'LSS 35 l.17-23' },
-  'weather.json › seasons.terriers-redoutes': { die: { n: 1, sides: 10 }, ref: 'LSS 35 l.17-23' },
+  'weather.json › saisons.printemps': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
+  'weather.json › saisons.ete': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
+  'weather.json › saisons.automne': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
+  'weather.json › saisons.hiver': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
+  'weather.json › saisons.lustrie-seche': { die: { n: 1, sides: 10 }, ref: 'Lustria 83 l.25' },
+  'weather.json › saisons.lustrie-inondee': { die: { n: 1, sides: 10 }, ref: 'Lustria 83 l.25' },
+  'weather.json › saisons.tunnels-ungdrin-ankor': { die: { n: 1, sides: 10 }, ref: 'LSS 35 l.17-23' },
+  'weather.json › saisons.tunnels-frontiere-naine': { die: { n: 1, sides: 10 }, ref: 'LSS 35 l.17-23' },
+  'weather.json › saisons.terriers-redoutes': { die: { n: 1, sides: 10 }, ref: 'LSS 35 l.17-23' },
 };
 
 /** Toute table tirée NICHÉE d'un document, lue au disque : un objet sous le document qui porte un `die` et
@@ -217,7 +217,7 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
 
   it('chaque saison de `weather.json` porte le dé imprimé par le livre, lu par le moteur', () => {
     for (const s of weather) {
-      const livre = TABLES_NICHEES_LIVRE[`weather.json › seasons.${s.id}`];
+      const livre = TABLES_NICHEES_LIVRE[`weather.json › saisons.${s.id}`];
       expect(weatherDie(s.id as Season), `${s.id} (${livre.ref})`).toEqual(livre.die);
     }
   });
@@ -235,8 +235,8 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
     expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 13 l.692 ; MDG 12 l.325 ; MSRC 12 l.259 ; EW 17 l.9)').toEqual([...Array(5).fill({ n: 1, sides: 10 }), ...Array(3).fill({ n: 1, sides: 100 })]);
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
-    expect(deDuTableauDeCouleur('eyes', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 05 l.744)').toEqual({ n: 2, sides: 10 });
-    expect(deDuTableauDeCouleur('hairs', catalogueDeTest(BIBLIOTHEQUE)), 'hairs.json › tirage (LDB 05 l.758)').toEqual({ n: 2, sides: 10 });
+    expect(deDuTableauDeCouleur('yeux', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 05 l.744)').toEqual({ n: 2, sides: 10 });
+    expect(deDuTableauDeCouleur('cheveux', catalogueDeTest(BIBLIOTHEQUE)), 'hairs.json › tirage (LDB 05 l.758)').toEqual({ n: 2, sides: 10 });
   });
 
   it('un sous-tirage n’a qu’une forme, `{ die }` : le `Tirage` (`{ dice }`) est refusé à la porte du Codex', () => {

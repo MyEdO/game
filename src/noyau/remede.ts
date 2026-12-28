@@ -9,17 +9,17 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { flowDUsage, usagesCuratifs } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDuTestDeSoin, TESTS_DE_SOIN } from '../engine/healing';
-import { ficheDObjetPorte } from '../engine/items';
+import { ficheDObjetPorte } from '../engine/items/naissance';
 import { refKey } from '../engine/careerSlots';
 import { TIME_COST } from '../engine/timeCost';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { PreparationId } from '../data/schemas/grammaire/valeurs';
+import type { PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { instantDuRound, roundOuvertAuxSoins } from './sortieDeLEtat';
 import { refusDUsageSur, type EtatDeConsommation } from './verdictDeConsommation';
 import { aupresDe, type EtatDesPlaces } from './compagnies';
 import type { Jeu } from './etat';
-import type { PendingHeal } from './pendings';
+import type { SoinDeclare } from './pendings/soin';
 
 /** Un objet que son porteur offre à un patient : l'usage que le patient reçoit (`preparation`, `flow`) et les Rounds que
  *  dure le traitement. */
@@ -91,7 +91,7 @@ function roundDuSoin(s: Pick<Jeu, 'battle' | 'gameTime'> & Partial<Pick<Jeu, 'me
  *  mené au Round précédent (`Combatant.traitement`) sur ce patient avec cet objet, sinon le premier ; `null` sans remède
  *  engagé. LDB 67 l.13 ; CRB 091 l.9 */
 export function traitementDuSoin(
-  s: Pick<Jeu, 'battle' | 'gameTime'> & Partial<Pick<Jeu, 'medic' | 'suspendedCascades'>>, ph: Pick<PendingHeal, 'targetId' | 'fourniture'>, soigneur: Combatant | undefined, remede: Remede | null,
+  s: Pick<Jeu, 'battle' | 'gameTime'> & Partial<Pick<Jeu, 'medic' | 'suspendedCascades'>>, ph: Pick<SoinDeclare, 'targetId' | 'fourniture'>, soigneur: Combatant | undefined, remede: Remede | null,
 ): { n: number; sur: number; round: number } | null {
   if (!remede) return null;
   const round = roundDuSoin(s);

@@ -2,7 +2,7 @@
  * Manœuvres JOUEUR (« Manœuvre ▾ ») — un héros qui possède un trait d'attaque de créature
  * (mutation/polymorphie) peut l'activer. Couvre la SOURCE UNIQUE `availableManeuvers` (énumération
  * dédupliquée : traits abordables/légaux + Piétinement + mutation Tentacule) et le câblage des actions du noyau
- * (manœuvre de ZONE → étape `manoeuvre` ; manœuvre de mêlée CIBLÉE → pendingAttack avec freeManeuverId).
+ * (manœuvre de ZONE → étape `manoeuvre` ; manœuvre de mêlée CIBLÉE → étape `jetDAttaque` avec freeManeuverId).
  */
 import { poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
@@ -16,11 +16,13 @@ import { testScene } from '../scenes/test-fixture';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { BattleState } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const LIVRE = livreDe(catalogueDuBanc());
 const CAT = catalogueDeTest({
@@ -178,13 +180,13 @@ describe('manœuvres en combat (store)', () => {
     expect([a.def.label, a.indice]).toEqual(['Souffle de fixture (Froid)', 12]);
   });
 
-  it('manœuvre de mêlée ciblée : battle.action=maneuver + clic-cible → pendingAttack freeManeuverId=morsure', () => {
+  it('manœuvre de mêlée ciblée : battle.action=maneuver + clic-cible → attaque freeManeuverId=morsure', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'morsure', value: 10 }];
     poserLElan(H, 2);
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // 2e tap (parité attaque de base : 1er = aperçu)
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa).toBeTruthy();
     expect(pa!.freeManeuverId).toBe('morsure');
     expect(pa!.targetId).toBe(E.id);
@@ -202,7 +204,7 @@ describe('manœuvres en combat (store)', () => {
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa!.freeManeuverId).toBe('morsure');
     expect(pa!.fromCharge).toBe(true); // s'est ruée au contact (gratuite = approche permise même Action dépensée)
     expect(banc.getState().battle!.acted).toBe(true); // la gratuite NE rend PAS l'Action (préservée à la résolution)
@@ -217,7 +219,7 @@ describe('manœuvres en combat (store)', () => {
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa!.freeManeuverId).toBe('morsure'); // la Morsure reste une attaque de MÊLÉE…
     expect(pa!.fromCharge).toBe(true); // …elle s'approche (charge), elle ne tire pas à distance
   });
@@ -230,8 +232,8 @@ describe('manœuvres en combat (store)', () => {
     poserLElan(H, 3); // assez pour 3 Morsures si elles n'étaient PAS plafonnées
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // E adjacent → frappe directe
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     const h2 = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(h2.freeAttacksThisTurn?.morsure).toBe(1); // comptée

@@ -22,7 +22,7 @@ import { cleDuTeste, peutTenter, refusPersonneNePeutTenter, type TestDesigne, ty
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { cibleMesuree, estJete } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -30,7 +30,11 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { conditionCtxDe } from './bourseFlow';
 import { ancreDeLaCascade, issueEntiere, issueOpposee, type CascadeApplier, type TableStepDef } from './cascade';
-import { cloturer, comptePorteursDeSuite, contexteDuPorteur, jouerFlowEntier, MAIN_RENDUE, revealPurpose, runFlow } from './combatEffects';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { contexteDuPorteur } from './effets/objectifs';
+import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
+import { revealPurpose } from './effets/journal';
+import { runFlow } from './effets/effets';
 import { compagnieDeLaPlace, compagnieDeLObjectif, membreParId, membresDebout, placeDuHeros } from './compagnies';
 import { memeCleDObjectif, type Jeu, type Objective } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -38,7 +42,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { pnjAuPreset } from './monde/sceneNpc';
 import { ouvrirLesNaissancesPuis } from './naissances';
-import type { CascadeSecondRead, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
+import type { CascadeSecondRead, PendingCascade } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { Cloture } from './pendings/cloture';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, rollStep, sourceAuxFaces, stepDetail, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -88,8 +94,8 @@ const contexteDe = (s: Jeu): ContexteDIntrigue => (s.interlude ? 'interlude' : '
 
 /** L'objectif `o` de l'intrigue est-il encore à atteindre : non démasquée, sa condition de solde fausse ? */
 function aEncoreASolder(s: Etat, o: Objective): boolean {
-  const cc = o.quand && contexteDuPorteur(s, o.porteur);
-  return !o.intrigue?.demasquee && !(o.quand && cc && evalCondition(o.quand, cc, catalogueDu(s)));
+  const cc = o.when && contexteDuPorteur(s, o.porteur);
+  return !o.intrigue?.demasquee && !(o.when && cc && evalCondition(o.when, cc, catalogueDu(s)));
 }
 
 /** Réécrit l'état de l'intrigue `cle`. */
@@ -101,7 +107,7 @@ const idDeLaCible = (o: Objective): string => `${o.id}-cible`;
 /** La fiche de la cible, hors de toute scène (`pnjAuPreset`), aux faces tombées de sa naissance. */
 const cibleDe = (s: Etat, { o, etat }: IntrigueLue): Combatant => {
   const cat = catalogueDu(s);
-  return garanti(pnjAuPreset(etat.cible.presetId, idDeLaCible(o), presetDuNarratif(s.campaignNarratif), sourceAuxFaces(new Map(Object.entries(etat.cible.faces ?? {}))).des, objetDuNarratif(s.campaignNarratif, cat), cat), etat.cible.presetId, 'cible de l’intrigue');
+  return garanti(pnjAuPreset(etat.target.presetId, idDeLaCible(o), presetDuNarratif(s.campaignNarratif), sourceAuxFaces(new Map(Object.entries(etat.target.faces ?? {}))).des, objetDuNarratif(s.campaignNarratif, cat), cat), etat.target.presetId, 'cible de l’intrigue');
 };
 
 const MOTIF_DU_REFUS = {
@@ -194,7 +200,7 @@ function jouerLesRivaux(get: Get, set: Set, { rivaux = 0, source: _source, tirag
   const lue = intrigueDe(s, jeu.objectif);
   if (!lue) return [];
   if (!rivaux) return ouvrirLActe(get, set, jeu);
-  const { valeur, test } = lue.methode.rival;
+  const { value: valeur, test } = lue.methode.rival;
   ouvrir(get, set, lue, [garanti(monoStep({
     id: idDe(get, RIVAL), kind: RIVAL, label: t('intrigue.rival', { cible: nomDe(cibleDe(s, lue)) }), monde: t('intrigue.leRival'), difficulty: 'intermediaire', contexte: 'intrigue',
     ligne: { valeur, test }, stake: enjeu(lue, s.catalogue), meta: metaDe({ ...jeu, rivaux: rivaux - 1 }),
@@ -254,8 +260,8 @@ function ouvrirLActe(get: Get, set: Set, jeu: ActeEnJeu): EntreeDuJournal[] {
     etape = actor && monoStep({ ...commun, actor, ligne: { test }, second: secondeLecture(actor, second as TestDesigne, acte, cat) }, cat);
   } else etape = monoStep({ ...commun, groupe: { membres }, test: acte.parTactique ? voiesDe(s, lue) : test }, cat);
   if (!etape) return refuser();
-  if (acte.opposition && !lue.etat.cible.faces) {
-    ouvrirLesNaissancesPuis(get, set, { individus: [{ id: idDeLaCible(lue.o), preset: lue.etat.cible.presetId }] }, { verbe: 'opposerLaCible', jeu });
+  if (acte.opposition && !lue.etat.target.faces) {
+    ouvrirLesNaissancesPuis(get, set, { individus: [{ id: idDeLaCible(lue.o), preset: lue.etat.target.presetId }] }, { verbe: 'opposerLaCible', jeu });
     return [];
   }
   const opposee = acte.opposition && garanti(monoStep({
@@ -267,7 +273,7 @@ function ouvrirLActe(get: Get, set: Set, jeu: ActeEnJeu): EntreeDuJournal[] {
 
 /** Garde les faces de la cible sur l'intrigue, puis ouvre l'acte `jeu`. #7589 */
 function opposerLaCible(get: Get, set: Set, { jeu, faces }: Extract<Cloture, { verbe: 'opposerLaCible' }>): void {
-  reecrire(set, jeu.objectif, (etat) => ({ ...etat, cible: { ...etat.cible, faces } }));
+  reecrire(set, jeu.objectif, (etat) => ({ ...etat, target: { ...etat.target, faces } }));
   ouvrirLActe(get, set, jeu);
 }
 
@@ -315,7 +321,7 @@ function juger(get: Get, set: Set, { contrecoups: _contrecoups, ...jeu }: ActeEn
   reecrire(set, jeu.objectif, (etat) => ({
     ...etat,
     ...(aLInterlude ? { faitsALInterlude: { ...etat.faitsALInterlude, [acte.id]: (etat.faitsALInterlude?.[acte.id] ?? 0) + 1 } } : { faits: { ...etat.faits, [acte.id]: s.gameTime } }),
-    ...(acte.repond ? { reponse: { acte: { id: acte.id }, issue: rang, sl: jet.sl, heros: garanti(jeu.heros, acte.id, 'intrigant'), ...tactique } } : {}),
+    ...(acte.repond ? { reponse: { acte: { id: acte.id }, issue: rang, dr: jet.sl, heros: garanti(jeu.heros, acte.id, 'intrigant'), ...tactique } } : {}),
   }));
   if (!acte.repond) return jouerLesEffets(get, set, { ...jeu, source: { de: 'acte', rang } });
   if (aLInterlude) return denouer(get, set, jeu.objectif, jeu.porteur);
@@ -330,7 +336,7 @@ const dire = (get: Get, ...textes: PlayerText[]): EntreeDuJournal[] => {
 
 /** Dénoue la réponse attendue de l'intrigue `objectif` : les effets de son issue, sur celui qui l'a provoquée. HEPG 51 l.187, l.210 */
 function denouer(get: Get, set: Set, objectif: CleDObjectif, porteur: string | undefined): EntreeDuJournal[] {
-  const { acte, issue, sl, heros, tactique } = garanti(intrigueDe(get(), objectif)?.etat.reponse, objectif.id, 'réponse attendue');
+  const { acte, issue, dr: sl, heros, tactique } = garanti(intrigueDe(get(), objectif)?.etat.reponse, objectif.id, 'réponse attendue');
   return jouerLesEffets(get, set, {
     objectif, acte: acte.id, heros, jet: { sl, reussi: sl > 0 }, ...(tactique ? { tactique: tactique.id } : {}), ...(porteur === undefined ? {} : { porteur }), source: { de: 'reponse', rang: issue },
   });
@@ -354,7 +360,7 @@ export function denouerLesReponsesEchues(get: Get, set: Set): void {
 }
 
 const effetsDe = (methode: MethodeDIntrigue, acte: string, { de, rang }: NonNullable<ActeEnJeu['source']>): EffetsDIntrigue | undefined =>
-  (de === 'rival' ? methode.rival : de === 'complication' ? methode.complications[rang] : acteDe(methode, acte).issues[rang]).effets;
+  (de === 'rival' ? methode.rival : de === 'complication' ? methode.complications[rang] : acteDe(methode, acte).issues[rang]).effects;
 
 /** Joue les effets de la source de `jeu` : leurs dés d'abord, un par étape, puis l'état réécrit (`appliquerLesEffets`) et la
  *  suite de la source. HEPG 51 l.151-219 ; HEPG 52 l.17-41 */

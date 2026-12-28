@@ -40,9 +40,9 @@ const catalogue = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'vehicles.json': [
-    { ...vehiculeDuLivreDeTest(NAVIRE), manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] },
+    { ...vehiculeDuLivreDeTest(NAVIRE), manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] },
     { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'fluvial' } }],
-      manoeuvre: 0, ship: { crew: 1, lengthM: 5, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }, { propulsion: { id: 'voile' }, m: 3, crew: 1 }] },
+      manoeuvre: 0, ship: { crew: 1, longueurM: 5, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }, { propulsion: { id: 'voile' }, m: 3, crew: 1 }] },
   ],
   'stakes.json': ['fleuve-navigation', 'fleuve-peril-detection', 'fleuve-preserver-greement'].map((id) => ({ id, type: 'stakes' as const, cascade: 'voyage' as const, label: id, template: 'Enjeu de fixture.', form: 'descripteur' as const, source: SOURCE })),
   'etats.json': [{ id: 'hors-de-controle', type: 'etats', label: 'Hors de contrôle (fixture)', marqueCouleur: '#6a6a90', source: SOURCE }],
@@ -66,7 +66,7 @@ const catalogue = catalogueDeTest({
   'river-perils.json': {
     id: 'river-perils', type: 'river-perils', label: 'Dangers de la fixture', source: SOURCE,
     perils: [
-      { id: BARRAGE, label: 'Barrage (fixture)', kind: 'obstacle', obstacle: { endurance: tirage, enduranceMult: 10, wounds: tirage, ramDamage: 10 }, ref: 'MSRC 07 l.128', source: SOURCE },
+      { id: BARRAGE, label: 'Barrage (fixture)', kind: 'obstacle', obstacle: { endurance: tirage, enduranceMult: 10, blessures: tirage, ramDamage: 10 }, ref: 'MSRC 07 l.128', source: SOURCE },
       { id: ROCHERS, label: 'Rochers (fixture)', kind: 'perception', onHit: { hullDamage: 5 }, ref: 'MSRC 07 l.140', source: SOURCE },
     ],
   },

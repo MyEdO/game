@@ -20,16 +20,17 @@ import { seedBattleRng } from './battleRng';
 import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
 import { avecLaCible } from './cibleDesignee';
-import type { PorteurDuFlow } from './pendings';
+import type { PorteurDuFlow } from './pendings/dialogue';
 import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { pushCombatStep, runFlow } from './combatEffects';
+import { pushCombatStep } from './effets/journal';
+import { runFlow } from './effets/effets';
 import { releveDeRound } from './triggeredEffects';
 import { faitsDuLieu } from './faitsDuLieu';
 import { draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { miscastRowSource } from '../engine/miscast';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -40,8 +41,9 @@ import { resolveCritique } from '../engine/critical';
 import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent } from '../engine/faitsDOp';
-import { estOpDIntermede, type GameOp, type OpsCtx } from '../engine/ops';
+import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent, estOpDIntermede } from '../engine/famillesDOps';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
   EMPTY_FLOW,
@@ -54,6 +56,7 @@ import {
 import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
 let banc: Banc;
@@ -93,7 +96,7 @@ const consequenceSurLeSujet = (): string => JSON.stringify({
   destin: get().pendingFateSave,
   interlude: get().interlude,
   cascade: get().pendingCascade?.participants.map((p) => p.kind),
-// Les identifiants d'objet sont MINTÉS par un compteur de module (`newUid`, `engine/items.ts`) : deux
+// Les identifiants d'objet sont MINTÉS par un compteur de module (`newUid`, `engine/items/`) : deux
 // décors successifs n'en portent jamais les mêmes. C'est une IDENTITÉ, pas une conséquence — on la
 // neutralise, sinon deux courses du MÊME site différeraient toujours et le témoin ne mesurerait rien.
 }).replace(/\bit-\d+\b/g, 'it-#');
@@ -137,7 +140,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
   if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
   return consequenceSurLeSujet() === avant
     && lignesDeJournal() + get().pendingLogQueue.length <= jAvant
-    && !get().pendingTest;
+    && !testOuvert(get());
 }
 
 /** Toutes les `GameOp` des branches d'un nœud — la matière du prédicat de porte. */
@@ -149,7 +152,7 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
   if (f.kind === 'test') { opsDesBranches(f.reussite, out); opsDesBranches(f.echec, out); return out; }
   if (f.kind === 'pourChaque' || f.kind === 'repeter') return opsDesBranches(f.faire, out);
   if (f.kind === 'quantite') return opsDesBranches(f.puis, out);
-  if (f.kind === 'repartition') return opsDesBranches(f.effets, out);
+  if (f.kind === 'repartition') return opsDesBranches(f.effects, out);
   for (const o of f.options) if (o.flow) opsDesBranches(o.flow, out);
   return out;
 }
@@ -284,10 +287,10 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), alliesAuContact: releveDeRound(get, get().party[2]), ...(sourceDuNoeud(n) ? { source: sourceDuNoeud(n) } : {}), ...(n.source?.kind === 'sort' ? { source: { ...n.source, lancer: { parId: 'h1', dr: 2 } }, auteurId: 'h1', drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
-  if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
+  if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { semaines: 1, phase: 'activities', perHero: {} } });
   if (ops.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) set({
     possessions: [familierDeH3()],
-    interlude: { weeks: 1, phase: 'activities', perHero: { h3: { left: 1, granted: 1, revenueBrass: 0, composition: { activite: n.entryId, cibles: { animalUid: 'familier' }, atouts: [], defauts: [] } } } },
+    interlude: { semaines: 1, phase: 'activities', perHero: { h3: { left: 1, granted: 1, revenueBrass: 0, composition: { activite: n.entryId, cibles: { animalUid: 'familier' }, atouts: [], defauts: [] } } } },
   });
   const duProduit = porteDe(n) === 'consommable' ? opsDesBranches((n.entree as { consumable?: Flow }).consumable) : [];
   const aRetirer = [...ops, ...duProduit].flatMap((o) => (o.op === 'removeCondition' && o.id ? [o.id.id] : []));
@@ -315,7 +318,7 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
 function imposerLIssue(issue: boolean): void {
   const p = get().pendingCascade;
   const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
-  if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (pendingTest : ${get().pendingTest ? 'ouvert' : 'aucun'})`);
+  if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (Test de scène : ${testOuvert(get()) ? 'ouvert' : 'aucun'})`);
   set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
     ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
   draineCascade(get);
@@ -387,7 +390,7 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
     }
     case 'scene': {
       runFlow(get, set, n.node, n.entryId, porteurDuNoeud(n));
-      return { jouee: !!get().pendingTest, poses };
+      return { jouee: !!testOuvert(get()), poses };
     }
     case 'consommable': {
       // Le Test de soin d'un remède se jette par le soigneur, jamais par le sujet : hors de la classe (`remede.hors-store.test.ts`).
@@ -448,7 +451,7 @@ const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.
   : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => {
     if (o.op !== 'grantPsychTrait' || !o.groupeAdverse) return o;
     const { groupeAdverse: _fige, ...op } = o;
-    return { ...op, cible: { id: 'humain' } };
+    return { ...op, target: { id: 'humain' } };
   }) } })) as Noeud['node'] });
 
 /** L'auteur que l'échéance d'un Sort porte jusqu'à sa suite (`sorts-de-la-parole.hors-store.test.ts`), nommé avant de passer à la porte. LDB 48 l.669 */
@@ -468,14 +471,10 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
   const { jouee, poses } = jouerParSaPorte(n, issue, !!opts?.branchesVides);
   if (!jouee) return { jouee: false, autresAvant, autres: autresAvant, etat: etatAvant, lignes: 0, file: false };
   tomberLesDes(get, poseLeMaximum);
-  const pt = get().pendingTest;
-  if (pt) {
-    set({ pendingTest: {
-      ...pt,
-      ...(opts?.branchesVides ? { onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, after: EMPTY_FLOW } : {}),
-      roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)),
-    } });
-    get().jetValider('test');
+  if (testOuvert(get())) {
+    set({ pendingCascade: testAvec(get(), { roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)) },
+      opts?.branchesVides ? { branches: { onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW } } : {}) });
+    get().jetValider('cascade');
     tomberLesDes(get, poseLeMaximum);
   }
   return {
@@ -491,7 +490,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
 describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur le groupe', () => {
   // Le Test que chaque cavalier passe pour sa bête se joue au marcheur de scène, son Étape ouverte : hors de la classe
   // (`voyage-par-etapes.hors-store.test.ts`).
-  const noeuds = noeudsDeTest().filter((n) => n.node.test.gate?.kind !== 'beteAuTrait' && !sousUneQuantite(n));
+  const noeuds = noeudsDeTest().filter((n) => n.node.test.when?.kind !== 'beteAuTrait' && !sousUneQuantite(n));
   const fichiersPorteurs = [...new Set(noeuds.map((n) => n.fichier))];
 
   const leves: string[] = [];

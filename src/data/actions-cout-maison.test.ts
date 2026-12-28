@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { schema } from './schemas/defs/actions';
+import { schema } from './schemas/defs/combat/actions';
 import { ACTIONS } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';

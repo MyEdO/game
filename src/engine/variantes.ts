@@ -4,7 +4,7 @@
  * les lit sur sa composition.
  */
 import type { z } from 'zod';
-import type { variantWhenSchema } from '../data/schemas/grammaire/valeurs';
+import type { variantWhenSchema } from '../data/schemas/grammaire/valeurs/variantes';
 import type { RegleOptionnelleId, RuleValue } from './policy';
 import type { Coeur } from './modeleDeProgression';
 

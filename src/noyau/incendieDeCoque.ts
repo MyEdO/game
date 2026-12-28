@@ -15,7 +15,8 @@ import type { CampaignVessel } from './etat';
 import { feuDeLaCoque, foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer, particularitesDuFoyer, type GesteDExtinction } from '../engine/feuDeCoque';
 import { entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { demandesDeDes, type OpsCtx } from '../engine/ops';
+import { demandesDeDes } from '../engine/faitsDOp';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { lotQuiBrule } from '../engine/cargo';
 import { estJete } from '../engine/tests';
@@ -32,7 +33,8 @@ import { actorIn, coqueParId, equipageApte, inBattleId } from './monde/combatant
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { appliquerOpDuNavire, coqueReprise } from './navireOps';
 import { tablesTirees } from './partyFlow';
-import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { choiceStep, dieStep, idDansLaSequence, monoStep, participantsDuJet, stepPrecision, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { tableDeLocalisationDeNavire } from './tablesDeLocalisation';
@@ -201,7 +203,7 @@ function eteindre(get: Get, set: Set, step: CascadeStep, i: Incendie & { geste: 
   if (estLeNavireDeCampagne(coque, get().vessel)) fixerLUsureDuMateriel(get, set, { materielUse: coque.materielUse });
   pushStep(set, () => dieStep({
     id: idDansLaSequence(get, `de-d-extinction-${step.actorId}`), kind: 'deDExtinction', icon: 'navigation/des', actorId: step.actorId,
-    label: stepPrecision(t('step.extinction'), nomDuLieu(get, lieu)), spec: extinction.retire.dice,
+    label: stepPrecision(t('step.extinction'), nomDuLieu(get, lieu)), spec: extinction.remove.dice,
     stake: combatStakeRef('extinction-du-feu', undefined, catalogue), meta: step.meta,
   }), accueilDuMonde);
   return [];

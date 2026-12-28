@@ -1,7 +1,8 @@
 /** La compagnie à composer avant la partie (`GABARITS.gestion`) : à gauche d'où viennent les recrues, dans la salle ceux
  *  qui s'offrent, à droite la campagne à lancer, au bandeau le groupe et ses places libres. MyEdO/game#7160, #4411 */
 import type { Bouton, Element, Entite, Ligne, Portrait, Puce } from '../../src/hote/elements';
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDuSalon } from '../../src/hote/salon';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, ecran, place } from './ecran';

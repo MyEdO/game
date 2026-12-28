@@ -13,20 +13,11 @@ import { empreinteDuProp } from '../../data/schemas/props.types';
 import { parLibelle } from '../../lib/ordre.mjs';
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import { roofProfileSchema, eaveSideSchema } from '../../data/schemas/defs-scenes/scene';
-import {
-  addArchitectureBody,
-  addBuildingMass,
-  addFacadeSection,
-  addLayer,
-  fillTerrainRect,
-  paintHeight,
-  patchBuildingMass,
-  patchFacadeSection,
-  patchWall,
-  placeEntity,
-  setEdgeWall,
-  setReliefDefault,
-} from '../sceneEdit';
+import { addArchitectureBody, addBuildingMass, addFacadeSection, patchBuildingMass, patchFacadeSection } from '../sceneEdit/architecture';
+import { addLayer, fillTerrainRect } from '../sceneEdit/terrain';
+import { paintHeight, patchWall, setEdgeWall } from '../sceneEdit/murs';
+import { placeEntity } from '../sceneEdit/selection';
+import { setReliefDefault } from '../sceneEdit/racine';
 import { canonEdge, emptyScene, setStructureDown, type CellSide, type Scene, type WallSeg, type WallSide } from './scene';
 import { memoByDeps, memoParIdentite } from '../../lib/memoParIdentite';
 import { HORS_PROJET } from './idsDEntites';
@@ -131,7 +122,7 @@ function sceneDuToit(id: string, cat: Catalogue): Scene {
     const foot = { x: BORD + rang * (pied.w + BORD), y: BORD, ...pied };
     const corps = addArchitectureBody(murerLEmprise(s, foot, cat), undefined, foot);
     const masse = addBuildingMass(corps.scene, corps.id, foot, 0, cat)!;
-    return patchBuildingMass(masse.scene, corps.id, masse.id, { profile, material: { id }, ...(profile === 'shed' ? { eaveSide: eaveSideSchema.options[0] } : {}) });
+    return patchBuildingMass(masse.scene, corps.id, masse.id, { profilDuToit: profile, material: { id }, ...(profile === 'shed' ? { eaveSide: eaveSideSchema.options[0] } : {}) });
   }, scene);
 }
 

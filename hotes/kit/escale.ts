@@ -3,7 +3,7 @@
  * de l'arrivée ; ce qui s'y tient dans la scène (qui accueille, le navire du groupe) ; à droite la carte, son ouverture et les
  * départs qui s'offrent ; le groupe au socle. Chaînes HTML que dessinent `escale.css`, `commerce.css` et `scene.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Element, Entite } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { ditDuHeros, hoteDuLieu } from './commerce';

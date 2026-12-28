@@ -4,6 +4,7 @@
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
  * combat/) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
@@ -65,12 +66,13 @@ import {
 } from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import { unTourDeMoins, type OpsCtx } from '../engine/ops';
+import { unTourDeMoins, type OpsCtx } from '../engine/ops/contexte';
 import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
-import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
+import { equipConflicts, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { reachRankOf } from '../engine/items/arme';
 import { nomDe } from '../engine/nom';
 import { profilDeLaBete, type Possession } from '../engine/possession';
 import { profilDuPorteur } from '../engine/statblock';
@@ -252,7 +254,7 @@ function personalWeaponsOf(attacker: Combatant): Weapon[] {
 /**
  * COMPTEUR des `weaponUid` FOURNIS mais INTROUVABLES dans `attacker.weapons` (#1153) — sonde partagée,
  * patron `REDERIVATIONS`/`ANONYMES`. `c.weapons` ne contient que le loadout ACTIF (`recomputeLoadout`,
- * `engine/items.ts`) : un uid d'arme possédée mais non tenue n'y est PAS. Retomber en silence sur le
+ * `engine/items/armesDuPorteur.ts`) : un uid d'arme possédée mais non tenue n'y est PAS. Retomber en silence sur le
  * re-choix (la mêlée l'emporte dès qu'elle est à portée) faisait d'un tir une frappe au 2ᵉ passage.
  */
 export const ARME_INTROUVABLE = { vues: 0, dites: new Set<string>() };
@@ -614,6 +616,10 @@ export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Ech
   return movementRemaining(battle, c, echelle, cat, true) > 0 ? null : 'mouvementEpuise';
 }
 
+/** Le refus que dit à `c` ce qui le retient de se déplacer (`refusDuMouvement`). */
+export const raisonDuMouvementRefuse = (c: Combatant, motif: NonNullable<ReturnType<typeof refusDuMouvement>>): RaisonDuRefus =>
+  (motif === 'piedATerreRequis' ? { motif, action: { id: 'pied-a-terre' } } : { motif, qui: nomDe(c) });
+
 /** Le cavalier `c` peut-il encore tourner sa monture ? À son tour, tant qu'il lui reste du Mouvement qu'il n'a pas cédé
  *  (`immobile`). AA 09 l.27, l.40 */
 export const peutTournerSaMonture = (battle: BattleState, c: Combatant, echelle: Echelle, immobile: boolean, cat: Catalogue): boolean =>
@@ -626,9 +632,9 @@ function plateFormeDe(combatants: readonly Combatant[], c: Combatant, cat: Catal
   const bord = c.mountId ? undefined : bordDe(combatants, c, cat);
   if (!bord?.gens.some((x) => x.id === c.id)) return undefined;
   const { vehicule: coque, betes } = bord;
-  const station = collectionDuCatalogue('stations', cat).find((s) => s.regle && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
-  if (!station?.regle) return undefined;
-  const { regle: { id }, perdueSous } = station;
+  const station = collectionDuCatalogue('stations', cat).find((s) => s.rule && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
+  if (!station?.rule) return undefined;
+  const { rule: { id }, perdueSous } = station;
   const perdue = perdueSous?.some((etat) => hasCondition(c, etat, cat) || hasCondition(coque, etat, cat));
   return { coque, betes: betes.filter((b) => !isOutOfAction(b, cat)), ...(!perdue && estRegleAUneRangee(id) ? { regle: id } : {}) };
 }

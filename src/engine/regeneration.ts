@@ -3,7 +3,7 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { finDEffet, removeActiveEffects, retirerLesPionsRegeneres } from './conditions';
 import type { Applique } from './faits';
-import { recomputeLoadout } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
 import {
   avecSequelles,

@@ -10,7 +10,11 @@ import { executeesDe, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
 import { prixSchema, soutienSchema } from './mecanique/valeursDOp';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { conditionCondCtxSchema } from './campagne';
-import { effetSigneSchema, enumNomme, maisonSchema, periodeDHorlogeSchema, qualiteDeReposSchema, sourceRefSchema, statutSchema } from './valeurs';
+import { effetSigneSchema } from './valeurs/des';
+import { enumNomme, qualiteDeReposSchema } from './valeurs/enums';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { periodeDHorlogeSchema } from './valeurs/durees';
+import { statutSchema } from './valeurs/recolte';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { refuserSansProvenance } from './document';
@@ -24,7 +28,7 @@ const ADMISSION = { raison: 'les niveaux d’une sorte d’établissement : seul
 
 /** Ce que vaut au groupe un séjour d'interlude au lieu d'un établissement bâti en fonction : une rangée sans
  *  conséquence, ses `ops` jouées par `jouerLaRangee` à l'ouverture de l'interlude quand `when` est vrai au lieu
- *  (`jouerLesSejours`, `noyau/interludeFlow.ts`) ; elle ne demande rien au joueur. Lustria 86 l.82, l.90, l.100 */
+ *  (`jouerLesSejours`, `noyau/interlude/ouverture.ts`) ; elle ne demande rien au joueur. Lustria 86 l.82, l.90, l.100 */
 const sejourSchema = structureDuDomaine(nommerChamps(z.strictObject({
   when: conditionCondCtxSchema.optional(),
   ops: executeesDe(mecaniqueDe(REGIMES_DU_MONDE).gameOp),
@@ -46,10 +50,10 @@ export type SourceDeRevenu = z.output<typeof sourceDeRevenuSchema>;
  *  Spécialisation, le modificateur, s'il en donne un, des Tests de celle-ci dans la ville de l'établissement, et les Compétences dont elle y fournit les matériaux.
  *  ADE3 11 l.19 */
 const atelierDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competences: refs('skill', { min: 1 }),
+  skills: refs('skill', { min: 1 }),
   mod: z.number().int().optional(),
   materiauxOfferts: refs('skill', { min: 1 }).optional(),
-}), { competences: { label: 'Compétences au choix', texte: { regime: 'technique' } }, mod: { label: 'modificateur' }, materiauxOfferts: { label: 'matériaux offerts à', texte: { regime: 'technique' } } }), ADMISSION);
+}), { skills: { label: 'Compétences au choix', texte: { regime: 'technique' } }, mod: { label: 'modificateur' }, materiauxOfferts: { label: 'matériaux offerts à', texte: { regime: 'technique' } } }), ADMISSION);
 
 /** L'aide que les gens d'un établissement donnent à ses investisseurs dans sa ville : le Soutien (`soutienSchema`) aux Tests
  *  nommés de chacun de ceux du poste `poste` à l'œuvre, ou de `aidants` d'entre eux au plus. ADE3 06 l.42 ; ADE3 11 l.21-23 ;
@@ -100,7 +104,7 @@ const ecurieDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({ po
  *  (`auGain`), le seuil du d100 où se trouve une planque de ses investisseurs (`planque`), si ses biens sont à l'abri du vol (`sousGarde`) et réparés à chaque interlude (`entretien`), et l'écurie qu'il ouvre (`ecurie`). Lustria 86 l.30, l.82, l.90,
  *  l.100 ; ADE3 06 l.40, l.46 ; ADE3 10 l.25 ; ADE3 11 l.19-23 ; ADE3 16 l.25 */
 const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION).optional(),
+  rest: structureDuDomaine(nommerChamps(z.strictObject({ qualiteDuRepos: qualiteDeReposSchema }), { qualiteDuRepos: { label: 'qualité' } }), ADMISSION).optional(),
   ravitaillement: z.number().int().optional(),
   auSejour: sejourSchema.optional(),
   sources: listeCle(sourceDeRevenuSchema, 'id', { min: { taille: 1, message: 'un niveau qui déclare des Sources en déclare au moins une.' } }).optional(),
@@ -127,8 +131,8 @@ const creditDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Les gens que l'établissement emploie en tout à un poste (`MarqueDeSorte.poste`) quand il atteint le niveau : `nombre`, ou autant
  *  pour chacun de ses investisseurs (`parInvestisseur`). ADE3 06 l.42 ; ADE3 11 l.21 */
-const employesDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({ id: z.string().min(1), nombre: z.number().int().min(1), parInvestisseur: z.literal(true).optional() }),
-  { id: { label: 'poste', texte: { regime: 'technique' } }, nombre: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' } }), ADMISSION);
+const employesDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({ id: z.string().min(1), count: z.number().int().min(1), parInvestisseur: z.literal(true).optional() }),
+  { id: { label: 'poste', texte: { regime: 'technique' } }, count: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' } }), ADMISSION);
 
 /** Ce que consacre un lieu de culte. ADE3 13 l.19-27 */
 export const consecrationSchema = enumNomme({ dieu: 'son dieu', benediction: 'une Bénédiction du dieu', miracle: 'un Miracle du dieu' });
@@ -139,15 +143,15 @@ export const consecrationSchema = enumNomme({ dieu: 'son dieu', benediction: 'un
  *  alternative se fait d'office. ADE3 06 l.42 ; ADE3 10 l.19-27 ; ADE3 12 l.27-29 ; ADE3 13 l.19-27 ; ADE3 17 l.27-29 */
 const amenagementsDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1),
-  nombre: z.number().int().min(2).optional(),
+  count: z.number().int().min(2).optional(),
   parmi: z.array(z.string().min(1)).min(1).optional(),
   seuls: z.array(z.string().min(1)).min(1).optional(),
   consacre: consecrationSchema.optional(),
 }).refine((a) => (a.parmi === undefined) !== (a.consacre === undefined), { path: ['parmi'], message: 'un choix se fait `parmi` des marques, ou `consacre`.' })
-  .refine((a) => !a.consacre || (a.nombre === undefined && a.seuls === undefined), { path: ['consacre'], message: 'une consécration est unique.' })
-  .refine((a) => a.parmi === undefined || (a.nombre ?? 1) <= a.parmi.length, { path: ['nombre'], message: 'moins d’options que d’aménagements à choisir.' })
+  .refine((a) => !a.consacre || (a.count === undefined && a.seuls === undefined), { path: ['consacre'], message: 'une consécration est unique.' })
+  .refine((a) => a.parmi === undefined || (a.count ?? 1) <= a.parmi.length, { path: ['count'], message: 'moins d’options que d’aménagements à choisir.' })
   .refine((a) => (a.seuls ?? []).every((id) => a.parmi?.includes(id)), { path: ['seuls'], message: '`seuls` nomme des options de `parmi`.' }), {
-  id: { label: 'identifiant', texte: { regime: 'technique' } }, nombre: { label: 'nombre à choisir' }, parmi: { label: 'parmi les marques', texte: { regime: 'technique' } },
+  id: { label: 'identifiant', texte: { regime: 'technique' } }, count: { label: 'nombre à choisir' }, parmi: { label: 'parmi les marques', texte: { regime: 'technique' } },
   seuls: { label: 'seules à tenir lieu de tous', texte: { regime: 'technique' } }, consacre: { label: 'consacre' },
 }), ADMISSION);
 export type AmenagementsDuNiveau = z.output<typeof amenagementsDuNiveauSchema>;
@@ -159,7 +163,7 @@ export type AmenagementsDuNiveau = z.output<typeof amenagementsDuNiveauSchema>;
  *  gens qu'il emploie (`personnel`), les choix qu'il ouvre (`amenagements`), et sa provenance, `source` ou `maison`. Un crédit exige un coût littéral qu'il ne
  *  dépasse pas. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ; ADE3 06 l.24 ; DSLF 066 l.31-35 */
 const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  cout: prixSchema,
+  price: prixSchema,
   prerequis: conditionCondCtxSchema.optional(),
   apporte: apportDuNiveauSchema.optional(),
   credit: creditDuNiveauSchema.optional(),
@@ -173,11 +177,11 @@ const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObjec
   maison: maisonSchema.optional(),
 }).superRefine((niveau, ctx) => {
   refuserSansProvenance(niveau, ctx, 'du niveau');
-  const cout = niveau.cout.montant.brass;
+  const cout = niveau.price.montant.brass;
   if (niveau.credit && (typeof cout !== 'number' || niveau.credit.minimum > cout)) {
     ctx.addIssue({ code: 'custom', path: ['credit', 'minimum'], message: 'crédit : l’apport minimal exige un coût littéral qu’il ne dépasse pas' });
   }
-}), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, recel: { label: 'recel par mois (sous de cuivre)' }, places: { label: 'places' }, contacts: { label: 'Contacts présentés', texte: { regime: 'technique' } }, avocat: { label: 'avocat jusqu’au délit' }, personnel: { label: 'personnel' }, amenagements: { label: 'aménagements' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
+}), { price: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, recel: { label: 'recel par mois (sous de cuivre)' }, places: { label: 'places' }, contacts: { label: 'Contacts présentés', texte: { regime: 'technique' } }, avocat: { label: 'avocat jusqu’au délit' }, personnel: { label: 'personnel' }, amenagements: { label: 'aménagements' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
 export type NiveauDEtablissement = z.output<typeof niveauDEtablissementSchema>;
 
 /** Les niveaux d'une sorte d'établissement, du premier au dernier : une Source neuve ne reprend pas l'`id` d'un niveau
@@ -228,22 +232,22 @@ const posteSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), ADMISSION);
 
 /** Une pièce qu'un aménagement livre à l'Entreprise, à chaque investisseur sous `parInvestisseur` : `nombre` exemplaires du
- *  `modele`, bête, véhicule ou objet, la bête sous son harnachement (`porte`), la pièce sous la Qualité `qualite`, la bête dressée à `dresse`. ADE3 10 l.19, l.23 ; ADE3 14 l.25 ;
+ *  `modele`, bête, véhicule ou objet, la bête sous son harnachement (`porte`), la pièce sous la Qualité `quality`, la bête dressée à `dresse`. ADE3 10 l.19, l.23 ; ADE3 14 l.25 ;
  *  ADE3 17 l.27 */
 const bienDeMarqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   modele: refTypee(enumNomme({ creature: 'Créature', vehicle: 'Véhicule', trapping: 'Objet' })),
-  nombre: z.number().int().min(2).optional(),
+  count: z.number().int().min(2).optional(),
   parInvestisseur: z.literal(true).optional(),
   porte: refs('trapping', { min: 1 }).optional(),
-  qualite: ref('quality').optional(),
+  quality: ref('quality').optional(),
   dresse: refs('trait', { min: 1 }).optional(),
 }), {
-  modele: { label: 'modèle' }, nombre: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' }, porte: { label: 'harnachement' }, qualite: { label: 'Qualité' }, dresse: { label: 'Dressages' },
+  modele: { label: 'modèle' }, count: { label: 'nombre' }, parInvestisseur: { label: 'pour chaque investisseur' }, porte: { label: 'harnachement' }, quality: { label: 'Qualité' }, dresse: { label: 'Dressages' },
 }), ADMISSION);
 export type BienDeMarque = z.output<typeof bienDeMarqueSchema>;
 
 /** Une marque d'une sorte d'établissement : l'état durable qu'un Événement ou une offre pose sur un établissement (op
- *  `marquer`). `duree` : les clôtures d'interlude, les aventures, les semaines ou les mois qu'elle dure, sans elle jusqu'à sa
+ *  `marquer`). `duration` : les clôtures d'interlude, les aventures, les semaines ou les mois qu'elle dure, sans elle jusqu'à sa
  *  levée ; `desLInterludeSuivant` : elle n'agit et ne s'use qu'à partir de lui ; `niveau` : l'écart au niveau de
  *  l'établissement, pour les seules Activités `pour` quand elle les nomme, jamais sous 1 ; `interdit` : les Activités que son
  *  héros ne peut prendre dans sa ville, `leveePar` : celles qui la lèvent ; `suite` : la rangée de table jouée à chaque
@@ -257,7 +261,7 @@ export type BienDeMarque = z.output<typeof bienDeMarqueSchema>;
 const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
-  duree: structureDuDomaine(nommerChamps(z.strictObject({ borne: enumNomme({ cloture: 'clôtures d’interlude', aventure: 'aventures', semaine: 'semaines', mois: 'mois' }), n: z.number().int().min(1) }), { borne: { label: 'borne' }, n: { label: 'nombre' } }), ADMISSION).optional(),
+  duration: structureDuDomaine(nommerChamps(z.strictObject({ borne: enumNomme({ cloture: 'clôtures d’interlude', aventure: 'aventures', semaine: 'semaines', mois: 'mois' }), n: z.number().int().min(1) }), { borne: { label: 'borne' }, n: { label: 'nombre' } }), ADMISSION).optional(),
   desLInterludeSuivant: z.literal(true).optional(),
   niveau: structureDuDomaine(nommerChamps(z.strictObject({ ecart: z.number().int().refine((n) => n !== 0, { message: 'un écart nul ne change rien.' }), pour: refs('activity', { min: 1 }).optional() }), { ecart: { label: 'écart' }, pour: { label: 'pour les Activités', texte: { regime: 'technique' } } }), ADMISSION).optional(),
   interdit: refs('activity', { min: 1 }).optional(),
@@ -282,7 +286,7 @@ const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.str
     }
   };
 }), {
-  id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, duree: { label: 'durée' }, desLInterludeSuivant: { label: 'dès l’interlude suivant' }, niveau: { label: 'écart de niveau' },
+  id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, duration: { label: 'durée' }, desLInterludeSuivant: { label: 'dès l’interlude suivant' }, niveau: { label: 'écart de niveau' },
   interdit: { label: 'Activités interdites', texte: { regime: 'technique' } }, leveePar: { label: 'levée par les Activités', texte: { regime: 'technique' } }, suite: { label: 'rangée rejouée', texte: { regime: 'technique' } },
   tantQue: { label: 'tant que reste une des marques', texte: { regime: 'technique' } }, occupe: { label: 'occupe une place' }, places: { label: 'places ouvertes' }, exploitation: { label: 'exploitation' },
   part: { label: 'part du profit' }, poste: { label: 'poste' }, apporte: { label: 'apporte' }, biens: { label: 'pièces livrées' }, gens: { label: 'gens en plus' },

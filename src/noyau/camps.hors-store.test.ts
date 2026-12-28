@@ -43,7 +43,10 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
-import { ordreDeLIA, ordresDuSiege, rencontresDuMonde, seParlent, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne';
+import { ordresDuSiege } from './tourDeCampagne/sieges';
+import { rencontresDuMonde, seParlent } from './tourDeCampagne/croisements';
+import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
+import { ordreDeLIA } from './tourDeCampagne/forces';
 import type { WorldMap } from './worldMap';
 import { jouerLeTourDeCampagne } from '../hote/tour';
 import { choisirSansJoueur } from '../hote/rencontre';
@@ -259,7 +262,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
   }, 60_000);
 
   it('la carte vue du camp dit ce qu’un lieu rapporte à qui le tient, ce qu’il lui ouvre, où il mène et ce qui s’y ordonne', () => {
-    const rapporte = flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 480 } }, { op: 'giveTrapping', objet: { id: 'malepierre-brute' }, count: 2 }, { op: 'corruptionExposure', level: 'moderee', nature: 'physique' }] }] as never);
+    const rapporte = flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 480 } }, { op: 'giveTrapping', objet: { id: 'malepierre-brute' }, count: 2 }, { op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }] }] as never);
     const auTenant = { kind: 'tenant', lieu: { lieu: { id: B } }, tenant: { factionDuGroupe: true } };
     const service = (id: string, plus: object) => ({ id, kind: { id: 'place' }, label: id, offres: [{ id: 'offre', label: 'Offre', flow: rapporte, temps: { minutes: 0 } }], ...plus });
     const c = chaine();

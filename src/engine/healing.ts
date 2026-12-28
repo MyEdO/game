@@ -22,7 +22,7 @@ import {
   raisonVerrouDe,
   aUnVerrouLevePar,
 } from './conditions';
-import type { OpsCtx } from './ops';
+import type { OpsCtx } from './ops/contexte';
 import { opsDuPorteur, fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
@@ -32,7 +32,8 @@ import { isStructure } from './structures';
 import { possesses } from './skills';
 import { traitALaCapacite, traitCapability } from './traits/dispatch';
 import { blessuresDeFeu, bornerLesBlessuresDeFeu } from './characteristics';
-import { objetDuTrapping, unitesDeLObjet } from './items';
+import { objetDuTrapping } from './items/gabarit';
+import { unitesDeLObjet } from './items/inventaire';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
@@ -165,7 +166,7 @@ const SANS_LA_COMPETENCE = {
 /** Pourquoi le Test déclaré `p.test` est refusé au soigneur pour l'acte `mode` sur `patient`, `null` s'il s'offre. `soigneur` `null` :
  *  un PNJ soigneur, sans fiche, qui ne jette que sa Guérison imprimée. Soin aux animaux : LDB 09 l.527-528, l.535. Dextérité : LDB 74 l.41 ;
  *  décision de l'orchestrateur (2026-11-03, #3059) : ouverte à tout soigneur, Bandages exigés. VERDICT UNIQUE de
- *  l'ouverture (`soinDOuverture`), du choix du Test (réglage `soins.test`), du choix d'acte (réglage `soins.mode`) et de la fenêtre. */
+ *  l'ouverture (`soinDOuverture`), du choix du Test (réglage `cascade.test`), du choix d'acte (réglage `cascade.acte`) et de la fenêtre. */
 export function refusDuTestDeSoin(
   soigneur: Combatant | null, mode: HealMode, p: ParametresDeSoin, patient: Combatant, cat: Catalogue = catalogueDuProcessus(),
   groupe?: readonly Combatant[],
@@ -280,9 +281,9 @@ export function actesDeSoin(cat: Catalogue): HealMode[] {
   return [blessures, ...collectionDuCatalogue('etats', cat).filter((e) => e.retireParSoins).map((e) => e.id as ActeDEtat), ...suite];
 }
 
-/** Le nom de l'acte `mode` : celui d'un acte du corps, ou celui que l'État déclare (`retireParSoins.libelle`). */
+/** Le nom de l'acte `mode` : celui d'un acte du corps, ou celui que l'État déclare (`retireParSoins.label`). */
 export function libelleDeLActe(mode: HealMode, cat: Catalogue): string {
-  return estActeDuCorps(mode) ? t(`valeur.${mode}`) : garanti(retraitParSoins(mode, cat), mode, 'acte de soin d’un État').libelle;
+  return estActeDuCorps(mode) ? t(`valeur.${mode}`) : garanti(retraitParSoins(mode, cat), mode, 'acte de soin d’un État').label;
 }
 
 export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {
@@ -370,7 +371,7 @@ const ACTES_IMMEDIATS: readonly ActeDuCorps[] = ['infection', 'blessures', 'aide
 export const estActeImmediat = (mode: HealMode): boolean => !estActeDuCorps(mode) || ACTES_IMMEDIATS.includes(mode);
 
 /** `raisonDeModeDeSoin` en combat : un mode hors-combat y est fermé. Verdict UNIQUE des gestes de soin en
- *  combat (`ouvrirLaGuerison`, réglage `soins.mode` et fenêtre du soin, `refusDuModeDuSoin`). */
+ *  combat (`ouvrirLaGuerison`, réglage `cascade.acte` et fenêtre du soin, `refusDuModeDuSoin`). */
 export function raisonDeModeDeSoinEnCombat(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), remede = false): RaisonDuRefus | null {
   return estActeImmediat(mode) ? raisonDeModeDeSoin(target, mode, cat, remede) : { motif: 'soinHorsCombat' };
 }
@@ -394,8 +395,8 @@ export function pionsRetiresParSoins(retrait: NonNullable<EtatData['retireParSoi
     const soin = success && p.test !== 'dexterite' ? healWoundsDelta(intBonus, dr, true, p.test) : 0;
     return Math.min(stacks, soin + bandage);
   }
-  if (p.test !== 'guerison') return recoveredStacks(0, stacks, success, retrait.perSL);
-  return success ? Math.min(stacks, recoveredStacks(dr, stacks, true, retrait.perSL) + bandage) : 0;
+  if (p.test !== 'guerison') return recoveredStacks(0, stacks, success, retrait.parDR);
+  return success ? Math.min(stacks, recoveredStacks(dr, stacks, true, retrait.parDR) + bandage) : 0;
 }
 
 /** Les Blessures que les États portés par `target` retiennent, un par pion d'un État `blessureRetenueParPion`. LDB 62 l.250 ;
@@ -436,7 +437,7 @@ export function guerisonReservee(target: Combatant, voie: VoieDuSoin | undefined
   const porteur = traitALaCapacite(target.traits, 'seuleGuerison', cat);
   const seule = porteur && entreeDe('traits', porteur.id, cat)?.capabilities?.seuleGuerison;
   if (!seule) return false;
-  if (voie?.attackKind !== undefined && voie.attackKind === entreeDe('maneuvers', seule.maneuver.id, cat)?.kind) return false;
+  if (voie?.attackKind !== undefined && voie.attackKind === entreeDe('maneuvers', seule.manoeuvre.id, cat)?.kind) return false;
   const source = voie?.source;
   return !(source?.kind === 'trait' && seule.saufDe?.some((t) => t === source.id));
 }

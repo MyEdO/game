@@ -23,10 +23,10 @@ import { withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
 import { dayIndex } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { carnetEnVue } from './campagne';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { IdDeCompagnie } from './designations';
 import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
@@ -43,7 +43,7 @@ const JOURS = 3;
  *  drapeau `livre`. */
 const CONTRAT: OffreDEtablissement = {
   id: 'contrat', label: 'Le contrat',
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'La livraison', desc: 'Livrer le colis au bourg.', afterDays: JOURS, quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: MONTANT } } },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'La livraison', desc: 'Livrer le colis au bourg.', afterDays: JOURS, when: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: MONTANT } } },
 };
 /** L'offre qui remplit le contrat : pose le drapeau `livre`. */
 const LIVRER: OffreDEtablissement = { id: 'livrer', label: 'Livrer', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'livre', value: true } } };
@@ -53,8 +53,8 @@ const LIVRER: OffreDEtablissement = { id: 'livrer', label: 'Livrer', flow: { kin
 const VENGEANCE: Ambition = {
   id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.', sorte: { id: 'ambition-longue' },
   etapes: [
-    { id: 'premier', desc: 'Réunir la prime.', quand: { kind: 'money', atLeast: { brass: 150 } } },
-    { id: 'second', desc: 'Abattre le dernier.', quand: { kind: 'flag', expr: 'second' } },
+    { id: 'premier', desc: 'Réunir la prime.', when: { kind: 'money', atLeast: { brass: 150 } } },
+    { id: 'second', desc: 'Abattre le dernier.', when: { kind: 'flag', expr: 'second' } },
   ],
 };
 
@@ -135,7 +135,7 @@ describe('le carnet rend les objectifs que porte le groupe', () => {
 
   it('un objectif soldé à une position : le lieu que vise sa condition, nommé par la carte', () => {
     const { banc } = ouvrir();
-    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'garde', titre: 'La garde', desc: 'Garder le bourg.', quand: { kind: 'position', lieu: { lieu: { id: BOURG } } } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'garde', titre: 'La garde', desc: 'Garder le bourg.', when: { kind: 'position', lieu: { lieu: { id: BOURG } } } }]);
     expect(objectifs(banc)).toEqual([expect.objectContaining({ objectif: { id: 'garde', nom: 'La garde' }, lieu: { id: BOURG, nom: 'Bourg' } })]);
   });
 

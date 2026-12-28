@@ -3,7 +3,7 @@
  * vocabulaire d'ops, lu par UN collecteur) et les Mutations/Tables de Corruption.
  *
  * Part FACTUELLE, DÉRIVÉE à chaque génération :
- *  - l'union `PassiveKind` (`src/engine/ops.ts`) et le commentaire de queue de chaque membre ;
+ *  - l'union `PassiveKind` (`src/engine/ops/passifs.ts`) et le commentaire de queue de chaque membre ;
  *  - la table `PASSIVE_CANCELLERS` (`src/engine/trauma.ts`) : kind → annulateurs, lue par AST ;
  *  - le mode de COMBINAISON par kind, dérivé du seul kind additif reconnu par `isAdditiveKind` ;
  *  - les BRANCHES du collecteur `passiveMods` : une par source, avec sa ligne et son commentaire de
@@ -18,7 +18,8 @@
  */
 import { readFileSync, existsSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
-import { parUnitesDeCode, listerDossier, listerArbre } from '../guards/lib/lister.mjs'
+import { parUnitesDeCode, listerArbre } from '../guards/lib/lister.mjs'
+import { modulesDeDefs } from '../gen-registry.mjs'
 import * as ts from 'typescript/ast'
 import { SymbolFlags } from 'typescript/sync'
 import { loadSource, firstSentence, jsdocRole } from './lib/jsdocUnion.mjs'
@@ -44,7 +45,7 @@ function rendu() {
 
 function renduDuProgramme(session) {
   const OUTIL = 'build-passifs'
-  const OPS = 'src/engine/ops.ts'
+  const OPS = 'src/engine/ops/passifs.ts'
   const TRAUMA = 'src/engine/trauma.ts'
   const DEFS = 'src/data/schemas/defs'
   const DATA = 'src/data'
@@ -268,7 +269,7 @@ function renduDuProgramme(session) {
    *  liste PAR PALIER de sévérité). Le def dit le CHAMP, le `.json` dit combien d'entrées l'exercent. */
   const PORTEURS = (() => {
     const out = []
-    for (const f of listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))) {
+    for (const f of modulesDeDefs(DEFS)) {
       const chemin = `${DEFS}/${f}`
       const { text, sf } = charger(chemin)
       if (!/\bpassive\b/.test(text)) continue
@@ -458,7 +459,7 @@ Tout passe par le Compendium in-app (écran Codex) :
     out,
     path: 'docs/systeme-passifs.md',
     staleMsg:
-      'docs:passifs — docs/systeme-passifs.md est PÉRIMÉ (diverge de src/engine/ops.ts, src/engine/trauma.ts, des defs de src/data/schemas/defs/, des datasets, ou du script).',
+      'docs:passifs — docs/systeme-passifs.md est PÉRIMÉ (diverge de src/engine/ops/passifs.ts, src/engine/trauma.ts, des defs de src/data/schemas/defs/, des datasets, ou du script).',
     rerunMsg: '  → relancer `npm run docs:passifs` (dérivé jamais commité, #2203).',
     okMsg: 'docs:passifs — OK (docs/systeme-passifs.md à jour)',
     writeMsg: `docs/systeme-passifs.md — ${KINDS.length} kinds, ${BRANCHES.length} branches de collecteur, ${PRODUCTEURS.length} producteurs, ${PORTEURS_MESURES.length} documents porteurs.`,

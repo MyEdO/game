@@ -16,7 +16,7 @@
     "renforcee": {
       "id": "porte-blindee"
     },
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89
@@ -40,7 +40,7 @@
     "renforcee": {
       "id": "porte-de-ville"
     },
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89
@@ -62,7 +62,7 @@
         "id": "impenetrable-structure"
       }
     ],
-    "taille": "enorme",
+    "size": "enorme",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89
@@ -83,7 +83,7 @@
         "id": "resistant"
       }
     ],
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89
@@ -105,7 +105,7 @@
         "id": "impenetrable-structure"
       }
     ],
-    "taille": "enorme",
+    "size": "enorme",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89
@@ -124,7 +124,7 @@
     "traits": [],
     "couvertPenalty": "intermediaire",
     "occulte": false,
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "aux-armes",
       "page": 119
@@ -158,7 +158,7 @@
     "traits": [],
     "occulte": false,
     "arreteLeCoup": true,
-    "taille": "enorme",
+    "size": "enorme",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -191,7 +191,7 @@
     "traits": [],
     "enc": 5,
     "couvertPenalty": "complexe",
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -224,7 +224,7 @@
     "traits": [],
     "encLimit": 30,
     "couvertPenalty": "complexe",
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -257,7 +257,7 @@
     "traits": [],
     "encLimit": 150,
     "couvertPenalty": "tresDifficile",
-    "taille": "enorme",
+    "size": "enorme",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -290,7 +290,7 @@
     "traits": [],
     "encLimit": 200,
     "couvertPenalty": "tresDifficile",
-    "taille": "enorme",
+    "size": "enorme",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -323,7 +323,7 @@
     "traits": [],
     "encLimit": 100,
     "couvertPenalty": "difficile",
-    "taille": "enorme",
+    "size": "enorme",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -357,7 +357,7 @@
     "encLimit": 30,
     "couvertPenalty": "complexe",
     "occulte": false,
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -390,7 +390,7 @@
     "traits": [],
     "encLimit": 60,
     "couvertPenalty": "difficile",
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -425,7 +425,7 @@
     "renforcee": {
       "id": "porte-de-ville"
     },
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -458,7 +458,7 @@
     "traits": [],
     "encLimit": 60,
     "couvertPenalty": "complexe",
-    "taille": "enorme",
+    "size": "enorme",
     "source": {
       "book": "aux-armes",
       "page": 120
@@ -491,7 +491,7 @@
     "traits": [],
     "couvertPenalty": "difficile",
     "occulte": false,
-    "taille": "moyenne",
+    "size": "moyenne",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 66
@@ -509,7 +509,7 @@
     },
     "traits": [],
     "couvertPenalty": "tresDifficile",
-    "taille": "moyenne",
+    "size": "moyenne",
     "source": {
       "book": "mer-des-griffes",
       "page": 97
@@ -531,7 +531,7 @@
       }
     ],
     "couvertPenalty": "tresDifficile",
-    "taille": "grande",
+    "size": "grande",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 66

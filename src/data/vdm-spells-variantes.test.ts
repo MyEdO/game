@@ -15,7 +15,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from '../engine/policy';
 import { findSpellById, spells, traits } from './index';
-import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/spells';
+import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/magie/spells';
 import { versDisque } from './schemas/grammaire/prose';
 import { castLandProbability } from '../engine/magic';
 import { spellFlowFor } from '../engine/flowCore';
@@ -66,9 +66,9 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
   it('le schéma accepte la donnée réelle et REFUSE un champ hors liste blanche', () => {
     expect(parserSousCatalogue(spellsSchema, versDisque(spells), catalogueDuProcessus()).success).toBe(true);
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
-    porteur.variants[0].family = 'mineure'; // `family` n'est pas résolu → le schéma le rejette
+    porteur.variants[0].famille = 'mineure'; // `famille` n'est pas résolu → le schéma le rejette
     expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
-    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison']);
+    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison']);
   });
 
   it('chaque variante ne déclare que des champs de la liste blanche', () => {
@@ -141,9 +141,9 @@ describe('Durée — Forme bestiale : (Bonus de Force Mentale) minutes → (Forc
   const duration = () => findSpellById('forme-bestiale')!.duration;
 
   it('la Durée effective bascule du Bonus à la Caractéristique pleine', () => {
-    expect(duration()).toEqual({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' });
+    expect(duration()).toEqual({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes' });
     setRule(RULE, true);
-    expect(duration()).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, unit: 'minutes' });
+    expect(duration()).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, unite: 'minutes' });
   });
 });
 

@@ -6,7 +6,7 @@
  * reçoivent des libellés et du HTML déjà rendu ; `compendiumDuKit` les tire des zones `compendium.*` de l'hôte. Chaînes
  * HTML que dessine `compendium.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Formulaire, Puce } from '../../src/hote/elements';
 import { CADRES, ecran, place } from './ecran';
 import { designe, dessinerLesElements, gesteDuBouton, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';

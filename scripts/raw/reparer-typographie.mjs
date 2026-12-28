@@ -3,7 +3,7 @@
 // qu'il imprime autrement.
 //  — candidats `compose-soude` : au regard des variantes du CORPUS (tous les livres du registre non VO à PDF)
 //    et de celles du seul dossier (la majorité locale, celle de la garde) ; candidats `espace-ponctuation` ;
-//    hors du français (`language` autre que `VF`, ou absente), les seuls composés, au regard du seul dossier :
+//    hors du français (`langue` autre que `VF`, ou absente), les seuls composés, au regard du seul dossier :
 //    la règle d'espace est française, et le corpus l'est aussi ; toute variante d'un groupe y est candidate,
 //    la majoritaire comprise, car la coupure perdue peut être la graphie la plus fréquente du `.md` ;
 //  — hors du français, une coupure de fin de ligne soudée au `.md` dont le livre n'atteste aucune des deux
@@ -311,7 +311,7 @@ function lireEcarts(id, pages) {
 const livresJuges = () => REGISTRE_LIVRES.filter((b) => estLivreExtrait(b) && estTypographique(b))
 
 /** Le livre s'écrit-il en français ? Hors registre, sa description le déclare. PURE. */
-const estFrancais = (livre) => livre.language === 'VF'
+const estFrancais = (livre) => livre.langue === 'VF'
 
 /** Les groupes de `variantesDe`, leurs variantes à égalité : `sitesComposeSoude` en relève alors chaque occurrence. PURE.
  *  @param {Map<string, Map<string, number>>} variantes */

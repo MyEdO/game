@@ -1,5 +1,5 @@
 /**
- * `castCommitZone` (`src/noyau/combat/enchainement.ts`) — `affects` (`SpellTarget` kind:'area',
+ * `castCommitZone` (`src/noyau/combat/lancement.ts`) — `affects` (`SpellTarget` kind:'area',
  * `src/engine/spellRange.ts`) : la Zone d'Effet déclare EN DONNÉE, par une `Condition` du
  * vocabulaire existant (`src/data/schemas/grammaire/mecanique/`), quels candidats elle retient.
  *  - champ absent = LDB 47 l.28 ;
@@ -10,7 +10,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { SpellTarget } from '../engine/spellRange';
@@ -18,11 +18,12 @@ import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 /** ZdE d'un rayon de 2 m (une case autour du centre à 2 m par case) qui donne +30 en Force pour 3 Rounds. */
-const AREA: Extract<SpellTarget, { kind: 'area' }> = { kind: 'area', span: 'radius', meters: 2 };
+const AREA: Extract<SpellTarget, { kind: 'area' }> = { kind: 'area', span: 'radius', metres: 2 };
 const zoneDeForce = (nom: string, target: SpellTarget) => sortDeTest(nom, {
-  range: { kind: 'distance', value: 40, unit: 'm' }, target, duration: { kind: 'rounds', value: 3 },
+  range: { kind: 'distance', value: 40, unite: 'm' }, target, duration: { kind: 'rounds', value: 3 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } },
 });
 const ALLIES = zoneDeForce('force-aux-allies', { ...AREA, affects: { kind: 'relation', who: 'target', is: 'allie' } });
@@ -64,11 +65,11 @@ function setupBattle(c: Combatant, others: Combatant[], spellId: string) {
   } as never;
   banc.setState({ battle, scene: undefined, party: [] });
   banc.setState({
-    pendingCast: {
+    ...incantationPosee({
       casterId: c.id, targetId: c.id, spellId, missile: false,
       result: okCast() as never,
       zone: { center: null, placing: true },
-    } as never,
+    } as never),
   });
 }
 

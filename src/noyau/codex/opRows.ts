@@ -3,33 +3,25 @@
  * renderer, jamais une chaîne de flux). Un `GameOp` dont le payload porte l'ID d'une entité d'une
  * catégorie Codex EXISTANTE devient une chip codex-liée (`{t:'ref', category, id, label, show, badge?}`).
  * Couverture = ANCRES NOMINATIVES (les kinds ci-dessous, à id résoluble dans une catégorie du Codex) +
- * REPLI EXHAUSTIF `humanizeOp` (compile-time, `assertNever` dans humanize.ts) pour tout le reste — un
+ * REPLI EXHAUSTIF `humanizeOp` (compile-time, table totale de humanize.ts) pour tout le reste — un
  * kind SANS id stable (invocation d'arme nommée, marqueur d'atelier…) ou pointant une catégorie hors
  * Codex tombe en `{t:'text'}`. JAMAIS `opSummary` (résumeur d'ATELIER, `editor/interne/resumeDOp.ts`).
  */
 import { avecSigne } from '../../lib/avecSigne';
-import { SERVITEUR_DIVIN, type GameOp, type Formula, type PerSL } from '../../engine/ops';
+import { SERVITEUR_DIVIN } from '../../engine/ops/contexte';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Formula, PerSL } from '../../engine/ops/formules';
 import type { OpAppliquee } from '../../engine/faits';
 import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
-import type { CodexRow } from './registry';
-import {
-  humanizeOp,
-  humanizeFormula,
-  humanizePerSL,
-  quantiteRemise,
-  plural,
-  dureePropre,
-  formuleSignee,
-  plafond,
-  plancher,
-  ouLesLibelles,
-  traitOctroyeLisible,
-  tempsDeLaMaladieDite,
-} from './humanize';
+import type { CodexRow } from './fiche';
+import { humanizeOp } from './humanize';
+import { humanizeFormula, humanizePerSL, quantiteRemise, plural, formuleSignee } from './mots/nombres';
+import { dureePropre, plafond, plancher, tempsDeLaMaladieDite } from './mots/portees';
+import { ouLesLibelles, traitOctroyeLisible } from './mots/noms';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
 import { lignesSocialesDeLaPsy } from '../../engine/skills';
-import { giveTrappingLabel } from '../../engine/items';
+import { giveTrappingLabel } from '../../engine/items/don';
 import { deDeLaTableTiree, facesDuDe, fourchette } from '../../engine/tables';
 import { statName } from '../../engine/statEntry';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -40,7 +32,7 @@ import { cibleDeRef, libelleDeCible } from '../../engine/psych/ciblage';
 import { traitOctroye } from '../../engine/psych/opsPsy';
 import { t } from '../../i18n';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { contexteDeTestSchema, genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
+import { contexteDeTestSchema, genreDArmeSchema } from '../../data/schemas/grammaire/valeurs/enums';
 
 /** La rangée Codex d'une op : un lien vers sa fiche, ou sa phrase. */
 type RangeeDOp = Extract<CodexRow, { t: 'ref' | 'text' }>;
@@ -56,13 +48,13 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
 export type OpRowCtx = DrsDuCtx;
 
 /** Quantité d'État telle qu'`applyOps` l'appliquera une fois le DR connu (`ops.ts` : `Math.max(1,
- *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
+ *  value + slBonus(ctx, valueParDR))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
-function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || !ctx || (perSL.de === 'auteur' ? ctx?.jetDeLAuteur?.sl : perSL.de ? ctx[CHAMP_DU_DR[perSL.de]] : ctx.issue) == null) return undefined;
+function resolvedCount(value: Formula | undefined, parDR: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
+  if (parDR == null || !ctx || (parDR.de === 'auteur' ? ctx?.jetDeLAuteur?.sl : parDR.de ? ctx[CHAMP_DU_DR[parDR.de]] : ctx.issue) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(ctx, perSL));
+  return Math.max(1, base + slBonus(ctx, parDR));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon
@@ -79,7 +71,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'moveMod':
       return {
         t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
-        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined, plafond(o)].filter((s): s is string => !!s).join(' · '),
+        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.parDR ? humanizePerSL(o.parDR) : undefined, plafond(o)].filter((s): s is string => !!s).join(' · '),
       };
     case 'moveScale':
       if (o.subi) return textRow(o, cat);
@@ -93,7 +85,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     // PA (Points d'Armure) : aucune entrée Codex glossaire dédiée — repli texte SEC (jamais de lien inventé).
     case 'ap':
-      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.loc ? ` (${HIT_LOCATION_LABELS[o.loc]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}` };
+      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.localisation ? ` (${HIT_LOCATION_LABELS[o.localisation]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}` };
     case 'grantTalent':
     case 'grantCareerTalent': {
       const l = refLabel('talents', o.talent, undefined, cat);
@@ -108,9 +100,9 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: avecSigne(o.mod) };
     }
     case 'skillDRBonus': {
-      if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
+      if (!o.skill) return textRow(o, cat); // ancré sur un `crewTestType` naval (hors catégorie Codex) → repli
       const terrain = o.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', o.milieux, cat) }) : '';
-      const sorts = (o.domaine ? t('codex.op.bonusDeDRDeCompetence.domaine', { domaine: refLabel('domains', { id: o.domaine.id }, undefined, cat) }) : '') + (o.chaosMagic ? t('codex.op.bonusDeDRDeCompetence.chaos') : '');
+      const sorts = (o.domain ? t('codex.op.bonusDeDRDeCompetence.domaine', { domaine: refLabel('domains', { id: o.domain.id }, undefined, cat) }) : '') + (o.chaosMagic ? t('codex.op.bonusDeDRDeCompetence.chaos') : '');
       const l = refLabel('skills', o.skill, undefined, cat);
       return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) + sorts + terrain + (o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '') };
     }
@@ -132,42 +124,42 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'psychologies', id: o.psychType.id, label, show: label };
     }
     case 'endPsych': {
-      if (!o.type) return textRow(o, cat); // l'instance de l'effet : pas d'ancre
-      const label = refLabel('psychologies', { id: o.type.id }, undefined, cat);
-      return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label };
+      if (!o.psychType) return textRow(o, cat); // l'instance de l'effet : pas d'ancre
+      const label = refLabel('psychologies', { id: o.psychType.id }, undefined, cat);
+      return { t: 'ref', category: 'psychologies', id: o.psychType.id, label, show: label };
     }
     case 'beginPsych': {
-      const label = refLabel('psychologies', { id: o.type.id }, undefined, cat);
+      const label = refLabel('psychologies', { id: o.psychType.id }, undefined, cat);
       // LDB 21 l.19, l.25, l.48 ; CRB 041 l.17 ; CRB 115 l.15
-      const entree = o.active != null ? entreeDe('psychologies', o.type.id, cat) : undefined;
+      const entree = o.active != null ? entreeDe('psychologies', o.psychType.id, cat) : undefined;
       const sociales = entree ? lignesSocialesDeLaPsy(entree, o.active === true) : [];
       const badge = [
-        (o.cible ? libelleDeCible(cibleDeRef(o.cible), undefined, cat) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice, cat) : undefined),
+        (o.target ? libelleDeCible(cibleDeRef(o.target), undefined, cat) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice, cat) : undefined),
         ...sociales.map((l) => t('codex.ligne.sociabilite', { mod: montantAffiche(l) })),
       ].filter((s) => !!s).join(' · ') || undefined;
-      return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label, badge };
+      return { t: 'ref', category: 'psychologies', id: o.psychType.id, label, show: label, badge };
     }
     case 'condition': {
       const label = refLabel('etats', { id: o.id.id }, undefined, cat);
       // Quantité : le nombre RÉSOLU dès que le DR du jet est connu (verdict) — sinon la base, et la
       // progression par DR passe en badge, pour que l'annonce dise la règle ENTIÈRE et jamais un
       // nombre que la résolution démentira.
-      const n = resolvedCount(o.value, o.valuePerSL, ctx);
+      const n = resolvedCount(o.value, o.valueParDR, ctx);
       const show = n != null ? `${n} × ${label}`
         : o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ${label}` : label;
       const duree = dureePropre(o, cat);
       const badge = [
         duree ?? (o.perRound ? t('codex.ligne.parRound') : undefined),
-        n == null && o.valuePerSL ? humanizePerSL(o.valuePerSL) : undefined,
+        n == null && o.valueParDR ? humanizePerSL(o.valueParDR) : undefined,
       ].filter((s) => !!s).join(' · ') || undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
     }
     case 'removeCondition': {
       if (!o.id) return textRow(o, cat); // « au choix » : pas d'ancre
       const label = refLabel('etats', { id: o.id.id }, undefined, cat);
-      const n = resolvedCount(o.value, o.valuePerSL, ctx); // même contrat de quantité que `condition`
+      const n = resolvedCount(o.value, o.valueParDR, ctx); // même contrat de quantité que `condition`
       const show = n != null ? `${n} × ${label}` : label;
-      const badge = n == null && o.valuePerSL ? humanizePerSL(o.valuePerSL) : undefined;
+      const badge = n == null && o.valueParDR ? humanizePerSL(o.valueParDR) : undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
     }
     case 'giveTrapping': {
@@ -189,7 +181,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'reduceDiseaseDays': {
       if (!o.disease) return textRow(o, cat); // « une maladie » au choix : pas d'ancre
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
-      const days = o.dice ? `${o.dice.n}d${o.dice.sides}` : String(o.days ?? 1);
+      const days = o.dice ? `${o.dice.n}d${o.dice.sides}` : String(o.jours ?? 1);
       return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label, badge: `−${days} j` };
     }
     case 'suppressSymptom': {
@@ -199,7 +191,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'summon': {
       if (o.creature.id === SERVITEUR_DIVIN) return textRow(o, cat); // le dieu du lanceur la désigne : pas d'ancre
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.countPerSL ? ` · ${humanizePerSL(o.countPerSL, cat)}` : ''}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.countParDR ? ` · ${humanizePerSL(o.countParDR, cat)}` : ''}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
     }
     case 'scheduleRespawn': {
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
@@ -240,7 +232,7 @@ const MAX_TABLE_DEPTH = 1;
 
 /** Rangées `[min,max] → ops` d'une table d'effets → lignes Codex (sous-titre de fourchette + ops de la
  *  rangée passées par la MÊME humanisation récursive). SOURCE UNIQUE, composée par la catégorie Codex
- *  « Tables d'effets » (`registry.ts`) ET par l'expansion générique de l'op `rollTable` ci-dessous. */
+ *  « Tables d'effets » (`categories/effets.ts`) ET par l'expansion générique de l'op `rollTable` ci-dessous. */
 export function tableRows(table: { die?: DiceSpec; entries: { min: number | null; max: number | null; label?: string; ops: GameOp[] }[] }, depth = 0, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexRow[] {
   const faces = facesDeLaTable(table);
   return table.entries.flatMap((r): CodexRow[] => [

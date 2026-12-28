@@ -8,7 +8,9 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { isConsumable, VIANDE_DE_GIBIER } from '../engine/consumables';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { isRation, itemFromTrappingById, trappingDuCatalogue } from '../engine/items';
+import { isRation } from '../engine/items/inventaire';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { entreeEnRencontre } from '../engine/persistence';
 import { dailyFoodUpkeep, rationsDuSac } from '../engine/provisions';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';

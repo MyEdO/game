@@ -1,0 +1,341 @@
+/** Les gestes d'attaque. */
+import type { Get, Set } from '../../flowTypes';
+import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
+import { activeCombatant, firedWeapon, refusDuDetourne, refusDuLargage } from '../arme';
+import {
+  adversairesADesarmer,
+  attaqueImmediate,
+  availableAttacks,
+  avantageDebite,
+  battementFoes,
+  ciblesDeManoeuvre,
+  distraireFoes,
+  enginMene,
+  meilleurTestDuDistraire,
+  startBattement,
+  startDesarmer,
+  startDistraire,
+} from '../../combatManeuvers';
+import { motifDeSeparation, posteDeLaBataille } from '../../monde/shipPostes';
+import { agressionDe, franchirLaPorte } from '../../infraction';
+import { portDe } from '../../../engine/actesReconnus';
+import { changerDePiece } from '../pieces';
+import { garanti } from '../../../lib/garanti';
+import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
+import { atteintsDeLAttaque, siegeBlastRadiusTiles } from '../critique';
+import { objetDuNarratif } from '../../monde/resolveursDuNarratif';
+import { voileDuLieu } from '../../meteoDuLieu';
+import { lancerLaManoeuvre } from '../../targetingModes';
+import { selfManeuversOf } from '../../../engine/creatureAttacks';
+import { routeDuTrace } from '../../conduiteDeCoque';
+import { EVT, bus } from '../../bus';
+import { jouerLaManoeuvre } from '../passive';
+import { canTakeAction, isOutOfAction, peutEntrerEnFrenesie, peutPrendrePourCible, retirerLesPions } from '../../../engine/conditions';
+import { frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/combatFeatures/dispatch';
+import { attaqueEnCours, declarerSurLOffre } from '../attaqueEnCours';
+import { preemptShooterIds } from '../../targeting';
+import { inBattleId } from '../../monde/combatants';
+import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../../monde/lineOfSight';
+import { dataLabel } from '../../../data/schemas/dataLabel';
+import { inFiringBand } from '../oups';
+import { horsDuTirEnSelle } from '../../mount';
+import type { AttaqueDue } from '../../pendings/attaque';
+import { coupEnCours, withArmedStance } from '../defense';
+import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../attaque';
+import { entrerEnFrenesieSansTest, etapeDeFrenesie, startVisee } from '../etapes';
+import type { ModeDeTouche } from '../../../data/schemas/grammaire/valeurs/combat';
+import type { ShootingStanceKey } from '../../etat';
+import type { EntreeDuJournal } from '../../../engine/journal';
+import { touchActors } from '../../combatOrParty';
+import { entiteDAction, evLines, prolonger } from '../../combatLog';
+import type { Pt } from '../../monde/path';
+import { controlsCombatant } from '../../netOwnership';
+import { combatantsWithinRadius } from '../../monde/combatGeometry';
+import { nomDe } from '../../../engine/nom';
+import { t } from '../../../i18n';
+import type { BattleActionMode } from '../../../data/schemas/defs/combat/actions';
+import { barreDuGeste } from './porte';
+import { ACTION_GATES } from '../../actionRegistry';
+import { refusHorsDEtatDAgir } from '../../refusDuTour';
+import { ouvrirLEtape } from '../../rollSeam';
+import { skillAdvantageCap } from '../../../engine/skillCombatApps';
+import { elanDe, libelleDElan } from '../../../engine/elan';
+import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { CHAR_LABELS } from '../../../engine/types';
+import { openSkillTest } from '../../effets/testDuFlux';
+import { combatStakeRef } from '../../../data/schemas/catalogue/enjeuDeCascade';
+import { combatConditionCtx } from '../flowEval';
+import { faitsDuLieu } from '../../faitsDuLieu';
+import { EMPTY_FLOW } from '../../../engine/flowCore';
+
+/** Les gestes d'attaque : ce qui s'arme, se vise et se frappe. */
+export function gestesDAttaque(get: Get, set: Set) {
+  return {
+    // ── Sélection d'ATTAQUE (« Attaque ▾ ») : arme une `AttackOption` (Arme + gratuites/zone/Piétinement/
+    // Tentacule). Source des entrées : `availableAttacks` (combat/). Le clic-ennemi résout l'armée. ──
+    armerLAttaque: (attaqueId: string) => {
+      const avant = get().battle;
+      if (!avant || avant.over) return;
+      const active = activeCombatant(avant);
+      if (!active) return;
+      // Arme une attaque pour le clic-ennemi (mode neutre : `action===null`). Re-sélectionner revient à l'Arme.
+      // L'offre d'une autre pièce de l'actif la lui fait tenir : c'est elle que `poste` nomme alors. DPG 29 l.40
+      const aTenir = availableAttacks(get().scene, active, avant, get().catalogue).find((o) => o.id === attaqueId)?.pieceATenir;
+      const piece = aTenir === undefined ? undefined : posteDeLaBataille(aTenir, avant.combatants)?.poste.item;
+      if (piece) {
+        const passe = franchirLaPorte(get, set, active, [portDe([piece])], { verbe: 'armerLAttaque', args: [attaqueId] });
+        if (!passe) return;
+        changerDePiece(get, set, passe, active, piece.uid);
+      }
+      const battle = garanti(get().battle, active.id, 'combat de l’attaque armée');
+      const armee = aTenir ? 'poste' : attaqueId;
+      const next = !aTenir && battle.selectedAttack === attaqueId ? 'arme' : armee;
+      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, pendingSiegeAim: null });
+      // Pièce INDIRECTE servie (mortier/catapulte, AA 10 l.169/171) : ARMER l'option « Servir … » ouvre le PLACEUR
+      // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
+      if (next === armee) {
+        const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === armee);
+        if (opt?.indirect && opt.weaponUid) {
+          const w = active.weapons.find((x) => x.uid === opt.weaponUid);
+          const refus = w && refusDuLargage(get(), active, w);
+          if (refus) refuserGeste(get, set, refus);
+          else if (w?.uid) set({ pendingSiegeAim: { gunnerId: active.id, weaponUid: w.uid, radius: siegeBlastRadiusTiles(objetDuNarratif(get().campaignNarratif, get().catalogue), active, w, get().scene, get().catalogue), rangeTiles: null } });
+        }
+      }
+    },
+    lancerLAttaqueDeZone: (attaqueId: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active) return;
+      // Les attaques IMMÉDIATES que l'offre `attaque-zone` énumère (`attaques-de-zone`), abordables (`availableAttacks`).
+      const offre = availableAttacks(get().scene, active, battle, get().catalogue).find((x) => x.id === attaqueId && attaqueImmediate(x) && !x.refus);
+      if (!offre?.def) return;
+      const { affected } = ciblesDeManoeuvre(get().scene, battle, voileDuLieu(get(), active), get().possessions, active, offre.def, undefined, get().catalogue);
+      const passe = franchirLaPorte(get, set, active, affected.map(agressionDe), { verbe: 'lancerLAttaqueDeZone', args: [attaqueId] });
+      if (passe) lancerLaManoeuvre(get, set, passe, active, offre);
+
+    },
+    // L'entrée qui l'admet (`refusDuGeste`) a jugé sa porte et son candidat (`manoeuvreSurSoiJouable`) ; son `activation`
+    // dit si elle prend l'Action.
+    manoeuvrerSurSoi: (maneuverId: string, trace?: string) => {
+      const battle = get().battle!;
+      const active = activeCombatant(battle)!;
+      const def = garanti(selfManeuversOf(active, get().catalogue).find((m) => m.id === maneuverId), maneuverId, 'manœuvre sur soi admise');
+      const engin = enginMene(battle, active, def, get().catalogue);
+      if (engin) {
+        const { preview } = battle;
+        if (!trace || preview?.kind !== 'marche' || preview.maneuverId !== maneuverId || preview.trace !== trace) {
+          const { pos, chemin } = garanti(routeDuTrace(get().scene, battle, engin.coque, trace ?? '', get().catalogue), maneuverId, 'route du tracé admis');
+          set({ battle: { ...battle, action: null, preview: { kind: 'marche', maneuverId, trace: trace ?? '', tile: pos, path: chemin } } });
+          bus.emit(EVT.SCENE_DIRTY);
+          return;
+        }
+      }
+      const passe = franchirLaPorte(get, set, active, [], { verbe: 'manoeuvrerSurSoi', args: [maneuverId, ...(trace === undefined ? [] : [trace])] });
+      if (!passe) return;
+      if (engin) engin.coque.conduite = { allure: 0, ...engin.coque.conduite, trace };
+      set({ battle: { ...battle, action: null, preview: null } }); // referme le menu
+      jouerLaManoeuvre(get, set, passe, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
+    },
+    // LDB 10 l.103 ; AA 13 l.17
+    faireUnBattement: (foeId?: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return; // l'Action de Battement est indisponible si déjà agi
+      const active = activeCombatant(battle);
+      if (!active || !canTakeAction(active, get().catalogue) || !hasBattement(active, get().catalogue)) return;
+      const foes = battementFoes(active, battle, get().catalogue);
+      startBattement(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+    },
+    // LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199
+    tenterDeDistraire: (foeId?: string) => {
+      const { battle } = get();
+      if (!battle || battle.over || battle.movementUsed > 0) return;
+      const active = activeCombatant(battle);
+      if (!active?.pos || !meilleurTestDuDistraire(active, get().catalogue)) return;
+      const foes = distraireFoes(get().scene, active, battle, get().catalogue);
+      startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+    },
+    // LDB 10 l.306
+    tenterDeDesarmer: (foeId?: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active || !canTakeAction(active, get().catalogue) || !hasDesarmer(active, get().catalogue)) return;
+      const foes = adversairesADesarmer(active, battle.combatants, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
+      startDesarmer(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+    },
+    // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative ──
+    declencherLeTirPreventif: (heroId: string, targetId: string) => {
+      const battle = get().battle;
+      if (!battle || attaqueEnCours(get()) || !preemptShooterIds(get).includes(heroId)) return;
+      const hero = garanti(inBattleId(battle, heroId), heroId, 'tireur');
+      const target = inBattleId(battle, targetId);
+      if (!target || !peutPrendrePourCible(hero, target, get().catalogue)) return;
+      const detourne = refusDuDetourne(get, hero, target); // LDB 09 l.219
+      if (detourne) return void refuserGeste(get, set, detourne);
+      // Cible VALIDE seulement (arme à distance + bande de portée + Ligne de Vue) — sinon on N'OUVRE PAS la
+      // modale (le tir résolu hors-tour heurterait la cascade). Le refus se DIT au point du geste
+      // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
+      const scene = get().scene;
+      const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, undefined, battle.combatants, undefined, undefined, get().catalogue);
+      const separation = motifDeSeparation(battle.combatants, hero, target, get().catalogue, weapon.uid);
+      if (separation) return void refuserGeste(get, set, { motif: separation });
+      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, pointDeVueDe(hero, hero.pos), target, makeLosMemo(scene, voileDuLieu(get(), hero), get().catalogue).clear, get().catalogue);
+      // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
+      if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
+      if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
+      if (blocked) return void refuserGeste(get, set, { motif: 'ligneDeVueMasquee' });
+      if (horsDuTirEnSelle(get(), battle, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'horsDuTirEnSelle', arme: dataLabel(weapon.label) }); // AA 09 l.40
+      const tir: AttaqueDue = { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true };
+      if (!franchirLaPorte(get, set, hero, atteintsDeLAttaque(get, withArmedStance(get, tir)).map(agressionDe), { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
+      // Le tir se résout par l'étape d'attaque du tireur, qui n'est pas l'actif : `AttaqueDue.interrupt` l'applique sans
+      // avancer le tour et épuise son tour normal (`resoudreLeCoup`).
+      // `tirImmobile: true` : l'interruption est un tir IMMOBILE d'office (elle coûte le Mouvement du tour) → pas
+      // de pénalité « Tir en bougeant » (LDB 14), qui n'aurait aucun sens hors du tour du tireur.
+      openAttackCascade(get, set, tir, 'Tir rapide', 'action/tirer');
+    },
+    // ── Action Viser : sur la cible au choix quand la visée la retient. LDB 14 l.61 ; CRB 036 l.175 ──
+    prendreLaVisee: () => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active || !canTakeAction(active, get().catalogue)) return;
+      startVisee(get, set, active);
+    },
+    // Arme le mode de touche `mode`, ou le désarme : bascule, pas une Action. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592
+    basculerLeModeDeTouche: (mode: ModeDeTouche) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active) return;
+      active.modeDeTouche = active.modeDeTouche === mode ? undefined : mode;
+      set({ battle: { ...battle } });
+    },
+    // Posture de TIR pré-armée (spec HUD §1a G5) : le choix se pose AVANT toute cible, sur le
+    // combattant actif (`battle.stances`), et la construction du `AttaqueDue` le consomme
+    // (`withArmedStance`, combat/defense). Bascule, pas une Action.
+    basculerLaPosture: (stance: ShootingStanceKey) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active) return;
+      const armee = battle.stances?.[active.id] ?? {};
+      set({ battle: { ...battle, stances: { ...battle.stances, [active.id]: { ...armee, [stance]: !armee[stance] } } } });
+    },
+    // LDB 62 l.258 ; CRB 086 l.238
+    mettreFinALEntrave: (weaponUid: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active?.weapons.some((w) => w.uid === weaponUid)) return;
+      const journal: EntreeDuJournal[] = [];
+      for (const c of battle.combatants) retirerLesPions(c, (p) => p.armeQuiEntrave === weaponUid, journal, get().catalogue);
+      if (!journal.length) return;
+      set(touchActors(get()));
+      const b = get().battle!;
+      set({ battle: { ...b, action: null, log: prolonger(get(), b.log, evLines(journal, 'etat', active.id, undefined, entiteDAction('liberation-de-l-arme'))) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // PILONNAGE INDIRECT (« viser une case », AA 10 l.169/171) : la case d'impact est déposée par le placeur
+    // ('siege', commitPlacedZone). Ouvre la modale de tir de la pièce indirecte servie (`AttaqueDue.siege`) :
+    // le JET de tir (DR) reste l'attaque NORMALE (Chance/Résilience par la cascade), mais la touche DÉTONE sur
+    // la case — l'Explosion frappe tout le rayon (`resoudreLeCoup`). Cible-repère = ennemi le plus
+    // proche de l'impact (bande de portée/DR) ; aucune dans le rayon → tir à vide annoncé, sans détonation.
+    poserLePointDImpact: (pt: Pt) => {
+      const { battle, pendingSiegeAim: sa } = get();
+      if (!battle || battle.over || !sa) return;
+      const gunner = inBattleId(battle, sa.gunnerId);
+      const piece = gunner?.weapons.find((w) => w.uid === sa.weaponUid);
+      const refus = gunner && piece && refusDuLargage(get(), gunner, piece, pt);
+      if (refus) {
+        if (controlsCombatant(get(), gunner)) refuserGeste(get, set, refus);
+        return;
+      }
+      const fermerLePlaceur = () => get().fenetreFermer('viseeDeSiege'); // MÊME porte que la sortie d'interlude
+      if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return void fermerLePlaceur();
+      const [aim] = combatantsWithinRadius(get().scene, pt, 0, sa.radius, battle.combatants, (c) => peutPrendrePourCible(gunner, c, get().catalogue) && !refusDuDetourne(get, gunner, c));
+      if (!aim) {
+        fermerLePlaceur();
+        if (controlsCombatant(get(), gunner)) refuserGeste(get, set, { motif: 'siegeSansCible', qui: nomDe(gunner) });
+        return;
+      }
+      // Pilonnage : la pièce est SERVIE (hors loadout main/secondaire) → `openAttackCascade` ne gate jamais un
+      // canon monté (`attackHandGate` = null), mais passe par le MÊME point partagé que les autres attaques.
+      const pilonnage: AttaqueDue = { attackerId: gunner.id, targetId: aim.id, location: null, result: null, weaponUid: sa.weaponUid, center: { ...pt }, siege: true };
+      if (!franchirLaPorte(get, set, gunner, atteintsDeLAttaque(get, pilonnage).map(agressionDe), { verbe: 'poserLePointDImpact', args: [{ ...pt }] })) return;
+      fermerLePlaceur();
+      openAttackCascade(get, set, pilonnage, 'Pilonnage', 'feu/explosif');
+    },
+    frapperEnBalayage: (targetId: string) => {
+      const pc = get().pendingCleave;
+      const cible = ciblesDuBalayage(get()).find((t) => t.id === targetId);
+      const attaquant = inBattleId(get().battle, pc?.attackerId);
+      if (!pc || coupEnCours(get()) || !cible || !attaquant || !franchirLaPorte(get, set, attaquant, [agressionDe(cible)], { verbe: 'frapperEnBalayage', args: [targetId] }, { enchaine: true })) return;
+      declarerSurLOffre(get, set, { attackerId: pc.attackerId, targetId, location: null, result: null, cleave: true });
+    },
+    frapperDeLaSecondeArme: (targetId: string) => frapperDeLaSeconde(get, set, targetId),
+    // ── Écran de victoire : assignation du butin (même flux que le marchand) + fermeture ──
+
+    armerLeMode: (a: BattleActionMode | null) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      // État qui verrouille l'Action (LDB 16 l.52) : le gate du registre `hors-verrou-d-etat`, celui des offres.
+      // Seule la fermeture (null) passe.
+      const verrou = ACTION_GATES['hors-verrou-d-etat']({ active, battle, scene: get().scene, gameTime: get().gameTime, catalogue: get().catalogue });
+      if (!verrou.ok && a !== null) return void refuserGesteDuSiege(get, set, garanti(verrou.reason, 'hors-verrou-d-etat', 'refus du mode'));
+      // Pas d'Action ce tour (Sonné LDB 16 l.125 / Surpris l.135 — lu en DONNÉES via `canTakeAction`/gating,
+      // jamais une branche par-nom) ; les manœuvres gratuites (Se relever, Se désengager…) sont des slots
+      // DIRECTS qui n'appellent pas armerLeMode.
+      const horsDEtat = a !== null ? refusHorsDEtatDAgir(active, get().catalogue) : null;
+      if (horsDEtat) return void refuserGesteDuSiege(get, set, horsDEtat);
+      // Quitter le mode incantation oublie le sort sélectionné. Le déplacement et l'attaque sont
+      // implicites au clic (cliquerLaCaseDuCombat/cliquerLeCombattant), sans mode : le reachable stocké ne
+      // porte que les budgets spéciaux (Course, post-Désengagement), on ne le touche pas ici.
+      const sortElu = a === 'incantation' ? { selectedSpellId: battle.selectedSpellId, selectedSupportUid: battle.selectedSupportUid, sortLibre: battle.sortLibre } : { selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined };
+      // Changer (ou quitter) le mode armé oublie le PORTEUR élu du mode Dissiper : son panneau de
+      // paramètre n'a plus de déclencheur allumé d'où naître.
+      // Le mode Pousser peint SA portée (`reachable`, `pousserLEngin`) : le quitter la purge.
+      const reachable = battle.action === 'poussee' && a !== 'poussee' ? new Map() : battle.reachable;
+      set({ battle: { ...battle, action: a, ...sortElu, preview: null, reachable }, dispelCarrierId: null });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // ── Entrée en Frénésie d'un héros (LDB 21 l.31) ──
+
+    entrerEnFrenesie: () => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active || !peutEntrerEnFrenesie(active, get().catalogue)) return;
+      if (frenesieMaitrisee(active, get().catalogue)) return entrerEnFrenesieSansTest(get, set, active);
+      const step = etapeDeFrenesie(get, active);
+      if (step) ouvrirLEtape(get, set, step, t('fenetre.frenesie'));
+    },
+    // ── Cumuler l'Avantage par une Compétence (LDB 09 l.305-308 : Intuition/Savoir/Survie → Int, Prière → Soc) ──
+    // « Chaque Round que vous passez à [observer/prier]… réussissant un Test… vous gagnez +1 Avantage »
+    // → une ACTION dont la modale de Test STANDARD (`testDeScene`) octroie l'Avantage plafonné
+    // (`combatAdvantage` lu à sa validation). Data-driven : l'action n'existe que si `skillAdvantageCap`
+    // (donnée `SkillData.combatAdvantage`) est > 0 — aucune Compétence nommée en dur.
+    gagnerLAvantage: (skillId: string) => {
+      const { battle, catalogue: cat } = get();
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active || !canTakeAction(active, cat)) return;
+      const cap = skillAdvantageCap(active, skillId, cat);
+      if (cap <= 0 || elanDe(active) >= cap) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
+      const sd = entreeDe('skills', skillId, cat);
+      // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
+      // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence
+      // (LDB 09 l.304+308). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
+      const capChar = sd?.combatAdvantage ? CHAR_LABELS[sd.combatAdvantage.cap] : '';
+      set({ battle: { ...battle, action: null } });
+      // COUTURE UNIQUE (`openSkillTest`) : l'observateur reste l'acteur imposé (`actorId`), et son
+      // Test est PERSONNEL — `noSupport` (LDB 09 l.308, LDB 12 l.197).
+      openSkillTest(get, set,
+        { skill: { id: skillId }, difficulty: 'intermediaire', label: libelleDElan('testDeCompetence', undefined, cat), noSupport: true, stake: combatStakeRef('competence-avantage', { entryId: skillId, values: { capChar } }, cat) },
+        combatConditionCtx(active, {}, faitsDuLieu(get)), EMPTY_FLOW, EMPTY_FLOW,
+        { actorId: active.id, combatAdvantage: { combatantId: active.id, cap }, cancellable: true });
+    },
+  } satisfies FabriqueDuNoyau;
+}

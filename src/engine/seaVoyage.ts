@@ -25,10 +25,10 @@ import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } f
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
-import type { AggravationMeteo } from './ops';
+import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
+import type { AggravationMeteo } from './ops/contexte';
 import type { Season } from './travelStages';
-import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
+import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
 import { type CargoDef, type Voie, findCargoById, isTradeHubColumn, rollSeasonalCargo } from './cargo';
 import { tableTotale } from '../lib/tableTotale';
 import { navigationAerienne } from './airNavigation';
@@ -348,7 +348,7 @@ export function dumpingPricePct(port: PortProfile, cargoId: string, cat: Catalog
  *  (−10), 10 DR en ≤ 3 tentatives — échec de 6 DR → tout perdu ; échec → moitié ; succès → +10 % ;
  *  succès de 6 DR (16+) → +20 %. Renvoie le % de l'investissement récupéré. PUR. */
 export function opportunityTradePct(totalDR: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const { drCible: need, outcomes } = commerceDOpportunite(cat);
+  const { drCible: need, issues: outcomes } = commerceDOpportunite(cat);
   for (const o of outcomes) {
     if (o.on === 'echec' && o.manquantMin != null && totalDR <= need - o.manquantMin) return 100 + o.pct;
   }

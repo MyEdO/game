@@ -30,7 +30,8 @@ import {
 import { suspendSource } from './suspension';
 import { qualitesQuiServent } from './pieceDArmure';
 import { valeurSansTirage } from './formule';
-import type { OpPassive, OpsCtx } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { perdreLaBase } from './perteDeBase';
 import { fateSaveOrDie } from './fortune';
 import { chuteSansCritique, deDePrivation, degatsDePrivation, penaliteDEchec } from './passifsDePrivation';
@@ -43,7 +44,10 @@ import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { passiveMods, porteLOp } from './trauma';
-import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { isRation, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items/inventaire';
+import { itemFromGive } from './items/don';
+import { recevoirLObjet } from './items/reception';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDeMartyr, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
 

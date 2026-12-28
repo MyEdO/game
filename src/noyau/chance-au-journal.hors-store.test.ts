@@ -4,7 +4,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { actorInfluenceView } from './rollFlowFactory';
 import { fermeturesDuFlux } from './verbesOuverts';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';

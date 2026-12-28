@@ -7,9 +7,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as activitesSchema } from '../data/schemas/defs/activities';
-import { schema as sortesSchema } from '../data/schemas/defs/sortesDAmbition';
-import { schema as traitsSchema } from '../data/schemas/defs/traits';
+import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
+import { schema as sortesSchema } from '../data/schemas/defs/personnages/sortesDAmbition';
+import { schema as traitsSchema } from '../data/schemas/defs/creatures/traits';
 import { narratifSchema, type Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { ActivityDef } from '../engine/activities';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -22,7 +22,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { carnetEnVue } from './campagne';
 import { draineCascade } from './cascade.testkit';
-import { applyEffects, relireLesConditionsDEtat, runFlow } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat, runFlow } from './effets/effets';
 import { placeDuHeros } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -34,7 +34,8 @@ import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { initialNet } from './etat';
 import { lireSave, snapshotSave } from './persistance/save';
-import { refusDeLActivite } from './verdictsDInterlude';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 const REGLE = 'regle-du-banc';
@@ -43,7 +44,7 @@ const COMPROMIS = 'test-compromis';
 
 const source = sourceDuCoeur('4e');
 const px = (amount: number) => [{ op: 'px', amount }];
-const elfe = { kind: 'all', of: [{ kind: 'species', id: 'hauts-elfes' }, { kind: 'regle', regle: { id: REGLE }, valeur: true }] };
+const elfe = { kind: 'all', of: [{ kind: 'species', id: 'hauts-elfes' }, { kind: 'regle', rule: { id: REGLE }, value: true }] };
 const ops = (...o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const revers = (op: string, value: number) => ({ kind: 'si', condition: { kind: 'compare', subject: { who: 'target', jauge: { id: HUMEUR } }, op, value }, alors: ops({ op: 'testMod', amount: -2, unite: 'dr', effet: COMPROMIS }) });
 const leve = (trigger: string) => ({ trigger, on: 'soi', flow: ops({ op: 'leverLEffetDurable', effet: COMPROMIS }) });
@@ -73,8 +74,8 @@ const catalogue = (coeur: Coeur, allumee = true): Catalogue => catalogueAvec({
   'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: REGLE, ref: 'HEPG 17 l.9', group: 'Psychologie', kind: 'flag', default: false }], 'jauges.json': [JAUGE], 'traits.json': [TRAIT], 'sortesDAmbition.json': SORTES, 'activities.json': [ACTIVITE],
 } as never, { regles: { [REGLE]: allumee }, coeur });
 
-const GLOIRE = { ...exemple('gloire', { quand: { kind: 'flag', expr: 'gloire' } }), sorte: longue } as Ambition;
-const FORTUNE = { ...exemple('fortune', { quand: { kind: 'flag', expr: 'fortune' } }), sorte: longue } as Ambition;
+const GLOIRE = { ...exemple('gloire', { when: { kind: 'flag', expr: 'gloire' } }), sorte: longue } as Ambition;
+const FORTUNE = { ...exemple('fortune', { when: { kind: 'flag', expr: 'fortune' } }), sorte: longue } as Ambition;
 
 /** Le banc au cœur `coeur`, règle `allumee` : le haut-elfe `e1` et l'humain `h1`, `ambitions` au narratif. */
 function ouvrir(coeur: Coeur = '4e', { allumee = true, ambitions = [GLOIRE, FORTUNE] }: { allumee?: boolean; ambitions?: Ambition[] } = {}): Banc {
@@ -102,10 +103,10 @@ const declarer = (b: Banc, id: string, qui = 'e1') => b.getState().declarerLEtap
 /** Un Test de Force de `e1`, sous `contexte` ; `issue` : décidée par l'usage de séance, sinon jetée à `de`. */
 const tester = (b: Banc, contexte?: ContexteDeTest, issue?: 'reussite' | 'echec', de = 50) => {
   runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true, ...(contexte ? { contexte } : {}) }, EMPTY_FLOW as never, EMPTY_FLOW as never), 'Test', { heroId: 'e1' });
-  if (issue) b.getState().jetDeciderLIssue('test', issue);
-  else { imposerLesD100(de); b.getState().jetLancer('test'); }
-  const { success, sl, drDeReussite } = garanti(b.getState().pendingTest, 'test', 'Test ouvert');
-  b.getState().jetValider('test');
+  if (issue) b.getState().jetDeciderLIssue('cascade', issue, idDuTest(b.getState()));
+  else { imposerLesD100(de); b.getState().jetLancer('cascade', idDuTest(b.getState())); }
+  const { success, sl, drDeReussite } = garanti(testOuvert(b.getState()), 'test', 'Test ouvert');
+  b.getState().jetValider('cascade');
   return { success, sl, drDeReussite };
 };
 const couler = (b: Banc, jours: number) => { b.getState().laisserPasserLeTemps(jours * MINUTES_PER_DAY); };
@@ -123,7 +124,7 @@ describe('la grammaire', () => {
 
   it('une étape à la fois jugée et déclarée, un id d’Ambition ou d’étape déjà pris par un exemple : refusés', () => {
     const [fixee, songee] = SORTES;
-    const deux = { ...fixee, exemples: [exemple('collection', { declaree: true, quand: { kind: 'always' } })] };
+    const deux = { ...fixee, exemples: [exemple('collection', { declaree: true, when: { kind: 'always' } })] };
     expect(fautes(sortesSchema, [deux])).toEqual(['0.exemples.0.etapes.0.declaree']);
     expect(fautes(sortesSchema, [fixee, { ...songee, exemples: [exemple('collection', { declaree: true })] }])?.every((p) => p.startsWith('1.exemples.0'))).toBe(true);
     const narratif = (a: object) => fautes(narratifSchema, { ...emptyNarratif(), ambitions: [{ ...a, sorte: longue }] });
@@ -247,10 +248,10 @@ describe('une Ambition prise comme une autre sorte (HEPG 17 l.9)', () => {
     expect(tester(b).sl).toBe(nu - 2);
     expect([compromis(b), tester(b).sl]).toEqual([0, nu]);
     runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true, contexte: 'psych' }, EMPTY_FLOW as never, EMPTY_FLOW as never), 'Test', { heroId: 'e1' });
-    b.getState().jetDeciderLIssue('test', 'echec');
+    b.getState().jetDeciderLIssue('cascade', 'echec', idDuTest(b.getState()));
     expect(refus(b), 'une fois par séance').toBe('jetFerme');
-    b.getState().jetLancer('test');
-    b.getState().jetValider('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    b.getState().jetValider('cascade');
     finDeSeance(b);
     expect(tester(b, 'psych', 'echec')).toMatchObject({ success: false });
   });

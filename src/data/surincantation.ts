@@ -1,6 +1,6 @@
 import surincantationJson from './surincantation.json';
 import { rangeesDe } from './schemas/rangees';
-import type * as surincantation from './schemas/defs/surincantation';
+import type * as surincantation from './schemas/defs/magie/surincantation';
 
 /** VDM 02 l.205-215 */
 export const SURINCANTATION_VDM = rangeesDe<typeof surincantation>(surincantationJson, 'surincantation');

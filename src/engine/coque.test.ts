@@ -14,7 +14,7 @@ import {
 
 const source = { book: 'livre-de-test', page: 1 };
 const livre = {
-  id: source.book, type: 'books', label: 'Livre témoin', abbr: 'TEST', language: 'VF', folder: null,
+  id: source.book, type: 'books', label: 'Livre témoin', abbr: 'TEST', langue: 'VF', folder: null,
 } satisfies NonNullable<LivreDeTest['books.json']>[number];
 const vehicule = { id: 'navire-temoin', label: 'Navire témoin', type: 'vehicles', source } as const;
 const routier = { ...vehicule, id: 'voiture-temoin', label: 'Voiture témoin' };
@@ -22,7 +22,7 @@ const coque = { creatureId: vehicule.id, bodyShape: 'vehicule' } as const;
 const voiture = { ...coque, creatureId: routier.id };
 const hull = { char: { endurance: 30, B: 10 }, bodyShape: 'vehicule' } as const;
 const profilA = {
-  crew: 2, lengthM: 8, capacity: 10, traits: [],
+  crew: 2, longueurM: 8, capacity: 10, traits: [],
 };
 const profilB = { ...profilA, crew: 4 };
 const propulsions = [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }];
@@ -33,8 +33,8 @@ const construction = (limite: number): Construction => {
   return {
     id: 'ship-construction', type: 'ship-construction', label: 'Construction témoin',
     standard: [
-      { ...ligne, id: 'petite', size: 'petite', lengthM: { min: 1, max: limite } },
-      { ...ligne, id: 'grande', size: 'grande', lengthM: { min: limite + 1, max: null } },
+      { ...ligne, id: 'petite', size: 'petite', longueurM: { min: 1, max: limite } },
+      { ...ligne, id: 'grande', size: 'grande', longueurM: { min: limite + 1, max: null } },
     ],
     propulsion: { secondaryMalus: 1, secondaryMinM: 1, source },
     manoeuvrability: [], speedTraits: [], constructionTraits: [],

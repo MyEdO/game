@@ -169,7 +169,8 @@ import {
 } from '../../../src/hote/projection';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
-import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
+import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite } from '../../../src/hote/ecran/ensemble';
+import { type ZonesDeLEcran } from '../../../src/hote/ecran/zones';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { nu } from '../../../src/hote/ficheDePnj';
 import {
@@ -200,14 +201,9 @@ import {
 } from '../../../src/hote/elements';
 import { boutonDeLaCreation } from '../../../src/hote/creation';
 import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import {
-  calquesGardes,
-  estLIssueDUnChapitre,
-  gesteDuJeuDeLEdition,
-  suiteDesCalques,
-  surcoucheDeLEdition,
-  zonesDeLEditeur,
-} from '../../../src/hote/editeur';
+import { calquesGardes, suiteDesCalques } from '../../../src/hote/editeur/calques';
+import { estLIssueDUnChapitre, gesteDuJeuDeLEdition, surcoucheDeLEdition } from '../../../src/hote/editeur/gestes';
+import { zonesDeLEditeur } from '../../../src/hote/editeur/vues';
 import {
   compendiumOuvert,
   confirmerLaTransaction,
@@ -564,7 +560,7 @@ export interface VueDuPont {
   disposition: string | null;
   /**
    * l'écran en éléments (`src/hote/elements.ts`), une liste par zone, dans l'ordre où la zone les montre
-   * (`zonesDeLEcran`, `src/hote/ecran.ts`), chacune sous sa clé de `ZonesDeLEcran`.
+   * (`zonesDeLEcran`, `src/hote/ecran/ensemble.ts`), chacune sous sa clé de `ZonesDeLEcran`.
    */
   zones: ZonesDeLEcran;
   /**
@@ -666,7 +662,7 @@ export interface Suite {
   journal: LigneDuJournal[];
   /**
    * ce que la `Suite` ajoute à l'écran (`ZonesDeLaSuite`) : sous `journal.lignes`, les lignes du journal en éléments
-   * (`lignesDuJournal`, `src/hote/ecran.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie, le début
+   * (`lignesDuJournal`, `src/hote/ecran/ensemble.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie, le début
    * d'un round sous `journal/round/<n>`) ; une ligne par événement, les sous-lignes d'un événement à son `detail`,
    * montré au survol ; son ton dit ce qu'il pèse (le début d'un round en `alerte`, un Critique ou une mort en `echec`
    * sur un héros, en `reussite` sur un adversaire) ; un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date

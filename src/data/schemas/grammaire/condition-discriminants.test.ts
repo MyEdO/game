@@ -8,7 +8,7 @@ import { conditionSchema, hasConditionSchema, hasWhatSchema } from './mecanique/
 import { mecaniqueDe } from './mecanique/opsRecursives';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { idsDe, idsDeLaSousListe } from '../catalogue/ids';
-import { effetDurableSchema } from './valeurs';
+import { effetDurableSchema } from './valeurs/enums';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';

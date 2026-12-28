@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { navalPorts, findNavalPortById } from './index';
 import { marchandisesDe } from '../engine/cargo';
-import { schema as navalPortsSchema } from './schemas/defs/naval-ports';
+import { schema as navalPortsSchema } from './schemas/defs/mer/naval-ports';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';

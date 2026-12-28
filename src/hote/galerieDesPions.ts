@@ -62,7 +62,7 @@ function races(cat: Catalogue): SectionDeLaGalerie {
 /** Même modèle de carrière pour la galerie et les figurants anonymes des décors : son premier Niveau, après chaque carrière
  *  qu'elle prolonge (`niveauxProlonges`). */
 export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
-  const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.career.id, l.level])), [id]: premierNiveau(id, cat)?.level ?? 1 };
+  const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.carriere.id, l.niveau])), [id]: premierNiveau(id, cat)?.niveau ?? 1 };
   return pion(id, entreeDe('careers', id, cat)?.label ?? id, { creature: { id: 'humain' }, carrieres }, cat);
 }
 

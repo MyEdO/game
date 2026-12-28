@@ -22,7 +22,7 @@ import { characteristics, skills } from '../../data';
 import { CODEX } from './registry';
 import { CLES_ENVELOPPE, LIBELLES_ENVELOPPE, document } from '../../data/schemas/grammaire/document';
 import { metaPourFichier, DEFS_DE_DOCUMENT, noeudDeLEntree, noeudObjet, schemaForFile } from '../../data/schemas/validate';
-import { enumNomme } from '../../data/schemas/grammaire/valeurs';
+import { enumNomme } from '../../data/schemas/grammaire/valeurs/enums';
 import { refOuSpec } from '../../data/schemas/grammaire/ref';
 import { projetDoc } from '../../data/schemas/defs-scenes/projet';
 import { villeDoc } from '../../data/schemas/defs-scenes/ville';
@@ -133,7 +133,7 @@ describe('inferFields porte le libellé sans perdre la clé', () => {
 
 /**
  * L'ENVELOPPE n'existe qu'au PREMIER NIVEAU. Population réelle mesurée : `naval-traits.json`
- * `install.installation.bands[]` porte `maison` sur 20 entrées, `activities.json` `outcomes[].ops[]` porte
+ * `install.installation.bands[]` porte `maison` sur 20 entrées, `activities.json` `issues[].ops[]` porte
  * `id` (« extenue ») sur 20 ops — homonymes de champs d'enveloppe, à NE PAS libeller.
  */
 describe('régime PROFONDEUR — pas de fuite des libellés d’enveloppe dans les sous-formulaires', () => {
@@ -320,13 +320,10 @@ export function defsSansExportsPlats(sources: { file: string; src: string }[]): 
     .map((r) => `${r.file} : manque ${r.manquants.join(', ')}`);
 }
 
-/** Les modules DIRECTS des racines de defs : la population est celle du générateur, qui liste chaque
- *  racine À PLAT (`scripts/gen-registry.mjs › modulesDeDefs` — aucune récursion) ; un module posé dans un
- *  sous-dossier n'entre pas au registre, il n'a donc pas la convention à tenir. Le corpus est
- *  récursif : la profondeur se borne ICI, comme la garde le mesure. */
+/** Les modules des racines de defs, sous-dossiers de domaine compris : la population est celle du générateur
+ *  (`scripts/gen-registry.mjs › modulesDeDefs`). */
 function sourcesDesDefs(): { file: string; src: string }[] {
   return readCorpus(RACINES_DE_DEFS)
-    .filter(({ rel }) => RACINES_DE_DEFS.some((dir) => rel.startsWith(`${dir}/`) && !rel.slice(dir.length + 1).includes('/')))
     .filter(({ rel }) => !rel.slice(rel.lastIndexOf('/') + 1).startsWith('_'))
     .map(({ rel, text }) => ({ file: rel, src: text }));
 }
@@ -458,12 +455,12 @@ describe('libellés de VALEURS à toute profondeur', () => {
     expect(Object.keys(kind.valeurs ?? {})).toHaveLength(8);
   });
 
-  it('cas RÉEL en RANGÉE — `drunkenness.json` `outcome` rend un select nommé', () => {
+  it('cas RÉEL en RANGÉE — `drunkenness.json` `issue` rend un select nommé', () => {
     // Un document à `rangee` porte sa charge en `entries` (`grammaire/document.ts`) : le nœud du
     // sous-formulaire est celui de la RANGÉE, pas celui de l'enveloppe.
     const entries = enfantsDe(noeudObjet(schemaForFile('drunkenness.json'))).find((e) => e.cle === 'entries')?.noeud;
-    const cols = inferFields([{ outcome: 'blackout' }], { niveau: 'profondeur', noeud: noeudObjet(entries) });
-    const outcome = cols.find((f) => f.key === 'outcome')!;
+    const cols = inferFields([{ issue: 'blackout' }], { niveau: 'profondeur', noeud: noeudObjet(entries) });
+    const outcome = cols.find((f) => f.key === 'issue')!;
     expect(outcome.kind).toBe('select');
     expect(outcome.valeurs?.blackout).toBe('Trou noir (gueule de bois)');
     expect(Object.keys(outcome.valeurs ?? {})).toHaveLength(5);

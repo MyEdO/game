@@ -9,7 +9,7 @@ import {
   type etatDeRecolteSchema,
   type harvestDangerSchema,
   type harvestRaritySchema,
-} from '../data/schemas/grammaire/valeurs';
+} from '../data/schemas/grammaire/valeurs/recolte';
 import { MINUTES_PER_DAY } from './clock';
 import { fromBrass, toBrass, type Money } from './money';
 import type { TraitsDesignes } from './statEntry';

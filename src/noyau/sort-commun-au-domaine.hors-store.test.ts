@@ -14,7 +14,8 @@ import type { CastingNumberMod } from '../engine/castingNumber';
 import { desEnSuite } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { elanDe } from '../engine/elan';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -25,7 +26,8 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bus, EVT } from './bus';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, applyFocusInterruption } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { applyFocusInterruption } from './combat/tirsPreventifs';
 import { domaineDuContrecoup } from './combat/imparfaite';
 import { effetsDeLAppel, zonesQuiDurentEnVue } from './effetsDeLAppel';
 import type { Jeu } from './etat';
@@ -150,7 +152,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     const bonus = (...domaines: string[]) => {
       const { mage } = duel(...domaines);
       const avant = castTestDRModsInconditionnels(mage, 'incantation', { spell: sort('carreau'), env: {} });
-      applyOps(mage, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: -2 }], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1 });
+      applyOps(mage, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domain: { id: 'feu' }, bonus: -2 }], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1 });
       return castTestDRModsInconditionnels(mage, 'incantation', { spell: sort('carreau'), env: {} }) - avant;
     };
     expect([bonus('feu'), bonus('metal')]).toEqual([-2, 0]);

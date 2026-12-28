@@ -144,7 +144,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: ({ vers, feuMaxM = Infinity, auContact, qui }) => {
+      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
         const cat = catalogueDu(s);

@@ -30,7 +30,7 @@ import { touchActors } from './combatOrParty';
 import { arena } from './mapSpec';
 import { openRestNight, sleepParty } from './restFlow';
 import { jetSurfaced, siegeDe } from './sieges';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import { purgeClockEffects } from './upkeep';
 import type { WorldMap } from './worldMap';
 import { fixtureText } from '../i18n/fixtureText';
@@ -53,7 +53,7 @@ const ANIMAL = 'animal-de-fixture';
 const VORACE = 'vorace-de-fixture';
 const HEBERGEMENT = 'hebergement-de-test';
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
-const longue = { dice: { n: 0, sides: 0, plus: 30 }, unit: 'days' } as const;
+const longue = { dice: { n: 0, sides: 0, plus: 30 }, unite: 'days' } as const;
 const maladie = (id: string, extra: Partial<Maladie> = {}): Maladie => ({
   id, type: 'maladies', label: id, source: SOURCE, contractDifficulty: 'accessible', incubation: longue, duration: longue, symptoms: [], ...extra,
 });
@@ -65,8 +65,8 @@ const catalogueDe = (coeur: Coeur, regles: LivreDeTest['regles'] = {}) => {
     ...base, coeur,
     ...livreAugmente(base, { ...fixture, 'creatures.json': [...fixture['creatures.json']!, animal, { ...animal, id: VORACE, label: 'Vorace', pitance: { parSemaine: { gold: 2, silver: 0, brass: 0 }, source: SOURCE } } as never] }),
     regles: { ...base.regles, 'maladie-mode': 'full', 'animaux-par-soigneur': 6, ...regles } as never,
-    'maladies.json': [...(base['maladies.json'] ?? []), maladie(LONGUE), maladie(TOUX, { symptoms: [{ symptomId: 'touxEternuements' }] }),
-      maladie(QUOTIDIENNE, { dailyTest: { symptomId: 'fievre', test: {
+    'maladies.json': [...(base['maladies.json'] ?? []), maladie(LONGUE), maladie(TOUX, { symptoms: [{ symptom: 'touxEternuements' }] }),
+      maladie(QUOTIDIENNE, { dailyTest: { symptom: 'fievre', test: {
         kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
         echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantSymptom', disease: { id: QUOTIDIENNE }, symptom: { id: 'fievre' } }] } },
       } } as never })],
@@ -83,7 +83,7 @@ const CARTE: WorldMap = {
   id: 'carte-de-test', label: 'Carte de test', routes: [], places: [
     { id: LIEU, label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'scene-du-lieu' }, services: [{
       id: AUBERGE.etablissement, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', HEBERGEMENT, undefined, CATALOGUES['4e']) }, label: 'Auberge',
-      rest: { quality: 'normale', couchages: [{ id: 'commune', prix: { brass: 0 }, source: SOURCE }, { id: 'repas', prix: { brass: 0 }, source: SOURCE }] },
+      rest: { qualiteDuRepos: 'normale', couchages: [{ id: 'commune', price: { brass: 0 }, source: SOURCE }, { id: 'repas', price: { brass: 0 }, source: SOURCE }] },
     }] },
     { id: DESERT, label: 'Désert', pos: { x: 9, y: 9 }, scene: { id: 'scene-deserte' } },
   ],
@@ -375,7 +375,7 @@ describe('le jour entier d’une bête hors du groupe', () => {
     passer(b, J);
     const c = corps(b, 'chien')!;
     const quotidienne = c.diseases?.find((d) => d.id === QUOTIDIENNE);
-    expect({ extenue: extenue(b, 'chien'), plaieOuverte: c.plaieOuverte, infections: c.infectionsDePlaie, symptomes: quotidienne?.symptoms.map((x) => x.symptomId), reste: quotidienne?.minutesLeft })
+    expect({ extenue: extenue(b, 'chien'), plaieOuverte: c.plaieOuverte, infections: c.infectionsDePlaie, symptomes: quotidienne?.symptoms.map((x) => x.symptom), reste: quotidienne?.minutesLeft })
       .toEqual({ extenue: 1, plaieOuverte: undefined, infections: 1, symptomes: ['fievre'], reste: 29 * J });
   });
 
@@ -408,7 +408,7 @@ describe('le maître mort ou parti', () => {
     passer(b, 2 * J);
     expect([jeune(b, 'chien'), extenue(b, 'chien')]).toEqual([2, 2]);
     lesDesA(5, REUSSITE, () => {
-      openRestNight(b.getState, b.setState, { places: { auberge: true }, lieu: { nom: fixtureText('Auberge') }, couchages: [{ id: 'commune' }, { id: 'repas' }], quality: 'normale', days: 1, phase: 'setup', perHero: { temoin: { lodging: 'commune', food: 'repas' } } }, 1);
+      openRestNight(b.getState, b.setState, { places: { auberge: true }, lieu: { nom: fixtureText('Auberge') }, couchages: [{ id: 'commune' }, { id: 'repas' }], quality: 'normale', jours: 1, phase: 'setup', perHero: { temoin: { lodging: 'commune', food: 'repas' } } }, 1);
       draineEtapes(b.getState, 400, () => REUSSITE);
     });
     expect(b.getState().gameTime).toBeGreaterThan(10 * H + 2 * J);

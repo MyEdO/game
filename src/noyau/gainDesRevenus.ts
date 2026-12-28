@@ -15,7 +15,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { creditBourse } from './bourseFlow';
 import { dieStep, gardeDeDeuxJets, idDansLaSequence, plusHaut, type DieStepSpec } from './rollSeam';
-import { deDuGain, gainAuTotal, type RevenusAPrendre } from './verdictsDInterlude';
+import { deDuGain, gainAuTotal, type RevenusAPrendre } from './verdictsDInterlude/revenus';
 
 /** Le gain `gain` que l'étape tire pour son porteur, et où il va : à la clôture de l'interlude, après le gaspillage, ou à la
  *  bourse. LDB 08 l.110-118 ; MyEdO/game#7009 */

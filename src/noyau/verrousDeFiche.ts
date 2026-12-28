@@ -31,7 +31,7 @@ export const refusDepensePx: VerdictDeGeste = (s) => (s.battle ? { motif: 'xpInC
 export const refusDeRompreUneFaveur: VerdictDeGeste = (s) => (s.battle ? { motif: 'breakInCombat' } : null);
 
 /** Applique `verdict` en tête d'un geste : rend `true` (le geste s'arrête) quand il refuse, et le refus se
- *  DIT (`refuserGeste`) ; `false` sinon. Le verdict lit l'état entier (`refusDActivite`, `noyau/verdictsDInterlude.ts`). */
+ *  DIT (`refuserGeste`) ; `false` sinon. Le verdict lit l'état entier (`refusDActivite`, `noyau/verdictsDInterlude/revenus.ts`). */
 export function refuseSi(get: Get, set: Set, verdict: (s: Jeu) => RaisonDuRefus | null): boolean {
   const refus = verdict(get());
   return refus ? refuserGeste(get, set, refus) : false;

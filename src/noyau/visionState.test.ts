@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { computeStateVisible, computeStateVisibleAndLight, exploreAvec, perceivedTiles, sceneLightField, sceneLightSources, setRevealAll } from './visionState';
 import { computeLightField, type LightSource } from './monde/vision';
 import { ATRE_DU_RELAIS, GALERIE_DU_RELAIS, relaisAEtage } from '../scenes/fixtures/plans.testkit';

@@ -15,7 +15,7 @@
  * (comparaison `DR ≥ NI`) et son miroir déterministe `castLandProbability`.
  */
 
-import type { SourceRef } from '../data/schemas/grammaire/valeurs';
+import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 
 /** Sens d'arrondi d'une division — le RAW le CHIFFRE à chaque fois, et il DIVERGE d'un porteur à
  *  l'autre (`VDM 12` folio 162 : au supérieur ; `VDM 14 l.437` et l.489 : à l'inférieur). */
@@ -77,7 +77,7 @@ export interface CastingNumberSubject {
   /** Id du Sort/Rituel (`spellIds`). */
   id?: string;
   /** Id de `domains.json` du Sort/Rituel. */
-  domainId?: string | null;
+  domain?: string | null;
   kind: CastingNumberKind;
   /** Le lanceur manipule la Magie du Chaos (`chaosDomainOf`), posé par l'appelant. */
   chaosMagic?: boolean;
@@ -100,7 +100,7 @@ export function castingNumberScopeMatches(scope: CastingNumberScope | undefined,
   if (scope.kinds && !scope.kinds.includes(subject.kind)) return false;
   const clauses = scope.domains || scope.domainsExcept || scope.chaosMagic || scope.commun || scope.spellIds;
   if (!clauses) return true;
-  const domain = subject.domainId ?? null;
+  const domain = subject.domain ?? null;
   if (scope.domains && domain != null && scope.domains.includes(domain)) return true;
   if (scope.domainsExcept && domain != null && !scope.domainsExcept.includes(domain)) return true;
   if (scope.chaosMagic && subject.chaosMagic) return true;

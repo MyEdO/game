@@ -5,14 +5,14 @@
  *
  * L'état de charge (`loaded`, `loadedAmmoUid`, `reloadProgress`, `chambered`, `ammoUid`) vit dans un
  * REGISTRE résolu par `engine/weaponLoad.loadRegister` (objet possédé > instance d'arme > pièce servie).
- * Une affectation DIRECTE hors des deux ÉCRIVAINS (`loadWeapon`/`unloadWeapon`, `engine/items.ts`) écrit
+ * Une affectation DIRECTE hors des deux ÉCRIVAINS (`loadWeapon`/`unloadWeapon`, `engine/items/munitions.ts`) écrit
  * à côté du registre : l'état posé est perdu au prochain re-dérivage du set, ou reste sur un porteur que
  * personne ne relit. Deux passes de revue ont trouvé cette classe (interruption de rechargement,
  * initialisation de début de combat) — d'où ce verrou par CONSTRUCTION plutôt qu'une Nᵉ relecture.
  *
  * PÉRIMÈTRE : `src/**\/*.ts(x)` de PRODUCTION.
  * EXEMPTS, et pourquoi :
- *   - `src/engine/items.ts` (les écrivains) et `src/engine/weaponLoad.ts` (le résolveur de registre) ;
+ *   - `src/engine/items/` (les écrivains) et `src/engine/weaponLoad.ts` (le résolveur de registre) ;
  *   - les fichiers de TEST (`*.test.ts(x)`) : une fixture CONSTRUIT un état initial, elle ne le mute pas
  *     en cours de partie — c'est l'angle mort assumé de cette garde.
  * ANGLES MORTS (énoncés, pas contournés) : une écriture via alias (`const reg = ...; reg.loaded = ...`)
@@ -27,7 +27,7 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 export const LOAD_FIELDS = ['loaded', 'loadedAmmoUid', 'reloadProgress', 'chambered', 'ammoUid'] as const;
 
 /** Fichiers de PRODUCTION exempts : les propriétaires de l'état de charge, et eux seuls. */
-export const OWNER_FILES = ['src/engine/items.ts', 'src/engine/weaponLoad.ts'];
+export const OWNER_FILES = ['src/engine/items/munitions.ts', 'src/engine/weaponLoad.ts'];
 
 /** Une affectation directe `qqch.<champ> = …` (hors `==`/`===`/`=>`), commentaires de ligne exclus. */
 export function loadWritesIn(rel: string, source: string): { file: string; line: number; text: string }[] {
@@ -49,7 +49,7 @@ describe('PROPRIÉTAIRE UNIQUE de l’état de charge (verrou par construction)'
     }
     expect(
       found.map((f) => `${f.file}:${f.line} ${f.text}`),
-      'Écriture hors registre : passer par `loadWeapon`/`unloadWeapon` (engine/items.ts), ou écrire dans `loadRegister(c, arme)`.',
+      'Écriture hors registre : passer par `loadWeapon`/`unloadWeapon` (engine/items/munitions.ts), ou écrire dans `loadRegister(c, arme)`.',
     ).toEqual([]);
   });
 

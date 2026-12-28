@@ -4,7 +4,7 @@
  * sa position quand elle se tient, les PJ libres qui s'y postent, et le verbe qui l'engage, fermé par son verdict
  * (`refusDuChoixNomme`) ; l'aléa du Round, ou les gestes qui le tirent ; le Test spectaculaire, ou entre deux
  * Rounds le Rassemblement et le Round suivant ; l'issue de la bataille terminée. Lecteur PUR, lu par les hôtes du noyau
- * (`hote/ecran.ts`).
+ * (`hote/ecran/`).
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Equipe } from '../engine/relations';

@@ -8,11 +8,11 @@ import { loseWounds, poserLEtat, stacks } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { chebyshev } from '../engine/grid';
 import { campOf } from '../engine/relations';
-import type { ReachId } from '../engine/items';
+import type { ReachId } from '../engine/items/arme';
 import { REACH_LABELS, type Combatant } from '../engine/types';
 import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
-import { crochetDePoussee } from './combat/enchainement';
+import { crochetDePoussee } from './combat/poussee';
 import { crochetDeTeleportation, crochetsDInvocation } from './combat/crochets';
 import { cibleImposee } from './refusDuTour';
 import { fireTriggers } from './triggeredEffects';
@@ -20,7 +20,8 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { ciblesAAsperger } from './actionRegistry';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { effectiveArmourAt } from '../engine/characteristics';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -50,7 +51,7 @@ describe('La laisse d’une invocation', () => {
   it('poussé, le chien s’arrête au bord ; laissé en arrière, il ne s’éloigne pas davantage (VDM 09 l.434)', () => {
     const c = lancer(auCombat(E('e', 20)), 'parent-sauvage-de-zandox'), chien = invoque(c);
     chien.pos = { x: 3, y: 4 };
-    const pousser = () => applyOps(chien, [{ op: 'push', meters: 12 }], { idNeuf: idsDeTest, auteurId: 'l', caster: c.qui('l'), catalogue: CAT, ...crochetDePoussee(c.banc.getState, c.banc.setState) } as never);
+    const pousser = () => applyOps(chien, [{ op: 'push', metres: 12 }], { idNeuf: idsDeTest, auteurId: 'l', caster: c.qui('l'), catalogue: CAT, ...crochetDePoussee(c.banc.getState, c.banc.setState) } as never);
     pousser();
     expect(chien.pos).toEqual({ x: 4, y: 4 });
     c.qui('l').pos = { x: 12, y: 4 };
@@ -205,7 +206,7 @@ describe('Le déplacement magique en combat', () => {
     const passe = (survolM: number, plus: object) => {
       const c = auCombat(E('e', 20));
       scene(c, { ...MUR('pierre'), ...plus });
-      applyOps(c.qui('l'), [{ op: 'teleport', meters: 20, survolM }], { idNeuf: idsDeTest, caster: c.qui('l'), catalogue: CAT, ...crochetDeTeleportation(c.banc.getState, c.banc.setState) } as never);
+      applyOps(c.qui('l'), [{ op: 'teleport', metres: 20, survolM }], { idNeuf: idsDeTest, caster: c.qui('l'), catalogue: CAT, ...crochetDeTeleportation(c.banc.getState, c.banc.setState) } as never);
       const { reachable: ou } = c.banc.getState().battle!;
       return [ou.has('6,4'), ou.has('9,4')];
     };

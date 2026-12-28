@@ -39,7 +39,7 @@ describe('spawn — Groupes & traits psy ciblés (P3)', () => {
     expect(c.groups).toContain('peau-verte');
   });
   it('statblockToCombatant : extras manuels conservés dans groups', () => {
-    const c = statblockToCombatant({ type: 'statblock', label: 'Fanatique', char: { B: 10 }, groups: ['sigmarite', 'cultiste'] }, 'e2', sourceDeLaGraine, { x: 0, y: 0 }, undefined, undefined, cat);
+    const c = statblockToCombatant({ type: 'statblock', label: 'Fanatique', char: { B: 10 }, groupes: ['sigmarite', 'cultiste'] }, 'e2', sourceDeLaGraine, { x: 0, y: 0 }, undefined, undefined, cat);
     expect(c.groups).toEqual(expect.arrayContaining(['sigmarite', 'cultiste']));
   });
   it('statblockToCombatant : trait « Animosité (elfe) » → psychTraits (Cible = id de Groupe)', () => {

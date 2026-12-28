@@ -19,7 +19,7 @@
         "amount": {
           "bonusOf": "force"
         },
-        "perSL": {
+        "parDR": {
           "every": 1,
           "amount": 1
         },
@@ -44,7 +44,7 @@
           "id": "empetre"
         },
         "value": 1,
-        "valuePerSL": {
+        "valueParDR": {
           "every": 1,
           "amount": 1
         }
@@ -59,8 +59,8 @@
     "dissoudre": [
       {
         "op": "damageArmour",
-        "material": "cuir",
-        "loc": "toutes"
+        "matiere": "cuir",
+        "localisation": "toutes"
       },
       {
         "op": "objetPerdu",

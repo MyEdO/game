@@ -27,8 +27,8 @@ it('l’interlude du graveur se compose et se lit au texte seul', () => {
   expect(choix()).toContain('snorri · ajouterLaQualite rune-maitresse-de-bris = Choisir la rune, Rune maîtresse de Bris · fermé : Rune maîtresse : 1 au plus par objet');
   expect(choix()).toContain('snorri · pratiquer true = Entreprendre · fermé : Choisissez la rune à graver.');
 
-  jouer(choisir('objet', uid('Marteau nain')), choisir('ajouterLaQualite', 'rune-de-decoupe'), choisir('pratiquer', true), choisir('pratiquer', true), verbe('jetLancer', 'activite'));
-  const question = jouer(verbe('jetValider', 'activite'));
+  jouer(choisir('objet', uid('Marteau nain')), choisir('ajouterLaQualite', 'rune-de-decoupe'), choisir('pratiquer', true), choisir('pratiquer', true), verbe('jetLancer', 'cascade'));
+  const question = p.lire('vue').texte;
   expect(question).toContain('Garder la rune sans défaut ? Un défaut caché avancerait la gravure de 5 DR, une seule fois.');
   expect(question).toContain('oui = Oui');
 });

@@ -122,7 +122,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
       .flatMap((r) => (r.genre === 'choix' ? r.options.filter((o) => !o.choisie && !o.refus).map((o) => apresLeGeste(x, o.geste, cat)) : []))
       .find((y) => refusDuBrouillon(y, cat) === null && possessions(y) !== possessions(x)));
     const [ent, attendue] = [auNiveau1(d), auNiveau1(apres)];
-    const deLAuteur = { text: 'Objet de l’auteur' };
+    const deLAuteur = { texte: 'Objet de l’auteur' };
     const suivi = suivre({ ...ent, heros: { ...ent.heros!, trappings: [...ent.heros!.trappings, deLAuteur] } }, d, apres).heros!.trappings;
     expect(tries(suivi)).toEqual(tries([...attendue.heros!.trappings, deLAuteur]));
   });

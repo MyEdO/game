@@ -8,7 +8,7 @@ import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { synchroniserArmesDuProfil } from './creatureEquip';
-import { recomputeLoadout } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import {
   finDEffet,
   isConditionLocked,

@@ -9,8 +9,10 @@ import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { jouerPourLIA } from './cascade';
 import { draineCascade } from './cascade.testkit';
-import { applyLeafOps } from './combatEffects';
-import { advanceTurn, applyAttackResult, applyCast } from './combat/enchainement';
+import { applyLeafOps } from './effets/ops';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { emitMiscastTriggered } from './combat/imparfaite';
 import { lancerLeGesteOffert } from './consumableFlow';
@@ -43,12 +45,13 @@ import { ouvrirLesReperages } from './combat/turnHooks';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
 import { removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
+import { idDeLIncantation } from './incantation.testkit';
 
 const enSelle = (b: Banc, cavalier: string, monture: string): void => {
   lu(b, cavalier).mountId = monture;
@@ -457,7 +460,7 @@ describe('Transe ambrée (VDM 11 l.436)', () => {
     const { banc: b } = combat;
     b.setState((st) => ({ gameTime: st.gameTime + 3 * 1440 }));
     incanter(combat, 'transe-ambree', 'c');
-    b.getState().jetRegler('incantation', 'optionsDeSurincantation', options.map((o) => `spells:transe-ambree:${o}`));
+    b.getState().jetRegler('cascade', 'optionsDeSurincantation', options.map((o) => `spells:transe-ambree:${o}`), idDeLIncantation(b.getState()));
     const offre = fenetreDIncantation(b.getState())!.options!.options.map((o) => o.refus?.motif ?? null);
     valider(b);
     jouer(b, { de: 99 });
@@ -575,7 +578,7 @@ describe('Fureur d’Ulric au cœur 5e (CRB 067 l.436)', () => {
   const furieux = (des: number[], enFrenesie = true) => {
     const b = ouvrir('5e', [mage(), pion('cible', 'ennemi', 6), loin()]);
     lancer(b, 'fureur-d-ulric', { sur: ['mage'] });
-    if (enFrenesie) applyOps(lu(b, 'mage'), [{ op: 'beginPsych', type: { id: 'frenesie' } }], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat(b) });
+    if (enFrenesie) applyOps(lu(b, 'mage'), [{ op: 'beginPsych', psychType: { id: 'frenesie' } }], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat(b) });
     const gratuites = sourcesDesGratuitesDArme(lu(b, 'mage'), cat(b)).length;
     finDuRound(b, { de: 1 });
     const file = [...des];
@@ -652,9 +655,9 @@ describe('Malédiction de malchance au cœur 5e (CRB 072 l.124-130)', () => {
     return { refus: castTargetBlock(b.getState, lu(b, 'mage'), sort, lu(b, 'cible'))?.refus?.motif ?? null, duree: sort.duration };
   };
   it('un bien de la cible la touche derrière un mur, pour des jours ; sans lui, il faut la voir', () => {
-    expect(viser('cible')).toEqual({ refus: null, duree: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'days' } });
+    expect(viser('cible')).toEqual({ refus: null, duree: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'days' } });
     const nu = viser('loin');
-    expect([nu.refus, nu.duree]).toEqual(['sansLigneDeVue', expect.not.objectContaining({ unit: 'days' })]);
+    expect([nu.refus, nu.duree]).toEqual(['sansLigneDeVue', expect.not.objectContaining({ unite: 'days' })]);
   });
 });
 
@@ -679,7 +682,7 @@ describe('Excrétions incontrôlables (AU2 24 l.90)', () => {
   const souffrir = (de: number) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'ennemi', 6), loin()]);
     lesDesA(de, 50, () => lancer(b, 'excretions-incontrolables', { sur: ['cible'], de }));
-    return { b, symptomes: (lu(b, 'cible').activeEffects ?? []).flatMap((e) => e.grantedSymptom?.symptomId ?? []) };
+    return { b, symptomes: (lu(b, 'cible').activeEffects ?? []).flatMap((e) => e.grantedSymptom?.symptom ?? []) };
   };
   it('donne 1d10 moins le Bonus de Force Mentale symptômes, dans l’ordre du livre', () => {
     expect([4, 6, 10].map((de) => souffrir(de).symptomes)).toEqual([[], ['convulsions', 'touxEternuements'], ['convulsions', 'touxEternuements', 'fievre', 'intoxication', 'nausee']]);

@@ -42,7 +42,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { panserLaPlaie, plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import {
   actesDeSoin,
@@ -71,7 +71,7 @@ import {
   type RaisonDuRefus,
   entreeDeSansObjet,
 } from '../engine/journal';
-import { jouerLeFlowDeLaCompagnie } from './combatEffects';
+import { jouerLeFlowDeLaCompagnie } from './effets/effets';
 import { avecLesDus } from './maladiesALaPorte';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { betesDeChasse, gibierAuxSites, sitesAUneJournee } from './recolte';
@@ -88,7 +88,7 @@ import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbr
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
-import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import type { SourceDuFait } from '../engine/journal';
 import { deferredUpkeepSteps } from './restFlow';
 import { nourrisDuJour, testDeFaim } from './upkeep';
@@ -99,7 +99,8 @@ import { weatherRef } from '../engine/travelStages';
 import { partyWalkSpeed, vehicleTravel, type TravelMode } from '../engine/travel';
 import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
-import type { CascadeStepMeta, BatchParticipant } from './pendings';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { BatchParticipant } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';

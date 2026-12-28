@@ -9,8 +9,8 @@ import { effectiveChar } from '../engine/characteristics';
 import { initiativeEnCombat } from '../engine/combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { combatTestPenalty } from '../engine/conditions';
-import { recomputeLoadout } from '../engine/items';
-import { gardeParFM } from '../engine/ops';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { gardeParFM } from '../engine/ops/contexte';
 import { fearSourceFor, isFrenzied, psychImmuneToFrom, sourceCombattant } from '../engine/psychology';
 import { hasQuality, qualityDamageStep } from '../engine/qualities/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -32,14 +32,14 @@ const auCoeur = (coeur: '4e' | '5e') => catalogueAvec({
       { type: 'melee', confere: [{ id: 'prompte-fx' }], passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }] },
       { type: 'distance', passive: [{ op: 'weaponRollMod', phase: 'caracteristiqueDInitiative', flatMod: 10 }] },
     ] }),
-    qualite('hardie-fx', { agit: 'fourreau', passive: [{ op: 'immunitePsy', psych: ['peur'] }] }),
-    qualite('hardie-en-main-fx', { passive: [{ op: 'immunitePsy', psych: ['peur'] }] }),
+    qualite('hardie-fx', { agit: 'fourreau', passive: [{ op: 'immunitePsy', psychTypes: ['peur'] }] }),
+    qualite('hardie-en-main-fx', { passive: [{ op: 'immunitePsy', psychTypes: ['peur'] }] }),
     qualite('vigoureuse-fx', { passive: [{ op: 'ignoreStatePenalties', etats: ['extenue'], enCombat: true }] }),
     qualite('feroce-fx', { passive: [{ op: 'attackWardFM', difficulty: 'complexe', trait: { id: 'bestial' } }] }),
     qualite('bannissante-fx', { passive: [{ op: 'avantageCompte', amount: 3 }] }),
     qualite('terrible-fx', { passive: [{ op: 'grantTalent', talent: { id: PEUR } }] }),
     qualite('magique-fx', { capabilities: { objetMagique: true } }),
-    qualite('rageuse-fx', { effects: ['onCombatStart', 'onDegaine'].map((trigger) => ({ trigger, on: 'soi', flow: ops({ op: 'beginPsych', type: { id: 'frenesie' } }) })) }),
+    qualite('rageuse-fx', { effects: ['onCombatStart', 'onDegaine'].map((trigger) => ({ trigger, on: 'soi', flow: ops({ op: 'beginPsych', psychType: { id: 'frenesie' } }) })) }),
     qualite('salee-fx', { agit: 'fourreau', passive: [{ op: 'actionSupplementaire', round: 1 }] }),
     qualite('lourde-fx', {}),
     qualite('changeante-fx', { effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops({ op: 'augmentWeapon', auChoix: ['prompte-fx', 'lourde-fx'], durationRounds: 1 }) }] }),

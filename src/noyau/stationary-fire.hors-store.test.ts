@@ -9,6 +9,7 @@ import { effectiveMovement } from '../engine/encumbrance';
 import type { AttackResult } from '../engine/combat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,9 +46,9 @@ describe('Tir immobile (tirImmobile)', () => {
     const M = effectiveMovement(H);
     banc.setState({
       battle: { ...banc.getState().battle!, acted: false, movementUsed: 0, movedPreAction: false },
-      pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] }, tirImmobile: true },
+      ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] }, tirImmobile: true }),
     });
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(st.battle!.movementUsed).toBe(M); // Mouvement consommé par l'immobilisation
@@ -58,9 +59,9 @@ describe('Tir immobile (tirImmobile)', () => {
     const { H, E } = setup();
     banc.setState({
       battle: { ...banc.getState().battle!, acted: false, movementUsed: 0, movedPreAction: false },
-      pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } },
+      ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }),
     });
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(st.battle!.movementUsed).toBe(0); // pas d'immobilisation → Mouvement intact

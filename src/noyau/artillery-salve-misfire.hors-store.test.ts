@@ -1,12 +1,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { applyOups } from './combat/oups';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { hydratePoste, recomputeLoadout } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';

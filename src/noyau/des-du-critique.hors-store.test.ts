@@ -10,7 +10,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { applyCriticalToTarget } from './combat/critique';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { critiqueAuDe } from '../engine/critical.testkit';
 
 function situation(coeur: Coeur = '4e', over: Partial<Combatant> = {}) {

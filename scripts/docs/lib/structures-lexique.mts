@@ -98,18 +98,18 @@ export const ANGLES_MORTS: readonly string[] = [
   'La RÉSOLUTION est PAR SITE `(dataset, champ, clé)` : cible(s) MAJORITAIRE(S) = les datasets qui couvrent ≥ 50 % des valeurs résolvantes du site. Une valeur qui ne résout QUE vers une cible non majoritaire est comptée AMBIGUË (§1bis, imprimée avec son site et son dataset parasite) et n’ouvre PAS de référence.',
   'Les COLLISIONS d’ids restent un angle mort du PILOTAGE, pas de la résolution : la colonne « cibles » d’une forme liste tous les datasets atteignables par les valeurs de la ligne.',
   'Le LOT d’un site d’inventaire se DÉDUIT (`lotDeForme`, `LOT_CLE_RESERVEE`), il ne se mesure pas : une déduction que la colonne « cibles » trompe (COLLISIONS d’ids) se corrige au code de la déduction, et les décisions de revue d’avant #3021 sont archivées (`docs/plans/2026-10-26-decisions-de-revue-dette.md`).',
-  'La RÉSOLVABILITÉ d’un `{text}` se mesure sur le LIBELLÉ NORMALISÉ (casse, accents, ponctuation, espaces) d’une entité d’un dataset de la CIBLE MAJORITAIRE de son site — de n’importe quel dataset quand le site n’a pas de cible ; elle ne vérifie AUCUN type d’entité attendu, et un `label` qui est aussi un id peut la faire mordre sur un homonyme : la forme `text (résolvable)` est un candidat à migrer en `{id}`, pas un verdict.',
+  'La RÉSOLVABILITÉ d’un `{texte}` se mesure sur le LIBELLÉ NORMALISÉ (casse, accents, ponctuation, espaces) d’une entité d’un dataset de la CIBLE MAJORITAIRE de son site — de n’importe quel dataset quand le site n’a pas de cible ; elle ne vérifie AUCUN type d’entité attendu, et un `label` qui est aussi un id peut la faire mordre sur un homonyme : la forme `text (résolvable)` est un candidat à migrer en `{id}`, pas un verdict.',
   'Le partage d’un SITE tranche entre référence cassée et document embarqué, mais les TELLS de document passent avant le ratio (`label` + `source`, ou `label` + ≥ 2 clés de charge utile) et l’égalité tranche pour le DOCUMENT ; un site à UNE seule valeur est un document, sauf si la clé est `…Id`/`…Ids`/`…Ref`.',
   'L’ORDRE DES PASSES est un angle mort déclaré : l’index est complété par les documents EMBARQUÉS (passe 3) AVANT que la résolution ne soit mesurée (passe 4) — un site comme `<x>-projet.json › members {entityId}` ne résout que grâce à cet ordre.',
   'Une clé dont la valeur est un LITTÉRAL D’ENUM du schéma zod du document n’ouvre jamais de référence (discriminants `kind`/`type`/`class`/`op`…). Depuis #1466 L1a les DEUX racines sont au registre (`SCHEMA_DEFS` + `SCHEMA_DEFS_SCENES`, joints par BASENAME) : les discriminants des scènes sont fermés comme les autres. La fermeture reste bornée à ce que l’introspection atteint — un littéral sous une enveloppe qu’`enfantsDe` ne traverse pas y échappe.',
   'Une clé de RÉFÉRENCE SCOPÉE (`CLES_REFERENCE_SCOPEE`) n’ouvre jamais de référence vers l’index des ids : sa valeur nomme une identité d’un espace CLOS tenu par un document, dont la porte de ce document garde la résolution. Quatre familles : `entry` (lieu de carte, embuscade de route, effet `transition`), dont la cible est une CLÉ de `scenes[].entryPoints` — le scan n’indexant que des VALEURS porteuses d’identité, toute résolution de `entry` contre l’index serait une HOMONYMIE par construction (mesuré 2026-09-06, #1690 : un `entry: "route"` de paquet classé référence vers `terrains.json`) ; les RÉFÉRENCES NARRATIVES (`REFERENCES_NARRATIVES`, `src/data/schemas/defs-scenes/registres-narratifs.ts` : `documentId`, `indiceId`, `presetId`, `affaireId`, `etat`), dont la cible est une entrée d’un registre du `narratif` du même projet, résolue par `projetSchema` (#679) ; `suite` (billet de route), dont la cible est un `id` de `worldMap.routes[]` du même projet, résolu par `worldMapSchema` (#2534) ; `stade` (effet `revealClue`), dont la cible est un stade de l’indice que nomme son `indiceId`, résolu par `projetSchema` (#686).',
-  'Les clés de PROSE `label`/`nom`/`desc`/`title` n’ouvrent jamais de référence ; `text` sous un champ de dotation est l’exception unique (résolution NARRATIVE #624). Le porteur ADRESSÉ de la prose (`descRef`, #1389) suit la même règle, `descRef>book` compris : `book` désigne un LIVRE, pas un document indexé — une adresse de prose n’ouvre aucune référence.',
-  'La strate `Instance` du design v2 (SkillInstance, ItemInstance, saves) est DÉCLARÉE HORS PÉRIMÈTRE, pas absente : elle existe en SNAPSHOTS nommés dans les paquets de campagne, sous `scenes[].entities[].postes[].ammo[]` (des `ItemInstance` recopiées par `src/engine/items.ts`). Ces chemins ne sont pas mesurés ; `saves` a en outre sa propre politique de version (`src/noyau/persistance/save.ts`).',
+  'Les clés de PROSE `label`/`nom`/`desc`/`titre` n’ouvrent jamais de référence ; `texte` sous un champ de dotation est l’exception unique (résolution NARRATIVE #624). Le porteur ADRESSÉ de la prose (`descRef`, #1389) suit la même règle, `descRef>book` compris : `book` désigne un LIVRE, pas un document indexé — une adresse de prose n’ouvre aucune référence.',
+  'La strate `Instance` du design v2 (SkillInstance, ItemInstance, saves) est DÉCLARÉE HORS PÉRIMÈTRE, pas absente : elle existe en SNAPSHOTS nommés dans les paquets de campagne, sous `scenes[].entities[].postes[].munitions[]` (des `ItemInstance` recopiées par `src/engine/items/postes.ts`). Ces chemins ne sont pas mesurés ; `saves` a en outre sa propre politique de version (`src/noyau/persistance/save.ts`).',
   'Les ABSENCES d’enveloppe ne se comptent que sur les ENTRÉES DE RACINE (`id` partout, `label` sur les familles `entité`/`table`, `source` ou `maison` sur tout type dont la fabrique exige la provenance — `exigeSource`, `src/data/schemas/grammaire/sans-livre.ts`) : un document EMBARQUÉ n’est jamais sommé de porter un `id`.',
   'Le RÉGIME D’ENTRÉES vient de la famille DÉCLARÉE par le schéma zod (`liste` → les éléments, `record` → les valeurs, `config` → le document EST son entrée) ; un document qu’aucune def ne déclare serait classé par sa racine JSON — depuis #1466 L1a il n’y en a plus aucun, les projets livrés de `src/scenes` sont déclarés `config`. La FAMILLE mesurée (`entité`/`table`/`config`/`record`) se déduit du régime : `record` et `config` RECOPIENT la déclaration (régime `valeurs` / `racine`), seule la partition `entité` ⊕ `table` est observée (part des entrées à bornes numériques). Depuis #1467 L1b V-FLIP-RECORD, le régime `valeurs` descend dans `entries` quand le record porte son enveloppe.',
   'Une valeur mesurée hors de sa forme propre est enregistrée sous sa PROJECTION sur le vocabulaire du concept, suffixée `+…` ; de même pour une référence (clés de graphie + clés qui résolvent, charge utile repliée).',
-  'La candidature `plage` est STRUCTURELLE et non plus positionnelle : tout objet portant `min` ET `max` en BORNE (nombre, ou `null` d’une bande ouverte, une au moins écrite) est candidat, élément d’un TABLEAU comme porté par un CHAMP (#1659 — les `{min,max}` hors tableau des 2 racines entrent dans la mesure : 18 objets sur 6 sites mesurés le 2026-11-11 après #3578 L5, 90 sur 10 le 2026-11-09 avant que `cargoes › avail.<saison>` devienne les rangées de `cargaisons-aleatoires.json` ; dont `ship-construction › standard[].lengthM`, `stars › entries[].sub`, `tavernGames › pot.targetRange`, `water-exposure › modifiers[].auto` ; #1595 — le `null` de `plageOuverteSchema`). Ce qui reste hors candidature est le TYPE : une borne ni numérique ni `null` n’ouvre pas la plage. `bornes` reste borné au tableau — aucun `{min,max}` hors tableau ne porte `default`/`step`.',
-  'Une paire de bornes encodée en TUPLE `[min,max]` n’est mesurée par AUCUN concept : la mesure ne classe que des OBJETS, un tableau de deux nombres reste une valeur nue. 8 tuples à l’arbre sur 3 sites (2 racines ; 33 au 2026-11-22 avant la purge des recettes de sol sans lecteur #4471, 36 au 2026-11-21 avant la purge des recettes de toiture sans lecteur #4471, 2026-09-06 après l’entrée du dataset des terrains #1690 ; 7 sites au 2026-09-05 après la fusion des matières #1686 lot 2, 8 sites au 2026-09-01 après #1659 L-1659-3, 99 sur 18 à l’ouverture de la vague), et AUCUN n’est une plage — tous sont exclus nommément : 6 paramètres de recette de rendu (`detail.courses.blockWM`, sous `structureAppearance.json`), `qualities.json › [].capabilities.fumbleDigits` (un ENSEMBLE de chiffres) et `structureAppearance.json › [].door.herse.traverseFracs` (des positions fractionnaires). SORTIES du stock parce que devenues des fourchettes `{min,max}` mesurées par le concept `plage` : les 72 disponibilités saisonnières (L-1659-2 ; rangées de `cargaisons-aleatoires.json` depuis #3578 L5), les 7 `ship-construction.json › standard[].lengthM` et les 4 `stars.json › [].sub` (L-1659-3). L’inventaire de ces 8 vit dans `src/data/plage-bornes-contrat.test.ts` (volet F) : il n’a plus à décroître, il a à ne pas repousser.',
+  'La candidature `plage` est STRUCTURELLE et non plus positionnelle : tout objet portant `min` ET `max` en BORNE (nombre, ou `null` d’une bande ouverte, une au moins écrite) est candidat, élément d’un TABLEAU comme porté par un CHAMP (#1659 — les `{min,max}` hors tableau des 2 racines entrent dans la mesure : 18 objets sur 6 sites mesurés le 2026-11-11 après #3578 L5, 90 sur 10 le 2026-11-09 avant que `cargoes › avail.<saison>` devienne les rangées de `cargaisons-aleatoires.json` ; dont `ship-construction › standard[].longueurM`, `stars › entries[].sub`, `tavernGames › pot.targetRange`, `water-exposure › modifiers[].auto` ; #1595 — le `null` de `plageOuverteSchema`). Ce qui reste hors candidature est le TYPE : une borne ni numérique ni `null` n’ouvre pas la plage. `bornes` reste borné au tableau — aucun `{min,max}` hors tableau ne porte `default`/`step`.',
+  'Une paire de bornes encodée en TUPLE `[min,max]` n’est mesurée par AUCUN concept : la mesure ne classe que des OBJETS, un tableau de deux nombres reste une valeur nue. 8 tuples à l’arbre sur 3 sites (2 racines ; 33 au 2026-11-22 avant la purge des recettes de sol sans lecteur #4471, 36 au 2026-11-21 avant la purge des recettes de toiture sans lecteur #4471, 2026-09-06 après l’entrée du dataset des terrains #1690 ; 7 sites au 2026-09-05 après la fusion des matières #1686 lot 2, 8 sites au 2026-09-01 après #1659 L-1659-3, 99 sur 18 à l’ouverture de la vague), et AUCUN n’est une plage — tous sont exclus nommément : 6 paramètres de recette de rendu (`detail.courses.blockWM`, sous `structureAppearance.json`), `qualities.json › [].capabilities.fumbleDigits` (un ENSEMBLE de chiffres) et `structureAppearance.json › [].door.herse.traverseFracs` (des positions fractionnaires). SORTIES du stock parce que devenues des fourchettes `{min,max}` mesurées par le concept `plage` : les 72 disponibilités saisonnières (L-1659-2 ; rangées de `cargaisons-aleatoires.json` depuis #3578 L5), les 7 `ship-construction.json › standard[].longueurM` et les 4 `stars.json › [].sub` (L-1659-3). L’inventaire de ces 8 vit dans `src/data/plage-bornes-contrat.test.ts` (volet F) : il n’a plus à décroître, il a à ne pas repousser.',
   'Un concept exprimé en SCALAIRE hors liste (`species: "humain"`) est mesuré sous la forme `id-nu`, sans signature d’objet.',
   '`kind` est polysémique et n’est pas dédoublonné (Condition, Flow, pion de scène).',
   'La mesure des GameOps et Conditions (§5) suit les nœuds locaux ouverts par `coDescendre` et leur validation. Les opérations valides sont couvertes par ce relevé, et leurs champs restent mesurés par les concepts de valeur et de référence.',
@@ -294,7 +294,6 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'texte', statut: 'cible' },
       { sig: 'texte+…', statut: 'cible' },
     ],
-    noyau: ['texte'],
   },
   {
     id: 'reference',
@@ -337,7 +336,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'arg,id', statut: 'historique', note: 'paramètre d’entité non déclaré (#1463 S2 A11)' },
       { sig: 'arg,id,value', statut: 'historique' },
       { sig: 'count,id', statut: 'historique' },
-      { sig: 'count,text', statut: 'historique' },
+      { sig: 'count,texte', statut: 'historique' },
       { sig: 'id,times', statut: 'historique' },
       { sig: 'ref', statut: 'historique', note: 'ref emboîtée {ref:{id,spec}} ou id nu sous `ref`' },
       { sig: 'specOptions,wildcard', statut: 'historique' },
@@ -348,7 +347,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'trappingId', statut: 'historique' },
       { sig: 'career', statut: 'historique' },
       { sig: 'random', statut: 'historique' },
-      { sig: 'text', statut: 'declaree', note: 'dotation narrative — occurrence de référence seulement quand le texte normalisé résout vers un `label` (#1463, #624)' },
+      { sig: 'texte', statut: 'declaree', note: 'dotation narrative — occurrence de référence seulement quand le texte normalisé résout vers un `label` (#1463, #624)' },
       { sig: 'id-nu', statut: 'historique', note: 'référence portée par un CHAMP SCALAIRE d’un document (`species: "humain"`) — la cible est un objet de référence' },
     ],
   },
@@ -365,7 +364,7 @@ export const CONCEPTS: readonly Concept[] = [
       },
     ],
   },
-  // src/data/schemas/grammaire/valeurs.ts:surchargePaletteSchema
+  // src/data/schemas/grammaire/valeurs/apparence.ts:surchargePaletteSchema
   {
     id: 'palette-d-objet',
     label: 'palette d’objet',
@@ -381,7 +380,7 @@ export const CONCEPTS: readonly Concept[] = [
     signatures: [
       { sig: 'brass,gold,silver', statut: 'cible' },
       // Les 6 sous-signatures NON VIDES d'un montant PARTIEL : `moneyPartialSchema`
-      // (`src/data/schemas/grammaire/valeurs.ts`) déclare les 3 dénominations OPTIONNELLES, et
+      // (`src/data/schemas/grammaire/valeurs/monnaie.ts`) déclare les 3 dénominations OPTIONNELLES, et
       // `toMoney` (`src/engine/money.ts`) complète à 0 celles qui manquent — un coût authoré
       // n'écrit que ce qu'il chiffre. Ce sont des formes CIBLES, pas des graphies à éteindre.
       { sig: 'brass', statut: 'cible' },
@@ -391,7 +390,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'brass,silver', statut: 'cible' },
       { sig: 'gold,silver', statut: 'cible' },
     ],
-    noyau: ['gold', 'silver'],
+    noyau: ['brass', 'gold', 'silver'],
     noyauMin: 1,
   },
   {
@@ -430,7 +429,7 @@ export const CONCEPTS: readonly Concept[] = [
   // décide : un fragment porte `sum` (l'empreinte du passage résolu, `sumOf` de
   // `src/data/schemas/source/decoupe.ts`) que le concept `formule` réclamerait, et l'adresse porte `book`
   // que le concept `source` réclamerait. Ni l'une ni l'autre n'est une divergence : c'est la forme
-  // que le parseur PRODUIT et que `descRefSchema` (`grammaire/valeurs.ts`) refuse autrement.
+  // que le parseur PRODUIT et que `descRefSchema` (`grammaire/valeurs/prose.ts`) refuse autrement.
   // Les deux noyaux sont EXHAUSTIFS (aucun `noyauMin`), donc rien d'autre ne s'y range : `book`,
   // `ch` et `parts` ne coexistent que sur une adresse, et `secOcc` ne vit que sur un fragment.
   {
@@ -457,14 +456,14 @@ export const CONCEPTS: readonly Concept[] = [
   },
   // Le noyau est BORNÉ à `sum`/`sinPoints`/`minimum`/`parTranche` — les clés qui, MESURÉES sur les 2 racines,
   // ne nomment QUE la composition d'une `Formula`. `dice` et `times` en sont EXCLUS : `dice` est aussi
-  // la clé d'un `DiseaseTime` (`{dice, unit}`, 37 occurrences de `maladies.json`), d'un pot de jeu de
+  // la clé d'un `DiseaseTime` (`{dice, unite}`, 37 occurrences de `maladies.json`), d'un pot de jeu de
   // taverne et d'un `overcastPerSpell` ; `times` est le COMPTE d'une réf de Talent de créature
   // (48 occurrences). Les inclure ferait changer de propriétaire 7 formes étrangères (mesuré) — un
   // concept se reconnaît à ce qui le nomme SEUL. Les objets `{dice}`/`{times}` d'une formule restent
   // donc hors strate, comme avant ce lot.
   {
     id: 'formule',
-    label: 'formule de quantité (Formula, engine/ops.ts)',
+    label: 'formule de quantité (Formula, engine/ops/formules.ts)',
     strate: 'Valeur',
     signatures: [
       { sig: 'sum', statut: 'cible' },
@@ -481,7 +480,7 @@ export const CONCEPTS: readonly Concept[] = [
     strate: 'Valeur',
     signatures: [
       { sig: 'book,page', statut: 'cible' },
-      { sig: 'book,note,page', statut: 'cible', note: 'note = précision optionnelle de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs.ts`)' },
+      { sig: 'book,note,page', statut: 'cible', note: 'note = précision optionnelle de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs/source.ts`)' },
       { sig: 'book,page,quote', statut: 'cible', pose: 'source-secondaire', note: 'emplacement secondaire + sa preuve verbatim (`secondarySourceRefSchema`)' },
       { sig: 'book,note,page,quote', statut: 'cible', pose: 'source-secondaire', note: 'idem, avec la précision `note`' },
       { sig: 'book,chapter', statut: 'historique', note: 'folio obligatoire (#1463, 2026-08-23)' },
@@ -527,7 +526,7 @@ export const CONCEPTS: readonly Concept[] = [
     // Une fourchette portée par un CHAMP est la MÊME fourchette que celle d'un élément de tableau : le
     // porteur ne change pas la forme (#1659). Non-recouvrement MESURÉ sur les 2 racines (2026-11-11) :
     // 18 objets sur 6 sites portent `min,max` numériques hors tableau (`ship-construction ›
-    // standard[].lengthM`, `tavernGames › pot.targetRange`…) et AUCUN d'eux ne
+    // standard[].longueurM`, `tavernGames › pot.targetRange`…) et AUCUN d'eux ne
     // porte `default`/`step` — la co-présence de
     // `bornes`, qui reste bornée au tableau, ne perd donc rien à cet élargissement.
     candidatureHorsTableau: true,
@@ -542,7 +541,7 @@ export const CONCEPTS: readonly Concept[] = [
     ],
     noyau: ['fixed'],
   },
-  // Porte : `palierSchema` (`src/data/schemas/grammaire/valeurs.ts`), lu par `findTierEntry`
+  // Porte : `palierSchema` (`src/data/schemas/grammaire/valeurs/plages.ts`), lu par `findTierEntry`
   // (`src/engine/tables.ts`). #1666. Noyau MESURÉ sur les 2 racines (2026-11-06) : `seuil` ne vit que sous
   // `surincantation.entries[]`, `calendarPhases[]`, `regles[].rangees[]`, `weaponGroups[]` (palier de PA d'un
   // Groupe d'armure) et `billets.*.marchandage.paliers[]` (EDO 01 l.142).
@@ -598,37 +597,37 @@ export const CONCEPTS: readonly Concept[] = [
     id: 'ligne-d-identite',
     label: 'ligne d’identité (espèce × sexe → valeurs des repères)',
     strate: 'Valeur',
-    signatures: [{ sig: 'espece,sexe,valeurs', statut: 'cible' }],
-    noyau: ['espece', 'sexe', 'valeurs'],
+    signatures: [{ sig: 'race,sex,valeurs', statut: 'cible' }],
+    noyau: ['race', 'sex', 'valeurs'],
   },
   {
     id: 'valeur-d-identite',
     label: 'valeur d’un repère d’identité, et sa provenance',
     strate: 'Valeur',
-    signatures: [{ sig: 'repere,valeur+…', statut: 'cible', note: '`source` ⊕ `adapteDe`, l’un des deux REQUIS au schéma' }],
-    noyau: ['repere', 'valeur'],
+    signatures: [{ sig: 'repere,value+…', statut: 'cible', note: '`source` ⊕ `adapteDe`, l’un des deux REQUIS au schéma' }],
+    noyau: ['repere', 'value'],
   },
-  // Porte : `couchageDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `prix` est la
+  // Porte : `couchageDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `price` est la
   // clé de tout service payant (MyEdO/game#5468). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.247. #4277.
   {
     id: 'offre-d-auberge',
     label: 'couchage d’auberge d’un établissement (`CouchageDAuberge`)',
     strate: 'Valeur',
     signatures: [
-      { sig: 'id,prix,source', statut: 'cible' },
-      { sig: 'id,prix,risque,source', statut: 'cible', note: '`risque` OPTIONNEL au schéma' },
+      { sig: 'id,price,source', statut: 'cible' },
+      { sig: 'id,price,risque,source', statut: 'cible', note: '`risque` OPTIONNEL au schéma' },
       { sig: 'id,source', statut: 'cible', note: '`prix` OPTIONNEL au schéma' },
     ],
   },
-  // Porte : `routeBilletSchema` (`src/data/schemas/grammaire/route.ts`), reconnu à sa POSE : `prix` est la clé de
+  // Porte : `routeBilletSchema` (`src/data/schemas/grammaire/route.ts`), reconnu à sa POSE : `price` est la clé de
   // tout service payant (MyEdO/game#5468). EDO 01 l.142.
   {
     id: 'billet-de-route',
     label: 'billet d’auteur d’une route (`RouteBillet`)',
     strate: 'Valeur',
     signatures: [
-      { sig: 'prix', statut: 'cible' },
-      { sig: 'prix+…', statut: 'cible', note: '`suite`, `depuis`, `marchandage`, `source` et `maison` sont OPTIONNELS au schéma' },
+      { sig: 'price', statut: 'cible' },
+      { sig: 'price+…', statut: 'cible', note: '`suite`, `depuis`, `marchandage`, `source` et `maison` sont OPTIONNELS au schéma' },
     ],
   },
   // Porte : `provenanceDeValeurSchema` de #2533 (`src/data/schemas/grammaire/route.ts`), `source` OU `maison` ; déclaré
@@ -658,7 +657,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'km,perilDie,speed', statut: 'cible' },
     ],
   },
-  // Porte : `weaponDamageSpecSchema` (`src/data/schemas/grammaire/valeurs.ts`), union de deux branches
+  // Porte : `weaponDamageSpecSchema` (`src/data/schemas/grammaire/valeurs/armes.ts`), union de deux branches
   // aux clés DISJOINTES, `{literal}` et `{plusBF, flat, bare?}` — d'où `noyauMin: 1`. `flat` n'est pas
   // au noyau. La
   // `coPresence` écarte `plusBF` SANS `flat` : les `grantNaturalWeapon` (`mutations`, `traits`,
@@ -688,7 +687,7 @@ export const CONCEPTS: readonly Concept[] = [
     ],
   },
   // DERNIER concept de la strate, et le RANG décide (patron `bornes` avant `plage`) : `difficulty`
-  // est une VALEUR de Difficulté (`difficultySchema`, `src/data/schemas/grammaire/valeurs.ts`) qu'un
+  // est une VALEUR de Difficulté (`difficultySchema`, `src/data/schemas/grammaire/valeurs/difficulte.ts`) qu'un
   // porteur pose À CÔTÉ d'autre chose aussi souvent qu'un jet la porte. Trois discriminants :
   //   (1) le RANG, après `plage` : une rangée de table à bornes NUMÉRIQUES reste une rangée, même
   //       quand elle porte la Difficulté de sa ligne ;
@@ -696,7 +695,7 @@ export const CONCEPTS: readonly Concept[] = [
   //       (`src/data/schemas/grammaire/mecanique/tests.ts`, #1657 B3-3). Un porteur de `difficulty` sans
   //       `skill` ni `characteristic` sert un Test dont le sujet vit AILLEURS : au code (paramètre
   //       de règle, `critical.ts`, `landMarketFlow.ts`), sous une autre clé
-  //       (`testType`) ou sur le Test parent (`etats › difficultyBy`, `tavernGames › volley.rows`) ;
+  //       (`crewTestType`) ou sur le Test parent (`etats › difficultyBy`, `tavernGames › volley.rows`) ;
   //   (3) `horsDesignation` : un objet qui DÉSIGNE une entité (clé de `CLES_IDENTITE`, ou clé en
   //       `RX_CLE_REFERENCE`) EST cette entité ou sa référence — jamais le jet.
   // Partition MESURÉE sur les 2 racines (2026-11-05, 329 porteurs de `difficulty`) : plage 15,
@@ -704,7 +703,7 @@ export const CONCEPTS: readonly Concept[] = [
   // brute (`src/data/structures-contrat.test.ts`, volet (c)), sans cardinal écrit.
   // Chaque signature `+…` est cible pour la pose de la grammaire qui valide la charge repliée.
   // Aucun concept ne revendique les 3 jeux à manches de `tavernGames.json` — `boules`
-  // (`drCap`, `volley`), `torchon` (`table`, `throwerPenalty`), `pierres` (`target`, `phases`) : ce sont
+  // (`drCap`, `volley`), `torchon` (`table`, `throwerPenalty`), `pierres` (`drCible`, `phases`) : ce sont
   // trois RÈGLES, pas une forme. Un noyau qui les réunirait (leurs 10 clés, deux suffisant à classer)
   // ne nommerait aucune structure partagée et n'aurait aucune signature à viser ; ces 3 entrées de
   // racine sont des DOCUMENTS, que le compte nominatif de la synthèse (§1 du doc) porte.
@@ -921,10 +920,10 @@ export const CLES_DE_SPECIALISATION: ReadonlySet<string> = new Set(['spec', 'cho
 
 /**
  * Clés de PROSE : leur valeur est un texte d'affichage, jamais une référence — même quand le texte
- * égale par homonymie l'id ou le libellé d'une entité. Exception unique : `text` sous un champ de
+ * égale par homonymie l'id ou le libellé d'une entité. Exception unique : `texte` sous un champ de
  * dotation, dont la résolution NARRATIVE est déclarée (#624).
  */
-export const CLES_PROSE_SANS_REFERENCE = ['label', 'nom', 'desc', 'title'] as const;
+export const CLES_PROSE_SANS_REFERENCE = ['label', 'nom', 'desc', 'titre'] as const;
 
 /**
  * RÉFÉRENCES SCOPÉES — clés dont la valeur désigne une identité d'un espace de noms CLOS, tenu par un
@@ -1018,24 +1017,24 @@ export type RoleEnveloppe = {
 export const ROLES_ENVELOPPE: Record<string, RoleEnveloppe> = {
   identité: { cible: 'id', divergentes: ['key', 'nom'], typeAttendu: 'string', requise: true },
   libellé: { cible: 'label', divergentes: ['nom'], typeAttendu: 'string', requiseSurFamilles: ['entité', 'table'] },
-  // `title` est un SECOND champ d'affichage, qui COEXISTE avec le libellé (#1467 L1b V-P7) — d'où son
+  // `titre` est un SECOND champ d'affichage, qui COEXISTE avec le libellé (#1467 L1b V-P7) — d'où son
   // rôle propre. Mesuré : `creatures.json` (490 entrées) et `gods.json` (40) portent `label` ET
-  // `title`, et les deux sont RENDUS — `title` est le sous-titre de la fiche du Codex (`registry.ts`,
-  // specs `gods` et `creatures` : `sub: c.title`), `label` en est le nom. Les confondre en un seul rôle
+  // `titre`, et les deux sont RENDUS — `titre` est le sous-titre de la fiche du Codex (`registry.ts`,
+  // specs `gods` et `creatures` : `sub: c.titre`), `label` en est le nom. Les confondre en un seul rôle
   // détruirait un des deux affichages à la migration.
-  // Pas de `typeAttendu` : `title` admet `null` — 437 des 490 entrées de `creatures.json` le portent
+  // Pas de `typeAttendu` : `titre` admet `null` — 437 des 490 entrées de `creatures.json` le portent
   // ainsi (`z.string().nullable()`), l'absence de sous-titre étant un ÉTAT MODÉLISÉ du dataset. Le
   // devenir de ces 437 nuls et des 53 valeurs réelles se tranche en #1541, pas dans le détecteur.
-  'sous-titre': { cible: 'title', divergentes: [] },
-  // `effect` et `hint` ne sont pas des divergentes (#1467 L1b V-P2) : le détecteur classe par TYPE,
+  'sous-titre': { cible: 'titre', divergentes: [] },
+  // `effet` et `hint` ne sont pas des divergentes (#1467 L1b V-P2) : le détecteur classe par TYPE,
   // pas par NOM de clé, et ces deux-là ne portent pas de prose.
-  //   `jauges.json › facteurs[].effect` = effet de dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs.ts`) ;
+  //   `jauges.json › facteurs[].effet` = effet de dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs/des.ts`) ;
   //   `hint` = qualificatif d'affichage d'un marqueur de cargaison
-  //     (`CLES_DE_MARQUEUR` de `src/data/schemas/defs/cargoes.ts`) et aide de saisie d'une règle
-  //     optionnelle (`src/data/schemas/defs/reglesOptionnelles.ts`).
-  // Les `effect` qui ÉTAIENT des issues ou une clé de registre ont, eux, été migrés (`outcome`,
+  //     (`CLES_DE_MARQUEUR` de `src/data/schemas/defs/commerce/cargoes.ts`) et aide de saisie d'une règle
+  //     optionnelle (`src/data/schemas/defs/regles/reglesOptionnelles.ts`).
+  // Les `effet` qui ÉTAIENT des issues ou une clé de registre ont, eux, été migrés (`issue`,
   // `potEffectId`, `ops`) plutôt que retirés de la mesure.
-  prose: { cible: 'desc', divergentes: ['text', 'description'] },
+  prose: { cible: 'desc', divergentes: ['texte', 'description'] },
   // Le SECOND porteur de la prose (#1389) : l'entrée ADRESSE le passage du livre au lieu de le
   // recopier. Rôle PROPRE et non une divergence de `prose` : les deux clés sont exclusives par
   // construction (verrou V1, `src/data/schemas/grammaire/prose.ts`) et ne portent pas la même chose

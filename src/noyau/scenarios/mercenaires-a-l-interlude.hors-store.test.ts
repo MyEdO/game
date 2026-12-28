@@ -5,15 +5,16 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
-import { bourse, participant, pratiquer, tirerSansEffet } from '../interlude.testkit';
+import { bourse, participant, pratiquer, tirerSansEffet, activiteOuverte, idDeLActivite } from '../interlude.testkit';
 import { lesDesA } from '../battleRng.testkit';
-import { coutDeReputation } from '../verdictsDInterlude';
+import { coutDeReputation } from '../verdictsDInterlude/periode';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { validateScene } from '../validateScene';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { garanti } from '../../lib/garanti';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/mercenaires-a-l-interlude';
+import { idDuTest, testOuvert } from '../testDeScene.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -62,14 +63,14 @@ describe('de l’offre à la phase d’Activités', () => {
     const cout = () => coutDeReputation(banc.getState(), garanti(banc.getState().party.find((h) => h.id === meneur), meneur, 'meneur'), 'reputation');
     const aide = cout();
     pratiquer(banc.getState, meneur, 'observer-une-cible', { cible: 'personne:test-mercenaires-a-l-interlude/marchand' });
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: meneur, mods: [{ label: 'Lothar Brandt', value: 20 }] });
-    banc.actions.jetLancer('test');
-    banc.actions.jetValider('test');
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: meneur, mods: [{ label: 'Lothar Brandt', value: 20 }] });
+    banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect(participant(banc, meneur).modificateurs?.length).toBe(1);
     pratiquer(banc.getState, meneur, 'reputation');
-    expect(banc.getState().pendingActivity).toMatchObject({ heroId: meneur, costBrass: aide });
-    banc.actions.jetLancer('activite');
-    banc.actions.jetValider('activite');
+    expect(activiteOuverte(banc.getState())).toMatchObject({ heroId: meneur, costBrass: aide });
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect(participant(banc, meneur).modificateurs).toEqual([]);
     expect(cout()).toBeGreaterThan(aide);
   });

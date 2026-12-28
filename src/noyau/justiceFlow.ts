@@ -1,17 +1,17 @@
 /**
  * LA JUSTICE ET SES GEÔLES (MyEdO/game#7420, plan `docs/plans/2026-12-22-guet-justice-prisons-contacts.md`) : les ops de la
- * justice (`OPS_DE_LA_JUSTICE`, `engine/faitsDOp.ts`) sur le casier (`engine/justice.ts`) et la détention
+ * justice (`OPS_DE_LA_JUSTICE`, `engine/famillesDOps.ts`) sur le casier (`engine/justice.ts`) et la détention
  * (`EtatDeJeu.detenus`) des héros. La procédure (patrouille, arrestation, procès, peines) est écrite dans les tables que ces
  * ops enchaînent. DSLF 084 ; DSLF 085 ; DSLF 088 ; DSLF 090
  */
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Compagnie, Detenu, Jeu, Peine } from './etat';
-import type { ScheduledEffect } from './pendings';
+import type { ScheduledEffect } from './pendings/echeances';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Combatant } from '../engine/types';
-import type { OpDeLaJustice } from '../engine/faitsDOp';
+import type { OpDeLaJustice } from '../engine/famillesDOps';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
 import type { ContexteDuMonde } from './opsDuMonde';

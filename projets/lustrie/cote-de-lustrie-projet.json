@@ -20325,7 +20325,7 @@
                  "observer-une-cible-5e"
                 ],
                 "mod": 20,
-                "uneFois": true
+                "once": true
                }
               ]
              }
@@ -20334,7 +20334,7 @@
           }
          }
         },
-        "prix": {
+        "price": {
          "montant": {
           "brass": 108
          },
@@ -20369,7 +20369,7 @@
                  "dernieres-nouvelles-5e"
                 ],
                 "mod": 20,
-                "uneFois": true
+                "once": true
                }
               ]
              }
@@ -20378,7 +20378,7 @@
           }
          }
         },
-        "prix": {
+        "price": {
          "montant": {
           "brass": 108
          },
@@ -20400,7 +20400,7 @@
             "activite": {
              "id": "observer-une-cible-5e"
             },
-            "cible": {
+            "target": {
              "lieu": {
               "id": "skeggi"
              }
@@ -20431,7 +20431,7 @@
           }
          }
         },
-        "prix": {
+        "price": {
          "montant": {
           "brass": 720
          },
@@ -20479,7 +20479,7 @@
           }
          }
         },
-        "prix": {
+        "price": {
          "montant": {
           "brass": 720
          },
@@ -20689,7 +20689,7 @@
                 ],
                 "mod": 10,
                 "pctDuCout": -50,
-                "uneFois": true
+                "once": true
                }
               ]
              }
@@ -20698,7 +20698,7 @@
           }
          }
         },
-        "prix": {
+        "price": {
          "montant": {
           "brass": 108
          },

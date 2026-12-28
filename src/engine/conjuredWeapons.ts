@@ -7,9 +7,14 @@
  * (= BFM…) et l'Atout Magique sont surchargés par le Sort.
  */
 import { type ActiveEffect, Combatant, ItemInstance, type EffectSource } from './types';
-import type { GameOp } from './ops';
-import type { TrappingResolver, WeaponSpec } from './items';
-import { champsDeLaMatiere, recomputeLoadout, effetChangeLesArmes, gabaritDObjet, ensureDefaultLoadout, newLoadoutId, isUnarmed, isShieldItem } from './items';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
+import type { WeaponSpec } from './items/arme';
+import { recomputeLoadout, effetChangeLesArmes, ensureDefaultLoadout } from './items/armesDuPorteur';
+import { gabaritDObjet } from './items/gabarit';
+import { newLoadoutId } from './items/lots';
+import { isUnarmed, isShieldItem } from './items/arme';
+import { champsDeLaMatiere } from './items/usure';
 import { weaponPassiveOps } from './qualities/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -35,7 +40,7 @@ export function specDArmeInvoquee(
   uid: string,
   cat: Catalogue = catalogueDuProcessus(),
 ): WeaponSpec & { conjured: true } {
-  const modele = form ? resolveTrapping(form) : op.form ? resolveTrapping(op.form.id) : undefined;
+  const modele = form ? resolveTrapping(form) : op.objet ? resolveTrapping(op.objet.id) : undefined;
   const subType = form ? modele?.subType?.id : op.subType?.id;
   const groupe = subType ? entreeDe('weaponGroups', subType, cat) : undefined;
   return {

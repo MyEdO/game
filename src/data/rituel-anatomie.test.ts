@@ -3,7 +3,7 @@
  *
  * Un Rituel EST un Sort (`VDM 02 l.363`) : il vit dans `spells.json` et se résout comme un Sort
  * (`l.379`). Ce qu'il imprime EN PLUS, ce sont les rubriques de `SpellData.ritual`. Un champ n'est
- * admis au schéma qu'avec un CONSOMMATEUR : la fiche Codex des Sorts (`noyau/codex/registry.ts`,
+ * admis au schéma qu'avec un CONSOMMATEUR : la fiche Codex des Sorts (`noyau/codex/categories/magie.ts`,
  * prouvée par `src/noyau/codex/codex-rituel-rubriques.test.ts`) pour les rubriques de prose,
  * `eligibleTalent` (`engine/grimoire.ts`) pour la LISTE de Domaines de la rubrique **Type** (`l.381`).
  * Ce test part de la donnée réelle et assène le résultat sur ce consommateur : débrancher
@@ -12,7 +12,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { spells, domains } from './index';
-import { schema as spellsSchema } from './schemas/defs/spells';
+import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { versDisque } from './schemas/grammaire/prose';
 import { arcaneDomainsOf, eligibleTalent, learnableSpells, rituelJouable, spellCost } from '../engine/grimoire';
 import rawManifest from './raw.manifest.json';
@@ -71,7 +71,7 @@ describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
 });
 
 describe('NI — la nature Rituel mord sur les modificateurs de la donnée committée', () => {
-  it('aucun Rituel curé n’est routé en Test de Prière (la `family` seule en décide)', async () => {
+  it('aucun Rituel curé n’est routé en Test de Prière (la `famille` seule en décide)', async () => {
     const { castInfo } = await import('../engine/magic');
     for (const r of RITUELS) expect(castInfo(r).skill.id, r.id).toBe('langue');
   });
@@ -93,7 +93,7 @@ describe('NI — la nature Rituel mord sur les modificateurs de la donnée commi
  */
 describe('Type — la LISTE de Domaines admis gouverne qui peut y prendre part', () => {
   it('les Huit Vents sont DÉRIVÉS de `domains.json`, jamais recopiés à la main', () => {
-    const vents = domains.filter((d) => d.wind && !d.plafondDeFocalisation && d.id !== 'dhar').map((d) => d.id).sort();
+    const vents = domains.filter((d) => d.ventDeMagie && !d.plafondDeFocalisation && d.id !== 'dhar').map((d) => d.id).sort();
     expect(vents.length).toBe(8);
     for (const id of ['creer-une-pierre-de-pouvoir', 'impregner-un-baton', 'lier-un-esprit-a-une-pierre-de-pouvoir']) {
       expect([...rituel(id).ritual!.domains!].sort(), id).toEqual(vents);

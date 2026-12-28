@@ -24,10 +24,10 @@ const SALON: TestScenario = {
       entities: [{ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }],
       triggers: [{ id: 'sortie', rect: { x: 3, y: 0, w: 5, h: 8 }, once: true, flow: flowFromEffects([
         {
-          type: 'setObjective', id: 'pacte', titre: 'Le pacte', desc: 'Rallier la dame.', quand: { kind: 'intrigue', objectif: 'pacte', adhesion: { id: 'interet-passager' } },
-          intrigue: { methode: { id: 'intrigue' }, cible: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }] },
+          type: 'setObjective', id: 'pacte', titre: 'Le pacte', desc: 'Rallier la dame.', when: { kind: 'intrigue', objectif: 'pacte', adhesion: { id: 'interet-passager' } },
+          intrigue: { methode: { id: 'intrigue' }, target: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }] },
         },
-        { type: 'interlude', weeks: 3 },
+        { type: 'interlude', semaines: 3 },
       ]) }],
     },
     narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: 'humain' }, profil: { label: 'Dame Elviel' } }] },

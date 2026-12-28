@@ -5,7 +5,7 @@ import { garanti } from '../../../lib/garanti';
 import { deDeLaTableTiree } from '../../../engine/tables';
 import type { TirageDeTalents } from '../grammaire/avancement';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from './catalogue';
-import { FICHIER_DU_TABLEAU } from '../defs/races';
+import { FICHIER_DU_TABLEAU } from '../defs/personnages/races';
 
 /** La seule table dont les races des rangées égalent les races ouvertes. LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
 export function tableDesRacesAleatoires(races: ReadonlySet<string>, cat: Catalogue) {
@@ -40,7 +40,7 @@ export const deDuTableauDeCouleur = (tableau: TableauDeCouleur, cat: Catalogue) 
 
 /** Le catalogue porte-t-il ce que `tirerLesDetails` lit : les documents de race et les deux tableaux de couleur ? */
 export const porteLesDetails = (cat: Catalogue): boolean =>
-  !!(cat['races.json'] && documentDuTableau('eyes', cat) && documentDuTableau('hairs', cat));
+  !!(cat['races.json'] && documentDuTableau('yeux', cat) && documentDuTableau('cheveux', cat));
 
 /** Le document de Talents aléatoires désigné par le tirage d'une espèce. LDB 05 l.514-531 */
 export function tableDeTalents({ id }: TirageDeTalents['table'], cat: Catalogue) {

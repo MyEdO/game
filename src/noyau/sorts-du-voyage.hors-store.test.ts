@@ -8,7 +8,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { startCascade } from './cascade';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { avecLaPosition } from './compagnies';
@@ -29,7 +29,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { groupesDe, groupesPercus } from '../engine/groups';
 import { castBlockedBy, type CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
-import type { CascadeRoll } from './pendings';
+import type { CascadeRoll } from './pendings/cascade';
 import { auCombat } from './optionsDeSurincantation.testkit';
 import { E, lancer as lancerSur, passerLeRound, perdues, RATE, REUSSIT, zones } from './sortJoue.testkit';
 

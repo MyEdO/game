@@ -71,7 +71,7 @@ import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
 import { chefPretALaTete, comptesDeLaFondation, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
 import { jouerLAppel } from './geste';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import {
   jouerLeJeu,
@@ -121,7 +121,7 @@ function decisionEnRoute(s: Partie): boolean {
   if (offre(NOM_DE_VERBE.depenserLaDetermination)) return true;
   const enjeu = enjeuDuTest(s, etape);
   if (enjeu) return enjeu === 'aDecider';
-  return etape.jet !== 'test' && !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
+  return !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
 }
 
 /** La fenêtre qui tient la main sur `s` n'a-t-elle rien à dire ? MyEdO/game#7875 */
@@ -424,14 +424,14 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     nuit(panneau: PanneauDeLHote): CoupJoue {
       const s = etat();
       const auberge = hebergementsDuLieu(s).find((h) => refusDuRepos(s, h.id) === null);
-      return auberge ? jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeRepos, args: [auberge.id] }, panneau) : jouer([{ type: 'rest', lodging: 'camp', days: 1 }], panneau);
+      return auberge ? jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeRepos, args: [auberge.id] }, panneau) : jouer([{ type: 'rest', lodging: 'camp', jours: 1 }], panneau);
     },
     /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un (`aOrdonner`). MyEdO/game#5325 */
     tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => aOrdonner()
       .map((compagnie) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
     ouvrirLeLieu,
     /** Ouvre l'interlude d'une semaine. */
-    semaine: (panneau: PanneauDeLHote): CoupJoue => jouer([{ type: 'interlude', weeks: 1 }], panneau),
+    semaine: (panneau: PanneauDeLHote): CoupJoue => jouer([{ type: 'interlude', semaines: 1 }], panneau),
     /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
     tourDu: () => tourADerouler(etat()) && !etat().battle && !fenetreDuJeu(etat()),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède

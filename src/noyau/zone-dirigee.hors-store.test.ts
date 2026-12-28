@@ -18,15 +18,15 @@ import { modificateursDeVisibiliteDuTir } from './combat/environnement';
 import { seaMagicContext } from './combatOrParty';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { humanizeOp } from './codex/humanize';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { poserLesSorts } from './sortDeTest.testkit';
 
 const TABLE = { id: 'vdm-mouvements-du-vortex' };
 const zone = (mouvement: object, champs: object = {}) => feuilleDOps('caster', { op: 'zone', shape: 'disc', vortex: mouvement, ...champs });
-const disque = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
+const disque = (metres: number) => ({ target: { kind: 'area', span: 'radius', metres } });
 const auxSiens = (op: object) => ({ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'adversaire' } }, alors: feuilleDOps('target', op) });
 const couvrir = auxSiens({ op: 'effetDurable', effet: 'brumes-tournoyantes', dansLAire: true, passive: [{ op: 'incomingAttackMod', mode: 'distance', amount: -20 }] });
-const brume = (nom: string, metres: number, champs: object = {}) => sortEnCombat(nom, enSequence(couvrir, zone({ dirige: { metres }, auPoint: true })), { ...disque(4), duration: { kind: 'clock', value: 10, unit: 'minutes' }, ...champs });
+const brume = (nom: string, metres: number, champs: object = {}) => sortEnCombat(nom, enSequence(couvrir, zone({ dirige: { metres }, auPoint: true })), { ...disque(4), duration: { kind: 'clock', value: 10, unite: 'minutes' }, ...champs });
 
 const ESPRIT = sortEnCombat('esprit', enSequence(feuilleDOps('target', { op: 'condition', id: { id: 'aveugle' }, value: 1 }), zone({ mouvements: TABLE, dirige: { metres: { n: 2, sides: 10 } }, auPoint: true })), disque(2));
 const BRUME = brume('brume', 8, { surincantation: [{ options: [{ id: 'peur', label: 'Peur', dr: 3, effects: auxSiens({ op: 'effetDurable', effet: 'brume-effrayante', dansLAire: true, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 } }] }) }] }] });
@@ -211,7 +211,7 @@ describe('Le temps à la ronde de l’élémentaire (HEPG 46 l.135)', () => {
 
 it('un vortex nomme sa table ou ce dont le lanceur le dirige, déjà en place ; le nombre va avec la table', () => {
   const juger = (mouvement: object) => parserSousCatalogue(effetsDeSortSchema, zone(mouvement), catalogueDuProcessus()).success;
-  expect([{ mouvements: TABLE, nombre: 2 }, { dirige: { metres: 4 }, auPoint: true }, {}, { dirige: { metres: 4 }, auPoint: true, nombre: 2 }, { dirige: { metres: 4 } }].map(juger)).toEqual([true, true, false, false, false]);
+  expect([{ mouvements: TABLE, count: 2 }, { dirige: { metres: 4 }, auPoint: true }, {}, { dirige: { metres: 4 }, auPoint: true, count: 2 }, { dirige: { metres: 4 } }].map(juger)).toEqual([true, true, false, false, false]);
 });
 
 it('le Codex dit comment le lanceur dirige la zone, et le hasard qui la mène sinon', () => {

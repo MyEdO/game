@@ -22,7 +22,7 @@ import { t } from '../i18n';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
-import { objetsInapercus } from '../engine/items';
+import { objetsInapercus } from '../engine/items/inventaire';
 import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { pointsDuCorps } from './monde/footprint';
 import { pieceInvisible } from './monde/shipPostes';

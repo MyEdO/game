@@ -13,7 +13,7 @@ import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { offresDeLActif } from './actionRegistry';
 import { avanceEtapeCascade } from './cascade.testkit';

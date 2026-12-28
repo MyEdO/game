@@ -1,50 +1,36 @@
 import { HORS_PROJET } from './noyau/monde/idsDEntites';
 import { ast } from '../scripts/guards/lib/dialecte.mjs';
+import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { describe, it, expect } from 'vitest';
-import fs from 'node:fs';
-import path from 'node:path';
 import * as ts from 'typescript/ast';
 import { emptyScene, type Scene, type SceneEntity } from './noyau/monde/scene';
 import { validateScene } from './noyau/validateScene';
 import { siegeEmplacementEntity } from './noyau/monde/siegeEmplacement';
-import {
-  editEntity,
-  editEntityCombat,
-  moveEntityTo,
-  removeEntity,
-  seatOccupant,
-  setPosteCrew,
-  setPosteSide,
-  setPosteEngine,
-  changePropRef,
-  deleteSel,
-  moveSel,
-  eraseAt,
-  placeEntity,
-} from './noyau/sceneEdit';
+import { editEntity, changePropRef, editEntityCombat, moveEntityTo, removeEntity, seatOccupant } from './noyau/sceneEdit/entites';
+import { setPosteCrew, setPosteSide, setPosteEngine } from './noyau/sceneEdit/postes';
+import { deleteSel, moveSel, eraseAt, placeEntity } from './noyau/sceneEdit/selection';
 
 /**
  * INVARIANT DE SOCLE #2 — UN SEUL SEAM D'ASSISE.
  *
  * CE QUE CETTE GARDE MESURE, exactement, sur l'ARBRE SYNTAXIQUE (`typescript`, jamais une regex) :
  *
- *  1. `src/noyau/sceneEdit.ts` : toute fonction EXPORTÉE (déclaration ou const fléchée) qui pose
+ *  1. `src/noyau/sceneEdit/` : toute fonction EXPORTÉE (déclaration ou const fléchée) qui pose
  *     `entities` dans un littéral — ou qui appelle une écriture mécanique ou importée — traverse
  *     `normaliseAssises`, directement ou par fermeture d'appels. Les écritures mécaniques
  *     (`MECANIQUES`) ne sont pas exportées : seul le seam les atteint (#2724).
  *  2. ORACLE COMPORTEMENTAL : chaque geste d'édition d'entité, appliqué à une scène HOSTILE, rend
  *     un document que `validateScene` accepte. L'oracle est le VALIDATEUR, pas une reformulation.
  *
- * ANGLE MORT RÉSIDUEL, mesuré et assumé : l'analyse est SYNTAXIQUE et intra-module. Elle ne voit
+ * ANGLE MORT RÉSIDUEL, mesuré et assumé : l'analyse est SYNTAXIQUE et intra-dossier. Elle ne voit
  * pas une liste d'entités posée SANS littéral d'objet (`scene.entities = liste`, écriture par
  * index, `structuredClone` retouché), ni une clé calculée qui n'est pas une chaîne littérale, ni
- * une primitive de `sceneEdit.ts` atteinte par un alias importé sous un autre nom : la fermeture
- * d'appels ne suit que les identifiants appelés PAR NOM dans le module analysé. Le filet de
+ * une primitive de `sceneEdit/` atteinte par un alias importé sous un autre nom : la fermeture
+ * d'appels ne suit que les identifiants appelés PAR NOM dans le dossier analysé. Le filet de
  * dernier ressort de ces formes est les tests de gestes d’édition — un document invalide y échoue, quelle que
  * soit la route par laquelle il a été fabriqué.
  */
-const ROOT = path.resolve(__dirname, '..');
-const SCENE_EDIT = 'src/noyau/sceneEdit.ts';
+const SCENE_EDIT = 'src/noyau/sceneEdit';
 const CLE = 'entities';
 const SEAM = 'normaliseAssises';
 
@@ -96,11 +82,11 @@ function appelsDe(racine: ts.Node): Set<string> {
 
 interface Fonction { node: ts.Node; exportee: boolean }
 
-/** Les fonctions de PREMIER NIVEAU d'un module — déclarations ET const fléchées, exportées ou non
+/** Les fonctions de PREMIER NIVEAU d'un dossier, tous modules réunis en un seul arbre — déclarations ET const fléchées, exportées ou non
  *  (les non exportées portent la fermeture d'appels : une primitive publique peut passer par elles
  *  pour atteindre le seam). */
-function fonctionsDuModule(rel: string): { sf: ts.SourceFile; fns: Map<string, Fonction> } {
-  const sf = parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'), rel);
+function fonctionsDuDossier(rel: string): { sf: ts.SourceFile; fns: Map<string, Fonction> } {
+  const sf = parse(readCorpus([rel]).map(({ text }) => text).join('\n'), `${rel}.ts`);
   const fns = new Map<string, Fonction>();
   const exporte = (n: ts.Node): boolean =>
     ('modifierFlags' in n) && typeof n.modifierFlags === 'number' && !!(n.modifierFlags & ts.ModifierFlags.Export);
@@ -120,7 +106,7 @@ function ecritUneEntite(fn: Fonction, sf: ts.SourceFile): string[] {
   return [...proprietesEntites(fn.node, sf), ...[...MECANIQUES, ...ECRITURES_IMPORTEES].filter((m) => appels.has(m)).map((m) => `${m}()`)];
 }
 
-/** Traverse-t-elle le seam ? Directement, ou par une fonction du module qui le fait. */
+/** Traverse-t-elle le seam ? Directement, ou par une fonction du dossier qui le fait. */
 function traverseLeSeam(fns: Map<string, Fonction>, nom: string, vus = new Set<string>()): boolean {
   if (vus.has(nom)) return false;
   vus.add(nom);
@@ -134,7 +120,7 @@ function traverseLeSeam(fns: Map<string, Fonction>, nom: string, vus = new Set<s
 
 describe('INVARIANT #2 — un seul seam d’assise pour toute mutation d’entité', () => {
   it('toute primitive exportée de `sceneEdit` qui écrit une entité traverse `normaliseAssises`', () => {
-    const { sf, fns } = fonctionsDuModule(SCENE_EDIT);
+    const { sf, fns } = fonctionsDuDossier(SCENE_EDIT);
     const manquantes: string[] = [];
     for (const [nom, fn] of fns) {
       if (!fn.exportee || !ecritUneEntite(fn, sf).length) continue;
@@ -143,8 +129,8 @@ describe('INVARIANT #2 — un seul seam d’assise pour toute mutation d’entit
     expect(manquantes, `écrivain(s) d’entité hors seam :\n${manquantes.join('\n')}`).toEqual([]);
   });
 
-  it('le balayage n’est PAS vacant — il voit les écrivains réels du module', () => {
-    const { sf, fns } = fonctionsDuModule(SCENE_EDIT);
+  it('le balayage n’est PAS vacant — il voit les écrivains réels du dossier', () => {
+    const { sf, fns } = fonctionsDuDossier(SCENE_EDIT);
     const vus = [...fns].filter(([, fn]) => ecritUneEntite(fn, sf).length).map(([nom]) => nom);
     for (const attendu of ['patchEntity', 'patchEntityCombat', 'addEntity', 'editEntity', 'editEntityCombat', 'moveEntityTo', 'removeEntity'])
       expect(vus, `${attendu} devrait être vu comme écrivain d’entité`).toContain(attendu);

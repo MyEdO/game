@@ -7,7 +7,9 @@ import { auxDes, enJours, maladieAuxDes, ecouler, vivreUnJour } from './maladie.
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DU_TRAITEMENT, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyOps, opSansObjet, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { type Disease } from './disease';
 import { maladieABenir } from './rest';
 import { MINUTES_PER_DAY } from './clock';
@@ -21,18 +23,18 @@ const source = { book: 'livre-du-banc', page: 1 };
 const vide = catalogueDeTest({});
 const poux = idDeFixtureSousCatalogue('maladie', 'poux-fixture', undefined, vide);
 const actif = idDeFixtureSousCatalogue('symptome', 'actif-fixture', undefined, vide);
-const TIREE: MaladieDuBanc['duration'] = { dice: { n: 1, sides: 10 }, unit: 'days' };
+const TIREE: MaladieDuBanc['duration'] = { dice: { n: 1, sides: 10 }, unite: 'days' };
 const SUIVIES = {
   'un Test de fin': { endTestDifficulty: 'facile' },
-  'une phase suivante': { suite: [{ duree: TIREE, symptoms: [] }] },
-  'un symptôme toujours actif': { symptoms: [{ symptomId: actif }] },
+  'une phase suivante': { suite: [{ duration: TIREE, symptoms: [] }] },
+  'un symptôme toujours actif': { symptoms: [{ symptom: actif }] },
   'des vivres frais': { dureeAuFrais: true },
 } satisfies Record<string, Partial<MaladieDuBanc>>;
 const suivies = Object.entries(SUIVIES).map(([nom, champs], i) => ({ nom, champs, id: idDeFixtureSousCatalogue('maladie', `suivie-fixture-${i}`, undefined, vide) }));
 const autre = idDeFixtureSousCatalogue('maladie', 'autre-fixture', undefined, vide);
 const maladie = (id: string, duration: MaladieDuBanc['duration']): MaladieDuBanc => ({
   id, type: 'maladies', label: id, source, contractDifficulty: 'accessible',
-  incubation: { dice: { n: 1, sides: 10, plus: 5 }, unit: 'hours' }, duration, symptoms: [],
+  incubation: { dice: { n: 1, sides: 10, plus: 5 }, unite: 'hours' }, duration, symptoms: [],
 });
 const livre = {
   'maladies.json': [

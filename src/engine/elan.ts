@@ -161,7 +161,7 @@ const LIBELLES_DE_L_ELAN = {
   faitComplete: { avantage: 'op.avantageComplete', momentum: 'op.momentumComplete' },
   faitPerdu: { avantage: 'op.avantagePerdu', momentum: 'op.momentumPerdu' },
   faitToutPerdu: { avantage: 'op.avantageDepense', momentum: 'op.momentumDepense' },
-  reglageDeSacrifice: { avantage: 'reglage.desengagement.sacrifier', momentum: 'elan.reglage.sacrifier.momentum' },
+  sacrifice: { avantage: 'opt.desengagement.sacrifier', momentum: 'opt.desengagement.sacrifierLElan' },
   reglageDeDepense: { avantage: 'reglage.cascade.avantage', momentum: 'elan.reglage.depense.momentum' },
 } as const satisfies Record<string, Record<UniteDElan, MsgKey>>;
 

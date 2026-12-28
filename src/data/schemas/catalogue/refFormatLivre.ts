@@ -4,7 +4,8 @@ import type { CharKey, Difficulty, QualityInstance } from '../../../engine/types
 import { t } from '../../../i18n';
 import type { RefASpecialisation, RefDesignee } from '../grammaire/ref';
 import { ARG_JOKER, traitAdmet, type TraitPose } from '../grammaire/reference';
-import { difficultySchema, type SpecsSource } from '../grammaire/valeurs';
+import { difficultySchema } from '../grammaire/valeurs/difficulte';
+import { type SpecsSource } from '../grammaire/valeurs/sources';
 import { entreeDe, type Catalogue } from './catalogue';
 
 export type SkillRef = RefASpecialisation & { value: number };
@@ -118,14 +119,14 @@ export function parseTraitInstance(text: string, lectures: LecturesDeTrait, cat:
   // LDB 63 l.41-58 ; LDB 85 l.39
   const matiere = traitAdmet(trait.id, 'matiere', cat) ? groupes.filter((x) => !conferes.includes(x)).map((g) => lireMatiere(g, { indice: value, pieces })).find((m) => m !== undefined) : undefined;
   if (matiere) trait.matiere = matiere;
-  const lu = aspect != null && traitAdmet(trait.id, 'difficulte', cat) ? aspectEtDifficulte(aspect, lectures.spec, cat) : { aspect };
+  const lu = aspect != null && traitAdmet(trait.id, 'difficulty', cat) ? aspectEtDifficulte(aspect, lectures.spec, cat) : { aspect };
   if (lu.aspect != null) {
     const source = def?.specsSource;
     trait.arg = source && !ARG_JOKER.test(lu.aspect.trim())
       ? lectures.spec(lu.aspect, source, cat) ?? lu.aspect.trim()
       : lu.aspect;
   }
-  if (lu.difficulte) trait.difficulte = lu.difficulte;
+  if (lu.difficulte) trait.difficulty = lu.difficulte;
   if (conferes.length) trait.confere = conferes.map((c) => parseTraitInstance(c, lectures, cat));
   if (p.count != null) trait.count = p.count;
   if (p.range != null) trait.range = p.range;

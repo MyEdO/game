@@ -7,7 +7,7 @@ import { startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { tickCombatAuto } from './combatAuto';
 
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { setCadence } from '../engine/cadence';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { newOp } from '../valeursNeuves';
 import { coDescendre } from '../../data/schemas/grammaire/descente';
 import { TOUTES_LES_OPS } from '../../data/schemas/grammaire/toutesLesOps.testkit';
@@ -7,7 +7,8 @@ import { estFeuilleDId } from '../../data/schemas/grammaire/ref';
 import { avecLaValeur } from '../edition/formulaire';
 import { choixDuNoeud } from './editFields';
 import { opRow, opRows, tableRows } from './opRows';
-import { humanizeFormula, humanizeOp } from './humanize';
+import { humanizeFormula } from './mots/nombres';
+import { humanizeOp } from './humanize';
 import { codexLookupById } from './registry';
 import { CHAR_KEYS } from '../../engine/types';
 import { psychBranchOps } from '../../engine/psychology';
@@ -44,7 +45,7 @@ const EXPECTED_ANCHOR: Partial<Record<GameOp['op'], string>> = {
 /** Remplit les références laissées à choisir d'un brouillon depuis les choix de son schéma. */
 function sample(kind: string): GameOp {
   const schema = OP_DEFS[kind];
-  let brouillon = kind === 'narrative' ? { ...newOp(kind), text: 'Texte du journal.' } : newOp(kind);
+  let brouillon = kind === 'narrative' ? { ...newOp(kind), texte: 'Texte du journal.' } : newOp(kind);
   coDescendre(schema, brouillon, ({ noeuds, valeur, chemin }) => {
     if (valeur !== '') return;
     const feuille = noeuds.find(estFeuilleDId);
@@ -136,7 +137,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
     { kind: 'giveTrapping', category: 'trappings', build: () => ({ op: 'giveTrapping', objet: { id: trappings[0].id } }) },
     { kind: 'contractDisease', category: 'maladies', build: () => ({ op: 'contractDisease', disease: { id: maladies[0].id } }) },
     { kind: 'exposeDisease', category: 'maladies', build: () => ({ op: 'exposeDisease', disease: { id: maladies[0].id } }) },
-    { kind: 'reduceDiseaseDays', category: 'maladies', build: () => ({ op: 'reduceDiseaseDays', disease: { id: maladies[0].id }, days: 1 }) },
+    { kind: 'reduceDiseaseDays', category: 'maladies', build: () => ({ op: 'reduceDiseaseDays', disease: { id: maladies[0].id }, jours: 1 }) },
     { kind: 'suppressSymptom', category: 'symptoms', build: () => ({ op: 'suppressSymptom', symptom: { id: symptoms[0].id } }) },
     { kind: 'summon', category: 'creatures', build: () => ({ op: 'summon', creature: { id: creatures[0].id }, count: 1 }) },
     { kind: 'scheduleRespawn', category: 'creatures', build: () => ({ op: 'scheduleRespawn', creature: { id: creatures[0].id }, delayDays: 1 }) },
@@ -205,7 +206,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
     });
 
     it('table IMBRIQUÉE dans une rangée déjà expansée (rollTable → rollTable) : libellé + lien codex, jamais ré-expansée (borne l’imbrication)', () => {
-      const nested: import('../../engine/ops').GameOp = {
+      const nested: import('../../data/schemas/grammaire/mecanique/typesDesOps').GameOp = {
         op: 'rollTable',
         die: { n: 1, sides: 10 },
         entries: [{ min: 1, max: 10, ops: [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' } }] }],
@@ -322,7 +323,7 @@ describe('pastille `charMod` — plancher et durée propre dits au producteur (E
   });
 
   it('`contractDisease` dit ses temps propres, ou ce dont elle prolonge la maladie (LDB 20 l.27, l.200)', () => {
-    const jours = (n: number, sides: number) => ({ dice: { n, sides }, unit: 'days' as const });
+    const jours = (n: number, sides: number) => ({ dice: { n, sides }, unite: 'days' as const });
     const op = { op: 'contractDisease' as const, disease: { id: maladies[0].id } };
     const nom = maladies[0].label;
     expect([op, { ...op, incubation: 'instant' as const }, { ...op, incubation: jours(1, 2), duration: jours(1, 10) }, { ...op, contraction: false as const, duration: jours(1, 10) }]

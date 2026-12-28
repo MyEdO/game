@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { contexteDeChangement } from './depenseDePx';
 import { designationDeCompetence } from './partyFlow';
-import { devisDeCloture } from './verdictsDInterlude';
+import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { lignesDeTest } from '../data/carriereDeTest.testkit';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
@@ -119,7 +119,7 @@ describe('une carrière qui en prolonge une autre', () => {
   it('garde de carrière les Compétences prolongées et leurs désignations, ni Caractéristique ni Talent', () => {
     const h = entre();
     const ctx = contexte(h);
-    expect(ctx.skillSlots.map((s) => s.level)).toEqual([...Array<number>(8).fill(1), 2, 3, 3]);
+    expect(ctx.skillSlots.map((s) => s.niveau)).toEqual([...Array<number>(8).fill(1), 2, 3, 3]);
     expect(Object.values(ctx.designations)).toEqual(['ligne-h']);
     expect(ctx.careerChars).toEqual(niveaux.find((n) => n.id === `${suite}-3`)!.characteristics);
     expect(ctx.talentSlots.map((s) => s.options[0].optionId)).toEqual([talentDe(`${suite}-3`)]);
@@ -221,7 +221,7 @@ describe('un niveau alternatif', () => {
     const h = nain(2);
     designer(h, 'j');
     expect(changer(h, etude, 2, variante).ok).toBe(true);
-    const libres = contexte(h).skillSlots.filter((s) => s.level === 2 && !contexte(h).designations[s.key]);
+    const libres = contexte(h).skillSlots.filter((s) => s.niveau === 2 && !contexte(h).designations[s.key]);
     expect(libres).toHaveLength(1);
     expect(designateSlot(h, etude, libres[0], 'ligne-k', undefined, contexte(h).skillSlots, CAT)).toEqual({ ok: true });
     expect(Object.values(designationsFor(h, etude, CAT)).map((k) => parseRefKey(k).id).sort()).toEqual(['ligne-h', 'ligne-j', 'ligne-k']);

@@ -7,7 +7,7 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Banc } from './banc.testkit';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testScene } from '../scenes/test-fixture';
 import { hasCondition, COND } from '../engine/conditions';
 import type { Combatant } from '../engine/types';

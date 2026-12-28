@@ -137,15 +137,15 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
       const nain = leve(banc.getState().leverLeBrouillon(withSpecies(brouillonDeLaPartie(8, 0, cat), 'nains'), 'presentation'));
       const { race, rangs } = nain.jetsDuNom!;
       expect([race, rangs.length, nain.label]).toEqual(['nain', 4, banqueDeNoms('nain', 'M', cat)!.nomAuxRangs(rangs)]);
-      expect([nain.age, nain.height, nain.eyes, nain.hair, nain.jetsDuPhysique]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+      expect([nain.age, nain.height, nain.yeux, nain.cheveux, nain.jetsDuPhysique]).toEqual([undefined, undefined, undefined, undefined, undefined]);
       const nomme = leve(banc.getState().leverLeBrouillon({ ...withSpecies(brouillonDeLaPartie(8, 0, cat), 'nains'), label: 'Gotrek' }, 'presentation'));
       expect([nomme.label, nomme.jetsDuNom]).toEqual(['Gotrek', undefined]);
       const elfe = withSpecies(brouillonDeLaPartie(8, 1, cat), 'elfes-sylvains');
       const physique = garanti(rubriquesDeLaPage(elfe, 'details', undefined, cat).flatMap((r) => (r.genre === 'geste' && r.geste.geste === 'tirerLePhysique' ? [r.geste] : []))[0], 'physique', 'tirage offert');
       const tire = banc.getState().leverLeTirage(elfe, physique);
-      const { age, height, eyes, hair } = tire.jetsDuPhysique!;
-      expect([tire.age, tire.height, eyes!.length, tire.eyes!.length]).toEqual([30 + Number(age), 180 + Number(height), 2, 2]);
-      expect(tire.hair).toEqual(traitsDuPhysique.hair.lire('elfe-sylvain', hair!, cat));
+      const { age, height, yeux: eyes, cheveux: hair } = tire.jetsDuPhysique!;
+      expect([tire.age, tire.height, eyes!.length, tire.yeux!.length]).toEqual([30 + Number(age), 180 + Number(height), 2, 2]);
+      expect(tire.cheveux).toEqual(traitsDuPhysique.cheveux.lire('elfe-sylvain', hair!, cat));
       expect([banc.getState().pendingCascade, banc.getState().levee]).toEqual([null, null]);
     } finally {
       resetDesFixes();

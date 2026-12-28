@@ -41,7 +41,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import { coeurSchema } from '../data/schemas/grammaire/valeurs';
+import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import {
   avecCout,
   blasonDeLaFaction,
@@ -221,7 +221,7 @@ const figuresDeLaFaction = (etat: Pick<Partie, 'compagnies'> & Parameters<typeof
 function factionsAMener(etat: Parameters<typeof figuresDeLaFaction>[0] & Pick<Partie, 'worldMap' | 'compagnieDuGroupe'>, cat: Catalogue, refus: string | null): Entite[] {
   const departs = (etat.worldMap?.places ?? []).flatMap((lieu) => (lieu.compagnies ?? []).flatMap((c) => {
     const faction = c.faction && entreeDe('factions', c.faction.id, cat);
-    return faction?.especes ? [{ lieu, faction, especes: faction.especes, presentation: c.presentation }] : [];
+    return faction?.races ? [{ lieu, faction, especes: faction.races, presentation: c.presentation }] : [];
   })).sort((a, b) => (a.presentation?.rang ?? Infinity) - (b.presentation?.rang ?? Infinity));
   const courante = compagnieParId(etat, etat.compagnieDuGroupe)?.faction;
   const hostile = (de: (typeof departs)[number]['faction'], envers: string) => !!de.relations?.some((r) => r.faction.id === envers && r.attitude === 'hostile');

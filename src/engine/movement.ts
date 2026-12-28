@@ -68,12 +68,12 @@ export function porteesDuSaut(movement: number, echelle: Echelle, cat: Catalogue
   return { libre: cases(movement / 3), reussi: tente, max: tente };
 }
 
-/** Le DR que demande un saut de `metres` à un corps de Mouvement `movement` : le premier dont `perSL` couvre ce qui
+/** Le DR que demande un saut de `metres` à un corps de Mouvement `movement` : le premier dont `parDR` couvre ce qui
  *  dépasse le Mouvement, 0 quand la réussite suffit. CRB 032 l.39 */
 export function drDuSaut(movement: number, metres: number, cat: Catalogue): number {
   const mesure = sautAuMouvement(cat);
   if (!mesure || metres <= movement) return 0;
-  const { every, amount, apresLePremier } = mesure.perSL;
+  const { every, amount, apresLePremier } = mesure.parDR;
   return every * Math.ceil((metres - movement) / amount) + (apresLePremier ? 1 : 0);
 }
 
@@ -105,8 +105,8 @@ export type IssueDeChute = { success: boolean; roll: number; dr: number; effecti
  *  fiche `chute` sous `cat`. SÉPARE le jet de sa lecture : le règlement de la bande de chute (`noyau/gesteDArete.ts`) la
  *  joue sur la rangée jetée, influences comprises, sans recopier la formule. LDB 15 l.82 ; CRB 032 l.43 */
 export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueDeChute {
-  const { aLaReussite, perSL } = garanti(entreeDe('regles', 'chute', cat)?.reductionDeChute, 'chute', 'réduction de la chute');
-  const reduction = (t.success ? aLaReussite : 0) + slBonus({ issue: issueDeTest(t, { requis: 0 }, cat) }, perSL);
+  const { aLaReussite, parDR } = garanti(entreeDe('regles', 'chute', cat)?.reductionDeChute, 'chute', 'réduction de la chute');
+  const reduction = (t.success ? aLaReussite : 0) + slBonus({ issue: issueDeTest(t, { requis: 0 }, cat) }, parDR);
   return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl, effectiveMetres: Math.max(0, metres - reduction) };
 }
 

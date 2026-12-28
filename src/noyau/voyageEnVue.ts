@@ -24,7 +24,7 @@ import { tableSpec } from './cascade';
 import { modeEnVue, type ModeEnVue } from './carteEnVue';
 import type { RecapEvent, RecapLine } from './recapLine';
 import type { NightEntry } from './restFlow';
-import type { SeaRecapChrome } from './seaVoyageFlow';
+import type { SeaRecapChrome } from './voyageEnMer/etat';
 import type { RiverRecapChrome } from './riverVoyageFlow';
 import type { AirRecapChrome } from './airVoyageFlow';
 import type { TravelRecapDay } from './travelFlow';

@@ -11,7 +11,7 @@ const source = { book: 'livre-de-base', page: 168 } as const;
 const PAGE_DES_PALIERS = { book: 'livre-de-base', page: 295 } as const;
 type Etat = NonNullable<LivreDeTest['etats.json']>[number];
 const etat = (id: string, passif: NonNullable<Etat['passive']>[number]): Etat =>
-  ({ id, type: 'etats', label: `État ${id}`, source, marqueCouleur: '#808080', severity: 1, perStack: true, passive: [passif] });
+  ({ id, type: 'etats', label: `État ${id}`, source, marqueCouleur: '#808080', gravite: 1, perStack: true, passive: [passif] });
 const cat = catalogueDeTest({
   ...LIVRE_DES_COMPETENCES,
   'etats.json': [

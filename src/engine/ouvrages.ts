@@ -50,7 +50,7 @@ export const runesApprises = (artisan: Pick<Combatant, 'talents'>, cat: Catalogu
 /** Les DR à réunir pour graver la rune `id` par `o`, et la Difficulté de ses Tests. DPG 33 l.7-13 */
 export function coteDeLaRune(o: OuvrageDeRune, id: string, cat: Catalogue): { dr: number; difficulty: Difficulty } {
   const rune = garanti(entreeDe('qualities', id, cat)?.rune, id, 'rune à graver');
-  return { dr: coteDeLOuvrage(garanti(rune.dr, id, 'DR de la rune'), []), difficulty: o.difficultes[rune.majeure ? 'majeure' : 'ordinaire'] };
+  return { dr: coteDeLOuvrage(garanti(rune.dr, id, 'DR de la rune'), []), difficulty: o.difficulties[rune.majeure ? 'majeure' : 'ordinaire'] };
 }
 
 /** Les ouvrages de `h` que `def` poursuit : ceux qu'elle a engagés ; de l'Artisanat, tout objet du catalogue dont le Plan
@@ -94,7 +94,7 @@ export const unitesRendues = (unites: number, rendement: OuvrageFixe['rendement'
 /** Le nom de l'option `v` d'un ouvrage `o` : le sien, sinon celui de sa Qualité, de l'objet ou de la spécialisation qu'elle donne. */
 export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): string {
   if (v.label !== undefined) return v.label;
-  if (v.qualite) return garanti(entreeDe('qualities', v.qualite.id, cat), v.id, 'Qualité de l’option').label;
+  if (v.quality) return garanti(entreeDe('qualities', v.quality.id, cat), v.id, 'Qualité de l’option').label;
   if (v.donne) return garanti(entreeDe('trappings', v.donne.objet.id, cat), v.id, 'objet de l’option').label;
   const source = entreeDe('trappings', o.donne?.objet.id, cat)?.specsSource;
   return source && v.specialisation !== undefined ? libelleDeSpecSource(source, v.specialisation, cat) : v.id;

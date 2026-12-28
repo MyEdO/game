@@ -27,7 +27,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'accueil',
       desc: 'Je suis qui le sort voudra.',
-      choices: [
+      choix: [
         { id: 'tirer', label: 'Qui êtes-vous ?', flow: flowFromEffects([
           { type: 'engendrer', generateur: { id: 'pnj-de-l-empire' }, entityId: { id: 'voyageur' } },
           { type: 'journal', desc: 'Le voyageur ôte sa capuche.' },

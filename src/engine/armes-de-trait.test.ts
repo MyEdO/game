@@ -4,18 +4,12 @@ import { setDataset } from '../data/overrides';
 import { creatureToCombatant, spawnEnemy, statblockToCombatant } from '../noyau/monde/spawn';
 import { removeActiveEffects } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
-import {
-  apparencesCandidates,
-  choisirLaMunition,
-  endommagerLArmeTenue,
-  estUneVraieArme,
-  itemFromTrappingById,
-  lacherLArme,
-  laisserTomber,
-  loadWeapon,
-  recomputeLoadout,
-  setReloadProgress,
-} from './items';
+import { apparencesCandidates } from './items/apparence';
+import { choisirLaMunition, loadWeapon, setReloadProgress } from './items/munitions';
+import { endommagerLArmeTenue } from './items/usure';
+import { estUneVraieArme, recomputeLoadout } from './items/armesDuPorteur';
+import { itemFromTrappingById } from './items/gabarit';
+import { lacherLArme, laisserTomber } from './items/lacher';
 import { applyOps } from './ops';
 import { entreeEnRencontre, sortieDeRencontre } from './persistence';
 import type { Combatant } from './types';

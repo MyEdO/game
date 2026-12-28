@@ -7,6 +7,7 @@ import { hasCondition } from '../engine/conditions';
 import { chebyshev } from '../engine/grid';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -25,12 +26,12 @@ describe('Brisé — restriction d\'action (LDB 16 l.52)', () => {
   // Purge inter-tests : `combatBusy` gèle la hotbar sous un jet OU une cascade en cours. Depuis que la
   // Charge ouvre une cascade combat (comme l'attaque normale), `cliquerLaCase` laisse un `pendingCascade`
   // qu'il faut aussi purger (sinon le test suivant verra `combatBusy === true`).
-  beforeEach(() => { banc.setState({ battle: null, pendingAttack: null, pendingCascade: null }); });
+  beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });
 
   it('Brisé : le clic-ennemi est REFUSÉ (aucune action offensive)', () => {
     setup(true);
     cliquerSurLeCombattant(banc.getState, 'e', { confirm: true });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   it('non Brisé : le clic-ennemi APPROCHE-ET-FRAPPE quand la Charge est armée (régression)', () => {
@@ -40,7 +41,7 @@ describe('Brisé — restriction d\'action (LDB 16 l.52)', () => {
     // plus tout seul — le joueur ARME la Charge, et son intention voyage avec le geste (`intentionId`).
     cliquerSurLeCombattant(banc.getState, 'e', { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
-    expect(banc.getState().pendingAttack).not.toBeNull();
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
   });
 
   // « Retirez un État » (LDB 17 l.61) ne connaît aucune restriction d'État : le Brisé se retire donc

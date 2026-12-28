@@ -7,7 +7,7 @@ import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/sylvanie';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { draineCascade, draineEtapes } from '../cascade.testkit';
-import { runFlow } from '../combatEffects';
+import { runFlow } from '../effets/effets';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { tableDuJourDuProfil } from '../rencontresDeVoyage';
 

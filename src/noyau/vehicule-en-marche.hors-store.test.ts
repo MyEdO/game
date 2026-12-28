@@ -8,7 +8,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as skillsSchema } from '../data/schemas/defs/skills';
+import { schema as skillsSchema } from '../data/schemas/defs/personnages/skills';
 import skillsJson from '../data/skills.json';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { inanimateCombatant } from '../engine/inanimate';
@@ -16,7 +16,7 @@ import { structureCombatant } from '../engine/structures';
 import type { Combatant, Weapon } from '../engine/types';
 import { vehicleCombatant } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { offresDeLActif } from './actionRegistry';
@@ -32,6 +32,11 @@ import { buildScene } from './mapSpec';
 import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const BANC = { id: idDeFixture('station', 'banc-de-test') };
 const SOURCE = { book: 'LDB', page: 0 };
@@ -68,13 +73,13 @@ describe('frapper un objet inanimé', () => {
     poser(banc, [h, { ...CIBLES[cible](), kind: 'ennemi', pos: { x: 5, y: 5 }, ...(allure ? { conduite: { allure } } : {}) }], 'h');
     cliquerSurLeCombattant(g, 'cible', { confirm: true });
   }
-  const viser = () => g().jetRegler('attaque', 'localisation', garanti(lieuxVisables(lu('cible'), cat())[0].emplacement, 'cible', 'emplacement'));
+  const viser = () => g().jetRegler('cascade', 'localisation', garanti(lieuxVisables(lu('cible'), cat())[0].emplacement, 'cible', 'emplacement'), idDeLAttaque(g()));
   const vue = () => garanti(fenetreDAttaque(g()), 'attaque', 'fenêtre');
   const aJeter = (): number => { const { jet } = vue(); return garanti(jet && 'pending' in jet ? jet.pending.target : undefined, 'attaque', 'cible du jet'); };
   /** Le coup, son d100 à `d100`. */
   function jeter(d100: number) {
-    lesDesA(5, d100, () => { g().jetLancer('attaque'); });
-    return garanti(g().pendingAttack?.result, 'attaque', 'résultat');
+    lesDesA(5, d100, () => { lancerLAttaque(g()); });
+    return garanti(attaqueEnCours(g())?.result, 'attaque', 'résultat');
   }
 
   it.each(['mur', 'porte', 'engin', 'navire', 'charrette', 'carriole'])('%s à l’arrêt : le jet raté touche, sans Coup critique ni DR perdu', (cible) => {
@@ -162,10 +167,10 @@ const athlete = (id: string, valeur: number): void => {
 /** Le Test ouvert, son d100 à sa cible ou juste au-dessus, puis les dés de la chute à 5. */
 function jouerLeTest(reussi: boolean, b: Banc = banc): void {
   const s = b.getState;
-  lesDesA(5, s().pendingTest!.target + (reussi ? 0 : 1), () => { s().jetLancer('test'); s().jetValider('test'); while (s().pendingCascade) avanceEtapeCascade(s, () => 5); });
+  lesDesA(5, testOuvert(s())!.target + (reussi ? 0 : 1), () => { s().jetLancer('cascade', idDuTest(s())); s().jetValider('cascade'); while (s().pendingCascade) avanceEtapeCascade(s, () => 5); });
   b.abandonner();
 }
-const test = () => g().pendingTest && [g().pendingTest!.actorId, g().pendingTest!.sujet.skill?.id, g().pendingTest!.difficulty];
+const test = () => testOuvert(g()) && [testOuvert(g())!.actorId, testOuvert(g())!.sujet.skill?.id, testOuvert(g())!.difficulty];
 
 describe('le conducteur attaqué en mêlée', () => {
   /** Le cocher ennemi et son voyageur ; le héros au contact. */
@@ -182,9 +187,9 @@ describe('le conducteur attaqué en mêlée', () => {
     cliquerSurLeCombattant(g, id, { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', id);
     const annoncee = JSON.stringify(fenetreDAttaque(g())!.defense).includes('conduite-d-attelage');
-    expect(g().pendingAttack!.targetId).toBe(id);
-    lesDesA(5, 30, () => { g().jetLancer('attaque'); });
-    const d = g().pendingAttack!.result!.defenderDetail;
+    expect(attaqueEnCours(g())!.targetId).toBe(id);
+    lesDesA(5, 30, () => { lancerLAttaque(g()); });
+    const d = attaqueEnCours(g())!.result!.defenderDetail;
     expect(annoncee, 'annoncée comme elle se jette').toBe(d?.competenceSubstituee !== undefined);
     return d?.competenceSubstituee?.id ?? d?.mode;
   }
@@ -210,15 +215,15 @@ describe('le conducteur attaqué en mêlée', () => {
     aLui('adversaire');
     cliquerSurLeCombattant(g, hero(), { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', hero());
-    lesDesA(5, 20, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
+    lesDesA(5, 20, () => { lancerLAttaque(g()); g().jetValider('cascade'); });
     const f = garanti(fenetreDeDefense(g()), 'défense', 'fenêtre');
     expect(f.reaction!.options.map((o) => o.valeur).includes('substituee:conduite-d-attelage')).toBe(offerte);
     expect(f.reaction!.choisie === 'substituee:conduite-d-attelage').toBe(offerte);
     if (!offerte) return;
-    g().jetRegler('defense', 'reaction', 'esquive');
-    g().jetRegler('defense', 'reaction', 'substituee:conduite-d-attelage');
-    lesDesA(5, 20, () => { g().jetLancer('defense'); });
-    expect(g().pendingDefense!.result!.defenderDetail!.competenceSubstituee).toEqual({ id: 'conduite-d-attelage' });
+    g().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(g()));
+    g().jetRegler('cascade', 'reaction', 'substituee:conduite-d-attelage', idDeLaDefense(g()));
+    lesDesA(5, 20, () => { g().jetLancer('cascade', idDeLaDefense(g())); });
+    expect(defenseEnCours(g())!.result!.defenderDetail!.competenceSubstituee).toEqual({ id: 'conduite-d-attelage' });
   });
 });
 
@@ -243,7 +248,7 @@ describe('sauter à bord', () => {
     auBord(0);
     expect(offres('prise-de-station').map((o) => o.candidat)).toEqual(['Conduite', 'Banc']);
     monter();
-    expect([g().pendingTest, lu(hero()).station, lu(hero()).pos]).toEqual([null, 'conduite', { x: 5, y: 10 }]);
+    expect([testOuvert(g()), lu(hero()).station, lu(hero()).pos]).toEqual([null, 'conduite', { x: 5, y: 10 }]);
   });
 
   it('en marche, depuis l’arrêt : −20, dit avant de confirmer ; réussi, il tient sa place', () => {
@@ -266,7 +271,7 @@ describe('sauter à bord', () => {
     expect(Math.max(5 - h.pos!.x, h.pos!.x - 6, 10 - h.pos!.y, h.pos!.y - 11), 'contre le véhicule').toBe(1);
     expect(avant - h.wounds.current, '3 par mètre et le dé, moins le Bonus d’Endurance').toBe(2 * 3 + 5 - be);
     monter();
-    expect([lu(hero()).station, g().pendingTest]).toEqual([undefined, null]);
+    expect([lu(hero()).station, testOuvert(g())]).toEqual([undefined, null]);
   });
 
   it.each([[4, 'intermediaire'], [2, 'intermediaire'], [8, 'difficile'], [0, 'difficile']])('depuis un véhicule à l’allure %i, l’autre à 4 : %s', (sienne, difficulte) => {
@@ -287,7 +292,7 @@ describe('sauter à bord', () => {
     lance('char', 4);
     aLui(hero());
     monter();
-    expect([g().pendingTest, lu(hero()).station]).toEqual([null, 'conduite']);
+    expect([testOuvert(g()), lu(hero()).station]).toEqual([null, 'conduite']);
   });
 
   it('relue d’une sauvegarde au milieu du Test, la chute se joue à l’identique', () => {
@@ -349,7 +354,7 @@ describe('quitter un véhicule', () => {
     aBord(0, 'banc-de-test');
     expect(descendreDit()).toEqual([expect.not.stringContaining('en marche')]);
     g().mettrePiedATerre();
-    expect([g().pendingTest, lu(hero()).station]).toEqual([null, undefined]);
+    expect([testOuvert(g()), lu(hero()).station]).toEqual([null, undefined]);
   });
 
   /** Le Round franchi, les dés à 5. */

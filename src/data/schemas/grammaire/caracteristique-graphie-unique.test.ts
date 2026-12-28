@@ -41,7 +41,7 @@ describe('Caractéristique : une seule graphie, `characteristic` (#1658)', () =>
     expect(conditionSchema.safeParse(compare({ who: 'target', characteristic: 'endurance' }, 30)).success).toBe(true);
     expect(conditionSchema.safeParse(compare({ who: 'target', char: 'endurance' }, 30)).success).toBe(false);
     const sujet = { who: 'target', field: 'woundsCurrent' };
-    expect(conditionSchema.safeParse(compare(sujet, { who: 'target', characteristic: 'endurance', factor: 0.5 })).success).toBe(true);
-    expect(conditionSchema.safeParse(compare(sujet, { who: 'target', char: 'endurance', factor: 0.5 })).success).toBe(false);
+    expect(conditionSchema.safeParse(compare(sujet, { who: 'target', characteristic: 'endurance', facteur: 0.5 })).success).toBe(true);
+    expect(conditionSchema.safeParse(compare(sujet, { who: 'target', char: 'endurance', facteur: 0.5 })).success).toBe(false);
   });
 });

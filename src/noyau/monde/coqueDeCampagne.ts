@@ -4,7 +4,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import type { QuantitesDeVivres } from '../../engine/provisions';
 import type { CampaignVessel } from '../etat';
 import type { SceneEntity } from './scene';
-import { hydratePoste } from '../../engine/items';
+import { hydratePoste } from '../../engine/items/postes';
 import type { Possession } from '../../engine/possession';
 import { projeterLesEtats } from '../../engine/conditions';
 import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';

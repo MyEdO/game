@@ -10,9 +10,10 @@ import { draineCascade } from './cascade.testkit';
 import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, DUEL_4E, catalogueDuDuel, BATTEMENT, DESARMER } from './elanDuDuel.testkit';
-import { advanceTurn, applyAttackResult } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { finalizeBattle } from './combat/finDeCombat';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { bestDefenseMode } from './combatManeuvers';
 import { offresDeLActif } from './actionRegistry';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -20,10 +21,10 @@ import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
 import { armeDeMainPrincipale, rollMeleeAttacker, type AttackResult, type RollBreakdown } from '../engine/combat';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { scatter } from '../engine/scatter';
 import { sceneMetresPerTile } from '../geometry/grid';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { elanDe, poserLElan } from '../engine/elan';
 import { effectiveArmourAt } from '../engine/characteristics';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
@@ -39,6 +40,7 @@ import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { bouclierDeFixture, qualiteDeFixture, SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 import { d100 } from '../engine/dice';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const BOUCLIER = bouclierDeFixture(2);
 
@@ -139,9 +141,9 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       frapper(E, H, coup(true));
       expect(battu(H), 'prémisse : H battu').toBe(true);
       expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
-      expect(banc.getState().pendingDefense?.modes).toEqual(['esquive']);
-      banc.getState().jetRegler('defense', 'reaction', 'parade');
-      expect(banc.getState().pendingDefense?.mode, 'la Parade est refusée').toBe('esquive');
+      expect(defenseEnCours(banc.getState())?.modes).toEqual(['esquive']);
+      banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
+      expect(defenseEnCours(banc.getState())?.mode, 'la Parade est refusée').toBe('esquive');
     });
 
     it.each<[string, Catalogue['composition'] | undefined]>([['au cœur 4e', undefined], ['au cœur 5e', DUEL_5E.composition]])('le héros Bestial n’a que l’Esquive à sa fenêtre de Défense, %s (LDB 85 l.59 ; CRB 115 l.23)', (_nom, composition) => {
@@ -149,7 +151,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = duel(catalogueDuDuel(composition, { traits: [bestial] }));
       vif(H).traits = [...(vif(H).traits ?? []), { id: bestial.id }];
       expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
-      expect(banc.getState().pendingDefense?.modes).toEqual(['esquive']);
+      expect(defenseEnCours(banc.getState())?.modes).toEqual(['esquive']);
     });
 
     it.each<[string, number, number]>([['pendant son Turn', 0, 2], ['hors de son Turn', 1, 1]])('posé %s, l’effet battu dure jusqu’à la fin du prochain Turn du porteur', (_nom, tour, fins) => {
@@ -271,12 +273,12 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     it('en défense, la réaction ne s’offre qu’en poussée, au prix du Momentum', () => {
       const { H: [H], E } = porteBouclier(DUEL_5E);
       expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
-      banc.getState().jetRegler('defense', 'reaction', 'parade');
-      banc.getState().jetRegler('defense', 'armeDeParade', BOUCLIER.uid!);
-      banc.getState().jetRegler('defense', 'porteBouclier', 'degats');
-      expect(banc.getState().pendingDefense?.shieldReaction, 'les Dégâts ne sont pas une réaction du CRB').not.toBe('degats');
-      banc.getState().jetRegler('defense', 'porteBouclier', 'repousser');
-      expect(banc.getState().pendingDefense?.shieldReaction).toBe('repousser');
+      banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
+      banc.getState().jetRegler('cascade', 'armeDeParade', BOUCLIER.uid!, idDeLaDefense(banc.getState()));
+      banc.getState().jetRegler('cascade', 'porteBouclier', 'degats', idDeLaDefense(banc.getState()));
+      expect(defenseEnCours(banc.getState())?.shieldReaction, 'les Dégâts ne sont pas une réaction du CRB').not.toBe('degats');
+      banc.getState().jetRegler('cascade', 'porteBouclier', 'repousser', idDeLaDefense(banc.getState()));
+      expect(defenseEnCours(banc.getState())?.shieldReaction).toBe('repousser');
       expect(fenetreDeDefense(banc.getState())?.porteBouclier?.libelle, 'le coût dit en Élan').toBe('Porte-bouclier (1 Élan)');
     });
 
@@ -291,8 +293,8 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = porteBouclier(DUEL_5E);
       vif(H).weapons = [{ ...MELEE, uid: 'epee' }, BOUCLIER];
       expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
-      banc.getState().jetRegler('defense', 'reaction', reaction);
-      if (arme) banc.getState().jetRegler('defense', 'armeDeParade', arme);
+      banc.getState().jetRegler('cascade', 'reaction', reaction, idDeLaDefense(banc.getState()));
+      if (arme) banc.getState().jetRegler('cascade', 'armeDeParade', arme, idDeLaDefense(banc.getState()));
       expect(fenetreDeDefense(banc.getState())?.porteBouclier?.options.map((o) => o.valeur)).toContain('repousser');
     });
 
@@ -316,12 +318,12 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = porteBouclier(DUEL_5E);
       imposerLesD100(95);
       expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE, { passe: PASSE })).toBe(true);
-      banc.getState().jetRegler('defense', 'reaction', mode);
-      if (mode === 'parade') banc.getState().jetRegler('defense', 'armeDeParade', BOUCLIER.uid!);
-      banc.getState().jetRegler('defense', 'porteBouclier', 'repousser');
-      banc.getState().jetLancer('defense');
-      banc.getState().jetImposerLeResultat('defense', de);
-      banc.getState().jetValider('defense');
+      banc.getState().jetRegler('cascade', 'reaction', mode, idDeLaDefense(banc.getState()));
+      if (mode === 'parade') banc.getState().jetRegler('cascade', 'armeDeParade', BOUCLIER.uid!, idDeLaDefense(banc.getState()));
+      banc.getState().jetRegler('cascade', 'porteBouclier', 'repousser', idDeLaDefense(banc.getState()));
+      banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+      banc.getState().jetImposerLeResultat('cascade', de, idDeLaDefense(banc.getState()));
+      banc.getState().jetValider('cascade');
       draineCascade(banc.getState, 30);
       expect([vif(H).usedShieldReactionRound ?? false, isEngagedWith(vif(H), vif(E))]).toEqual([part, !part]);
     });
@@ -646,7 +648,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const appels: string[] = [];
       banc.setState({ basculerLeModeDeTouche: (m) => { appels.push(m); verbe(m); } });
       jouerLeTourDeLIA(banc, H.id, E.id);
-      expect([banc.getState().pendingDefense?.attackerId, banc.getState().pendingDefense?.defenderId], 'E frappe H').toEqual([E.id, H.id]);
+      expect([defenseEnCours(banc.getState())?.attackerId, defenseEnCours(banc.getState())?.defenderId], 'E frappe H').toEqual([E.id, H.id]);
       return [appels, vif(E).modeDeTouche ?? null];
     }
     /** Les actions de mode de touche que la barre ouvre à E à son Turn. */

@@ -11,7 +11,7 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { attendSonDestin } from './combat/hitModifiers';
 import { dieStep, idDansLaSequence } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 

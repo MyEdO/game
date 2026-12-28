@@ -1,14 +1,15 @@
 import type { z } from 'zod';
 import type { EffectSource } from '../types';
-import type { castingKindSchema, combatFeatureSchema, genreDeDeuxJetsSchema } from '../../data/schemas/grammaire/valeurs';
+import type { castingKindSchema, genreDeDeuxJetsSchema } from '../../data/schemas/grammaire/valeurs/incantation';
+import type { combatFeatureSchema } from '../../data/schemas/grammaire/valeurs/combat';
 
 /** Famille d'incantation conférée par un Talent de lanceur (LDB 10) — pilote l'apprentissage
  *  des sorts (grimoire.ts). Source UNIQUE du type, partagée avec `CasterTalent`. */
 export type CastingKind = z.output<typeof castingKindSchema>;
 
 /** La famille d'incantation est-elle une Prière (Bénédiction/Miracle) ? Discriminant UNIQUE. `LDB 40 l.13` */
-export function isPrayerFamily(family: string | undefined): boolean {
-  return family === 'beni' || family === 'invocation';
+export function isPrayerFamily(famille: string | undefined): boolean {
+  return famille === 'beni' || famille === 'invocation';
 }
 
 /** Contexte lecture seule d'un hook de capacité (level = times du talent / Indice du trait). */

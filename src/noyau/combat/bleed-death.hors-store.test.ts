@@ -3,7 +3,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
-import { resolveRoundBoundary } from './enchainement';
+import { resolveRoundBoundary } from './passageDuTour';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';

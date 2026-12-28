@@ -30,7 +30,7 @@ rail de services à gauche et panneau de parchemin à droite forment le gabarit 
 - Auberge : qualité et prix LDB 66 l.5-28, ACE 04 l.247 ; boisson LDB 09 l.473-485 ; Pari LDB 09 l.389 ; jeux NADJ 16 ;
   rumeurs EDOC 08 l.151-153, EDOC 09 l.19-23.
 - Au code : `src/noyau/restFlow.ts:204`, `:435`, `:562-578`, `:759` ; `travelFlow.ts:314` ; `travelPostes.ts:136`
-  derrière `voyage-etapes` (défaut `false`) ; `seaVoyageFlow.ts:1815-1825` ; `riverVoyageFlow.ts:862` ;
+  derrière `voyage-etapes` (défaut `false`) ; `voyageEnMer/` ; `riverVoyageFlow.ts:862` ;
   `innFlow.ts:42` ; `tavernFlow.ts:237` ; `medicFlow.ts:72`.
 - Absent du code : veille de nuit ; abri de fortune complet ; sac de couchage +20 ; boire une pinte.
 
@@ -110,7 +110,7 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
   « À payer », « Bourse de Greta », « Payer et soigner ». La page des soins est celle des soins entre héros
   (état `soins-entre-heros`, `exploration-et-recit.md`).
 - Monté par le gabarit `soins` du kit (`hotes/kit/soins.ts`) sur les zones `soins.*`, `fenetre.*` et `groupe.heros` que
-  l'hôte projette (`infirmerie`, `src/hote/ecran.ts`) : la page de campagne montre le même écran. Le soin demandé, son jet
+  l'hôte projette (`infirmerie`, `src/hote/ecran/`) : la page de campagne montre le même écran. Le soin demandé, son jet
   prend la place du bandeau (LDB 09 l.256-269).
 - La Chirurgie à 15/– est dite « valeur maison » sur l'image : aucun prix aux livres (LDB 75 l.19 ne donne que la
   visite, « 4-6 pistoles »).
@@ -125,7 +125,7 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 
 ### interlude-en-ville
 - Monté par le gabarit `lieu` du kit (`hotes/kit/lieu.ts`) sur les zones `fenetre.*` et `groupe.heros` que l'hôte projette
-  (`herosDeLInterlude`, `src/hote/ecran.ts`) : la page de campagne montre le même écran. Chaque Activité dit son lieu dans la
+  (`herosDeLInterlude`, `src/hote/ecran/interlude.ts`) : la page de campagne montre le même écran. Chaque Activité dit son lieu dans la
   donnée (`service` de `src/data/activities.json`, un lieu de `src/data/lieux-services.json`) ; le décor n'ajoute que les noms
   de la ville sur le plan (`sources/lieux-et-nuit/carte-de-la-ville.js`). Au-delà de huit lieux, deux enseignes par rang.
 - Le plan de Bögenhafen ; sept lieux épinglés, chacun une Activité (LDB 23 l.132-240) ; le lieu choisi à droite, son

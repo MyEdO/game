@@ -34,7 +34,7 @@ import type { Acces } from '../data/schemas/grammaire/acces';
 import type { Offre, OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
-import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { EtatDeLEtablissement } from '../engine/croissances';
@@ -74,7 +74,7 @@ import {
   marquesActives,
   tenuALOeuvre,
 } from '../engine/croissances';
-import { settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
+import { settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
@@ -224,7 +224,7 @@ export function couchagesDuType(kind: string, cat: Catalogue = catalogueDuProces
   return entreeDeLaCollection(cat['lieux-services.json'] ?? [], kind, cat)?.couchages ?? [];
 }
 
-/** Péripétie d'AUTEUR sur une route : tirée chaque jour de voyage à `chancePct` %. */
+/** Péripétie d'AUTEUR sur une route : tirée chaque jour de voyage à `chance` %. */
 export type RoutePeril = z.infer<typeof routePerilSchema>;
 
 /** Route entre deux lieux (`a` ↔ `b`, bidirectionnelle par défaut), praticable ou fermable. */
@@ -838,7 +838,7 @@ function offresDuService(parCible: DeclinaisonParCible | undefined, duType: read
 function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<EntreeDuDataset<'lieuxServices'>, 'niveaux' | 'bienDeHeros'>): Offre[] {
   const suivant = niveauQuiSuit(service, sorte?.niveaux);
   return suivant && !suivant.credit && !sorte?.bienDeHeros
-    ? [{ id: OFFRE_QUI_DEVELOPPE, flow: { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: place.id }, etablissement: { id: service.id } } } }, prix: suivant.cout }]
+    ? [{ id: OFFRE_QUI_DEVELOPPE, flow: { kind: 'effet', effet: { type: 'developper', target: { lieu: { id: place.id }, etablissement: { id: service.id } } } }, price: suivant.price }]
     : [];
 }
 
@@ -913,7 +913,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       ...(s.scene ? { scene: s.scene } : {}),
     };
     const repos = apportsActifs(def?.niveaux, niveauEnVue(vue, place.id, s), s, cat).flatMap(({ apporte }) => apporte.rest ?? []).slice(-1)[0];
-    const qualite = repos?.quality ?? s.rest?.quality ?? 'normale';
+    const qualite = repos?.qualiteDuRepos ?? s.rest?.qualiteDuRepos ?? 'normale';
     out.push(def?.hebergement ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite, couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : repos ? { ...service, category: 'auberge', rest: { places: { maison: true }, quality: qualite, couchages: [] } } // ADE3 16 l.23
         : { ...service, category: 'autre' });
@@ -1012,7 +1012,7 @@ export function routesConnues(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx):
 /** Routes que la carte du monde TRACE et rend cliquables depuis `placeId`, dans l'ordre de `map.routes` : offertes par
  *  `routesEtat` (ouvertes ou fermées-consultables) et connues (`autreBoutConnu`), la règle de `routesConnues`.
  *  Lue par les vues de la carte et du lieu (`carteEnVue`, `lieuEnVue`) et par le refus d'ordonner une marche
- *  (`refusDOrdonner`, `tourDeCampagne.ts`). */
+ *  (`refusDOrdonner`, `tourDeCampagne/ordres.ts`). */
 export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): { route: MapRoute; ouverte: boolean }[] {
   const connue = autreBoutConnu(map, placeId, ctx);
   return routesEtat(map, placeId, ctx).filter((e) => connue(e.route));
@@ -1088,7 +1088,7 @@ export const RAYON_DU_LIEU = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
 import { validerFormeVivante, rapportDeFautes, lieuDe, cheminLisible, type Faute, type RefusDeFormeVivante } from '../data/schemas/validate';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
-import type { SourceRef } from '../data/schemas/grammaire/valeurs';
+import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';

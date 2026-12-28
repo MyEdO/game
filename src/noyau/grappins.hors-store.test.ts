@@ -12,7 +12,9 @@ import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyAttackResult, franchirLeTour, runEnemyAI } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { franchirLeTour } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { attackEnv } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { inBattleId } from './monde/combatants';
@@ -36,6 +38,7 @@ import { draineCascade, draineEtapes } from './cascade.testkit';
 import { capterLeJournal } from '../hote/journal.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { manoeuvreEnCours } from './equipageEnCombat.testkit';
 
 const CAT = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] });
 const PONT = 1;
@@ -58,7 +61,7 @@ const rade = (autres: SceneEntity[] = [], deroute?: NonNullable<Scene['encounter
   s.encounters = [{
     id: 'enc',
     members: [{ entityId: { id: 'p' } }, { entityId: { id: 'g' }, side: 'allie' }, { entityId: { id: 'l1' } }, { entityId: { id: 'l2' } }, ...autres.map((e) => ({ entityId: { id: e.id } }))],
-    grappins: [{ coque: { id: 'p' }, cible: { id: 'g' }, lanceurs: [{ id: 'l1' }, { id: 'l2' }], BE: 3, B: 8 }],
+    grappins: [{ coque: { id: 'p' }, target: { id: 'g' }, lanceurs: [{ id: 'l1' }, { id: 'l2' }], BE: 3, B: 8 }],
     ...(deroute ? { deroute } : {}),
   }];
   return s;
@@ -203,7 +206,7 @@ describe('amarrées, les barges ne manœuvrent pas (MSRC 14 l.161)', () => {
       expect(estAmarree(b, 'g')).toBe(true);
       banc.setState({ battle: { ...b, turn: b.order.indexOf(h.id), acted: false } });
       banc.getState().manoeuvrerLeNavire(h.id);
-      expect(banc.getState().pendingShipManeuver ?? null).toBeNull();
+      expect(manoeuvreEnCours(banc.getState())).toBeUndefined();
       expect(banc.getState().refus?.raison, 'le geste refusé, la barge amarrée').toEqual({ motif: 'navireAmarre', navire: nomDe(de('g')) });
       const pose = () => { const e = banc.getState().scene!.entities.find((x) => x.id === 'p')!; return [e.pos, e.facing]; };
       const avant = pose();
@@ -280,7 +283,7 @@ describe('pontsAuContact', () => {
 });
 
 describe('la morale de l’attaque pirate (MSRC 14 l.163-165)', () => {
-  const MORALE = { premierTest: 0, difficulte: 'accessible', abordage: { difficulte: 'intermediaire', fuiteDesAbordeurs: 50 } } as const;
+  const MORALE = { premierTest: 0, difficulty: 'accessible', abordage: { difficulty: 'intermediaire', fuiteDesAbordeurs: 50 } } as const;
   const CAT_AA = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] }, { ...CAT.composition, regles: { 'combat-aa-blessures': 'aa' } });
   const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 

@@ -16,7 +16,7 @@ import { OFFRE_QUI_DEVELOPPE, placeServices, type WorldMap } from './worldMap';
 import { niveauDe, refusDeDevelopper } from './developpement';
 import { fixtureText } from '../i18n/fixtureText';
 import { refusDePrendreLOffre } from './lieuFlow';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -24,7 +24,9 @@ import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { toBrass } from '../engine/money';
-import { avecObjet, itemFromTrappingById, unitesDuTrapping } from '../engine/items';
+import { avecObjet } from '../engine/items/reception';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { unitesDuTrapping } from '../engine/items/inventaire';
 import { catalogueDu } from '../engine/catalogueDu';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
@@ -42,8 +44,8 @@ const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{
     id: SORTE, type: 'lieux-services', label: 'Relais de test', hebergement: true,
     niveaux: [
-      { cout: { montant: { brass: 100 }, payeur: 'groupe' }, apporte: { rest: { quality: 'grande' } }, source },
-      { cout: { montant: { brass: 200 }, objets: [{ objet: { id: BOIS }, count: 2 }], payeur: 'groupe' }, prerequis: { kind: 'flag', expr: CHARTE }, source },
+      { price: { montant: { brass: 100 }, payeur: 'groupe' }, apporte: { rest: { qualiteDuRepos: 'grande' } }, source },
+      { price: { montant: { brass: 200 }, objets: [{ objet: { id: BOIS }, count: 2 }], payeur: 'groupe' }, prerequis: { kind: 'flag', expr: CHARTE }, source },
     ],
   }],
 } as never);
@@ -86,7 +88,7 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
   it('au niveau 0, l’établissement offre de développer au coût du niveau 1 ; pris, il y monte et le niveau apporte sa qualité de repos', () => {
     const banc = monter(0);
     expect([niveauDe(banc.getState(), REF), relais(banc).rest?.quality]).toEqual([0, 'normale']);
-    expect(relais(banc).offres.find((o) => o.id === OFFRE_QUI_DEVELOPPE)?.prix).toEqual({ montant: { brass: 100 }, payeur: 'groupe' });
+    expect(relais(banc).offres.find((o) => o.id === OFFRE_QUI_DEVELOPPE)?.price).toEqual({ montant: { brass: 100 }, payeur: 'groupe' });
     developper(banc);
     expect([niveauDe(banc.getState(), REF), relais(banc).rest?.quality, bourse(banc)]).toEqual([1, 'grande', 380]);
   });
@@ -124,7 +126,7 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
 
   it('joué dans une séquence, l’Effet relit son refus : un prérequis faux ou le plus haut niveau laisse le niveau où il est', () => {
     const banc = monter(0);
-    const etape = { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: BOURG }, etablissement: { id: RELAIS } } } } as const;
+    const etape = { kind: 'effet', effet: { type: 'developper', target: { lieu: { id: BOURG }, etablissement: { id: RELAIS } } } } as const;
     const sequence: FlowDeScene = { kind: 'sequence', etapes: [etape, { kind: 'effet', effet: { type: 'setFlag', flag: 'temoin', value: true } }] };
     runFlow(banc.getState, banc.setState, sequence);
     runFlow(banc.getState, banc.setState, sequence);

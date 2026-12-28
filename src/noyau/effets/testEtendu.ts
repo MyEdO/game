@@ -1,0 +1,83 @@
+import type { Effect } from '../../data/schemas/defs-scenes/effets';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import type { EtatDeJeu, Jeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import type { Get } from '../flowTypes';
+import type { CandidatDuTest, JetDuGroupe } from '../pendings/test';
+import type { TestEtendu } from '../pendings/testEtendu';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { haisDeLInterlocuteur } from '../accueil';
+import type { Combatant, ContexteDeTest, Difficulty } from '../../engine/types';
+import { catalogueDu } from '../../engine/catalogueDu';
+import { assistantsDe, employesQuiAssistent, refusPersonneNePeutTenter } from '../../engine/skills';
+import { resoudreFlowTest } from '../../engine/decisionDuTest';
+import { surLeDRDuJeteur } from '../combat/triggeredTest';
+import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
+import { candidatsDuTest } from '../rollSeam';
+import { campOf } from '../../engine/relations';
+import { acteursEnJeu, groupeEnJeu, betesSuivies, porteurParId, possessionEnJeu } from '../monde/combatants';
+import { garanti } from '../../lib/garanti';
+import { estNeeEnPersonnage } from '../../engine/possession';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import type { RaisonDuRefus } from '../../engine/journal';
+import { adjacentAuMeneur } from './environnement';
+
+/** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et
+ *  hors combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`), les bêtes nées en Personnage de ses
+ *  membres qui agissent avec lui (`acteursEnJeu`), et celles qui l'assistent (`assistantsDe`), les employés de son
+ *  Entreprise n'étant aucun acteur (`employesQuiAssistent`). LDB 12 l.187-196 ;
+ *  ADE3 68 l.5 ; ADE3 71 l.11 ; VDM 02 l.511 ; PUR. */
+export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet, groupe: readonly Combatant[] = groupeEnJeu(s)): readonly Combatant[] {
+  if (s.battle && !s.battle.over) return acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead);
+  const nees = acteursEnJeu(s).filter((c) => {
+    const p = possessionEnJeu(s, c.id);
+    return p?.nature === 'bete' && estNeeEnPersonnage(p) && !c.dead && groupe.some((h) => h.id === p.ownerId);
+  });
+  const presents = [...groupe, ...nees];
+  const employes = employesQuiAssistent(a, sujet);
+  const assistants = assistantsDe(a, sujet).filter((id) => !employes.includes(id) && !presents.some((c) => c.id === id));
+  if (!assistants.length) return presents;
+  const betes = betesSuivies(s);
+  return [...presents, ...assistants.map((id) => garanti(betes.find((b) => b.id === id), id, 'bête qui assiste'))];
+}
+
+/** Les candidats du Test étendu `e`, au contexte `contexte`, dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
+ *  Difficulté et ses DR ajoutés (`bonusSL`), et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou son `when` le
+ *  ferme au proposé (`resoudreFlowTest`). `reussite` n'y admet que le porteur du Flow `porteurId`, `parmi` que ceux qu'il nomme. L'interlocuteur du dialogue en écarte ceux qu'il refuse (`haisDeLInterlocuteur`).
+ *  LDB 12 l.170-200 ; LDB 21 l.39 ; PUR. */
+export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>, { porteurId, contexte, parmi }: { porteurId?: string; contexte?: ContexteDeTest; parmi?: readonly string[] } = {}): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
+  const cat = catalogueDu(s);
+  const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
+  const hais = haisDeLInterlocuteur(s);
+  const groupe = candidatsDuTest({
+    membres: groupeEnJeu(s).filter((h) => !hais.has(h.id) && (!e.reussite || h.id === porteurId) && (parmi?.includes(h.id) ?? true)),
+    soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet),
+    eligible: (aidant, jeteur, sujet) => (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true) && !hais.has(aidant.id),
+    etendu: true,
+  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty, surLeDR: (acteur: Combatant) => surLeDRDuJeteur(e, ccDuTesteur(conditionCtxDe(s), acteur, cat), cat).surLeDR ?? [], contexte }, cat);
+  if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };
+  if (!decisionDe(groupe.acteur).joue) return { refus: { motif: 'testFerme', qui: dataLabel(e.label) } };
+  return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };
+}
+
+/** Ouvre le Test étendu `effet` sur ses candidats (`candidatsDuTestEtendu`), avec l'issue de domaine et le temps par Round
+ *  que son appelant lui donne, `parmi` ceux qui le mènent et depuis le `total` acquis ; rien quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
+export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, reglages: Pick<TestEtendu, 'outcome' | 'tentativesMax' | 'minutesParRound'> & { contexte?: ContexteDeTest } & Partial<Pick<TestEtendu, 'total'>> & { parmi?: readonly string[] } = {}, porteurId?: string): void {
+  const e = structuredClone(effet); // #2097
+  const { parmi, ...suite } = reglages;
+  const groupe = candidatsDuTestEtendu(get(), e, { porteurId, contexte: suite.contexte, parmi });
+  if ('refus' in groupe) return;
+  const { propose, candidats } = groupe;
+  get().ouvrirLeTestEtendu({
+    jet: propose, label: e.label, drCible: e.drCible, flag: e.flag, stake: e.stake, candidats,
+    ...(e.reussite ? { outcome: { kind: 'opsDuPorteur' as const, meta: { heroId: propose.id, operationsDe: e.reussite } } } : {}), ...suite,
+  });
+}
+
+/** Le jet que `porteur` compose seul au Test étendu `skill`, que son geste lui impose. LDB 12 l.170-185 */
+export const jetDuPorteurSeul = (porteur: Combatant, { skill, difficulty }: { skill: RefDesignee; difficulty: Difficulty }, cat: Catalogue): JetDuGroupe =>
+  garanti(candidatsDuTest({ membres: [porteur], impose: porteur, sansSoutien: true, etendu: true }, { skill }, { difficulty }, cat), porteur.id, 'jet du Test étendu').propose;
+
+/** Les héros vivants qui enfoncent la porte de l'effet `forceDoor`. EDO Append. 2 */
+export const enfonceursDeLaPorte = (s: Pick<Jeu, 'party'>): string[] => s.party.filter((h) => !h.dead).map((h) => h.id);

@@ -2,19 +2,12 @@ import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type {
-  CoupDeTouche,
-  ToucheSansJet,
-  PendingMiscastStep,
-  CascadeStepMeta,
-  RebondDeChaine,
-  EffetDuCoup,
-  SortSurLaCible,
-  ToucheDeProjectile,
-  ContactDuSort,
-  LancerDuSort,
-  SortJoue,
-} from '../pendings';
+import type { CoupDeTouche, ToucheSansJet, RebondDeChaine } from '../pendings/critique';
+import type { PendingMiscastStep } from '../pendings/incident';
+import type { CascadeStepMeta } from '../pendings/etape';
+import type { EffetDuCoup } from '../pendings/suiteDuCoup';
+import type { SortSurLaCible, ToucheDeProjectile, LancerDuSort, SortJoue } from '../pendings/coup';
+import type { ContactDuSort } from '../pendings/incantation';
 import type { Combatant, HitLocation, AireDEffet } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { t as tr } from '../../i18n';
@@ -55,8 +48,10 @@ import type { FlowTest } from '../../engine/flowCore';
 import type { Duration } from '../../engine/duration';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx } from './flowEval';
-import { applyOps, entreeSansObjet, reussiteSansObjet, sourceDuCtx, durationFromCtx } from '../../engine/ops';
-import type { GameOp, OpsCtx } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import { entreeSansObjet, reussiteSansObjet } from '../../engine/ops/sansObjet';
+import { sourceDuCtx, durationFromCtx, type OpsCtx } from '../../engine/ops/contexte';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { auDomaineDuLancement, domaineDuLancement } from '../../engine/grimoire';
 import { lierLePeche } from '../../engine/miscast';
 import { reverseRoll, bumpSL } from '../../engine/tests';
@@ -67,7 +62,8 @@ import { isStructure, structureFaceCells } from '../../engine/structures';
 import { actorIn } from '../monde/combatants';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
-import { objetTenu, retirerLesUnites } from '../../engine/items';
+import { objetTenu } from '../../engine/items/gabarit';
+import { retirerLesUnites } from '../../engine/items/inventaire';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction } from '../../engine/conditions';
 import { discTiles, entreeDeZone, inMapBounds, clampZoneTiles, casesDeLaZdE, casesCouvrent, solPose, zoneCovers, zonesEnJeu } from '../monde/zones';
@@ -90,10 +86,10 @@ import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { DE_CENT } from '../../engine/dice';
 import type { DiceSpec } from '../../engine/dice';
 import { ancreDeLaZdE, toucheApresSaPose, vortexDuSort } from '../../engine/spellRange';
-import { bodyFootCellsByZ } from '../sceneEdit';
+import { bodyFootCellsByZ } from '../sceneEdit/toitures';
 import { invoquerLesVortex, obstaclesNus } from './vortex';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
-import { drainPendingLog, revealPurpose } from '../combatEffects';
+import { drainPendingLog, revealPurpose } from '../effets/journal';
 import { runCombatFlow, reactionsALaPerte } from './triggeredTest';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { causeDuProjectile } from './compteDuCoupSuspendu';
@@ -182,14 +178,14 @@ export function lierLesDesDuSort(spell: SortJoue, caster: Combatant, cat: Catalo
  *  VDM 05 l.302 ; HEPG 42 l.163 ; LDB 46 l.101 */
 export function deDuSortDu(spell: SortJoue, caster: Combatant, cat: Catalogue, garanti = false): { cle: string; spec: DiceSpec; label: PlayerText } | undefined {
   if (garanti && toucheSansJet(spell) && !spell.localisation && spell.desDuSort?.localisation === undefined) return { cle: 'localisation', spec: DE_CENT, label: tr('step.localisation') };
-  const duree = vortexDuSort(spell.effects)?.duree ?? spell.duration;
+  const duree = vortexDuSort(spell.effects)?.duration ?? spell.duration;
   if (duree?.kind === 'clock' && duree.de && spell.desDuSort?.duree === undefined) return { cle: 'duree', spec: duree.de, label: tr('sort.dureeDuSort', { sort: spell.label }) };
   const lie = lierLesDesDuSort({ ...spell }, caster, cat);
   return lie && { ...lie, label: tr('eff.valeurLiee.de', { label: spell.label }) };
 }
 
 /** Pousse à la porte le premier dé que le Sort `spell` de `caster` attend (`deDuSortDu`) ; `garanti` : le lancer garanti que
- *  son applier (`deDuSort`) reprend, sinon l'incantation figée (`pendingCast`). */
+ *  son applier (`deDuSort`) reprend, sinon l'incantation figée (`incantationEnCours`). */
 export function pousserLeDeDuSort(set: SetFn, caster: Combatant, spell: SortJoue, cat: Catalogue, sortGaranti?: CascadeStepMeta['sortGaranti']): void {
   const du = deDuSortDu(spell, caster, cat, !!sortGaranti);
   if (!du) return;
@@ -283,7 +279,7 @@ export const toucheSansJet = (spell: SortJoue): boolean => toucheParLIncantation
  *
  * Pourquoi ce détour file→drain : `runCombatFlow` est le seul exécuteur qui porte la CONTINUATION
  * `after` d'un nœud `test` enfoui — un sort à Test interne (Lot 4) suspend alors en APPENDANT une étape
- * `testDeclenche` à la cascade `cast` active (openCastCascade), comme Critique/Maladresse de sort. Il
+ * `testDeclenche` à la cascade `cast` active, comme Critique/Maladresse de sort. Il
  * pousse son journal dans la file différée `pendingLogQueue` ; `drainPendingLog` la vide ici et rend ses
  * entrées — la file capte AUSSI les lignes des hooks profonds déclenchés par les ops du sort
  * (`onGainCondition` d'un ennemi → Mâchoires), donc elles ne sont plus orphelines.
@@ -399,7 +395,7 @@ export function atteinteDuSort(
   if (p.contactManque) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'contactManque', sort: spell.id })]);
   if (p.resiste) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'sortResiste', sort: spell.id })]);
   if (prayerBannedOn(cible, caster, spell, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'priereInterdite', sort: spell.id })]);
-  if (immuniseAuSort(cible.traits, { family: spell.family, domaine: domaineDuLancement(caster, spell, cat) }, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: spell.id })]);
+  if (immuniseAuSort(cible.traits, { famille: spell.famille, domaine: domaineDuLancement(caster, spell, cat) }, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: spell.id })]);
   const subi = auDomaineDuLancement(caster, spell, cat);
   const drMod = spellDRModFor(cible, p.zoneTalentMod, cat, subi);
   const lignes = drMod === 0 ? [] : [entreeDEtapeDuSort({ etape: 'resistanceALaMagie', cible: { id: cible.id, nom: nomDe(cible) }, reduction: -drMod })];
@@ -441,7 +437,7 @@ export function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, ch
   const longueur = chaine.enLigne ? spellRangeTiles({ ...spell, range: (spell.initiales ?? spell).range }, caster, echelle, catalogue) : null;
   return {
     ...(longueur !== null && caster.pos && premiere?.pos ? { ligne: casesDeLaZdE({ ...formeDeLigne(1, 0, echelle), longueur }, caster.pos, premiere.pos, premiere.pos.z, scene) } : {}),
-    hopTiles: porteeEnCases(Math.max(0, valeurSansTirage(chaine.hopMeters, caster, catalogue)), echelleDe(scene)),
+    hopTiles: porteeEnCases(Math.max(0, valeurSansTirage(chaine.hopM, caster, catalogue)), echelleDe(scene)),
     initialRange: chaine.dansLaPortee ? spellRangeTiles({ ...spell, range: (spell.initiales ?? spell).range }, caster, echelleDe(scene), catalogue) : null,
   };
 }
@@ -628,10 +624,10 @@ export function poserLesVortex(get: Get, set: SetFn, caster: Combatant, lancer: 
     return;
   }
   const tiles = pz.vortex.auPoint ? clampZoneTiles(discTiles(depart, forme.rayon, depart.z, echelleDe(scene)), scene?.dimensions) : [];
-  const zone = zoneDeLOp(get, caster, pz, spell.label, { tiles, altitude: depart.altitude }, depart, dureeDeLaZone(spell, lancer.duree), { drDIncantation: res.sl, drDOption: lancer.drDOption }, sourceDuLancer(caster.id, spell, res.sl), spell.domainId?.id);
+  const zone = zoneDeLOp(get, caster, pz, spell.label, { tiles, altitude: depart.altitude }, depart, dureeDeLaZone(spell, lancer.duree), { drDIncantation: res.sl, drDOption: lancer.drDOption }, sourceDuLancer(caster.id, spell, res.sl), spell.domain?.id);
   logLines.push(...invoquerLesVortex(get, set, caster, zone, {
     centre: { ...depart }, rayon: forme.rayon, deplaceAu: battle.round - (pz.vortex.auPoint ? 1 : 0), mouvement: pz.vortex,
-    lancer: structuredClone(pz.vortex.duree ? { ...lancer, duree: dureeDuLancer(get, caster, { ...spell, duration: pz.vortex.duree }, res.sl) } : lancer), // #2097
+    lancer: structuredClone(pz.vortex.duration ? { ...lancer, duree: dureeDuLancer(get, caster, { ...spell, duration: pz.vortex.duration }, res.sl) } : lancer), // #2097
     ...(spell.duration?.kind === 'instant' ? { ephemere: true } : {}),
   }));
 }

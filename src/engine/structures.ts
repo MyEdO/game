@@ -113,7 +113,7 @@ function structureKind(target: Combatant, cat: Catalogue): 'porte' | 'mur' | und
  *  `undefined` si la cible n'est pas une structure du catalogue. */
 export function structureTaille(target: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): SizeCategory | undefined {
   if (!isStructure(target)) return undefined;
-  return entreeDe('structures', target.creatureId, cat)?.taille;
+  return entreeDe('structures', target.creatureId, cat)?.size;
 }
 
 /** ADE II 08 l.249 */

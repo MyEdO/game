@@ -1,11 +1,11 @@
 /** Les tableaux d'armes et de munitions magiques et de l'histoire d'une arme, tirés sur l'objet en jeu. ADE II 04 l.189-287 */
 import { describe, expect, it } from 'vitest';
 import { effectTables, qualities } from './index';
-import { type GameOp } from '../engine/ops';
+import type { GameOp } from './schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { ItemInstance } from '../engine/types';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
@@ -90,6 +90,6 @@ describe('le type d’arme (ADE II 04 l.189-202)', () => {
 });
 
 it('chaque capacité magique d’arme ou de munition est posée par une rangée', () => {
-  const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id) : [])))));
+  const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualities ?? []).map((q) => q.id) : [])))));
   expect(qualities.filter((q) => q.artefacts?.some((a) => a === 'arme' || a === 'fleche') && !posees.has(q.id)).map((q) => q.id)).toEqual([]);
 });

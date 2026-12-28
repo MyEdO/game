@@ -121,8 +121,8 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue, drPourTrois) => {
     const c = combattantDeTest({ id: 'p' });
     const difficulte = () => difficulteDeLEtat(c.conditions[0], cat);
     poserLEtat(c, 'empoisonne', 1, cat, { auteur: null });
-    poserLEtat(c, 'empoisonne', 1, cat, { auteur: null, pose: { difficulte: 'difficile' } });
-    poserLEtat(c, 'empoisonne', 1, cat, { auteur: null, pose: { difficulte: 'tresDifficile' }, duree: { roundsLeft: 1 } });
+    poserLEtat(c, 'empoisonne', 1, cat, { auteur: null, pose: { difficulty: 'difficile' } });
+    poserLEtat(c, 'empoisonne', 1, cat, { auteur: null, pose: { difficulty: 'tresDifficile' }, duree: { roundsLeft: 1 } });
     expect(difficulte()).toBe('tresDifficile');
     tickDurations(c, cat);
     expect(difficulte()).toBe('difficile');

@@ -1,9 +1,12 @@
 /** #7587 : une op qui tire un objet, une Cible, une Mutation, une Compétence ou une jauge déclare chacun de ses dés,
  *  et se joue sur ceux qui sont tombés. */
 import { describe, expect, it } from 'vitest';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { demandesDeDes, tablesDepliees } from './faitsDOp';
-import { itemFromTrappingById, objetsAPrix } from './items';
+import { itemFromTrappingById } from './items/gabarit';
+import { objetsAPrix } from './items/inventaire';
 import { deitySkills } from './magic';
 import { idsDeTest } from './idsDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -58,7 +61,7 @@ describe('les dés d’un tirage d’op', () => {
 
   it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 12 l.217)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
-    const op = { op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
+    const op = { op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
     expect(jouer(c, op, 3)).toEqual([deDeCible('obsessions', cat)]);
     expect(c.traits?.map((x) => [x.id, x.arg])).toEqual([['haine', cibleTiree('obsessions', 3, cat)]]);
   });
@@ -104,7 +107,7 @@ describe('les dés d’un tirage d’op', () => {
     const caps: unknown[] = [];
     const ctx: Omit<OpsCtx, 'des'> = { ...CONTEXTE, onPoussee: (op, metres) => { caps.push(op.direction); return { parcourus: metres, heurte: null }; } };
     const demandes: DiceSpec[] = [];
-    opsAuxFaces(c, [{ op: 'push', meters: 2, direction: 'auHasard' }], ctx, (spec) => { demandes.push(spec); return 3; });
+    opsAuxFaces(c, [{ op: 'push', metres: 2, direction: 'auHasard' }], ctx, (spec) => { demandes.push(spec); return 3; });
     expect(demandes).toEqual([{ n: 1, sides: DIR8_ORDER.length }]);
     expect(caps).toEqual([DIR8_ORDER[2]]);
   });

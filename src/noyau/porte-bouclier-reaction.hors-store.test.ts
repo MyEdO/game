@@ -6,16 +6,17 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { shieldReactionCost } from '../engine/combatFeatures/dispatch';
 import { seedBattleRng } from './battleRng';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { isOutOfAction } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
-import type { ReactionDeBouclier } from './pendings';
+import type { ReactionDeBouclier } from './pendings/test';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -63,7 +64,7 @@ function setup(o: { talents?: { talentId: string; times: number }[]; reserve: nu
     advantagePools: o.pnj ? { allies: 0, adversaires: o.reserve } : { allies: o.reserve, adversaires: 0 },
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), party: [o.pnj ? attacker : defender], pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), party: [o.pnj ? attacker : defender], pendingCascade: null,
     suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
 }

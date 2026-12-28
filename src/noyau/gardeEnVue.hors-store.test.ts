@@ -11,7 +11,7 @@ sousLesFactionsDeTest();
 
 const CHEFS = { garnison: { id: SOLDAT, nom: 'Greta' }, guet: { id: SOLDAT } } as MapPlace['chefs'];
 function tenue() {
-  const o = enSaison(partie({ [A]: { ...guet(4, garnison(10)), milice: [{ id: SOLDAT, nombre: 80 }] } }, { enceintes: [A], guets: { [A]: veille(4) }, chefs: { [A]: CHEFS } }), 'ete', RESUMEES);
+  const o = enSaison(partie({ [A]: { ...guet(4, garnison(10)), milice: [{ id: SOLDAT, count: 80 }] } }, { enceintes: [A], guets: { [A]: veille(4) }, chefs: { [A]: CHEFS } }), 'ete', RESUMEES);
   const groupe = o.partie.etat().compagnieDuGroupe;
   jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupe }, vers: { lieu: { id: A } } } as never,
     { op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: { id: groupe } } } as never);

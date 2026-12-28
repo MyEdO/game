@@ -1,7 +1,9 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { polymorphOps, traitsFacultatifsDeLaForme } from './polymorph';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { blessuresPosees, effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
 import { hasTraitKey } from './traits/dispatch';
@@ -13,7 +15,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../
 const source = { book: 'livre-de-base', page: 315 };
 type CreatureDeTest = NonNullable<LivreDeTest['creatures.json']>[number];
 const bete = (id: string, char: CreatureDeTest['char'], traits: CreatureDeTest['traits'], optionals: CreatureDeTest['optionals'] = []): CreatureDeTest => ({
-  id, type: 'creatures', label: `Bête ${id}`, title: null, folder: 'Bêtes de test', char, traits,
+  id, type: 'creatures', label: `Bête ${id}`, titre: null, folder: 'Bêtes de test', char, traits,
   optionals, skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, source,
 });
 const profil = (force: number, endurance: number, agilite: number, dexterite: number | null): CreatureDeTest['char'] => ({
@@ -82,7 +84,7 @@ describe('polymorphOps — Forme bestiale', () => {
 });
 
 describe('op `polymorph` : la métamorphose est un fait `effet`, après les `charMod` et `grantTrait` (#4574 ; LDB 48 l.23)', () => {
-  /** MUTATIONS : développer la forme sous `catalogueDuProcessus()` plutôt que sous le catalogue du ctx (ops.ts, `polymorph`)
+  /** MUTATIONS : développer la forme sous `catalogueDuProcessus()` plutôt que sous le catalogue du ctx (ops/durees.ts, `polymorph`)
    *  — la créature du seul catalogue du ctx est introuvable et `garanti` lève ; retirer `appliquer(o, …)` — aucun fait
    *  `polymorph`. */
   it('la créature du seul catalogue du ctx pose ses `charMod`, ses `grantTrait`, puis UN fait `polymorph` à la durée du sort, sans ligne', () => {
@@ -135,7 +137,7 @@ describe('forme au choix et Traits facultatifs : LDB 48 l.23 ; VDM 11 l.466 ; CR
   });
   it('`mouvement` remplace le Mouvement, `remplace` les seules Caractéristiques nommées', () => {
     const c = dummy();
-    const nues = polymorphOps(c, op(['bete-a-options'], { remplace: ['agilite'], mouvement: true }), undefined, cat);
+    const nues = polymorphOps(c, op(['bete-a-options'], { remplace: ['agilite'], movement: true }), undefined, cat);
     expect(nues.filter((o) => o.op !== 'grantTrait')).toEqual([{ op: 'charMod', characteristic: 'agilite', mod: -10 }, { op: 'moveMod', mod: 9 - c.movement }]);
     expect(polymorphOps(c, op(['bete-a-options'], { remplace: [] }), undefined, cat).map((o) => o.op)).toEqual(['grantTrait']);
   });

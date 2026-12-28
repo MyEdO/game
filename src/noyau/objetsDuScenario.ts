@@ -6,7 +6,8 @@
 import { sceneZoneTiles } from './monde/zones';
 import type { IssueDuGroupe } from '../engine/combat';
 import { pireExposition } from '../engine/corruption';
-import { itemFromTrappingById, objetTenu, recevoirLObjet } from '../engine/items';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
+import { recevoirLObjet } from '../engine/items/reception';
 import { entreeDeGeste } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { ItemInstance } from '../engine/types';

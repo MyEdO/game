@@ -16,19 +16,20 @@ import type { Difficulty } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
-import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
+import { confirmerLeTestDuFlow, pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { FLOWS } from './rollFlowSpecs';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
 import { requeteDuTesteur } from './voyageursDuTrajet';
 import { lieuEnVue } from './lieuEnVue';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { zonesDeLaFiche } from '../hote/fiche';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { WorldMap } from './worldMap';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -99,7 +100,7 @@ describe.each(COEURS)('Observer une cible au cœur %s (LDB 23 l.215-218 ; CRB 04
   it('sans cible désignée : aucun Test, aucune Activité dépensée', () => {
     const { left } = banc.getState().interlude!.perHero.a;
     pratiquer(banc.getState, 'a', ACTIVITE);
-    expect([banc.getState().pendingTest, banc.getState().interlude!.perHero.a.left]).toEqual([null, left]);
+    expect([testOuvert(banc.getState()), banc.getState().interlude!.perHero.a.left]).toEqual([null, left]);
   });
 
   it.each([
@@ -126,13 +127,13 @@ describe.each(COEURS)('Observer une cible au cœur %s (LDB 23 l.215-218 ; CRB 04
     /** Le héros charme `interlocuteur` et tire 91, qu'il inverse s'il le peut : le Test est-il réussi ?
      *  Au cœur 5e, l'inversion est l'Avantage et la porte des jets l'applique (CRB 024 l.50-54). */
     const charme = (interlocuteur: string): boolean => {
-      banc.setState({ dialogue: { dialogue: { id: 'd', start: 'n', nodes: [] } as never, nodeId: 'n', session: 1, speakerId: interlocuteur }, pendingTest: null });
+      banc.setState({ dialogue: { dialogue: { id: 'd', start: 'n', nodes: [] } as never, nodeId: 'n', session: 1, speakerId: interlocuteur }, pendingCascade: null });
       runFlow(banc.getState, banc.setState, CHARMER, 'Charmer', { heroId: 'a' });
       imposerLesD100(91);
-      banc.actions.jetLancer('test');
-      if (FLOWS.test.reverseAvailable(banc.getState)) banc.getState().jetInverser('test');
-      const reussi = banc.getState().pendingTest!.success === true;
-      banc.actions.jetValider('test');
+      banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+      if (FLOWS.cascade.reverseAvailable(banc.getState, idDuTest(banc.getState()))) banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
+      const reussi = testOuvert(banc.getState())!.success === true;
+      banc.actions.jetValider('cascade');
       return reussi;
     };
     expect(['hilda', 'otto', 'otto'].map(charme)).toEqual([false, true, false]);
@@ -169,17 +170,17 @@ describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.240-248 ; CRB 0
   function semer(reussi: boolean): void {
     banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, a: { ...s.interlude!.perHero.a, dissensionReady: true } } } }));
     pratiquer(banc.getState, 'a', ACTIVITE, { cible: OTTO });
-    expect(banc.getState().pendingActivity?.activityId, 'témoin').toBe(ACTIVITE);
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: reussi ? 1 : 95, success: verdictFixe(reussi), sl: drFixe(reussi ? 2 : -2) } });
-    banc.getState().jetValider('activite');
+    expect(activiteOuverte(banc.getState())?.activityId, 'témoin').toBe(ACTIVITE);
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: reussi ? 1 : 95, success: verdictFixe(reussi), sl: drFixe(reussi ? 2 : -2) }));
+    banc.getState().jetValider('cascade');
   }
   const foules = () => (lieuEnVue(banc.getState())?.services.flatMap((s) => s.gestes) ?? []).map((g) => String(g.geste.args[1])).filter((id) => /foule/.test(id));
   /** Prend l'offre de foule `id` et joue son Test ; rend sa Difficulté. */
   function mobiliser(id: string, reussi: boolean, dr: number): Difficulty | undefined {
     banc.getState().prendreLOffre('taverne', id);
-    const difficulte = banc.getState().pendingTest?.difficulty;
-    expect(banc.getState().pendingTest?.actorId, 'le meneur de la foule jette').toBe('a');
+    const difficulte = testOuvert(banc.getState())?.difficulty;
+    expect(testOuvert(banc.getState())?.actorId, 'le meneur de la foule jette').toBe('a');
     confirmerLeTestDuFlow(banc, reussi, dr);
     return difficulte;
   }
@@ -247,7 +248,7 @@ describe('Méthode Alcatani (AA 12 l.33-43)', () => {
     const banc = auBourg(party, '4e');
     ouvrir(banc);
     pratiquer(banc.getState, party[0].id, 'alcatani');
-    if (banc.getState().pendingTest) confirmerLeTestDuFlow(banc, reussi, dr);
+    if (testOuvert(banc.getState())) confirmerLeTestDuFlow(banc, reussi, dr);
     if (!banc.getState().pendingCascade) repartir(banc);
     return banc;
   }

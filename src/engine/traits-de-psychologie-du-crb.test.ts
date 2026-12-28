@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSY } from '../data/schemas/defs/psychology';
+import { VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSY } from '../data/schemas/defs/sante/psychology';
 import { sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { tableTotale } from '../lib/tableTotale';
@@ -19,7 +19,8 @@ import { effectiveSkillCharKey } from './skills';
 import { talentFearIndice, frenesieMaitrisee } from './combatFeatures/dispatch';
 import { sourcesDAvantage, retirerLEtat } from './conditions';
 import { effectiveChar } from './characteristics';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from './idsDeTest.testkit';
 import { elanFixe } from './elan.testkit';
 import { evalCondition } from './flowCore';
@@ -30,7 +31,7 @@ import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
-const CIBLEE = { cibles: ['groupe', 'individu'] };
+const CIBLEE = { targets: ['groupe', 'individu'] };
 const V5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') };
 
 /** Une Psychologie de fixture : sa forme de base sourcée au LDB, et sa variante du cœur 5e sourcée au CRB. */
@@ -67,7 +68,7 @@ const TALENTS = [
   {
     id: 'sans-peur', type: 'talents', label: 'Sans peur', max: 1, test: null, source: sourceDuCoeur('4e'),
     specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
-    variants: [{ ...V5E, combat: {}, passive: [{ op: 'immunitePsy', psych: ['peur'] }] }],
+    variants: [{ ...V5E, combat: {}, passive: [{ op: 'immunitePsy', psychTypes: ['peur'] }] }],
   },
   talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: {}, passive: [{ op: 'premierEvite', quoi: 'etat', etat: { id: 'brise' }, periode: 'rencontre' }] }),
   talent('effrayant', { max: 3, combat: { causesFear: true } }, { combat: { peurChiffree: { indice: 1, parTaille: { grande: 2 } } } }),
@@ -82,7 +83,7 @@ const ETATS = [...livre['etats.json'], { id: 'surpris', type: 'etats', label: 'S
 
 
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
-const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, vehicleEnc: CRANS, footprintSide: CRANS };
+const TAILLES = { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, vehicleEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   {

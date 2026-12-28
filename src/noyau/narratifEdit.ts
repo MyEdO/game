@@ -28,7 +28,7 @@ import {
   type Identite,
   type RegistreCreable,
 } from '../data/schemas/defs-scenes/ecritures-du-narratif';
-import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs';
+import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { EtatNarratif } from '../data/schemas/defs-scenes/narratif';
 
@@ -153,9 +153,9 @@ function lieuLisible(l: LieuDeSite): string {
 }
 
 /** Une ligne d'identité, lisible par l'auteur : « Humain homme », l'individu de sa race lu au document de race sous `cat`. */
-export const libelleDeLigne = (l: { espece: string; sexe: Sexe }, cat: Catalogue): string => {
-  const race = entreeDe('races', l.espece, cat);
-  return `${libelleOuAbsence(race && { label: race.individu }, 'race', l.espece)} ${libelleDeValeur(sexeSchema, l.sexe).toLowerCase()}`;
+export const libelleDeLigne = (l: { race: string; sex: Sexe }, cat: Catalogue): string => {
+  const race = entreeDe('races', l.race, cat);
+  return `${libelleOuAbsence(race && { label: race.individu }, 'race', l.race)} ${libelleDeValeur(sexeSchema, l.sex).toLowerCase()}`;
 };
 
 /** Les lignes de l'identité de l'état `cible` où une valeur du repère `cible.sous` est saisie, lisibles ; aucune hors
@@ -163,7 +163,7 @@ export const libelleDeLigne = (l: { espece: string; sexe: Sexe }, cat: Catalogue
 function saisiesDuRepere(narratif: NarratifBlock, cible: CibleNarrative, cat: Catalogue): string[] {
   const etat = cible.registre === 'etats' ? narratif.etats.find((e) => e.id === cible.id) : undefined;
   const identite = etat && !FORMES_D_ETAT[etat.forme.kind].valeursDeclarees ? identiteDe(etat) : undefined;
-  return (identite?.lignes ?? []).filter((l) => l.valeurs.some((v) => v.repere === cible.sous && v.valeur.trim())).map((l) => libelleDeLigne(l, cat));
+  return (identite?.lignes ?? []).filter((l) => l.valeurs.some((v) => v.repere === cible.sous && v.value.trim())).map((l) => libelleDeLigne(l, cat));
 }
 
 /** La raison qui refuse de retirer `cible` : la dernière sous-entrée de son entrée, ou les lieux DISTINCTS

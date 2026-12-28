@@ -6,20 +6,20 @@
 import { describe, expect, it } from 'vitest';
 import { faitsDe, type OpAppliquee } from './faits';
 import { MATRICE_DES_OPS_POSEES, jouerLeCas, porteurDeLaMatrice } from './opsAppliquees.testkit';
-import { type GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { desEnSuite } from './dice.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
 /** La forme de l'op appliquée : elle admet l'op posée, montants résolus, et refuse ce que la pose a consommé. */
 const temoinsDeLOpAppliquee: OpAppliquee[] = [
   { op: 'skillMod', skill: { id: 'calme' }, mod: 20 },
-  { op: 'castWard', radius: 4, mod: -20 },
+  { op: 'castWard', radiusM: 4, mod: -20 },
   // @ts-expect-error — une formule non résolue
   { op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'force-mentale' } },
   // @ts-expect-error — une échelle de DR
-  { op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, formule: 1 } },
+  { op: 'castWard', radiusM: 4, mod: -20, parDR: { every: 2, formule: 1 } },
   // @ts-expect-error — l'échelle de DR d'un Indice
-  { op: 'grantTrait', trait: { id: 'peur', value: 1 }, indicePerSL: { every: 2, amount: 1 } },
+  { op: 'grantTrait', trait: { id: 'peur', value: 1 }, indiceParDR: { every: 2, amount: 1 } },
   // @ts-expect-error — une durée
   { op: 'charMod', characteristic: 'agilite', mod: -10, durationRounds: 2 },
 ];

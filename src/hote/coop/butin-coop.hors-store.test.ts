@@ -1,14 +1,15 @@
+import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from '../../noyau/soin.testkit';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { avecSequelles, type SequelleNeuve } from '../../engine/trauma';
 import type { ItemInstance } from '../../engine/types';
 import { t } from '../../i18n';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { etapeCourante } from '../../noyau/cargaison.testkit';
-import { applyEffects } from '../../noyau/combatEffects';
+import { applyEffects } from '../../noyau/effets/effets';
 import { checkBattleOver } from '../../noyau/combat/finDeCombat';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
 import { appliquerLInstantane } from '../../noyau/coop';
@@ -256,28 +257,28 @@ it('en coop, le choix d’une plaie reste attaché au patient affiché', async (
   const { invite, appliquer, refusRecus, destinatairesDesRefus } = await relierLesSalons(hote);
   hote.getState().ouvrirLeMedecin(a.id);
   await vi.advanceTimersToNextTimerAsync();
-  expect(invite.getState().pendingHeal?.targetId).toBe(a.id);
+  expect(soinTenu(invite.getState())?.targetId).toBe(a.id);
   const choixPourA = laSecondePlaie(invite.getState(), 'Plaie A1', 'Plaie A2');
 
   hote.getState().fenetreChoisir('infirmerie', 'patient', b.id);
   const [bras, tete] = traumasDuPatient(hote.getState(), b.id);
-  expect(hote.getState().pendingHeal).toMatchObject({ targetId: b.id, plaie: bras.uid });
-  expect(invite.getState().pendingHeal?.targetId).toBe(a.id);
+  expect(soinTenu(hote.getState())).toMatchObject({ targetId: b.id, plaie: bras.uid });
+  expect(soinTenu(invite.getState())?.targetId).toBe(a.id);
   Reflect.apply(invite.getState().fenetreChoisir, undefined, choixPourA);
   await vi.advanceTimersByTimeAsync(0);
-  expect(hote.getState().pendingHeal).toMatchObject({ targetId: b.id, plaie: bras.uid });
+  expect(soinTenu(hote.getState())).toMatchObject({ targetId: b.id, plaie: bras.uid });
   expect(appliquer).not.toHaveBeenCalled();
   expect(refusRecus).toEqual([t('refus.jetFerme.horsSiege')]);
   expect(hote.getState().refus).toBeNull();
   expect(destinatairesDesRefus()).toEqual([1]);
 
   await vi.advanceTimersToNextTimerAsync();
-  expect(invite.getState().pendingHeal?.targetId).toBe(b.id);
+  expect(soinTenu(invite.getState())?.targetId).toBe(b.id);
   const choixPourB = laSecondePlaie(invite.getState(), 'Plaie B1', 'Plaie B2');
   Reflect.apply(invite.getState().fenetreChoisir, undefined, choixPourB);
   await vi.advanceTimersByTimeAsync(0);
   expect(appliquer.mock.calls).toEqual([['fenetreChoisir', choixPourB, 1]]);
-  expect(hote.getState().pendingHeal).toMatchObject({ targetId: b.id, plaie: tete.uid });
+  expect(soinTenu(hote.getState())).toMatchObject({ targetId: b.id, plaie: tete.uid });
   expect(refusRecus).toEqual([t('refus.jetFerme.horsSiege')]);
 });
 
@@ -294,25 +295,25 @@ it('en coop, la plaie qui remplace une plaie opérée ne reçoit pas le geste p�
 
   const operation = laSecondePlaie(hote.getState(), 'Plaie A1', 'Plaie A2');
   Reflect.apply(hote.getState().fenetreChoisir, undefined, operation);
-  hote.getState().jetLancer('soins');
-  hote.getState().jetImposerLeResultat('chirurgie', 1);
-  expect(hote.getState().pendingSurgery).toMatchObject({ roll: 1, success: true });
-  hote.getState().jetValider('chirurgie');
+  lancerLeSoin(hote);
+  imposerAuSoin(hote, 1);
+  expect(soinTenu(hote.getState())).toMatchObject({ roll: 1, success: true });
+  validerLeSoin(hote);
   draineCascade(hote.getState);
   expect(traumasDuPatient(hote.getState(), a.id).map((p) => p.location)).toEqual(['jambeG']);
 
   applyEffects(hote.getState, hote.setState, [
-    { type: 'inflictTrauma', trauma: { id: 'fracture-tete-majeure' }, location: 'tete', heroId: a.id },
+    { type: 'inflictTrauma', trauma: { id: 'fracture-tete-majeure' }, localisation: 'tete', heroId: a.id },
   ]);
   draineCascade(hote.getState);
-  hote.getState().jetRegler('soins', 'mode', 'chirurgie');
+  reglerLeSoin(hote, 'acte', 'chirurgie');
   const [jambe, tete] = traumasDuPatient(hote.getState(), a.id);
   expect([jambe.location, tete.location]).toEqual(['jambeG', 'tete']);
-  expect(hote.getState().pendingHeal).toMatchObject({ targetId: a.id, plaie: jambe.uid });
+  expect(soinTenu(hote.getState())).toMatchObject({ targetId: a.id, plaie: jambe.uid });
 
   Reflect.apply(invite.getState().fenetreChoisir, undefined, anciennePlaie);
   await vi.advanceTimersByTimeAsync(0);
-  expect(hote.getState().pendingHeal).toMatchObject({ targetId: a.id, plaie: jambe.uid });
+  expect(soinTenu(hote.getState())).toMatchObject({ targetId: a.id, plaie: jambe.uid });
   expect(appliquer).not.toHaveBeenCalled();
   expect(refusRecus).toEqual([t('refus.jetFerme.horsSiege')]);
   expect(destinatairesDesRefus()).toEqual([1]);
@@ -322,5 +323,5 @@ it('en coop, la plaie qui remplace une plaie opérée ne reçoit pas le geste p�
   Reflect.apply(invite.getState().fenetreChoisir, undefined, nouvellePlaie);
   await vi.advanceTimersByTimeAsync(0);
   expect(appliquer.mock.calls).toEqual([['fenetreChoisir', nouvellePlaie, 1]]);
-  expect(hote.getState().pendingHeal).toMatchObject({ targetId: a.id, plaie: tete.uid });
+  expect(soinTenu(hote.getState())).toMatchObject({ targetId: a.id, plaie: tete.uid });
 });

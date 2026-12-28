@@ -4,6 +4,7 @@
  * Résistance (LDB 16 l.74) ; un compagnon n'agit qu'une fois par Round ; un porteur que personne ne tient se soigne
  * d'office. Hors de ce Test, le Round offre le soin au joueur du porteur, sinon à celui d'un soigneur (`soinDuRound`, MyEdO/game#7854).
  */
+import { etapeDuSoinDe, imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, it, expect } from 'vitest';
 import { lesDesA } from './battleRng.testkit';
 import type { Cadence } from '../engine/cadence';
@@ -37,10 +38,9 @@ const testDe = (banc: Banc, id: string) => expect(etape(banc)).toMatchObject({ k
 
 /** Le soin de l'infirmerie ouverte, son dé posé sur `de`. */
 function soigner(banc: Banc, de: number): void {
-  const g = banc.getState();
-  g.jetLancer('soins');
-  g.jetImposerLeResultat('soins', de);
-  g.jetValider('soins');
+  lancerLeSoin(banc);
+  imposerAuSoin(banc, de);
+  validerLeSoin(banc);
 }
 
 describe('la Détermination au Test de sortie', () => {
@@ -77,7 +77,7 @@ describe('le soin d’un compagnon au Test de sortie', () => {
     expect(fenetreDesSoinsDuRound(banc.getState())).toMatchObject({ patient: { choisie: 'h', options: [{ valeur: 'h', refus: null }] } });
     banc.getState().ouvrirLeMedecin('h');
     expect(banc.getState().pendingCascade).toBeNull();
-    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'empoisonne', healerId: 's', targetId: 'h' });
+    expect(soinTenu(banc.getState())).toMatchObject({ mode: 'empoisonne', healerId: 's', targetId: 'h' });
     soigner(banc, 1);
     expect(hasCondition(lu(banc, 'h'), 'empoisonne')).toBe(false);
     banc.getState().fenetreFermer('infirmerie');
@@ -116,11 +116,12 @@ describe('le soin d’un compagnon au Test de sortie', () => {
     const banc = decor(empoisonne('h', 3), soigneur('s1'), soigneur('s2'));
     passerDesRounds(banc, 1);
     banc.getState().ouvrirLeMedecin('h');
-    banc.getState().jetRegler('soins', 'soigneur', 's2');
+    reglerLeSoin(banc, 'soigneur', 's2');
     soigner(banc, 98);
-    expect(banc.getState()).toMatchObject({ medic: { soigneursDuRound: ['s2'] }, pendingHeal: { healerId: 's1' } });
+    expect(banc.getState().medic).toMatchObject({ soigneursDuRound: ['s2'] });
+    expect(soinTenu(banc.getState())).toMatchObject({ healerId: 's1' });
     soigner(banc, 98);
-    expect(banc.getState()).toMatchObject({ medic: { soigneursDuRound: ['s2', 's1'] }, pendingHeal: null });
+    expect(banc.getState()).toMatchObject({ medic: { soigneursDuRound: ['s2', 's1'] } });
   });
 
   it('une opération ne tient pas dans un Round', () => {
@@ -166,7 +167,7 @@ describe('un porteur que personne ne tient', () => {
     passerDesRounds(banc, 1);
     const jets = banc.getState().journal.flatMap((l) => (l.sorte === 'jet' && 'teste' in l.camp.sujet ? [[l.camp.nom, l.camp.sujet.teste]] : []));
     expect(jets[0]).toEqual(['s', { skill: { id: 'guerison' } }]);
-    expect(banc.getState()).toMatchObject({ medic: null, pendingHeal: null, pendingCascade: null });
+    expect(banc.getState()).toMatchObject({ medic: null, pendingCascade: null });
   });
 
   it('au double raté, la Maladresse tombe d’office ; le soin ne se rejoue pas, et les Rounds finissent (CRB 038 l.19)', () => {
@@ -236,7 +237,7 @@ describe.each([['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]] as con
     const banc = ouvrir('rapide', empoisonne('h'), soignant('s'));
     passerDesRounds(banc, 1);
     banc.getState().ouvrirLeMedecin('h');
-    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'empoisonne', healerId: 's', targetId: 'h' });
+    expect(soinTenu(banc.getState())).toMatchObject({ mode: 'empoisonne', healerId: 's', targetId: 'h' });
     soigner(banc, 1);
     expect(hasCondition(lu(banc, 'h'), 'empoisonne')).toBe(false);
     banc.getState().fenetreFermer('infirmerie');
@@ -294,7 +295,7 @@ describe.each([['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]] as con
     expect([saigne(banc, 'a'), pansements(banc)]).toEqual([true, 1]);
     expect(fenetreDesSoinsDuRound(banc.getState())).toMatchObject({ patient: { options: [{ valeur: 'a', refus: null }] } });
     banc.getState().ouvrirLeMedecin('a');
-    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'hemorragique', healerId: 's', targetId: 'a' });
+    expect(soinTenu(banc.getState())).toMatchObject({ mode: 'hemorragique', healerId: 's', targetId: 'a' });
     banc.getState().fenetreFermer('infirmerie');
     expect(fenetreDesSoinsDuRound(banc.getState())!.patient.choisie, 'fermée sans soin, l’étape de `a` se passe et `b` s’offre').toBe('b');
     seSoigne(banc, 'b');
@@ -334,8 +335,8 @@ describe.each([['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]] as con
     passerDesRounds(banc, 1);
     offre(banc, 't');
     banc.getState().ouvrirLeMedecin('a');
-    expect(banc.getState().pendingHeal).toMatchObject({ healerId: 't' });
-    expect(refusDuSoigneur(banc.getState(), 's')).toEqual({ motif: 'soigneursDuRoundPris' });
+    expect(soinTenu(banc.getState())).toMatchObject({ healerId: 't' });
+    expect(refusDuSoigneur(banc.getState(), soinTenu(banc.getState())!, 's')).toEqual({ motif: 'soigneursDuRoundPris' });
     banc.getState().fenetreFermer('infirmerie');
     expect(etape(banc), 'son Action va à son État').toMatchObject({ kind: 'liberation', actorId: 's' });
   });
@@ -358,9 +359,10 @@ describe.each([['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]] as con
       passerDesRounds(banc, 1);
       expect([etape(banc)?.kind, etape(banc)?.actorId]).toEqual(['soinDuRound', 'h']);
       banc.getState().ouvrirLeMedecin('h');
+      etapeDuSoinDe(banc);
       expect(fenetreDuSoin(banc.getState())!.soigneur!.options.map((o) => o.valeur).filter((id) => id !== 'h')).toEqual(['s', 't']);
-      banc.getState().jetRegler('soins', 'soigneur', 't');
-      expect(banc.getState()).toMatchObject({ pendingHeal: { healerId: 't', targetId: 'h' }, refus: null });
+      reglerLeSoin(banc, 'soigneur', 't');
+      expect([soinTenu(banc.getState()), banc.getState().refus]).toMatchObject([{ healerId: 't', targetId: 'h' }, null]);
       soigner(banc, 1);
       expect(banc.getState().medic?.soigneursDuRound).toEqual(['t']);
       banc.getState().fenetreFermer('infirmerie');

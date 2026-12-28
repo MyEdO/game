@@ -11,7 +11,8 @@
  * def, seraient la porte ouverte qu'on ferme ici.
  */
 import { z } from 'zod';
-import { descRefSchemaDe, sourceRefSchema, type GenreDeFragment } from './valeurs';
+import { descRefSchemaDe, type GenreDeFragment } from './valeurs/prose';
+import { sourceRefSchema } from './valeurs/source';
 import { enfantsDe, type PointDeDonnee } from './descente';
 import { marquerProduit } from './interne/produits';
 import { entreeDe } from '../catalogue/catalogue';
@@ -217,7 +218,7 @@ export function sourceHeritee(p: PointDeDonnee): Record<string | number, unknown
 /**
  * Rend un schéma de RANGÉE porteur de prose ADRESSABLE : la même forme et le même refine que
  * l'enveloppe, une déclaration de plus. À composer par le schéma de rangée d'une famille dont la
- * prose vit en rangée, AU MOMENT de sa migration (`defs/criticals.ts`, Lot C).
+ * prose vit en rangée, AU MOMENT de sa migration (`defs/combat/criticals.ts`, Lot C).
  */
 export function proseAdressable<S extends z.ZodRawShape, C extends z.core.$ZodObjectConfig>(schema: z.ZodObject<S, C>, ctx: ContexteProse) {
   return marquerProduit(schema.safeExtend<ReturnType<typeof champsProse>>(champsProse() as never), 'proseAdressable', ctx.type, schema.shape).check(refineProse(ctx));

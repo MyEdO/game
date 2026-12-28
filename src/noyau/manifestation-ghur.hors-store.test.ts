@@ -15,7 +15,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { immuneToSpellDomain, domainesImmunises } from '../engine/traits/dispatch';
 import { hasCondition } from '../engine/conditions';
 import { effectiveChar } from '../engine/characteristics';
@@ -38,12 +38,12 @@ const mob = (id: string, p: Partial<Combatant> = {}): Combatant =>
   }) as Combatant);
 
 // Sort de test OFFENSIF à effets négatifs sur la cible (1 État + 1 charMod), paramétré par Domaine —
-// `domainId: { id: 'bete' }` = Domaine de la Bête (Ghur) ; sinon un autre Domaine (Feu) comme témoin négatif.
+// `domain: { id: 'bete' }` = Domaine de la Bête (Ghur) ; sinon un autre Domaine (Feu) comme témoin négatif.
 const spell = (domainId: string) =>
   ({
     id: `test-spell-${domainId}`, label: 'Sort de test', type: 'Magie des Arcanes',
-    subType: domainId === 'bete' ? 'Bête' : 'Feu', domainId: { id: domainId },
-    cn: 4, range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 },
+    subType: domainId === 'bete' ? 'Bête' : 'Feu', domain: { id: domainId },
+    cn: 4, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'rounds', value: 3 },
     effects: {
       kind: 'sequence',
@@ -52,7 +52,7 @@ const spell = (domainId: string) =>
         effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' } }, { op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }] },
       }],
     },
-    family: 'arcane',
+    famille: 'arcane',
   }) as unknown as Parameters<typeof applyCast>[5];
 
 const ok: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };

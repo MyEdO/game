@@ -3,8 +3,8 @@ import { decorBoiteDeTest, LIVRE_DE_SCENE, MUR_DE_CHATEAU_DU_BANC, structureDeTe
 
 const source = { book: 'livre-de-base', page: 1 };
 const pluie = {
-  density: 0.25, fallMs: 8, windMs: { x: 1, z: 0.5 }, widthM: 0.03, lengthM: 0.4,
-  ceilingM: 8, color: '#9bb6cb', opacity: 0.45,
+  density: 0.25, fallMs: 8, windMs: { x: 1, z: 0.5 }, largeurM: 0.03, longueurM: 0.4,
+  ceilingM: 8, couleur: '#9bb6cb', opacity: 0.45,
 };
 
 export const LIVRE_D_AMBIANCE = {
@@ -16,13 +16,13 @@ export const LIVRE_D_AMBIANCE = {
       stageBg: '#12131c',
       weather: {
         pluie: { tint: '#31445a', alpha: 0.15, precip: pluie },
-        neige: { tint: '#dee9f6', alpha: 0.2, precip: { ...pluie, fallMs: 2, color: '#eff6ff' } },
+        neige: { tint: '#dee9f6', alpha: 0.2, precip: { ...pluie, fallMs: 2, couleur: '#eff6ff' } },
         'pluie-diluvienne': { tint: '#2c3541', alpha: 0.3, precip: { ...pluie, density: 0.55 }, son: { id: 'orage' } },
       },
       visibilite: {
         brouillard: {
           tint: '#a3aeba', alpha: 0.2,
-          brume: { color: '#a3aeba', layers: [{ hM: 0.5, alpha: 0.3 }, { hM: 2, alpha: 0.15 }], povTightenK: 0.5 },
+          brume: { couleur: '#a3aeba', layers: [{ hauteurM: 0.5, alpha: 0.3 }, { hauteurM: 2, alpha: 0.15 }], povTightenK: 0.5 },
         },
       },
     },
@@ -42,8 +42,8 @@ export const LIVRE_D_AMBIANCE = {
     { id: 'tenebres', type: 'lightLevels', label: 'Ténèbres', scalar: 0, baseSightTiles: 0 },
   ],
   'lightTones.json': [
-    { id: 'flamme', type: 'lightTones', label: 'Flamme du banc', color: '#ff9448', intensity: 1 },
-    { id: 'lanterne', type: 'lightTones', label: 'Lanterne du banc', color: '#ffe6b3', intensity: 0.6 },
+    { id: 'flamme', type: 'lightTones', label: 'Flamme du banc', couleur: '#ff9448', intensity: 1 },
+    { id: 'lanterne', type: 'lightTones', label: 'Lanterne du banc', couleur: '#ffe6b3', intensity: 0.6 },
   ],
   'props.json': [
     { ...decorBoiteDeTest('feu-camp'), light: { radiusM: 10 } },
@@ -57,7 +57,7 @@ export const LIVRE_D_AMBIANCE = {
     { id: 'infravision', type: 'traits', label: 'Infravision', source, capabilities: { seesInDark: true } },
     { id: 'vision-nocturne', type: 'traits', label: 'Vision nocturne', source, passive: [{ op: 'grantTalent', talent: { id: 'vision-nocturne' } }] },
   ],
-  'talents.json': [{ id: 'vision-nocturne', type: 'talents', label: 'Vision nocturne', source, max: { bonusOf: 'initiative' }, test: null, specs: [], passive: [{ op: 'visionNocturne', porteeM: 20, extensionM: 20 }],
+  'talents.json': [{ id: 'vision-nocturne', type: 'talents', label: 'Vision nocturne', source, max: { bonusOf: 'initiative' }, test: null, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }],
     variants: [{ when: { coeur: '5e' }, source, max: 1 }] }],
   'terrains.json': [
     ...LIVRE_DE_SCENE['terrains.json'],

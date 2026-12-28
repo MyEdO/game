@@ -93,7 +93,7 @@ export function offreDePassage(
 ): OffreDePassage | null {
   if (couvre(billet, route.id, mode)) return { couvert: true, arriveeId: parcours(map, departId, billet!.routesRestantes).arriveeId, classeId: billet!.classeId };
   const auteur = billetDAuteur(route, mode, departId);
-  const tarif: TarifDePassage | null = auteur ? { prix: auteur.prix, paliers: auteur.marchandage?.paliers } : billetImplicite(route.km, mode);
+  const tarif: TarifDePassage | null = auteur ? { price: auteur.price, paliers: auteur.marchandage?.paliers } : billetImplicite(route.km, mode);
   if (!tarif) return null;
   const suite = [...(auteur?.suite ?? [])]; // copie : le billet en main ne partage rien avec la carte (#2097)
   const cle = cleDeBillet(route.id, mode, departId);

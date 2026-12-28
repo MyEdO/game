@@ -4,7 +4,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { TAILLES_DOSEES } from '../../engine/tailles.testkit';
 import { rayonDuCorps } from './footprint';
 
-const cat = catalogueDeTest({ 'sizes.json': { ...TAILLES_DOSEES, rayonM: { minuscule: 0.1, tresPetite: 0.2, petite: 0.3, moyenne: 0.4, grande: 0.9, enorme: 1.6, monstrueuse: 2.5 } } });
+const cat = catalogueDeTest({ 'sizes.json': { ...TAILLES_DOSEES, radiusM: { minuscule: 0.1, tresPetite: 0.2, petite: 0.3, moyenne: 0.4, grande: 0.9, enorme: 1.6, monstrueuse: 2.5 } } });
 
 describe('rayonDuCorps', () => {
   it('suit la Taille, Moyenne si elle n’est pas dite, et la moitié du côté d’une empreinte explicite', () => {

@@ -50,7 +50,7 @@ recopiée ni traduite (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-
 
 ## Poser un PNJ dans une scène
 
-Le détail de chaque champ vit dans `docs/campagne-authoring.md` ; l'inspecteur Godot (`src/hote/editeur.ts`,
+Le détail de chaque champ vit dans `docs/campagne-authoring.md` ; l'inspecteur Godot (`src/hote/editeur/`,
 `hotes/godot/pont/CONTRAT.md`) porte chaque geste.
 
 - **Équipement réel** : `inventaire` (`inventaireDAuteurSchema`), un record possession → portée. L'objet
@@ -64,7 +64,7 @@ Le détail de chaque champ vit dans `docs/campagne-authoring.md` ; l'inspecteur 
 - **PNJ anonyme** : laisse `label` vide. Une fiche non nommée d'une espèce jouable reçoit un nom et des
   détails tirés sur son id (`nomDEntite`, `ficheDEntite`, `src/noyau/monde/sceneNpc.ts`) ; donne-lui son
   sexe. Un `label`, un preset ou un statbloc fixent le nom. Lis toujours le nom par `nomDEntite`.
-- **Troupe** : N copies variées en un geste (`poserUneTroupe`, `src/noyau/sceneEdit.ts`, de 2 à 30),
+- **Troupe** : N copies variées en un geste (`poserUneTroupe`, `src/noyau/sceneEdit/copies.ts`, de 2 à 30),
   jamais des copies à la main.
 - **Lanceur de sorts** (`sortsDuPnj`, `src/engine/sortsDuPnj.ts`, arbitrage au ticket #3715) : Magie
   mineure (Bonus de Force Mentale), Invocation (un Miracle) et Magie du Chaos (un Sort par prise) se

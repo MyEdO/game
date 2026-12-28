@@ -10,7 +10,8 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import { jouerFlowEntier, runFlow } from './combatEffects';
+import { jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
 import { placeDuHeros } from './compagnies';
 import { etapesLues, etapeTue, rangeesDuTirage, type RangeeDuTirage } from './engendrer';
 import type { Jeu } from './etat';
@@ -52,7 +53,7 @@ export function rangeesDeCaractere(s: Partie, c: Combatant): RangeeDeCaractere[]
  *  générateur d'une autre sortie, compagnon hors du groupe. */
 function refusDeTirer(s: Partie, heroId: string, gen: Generateur | undefined, avec: string | undefined): RaisonDuRefus | null {
   if (gen?.sortie.genre !== 'heros') return { motif: 'champFerme' };
-  const { regle: { id }, avec: lie } = gen.sortie;
+  const { rule: { id }, avec: lie } = gen.sortie;
   const compagnon = avec !== undefined && avec !== heroId && s.party.some((h) => h.id === avec);
   return refusDuTirageDeFiche(s)
     ?? (placeDuHeros(s, heroId) ? null : { motif: 'horsDesPlaces' })
@@ -68,7 +69,7 @@ export function gestesDesTirages(s: Partie, heroId: string): (GesteFermable & { 
   const heros = placeDuHeros(s, heroId)?.heros;
   if (!heros || heros.dead) return [];
   return collectionDuCatalogue('generateurs', cat).flatMap((gen) => {
-    if (gen.sortie.genre !== 'heros' || !regle(gen.sortie.regle.id, cat)) return [];
+    if (gen.sortie.genre !== 'heros' || !regle(gen.sortie.rule.id, cat)) return [];
     const compagnons = gen.sortie.avec ? s.party.filter((h) => h.id !== heroId) : [undefined];
     return compagnons.map((h) => {
       const fait = tiragesDe(s, heros).some((x) => x.generateur.id === gen.id && x.avec === h?.id);

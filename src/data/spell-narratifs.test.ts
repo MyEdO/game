@@ -64,7 +64,7 @@ describe('une op `narrative` recopie sa prose VERBATIM (règle 5 d’`AGENTS.md`
   /** Un sort à prose ADRESSÉE (`descRef`), forgé EN MÉMOIRE avec une seule op `narrative` : sa prose recopiée, ou une phrase
    *  qu'elle ne contient pas. Le dataset n'est jamais touché. */
   const adresse = spells.find((x) => x.descRef !== undefined && (x.desc ?? '').length > 40)!;
-  const avecNarrative = (text: string) => ({ ...adresse, variants: undefined, effects: { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'narrative' as const, text }] } } });
+  const avecNarrative = (text: string) => ({ ...adresse, variants: undefined, effects: { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'narrative' as const, texte: text }] } } });
   const verbatim = avecNarrative((adresse.desc ?? '').replace(/\s+/g, ' ').trim().slice(0, 40));
   const paraphrase = avecNarrative('Phrase absente de toute prose de sort.');
 

@@ -40,7 +40,7 @@ import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
-import { recomputeLoadout, talentAltereLesArmes } from './items';
+import { recomputeLoadout, talentAltereLesArmes } from './items/armesDuPorteur';
 import { prixDuTalentOuvert } from './talentEffects';
 
 /** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.41-43,
@@ -226,8 +226,8 @@ export function careerCompletionAdvances(level: number): number {
 
 /** Augmentations exigées pour achever `niveau` : de chaque Caractéristique, que sa donnée peut fixer
  *  (`augmentationsDeCaracteristique`), et de chaque Compétence. LDB 07 l.126-131 ; #7492 */
-export function seuilsDAchevement(niveau: Pick<NiveauDeCarriere, 'level' | 'augmentationsDeCaracteristique'>): { caracteristiques: number; competences: number } {
-  const competences = careerCompletionAdvances(niveau.level);
+export function seuilsDAchevement(niveau: Pick<NiveauDeCarriere, 'niveau' | 'augmentationsDeCaracteristique'>): { caracteristiques: number; competences: number } {
+  const competences = careerCompletionAdvances(niveau.niveau);
   return { caracteristiques: niveau.augmentationsDeCaracteristique ?? competences, competences };
 }
 
@@ -264,7 +264,7 @@ export function isCareerLevelComplete(
   },
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
-  const req = seuilsDAchevement(opts.niveau ?? { level }).caracteristiques;
+  const req = seuilsDAchevement(opts.niveau ?? { niveau: level }).caracteristiques;
   const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
@@ -278,7 +278,7 @@ export function competencesDeCompletionValidees(
   hero: Pick<Combatant, 'skills'>, level: number, opts: Pick<ContexteDeCompletion, 'skillSlots' | 'designations'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const req = seuilsDAchevement({ level }).competences;
+  const req = seuilsDAchevement({ niveau: level }).competences;
   return opts.skillSlots.filter((slot) => hero.skills.some((s) =>
     s.advances >= req && tientLEmplacement(slot, opts.designations, s.id, s.spec, cat))).length;
 }
@@ -299,10 +299,9 @@ function tientLEmplacement(slot: CareerSlot, designations: Record<string, string
 /** Options de `isCareerLevelComplete` : emplacements, Caractéristiques de carrière, désignations du héros et Niveau jugé. */
 export type ContexteDeCompletion = Parameters<typeof isCareerLevelComplete>[2];
 
-/** Le contexte de la carrière `career` au rang `level` : la ligne du héros, son entrée courante à ce rang, ses emplacements. */
+/** Le contexte de la carrière `career` au rang jugé : la ligne du héros, son entrée courante à ce rang, ses emplacements. */
 interface ContexteDeCarriere extends ContexteDeCompletion {
   career: string;
-  level: number;
   levels: readonly NiveauDeCarriere[];
 }
 
@@ -312,9 +311,8 @@ export function contexteDeCarriere(hero: Combatant, careerId: string, rang: numb
   const levels = ligneDuHeros(hero, careerId, cat);
   return {
     career: careerId,
-    level: rang,
     levels,
-    niveau: levels.find((l) => l.level === rang),
+    niveau: levels.find((l) => l.niveau === rang),
     skillSlots: skillSlots(niveauxDeCompetence(hero, careerId, cat), rang, cat, maitre),
     talentSlots: talentSlotsAchetables(hero, levels, rang, cat),
     careerChars: availableChars(levels, rang),
@@ -341,7 +339,7 @@ type RangDeCarriere = { carriere: { id: string }; niveau: number };
  *  à `hero`. #7492 */
 export function prolongementManquant(hero: Combatant, careerId: string, cat: Catalogue = catalogueDuProcessus()): RangDeCarriere | undefined {
   const prolonge = entreeDe('careers', careerId, cat)?.prolonge?.id;
-  const premier = premierNiveau(careerId, cat)?.level;
+  const premier = premierNiveau(careerId, cat)?.niveau;
   if (!prolonge || premier === undefined) return undefined;
   const niveau = premier - 1;
   return rangAcheve(hero, prolonge, niveau, cat) ? undefined : { carriere: { id: prolonge }, niveau };
@@ -462,7 +460,7 @@ export const passageOuvert = (hero: Pick<Combatant, 'career' | 'careerLevel' | '
 
 /** Inscrit à `Combatant.niveauxPris` l'entrée `niveau` que prend `hero`, la dernière prise en fin de liste ; un rang que son
  *  niveau d'origine tient seul n'y entre pas, et ce niveau s'inscrit d'abord quand il était tenu (`dejaAtteint`). #7492 */
-function inscrireLeNiveauPris(hero: Combatant, { id, level, alternatifA, career }: NiveauDeCarriere, dejaAtteint: boolean, cat: Catalogue): void {
+function inscrireLeNiveauPris(hero: Combatant, { id, niveau: level, alternatifA, carriere: career }: NiveauDeCarriere, dejaAtteint: boolean, cat: Catalogue): void {
   const pris = hero.niveauxPris?.[career.id] ?? [];
   const rangTenu = pris.some((x) => niveauVise(career.id, level, x, cat));
   if (!alternatifA && !rangTenu) return;

@@ -1,9 +1,9 @@
 /**
  * L'OFFRE : ce qu'un porteur offre au groupe, jouée par un Flow (`flow`), au temps `temps` (absent :
- * `TIME_COST.search`, `engine/timeCost.ts`), au prix `prix`, sous l'accès réservé `when`/`refus` (`champsDAcces`). L'action
+ * `TIME_COST.search`, `engine/timeCost.ts`), au prix `price`, sous l'accès réservé `when`/`refus` (`champsDAcces`). L'action
  * authorée d'une entité de scène (`actionAuthoreeSchema`, `defs-scenes/scene.ts`), l'offre d'un établissement de la carte
  * (`placeServiceSchema.offres`, `defs-scenes/worldmap.ts`) et celle d'un type d'établissement du catalogue
- * (`lieux-services.json`, `defs/lieux-services.ts`) ont cette forme. `docs/plans/2026-12-01-lieu-unique.md` § 7.4
+ * (`lieux-services.json`, `defs/lieux/lieux-services.ts`) ont cette forme. `docs/plans/2026-12-01-lieu-unique.md` § 7.4
  */
 import { porteUneCibleADesigner } from './cibleDesignee';
 import { z } from 'zod';
@@ -14,7 +14,8 @@ import { sceneFlowSchema } from '../defs-scenes/effets';
 import { estUneCle } from '../../../i18n';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { PORTEES_DE_LA_SCENE } from '../defs-scenes/communs';
-import { effetDurableSchema, enumNomme, formuleSansTirageSchema } from './valeurs';
+import { effetDurableSchema, enumNomme } from './valeurs/enums';
+import { formuleSansTirageSchema } from './valeurs/formules';
 import { walkFlow } from '../../../engine/flowCore';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -22,7 +23,7 @@ import { structureDuDomaine } from './interne/domaine';
  *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
 const tempsDeLOffreSchema = nommerChamps(z.strictObject({ minutes: formuleSansTirageSchema }), { minutes: { label: 'minutes' } });
 
-/** Le temps d'une entrée d'offre d'interlude (`defs/activities.ts`) : les Activités qu'elle coûte, une formule lue avant
+/** Le temps d'une entrée d'offre d'interlude (`defs/regles/activities.ts`) : les Activités qu'elle coûte, une formule lue avant
  *  tout jet (`coutDeLActivite`), jamais l'horloge. LDB 23 l.5 */
 export const tempsDActiviteSchema = structureDuDomaine(
   nommerChamps(z.strictObject({ activites: formuleSansTirageSchema }), { activites: { label: 'Activités' } }),
@@ -32,8 +33,8 @@ export const tempsDActiviteSchema = structureDuDomaine(
 /** Le temps d'une entrée d'offre d'interlude (`tempsDActiviteSchema`). */
 export type TempsDActivite = z.output<typeof tempsDActiviteSchema>;
 
-/** Le prix et l'accès réservé de l'offre, que composent l'offre et l'entrée d'offre d'interlude (`defs/activities.ts`). */
-export const champsDuPrixEtDeLAcces = { prix: prixSchema.optional(), ...champsDAcces };
+/** Le prix et l'accès réservé de l'offre, que composent l'offre et l'entrée d'offre d'interlude (`defs/regles/activities.ts`). */
+export const champsDuPrixEtDeLAcces = { price: prixSchema.optional(), ...champsDAcces };
 
 /** Le catalogue i18n nomme-t-il l'offre d'identifiant `id` (clé `usable.<id>`) ? */
 export const actionNommeeAuCatalogue = (id: string): boolean => estUneCle(`usable.${id}`);
@@ -51,7 +52,7 @@ export const offreSchema = nommerChamps(z.strictObject({
   if (!nommee)
     ctx.addIssue({ code: 'custom', path: ['label'], message: 'libellé requis : aucun libellé du catalogue ne nomme cet identifiant d’action.' });
   refuserLAccesMuet(offre, ctx, 'une offre');
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, temps: { label: "temps" }, prix: { label: "prix" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, temps: { label: "temps" }, price: { label: "prix" }, ...META_DE_L_ACCES });
 
 /** Une offre jugée sur le seul héros qui la prend (`champsDAccesDuPorteur`). */
 const offreDUnHerosSchema = nommerChamps(offreSchema.safeExtend({ when: champsDAccesDuPorteur.when }), metaDesChamps(offreSchema, { exigees: true }));
@@ -66,8 +67,8 @@ export type Offre = z.output<typeof offreSchema>;
 /** Le montant qu'un Marchandage module doit être un littéral : le prix d'un achat (`negoce: 'achat'`), chaque `money` du
  *  Flow d'une vente (`negoce: 'vente'`). Lustria 86 l.40 ; LDB 59 l.43 */
 function refuserLeNegoceNonLitteral(offre: z.output<typeof offreSchema> & { negoce?: 'achat' | 'vente' }, ctx: z.RefinementCtx): void {
-  if (offre.negoce === 'achat' && typeof offre.prix?.montant.brass !== 'number')
-    ctx.addIssue({ code: 'custom', path: ['prix'], message: 'un achat marchandé porte un prix au montant littéral.' });
+  if (offre.negoce === 'achat' && typeof offre.price?.montant.brass !== 'number')
+    ctx.addIssue({ code: 'custom', path: ['price'], message: 'un achat marchandé porte un prix au montant littéral.' });
   if (offre.negoce !== 'vente') return;
   walkFlow(offre.flow, (n) => {
     if (n.kind !== 'effet' || n.effet.type !== 'ops' || n.effet.ops.every((op) => op.op !== 'money' || typeof op.montant.brass === 'number')) return undefined;

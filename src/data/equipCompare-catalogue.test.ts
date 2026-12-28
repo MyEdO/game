@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { compareEquip } from '../engine/equipCompare';
-import { itemFromTrappingById, weaponFromItem, gabaritDObjet, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById, gabaritDObjet } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 

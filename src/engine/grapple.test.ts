@@ -31,19 +31,19 @@ const cat = catalogueDeTest({
   'regles.json': [{
     id: 'empoignade', type: 'regles', label: 'Empoignade', desc: '', source,
     rangees: [
-      { id: 'avantage-le-plus-faible', label: 'Cible au plus faible Avantage', valeur: 25, famille: 'circonstance' },
-      { id: 'avantage-le-plus-fort', label: 'Cible au plus fort Avantage', valeur: 15, famille: 'circonstance' },
+      { id: 'avantage-le-plus-faible', label: 'Cible au plus faible Avantage', value: 25, famille: 'circonstance' },
+      { id: 'avantage-le-plus-fort', label: 'Cible au plus fort Avantage', value: 15, famille: 'circonstance' },
     ],
   }],
   'grapple.json': {
     id: 'grapple', type: 'grapple', label: 'Empoignade', source,
     init: [{ op: 'condition', id: { id: 'empetre' }, value: 1, grapple: true }],
     win: {
-      degats: [{ op: 'wounds', amount: { bonusOf: 'force' }, perSL: { every: 1, amount: 1 }, ignoreTB: false, ignoreAP: true }],
+      degats: [{ op: 'wounds', amount: { bonusOf: 'force' }, parDR: { every: 1, amount: 1 }, ignoreTB: false, ignoreAP: true }],
       empetrer: [{ op: 'condition', id: { id: 'empetre' }, value: 1 }],
-      liberer: [{ op: 'removeCondition', id: { id: 'empetre' }, value: 1, valuePerSL: { every: 1, amount: 1 } }],
+      liberer: [{ op: 'removeCondition', id: { id: 'empetre' }, value: 1, valueParDR: { every: 1, amount: 1 } }],
       etrangler: [{ op: 'suffocate', durationRounds: 1 }],
-      dissoudre: [{ op: 'damageArmour', material: 'cuir', loc: 'toutes' }],
+      dissoudre: [{ op: 'damageArmour', matiere: 'cuir', localisation: 'toutes' }],
     },
   },
   'etats.json': [{ id: 'empetre', type: 'etats', label: 'Empêtré', marqueCouleur: '#7a6a40', source: { book: 'livre-de-base', page: 168 } }],

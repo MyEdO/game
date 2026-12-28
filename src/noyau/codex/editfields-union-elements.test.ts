@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { z } from 'zod';
 import { nommerChamps } from '../../data/schemas/grammaire/meta';
-import { gatingDeStatutSchema } from '../../data/schemas/grammaire/valeurs';
+import { gatingDeStatutSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { inferFields, unionDuNoeud, varianteCourante } from './editFields';
 
 const CAT = catalogueDeTest({});

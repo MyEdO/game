@@ -8,13 +8,15 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import { severiteDuPorteur } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { applyOps, type GameOp } from '../engine/ops';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
 import { drDuPorteur, type JetDUneFiche } from '../engine/apportsDeLaFiche';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -26,7 +28,8 @@ import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { sansVoix, sonParvient } from '../engine/voix';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
-import { applyAttackResult, castCommitZone } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { castCommitZone } from './combat/lancement';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
@@ -37,6 +40,9 @@ import { auCombat, CAT, dits, incanter, MORT_VIVANT, repondre, sort, valider } f
 import { mettreLeMJ, type Banc } from './banc.testkit';
 import { cat, loin, lu, mage, ouvrir, pion } from './sortsJoues.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
@@ -50,7 +56,7 @@ const opsEcrites = (x: unknown, op: string): unknown[] => {
 function choisir(combat: ReturnType<typeof auCombat>, id: string, cible: string, effet?: string) {
   const { banc } = combat;
   incanter(combat, id, cible, effet);
-  if (banc.getState().pendingCast?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
+  if (incantationEnCours(banc.getState())?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
   valider(banc);
   return combat;
 }
@@ -103,7 +109,7 @@ describe('Poids des années (VDM 09 l.448-451)', () => {
     const offre = (dr: number) => {
       const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { items: [objet('veste-de-cuir', { enc: 4 })] } });
       incanter(combat, 'poids-des-annees', 'c');
-      combat.banc.getState().jetRegler('incantation', 'surincantationOption', dr);
+      combat.banc.getState().jetRegler('cascade', 'surincantationOption', dr, idDeLIncantation(combat.banc.getState()));
       valider(combat.banc);
       return cles(combat.banc);
     };
@@ -229,9 +235,9 @@ describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
         donnerUnTourNeuf(banc, 'l');
         combat.qui('l').focus = { spell: id, dr: sort(id).cn } as Combatant['focus'];
         banc.getState().incanterLeSort('l', id);
-        if (!banc.getState().pendingCast) cliquerSurLeCombattant(banc.getState, 'c', { confirm: true });
-        lesDesA(5, 13, () => banc.getState().jetLancer('incantation'));
-        const { sl } = banc.getState().pendingCast!.result!;
+        if (!incantationEnCours(banc.getState())) cliquerSurLeCombattant(banc.getState, 'c', { confirm: true });
+        lesDesA(5, 13, () => jeterLIncantation(banc.getState()));
+        const { sl } = incantationEnCours(banc.getState())!.result!;
         valider(banc);
         draineCascade(banc.getState, 40);
         return sl;
@@ -262,10 +268,10 @@ describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
         donnerUnTourNeuf(b, 'mage');
         lu(b, 'mage').focus = { spell: 'carreau', dr: 9 } as Combatant['focus'];
         b.getState().incanterLeSort('mage', 'carreau');
-        if (!b.getState().pendingCast) cliquerSurLeCombattant(b.getState, 'c', { confirm: true });
-        lesDesA(5, d, () => b.getState().jetLancer('incantation'));
+        if (!incantationEnCours(b.getState())) cliquerSurLeCombattant(b.getState, 'c', { confirm: true });
+        lesDesA(5, d, () => jeterLIncantation(b.getState()));
       };
-      const dr = () => b.getState().pendingCast!.result!.sl;
+      const dr = () => incantationEnCours(b.getState())!.result!.sl;
       if (de === 91) applyOps(lu(b, 'mage'), [{ op: 'grantReverseToken' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b), label: 'Jeton' });
       if (ajout) poser(lu(b, 'mage'), { op: 'testMod', amount: 1, unite: 'dr', contexte: 'incantation', usage: 'prochain' });
       jeter(de);
@@ -277,13 +283,13 @@ describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
       return [premier, second, dr()];
     };
     const refaites: [string, number, (b: Banc) => void][] = [
-      ['relance', 97, (b) => lesDesA(5, 13, () => b.getState().jetRelancer('incantation'))],
-      ['dé fixé', 97, (b) => b.getState().jetImposerLeResultat('incantation', 13)],
+      ['relance', 97, (b) => lesDesA(5, 13, () => b.getState().jetRelancer('cascade', idDeLIncantation(b.getState())))],
+      ['dé fixé', 97, (b) => b.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(b.getState()))],
     ];
     const refaitesAu4e: typeof refaites = [
-      ['dé choisi', 97, (b) => { b.getState().jetForcerLaReussite('incantation'); b.getState().jetImposerLeResultat('incantation', 13); }],
-      ['réussite forcée', 97, (b) => b.getState().jetForcerLaReussite('incantation')],
-      ['inversion', 91, (b) => b.getState().jetInverser('incantation')],
+      ['dé choisi', 97, (b) => { b.getState().jetForcerLaReussite('cascade', idDeLIncantation(b.getState())); b.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(b.getState())); }],
+      ['réussite forcée', 97, (b) => b.getState().jetForcerLaReussite('cascade', idDeLIncantation(b.getState()))],
+      ['inversion', 91, (b) => b.getState().jetInverser('cascade', idDeLIncantation(b.getState()))],
     ];
     it.each([...refaites, ...(coeur === '4e' ? refaitesAu4e : [])])('%s : l’ajout d’un seul usage compte une fois, et plus au Sort suivant (LDB 12 l.40, l.42 ; LDB 17 l.68)', (_, de, refaite) => {
       const [temoin, aide] = [false, true].map((ajout) => incantations(ajout, de, refaite));
@@ -335,12 +341,12 @@ describe('Ce que prend le prochain Test', () => {
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW), undefined);
       if (lanceAvant) {
         imposerLesD100(99);
-        banc.getState().jetLancer('test');
+        banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
         poser(qui('l'), ajout(2, { unite: 'dr' }, 'calme'), 'suivant');
       }
-      banc.getState().jetForcerLaReussite('test');
-      const t = banc.getState().pendingTest!;
-      banc.getState().jetValider('test');
+      banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+      const t = testOuvert(banc.getState())!;
+      banc.getState().jetValider('cascade');
       return [t.success, qui('l').activeEffects!.map((e) => e.label)];
     };
     expect([forcer(false), forcer(true)]).toEqual([[true, []], [true, ['suivant']]]);

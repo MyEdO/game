@@ -36,10 +36,10 @@ const SOURCE = readFileSync(SCRIPT, 'utf8')
 // Registre de FIXTURE : deux cœurs, deux langues, sigles/titres/dossiers/langues inventés.
 // `SXX` (sans `dir`) mesure qu'un livre sans extraction ne descend pas au périmètre.
 const REGISTRE_FIXTURE = [
-  { id: 'base-alpha', abbr: 'BKA', label: 'Socle Alpha', dir: 'Source/Fixture - Base Alpha', language: 'Langue-A', coeur: 'alpha' },
-  { id: 'base-beta', abbr: 'BKB', label: 'Socle Beta', dir: 'Source/Fixture - Base Beta', language: 'Langue-B', coeur: 'beta' },
-  { id: 'supplement-gamma', abbr: 'SPG', label: 'Appendice Gamma', dir: 'Source/Fixture - Supplement Gamma', language: 'Langue-B' },
-  { id: 'sans-extraction', abbr: 'SXX', label: 'Jamais Extrait', language: 'Langue-A' },
+  { id: 'base-alpha', abbr: 'BKA', label: 'Socle Alpha', dir: 'Source/Fixture - Base Alpha', langue: 'Langue-A', coeur: 'alpha' },
+  { id: 'base-beta', abbr: 'BKB', label: 'Socle Beta', dir: 'Source/Fixture - Base Beta', langue: 'Langue-B', coeur: 'beta' },
+  { id: 'supplement-gamma', abbr: 'SPG', label: 'Appendice Gamma', dir: 'Source/Fixture - Supplement Gamma', langue: 'Langue-B' },
+  { id: 'sans-extraction', abbr: 'SXX', label: 'Jamais Extrait', langue: 'Langue-A' },
 ]
 // Domaines de FIXTURE : clés et titres INVENTÉS, deux cœurs — rien du registre réel.
 const DOMAINES_FIXTURE = {
@@ -108,7 +108,7 @@ const borde = (s) => new RegExp(`(?<![\\p{L}\\p{N}])${s.replace(/[.*+?^${}()|[\]
 const identitesReelles = () => [
   ...REGISTRE_LIVRES.flatMap((b) => [b.abbr, b.label, b.dir].filter(Boolean)),
   ...coeursDuRegistre(REGISTRE_LIVRES),
-  ...new Set(REGISTRE_LIVRES.map((b) => b.language).filter(Boolean)),
+  ...new Set(REGISTRE_LIVRES.map((b) => b.langue).filter(Boolean)),
   ...coeursDeDomaines().flatMap((c) => domainesDe(c).map((d) => d.titre)),
 ]
 
@@ -573,7 +573,7 @@ test('workflow Atlas : un `args` absent ou mal formé LÈVE en nommant la cause'
     [undefined, /`args` absent ou non-objet/],
     [{ livres }, /`args\.coeur` absent ou non textuel/],
     [{ coeur: 'alpha' }, /`args\.livres` absent ou vide/],
-    [{ coeur: 'alpha', livres: [{ ab: 'BKA', dir: 'Source/Fixture - Base Alpha' }] }, /sans `language`/],
+    [{ coeur: 'alpha', livres: [{ ab: 'BKA', dir: 'Source/Fixture - Base Alpha' }] }, /sans `langue`/],
     [{ coeur: 'alpha', livres: livres.filter((l) => !l.coeur) }, /aucun livre de coeur « alpha »/],
     [{ coeur: 'alpha', livres }, /`args\.domaines` absent ou vide/],
     [{ coeur: 'alpha', livres, domaines: [{ cle: 'domaine-un' }] }, /`args\.domaines` sans `titre`/],

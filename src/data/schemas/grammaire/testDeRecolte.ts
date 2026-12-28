@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref, refOuSpec, refs } from './ref';
-import { difficultySchema, etatDeRecolteSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { etatDeRecolteSchema } from './valeurs/recolte';
 
 /** La Compétence du Test ; avec un `trait`, seulement sur une créature qui le porte. ZI 13 l.316 */
 export const testDeRecolteSchema = structureDuDomaine(

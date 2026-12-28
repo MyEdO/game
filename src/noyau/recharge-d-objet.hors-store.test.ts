@@ -7,7 +7,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 
 type ObjetDuBanc = Extract<NonNullable<LivreDeTest['trappings.json']>[number], { categorie: 'trapping' }>;
@@ -21,7 +21,7 @@ const objet = (id: string, champs: Pick<ObjetDuBanc, 'recharge' | 'subType'>): O
 const catalogue = catalogueDeTest({
   ...base,
   'maladies.json': [...(base['maladies.json'] ?? []), {
-    id: poux, type: 'maladies', label: poux, source, contractDifficulty: 'accessible', incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: 'jusquAuTraitement', symptoms: [],
+    id: poux, type: 'maladies', label: poux, source, contractDifficulty: 'accessible', incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' }, duration: 'jusquAuTraitement', symptoms: [],
   }],
   'trappings.json': [
     ...(base['trappings.json'] ?? []),

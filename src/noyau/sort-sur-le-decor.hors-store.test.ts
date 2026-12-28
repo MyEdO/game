@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock } from './combat/incantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene, structureIsDown, type Scene, type WallSeg } from './monde/scene';
@@ -17,7 +17,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { humanizeCondition } from './codex/humanize';
+import { humanizeCondition } from './codex/mots/conditions';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';

@@ -14,14 +14,16 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { avecLaPosition } from './compagnies';
 import { carteEcrite } from './worldMap';
 import { reglageDuChoixDeFenetre, refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
-import { flowDeLActivite, specialisationChoisie } from './verdictsDInterlude';
+import { flowDeLActivite } from './verdictsDInterlude/cibles';
+import { specialisationChoisie } from './verdictsDInterlude/specialisations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
+import { testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'vents-de-la-magie', page: 160 };
 const ACTIVITE = 'cueillette-de-fixture';
@@ -112,7 +114,7 @@ describe('Réunir des ingrédients (VDM 12 l.364)', () => {
   it('le Test porte la Difficulté des ingrédients ; sa réussite donne les ingrédients de la potion, et l’autre objet tel quel (VDM 12 l.149)', () => {
     const { banc, h } = cueillette(true);
     pratiquer(banc.getState, h.id, ACTIVITE, { ouvrage: DES_BOIS });
-    expect(banc.getState().pendingTest?.mods).toContainEqual(expect.objectContaining({ label: 'Potion des bois', value: -20 }));
+    expect(testOuvert(banc.getState())?.mods).toContainEqual(expect.objectContaining({ label: 'Potion des bois', value: -20 }));
     confirmerLeTestDuFlow(banc, true, 1);
     expect(recus(banc, h)).toEqual([
       { objet: INGREDIENTS, spec: DES_BOIS, nom: 'Ingrédients de fixture (Potion des bois)' },

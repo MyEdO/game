@@ -15,7 +15,7 @@ export function immuniteAuCoup(
   return immunityTypes(cible.traits, cat).find((type) => {
     const coups = entreeDe('damageTypes', type, cat)?.coups;
     return !!coups && (
-      !!coups.qualites?.some((id) => hasQuality(arme, id, cat))
+      !!coups.qualities?.some((id) => hasQuality(arme, id, cat))
       || !!coups.formes?.some((id) => id === arme.shape?.id)
       || !!coups.groupes?.some((id) => id === groupeDeLArme(arme, cat)));
   });

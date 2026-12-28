@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyEffects, fireScheduledEffects } from './combatEffects';
+import { applyEffects, fireScheduledEffects } from './effets/effets';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { initialNet } from './etat';
 import { flowFromEffects } from './monde/flow';

@@ -27,7 +27,7 @@ import { faitNouvelle, gardesSues, lieuxConnus, observatrice } from './renseigne
 import { journaliserLaRumeur, pisteDeLaRumeur } from './rumeursFlow';
 import { estTenueParUnSiege } from './sieges';
 import { siteAFouiller } from './sites';
-import { seParlent } from './tourDeCampagne';
+import { seParlent } from './tourDeCampagne/croisements';
 import { placeById } from './worldMap';
 
 type EtatDuPassage = Jeu & Partial<CatalogueDeLaPartie>;

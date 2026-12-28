@@ -4,19 +4,15 @@
  * `resolveFlowTest`, jet inline hors-cascade `resolveInlineFlowTest`). SOURCE UNIQUE : la vue d'acteur et
  * le `ConditionCtx` de combat vivent ICI ; la décision du Test, dans `engine/decisionDuTest`.
  *
- * Module FEUILLE : n’importe ni le flux de combat ni `combatEffects` (que des briques engine + le modèle `flow`)
- * → aucun cycle. Définit l'hôte pur `runPureFlowLines` (`executerFlow`) ; réutilisé par `triggeredEffects` (resolveInlineFlowTest)
+ * Module FEUILLE : n’importe ni le flux de combat ni `effets/` (que des briques engine + le modèle `flow`)
+ * → aucun cycle. Définit l'hôte pur `runPureFlowLines` (`executerFlow`) ; réutilisé par `testSansFenetre` (resolveInlineFlowTest)
  * et `combat/triggeredTest` (resolveFlowTest / simpleTriggeredTestStep).
  */
 import { type Combatant } from '../../engine/types';
 import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
-import {
-  type ContexteDOps,
-  type OpsCtx,
-  durationFromCtx,
-  applyOps,
-} from '../../engine/ops';
+import { type ContexteDOps, type OpsCtx, durationFromCtx } from '../../engine/ops/contexte';
+import { applyOps } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
 import {
   evalCondition,
@@ -62,9 +58,9 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
   };
 }
 
-/** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `quand` tient sur elle, son lanceur et leur `lieu`. */
+/** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `when` tient sur elle, son lanceur et leur `lieu`. */
 export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu> | undefined): OptionDeChoix<E>[] =>
-  deployerLesOptions(options, cible, cat, 0, lieu?.entreesDuMonde(lanceur ?? cible)).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }, lieu), cat));
+  deployerLesOptions(options, cible, cat, 0, lieu?.entreesDuMonde(lanceur ?? cible)).filter((o) => !o.when || evalCondition(o.when, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }, lieu), cat));
 
 /** L'option que `cible` prend d'elle-même d'un choix que `lanceur` lui laisse (`choix.par`) : un adversaire, la première qui lui ouvre
  *  un Test ou qu'il paie de sa Détermination ou de son Destin, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 02 l.808 ; EDOC 13 l.430 */

@@ -15,11 +15,11 @@ import { runCascadeImmediate, toutResoudre } from './cascade';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { choisirSansJoueur } from '../hote/rencontre';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { etatInitialDuJeu, type BattleState, type EtatDeJeu, type Jeu } from './etat';
 import { amorcerLaBataille } from './massBattleFlow';
 import { creerPartie } from './partie';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { displayStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -170,7 +170,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       screen: 'interlude', ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), party: [victime, allie], gameTime: depart,
       worldMap: { id: 'w', label: 'Monde', places: [{ id: lieuDeTest('altdorf'), label: 'Altdorf', pos: { x: 50, y: 50 }, scene: { id: testScene().id } }], routes: [] },
       lastUpkeepDay: dayIndex(depart), lastNightDay: dayIndex(depart),
-      interlude: { phase: 'activities', weeks: 3 / joursParSemaine(), perHero: {
+      interlude: { phase: 'activities', semaines: 3 / joursParSemaine(), perHero: {
         v: { left: 0, granted: 0, revenueBrass: 0 },
         [allie.id]: {
           left: 0, granted: 0, revenueBrass: revenus,
@@ -240,7 +240,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const blessuresDuSurvivant = () => getState().party.find((h) => h.id === allie.id)?.wounds.current;
     const bourse = () => toBrass(bourseOf(getState().party.find((h) => h.id === payeur.id)!));
 
-    banc.actions.offrirLeRepos({ lieu: { nom: fixtureText('Auberge') }, places: { auberge: true }, days: 3 });
+    banc.actions.offrirLeRepos({ lieu: { nom: fixtureText('Auberge') }, places: { auberge: true }, jours: 3 });
     banc.actions.fenetreValider('repos');
     const soldePaye = bourse();
     expect(soldePaye).toBeLessThan(500);

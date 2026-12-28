@@ -6,10 +6,10 @@
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
-import { etatPoseAuLieuSchema, LIBELLES_DES_ETATS_POSES, type EtatPoseAuLieu } from '../data/schemas/grammaire/valeurs';
+import { etatPoseAuLieuSchema, LIBELLES_DES_ETATS_POSES, type EtatPoseAuLieu } from '../data/schemas/grammaire/valeurs/enums';
 import { MINUTES_PER_DAY, minutesDeCalendrier } from '../engine/clock';
 import { entreeDeRefus } from '../engine/journal';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { finDeSaison } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -58,7 +58,7 @@ export const eauDuLieu = (s: Pick<Jeu, 'etatsPosesDesLieux' | 'gameTime'>, lieu:
  *  contraire se lève (`LEVE`). */
 export function crochetDeLEtatDuLieu(get: Get, set: Set): Required<Pick<OpsCtx, 'onEtatDuLieu'>> {
   return {
-    onEtatDuLieu: ({ etatDuLieu: posee, duree: { unite } }, n) => {
+    onEtatDuLieu: ({ etatDuLieu: posee, duration: { unite } }, n) => {
       const { gameTime, catalogue } = get();
       const refus = refusDeLEtatDuLieu(get());
       const lieu = lieuDuFret(get());

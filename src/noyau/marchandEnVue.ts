@@ -11,7 +11,8 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { AVAILABILITIES, type Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
-import { isShieldTrapping, itemLabel } from '../engine/items';
+import { isShieldTrapping } from '../engine/items/arme';
+import { itemLabel } from '../engine/items/don';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -86,9 +87,9 @@ export function rangDeRarete(id: string, cat: Catalogue = catalogueDuProcessus()
 const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
   const familles = cat['merchantFamilies.json'];
   return {
-    unites: familles.find((f) => f.match.unit)?.id,
+    unites: familles.find((f) => f.match.uniteVendue)?.id,
     boucliers: familles.find((f) => f.match.shield)?.id,
-    repli: garanti(familles.find((f) => !f.match.categorie && !f.match.shield && !f.match.unit), 'divers', 'famille par défaut de l’étal').id,
+    repli: garanti(familles.find((f) => !f.match.categorie && !f.match.shield && !f.match.uniteVendue), 'divers', 'famille par défaut de l’étal').id,
     parCategorie: new Map(familles.flatMap((f) => (f.match.categorie ? [[f.match.categorie, f.id] as const] : []))),
   };
 });

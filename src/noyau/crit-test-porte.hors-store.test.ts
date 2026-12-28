@@ -4,7 +4,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCriticalToTarget } from './combat/critique';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import type { AttackResult } from '../engine/combat';
@@ -15,7 +15,7 @@ import { seedBattleRng } from './battleRng';
 import { resolveStake } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Trauma, Weapon } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
@@ -59,7 +59,6 @@ function combat(hero: Combatant, enemy: Combatant): void {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingDefense: null, pendingAttack: null, pendingDisengage: null, pendingCast: null,
     pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);

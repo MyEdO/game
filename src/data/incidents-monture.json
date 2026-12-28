@@ -107,7 +107,7 @@
         "halfWalkPace": true,
         "etapeDePlus": true,
         "siForcee": {
-          "prix": {
+          "price": {
             "kind": "sequence",
             "etapes": [
               {

@@ -1,0 +1,147 @@
+/** Les gestes du meneur. */
+import type { Get, Set } from '../../flowTypes';
+import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
+import { activeCombatant } from '../arme';
+import { cederLeMomentum, spendableAdvantage } from '../advantagePool';
+import { regleDElanJoue } from '../../../engine/elan';
+import { canTakeAction, stacks } from '../../../engine/conditions';
+import { BONUS_DE_LENCOURAGEMENT, alliesAEncourager, alliesAPorteeDeVoix } from '../../monde/commandTeam';
+import type { Flow } from '../../../data/schemas/defs-scenes/effets';
+import { lierAuChef } from './porte';
+import { markActed } from '../tourPilote';
+import { evDuGeste, journaliser } from '../../combatLog';
+import { nomDe } from '../../../engine/nom';
+import { openSkillTest } from '../../effets/testDuFlux';
+import { contexteDeBord } from '../../monde/shipPostes';
+import { DIFFICULTE_PAR_DEFAUT } from '../../../engine/types';
+import { garanti } from '../../../lib/garanti';
+import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { combatStakeRef } from '../../../data/schemas/catalogue/enjeuDeCascade';
+import { combatConditionCtx } from '../flowEval';
+import { faitsDuLieu } from '../../faitsDuLieu';
+import { EMPTY_FLOW } from '../../../engine/flowCore';
+import { EVT, bus } from '../../bus';
+import { distanceEntre } from '../../../engine/grid';
+import { echelleDe } from '../../../geometry/grid';
+import { bonusDe } from '../../../engine/characteristics';
+import { refuserGeste } from '../../refusVisible';
+import { t } from '../../../i18n';
+import type { IdDIntimidation } from '../../designations';
+import { alliesDuRang, startIntimider } from '../../combatManeuvers';
+import { jouerFlowEntier } from '../../effets/marche';
+import { runFlow } from '../../effets/effets';
+import { alliesSansBouclier, payerLaReaction, prixDeLaReaction } from '../porteBouclier';
+import { bouclierUtilisable } from '../../../engine/items/lots';
+import type { EntreeDuJournal } from '../../../engine/journal';
+import { emitCombatEvent } from '../../combatEvents';
+import { refusDeTransmettreLElan } from '../../refusDuTour';
+
+/** Les gestes portés sur le moral et l'entraide : Momentum, encouragement, intimidation, protection. */
+export function gestesDuMeneur(get: Get, set: Set) {
+  return {
+    // Sous `commandementDuLDB`, le Test est l'Action, et la réussite transfère 1 Avantage, plus 1 par DR (LDB 09 l.128 ;
+    // LDB 13 l.106) ; sinon le Momentum se perd avant le Test, et l'allié qui le gagne est lié au porteur (CRB 037 l.29 ;
+    // CRB 024 l.77 ; A53 de #6165).
+    transmettreLeMomentum: (allieId: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      const cat = get().catalogue;
+      if (!active || refusDeTransmettreLElan(battle, active, get().catalogue)) return;
+      const duLDB = regleDElanJoue('commandementDuLDB', cat);
+      if (duLDB && (battle.acted || !canTakeAction(active, cat))) return;
+      const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
+      if (!allie) return;
+      const onSuccess: Flow = duLDB ? cederLeMomentum(get, active, [allie], true) : { kind: 'sequence', etapes: [cederLeMomentum(get, active, [allie]), lierAuChef(allie, active)] };
+      if (duLDB) set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
+      journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'transmettre-le-momentum' } })] });
+      openSkillTest(get, set, { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, allie.id, 'equipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: garanti(entreeDe('actions', 'transmettre-le-momentum', cat), 'transmettre-le-momentum', 'action').label, stake: combatStakeRef('momentum-transmis', undefined, cat) },
+        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // Sous `commandementDuLDB` : LDB 09 l.124-126 ; LDB 13 l.106, l.118. Sinon : CRB 037 l.27 ; A51 de #6165.
+    encourager: (allieId: string, etat: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      const cat = get().catalogue;
+      if (!active?.pos || stacks(active, etat, cat)) return;
+      let onSuccess: Flow;
+      if (regleDElanJoue('commandementDuLDB', cat)) {
+        if (battle.acted || !canTakeAction(active, cat)) return;
+        const voix = alliesAPorteeDeVoix(get().scene, active, battle.combatants);
+        const allie = voix.find((c) => c.id === allieId);
+        if (!allie) return;
+        const depuis = active.pos;
+        const ordre = [allie, ...voix.filter((c) => c !== allie && c.pos).sort((a, b) => distanceEntre(echelleDe(get().scene), depuis, a.pos!) - distanceEntre(echelleDe(get().scene), depuis, b.pos!))];
+        const bsoc = bonusDe(active, 'sociabilite', undefined, cat);
+        const libelle = garanti(entreeDe('actions', 'encourager', cat), 'encourager', 'action').label;
+        onSuccess = {
+          kind: 'sequence',
+          etapes: ordre.map((c, i): Flow => {
+            const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: BONUS_DE_LENCOURAGEMENT, contexte: 'psych', durationRounds: 2 }] } };
+            return i < bsoc ? bonus : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: i - bsoc + 1 }, alors: bonus };
+          }),
+        };
+        set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
+      } else {
+        const brises = alliesAEncourager(get().scene, active, battle.combatants, etat, cat);
+        const allie = brises.find((c) => c.id === allieId);
+        if (!allie) return void refuserGeste(get, set, { motif: 'etatNonPorte' });
+        const proches = brises.filter((c) => c !== allie);
+        let retiresAvant = 0;
+        // L'allié à qui un État est retiré est lié au porteur : l'allié choisi d'office, un autre au DR qui lui en laisse un.
+        // A53 de #6165
+        onSuccess = {
+          kind: 'sequence',
+          etapes: [allie, ...proches].flatMap((c): Flow[] => {
+            const value = 1 - retiresAvant;
+            const lien = retiresAvant ? { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '>=' as const, value: retiresAvant + 1 }, alors: lierAuChef(c, active) } : lierAuChef(c, active);
+            retiresAvant += Math.max(1, stacks(c, etat, cat)); // EER 084 l.77-85
+            return [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valueParDR: { every: 1, amount: 1, apresLePremier: true } }] } }, lien];
+          }),
+        };
+      }
+      journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'encourager' } })] });
+      openSkillTest(get, set, { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, allieId, 'apaiserLEquipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) },
+        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // LDB 09 l.204, l.273 ; CRB 037 l.31-37
+    tenterDIntimider: (intimidationId: IdDIntimidation, foeId?: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active?.pos || !canTakeAction(active, get().catalogue)) return;
+      startIntimider(get, set, active, intimidationId, foeId);
+    },
+    // CRB 021 l.228
+    transmettreLeMomentumAuRang: () => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active || refusDeTransmettreLElan(battle, active, get().catalogue)) return;
+      const allies = alliesDuRang(get().scene, battle, active, get().catalogue);
+      if (!allies.length) return;
+      const don = cederLeMomentum(get, active, allies);
+      journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'momentum-au-rang' } })] });
+      bus.emit(EVT.SCENE_DIRTY);
+      jouerFlowEntier(runFlow(get, set, don));
+    },
+    // CRB 021 l.592
+    transmettreLaProtection: (allieId: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      const cat = get().catalogue;
+      const cout = active && prixDeLaReaction(spendableAdvantage(battle, active), active, bouclierUtilisable(active, cat), 'porteBouclierPreteSesPa', cat);
+      const allie = active && alliesSansBouclier(get().scene, battle, active, cat).find((c) => c.id === allieId);
+      if (!active || cout == null || !allie) return;
+      payerLaReaction(get, active, cout);
+      const sortie: EntreeDuJournal[] = [];
+      emitCombatEvent('onProtectionPretee', { get, set, battle: get().battle, self: active, audience: [active], sink: (e) => sortie.push(e), triggerCtx: { victim: allie } });
+      journaliser(get, set, sortie, 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'protection-du-bouclier' } })] });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+  } satisfies FabriqueDuNoyau;
+}

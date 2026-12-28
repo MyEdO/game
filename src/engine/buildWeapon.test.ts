@@ -5,7 +5,8 @@
  * canonique (« +BF+N »/« +N »/« +BF »/« −2 »), vérifiée ici.
  */
 import { describe, it, expect } from 'vitest';
-import { buildWeapon, weaponItem, damageString } from './items';
+import { buildWeapon, damageString } from './items/arme';
+import { weaponItem } from './items/gabarit';
 
 describe('buildWeapon — convention de Dégâts (le flag plusBF est porteur)', () => {
   it('SB-relatif → « +BF+N » (naturelles/invoquées/mains nues)', () => {

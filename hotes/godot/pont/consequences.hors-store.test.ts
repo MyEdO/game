@@ -14,15 +14,15 @@ import { buildScene } from '../../../src/noyau/mapSpec';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { snapshotSave } from '../../../src/noyau/persistance/save';
-import { applyCoupCritiqueSec } from '../../../src/noyau/combat/enchainement';
+import { applyCoupCritiqueSec } from '../../../src/noyau/combat/critiquesDuCoup';
 import { instantaneAvantLeCoup } from '../../../src/noyau/combat/critique';
 import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { seedBattleRng } from '../../../src/noyau/battleRng';
-import { cascadeDeTest, tirerLaSeverite, tirerLesLocalisations, draineEtapes } from '../../../src/noyau/cascade.testkit';
+import { tirerLaSeverite, tirerLesLocalisations, draineEtapes } from '../../../src/noyau/cascade.testkit';
 import type { Weapon } from '../../../src/engine/types';
-import { applyEffects } from '../../../src/noyau/combatEffects';
+import { applyEffects } from '../../../src/noyau/effets/effets';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
@@ -30,6 +30,7 @@ import { TOUCHE_DE_TEST } from '../../../src/engine/journal.testkit';
 import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
 import { PASSE } from '../../../src/noyau/laissezPasser.testkit';
 import { poserLeDeDeCorruption } from '../../../src/noyau/corruptionDue.testkit';
+import { attaquePosee } from '../../../src/noyau/attaque.testkit';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; vi.restoreAllMocks(); });
@@ -72,11 +73,10 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
       const ennemi = g().battle!.combatants.find((c) => c.kind !== 'heros')!;
       heros.weapons = [{ label: 'Hache', type: 'melee', hand: 'main', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'taille' }] } as Weapon];
       banc.setState({
-        pendingAttack: { passe: PASSE, attackerId: heros.id, targetId: ennemi.id, location: null, defenseEnv: { parade: [], esquive: [] }, result: {
+        ...attaquePosee({ passe: PASSE, attackerId: heros.id, targetId: ennemi.id, location: null, defenseEnv: { parade: [], esquive: [] }, result: {
           hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', target: 45, roll: 23, sl: drFixe(2), success: verdictFixe(true) } as never,
-        } },
-        pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: heros.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
+        } }),
       });
       return { sauvegarde: snapshotSave(g(), '2026-11-23T12:00:00Z'), cible: ennemi.id, forme: ennemi.bodyShape };
     });
@@ -85,7 +85,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
     expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, sauvegarde)).toBe(true);
     const { suite } = drainer(appel, appel('charger', { charger: 1 }));
     const json = JSON.parse(JSON.stringify(suite.vue.projection.jets)) as typeof suite.vue.projection.jets;
-    const consequences = json.find((j) => j.flux === 'attaque')?.lignes[0]?.consequences;
+    const consequences = json.find((j) => j.flux === 'cascade')?.lignes[0]?.consequences;
     expect(consequences).toContainEqual({ genre: 'localisation', valeur: 'corps', qui: cible, ton: 'reussite' });
     expect(consequences).toContainEqual({ genre: 'objet', valeur: -1, qui: cible, ton: 'reussite', detail: { objet: { armure: 'corps' }, ...(forme ? { forme } : {}), issue: 'usee' } });
   });
@@ -138,7 +138,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
     expect(consequencesChargees((banc) => {
       const g = banc.getState;
       g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 })]);
-      applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
+      applyEffects(g, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
       poserLeDeDeCorruption(banc, { roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) });
     })).toEqual([{ genre: 'corruption', valeur: 1, qui: 'h-sigmund', ton: 'echec', detail: { total: 1 } }]);
   });
@@ -148,7 +148,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
     expect(consequencesChargees((banc) => {
       const g = banc.getState;
       const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-      sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+      sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
       g().fixerLeGroupe([heros]);
       banc.setState({ scene: sc, merchant: null, merchantStocks: {} } as never);
       g().ouvrirLeMarchand('pnj');

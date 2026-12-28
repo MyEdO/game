@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { evalCondition, flowHasTest, type ConditionCtx } from '../../engine/flowCore';
 import { validateScene } from '../../noyau/validateScene';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { runFlow } from '../../noyau/combatEffects';
+import { runFlow } from '../effets/effets';
 import { layerTiles } from '../../noyau/monde/scene';
 import { scenario } from '../../scenes/test-scenarios/piege-caveau';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
@@ -118,5 +118,5 @@ describe('Scénario « Le Caveau piégé » : vitrine Flow + Condition', () => {
     expect(w!.qualities.map((q) => q.id)).toContain('precise');
   });
 
-  beforeEach(() => banc.setState({ battle: null, flags: {}, pendingTest: null }));
+  beforeEach(() => banc.setState({ battle: null, flags: {}, pendingCascade: null }));
 });

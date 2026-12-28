@@ -11,7 +11,10 @@ import { emptyScene } from './monde/scene';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { armuresSousLesRegles, ignoredArmourAP, itemFromTrappingById, recomputeLoadout, retirerLesUnites } from '../engine/items';
+import { armuresSousLesRegles, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { ignoredArmourAP } from '../engine/items/armure';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { retirerLesUnites } from '../engine/items/inventaire';
 import type { ItemInstance } from '../engine/types';
 import { penalitesEnVigueur } from '../engine/wearPenalty';
 import { garanti } from '../lib/garanti';
@@ -25,7 +28,7 @@ const porte = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ob
 /** Un banc sous la règle d'Archives III : `h`, qui a `items`, et `b`, les mains vides, sur une place où tient un armurier. */
 function fiche(...items: ItemInstance[]) {
   const scene = emptyScene('place', 4, 4);
-  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
   const banc = ouvrirLeBanc({ catalogue: ADE3 });
   const h = combattantDeTest({ id: 'h', kind: 'heros', items });
   recomputeLoadout(h, ADE3);

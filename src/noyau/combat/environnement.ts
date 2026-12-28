@@ -14,7 +14,7 @@ import { assiseFerme, surnombreDeLAttaque } from './surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeContact, directionDesCorps } from '../monde/footprint';
 import { resolveQualities, lignesDuTestALObjet } from '../../engine/qualities/dispatch';
 import { reglesIgnorees, couvertSelonLesCapacites, surprisesDEnDessous } from '../../engine/combatFeatures/dispatch';
-import { incomingAttackLines } from '../../engine/ops';
+import { incomingAttackLines } from '../../engine/ops/passifs';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
@@ -24,7 +24,8 @@ import { garanti } from '../../lib/garanti';
 import { apercoit, vapeursPercees } from '../../engine/perception';
 import { campOf } from '../../engine/relations';
 import { objetSourceDeLArme } from '../../engine/weaponLoad';
-import { porteeDeTir, REACH_IDS } from '../../engine/items';
+import { porteeDeTir } from '../../engine/items/munitions';
+import { REACH_IDS } from '../../engine/items/arme';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { lignesDeLaVisee } from './tirIndirect';
 import { isOutOfAction, hasCondition, sansCouvertDeStructure } from '../../engine/conditions';
@@ -71,6 +72,7 @@ import { tempsSuspendu } from '../../engine/suspension';
 import { refusDuDetourne, refusDeLArmeSansCible, engagesDuTirDansLaMelee, crowdEligible, hauteurDeLargage, attackWeaponOf } from './arme';
 import type { JeuAvecCatalogue } from './arme';
 import { withAttackerAt, tirEmpecheParLeTemps } from './meteo';
+import { attaqueEnCours } from './attaqueEnCours';
 
 /** Tir refusé, quel que soit le porteur — LÉGALITÉ de l'arme employée (tir en étant *Engagé*, `LDB 14 l.41` ; armes à distance
  *  bannies de la rencontre) ou RESSOURCE : arme à défaut Recharge non chargée (LDB 62 l.335) ou plus
@@ -188,9 +190,9 @@ export function attackEnv(
     const lignes = [...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat), subi && weatherAttackLine(subi, canal, cat), ...obscurite, enVol()];
     return { env: lignes.filter((l): l is LigneDeModificateur => !!l), blocked: tirEmpecheParLeTemps(temps, weapon, objetSourceDeLArme(attacker, weapon), cat) ? 'temps' : null };
   }
-  // Le sol sous l'attaquant (`terrains.json › difficulte`), sur le canal de sa rangée : LDB 14 l.82 ; CRB 036 l.167.
+  // Le sol sous l'attaquant (`terrains.json › terrainDifficile`), sur le canal de sa rangée : LDB 14 l.82 ; CRB 036 l.167.
   const caseAttaquant = attacker.pos ?? caseCible;
-  const sol = terrainEntree(terrainSousLeCorps(scene, caseAttaquant, cat), cat)?.difficulte;
+  const sol = terrainEntree(terrainSousLeCorps(scene, caseAttaquant, cat), cat)?.terrainDifficile;
   if (sol) poser(ligneDeRegle('neige-eau-terrain-difficile', sol, { canal }, cat));
   if (scene.environment) env.push(...incomingAttackLines(target, canal, { attaquant: attacker, milieu: scene.environment }, cat)); // ADE II 04 l.504
   // Empoignade (LDB 14 l.169) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
@@ -246,7 +248,7 @@ export function attackEnv(
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant
     // DÉCOMPOSABLE (on peut bouger APRÈS le tir), qui agit en héros (`agitEnHeros`) et garde sa mobilité encaisse la pénalité par défaut ;
-    // il ne l'évite qu'en décidant de tirer IMMOBILE (tirImmobile → consomme son Mouvement, cf. jetValider('attaque'))
+    // il ne l'évite qu'en décidant de tirer IMMOBILE (tirImmobile → consomme son Mouvement, cf. `coupAuJet.resoudreLeCoup`)
     // — ou s'il NE PEUT PAS bouger (Mouvement effectif 0 : Empêtré/Surpris…), il est immobile d'office.
     // L'IA/ennemi (pas d'option) : seulement s'il a effectivement bougé ce Tour. À bord d'un véhicule sans ponts, on ne
     // tire pas en bougeant.
@@ -293,7 +295,7 @@ export function attackEnv(
 }
 
 /** Environnement de défense — SOURCE UNIQUE des lignes de contexte du jet de défense de `defenseur`, par mode,
- *  symétrique d'`attackEnv` : l'aperçu et le jet les lisent, l'attente (`PendingAttack`, `PendingDefense`) les fige à
+ *  symétrique d'`attackEnv` : l'aperçu et le jet les lisent, l'attente (`AttaqueDue`, `DefenseDue`) les fige à
  *  sa création ; le réglage de l'arme de parade (`armeDeParade`, celle que le jet lira) les recalcule. Esquive : la monture ou
  *  la plate-forme (`mountedDodgeMods`) et le sol profond sous le défenseur. Parade : `attaquant` dans le noir pour le défenseur
  *  (`eclairagePourLePorteur` sous le champ de lumière de l'attaque), les rangées de `cible-dissimulee` au canal
@@ -304,8 +306,8 @@ export function attackEnv(
 export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant: Combatant | undefined, armeDeParade: Weapon | undefined): LignesDeDefense {
   const cat = catalogueDu(s);
   const caseDuDefenseur = defenseur.pos ?? s.partyPos;
-  // Le sol sous le défenseur (`terrains.json › difficulte`) : LDB 14 l.82.
-  const sol = s.scene ? terrainEntree(terrainSousLeCorps(s.scene, caseDuDefenseur, cat), cat)?.difficulte : undefined;
+  // Le sol sous le défenseur (`terrains.json › terrainDifficile`) : LDB 14 l.82.
+  const sol = s.scene ? terrainEntree(terrainSousLeCorps(s.scene, caseDuDefenseur, cat), cat)?.terrainDifficile : undefined;
   const esquive = [
     ...mountedDodgeMods(s.battle?.combatants ?? [], defenseur, cat),
     ...(sol === 'profond' ? [ligneDeRegle('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)].filter((l) => l !== null) : []),
@@ -340,10 +342,11 @@ export function distanceDeLAttaque(
     : mesurer(scene, attacker, target, cat);
 }
 
-/** La feinte que la Melee Attack en attente (`pendingAttack`) offre à son attaquant (`feinteOfferte`), `undefined` hors
+/** La feinte que la Melee Attack en cours (`attaqueEnCours`) offre à son attaquant (`feinteOfferte`), `undefined` hors
  *  mêlée. CRB 021 l.262 */
 export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): RefDesignee | undefined {
-  const { pendingAttack: pa, battle } = s;
+  const { battle } = s;
+  const pa = attaqueEnCours(s);
   const attaquant = pa && battle ? inBattleId(battle, pa.attackerId) : undefined;
   const cible = pa && battle ? inBattleId(battle, pa.targetId) : undefined;
   if (!pa || !battle || !attaquant || !cible) return undefined;
@@ -352,9 +355,10 @@ export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): Re
   return arme.type === 'melee' ? feinteOfferte(battle, attaquant, cible, cat) : undefined;
 }
 
-/** Le dé que l'arme de l'attaque en attente (`pendingAttack`) peut imposer au tir, chargé, `undefined` sans lui. DPG 34 l.437 */
+/** Le dé que l'arme de l'attaque en cours (`attaqueEnCours`) peut imposer au tir, chargé, `undefined` sans lui. DPG 34 l.437 */
 export function tirImposeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): OpChargee<'imposeLeDe'> | undefined {
-  const { pendingAttack: pa, battle } = s;
+  const { battle } = s;
+  const pa = attaqueEnCours(s);
   const attaquant = pa && battle ? inBattleId(battle, pa.attackerId) : undefined;
   const cible = pa && battle ? inBattleId(battle, pa.targetId) : undefined;
   if (!pa || !battle || !attaquant || !cible) return undefined;

@@ -1,3 +1,4 @@
+import { lotOuvert } from './cargaison.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
@@ -5,7 +6,7 @@ import { withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { estDisponibiliteTestee } from '../engine/disponibilite';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import type { Bouton } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
@@ -13,7 +14,7 @@ import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDuJeu } from './combatAuto';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { catalogEntryOf } from '../engine/articles';
@@ -44,7 +45,7 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
   const scene = emptyScene('bourg', 4, 4);
   scene.entities.push({
     id: MEDECIN, kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, label: 'Médecin',
-    merchant: { archetype: { id: 'medecin' }, settlement, restockDays },
+    merchant: { merchantArchetype: { id: 'medecin' }, settlement, restockDays },
   });
   const hote = withBourseMoney(combattantDeTest({
     id: 'hote', label: 'Marchand', kind: 'heros', career: 'marchand', characteristics: { sociabilite: 90 },
@@ -67,8 +68,8 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
 
   g().ouvrirLeMarchand(MEDECIN);
   if (gmSeat !== undefined) {
-    expect(g().pendingEtalLot?.lot.cible).toBe('reassort');
-    expect(appliquerLIntentionDUnSiege(g, gmSeat, 'jetValider', ['etalLot']), 'le réassort se valide au siège du monde (#5287)').toBe('appliquee');
+    expect(lotOuvert(g())?.lot.cible).toBe('reassort');
+    expect(appliquerLIntentionDUnSiege(g, gmSeat, 'jetValider', ['cascade']), 'le réassort se valide au siège du monde (#5287)').toBe('appliquee');
     fermerBilan(g);
   }
   expect(fenetreDuJeu(g())?.cle).toBe('marchand');

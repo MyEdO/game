@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { totalEncumbrance } from '../engine/items';
+import { totalEncumbrance } from '../engine/items/charge';
 import { fromBrass, toBrass } from '../engine/money';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';

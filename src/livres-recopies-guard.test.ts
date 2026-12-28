@@ -118,7 +118,7 @@ describe('listes de livres recopiées — le code ne nomme aucun livre (#1825)',
   it('l’outillage `scripts/**` en `.mjs` est parsable et scanné, et les zones hors périmètre sont des FORMES', () => {
     expect(formes("export const A = ['ALF', 'BTA']", 'scripts/raw/probe.mjs')).toEqual(['tableau']);
     expect(estExclu('src/data/schemas/_ids.generated.ts')).toBe(true);
-    expect(estExclu('src/data/schemas/defs/books.ts')).toBe(true);
+    expect(estExclu('src/data/schemas/defs/regles/books.ts')).toBe(true);
     expect(estExclu('scripts/state/migrations/v12.mjs')).toBe(true);
     // Le reste de `src/data` est DANS le périmètre : c'est là que vivent ses tests.
     expect(estExclu('src/data/index.ts')).toBe(false);

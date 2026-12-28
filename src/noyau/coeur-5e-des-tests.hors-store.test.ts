@@ -9,7 +9,7 @@ import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit'
 import { FLOWS } from './rollFlowSpecs';
 import {
   cibleBrute, cibleDuJetDeCombat, cibleDuTest, evaluateTest, extendedTestStep, opposedReasons, poserLeModulateurDesJets, resolveOpposed,
-  reverseRoll, seuilDeReussite, slTier, jetPose, ISSUE_AVANT_LE_JET, jeterLeDe, type TestResult,
+  reverseRoll, seuilDeReussite, slTier, jetPose, jeterLeDe, type TestResult,
 } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { jetsEnVue } from './jetsEnVue';
@@ -18,17 +18,20 @@ import { applierDe, opposedCascadeRoll, oppositionDeLEtape } from './cascade';
 import { sequenceCumulsDeLaManche } from './sequenceCore';
 import { getTestPolicy } from '../engine/testPolicy';
 import { resetRule, rule, setRule } from '../engine/policy';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { regle, regleActive } from '../data/schemas/catalogue/catalogue';
 import { composeDifficulty, jeterLAttaque } from '../engine/combat';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant } from '../engine/types';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { t } from '../i18n';
-import type { CascadeStep, PendingExtendedTest } from './pendings';
-import { TESTE_DE_TEST } from './cascade.testkit';
+import type { CascadeRoll, CascadeStep } from './pendings/cascade';
+import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import { monoStep } from './rollSeam';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { jetSeul, poserAuRound, testEtendu } from './testEtendu.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
 const p5 = () => getTestPolicy(CAT_5E);
@@ -151,11 +154,10 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     const h = heros('H');
     banc.setState({ battle: null, party: [h] });
-    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 40, drCible: 10 });
-    const p = banc.getState().pendingExtendedTest!;
-    banc.setState({ pendingExtendedTest: { ...p, total: 1, rounds: [{ id: 'round-1', interactive: true, result: { ...jet(70, 40), target: 40 } }] } });
-    banc.getState().jetValider('testEtendu');
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(h.id, 40), label: 'Forcer', drCible: 10 });
+    poserAuRound(banc, { result: { ...jet(70, 40), target: 40 } }, { total: 1 });
+    banc.getState().jetValider('cascade');
+    expect(testEtendu(banc.getState())).toBeNull();
   });
 
   it('une Dissipation qui échoue efface le cumul du lanceur et laisse le Sort', () => {
@@ -209,13 +211,11 @@ describe('règles du 4e sous le cœur 5e', () => {
 
   it('la voie d’inversion manuelle n’est pas offerte : Studieux sur une Recherche étendue (CRB 024 l.50-54)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    const etendu: PendingExtendedTest = {
-      actorId: 'H', label: 'Recherche', skillLabel: 'Recherche', skill: { id: 'recherche' }, target: 55, drCible: 5, total: 0,
-      rounds: [{ id: 'round-1', interactive: true, result: { ...jet(64, 55), target: 55 } }],
-    };
-    banc.setState({ battle: null, party: [heros('H', [{ talentId: 'studieux', times: 1 }] as Combatant['talents'])], pendingExtendedTest: etendu });
-    expect(FLOWS.testEtendu.reverseAvailable(banc.getState, 'round-1')).toBe(false);
-    expect(FLOWS.testEtendu.fermetures(banc.getState, 'round-1').inverser).toBe('nonOffert');
+    banc.setState({ battle: null, party: [heros('H', [{ talentId: 'studieux', times: 1 }] as Combatant['talents'])] });
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul('H', 55, { skill: { id: 'recherche' } }), label: 'Recherche', drCible: 5 });
+    poserAuRound(banc, { result: { ...jet(64, 55), target: 55 } });
+    expect(FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'H')).toBe(false);
+    expect(FLOWS.cascadeEnBande.fermetures(banc.getState, 'H').inverser).toBe('nonOffert');
   });
 });
 
@@ -245,25 +245,22 @@ describe('Localisation au 5e (CRB 036 l.19)', () => {
 });
 
 describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; CRB 076 l.91)', () => {
-  /** Une Activité sous Difficile (−2 DR), valeur 50, d'un héros qui a 2 points de Fortune. */
+  /** Une étape sous Difficile (−2 DR), valeur 50, d'un héros qui a 2 points de Fortune. */
   const annoncer = () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    const ligne = rollLine({ valeur: 50, valeurEtrangere: true, difficulty: 'difficile' }, CAT_5E);
-    banc.setState({
-      battle: null, party: [{ ...heros('H'), fortune: 2 }],
-      pendingActivity: {
-        heroId: 'H', kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 50, difficulty: 'difficile', ligne,
-        roll: null, target: 0, ...ISSUE_AVANT_LE_JET, teste: { skill: { id: 'athletisme' } },
-      },
-    });
+    const etape = monoStep({
+      id: 'e', kind: cleDeFixture('test'), label: fixtureText('Étape'), actor: heros('H'), montee: rollLine({ valeur: 50, valeurEtrangere: true, difficulty: 'difficile' }, CAT_5E),
+      difficulty: 'difficile', teste: { skill: { id: 'athletisme' } }, stake: stakeRef('flux', 'frenesie-test', undefined, CAT_5E),
+    }, CAT_5E)!;
+    banc.setState({ battle: null, party: [{ ...heros('H'), fortune: 2 }], pendingCascade: cascadeDeTest([etape]) });
     return banc.getState;
   };
   const ouvrir = () => {
     const get = annoncer();
-    get().jetLancer('activite');
+    get().jetLancer('cascade', 'e');
     return get;
   };
-  const pose = (get: ReturnType<typeof ouvrir>) => get().pendingActivity!;
+  const pose = (get: ReturnType<typeof ouvrir>) => get().pendingCascade!.participants[0].result as CascadeRoll;
 
   it('la ligne annonce, avant le dé comme après, le plus haut dé qui réussit sous ses −2 : 39 pour 50 (CRB 024 l.24-27, l.91-93)', () => {
     const lue = (get: ReturnType<typeof ouvrir>) => jetsEnVue(get())[0].lignes[0];
@@ -288,20 +285,20 @@ describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; 
 
   it('le jet posé porte ses −2', () => {
     const get = ouvrir();
-    expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll!, 50, 'difficile')));
+    expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll, 50, 'difficile')));
   });
 
   it('la relance jette un dé neuf sous les mêmes −2', () => {
     const get = ouvrir();
-    get().jetRelancer('activite');
-    expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll!, 50, 'difficile')));
+    get().jetRelancer('cascade', 'e');
+    expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll, 50, 'difficile')));
   });
 
   it('le dé choisi s’évalue sous les mêmes −2 : 30 contre 50 donne +0', () => {
     setDesFixes(true);
     try {
       const get = ouvrir();
-      get().jetImposerLeResultat('activite', 30);
+      get().jetImposerLeResultat('cascade', 30, 'e');
       expect(issue(pose(get))).toEqual({ success: true, sl: 0 });
     } finally {
       setDesFixes(false);

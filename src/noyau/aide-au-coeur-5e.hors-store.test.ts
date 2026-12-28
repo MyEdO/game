@@ -18,10 +18,11 @@ import { aidantsEligibles, soutienDe, type SupportDetail, type TestDesigne } fro
 import { applyOps } from '../engine/ops';
 import { imposerLesD100 } from './battleRng.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
+import { jeterAuRound, jetSeul, testEtendu } from './testEtendu.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
 const FORCE: TestDesigne = { characteristic: 'force' };
@@ -110,19 +111,19 @@ describe('Test étendu aidé au 5e (CRB 076 l.115)', () => {
   it('le meneur et son aidant jettent chacun, leurs DR s’ajoutent au total partagé, sans Avantage d’aide', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     banc.setState({ battle: null, party: [heros('brokk', 53), heros('salundra', 40)] });
-    banc.getState().ouvrirLeTestEtendu({ actorId: 'brokk', label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 53, drCible: 10, aidants: [{ id: 'salundra', target: 40 }] });
-    expect(banc.getState().pendingExtendedTest!.rounds.map((r) => r.aidant ?? 'meneur')).toEqual(['meneur', 'salundra']);
+    banc.getState().ouvrirLeTestEtendu({ jet: { ...jetSeul('brokk', 53), aidants: [{ id: 'salundra', difficulty: 'intermediaire', base: 40, target: 40 }] }, label: 'Forcer', drCible: 10 });
+    expect(testEtendu(banc.getState())!.rangees.map((r) => r.id)).toEqual(['brokk', 'salundra']);
     imposerLesD100(52);
-    banc.getState().jetLancer('testEtendu', 'round-1');
+    jeterAuRound(banc);
     imposerLesD100(12);
-    banc.getState().jetLancer('testEtendu', 'round-1-salundra');
-    const [meneur, aidant] = banc.getState().pendingExtendedTest!.rounds;
+    jeterAuRound(banc, undefined, 'salundra');
+    const [meneur, aidant] = testEtendu(banc.getState())!.rangees;
     expect([meneur.result?.roll, meneur.result?.sl], 'aucun Avantage d’aide : 52 n’est pas inversé en 25').toEqual([52, 0]);
     expect([aidant.result?.roll, aidant.result?.sl]).toEqual([12, 3]);
-    banc.getState().jetValider('testEtendu');
-    const p = banc.getState().pendingExtendedTest!;
+    banc.getState().jetValider('cascade');
+    const p = testEtendu(banc.getState())!;
     expect(p.total, '+1 (au moins +1, l.111) puis +3').toBe(4);
-    expect(p.rounds.map((r) => r.id)).toEqual(['round-1', 'round-1-salundra', 'round-2', 'round-2-salundra']);
+    expect([p.round, p.rangees.map((r) => [r.id, r.result])]).toEqual([2, [['brokk', null], ['salundra', null]]]);
   });
 });
 

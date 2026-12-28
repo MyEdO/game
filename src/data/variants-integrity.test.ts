@@ -1,6 +1,6 @@
 /**
  * Garde des VARIANTES réglées (#563/#564 Lot 3). Que `when.rule` soit un id de `OPTIONAL_RULES` (item 1)
- * se refuse au PARSE (`variantWhenSchema`, `idDe('regleOptionnelle')`, `grammaire/valeurs.ts`) ; reste ici
+ * se refuse au PARSE (`variantWhenSchema`, `idDe('regleOptionnelle')`, `grammaire/valeurs/variantes.ts`) ; reste ici
  * la règle stricte 5 (verbatim + folio), qui s'applique PAR VARIANTE comme pour l'ancre (item 2 — `folioIntegrity.mjs:citedEntriesOf` la découvre déjà, aucune
  * extension nécessaire : une variante est structurellement `{desc, source}` comme une entrée).
  *
@@ -15,39 +15,39 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { citedEntriesOf, auditFolio } from '../../scripts/guards/lib/folioIntegrity.mjs';
-import * as talentsDef from './schemas/defs/talents';
-import * as traitsDef from './schemas/defs/traits';
-import * as spellsDef from './schemas/defs/spells';
-import * as siegeEnginesDef from './schemas/defs/siege-engines';
-import * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
-import * as trappingsDef from './schemas/defs/trappings';
-import * as creaturesDef from './schemas/defs/creatures';
-import * as weaponGroupsDef from './schemas/defs/weaponGroups';
-import * as maneuversDef from './schemas/defs/maneuvers';
-import * as miscastDef from './schemas/defs/miscast';
-import * as reglesDef from './schemas/defs/regles';
-import * as qualitiesDef from './schemas/defs/qualities';
-import * as etatsDef from './schemas/defs/etats';
-import * as optionsDef from './schemas/defs/reglesOptionnelles';
-import * as psychologyDef from './schemas/defs/psychology';
-import * as skillsDef from './schemas/defs/skills';
-import * as encumbranceTiersDef from './schemas/defs/encumbranceTiers';
-import * as actionsDef from './schemas/defs/actions';
-import * as stakesDef from './schemas/defs/stakes';
-import * as characteristicsDef from './schemas/defs/characteristics';
-import * as maladiesDef from './schemas/defs/maladies';
-import * as symptomsDef from './schemas/defs/symptoms';
-import * as drunkennessDef from './schemas/defs/drunkenness';
-import * as oupsDef from './schemas/defs/oups';
-import * as domainsDef from './schemas/defs/domains';
-import * as godsDef from './schemas/defs/gods';
-import * as activitiesDef from './schemas/defs/activities';
-import * as careerLevelsDef from './schemas/defs/careerLevels';
-import * as careersDef from './schemas/defs/careers';
-import * as speciesDef from './schemas/defs/species';
-import * as breathTypesDef from './schemas/defs/breath-types';
-import * as sizesDef from './schemas/defs/sizes';
-import * as carrieresAleatoiresDef from './schemas/defs/carrieres-aleatoires';
+import * as talentsDef from './schemas/defs/personnages/talents';
+import * as traitsDef from './schemas/defs/creatures/traits';
+import * as spellsDef from './schemas/defs/magie/spells';
+import * as siegeEnginesDef from './schemas/defs/combat/siege-engines';
+import * as creatureTemplatesDef from './schemas/defs/creatures/creatureTemplates';
+import * as trappingsDef from './schemas/defs/objets/trappings';
+import * as creaturesDef from './schemas/defs/creatures/creatures';
+import * as weaponGroupsDef from './schemas/defs/combat/weaponGroups';
+import * as maneuversDef from './schemas/defs/creatures/maneuvers';
+import * as miscastDef from './schemas/defs/magie/miscast';
+import * as reglesDef from './schemas/defs/regles/regles';
+import * as qualitiesDef from './schemas/defs/objets/qualities';
+import * as etatsDef from './schemas/defs/combat/etats';
+import * as optionsDef from './schemas/defs/regles/reglesOptionnelles';
+import * as psychologyDef from './schemas/defs/sante/psychology';
+import * as skillsDef from './schemas/defs/personnages/skills';
+import * as encumbranceTiersDef from './schemas/defs/objets/encumbranceTiers';
+import * as actionsDef from './schemas/defs/combat/actions';
+import * as stakesDef from './schemas/defs/regles/stakes';
+import * as characteristicsDef from './schemas/defs/personnages/characteristics';
+import * as maladiesDef from './schemas/defs/sante/maladies';
+import * as symptomsDef from './schemas/defs/sante/symptoms';
+import * as drunkennessDef from './schemas/defs/sante/drunkenness';
+import * as oupsDef from './schemas/defs/combat/oups';
+import * as domainsDef from './schemas/defs/magie/domains';
+import * as godsDef from './schemas/defs/magie/gods';
+import * as breathTypesDef from './schemas/defs/creatures/breath-types';
+import * as activitiesDef from './schemas/defs/regles/activities';
+import * as careerLevelsDef from './schemas/defs/personnages/careerLevels';
+import * as careersDef from './schemas/defs/personnages/careers';
+import * as speciesDef from './schemas/defs/personnages/species';
+import * as sizesDef from './schemas/defs/creatures/sizes';
+import * as carrieresAleatoiresDef from './schemas/defs/personnages/carrieres-aleatoires';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -506,7 +506,7 @@ const A_TRAITER_880: { id: string; tokens: string[] }[] = [];
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, trappingsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file, godsDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, trappingsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file, godsDef.file, breathTypesDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {
@@ -518,7 +518,7 @@ describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)',
     const data = [{
       id: 'fixture',
       desc: 'La cible doit réussir un Test de Perception Complexe.',
-      effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', text: 'Test de Perception' }] } },
+      effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', texte: 'Test de Perception' }] } },
       variants: [{ when: { rule: 'magie-vdm-incantation' }, desc: "La cible doit réussir un Test d'Intuition Complexe." }],
     }];
     expect(staleFlowVariants(data)).toEqual([{ id: 'fixture', tokens: ['competence:Intuition', 'competence:Perception'] }]);
@@ -528,11 +528,11 @@ describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)',
     const data = [{
       id: 'fixture',
       desc: 'La cible doit réussir un Test de Perception Complexe.',
-      effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', text: 'Test de Perception' }] } },
+      effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', texte: 'Test de Perception' }] } },
       variants: [{
         when: { rule: 'magie-vdm-incantation' },
         desc: "La cible doit réussir un Test d'Intuition Complexe.",
-        effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', text: "Test d'Intuition" }] } },
+        effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', texte: "Test d'Intuition" }] } },
       }],
     }];
     expect(staleFlowVariants(data)).toEqual([]);
@@ -542,7 +542,7 @@ describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)',
     const data = [{
       id: 'fixture',
       desc: 'La cible doit réussir un Test de Perception Complexe.',
-      effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', text: 'Test de Perception' }] } },
+      effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', texte: 'Test de Perception' }] } },
       variants: [{ when: { rule: 'magie-vdm-incantation' }, desc: 'Un Test de Perception Complexe est exigé de la cible.' }],
     }];
     expect(staleFlowVariants(data)).toEqual([]);

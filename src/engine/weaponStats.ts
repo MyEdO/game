@@ -1,7 +1,7 @@
 import type { ItemInstance, Weapon, WeaponRangeSpec, AmmoRangeMod, WeaponDamageSpec, Combatant, ReachValue } from './types';
 import { avecSigne } from '../lib/avecSigne';
 import type { TriggeredEffect } from './flowCore';
-import { damageString } from './items';
+import { damageString } from './items/arme';
 import { effectiveWeaponDamage, effectiveRange, improvisedProfile } from './weaponDamage';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -81,7 +81,7 @@ export const noteDesConditionnels = (conditions: readonly DegatsConditionnels[],
         case 'siege': return t('ws.siege', { mult: c.mult });
         case 'aLaTouche': return t('ws.conditionnels');
         case 'contre': {
-          const { onlyGroups, qualites, damageBonus } = c.clause;
+          const { onlyGroups, qualities: qualites, damageBonus } = c.clause;
           const gains = [...(qualites ?? []).map((q) => qualityRefLabel(q, cat)), ...(damageBonus ? [`${avecSigne(damageBonus)} ${t('codex.fiche.degats')}`] : [])];
           return `${gains.join(', ')}${t('codex.op.modificateurDeTest.contre', { traits: onlyGroups.map((id) => refLabel('groups', { id }, undefined, cat)).join(t('codex.ou')) })}`;
         }
@@ -104,9 +104,9 @@ export function rangeSpecLabel(range: WeaponRangeSpec | null | undefined): strin
  *  de la Portée de l'arme) ; `{add}` → « +50 m »/« -10 m » (mètres ±). null → pas de modificateur. */
 export function ammoRangeModLabel(mod: AmmoRangeMod | null | undefined): string | null {
   if (mod == null) return null;
-  if ('mult' in mod) {
+  if ('facteur' in mod) {
     const frac: Record<number, string> = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
-    return `×${frac[mod.mult] ?? mod.mult}`;
+    return `×${frac[mod.facteur] ?? mod.facteur}`;
   }
   return `${avecSigne(mod.add)} m`;
 }

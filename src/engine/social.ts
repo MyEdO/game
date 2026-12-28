@@ -2,7 +2,7 @@
 import { ECHELONS_DE_STATUT, libelleDEchelon, libelleDuStatut, type Status, type StatutCompare } from './money';
 import { findTableEntry } from './tables';
 import type { RangeeDe } from '../data/schemas/rangees';
-import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut';
+import type * as reactionAuStatut from '../data/schemas/defs/personnages/reaction-au-statut';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros, premierNiveau, type NiveauDeCarriere, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
@@ -32,15 +32,15 @@ const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 export function statutTenu(c: PorteurDeStatut | Combatant, cat: Catalogue = catalogueDuProcessus()): Status {
   const sous = entreeDe('careers', c.career, cat)?.statutSous;
   if (sous && 'skills' in c && evalCondition(sous.when, { flags: {}, gameTime: 0, party: [c] }, cat)) return sous.statut;
-  return niveauTenu(c, cat)?.status ?? STATUT_SANS_CARRIERE;
+  return niveauTenu(c, cat)?.statut ?? STATUT_SANS_CARRIERE;
 }
 
 /** L'entrée que la ligne de `c` (`ligneDuHeros`) porte à son niveau, la dernière prise de ce rang, au plus proche
  *  si elle ne l'atteint pas ou commence plus haut ; `undefined` sans Carrière connue. LDB 08 l.9 */
 const niveauTenu = (c: PorteurDeStatut, cat: Catalogue): NiveauDeCarriere | undefined => {
   const levels = entreeDe('careers', c.career, cat) ? ligneDuHeros(c, c.career!, cat) : [];
-  const rang = Math.max(levels[0]?.level ?? 1, c.careerLevel ?? 1);
-  return levels.reduce<NiveauDeCarriere | undefined>((tenu, l) => (l.level <= rang && (!tenu || l.level > tenu.level) ? l : tenu), undefined);
+  const rang = Math.max(levels[0]?.niveau ?? 1, c.careerLevel ?? 1);
+  return levels.reduce<NiveauDeCarriere | undefined>((tenu, l) => (l.niveau <= rang && (!tenu || l.niveau > tenu.niveau) ? l : tenu), undefined);
 };
 
 /** Les Standings d'un Échelon. LDB 08 l.9 */
@@ -70,7 +70,7 @@ export const metiersIllegaux = (c: Combatant, cat: Catalogue): { metier: MetierI
 
 /** La réserve que `metier` laisse à `c` chez les siens, sous sa règle ; `undefined` pour une autre race. DPG 20 l.53 */
 export const reserveChezLesSiens = (c: Pick<Combatant, 'species'>, metier: MetierIllegal, cat: Catalogue): MetierIllegal['auChoixChezLesSiens'] | undefined =>
-  (regleActive(metier.auChoixChezLesSiens.regle.id, cat) && entreeDe('species', c.species, cat)?.refChar === metier.auChoixChezLesSiens.race.id ? metier.auChoixChezLesSiens : undefined);
+  (regleActive(metier.auChoixChezLesSiens.rule.id, cat) && entreeDe('species', c.species, cat)?.refChar === metier.auChoixChezLesSiens.race.id ? metier.auChoixChezLesSiens : undefined);
 
 /** Le public `devant` tient-il `c` pour un criminel, d'un Statut inférieur au sien ? LDB 10 l.146, l.300 ; DPG 20 l.53 */
 const malVuDe = (c: Combatant, devant: readonly string[], cat: Catalogue): boolean => {
@@ -98,7 +98,7 @@ export function actorStatus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
  *  effets lui comptent à ce Test (op passive `statutAuxTests`), au plus haut, devant le public `devant`. Salzenmund 65 l.90 */
 export function statutAuTest(c: Combatant, competence: string, cat: Catalogue = catalogueDuProcessus(), devant?: readonly string[]): Status {
   const { tier, standing } = actorStatus(c, cat, devant);
-  const releve = passifsPosesSur(c).reduce((n, o) => (o.op === 'statutAuxTests' && o.competences.some((x) => x === competence) ? n + o.echelons : n), 0);
+  const releve = passifsPosesSur(c).reduce((n, o) => (o.op === 'statutAuxTests' && o.skills.some((x) => x === competence) ? n + o.echelons : n), 0);
   return { tier: ECHELONS_DE_STATUT[Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(tier) + releve)], standing };
 }
 
@@ -119,7 +119,7 @@ export const identitesDuTalent = (c: Pick<Combatant, 'talents' | 'careerLevel'>,
 export function identitesDEmprunt(c: Pick<Combatant, 'activeEffects' | 'talents' | 'careerLevel'>, ici: readonly IdDeRegion[], cat: Catalogue): Status[] {
   const partout = talentsDIdentite(c, cat).length > 0;
   return [
-    ...identitesDuTalent(c, cat).map((n) => n.status),
+    ...identitesDuTalent(c, cat).map((n) => n.statut),
     ...effetsAgissants(c).flatMap(({ identite }) => (identite && (partout || (identite.region === undefined ? !ici.length : ici.includes(identite.region))) ? [identite.statut] : [])),
   ];
 }
@@ -146,7 +146,7 @@ export function perdreUnStanding(c: Combatant, label: string, cat: Catalogue = c
     return null;
   }
   c.activeEffects = (c.activeEffects ?? []).filter((e) => !standingPerdu(e));
-  c.careerLevel = Math.max(premierNiveau(c.career ?? '', cat)?.level ?? 1, (c.careerLevel ?? 1) - 1);
+  c.careerLevel = Math.max(premierNiveau(c.career ?? '', cat)?.niveau ?? 1, (c.careerLevel ?? 1) - 1);
   return c.careerLevel;
 }
 

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc } from './banc.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as schemaDesVehicules } from '../data/schemas/defs/vehicles';
+import { schema as schemaDesVehicules } from '../data/schemas/defs/voyage/vehicles';
 import { buildScene } from './mapSpec';
 import { poserLesNavires, pontsDuNavire, typesDeNavire } from './planDeNavire';
 import { isDescriptiveZone } from './monde/scene';

@@ -8,9 +8,9 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
-import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
+import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer, issueDActivite, idDeLActivite } from '../../../src/noyau/interlude.testkit';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
-import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude';
+import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude/accueil';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { createHero } from '../../../src/engine/character';
@@ -21,6 +21,7 @@ import { testScene } from '../../../src/scenes/test-fixture';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { chroniques, contenu } from '../contenu';
 import { jouerLeTour, ouvrir as ouvrirLaPartie } from '../partie';
+import { testOuvert } from '../../../src/noyau/testDeScene.testkit';
 
 const AUBERGE = lieuDeTest('swollen-corpse');
 const RUINE = lieuDeTest('sanglac-castle');
@@ -49,8 +50,8 @@ function monter(banc: Banc, niveau: number): number {
 function reussir(banc: Banc, activite: string): void {
   expect(refusDuChoix(banc.getState(), 'interlude', 'activite', activite, lui(banc).id)).toBeNull();
   pratiquer(banc.getState, lui(banc).id, activite);
-  if (!banc.getState().pendingTest) draineCascade(banc.getState, 50, undefined, () => 'oui');
-  if (banc.getState().pendingTest) confirmerLeTestDuFlow(banc, true, 3);
+  if (!testOuvert(banc.getState())) draineCascade(banc.getState, 50, undefined, () => 'oui');
+  if (testOuvert(banc.getState())) confirmerLeTestDuFlow(banc, true, 3);
   draineCascade(banc.getState, 50, undefined, () => 'oui');
 }
 
@@ -60,9 +61,9 @@ const refusDesRevenus = (banc: Banc) => refusDuChoix(banc.getState(), 'interlude
  *  `tribut` tranche celui du Roi des bandits. Rend les Activités qui lui restent. */
 function gagner(banc: Banc, de?: number, tribut: 'oui' | 'non' = 'oui'): number {
   pratiquer(banc.getState, lui(banc).id, revenus(banc));
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
+  banc.actions.jetValider('cascade');
   const [reponses, des] = [[de === undefined ? 'non' : 'oui', tribut], [de]];
   draineCascade(banc.getState, 50, () => des.shift(), () => reponses.shift());
   return banc.getState().interlude!.perHero[lui(banc).id].left;

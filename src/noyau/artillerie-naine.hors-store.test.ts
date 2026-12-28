@@ -8,7 +8,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { elanFixe } from '../engine/elan.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { desDOups, incidentDeTir } from '../engine/oups';
 import { attackModifiers } from '../engine/combat';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -19,11 +19,11 @@ import { emptyScene, type Scene } from './monde/scene';
 import { applyShipPostes, armeDeLaRecharge, seuilDeRecharge, serveChef } from './monde/shipPostes';
 import { applyOups } from './combat/oups';
 import { attackEnv } from './combat/environnement';
-import { jouerLesTirsDeBordee, runEnemyAI } from './combat/enchainement';
+import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaRecharge } from './combat/etapes';
 import { placedZoneValidAt } from './combat/incantation';
-import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -32,6 +32,9 @@ import { capEnCombat } from './planDeNavire';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { currentTargetingMode } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -47,7 +50,7 @@ let banc: Banc;
 function servir(engin: string, catalogue: Catalogue = catalogueDuBanc(), distance = 10) {
   banc = ouvrirLeBanc({ catalogue });
   const servants = ['chef', 's1', 's2', 's3', 's4'];
-  const poste = hydratePoste({ engin: { id: engin }, crewIds: servants, ammo: { 'boulet-et-poudre': 5 }, selectedAmmo: { id: 'boulet-et-poudre' } }, 'piece', catalogue);
+  const poste = hydratePoste({ engin: { id: engin }, crewIds: servants, munitions: { 'boulet-et-poudre': 5 }, selectedAmmo: { id: 'boulet-et-poudre' } }, 'piece', catalogue);
   const equipe = servants.map((id, i) => membre(id, i === 0 ? 'heros' : 'pnj', 5 - i));
   const affut = combattantDeTest({ id: 'affut', label: 'Affût', kind: 'pnj', pos: { x: 5, y: 6 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
   const cible = membre('cible', 'ennemi', 5 + distance);
@@ -63,13 +66,13 @@ function servir(engin: string, catalogue: Catalogue = catalogueDuBanc(), distanc
 describe('pointage du canon Tonnerre (DPG 27 l.133)', () => {
   it('le Test de Métier (Ingénierie) s’ouvre avant le tir ; raté de deux DR, le tir perd 20', () => {
     const { vif, arme, declarer } = servir('canon-tonnerre');
-    expect(declarer()).toBe(true);
+    declarer();
     expect(etapeDuGenre(banc.getState, 'pointage')).toMatchObject({ actorId: 'chef', target: 40, difficulty: 'intermediaire', stake: { key: { kind: 'pointage-test' } } });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(avanceEtapeCascade(banc.getState, () => 65)).toBe('pointage');
     expect(vif('chef').pointage).toEqual({ arme: arme().uid, mod: -20 });
-    banc.jusquA((st) => !!st.pendingAttack);
-    expect(banc.getState().pendingAttack, 'le tir part').toMatchObject({ attackerId: 'chef', targetId: 'cible' });
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    expect(attaqueEnCours(banc.getState()), 'le tir part').toMatchObject({ attackerId: 'chef', targetId: 'cible' });
     const lignes = attackModifiers(vif('chef'), vif('cible'), arme(), { kind: 'distance' } as never, banc.getState().catalogue).mods;
     expect(lignes).toContainEqual(expect.objectContaining({ value: -20, ref: { category: 'qualities', id: 'visee-mecanique' } }));
   });
@@ -79,15 +82,15 @@ describe('pointage du canon Tonnerre (DPG 27 l.133)', () => {
     declarer();
     expect(avanceEtapeCascade(banc.getState, () => 12)).toBe('pointage');
     expect(vif('chef').pointage).toBeUndefined();
-    banc.jusquA((st) => !!st.pendingAttack);
-    expect(banc.getState().pendingAttack).not.toBeNull();
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
   });
 
   it('le canon de campagne tire sans Test de pointage', () => {
     const { declarer } = servir('canon-de-campagne-nain');
     declarer();
     expect(etapeDuGenre(banc.getState, 'pointage')).toBeUndefined();
-    expect(banc.getState().pendingAttack).not.toBeNull();
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
   });
 });
 
@@ -145,12 +148,12 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
   });
 
   /** Le chef tire sur la cible, un 88 validé. */
-  function tirerRate(declarer: () => boolean) {
+  function tirerRate(declarer: () => void) {
     declarer();
-    banc.jusquA((st) => !!st.pendingAttack);
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetImposerLeResultat('attaque', 88);
-    banc.getState().jetValider('attaque');
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    lancerLAttaque(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 88, idDeLAttaque(banc.getState()));
+    banc.getState().jetValider('cascade');
   }
 
   it('46-85, à la suite d’un tir : le coup resté en chambre ne coûte qu’une munition, tiré au Round suivant', () => {
@@ -257,9 +260,9 @@ describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
       const { vif, arme } = servir('mortier-nain', catalogueDuBanc({ 'incidents-de-tir-dpg': true }));
       banc.getState().armerLAttaque('poste');
       banc.getState().poserLePointDImpact({ x: 16, y: 5 });
-      banc.getState().jetLancer('attaque');
-      banc.getState().jetImposerLeResultat('attaque', de);
-      banc.getState().jetValider('attaque');
+      lancerLAttaque(banc.getState());
+      banc.getState().jetImposerLeResultat('cascade', de, idDeLAttaque(banc.getState()));
+      banc.getState().jetValider('cascade');
       const p = banc.getState().pendingCascade;
       return { boulets: vif('chef').mannedPoste!.ammo![0].qty, chargee: weaponLoaded(vif('chef'), arme()), agi: banc.getState().battle!.acted, maladresse: p?.participants[p.cursor].table?.tableId };
     };
@@ -284,7 +287,7 @@ const marin = (id: string, kind: Combatant['kind'], x: number): Combatant => mem
 const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeTest({
   id, label: id, bodyShape: 'vehicule', creatureId: 'cogue', wounds: blessuresDeBase(400), characteristics: { endurance: 40 }, ...over });
 const briseur = (over: Partial<AuthoredShipPoste> = {}): AuthoredShipPoste => ({
-  engin: { id: 'canon-briseur' }, side: 'tribord', crewIds: ['chef', 'aide'], ammo: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
+  engin: { id: 'canon-briseur' }, side: 'tribord', crewIds: ['chef', 'aide'], munitions: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
 
 interface Monture { postes: AuthoredShipPoste[]; cases: number; metres?: number; camp?: 'heros' | 'ennemi' }
 /** La nef et ses pièces au travers d'une cible à `cases` cases de `metres` mètres. */
@@ -296,7 +299,7 @@ function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
   const cible = coque('cible', { kind: camp === 'heros' ? 'ennemi' : 'heros', pos: { x: 5 + cases, y: 5 }, crewIds: ['vigie'] });
   for (const poste of nef.postes!) { const chef = marins.find((m) => m.id === poste.crewIds?.[0]); if (chef) serveChef(chef, poste, cat); }
   banc.setState({
-    scene: { ...emptyScene('mer', 120, 12), metresPerTile: metres }, party: [], facing: { nef: 'N', cible: 'N' }, refus: null, pendingCascade: null, suspendedCascades: [], pendingShipBattery: null,
+    scene: { ...emptyScene('mer', 120, 12), metresPerTile: metres }, party: [], facing: { nef: 'N', cible: 'N' }, refus: null, pendingCascade: null, suspendedCascades: [],
     battle: { combatants: [nef, ...marins, cible, marin('vigie', cible.kind, 5 + cases)], order: ['nef', 'cible'], turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, action: 'bordee' } as never,
   });
 }
@@ -304,7 +307,7 @@ function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
 describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.198-206 ; MDG 12 l.412-426)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(7); });
   const survolRefuse = (): unknown => currentTargetingMode(banc.getState).affordance?.(banc.getState, de('nef'), de('cible'));
-  const refusDuGeste = () => { banc.setState({ refus: null }); g().ouvrirLaBordee('nef', 'cible'); const r = g().refus?.raison ?? null; banc.setState({ pendingShipBattery: null }); return r; };
+  const refusDuGeste = () => { banc.setState({ refus: null }); g().ouvrirLaBordee('nef', 'cible'); const r = g().refus?.raison ?? null; banc.setState({ pendingCascade: null }); return r; };
   const servie = [briseur({ selectedAmmo: { id: 'mitraille-et-poudre' } })];
 
   it.each([
@@ -314,10 +317,10 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
     monter({ postes, metres, cases: 44 / metres });
     expect([survolRefuse(), refusDuGeste()]).toEqual([expect.objectContaining({ kind: 'ok' }), null]);
     monter({ postes, metres, cases: 48 / metres });
-    expect([survolRefuse(), refusDuGeste(), tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')])
+    expect([survolRefuse(), refusDuGeste(), bordeeDeLIA(banc, de('nef'), 'cible')])
       .toEqual([{ kind: 'invalid', reason: 'range' }, { motif: 'bordeeHorsPortee', navire: 'nef' }, false]);
     monter({ postes: postes.map((p) => ({ ...p, selectedAmmo: { id: 'boulet-et-poudre' as const } })), metres, cases: 48 / metres });
-    expect([refusDuGeste(), tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')], 'le boulet y porte').toEqual([null, true]);
+    expect([refusDuGeste(), bordeeDeLIA(banc, de('nef'), 'cible')], 'le boulet y porte').toEqual([null, true]);
   });
 
   it('une munition à Portée ×10 tire à 900 m, où le boulet se refuse', () => {
@@ -325,16 +328,16 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
     const boulet = livre['trappings.json']!.find((t) => t.id === 'boulet-et-poudre')!;
     banc.recomposer(catalogueDeTest({
       ...livre,
-      'trappings.json': [...livre['trappings.json']!, { ...boulet, id: 'long-boulet', label: 'Long boulet', ammoRangeMod: { mult: 10 } }] as never,
+      'trappings.json': [...livre['trappings.json']!, { ...boulet, id: 'long-boulet', label: 'Long boulet', ammoRangeMod: { facteur: 10 } }] as never,
       'siege-engines.json': livre['siege-engines.json']!.map((e) => (e.id === 'canon-briseur' ? { ...e, munitions: [...e.munitions!, 'long-boulet'] } : e)) as never,
     }));
-    const a900m = (id: string) => { monter({ postes: [briseur({ ammo: { [id]: 5 }, selectedAmmo: { id } as never })], cases: 90, metres: 10 }); return refusDuGeste(); };
+    const a900m = (id: string) => { monter({ postes: [briseur({ munitions: { [id]: 5 }, selectedAmmo: { id } as never })], cases: 90, metres: 10 }); return refusDuGeste(); };
     expect([a900m('long-boulet'), a900m('boulet-et-poudre')]).toEqual([null, { motif: 'bordeeHorsPortee', navire: 'nef' }]);
   });
 
   it('dans la volée, la pièce hors de sa bande ne tire pas et ne se décharge pas', () => {
     monter({ postes: [briseur(), briseur({ crewIds: ['mousse'], selectedAmmo: { id: 'mitraille-et-poudre' } })], cases: 30 });
-    expect(tirerLaBordeeDeLIA(g, banc.setState, de('nef'), de('nef'), 'cible')).toBe(true);
+    expect(bordeeDeLIA(banc, de('nef'), 'cible')).toBe(true);
     expect(pieces().map((p) => p.loaded)).toEqual([false, true]);
   });
 

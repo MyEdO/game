@@ -35,29 +35,29 @@ describe('matières — toute vue du document est VIVANTE (aucun index figé à 
     const prop = matieresDe('prop')[0];
     const roof = matieresDe('roof').find((m) => m.N !== undefined)!;
     const relief = matieresDe('relief')[0];
-    expect(prop.color, 'la sonde partirait d’une valeur déjà égale à la valeur neuve').not.toBe(COULEUR_NEUVE);
+    expect(prop.couleur, 'la sonde partirait d’une valeur déjà égale à la valeur neuve').not.toBe(COULEUR_NEUVE);
     expect(roof.N).not.toBe(PENTE_NEUVE);
     expect(relief.face).not.toBe(FACE_NEUVE);
 
     setDataset('materials', editees((e) => {
-      if (e.id === prop.id && e.domain === 'prop') return { ...e, color: COULEUR_NEUVE };
+      if (e.id === prop.id && e.domain === 'prop') return { ...e, couleur: COULEUR_NEUVE };
       if (e.id === roof.id && e.domain === 'roof') return { ...e, N: PENTE_NEUVE };
       if (e.id === relief.id && e.domain === 'relief') return { ...e, face: FACE_NEUVE };
       return e;
     }));
 
     // Vues par domaine (`matieresDe`) …
-    expect(matieresDe('prop').find((m) => m.id === prop.id)!.color).toBe(COULEUR_NEUVE);
+    expect(matieresDe('prop').find((m) => m.id === prop.id)!.couleur).toBe(COULEUR_NEUVE);
     expect(matieresDe('roof').find((m) => m.id === roof.id)!.N).toBe(PENTE_NEUVE);
     expect(matieresDe('relief').find((m) => m.id === relief.id)!.face).toBe(FACE_NEUVE);
     // … et la porte par id de la façade `src/data`.
-    expect(findPropMaterialById(prop.id)!.color).toBe(COULEUR_NEUVE);
+    expect(findPropMaterialById(prop.id)!.couleur).toBe(COULEUR_NEUVE);
   });
 
   it('une matière AJOUTÉE au document est résolvable sans rechargement', () => {
     const neuve: EntreeVivante<MaterialEntry> = {
       id: 'matiere-neuve-du-banc', type: 'materials', label: 'Matière neuve du banc',
-      domain: 'prop', color: COULEUR_NEUVE, roughness: 0.5, metalness: 0,
+      domain: 'prop', couleur: COULEUR_NEUVE, roughness: 0.5, metalness: 0,
     };
     expect(findPropMaterialById(neuve.id)).toBeUndefined();
     setDataset('materials', [...materials.map((e) => structuredClone(e)), neuve]);
@@ -73,7 +73,7 @@ describe('matières — toute vue du document est VIVANTE (aucun index figé à 
       id: 'toiture', label: 'Toiture',
       architecture: [{
         id: 'corps', storeys: [], facades: [],
-        masses: [{ id: 'toit', z: 0, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], levels: 1, profile: 'gable', pitchDeg: 40, material: { id: materiau }, ridge: 'x' }],
+        masses: [{ id: 'toit', z: 0, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 40, material: { id: materiau }, ridge: 'x' }],
       }],
     });
     const erreursDeCouverture = (materiau: string) =>

@@ -11,14 +11,16 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { jouerLeTourDeLIA, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import { crochetDePoussee } from './combat/enchainement';
-import { mobileDuTour, sacrifierLAvantagePourPartir, startDisengage } from './combat/deplacement';
+import { crochetDePoussee } from './combat/poussee';
+import { mobileDuTour, sacrifierLAvantagePourPartir } from './combat/deplacement';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue } from './rompreLeContact.testkit';
 import { poserLeRecul } from './combat/coup';
 import { combatAdvanceBlocked } from './combatGate';
 import { ACTION_GATES } from './actionRegistry';
 import { refusDeLaMontureEmportee, refusEngage } from './refusDuTour';
 import { nomDe } from '../engine/nom';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { reculPerturbant } from './combatPlacement';
 import { planifierTranslationFormation } from './monde/shipPostes';
 import { tablesPosees } from './tablesPosees';
@@ -34,6 +36,8 @@ import { chebyshev } from '../engine/grid';
 import { poserLElan } from '../engine/elan';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import type { Jeu } from './etat';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const REGLE = 'monture-non-dressee-fuit';
 const DRESSE = 'dresse-guerre-de-la-fixture-6793';
@@ -88,10 +92,9 @@ function ouvrirLaBataille(combatants: Combatant[], order: string[], cat: Catalog
 
 /** Les fenêtres ouvertes par le tour en cours se jouent (Défenses comprises), puis le combat avance jusqu'à `fin`. */
 function jouerJusquA(fin: (s: Jeu) => boolean): void {
-  for (let i = 0; i < 10 && (g().pendingDefense || g().pendingCascade); i++) {
-    if (g().pendingDefense) {
-      g().jetLancer('defense');
-      g().jetValider('defense');
+  for (let i = 0; i < 10 && (defenseEnCours(g()) || g().pendingCascade); i++) {
+    if (defenseEnCours(g())) {
+      jouerLaDefense(g);
     }
     draineCascade(g);
     banc.reprendreTout();
@@ -234,7 +237,7 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
       expect(ACTION_GATES.engage({ scene: g().scene, active: ici('H'), battle: g().battle!, gameTime: 0 }), 'l’action Se désengager est offerte').toEqual({ ok: true });
       expect(refusEngage(g().battle!.combatants, ici('H')), 'le refus « déjà Engagé » vaut pour le couple').toEqual({ motif: 'alreadyEngaged' });
       g().cliquerLaCaseDuCombat({ x: 6, y: 10 }, { confirm: true });
-      expect(g().pendingDisengage, 'le Désengagement s’ouvre').toBeTruthy();
+      expect(etapeTenue(g(), 'desengagement'), 'le Désengagement s’ouvre').toBeDefined();
       expect([ici('H').pos, ici('M').pos], 'le couple reste').toEqual([{ x: 10, y: 10 }, { x: 10, y: 10 }]);
     }
   });

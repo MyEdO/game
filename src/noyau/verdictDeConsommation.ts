@@ -19,18 +19,20 @@ import {
   type UsageVise,
 } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
-import { ficheDObjetPorte, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte } from '../engine/items/naissance';
+import { unitesDeLObjet } from '../engine/items/inventaire';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { conditionCtxDe } from './bourseFlow';
-import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { refusHorsDAction } from './refusDuTour';
 import { buildActorView } from '../engine/actorView';
-import { reussiteSansObjet, type GameOp } from '../engine/ops';
+import { reussiteSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { refusMouvementEntame, refusSansMouvement } from './refusDuTour';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -62,7 +64,7 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
     case 'si': return de([evalCondition(f.condition, cc) ? f.alors : f.sinon]);
     case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
     case 'choix': return de(f.options.map((o) => o.flow));
-    case 'repartition': return de([f.effets]);
+    case 'repartition': return de([f.effects]);
     case 'pourChaque':
     case 'repeter': case 'quantite': return null;
   }

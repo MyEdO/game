@@ -20,6 +20,8 @@ import { findSpellById } from '../data';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +52,7 @@ function setup() {
   // `resolveMagicMissile` au ROLL, AVANT que l'allocation de Surincantation n'existe (0 pas).
   const frozen: CastResult = { cast: true, roll: 20, target: 90, sl: drFixe(10), isCritical: false, isFumble: false };
   const res = evaluateMissile(heroC, enemy, findSpellById('carreau')!, frozen);
-  banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: res } }));
+  reglerLIncantation(banc.setState, { result: res });
   return { heroC, enemy };
 }
 
@@ -60,16 +62,16 @@ describe('Câblage — axe Dégâts de la Surincantation VDM, Carreau, chemin de
   it('0 DR alloué à l’axe Dégâts (nerf sec) vs 3 DR alloués (palier 3, réglage `incantation.surincantationDegats` + `jetValider(\'incantation\')` réels) : +3 Blessures', () => {
     const { enemy } = setup();
     const before = enemy.wounds.current;
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const after = banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.wounds.current;
     const baseline = before - after;
     expect(baseline).toBeGreaterThan(0);
 
     const { enemy: enemy2 } = setup();
     const before2 = enemy2.wounds.current;
-    banc.getState().jetRegler('incantation', 'surincantationDegats', 3);
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 3, option: 0 });
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'surincantationDegats', 3, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 3, option: 0 });
+    banc.getState().jetValider('cascade');
     const after2 = banc.getState().battle!.combatants.find((c) => c.id === enemy2.id)!.wounds.current;
     // missileOvercastDamageBonus('arcane', 3) === 3 (palier 3 du Tableau, VDM 02 l.207-215).
     expect(before2 - after2).toBe(baseline + 3);
@@ -88,20 +90,20 @@ describe('Câblage — axe Dégâts de la Surincantation VDM, Carreau, chemin de
     banc.setState({ battle: { ...b, turn: b.order.indexOf(heroC.id), action: 'incantation', selectedSpellId: 'armure-aethyrique', acted: false } });
     cliquerSurLeCombattant(banc.getState, heroC.id);
     banc.setState((s) => ({
-      pendingCast: { ...s.pendingCast!, result: { cast: true, roll: 20, target: 90, sl: drFixe(10), isCritical: false, isFumble: false } },
+      ...incantationPosee({ ...incantationEnCours(s)!, result: { cast: true, roll: 20, target: 90, sl: drFixe(10), isCritical: false, isFumble: false } }),
     }));
-    banc.getState().jetRegler('incantation', 'surincantationDegats', 1);
-    expect(banc.getState().pendingCast!.overcast).toBeUndefined();
+    banc.getState().jetRegler('cascade', 'surincantationDegats', 1, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.overcast).toBeUndefined();
   });
 
   it('option OFF : Carreau ne propose pas d’axe Dégâts (le réglage `incantation.surincantationDegats` refuse le pas)', () => {
     retablirLaPartie(RULE); // option OFF pour ce cas
     const { enemy } = setup();
-    banc.getState().jetRegler('incantation', 'surincantationDegats', 1);
-    expect(banc.getState().pendingCast!.overcast).toBeUndefined();
+    banc.getState().jetRegler('cascade', 'surincantationDegats', 1, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.overcast).toBeUndefined();
     // Nettoyage : le jet reste applicable normalement (parité LDB).
     const before = enemy.wounds.current;
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const after = banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.wounds.current;
     expect(before - after).toBeGreaterThan(0);
   });

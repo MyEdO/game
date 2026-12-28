@@ -1,6 +1,8 @@
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingMiscastStep, CascadeStep, LancerDuSort, SortJoue } from '../pendings';
+import type { PendingMiscastStep } from '../pendings/incident';
+import type { CascadeStep } from '../pendings/cascade';
+import type { LancerDuSort, SortJoue } from '../pendings/coup';
 import type { Combatant, EffectSource, AireDEffet } from '../../engine/types';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { t as tr } from '../../i18n';
@@ -15,8 +17,9 @@ import { aUnePasseDuLanceur, evalCondition, spellFlowFor, lierLesTirages } from 
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { applyOps } from '../../engine/ops';
-import type { GameOp, FormuleSansTirage } from '../../engine/ops';
 import { hebergerLesCibles } from '../combatPlacement';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { FormuleSansTirage } from '../../engine/ops/formules';
 import { gainCorruption, crochetsDeCorruption } from '../corruptionFlow';
 import { recoitLaCorruption } from '../../engine/corruption';
 import { domaineDuLancement } from '../../engine/grimoire';
@@ -26,7 +29,7 @@ import { isDoubleRoll } from '../../engine/tests';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { isInanimate } from '../../engine/structures';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import { isRation } from '../../engine/items';
+import { isRation } from '../../engine/items/inventaire';
 import { crochetDuSol } from '../objetsAuSol';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { issueDeMarge } from '../../engine/issueDeTest';
@@ -42,7 +45,7 @@ import { magieDuLieu } from '../magieDuLieu';
 import { porteeEnCases } from '../../engine/grid';
 import { emitCombatEvent } from '../combatEvents';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
-import { figerLeTerme, litLeTerme } from '../verdictsDInterlude';
+import { figerLeTerme, litLeTerme } from '../verdictsDInterlude/cibles';
 import { runCombatFlow } from './triggeredTest';
 import { gardeDeDeuxJets, tableStep } from '../rollSeam';
 import type { TableSpec } from '../rollSeam';
@@ -93,7 +96,7 @@ export function suitesDuTest(
 }
 
 /** Ceux que touche la zone `zone` du contrecoup de `caster`, lui compris. EDOC 13 l.232 */
-function dansLaZoneDuContrecoup(get: Get, caster: Combatant, { rayon, onlyGroups }: ZoneDuContrecoup): Combatant[] {
+function dansLaZoneDuContrecoup(get: Get, caster: Combatant, { radiusM: rayon, onlyGroups }: ZoneDuContrecoup): Combatant[] {
   const cat = get().catalogue;
   return autourDe(get, caster, valeurSansTirage(rayon, caster, cat), (c) =>
     !c.dead && (!onlyGroups || onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat)))).vises;
@@ -210,8 +213,8 @@ export function autourDe(get: Get, centre: Combatant, metres: number, compte: (c
 /** `spell` lancé par `caster`, les présents que lisent ses formules comptés à l'instant du lancer. DSLF 024 l.43 */
 export function avecLesPresents(get: Get, caster: Combatant, spell: SortJoue): SortJoue {
   if (!litLeTerme(spell.effects, 'presents')) return spell;
-  const presents = ({ radiusMeters }: { radiusMeters: FormuleSansTirage }): number =>
-    autourDe(get, caster, valeurSansTirage(radiusMeters, caster, get().catalogue), (c) => !c.dead && !isInanimate(c) && c.id !== caster.id && (campOf(c) === 'neutre' || !effectivelyHostile(c, caster))).vises.length;
+  const presents = ({ radiusM }: { radiusM: FormuleSansTirage }): number =>
+    autourDe(get, caster, valeurSansTirage(radiusM, caster, get().catalogue), (c) => !c.dead && !isInanimate(c) && c.id !== caster.id && (campOf(c) === 'neutre' || !effectivelyHostile(c, caster))).vises.length;
   return { ...spell, effects: figerLeTerme(spell.effects, 'presents', presents) };
 }
 

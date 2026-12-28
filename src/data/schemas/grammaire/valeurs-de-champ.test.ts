@@ -20,11 +20,11 @@ import { valeursDe } from './meta';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { LIBELLES_DES_ICONES } from '../icons';
 import { LIBELLES_DES_COUCHES } from '../paysages';
-import { traitCapabilitiesSchema } from '../defs/traits';
-import { schema as schemaActivites } from '../defs/activities';
+import { traitCapabilitiesSchema } from '../defs/creatures/traits';
+import { schema as schemaActivites } from '../defs/regles/activities';
 import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
-import { capaciteDObjetSchema } from './valeurs';
-import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/actions';
+import { capaciteDObjetSchema } from './valeurs/armes';
+import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/combat/actions';
 
 /** Les ids AUTHORÉS des deux racines, tels que `npm run gen` les relève — la référence qui dit d'un
  *  vocabulaire qu'il ÉNUMÈRE des entités plutôt qu'un univers de mots. */
@@ -90,7 +90,8 @@ const NOMMES = [
   // `sujetDeNouvelleSchema` : ce dont parle qui raconte des nouvelles. MyEdO/game#7917
   'places|routes|travail',
   // `sorteDAcquisSchema` : ce que perd l'op `perdreUnAcquis`. TOS 28 l.115 ; EDOC 13 l.295
-  'talent|competence',
+  // `incompatibleSchema` : le type de ce qui s'exclut. CRB 021 l.394
+  'talent|skill',
   // `axeDuCielSchema` : ce que compose l'auteur d'une météo imposée. TOS 28 l.164
   'temps|precipitations|temperature|visibilite|vent',
   // `surLAttaqueSchema.apres` : ce qui ouvre une manœuvre déclarée sur une attaque d'arme. AA 12 l.9, l.28
@@ -144,8 +145,6 @@ const NOMMES = [
   'dr|desavantage|avantage|cran',
   // `sortEnJeu.est` : ce qu'est le Sort en train de s'appliquer. CRB 071 l.507 ; CRB 074 l.11, l.39
   'durable|protecteur',
-  // `incompatibleSchema` : le type de ce qui s'exclut. CRB 021 l.394
-  'talent|skill',
   // `domains.environmentBonus` : ce que donne un lieu, et à quel Test. CRB 070 l.71
   'avantage',
   'incantation|focalisation',
@@ -287,7 +286,7 @@ const NOMMES = [
   'masculin|feminin|masculinPluriel|femininPluriel',
   // `voie` du catalogue des cargaisons (#1684) : la table du livre qui porte l'entrée (MDG 15, MSRC 13).
   'mer|terre',
-  // `spells[].uneFois` (#6255) : ce qu'un sort à effet unique ne reçoit qu'une fois.
+  // `spells[].once` (#6255) : ce qu'un sort à effet unique ne reçoit qu'une fois.
   'parCible|parDomaine',
   // `buildingAnchorSchema` (#1715) : où un ornement d'identité s'accroche sur un bâtiment.
   'ridge|facade|front',
@@ -345,7 +344,7 @@ const NOMMES = [
   'corps|least|membreAttaquant|jambe',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
-  'corruption|motivation|destinee|intention|cause|date|espece|ambitions|sante|attributPhysique|profil|competences|talents|traits|sorts|malefices|presages|magie|mutations|metal|auteur|danger|sorcier|specialisation|mensonge|reticence',
+  'corruption|motivation|destinee|intention|cause|date|espece|ambitions|sante|attributPhysique|profil|competences|talents|traits|sorts|malefices|presages|magie|mutations|metal|auteur|danger|fabrication|sorcier|specialisation|mensonge|reticence',
   // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`, ou que varie l'op `gainResource`.
   'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
@@ -406,6 +405,7 @@ const NOMMES = [
   'cru|infusion|cataplasme|potion|onguent|onguent-partiel|enduit',
   // `grandeurSchema` (#5599) : les grandeurs du cœur discrétionnaire de l'IA de combat, clés des poids d'une doctrine.
   'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion|objectif',
+  'danger|blessure',
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
   'debout|voute|brute|os',
   'voiles|autres',
@@ -415,7 +415,7 @@ const NOMMES = [
   // `faceDuMotif` (#6457) : la face d'une case qu'habille une tuile de motif (`terrains.json`).
   'dessus|flanc|flanc-haut',
   // `zone.gate` : les seuls occupants que la zone garde. LDB 48 l.387/393 ; TOS 28 l.89
-  // `terrains.json › difficulte` (#6163) : la rangée de terrain de « neige, eau, terrain difficile » (LDB 14 l.82 ; CRB 036 l.167).
+  // `terrains.json › terrainDifficile` (#6163) : la rangée de terrain de « neige, eau, terrain difficile » (LDB 14 l.82 ; CRB 036 l.167).
   'profond|boue',
   // `maneuvers.json › entraine` (#7040) : la proie que la touche entraîne, Engagée ou non (LDB 85 l.213 ; CRB 115 l.328).
   'proie|proieEngagee',
@@ -451,7 +451,7 @@ const NOMMES = [
   // `issueDeReactionSchema` (`reaction-au-statut.ts`) : l'issue d'une rangée de Réaction au Statut, LDB 08 l.43-45.
   'braver-le-statut|reactions-classiques|opinions-extremes',
   // `teneurSchema` (#1825 lot E) : ce que contiennent les chapitres d'un livre non couverts par une
-  // fiche de l'Atlas — absente = livre de règles (`defs/books.ts`).
+  // fiche de l'Atlas — absente = livre de règles (`defs/regles/books.ts`).
   'scenario|mixte',
   // `posteDeRecompenseSchema` (#5223) : le poste du barème de récompense en PX d'un terme `bareme`.
   'seance/insuffisante|seance/bonne|seance/exceptionnelle|finDAventure/insuffisante|finDAventure/bonne|finDAventure/exceptionnelle|finDeCampagne/insuffisante|finDeCampagne/bonne|finDeCampagne/exceptionnelle|bonus|survie|pnjSauve|information|antagoniste|objectifMineur|objectifPrincipal|serieDAventures|ambition/courte|ambition/longue|ambition/progres|ambition/accomplie',
@@ -466,7 +466,7 @@ const NOMMES = [
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
   'allie|neutre|rival|hostile|guerre',
-  // `rangeeSchema.engageeAvec` (`defs/regles.ts`) : les engagés de la cible qui font le tir dans la mêlée, LDB 14 l.116 ;
+  // `rangeeSchema.engageeAvec` (`defs/regles/regles.ts`) : les engagés de la cible qui font le tir dans la mêlée, LDB 14 l.116 ;
   // CRB 036 l.203.
   'allie|quiconque',
   'bravoure|ami|staggering|belligerent|blackout',
@@ -607,7 +607,7 @@ const NOMMES = [
   'held|mainHand|autreMain|traitArme',
   'magic',
   'maxUnits',
-  // `spellDurationSchema.clock.unit` : l'unité d'une durée au calendrier. EDO 12 l.60-203
+  // `spellDurationSchema.clock.unite` : l'unité d'une durée au calendrier. EDO 12 l.60-203
   'minutes|hours|days|weeks|months|years',
   'moderee|grave',
   'moitieDuMouvement',
@@ -624,9 +624,9 @@ const NOMMES = [
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation|aBord|sonVehicule|porteurs',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
-  // `cibleObjet` d'un Sort (`defs/spells.ts`) : où sont les objets qu'il vise. CRB 071 l.444
+  // `cibleObjet` d'un Sort (`defs/magie/spells.ts`) : où sont les objets qu'il vise. CRB 071 l.444
   'tenus|possessions',
-  // `matiereViseeSchema` (`grammaire/valeurs.ts`) : la matière de l'objet que vise un Sort. VDM 05 l.409
+  // `matiereViseeSchema` (`grammaire/valeurs/armure.ts`) : la matière de l'objet que vise un Sort. VDM 05 l.409
   'metal|leather|chaos|peau|verre|organique|nonMetal',
   // Cible `decor` (`grammaire/sort.ts`) : ce qu'un Sort vise du décor. Lustria 53 l.151 ; LDB 47 l.392
   'structure|batiment|objet|porte|flamme',
@@ -638,11 +638,11 @@ const NOMMES = [
   'serrure|loquet|corde',
   'loquet|classique|securisee|coffre|blindee',
   'deverrouiller|fermer',
-  // `matiereDObjetSchema` (`grammaire/valeurs.ts`) : la matière d'un objet (`trappings.matiere`). LDB 47 l.238
+  // `matiereDObjetSchema` (`grammaire/valeurs/armure.ts`) : la matière d'un objet (`trappings.matiere`). LDB 47 l.238
   'metal|leather|chaos|peau|verre|organique',
   // Payloads d'`OP_DEFS` : `loseTurnWhatSchema`, `zoneShapeSchema`
   // (`grammaire/mecanique/valeursDOp.ts`) ;
-  // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.
+  // `porteeDAssautSchema` (`grammaire/valeurs/enums.ts`), source du type moteur `PorteeDAssaut`.
   'melee|distance|all',
   // `attaqueAIssueSchema` (#6255) : l'attaque dont `issueDuTest` donne l'issue. VDM 09 l.362
   'melee|distance|all|empoignade',
@@ -654,7 +654,7 @@ const NOMMES = [
   'arrivee|lanceur|feu',
   'cible|lanceur',
   'plusProche|lanceur|objet|point',
-  // `armourBypassCategorieSchema` (`grammaire/valeurs.ts`) : l'armure qu'une frappe ignore.
+  // `armourBypassCategorieSchema` (`grammaire/valeurs/armure.ts`) : l'armure qu'une frappe ignore.
   'all|metal|nonMagic|nonMetal|magic|pointsFaibles',
   // `matiereDArmureSchema` (#1463) : la matière d'une armure, Groupe d'une pièce (`weaponGroups.matiere`) et Trait Armure posé.
   'metal|leather|chaos|peau',
@@ -689,7 +689,7 @@ const NOMMES = [
   'proue|tribord|poupe|babord',
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|navalTrait',
-  // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
+  // `defs/regles/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
   // `reparationDeCritique` : ce qu'un Critique de coque emporte, sans réparation. MDG 13 l.764-766
   'remplacer',
   'rencontre|accueil',
@@ -697,9 +697,9 @@ const NOMMES = [
   // `aura.affects` (#7464). DPG 34 l.407
   'ennemis|allies|tous|maitre|engages|cavalier|servants',
   'positives|fortuites|dangereuses',
-  // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
+  // `defs/apparence/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
-  // `defs/tables.ts` (#5481) : le `kind` d'une table.
+  // `defs/regles/tables.ts` (#5481) : le `kind` d'une table.
   'tiree|parValeur',
   'vetement|armure|accessoire',
   'trapping|tenue',
@@ -712,7 +712,7 @@ const NOMMES = [
   // `loseTurnCauseSchema` (#6586) : l'Action que l'op `loseTurn` retire, prise par un autre geste ou perdue.
   'prise|perdue',
   'prixDeLObjet',
-  // `mainSchema` (`grammaire/valeurs.ts`) : la main d'un objet tenu (`prises`) ou d'une arme (`weaponHand`).
+  // `mainSchema` (`grammaire/valeurs/objets.ts`) : la main d'un objet tenu (`prises`) ou d'une arme (`weaponHand`).
   'main|secondaire',
   // `acteDeDeverrouillageSchema` (#3606 M2a2) : l'acte de soin qui lève le verrou d'un État (LDB 18).
   'medicalAid|surgery|magic|priere',
@@ -728,9 +728,9 @@ const NOMMES = [
   'phare|clocher',
   // `amarrageSchema` (MSRC 7 l.109-111).
   'simple|cale-seche',
-  // `relatifSchema` (`defs/groups.ts`, #3045) : le Groupe relatif, lu par rapport au porteur du Trait psy.
+  // `relatifSchema` (`defs/creatures/groups.ts`, #3045) : le Groupe relatif, lu par rapport au porteur du Trait psy.
   'engagesAvecPorteur|etrangersAuPorteur|alliesDuPorteur|autresRacesQueLePorteur',
-  // `mouvement` d'une manœuvre (`defs/maneuvers.ts`, #7491). CRB 115 l.374
+  // `mouvement` d'une manœuvre (`defs/creatures/maneuvers.ts`, #7491). CRB 115 l.374
   'entier',
   // `status.carriere` (`grammaire/mecanique/`, #5477) : le Statut lu à l'entrée de la carrière. LDB 09 l.99
   'entree',
@@ -759,7 +759,7 @@ const NOMMES = [
   // Conditions de combat (#3067) : capacités admises par CombatFeature et Domaines du Chaos du lanceur.
   capaciteDeCombatSchema.unwrap().options.join('|'),
   domaineDuChaosSchema.options.join('|'),
-  // `natureDeMentionSchema` (`grammaire/valeurs.ts`, #4053) : la nature d'une mention de dotation.
+  // `natureDeMentionSchema` (`grammaire/valeurs/monnaie.ts`, #4053) : la nature d'une mention de dotation.
   'personne|bete|vehicule|immeuble|titre|intangible',
   'personne|maladies|objetsMagiques|parole|presences|objet|objets|lieux|passages|indice|direction|mort|meteo|tempetes',
   // `reveler.a` et `reveler.nature`. DSLF 018 l.33 ; VDM 06 l.506
@@ -782,7 +782,7 @@ const NOMMES = [
   'cible',
   // `variationDeJaugeSchema` : le sens de la variation d'une jauge du navire. MDG 10 l.284
   'versZero',
-  // `cleDeTableDuDomaineSchema` (`defs/domains.ts`) : la clé de rôle d'une table d'un Domaine (`tables`), visée par
+  // `cleDeTableDuDomaineSchema` (`defs/magie/domains.ts`) : la clé de rôle d'une table d'un Domaine (`tables`), visée par
   // `domainTable` d'une rangée de miscast, VDM 02 l.238.
   'arcaneMark',
   // `periodeDeDoseSchema` (#4839) : la période de la Dose d'un trapping (`dose`), LDB 72 l.22-30.
@@ -959,7 +959,7 @@ describe('libellés de VALEURS — stock nominatif décroissant des VOCABULAIRES
   });
 
   it('les champs resolver des Activités désignent exactement les entrées du registre des résolveurs', () => {
-    for (const chemin of [[0, 'resolver'], [0, 'outcomes', 0, 'resolver']]) {
+    for (const chemin of [[0, 'resolver'], [0, 'issues', 0, 'resolver']]) {
       const registres = noeudsAuChemin(schemaActivites, undefined, chemin)
         .filter((noeud) => noeud instanceof z.ZodEnum)
         .map((noeud) => noeud.options.slice().sort());
@@ -1005,7 +1005,7 @@ const RX_SELECTION_INLINE = /enumNomme\s*\(\s*\{[^{}]*\}\s*\)\s*\.\s*(extract|ex
  * `enumNomme` sur l'instance ne survit pas à un clone (`.describe(…)`, `.meta(…)` rendent un nœud
  * neuf dont les méthodes zod sont intactes) — un sous-enum naîtrait alors SANS libellés, en silence.
  * Le récepteur se reconnaît par sa DÉCLARATION `const X = enumNomme(` où qu'elle vive dans `src/**`
- * (les deux sélections réelles, `defs/disponibilite.ts` et `grammaire/valeurs.ts`, portent sur
+ * (les deux sélections réelles, `defs/objets/disponibilite.ts` et `grammaire/valeurs/enums.ts`, portent sur
  * `availabilitySchema`/`difficultySchema`, deux `z.enum` NUS : elles restent légitimes).
  * Fonction PURE des sources — jouable sur une COPIE (contrôle positif).
  */

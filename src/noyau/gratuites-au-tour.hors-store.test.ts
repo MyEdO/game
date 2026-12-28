@@ -5,14 +5,15 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { advanceTurn, resumeSuspendedAI } from './combat/enchainement';
+import { advanceTurn, resumeSuspendedAI } from './combat/passageDuTour';
 import { drainerLesGratuites } from './combat/attaque';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import type { SuiteDeCoup } from './pendings';
+import type { SuiteDeCoup } from './pendings/coup';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entiteDeLaLigne } from './combatLog';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -21,7 +22,7 @@ const g = () => banc.getState();
 
 /** Une créature Énorme au contact d'un héros Moyen, Avantage 3 : le Piétinement (LDB 85 l.387) lui est
  *  ouvert. `tourDe` pose le combattant actif ; la créature frappe ensuite une gratuite d'Arme (forme de
- *  `applyTalentFreeAttack`) dont la défense se résout par `jetLancer('defense')` puis `jetValider('defense')` ; à son tour,
+ *  `applyTalentFreeAttack`) dont la défense se résout par `jetLancer('cascade')` puis `jetValider('cascade')` ; à son tour,
  *  son Action est prise, et sa file part par le geste du joueur à la fermeture de la fenêtre (le banc la joue).
  *  `fileEpuisee` : la file du tour déjà vidée, état que pose `aiCreatureFreeAttacks` en fin de file. */
 function frappeGratuite(tourDe: 'heros' | 'creature', fileEpuisee = false) {
@@ -44,9 +45,8 @@ function frappeGratuite(tourDe: 'heros' | 'creature', fileEpuisee = false) {
   banc.setState({ battle: { ...b, turn: b.order.indexOf(agi ? E.id : heros.id), acted: agi } });
   const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: agi }, manoeuvre: { id: 'arme' }, enchainement: { mode: 'aucun' } };
   expect(ouvrirLaDefense(g, banc.setState, E, heros, E.weapons[0], suite), 'la fenêtre de la gratuite d’Arme s’ouvre').toBe(true);
-  g().jetLancer('defense');
-  g().jetValider('defense');
-  banc.jusquA((s) => !!s.pendingDefense);
+  jouerLaDefense(g);
+  banc.jusquA((s) => !!defenseEnCours(s));
   const creature = g().battle!.combatants.find((c) => c.id === E.id)!;
   return { herosId: heros.id, creature };
 }
@@ -56,14 +56,14 @@ describe('Gratuites de créature : à son tour seulement (LDB 13 l.14, LDB 85 l.
     const temoin = frappeGratuite('heros', true).creature.advantage;
     const { herosId, creature } = frappeGratuite('heros');
     expect(g().battle!.order[g().battle!.turn], 'le tour reste au héros').toBe(herosId);
-    expect(g().pendingDefense, 'aucune fenêtre de Piétinement').toBeNull();
+    expect(defenseEnCours(g()), 'aucune fenêtre de Piétinement').toBeNull();
     expect(creature.pendingFreeAttacks, 'la file du tour de la créature n’est pas touchée').toBeUndefined();
     expect(creature.advantage, 'l’Avantage est celui du même coup, file épuisée').toBe(temoin);
   });
 
   it('au tour de la créature, `jetValider(\'defense\')` lance le Piétinement contre le héros', () => {
     const { herosId, creature } = frappeGratuite('creature');
-    const pd = g().pendingDefense;
+    const pd = defenseEnCours(g());
     expect(pd?.attackerId).toBe(creature.id);
     expect(pd?.defenderId).toBe(herosId);
     expect(pd?.suite.mode === 'pilotee' ? pd.suite.pa.freeManeuverId : undefined, 'la gratuite est le Piétinement, frappe pilotée du geste').toBe('pietinement');

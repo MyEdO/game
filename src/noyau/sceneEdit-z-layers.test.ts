@@ -4,7 +4,11 @@ import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { emptyScene, Scene } from './monde/scene';
 import { hitAt, EFFECT_ZONE_SEEDS } from './sceneEditLecture';
-import { resizeSel, eraseAt, addTrigger, addRestZone, addEffectZone, addEnemyMember, placeEntity, pasteEntity } from './sceneEdit';
+import { resizeSel, eraseAt, placeEntity } from './sceneEdit/selection';
+import { addTrigger } from './sceneEdit/entrees';
+import { addRestZone, addEffectZone } from './sceneEdit/zonesDEffet';
+import { addEnemyMember } from './sceneEdit/rencontres';
+import { pasteEntity } from './sceneEdit/copies';
 import { TOUS_CALQUES } from './sceneEdit.testkit';
 
 const NOUVEAU_MEMBRE = 'autre-personnage-de-scene-test';

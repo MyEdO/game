@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { DeDeTable } from '../../../engine/tables';
 import type { HitLocation } from '../../../engine/types';
 import type { EntreeVivante } from '../datasets';
-import type * as critiquesDef from '../defs/criticals';
+import type * as critiquesDef from '../defs/combat/criticals';
 import { deDeTirageDe } from '../rangees';
 import type { Catalogue } from './catalogue';
 

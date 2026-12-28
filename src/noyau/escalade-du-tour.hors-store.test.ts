@@ -16,6 +16,7 @@ import { emptyScene, type Scene, type WallClimb } from './monde/scene';
 import { placeCombatant } from './monde/spawn';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const PIED = { x: 2, y: 2 }, SOMMET = { x: 2, y: 1 };
 let banc: Banc;
@@ -47,9 +48,9 @@ function monter({ climb = { kind: 'surface' }, metres = 6, pos = PIED, h = {}, x
 const grimper = (vers = SOMMET) => g().franchirLArete(vers, 'escalade');
 /** Le Test d'Escalade ouvert, son d100 à `de`, et ce qui le suit. */
 function jeter(de: number): void {
-  g().jetLancer('test');
-  g().jetImposerLeResultat('test', de);
-  g().jetValider('test');
+  g().jetLancer('cascade', idDuTest(g()));
+  g().jetImposerLeResultat('cascade', de, idDuTest(g()));
+  g().jetValider('cascade');
 }
 const tourSuivant = () => donnerUnTourNeuf(banc, 'h', { movedPreAction: false, loadoutSwapped: false });
 const enjeu = () => { const p = g().pendingCascade; return p?.participants[p.cursor]?.stake; };
@@ -66,7 +67,7 @@ describe('une paroi (LDB 15 l.57 ; CRB 032 l.15)', () => {
     expect(enjeu()).toMatchObject({ key: { kind: 'escalade-du-tour-sans-chute' }, values: { gain: 2, reste: 6 } });
     jeter(18);
     expect([ou(), lu().escalade, g().battle!.acted, g().battle!.movementUsed]).toEqual([PIED, { arrivee: SOMMET, gravis: 4 }, true, 0]);
-    expect(g().battle!.log.map((e) => e.entree)).toContainEqual({ sorte: 'geste', acteur: { id: 'h', nom: 'Hilda' }, geste: { verbe: 'grimper', metres: 4, reste: 2 } });
+    expect(g().battle!.log.map((e) => e.entree)).toContainEqual({ sorte: 'geste', acteur: { id: 'h', nom: 'Hilda' }, geste: { verbe: 'grimper', metres: 4, reste: 2 }, deFixe: true });
     tourSuivant();
     expect(gestes()).toEqual(['Escalader : Intermédiaire (+0), 4 m faits, 2 m restants', 'Revenir à son point de départ : Intermédiaire (+0), 4 m faits, 4 m restants']);
     grimper();
@@ -141,7 +142,7 @@ describe('une paroi (LDB 15 l.57 ; CRB 032 l.15)', () => {
     monter({ h: arme });
     banc.setState({ battle: { ...g().battle!, loadoutSwapped: true } });
     grimper();
-    expect([g().refus?.raison, g().battle!.acted, g().pendingTest]).toEqual([{ motif: 'mainsPrises', qui: 'Hilda' }, false, null]);
+    expect([g().refus?.raison, g().battle!.acted, testOuvert(g())]).toEqual([{ motif: 'mainsPrises', qui: 'Hilda' }, false, null]);
     tourSuivant();
     grimper();
     expect([lu().weapons.some((w) => w.uid === 'epee'), g().battle!.loadoutSwapped, g().battle!.acted]).toEqual([false, true, true]);
@@ -175,9 +176,9 @@ describe('une paroi (LDB 15 l.57 ; CRB 032 l.15)', () => {
     monter();
     banc.setState((s) => ({ net: { ...s.net, mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Invité' }, ownership: { h: 1 }, slots: [1, 1, 0, 0] } }));
     expect(appliquerLIntentionDUnSiege(g, 1, 'franchirLArete', [SOMMET, 'escalade'])).toBe('appliquee');
-    expect(appliquerLIntentionDUnSiege(g, 1, 'jetLancer', ['test'])).toBe('appliquee');
-    g().jetImposerLeResultat('test', 28);
-    expect(appliquerLIntentionDUnSiege(g, 1, 'jetValider', ['test'])).toBe('appliquee');
+    expect(appliquerLIntentionDUnSiege(g, 1, 'jetLancer', ['cascade', idDuTest(g())])).toBe('appliquee');
+    g().jetImposerLeResultat('cascade', 28, idDuTest(g()));
+    expect(appliquerLIntentionDUnSiege(g, 1, 'jetValider', ['cascade'])).toBe('appliquee');
     expect(lu().escalade?.gravis).toBe(3);
   });
 
@@ -207,9 +208,9 @@ describe('une échelle (LDB 15 l.55 ; CRB 032 l.13)', () => {
   it('plus haute, elle se gravit de tout le Mouvement, puis, par l’Action, du Mouvement et du DR en plus', () => {
     monter({ climb: echelle, metres: 12 });
     grimper();
-    expect([lu().escalade?.gravis, g().battle!.acted, g().pendingTest]).toEqual([4, false, null]);
+    expect([lu().escalade?.gravis, g().battle!.acted, testOuvert(g())]).toEqual([4, false, null]);
     grimper();
-    expect(g().pendingTest).toMatchObject({ target: 50 });
+    expect(testOuvert(g())).toMatchObject({ target: 50 });
     expect(enjeu()).toMatchObject({ values: { gain: 4, reste: 8 } });
     jeter(28);
     expect([lu().escalade?.gravis, g().battle!.acted]).toEqual([11, true]);

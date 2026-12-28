@@ -17,9 +17,11 @@ import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { auxDes } from '../engine/maladie.testkit';
 import { applyContraction, diseaseTestModLines } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { castPenaltyMod } from '../engine/magic';
-import { opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { applyRecoveryDay, journeesDeRepos, testDeRecuperation } from '../engine/rest';
 import { testValue } from '../engine/skills';
 import { avecSequelles, dechirureFractureFicheId, echeanceTombee, MARQUE_DE_CONVALESCENCE, traumaAvecConvalescence } from '../engine/trauma';
@@ -51,7 +53,7 @@ const CAT: Catalogue = composer({
     objet(A_DE, { preparation: 'cru', dose: 'comptee', consumable: { kind: 'sequence', etapes: [feuille({ op: 'heal', amount: { dice: { n: 1, sides: 10 } } }), { kind: 'si', condition: deuxiemeDose(A_DE), alors: feuille(agilite(-20)) }] } }),
     objet(TIREE, {
       preparation: 'cru', dose: 'comptee',
-      consumable: feuille({ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [
+      consumable: feuille({ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [
         { op: 'castPenalty', skill: { id: 'langue', spec: 'magick' }, mod: 10 },
         { op: 'effetsDeclenches', effects: [{ trigger: 'onCastResolved', on: 'soi', flow: feuille({ op: 'leverLEffetDurable', origine: { id: TIREE } }) }] },
       ] }] } as GameOp),
@@ -132,7 +134,7 @@ describe('la Dose comptée (MSRC 04 l.148, l.171, l.241)', () => {
   it('le dé d’une dose doit dépasser les doses déjà prises : au dé 1 la première agit, la deuxième non ; au dé 2 elle agit', () => {
     const avecDoses = (n: number, de: number) => {
       const c = heros({ dosesDuJour: { [TIREE]: n } });
-      jouer(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [agilite(1)] }] }], {}, deFixe(de));
+      jouer(c, [{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [agilite(1)] }] }], {}, deFixe(de));
       return bonus(c);
     };
     expect([avecDoses(1, 1), avecDoses(2, 1), avecDoses(2, 2)]).toEqual([[1], [], [1]]);
@@ -197,7 +199,7 @@ describe('guerisonDuJour (MSRC 04 l.279, l.303)', () => {
   };
 
   it('change la Difficulté du Test de récupération de sa journée, pas de la suivante', () => {
-    const c = blesse({ op: 'guerisonDuJour', difficulte: 'tresFacile' });
+    const c = blesse({ op: 'guerisonDuJour', difficulty: 'tresFacile' });
     expect([3, 4].map((jour) => testDeRecuperation(c, jour).difficulty)).toEqual(['tresFacile', 'accessible']);
   });
 
@@ -215,7 +217,7 @@ describe('guerisonDuJour (MSRC 04 l.279, l.303)', () => {
 describe('diseaseTestMod.transmise : la maladie reçue d’une sorte de créature (MSRC 04 l.227)', () => {
   const MALADIE = 'plaie-de-test';
   const MAL = catalogueDeTest({
-    'maladies.json': [{ type: 'maladies', id: MALADIE, label: 'Plaie', source: { book: 'livre-de-base', page: 188 }, contractDifficulty: 'intermediaire', incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [] }],
+    'maladies.json': [{ type: 'maladies', id: MALADIE, label: 'Plaie', source: { book: 'livre-de-base', page: 188 }, contractDifficulty: 'intermediaire', incubation: { dice: { n: 1, sides: 10 }, unite: 'days' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [] }],
   });
   const recueDe = (groupe: string | null, trait: string | null) => {
     const c = heros();

@@ -21,7 +21,8 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reposAsPoste } from './poste';
 import { seaActivitiesCatalog } from './seaActivities';
-import { avarieImmobilisante, blessuresDeCoqueARestaurer, coqueDuNavireDeCampagne } from './seaVoyageFlow';
+import { avarieImmobilisante, blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
+import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { equipageApte, laBeteEnJeu } from './monde/combatants';
 import { isOutOfAction } from '../engine/conditions';
 import { possessionLaOuEstLeGroupe } from './compagnies';
@@ -44,7 +45,7 @@ const testDeLActivite = (def: ActivityDef, cat: Catalogue) => {
     test: test?.skill && test.difficulty && { competence: refLabel('skills', test.skill, undefined, cat), difficulte: test.difficulty },
     etendu: opportunite && {
       drCible: opportunite.drCible, tentatives: opportunite.tentativesMax,
-      paliers: [...opportunite.outcomes].sort((a, b) => b.pct - a.pct).map((o) => ({ reussite: o.on === 'reussite', ecart: o.drSupplementaireMin ?? o.manquantMin ?? null, pct: o.pct })),
+      paliers: [...opportunite.issues].sort((a, b) => b.pct - a.pct).map((o) => ({ reussite: o.on === 'reussite', ecart: o.drSupplementaireMin ?? o.manquantMin ?? null, pct: o.pct })),
     },
   };
 };

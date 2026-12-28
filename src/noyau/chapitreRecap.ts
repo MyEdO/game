@@ -3,7 +3,7 @@
  *
  * Rien n'est archivé au fil du jeu : le récap se déduit d'un INSTANTANÉ pris à l'acquittement de
  * l'ouverture (`chapitreDepuis`) et des objectifs soldés (`objectifsSoldes`, poussés par l'Effet
- * `clearObjective` ou le `quand` d'un objectif). La dérivation est PURE et testable hors store ; seul `armChapterRecapIfDue`
+ * `clearObjective` ou le `when` d'un objectif). La dérivation est PURE et testable hors store ; seul `armChapterRecapIfDue`
  * touche l'état, depuis la couture UNIQUE de fin de verbe (`relireLesConditionsDEtat`).
  */
 import type { Combatant } from '../engine/types';
@@ -86,7 +86,7 @@ export function deriveChapterRecap(args: {
   const tombes = party
     .filter((h) => h.dead && (depuis == null || depuis.vivants.includes(h.id)))
     .map((h) => ({ id: h.id, label: nomDe(h) }));
-  return { titre: cloture.titre, sousTitre: cloture.sousTitre?.texte, px, objectifs: objectifsSoldes.map((o) => dataLabel(o.text)), tombes, lieux };
+  return { titre: cloture.titre, sousTitre: cloture.sousTitre?.texte, px, objectifs: objectifsSoldes.map((o) => dataLabel(o.texte)), tombes, lieux };
 }
 
 /** Les bandes que des joueurs mènent encore (`bandesDesJoueurs`), celle d'un groupe sans bande exceptée. PUR. MyEdO/game#5325 */

@@ -9,22 +9,24 @@ import { nomDe } from '../../engine/nom';
 import { chainStep } from '../enchainerEtape';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingDeviation, BladeTrapFreeze, PendingMiscastStep, CascadeStep, PendingCasseDArme } from '../pendings';
-import type { Combatant } from '../../engine/types';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
+import type { PendingDeviation } from '../pendings/critique';
+import type { BladeTrapFreeze } from '../pendings/gels';
+import type { PendingMiscastStep } from '../pendings/incident';
+import type { CascadeStep } from '../pendings/cascade';
+import type { PendingCasseDArme } from '../pendings/suiteDuCoup';
+import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
-import { entreeDeFait } from '../../engine/faits';
-import type { Applique } from '../../engine/faits';
+import { entreeDeFait, type Applique } from '../../engine/faits';
 import { DELTA_DIR8 } from '../../geometry/dir8';
-import { persistHullWounds } from '../seaVoyageFlow';
+import { persistHullWounds } from '../voyageEnMer/coque';
 import { amortirLeCoup, toucheATrancher, armeADesarmer } from '../../engine/combat';
 import { armePlusLongue } from '../../engine/engagement';
-import { cleDeLaPriseResolue, clearGrapple } from '../../engine/grapple';
-import type { IssueDEmpoignade } from '../../engine/grapple';
+import { cleDeLaPriseResolue, clearGrapple, type IssueDEmpoignade } from '../../engine/grapple';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campGain, spendableAdvantage } from './advantagePool';
-import { dir8Schema, critTableSchema } from '../../data/schemas/grammaire/valeurs';
+import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
+import { critTableSchema } from '../../data/schemas/grammaire/valeurs/plages';
 import { hasBladeTrap } from '../../engine/qualities/dispatch';
 import { jouerLAgression } from '../triggeredEffects';
 import { consentir, rejouer } from '../infraction';
@@ -35,7 +37,6 @@ import { ouvrirLInvocation, purgeExpiredSummons } from '../summonFlow';
 import { payerLaCharge, payerLUsage } from '../consumableFlow';
 import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { deDesVents, documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
-import { windsModFromRoll } from '../../engine/windsOfMagic';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { critiqueDie } from '../../data/schemas/catalogue/criticals';
 import { surmenageEncouru } from '../../engine/surmenage';
@@ -82,7 +83,9 @@ import { objetChargeDe, pouvoirDeLObjet } from '../../engine/consumables';
 import { bus, EVT } from '../bus';
 import { emitCombatEvent } from '../combatEvents';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { drainPendingLog, ctxRepris, revealPurpose, nePeutPasDifferer, jouerFlowEntier, lierLaSuite, MAIN_RENDUE } from '../combatEffects';
+import { drainPendingLog, revealPurpose } from '../effets/journal';
+import { ctxRepris, lierLaSuite } from '../effets/ops';
+import { nePeutPasDifferer, jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
 import { appliquerLaRecuperation, issueDeLaRecuperation } from './recover';
 import { runCombatFlow, issueDeLEtape } from './triggeredTest';
 import { pousserSauvegarde } from './hitModifiers';
@@ -99,34 +102,25 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { herosPlaces } from '../compagnies';
 import { armeDeLaCasse, demandesDeLaCasse, applyOups, CLE_INCIDENT_EVITE, INCIDENT_EVITE_KIND, faitsPrevusDeLOups } from './oups';
 import { applyBladeTrap } from './piege';
+import { jouerLApresCoup, tirerDeLaVolee } from './apresLeCoup';
+import { appliquerLaFocalisation } from './tourDeLIA';
+import { appliquerLaPerte } from './tirsPreventifs';
+import { jouerLeDesarmer, faireTomber, saisirEnLAir, desarmer } from './desarmement';
+import { lancerLeSortGaranti } from './lancement';
+import { denouerLeCoupRetenu, commencerLaSerieSubie } from './porterLeCoup';
 import {
-  jouerLApresCoup,
-  appliquerLaFocalisation,
-  appliquerLaPerte,
-  jouerLeDesarmer,
-  lancerLeSortGaranti,
-  denouerLeCoupRetenu,
   conclureLaConscience,
   reprendreApresSauvegarde,
   renvoyerLeCoup,
-  faireTomber,
-  saisirEnLAir,
-  desarmer,
-  reprendreLeCoup,
   solderLeCoup,
   infligerLeCritiqueSansTouche,
   imposerLeCritique,
-  guiderLImpact,
-  porterLImpact,
-  jouerLesTirsDeBordee,
   apresLeCritiqueDe,
-  tirerDeLaVolee,
-  resolveDeviation,
-  denouerLeContrecoup,
   applyCoupCritiqueSec,
-  commencerLaSerieSubie,
-  jouerLaColereDuTest,
-} from './enchainement';
+} from './critiquesDuCoup';
+import { reprendreLeCoup, jouerLesTirsDeBordee, resolveDeviation } from './suiteDuCoup';
+import { guiderLImpact, porterLImpact } from './impacts';
+import { denouerLeContrecoup, jouerLaColereDuTest } from './contrecoupDuSort';
 import {
   VISEE_KIND,
   RECHARGE_KIND,
@@ -144,6 +138,8 @@ import {
   reprendreLeClic,
   critiqueDeLaFocalisation,
 } from './etapes';
+import { appliquerLaChanson } from './chansonDeMarin';
+import { CHANSON_KIND } from '../shipCrew';
 import { PERTE_DE_FOCALISATION_KIND } from './focalisation';
 import {
   CORPS_A_FRAPPER_KIND,
@@ -180,7 +176,7 @@ import { immuniseALaPeurDe, journaliserPsy, resolveCombatPsychRow, psychRowMeta 
 import { perdreToutLElan, applyAuContact } from './tourPilote';
 import { glisseDeLaMain, confierLaSuiteDeLEtape, ouvrirLaSerieSubie, sortirDeLaSerieSubie } from './attaque';
 import { manquerLActeHostile } from './protection';
-import { castSpell, rendreLaTouche, etapeDeDissipation } from './incantation';
+import { castSpell, rendreLaTouche, etapeDeDissipation, poserLIncantationRetenue } from './incantation';
 import { jouerLaManoeuvre, annulationDeMaladresse } from './passive';
 import { jouerLeSouffle, checkBattleOver, completeFlee, cloreLaReprise } from './finDeCombat';
 import { SUITES_DE_LA_LANGUE, jouerLaSuiteDeLaLangue, poursuivreLesFrappes, acheverLaTraction, jouerLApresToucheDeManoeuvre } from './gratuites';
@@ -215,6 +211,7 @@ import {
 } from './imparfaite';
 import { conclureLInscription } from './lancer';
 import type { CibleDeLaSerie } from './attaque';
+import { reglerLIncantation } from '../etapeDIncantation';
 
 /**
  * APPLIER d'une étape de la grappe d'une Maladresse ou d'une CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),
@@ -270,14 +267,14 @@ export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure',
-  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
+  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
 /** Les genres d'étape dont le jet peut être critique que ce module déclare (table `critiques`). */
 export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
-export const GENRES_HOTES = ['jetDAttaque', 'jetDeDefense', 'desengagement', 'incantation'] as const;
+export const GENRES_HOTES = ['incantation'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -290,6 +287,7 @@ export const TABLES = {
     },
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
     [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
+    [CHANSON_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaChanson(get, set, { ...step, result: step.result }) } : {}),
     [FOCALISATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {}),
     [PERTE_DE_FOCALISATION_KIND]: (get, set, step) => (step.de?.result ? { applique: appliquerLaPerte(get, set, step, step.de.result.total) } : {}),
     [APPROCHE_KIND]: (get, set, step) => {
@@ -345,7 +343,7 @@ export const TABLES = {
       const cle = step.meta?.optionDuSort;
       const { result } = step;
       if (!cle || !estJete(result)) return;
-      set((s) => (s.pendingCast ? { pendingCast: { ...s.pendingCast, epreuvesDesOptions: { ...s.pendingCast.epreuvesDesOptions, [cle]: result.success } } } : {}));
+      reglerLIncantation(set, (pc) => ({ epreuvesDesOptions: { ...pc.epreuvesDesOptions, [cle]: result.success } }));
       return { applique: [] };
     },
     // Un dé d'un Sort (`pousserLeDeDuSort`) : l'incantation figée le retient, le lancer garanti reprend. VDM 05 l.302 ; HEPG 42 l.163
@@ -355,7 +353,7 @@ export const TABLES = {
       if (de === undefined || cle === undefined) return;
       const lancer = step.meta?.sortGaranti;
       if (!lancer) {
-        set((s) => (s.pendingCast ? { pendingCast: { ...s.pendingCast, desDuSort: { ...s.pendingCast.desDuSort, [cle]: de } } } : {}));
+        reglerLIncantation(set, (pc) => ({ desDuSort: { ...pc.desDuSort, [cle]: de } }));
         return { applique: [] };
       }
       const caster = garanti(porteurParId(get(), lancer.casterId), step.id, 'lanceur du Sort garanti');
@@ -453,7 +451,7 @@ export const TABLES = {
       const intentionId = step.meta?.intentionId;
       const sort = step.meta?.sortRetenu;
       if (sort?.enZone) {
-        set((s) => (s.pendingCast ? { pendingCast: { ...s.pendingCast, gardes: { ...s.pendingCast.gardes, [cible.id]: success } } } : {}));
+        reglerLIncantation(set, (pc) => ({ gardes: { ...pc.gardes, [cible.id]: success } }));
         return { applique };
       }
       const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
@@ -949,9 +947,7 @@ export const TABLES = {
       };
     }),
     ventsDuLancement: (get, set, step) => {
-      const pc = get().pendingCast;
-      const roll = step.table?.result?.roll;
-      if (pc && roll != null) set({ pendingCast: { ...pc, vents: { roll, mod: windsModFromRoll(roll, get().catalogue) } } });
+      poserLIncantationRetenue(get, set, step, garanti(step.table?.result, step.id, 'Vents tirés').roll);
       return undefined;
     },
     /**
@@ -1068,7 +1064,7 @@ export const TABLES = {
       if (isOutOfAction(attacker, get().catalogue)) return;
       const cat = get().catalogue;
       const stake = combatStakeRef('piege-lame-force', undefined, cat);
-      const drDuPiege = pbt.defSL ? { bonusSL: [{ dr: pbt.defSL }] } : {};
+      const drDuPiege = pbt.defSL ? { drAjoutes: [{ dr: pbt.defSL }] } : {};
       const breakBlade: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'breakBlade' }] } };
       if (hasBladeTrap(parade, cat) === 'arrachement') {
         const saisie = step.chosen === 'saisir' || step.chosen === 'saisirEtBriser';
@@ -1250,8 +1246,8 @@ export const TABLES = {
       bus.emit(EVT.SCENE_DIRTY);
     },
     ouvrirLInvocation,
-    // Clôture `reprendreFlowDeCombat` (#2689) : `combatEffects` ne peut pas importer `combat/triggeredTest`
-    // (cycle) ; elle s'enregistre donc ICI, où `combatEffects` est entièrement initialisé.
+    // Clôture `reprendreFlowDeCombat` (#2689) : `effets/` ne peut pas importer `combat/triggeredTest`
+    // (cycle) ; elle s'enregistre donc ICI, où `effets/` est entièrement initialisé.
     reprendreFlowDeCombat: (get, set, c) => {
       const { label } = c;
       // Cible ou coque disparue : CE maillon est perdu et se DIT (applier `operationsDe`) ; les suivants jouent.
@@ -1285,7 +1281,7 @@ export const TABLES = {
     },
   },
   // Effet d'auteur `castSpell` (#98, scene.ts) : EN COMBAT, route par CE flux standard — enregistré ici
-  // (pas dans combatEffects.ts, module FEUILLE qui n'importe rien de combat/incantation).
+  // (pas dans effets/, module FEUILLE qui n'importe rien de combat/incantation).
   lancerLeSort: (get, set, caster, target, spellId) => castSpell(get, set, caster, target, spellId, null),
   lancerLeSortGaranti,
   jouerLaColereDuTest,

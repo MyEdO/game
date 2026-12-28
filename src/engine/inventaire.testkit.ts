@@ -3,7 +3,8 @@ import { estDotationDObjet } from '../data/schemas/catalogue/objets';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type RNG } from './dice';
 import type { FabriqueDId } from './fabriqueDId';
-import { inventaireDesDotations, resoudreLesDotations } from './items';
+import { inventaireDesDotations } from './items/armesDuPorteur';
+import { resoudreLesDotations } from './items/dotations';
 
 /** L'inventaire des dotations d'objet de `refs`, leurs dés tirés sur `rng` (`resoudreLesDotations`,
  *  `inventaireDesDotations`). */

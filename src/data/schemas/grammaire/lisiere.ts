@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
-import { plageEntiereSchema } from './valeurs';
+import { plageEntiereSchema } from './valeurs/plages';
 
 const DE_LA_LISIERE = { raison: 'les bandes d’une lisière, que seul `lisieres.json` compose', ticket: 6459 } as const;
 

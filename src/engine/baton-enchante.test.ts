@@ -5,7 +5,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { recomputeLoadout } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { objetDeTest } from './objetsDeTest.testkit';
 import { castingNumberOf, niSansFocalisation } from './magic';
 import { politiqueDIncantation } from './politiqueDIncantation';
@@ -16,8 +16,8 @@ import type { Combatant, ItemInstance } from './types';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const BATON = 'baton-de-test';
 const LISTE = { ...SORT_COMMUN, id: 'sort-liste-de-test', commun: undefined };
-const DU_CHAOS = { ...LISTE, id: 'sort-du-chaos-de-test', family: 'chaos' };
-const MINEUR = { ...LISTE, id: 'sort-mineur-de-test', family: 'mineure' };
+const DU_CHAOS = { ...LISTE, id: 'sort-du-chaos-de-test', famille: 'chaos' };
+const MINEUR = { ...LISTE, id: 'sort-mineur-de-test', famille: 'mineure' };
 const passive = [{ op: 'castingNumberMod', modificateur: { delta: -1, min: 0, scope: { domains: ['$arg'], commun: true }, source: SOURCE } }];
 const CAT = catalogueAvec({
   'domains.json': [{ ...DOMAINE_A, extraSpells: [LISTE.id] as never }, DOMAINE_B],
@@ -59,7 +59,7 @@ describe('bâton enchanté : le NI du Domaine associé', () => {
   it('le NI à dissiper double au grimoire, jamais pour un Sort lu sur son parchemin (LDB 47 l.21 ; LDB 46 l.158)', () => {
     const c = lanceur('magie-des-arcanes', DOMAINE_A.id, undefined, false);
     c.items!.push(objetDeTest('grimoire', { uid: 'g', sortsEcrits: [SORT_A.id] }));
-    const lu = { ...sort(SORT_A.id), lecture: { uid: 'p', langue: 'magick', difficulte: 'intermediaire' as const } };
+    const lu = { ...sort(SORT_A.id), lecture: { uid: 'p', langue: 'magick', difficulty: 'intermediaire' as const } };
     expect([niSansFocalisation(sort(SORT_A.id), c, {}, CAT), niSansFocalisation(lu, c, {}, CAT)]).toEqual([8, 4]);
   });
 });

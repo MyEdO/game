@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { ecrireActeur } from './monde/combatants';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
@@ -10,7 +10,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 const D10 = { dice: { n: 1, sides: 10 } };
 const T0 = 8 * 60;
@@ -61,7 +61,7 @@ describe('les dés d’une op du monde', () => {
     const [compagnie] = banc.getState().compagnies;
     const autre = combattantDeTest({ id: 'c', label: 'C', kind: 'heros' });
     banc.setState((s) => ({ compagnies: [...s.compagnies, { ...compagnie, id: 'autre', label: 'Autre', reserve: [{ heros: withBourseMoney(autre, fromBrass(50), idsDeTest), lieu: null }] }] } as never));
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'money', montant: { brass: { times: { of: D10, factor: -1 } } }, groupe: true }] } as Effect], undefined, undefined, { heroId: 'c' });
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'money', montant: { brass: { times: { of: D10, facteur: -1 } } }, groupe: true }] } as Effect], undefined, undefined, { heroId: 'c' });
     poser(banc, 6);
     const reserve = banc.getState().compagnies.find((c) => (c.id as string) === 'autre')!.reserve;
     expect([lus(banc, bourseBrass), reserve.map((r) => bourseBrass(r.heros))]).toEqual([[100, 100], [44]]);

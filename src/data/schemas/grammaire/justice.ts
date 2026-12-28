@@ -4,7 +4,7 @@
  * save. DSLF 085, 090, 095, 096
  */
 import type { z } from 'zod';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** La gravité d'un délit, de la moindre à la pire (`rangDeGravite`, `engine/justice.ts`). DSLF 090 l.5, l.21, l.35 ; DSLF 096 l.17 */
 export const graviteSchema = enumNomme({ mineur: 'Mineur', modere: 'Modéré', grave: 'Grave', odieux: 'Odieux' });

@@ -1,7 +1,7 @@
 /**
  * SE CROISER SANS SE BATTRE (`ReglageDuTour.croisement`, MyEdO/game#7875) : à la clôture du temps du tour, les bandes hostiles d'un
  * même lieu choisissent, en secret, d'attaquer, de laisser passer ou de proposer l'alliance le temps d'une bataille ; le siège de
- * la bande, ou le caractère de son chef. Le tour (`noyau/tourDeCampagne.ts`) en tire ses rencontres.
+ * la bande, ou le caractère de son chef. Le tour (`noyau/tourDeCampagne/`) en tire ses rencontres.
  */
 import type { CaractereDeChef } from '../data/schemas/grammaire/jauge';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -15,7 +15,7 @@ import type { Compagnie, Jeu } from './etat';
 import { gardeDuLieu } from './garde';
 import { seBattent } from './hostilites';
 import { chefDeBande } from './lieutenants';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { placeAssiegee } from './placeAssiegee';
 import { choiceStep } from './rollSeam';
 import { estTenueParUnSiege, siegeDeLaCompagnie, worldSeat } from './sieges';

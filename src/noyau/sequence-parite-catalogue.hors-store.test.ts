@@ -24,7 +24,7 @@ import { riverForceLabel } from '../engine/riverNavigation';
 import { libelleDeDifficulte, locationLabel } from '../engine/types';
 import { refLabel, findCareerById, trappingRefLabel } from '../data';
 import type { PlayerText } from '../i18n/playerText';
-import { ammoFamilyLabel } from '../engine/items';
+import { ammoFamilyLabel } from '../engine/items/munitions';
 import { spellMoney } from '../engine/money';
 import { traitArgSkeleton } from '../engine/traits/dispatch';
 import { validateCareerChange, type AdvanceResult } from '../engine/advancement';
@@ -192,7 +192,7 @@ const COMBAT: Site[] = [
 ];
 
 /* ── V8c₁ : les trois plus gros flux hors combat rendus au catalogue (invariant ZÉRO) ────────────
- * `interludeFlow` (`if.*`), `massBattleFlow` (`mbf.*`), `merchantFlow` (`mf.*`). Échantillons pris
+ * `interlude/` (`if.*`), `massBattleFlow` (`mbf.*`), `merchantFlow` (`mf.*`). Échantillons pris
  * sur les formes qui se cassent le plus vite : pluriel porté par une variable, composition de deux
  * clés, ponctuation typographique (« », —, ≤, −), fragments optionnels. */
 
@@ -200,7 +200,7 @@ const HEROS3 = 'Sigrid', OBJET = 'Épée runique', ACTIVITE = 'Artisanat';
 
 const V8C1: Site[] = [
   {
-    site: 'interludeFlow.ts — bandeau d’ouverture (pluriel porté par la variable)',
+    site: 'interlude/ — bandeau d’ouverture (pluriel porté par la variable)',
     avant: `— Entre deux aventures : ${3} semaine${'s'} —`,
     apres: redigerLEntree(entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: 3 }))!,
   },
@@ -232,14 +232,14 @@ const V8C1: Site[] = [
     apres: t('mf.fourchetteDEstimation', { min: '2 CO', max: '3 CO' }),
   },
   {
-    site: 'interludeFlow.ts — libellé d’Activité composé (la fabrique remplace le gabarit inline)',
+    site: 'interlude/ — libellé d’Activité composé (la fabrique remplace le gabarit inline)',
     avant: `${ACTIVITE} — ${OBJET}`,
     apres: stepDetail(dataLabel(ACTIVITE), dataLabel(OBJET)),
   },
 ];
 
 /* ── V8c₂ : les cinq fichiers de la tranche 2 rendus au catalogue (invariant ZÉRO) ────────────────
- * `combatEffects` (`eff.*`), `store` (`store.*`), `travelFlow` (`tf.*`), `riverVoyageFlow`,
+ * `effets/` (`eff.*`), `store` (`store.*`), `travelFlow` (`tf.*`), `riverVoyageFlow`,
  * `engine/disease` (`dz.*`). Échantillons pris sur les formes qui se cassent le plus vite : signe
  * porté par l'appelant, pluriels multiples dans UNE phrase, fragments optionnels concaténés, unités
  * accolées, ponctuation typographique (≤, −, ÷, —, …), et les compositions à DEUX clés. */
@@ -268,12 +268,12 @@ const V8C2: Site[] = [
     apres: t('step.sujetPrecision', { sujet: 'Fièvre', precision: MALADIE }),
   },
   {
-    site: 'combatEffects.ts — protection magique contre l’exposition (fragment de 2ᵉ clé)',
+    site: 'effets/ — protection magique contre l’exposition (fragment de 2ᵉ clé)',
     avant: `${HEROS3} ignore ${'le froid et les intempéries'} (protection magique).`,
     apres: t('eff.meteoConjuree', { name: HEROS3, what: t('eff.protectionDuFroid') }),
   },
   {
-    site: 'combatEffects.ts — titre du Flow de récolte (fabrique `stepDetail`)',
+    site: 'effets/ — titre du Flow de récolte (fabrique `stepDetail`)',
     avant: `Récolter — ${BETE}`,
     apres: stepDetail(t('eff.recolte'), dataLabel(BETE)),
   },
@@ -292,7 +292,7 @@ const V8C2: Site[] = [
 ];
 
 /* ── V8c₃ : les cinq fichiers de la tranche 3 rendus au catalogue (invariant ZÉRO) ────────────────
- * `seaVoyageFlow` (`sv.*`), `engine/healing` (`heal.*`), `engine/rest` (`rest.*`), `noyau/restFlow`
+ * `voyageEnMer/` (`sv.*`), `engine/healing` (`heal.*`), `engine/rest` (`rest.*`), `noyau/restFlow`
  * (`rf.*`), `noyau/shipCrew` (`crew.*`), plus `engine/trauma` (`tra.*`, ramené à son seul id de type).
  * Deux oracles portent le TEXTE CORRIGÉ, pas le texte d'avant : la MALADIE citée et l'ASPECT du vent
  * étaient rendus en ID brut (« la durée de « peste-noire » », « vent arriere ») — la parité avec un bug n'est pas un abri (précédent V8c₂). */
@@ -394,7 +394,7 @@ const HEROS5 = 'Sigrid';
 const V8C5: Site[] = [
 
   {
-    site: 'items.ts — munition d’une pièce d’artillerie (fonction de PRODUCTION)',
+    site: 'items/munitions.ts — munition d’une pièce d’artillerie (fonction de PRODUCTION)',
     avant: 'Boulet et poudre',
     apres: ammoFamilyLabel(findTrappingById, 'armes-de-siege'),
   },

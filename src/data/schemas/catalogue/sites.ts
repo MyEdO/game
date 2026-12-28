@@ -1,5 +1,5 @@
 /** LES RANGÉES DES TABLES DE SITES sous le catalogue de la partie. Lustria 84 l.21-51 ; MyEdO/game#5274 */
-import type * as sites from '../defs/sites';
+import type * as sites from '../defs/lieux/sites';
 import type { RangeeDe } from '../rangees';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 

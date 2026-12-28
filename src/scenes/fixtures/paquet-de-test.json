@@ -107,7 +107,7 @@
       {
        "id": "noeud-de-test",
        "desc": "Réplique de test.",
-       "choices": [
+       "choix": [
         {
          "id": "choix-test-etendu",
          "label": "Escalader la paroi",
@@ -362,7 +362,7 @@
        },
        "side": "tribord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 4
        },
        "selectedAmmo": {
@@ -375,7 +375,7 @@
        },
        "side": "babord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 2
        },
        "selectedAmmo": {
@@ -1377,7 +1377,7 @@
     ],
     "billets": {
      "diligence": {
-      "prix": {
+      "price": {
        "exterieur": 2,
        "interieur": 4
       },
@@ -1389,7 +1389,7 @@
        "paliers": [
         {
          "seuil": 0,
-         "prix": {
+         "price": {
           "exterieur": 1,
           "interieur": 2
          }

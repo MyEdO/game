@@ -83,9 +83,9 @@
   },
   "salissures": {
     "weeklyTest": true,
-    "levels": [
+    "niveaux": [
       {
-        "level": 1,
+        "niveau": 1,
         "manDR": -1,
         "mMod": 0,
         "navDR": 0,
@@ -111,7 +111,7 @@
         }
       },
       {
-        "level": 2,
+        "niveau": 2,
         "manDR": -1,
         "mMod": -1,
         "navDR": 0,
@@ -137,7 +137,7 @@
         }
       },
       {
-        "level": 3,
+        "niveau": 3,
         "manDR": -2,
         "mMod": -1,
         "navDR": 0,
@@ -163,7 +163,7 @@
         }
       },
       {
-        "level": 4,
+        "niveau": 4,
         "manDR": -2,
         "mMod": -2,
         "navDR": 0,
@@ -189,7 +189,7 @@
         }
       },
       {
-        "level": 5,
+        "niveau": 5,
         "manDR": -3,
         "mMod": -2,
         "navDR": -1,
@@ -227,7 +227,7 @@
       {
         "min": 4,
         "max": null,
-        "outcome": "exact",
+        "issue": "exact",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "13",
@@ -251,7 +251,7 @@
       {
         "min": 0,
         "max": 3,
-        "outcome": "correct",
+        "issue": "correct",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "13",
@@ -275,7 +275,7 @@
       {
         "min": -2,
         "max": -1,
-        "outcome": "derive-mineure",
+        "issue": "derive-mineure",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "13",
@@ -299,7 +299,7 @@
       {
         "min": -4,
         "max": -3,
-        "outcome": "derive",
+        "issue": "derive",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "13",
@@ -323,7 +323,7 @@
       {
         "min": null,
         "max": -5,
-        "outcome": "derive-majeure",
+        "issue": "derive-majeure",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "13",
@@ -358,7 +358,7 @@
         {
           "min": 1,
           "max": 3,
-          "outcome": "aucun",
+          "issue": "aucun",
           "descRef": {
             "book": "mer-des-griffes",
             "ch": "13",
@@ -382,7 +382,7 @@
         {
           "min": 4,
           "max": 6,
-          "outcome": "retard",
+          "issue": "retard",
           "delayPct": 10,
           "descRef": {
             "book": "mer-des-griffes",
@@ -407,7 +407,7 @@
         {
           "min": 7,
           "max": 9,
-          "outcome": "retard",
+          "issue": "retard",
           "delayPct": 25,
           "descRef": {
             "book": "mer-des-griffes",
@@ -432,7 +432,7 @@
         {
           "min": 10,
           "max": 11,
-          "outcome": "quart-de-tour",
+          "issue": "quart-de-tour",
           "descRef": {
             "book": "mer-des-griffes",
             "ch": "13",
@@ -456,7 +456,7 @@
         {
           "min": 12,
           "max": 12,
-          "outcome": "demi-tour",
+          "issue": "demi-tour",
           "descRef": {
             "book": "mer-des-griffes",
             "ch": "13",
@@ -500,7 +500,7 @@
           "id": "sans-seconde-vue",
           "label": "Sans Seconde vue",
           "dr": -2,
-          "si": {
+          "when": {
             "kind": "not",
             "of": {
               "kind": "talent",
@@ -512,7 +512,7 @@
           "id": "carte-magique",
           "label": "Carte marine magique",
           "dr": 2,
-          "si": {
+          "when": {
             "kind": "all",
             "of": [
               {
@@ -550,7 +550,7 @@
           "id": "eclat-de-voie",
           "label": "Éclat de voie",
           "dr": 1,
-          "si": {
+          "when": {
             "kind": "hasItem",
             "objet": {
               "id": "eclat-de-voie"
@@ -564,7 +564,7 @@
           "max": null,
           "label": "Un vent mystérieux se lève",
           "issue": {
-            "outcome": "avance",
+            "kind": "avance",
             "diviseur": 7
           },
           "source": {
@@ -578,7 +578,7 @@
           "max": 3,
           "label": "Le passage est tenu",
           "issue": {
-            "outcome": "traverse"
+            "kind": "traverse"
           },
           "source": {
             "book": "sea-wardens-of-cothique",
@@ -591,7 +591,7 @@
           "max": -1,
           "label": "Le navire est immobilisé",
           "issue": {
-            "outcome": "attente",
+            "kind": "attente",
             "heures": {
               "dice": {
                 "n": 2,
@@ -610,7 +610,7 @@
           "max": -2,
           "label": "Le navire ressort de la zone, égaré",
           "issue": {
-            "outcome": "derive",
+            "kind": "derive",
             "milles": {
               "dice": {
                 "n": 1,
@@ -630,7 +630,7 @@
           "max": -5,
           "label": "Le navire ressort par où il est entré",
           "issue": {
-            "outcome": "demi-tour"
+            "kind": "demi-tour"
           },
           "source": {
             "book": "sea-wardens-of-cothique",

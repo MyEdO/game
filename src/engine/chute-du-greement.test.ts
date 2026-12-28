@@ -4,14 +4,15 @@ import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { applyCrewHit } from './shipCritical';
 import { critiqueLu, critiquesDe } from './shipCritical.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { hullShipSize, shipSizeOfLength } from './shipBuild';
 import { hasCondition } from './conditions';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { findVehicleById, shipConstruction } from '../data';
 import type { Combatant } from './types';
-import { schema as tablesDeCoqueSchema } from '../data/schemas/defs/tables-de-coque';
-import type * as tablesDeCoqueDef from '../data/schemas/defs/tables-de-coque';
+import { schema as tablesDeCoqueSchema } from '../data/schemas/defs/mer/tables-de-coque';
+import type * as tablesDeCoqueDef from '../data/schemas/defs/mer/tables-de-coque';
 import tablesDeCoqueJson from '../data/tables-de-coque.json';
 import { datasetDe } from '../data/schemas/datasets';
 import { datasetArray, setDataset } from '../data/overrides';
@@ -158,7 +159,7 @@ describe('la TABLE de hauteur (MDG 13 l.684-688) est en donnée, et elle est TOT
   const table = findFallTable('tomberDuGreement', catalogueDuProcessus())!;
 
   it('les SEPT Tailles du tableau standard sont couvertes (MDG 12 l.124-131) — aucune coque muette', () => {
-    const couvertes = table.bandes.flatMap((b) => b.tailles).sort();
+    const couvertes = table.bandes.flatMap((b) => b.sizes).sort();
     const toutes = shipConstruction.standard.map((r) => r.size).sort();
     expect(couvertes).toEqual(toutes);
     expect(new Set(couvertes).size, 'aucune Taille dans DEUX bandes').toBe(couvertes.length);
@@ -168,13 +169,13 @@ describe('la TABLE de hauteur (MDG 13 l.684-688) est en donnée, et elle est TOT
     for (const b of table.bandes) {
       const des = b.hauteurs.greement as { dice: { n: number; sides: number } };
       const nid = b.hauteurs['nid-de-pie'] as number;
-      expect(nid, `bande ${b.tailles.join('/')}`).toBeGreaterThan(des.dice.n * des.dice.sides);
+      expect(nid, `bande ${b.sizes.join('/')}`).toBeGreaterThan(des.dice.n * des.dice.sides);
     }
   });
 
   it('la Taille se DÉDUIT de la longueur, elle ne s’authore pas sur la coque', () => {
     expect(hullShipSize(MOYENNE)).toBe('moyenne');
-    expect(shipSizeOfLength(findVehicleById('bateau-de-patrouille')!.ship!.lengthM)).toBe('moyenne');
+    expect(shipSizeOfLength(findVehicleById('bateau-de-patrouille')!.ship!.longueurM)).toBe('moyenne');
     expect(hullShipSize(coque('chariot-leger')), 'un véhicule sans profil naval n’a pas de Taille de bateau').toBeUndefined();
   });
 });

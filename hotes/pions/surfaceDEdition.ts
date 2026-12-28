@@ -1,5 +1,5 @@
 /** La surface de l'éditeur de scènes et de cartes. MyEdO/game#6789 */
-import type { CalqueAffiche } from '../../src/hote/editeur';
+import type { CalqueAffiche } from '../../src/hote/editeur/zones';
 import { ancrerLeCadre, CADRES, echelleDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';

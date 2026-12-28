@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gabaritResolu } from './gabarit';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { GabaritId } from '../../data/schemas/defs/gabarits';
+import type { GabaritId } from '../../data/schemas/defs/apparence/gabarits';
 
 const DEFAUT = 'gabarit-temoin-defaut' as GabaritId;
 const REMPLACEMENT = 'gabarit-temoin-remplacement' as GabaritId;

@@ -13,6 +13,7 @@ import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { ENC, enContrebande } from '../../../src/contrebande.testkit';
 import { jouerLeTour, ouvrir, partie, recharger, sauver } from '../partie';
 import { contenu } from '../contenu';
+import { idDuTest } from '../../../src/noyau/testDeScene.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -109,9 +110,9 @@ describe('la contrebande par les gestes du jeu (MyEdO/game#7473)', () => {
     expect(c.voyager('fleuve-altdorf-weissbruck', 'altdorf', 'barge-fluviale'), 'le contrôle d’Altdorf').toBe(true);
     c.etreFouille(100);
     c.trancher('oui');
-    c.geste('jetLancer', 'test');
-    c.geste('jetImposerLeResultat', 'test', 1);
-    c.geste('jetValider', 'test');
+    c.geste('jetLancer', 'cascade', idDuTest(c.etat()));
+    c.geste('jetImposerLeResultat', 'cascade', 1, idDuTest(c.etat()));
+    c.geste('jetValider', 'cascade');
     const avant = toBrass(totalDesBourses(c.etat().party));
     c.trancher('oui');
     const amende = avant - toBrass(totalDesBourses(c.etat().party));

@@ -3,7 +3,7 @@
  * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
  * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
  */
-import { canauxDuDomaine } from '../engine/items';
+import { canauxDuDomaine } from '../engine/items/gabarit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -19,27 +19,29 @@ import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { sortirDeLHote } from './cascade';
+import { passerDevant } from './cascade';
 import { buildAiInput } from './combat/vueIA';
-import { castSpell, openCastCascade } from './combat/incantation';
+import { castSpell, ouvrirLIncantation } from './combat/incantation';
 import { ouvertureDeLaDissipation, pousserLeContreSort } from './combat/contreSort';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { magieDuLieu } from './magieDuLieu';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { emptyScene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const EFFET = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] } } as SpellData['effects'];
 const ROUNDS = { kind: 'rounds', value: 3 } as const;
-const BETE = sortDeTest('sort-de-la-bete', { cn: 2, domainId: { id: 'bete' }, duration: ROUNDS, effects: EFFET });
-const MORTS = sortDeTest('sort-de-necromancie', { cn: 1, domainId: { id: 'necromancie' }, duration: ROUNDS, effects: EFFET });
-const PRIERE = sortDeTest('priere-du-lieu', { family: 'beni', cn: undefined, duration: ROUNDS, effects: EFFET });
-const TRAIT = sortDeTest('trait-de-la-bete', { cn: 2, domainId: { id: 'bete' }, missile: true, damage: 4, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 } });
-const CIEUX = sortDeTest('sort-des-cieux', { cn: 2, domainId: { id: 'cieux' }, duration: ROUNDS, effects: EFFET });
+const BETE = sortDeTest('sort-de-la-bete', { cn: 2, domain: { id: 'bete' }, duration: ROUNDS, effects: EFFET });
+const MORTS = sortDeTest('sort-de-necromancie', { cn: 1, domain: { id: 'necromancie' }, duration: ROUNDS, effects: EFFET });
+const PRIERE = sortDeTest('priere-du-lieu', { famille: 'beni', cn: undefined, duration: ROUNDS, effects: EFFET });
+const TRAIT = sortDeTest('trait-de-la-bete', { cn: 2, domain: { id: 'bete' }, missile: true, damage: 4, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 } });
+const CIEUX = sortDeTest('sort-des-cieux', { cn: 2, domain: { id: 'cieux' }, duration: ROUNDS, effects: EFFET });
 poserLesSorts(BETE, MORTS, PRIERE, TRAIT, CIEUX);
 
 const NUE: MagicEnvironment = {};
@@ -98,7 +100,7 @@ function combattre(...combattants: Combatant[]): void {
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState });
 }
 
-const incantation = () => garanti(garanti(g().pendingCast, 'pendingCast', 'incantation').result, 'result', 'jet d’incantation');
+const incantation = () => garanti(garanti(incantationEnCours(g()), 'incantation', 'incantation').result, 'result', 'jet d’incantation');
 const vivant = (id: string): Combatant => garanti([...(g().battle?.combatants ?? []), ...g().party].find((c) => c.id === id), id, 'combattant');
 const courante = (): CascadeStep => { const p = garanti(g().pendingCascade, 'pendingCascade', 'cascade'); return p.participants[p.cursor]; };
 
@@ -107,7 +109,7 @@ function lancer(magie: MagicEnvironment, sort: string, de: number): void {
   entrer(magie, mage('m'));
   g().incanterLeSort('m', sort);
   imposerLesD100(de);
-  g().jetLancer('incantation');
+  jeterLIncantation(g());
 }
 
 /** Le Projectile du mage sur un ennemi, au dé `de`, le Contre-sort hors de portée de l'ennemi. */
@@ -117,7 +119,7 @@ function projeter(magie: MagicEnvironment, de: number): void {
   combattre(m, combattantDeTest({ id: 'e', label: 'e', kind: 'ennemi', pos: { x: 7, y: 5 } }));
   castSpell(g, banc.setState, vivant('m'), vivant('e'), TRAIT.id, null);
   imposerLesD100(de);
-  g().jetLancer('incantation');
+  jeterLIncantation(g());
 }
 
 /** Chaque voie du jet d'Incantation du sort `sort` dans le lieu `magie`, au dé `de` : son DR et le NI qu'il oppose. */
@@ -127,10 +129,10 @@ const voies = (magie: MagicEnvironment, sort: string, de: number) => {
   lancer(magie, sort, de);
   return {
     naturel: lu(),
-    saisi: apres(() => g().jetImposerLeResultat('incantation', de)),
-    relance: apres(() => { imposerLesD100(de); g().jetRelancer('incantation'); }),
-    resilience: apres(() => { g().jetForcerLaReussite('incantation'); }),
-    resilienceAuDe: apres(() => { g().jetForcerLaReussite('incantation'); g().jetImposerLeResultat('incantation', de); }),
+    saisi: apres(() => g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()))),
+    relance: apres(() => { imposerLesD100(de); g().jetRelancer('cascade', idDeLIncantation(g())); }),
+    resilience: apres(() => { g().jetForcerLaReussite('cascade', idDeLIncantation(g())); }),
+    resilienceAuDe: apres(() => { g().jetForcerLaReussite('cascade', idDeLIncantation(g())); g().jetImposerLeResultat('cascade', de, idDeLIncantation(g())); }),
   };
 };
 const DE = 1;
@@ -166,7 +168,7 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
       projeter(magie, 99);
       const jet = incantation().sl;
       imposerLesD100(DE);
-      g().jetRelancer('incantation');
+      g().jetRelancer('cascade', idDeLIncantation(g()));
       expect(incantation().roll, 'prémisse : le dé est rejeté').toBe(DE);
       return [jet, incantation().sl];
     };
@@ -188,7 +190,7 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
       expect([g().scene?.id, g().scene?.magie], 'prémisse : la scène quittée est encore en état').toEqual(['lieu', magie]);
       g().incanterLeSort('m', BETE.id);
       imposerLesD100(DE);
-      g().jetLancer('incantation');
+      jeterLIncantation(g());
       return incantation().sl;
     };
     expect(enRoute(CHATEAU)).toBe(enRoute(NUE));
@@ -204,7 +206,7 @@ const mageEnArmure = (id = 'm', kind: Combatant['kind'] = 'heros'): Combatant =>
 const CHATEAU_DE_GHUR: MagicEnvironment = { phenomena: [{ id: 'chateau-reiksguard' }, { id: 'empreint-de-ghur' }] };
 const lues = (lignes: readonly LigneDeDR[] | undefined) => (lignes ?? []).map((l) => [l.label, l.dr]);
 const jetEnVue = () => {
-  const l = garanti(jetsEnVue(g()).find((j) => j.flux === 'incantation'), 'incantation', 'jet en vue').lignes[0];
+  const l = garanti(jetsEnVue(g()).find((j) => j.flux === 'cascade'), 'incantation', 'jet en vue').lignes[0];
   if (l.genre !== 'test') throw new Error('la ligne d’incantation n’est pas un Test');
   return l;
 };
@@ -219,11 +221,11 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     const aChaqueDe = (magie: MagicEnvironment, m: Combatant) => {
       entrerAuCoeur(coeur, magie, m);
       return Array.from({ length: 100 }, (_, i) => {
-        banc.setState({ pendingCast: null, pendingCascade: null });
+        banc.setState({ pendingCascade: null });
         g().incanterLeSort('m', BETE.id);
         const avant = lues(jetEnVue().modsDR);
         imposerLesD100(i + 1);
-        g().jetLancer('incantation');
+        jeterLIncantation(g());
         const { jet, modsDR } = jetEnVue();
         return { avant, apres: lues(modsDR), somme: sommeDesModificateursDR(modsDR), jet: garanti(jet, 'm', 'jet affiché') };
       });
@@ -260,10 +262,9 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     const m = mage('m');
     entrer(CHATEAU_DE_GHUR, m);
     combattre(m, mageEnArmure('e', 'ennemi'));
-    banc.setState({ pendingCast: { casterId: 'e', targetId: 'm', spellId: BETE.id, missile: false, result: null } });
-    openCastCascade(g, banc.setState, vivant('e'));
+    ouvrirLIncantation(g, banc.setState, vivant('e'), { casterId: 'e', targetId: 'm', spellId: BETE.id, missile: false, result: null });
     imposerLesD100(DE);
-    g().jetLancer('incantation');
+    jeterLIncantation(g());
     const cache = jetEnVue();
     expect([cache.jet, cache.mods, cache.modsDR, cache.cible]).toEqual([null, undefined, undefined, null]);
     vivant('m').dispelledThisRound = true;
@@ -279,13 +280,13 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     g().incanterLeSort('m', BETE.id);
     const fenetre = garanti(fenetreDIncantation(g()), 'fenetre', 'fenêtre d’incantation');
     expect([fenetre.ni, fenetre.ligne?.label]).toEqual([ni, `Incantation / NI ${ni}`]);
-    expect(jetsEnVue(g()).find((j) => j.flux === 'incantation')?.lignes[0]).toMatchObject({ test: `Incantation / NI ${ni}` });
+    expect(jetsEnVue(g()).find((j) => j.flux === 'cascade')?.lignes[0]).toMatchObject({ test: `Incantation / NI ${ni}` });
     const lues = voies(PUITS, BETE.id, DE);
     expect(tableTotale(DES_VOIES, (v) => lues[v].ni)).toEqual(surChaqueVoie(ni));
     expect([lues.resilience.dr, lues.resilienceAuDe.dr], 'la Résilience fait partir le Sort (LDB 17 l.75)').toEqual([ni, ni]);
     lancer(PUITS, BETE.id, DE);
     const avant = incantation().sl;
-    g().jetAjouterUnDR('incantation');
+    g().jetAjouterUnDR('cascade', idDeLIncantation(g()));
     expect([incantation().sl, incantation().niRequired, incantation().cast]).toEqual([avant + 1, ni, false]);
     entrer(PUITS, mage('m'));
     g().focaliserLeSort('m', BETE.id);
@@ -296,9 +297,9 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     entrer(SOURCE_VIVE, { ...mage('m'), focus: { spell: BETE.id, dr: (BETE.cn ?? 0) - 1 } });
     g().incanterLeSort('m', BETE.id);
     imposerLesD100(DE);
-    g().jetLancer('incantation');
+    jeterLIncantation(g());
     expect(incantation(), 'le Sort part au NI 0').toMatchObject({ cast: true, niRequired: 0 });
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     expect(vivant('m').focus).toBeUndefined();
   });
 
@@ -308,7 +309,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     const dits: unknown[] = [];
     const { ecrireAuJournal } = g();
     banc.setState({ ecrireAuJournal: ((e, ...reste) => { dits.push(e); return ecrireAuJournal(e, ...reste); }) as typeof ecrireAuJournal });
-    applyEffects(g, banc.setState, [{ type: 'castSpell', casterId: 'm', sort: { id: BETE.id }, targetId: 'm', mode: 'forcerLaReussite' }]);
+    applyEffects(g, banc.setState, [{ type: 'castSpell', casterId: 'm', spell: { id: BETE.id }, targetId: 'm', mode: 'forcerLaReussite' }]);
     expect(dits).toContainEqual(expect.objectContaining({ sorte: 'incantation', issue: { id: 'lance', dr: ni, garanti: true } }));
     expect(vivant('m').activeEffects?.map((e) => e.spell?.ni)).toEqual([ni]);
   });
@@ -356,11 +357,10 @@ describe('Contre-sort (LDB 46 l.156)', () => {
     const m = mage('m');
     entrer(magie, m);
     combattre(m, mage('e', 'ennemi'));
-    banc.setState({ pendingCast: { casterId: 'e', targetId: 'm', spellId: BETE.id, missile: false, result: null } });
-    openCastCascade(g, banc.setState, vivant('e'));
+    ouvrirLIncantation(g, banc.setState, vivant('e'), { casterId: 'e', targetId: 'm', spellId: BETE.id, missile: false, result: null });
     imposerLesD100(20);
-    g().jetLancer('incantation');
-    sortirDeLHote(g, banc.setState, { pendingCast: { ...g().pendingCast! } }, () => pousserLeContreSort(g, banc.setState, [vivant('m')]));
+    jeterLIncantation(g());
+    passerDevant(g, banc.setState, () => pousserLeContreSort(g, banc.setState, [vivant('m')]));
     g().jetRegler('cascade', 'choix', 'solo', courante().id);
     g().jetValider('cascade');
     g().jetLancer('cascadeEnBande', 'm');
@@ -418,10 +418,10 @@ describe('l’IA estime ses chances sous le lieu', () => {
       entrer(magie, mage('m'));
       let n = 0;
       for (let de = 1; de <= 100; de++) {
-        banc.setState({ pendingCast: null, pendingCascade: null });
+        banc.setState({ pendingCascade: null });
         g().incanterLeSort('m', BETE.id);
         imposerLesD100(de);
-        g().jetLancer('incantation');
+        jeterLIncantation(g());
         if (incantation().cast) n++;
       }
       return n / 100;

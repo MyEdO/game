@@ -24,7 +24,8 @@ import type {
 } from '../monde/scene';
 import { apparencesDeLOuverture } from '../monde/facades';
 import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
-import { inventaireApres, type IntentionDObjet, type TrappingResolver } from '../../engine/items';
+import { inventaireApres, type IntentionDObjet } from '../../engine/items/rangement';
+import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { fluxDerive, hashSeed, makeRNG } from '../../engine/dice';
 import { avecLePnj, etablissementTire, relancer, relire, tirer } from '../generateur';
 import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -44,27 +45,7 @@ import {
   addRoofExclusion,
   patchBuildingMass,
   poseToitureDuCorps,
-  rectFrom,
   removeRoofExclusion,
-  addLayer,
-  patchSceneRoofDefaults,
-  removeSceneFlag,
-  resizeGrid,
-  setNorthDeg,
-  setReliefDefault,
-  setSceneFlags,
-  setSceneLabel,
-  setSceneRest,
-  setSceneScalaires,
-  type ScalairesDeScene,
-  addProjectScene,
-  deleteProjectScene,
-  duplicateProjectScene,
-  renameScene,
-  renommeSceneDuProjet,
-  refusDIdDeRacine,
-  type ProjectScenes,
-  addMember,
   addStoreyAbove,
   patchArchitectureBody,
   patchArchitectureStorey,
@@ -72,44 +53,44 @@ import {
   patchFacadeSection,
   removeFacadeFeature,
   setFacadeSectionZ,
-  assoirALaPlace,
-  deleteSel,
-  dupliquerLEntite,
-  poserUneTroupe,
-  coucheEcrite,
-  editEntity,
-  editEntry,
-  ECRITURES_DES_PORTEURS,
-  CENTRE_DE_CARTE,
-  projetSansLePorteur,
-  sceneAvecLEntite,
-  pasteEntity,
-  sansVide,
-  patchMember,
-  patchWall,
-  patchZone,
-  propRefPatch,
-  removeLayer,
-  removeMember,
-  renameEffectZone,
+} from '../sceneEdit/architecture';
+import { rectFrom, addLayer, resizeGrid, removeLayer } from '../sceneEdit/terrain';
+import {
+  patchSceneRoofDefaults,
+  removeSceneFlag,
+  setNorthDeg,
+  setReliefDefault,
+  setSceneFlags,
+  setSceneLabel,
+  type ScalairesDeScene,
+  renameScene,
+  renommeSceneDuProjet,
+  refusDIdDeRacine,
+  addStation,
+  removeStation,
+} from '../sceneEdit/racine';
+import {
+  setSceneRest,
+  setSceneScalaires,
   avecLaValeurDuPorteur,
   avecLAdresseRescellee,
   avecLElementMonte,
-  renommeEntreeDuProjet,
-  refusDIdDEntree,
-  setPosteCrew,
-  setPosteEngine,
-  setPosteSide,
-  addStation,
-  patchStation,
-  removeStation,
   setSceneMusic,
-  setLisiere,
-  setZoneJouable,
   type EcritureDuPorteur,
   type PatchDeZone,
-  type Pt,
-} from '../sceneEdit';
+} from '../sceneEdit/porteurs';
+import { addProjectScene, deleteProjectScene, duplicateProjectScene, type ProjectScenes } from '../sceneEdit/projet';
+import { addMember, sceneAvecLEntite, patchMember, removeMember } from '../sceneEdit/rencontres';
+import { editEntity, assoirALaPlace, propRefPatch } from '../sceneEdit/entites';
+import { deleteSel, patchStation } from '../sceneEdit/selection';
+import { dupliquerLEntite, poserUneTroupe, pasteEntity } from '../sceneEdit/copies';
+import { coucheEcrite, sansVide, patchZone, renameEffectZone } from '../sceneEdit/zonesDEffet';
+import { editEntry, renommeEntreeDuProjet, refusDIdDEntree } from '../sceneEdit/entrees';
+import { ECRITURES_DES_PORTEURS, projetSansLePorteur } from '../sceneEdit/registres';
+import { CENTRE_DE_CARTE } from '../sceneEdit/surLaCarte';
+import { patchWall } from '../sceneEdit/murs';
+import { setPosteCrew, setPosteEngine, setPosteSide } from '../sceneEdit/postes';
+import { setLisiere, setZoneJouable, type Pt } from '../sceneEdit/toitures';
 import {
   DOCUMENTS,
   FORMULAIRES,
@@ -153,7 +134,7 @@ import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScena
 import { eaveSideSchema, facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { choixDuNoeud, elementDuNoeud, type ValeurDuChoix } from '../codex/editFields';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
-import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs';
+import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs/enums';
 import { architectureSelectionForWarning, validateScene, type Warning } from '../validateScene';
 import { memoByDeps } from '../../lib/memoParIdentite';
 import { versionDesDatasets } from '../../data/versionDataset';
@@ -283,8 +264,8 @@ export interface PatchDeScene {
   lisiere?: Id<'lisiere'> | null;
 }
 
-/** Les groupes que le lieu déclare (`Scene.groups`), chacun sa valeur et son libellé (`choixDuNoeud`). */
-export const groupesDuLieu = (cat: Catalogue = catalogueDuProcessus()): readonly ValeurDuChoix[] => choixDuNoeud(elementDuNoeud(sceneSchema.shape.groups), cat)!;
+/** Les groupes que le lieu déclare (`Scene.groupes`), chacun sa valeur et son libellé (`choixDuNoeud`). */
+export const groupesDuLieu = (cat: Catalogue = catalogueDuProcessus()): readonly ValeurDuChoix[] => choixDuNoeud(elementDuNoeud(sceneSchema.shape.groupes), cat)!;
 
 /** La validation du projet (`validateScene`), sous le catalogue de la session et datée par la version des datasets
  *  qu'elle lit (`versionDesDatasets`), comme le mémo de schéma de `validateScene.ts`. */
@@ -444,7 +425,7 @@ function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene 
     const { lieux, qualite, couchage } = patch.repos;
     const h = couchage && couchagesDeLaScene(sc, cat);
     const couchages = couchage && h && couchagesChanges(h, couchage);
-    if (lieux || qualite || couchages) sc = setSceneRest(sc, { ...lieux, ...(qualite && { quality: qualite }), ...(couchages && { couchages }) });
+    if (lieux || qualite || couchages) sc = setSceneRest(sc, { ...lieux, ...(qualite && { qualiteDuRepos: qualite }), ...(couchages && { couchages }) });
     if (patch.repos.couchages === null && sc.rest?.couchages) sc = { ...sc, rest: champ(sc.rest, 'couchages', undefined) };
   }
   for (const [cle, valeur] of Object.entries(patch.drapeaux ?? {})) sc = valeur === null ? removeSceneFlag(sc, cle) : setSceneFlags(sc, { [cle]: valeur });
@@ -473,11 +454,11 @@ export interface PatchDArchitecture {
   pieces?: string[];
   apparence?: string;
   z?: number;
-  masse?: { levels?: number; profile?: BuildingMass['profile']; pitchDeg?: number; material?: BuildingMass['material']; ridge?: 'x' | 'y' | null; eaveSide?: BuildingMass['eaveSide'] | null };
+  masse?: { niveaux?: number; profilDuToit?: BuildingMass['profilDuToit']; pitchDeg?: number; material?: BuildingMass['material']; ridge?: 'x' | 'y' | null; eaveSide?: BuildingMass['eaveSide'] | null };
 }
 
 /** Les profils de toit et leur libellé (`roofProfileSchema`). */
-export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profile']>, string][];
+export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profilDuToit']>, string][];
 
 /** Les côtés d'égout bas d'un appentis (`eaveSideSchema`). */
 export const COTES_D_EGOUT = eaveSideSchema.options;

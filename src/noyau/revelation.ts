@@ -24,20 +24,17 @@ import { garanti } from '../lib/garanti';
 import { EMPTY_FLOW, evalCondition, opsRetenues, reecrireFlow, type EffectTrigger } from '../engine/flowCore';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { domainesPratiques } from '../engine/grimoire';
-import {
-  ficheDObjetPorte,
-  itemFromTrappingById,
-  itemLabel,
-  objetsVisables,
-  objetTenu,
-  revelerLObjet,
-  sePorteAReception,
-  type ObjetVise,
-} from '../engine/items';
+import { ficheDObjetPorte } from '../engine/items/naissance';
+import { itemFromTrappingById, objetTenu, revelerLObjet } from '../engine/items/gabarit';
+import { itemLabel } from '../engine/items/don';
+import { objetsVisables } from '../engine/items/usure';
+import { sePorteAReception } from '../engine/items/port';
+import type { ObjetVise } from '../engine/items/usure';
 import type { EntreeDuJournal, FaitRevele, IntentionRevelee, LieuRevele, MaleficeRevele, MortRevelee, ObjetRevele } from '../engine/journal';
 import { effectiveMovement } from '../engine/encumbrance';
 import { nomDe } from '../engine/nom';
-import type { GameOp, OpsCtx, RevelationAuLanceur } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx, RevelationAuLanceur } from '../engine/ops/contexte';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { effectivelyHostile } from '../engine/relations';
 import { testValue } from '../engine/skills';
@@ -54,7 +51,9 @@ import type { PlayerText } from '../i18n/playerText';
 import { accueilDuGroupe } from './accueil';
 import { conditionCtxDe } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
-import { applyEffects, flowRestant, nePeutPasDifferer } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { flowRestant } from './effets/declencheurs';
+import { nePeutPasDifferer } from './effets/marche';
 import { compagnieTenante, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import { faitsDuLieu } from './faitsDuLieu';
@@ -134,11 +133,11 @@ function alliageDe(c: Combatant, uid: string, cat: Catalogue): { alliage?: strin
 
 /** Ce que `champ` dit de `c` : `nombre`, au plus tant de Traits ; `auRegard`, ce qui s'en voit seulement ; `sensMagique`, ce qu'en livrent les sens magiques,
  *  rien d'un être qui leur semble ordinaire ; `vents`, ces Domaines seuls. LDB 47 l.342 ; ISS 14 l.43 */
-function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: ChampDUnePersonne, { nombre, auRegard, sensMagique, vents }: { nombre?: number; auRegard?: true } & Pick<RevelationAuLanceur, 'sensMagique' | 'vents'> = {}): FaitDUnePersonne {
+function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: ChampDUnePersonne, { nombre, auRegard, sensMagique, ventsDeMagie: vents }: { nombre?: number; auRegard?: true } & Pick<RevelationAuLanceur, 'sensMagique' | 'ventsDeMagie'> = {}): FaitDUnePersonne {
   const nom = nomDe(c), { catalogue: cat } = s;
   const muet = !!sensMagique && semble(c, 'ordinaire', cat);
   const duVent = (d: string | undefined): boolean => !muet && (!vents || vents.some((v) => v === d));
-  const sorts = () => sortsActifs([c], [], cat).filter((x) => duVent(entreeDe('spells', x.spellId, cat)?.domainId?.id));
+  const sorts = () => sortsActifs([c], [], cat).filter((x) => duVent(entreeDe('spells', x.spellId, cat)?.domain?.id));
   switch (champ) {
     case 'ambitions': return { quoi: champ, nom, ambitions: ambitionsDuPorteur(s, { heros: c.id }).filter((a) => !a.accomplie).map((a) => ({ sorte: a.sorte.id, titre: dataLabel(a.ambition.titre) })) };
     case 'sante': return {
@@ -164,7 +163,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
     case 'presages': return { quoi: champ, nom, effets: presagesDe(c) };
     case 'malefices': return { quoi: champ, nom, malefices: maleficesDe(c, cat) };
     case 'magie': return {
-      quoi: champ, nom, vents: [...new Set([...domainesPratiques(c, cat).filter(duVent), ...sorts().flatMap((x) => entreeDe('spells', x.spellId, cat)?.domainId?.id ?? [])])].filter((d) => entreeDe('domains', d, cat)?.wind),
+      quoi: champ, nom, vents: [...new Set([...domainesPratiques(c, cat).filter(duVent), ...sorts().flatMap((x) => entreeDe('spells', x.spellId, cat)?.domain?.id ?? [])])].filter((d) => entreeDe('domains', d, cat)?.ventDeMagie),
       ...(sorts().length ? { sort: true as const } : {}),
     };
     case 'metal': return { quoi: champ, nom, objets: objetsVisables(c, { dans: 'possessions', matiere: 'metal' }, cat).map((o) => ({ nom: o.label, ...alliageDe(c, o.uid, cat) })), pistoles: bourseOf(c).silver };
@@ -338,8 +337,8 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
       const lanceur = acteursEnJeu(s).find((c) => c.id === lanceurId) ?? porteur;
       if (lanceur.kind !== 'heros' || !ownsLocal(s, lanceurId)) continue;
       for (const op of effet.passive ?? []) {
-        if (op.op !== 'reveler' || typeof op.radiusMeters !== 'number') continue;
-        const trouves = op.quoi === 'presences' ? [...presencesAutour(s, porteur, lanceur, op.radiusMeters, op), ...(op.champs ? [] : objetsHabitesAutour(s, porteur, op.radiusMeters, op.parmi))] : op.cibleObjet ? objetsAutour(s, porteur, op.radiusMeters, objetsDuFiltre(s, op.cibleObjet)) : [];
+        if (op.op !== 'reveler' || typeof op.radiusM !== 'number') continue;
+        const trouves = op.quoi === 'presences' ? [...presencesAutour(s, porteur, lanceur, op.radiusM, op), ...(op.champs ? [] : objetsHabitesAutour(s, porteur, op.radiusM, op.parmi))] : op.cibleObjet ? objetsAutour(s, porteur, op.radiusM, objetsDuFiltre(s, op.cibleObjet)) : [];
         for (const { id, nom, pos, ...reste } of trouves) vus.set(id, { id, nom, pos, ...('faits' in reste ? { faits: reste.faits } : {}) });
       }
     }
@@ -405,7 +404,7 @@ export function revelerLesPassages(get: Get, set: Set, porteur: Combatant, metre
 /** Révèle les portes dissimulées qu'atteint un passif `reveler` `passages` d'un membre du groupe, là où il vient de se poser. VDM 07 l.353 */
 export function eclairerLesPassages(get: Get, set: Set): void {
   for (const h of get().party) for (const o of (h.activeEffects ?? []).flatMap((e) => e.passive ?? [])) {
-    if (o.op === 'reveler' && o.quoi === 'passages' && typeof o.radiusMeters === 'number') revelerLesPassages(get, set, h, o.radiusMeters);
+    if (o.op === 'reveler' && o.quoi === 'passages' && typeof o.radiusM === 'number') revelerLesPassages(get, set, h, o.radiusM);
   }
 }
 
@@ -420,11 +419,11 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
       const lecteur = op.a === 'cible' ? cible : lanceur;
       const auSiege = op.a === 'groupe' ? {} : lecteur.kind === 'heros' ? { auSiegeDe: lecteur.id } : { auMJ: true as const };
       const dire = (revele: FaitRevele): EntreeDuJournal => ({ sorte: 'revelation', revele, ...auSiege });
-      const s: EtatLu = get(), nombre = op.nombre === undefined ? undefined : Number(op.nombre);
+      const s: EtatLu = get(), nombre = op.count === undefined ? undefined : Number(op.count);
       if (nombre === 0) return [];
       const tait = op.connu === undefined && semble(cible, 'secret', s.catalogue);
       switch (op.quoi) {
-        case 'personne': return (op.champs ?? []).map((champ) => dire(tait && PENSEES.has(champ) ? { quoi: 'parole', nom: nomDe(cible), muette: true } : faitDeLaPersonne(s, lanceur, cible, champ, { nombre, sensMagique: op.sensMagique, vents: op.vents })));
+        case 'personne': return (op.champs ?? []).map((champ) => dire(tait && PENSEES.has(champ) ? { quoi: 'parole', nom: nomDe(cible), muette: true } : faitDeLaPersonne(s, lanceur, cible, champ, { nombre, sensMagique: op.sensMagique, ventsDeMagie: op.ventsDeMagie })));
         case 'objet': {
           const uids = [op.objet ?? ctx.objet ?? []].flat();
           if (op.champs?.includes('fabrication')) return (cible.items ?? []).filter((it) => uids.includes(it.uid)).map((it) => {
@@ -454,7 +453,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
           return [];
         }
         case 'direction': return [dire(directionRevelee(s, lanceur, cible, op))];
-        case 'mort': return [dire(op.radiusMeters === undefined ? { quoi: 'mort', nom: nomDe(cible), ...(cible.deces ? { mort: mortDe(s, cible, op.champs) } : {}) }
+        case 'mort': return [dire(op.radiusM === undefined ? { quoi: 'mort', nom: nomDe(cible), ...(cible.deces ? { mort: mortDe(s, cible, op.champs) } : {}) }
           : { quoi: 'morts', metres: quantite, morts: mortsAutour(s, cible, quantite, nombre ?? quantite).map((c) => mortDe(s, c, op.champs)) })];
         case 'meteo': return prevoirLaMeteo(get, set, quantite, lanceur) ? [] : [dire({ quoi: 'aucuneMeteo' })];
         case 'tempetes': {

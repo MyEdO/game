@@ -16,7 +16,7 @@ const CATALOGUE = catalogueDeTest({
   'psychology.json': [
     { id: 'frenesie', type: 'psychology', label: 'Frénésie', marqueCouleur: '#c0301e', marqueVisuel: 'rage', rendu: null, source: SOURCE },
     { id: 'peur', type: 'psychology', label: 'Peur', marqueCouleur: '#8a70c0', marqueVisuel: 'effroi', rendu: null, source: SOURCE },
-    { id: 'haine', type: 'psychology', label: 'Haine', marqueCouleur: '#a02020', cibles: ['groupe'], rendu: null, source: SOURCE },
+    { id: 'haine', type: 'psychology', label: 'Haine', marqueCouleur: '#a02020', targets: ['groupe'], rendu: null, source: SOURCE },
   ],
   'actions.json': [
     action('visee', 'prendreLaVisee', { marqueCouleur: '#d8c060', marqueVisuel: 'mire' }),
@@ -35,7 +35,7 @@ const CATALOGUE = catalogueDeTest({
   ],
   'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } }],
   'spells.json': [{
-    id: 'cauteriser', type: 'spells', label: 'Cautériser', family: 'arcane', domainId: { id: 'feu' },
+    id: 'cauteriser', type: 'spells', label: 'Cautériser', famille: 'arcane', domain: { id: 'feu' },
     ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
   }],
 });

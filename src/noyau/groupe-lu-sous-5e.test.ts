@@ -13,7 +13,9 @@ import { competencesDeCarriere, poolDuJoker } from '../engine/character';
 import { candidatsDuSlot, skillSlots, type EmplacementsDuNiveau } from '../engine/careerSlots';
 import { competencesDeCompletionValidees } from '../engine/advancement';
 import { choixOuvertsDuGabarit } from '../engine/gabaritsDeCreature';
-import { armementDuPorteurVariable, gabaritDObjet, profilDArmeDuGabarit } from '../engine/items';
+import { armementDuPorteurVariable } from '../engine/items/armesDuPorteur';
+import { gabaritDObjet } from '../engine/items/gabarit';
+import { profilDArmeDuGabarit } from '../engine/items/lots';
 import type { ItemInstance, SkillInstance } from '../engine/types';
 import { maniementRetenu, opposeSansMainSecondaire } from '../engine/weaponGroup';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -54,7 +56,7 @@ const LIVRE: LivreDeTest = {
   'careerLevels.json': [...niveaux, { ...niveaux[0]!, id: NIVEAU, skills: [{ id: 'corps-a-corps', spec: LU }] }],
   'creatureTemplates.json': [
     ...((DOCUMENTS['creatureTemplates.json'] as LivreDeTest['creatureTemplates.json']) ?? []),
-    { id: GABARIT, type: 'creatureTemplates', label: 'Gabarit de test', source, competences: [{ plus: 10, emplacements: [{ pick: 1, of: [{ id: 'corps-a-corps', spec: LU }, { id: 'corps-a-corps', spec: CIBLE }, { id: 'corps-a-corps', spec: 'base' }] }] }] },
+    { id: GABARIT, type: 'creatureTemplates', label: 'Gabarit de test', source, skills: [{ plus: 10, emplacements: [{ pick: 1, of: [{ id: 'corps-a-corps', spec: LU }, { id: 'corps-a-corps', spec: CIBLE }, { id: 'corps-a-corps', spec: 'base' }] }] }] },
   ] as unknown as LivreDeTest['creatureTemplates.json'],
 };
 
@@ -128,7 +130,7 @@ describe('les spécialisations du Groupe lu se désignent sous le Groupe cible',
   });
 
   it('deux niveaux qui nomment la même Compétence, l’un par le Groupe lu, n’en ouvrent qu’un emplacement, compté une fois', () => {
-    const niveaux = [1, 2].map((level) => ({ level, skills: [{ id: 'corps-a-corps', spec: level === 1 ? CIBLE : LU }], talents: [] })) as unknown as EmplacementsDuNiveau[];
+    const niveaux = [1, 2].map((niveau) => ({ niveau, skills: [{ id: 'corps-a-corps', spec: niveau === 1 ? CIBLE : LU }], talents: [] })) as unknown as EmplacementsDuNiveau[];
     const valides = (cat: Catalogue) => competencesDeCompletionValidees({ skills: [cac(CIBLE, 10), cac(LU, 10)] }, 2, { skillSlots: skillSlots(niveaux, 2, cat), designations: {} }, cat);
     expect(skillSlots(niveaux, 2, C5).flatMap((s) => candidatsDuSlot(s, C5))).toEqual([`corps-a-corps|${CIBLE}`]);
     expect(skillSlots(niveaux, 2, C4).flatMap((s) => candidatsDuSlot(s, C4))).toEqual([`corps-a-corps|${CIBLE}`, `corps-a-corps|${LU}`]);
@@ -136,7 +138,7 @@ describe('les spécialisations du Groupe lu se désignent sous le Groupe cible',
   });
 
   it('un héros 5e sous un catalogue 4e garde le Groupe lu : le cœur de la partie tranche, pas l’édition du héros', () => {
-    const niveau = { level: 1, skills: [{ id: 'corps-a-corps', spec: LU }], talents: [] } as unknown as NiveauDeCarriere;
+    const niveau = { niveau: 1, skills: [{ id: 'corps-a-corps', spec: LU }], talents: [] } as unknown as NiveauDeCarriere;
     expect(competencesDeCarriere(niveau, combattantDeTest({ progression: '5e' }), {}, C4)[0]?.designee?.spec).toBe(LU);
     expect(poolDuJoker('skill', { id: 'corps-a-corps', spec: 'any' }, C4)).toContain(LU);
     expect(poolDuJoker('skill', { id: 'corps-a-corps', spec: 'any' }, C5)).not.toContain(LU);

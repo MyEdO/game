@@ -13,8 +13,9 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { MELEE, poser } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { dieStep, openPartyTest, openSequence } from './rollSeam';
-import type { ReglageDuTour } from './tourDeCampagne';
+import type { ReglageDuTour } from './tourDeCampagne/etat';
 import { etapeDuVentVariable } from './ventVariable';
+import { lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -77,10 +78,10 @@ describe('en bataille, une table ou un dé nu', () => {
   it('la Maladresse d’un héros se tire d’office et reste à lire à sa fenêtre', () => {
     enBataille({ desDuMondeDOffice: true });
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null, weaponUid: 'epee-h' }, 'Attaque', 'action/attaquer');
-    expect(courante()?.jet, 'le Test du héros lui reste').toBe('attaque');
+    expect(courante()?.kind, 'le Test du héros lui reste').toBe('jetDAttaque');
     imposerLesD100(99);
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     expect(avanceJusquAuGenre(banc.getState, 'jetDeMaladresse').table?.result).toBeDefined();
     expect(tirageSansLecture(banc.getState())).toBe(false);
   });

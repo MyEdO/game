@@ -2,7 +2,7 @@
  * convalescence déterminent les malus. Aucun libellé de fiche ne décide du Test. */
 import type { SkillData } from '../data';
 import type { CharKey, Combatant, LigneDeDR, LigneDeSource, Main, Trauma, Weapon } from './types';
-import type { PairedSense } from './ops';
+import type { PairedSense } from './ops/contexte';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { piedDuTest, sansEsquive } from './jambes';

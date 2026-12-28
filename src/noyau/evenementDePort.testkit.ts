@@ -4,7 +4,7 @@
 import type { Get, Set } from './flowTypes';
 import { garanti } from '../lib/garanti';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { finalizePortArrivalTo } from './seaVoyageFlow';
+import { finalizePortArrivalTo } from './voyageEnMer/journee';
 import type { MapPlace } from './worldMap';
 
 const DES_DE_L_ESCALE: ReadonlySet<string> = new Set(['mer-evenement-de-port', 'mer-evenement-de-port-duree']);

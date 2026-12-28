@@ -40,7 +40,7 @@ function livre(cadence: boolean): Catalogue {
     }],
     'tables.json': ([[RIVIERE, 'riviere'], [MARAIS, 'marais'], [PARTOUT, undefined]] as const).map(([id, lieu]) => ({
       type: 'tables' as const, kind: 'tiree' as const, id, label: id, source, die: { n: 1, sides: 10 }, nature: 'rencontre' as const,
-      enjeu: { key: { dataset: 'voyage' as const, kind: 'etape-rencontre' } }, ...(lieu ? { lieu: { id: lieu } } : {}),
+      stake: { key: { dataset: 'voyage' as const, kind: 'etape-rencontre' } }, ...(lieu ? { lieu: { id: lieu } } : {}),
       entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 10, ops: [] }],
     })),
   }, { ...composition, regles: { ...composition.regles, 'voyage-etapes': true } });

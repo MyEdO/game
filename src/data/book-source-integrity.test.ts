@@ -1,6 +1,6 @@
 /**
  * Garde d'INTÉGRITÉ de la relation-livre. Qu'un `book` soit l'`id` STABLE d'un livre de `books.json` se
- * refuse au PARSE (`sourceRefSchema.book`, `idDe('book')`, `grammaire/valeurs.ts`) ; restent ici le cœur de
+ * refuse au PARSE (`sourceRefSchema.book`, `idDe('book')`, `grammaire/valeurs/source.ts`) ; restent ici le cœur de
  * règles et le folio.
  *
  * Volet 2 (#536) — INTÉGRITÉ DU FOLIO : le `book` juste ne prouve pas la `page` juste. La `desc`

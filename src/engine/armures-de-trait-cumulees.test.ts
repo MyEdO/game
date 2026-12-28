@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { armourPhysiqueAt, bypassedAP, paPortes, sourcesDuTraitA, userLePADuTrait } from './armourBypass';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { emptyArmour, userLArmure } from './items';
+import { emptyArmour } from './items/charge';
+import { userLArmure } from './items/usure';
 import { armourCastDRPenalty } from './magic';
 import type { TraitInstance } from './statEntry';
 
@@ -16,7 +17,7 @@ const groupe = (id: string, matiere: 'leather' | 'metal', couche: number) => ({ 
 /** Une armure d'une pièce de fixture : au cœur 5e, la maille contient le cuir. */
 const bande = (id: string, subType: string, remplace: string[], remplace5e: string[]) => ({
   id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: subType }, availability: null, qualities: [], price: null,
-  source, pa: 1, loc: 'Tous', remplace, variants: [{ when: { coeur: '5e' }, source, remplace: remplace5e }],
+  source, pa: 1, localisation: 'Tous', remplace, variants: [{ when: { coeur: '5e' }, source, remplace: remplace5e }],
 });
 const catalogue = (coeur: '4e' | '5e') => catalogueDeTest({
   'traits.json': [{ id: TRAIT, type: 'traits', label: 'Armure de fixture', desc: 'Trait.', source, parLocalisation: true, indice: { label: 'Indice' } }],
@@ -73,7 +74,7 @@ describe.each(['4e', '5e'] as const)('les Traits Armure cumulés, au cœur %s', 
 
   it('un Dégât au cuir use le cuir sous le casque, jamais le casque (LDB 47 l.238)', () => {
     const c = etre(CUIR, CASQUE);
-    expect(userLArmure(c, { op: 'damageArmour', material: 'cuir' }, cat)).toMatchObject({ objet: { armure: 'tete' } });
+    expect(userLArmure(c, { op: 'damageArmour', matiere: 'cuir' }, cat)).toMatchObject({ objet: { armure: 'tete' } });
     expect(sourcesDuTraitA(c, 'tete', cat)).toEqual([{ pa: 2, matiere: 'metal', portee: true }, { pa: 0, matiere: 'leather', portee: true }]);
   });
 });

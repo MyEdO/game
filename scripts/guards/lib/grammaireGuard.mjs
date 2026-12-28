@@ -3,7 +3,7 @@
 // Trois formes scannées, toutes par FORME (jamais par nom : une redéclaration s'appelle
 // rarement comme le schéma qu'elle recopie) :
 //  - `redeclaration` : un littéral `z.object`/`z.strictObject`/`z.looseObject` dont le jeu de clés
-//    est EXACTEMENT la signature d'un schéma de la grammaire (`valeurs.ts`/`reference.ts`/`ref.ts`)
+//    est EXACTEMENT la signature d'un schéma de la grammaire (`valeurs/`/`reference.ts`/`ref.ts`)
 //    — la forme est déjà écrite, ce littéral en est une seconde graphie ;
 //  - `alias` : un littéral qui porte une GRAPHIE HISTORIQUE de référence (`skillId`, `trappingId`,
 //    `wildcard`…) — la référence re-tapée sous son ancien nom ;

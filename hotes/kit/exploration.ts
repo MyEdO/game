@@ -4,7 +4,8 @@
  * tient la main : la conversation, la fenêtre d'un jet ou d'un choix, le partage d'une fouille ; le document remis en
  * carton au-dessus du groupe. Chaînes HTML que dessinent `exploration.css` et `scene.css`.
  */
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Choix, Element, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, ecran, fenetreDuBas, place } from './ecran';

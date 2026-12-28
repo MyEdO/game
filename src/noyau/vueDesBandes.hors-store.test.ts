@@ -14,7 +14,8 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { fenetreDeLaBande } from './partieDeLaBande';
 import { A, B, C, CONQUERANTS, D, E, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
-import { ordreDeLIA, type ReglageDuTour } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
+import { type ReglageDuTour } from './tourDeCampagne/etat';
 import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;

@@ -2,10 +2,10 @@ import type { UsageDuPrisme } from './prismeDePouvoir';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { CharKey, Difficulty, Main, RangRapide } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
-import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import type { ShootingStanceKey, ValeurJson } from './etat';
-import type { OptionDeDetermination } from './combatSlice';
+import type { OptionDeDetermination } from './combat/determination';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
 import type { CreatorDraft } from './creation/brouillon';
@@ -141,7 +141,7 @@ export interface VerbesDeLaBarre {
   /** Perturbante (LDB 62 l.272-274) : bascule le mode « Repousser » (1 m/DR au lieu des Dégâts). */
   basculerLeModeDeTouche: (mode: ModeDeTouche) => void;
   /** Bascule une POSTURE DE TIR pré-armée du combattant actif (`battle.stances`, spec HUD §1a G5) :
-   *  le choix se pose hors modale, le prochain `PendingAttack` le reçoit déjà armé. */
+   *  le choix se pose hors modale, le prochain `AttaqueDue` le reçoit déjà armé. */
   basculerLaPosture: (stance: ShootingStanceKey) => void;
   /** « Asperger d'eau » (MDG 16 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
@@ -191,7 +191,7 @@ export interface VerbesDeLaBarre {
   /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
   dirigerLaMonture: (cibleId: IdDeCombattant) => void;
   /** L'actif, à bord ou au contact du véhicule `vehiculeId`, y prend la station `station` (`stationsAPrendre`) ;
-   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].nombre`). Même coût que
+   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].count`). Même coût que
    *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
   prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;
   /** « Servir cette pièce » (MDG 12) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
@@ -547,7 +547,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   forcerLeMecanisme: (uid: IdDObjet) => void;
 
   /** INFIRMERIE (hors combat, noyau/medicFlow) : modale de soins persistante — patients (`fenetreChoisir('infirmerie', …)`),
-   *  actes (`jetRegler('soins', 'mode', …)` sur le brouillon du soin, joué par `jetLancer('soins')`) ; le PNJ payant
+   *  acte (`fenetreChoisir('infirmerie', 'acte', …)`), que `fenetreValider('infirmerie')` ouvre en étape ; le PNJ payant
    *  s'ouvre par l'effet `medicalAid`. */
   ouvrirLeMedecin: (patientId?: IdDePatient) => void;
   /** REPOS (noyau/restFlow) : modale de nuit — réglages PAR HÉROS (couchage + pitance, `fenetreChoisir('repos', …)`,
@@ -562,7 +562,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Donne à la compagnie `compagnie` son ordre du tour de campagne (noyau/tourDeCampagne) ; il se change jusqu'à la
    *  révélation. Une marche dans sa ville se fait sur-le-champ, sans prendre le tour (MyEdO/game#7024). Le siège qui la tient le donne (`siegeDeLaCompagnie`). Refus DIT (`refusDOrdonner`). MyEdO/game#5753 ;
    *  MyEdO/game#5221 */
-  ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
+  ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne/etat').OrdreDeCampagne) => void;
   /** Passe sans prendre le tour la compagnie `compagnie` à son camp ou à un lieu qu'elle tient (`lieuxChezSoi`, `noyau/camps.ts`), refusé
    *  par `refusDePasserChezSoi`. MyEdO/game#7875 */
   passerChezSoi: (compagnie: IdDeCompagnie, lieu: IdDeLieu) => void;

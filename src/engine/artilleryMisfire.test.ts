@@ -11,7 +11,7 @@ describe('lireSalveMisfire (AA 10 l.270-277)', () => {
   it('1-4 : Bras principal, 1 hit, pièce détruite', () => {
     const r = lireSalveMisfire(2, 5, cat);
     expect(r.id).toBe('bras-principal');
-    expect(r.entry.location).toBe('brasPrincipal');
+    expect(r.entry.localisation).toBe('brasPrincipal');
     expect(r.hits).toBe(1);
     expect(r.destroyed).toBe(true);
   });
@@ -19,7 +19,7 @@ describe('lireSalveMisfire (AA 10 l.270-277)', () => {
   it('5-7 : Localisation aléatoire, 1 hit, pièce détruite', () => {
     const r = lireSalveMisfire(6, 5, cat);
     expect(r.id).toBe('localisation-aleatoire');
-    expect(r.entry.location).toBe('random');
+    expect(r.entry.localisation).toBe('random');
     expect(r.hits).toBe(1);
     expect(r.destroyed).toBe(true);
   });

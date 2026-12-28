@@ -4,7 +4,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import { EMPTY_FLOW, spellEffectOps, type Flow, type FlowTest } from '../../engine/flowCore';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { opsAuxDes } from '../../engine/opsAuxDes.testkit';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

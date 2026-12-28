@@ -40,7 +40,7 @@ import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, type TavernComb
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { issueEntiere } from './cascade';
 import { garanti } from '../lib/garanti';
 import { pnjAuProfil } from './monde/sceneNpc';

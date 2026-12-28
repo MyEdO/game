@@ -17,7 +17,8 @@ import type {
   Availability,
   OuvrageEnCours,
 } from './types';
-import type { Formula, GameOp } from './ops';
+import type { Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
@@ -77,18 +78,21 @@ import { drDuPorteur } from './apportsDeLaFiche';
 import { isTradable } from './disponibilite';
 import { forageYield, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
 import { sortDeLaFiche } from './lecture';
-import { conservationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { conservationSchema } from '../data/schemas/grammaire/valeurs/recolte';
+import { type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import { pieceDUneDesCreatures, rareteDeLaPiece, type EtatDeRecolte } from './harvest';
 import type { FabriqueDId } from './fabriqueDId';
-import { contexteDeNaissanceDObjet, itemFromTrappingRef, prisesDesObjets, unitesDeLObjet } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { itemFromTrappingRef } from './items/gabarit';
+import { prisesDesObjets, unitesDeLObjet } from './items/inventaire';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { baremeDArtisanat, coteDeLOuvrage, drDeLaGamme } from './ouvrages';
 import { craftAtoutCount, genreDArtefactDe, matieresEmployees, prixDeLaFiche, type OrigineDeLaMatiere } from './qualities/craftEconomy';
 import { catalogEntryOf, clesDeLObjet, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
-import type * as activitiesDef from '../data/schemas/defs/activities';
-import type { TestDOption } from '../data/schemas/defs/activities';
+import type * as activitiesDef from '../data/schemas/defs/regles/activities';
+import type { TestDOption } from '../data/schemas/defs/regles/activities';
 import { garanti } from '../lib/garanti';
 import { parLibelle } from '../lib/ordre.mjs';
 
@@ -112,7 +116,7 @@ export type ActivityContext = 'interlude' | 'voyage' | 'mer' | 'bataille' | 'bat
  *  l.106 : renfort/affaiblissement avant la bataille) ; `allyTestMod` = modificateur PERMANENT aux Tests
  *  de Puissance alliés (Planification +10/+20, l.81) ; `firstRoundBonus` = bonus au Test de Puissance du
  *  1er Round seul (Discours, l.71) ; `planningBonus` = bonus au Test de Planification à venir
- *  (Repérage/Infiltration, l.75/100). L'échelle suit `scale` : `fixed` (plat) ; `perDR`×DR (Motivation
+ *  (Repérage/Infiltration, l.75/100). L'échelle suit `echelle` : `fixed` (plat) ; `perDR`×DR (Motivation
  *  l.151) ; `perHit`×touches / `perKill`×ennemis neutralisés (Charge/Pluie de flèches, l.139/145). */
 export type BattleOutcomeTarget = 'might' | 'startMight' | 'allyTestMod' | 'firstRoundBonus' | 'planningBonus';
 /** Cibles d'issue qui sont des RÉSERVOIRS de modificateur de Test, donc CONSOMMABLES par le Test d'une
@@ -138,7 +142,7 @@ export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
  * dit où vit sa branche. Une Activité de plus à résolveur EXISTANT est une pure entrée de
  * `activities.json` ; un résolveur NOUVEAU = une ligne ici + une ligne dans `RESOLVER_OWNER` + sa
  * branche chez le propriétaire + la ligne miroir de `activityResolverSchema`
- * (`src/data/schemas/defs/activities.ts`). Garde de consommation :
+ * (`src/data/schemas/defs/regles/activities.ts`). Garde de consommation :
  * `src/data/activity-resolver-dispatch.test.ts`.
  */
 export type ActivityResolver =
@@ -164,7 +168,7 @@ export type ResolverOwner = 'interlude' | 'mer' | 'voyage';
 
 /**
  * PROPRIÉTAIRE de chaque résolveur, MESURÉ sur ses consommateurs (#1318 V6) :
- *  - `interlude` → `runActivityResolver`/`openCatalogActivity` (`src/noyau/interludeFlow.ts`) et les
+ *  - `interlude` → `runActivityResolver`/`openCatalogActivity` (`src/noyau/interlude/catalogue.ts`) et les
  *    volets dédiés d'`InterludeScreen` (`entrainement`, `mecenat` : gate amont / volet, pas de branche
  *    dans le dispatch) ;
  *  - `mer` → `src/noyau/seaActivities.ts` (+ `SeaActivitiesModal`) ; `voyage` → `travelPostes.ts`.
@@ -200,7 +204,7 @@ export const ACTIVITY_RESOLVERS: readonly ActivityResolver[] = Object.keys(RESOL
  *  tables RAW) et porte la Maladresse ; `ops` = effet mécanique (GameOp, langue UNIQUE des effets) ;
  *  `resolver` = logique bespoke nommée (cf. dispatch d'interlude) ; `payoutPct` = rendu monétaire en pour cent :
  *  d'un retrait de dépôt (Mécénat : 120/100/50/0), ou des Revenus de la bande (LDB 08 l.110-118 ; CRB 048 l.153) ; `note` = texte de résultat VERBATIM de la source. */
-export type OutcomeBand = NonNullable<ActivityDef['outcomes']>[number];
+export type OutcomeBand = NonNullable<ActivityDef['issues']>[number];
 
 /** Condition d'issue de bataille évaluée sur la résolution d'une Scène/Activité (compteurs de combat +
  *  succès/DR). Voir `BattleResolution` (noyau/massBattleFlow). */
@@ -214,7 +218,7 @@ export type BattleCond =
 export function matchOutcomes(
   def: ActivityDef, { issue, roll }: { issue: IssueDeTest; roll: number | null } | BattleResolution, cat: Catalogue = catalogueDuProcessus(),
 ): OutcomeBand[] {
-  const bands = def.outcomes ?? [];
+  const bands = def.issues ?? [];
   if (issue.maladresse) {
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
@@ -241,8 +245,8 @@ export interface BattleResolution {
   combat: boolean;
 }
 
-/** Une condition SUPPLÉMENTAIRE `when` est-elle satisfaite par la résolution ? (les gates `on`/`minSL`/
- *  `maxSL` sont déjà appliqués par `matchOutcomes`). PURE. */
+/** Une condition SUPPLÉMENTAIRE `when` est-elle satisfaite par la résolution ? (les gates `on`/`drMin`/
+ *  `drMax` sont déjà appliqués par `matchOutcomes`). PURE. */
 export function battleCondMet(cond: BattleCond | undefined, r: BattleResolution): boolean {
   switch (cond) {
     case undefined: return true;
@@ -256,7 +260,7 @@ export function battleCondMet(cond: BattleCond | undefined, r: BattleResolution)
 
 /** Montant SIGNÉ d'une issue de bataille pour une résolution (l'échelle multiplie le compteur adéquat). PURE. */
 export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): number {
-  switch (o.scale) {
+  switch (o.echelle) {
     case 'fixed': return o.amount;
     case 'perDR': return o.amount * Math.max(0, r.issue.sl);
     case 'perHit': return o.amount * Math.max(0, r.hits);
@@ -309,15 +313,15 @@ export function voiesCombinees<T>(tests: readonly T[]): (readonly [T, T])[] {
 /**
  * Définition d'une Activité (donnée éditable). Un Test au choix (`tests`, chacun avec sa Difficulté,
  * éventuellement ÉTENDU) dont l'issue s'exprime, par ordre de préférence, en vocabulaire EXISTANT :
- *  - `onSuccess: GameOp[]` pour tout effet mécanique sur les Personnages (heal/removeCondition/giveTrapping…) ;
- *  - `outcomes: OutcomeBand[]` pour les tables « DR → résultat » (bandes, Maladresse, verbatim) ;
+ *  - `reussite: GameOp[]` pour tout effet mécanique sur les Personnages (heal/removeCondition/giveTrapping…) ;
+ *  - `issues: OutcomeBand[]` pour les tables « DR → résultat » (bandes, Maladresse, verbatim) ;
  *  - `stageOutcome` pour les effets de portée Étape (voyage) que `GameOp` n'exprime pas ;
  *  - `resolver` (nom) pour réutiliser une logique existante (`'forage'`, `'masterWeapon'`, `'mecenat'`…).
  */
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
 /** Résolveurs qui DÉRIVENT leur compétence du héros au moment d'ouvrir le jet (`openCatalogActivity`,
- *  `src/noyau/interludeFlow.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
+ *  `src/noyau/interlude/catalogue.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
  *  Difficulté du Test (`difficulty`). SOURCE UNIQUE consommée par
  *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
 const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'learnTalent', 'reputation', 'reparationDArmure']);
@@ -361,7 +365,7 @@ export function classGatedDifficulty(
 /** L'entrée `d` de `difficultyBy` durcit-elle le Test pour la seule Classe de l'acteur ? */
 function durcitHorsClasse(d: NonNullable<FlowTest['difficultyBy']>[number]): boolean {
   const lues = new Set<string>();
-  walkConditionLeaves(d.cond, (c) => { lues.add(c.kind); });
+  walkConditionLeaves(d.when, (c) => { lues.add(c.kind); });
   return lues.size === 1 && lues.has('classeDeCarriere') && 'crans' in d && d.crans < 0;
 }
 
@@ -372,7 +376,7 @@ export function subitLeMalusDeClasse(def: ActivityDef, hero: Combatant, cat: Cat
   let subi = false;
   if (def.flow) walkFlow(def.flow, (n) => {
     // lecture déclarée : la donnée de l'Activité, dont le malus de Classe se lit avant la décision du Test
-    if (n.kind === 'test') subi ||= (n.test.difficultyBy ?? []).some((d) => durcitHorsClasse(d) && evalCondition(d.cond, { flags: {}, gameTime: 0, party: [hero] }, cat));
+    if (n.kind === 'test') subi ||= (n.test.difficultyBy ?? []).some((d) => durcitHorsClasse(d) && evalCondition(d.when, { flags: {}, gameTime: 0, party: [hero] }, cat));
   });
   return subi;
 }
@@ -425,7 +429,7 @@ export interface TravelActivityResult {
   target?: number;
   sl: number;
   success: boolean;
-  /** Effets mécaniques (GameOp) à passer à `applyOps` : `onSuccess` sur réussite, puis les bandes `outcomes` du jet. */
+  /** Effets mécaniques (GameOp) à passer à `applyOps` : `reussite` sur réussite, puis les bandes `issues` du jet. */
   ops: GameOp[];
   /** Issue de portée Étape, interprétée par la boucle de voyage. */
   stageOutcome?: StageOutcome;
@@ -557,7 +561,7 @@ export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: C
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
  *  de l'étape. `roll==null` (Activité sans Test) → issue directe (Récupérer), sauf spec FERMÉE (`refus`).
- *  Les ops des bandes `outcomes` que `matchOutcomes` retient pour le jet suivent celles d'`onSuccess`.
+ *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite`.
  *  Un Test que le héros ne peut pas tenter (`EchecSansJet`) est un échec : ni dé ni cible, conséquence
  *  d'échec (LDB 09 l.30 ; #2588 Q1). PUR. */
 export function applyTravelActivityResult(
@@ -572,7 +576,7 @@ export function applyTravelActivityResult(
     ...(def.camp ? { camp: { drOffert: def.camp.drOffert, soigne: !!spec.test?.skill && refCouvre(def.camp.soinPar, spec.test.skill) } } : {}),
   };
   const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
-  if (!jet) { out.ops = def.onSuccess ?? []; return out; } // Activité sans Test
+  if (!jet) { out.ops = def.reussite ?? []; return out; } // Activité sans Test
   out.value = spec.value;
   if (estJete(jet)) {
     out.roll = jet.roll;
@@ -582,7 +586,7 @@ export function applyTravelActivityResult(
   out.sl = issue.sl;
   out.success = issue.reussi;
   const bandes = matchOutcomes(def, { issue, roll: jet.roll ?? null }, cat);
-  out.ops = [...(issue.reussi ? (def.onSuccess ?? []) : []), ...bandes.flatMap((o) => o.ops ?? [])];
+  out.ops = [...(issue.reussi ? (def.reussite ?? []) : []), ...bandes.flatMap((o) => o.ops ?? [])];
   out.stageOutcome = bandes.find((o) => o.stageOutcome)?.stageOutcome ?? def.stageOutcome;
   out.extenue = !issue.reussi && !!def.failExtenue;
   return out;
@@ -699,7 +703,7 @@ export function cibleAtteinte(hero: Combatant, def: ActivityDef, cat: Catalogue)
 export const CIBLE_DU_ROLE_EPUISANT = 50;
 
 /** L'échec de l'Activité `def` coûte-t-il à qui la tente : un État, ou les effets d'un palier d'échec. PUR. */
-const echecCouteux = (def: ActivityDef): boolean => !!def.failExtenue || !!def.outcomes?.some((o) => o.on === 'echec' && !!o.ops?.length);
+const echecCouteux = (def: ActivityDef): boolean => !!def.failExtenue || !!def.issues?.some((o) => o.on === 'echec' && !!o.ops?.length);
 
 /** L'échec de l'Activité `def` coûte-t-il un État que le repos laisse à qui la tente : chaque profil de voyage qui la nomme
  *  porte le passif `etatTenace`. PUR. Lustria 83 l.66 ; LSS 36 l.9 */
@@ -809,11 +813,11 @@ const VALEUR_DU_TUTEUR = 'tuteur';
 export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
   const { apprentissage, entrainement } = modeleDe(hero);
   const de: Formula = 'talent' in demande
-    ? { times: { of: { dice: { n: apprentissage.tuteur.des * tranchesDuTuteur(apprentissage.tuteur.parTranche, demande.talent), sides: apprentissage.tuteur.faces } }, factor: PA_PER_SC } }
+    ? { times: { of: { dice: { n: apprentissage.tuteur.des * tranchesDuTuteur(apprentissage.tuteur.parTranche, demande.talent), sides: apprentissage.tuteur.faces } }, facteur: PA_PER_SC } }
     : {
       times: {
         of: { sum: [demande.entrainement.xpCost, ...(entrainement.tuteur.des > 0 ? [{ dice: { n: entrainement.tuteur.des, sides: entrainement.tuteur.faces } }] : [])] },
-        factor: demande.entrainement.advanced ? entrainement.avancee : 1,
+        facteur: demande.entrainement.advanced ? entrainement.avancee : 1,
       },
     };
   return { montant: { brass: { tire: VALEUR_DU_TUTEUR, de } }, payeur: 'heros' };
@@ -1058,7 +1062,7 @@ export function ouvrageAmeliore(ouvrage: OuvrageEnCours, o: OpDeLOuvrage): Ouvra
     ...ouvrage, ...(o.drDivise ? { cible: Math.ceil(ouvrage.cible / o.drDivise) } : {}),
     objet: {
       ...objet, sort: 'pris',
-      atouts: [...new Set([...objet.atouts, ...(o.qualites ?? [])])],
+      atouts: [...new Set([...objet.atouts, ...(o.qualities ?? [])])],
       ...(o.enc ? { enc: (objet.enc ?? 0) + o.enc } : {}),
       ...(o.sansAleas ? { sansAleas: true } : {}),
     },
@@ -1119,7 +1123,7 @@ export function ouvrageDArtisanat(
       ...defauts.map(() => ({ moitie: true as const })),
       ...Array.from({ length: spec.atouts + atouts.filter((id) => !horsDesDR.some((x) => x === id)).length }, () => ({ dr: bareme.drParAtout })),
     ]),
-    difficulty: bareme.difficultes[spec.avail],
+    difficulty: bareme.difficulties[spec.avail],
   };
 }
 

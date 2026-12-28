@@ -293,7 +293,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       ['Attaque caudale +12 (Venin)', { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], // ZI 03 l.77
       ['Arme (Crocs) +10 (Infecté)', { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] }], // ZI 03 l.75
       ['Morsure +11 (Venin (Complexe))', { id: 'morsure', value: 11, confere: [{ id: 'venin', arg: 'complexe' }] }], // ZI 13 l.61
-      ['Souffle (Poison, Difficulté Difficile (–20)) +10', { id: 'souffle', value: 10, arg: 'poison', difficulte: 'difficile' }], // MDG 16 l.226
+      ['Souffle (Poison, Difficulté Difficile (–20)) +10', { id: 'souffle', value: 10, arg: 'poison', difficulty: 'difficile' }], // MDG 16 l.226
     ];
     for (const [texte, pose] of lus) {
       expect(lire(texte), texte).toEqual(pose);
@@ -302,7 +302,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
     }
   });
 
-  const livres = [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', language: null, folder: null }] as const;
+  const livres = [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', langue: null, folder: null }] as const;
   const source = { book: 'livre-de-test', page: 1 };
 
   it('relit le domaine hors du pool des vents uniquement dans le catalogue qui le déclare', () => {
@@ -365,7 +365,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       }],
       'trappings.json': [{
         id: `piece-${suffixe}`, type: 'trappings', label: 'Coque', accord: 'feminin', categorie: 'armor', subType: { id: 'plate' },
-        loc: suffixe === 'ambre' ? 'Tête' : 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
+        localisation: suffixe === 'ambre' ? 'Tête' : 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
       }],
     });
     const ambre = catalogue('ambre');

@@ -33,26 +33,26 @@ export const effectifEnArmes = (e: EffectifDuLieu, saison: Season): EffectifDuLi
 
 /** Le nombre d'hommes de l'effectif `e`, à son seul poste `poste` s'il est donné. */
 export const nombreDHommes = (e: EffectifDuLieu | undefined, poste?: PosteDuLieu): number =>
-  POSTES_DU_LIEU.filter((p) => poste === undefined || p === poste).flatMap((p) => e?.[p] ?? []).reduce((n, t) => n + t.nombre, 0);
+  POSTES_DU_LIEU.filter((p) => poste === undefined || p === poste).flatMap((p) => e?.[p] ?? []).reduce((n, t) => n + t.count, 0);
 
 /** L'effectif `e` où `nombre` hommes de plus (de moins, négatif) tiennent le rôle `homme` ; une troupe vide en sort, son poste
  *  y reste. Retirer plus d'hommes qu'il n'en a est une faute de l'appelant. */
 export function avecLesHommes(e: EffectifDuLieu, { poste, id, blessure }: HommeDuLieu, nombre: number): EffectifDuLieu {
   const troupes = e[poste] ?? [];
-  const avant = troupes.find((t) => t.id === id)?.nombre ?? 0;
+  const avant = troupes.find((t) => t.id === id)?.count ?? 0;
   const apres = garanti(avant + nombre >= 0 ? avant + nombre : undefined, id, 'hommes à retirer de l’effectif');
-  const autres = troupes.map((t) => (t.id === id ? { id, nombre: apres, ...blessesDUneLigne(t.blessures, apres, blessure) } : t)).filter((t) => t.nombre > 0);
-  return { ...e, [poste]: avant === 0 && apres > 0 ? [...autres, { id, nombre: apres }] : autres };
+  const autres = troupes.map((t) => (t.id === id ? { id, count: apres, ...blessesDUneLigne(t.blessures, apres, blessure) } : t)).filter((t) => t.count > 0);
+  return { ...e, [poste]: avant === 0 && apres > 0 ? [...autres, { id, count: apres }] : autres };
 }
 
 /** L'effectif `e` où il reste `reste` Blessures à l'homme `homme`, `undefined` : aucune ne lui manque. LDB 18 l.294-296 */
 export const avecLeBlesse = (e: EffectifDuLieu, { poste, id, blessure }: HommeDuLieu, reste: number | undefined): EffectifDuLieu => ({
-  ...e, [poste]: e[poste]?.map((t) => (t.id === id ? { id, nombre: t.nombre, ...blessesDUneLigne(t.blessures, t.nombre, blessure, reste === undefined ? [] : [reste]) } : t)),
+  ...e, [poste]: e[poste]?.map((t) => (t.id === id ? { id, count: t.count, ...blessesDUneLigne(t.blessures, t.count, blessure, reste === undefined ? [] : [reste]) } : t)),
 });
 
 /** Chaque troupe de l'effectif `e`, sous son poste. */
 export const troupesDe = (e: EffectifDuLieu | undefined): (HommeDuLieu & { readonly nombre: number })[] =>
-  POSTES_DU_LIEU.flatMap((poste) => (e?.[poste] ?? []).map(({ id, nombre }) => ({ poste, id, nombre })));
+  POSTES_DU_LIEU.flatMap((poste) => (e?.[poste] ?? []).map(({ id, count: nombre }) => ({ poste, id, nombre })));
 
 /** L'effectif `e` augmenté de tous les hommes de `ajout`. */
 export const reunis = (e: EffectifDuLieu, ajout: EffectifDuLieu | undefined): EffectifDuLieu =>
@@ -72,7 +72,7 @@ export function apresLesPertes(e: EffectifDuLieu, pertes: number): EffectifDuLie
 
 /** L'effectif `e`, ses hommes comptés sans leurs Blessures. */
 const sansBlesses = (e: EffectifDuLieu): EffectifDuLieu =>
-  tableTotale(POSTES_DU_LIEU.filter((p) => e[p] !== undefined), (p) => e[p]?.map(({ id, nombre }) => ({ id, nombre })));
+  tableTotale(POSTES_DU_LIEU.filter((p) => e[p] !== undefined), (p) => e[p]?.map(({ id, count: nombre }) => ({ id, count: nombre })));
 
 /** Les hommes de l'effectif `avant` qui ne sont plus dans `apres`, où nul n'est entré. */
 export const manquantsEntre = (avant: EffectifDuLieu, apres: EffectifDuLieu): EffectifDuLieu =>
@@ -80,7 +80,7 @@ export const manquantsEntre = (avant: EffectifDuLieu, apres: EffectifDuLieu): Ef
 
 /** Les hommes de l'effectif `e` que `borne` compte aussi, au même rôle. */
 export const communs = (e: EffectifDuLieu, borne: EffectifDuLieu | undefined): EffectifDuLieu =>
-  troupesDe(e).reduce<EffectifDuLieu>((x, { nombre, ...homme }) => avecLesHommes(x, homme, Math.min(nombre, borne?.[homme.poste]?.find((t) => t.id === homme.id)?.nombre ?? 0)), {});
+  troupesDe(e).reduce<EffectifDuLieu>((x, { nombre, ...homme }) => avecLesHommes(x, homme, Math.min(nombre, borne?.[homme.poste]?.find((t) => t.id === homme.id)?.count ?? 0)), {});
 
 /** L'effectif `e` réduit à ses postes `postes`. */
 export const auxPostes = (e: EffectifDuLieu, postes: readonly PosteDuLieu[]): EffectifDuLieu =>

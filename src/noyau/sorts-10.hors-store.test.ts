@@ -7,17 +7,19 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { menerLeCouple } from './combat/crochets';
-import { advanceTurn, applyAttackResult, applyCast, applyMiscast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { avecLaPosition } from './compagnies';
-import { fenetreADessiner } from '../hote/gestes';
 import { emptyScene, type Scene } from './monde/scene';
 import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
@@ -28,7 +30,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { absentDuMonde, canTakeAction, projeterLesEtats, removeActiveEffects, stacks, toursImposes } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 import { durationClockMinutes, evaluateMissile, niSansFocalisation, type CastResult } from '../engine/magic';
@@ -44,6 +47,10 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { fermeturesDuFlux } from './verbesOuverts';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -118,18 +125,18 @@ const echoir = (b: Banc, id: string, sortId: string, test?: number): void => {
 
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
 function tester(b: Banc, skill: string, de: number, auChoix = false): number {
-  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-  if (auChoix) b.getState().jetJouerLeModificateur('test');
+  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  if (auChoix) b.getState().jetJouerLeModificateur('cascade', idDuTest(b.getState()));
   imposerLesD100(de);
-  b.getState().jetLancer('test');
-  const sl = b.getState().pendingTest!.sl!;
-  b.getState().jetValider('test');
+  b.getState().jetLancer('cascade', idDuTest(b.getState()));
+  const sl = testOuvert(b.getState())!.sl!;
+  b.getState().jetValider('cascade');
   return sl;
 }
 afterEach(() => { vi.restoreAllMocks(); });
 
 /** La relance du jet de `flux` s'offre-t-elle à sa fenêtre ? */
-const relanceOuverte = (b: Banc, flux: string) => !!fenetreADessiner(b.getState())?.gestes.some((g) => g.cle === `jetRelancer@${flux}` && g.ouvert);
+const relanceOuverte = (b: Banc, etape: string) => fermeturesDuFlux(b.getState(), 'cascade', etape).relancer === null;
 const carac = (c: Partial<Record<string, number>>) => ({ characteristics: c as never });
 const ennemi = (plus: Partial<Combatant> = {}, x = 7) => pion('e', 'ennemi', x, plus);
 const blessuresPerdues = (b: Banc, id: string) => lu(b, id).wounds!.max - lu(b, id).wounds!.current;
@@ -282,9 +289,9 @@ describe('Magie du Chaos (EDOC 13)', () => {
       donnerUnTourNeuf(b, 'mage');
       b.getState().incanterLeSort('mage', 'flechette');
       cliquerSurLeCombattant(b.getState, 'e', { confirm: true });
-      b.getState().jetLancer('incantation');
-      b.getState().jetImposerLeResultat('incantation', 23);
-      return Number(b.getState().pendingCast!.result!.sl);
+      jeterLIncantation(b.getState());
+      b.getState().jetImposerLeResultat('cascade', 23, idDeLIncantation(b.getState()));
+      return Number(incantationEnCours(b.getState())!.result!.sl);
     };
     expect(dr(true) - dr(false)).toBe(2);
   });
@@ -306,15 +313,16 @@ describe('Magie du Chaos (EDOC 13)', () => {
     const b = ouvrir('4e', [mage({ fortune: 0, traits: traits.map((id) => ({ id })) } as never)], {}, false);
     b.setState({ cadence: 'manuel' } as never);
     lancer(b, 'flammes-vacillantes-du-capricieux-destin', { centre: { x: 5, y: 5 }, rayon: 5 });
-    runFlow(b.getState, b.setState, testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(b.getState, b.setState, testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+    const test = idDuTest(b.getState());
     imposerLesD100(95);
-    b.getState().jetLancer('test');
-    expect(relanceOuverte(b, 'test')).toBe(true);
-    b.getState().jetRelancer('test');
-    b.getState().jetValider('test');
+    b.getState().jetLancer('cascade', test);
+    expect(relanceOuverte(b, test)).toBe(true);
+    b.getState().jetRelancer('cascade', test);
+    b.getState().jetValider('cascade');
     const cout = b.getState().pendingCascade?.participants.find((p) => p.kind === 'testDeclenche');
     if (cout) { imposerLesD100(de); b.getState().jetLancer('cascade', cout.id); }
-    const relance = relanceOuverte(b, 'cascade');
+    const relance = !!cout && relanceOuverte(b, cout.id);
     if (cout) b.getState().jetValider('cascade');
     expect([corruptionDe(b, 'mage'), !!cout, relance]).toEqual(attendu);
   });
@@ -390,7 +398,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
   });
   it('Percevoir l’écheveau dit l’Ambition que la cible poursuit (EDOC 13 l.447)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 9), loin()]);
-    const ambitions: Ambition[] = [{ id: 'dette', titre: 'Payer sa dette.', desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: 'dette-payee', desc: 'Payer.', quand: { kind: 'flag', expr: 'dette' } }] }];
+    const ambitions: Ambition[] = [{ id: 'dette', titre: 'Payer sa dette.', desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: 'dette-payee', desc: 'Payer.', when: { kind: 'flag', expr: 'dette' } }] }];
     b.setState({ campaignNarratif: { ...b.getState().campaignNarratif, ambitions } as never, objectives: [{ id: 'dette-payee', titre: 'Payer.', desc: 'Payer.', porteur: { heros: 'h' } }] as never });
     lancer(b, 'percevoir-l-echeveau', { sur: ['h'] });
     expect(dites(b)).toContain('Ce que vise h : Payer sa dette.');

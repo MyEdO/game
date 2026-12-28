@@ -50,7 +50,7 @@ const races = lire(RACES);
 const especes = lire(ESPECES);
 const avecFamille = especes.filter((s) => Object.hasOwn(s, 'family'));
 const avecGroupe = races.filter((r) => Object.hasOwn(r, 'groupe'));
-const avecTirages = races.filter((race) => Object.hasOwn(race.eyes, 'tirages'));
+const avecTirages = races.filter((race) => Object.hasOwn(race.yeux ?? race.eyes, 'tirages'));
 
 const groupesFaits = !avecFamille.length && avecGroupe.length === races.length;
 if (groupesFaits && avecTirages.length === races.length) {

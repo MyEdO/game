@@ -6,12 +6,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { surprendreParLInvisible } from './combat/arme';
-import { openAttackCascade } from './combat/attaque';
 import { effectiveSpellOf } from './combat/surincantation';
 import { ouvrirLesReperages } from './combat/turnHooks';
 import { etatDeTourNeuf } from './combat/tour';
@@ -32,7 +32,8 @@ import { conditionGating, hasCondition, stacks } from '../engine/conditions';
 import { detourneDe, markAttacked } from '../engine/engagement';
 import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { apercoit } from '../engine/perception';
@@ -40,7 +41,8 @@ import { castBlockedBy, type CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { applyOps, skillDRBonusLines } from '../engine/ops';
+import { skillDRBonusLines } from '../engine/ops/passifs';
+import { applyOps } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import { sansVoix } from '../engine/voix';
@@ -49,6 +51,10 @@ import { t } from '../i18n';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
 import { personnesHorsJeu } from './revelation';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { etapeEnAttente } from './cascade';
+import { garanti } from '../lib/garanti';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -114,12 +120,12 @@ const auSite = (b: Banc, milieu: string): void => {
 const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e) => e.sourceSpellId === id);
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
 function tester(b: Banc, skill: string, de: number, auChoix = false): number {
-  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-  if (auChoix) b.getState().jetJouerLeModificateur('test');
+  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  if (auChoix) b.getState().jetJouerLeModificateur('cascade', idDuTest(b.getState()));
   imposerLesD100(de);
-  b.getState().jetLancer('test');
-  const sl = b.getState().pendingTest!.sl!;
-  b.getState().jetValider('test');
+  b.getState().jetLancer('cascade', idDuTest(b.getState()));
+  const sl = testOuvert(b.getState())!.sl!;
+  b.getState().jetValider('cascade');
   return sl;
 }
 afterEach(() => { vi.restoreAllMocks(); });
@@ -243,12 +249,13 @@ describe('Les miracles d’Ulric (PDTC 35)', () => {
     /** Le mage attaque au dé `de` ; sa relance offerte, puis ce qu'elle rejoue. */
     const attaquer = (de: number) => {
       donnerUnTourNeuf(b, 'mage');
-      openAttackCascade(b.getState, b.setState, { attackerId: 'mage', targetId: 'e', location: null, result: null }, 'Attaque', 'action/attaquer');
-      lesDesA(de, de, () => b.getState().jetLancer('attaque'));
-      const offerte = fermeturesDuFlux(b.getState(), 'attaque').relancer === null;
-      lesDesA(1, 1, () => b.getState().jetRelancer('attaque'));
-      const relancee = !!b.getState().pendingAttack!.rerolled;
-      b.getState().jetValider('attaque');
+      b.setState({ ...attaquePosee({ attackerId: 'mage', targetId: 'e', location: null, result: null } as never) });
+      lesDesA(de, de, () => lancerLAttaque(b.getState()));
+      const jet = idDeLAttaque(b.getState());
+      const offerte = fermeturesDuFlux(b.getState(), 'cascade', jet).relancer === null;
+      lesDesA(1, 1, () => b.getState().jetRelancer('cascade', jet));
+      const relancee = !!garanti(etapeEnAttente(b.getState(), (st) => st.id === jet) ?? undefined, jet, 'étape de l’attaque').rerolled;
+      b.getState().jetValider('cascade');
       draineCascade(b.getState, 40);
       return [offerte, relancee];
     };
@@ -259,7 +266,7 @@ describe('Les miracles d’Ulric (PDTC 35)', () => {
   it('Cœur du loup : les alliés ne craignent plus rien', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6, { conditions: [{ id: 'brise', stacks: 2 }] } as never), loin()]);
     lancer(b, 'courage-du-loup', { sur: ['a'] });
-    expect([stacks(lu(b, 'a'), 'brise'), JSON.stringify(effetsDe(lu(b, 'a'), 'courage-du-loup')).includes('"psych":["peur","terreur"]')]).toEqual([0, true]);
+    expect([stacks(lu(b, 'a'), 'brise'), JSON.stringify(effetsDe(lu(b, 'a'), 'courage-du-loup')).includes('"psychTypes":["peur","terreur"]')]).toEqual([0, true]);
   });
 });
 
@@ -376,7 +383,7 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     const b = seul(), dits: number[] = [];
     const lire = (f: Flow): void => {
       if (f.kind === 'si') { const suite = evalCondition(f.condition, { issue: { sl: drFixe(dr) } } as never, cat(b)) ? f.alors : f.sinon; if (suite) lire(suite); }
-      else if (f.kind === 'effet' && f.effet.type === 'ops') for (const o of f.effet.ops) if (o.op === 'reveler' && o.quoi === 'meteo') dits.push(Number(o.nombre));
+      else if (f.kind === 'effet' && f.effet.type === 'ops') for (const o of f.effet.ops) if (o.op === 'reveler' && o.quoi === 'meteo') dits.push(Number(o.count));
     };
     lire(sort(b, 'girouette').effects!);
     lancer(b, 'girouette', { dr });
@@ -400,9 +407,9 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     lancer(b, 'cape-d-activite');
     donnerUnTourNeuf(b, 'mage');
     expect(leVisent(b)).toEqual([false, false]);
-    openAttackCascade(b.getState, b.setState, { attackerId: 'mage', targetId: 'e', location: null, result: null }, 'Attaque', 'action/attaquer');
-    lesDesA(de, de, () => b.getState().jetLancer('attaque'));
-    b.getState().jetValider('attaque');
+    b.setState({ ...attaquePosee({ attackerId: 'mage', targetId: 'e', location: null, result: null } as never) });
+    lesDesA(de, de, () => lancerLAttaque(b.getState()));
+    b.getState().jetValider('cascade');
     draineCascade(b.getState, 40);
     expect(leVisent(b)).toEqual([true, false]);
   });

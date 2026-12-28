@@ -10,11 +10,12 @@ import { draineCascade, draineEtapes } from '../cascade.testkit';
 import { gestesDExploration } from '../gestesDExploration';
 import { gestesDeLObjet } from '../gestesDeLObjet';
 import { bourse } from '../interlude.testkit';
+import { TEST_DE_SCENE } from '../effets/testDuFlux';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { servicesDuLieu } from '../lieuFlow';
 import { lieuEnVue } from '../lieuEnVue';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { prixDuCouchage } from '../restFlow';
 import { taverneEnVue } from '../tavernFlow';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -57,7 +58,7 @@ function tirerLaTaverne(): CascadeStep[] {
 }
 const taverne = () => garanti(servicesDuLieu(s())[0], 'taverne', 'établissement tiré');
 const offre = (id: string) => garanti(taverne().offres.find((o) => o.id === id), id, 'offre de la taverne');
-const prix = (id: string) => Number(garanti(offre(id).prix, id, 'prix de l’offre').montant.brass);
+const prix = (id: string) => Number(garanti(offre(id).price, id, 'prix de l’offre').montant.brass);
 const prendre = (id: string, d10?: number, d100?: number) => jouer(() => s().prendreLOffre(taverne().id, id), d10, d100);
 const heros = (id: string) => garanti(s().party.find((h) => h.id === id), id, 'héros');
 const objets = (id: string, trapping: string) => (heros(id).items ?? []).filter((i) => i.trappingId === trapping);
@@ -108,7 +109,7 @@ describe('les offres de la taverne', () => {
   it('la bière se paie et se boit sous son Test de Résistance à l’alcool', () => {
     const { paye, usage } = consommer('boire-biere', 'biere-pinte');
     expect(paye).toBe(prix('boire-biere'));
-    expect(usage.map((e) => [e.jet, e.actorId])).toEqual([['test', SOLDAT]]);
+    expect(usage.map((e) => [e.kind, e.actorId])).toEqual([[TEST_DE_SCENE, SOLDAT]]);
   });
 
   it.each([[1, ['operationsDe', 'maladieDeFinDeCombat']], [2, ['operationsDe']]])('le repas douteux se paie, et son d10 à %i ouvre %j', (d10, attendu) => {

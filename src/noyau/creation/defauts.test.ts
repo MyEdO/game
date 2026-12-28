@@ -19,7 +19,7 @@ import {
 } from './brouillon';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
-import { rangee } from '../../data/schemas/defs/carrieres-aleatoires';
+import { rangee } from '../../data/schemas/defs/personnages/carrieres-aleatoires';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { verdictDEngagement } from './engagement';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';

@@ -9,7 +9,8 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
-import type { CascadeStep, Cloture } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Cloture } from './pendings/cloture';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeApplier } from './cascade';
 import type { Combatant, EffectSource } from '../engine/types';
@@ -33,7 +34,10 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { issueOpposee } from './cascade';
-import { cloturer, comptePorteursDeSuite, entreesDeLEmission, MAIN_RENDUE, poserLObjectif } from './combatEffects';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { entreesDeLEmission } from './effets/journal';
+import { MAIN_RENDUE } from './effets/marche';
+import { poserLObjectif } from './effets/objectifs';
 import { emitCombatEvent } from './combatEvents';
 import {
   avecLaCompagnie,
@@ -92,7 +96,7 @@ function chasseDuTour(s: Jeu & CatalogueDeLaPartie, chasseur: IdDeCompagnie): Ch
 }
 
 const journaliser = (get: Get, { objectif, vise }: Chasse, chasseur: IdDeCompagnie, suite: Pick<Extract<FaitDuTour, { genre: 'chasse' }>, 'issue' | 'justice'>): void => void get().ecrireAuJournal({ sorte: 'tour', fait: {
-  genre: 'chasse', numero: get().tourDeCampagne!.numero, chasseur: designeLaCompagnie(get(), chasseur), cible: { id: objectif.mandat.cible, nom: nomDe(vise.cible) }, ...suite,
+  genre: 'chasse', numero: get().tourDeCampagne!.numero, chasseur: designeLaCompagnie(get(), chasseur), cible: { id: objectif.mandat.target, nom: nomDe(vise.cible) }, ...suite,
 } });
 
 /** Le titre des séquences d'une chasse : le nom de sa règle. */
@@ -174,12 +178,12 @@ export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   const { objectif } = chasse;
   if (objectif.mandat.piste) {
     set({ compagnies: avecLaCompagnie(s.compagnies, sienne.id, ({ cachee: _cachee, ...c }) => c) });
-    reecrireLaChasse(set, chasse, { text: recitDuMandat(get(), chasse.vise) });
+    reecrireLaChasse(set, chasse, { texte: recitDuMandat(get(), chasse.vise) });
     journaliser(get, chasse, chasseur, { issue: 'debusque' });
     get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onProieTrouvee', { get, set, battle: null, audience: membresDebout(get(), chasseur), sink })));
     return;
   }
-  reecrireLaChasse(set, chasse, { mandat: { ...objectif.mandat, piste: true }, text: recitDuMandat(s, chasse.vise, true) });
+  reecrireLaChasse(set, chasse, { mandat: { ...objectif.mandat, piste: true }, texte: recitDuMandat(s, chasse.vise, true) });
   journaliser(get, chasse, chasseur, { issue: 'piste' });
 }
 
@@ -266,8 +270,8 @@ function remplirLeMandat(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagni
   if (prime === undefined) return journaliser(get, c, chasseur, { issue: 'perdu', ...justice });
   const { mandat: _mandat, ...reste } = objectif;
   poserLObjectif(get, set, {
-    ...reste, titre: t('mandat.toucher', { nom: nomDe(cible) }), montantAuSolde: prime, quand: { kind: 'position', lieu: { lieu: { id: mandat.lieu } } },
-    text: t('mandat.toucher.recit', { nom: nomDe(cible), montant: formatMoney(fromBrass(prime)), lieu: designeLeLieu(s.worldMap, mandat.lieu).nom }),
+    ...reste, titre: t('mandat.toucher', { nom: nomDe(cible) }), montantAuSolde: prime, when: { kind: 'position', lieu: { lieu: { id: mandat.lieu } } },
+    texte: t('mandat.toucher.recit', { nom: nomDe(cible), montant: formatMoney(fromBrass(prime)), lieu: designeLeLieu(s.worldMap, mandat.lieu).nom }),
   });
   journaliser(get, c, chasseur, cible.dead ? { issue: 'mort' } : { issue: 'pris', ...justice });
   if (cible.dead) return;

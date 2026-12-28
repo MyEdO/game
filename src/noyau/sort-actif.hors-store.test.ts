@@ -9,15 +9,16 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { ACTION_CANDIDATES } from './actionRegistry';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { refusDuLancer } from './combat/incantation';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import type { BattleState } from './etat';
 import { decayZones } from './monde/zones';
 import { emptyScene, type Scene } from './monde/scene';
 import { dispellableOnCarrier } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const TORNADE = 'tornade-de-thorsen';
 const MUR = 'mur-de-feu';
@@ -29,7 +30,7 @@ const ECLAIR = 'sort-instantane-de-test';
 const SORTS = [TORNADE, MUR, ARMURE, EDIFICE, BENEDICTION, FANTOMES, ECLAIR];
 
 poserLeDataset('spells', (livre) => [
-  ...livre.map((s) => (SORTS.includes(s.id) && s.family !== 'beni' ? { ...s, cn: 2 } : s)),
+  ...livre.map((s) => (SORTS.includes(s.id) && s.famille !== 'beni' ? { ...s, cn: 2 } : s)),
   ...([[FANTOMES, { kind: 'rounds', value: 5 }, 'caster', { op: 'summon', creature: { id: 'loup' }, count: 1 }],
     [ECLAIR, { kind: 'instant' }, 'target', { op: 'charMod', characteristic: 'force', mod: -10 }]] as const).map(([id, duration, on, op]) => ({
     ...livre.find((s) => s.id === ARMURE)!, id, label: id, cn: 2, duration, target: { kind: 'self' }, range: { kind: 'self' },
@@ -89,7 +90,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
     expect(refus(banc, id)).toEqual(DEJA(id));
     expect(gesteDIncantation(banc.getState(), 'a', id)?.refus).toEqual(DEJA(id));
     banc.getState().incanterLeSort('a', id);
-    expect([banc.getState().refus?.raison, banc.getState().pendingCast]).toEqual([DEJA(id), null]);
+    expect([banc.getState().refus?.raison, incantationEnCours(banc.getState())]).toEqual([DEJA(id), null]);
     expect(refus(banc, id, 'b')).toBeNull();
   });
 
@@ -107,7 +108,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
     lancer(banc, ARMURE);
     expect(refus(banc, ARMURE)).toEqual(DEJA(ARMURE));
     banc.getState().incanterLeSort('a', ARMURE);
-    expect([banc.getState().refus?.raison, banc.getState().pendingCast]).toEqual([DEJA(ARMURE), null]);
+    expect([banc.getState().refus?.raison, incantationEnCours(banc.getState())]).toEqual([DEJA(ARMURE), null]);
     expect(refus(banc, ARMURE, 'b')).toBeNull();
   });
 

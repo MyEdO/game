@@ -25,7 +25,8 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { jugerLaPiste } from './pistage';
 import { A, B, C, CONQUERANTS, D, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import { horsDeSaVue } from './vueDesBandes';
-import { gesteDePister, type OrdreDeCampagne, type ReglageDuTour, type TrajetDuTour } from './tourDeCampagne';
+import { gesteDePister } from './tourDeCampagne/gestes';
+import { type OrdreDeCampagne, type ReglageDuTour, type TrajetDuTour } from './tourDeCampagne/etat';
 import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;

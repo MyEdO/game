@@ -5,7 +5,7 @@
  */
 import type { Combatant, LigneDeModificateur } from './types';
 import { effectiveMovement, type ChargeDeTrait } from './encumbrance';
-import { maxEncumbrance } from './items';
+import { maxEncumbrance } from './items/charge';
 import { effectiveSize, sizeGap, sizeVehicleEnc } from './size';
 import type { Possession } from './possession';
 import { encDePortage, possessionRideable, profilDeLaBete } from './possession';

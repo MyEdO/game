@@ -59,7 +59,7 @@ import { avantageCompteAuTest, weaponSkillId } from './combat';
 import { competenceDeGain } from './careerSlots';
 import { groupMatch } from './groups';
 import { passiveMods, passivePartLine } from './trauma';
-import type { PassiveMod } from './ops';
+import type { PassiveMod } from './ops/passifs';
 import { desavantagesDePrivation } from './passifsDePrivation';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';

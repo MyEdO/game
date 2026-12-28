@@ -4,7 +4,7 @@ import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.test
 import { FIN } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { ouvrirLeBanc } from './banc.testkit';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { etatDeTourNeuf } from './combat/tour';
 import { traverseeGardee } from './monde/zones.testkit';
 import { emptyScene } from './monde/scene';
@@ -27,7 +27,7 @@ function franchir(fin: 'round' | 'tour sauté') {
     activeEffects: [{
       label: EFFET, bonus: 0,
       duration: fin === 'round' ? { scale: 'rounds', left: 1 } : { scale: 'tours', par: absent.id, left: 1 },
-      flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: 4, direction: 'E' }] } },
+      flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: 4, direction: 'E' }] } },
     }],
   });
   const order = fin === 'round' ? [suivant.id, e.id, absent.id, h.id] : [h.id, absent.id, suivant.id, e.id];
@@ -55,7 +55,7 @@ function franchir(fin: 'round' | 'tour sauté') {
   const etats = lignes.filter((l) => l.kind === 'etat').map((l) => l.entree);
   expect(etats).toEqual([
     FIN(cible, EFFET),
-    { sorte: 'fait', fait: { genre: 'effet', cible: e.id, camp: 'hostile', op: { op: 'push', meters: 4 }, valeur: 1 }, nom: nomDe(cible), source: { libelle: EFFET } },
+    { sorte: 'fait', fait: { genre: 'effet', cible: e.id, camp: 'hostile', op: { op: 'push', metres: 4 }, valeur: 1 }, nom: nomDe(cible), source: { libelle: EFFET } },
   ]);
   expect(getState().pendingLogQueue).toEqual([]);
   return bataille;

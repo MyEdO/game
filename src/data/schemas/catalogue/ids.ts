@@ -21,7 +21,7 @@ import {
 import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
 import { sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
-import type { SpecsSource } from '../grammaire/valeurs';
+import type { SpecsSource } from '../grammaire/valeurs/sources';
 
 /** Les lectures liées à `cat`. */
 const sous = (cat: Catalogue) => lecturesDesIds(lecteurDe(cat), cat);

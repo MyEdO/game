@@ -1,6 +1,6 @@
 /** Les sommes de DR d'un porteur que jugent les tests : ses bonus à une Compétence, ses Niveaux de Talent à un sujet. */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { skillDRBonusLines } from './ops';
+import { skillDRBonusLines } from './ops/passifs';
 import { niveauxAuDR } from './talentsPossedes';
 import { sommeDesModificateursDR, type Combatant } from './types';
 

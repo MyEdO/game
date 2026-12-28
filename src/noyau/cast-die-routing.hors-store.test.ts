@@ -2,14 +2,17 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant } from '../engine/types';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { fixtureText } from '../i18n/fixtureText';
+import { cascadeDeTest } from './cascade.testkit';
+import { rangeeOpposee } from './oppositionAuSort.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * ROUTAGE du dé choisi dans le flux MULTI d'Opposition d'incantation, DEUX participants (la bande du Contre-sort :
- * `contre-sort-en-etapes.hors-store.test.ts`).
+ * ROUTAGE du dé choisi dans la bande où deux cibles s'opposent à une incantation.
  *
  * Deux propriétés qu'une fixture MONO (`fixed-die-inventaire.hors-store.test.ts`) ne peut pas voir, faute de second
  * slot à croiser :
@@ -27,13 +30,10 @@ const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessu
 }) as unknown as Combatant);
 
 const T = 45;
-const rateTR = { roll: 88, target: T, sl: -4, success: false, isDouble: true };
-/** Incantation ENNEMIE figée = l'« attaquant » du Test opposé. */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false };
+/** Le DR de l'incantation ENNEMIE figée, l'« attaquant » du Test opposé. */
+const DR_DU_LANCEUR = 3;
 const CHOISI = 11; // ≤ cible (45) : le dé de l'exemple Salundra (LDB 17 l.70)
 
-const st = () => banc.getState() as unknown as Record<string, (...a: unknown[]) => void>;
-const P = <T2,>(k: string): T2 => (banc.getState() as unknown as Record<string, T2>)[k];
 const heroResilience = (id: string) => banc.getState().party.find((h) => h.id === id)!.resilience;
 
 beforeEach(() => {
@@ -45,27 +45,21 @@ beforeEach(() => {
   } as never);
 });
 
-describe('dé choisi du flux MULTI d’Opposition d’incantation — routage par pid + plancher DR +1', () => {
-  it('opposition : le dé va au participant visé, le témoin est intact, le DR bat l’incantation figée', () => {
-    banc.setState({
-      pendingCast: { casterId: 'E', targetId: 'A', spellId: 'drain', missile: false, result: ENEMY_CAST },
-      pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [
-        { id: 'A', interactive: true, result: { oppose: { ...rateTR }, resisted: false, margin: 7 } },
-        { id: 'B', interactive: true, result: { oppose: { ...rateTR }, resisted: false, margin: 7 } },
-      ] },
-    } as never);
-    st().jetForcerLaReussite('opposition', 'A');
+describe('dé choisi dans une bande opposée à une incantation — routage par rangée + plancher DR +1', () => {
+  it('le dé va à la rangée visée, le témoin est intact, le DR bat l’incantation figée', () => {
+    const rangee = (id: string) => ({ id, interactive: true, difficulty: 'intermediaire' as const, teste: { characteristic: 'force-mentale' as const }, base: T, target: T, result: { roll: 88, target: T, sl: drFixe(-4), success: verdictFixe(false) } });
+    banc.setState({ pendingCascade: cascadeDeTest([{
+      id: 'opposition', kind: 'oppositionAuSort', aggregate: 'none', participants: [rangee('A'), rangee('B')],
+      meta: { opposed: { aT: { roll: 20, target: 50, base: 50, sl: drFixe(DR_DU_LANCEUR), success: verdictFixe(true), isDouble: false }, attackerId: 'E', attackerName: fixtureText('E') } },
+    }], { purpose: 'combat' }) });
+    banc.getState().jetForcerLaReussite('cascadeEnBande', 'A');
     const apres = heroResilience('A');
     expect(apres, 'la Résilience de A n’a pas été dépensée').toBe(2);
-    st().jetImposerLeResultat('opposition', CHOISI, 'A');
+    banc.getState().jetImposerLeResultat('cascadeEnBande', CHOISI, 'A');
 
-    const parts = P<{ participants: { result: { resisted: boolean; margin: number; oppose: { roll: number; sl: number } } }[] }>('pendingCastOpposition').participants;
-    const [oA, oB] = [parts[0].result, parts[1].result];
-    expect(oB.oppose.roll, 'le témoin B a reçu le dé de A (croisement de pid)').toBe(88);
-    expect(oB.resisted, 'le témoin B a été résolu à la place de A').toBe(false);
-    expect(oA.oppose.roll, 'A n’a pas reçu le dé saisi').toBe(CHOISI);
-    expect(oA.oppose.sl, 'plancher LDB 17 l.68 : DR +1 sur l’incantation figée').toBeGreaterThanOrEqual(ENEMY_CAST.sl + 1);
-    expect(oA.resisted, 'la cible qui force sa réussite RÉSISTE au sort').toBe(true);
+    const [a, b] = ['A', 'B'].map((id) => rangeeOpposee(banc.getState(), id).result);
+    expect(b, 'le témoin B a reçu le dé de A').toMatchObject({ roll: 88, success: false });
+    expect(a, 'la cible qui force sa réussite résiste, DR +1 au moins sur l’incantation figée (LDB 17 l.68)').toMatchObject({ roll: CHOISI, success: true, sl: DR_DU_LANCEUR + 1 });
     expect(heroResilience('A'), 'le choix du dé a re-dépensé une ressource').toBe(apres);
   });
 });

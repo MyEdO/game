@@ -16,7 +16,8 @@ import { remettreEtPorter } from '../remiseDObjets';
 import { bourseOf } from '../../engine/bourse';
 import { casesDuNiveau } from '../../engine/casesDeCarriere';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { chargeLArme, itemFromTrappingById, libelleMunitionRequise } from '../../engine/items';
+import { chargeLArme, libelleMunitionRequise } from '../../engine/items/munitions';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { fromBrass, toBrass, type Money } from '../../engine/money';
 import { prixDAchat } from '../merchantFlow';
 import { canalDuNoyau } from '../delegationDuPlan';
@@ -43,8 +44,8 @@ import { sourceDeLaGraine } from '../rollSeam';
 const planDeTest = (carriere: string): PlanDeCarriere => ({
   id: carriere, type: 'plans-de-carriere', label: 'Chasseur de test', maison: 'Plan de test.', carriere: { id: carriere },
   talents: { 1: [{ id: 'trappeur' }], 2: [{ id: 'tir-precis' }], 3: [{ id: 'tir-mortel' }], 4: [{ id: 'tir-rapide' }] },
-  competences: { 1: [{ id: 'perception' }, { id: 'escalade' }], 2: [{ id: 'calme' }, { id: 'perception' }], 3: [{ id: 'natation' }] },
-  caracteristiques: { 1: ['endurance', 'agilite'], 2: ['capacite-de-tir'], 3: ['initiative'] },
+  skills: { 1: [{ id: 'perception' }, { id: 'escalade' }], 2: [{ id: 'calme' }, { id: 'perception' }], 3: [{ id: 'natation' }] },
+  characteristics: { 1: ['endurance', 'agilite'], 2: ['capacite-de-tir'], 3: ['initiative'] },
   equipement: {},
 } as PlanDeCarriere);
 
@@ -121,7 +122,7 @@ describe('plan de carrière hors partie', () => {
 
 describe('rangDansLePlan', () => {
   it('un pas sans spécialisation nomme toute spécialisation, un pas spécialisé la sienne seule', () => {
-    const plan = { ...planDeTest('chasseur'), competences: { 1: [{ id: 'projectiles' }, { id: 'savoir', spec: 'betes-sauvages' }] } } as PlanDeCarriere;
+    const plan = { ...planDeTest('chasseur'), skills: { 1: [{ id: 'projectiles' }, { id: 'savoir', spec: 'betes-sauvages' }] } } as PlanDeCarriere;
     expect(rangDansLePlan(plan, { genre: 'competence', ref: { id: 'projectiles', spec: 'fronde' } })).toBe(1);
     expect(rangDansLePlan(plan, { genre: 'competence', ref: { id: 'savoir', spec: 'betes-sauvages' } })).toBe(2);
     expect(rangDansLePlan(plan, { genre: 'competence', ref: { id: 'savoir', spec: 'loi' } })).toBeUndefined();
@@ -318,7 +319,7 @@ describe('plans de carrière livrés', () => {
   describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.715)', (_id, plan) => {
     const magie = prenantMagieMineure(plan)!;
     const sortsMineursGratuits = (etapes: ReturnType<typeof planDuNiveau>) =>
-      etapes.filter((x) => x.genre === 'sort' && x.cout === 0 && entreeDe('spells', x.id, catalogueDuProcessus())?.family === 'mineure');
+      etapes.filter((x) => x.genre === 'sort' && x.cout === 0 && entreeDe('spells', x.id, catalogueDuProcessus())?.famille === 'mineure');
 
     it('le plan du niveau 1 l’achète, suivie d’autant de sorts mineurs à 0 PX que le Bonus de Force Mentale', () => {
       const c = recrue(plan, '4e', 'hors du plan');
@@ -342,7 +343,7 @@ describe('plans de carrière livrés', () => {
     it('la Force Mentale relevée après son achat n’ouvre aucun sort gratuit neuf au plan', () => {
       const porte = porterAuNiveau(recrue(plan, '4e', 'hors du plan'), 2, IDS, sourceDeLaGraine);
       const releve: Combatant = { ...porte, characteristics: { ...porte.characteristics, 'force-mentale': porte.characteristics['force-mentale'] + 20 } };
-      expect(learnableSpells(releve).some((x) => x.cost === 0 && x.spell.family === 'mineure'), 'prémisse : un sort mineur est gratuit').toBe(true);
+      expect(learnableSpells(releve).some((x) => x.cost === 0 && x.spell.famille === 'mineure'), 'prémisse : un sort mineur est gratuit').toBe(true);
       expect(sortsMineursGratuits(planDuNiveau(releve, sourceDeLaGraine))).toEqual([]);
     });
   });
@@ -571,15 +572,15 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
 });
 
 describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
-  const sort = (id: string, family: 'mineure' | 'chaos') => ({
-    id, type: 'spells', label: `Sort de test ${id}`, ecole: family === 'mineure' ? 'Magie mineure' : 'Magie du Chaos', subType: null, cn: 0,
+  const sort = (id: string, famille: 'mineure' | 'chaos') => ({
+    id, type: 'spells', label: `Sort de test ${id}`, ecole: famille === 'mineure' ? 'Magie mineure' : 'Magie du Chaos', subType: null, cn: 0,
     range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'instant' }, desc: 'Sort de test.',
-    effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', text: 'Sort de test.' }] } }] },
-    source: { book: 'livre-de-base', page: 240 }, family,
+    effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', texte: 'Sort de test.' }] } }] },
+    source: { book: 'livre-de-base', page: 240 }, famille,
   });
   const [MINEUR_A, MINEUR_B, CHAOS] = ['sort-mineur-de-test-a', 'sort-mineur-de-test-b', 'sort-du-chaos-de-test'];
   const PLAN = 'plan-du-lanceur-de-test';
-  const planAuxSorts = (sorts: string[]): PlanDeCarriere => ({ ...planDeTest('chasseur'), id: PLAN, sorts: { 1: sorts.map((id) => ({ id })) } } as unknown as PlanDeCarriere);
+  const planAuxSorts = (spells: string[]): PlanDeCarriere => ({ ...planDeTest('chasseur'), id: PLAN, spells: { 1: spells.map((id) => ({ id })) } } as unknown as PlanDeCarriere);
   const catalogueAuxSorts = (sorts: string[]) => catalogueAvec({
     'spells.json': [sort(MINEUR_A, 'mineure'), sort(MINEUR_B, 'mineure'), sort(CHAOS, 'chaos')],
     'plans-de-carriere.json': [planAuxSorts(sorts)],

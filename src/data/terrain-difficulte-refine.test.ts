@@ -1,5 +1,5 @@
 /**
- * CONTRAT du champ `difficulte` de `terrains.json` (`schemas/defs/terrains.ts`) : une clé de rangée de la règle
+ * CONTRAT du champ `terrainDifficile` de `terrains.json` (`schemas/defs/scene/terrains.ts`) : une clé de rangée de la règle
  * « neige, eau, terrain difficile » que lit l'attaque (et l'Esquive) d'un combattant posé sur le sol, refusée au parse
  * sur un sol infranchissable (seul un sol praticable en reçoit une, #6163) et hors des clés de terrain de la fiche.
  * LDB 14 l.68, l.82 ; CRB 036 l.167
@@ -7,7 +7,7 @@
  * Le dataset est de FIXTURE : les trois porteurs de rôle que la collection exige, un sol franchissable et un gouffre.
  */
 import { describe, it, expect } from 'vitest';
-import { schema } from './schemas/defs/terrains';
+import { schema } from './schemas/defs/scene/terrains';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -24,10 +24,10 @@ const dataset = (): Entree[] => [
   terrain('gouffre-du-banc', { walkable: false }),
 ];
 
-/** Les refus du parse d'un dataset de fixture où `id` porte `difficulte`. */
+/** Les refus du parse d'un dataset de fixture où `id` porte `terrainDifficile`. */
 function refus(id: string, difficulte: string): string[] {
   const d = dataset();
-  d.find((e) => e.id === id)!.difficulte = difficulte;
+  d.find((e) => e.id === id)!.terrainDifficile = difficulte;
   const r = parserSousCatalogue(schema, d, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => `${i.code} @${i.path.join('.')}`);
 }
@@ -42,10 +42,10 @@ describe('terrains › difficulte — une clé de terrain de la règle, sur un s
   });
 
   it('un sol infranchissable est refusé, et le refus nomme le champ', () => {
-    expect(refus('gouffre-du-banc', 'profond')).toEqual(['custom @4.difficulte']);
+    expect(refus('gouffre-du-banc', 'profond')).toEqual(['custom @4.terrainDifficile']);
   });
 
   it('la rangée d’Esquive et une clé inconnue ne sont pas des difficultés de terrain', () => {
-    expect([refus('sol-du-banc', 'esquive-en-terrain-profond'), refus('sol-du-banc', 'marecage')]).toEqual([['invalid_value @3.difficulte'], ['invalid_value @3.difficulte']]);
+    expect([refus('sol-du-banc', 'esquive-en-terrain-profond'), refus('sol-du-banc', 'marecage')]).toEqual([['invalid_value @3.terrainDifficile'], ['invalid_value @3.terrainDifficile']]);
   });
 });

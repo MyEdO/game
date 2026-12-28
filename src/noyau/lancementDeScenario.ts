@@ -19,7 +19,7 @@ import type { Get, Set } from './flowTypes';
 import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { jaugesNeuves } from '../engine/jauges';
 import { exigerUnProjetJouable } from './validateScene';
-import { refusDeLancerLeCombat } from './combatEffects';
+import { refusDeLancerLeCombat } from './effets/refus';
 import { humanizeRefus } from './codex/refus';
 import { refusDeLEdition } from './creation/engagement';
 import { cleDeProgression } from '../engine/modeleDeProgression';

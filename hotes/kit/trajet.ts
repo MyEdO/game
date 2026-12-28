@@ -4,7 +4,8 @@
  * au-dessus du socle ; ce qui arrête la route en carton, son choix ou sa somme ; au bas le groupe, ou la fenêtre qui tient
  * la main. Chaînes HTML que dessine `trajet.css`.
  */
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Choix, Element, Entite, Jauge } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { decisionDuGroupe, PAYSAGE_DU_SOIR } from './decision';

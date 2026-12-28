@@ -19,7 +19,7 @@ import { t } from '../i18n';
 import { tablesDuJeu } from './tablesDuJeu';
 import { imposerLesD100 } from './battleRng.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { registerScene } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
@@ -30,7 +30,7 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives'
 import { testScene } from '../scenes/test-fixture';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { corruptionDue, reniementDu } from './corruptionDue.testkit';
 
 /** Le héros du duel, sous les maladies « full », frappé d'un Critique (« Subir ») par l'ennemi, au premier d100 double

@@ -13,7 +13,7 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { bord } from '../hote/bord';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';
@@ -30,7 +30,8 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
-import { continuerLeTempsEnMer, persistHullWounds } from './seaVoyageFlow';
+import { continuerLeTempsEnMer } from './voyageEnMer/journee';
+import { persistHullWounds } from './voyageEnMer/coque';
 import type { MapRoute, WorldMap } from './worldMap';
 
 const [NAUTILE, NEF, CLOCHE, OXYGENE] = ['nautile-de-test', 'nef-sans-reserve-de-test', 'cloche-de-test', 'oxygene-de-test'];
@@ -50,7 +51,7 @@ const respirer = (id: string, parMinute: number, enSurface: number) => [
 ];
 const submersible = (id: string, reserve?: string) => ({
   ...vehiculeDuLivreDeTest(id), voies: [{ voie: { id: 'maritime' } }, { voie: { id: 'fluvial' } }, { voie: { id: 'sous-marin' } }], manoeuvre: 0, profondeurSure: SURE, ...(reserve ? { reserve: { id: reserve } } : {}),
-  hull: { char: { endurance: 40, B: 300 }, bodyShape: 'vehicule' as const }, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
+  hull: { char: { endurance: 40, B: 300 }, bodyShape: 'vehicule' as const }, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] },
   propulsions: [{ propulsion: { id: 'avirons' }, m: 4, crew: 1 }],
 });
 
@@ -207,14 +208,14 @@ describe('en bataille, le Round compte sa minute, une fois', () => {
 
 describe('l’équipage que nul combattant ne porte suffoque avec le bord (DPG 30 l.117 ; LDB 18 l.344-346)', () => {
   const inscrits = () => get().vessel!.crew ?? [];
-  const enroler = (): void => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'timonier', count: 3 }] } });
+  const enroler = (): void => set({ vessel: { ...get().vessel!, crew: [{ role: 'timonier', count: 3 }] } });
 
   it('60 minutes le laissent indemne ; à la 61e, son registre note une Blessure de moins à chacun ; l’air libre l’arrête', () => {
     enroler();
     appareiller();
     immerger();
     passer(60);
-    expect(inscrits()).toEqual([{ roleId: 'timonier', count: 3 }]);
+    expect(inscrits()).toEqual([{ role: 'timonier', count: 3 }]);
     passer(1);
     const [ligne] = inscrits(), blessures = ligne.blessures!;
     expect([ligne.count, blessures.length]).toEqual([3, 3]);
@@ -226,7 +227,7 @@ describe('l’équipage que nul combattant ne porte suffoque avec le bord (DPG 3
   });
 
   it('à 0 Blessure, le Round suivant le tue, et le registre le perd', () => {
-    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'timonier', count: 3, blessures: [0, 1] }], jauges: { ...get().vessel!.jauges, air: { score: 0 } } } });
+    set({ vessel: { ...get().vessel!, crew: [{ role: 'timonier', count: 3, blessures: [0, 1] }], jauges: { ...get().vessel!.jauges, air: { score: 0 } } } });
     appareiller();
     immerger();
     passer(1);

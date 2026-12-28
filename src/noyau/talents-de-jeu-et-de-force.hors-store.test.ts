@@ -7,12 +7,12 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { willAutoResolve } from './combatAuto';
 import { jetsEnVue } from './jetsEnVue';
+import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = sourceDuCoeur('5e');
@@ -110,11 +110,9 @@ describe('doubleLeProgresEtendu', () => {
   it('le DR d’une réussite compte double au total, celui d’un échec non, et de la seule Compétence visée', () => {
     const total = (talents: readonly (readonly [string, number])[], id: 'recherche' | 'pari', sl: number, success: boolean) => {
       attables(talents);
-      get().ouvrirLeTestEtendu({ actorId: 'a', label: 'Lire', skillLabel: id, skill: { id }, target: 60, drCible: 30 });
-      const p = get().pendingExtendedTest!;
-      banc.setState({ pendingExtendedTest: { ...p, total: 5, rounds: [{ id: 'round-1', interactive: true, result: { target: 60, roll: success ? 21 : 79, sl: drFixe(sl), success: verdictFixe(success) } }] } });
-      banc.actions.jetValider('testEtendu');
-      return get().pendingExtendedTest?.total;
+      get().ouvrirLeTestEtendu({ jet: jetSeul('a', 60, { skill: { id } }), label: 'Lire', drCible: 30 });
+      jouerLeRound(banc, sl, { total: 5, reussi: success });
+      return testEtendu(get())?.total;
     };
     expect([total([[LECTURE, 1]], 'recherche', 3, true), total([], 'recherche', 3, true), total([[LECTURE, 1]], 'pari', 3, true), total([[LECTURE, 1]], 'recherche', -2, false)]).toEqual([11, 8, 8, 3]);
   });

@@ -3,7 +3,7 @@
  * Contact, que composent les ops des Contacts, la Condition `contact`, les sortes de Contact et la save. DSLF 052
  */
 import type { z } from 'zod';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** La qualité du service d'un Contact, de la moindre à la meilleure (`engine/contacts.ts`). DSLF 052 l.11-18 */
 export const serviceDuContactSchema = enumNomme({ execrable: 'Exécrable', mediocre: 'Médiocre', correct: 'Correct', superieur: 'Supérieur', excellent: 'Excellent' });

@@ -6,9 +6,9 @@ import {
 } from '../../../src/noyau';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { jeuBranche } from '../../../src/noyau/branchement';
-import { runFlow } from '../../../src/noyau/combatEffects';
+import { runFlow } from '../../../src/noyau/effets/effets';
 import { tenantDe } from '../../../src/engine/factions';
 import { garanti } from '../../../src/lib/garanti';
 import { tableTotale } from '../../../src/lib/tableTotale';
@@ -18,7 +18,8 @@ import { PLAGE_D_IDS, plusGrandRangPorte } from '../../../src/noyau/idsDuMonde';
 import { reglageDuChoixDeFenetre } from '../../../src/noyau/choixDeFenetre';
 import { partDeLaCle, PART_DES_CLES } from '../../../src/noyau/partDesCles';
 import { fermerLeSiege } from '../../../src/noyau/sieges';
-import { ordresDuSiege, siegesEnAttente, type OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne';
+import { ordresDuSiege, siegesEnAttente } from '../../../src/noyau/tourDeCampagne/sieges';
+import { type OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { jouerLeCombat } from '../../../src/hote/combat';
@@ -258,7 +259,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     parties.push(monde);
     etat(monde);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
-    runFlow(get, set, { kind: 'effet', effet: { type: 'setObjective', id: 'passer-au-pont', titre: 'Pont', desc: 'Pont', quand: { kind: 'flag', expr: 'jamais' } } as Effect }, 'Effet');
+    runFlow(get, set, { kind: 'effet', effet: { type: 'setObjective', id: 'passer-au-pont', titre: 'Pont', desc: 'Pont', when: { kind: 'flag', expr: 'jamais' } } as Effect }, 'Effet');
     expect(monde.partie.rendreLaBande(sienne).refus).toMatchObject({ motif: 'offreAbsente' });
     expect(o.partie.rendreLaBande(sienne).refus).toBeUndefined();
     const autre = auMemeLieu('brigandsburg');
@@ -336,7 +337,7 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
     fondation = [sauver(semaine, QUAND).data];
     fonder(semaine);
     fondation.push(sauver(semaine, QUAND).data);
-    effets(semaine, { op: 'money', montant: { brass: 24000 } }, { op: 'giveTrapping', objet: { id: 'justaucorps-de-cuir' } }, { op: 'giveTrapping', objet: { id: 'joyau' } }, { op: 'damageArmour', loc: 'corps' });
+    effets(semaine, { op: 'money', montant: { brass: 24000 } }, { op: 'giveTrapping', objet: { id: 'justaucorps-de-cuir' } }, { op: 'giveTrapping', objet: { id: 'joyau' } }, { op: 'damageArmour', localisation: 'corps' });
   }, 60_000);
 
   /** Les gestes ouverts de l'écran du lieu que `faits` n'a pas joués : ses services, son site, ses points d'intérêt et ses

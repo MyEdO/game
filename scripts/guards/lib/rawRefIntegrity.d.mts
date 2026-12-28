@@ -31,7 +31,7 @@ export function chapterFile(abbr: string, nn: string, range?: { from: string; to
   { path: string; file: string; dir: string; text?: string; lo?: number; hi?: number } | null;
 export function readText(path: string): string;
 export function alternationDuRegistre(): string;
-export const REGISTRE_LIVRES: { id: string; abbr?: string; dir?: string; language?: string }[];
+export const REGISTRE_LIVRES: { id: string; abbr?: string; dir?: string; langue?: string }[];
 type LivreDuRegistre = (typeof REGISTRE_LIVRES)[number];
 export { estLivreExtrait } from '../../../src/data/schemas/source/livre-extrait.ts';
 export function livreExtraitDe(id: string, registre?: LivreDuRegistre[]): (LivreDuRegistre & { abbr: string; dir: string }) | null;

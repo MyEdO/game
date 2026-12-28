@@ -20,10 +20,10 @@
             "x": 1.2,
             "z": 0.5
           },
-          "widthM": 0.03,
-          "lengthM": 0.45,
+          "largeurM": 0.03,
+          "longueurM": 0.45,
           "ceilingM": 9,
-          "color": "#aebfd0",
+          "couleur": "#aebfd0",
           "opacity": 0.45
         },
         "son": {
@@ -40,21 +40,21 @@
             "x": 6.5,
             "z": 2.6
           },
-          "widthM": 0.035,
-          "lengthM": 0.8,
+          "largeurM": 0.035,
+          "longueurM": 0.8,
           "ceilingM": 10,
-          "color": "#9fb0c4",
+          "couleur": "#9fb0c4",
           "opacity": 0.5
         },
         "brume": {
-          "color": "#6d7887",
+          "couleur": "#6d7887",
           "layers": [
             {
-              "hM": 1.2,
+              "hauteurM": 1.2,
               "alpha": 0.1
             },
             {
-              "hM": 5,
+              "hauteurM": 5,
               "alpha": 0.07
             }
           ],
@@ -74,10 +74,10 @@
             "x": 0.45,
             "z": 0.2
           },
-          "widthM": 0.09,
-          "lengthM": 0.11,
+          "largeurM": 0.09,
+          "longueurM": 0.11,
           "ceilingM": 9,
-          "color": "#eef4ff",
+          "couleur": "#eef4ff",
           "opacity": 0.85
         }
       },
@@ -91,21 +91,21 @@
             "x": 2.8,
             "z": 1.2
           },
-          "widthM": 0.08,
-          "lengthM": 0.2,
+          "largeurM": 0.08,
+          "longueurM": 0.2,
           "ceilingM": 9,
-          "color": "#f2f6ff",
+          "couleur": "#f2f6ff",
           "opacity": 0.85
         },
         "brume": {
-          "color": "#dfe7f0",
+          "couleur": "#dfe7f0",
           "layers": [
             {
-              "hM": 0.8,
+              "hauteurM": 0.8,
               "alpha": 0.2
             },
             {
-              "hM": 3,
+              "hauteurM": 3,
               "alpha": 0.14
             }
           ],
@@ -122,10 +122,10 @@
             "x": 1.2,
             "z": 0.5
           },
-          "widthM": 0.03,
-          "lengthM": 0.45,
+          "largeurM": 0.03,
+          "longueurM": 0.45,
           "ceilingM": 9,
-          "color": "#aebfd0",
+          "couleur": "#aebfd0",
           "opacity": 0.45
         },
         "son": {
@@ -142,21 +142,21 @@
             "x": 6.5,
             "z": 2.6
           },
-          "widthM": 0.035,
-          "lengthM": 0.8,
+          "largeurM": 0.035,
+          "longueurM": 0.8,
           "ceilingM": 10,
-          "color": "#9fb0c4",
+          "couleur": "#9fb0c4",
           "opacity": 0.5
         },
         "brume": {
-          "color": "#6d7887",
+          "couleur": "#6d7887",
           "layers": [
             {
-              "hM": 1.2,
+              "hauteurM": 1.2,
               "alpha": 0.1
             },
             {
-              "hM": 5,
+              "hauteurM": 5,
               "alpha": 0.07
             }
           ],
@@ -176,21 +176,21 @@
             "x": 6.5,
             "z": 2.6
           },
-          "widthM": 0.035,
-          "lengthM": 0.8,
+          "largeurM": 0.035,
+          "longueurM": 0.8,
           "ceilingM": 10,
-          "color": "#9fb0c4",
+          "couleur": "#9fb0c4",
           "opacity": 0.5
         },
         "brume": {
-          "color": "#6d7887",
+          "couleur": "#6d7887",
           "layers": [
             {
-              "hM": 1.2,
+              "hauteurM": 1.2,
               "alpha": 0.1
             },
             {
-              "hM": 5,
+              "hauteurM": 5,
               "alpha": 0.07
             }
           ],
@@ -204,14 +204,14 @@
         "tint": "#b4bdc5",
         "alpha": 0.14,
         "brume": {
-          "color": "#b4bdc5",
+          "couleur": "#b4bdc5",
           "layers": [
             {
-              "hM": 0.8,
+              "hauteurM": 0.8,
               "alpha": 0.16
             },
             {
-              "hM": 3,
+              "hauteurM": 3,
               "alpha": 0.1
             }
           ],
@@ -224,14 +224,14 @@
         "tint": "#b4bdc5",
         "alpha": 0.14,
         "brume": {
-          "color": "#b4bdc5",
+          "couleur": "#b4bdc5",
           "layers": [
             {
-              "hM": 0.8,
+              "hauteurM": 0.8,
               "alpha": 0.16
             },
             {
-              "hM": 3,
+              "hauteurM": 3,
               "alpha": 0.1
             }
           ],
@@ -242,18 +242,18 @@
         "tint": "#aab4bd",
         "alpha": 0.24,
         "brume": {
-          "color": "#aab4bd",
+          "couleur": "#aab4bd",
           "layers": [
             {
-              "hM": 0.6,
+              "hauteurM": 0.6,
               "alpha": 0.3
             },
             {
-              "hM": 2.2,
+              "hauteurM": 2.2,
               "alpha": 0.22
             },
             {
-              "hM": 4.5,
+              "hauteurM": 4.5,
               "alpha": 0.14
             }
           ],
@@ -264,22 +264,22 @@
         "tint": "#a3acb3",
         "alpha": 0.34,
         "brume": {
-          "color": "#a3acb3",
+          "couleur": "#a3acb3",
           "layers": [
             {
-              "hM": 0.5,
+              "hauteurM": 0.5,
               "alpha": 0.4
             },
             {
-              "hM": 1.8,
+              "hauteurM": 1.8,
               "alpha": 0.3
             },
             {
-              "hM": 3.5,
+              "hauteurM": 3.5,
               "alpha": 0.22
             },
             {
-              "hM": 6,
+              "hauteurM": 6,
               "alpha": 0.14
             }
           ],

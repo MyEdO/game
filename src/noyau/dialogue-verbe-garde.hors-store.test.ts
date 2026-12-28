@@ -11,7 +11,7 @@
  */
 import { dialogueChoiceSchema } from '../data/schemas/defs-scenes/scene';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { t } from '../i18n';
@@ -28,6 +28,7 @@ import { avecLaPosition } from './compagnies';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { flowFromEffects } from './monde/flow';
 import type { Jeu } from './etat';
+import { testOuvert } from './testDeScene.testkit';
 
 const hero = (brass = 0): Combatant =>
   withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), { gold: 0, silver: 0, brass }, idsDeTest);
@@ -36,18 +37,18 @@ const hero = (brass = 0): Combatant =>
 const dlg: Dialogue = {
   id: 'd-garde', start: { id: 'n1' },
   nodes: [
-    { id: 'n1', desc: '…', choices: [
+    { id: 'n1', desc: '…', choix: [
       { id: 'tenter', label: 'Tenter', next: { id: 'n2' }, flow: { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } },
       { id: 'secret', label: 'Secret', next: { id: 'n2' }, when: { kind: 'flag', expr: 'jamais' } },
-      { id: 'acheter', label: 'Acheter', next: { id: 'n2' }, prix: { montant: { brass: 1200 }, payeur: 'groupe' } },
+      { id: 'acheter', label: 'Acheter', next: { id: 'n2' }, price: { montant: { brass: 1200 }, payeur: 'groupe' } },
     ] },
-    { id: 'n2', desc: 'Suite', choices: [] },
+    { id: 'n2', desc: 'Suite', choix: [] },
   ],
 } as Dialogue;
 
 function monter(over: Partial<Jeu> = {}) {
   banc.setState({
-    screen: 'campaign', battle: null, scene: null, mode: 'exploration', flags: {}, journal: [], pendingTest: null,
+    screen: 'campaign', battle: null, scene: null, mode: 'exploration', flags: {}, journal: [], pendingCascade: null,
     party: [hero(12)], dialogueHistory: [],
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },
     ...over,
@@ -61,15 +62,14 @@ describe('dialogue.reponse — la fenêtre de jet SUSPEND la conversation', () =
   it('une seconde réponse sous la modale de jet n’archive rien et n’écrase pas le pending', () => {
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'tenter');
     const avant = banc.getState();
-    expect(avant.pendingTest, 'le Test a bien ouvert la fenêtre de jet ORDINAIRE').toBeTruthy();
+    expect(testOuvert(avant), 'le Test a bien ouvert la fenêtre de jet ORDINAIRE').toBeTruthy();
     expect(avant.dialogueHistory).toHaveLength(1);
-    const pendingAvant = avant.pendingTest;
 
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'tenter'); // le joueur re-clique / la touche est restée vive
 
     const apres = banc.getState();
     expect(apres.dialogueHistory, 'un second tour archivé serait une réponse jouée deux fois').toHaveLength(1);
-    expect(apres.pendingTest, 'le pending ne doit pas être remplacé').toBe(pendingAvant);
+    expect(apres.pendingCascade, 'le Test ne doit pas être remplacé').toBe(avant.pendingCascade);
   });
 
 });
@@ -110,10 +110,10 @@ describe('dialogue.reponse — le prix des aliments après une mauvaise récolte
   const repas = flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] }]);
   const menu: Dialogue = {
     id: 'carte', start: { id: 'n1' },
-    nodes: [{ id: 'n1', desc: 'Bienvenue.', choices: [
-      { id: 'repas', label: 'Repas', prix: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: repas },
-      { id: 'peage', label: 'Péage', prix: { montant: { brass: 4 }, payeur: 'groupe' }, flow: repas },
-      { id: 'invitation', label: 'Invitation', prix: { montant: { brass: 0 }, payeur: 'groupe' }, aliment: true, flow: repas },
+    nodes: [{ id: 'n1', desc: 'Bienvenue.', choix: [
+      { id: 'repas', label: 'Repas', price: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: repas },
+      { id: 'peage', label: 'Péage', price: { montant: { brass: 4 }, payeur: 'groupe' }, flow: repas },
+      { id: 'invitation', label: 'Invitation', price: { montant: { brass: 0 }, payeur: 'groupe' }, aliment: true, flow: repas },
     ] }],
   };
 
@@ -183,7 +183,7 @@ describe('dialogue.reponse — le prix des aliments après une mauvaise récolte
   it('un choix marqué comme aliment déclare son coût même s’il vaut zéro', () => {
     const choix = { id: 'repas', label: 'Repas', aliment: true };
     expect(dialogueChoiceSchema.safeParse(choix).success).toBe(false);
-    expect(dialogueChoiceSchema.safeParse({ ...choix, prix: { montant: { brass: 0 }, payeur: 'groupe' } }).success).toBe(true);
+    expect(dialogueChoiceSchema.safeParse({ ...choix, price: { montant: { brass: 0 }, payeur: 'groupe' } }).success).toBe(true);
   });
 });
 
@@ -192,7 +192,7 @@ describe('dialogue.reponse — le siège qui ne DÉCIDE pas n’avance rien', ()
     monter({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1, gmSeat: 0 } as Jeu['net'] });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'tenter');
     expect(banc.getState().dialogue?.nodeId).toBe('n1');
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(banc.getState().dialogueHistory).toHaveLength(0);
   });
 });

@@ -1,6 +1,7 @@
 /** Le comptoir, la carte de la partie et la compagnie. Le jeu ne livre que des données et ses actions. MyEdO/game#5236, #6508 */
 import type { DomaineEnVue } from '../../src/hote/domaines';
-import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Entite, Ligne } from '../../src/hote/elements';
 import { panoramaDeLaColonie } from './cote';
 import type { CADRES } from './ecran';

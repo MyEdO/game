@@ -7,7 +7,10 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, itemFromGive, recomputeLoadout } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { itemFromGive } from '../../engine/items/don';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { Combatant } from '../../engine/types';
 import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
@@ -111,13 +114,13 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     `Maître d’armes (onglet ${t('sheet.tab.possessions')}) pour l’écran d’emplacements (couches d’armure, cape, bascule Set I/Set II).` },
   entities: [
     // Armurier : interaction directe → la boutique s'ouvre tout de suite.
-    { id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, label: 'Armurier', pos: { x: 7, y: 2 }, appearance: { species: 'humains-reiklander' }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } },
+    { id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, label: 'Armurier', pos: { x: 7, y: 2 }, appearance: { species: 'humains-reiklander' }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } },
     // Herboriste : DIALOGUE d'abord, puis un choix ouvre sa boutique via openMerchant (vend +25 % : village isolé).
-    { id: 'herboriste', kind: 'personnage', creature: { id: 'humain' }, label: 'Herboriste', pos: { x: 12, y: 6 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-herbo' }, merchant: { archetype: { id: 'herboriste' }, settlement: 'village', buyMarkup: 1.25 } },
+    { id: 'herboriste', kind: 'personnage', creature: { id: 'humain' }, label: 'Herboriste', pos: { x: 12, y: 6 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-herbo' }, merchant: { merchantArchetype: { id: 'herboriste' }, settlement: 'village', buyMarkup: 1.25 } },
     // Maquignon : interaction directe — vend montures/véhicules (stock DÉRIVÉ de merchants.json + unitKinds).
-    { id: 'maquignon', kind: 'personnage', creature: { id: 'humain' }, label: 'Maquignon', pos: { x: 13, y: 2 }, appearance: { species: 'humains-reiklander' }, merchant: { archetype: { id: 'maquignon' }, settlement: 'ville' } },
+    { id: 'maquignon', kind: 'personnage', creature: { id: 'humain' }, label: 'Maquignon', pos: { x: 13, y: 2 }, appearance: { species: 'humains-reiklander' }, merchant: { merchantArchetype: { id: 'maquignon' }, settlement: 'ville' } },
     // Marchand elfe : le marché d'Ulthuan, armures d'ithilmar comprises. HEPG 09
-    { id: 'marchand-elfe', kind: 'personnage', creature: { id: 'elfe-haut-et-sylvain' }, label: 'Marchand elfe', pos: { x: 8, y: 7 }, appearance: { species: 'hauts-elfes' }, merchant: { archetype: { id: 'marche-elfique' }, settlement: 'ville' } },
+    { id: 'marchand-elfe', kind: 'personnage', creature: { id: 'elfe-haut-et-sylvain' }, label: 'Marchand elfe', pos: { x: 8, y: 7 }, appearance: { species: 'hauts-elfes' }, merchant: { merchantArchetype: { id: 'marche-elfique' }, settlement: 'ville' } },
     // Aubergiste : DIALOGUE d'abord, puis un choix ouvre les jeux de taverne via l'Effet openTavernGames.
     { id: 'aubergiste', kind: 'personnage', creature: { id: 'humain' }, label: 'Aubergiste', pos: { x: 3, y: 7 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-taverne' } },
   ],
@@ -129,7 +132,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: 'Bonjour, voyageur. Cherchez-vous des remèdes… ou seulement à bavarder ?',
-          choices: [
+          choix: [
             { id: 'montrez-moi-marchandises', label: 'Montrez-moi vos marchandises.', flow: flowFromEffects([{ type: 'openMerchant', entityId: { id: 'herboriste' } }]) },
             { id: 'autre-fois-partir', label: 'Une autre fois. (Partir)' },
           ],
@@ -143,7 +146,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: 'La salle est chaude et les dés roulent. Une partie, l’ami ?',
-          choices: [
+          choix: [
             { id: 'volontiers-proposez-nous', label: 'Volontiers — proposez-nous une partie.', flow: flowFromEffects([{ type: 'openTavernGames' }]) },
             { id: 'plus-tard-partir', label: 'Plus tard. (Partir)' },
           ],

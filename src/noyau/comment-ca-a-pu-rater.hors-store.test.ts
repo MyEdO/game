@@ -18,7 +18,8 @@ import {
 import { faitsDuJournal } from './combatLog.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyAttackResult, applyCast } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { fireTriggers } from './triggeredEffects';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
@@ -29,7 +30,9 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { weaponFromItem } from '../engine/items/lots';
 import { findTrappingById } from '../data';
 import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
@@ -442,8 +445,8 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   };
   type LeBanc = ReturnType<typeof ouvrirLeBanc>;
   /** Le niveau de chaque Exposition due, le slot puis la file ; `seuil` pour un Test de seuil. */
-  const dues = ({ getState }: LeBanc) => corruptionsDues(getState()).flatMap((p) => (p ? [[p.heroId, p.level ?? 'seuil']] : []));
-  const exposer = (banc: LeBanc, h: Combatant, level: 'moderee' | 'majeure') => crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(h, { niveau: level, auteurId: null }, 'physique', undefined);
+  const dues = ({ getState }: LeBanc) => corruptionsDues(getState()).flatMap((p) => (p ? [[p.heroId, p.niveau ?? 'seuil']] : []));
+  const exposer = (banc: LeBanc, h: Combatant, level: 'moderee' | 'majeure') => crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(h, { niveau: level, auteurId: null }, 'physique', undefined, []);
   /** Le coup létal de E, la mort suspendue au Destin. */
   const coupLetal = (banc: LeBanc, H: Combatant, E: Combatant, arme: Weapon = MALEPIERRE) => {
     frapper(banc, E, H, [10, 90], arme);
@@ -488,7 +491,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     coupLetal(banc, H, E);
     exposer(banc, H, 'majeure');
     eviter(banc);
-    expect([corruptionDue(banc.getState())?.level, corruptionsDues(banc.getState()).slice(1)]).toEqual(['majeure', []]);
+    expect([corruptionDue(banc.getState())?.niveau, corruptionsDues(banc.getState()).slice(1)]).toEqual(['majeure', []]);
   });
 
   it('l’Exposition d’un coup précédent et celle d’un autre porteur restent', () => {
@@ -508,7 +511,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(REGLES) });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
     H.wounds.current = 1;
-    const effet = { trigger: 'onHit', on: { near: 'victime', radiusMeters: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } };
+    const effet = { trigger: 'onHit', on: { near: 'victime', radiusM: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } } };
     coupLetal(banc, H, E, { ...MELEE, onHitEffects: [effet] } as Weapon);
     banc.getState().fenetreChoisir('destin', 'issue', issue);
     expect(dues(banc).some(([id]) => id === T!.id)).toBe(due);
@@ -559,7 +562,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   const sortQuiExpose = (banc: LeBanc, E: Combatant, H: Combatant) => {
     const sort = { ...(SORT_A_DEGATS as object), effects: { kind: 'sequence', etapes: [
       ...(SORT_A_DEGATS as { effects: { etapes: object[] } }).effects.etapes,
-      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } },
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } },
     ] } } as never;
     imposerLesD100(1, 100);
     applyCast(banc.getState, banc.setState, PASSE, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');

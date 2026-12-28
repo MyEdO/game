@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema } from '../data/schemas/defs/water-exposure';
+import { schema } from '../data/schemas/defs/voyage/water-exposure';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { nomDe } from '../engine/nom';
@@ -15,8 +15,9 @@ import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
 import { appliquerEnChaine } from './cascade.testkit';
-import type { CascadeStep } from './pendings';
-import { applyEffects, etapesDExpositionHydrique, type WaterExposureKind } from './combatEffects';
+import type { CascadeStep } from './pendings/cascade';
+import { applyEffects } from './effets/effets';
+import { etapesDExpositionHydrique, type WaterExposureKind } from './effets/exposition';
 import { worldStep } from './rollSeam';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -28,9 +29,9 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
   const sides = a ? 12 : 20;
   const maladieBasse = `maladie-basse-${version.toLowerCase()}`;
   const maladieHaute = `maladie-haute-${version.toLowerCase()}`;
-  const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'hours' } as const);
+  const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'hours' } as const);
   const references = catalogueDeTest({
-    'books.json': [{ id: provenance.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', language: 'fr', folder: null }],
+    'books.json': [{ id: provenance.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', langue: 'fr', folder: null }],
     'skills.json': [{
       id: 'resistance', type: 'skills', label: `Aptitude ${version}`, desc: 'Compétence du banc',
       characteristic: a ? 'endurance' : 'intelligence', acces: 'base', source: provenance,
@@ -51,13 +52,13 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
   const fiche = {
     id: 'eau-du-banc', type: 'water-exposure', label: `Eau ${version}`, maison: 'Fixture du banc hydrique',
     test: { skill: { id: 'resistance' }, characteristic: 'force', difficulty: a ? 'intermediaire' : 'complexe' },
-    rollModPerNegativeSL: a ? 2 : 3,
-    modifiers: [
+    modDuJetParDRNegatif: a ? 2 : 3,
+    modificateurs: [
       { id: immersion.source, label: `Source ${version}`, mod: a ? -12 : 5, appliesTo: ['ingestion', 'immersion'], table: 'source-d-eau' },
       { id: 'restantes', label: 'Blessures restantes', mod: a ? -25 : -5, appliesTo: ['immersion'], table: 'blessures-et-etats', auto: { kind: 'woundsRemaining', op: '<=', value: 1 } },
       { id: 'perdues', label: 'Blessures perdues', mod: a ? -15 : -5, appliesTo: ['immersion'], table: 'blessures-et-etats', auto: { kind: 'woundsLost', op: '>=', value: 5 } },
-      { id: 'etat-present', label: 'État présent', mod: -4, appliesTo: ['immersion'], table: 'blessures-et-etats', auto: { kind: 'hasCondition', condition: 'hemorragique' } },
-      { id: 'pions', label: 'Pions', mod: -3, appliesTo: ['immersion'], table: 'blessures-et-etats', auto: { kind: 'perCondition', condition: 'hemorragique' } },
+      { id: 'etat-present', label: 'État présent', mod: -4, appliesTo: ['immersion'], table: 'blessures-et-etats', auto: { kind: 'hasCondition', etat: 'hemorragique' } },
+      { id: 'pions', label: 'Pions', mod: -3, appliesTo: ['immersion'], table: 'blessures-et-etats', auto: { kind: 'perCondition', etat: 'hemorragique' } },
     ],
     diseases: { die: { n: 1, sides }, entries: [
       { min: 1, max: 4, disease: maladieBasse, rerollUnlessWounded: true },

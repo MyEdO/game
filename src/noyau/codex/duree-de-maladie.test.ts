@@ -7,14 +7,14 @@ type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
 const maladie = (id: string, duration: MaladieDuBanc['duration']): MaladieDuBanc => ({
   id, type: 'maladies', label: id, desc: 'Maladie témoin.', source, contractDifficulty: 'accessible',
-  incubation: { dice: { n: 1, sides: 10, plus: 5 }, unit: 'hours' }, duration, symptoms: [],
+  incubation: { dice: { n: 1, sides: 10, plus: 5 }, unite: 'hours' }, duration, symptoms: [],
 });
 
 it('affiche la Durée de chaque maladie de la Fiche', () => {
   const livre = {
     'maladies.json': [
       maladie('poux-fixture', 'jusquAuTraitement'),
-      maladie('autre-fixture', { dice: { n: 1, sides: 10 }, unit: 'days' }),
+      maladie('autre-fixture', { dice: { n: 1, sides: 10 }, unite: 'days' }),
     ],
   } satisfies LivreDeTest;
   const fiches = categoryByKey('maladies', livre, catalogueDeTest(livre))!.items;

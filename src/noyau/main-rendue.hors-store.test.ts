@@ -16,7 +16,9 @@ import { engage } from './creation/engagement.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
-import { departVers, tourADerouler, type OrdreDeCampagne } from './tourDeCampagne';
+import { departVers } from './tourDeCampagne/gestes';
+import { tourADerouler } from './tourDeCampagne/sieges';
+import { type OrdreDeCampagne } from './tourDeCampagne/etat';
 import { A, B, C, D, ENTREES, LIEUX, REGLAGE, carte, jeu, ordonnerAuSiege, poser, sceneDu } from './tourDeCampagne.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;

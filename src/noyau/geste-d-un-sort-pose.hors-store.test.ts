@@ -8,14 +8,15 @@ import { findSpellById, type SpellData } from '../data';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { offresDeLActif } from './actionRegistry';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
-import { applyCast, commitPlacedZone } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { commitPlacedZone } from './combat/lancement';
 import { buildAiInput } from './combat/vueIA';
 import type { Jeu } from './etat';
 import { chooseEnemyAction } from './monde/ai';
@@ -28,10 +29,10 @@ const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
 const ops = (on: 'caster' | 'target' | 'ciblesDuSort', ...liste: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const BLESSE: Flow = ops('target', { op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
 const sort = (id: string, champs: object, ...liste: GameOp[]): SpellData => ({
-  ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, range: { kind: 'distance', value: 12, unit: 'm' }, source: sourceDuCoeur('4e'),
+  ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, range: { kind: 'distance', value: 12, unite: 'm' }, source: sourceDuCoeur('4e'),
   effects: ops('caster', ...liste), ...champs,
 }) as never;
-const NUEE = sort('nuee-du-banc', { target: { kind: 'area', span: 'radius', meters: 2 } },
+const NUEE = sort('nuee-du-banc', { target: { kind: 'area', span: 'radius', metres: 2 } },
   { op: 'zone', shape: 'disc', perRound: BLESSE } as never, { op: 'gesteOffert', cout: 'gratuit', flow: ops('caster', { op: 'deplacerLaZone' }) });
 const MALEDICTION = sort('malediction-du-banc', { target: { kind: 'count', n: 1 } },
   { op: 'gesteOffert', flow: ops('ciblesDuSort', { op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }) });

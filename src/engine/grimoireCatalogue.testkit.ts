@@ -18,9 +18,9 @@ type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 type Dieu = NonNullable<LivreDeTest['gods.json']>[number];
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 
-const sort = (id: string, family: Sort['family'], ecole: string, subType: string | null = null, domainId?: Sort['domainId']): Sort => ({
-  id, type: 'spells', label: id, family, ecole, subType, domainId,
-  cn: family === 'arcane' ? 4 : null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE,
+const sort = (id: string, famille: Sort['famille'], ecole: string, subType: string | null = null, domainId?: Sort['domain']): Sort => ({
+  id, type: 'spells', label: id, famille, ecole, subType, domain: domainId,
+  cn: famille === 'arcane' ? 4 : null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE,
 });
 
 type Bareme = NonNullable<NonNullable<Talent['combat']>['apprentissage']>;
@@ -86,7 +86,7 @@ const LIVRE: LivreDeTest = {
     { id: 'miracles', type: 'traits', label: 'Miracles', source: SOURCE, desc: 'Trait de test.', capabilities: { castingKind: 'invocation' } },
   ],
   'creatures.json': [{
-    id: CREATURE_A_SORTS, type: 'creatures', label: 'Porteur de sorts de test', source: SOURCE, title: null, folder: null,
+    id: CREATURE_A_SORTS, type: 'creatures', label: 'Porteur de sorts de test', source: SOURCE, titre: null, folder: null,
     char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [...SORTS_IMPRIMES],
     appearance: { species: 'humain' },
   }],

@@ -1,6 +1,6 @@
 /**
  * CE QUI SE RANGE DANS UN EMPLACEMENT RAPIDE, À L'ÉCRAN (#7778, #7779) : les listes où le joueur choisit, sur la barre du
- * combat (`garnitureDuRapide`, `ecran.ts`) et sur la fiche d'un héros (`raccourcisDeLaFiche`).
+ * combat (`garnitureDuRapide`, `ecran/tour.ts`) et sur la fiche d'un héros (`raccourcisDeLaFiche`).
  */
 import {
   catalogueDu, cleEntree, emplacementsRapides, garnituresDe, humanizeRefus, RANGS_RAPIDES, renvoyable, type CatalogueDeLaPartie, type Combatant, type Jeu,

@@ -17,6 +17,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { defenseDeLEtape } from './combat/oppositionDuCoup';
 import type { SceneEntity } from './monde/scene';
 import { sansBandeAuGroupe, vuDeLaBande } from './bandesDeJoueurs';
 import {
@@ -36,7 +37,7 @@ import {
 import type { IdDeCompagnie } from './designations';
 import { instancesALaSortie } from './entreeEnScene';
 import { fenetreDuJeu } from './combatAuto';
-import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
+import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
 import { etatInitialDuJeu, type BattleState, type Compagnie, type EtatDeJeu, type Jeu, type MembreDeLaReserve, type ScenarioEnBataille } from './etat';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PLAGE_D_IDS, plusGrandRangPorte } from './idsDuMonde';
@@ -54,7 +55,8 @@ import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
 import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
 import { campDuGroupe, lumieresDe } from './visionState';
 import { lieuxTenus } from './camps';
-import { compagniesDe, partieDeLaRencontre, refusSansTour } from './tourDeCampagne';
+import { compagniesDe, partieDeLaRencontre } from './tourDeCampagne/rencontre';
+import { refusSansTour } from './tourDeCampagne/ordres';
 import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
 
@@ -155,12 +157,13 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
 }
 
 /** La séquence `pc` pour qui ne voit pas `caches` : de l'étape d'un caché, qui joue et sa sorte seuls, hors d'une étape
- *  partagée (`groupOwner`) ; de sa rangée, ce qu'elle teste, tant qu'elle est due. PUR. MyEdO/game#6358 */
-function sequenceEnVue(pc: PendingCascade, caches: ReadonlySet<string>): PendingCascade {
+ *  partagée (`groupOwner`) ; de sa rangée, ce qu'elle teste, tant qu'elle est due ; des autres étapes, `montree`. PUR.
+ *  MyEdO/game#6358 */
+function sequenceEnVue(pc: PendingCascade, caches: ReadonlySet<string>, montree: (e: CascadeStep) => CascadeStep): PendingCascade {
   const rangee = ({ id, interactive, label, teste, difficulty }: BatchParticipant) => ({ id, interactive, label, teste, difficulty, result: null }) as BatchParticipant;
   const etape = (e: CascadeStep): CascadeStep => {
     if (e.actorId !== undefined && caches.has(e.actorId) && !e.groupOwner) return { id: e.id, kind: e.kind, label: e.label, actorId: e.actorId };
-    return e.participants ? { ...e, participants: e.participants.flatMap((p) => (!caches.has(p.id) ? [p] : p.interactive && !p.result ? [rangee(p)] : [])) } : e;
+    return e.participants ? { ...e, participants: e.participants.flatMap((p) => (!caches.has(p.id) ? [p] : p.interactive && !p.result ? [rangee(p)] : [])) } : montree(e);
   };
   return { ...pc, participants: pc.participants.map(etape) };
 }
@@ -194,14 +197,19 @@ const attaqueSansLeDe = <A extends { result: AttackResult | null }>(pa: A): A =>
   return { ...pa, result: { ...tu, ...(attackerDetail ? { attackerDetail: sansLeDe(attackerDetail) } : {}) } };
 };
 
-/** L'attaque et la Défense en attente de `partie`, pour le siège `siege` de `vue` : sans le dé de l'attaquant tant que la
- *  réponse est due (`jetFigeRevele`). PUR. MyEdO/game#6358 */
-function jetFigeEnVue(partie: Jeu, vue: Jeu, siege: number): Partial<Pick<Jeu, 'pendingAttack' | 'pendingDefense'>> {
-  const { pendingDefense: pd, pendingAttack: pa, battle } = partie;
-  if (!pd || jetFigeRevele({ ...vue, battle, net: { ...vue.net, mySeat: siege } }, JET_FIGE.defense(pd))) return {};
-  return {
-    pendingAttack: pa && attaqueSansLeDe(pa),
-    pendingDefense: { ...pd, atk: sansLeDe(pd.atk), suite: 'pa' in pd.suite ? { ...pd.suite, pa: attaqueSansLeDe(pd.suite.pa) } : pd.suite },
+/** Les étapes de `partie` pour le siège `siege` de `vue` : tant que la réponse d'une défense due l'est aussi (`jetFigeRevele`), l'étape
+ *  de la défense et celle de l'attaque qu'elle oppose y perdent le dé de l'attaquant. PUR. MyEdO/game#6358 */
+function sansLesDesTus(partie: Jeu, vue: Jeu, siege: number): (e: CascadeStep) => CascadeStep {
+  const lecteur = { ...vue, battle: partie.battle, net: { ...vue.net, mySeat: siege } };
+  const tue = (e: CascadeStep): boolean => !!e.meta?.defense && !e.committed && !jetFigeRevele(lecteur, JET_FIGE.defense(defenseDeLEtape(partie, e)));
+  const attaquants = new Set([partie.pendingCascade, ...partie.suspendedCascades].flatMap((pc) => pc?.participants.filter(tue).map((e) => e.meta!.defense!.attackerId) ?? []));
+  return (e) => {
+    const { defense, coup } = e.meta ?? {};
+    if (defense && tue(e)) {
+      const { suite } = defense;
+      return { ...e, meta: { ...e.meta, defense: { ...defense, atk: sansLeDe(defense.atk), suite: suite.mode === 'pilotee' ? { ...suite, pa: attaqueSansLeDe(suite.pa) } : suite } } };
+    }
+    return coup && attaquants.has(coup.attackerId) ? { ...e, meta: { ...e.meta, coup: attaqueSansLeDe(coup) } } : e;
   };
 }
 
@@ -209,7 +217,7 @@ function jetFigeEnVue(partie: Jeu, vue: Jeu, siege: number): Partial<Pick<Jeu, '
  *  au groupe (`vuDeLaBande`), ses seules clés (`clesFiltrees`), sans graine ; d'une autre compagnie, ce qu'il en connaît au loin
  *  (`compagnieAuLoin`), son pilotage ou son joueur, et ses combattants en vue ; la bataille par les yeux de son camp
  *  (`batailleEnVue`, `sequenceEnVue`, `finEnVue`), l'introduction du scénario à son rôle (`introductionAdverse`), aucune
- *  fenêtre d'un combattant caché ni table à son id (`pourLeLecteur`), aucun dé que l'écran lui masque (`jetFigeEnVue`). Chaque combattant garde son siège
+ *  fenêtre d'un combattant caché ni table à son id (`pourLeLecteur`), aucun dé que l'écran lui masque (`sansLesDesTus`). Chaque combattant garde son siège
  *  (`net.ownership`), et chaque participant l'id que `net` attribue au sien. PUR. MyEdO/game#6358 */
 export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P, siege: number): P {
   const sienne = garanti(bandesDeLaRencontre(partie).find((b) => b.siege === siege), siege, 'bande du siège').compagnie;
@@ -235,11 +243,12 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
   const deLaPartie = (Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie' && cle !== 'scene' && cle !== 'net');
   const fenetresCachees = cache(fenetreDuJeu(partie)?.proprietaire) ? clesDeLaPartie(deLaPartie.filter((cle) => cle.startsWith('pending')), (cle) => neuf[cle]) : {};
   const adverse = actorMove && !vue.party.some((h) => h.id === actorMove.id);
+  const montree = sansLesDesTus(partie, vue, siege);
   const jouee = {
-    ...vue, ...jetFigeEnVue(partie, vue, siege), ...(battle ? finEnVue(partie, vue, batailleEnVue(vue, battle, caches, siennes), siege) : {}), ...fenetresCachees,
+    ...vue, ...(battle ? finEnVue(partie, vue, batailleEnVue(vue, battle, caches, siennes), siege) : {}), ...fenetresCachees,
     facing: partie.facing,
-    pendingCascade: pendingCascade && sequenceEnVue(pendingCascade, caches),
-    suspendedCascades: partie.suspendedCascades.map((pc) => sequenceEnVue(pc, caches)),
+    pendingCascade: pendingCascade && sequenceEnVue(pendingCascade, caches, montree),
+    suspendedCascades: partie.suspendedCascades.map((pc) => sequenceEnVue(pc, caches, montree)),
     actorMove: lisible(adverse ? { ...actorMove, path: actorMove.path.filter((c) => caseEnVue(vue, c)) } : actorMove, actorMove?.id),
     actorAim: cache(partie.actorAim?.fromId) || cache(partie.actorAim?.toId) ? null : partie.actorAim, actorAoe: lisible(partie.actorAoe, partie.actorAoe?.casterId), preemptAiming: lisible(partie.preemptAiming, partie.preemptAiming),
   };

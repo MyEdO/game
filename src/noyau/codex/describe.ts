@@ -6,9 +6,9 @@
  * jamais le résumeur d'atelier `opSummary`), `humanizeCondition` (ref #495, renderer JOUEUR — jamais
  * le résumeur d'atelier `condSummary`).
  */
-import type { CodexRow, CodexSection } from './registry';
+import type { CodexRow, CodexSection } from './fiche';
 import { opRows } from './opRows';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -29,18 +29,16 @@ import { t } from '../../i18n';
 import {
   humanizeFlow,
   humanizeFlowSentence,
-  humanizeFormula,
-  humanizeOp,
-  humanizeCondition,
   dureeDeLaFeuille,
   humanizeInversionPassive,
   libelleDuCout,
   precisionsDuJet,
   adversairesAuChoixDits,
   optionsDites,
-  repartitionDite,
-  formuleSignee,
-} from './humanize';
+} from './mots/flux';
+import { humanizeFormula, formuleSignee } from './mots/nombres';
+import { humanizeOp } from './humanize';
+import { humanizeCondition, repartitionDite } from './mots/conditions';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */
@@ -86,10 +84,10 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
         });
       }).join(' / ') });
     }
-    case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: f.effets ? flowSummary(f.effets, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
+    case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: f.effects ? flowSummary(f.effects, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
     case 'pourChaque': {
       const faire = flowSummary(f.faire, etats, cat);
-      return typeof f.qui === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.qui.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
+      return typeof f.who === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.who.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
     }
     case 'quantite': return t('codex.tech.quantite', { tire: f.tire, min: humanizeFormula(f.min, cat), max: humanizeFormula(f.max, cat), puis: flowSummary(f.puis, etats, cat) });
     case 'repeter': return t('codex.tech.repeter', { n: humanizeFormula(f.fois, cat), faire: flowSummary(f.faire, etats, cat) });
@@ -159,7 +157,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
         return rows.length ? [{ t: 'sub', label: dataLabel(o.label) }, ...rows] : [];
       });
     }
-    case 'repartition': return f.effets ? flowOpRows(f.effets, etats, cat) : [];
+    case 'repartition': return f.effects ? flowOpRows(f.effects, etats, cat) : [];
     case 'pourChaque':
     case 'repeter': return flowOpRows(f.faire, etats, cat);
     case 'quantite': return flowOpRows(f.puis, etats, cat);
@@ -191,7 +189,7 @@ export const degatsContreDits = (rangees: NonNullable<EntreeDuDataset<'spells'>[
   rangees.map((r) => `${r.damage} (${humanizeCondition(r.contre, etats, false, cat)})`).join(', ');
 
 /** Ce qu'une option de Surincantation change et joue, sur une ligne, puis ce qu'elle ajoute sous son Test. LDB 47 l.17 ; HEPG 42 l.69 */
-export const effetDeLOption = ({ remplace, sort, ajoute, effects, epargne, attribut, epreuve }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'ajoute' | 'effects' | 'epargne' | 'attribut' | 'epreuve'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
+export const effetDeLOption = ({ remplace, valeursDuSort: sort, ajoute, effects, epargne, attribut, epreuve }: Pick<OptionDuLancement, 'remplace' | 'valeursDuSort' | 'ajoute' | 'effects' | 'epargne' | 'attribut' | 'epreuve'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
@@ -199,13 +197,13 @@ export const effetDeLOption = ({ remplace, sort, ajoute, effects, epargne, attri
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
   sort?.degatsContre && t('codex.surincantation.degats', { v: degatsContreDits(sort.degatsContre, etats, cat) }),
   ajoute?.zone !== undefined && t('codex.surincantation.ajoutDeZone', { v: formuleSignee(ajoute.zone, cat) }),
-  ajoute?.cibles !== undefined && t('codex.surincantation.ajoutDeCibles', { v: formuleSignee(ajoute.cibles, cat) }),
-  ajoute?.lengthMeters !== undefined && t('codex.surincantation.ajoutDeLongueur', { v: formuleSignee(ajoute.lengthMeters, cat) }),
+  ajoute?.targets !== undefined && t('codex.surincantation.ajoutDeCibles', { v: formuleSignee(ajoute.targets, cat) }),
+  ajoute?.longueurM !== undefined && t('codex.surincantation.ajoutDeLongueur', { v: formuleSignee(ajoute.longueurM, cat) }),
   ajoute?.largeurM !== undefined && t('codex.surincantation.ajoutDeLargeur', { v: formuleSignee(ajoute.largeurM, cat) }),
   ajoute?.hauteurM !== undefined && t('codex.surincantation.ajoutDeHauteur', { v: formuleSignee(ajoute.hauteurM, cat) }),
   ajoute?.courbeDeg !== undefined && t('codex.surincantation.ajoutDeCourbure', { v: formuleSignee(ajoute.courbeDeg, cat) }),
   ajoute?.ouvertures !== undefined && t('codex.surincantation.ajoutDOuvertures', { v: formuleSignee(ajoute.ouvertures, cat) }),
-  ajoute?.duree !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duree, cat) }),
+  ajoute?.duration !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duration, cat) }),
   effects && humanizeFlow(effects, etats, cat),
   epargne && (epargne === 'tout' ? t('codex.surincantation.epargneTout') : t('codex.surincantation.epargne', { n: epargne })),
   ...(attribut ?? []).map((e) => humanizeFlow(e.flow, etats, cat)),
@@ -225,7 +223,7 @@ export const prixDeLOption = (prix: GameOp[], etats: readonly EtatDeclare[], cat
  *  DR, ce qu'elle change et ce qu'elle joue. LDB 47 l.17 */
 export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surincantation'], etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   if (!groupes?.length) return null;
-  const rows = groupes.flatMap(({ condition, prix, echelle, marge, siDegats, exclusif, options }): CodexRow[] => [
+  const rows = groupes.flatMap(({ when: condition, price: prix, echelle, marge, siDegats, exclusif, options }): CodexRow[] => [
     ...(condition ? [{ t: 'sub', label: t('codex.describe.si', { v: humanizeCondition(condition, etats, false, cat) }) } as const] : []),
     ...(marge ? [{ t: 'text', text: t(siDegats ? 'codex.surincantation.margeEtDegats' : 'codex.surincantation.marge', { dr: marge }) } as const] : []),
     ...(exclusif ? [{ t: 'text', text: t('codex.surincantation.exclusif') } as const] : []),

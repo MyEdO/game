@@ -388,7 +388,7 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       expect(carnet.querySelector('[data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
       const pris = x.partie.etat().objectives.find((o) => o.id === 'chasse-au-butin')!;
       expect(carnet.querySelector('#rail [data-id="objectif/chasse-au-butin"]')?.textContent, 'l’objectif au rail, à son titre').toBe(pris.titre);
-      expect(carnet.querySelector('#affaire .bloc.recit')?.textContent, 'son récit sur la page').toBe(pris.text);
+      expect(carnet.querySelector('#affaire .bloc.recit')?.textContent, 'son récit sur la page').toBe(pris.texte);
       const contrat = carnet.querySelector('#affaire .bloc.contrat')?.textContent;
       for (const texte of [formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat), t('op.frag.jours', { n: 64, s: 's' }), t('carnet.etat.en-cours')]) expect(contrat).toContain(texte);
     } finally {

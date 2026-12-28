@@ -8,13 +8,8 @@
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { IntegriteDuLieu } from '../../data/schemas/grammaire/integrite';
-import type {
-  QualiteDeRepos,
-  RectDeCases,
-  RoleAmbiant,
-  ambianceSchema,
-  EnvironnementDeScene,
-} from '../../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos, RoleAmbiant, EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
+import type { RectDeCases, ambianceSchema } from '../../data/schemas/grammaire/valeurs/plan';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { MagicEnvironment } from '../../engine/magicEnvironment';
@@ -325,7 +320,7 @@ export interface SceneEffectZone {
   /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */
   barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
-  qui?: z.output<typeof sceneEffectZoneSchema.shape.qui>;
+  who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;
@@ -375,7 +370,7 @@ export interface Scene {
    *  places assises, divisées par elle (`noyau/monde/volume/propVolumes.ts`, `noyau/monde/seating.ts`, #1507) ; le rayon
    *  des sources de lumière (`rayonEnCases`, `noyau/monde/vision.ts`) ; et, du côté du RENDU, la cadence de la
    *  cuisson (`gpToWorld`, `noyau/monde/volume/worldTris.ts`), la pente des toits (`resolveMass`,
-   *  `noyau/monde/volume/toits.ts`) et la portée maximale d'un pignon (`gableSpanMaxTiles`, `noyau/sceneEdit.ts`). */
+   *  `noyau/monde/volume/toits.ts`) et la portée maximale d'un pignon (`gableSpanMaxTiles`, `noyau/sceneEdit/toitures.ts`). */
   metresPerTile?: number;
   /** Déplacement sans cases (`echelleDe`) ; absent, la scène se joue sur sa grille. LDB 15 l.12 ; CRB 035 l.7 */
   deplacement?: 'libre';
@@ -436,7 +431,7 @@ export interface Scene {
    *  terrain à BLOC PLEIN (mur) tient sa matière de son TERRAIN (`terrains.json › matiere`), pas d'ici. */
   reliefDefaults: ReliefDefaults;
   /** TOITURE par défaut de la scène (#1715) : couverture, pente de RÉFÉRENCE et borne de comble des
-   *  masses DÉRIVÉES. REQUISE — `toitureEffective` (`noyau/sceneEdit.ts`) la LIT, la dérivation ne
+   *  masses DÉRIVÉES. REQUISE — `toitureEffective` (`noyau/sceneEdit/toitures.ts`) la LIT, la dérivation ne
    *  choisit plus rien ; le schema refuse au parse une scène qui n'en porte pas, et `emptyScene` la
    *  pose à la création. Un corps la surcharge champ par champ (`ArchitectureBody.roofDefaults`), et
    *  le TYPE de bâtiment du corps porte SA couverture (`buildings.json › roofMaterial`). */
@@ -491,7 +486,7 @@ export interface Scene {
   /** Entrées de fiche de dossier de chapitre couvertes (`couvreSchema`, #2290). */
   couvre?: string[];
   /** Groupes que porte le lieu (ids de `groups.json`), source psychologique de la scène (`etiquetteDeScene`). #3045 */
-  groups?: string[];
+  groupes?: string[];
 }
 
 /** La scène que joue la partie : le document et ce que le jeu y change, gardé par ses mutations (`SceneMutation`). */
@@ -560,7 +555,7 @@ export function reposDeLaScene(scene: Pick<Scene, 'rest'>, zone?: NonNullable<Sc
   const places: ReposDeLaScene['places'] = {};
   for (const lieu of LIEUX_DE_REPOS) if (source[lieu] !== undefined) places[lieu] = source[lieu];
   const couchages = scene.rest?.couchages;
-  return { places, quality: zone?.quality ?? scene.rest?.quality ?? 'normale', ...(couchages ? { couchages } : {}) };
+  return { places, quality: zone?.qualiteDuRepos ?? scene.rest?.qualiteDuRepos ?? 'normale', ...(couchages ? { couchages } : {}) };
 }
 
 /** Les lieux de repos d'une offre de scène. */

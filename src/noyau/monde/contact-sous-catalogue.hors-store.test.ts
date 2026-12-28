@@ -18,7 +18,7 @@ const cloison = {
   kind: 'mur',
   char: { BE: 6, B: 20 },
   traits: [],
-  taille: 'enorme',
+  size: 'enorme',
   source: { book: 'livre-de-base', page: 1 },
 } satisfies NonNullable<Parameters<typeof catalogueDeTest>[0]['structures.json']>[number];
 
@@ -111,7 +111,7 @@ describe('contact et couvert sous le catalogue de la partie', () => {
 
   it('la Taille d’une cible de siège se relit dans le catalogue qui juge le coup', () => {
     const enorme = catalogueDuContact({ 'structures.json': [cloison] });
-    const moyenne = catalogueDuContact({ 'structures.json': [{ ...cloison, taille: 'moyenne' }] });
+    const moyenne = catalogueDuContact({ 'structures.json': [{ ...cloison, size: 'moyenne' }] });
     const cible = structureCombatant(enorme['structures.json'][0], undefined, enorme);
 
     expect(structureTaille(cible, enorme)).toBe('enorme');

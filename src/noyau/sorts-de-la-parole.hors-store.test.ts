@@ -26,20 +26,20 @@ import {
 } from './sortsJoues.testkit';
 import { detourneDe, oublie } from '../engine/engagement';
 import { effetAgit } from '../engine/suspension';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { condCtx } from './bourseFlow';
 import { evalCondition } from '../engine/flowCore';
-import { applyCast } from './combat/enchainement';
 import { buildAiInput } from './combat/vueIA';
 import { chooseEnemyAction } from './monde/ai';
+import { applyCast } from './combat/resolutionDuSort';
 import { applySurprise } from './combat/protection';
 import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { hebergerLePnjGarde } from './combatPlacement';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { registerScene } from './monde/registreDesScenes';
@@ -54,7 +54,6 @@ import { jouerLIssueDuTest } from './triggeredEffects';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { castBlockedBy } from '../engine/magic';
-import { incomingTestLines } from '../engine/ops';
 import { testValue } from '../engine/skills';
 import { passiveMods } from '../engine/trauma';
 import { attaqueImposee, drDesEffets, hasCondition, testStatePenalty } from '../engine/conditions';
@@ -63,9 +62,11 @@ import { pnjsAReveler } from './revelation';
 import { yeuxDe } from './visionState';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { purgeClockEffects } from './upkeep';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { incomingTestLines } from '../engine/ops/passifs';
 
 const INDICES = ['un', 'deux'].map((id) => ({ id, titre: `Indice ${id}`, stades: [{ id: 's', prose: 'Texte.' }] }));
-const dialogue = (id: string, ...choices: object[]) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', text: 'Texte.', speaker: { nom: id }, choices }] });
+const dialogue = (id: string, ...choices: object[]) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', texte: 'Texte.', speaker: { nom: id }, choix: choices }] });
 const pnj = (id: string, x: number, plus: object = {}) => ({ id, kind: 'personnage', label: id, creature: { id: 'humain' }, pos: { x, y: 5 }, dialogueId: { id: `d-${id}` }, ...plus }) as unknown as SceneEntity;
 const DIRE = { id: 'dire', label: 'Dire', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'dit', value: true } } };
 const DONNER = { id: 'donner', label: 'Donner', flow: { kind: 'effet', effet: { type: 'giveMoney', amount: 5 } } };
@@ -91,7 +92,7 @@ const auSite = (b: Banc, milieu: string): void => {
 };
 /** Mène `id` en ligne droite jusqu'à la colonne `x`. */
 const paroles = (b: Banc) => [...b.getState().journal, ...(b.getState().battle?.log ?? []).map((e) => e.entree)].flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'parole' ? [e.revele] : []));
-const choixOffert = (b: Banc) => b.getState().dialogue?.dialogue.nodes[0].choices.map((c) => c.id);
+const choixOffert = (b: Banc) => b.getState().dialogue?.dialogue.nodes[0].choix.map((c) => c.id);
 const vieillir = (b: Banc, minutes: number, des?: Des) => { b.setState((s) => ({ gameTime: s.gameTime + minutes })); purgeClockEffects(b.getState, b.setState); jouer(b, des); };
 
 describe('parler à une bête', () => {
@@ -435,7 +436,7 @@ describe('tenir un être en son pouvoir', () => {
     const verdict = () => { b.setState({ refus: null }); b.getState().cliquerLeCombattant('h', { confirm: true }); return b.getState().refus?.raison; };
     expect(detourneDe(lu(b, 'h'), lu(b, 'mage'), b.getState().battle!.combatants)).toBe(true);
     expect(verdict()).toMatchObject({ motif: 'detourneDeLaCible', averti: true });
-    expect([verdict(), !!b.getState().pendingAttack || !!b.getState().pendingCascade]).toEqual([undefined, true]);
+    expect([verdict(), !!attaqueEnCours(b.getState()) || !!b.getState().pendingCascade]).toEqual([undefined, true]);
     expect(detourneDe(lu(b, 'h'), lu(b, 'mage'), b.getState().battle!.combatants)).toBe(true);
   });
 });
@@ -519,6 +520,6 @@ describe('faire dire, faire voir', () => {
     const ops = () => passiveMods(lu(b, 'mage'), cat(b)).map(({ op }) => op).filter((o) => o.op === 'visionLointaine' || o.op === 'percer');
     expect(ops()).toEqual([]);
     lancer(b, 'lentille-celeste');
-    expect(ops()).toEqual([{ op: 'visionLointaine', porteeM: 4800 }, { op: 'percer', quoi: ['fumee'] }]);
+    expect(ops()).toEqual([{ op: 'visionLointaine', rangeM: 4800 }, { op: 'percer', quoi: ['fumee'] }]);
   });
 });

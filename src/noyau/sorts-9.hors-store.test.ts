@@ -7,7 +7,8 @@ import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { structureCombatant } from '../engine/structures';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -212,7 +213,7 @@ describe('Magie naturelle', () => {
     const [zone] = b.getState().battle!.zones!;
     const vise = (id: string) => evalCondition(zone.qui as never, combatConditionCtx(lu(b, id), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b));
     expect([vise('gob'), vise('e'), zone.franchit]).toEqual([true, false, 'entree']);
-    expect([sort(b, id).effects?.kind, sort(b, id).target, sort(b, id).duration]).toEqual(['effet', { kind: 'area', span: 'radius', meters: 100 }, { kind: 'clock', value: 1, unit: 'months' }]);
+    expect([sort(b, id).effects?.kind, sort(b, id).target, sort(b, id).duration]).toEqual(['effet', { kind: 'area', span: 'radius', metres: 100 }, { kind: 'clock', value: 1, unite: 'months' }]);
   });
   it.each(COEURS)('Revigorer ôte le malus d’Exténué sans ôter l’État (%s)', (c) => {
     const b = ouvrir(c, [mage(), pion('h', 'heros', 6, { conditions: [{ id: 'extenue', value: 2 }] as never })]);

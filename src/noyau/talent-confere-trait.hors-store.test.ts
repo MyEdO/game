@@ -16,7 +16,7 @@ beforeEach(() => {
   banc.getState().ensemencerLeTirage(2);
 });
 
-const cultiste: SceneEntity = { id: 'cultiste', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: { label: 'Cultiste', char: { B: 10 }, groups: ['cultiste'] } } as unknown as SceneEntity;
+const cultiste: SceneEntity = { id: 'cultiste', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: { label: 'Cultiste', char: { B: 10 }, groupes: ['cultiste'] } } as unknown as SceneEntity;
 const scene = (id: string): Scene => ({
   id, nom: id, dimensions: { w: 4, h: 4 },
   layers: [{ z: 0, tiles: Array(16).fill('herbe') }], entities: [cultiste], dialogues: [], triggers: [], encounters: [], flags: {},

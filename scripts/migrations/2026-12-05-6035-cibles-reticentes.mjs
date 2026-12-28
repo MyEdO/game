@@ -100,9 +100,9 @@ const APRES = {
             kind: 'sequence',
             etapes: [],
           },
-          echec: opsSur('target', [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }]),
+          echec: opsSur('target', [{ op: 'teleport', metres: 100, parDR: { every: 2, formule: 100, de: 'option' } }]),
         },
-        sinon: opsSur('target', [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }]),
+        sinon: opsSur('target', [{ op: 'teleport', metres: 100, parDR: { every: 2, formule: 100, de: 'option' } }]),
       }],
     },
   },
@@ -111,7 +111,7 @@ const APRES = {
     effects: {
       kind: 'si',
       condition: { kind: 'not', of: ADVERSAIRE },
-      alors: opsSur('target', [{ op: 'teleport', meters: { charOf: 'force-mentale' }, auRoundSuivant: true, survolM: { charOf: 'force-mentale' } }]),
+      alors: opsSur('target', [{ op: 'teleport', metres: { charOf: 'force-mentale' }, auRoundSuivant: true, survolM: { charOf: 'force-mentale' } }]),
     },
   },
 };

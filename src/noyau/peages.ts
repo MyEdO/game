@@ -43,7 +43,7 @@ export function peagesDuTrajet(
   const poste = route.peage && entreeDe('reseauRoutier', route.peage.id, cat);
   const bateau = entreeDe('vehicles', coque?.creatureId, cat);
   const parPoste = !poste || passage ? 0
-    : coque ? (poste.tarifBrassParMetre ?? 0) * (bateau?.voies.find((v) => v.voie.id === route.voie?.id)?.lengthM ?? bateau?.ship?.lengthM ?? 0)
+    : coque ? (poste.tarifBrassParMetre ?? 0) * (bateau?.voies.find((v) => v.voie.id === route.voie?.id)?.longueurM ?? bateau?.ship?.longueurM ?? 0)
       : milieu(poste.tarifBrassMin, poste.tarifBrassMax) * jambes;
   const ville = villeDuLieu(s.worldMap, de);
   const dansSaVille = ville !== undefined && ville === villeDuLieu(s.worldMap, vers);
