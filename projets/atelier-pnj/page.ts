@@ -14,7 +14,6 @@ import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, type Creato
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
 import type { Aide } from './aides';
-import { acteurFoundry } from './foundry';
 import {
   aidesDeCreation,
   bonusDEndurance,
@@ -134,7 +133,6 @@ import {
   type SessionDEdition,
   type Statbloc,
 } from './atelier';
-import { convertirLExportV1 } from './conversion-v1';
 import {
   DESCRIPTIONS_D_OFFICE,
   LONGUEURS,
@@ -791,8 +789,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   }
 
   /** L'acteur Foundry du PNJ courant, son encadré en biographie ; `undefined` s'il est refusé. MyEdO/game#7946 */
-  function exporterPourFoundry() {
+  async function exporterPourFoundry() {
     const p = courant();
+    const { acteurFoundry } = await import('./foundry');
     const h = habillageDe(p);
     const acteur = acteurFoundry(p.entite, { biographie: [h.sousTitre, p.apparence, h.description].flatMap((x) => (x ? [x] : [])), notes: p.notes });
     return acteur && { nom: `${acteur.name} (Foundry)`, contenu: JSON.stringify(acteur, null, 1) };
@@ -1280,7 +1279,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return undefined;
   }
   const importer = (texte: string) => garderOuDire(lireLeDocument(texte), 'importé');
-  const convertir = (texte: string) => garderOuDire(convertirLExportV1(texte, pris()), 'converti');
+  async function convertir(texte: string): Promise<LieuDAtelier | undefined> {
+    const { convertirLExportV1 } = await import('./conversion-v1');
+    return garderOuDire(convertirLExportV1(texte, pris()), 'converti');
+  }
 
   const pageDesRencontres = gestesDesRencontres(e, {
     tirerUneGraine, enregistrer, vises, offre: offreDePnj, neuf: (cle) => pnjDe(cle).ent,
