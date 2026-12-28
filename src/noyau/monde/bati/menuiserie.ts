@@ -185,7 +185,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
       const z = over + (j - 1) * jetty;
       const prev = j === 1 ? 0.11 : z - jetty;
       const wash = merchant || type === 'place' || seed % 3 !== 2 ? shade : plaster;
-      box(x, y + HH * 0.5, z * 0.5, w - 0.02, HH, z, 'mortar', wash, 3.64);
+      box(x, y + HH * 0.5, z * 0.5, w - 0.02, HH, z, 'torchis', wash, 3.64);
       box(x, y, z + 0.03, w, 0.234, 0.265, 'ash', timber);
       box(x, top - 0.142, z + 0.04, w, 0.172, 0.186, 'ash', timber);
       box(x, y + 0.126, z + 0.104, w, 0.037, 0.119, 'ash', wood);
@@ -226,7 +226,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
             const len = Math.hypot(plan[i + 1][0] - plan[i][0], plan[i + 1][1] - plan[i][1]);
             for (const [lo, hi, mat, colour] of [
               [y - 0.035, y + 0.157, 'ash', timber],
-              [y + 0.157, bayTop - 0.159, 'mortar', shade],
+              [y + 0.157, bayTop - 0.159, 'torchis', shade],
               [bayTop - 0.159, bayTop, 'ash', timber],
             ] as [number, number, string, number][])
               face(mat, colour, [A(i, lo), A(i + 1, lo), A(i + 1, hi), A(i, hi)], len / 2, (hi - lo) / 2);
@@ -370,7 +370,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
         const [x, y] = points[i - 1], [X, T] = points[i];
         if (X - x < 0.07) continue;
         const n = Math.max(1, Math.round((X - x) / 1.53));
-        face('mortar', seed % 2 ? 0xe4c49c : 0xc9a676, [[x, h, z], [X, h, z], [X, T, z], [x, y, z]], 1, 1, 0, 0, [[x / 3, 0], [X / 3, 0], [X / 3, (T - h) / 3], [x / 3, (y - h) / 3]]);
+        face('torchis', seed % 2 ? 0xe4c49c : 0xc9a676, [[x, h, z], [X, h, z], [X, T, z], [x, y, z]], 1, 1, 0, 0, [[x / 3, 0], [X / 3, 0], [X / 3, (T - h) / 3], [x / 3, (y - h) / 3]]);
         rod([x, y - 0.125, z + 0.029], [X, T - 0.125, z + 0.029], 0.197, 0.176, oak);
         for (let k = 0; k <= n; k++) {
           const u = x + ((X - x) * k) / n, ht = y + ((T - y) * k) / n - h;
@@ -391,7 +391,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     const offset = depth - 0.228, wid = Math.min(span * 0.56, 1.51), wh = Math.min(1.59, rise * 0.351), sill = h + rise * 0.183;
     for (const s of sides) {
       const X = s < 0 ? A[0] : B[0], T = s < 0 ? A[1] : B[1];
-      face('mortar', seed % 3 === 0 ? 0xc99c6d : 0xedd3a9, [[x, h, offset], [X, h, offset], [X, T, offset], [x, y, offset]], 1, 1, 0, 0, [[x / 3, 0], [X / 3, 0], [X / 3, (T - h) / 3], [x / 3, rise / 3]]);
+      face('torchis', seed % 3 === 0 ? 0xc99c6d : 0xedd3a9, [[x, h, offset], [X, h, offset], [X, T, offset], [x, y, offset]], 1, 1, 0, 0, [[x / 3, 0], [X / 3, 0], [X / 3, (T - h) / 3], [x / 3, rise / 3]]);
       face('ash', oak, [[X, h, 0], [X, T, 0], [X, T, offset], [X, h, offset]], 0.21, (T - h) / 3);
       rod([x, y - 0.158, offset + 0.02], [X, T - 0.105, offset + 0.02], 0.162, 0.184, oak);
       const u = x + s * (wid * 0.5 + 0.131);

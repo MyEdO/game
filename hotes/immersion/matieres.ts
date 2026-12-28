@@ -125,12 +125,12 @@ type MilieuDuPrototype = {
 /** Ce que `patina` ajoute à une matière : le bois (son grain délavé) ou la pierre. */
 type Patine = 'bois' | 'pierre';
 /** Les matières texturées de `patina` (`optics.js`) : leur relief en bosse, leur patine, et la surface du volume dont elles prennent les images, à défaut de celles du prototype. */
-const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; images?: string }>> = {
+const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; images?: string; fond?: number }>> = {
   stone: { profondeur: 0.19, patine: 'pierre' }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
   lime: { profondeur: 0.08, patine: 'pierre' }, fieldstone: { profondeur: 1.04, patine: 'pierre' }, clay: { profondeur: 0.88, patine: 'pierre' }, mortar: { profondeur: 0.9, patine: 'pierre' },
   moellon: { profondeur: 1, patine: 'pierre', images: 'prop--pierre-atre' },
   ashlar: { profondeur: 0.4, patine: 'pierre', images: 'structure--mur-de-chateau' },
-  platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' }, planche: { profondeur: 0.6, patine: 'bois', images: 'terrain--plancher' },
+  platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' }, torchis: { profondeur: 0.8, patine: 'pierre', images: 'prop--terre-battue', fond: 0xe8d3b6 }, planche: { profondeur: 0.6, patine: 'bois', images: 'terrain--plancher' },
   oak: { profondeur: 0.09, patine: 'bois' }, door: { profondeur: 0.11, patine: 'bois' }, ash: { profondeur: 0.84, patine: 'bois' }, worn: { profondeur: 0.8, patine: 'bois' },
 };
 
@@ -174,10 +174,10 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
   }
   const texturee = PATINES[nom];
   if (!texturee) return null;
-  const { profondeur, patine, images } = texturee;
+  const { profondeur, patine, images, fond = 0xffffff } = texturee;
   const [albedo, normale, arm] = images ? [`${images}.neutre.jpg`, `${images}.normale.jpg`] : [`${nom}.webp`, `${nom}N.webp`, `${nom}A.webp`];
   const [map, relief, surface] = await Promise.all([carte(albedo, true), normale ? carte(normale, false) : null, arm ? carte(arm, false) : null]);
-  const m = new MeshStandardMaterial({ name: nom, map, bumpMap: relief ? null : map, normalMap: relief, normalScale: new Vector2().setScalar(images ? profondeur : 0.97), bumpScale: profondeur, roughness: 0.82, vertexColors: true, side: DoubleSide });
+  const m = new MeshStandardMaterial({ name: nom, color: fond, map, bumpMap: relief ? null : map, normalMap: relief, normalScale: new Vector2().setScalar(images ? profondeur : 0.97), bumpScale: profondeur, roughness: 0.82, vertexColors: true, side: DoubleSide });
   patina(m, patine, { surface }, milieu.atmosphere, origine);
   return m;
 }

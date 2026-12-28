@@ -1,0 +1,66 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-de-crochetage"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "acier",
+      "palette": "metal",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "sable",
+      "palette": "corps",
+      "matiere": "prop--gres-blond"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre"
+    }
+  ],
+  "glb": {
+    "sha256": "3587048fa2930e2a0c3ea3adabd84e816d8c0f8d30c36a6d3f01358cb1833049",
+    "octets": 214808
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--alcove-a-rideaux.glb",
+  "model_sha256": "e3a21e4249ca48b185cee8debfddd6155715117116ba8205418ba44995726899",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

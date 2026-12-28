@@ -446,6 +446,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
           <div data-bardeaux>
             <label>Pointe recourbée<input data-recourbee type="checkbox"></label>
           </div>
+          <label data-dome>Ouverte sur la salle<input data-ouverte type="checkbox"></label>
           <label>Fût tortueux<input data-tortueuse type="checkbox"></label>
           <div class="ae-ligne" data-editer-tour><button data-hauteur-tour>Appliquer</button><button data-retirer-tour>Retirer</button></div>
           <small>Placez le centre en façade ou au milieu du toit. Le fût se mesure depuis le haut des murs et la coiffe depuis le haut du fût.</small>
@@ -641,6 +642,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (!traits.has(e)) traits.set(e, segmentsDeToit(e, repere));
     return traits.get(e)!;
   }
+  let fondTrace = '';
   function tracerFond() {
     const murs = entree('murs').checked, toits = entree('toits').checked;
     const parId = new Map(emprisesDe(etat).map((e) => [e.id, e]));
@@ -673,7 +675,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       }
       return `<g data-batiment="${esc(e.id)}">${murs ? `<polygon points="${chemin(e.contour)}"${style}/>` : ''}${portail}${cheminToit || coiffes ? `<path d="${cheminToit}${coiffes}"/>` : ''}</g>`;
     }).join('');
-    calques.innerHTML = etages.join('') + sols.join('') + references;
+    const fond = etages.join('') + sols.join('') + references;
+    if (fond !== fondTrace) calques.innerHTML = fondTrace = fond;
   }
   function guide(): GuideTrace {
     return auRectangle() && points.length === 2 ? 'perpendiculaire' : touches.has('p') ? 'parallele' : touches.has('r') ? 'perpendiculaire'
@@ -1349,7 +1352,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   /** Les éléments du formulaire de `e` sous les seules branches `branches`. */
   const elementsDe = (e: Emprise, branches: (offerts: string[]) => string[]): ElementDuFormulaire[] =>
     elementsDuTrace(e.id, options.formulaire.formulaireDEmprise(e, options.catalogue, repere.metresPerTile), branches);
-  /** Les valeurs de `e` hors de ses ajouts, et « Ajouter » de la liste des ajouts. */
+  /** Les valeurs de `e` hors de ses ajouts, et « Ajouter » de la liste des ajouts, qui porte le rang neuf et sa place libre. */
   const elementsDesValeurs = (e: Emprise) =>
     elementsDe(e, (offerts) => [...offerts.filter((b) => b !== 'valeur/ajouts'), 'valeur/ajouts/ajouter']);
   /** Les champs de l'ajout de rang `rang` de `e`, seuls : `dessine` compare des préfixes, et ceux d'un autre rang
@@ -1390,8 +1393,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const meme = avant?.emprise.id === e.id ? avant : undefined;
     const ajouts = e.ajouts ?? [];
     const ouvert = meme?.ouvert !== undefined && meme.ouvert < ajouts.length ? meme.ouvert : undefined;
-    const valeursChangees = !meme || Object.keys({ ...meme.emprise, ...e }).some((cle) => cle !== 'ajouts'
-      && meme.emprise[cle as keyof Emprise] !== e[cle as keyof Emprise]);
+    const valeursChangees = !meme || Object.keys({ ...meme.emprise, ...e }).some((cle) => meme.emprise[cle as keyof Emprise] !== e[cle as keyof Emprise]);
     let valeurs = meme?.valeurs ?? [];
     if (valeursChangees) {
       valeurs = elementsDesValeurs(e);
@@ -1649,6 +1651,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     chercher('[data-couverture]').hidden = !sansTeinte;
     chercher('[data-vers]').hidden = !figureDuSommet.value;
     chercher('[data-bardeaux]').hidden = coiffeChoisie() !== 'poivriere';
+    chercher('[data-dome]').hidden = coiffeChoisie() !== 'coupole';
     teinteCoiffe.disabled = heritageCoiffe.checked;
     const bati = selection()?.batisseur;
     if (heritageCoiffe.checked && bati?.type === 'maisonMarchande') teinteCoiffe.value = bati.couleurDuToit;
@@ -1659,6 +1662,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     heritageCoiffe.checked = !t?.couleurDeCoiffe;
     if (t?.couleurDeCoiffe) teinteCoiffe.value = t.couleurDeCoiffe;
     entree('recourbee').checked = !!t?.recourbee;
+    entree('ouverte').checked = !!t?.ouverte;
     entree('tortueuse').checked = !!t?.tortueuse;
     figureDuSommet.value = t?.couronnement ?? '';
     entree('lacet-de-la-figure').valueAsNumber = t?.lacetDeLaFigure ?? 180;
@@ -1677,6 +1681,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         ...(figureDuSommet.value && { couronnement: figureDuSommet.value as Figure, lacetDeLaFigure: entree('lacet-de-la-figure').valueAsNumber }),
       }),
       ...(coiffeChoisie() === 'poivriere' && entree('recourbee').checked && { recourbee: true }),
+      ...(coiffeChoisie() === 'coupole' && entree('ouverte').checked && { ouverte: true }),
       ...(entree('tortueuse').checked && { tortueuse: true }),
     }));
   }
@@ -1807,7 +1812,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (!suite) throw new Error(erreur);
       return remplacer(suite);
     }
-    if (mode === 'ouverture' || mode === 'meuble' || mode === 'reunir') {
+    if (mode === 'ouverture' || mode === 'meuble' || mode === 'reunir' || mode === 'mur') {
       interieur.cliquer(mode, p, visee);
       return menu();
     }

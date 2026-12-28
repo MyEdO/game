@@ -5,7 +5,7 @@ MATIERES = {
     "fer": ("metal", "fer-noirci"), "acier": ("metal", "acier-battu"), "laiton": ("metal2", "bronze-patine"), "or": ("metal2", "or-fin"),
     "bronze": ("metal2", "bronze-patine"), "argent": ("metal", "argenterie"), "cuivre": ("metal2", "cuivre"),
     "verre": ("vitre", "verre"), "vert": ("vitre", "verre-bouteille-vert"), "ambre": ("vitre", "verre-bouteille-ambre"),
-    "granit": ("corps", "pierre-atre"), "pierre": ("corps", "albatre"), "ardoise": ("corps", "prop-ardoise"), "cendre": ("corps", "drap-terne"),
+    "braise": ("accent", "braises"), "granit": ("corps", "pierre-atre"), "pierre": ("corps", "albatre"), "ardoise": ("corps", "prop-ardoise"), "cendre": ("corps", "drap-terne"),
     "rouge": ("accent", "toile-ecarlate"), "bleu": ("vet1", "toile-bleue"), "nuit": ("vet1", "toile-bleue"), "ecru": ("vet2", "toile-ecrue"),
     "drap": ("vet2", "soie"), "jute": ("cuir", "toile-de-jute"), "pourpre": ("accent", "toile-chaos"), "noir": ("corne", "encre-noire"),
     "velours": ("accent", "velours"), "sang": ("accent", "sang-repandu"), "papier": ("vet2", "papier"), "cire": ("vet2", "cire"), "ambree": ("cuir", "cire-ambree"), "flamme": ("accent", "braises"), "braises": ("accent", "braises"),

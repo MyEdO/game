@@ -1,0 +1,13 @@
+{
+  "model": "decor--abri-de-fortune.glb",
+  "model_sha256": "f98f7e95bcaf4f517719a7191a1c7a8052261e433446a328d5e5b6b79c2bca20",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--fronton-aux-charpentiers.glb",
+  "model_sha256": "18df3b6d78594e000fdb5fa6173afbc08b6a357bdbb182e05bd93c35da479316",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -748,6 +748,92 @@ def couronne_de_simples(g):
             botte(g, x, f, z - .02, .28 + .07 * math.cos(k * 2.2), k % 3 == 0, k * 1.3)
 
 
+def gerbe(g, x, f, z, h, r, espece, k=0):
+    """Une grosse gerbe séchée, pendue tête en bas par son lien au point haut (`x`, `f`, `z`) : ses queues au-dessus du lien, son feuillage serré qui
+    s'évase sur `r`, ses têtes au bout, à `h` sous lui."""
+    noeud = z - .13; g.fil("corde", (x, f, z), (x, f, noeud), .007, 4)
+    for j in range(3):
+        g.tore("corde", "z", x, f, noeud - .012 * j, r * .3, .008, (9, 3))
+    n = 15
+    for j in range(n):
+        a, d = j * 2.4 + k, r * math.sqrt((j + .5) / n) * g.a.uniform(.88, 1.1); u, v = math.cos(a), math.sin(a); y = h * (1 - .3 * (d / r) ** 2) * g.a.uniform(.84, 1) - .13
+        q = lambda t: (x + (r * .22 * math.sqrt((j + .5) / n) * (1 - t) + d * t ** .8) * u, f + (r * .22 * math.sqrt((j + .5) / n) * (1 - t) + d * t ** .8) * v, noeud - y * t)
+        tige = "ble" if espece in ("ble", "pavot") or j % 4 == 0 else "vegetal"
+        g.fil(tige, q(0), q(.55), .0034, 3); g.fil(tige, q(.55), q(1), .0028, 3)
+        if j % 2:
+            g.fil(tige, q(0), (x + r * .42 * u, f + r * .42 * v, noeud + .09 * g.a.uniform(.7, 1.1)), .0034, 3)
+        for i in range(2 if espece in ("ble", "pavot") else 4):
+            m = ("vegetal", "vegetal", "vegetal", "ble")[(i + j) % 4]
+            feuille(g, q(.28 + .17 * i), (.3 * u, .3 * v, -1), a + 2.1 * i, h * .2, h * .036, .85 + .1 * (i % 2), m)
+        b = q(1); bas = lambda l, e=.25: (b[0] + l * e * u, b[1] + l * e * v, b[2] - l)
+        if espece == "lavande":
+            epi(g, b, bas(.09), 4)
+        elif espece == "ble":
+            for i in range(5):
+                petale(g, "ble", tuple(p + (q_ - p) * i / 5 for p, q_ in zip(b, bas(.085))), (.2 * u, .2 * v, -1), 2.4 * i, .034, .008, .95, .5)
+        elif espece == "pavot":
+            g.t("clair", *bas(.04)[:2], b[2] - .034, [(0, .006), (.008, .017), (.022, .02), (.034, .009)], 6)
+        elif espece == "achillee":
+            for i in range(5):
+                c = (b[0] + .02 * math.cos(1.26 * i), b[1] + .02 * math.sin(1.26 * i), b[2] - .012)
+                g.fil("vegetal", (b[0], b[1], b[2] + .02), c, .0018, 3); g.t("jaune", c[0], c[1], c[2] - .008, [(0, .007), (.006, .013), (.013, .006)], 5)
+        elif espece == "rose":
+            for i in range(5):
+                petale(g, "rougevif", b, (.2 * u, .2 * v, -1), 1.26 * i, .036, .017, 1.0, .7, 0)
+        elif espece == "sauge":
+            for i in range(3):
+                feuille(g, b, (.2 * u, .2 * v, -1), a + 2.1 * i, h * .17, h * .042, 1.0, ("vegetal", "ble", "vegetal")[i])
+
+
+def tresse(g, x, f, z, n, k=0):
+    """Une tresse d'ail pendue au point haut (`x`, `f`, `z`), ses `n` rangs de têtes et ses fanes."""
+    g.fil("corde", (x, f, z), (x, f, z - .1 - .055 * n), .009, 5)
+    for j in range(2 * n):
+        a = j * 2.4 + k; c = (x + .042 * math.cos(a), f + .042 * math.sin(a), z - .16 - .055 * (j // 2) - .025 * (j % 2))
+        g.t("ivoire", *c, [(-.032, .008), (-.02, .03), (0, .037), (.02, .024), (.042, .006)], 7)
+
+
+def perche_aux_simples(g):
+    """Une perche pendue aux solives par deux chaînes, chargée de grosses gerbes d'inégale longueur et d'une tresse d'ail."""
+    z = 2.86; g.fus("bois", [(-1.12, .012, z - .008), (-.4, -.008, z + .008), (.35, .01, z), (1.12, -.012, z + .01)], [(.026, .026), (.031, .029), (.029, .03), (.024, .024)], 7)
+    for x in (-.86, .86):
+        g.tore("fer", "x", x, 0, z, .037, .007, (10, 4)); g.fil("fer", (x, 0, z + .035), (x, 0, 3.06), .008, 5)
+    gerbes = (("sauge", .62, .13), ("lavande", .5, .115), ("rose", .44, .11), ("ble", .66, .12), ("achillee", .52, .125), ("ail", 0, 0), ("sauge", .7, .14), ("pavot", .5, .1), ("lavande", .58, .12), ("achillee", .44, .11))
+    for k, (espece, h, r) in enumerate(gerbes):
+        x, f = -1.0 + .222 * k, .05 * (-1) ** k; g.tore("corde", "x", x, 0, z - .002, .036, .007, (9, 3))
+        if espece == "ail":
+            tresse(g, x, 0, z - .03, 7, k)
+        else:
+            gerbe(g, x, f, z - .03, h, r, espece, k * 1.3)
+
+
+def bouquets_au_clou(g):
+    """Trois gerbes liées à une planchette de patères, contre le mur."""
+    z, f = 2.12, -.13; g.b("bois", 0, f, z - .045, .92, .035, .09, .008)
+    for k, (espece, h, r) in enumerate((("lavande", .5, .11), ("sauge", .66, .13), ("rose", .46, .11))):
+        x = -.31 + .31 * k; g.fil("fer", (x, f, z), (x, f + .1, z + .012), .008, 5); g.fil("fer", (x, f + .1, z + .012), (x, f + .1, z + .04), .007, 5)
+        gerbe(g, x, f + .1 + .025, z + .01, h, r, espece, k * 1.9)
+
+
+def racines_pendues(g):
+    """Des racines liées en paquets à un crochet du plafond d'une cave, tordues, leurs radicelles vers le sol."""
+    haut = 2.42; g.fus("bois", [(-.55, 0, haut - .06), (.0, .01, haut - .05), (.55, 0, haut - .06)], [(.022, .022), (.026, .026), (.02, .02)], 6)
+    for x in (-.4, .4):
+        g.fil("fer", (x, 0, haut - .06), (x, 0, haut), .009, 5)
+    def racine(p, d, l, r, rang, k):
+        pts, q, u = [p], p, d
+        for i in range(5):
+            u = dirige([a + b for a, b in zip(u, (.34 * math.sin(2.1 * i + k), .34 * math.cos(1.7 * i + 1.3 * k), -.32))]); q = tuple(a + b * l / 5 for a, b in zip(q, u)); pts.append(q)
+        g.fus("brun" if rang else ("brun", "bois", "clair")[int(k * 10) % 3], pts, [(r * (1 - .17 * i), r * (1 - .17 * i)) for i in range(6)], 5)
+        if rang < 2:
+            for i in range(1, 5):
+                a = 2.4 * i + k; racine(pts[i], (math.cos(a), .5 * math.sin(a), -.9), l * (.44 if rang == 0 else .4), r * .42, rang + 1, k + 1.1 * i)
+    for k in range(5):
+        x = -.44 + .22 * k; g.tore("corde", "x", x, 0, haut - .055, .034, .008, (9, 3)); g.tore("corde", "z", x, 0, haut - .14, .034, .009, (9, 3))
+        for j in range(2):
+            a = 2.6 * k + 3.1 * j; racine((x + .02 * math.cos(a), .02 * math.sin(a), haut - .09), dirige((.2 * math.cos(a), .2 * math.sin(a), -1)), .46 + .1 * math.sin(3.1 * k + j), .021 + .006 * math.cos(2 * k + j), 0, a)
+
+
 def rideau_d_arriere_boutique(g):
     """Un rideau rouge sur sa tringle, tiré à demi devant la porte."""
     g.fil("bois", (-.68, .02, 2.2), (.68, .02, 2.2), .018, 7)

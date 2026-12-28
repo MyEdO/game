@@ -1,0 +1,81 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "autel-de-verena"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "sable",
+      "palette": "corps",
+      "matiere": "prop--gres-blond"
+    },
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "farine",
+      "palette": "vet2",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleue"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--papier"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    }
+  ],
+  "glb": {
+    "sha256": "02a3d65d36b8707cfe0657eff8d1fcab7611368cbbb20cc3e38388655e478528",
+    "octets": 389180
+  }
+}

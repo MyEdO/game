@@ -167,10 +167,19 @@ describe('appui d’un décor posé sur un autre', () => {
 
   it('le support sous un point est le dessus le plus haut, jamais le décor posé ni ce qu’il porte', () => {
     const s = scene([table, lettre]);
-    expect(appuiSous(s, { x: 2, y: 1 }, 0, 'autre', cat)?.id).toBe('lettre-1');
-    expect(appuiSous(s, { x: 2, y: 1 }, 0, 'table-1', cat)).toBeUndefined();
-    expect(appuiSous(s, { x: 2.1, y: 1 }, 0, 'lettre-1', cat)?.id).toBe('table-1');
-    expect(appuiSous(s, { x: 4, y: 1 }, 0, 'lettre-1', cat)).toBeUndefined();
+    expect(appuiSous(s, { x: 2, y: 1 }, 0, { id: 'autre' }, cat)?.id).toBe('lettre-1');
+    expect(appuiSous(s, { x: 2, y: 1 }, 0, { id: 'table-1' }, cat)).toBeUndefined();
+    expect(appuiSous(s, { x: 2.1, y: 1 }, 0, { id: 'lettre-1' }, cat)?.id).toBe('table-1');
+    expect(appuiSous(s, { x: 4, y: 1 }, 0, { id: 'lettre-1' }, cat)).toBeUndefined();
+  });
+
+  it('un décor accroché au mur ou au plafond ne repose sur rien, et rien ne repose sur lui', () => {
+    const haut = { ...boite(1, 0.8, 0.4), center: { xM: 0, yM: 0, hM: 2.4 } }, avecLustre = catalogueDeTest({ ...livreDe(cat), 'props.json': [tableHaute, lettrePosee, avecVolume('lustre-a-bougies', haut)] });
+    const lustre = decor('lustre-1', 'lustre-a-bougies', 2, 1), s = scene([lustre]);
+    expect(appuiSous(scene([table]), { x: 2, y: 1 }, 0, lustre, avecLustre)).toBeUndefined();
+    expect(appuiSous(s, { x: 2, y: 1 }, 0, lettre, avecLustre)).toBeUndefined();
+    expect(appuiSous(scene([table, lustre]), { x: 2, y: 1 }, 0, lettre, avecLustre)?.id).toBe('table-1');
+    expect(fauteDAppui(scene([table, { ...lustre, sur: 'table-1' }]), { ...lustre, sur: 'table-1' }, avecLustre)?.faute).toBe('dessus');
   });
 
   it('un décor qui bouge emporte ce qui repose sur lui, du même déplacement', () => {

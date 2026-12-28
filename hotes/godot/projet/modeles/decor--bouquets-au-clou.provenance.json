@@ -1,0 +1,13 @@
+{
+  "model": "decor--bouquets-au-clou.glb",
+  "model_sha256": "7cbea5d9ef9df310e31437fe9e3810ddbfb23a379ff3b217ebf14102d4838055",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

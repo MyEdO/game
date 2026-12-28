@@ -19,14 +19,14 @@ const maison = {
   ajouts: [{ type: 'porteDeFacade', modele: 'cintree', cote: 2, x: 0, largeur: 1, hauteur: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' }],
 } as Emprise;
 
-function monte(bati = maison, poses: readonly Decor[] = [], tenter = (action: () => void) => action()) {
+function monte(bati = maison, poses: readonly Decor[] = [], tenter = (action: () => void) => action(), voisines: readonly Emprise[] = []) {
   document.body.innerHTML = `<div id="cadre">${VOLET_DE_L_INTERIEUR((id, texte) => `<button data-outil="${id}">${texte}</button>`)}</div>`;
   const cadre = document.querySelector<HTMLElement>('#cadre')!;
   let batiments: Batiment[] = [], decors: readonly Decor[] = poses;
   const interieur = monterLInterieur({
     cadre, repere, catalogue, trace, formulaire,
     dessins: dessinsDeLaPage(() => { throw new Error('aucun combattant'); }),
-    emprises: () => [bati], batiments: () => batiments,
+    emprises: () => [bati, ...voisines], batiments: () => batiments,
     ecrire: (b, suite) => {
       const refus = suite && interieur.refus(suite, [bati]);
       if (refus) throw new Error(refus);
@@ -103,6 +103,35 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(m.decors().map((d) => d.id)).toEqual(['maison-lit-1', 'maison-table-1']);
   });
 
+  it('un clic dans l’épaisseur de la façade adosse le meuble du côté de la pièce', () => {
+    poser('lit', 0.6, 1.5);
+    poser('lit', 0.02, 1.5);
+    expect(pose(1)).toMatchObject({ x: pose().x, lacet: 90 });
+  });
+
+  it('un décor adossé se hausse jusqu’au plafond, ou jusqu’à celui de l’étage sous un vide ; loin d’un mur, il reste au sol', () => {
+    const hauteur = m.cadre.querySelector<HTMLInputElement>('[data-surelevation-meuble]')!, cachee = () => m.cadre.querySelector<HTMLElement>('[data-hauteur-fixation]')!.hidden;
+    m.interieur.terminer('piece', angles);
+    poser('banniere-des-charpentiers', 0.2, 1.5);
+    const sousPlafond = Number(hauteur.max);
+    expect(sousPlafond).toBeGreaterThan(1);
+    expect(sousPlafond, 'un étage de 3 m').toBeLessThan(1.3);
+    hauteur.value = '1';
+    hauteur.dispatchEvent(new Event('change'));
+    expect(m.decors()[0].sureleveM).toBe(1);
+    expect(m.cadre.querySelector<HTMLElement>('[data-cap-du-meuble]')!.hidden).toBe(false);
+    const niveau = m.cadre.querySelector<HTMLSelectElement>('[data-niveau-interieur]')!;
+    const monter = (n: string) => { niveau.value = n; niveau.dispatchEvent(new Event('change')); };
+    monter('1');
+    m.interieur.terminer('piece', angles);
+    m.interieur.terminer('vide', [{ x: 0, y: 0.5 }, { x: 2, y: 0.5 }, { x: 2, y: 2.5 }, { x: 0, y: 2.5 }]);
+    monter('0');
+    m.cadre.querySelector<HTMLButtonElement>('[data-dedans-id="maison-banniere-des-charpentiers-1"]')!.click();
+    expect(Number(hauteur.max) - sousPlafond).toBeCloseTo(3.2, 2);
+    poser('banniere-des-charpentiers', 2.8, 1.5);
+    expect(cachee()).toBe(true);
+  });
+
   it('un meuble se déplace et se tourne par ses deux poignées, par son cap et par quart de tour, puis se retire', () => {
     poser('table', 2, 1.4);
     m.interieur.tirer(0, { x: 2.5, y: 1.2 });
@@ -150,6 +179,15 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     offerts[0].click();
     expect(m.batiments()[0].passages).toMatchObject([{ battant: 'ferme', derobee: { id: cave.id } }]);
   });
+
+  it('ouvre le mur entre deux pièces, en fait un garde-corps, puis le rebâtit', () => {
+    m.interieur.terminer('piece', [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 3 }, { x: 0, y: 3 }]);
+    m.interieur.terminer('piece', [{ x: 2, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 2, y: 3 }]);
+    const formes = [1, 2, 3].map(() => { m.interieur.cliquer('mur', { x: 2.05, y: 1.5 }); return m.batiments()[0].limites; });
+    expect(formes).toEqual([[{ forme: 'ouverte', entre: ['piece-1', 'piece-2'] }], [{ forme: 'gardeCorps', entre: ['piece-1', 'piece-2'] }], undefined]);
+    expect(() => m.interieur.cliquer('mur', { x: 1, y: 1.5 })).toThrow('Cliquez plus près du bord');
+  });
+
   it('règle la lumière du meuble seul, la déplace et revient au modèle sans changer la pose', () => {
     const lumiere = m.cadre.querySelector<HTMLFieldSetElement>('[data-lumiere-du-meuble]')!;
     const ton = lumiere.querySelector('select')!, rayon = lumiere.querySelector('input')!;
@@ -242,11 +280,26 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     }
   });
 
-  it('un meuble ne se pose ni ne se tire hors des murs', () => {
+  it('à l’étage, un meuble ne se pose ni ne se tire hors des murs', () => {
+    const niveau = m.cadre.querySelector<HTMLSelectElement>('[data-niveau-interieur]')!;
+    niveau.value = '1';
+    niveau.dispatchEvent(new Event('change'));
     expect(() => poser('table', 5, 1.4)).toThrow('Restez entre les murs');
     poser('table', 2, 1.4);
     expect(() => m.interieur.tirer(0, { x: 2, y: 4 })).toThrow('Restez entre les murs');
     expect(pose()).toMatchObject({ x: 104, z: 202.8 });
+  });
+
+  it('au rez-de-chaussée, la rue reçoit un décor, listé « rue », que ses poignées déplacent, mais pas la maison d’à côté', () => {
+    const voisine = { ...maison, id: 'voisine', label: 'La voisine', contour: angles.map(({ x, y }) => ({ x: x + 6, y })) } as Emprise;
+    m = monte(maison, [], undefined, [voisine]);
+    poser('tonneau', 5, 1.4);
+    m.revoir();
+    expect(m.dedans()).toContain('Tonneau · rue');
+    m.interieur.tirer(0, { x: 5, y: 2 });
+    expect(pose()).toMatchObject({ x: 110, z: 204, niveau: 0 });
+    expect(() => m.interieur.tirer(0, { x: 7, y: 1 })).toThrow('Ouvrez « La voisine »');
+    expect(() => poser('tonneau', 7, 1)).toThrow('Ouvrez « La voisine »');
   });
 
   it('un tonneau posé sur un autre le suit, et retombe quand on le retire', () => {

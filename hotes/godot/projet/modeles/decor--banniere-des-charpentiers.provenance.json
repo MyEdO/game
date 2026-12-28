@@ -1,0 +1,13 @@
+{
+  "model": "decor--banniere-des-charpentiers.glb",
+  "model_sha256": "afc9eda8c9ec06bcd11120c7c3b499cb011f38fbdd294025bdb4e29c38ab5069",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

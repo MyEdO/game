@@ -939,7 +939,7 @@ function poseAuPoint(scene: Scene, ent: SceneEntity, a: Pt, cat: Catalogue = cat
   const brut = poseDeLAncre(scene, ent, a, cat);
   const calage: Calage = { x: aimante(brut.calage.x), y: aimante(brut.calage.y) };
   const pose = { pos: brut.pos, calage: calage.x || calage.y ? calage : undefined };
-  const support = appuiSous(scene, ancreDuDecor({ ...ent, ...pose }, sceneMetresPerTile(scene), cat), ent.z ?? 0, ent.id, cat);
+  const support = appuiSous(scene, ancreDuDecor({ ...ent, ...pose }, sceneMetresPerTile(scene), cat), ent.z ?? 0, ent, cat);
   return { ...pose, sur: support?.id };
 }
 

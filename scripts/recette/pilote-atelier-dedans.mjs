@@ -2,20 +2,23 @@
 // Points en mètres du relevé, `x,z` ; valeurs du formulaire après `|`, `chemin=valeur`, un choix par sa valeur au
 // schéma, `chemin=ajouter` pour poser un groupe facultatif :
 //   * ouvrir <emprise>                          la maison choisie, son volet « Intérieur » ouvert ;
+//   * reunir x,z                                la maison voisine cliquée là, réunie à celle-ci, ou sortie du bâtiment ;
 //   * batiment | caveM=2.6 | …                 les valeurs du bâtiment (cave, cloison, locaux, limites) ;
 //   * niveau <n>                                le niveau montré, -1 pour la cave ;
 //   * piece x,z x,z x,z … | label=… | …        une pièce ; `* vide x,z …` ouvre le plancher de la pièce ouverte ;
 //   * couloir <largeur> x,z x,z … | label=… | voute=true
 //                                             une pièce le long d'un axe, raccordée aux murs qui portent ses bouts ;
 //   * porte x,z | largeurM=… | battant=…       une porte au mur le plus proche ;
+//   * mur x,z ouverte|gardeCorps               le mur entre deux pièces, ouvert ou réduit à un garde-corps ;
 //   * escalier x,z x,z … | largeurM=… | …      une volée, du pied à l'arrivée ;
-//   * meuble <modèle> x,z | cap=90 | en=x,z | ton=… | rayon=…
-//                                               un meuble, adossé au mur proche, tourné, puis tiré en `en` ;
+//   * meuble <modèle> x,z | cap=90 | en=x,z | hauteur=… | ton=… | rayon=…
+//                                               un meuble, adossé au mur proche, tourné, haussé, puis tiré en `en` ;
 //   * enFacade <modèle> <côté> <décalage> <surélévation>
 //                                               un modèle fixé en façade, depuis le rez-de-chaussée ;
 //   * prendre <id> | …                          la pièce, le passage ou le meuble `id`, ouvert et réglé ;
 //   * retirer                                   ce qui est ouvert, retiré ;
 //   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé ; `* sansAjout #rang` ;
+//   * tourelle #rang | ouverte=true | fut=… | fleche=…   la tourelle ou la coupole de ce rang, réglée par son outil ;
 //   * vue <nom>                                 le plan du niveau montré, en `<sortie>/<nom>.png` ; un geste refusé laisse la page en `echec.png`.
 import { join } from 'node:path';
 
@@ -23,7 +26,7 @@ import { join } from 'node:path';
 const PIXELS_PAR_METRE = 80;
 
 const GESTES = {
-  ouvrir: 1, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, ajout: 1, sansAjout: 1, vue: 1,
+  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, ajout: 1, sansAjout: 1, tourelle: 1, vue: 1,
 };
 
 /** Le geste de la ligne `l` (`* geste arguments | valeurs`) ; `refuser` lève le refus du lot. */
@@ -133,6 +136,18 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await dansLeVolet('niveau-interieur').waitFor({ timeout: 5000 });
       await p.locator('[data-centrer]').click();
     },
+    async reunir(g) {
+      await outil('reunir');
+      await cliquer(g.arguments[0]);
+      await quitterLOutil(g.ligne);
+    },
+    async mur(g) {
+      const [point, forme] = g.arguments, clics = ['ouverte', 'gardeCorps'].indexOf(forme) + 1;
+      if (!clics) throw new Error(`un mur ne devient pas « ${forme} »`);
+      await outil('mur');
+      for (let i = 0; i < clics; i++) await cliquer(point);
+      await quitterLOutil(g.ligne);
+    },
     async batiment(g) { for (const [chemin, valeur] of g.valeurs) await regler(g.ligne, chemin, valeur); },
     async niveau({ arguments: [n] }) { await dansLeVolet('niveau-interieur').selectOption(n); },
     piece: tracerAuDedans('piece'),
@@ -182,6 +197,17 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       }
       await ouvrirLAjout(rang);
       for (const [chemin, valeur] of g.valeurs) await regler(g.ligne, `ajouts.${rang}.${chemin}`, valeur);
+    },
+    async tourelle(g) {
+      await outil('tourelle');
+      await p.locator('[data-tours]').selectOption(String(rangDe(g.arguments[0])), { timeout: 2000 });
+      for (const [champ, valeur] of g.valeurs) {
+        const saisie = p.locator(`.ae-tourelle [data-${champ}]`);
+        if (await saisie.getAttribute('type', { timeout: 2000 }) === 'checkbox') await saisie.setChecked(valeur === 'true');
+        else await saisie.fill(valeur);
+      }
+      await p.locator('[data-hauteur-tour]').click();
+      await quitterLOutil(g.ligne);
     },
     async vue({ arguments: [nom] }) {
       if (!sortie) return;

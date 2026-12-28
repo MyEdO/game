@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-de-crochetage.glb",
+  "model_sha256": "3587048fa2930e2a0c3ea3adabd84e816d8c0f8d30c36a6d3f01358cb1833049",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

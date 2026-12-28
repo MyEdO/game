@@ -100,16 +100,19 @@ export const tourelleDeToitSchema = nommerChamps(z.strictObject({
   flecheM: z.number().min(0.5),
   coiffe: enumNomme({ poivriere: 'Poivrière', coupole: 'Coupole', cheminee: 'Grande cheminée ronde' }).optional(),
   couleurDeCoiffe: couleurHexSchema.optional(),
+  ouverte: z.boolean().optional(),
   recourbee: z.boolean().optional(),
   tortueuse: z.boolean().optional(),
   couronnement: couronnementSchema.optional(),
   lacetDeLaFigure: z.number().optional(),
-}).refine((t) => t.lacetDeLaFigure === undefined || t.couronnement !== undefined, { path: ['lacetDeLaFigure'], message: 'Le lacet oriente la figure d’un sommet couronné.' }), {
+}).refine((t) => t.lacetDeLaFigure === undefined || t.couronnement !== undefined, { path: ['lacetDeLaFigure'], message: 'Le lacet oriente la figure d’un sommet couronné.' })
+  .refine((t) => !t.ouverte || t.coiffe === 'coupole', { path: ['ouverte'], message: 'Seule une coupole s’ouvre sur la salle.' }), {
   x: { label: "abscisse du centre en cases" }, y: { label: "ordonnée du centre en cases" },
   rayonM: { label: "rayon du fût en mètres" }, futM: { label: "hauteur du fût au-dessus du mur en mètres" },
   flecheM: { label: "hauteur de la flèche en mètres" },
   coiffe: { label: "forme de la coiffe" },
   couleurDeCoiffe: { label: "couleur des bardeaux de la poivrière ou du métal de la coupole", texte: { regime: 'technique' } },
+  ouverte: { label: "ouverte sur la salle, sans plancher" },
   recourbee: { label: "pointe recourbée" },
   tortueuse: { label: "fût tortueux, sans vis" },
   couronnement: { label: "figure au sommet" },

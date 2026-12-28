@@ -15,25 +15,28 @@
 import { dansLeContour } from '../../geometry/contour';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { calageDuDecalage, dessusSous, empreinteDuProp, offsetAncre, type Calage } from '../../data/schemas/props.types';
+import { calageDuDecalage, dessusSous, empreinteDuProp, estAccroche, offsetAncre, type Calage } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
 import { contourAuNiveau } from './volume/partsDesCases';
 import { heightAt, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reperesDuReleve } from './reperesDuReleve';
 
-/** Le dessus du décor `support` à l'aplomb du point `p` (cases), en mètres depuis son pied ; `undefined` sans dessus. */
+/** Le dessus du décor `support` à l'aplomb du point `p` (cases), en mètres depuis son pied ; `undefined` sans dessus,
+ *  ou s'il est accroché (`estAccroche`). */
 function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number, cat: Catalogue): number | undefined {
   const a = ancreDuDecor(support, mpt, cat), { echelle = 1 } = support, m = mpt / echelle;
+  const prop = entreeDe('props', support.decor?.id, cat);
+  if (estAccroche(prop)) return undefined;
   // LE site de conversion cases → mètres de l'appui (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
-  const dessus = dessusSous(entreeDe('props', support.decor?.id, cat), support, (p.x - a.x) * m, (p.y - a.y) * m);
+  const dessus = dessusSous(prop, support, (p.x - a.x) * m, (p.y - a.y) * m);
   return dessus === undefined ? undefined : dessus * echelle;
 }
 
 const entite = (scene: SceneDuVolume, id: string): SceneEntity | undefined => scene.entities.find((e) => e.id === id);
 
 /** Ce qui fait tomber un appui : le support n'est pas un décor de la scène, il est sur une autre couche, l'ancre du décor
- *  posé n'est au-dessus d'aucun de ses dessus, ou la chaîne des supports revient sur le décor posé. */
+ *  posé, lui-même au sol et non accroché, n'est au-dessus d'aucun de ses dessus, ou la chaîne des supports revient sur le décor posé. */
 export interface FauteDAppui {
   faute: 'support' | 'couche' | 'dessus' | 'cycle';
   support: string;
@@ -47,7 +50,7 @@ export function fauteDAppui(scene: SceneDuVolume, ent: SceneEntity, cat: Catalog
   if (support?.kind !== 'prop') return faute('support');
   if ((support.z ?? 0) !== (ent.z ?? 0)) return faute('couche');
   const mpt = sceneMetresPerTile(scene);
-  if (dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat) === undefined) return faute('dessus');
+  if (estAccroche(entreeDe('props', ent.decor?.id, cat)) || dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat) === undefined) return faute('dessus');
   if (portePar(scene, support, ent.id)) return faute('cycle');
   return undefined;
 }
@@ -62,7 +65,7 @@ export function portePar(scene: SceneDuVolume, e: SceneEntity, id: string): bool
   return false;
 }
 
-/** Le sol (m) de l'étage `ent.z` de la maison où tombe l'ancre de `ent`, ou de la cave de son bâtiment au rang −1, quand
+/** Le sol (m) de l'étage `ent.z` de la maison où tombe l'ancre de `ent`, comble ou terrasse compris, ou de la cave de son bâtiment au rang −1, quand
  *  la scène n'a pas de couche à ce rang ; `undefined` s'il a une couche, ou si aucune maison n'a cet étage là. */
 export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const z = ent.z ?? 0;
@@ -76,8 +79,8 @@ export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue
   }
   for (const emprise of scene.emprises) {
     const { id, batisseur } = emprise;
-    if (batisseur?.type !== 'maisonMarchande' || z >= batisseur.floors || !dansLeContour(ancre, contourAuNiveau(emprise, z, mpt))) continue;
-    if (z > 0) return z * batisseur.story;
+    if (batisseur?.type !== 'maisonMarchande' || z > batisseur.floors || !dansLeContour(ancre, contourAuNiveau(emprise, Math.min(z, batisseur.floors - 1), mpt))) continue;
+    if (z > 0) return z === batisseur.floors ? batisseur.h : z * batisseur.story;
     const cave = scene.batiments?.find((b) => b.emprises.includes(id))?.caveM;
     if (z === -1 && cave) return -cave;
   }
@@ -99,12 +102,13 @@ export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalog
 }
 
 /** Le décor de la couche `z` dont le dessus est le plus haut à l'aplomb du point `p` (cases), hors du décor `pose` et de
- *  ce qu'il porte : celui sur lequel `pose` se poserait en `p`. */
-export function appuiSous(scene: Scene, p: { x: number; y: number }, z: number, pose: string | undefined, cat: Catalogue = catalogueDuProcessus()): SceneEntity | undefined {
+ *  ce qu'il porte : celui sur lequel `pose` se poserait en `p`, s'il n'est pas accroché. */
+export function appuiSous(scene: Scene, p: { x: number; y: number }, z: number, pose: Pick<SceneEntity, 'id' | 'decor'>, cat: Catalogue = catalogueDuProcessus()): SceneEntity | undefined {
+  if (estAccroche(entreeDe('props', pose.decor?.id, cat))) return undefined;
   const mpt = sceneMetresPerTile(scene);
   let meilleur: { e: SceneEntity; haut: number } | undefined;
   for (const e of scene.entities) {
-    if (e.kind !== 'prop' || (e.z ?? 0) !== z || (pose !== undefined && portePar(scene, e, pose))) continue;
+    if (e.kind !== 'prop' || (e.z ?? 0) !== z || portePar(scene, e, pose.id)) continue;
     const dessus = dessusA(e, p, mpt, cat);
     if (dessus === undefined) continue;
     const haut = piedDuDecor(scene, e, cat) + dessus;

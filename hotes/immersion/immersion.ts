@@ -82,7 +82,7 @@ import { installerLesHabitants, type Habitant, type PresenceAuPoste, type Servic
 import { maillageDesTouffes, touffesAuPiedDesMurs } from './herbes';
 import { poseDUneCoque, posesDesVehicules } from './vehicules';
 import { armerLesAscenseurs, armerLesBarques, suivreLesNavettes } from './passeurs';
-import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lumiere';
+import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL, type Abri } from './lumiere';
 import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
 import { geometrieDuMaillage, ouvrirLeSol } from './monde';
 import { maillageDuLot } from './lotDuBati';
@@ -237,6 +237,10 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   });
   /** Le point `p` de la scène, en cases, est-il dans une maison ? */
   const sousUnToit = (p: Pt) => cadres.some((c, i) => p.x >= c.x0 && p.x <= c.x1 && p.y >= c.y0 && p.y <= c.y1 && dansLeContour(p, rez[i]));
+  const { enScene, enReleve } = reperesDuReleve(scene3d);
+  const caves = (scene3d.batiments ?? []).flatMap((b) => (b.pieces ?? []).filter((p) => p.niveau < 0).map((p) => p.contour.map(({ x, z }) => enScene({ x, y: z }))));
+  /** Ce qui couvre le point `p` de la scène, en cases, à `hM` mètres de la rue : la terre d'une cave, qui court aussi hors des maisons, ou un toit. */
+  const abriDe = (p: Pt, hM: number): Abri => hM < 0 && caves.some((c) => dansLeContour(p, c)) ? 'terre' : sousUnToit(p) ? 'toit' : 'ciel';
 
   const milieu = {
     atmosphere: atmosphere(),
@@ -252,7 +256,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
-    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, sousUnToit, sourcesPosees),
+    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, abriDe, sourcesPosees),
     releve && !reglages.apercu ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, ville?.signal) : undefined,
     ville && !reglages.apercu ? chargerLaFlotte(ville, cat, servis) : undefined,
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
@@ -276,7 +280,6 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const perce = ouvrirLeSol(geometrie, surLesCaves);
     return relief ? relief.epouser(perce) : perce;
   };
-  const { enScene, enReleve } = reperesDuReleve(scene3d);
   const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
     .flatMap((c) => c.trous.map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })))));
   const ensemble = new Group();
@@ -471,10 +474,10 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     elever();
     montrerLesProches();
     if (ciel) {
-      const instant = instantDuCiel(), abrite = sousUnToit({ x: camera.position.x / mpc, y: camera.position.z / mpc });
-      ciel.actualiser(camera, instant, abrite);
+      const instant = instantDuCiel(), abri = abriDe({ x: camera.position.x / mpc, y: camera.position.z / mpc }, camera.position.y);
+      ciel.actualiser(camera, instant, abri);
       averses?.actualiser(camera, instant);
-      feux?.actualiser(camera.getWorldPosition(new Vector3()), camera.getWorldDirection(new Vector3()), camera.position.y - oeilDuVisiteurM, abrite, Math.max(0, milieu.atmosphere.night.value - 0.16));
+      feux?.actualiser(camera.getWorldPosition(new Vector3()), camera.getWorldDirection(new Vector3()), camera.position.y - oeilDuVisiteurM, abri !== 'ciel', Math.max(0, milieu.atmosphere.night.value - 0.16));
     }
     peindre();
   }
@@ -531,7 +534,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       };
       feux = allumerLesFeux(scene, [
         ...feuxDesRues.map((f) => feuDe(f, false)),
-        ...sourcesPosees.map((s) => feuDe(s, sousUnToit(s))),
+        ...sourcesPosees.map((s) => feuDe(s, abriDe(s, s.hM) !== 'ciel')),
       ]);
       for (const m of refletantes) m.envMap = ciel.reflets;
     }
@@ -804,14 +807,14 @@ export interface GroupeDePoses {
 }
 
 /** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. */
-async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, sousUnToit: (p: { x: number; y: number }) => boolean, sources: readonly SourceDeLumiere[]) {
+async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[]) {
   const couleurs = new Map(sources.map((s) => [s.cle, s.couleur]));
   const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'couleurDuFeu' | 'abrite' | 'poses'>>>();
   for (const { prop, ancre, piedM, cap, biaisDeg, echelle = 1, luminaire, entId } of posesDuMonde) {
     if (!servis.decors.has(prop)) continue;
     const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
     const couleurDuFeu = luminaire && entId !== undefined ? couleurs.get(`posee/${entId}`) : undefined;
-    const etat = { couleurDuFeu, abrite: sousUnToit(ancre) }, cle = JSON.stringify(etat);
+    const etat = { couleurDuFeu, abrite: abriDe(ancre, piedM) !== 'ciel' }, cle = JSON.stringify(etat);
     const { poses } = etats.get(cle) ?? etats.set(cle, { ...etat, poses: [] }).get(cle)!;
     poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).scale(new Vector3(echelle, echelle, echelle)).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
   }

@@ -123,6 +123,9 @@ describe('les meubles de cave', () => {
     const tunnel = { id: 'tunnel', label: 'Souterrain', niveau: -1, contour: rectangle(12, 12, 26, 16).map(([x, z]) => ({ x, z })) };
     const scene = sceneDe(30, [maison('auberge', rectangle(4, 10, 14, 18))], [caisse('au-bout', 23), caisse('plus-loin', 28)], [{ id: 'auberge', emprises: ['auberge'], caveM: 2.6, pieces: [tunnel] }]);
     expect(scene.entities.slice(0, 2).map((e) => solDEtage(scene, e, cat))).toEqual([-2.6, undefined]);
+    // Dans une ville, la scène d'un secteur a son origine au relevé.
+    const contour = tunnel.contour.map(({ x, z }) => ({ x: x + 100, z: z - 40 })), ailleurs = { ...scene, origineDuReleve: { x: 100, z: -40 }, batiments: [{ id: 'auberge', emprises: ['auberge'], caveM: 2.6, pieces: [{ ...tunnel, contour }] }] };
+    expect(posesDesDecors(ailleurs, cat).find((p) => p.entId === 'au-bout')?.piedM).toBe(-2.6);
   });
 
   it('se signalent quand ils percent le plancher du rez, sauf sous un vide', () => {
@@ -144,6 +147,8 @@ describe('les meubles d’une maison à retraits', () => {
     const e: Emprise = { ...large, batisseur: { ...(large.batisseur as Maison), floors: 3, h: 9.6, retraitsDeNiveau: [{ niveau: 0, cote: 1, retraitM: -4 }, { niveau: 1, cote: 1, retraitM: -2 }] } };
     const scene = sceneDe(30, [e], [coffre('cave', -1, 23), coffre('premier', 1, 21), coffre('hors', 1, 23), coffre('dernier', 2, 21)], [{ id: 'large', emprises: ['large'], caveM: 2.6 }]);
     expect(scene.entities.slice(0, 4).map((d) => solDEtage(scene, d, cat))).toEqual([-2.6, 3.2, undefined, undefined]);
+    const combles = sceneDe(30, [e], [coffre('comble', 3, 19), coffre('trop-haut', 4, 19)]);
+    expect(combles.entities.slice(0, 2).map((d) => solDEtage(combles, d, cat))).toEqual([9.6, undefined]);
   });
 });
 
@@ -178,7 +183,7 @@ describe('le dedans des façades', () => {
     const aire = (matiere: NonNullable<Batiment['cloison']>['matiere'], lot: string) => batir(30, [maison('salle', rectangle(10, 10, 20, 18))], [],
       [{ id: 'salle', emprises: ['salle'], cloison: { matiere, epaisseurM: 0.3 }, pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: rectangle(10, 10, 20, 18).map(([x, z]) => ({ x, z })) }] }])
       .lots.filter((l) => l.mat === lot).reduce((s, l) => s + l.positions.length, 0);
-    expect(aire('mortar', 'mortar')).toBeGreaterThan(aire('stone', 'mortar'));
+    expect(aire('mortar', 'torchis')).toBeGreaterThan(aire('stone', 'torchis'));
     for (const lot of ['worn', 'oak', 'ash']) expect(aire('mortar', lot), lot).toBeGreaterThan(aire('stone', lot));
     expect(aire('stone', 'stone')).toBeGreaterThan(aire('mortar', 'stone'));
     for (const lisse of ['platre', 'lambris'] as const) expect(aire(lisse, 'platre'), lisse).toBeGreaterThan(aire('mortar', 'platre'));
@@ -208,6 +213,12 @@ describe('le dedans des façades', () => {
   it('suit la cloison dite du bâtiment plutôt que son pan de bois, qu’il garde sans elle', () => {
     expect(surface(salle({}, 'fieldstone'), 'platre')).toBe(0);
     expect(surface(salle({ cloison: { matiere: 'platre', epaisseurM: 0.3 } }, 'fieldstone'), 'platre')).toBeGreaterThan(0);
+  });
+  it('lisse le torchis entre les bois, dehors et dedans, et laisse à la maçonnerie son enduit troué de pierres', () => {
+    const nu = salle({}), ossature = salle({}, 'mortar'), dit = salle({ cloison: { matiere: 'mortar', epaisseurM: 0.3 } }, 'mortar');
+    expect(surface(nu, 'mortar')).toBeGreaterThan(surface(ossature, 'mortar'));
+    expect(surface(ossature, 'torchis')).toBeGreaterThan(surface(salle({}, 'fieldstone'), 'torchis'));
+    expect(surface(dit, 'oak'), 'ses bois se voient aussi du dedans, cloison dite ou non').toBe(surface(ossature, 'oak'));
   });
   it('monte jusqu’au toit quand sa charpente se voit : ni plafond, ni comble, des bois au-dessus des murs', () => {
     const halle = (charpente?: Maison['charpente']) => {
@@ -244,12 +255,23 @@ describe('une maison enclavée', () => {
   });
 });
 
+describe('une maison qu’on ne rejoint que par sa cave', () => {
+  it('garde ses murs sans porte', () => {
+    const cave = { id: 'cave', label: 'Cave', niveau: -1, contour: [[10, 10], [16, 10], [16, 18], [10, 18]].map(([x, z]) => ({ x, z })) };
+    const entrees = (x: number) => batir(40, [maison('tour', rectangle(10, 10, 16, 18))], [], [{
+      id: 'tour', caveM: 2.6, emprises: ['tour'], pieces: [cave, { ...cave, id: 'caveau', contour: cave.contour.map((p) => ({ ...p, x: p.x - 6 })) }],
+      passages: [{ type: 'baie', id: 'souterrain', niveau: -1, x, z: 14, largeurM: 1, hauteurM: 1.9 }],
+    }]).portes.filter((p) => !p.baseM).length;
+    expect([entrees(16), entrees(10)]).toEqual([0, 1]);
+  });
+});
+
 describe('le fil de l’enduit', () => {
   it('court d’un pan à l’autre d’un angle arrondi, dehors et dedans : une seule couture par tour de mur', () => {
     const arrondi = Array.from({ length: 9 }, (_, i) => [18 + 2 * Math.sin((i * Math.PI) / 16), 12 - 2 * Math.cos((i * Math.PI) / 16)]);
     const fils = new Map<string, number[]>();
     for (const { mat, positions, uv } of batir(30, [maison('salle', [[10, 10], ...arrondi, [20, 18], [10, 18]])]).lots) {
-      if (mat !== 'mortar') continue;
+      if (mat !== 'mortar' && mat !== 'torchis') continue;
       for (let i = 0; i < uv.length / 2; i++) {
         if (positions[3 * i + 1] !== 0) continue;
         const pied = `${positions[3 * i].toFixed(2)},${positions[3 * i + 2].toFixed(2)}`, u = uv[2 * i], vus = fils.get(pied) ?? [];
@@ -491,6 +513,12 @@ describe('la silhouette d’une maison', () => {
     const bec = (lacetDeLaFigure: number) => sommets(coupole({ couronnement: 'griffon', lacetDeLaFigure }), 'flat').filter(([, y]) => y > cime + 0.2);
     expect(Math.max(...bec(90).map(([x]) => x)) - 15).toBeCloseTo(15 - Math.min(...bec(270).map(([x]) => x)), 2);
     expect(Math.max(...bec(90).map(([x]) => x))).toBeGreaterThan(Math.max(...bec(270).map(([x]) => x)));
+  });
+  it('ouvre une coupole sur la salle, sans plafond ni comble dessous', () => {
+    const coupole = (plus = {}) => batie({ tourelles: [{ x: 15 / m, y: 14 / m, rayonM: 2, futM: 3, flecheM: 4, coiffe: 'coupole', ...plus }] });
+    const fermee = coupole(), ouverte = coupole({ ouverte: true }), octogone = 2 * Math.SQRT2 * 1.8 ** 2;
+    expect(aireDes(fermee, 'worn') - aireDes(ouverte, 'worn')).toBeGreaterThan(octogone);
+    expect(aireDes(ouverte, 'torchis') - aireDes(fermee, 'torchis')).toBeGreaterThan(octogone);
   });
   it('dresse une croix à chaque bout de son faîte', () => {
     const cime = Math.max(...sommets(batie({}), 'iron').map(([, y]) => y));

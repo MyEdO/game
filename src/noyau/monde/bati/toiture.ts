@@ -389,8 +389,8 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
         const largeur = 2 * R - 0.407, bas = Y + 0.112, haut = y - 0.054;
         const chene = 0x865b39, tablette = 0xa5794f;
         const rampant = Math.hypot(R, top - y);
-        box(0, (Y + bas) / 2 - 0.05, 0, 2 * R, bas - Y + 0.1, 0.193, 'mortar', wall, 2.38);
-        box(0, (haut + y) / 2, 0, 2 * R, y - haut, 0.193, 'mortar', wall, 2.38);
+        box(0, (Y + bas) / 2 - 0.05, 0, 2 * R, bas - Y + 0.1, 0.193, 'torchis', wall, 2.38);
+        box(0, (haut + y) / 2, 0, 2 * R, y - haut, 0.193, 'torchis', wall, 2.38);
         face('ash', timber, [[-R, haut, -0.0965], [R, haut, -0.0965], [R, haut, 0.0965], [-R, haut, 0.0965]], R, 0.1);
         if (rampe) {
           const nappe = (n: number, e: number, de: number): PointDeBati[] => [[n, de], [n, -back], [-n, -back], [-n, de]].map(([u, Zp]) => [u, y + e - rampe * Zp, Zp]);
@@ -398,12 +398,12 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
           face('worn', 0x997253, nappe(R, 0.015, 0), R / 1.4, back / 2.8);
           box(0, y + 0.03 - rampe * avance, avance, 2 * rive, 0.09, 0.05, 'ash', timber);
         } else {
-          face('mortar', wall, [[-R, y, 0], [R, y, 0], [0, top, 0]], 0.68, 0.37);
+          face('torchis', wall, [[-R, y, 0], [R, y, 0], [0, top, 0]], 0.68, 0.37);
           box(0, y + (pignon - 0.034) / 2, 0.152, 0.108, pignon - 0.03, 0.135, 'ash', timber);
           box(0, top, 0.183 - back / 2, 0.153, 0.113, back + 0.506, 'roof', color);
         }
         for (const t of sides) {
-          box(t * (R + largeur / 2) / 2, (bas + haut) / 2, 0, R - largeur / 2, haut - bas, 0.193, 'mortar', wall, 2.38);
+          box(t * (R + largeur / 2) / 2, (bas + haut) / 2, 0, R - largeur / 2, haut - bas, 0.193, 'torchis', wall, 2.38);
           face('worn', 0x8c6b4c, [[t * R, Y, 0], [t * R, y, 0], [t * R, y + rampe * joue, -joue]], 0.713, 0.73);
           if (!rampe) {
             const p = (n: number, Zp: number): PointDeBati => [t * n, top - (pignon * n) / R, Zp];

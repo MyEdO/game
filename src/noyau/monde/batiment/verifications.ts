@@ -34,12 +34,17 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
   const libre = espaceLibre([plan], { ouverte: () => true, obstacles: pleins?.filter((o) => o.contour.some(pres)), dehors: (p, y) => (Math.abs(y) < 1 && pres(p) ? 0 : null) });
 
   const passages = passagesDuPlan(plan, RECUL_M);
-  const departs = passages.flatMap(({ baie, chaine }) => baie?.paroi === 'facade' && baie.niveau === 0 ? chaine.filter((p) => !libre.pieceA(p, 0)).map((p) => ({ p, y: 0 })) : [])
+  const parLaRue = passages.flatMap(({ baie, chaine }) => baie?.paroi === 'facade' && baie.niveau === 0 ? chaine.filter((p) => !libre.pieceA(p, 0)).map((p) => ({ p, y: 0 })) : [])
     .concat(plan.ascenseurs.map(({ seuil, dehors, haut }) => ({ p: { x: seuil.x - RECUL_M * dehors.x, y: seuil.y - RECUL_M * dehors.y }, y: haut })));
-  return { libre, passages, departs };
+  const parLaCave = () => passages.flatMap(({ baie, chaine, cotes }) => {
+    const dedans = baie && baie.niveau < 0 ? chaine.filter((p) => libre.pieceA(p, cotes[0])) : [];
+    return dedans.length === 1 ? [{ p: dedans[0], y: cotes[0] }] : [];
+  });
+  return { libre, passages, departs: parLaRue.length ? parLaRue : parLaCave() };
 }
 
-/** Les pièces atteintes, et les nœuds foulés de chaque passage, depuis les portes de façade du rez et les ascenseurs, tous battants ouverts,
+/** Les pièces atteintes, et les nœuds foulés de chaque passage, depuis les portes de façade du rez et les ascenseurs,
+ *  ou, sans eux, les baies de cave qui sortent du bâtiment, tous battants ouverts,
  *  entre les `pleins`, sans poser le pied dans une pièce `interdite`. */
 export function atteindre(plan: PlanDuBatiment, { interdite = () => false, pleins }: { interdite?: (piece: string) => boolean; pleins?: Pleins } = {}) {
   const { libre, passages, departs } = parcoursDe(plan, pleins);

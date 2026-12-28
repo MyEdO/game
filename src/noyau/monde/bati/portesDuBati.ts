@@ -1,7 +1,9 @@
+import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { porteeEnCases } from '../../../engine/grid';
 import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
+import { donneSur } from '../batiment/plan';
 import type { Emprise, Scene, Verrou } from '../scene';
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import { contourAuNiveau, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
@@ -229,12 +231,16 @@ function choisirLesGonds(portes: PorteDuBati[]) {
   }
 }
 
+/** La baie `p` d'une cave de `b` ne donne-t-elle que sur une de ses pièces ? */
+const caveOuverte = ({ pieces = [] }: Batiment, p: { x: number; z: number; niveau: number }) =>
+  pieces.filter((q) => donneSur(p, { niveau: q.niveau, contour: q.contour.map(({ x, z }) => ({ x, y: z })) })).length === 1;
+
 /** Les emprises dont l'entrée est tracée : une porte à leur façade, à celle d'une emprise du même bâtiment ou d'une tour
- *  que rejoint leur chemin de ronde, ou un ascenseur. */
+ *  que rejoint leur chemin de ronde, un ascenseur, ou une baie de cave qui sort du bâtiment. */
 export function emprisesAuxEntreesTracees({ emprises = [], batiments = [] }: Scene) {
   const tracees = new Set(emprises.filter((e) => e.ajouts?.some((a) => a.cote !== undefined && (a.type === 'porteDeFacade' || a.type === 'portail'))).map((e) => e.id));
   for (const b of batiments)
-    if (b.emprises.some((id) => tracees.has(id)) || b.passages?.some((p) => p.type === 'baie' && p.ascenseur)) for (const id of b.emprises) tracees.add(id);
+    if (b.emprises.some((id) => tracees.has(id)) || b.passages?.some((p) => p.type === 'baie' && (p.ascenseur || (p.niveau < 0 && caveOuverte(b, p))))) for (const id of b.emprises) tracees.add(id);
   const rondes = emprises.flatMap(({ id, batisseur: b }) => b?.type === 'maisonMarchande' ? (b.courtines ?? []).filter((c) => !c.sansRonde).map((c) => [id, c.vers]) : []);
   for (let n = -1; n < tracees.size;) {
     n = tracees.size;

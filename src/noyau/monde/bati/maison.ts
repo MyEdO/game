@@ -93,7 +93,7 @@ export function panDeBois(atelier: AtelierDeBati, maison: MaisonMarchande, longu
   const socle = Math.max(bas, Math.min(h, soubassementM ?? 0.57)), pied = Math.max(bas, soubassementM ?? 0);
   if (socle > bas) panel(soubassementM === undefined ? 'brick' : 'fieldstone', couleur(maison.pierre), longueur / 2, bas, 0, longueur, socle - bas, longueur / 2, (socle - bas) / 2);
   if (pied >= h) return;
-  if (socle < h) panel(ossatureBois, couleur(enduit), longueur / 2, socle, 0, longueur, h - socle, longueur / 2.48, (h - socle) / 2.48);
+  if (socle < h) panel(ossatureBois === 'mortar' ? 'torchis' : ossatureBois, couleur(enduit), longueur / 2, socle, 0, longueur, h - socle, longueur / 2.48, (h - socle) / 2.48);
   if (maison.motifDOssature && !dedans) {
     ossatureApparente(atelier, maison, 'croix', longueur, socle, h, ajouts.filter((a) => !tranche || !('y' in a) || (a.y >= bas && a.y < h)));
     return;
@@ -400,7 +400,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     for (let j = 1; j < profil.length; j++) {
       const gauche = profil[j - 1], droite = profil[j];
       if (distance(droite.p) - distance(gauche.p) < 1e-6 || Math.max(gauche.y, droite.y) <= h) continue;
-      panneau(p, gauche, droite, 'mortar', 0xe7d5b9);
+      panneau(p, gauche, droite, 'torchis', 0xe7d5b9);
     }
   }
   if (maison.cheminee) {

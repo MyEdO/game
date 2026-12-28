@@ -68,6 +68,19 @@ describe('le catalogue en images de l’Atelier des villes', () => {
     [...document.querySelectorAll<HTMLElement>('.ae-images button')].find((b) => b.textContent!.includes('cage'))!.click();
     expect(atelier.emprise().ajouts).toEqual([{ ...lanterne, modele: 'cage' }]);
   });
+  it('ajoute au rang libre après un retrait, puis à la suite de l’ajout déplacé', () => {
+    const atelier = monte(() => new Uint8ClampedArray());
+    const ajouter = () => chercher(`[data-id^="valeur/ajouts/ajouter/"][data-id*='"type":"lanterne"']`).click();
+    chercher('[data-ajout="0"]').click();
+    chercher('[data-id="valeur/ajouts/0/retirer"]').click();
+    expect(atelier.emprise().ajouts ?? []).toEqual([]);
+    ajouter();
+    const saisie = chercher('form[data-id="valeur/ajouts/0/x"]');
+    saisie.querySelector('input')!.value = '1.1';
+    saisie.querySelector<HTMLElement>('[data-a="formulaire"]')!.click();
+    ajouter();
+    expect(atelier.emprise().ajouts?.map((a) => [a.type, 'x' in a && a.x])).toEqual([['lanterne', 1.1], ['lanterne', 0]]);
+  });
   it('donne à une enseigne suspendue la hauteur que veut son image', () => {
     monte(() => new Uint8ClampedArray());
     chercher('[data-outil="enseigne"]').click();

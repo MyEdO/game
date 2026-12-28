@@ -3,6 +3,7 @@
 import earcut from 'earcut';
 import { carreDeLaDistanceAuSegment, contourRecule, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
 import type { AtelierDeBati, PointDeBati, UvDeBati } from '../bati/atelier';
+import { appareillerLaCave } from './appareilDeCave';
 import { cotesDe, entrePoints, type Paroi, type PlancherDuPlan, type Point } from './plan';
 
 /** L'épaisseur (m) entre la clé d'une voûte et le plancher qu'elle porte. */
@@ -15,6 +16,8 @@ const FLECHE_MINIMALE_M = 0.15;
 const ASSISES = 9;
 /** Les mètres que couvre une fois la pierre, sur chaque axe. */
 const PAS_DE_LA_PIERRE_M = 3;
+/** Le lit de mortier où posent les moellons. */
+const mat = 'moellon', MORTIER = 0x5c5347;
 /** Le pas (m) de la joue de pierre qui ferme une trémie sous le plancher. */
 const PAS_DE_LA_JOUE_M = 0.25;
 
@@ -41,9 +44,10 @@ export function profilDeLaVoute({ contour, sol, plafond }: Pick<PlancherDuPlan, 
   return { nu, portee, naissance, cle, cote };
 }
 
-/** Bâtit la voûte du plancher de cave `cave`, percée des convexes `trous` que des volées ouvrent dans le plancher du dessus. */
-export function voute(a: AtelierDeBati, cave: Pick<PlancherDuPlan, 'contour' | 'sol' | 'plafond'>, parois: readonly Paroi[], trous: readonly Point[][], { mat, teinte }: { mat: string; teinte: number }) {
-  const { contour, plafond } = cave, { nu, portee, cote } = profilDeLaVoute(cave, parois), { x: ox, y: oz } = contour[0];
+/** Bâtit la voûte du plancher de cave `cave` sur l'appareil de ses murs, percée des convexes `trous` que des volées ouvrent dans le plancher du dessus. */
+export function voute(a: AtelierDeBati, cave: Pick<PlancherDuPlan, 'contour' | 'sol' | 'plafond'>, parois: readonly Paroi[], trous: readonly Point[][], teinte: number) {
+  const { contour, plafond } = cave, profil = profilDeLaVoute(cave, parois), { nu, portee, cote } = profil, { x: ox, y: oz } = contour[0];
+  appareillerLaCave(a, cave, parois, profil, trous, teinte);
   // Les assises, égales sur la courbe : la première est le lit de pose, du mur à son nu.
   const reculs = [0, ...Array.from({ length: ASSISES }, (_, i) => nu + (portee - nu) * (1 - Math.cos((Math.PI / 2) * i / ASSISES)))];
   const anneaux = reculs.map((d, i) => ({
@@ -62,11 +66,11 @@ export function voute(a: AtelierDeBati, cave: Pick<PlancherDuPlan, 'contour' | '
         const indices = earcut(points.flatMap(({ p }) => [p.x, p.y]), creux);
         for (let k = 0; k < indices.length; k += 3) {
           const coin = indices.slice(k, k + 3).map((n) => points[n]);
-          // Les assises courent le long du mur : le côté du triangle dont les deux bouts sont à la même cote.
+          // Les assises courent le long du mur, le côté du triangle dont les deux bouts sont à la même cote ; la clé, plate, suit le plan.
           const [p, q] = coin[0].v === coin[1].v ? [coin[0], coin[1]] : coin[1].v === coin[2].v ? [coin[1], coin[2]] : [coin[2], coin[0]];
           const l = Math.hypot(q.p.x - p.p.x, q.p.y - p.p.y) || 1, sens = Math.sign((q.p.x - p.p.x) + 1e-3 * (q.p.y - p.p.y)) || 1, u = { x: sens * (q.p.x - p.p.x) / l, y: sens * (q.p.y - p.p.y) / l };
-          for (const reste of resteSansConvexes(coin.map((c) => [c.p.x, c.p.y, c.y, c.p.x * u.x + c.p.y * u.y, c.v]), trous))
-            a.face(mat, teinte, reste.map(([x, z, h]): PointDeBati => [x - ox, h, z - oz]), 1, 1, 0, 0, reste.map(([, , , s, v]): UvDeBati => [s / PAS_DE_LA_PIERRE_M, v / PAS_DE_LA_PIERRE_M]), 'exacts');
+          for (const reste of resteSansConvexes(coin.map((c) => [c.p.x, c.p.y, c.y, ...(suivant ? [(c.p.x - ox) * u.x + (c.p.y - oz) * u.y, c.v] : [c.p.x - ox, c.p.y - oz])]), trous))
+            a.face(mat, MORTIER, reste.map(([x, z, h]): PointDeBati => [x - ox, h, z - oz]), 1, 1, 0, 0, reste.map(([, , , s, v]): UvDeBati => [s / PAS_DE_LA_PIERRE_M, v / PAS_DE_LA_PIERRE_M]), 'exacts');
         }
       }
     });
@@ -76,7 +80,7 @@ export function voute(a: AtelierDeBati, cave: Pick<PlancherDuPlan, 'contour' | '
         const [g, d] = [entrePoints(p, q, i / n), entrePoints(p, q, (i + 1) / n)];
         if (!dansLeContour(entrePoints(g, d, 0.5), contour)) continue;
         const [bas, haut] = [g, d].map((s) => cote(ecartAuMur(s, contour)));
-        a.face(mat, teinte, [[g.x - ox, bas, g.y - oz], [d.x - ox, haut, d.y - oz], [d.x - ox, plafond, d.y - oz], [g.x - ox, plafond, g.y - oz]], l / n / PAS_DE_LA_PIERRE_M, (plafond - bas) / PAS_DE_LA_PIERRE_M);
+        a.face(mat, MORTIER, [[g.x - ox, bas, g.y - oz], [d.x - ox, haut, d.y - oz], [d.x - ox, plafond, d.y - oz], [g.x - ox, plafond, g.y - oz]], l / n / PAS_DE_LA_PIERRE_M, (plafond - bas) / PAS_DE_LA_PIERRE_M);
       }
     }
   });

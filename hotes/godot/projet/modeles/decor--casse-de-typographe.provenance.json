@@ -1,0 +1,13 @@
+{
+  "model": "decor--casse-de-typographe.glb",
+  "model_sha256": "a4e5da07e79931ab9e347cbce4040ef1cf81d41a948dba9b1e0309f02918458e",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

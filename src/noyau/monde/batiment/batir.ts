@@ -12,12 +12,13 @@ import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import { vantailDerobe } from './porteDerobee';
+import { revetirLaCave } from './appareilDeCave';
 import { voute } from './voute';
 import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
 
 /** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
 export const PAREMENTS: Readonly<Record<PlanDuBatiment['matiere'], { mat: string; teinte: number }>> = {
-  mortar: { mat: 'mortar', teinte: 0xe7d5b9 }, worn: { mat: 'worn', teinte: 0xa87f58 }, planchesClaires: { mat: 'planche', teinte: 0xf2d6a0 }, stone: { mat: 'stone', teinte: 0xb9afa1 },
+  mortar: { mat: 'torchis', teinte: 0xe7d5b9 }, worn: { mat: 'worn', teinte: 0xa87f58 }, planchesClaires: { mat: 'planche', teinte: 0xf2d6a0 }, stone: { mat: 'stone', teinte: 0xb9afa1 },
   ashlar: { mat: 'ashlar', teinte: 0xaeb3b8 }, platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
 };
 /** Le lambris d'un mur : sa hauteur, le pas de ses montants (m) et ses teintes de chêne. */
@@ -27,10 +28,14 @@ interface Revetement { mat: string; teinte: number; pas: readonly [number, numbe
 const PLANCHER_DE_BOIS: Revetement = { mat: 'worn', teinte: 0xb28b62, pas: [2.8, 2.8] };
 /** Des pierres d’appareil posées à plat, en larges dalles. */
 export const SOL_DE_PIERRE: Revetement = { mat: 'ashlar', teinte: 0xddd4c2, pas: [3.2, 3.2] };
+/** Les dalles d'une cave, brutes et noircies d'humidité. */
+const SOL_DE_CAVE: Revetement = { mat: 'stone', teinte: 0x857c70, pas: [2.4, 2.4] };
 const ECART_DES_BALUSTRES_M = 0.24;
 /** Le jour (m) entre la tête d'une cloison et le plancher qui la couvre. */
 const JOUR_DE_TETE_M = 0.02;
 const POTEAU_M = 0.14;
+/** L'écart (m) des poteaux d'une cloison de torchis. */
+const ECART_DES_POTEAUX_M = 1.3;
 /** Le giron (m) sous lequel une volée est une échelle de meunier : ni contremarche ni rampe. */
 const GIRON_D_ECHELLE_M = 0.15;
 const FER = 0x443d37;
@@ -72,11 +77,19 @@ function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafo
     for (let i = 1; i < travees; i++) a.box(debut + i * pas, (bas + cime) / 2, 0, LAMBRIS.montantM, cime - bas, ep + 0.024, bois, LAMBRIS.cadre);
     a.box((debut + fin) / 2, cime, 0, fin - debut, 0.06, ep + 0.05, bois, LAMBRIS.cadre);
   };
+  /** Les poteaux et l'entretoise qui tiennent le torchis du mur plein de `debut` à `fin`. */
+  const colombage = (debut: number, fin: number) => {
+    if (matiere !== 'mortar' || fin - debut < ECART_DES_POTEAUX_M / 2) return;
+    const travees = Math.max(1, Math.round((fin - debut) / ECART_DES_POTEAUX_M));
+    for (let i = 1; i < travees; i++) a.box(debut + i * (fin - debut) / travees, (bas + haut) / 2, 0, 0.12, haut - bas, ep + 0.03, bois, brun);
+    lisse(debut, fin, bas + (haut - bas) / 2, 0.11);
+  };
   const percees = [...baies].sort((m, n) => m.debut - n.debut);
   let debut = 0;
   for (const { debut: g, fin: d, bas: seuil, haut: linteau, derobee } of percees) {
     pan(debut, g, bas, haut);
     lambrisser(debut, g - 0.09);
+    if (!derobee) colombage(debut, g - 0.09);
     pan(g, d, bas, bas + seuil);
     lambrisser(g, d, bas + seuil);
     pan(g, d, bas + linteau, haut);
@@ -89,6 +102,7 @@ function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafo
   }
   pan(debut, l, bas, haut);
   lambrisser(debut ? debut + 0.09 : 0, l);
+  colombage(debut ? debut + 0.09 : 0, l);
   const poteau = pierre ? { cote: ep, mat, teinte } : { cote: ep + 0.036, mat: bois, teinte: brun };
   for (const u of [0, l]) a.box(u, (bas + haut) / 2, 0, poteau.cote, haut - bas, poteau.cote, poteau.mat, poteau.teinte);
   if (pierre) return;
@@ -228,10 +242,13 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
       if (p.nature === 'gardeCorps') gardeCorps(a, p);
     }
     if (niveau < 0) {
-      const percent = plan.planchers.filter((c) => c.niveau === 0).flatMap((c) => c.trous);
-      plancherPerce(a, contour, sol, [], SOL_DE_PIERRE);
-      if (voutee) voute(a, { contour, sol, plafond }, plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois), percent, PAREMENTS.stone);
-      else plancherPerce(a, contour, plafond - 0.14, percent);
+      const percent = plan.planchers.filter((c) => c.niveau === 0).flatMap((c) => c.trous), autour = plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois);
+      plancherPerce(a, contour, sol, [], SOL_DE_CAVE);
+      if (voutee) voute(a, { contour, sol, plafond }, autour, percent, PAREMENTS.stone.teinte);
+      else {
+        plancherPerce(a, contour, plafond - 0.14, percent);
+        revetirLaCave(a, { contour, sol, plafond }, autour, plafond - 0.14, PAREMENTS.stone.teinte);
+      }
     }
     else if (!portee && niveau > 0) for (const y of [sol, sol - 0.14]) plancherPerce(a, contour, y, trous);
   }
@@ -253,12 +270,13 @@ function baiesDuNiveau(plan: PlanDuBatiment, niveau: number) {
 }
 
 /** La porte `p` du niveau `niveau` pend au montant d'où, ouverte, elle s'écarte des volées et des autres passages, sinon à celui qui
- *  la range contre un mur. */
+ *  la range contre un mur de la pièce où elle s'ouvre. */
 function pendre(plan: PlanDuBatiment, niveau: number, p: PorteDuBati, baies = baiesDuNiveau(plan, niveau)): PorteDuBati {
   const etage = plan.planchers.filter((c) => c.niveau === niveau), auNiveau = (h: number) => etage.some((c) => c.sol === h);
   const bouts = plan.volees.flatMap((v) => (auNiveau(v.bas) ? [{ a: boutsDeVolee(v).pied, b: v.troncons[0].b }] : auNiveau(v.haut) ? [{ a: boutsDeVolee(v).tete, b: v.troncons[v.troncons.length - 1].b }] : []));
   const seuils = baies.filter((v) => v.o.passage !== p.id).map(({ x, z, n }) => ({ a: { x: x - 0.6 * n.x, y: z - 0.6 * n.y }, b: { x: x + 0.6 * n.x, y: z + 0.6 * n.y } }));
-  const cotes = etage.flatMap((c) => c.parois).filter(({ a, b }) => Math.abs((b.x - a.x) * p.nx + (b.y - a.y) * p.nz) > 0.5 * Math.hypot(b.x - a.x, b.y - a.y));
+  const duCoteOuvert = (q: Point) => (q.x - p.x) * p.nx + (q.y - p.z) * p.nz < -RAYON_DE_L_OEIL_M;
+  const cotes = etage.flatMap((c) => c.parois).filter(({ a, b }) => (duCoteOuvert(a) || duCoteOuvert(b)) && Math.abs((b.x - a.x) * p.nx + (b.y - a.y) * p.nz) > 0.5 * Math.hypot(b.x - a.x, b.y - a.y));
   const range = (porte: PorteDuBati) => {
     const [a, b] = battantDePorte(porte, 1).map((q) => ({ x: q.x, y: q.z })), milieu = entrePoints(a, b, 0.5);
     return {

@@ -30,7 +30,8 @@
 // lot, les emprises du secteur du titre que le lot ne porte pas s'impriment, hors des ids libres de l'Atelier.
 //
 // Usage : node scripts/recette/pilote-atelier-des-villes.mjs --ville=<id> --depot=<racine> [--remplacer]
-//           [--mode=plan|grille|murs|examen] [--sortie=<dossier>] [--navigateur=<exécutable>] <lot.txt>
+//           [--continuer] [--mode=plan|grille|murs|examen] [--sortie=<dossier>] [--navigateur=<exécutable>] <lot.txt>
+// `--continuer` saute un geste du dedans que l'Atelier refuse, écrit les autres, et sort en erreur avec la liste des refus.
 // `--navigateur` trace dans un Chromium de la machine, où le lanceur épinglé n'est pas installé ; ses captures ne s'opposent
 // à aucun étalon.
 import { spawn } from 'node:child_process';
@@ -343,7 +344,7 @@ async function capturer(p, mode, sortie, nom, premier) {
 async function principal() {
   const { values: o, positionals: [chemin] } = parseArgs({
     allowPositionals: true,
-    options: { ville: { type: 'string' }, depot: { type: 'string' }, remplacer: { type: 'boolean', default: false }, mode: { type: 'string' }, sortie: { type: 'string' }, navigateur: { type: 'string' } },
+    options: { ville: { type: 'string' }, depot: { type: 'string' }, remplacer: { type: 'boolean', default: false }, continuer: { type: 'boolean', default: false }, mode: { type: 'string' }, sortie: { type: 'string' }, navigateur: { type: 'string' } },
   });
   if (!o.ville || !o.depot || !chemin) throw new RefusDuLot('--ville=<id>, --depot=<racine> et le lot sont exigés, sans défaut ; --depot=. trace la ville du dépôt');
   if (o.mode && (!MODES.includes(o.mode) || !o.sortie)) throw new RefusDuLot(`--mode vaut ${MODES.join(', ')}, avec --sortie=<dossier>`);
@@ -390,10 +391,17 @@ async function principal() {
     await p.locator('[data-secteur-ouvert]').dispatchEvent('change');
     const idDe = new Map(lot.traces.map((t) => [t.cle, t.id]));
     const dedans = dedansDeLaPage(p, repere, gestesDeLaPage(p, zone), o.sortie && resolve(o.sortie));
+    const refuses = [];
     for (const g of lot.gestes) {
       if (g.sorte === 'dedans') {
-        await dedans.jouer(g);
-        console.log(g.ligne);
+        try {
+          await dedans.jouer(g);
+          console.log(g.ligne);
+        } catch (e) {
+          if (!o.continuer) throw e;
+          refuses.push(e.message);
+          await p.keyboard.press('Escape');
+        }
         continue;
       }
       const id = idDe.get(g.cle) ?? g.cle;
@@ -417,6 +425,7 @@ async function principal() {
     if (duLot.size && restes.length) console.log(`emprises du secteur ${lot.secteur} hors du lot : ${restes.join(', ')}`);
     if (o.mode) await capturer(p, o.mode, resolve(o.sortie), nom, lot.traces[0]?.id ?? lot.gestes[0].cle ?? await p.locator('[data-choix]').inputValue());
     console.log(`lot ${nom} écrit : ${lot.traces.length} emprises tracées dans le secteur ${lot.secteur}`);
+    if (refuses.length) throw new RefusDuLot(`${refuses.length} gestes du dedans sautés, le reste est écrit\n${refuses.join('\n')}`);
   } finally {
     await navigateur?.close();
     serveur.kill();

@@ -14,8 +14,10 @@ export const ENERGIE_EN_THREE = Math.PI;
 export const PRES_DE_L_OEIL = 0.065;
 export const LOIN_DE_L_OEIL = 3980;
 
-/** La part du ciel que reçoit un œil sous un toit, de jour puis de nuit, et la part du chemin vers elle que fait une seconde. */
-const CIEL_SOUS_UN_TOIT = [0.8, 0.5] as const, PAR_SECONDE = 3;
+/** Ce qui couvre l'œil : rien, un toit que le ciel éclaire par ses jours, ou la terre d'une cave. */
+export type Abri = 'ciel' | 'toit' | 'terre';
+/** La part du ciel que reçoit un œil selon son abri, de jour puis de nuit, et la part du chemin vers elle que fait une seconde. */
+const CIEL_SELON_L_ABRI: Readonly<Record<Abri, readonly [number, number]>> = { ciel: [1, 1], toit: [0.8, 0.5], terre: [0.14, 0.2] }, PAR_SECONDE = 3;
 
 /** Les demi-côtés du sol que l'ombre couvre, en mètres. */
 const RAYONS_DE_L_OMBRE = [54, 94, 196, 350, 640];
@@ -139,11 +141,10 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
 
   return {
     reflets,
-    /** `abrite` : l'œil est sous un toit, que le ciel n'éclaire que par ses jours. */
-    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abrite = false) {
+    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abri: Abri = 'ciel') {
       actualiserLeTemps(instant);
-      const [deJour, deNuit] = CIEL_SOUS_UN_TOIT, maintenant = performance.now(), nuit = MathUtils.clamp(atmosphere.night.value - 0.16, 0, 1);
-      partDuCiel += ((abrite ? MathUtils.lerp(deJour, deNuit, nuit) : 1) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      const [deJour, deNuit] = CIEL_SELON_L_ABRI[abri], maintenant = performance.now(), nuit = MathUtils.clamp(atmosphere.night.value - 0.16, 0, 1);
+      partDuCiel += (MathUtils.lerp(deJour, deNuit, nuit) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
       avant = maintenant;
       scene.environmentIntensity = pleinCiel.reflets * partDuCiel;
       hemi.intensity = pleinCiel.hemi * partDuCiel;

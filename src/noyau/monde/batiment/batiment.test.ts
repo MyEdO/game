@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { aireOrientee } from '../../../geometry/contour';
+import { atelierDeBati } from '../bati/atelier';
 import { battantsOuverts } from '../bati/charniere';
+import { appareillerLaCave, revetirLaCave } from './appareilDeCave';
 import { arretsDeLAscenseur } from './ascenseur';
 import { portesDuDedans } from './batir';
 import { espaceLibre } from './espaceLibre';
@@ -99,6 +101,43 @@ describe('planDuBatiment', () => {
     const pas = (ouvertes: readonly string[]) => espaceLibre([plan], { ouverte: (id) => ouvertes.includes(id), dehors: () => 0 }).aller({ x: 5, y: 3 }, { x: 19, y: 3 }, -2.6);
     expect([pas([]), pas(['essai|derobee'])]).toEqual([null, -2.6]);
     expect(signalementsDuBatiment(souterraine(), plan).filter((s) => s.includes('tunnel') || s.includes('reserve'))).toEqual([]);
+  });
+
+  it('dresse des moellons au pied d’une voûte, percés aux portes, et des arcs dans les seuls couloirs', () => {
+    const dresser = (largeur: number) => {
+      const plan = batir(souterraine({ pieces: [...souterraine().pieces!.slice(0, -1), { id: 'tunnel', label: 'Souterrain', niveau: -1, contour: releve(6, 2, 20, 2 + largeur), voute: true }] }));
+      const cave = plan.planchers.find((c) => c.voute)!, parois = plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois), profil = profilDeLaVoute(cave, parois), a = atelierDeBati();
+      appareillerLaCave(a, cave, parois, profil, [], 0xb9afa1);
+      const points = a.pieces.flatMap((p) => p.faces).flatMap((f) => f.pts);
+      return { profil, points: points.filter(([, y]) => y < profil.naissance), berceau: points.filter(([, y]) => y > profil.naissance + 0.05) };
+    };
+    const couloir = dresser(2), salle = dresser(6), porte = couloir.points.filter(([x]) => x < 6 + couloir.profil.nu + 0.09);
+    expect(porte.length).toBeGreaterThan(0);
+    expect(porte.filter(([, y, z]) => y < -0.75 && Math.abs(z - 3) < 0.45), 'la porte dérobée reste ouverte').toEqual([]);
+    const auLarge = ({ profil, points }: typeof couloir) => points.filter(([x, , z]) => x > 7 && x < 19 && z > 2 + profil.nu + 0.08 && z < 3).length;
+    expect(auLarge(couloir)).toBeGreaterThan(0);
+    expect(auLarge(salle)).toBe(0);
+    for (const { profil, berceau } of [couloir, salle]) {
+      const auMilieu = profil.nu + (profil.portee - profil.nu) / 2, joue = berceau.filter(([x, , z]) => x > 11 && x < 15 && z - 2 > auMilieu && z - 2 < profil.portee), sousLaVoute = joue.map(([, y, z]) => profil.cote(z - 2) - y);
+      expect(Math.max(...sousLaVoute), 'une pierre descend au plus d’un claveau sous sa voûte').toBeLessThan(0.2);
+      expect(Math.max(...joue.map(([, , z]) => z - 2)), 'les moellons montent jusqu’à la clé').toBeGreaterThan(profil.portee - 0.1);
+    }
+  });
+
+  it('revêt de moellons les murs de pierre d’une cave plate, et laisse ses cloisons', () => {
+    const plan = batir(souterraine()), cave = plan.planchers.find((c) => c.niveau < 0 && !c.voute)!, parois = plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois);
+    const poses = (murs: typeof parois) => { const a = atelierDeBati(); revetirLaCave(a, cave, murs, -0.14, 0xb9afa1); return a.pieces.flatMap((p) => p.faces).flatMap((f) => f.pts); };
+    const points = poses(parois);
+    expect(points.length).toBeGreaterThan(0);
+    expect(Math.max(...points.map(([, y]) => y))).toBeLessThan(-0.14);
+    expect(poses(parois.map((p) => ({ ...p, matiere: 'mortar' as const })))).toEqual([]);
+  });
+
+  it('fait atteindre par sa cave une maison sans porte de rue, si un passage en sort', () => {
+    const sortie = { type: 'baie', id: 'sortie', niveau: -1, x: 20, z: 3, largeurM: 1, hauteurM: 1.9 } as const;
+    const atteintes = (...plus: NonNullable<Batiment['passages']>) => [...atteindre(batir(souterraine({ passages: [...souterraine().passages!, ...plus] }), undefined, [])).pieces].sort();
+    expect(atteintes()).toEqual([]);
+    expect(atteintes(sortie)).toEqual(['boutique', 'chambre', 'reserve', 'salle', 'tunnel']);
   });
 
   it('ouvre la porte dérobée hors de la pièce qu’elle trompe, et refuse celle qui n’y donne pas', () => {
@@ -324,6 +363,24 @@ describe('portesDuDedans', () => {
     const commune = (b: Batiment) => portesDuDedans(planDuBatiment(b, [niveau(0)]), 'maison').find((p) => p.id === 'essai|commune')!;
     expect(commune(couloirA(5, 6, 'sud-ouest')).nx, 'l’ouest a deux portes : elle s’ouvre à l’est').toBeCloseTo(-1);
     expect(commune(couloirA(7.5, 4, 'sud-est')).nx, 'l’est a deux portes : elle s’ouvre à l’ouest').toBeCloseTo(1);
+  });
+
+  it('range une porte ouverte contre un mur de la pièce où elle s’ouvre, sans regarder ceux de l’autre côté', () => {
+    const baie = (id: string, x: number, z: number) => ({ type: 'baie', id, niveau: 0, x, z, largeurM: 0.9, hauteurM: 2, battant: 'ferme' }) as const;
+    const b: Batiment = {
+      id: 'essai', emprises: ['maison'],
+      pieces: [
+        { id: 'reduit', label: 'Réduit', niveau: 0, contour: releve(0, 0, 5, 2) },
+        { id: 'chambre', label: 'Chambre', niveau: 0, contour: releve(0, 2, 5, 8) },
+        { id: 'couloir', label: 'Couloir', niveau: 0, contour: releve(5, 0, 10, 4.2) },
+        { id: 'salle', label: 'Salle', niveau: 0, contour: releve(5, 4.2, 10, 8) },
+      ],
+      passages: [baie('chambre', 5, 3.3), baie('salle', 8, 4.2)],
+    };
+    const porte = portesDuDedans(planDuBatiment(b, [niveau(0)]), 'maison').find((p) => p.id === 'essai|chambre')!;
+    const [{ contour }] = battantsOuverts([porte]);
+    expect(porte.nx, 'elle s’ouvre dans la chambre').toBeCloseTo(1);
+    expect(Math.max(...contour.map((q) => q.y)), 'du côté du mur du réduit, et non de celui de la salle').toBeLessThan(3.3);
   });
 });
 

@@ -1,0 +1,13 @@
+{
+  "model": "decor--ballots-de-hardes.glb",
+  "model_sha256": "ca5bc1366020870d265a857eb4d6fe09a1ce1e57f1ab3741053876ecf02b371d",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

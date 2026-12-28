@@ -1,0 +1,13 @@
+{
+  "model": "decor--porte-selles.glb",
+  "model_sha256": "adb0e02190aff68b48516d1cbab5a89c1585a6d255ad06d0b218d3bfc2469b92",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
