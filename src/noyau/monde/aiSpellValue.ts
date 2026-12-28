@@ -19,37 +19,17 @@ import {
   sommeDesModificateursDR,
   type HitLocation,
   type EffectSource,
-  type LigneDeSource,
   type Difficulty,
   DIFFICULTE_PAR_DEFAUT,
 } from '../../engine/types';
-import { bonus, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
+import { bonus, effectiveChar } from '../../engine/characteristics';
 import { armourPhysiqueAt, bypassedAP, type ArmourBypass } from '../../engine/armourBypass';
-import {
-  attackTestOf,
-  circonstancesDe,
-  combatValue,
-  attackModifiers,
-  combineMods,
-  elanDuTestDeCombat,
-  psychDRAdjust,
-  woundsFromHit,
-  type AttackModOpts,
-  partDeTailleDuCoup,
-  combatBaseValue,
-  defaultParryWeapon,
-  defenseBaseValue,
-  defenseTargetMods,
-  defenseValue,
-  ESQUIVE,
-  esquiveSeule,
-  isHelplessTarget,
-} from '../../engine/combat';
-import { avantagesGardes, couvreLeDesengagement, talentDamageBonus, transmetLElanAuRang } from '../../engine/combatFeatures/dispatch';
+import { elanDuTestDeCombat } from '../../engine/combat';
+import { avantagesGardes, couvreLeDesengagement, transmetLElanAuRang } from '../../engine/combatFeatures/dispatch';
 import { metHorsDeCombat } from '../../engine/etatsHorsDeCombat';
 import { findWhirlpool } from '../../engine/seaPerils';
 import { hullNavalTraits } from '../../engine/navalTraits';
-import { armeSousLaConsequence, effectiveWeapon, effectiveWeaponDamage, supplementDeLaFrappe } from '../../engine/weaponDamage';
+import { armeSousLaConsequence, effectiveWeapon, supplementDeLaFrappe } from '../../engine/weaponDamage';
 import {
   castInfo,
   castLandProbability,
@@ -72,7 +52,7 @@ import { demandesDeDes } from '../../engine/faitsDOp';
 import {
   applyOps,
 } from '../../engine/ops';
-import { requiredTerrains, vientDeMagie } from '../../engine/ops/passifs';
+import { requiredTerrains } from '../../engine/ops/passifs';
 import {
   caracDuCombattant,
   quantiteParDR,
@@ -87,19 +67,13 @@ import {
   type DiceSpec,
 } from '../../engine/dice';
 import {
-  avecDR,
-  avecSource,
-  issueModulee,
-  resolveOpposed,
   probabiliteDeReussite,
-  cibleDuJetDeCombat,
   type Cible,
   type ModulationDuJet,
   cibleDuTest,
   bumpSL,
   contexteDuJet,
   evaluateTest,
-  type TestResult,
 } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -190,10 +164,7 @@ import {
 import { dissipateSpell, dissiperLesPrieres, sortsQueDissipe } from '../../engine/dispel';
 import { estNavire, voieEnVigueur } from '../../engine/coque';
 import { navalTestTypeDR } from '../../engine/navalTraits';
-import { sansEsquive } from '../../engine/jambes';
 import { apercoit } from '../../engine/perception';
-import { sourceDuCoup } from '../../engine/typesDeDegats';
-import { incomingDamageNullified, traitsContre } from '../../engine/mitigation';
 import { PSY } from '../../engine/psych/registry';
 import {
   CALME,
@@ -206,11 +177,10 @@ import {
   sourceCombattant,
   vise,
 } from '../../engine/psychology';
-import { attackDRAdjust, craftTestDRAdjust, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust, weaponPassiveOps } from '../../engine/qualities/dispatch';
-import { immunityTypes, traitSeesInDark, wardSaves } from '../../engine/traits/dispatch';
+import { weaponPassiveOps } from '../../engine/qualities/dispatch';
+import { immunityTypes, traitSeesInDark } from '../../engine/traits/dispatch';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import { toucheeDOffice } from '../../engine/structures';
 import { sourceSuspended } from '../../engine/suspension';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 import { sourceSansDe } from '../rollSeam';
@@ -243,15 +213,22 @@ import { effectiveMovement, mouvementDeVol } from '../../engine/encumbrance';
 import { METRES_PAR_POINT } from '../../engine/movement';
 import { mesureDesFiches, surFichesFigees } from '../../engine/fichesFigees';
 import { passiveMods } from '../../engine/trauma';
+import {
+  AVG_DR,
+  uneFoisParFiche,
+  finite,
+  attaqueAttendue,
+  chancesDeToucher,
+  chanceDePasserLesSauvegardes,
+  chanceEnMelee,
+  blessuresDUneTouche,
+  type OptionsDeLaFrappe,
+} from './chanceDeToucher';
 
 type SpellData = EntreeDuDataset<'spells'>;
 type FlowDeSort = Flow<unknown>;
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 
-/** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
-const AVG_DR = 1;
-/** Le dé moyen des unités du jet de toucher. LDB 62 l.244, l.266 */
-const UNITES_MOYENNES = 4.5;
 /** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
 /** Les DR que reçoit `applyOps`, celui de l'auteur compris (`OpsCtx.jetDeLAuteur`). */
@@ -265,40 +242,6 @@ export const drsMedians = memoParIdentite((cat: Catalogue) => {
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
 export const FRIENDLY_FIRE_AVERSION = 2;
-
-/** Garde NaN : une grandeur dérivée du moteur peut être NaN si les Caractéristiques d'un combattant de
- *  test sont absentes (`{} as never`). On retombe alors sur `fallback` (neutre) → scoring déterministe. */
-export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ? n : fallback);
-
-/** Les options d'une frappe attendue : celles de l'attaque, l'attaque gratuite ou supplémentaire, et les sources que sa
- *  monture donne au porteur (`sourcesDeMonture`) ; `nue` : sans le mal des effets à la touche. */
-export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; nue?: true; monture?: readonly LigneDeSource[] };
-
-/** La cible du Test d'attaque attendu, sources d'Avantage comprises, et ce que la fiche de l'attaquant y apporte
- *  (`modulationDeLaFiche`, `null` si elle l'impose raté) ; `null` sur une valeur indéfinie. */
-function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null; dOffice: boolean } | null {
-  const val = uneFoisParFiche(attacker, ['valeur', opts.kind, weapon], cat, () => combatValue(attacker, opts.kind, weapon, cat));
-  const m = attackModifiers(attacker, target, weapon, opts, cat);
-  const targetVal = finite(val + combineMods(m.mods, cat), NaN);
-  if (!Number.isFinite(targetVal)) return null;
-  const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
-  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
-}
-
-const chancesDeToucher = ({ cible, modulation, dOffice }: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number =>
-  (dOffice ? 1 : modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation) : 0);
-
-/**
- * Probabilité de TOUCHER (0..1) d'une attaque, dérivée de la valeur cible RAW (base + modificateurs
- * plafonnés par `combineMods`, comme la résolution) : la réussite du Test à cette cible (`probabiliteDeReussite`), ce que
- * la fiche de l'attaquant y apporte compris (`modulationDeLaFiche`), 0 si elle l'impose raté ; 1 contre une cible
- * `toucheeDOffice`.
- * PUR, sans dé.
- */
-export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue = catalogueDuProcessus()): number {
-  const attaque = attaqueAttendue(attacker, target, weapon, opts, cat);
-  return attaque ? chancesDeToucher(attaque, cat) : NaN;
-}
 
 /**
  * Espérance de Blessures d'une attaque d'arme `attacker → target` (PUR, sans dé) : probabilité de
@@ -324,74 +267,6 @@ function mesurerLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, o
   return chance * (blessures + (nu || !chance ? 0 : malALaTouche(attacker, target, weapon, blessures, opts, cat)));
 }
 
-/** La chance que les sauvegardes des Traits de `target` laissent passer une touche de `weapon`, aucune si sa fiche l'annule
- *  (`incomingDamageNullified`). LDB 85 l.98, l.134, l.278 ; CRB 115 l.88 */
-function chanceDePasserLesSauvegardes(attacker: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue): number {
-  const source = { ...sourceDuCoup(weapon, attacker, cat), magique: vientDeMagie(target, { weapon, caster: attacker }, cat) };
-  return incomingDamageNullified(target, source, cat) ? 0
-    : wardSaves([...(target.traits ?? []), ...traitsContre(target, source, cat)], cat, source.magique).reduce((n, seuil) => n * Math.max(0, Math.min(1, (seuil - 1) / 10)), 1);
-}
-
-/** Une issue d'un jet, et la part des dés qui la donnent. */
-type PartDuDe = { issue: TestResult; part: number };
-const memoDesIssues = memoParIdentite((_cat: Catalogue) => new Map<string, readonly PartDuDe[]>());
-
-/** Les issues distinctes, DR et verdict, d'un jet contre `cible` modulé par `modulation`, et leur part des cent dés ; de deux
- *  jets, le meilleur. CRB 024 l.50-54 ; VDM 07 l.422 */
-function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): readonly PartDuDe[] {
-  const memo = memoDesIssues(cat);
-  const cle = JSON.stringify([cible, modulation]);
-  const connues = memo.get(cle);
-  if (connues) return connues;
-  const policy = getTestPolicy(cat);
-  const rang = (t: TestResult): number => t.sl + (t.success ? 0.5 : 0);
-  const jets = Array.from({ length: 100 }, (_, i) => issueModulee(i + 1, cible, modulation, undefined, policy, cat)).sort((a, b) => rang(a) - rang(b));
-  const parts = new Map<number, PartDuDe>();
-  for (const [i, issue] of jets.entries()) {
-    const part = modulation.deuxJets ? (2 * i + 1) / 10000 : 0.01;
-    parts.set(rang(issue), { issue, part: part + (parts.get(rang(issue))?.part ?? 0) });
-  }
-  const issues = [...parts.values()];
-  memo.set(cle, issues);
-  return issues;
-}
-
-/** Les `issues` d'un jet fait avec `arme`, ses Tests ratés au DR que ses Qualités leur donnent. LDB 60 l.58 */
-function issuesDeLArme(issues: readonly PartDuDe[], arme: Weapon | undefined, cat: Catalogue): readonly PartDuDe[] {
-  const dr = craftTestDRAdjust(arme, false, cat);
-  return dr ? issues.map(({ issue, part }) => ({ issue: issue.success ? issue : bumpSL(issue, dr, getTestPolicy(cat)), part })) : issues;
-}
-
-/** Les défenses de `cible` contre l'arme de mêlée `weapon` : la Parade et l'Esquive qui lui restent, à leur cible modifiée.
- *  CRB 021 l.9 ; CRB 021 l.63 */
-function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue): { base: number; issues: readonly PartDuDe[] }[] {
-  return (['parade', 'esquive'] as const).filter((mode) => !(mode === 'parade' ? esquiveSeule(cible, cat) : sansEsquive(cible))).flatMap((mode) => {
-    const parante = mode === 'parade' ? defaultParryWeapon(cible, cat) : undefined;
-    const m = defenseTargetMods(cible, mode, undefined, parante, weapon, cat);
-    const [seule, base] = uneFoisParFiche(cible, ['defense', mode], cat, () => [defenseValue(cible, mode, parante, undefined, cat), defenseBaseValue(cible, mode, parante, undefined, cat)]);
-    const valeur = seule + combineMods(m.mods, cat);
-    if (!Number.isFinite(valeur)) return [];
-    const duTest = (mode === 'parade' ? cibleDuJetDeCombat : cibleDuTest)(valeur, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR));
-    const visee = avecDR(m.sources.reduce(avecSource, duTest), vsDefenseDRAdjust(weapon, cat) + (mode === 'parade' ? parryDRAdjust(parante, weapon, cat) : 0));
-    const modulation = modulationDeLaFiche(cible, { teste: mode === 'parade' ? attackTestOf(cible, parante, 'melee', { enOpposition: true, cat }) : { skill: ESQUIVE }, enDefense: true }, visee, cat);
-    return modulation ? [{ base, issues: issuesDeLArme(issuesDuDe(visee, modulation, cat), parante, cat) }] : [];
-  });
-}
-
-/** La chance qu'un coup de mêlée passe la meilleure des défenses de sa cible au Test opposé ; acquise contre qui ne se défend
- *  pas. LDB 12 l.160 ; LDB 13 l.161-167 ; CRB 036 l.183 */
-function chanceEnMelee(attacker: Combatant, target: Combatant, weapon: Weapon, attaque: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number {
-  if (!attaque.modulation) return 0;
-  if (isHelplessTarget(target, cat)) return 1;
-  const policy = getTestPolicy(cat);
-  const base = uneFoisParFiche(attacker, ['base', weapon], cat, () => combatBaseValue(attacker, 'melee', weapon, { cat }));
-  const coups = issuesDeLArme(issuesDuDe(avecDR(attaque.cible, psychDRAdjust(attacker, target, cat) + attackDRAdjust(weapon, false, cat)), attaque.modulation, cat), weapon, cat);
-  const contre = (defense: ReturnType<typeof defensesAttendues>[number]): number => coups.reduce((n, coup) => n + coup.part * defense.issues.reduce((k, d) =>
-    k + (resolveOpposed({ ...coup.issue, base }, { ...d.issue, base: defense.base }, policy).attackerWins ? d.part : 0), 0), 0);
-  const chances = uneFoisParFiche(target, ['defenses', weapon], cat, () => defensesAttendues(target, weapon, cat)).map(contre);
-  return chances.length ? Math.min(...chances) : chancesDeToucher(attaque, cat);
-}
-
 /** Le mal attendu des effets à la touche de l'arme et de la fiche de `attacker` sur `target` qui perd `blessures`, mesurés au coup
  *  nu : aucun effet à la touche n'en appelle un autre. Une attaque gratuite accordée se joue à part. */
 function malALaTouche(attacker: Combatant, target: Combatant, weapon: Weapon, blessures: number, opts: OptionsDeLaFrappe, cat: Catalogue): number {
@@ -401,23 +276,6 @@ function malALaTouche(attacker: Combatant, target: Combatant, weapon: Weapon, bl
   const recues = Math.max(0, Math.round(finite(blessures, 0)));
   const ctx: OpEvalCtx = { refEnemy: target, horizon: HORIZON_DE_BENEFICE, catalogue: cat, coupNu: true, touche: { woundsDealt: recues, blessuresRecues: recues, location: 'corps', issue: issueDeMarge(AVG_DR) } };
   return effets.reduce((n, { on, flow }) => n + (on === 'soi' || on === 'victime' ? bienfaitDuFlow(attacker, flow, on, target, ctx) : 0), 0);
-}
-
-/** Les Blessures d'un coup MOYEN qui touche, son jet au solde d'Avantage `solde`, à la part de Taille d'une attaque
- *  `gratuite` ou non, et au DR `drAccorde` que son jet reçoit sans s'opposer ; NaN sans Dégâts lisibles. */
-function blessuresDUneTouche(attacker: Combatant, target: Combatant, weapon: Weapon, solde: number, cat: Catalogue, gratuite?: true, drAccorde = 0): number {
-  const { bf, passif } = uneFoisParFiche(attacker, ['forceDuPorteur'], cat, () => forceDuPorteur(attacker, cat));
-  const dr = AVG_DR + drAccorde + psychDRAdjust(attacker, target, cat) + attackDRAdjust(weapon, true, cat);
-  const { dmgDR, bonus: deLArme } = qualityDamageStep(weapon, { effDR: dr, units: UNITES_MOYENNES, charged: !!attacker.chargedThisTurn, coup: { attaquant: attacker, cible: target } }, [], cat);
-  const totalDamage = finite(effectiveWeaponDamage(weapon, { bf: Number.isFinite(bf) ? bf : 0, passif }, cat) + dmgDR + deLArme
-    + talentDamageBonus(attacker, weapon, circonstancesDe(attacker, target, solde, weapon), cat), NaN);
-  if (!Number.isFinite(totalDamage)) return NaN;
-  const taille = partDeTailleDuCoup(attacker, target, weapon, { sb: Number.isFinite(bf) ? bf : 0, size: attacker.size, gratuite }, cat);
-  return safeWounds(weapon, target, totalDamage * taille.multiplicateur + taille.ajout, attacker, cat);
-}
-
-export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attaquant: Combatant | undefined, cat: Catalogue): number {
-  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attaquant, cat, 0, AVG_DR), 0);
 }
 
 /**
@@ -908,9 +766,6 @@ function eveilDesTraitsPsy(c: Combatant, connus: ReadonlySet<string>, adverse: C
 /** Ce que chaque décision a déjà mesuré : le rang de chaque fiche lue, et chaque mesure sous les rangs de ses fiches et ce qu'elle
  *  lit d'autre ; la décision est celle que nomme le lieu lu pour elle (`OpEvalCtx.lieu`). */
 const forcesDeLaDecision = memoParIdentite((_lieu: Lieu) => ({ rangs: new Map<Combatant, number>(), mesures: new Map<string, unknown>() }));
-
-/** `mesurer`, une fois pour la fiche `c` tant qu'elle est figée (`surFichesFigees`), sous ce que `lu` nomme. */
-const uneFoisParFiche = <T>(c: Combatant, lu: readonly unknown[], cat: Catalogue, mesurer: () => T): T => mesureDesFiches(c, c, lu, cat, mesurer);
 
 /** `mesurer`, une fois par décision pour ces `fiches` et ce que `lu` nomme. */
 function uneFoisParDecision<T>(fiches: readonly Combatant[], lu: readonly unknown[], { lieu }: Pick<OpEvalCtx, 'lieu'>, mesurer: () => T): T {

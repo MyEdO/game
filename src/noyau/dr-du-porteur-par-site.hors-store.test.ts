@@ -22,7 +22,7 @@ import { MELEE } from './combatDeTest.testkit';
 import { runFlow } from './effets/effets';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
-import { hitProbability } from './monde/aiSpellValue';
+import { hitProbability } from './monde/chanceDeToucher';
 import { testFlow } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { candidatsDuTest, monoStep, openSequence, rejeter } from './rollSeam';
