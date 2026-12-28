@@ -17,7 +17,8 @@
 //                                               un modèle fixé en façade, depuis le rez-de-chaussée ;
 //   * prendre <id> | …                          la pièce, le passage ou le meuble `id`, ouvert et réglé ;
 //   * retirer                                   ce qui est ouvert, retiré ;
-//   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé ; `* sansAjout #rang` ;
+//   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé dans l'ordre écrit ;
+//                                               un ajout neuf dont une valeur est refusée est retiré ; `* sansAjout #rang` ;
 //   * tourelle #rang | ouverte=true | fut=… | fleche=…   la tourelle ou la coupole de ce rang, réglée par son outil ;
 //   * vue <nom>                                 le plan du niveau montré, en `<sortie>/<nom>.png` ; un geste refusé laisse la page en `echec.png`.
 import { join } from 'node:path';
@@ -124,6 +125,10 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
     const ligne = p.locator(`[data-ajouts] [data-ajout="${rang}"]`);
     if (await ligne.getAttribute('aria-pressed', { timeout: 3000 }) !== 'true') await ligne.evaluate((el) => el.click());
   }
+  async function retirerLAjout(quoi, rang) {
+    await p.locator(`[data-id="valeur/ajouts/${rang}/retirer"]`).click();
+    await refus(quoi);
+  }
   /** Rend la main après un outil du dedans, qui reste armé pour le tracé suivant. */
   async function quitterLOutil(quoi) {
     await refus(quoi);
@@ -199,13 +204,19 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
     async ajout(g) {
       const [quoi] = g.arguments;
       let rang = rangDe(quoi);
-      if (Number.isNaN(rang)) {
+      const neuf = Number.isNaN(rang);
+      if (neuf) {
         rang = await p.locator('[data-ajouts] [data-ajout]').count();
         await p.locator(`[data-id^="valeur/ajouts/ajouter/"][data-id*='"type":"${quoi}"']`).first().evaluate((el) => el.click(), undefined, { timeout: 3000 });
         await refus(g.ligne);
       }
       await ouvrirLAjout(rang);
-      for (const [chemin, valeur] of g.valeurs) await regler(g.ligne, `ajouts.${rang}.${chemin}`, valeur);
+      try {
+        for (const [chemin, valeur] of g.valeurs) await regler(g.ligne, `ajouts.${rang}.${chemin}`, valeur);
+      } catch (refuse) {
+        if (neuf) await retirerLAjout(g.ligne, rang);
+        throw refuse;
+      }
     },
     async tourelle(g) {
       await outil('tourelle');
@@ -226,8 +237,7 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
     async sansAjout(g) {
       const rang = rangDe(g.arguments[0]);
       await ouvrirLAjout(rang);
-      await p.locator(`[data-id="valeur/ajouts/${rang}/retirer"]`).click();
-      await refus(g.ligne);
+      await retirerLAjout(g.ligne, rang);
     },
   };
   return {
