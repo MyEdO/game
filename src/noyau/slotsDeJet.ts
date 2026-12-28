@@ -24,7 +24,6 @@ export const PENDING_BY_JET = {
   attaque: 'pendingAttack',
   defense: 'pendingDefense',
   incantation: 'pendingCast',
-  desengagement: 'pendingDisengage',
 } as const satisfies Record<HostJet, PendingKey>;
 
 /** Les pendings porteurs d'une étape-jet : l'arbitre les rend sous la cascade, et leur annulation

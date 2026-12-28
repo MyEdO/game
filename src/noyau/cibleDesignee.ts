@@ -110,7 +110,6 @@ function nomDeLaPersonne(s: Jeu & Partial<CatalogueDeLaPartie>, p: Personne): Pl
 const PARTIES_DES_ATTENTES = {
   pendingAttack: (p) => [p.attackerId, p.targetId],
   pendingDefense: (p) => [p.attackerId, p.defenderId],
-  pendingDisengage: (p) => [p.moverId, p.foeId],
   pendingCast: (p) => [p.casterId, p.targetId],
   pendingCastOpposition: (p, s) => [s.pendingCast?.casterId, ...p.participants.map((x) => x.id)],
   sequence: (p) => (p.definition === TAVERN_SEQUENCE ? [(p.chargeUtile as TavernPayload).challengerId, (p.chargeUtile as TavernPayload).opponentId] : []),

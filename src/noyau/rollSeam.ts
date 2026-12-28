@@ -47,7 +47,7 @@ import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
+import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { IssueDuGroupe, ModLine } from '../engine/combat';
@@ -669,15 +669,14 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Partial<Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>> & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+/** La Difficulté d'une ligne montée en mode plafonné, telle que ses circonstances la composent. LDB 14 l.91-96 */
+const difficulteComposee = ({ difficulty, difficultyCombined, difficultyParts }: Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>) =>
+  ({ difficulty, ...(difficultyCombined != null ? { difficultyCombined } : {}), ...(difficultyParts ? { difficultyParts } : {}) });
+
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
- *
- *  N'étale NI `difficulty` NI `difficultyParts` : ses appelants posent eux-mêmes la Difficulté
- *  après l'étalement, et AUCUN n'ouvre le mode plafonné (le seul régime qui DÉRIVE un palier). Le
- *  jour où l'un le fait, il lui faut relayer les deux champs ensemble — sans quoi les chips
- *  amputées de leurs circonstances laisseraient un écart « autres ». Verrouillé par la garde
- *  « `rollStep` + `plafond` » (`src/noyau/roll-line-combat.hors-store.test.ts`). */
+ *  Le mode plafonné étale aussi la Difficulté que les circonstances composent. LDB 14 l.91-96 */
 export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): LigneMontee {
   const line = rollLine(spec, cat);
   return {
@@ -685,6 +684,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     ...(line.mods.length ? { mods: line.mods } : {}),
     ...(line.modsDR ? { modsDR: line.modsDR } : {}),
     ...cibleMesuree(line),
+    ...(spec.plafond ? difficulteComposee(line) : {}),
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
     ...(spec.test?.contexte ? { contexte: spec.test.contexte } : {}),
     ...(spec.test?.psych ? { psych: spec.test.psych } : {}),
@@ -1455,7 +1455,7 @@ export function quantityStep(spec: QuantitySpec): BuiltCascadeStep | undefined {
 
 /** Ce qui est vrai de TOUTE étape mono : un porteur, un jet, sa situation. `actorId`/`base`/`mods`/
  *  `target` ne sont PAS des champs de déclaration — le mint les pose. */
-interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'autrePartie' | 'vsGroups' | 'vsStatus' | 'etat'> {
+interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'enDefense' | 'autrePartie' | 'vsGroups' | 'vsStatus' | 'etat'> {
   id: string;
   kind: GenreDEtape;
   label: PlayerText;

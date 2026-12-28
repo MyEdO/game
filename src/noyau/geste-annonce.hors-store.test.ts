@@ -25,7 +25,8 @@ import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { advanceTurn, applyAttackResult, runEnemyAI } from './combat/enchainement';
 import { declarerLaCharge } from './combat/gratuites';
 import { journaliserLEscalade } from './combat/tourPilote';
-import { startDisengage } from './combat/deplacement';
+import { startDisengage } from './rompreLeContact';
+import { esquiver } from './rompreLeContact.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { applyZoneCrossings } from './combatPlacement';
 import { conclureLaPrise } from './interactionsDExploration';
@@ -75,6 +76,7 @@ const catalogue = catalogueDeTest({
   ],
   'skills.json': [{ id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', movement: true, source: SOURCE }],
   'stakes.json': [
+    ...['desengagement-choix', 'desengagement-esquive'].map((id) => ({ id, type: 'stakes', cascade: 'flux', label: id, template: 'Désengagement de fixture.', form: 'descripteur', source: SOURCE }) as const),
     { id: 'course-test', type: 'stakes', cascade: 'flux', label: 'Course', template: 'Course de fixture.', form: 'descripteur', rule: { id: 'course', type: 'regle' }, source: SOURCE },
     { id: 'critique-localisation', type: 'stakes', cascade: 'combat', label: 'Localisation', template: 'Localisation de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-severite', type: 'stakes', cascade: 'combat', label: 'Sévérité', template: 'Sévérité de fixture.', form: 'descripteur', source: SOURCE },
@@ -282,19 +284,18 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     expect(g().battle!.log).toEqual([{ kind: 'deplacement', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'seDesengager', voie: 'plusPetits' } }, actorId: 'h' }]);
   });
 
-  const esquive = (issue: 'reussite' | 'echec') => {
+  const esquive = (issue: 'gagne' | 'perdu') => {
     const m = combattant({ id: 'm', label: 'Max', pos: { x: 4, y: 4 }, engagedWith: ['f'] });
     const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 5, y: 4 }, engagedWith: ['m'] });
     poser(banc, [m, f], 'm');
-    const jet = (success: boolean, sl: number) => ({ roll: success ? 10 : 90, target: 40, success: verdictFixe(success), sl: drFixe(sl), isDouble: false });
-    banc.setState({ pendingDisengage: { moverId: 'm', foeId: 'f', phase: 'esquive', atk: jet(true, 1), def: jet(issue === 'reussite', issue === 'reussite' ? 3 : -2), result: issue } as never });
-    const n = g().battle!.log.length;
-    g().jetValider('desengagement');
-    return { m, f, tranche: g().battle!.log.slice(n) };
+    startDisengage(g, banc.setState, m);
+    esquiver(g, banc.setState, issue);
+    const { log } = g().battle!;
+    return { m, f, tranche: log.slice(log.findIndex((e) => e.kind === 'fuite')) };
   };
 
   it('par l’Esquive réussie : le geste, puis le gain du désengagé', () => {
-    const { m, f, tranche } = esquive('reussite');
+    const { m, f, tranche } = esquive('gagne');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: true } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
       { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max' }, actorId: 'm' },
@@ -302,7 +303,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
   });
 
   it('par l’Esquive ratée : le geste, puis le gain de l’adversaire', () => {
-    const { m, f, tranche } = esquive('echec');
+    const { m, f, tranche } = esquive('perdu');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: false } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
       { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'hostile', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'f' },

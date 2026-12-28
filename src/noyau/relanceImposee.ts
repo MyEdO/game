@@ -47,8 +47,8 @@ export function payeurHumain(s: Partie, porteurId: string | null | undefined): C
 
 /** Le payeur humain de l'étape `st` : celui qui a déjà payé, sinon celui du jet figé qui lui fait face, sinon celui de son acteur. */
 export function payeurDeLEtape(s: Partie, st: CascadeStep): string | null {
-  const hote = st.jet === 'defense' ? s.pendingDefense : st.jet === 'desengagement' ? s.pendingDisengage : null;
-  const enFace = st.jet === 'defense' ? s.pendingDefense?.attackerId : st.jet === 'desengagement' ? s.pendingDisengage?.foeId : st.meta?.opposed?.attackerId;
+  const hote = st.jet === 'defense' ? s.pendingDefense : null;
+  const enFace = st.jet === 'defense' ? s.pendingDefense?.attackerId : st.meta?.opposed?.attackerId;
   return st.relanceImposee ?? hote?.relanceImposee ?? payeurHumain(s, enFace)?.id ?? payeurHumain(s, st.actorId)?.id ?? null;
 }
 
@@ -62,7 +62,7 @@ function porteursDuFlux(s: Partie, flux: FlowKey, pid: string | undefined): (str
     return [st?.meta?.opposed?.attackerId, st?.actorId];
   }
   const pending = (s as unknown as Record<string, Record<string, unknown> | null | undefined>)[w.jetOwner.pending];
-  const enFace = flux === 'defense' ? s.pendingDefense?.attackerId : flux === 'desengagement' ? s.pendingDisengage?.foeId : undefined;
+  const enFace = flux === 'defense' ? s.pendingDefense?.attackerId : undefined;
   return [enFace, typeof pending?.[w.jetOwner.field] === 'string' ? (pending[w.jetOwner.field] as string) : undefined];
 }
 

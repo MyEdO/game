@@ -24,7 +24,7 @@ import { actionsDe, cleActionJouee } from './monde/usable';
 import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
-import { fleeBackstab, fleeTouche } from './pendings/fuite';
+import { esquiver, etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
 import { applyAttackResult, advanceTurn } from './combat/enchainement';
 import { applyOups } from './combat/oups';
 import { computeMoveReach } from './combat/deplacement';
@@ -115,7 +115,6 @@ function reset() {
     battle: null,
     pendingAttack: null,
     pendingDefense: null,
-    pendingDisengage: null,
     pendingCast: null,
     pendingRoundStart: null,
     pendingFateSave: null,
@@ -1013,307 +1012,114 @@ describe('Boucle de jeu (store)', () => {
     expect(st.pendingAttack?.targetId).toBe(mount.id);
   });
 
-  it('Désengagement A : Avantage supérieur → partir en le sacrifiant, sans consommer l’Action (LDB 15 l.47)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(3);
+  /** Un héros au contact de `n` Mutants, à son tour, l'Action `acted`. */
+  function heroEngage(n = 1, { acted = false, seed = 3, hero = {} as Partial<Combatant> } = {}) {
+    banc.setState({ party: [{ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 }), ...hero }] });
+    banc.getState().ensemencerLeTirage(seed);
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
+    const { combatants } = banc.getState().battle!;
+    const H = combatants.find((c) => c.kind === 'heros')!;
+    const foes = combatants.filter((c) => c.kind === 'ennemi').slice(0, n);
+    H.engagedWith = foes.map((e) => e.id);
+    for (const e of foes) e.engagedWith = [H.id];
+    donnerUnTourNeuf(banc, H.id, { movedPreAction: false, acted });
+    const lu = (c: Combatant) => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
+    return { H, E: foes[0], foes, lu, b: () => banc.getState().battle! };
+  }
+
+  it('Désengagement A : Avantage supérieur → partir en le sacrifiant, sans consommer l’Action (LDB 15 l.47)', () => {
+    const { H, E, lu, b } = heroEngage();
     poserLElan(H, 3);
     poserLElan(E, 0);
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
-    banc.getState().rompreLEngagement(); // ouvre le menu de choix
-    expect(banc.getState().pendingDisengage!.phase).toBe('choix');
-    expect(banc.getState().pendingDisengage!.canSacrifice).toBe(true); // Avantage supérieur → option dispo
-    banc.getState().jetRegler('desengagement', 'sacrifier', true); // « Sacrifier l'Avantage »
-    st = banc.getState();
-    const Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(Ha.advantage).toBe(0); // Avantage sacrifié (l.87)
-    expect(Ha.engagedWith).toEqual([]); // libéré de tous
-    expect(st.battle!.acted).toBe(false); // « Sacrifier » NE consomme PAS l'Action
-    expect(st.battle!.action).toBeNull(); expect(st.battle!.reachable.size).toBeGreaterThan(0); // mouvement libre rouvert (budget posé)
-    expect(st.pendingDisengage).toBeNull();
-    expect(st.battle!.log[st.battle!.log.length - 1]).toMatchObject({
+    banc.getState().rompreLEngagement();
+    expect(voiesOffertes(banc.getState())?.sacrifier).toBeNull();
+    prendreLaVoie(banc.getState, 'sacrifier');
+    expect(lu(H)).toMatchObject({ advantage: 0, engagedWith: [] });
+    expect(b()).toMatchObject({ acted: false, action: null });
+    expect(b().reachable.size).toBeGreaterThan(0);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(b().log[b().log.length - 1]).toMatchObject({
       kind: 'fuite', entite: { kind: 'action', id: 'desengagement' },
       entree: { sorte: 'fait', fait: { genre: 'avantage', cible: H.id, valeur: -3, total: 0 }, source: { entite: { kind: 'action', id: 'desengagement' } } },
     });
   });
 
   it('Désengagement A, Impitoyable qui garde tout son Avantage : le geste seul au journal (LDB 10 l.591)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    hero.talents = [...hero.talents, { talentId: 'impitoyable', times: 1 }];
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(3);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
+    const { H, E, lu, b } = heroEngage(1, { hero: { talents: [{ talentId: 'impitoyable', times: 1 }] } });
     poserLElan(H, 1);
     poserLElan(E, 0);
-    donnerUnTourNeuf(banc, H.id, { movedPreAction: false });
     banc.getState().rompreLEngagement();
-    banc.getState().jetRegler('desengagement', 'sacrifier', true);
-    const b = banc.getState().battle!;
-    expect(b.combatants.find((c) => c.id === H.id)!.advantage).toBe(1);
-    expect(b.log[b.log.length - 1]).toEqual({ kind: 'fuite', actorId: H.id, targetId: undefined, entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'geste', acteur: { id: H.id, nom: H.label }, geste: { verbe: 'joue', entite: { kind: 'action', id: 'desengagement' } } } });
+    prendreLaVoie(banc.getState, 'sacrifier');
+    expect(lu(H).advantage).toBe(1);
+    expect(b().log[b().log.length - 1]).toEqual({ kind: 'fuite', actorId: H.id, targetId: undefined, entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'geste', acteur: { id: H.id, nom: H.label }, geste: { verbe: 'joue', entite: { kind: 'action', id: 'desengagement' } } } });
   });
 
-  it('Désengagement B échec : l’adversaire gagne +1 Avantage, fuite impossible, Action consommée (LDB 15 l.49)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E.id,
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
-        def: { roll: 80, target: 40, success: verdictFixe(false), sl: drFixe(-4), isDouble: false },
-        result: 'echec',
-      },
+  it('Désengagement B : gagné, +1 Avantage et le Mouvement rouvert ; perdu, +1 à l’adversaire ; égalité, statu quo ; toujours l’Action (LDB 15 l.49 ; LDB 12 l.160)', () => {
+    const issues = (['gagne', 'perdu', 'egalite'] as const).map((issue) => {
+      const { H, E, lu, b } = heroEngage();
+      poserLElan(H, 0);
+      poserLElan(E, 0);
+      banc.getState().rompreLEngagement();
+      esquiver(banc.getState, banc.setState, issue);
+      return [lu(H).advantage, lu(E).advantage, lu(H).engagedWith!.length, b().reachable.size > 0, b().acted];
     });
-    banc.getState().jetValider('desengagement');
-    st = banc.getState();
-    expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(1); // adversaire +1 (l.89)
-    expect(st.battle!.combatants.find((c) => c.id === H.id)!.engagedWith).toContain(E.id); // toujours Engagé
-    expect(st.battle!.acted).toBe(true); // l'Esquive consomme l'Action
-    expect(st.pendingDisengage).toBeNull();
+    expect(issues).toEqual([[1, 0, 0, true, true], [0, 1, 1, false, true], [0, 0, 1, false, true]]);
   });
 
-  it('Désengagement B succès : +1 Avantage, libéré, Mouvement rouvert, Action consommée (LDB 15 l.49)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(3);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    poserLElan(H, 0);
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E.id,
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false },
-        def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false },
-        result: 'reussite',
-      },
-    });
-    banc.getState().jetValider('desengagement');
-    st = banc.getState();
-    const Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(Ha.advantage).toBe(1); // +1 Avantage (l.89)
-    expect(Ha.engagedWith).not.toContain(E.id); // libéré du foe testé
-    expect(st.battle!.acted).toBe(true); // Action consommée
-    expect(st.battle!.action).toBeNull(); expect(st.battle!.reachable.size).toBeGreaterThan(0); // Mouvement rouvert (budget posé)
-  });
-
-  it('Désengagement B : la Chance relance l’Esquive (le jet du foe reste figé)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(4);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+  it('Désengagement B : la Chance relance l’Esquive, le jet de l’adversaire reste figé', () => {
+    const { H, lu } = heroEngage(1, { seed: 4 });
     H.fortune = 2;
-    banc.setState({
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E.id,
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 35, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
-        def: { roll: 90, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false },
-        result: 'echec',
-      },
-    });
-    banc.getState().jetRelancer('desengagement');
-    const stx = banc.getState();
-    expect(stx.battle!.combatants.find((c) => c.id === H.id)!.fortune).toBe(1); // 1 point dépensé
-    expect(stx.pendingDisengage!.atk!.roll).toBe(35); // jet du foe NON relancé
+    H.characteristics.agilite = 5;
+    banc.getState().rompreLEngagement();
+    prendreLaVoie(banc.getState, 'esquive');
+    const etape = () => etapeTenue(banc.getState(), 'esquiveDuDesengagement')!;
+    banc.getState().jetLancer('cascade', etape().id);
+    const fige = etape().meta!.opposed!.aT;
+    banc.getState().jetRelancer('cascade', etape().id);
+    expect(lu(H).fortune).toBe(1);
+    expect(etape().meta!.opposed!.aT).toEqual(fige);
   });
 
-  it('Engagé : sélectionner « Déplacer » entre dans le Désengagement (LDB 15 l.43)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(6);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
+  it('Engagé : le clic-sol entre dans le Désengagement (LDB 15 l.43)', () => {
+    const { H, E } = heroEngage();
     poserLElan(H, 0);
-    poserLElan(E, 1); // force l'option B (Avantage non supérieur)
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
+    poserLElan(E, 1);
     banc.getState().cliquerLaCase({ x: H.pos!.x - 1, y: H.pos!.y }, undefined, { confirm: true });
-    st = banc.getState();
-    expect(st.pendingDisengage).not.toBeNull(); // routé vers le Désengagement
-    expect(st.pendingDisengage!.phase).toBe('choix'); // clic-sol Engagé ouvre le menu de désengagement
+    expect(voiesOffertes(banc.getState())).toEqual({ esquive: null, fuir: null });
   });
 
-  it('Désengagement B égalité parfaite : statu quo — ni fuite, ni Avantage à l’adversaire', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E.id,
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 40, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
-        def: { roll: 40, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
-        result: 'egalite',
-      },
-    });
-    banc.getState().jetValider('desengagement');
-    st = banc.getState();
-    expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // statu quo : pas de +1 à l'adversaire
-    expect(st.battle!.combatants.find((c) => c.id === H.id)!.engagedWith).toContain(E.id); // reste Engagé
-    expect(st.battle!.acted).toBe(true); // l'Esquive tentée consomme l'Action
+  it('Désengagement B gagné en multi-engagement : libère TOUS les adversaires', () => {
+    const { H, foes, lu } = heroEngage(2);
+    banc.getState().rompreLEngagement();
+    esquiver(banc.getState, banc.setState, 'gagne');
+    expect([lu(H), ...foes.map(lu)].map((c) => c.engagedWith)).toEqual([[], [], []]);
   });
 
-  it('Désengagement B succès en multi-engagement : libère TOUS les adversaires (cohérent avec A)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(3);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = st.battle!.combatants.filter((c) => c.kind === 'ennemi');
-    const [E1, E2] = enemies;
-    H.engagedWith = [E1.id, E2.id];
-    E1.engagedWith = [H.id];
-    E2.engagedWith = [H.id];
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E1.id, // testé contre E1
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false },
-        def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false },
-        result: 'reussite',
-      },
-    });
-    banc.getState().jetValider('desengagement');
-    st = banc.getState();
-    expect(st.battle!.combatants.find((c) => c.id === H.id)!.engagedWith).toEqual([]); // libéré de E1 ET E2
+  it('Action consommée : le re-clic au sol n’offre plus l’Esquive, la Fuite seule reste (LDB 15 l.49, l.61)', () => {
+    const { H, lu } = heroEngage(1, { acted: true });
+    const avant = { ...H.pos! };
+    banc.getState().cliquerLaCase({ x: avant.x - 1, y: avant.y }, undefined, { confirm: true });
+    expect(voiesOffertes(banc.getState())).toEqual({ esquive: { motif: 'actionSpent' }, fuir: null });
+    expect(lu(H).pos).toEqual(avant);
   });
 
-  it('Désengagement raté (Action consommée) : re-cliquer « Déplacer » ne relance PAS l’Esquive (anti-boucle)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    const turn = st.battle!.order.indexOf(H.id);
-    // État après une tentative d'Esquive RATÉE : Action consommée (acted), héros toujours Engagé.
-    banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: true }, pendingDisengage: null });
-    const posBefore = { ...H.pos! };
-    banc.getState().cliquerLaCase({ x: posBefore.x - 1, y: posBefore.y }, undefined, { confirm: true }); // re-clic sol
-    st = banc.getState();
-    // Pas de NOUVELLE Esquive (l'Action est dépensée, LDB 15 l.49) : seule la Fuite, « coup dans le dos », reste
-    // (LDB 15 l.49, l.61).
-    expect(st.pendingDisengage).toMatchObject({ refusEsquive: { motif: 'actionSpent' }, canFuir: true, canSacrifice: false });
-    expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(posBefore); // ni déplacement libre
-  });
-
-  it('Désengagement — Fuir : adversaire +1 Avantage + coup dans le dos SUBI ; Test de Calme DIFFÉRÉ (flux fuite) puis libéré et peut courir (LDB 15 l.59-68)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(5);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    E.characteristics['capacite-de-combat'] = 90; // le coup dans le dos (+20) touche à coup sûr → Test `fuite`
+  it('Désengagement — Fuir : +1 Avantage à l’adversaire, son coup, puis le Test du fuyard, qui part et peut courir (LDB 15 l.59-68)', () => {
+    const { H, E, lu, b } = heroEngage(1, { seed: 5 });
+    E.characteristics['capacite-de-combat'] = 90;
     H.wounds = blessuresDeBase(40, 40, H);
-    const eAdvBefore = elanDe(E);
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
-    });
-    banc.getState().jetRegler('desengagement', 'fuir', true);
-    st = banc.getState();
-    let Ea = st.battle!.combatants.find((c) => c.id === E.id)!;
-    let Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(Ea.advantage).toBeGreaterThanOrEqual(eAdvBefore + 1); // +1 immédiat à l'annonce de la Fuite (l.63)
-    // Coup dans le dos ROULÉ (frappeur IA = rangée témoin) ; Test `fuite` DIFFÉRÉ → fuite en attente.
-    expect(st.pendingDisengage!.phase).toBe('fuir');
-    expect(fleeBackstab(st.pendingDisengage!)!.result!.hit).toBe(true);
-    expect(fleeTouche(st.pendingDisengage!)!.jet).toBeNull(); // jet du Test `fuite` influençable en attente
-    expect(Ha.engagedWith).toEqual([E.id]); // toujours Engagé tant que le Test `fuite` n'est pas confirmé
-
-    // Test `fuite` INFLUENÇABLE (flux `fuite`) : Lancer → Appliquer (applique le coup + complète la fuite).
-    banc.getState().jetLancer('fuite', H.id);
-    banc.getState().jetValider('fuite');
-    st = banc.getState();
-    Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    Ea = st.battle!.combatants.find((c) => c.id === E.id)!;
-    expect(Ea.advantage).toBeGreaterThanOrEqual(eAdvBefore + 2); // +1 immédiat (l.63) + +1 « si vous êtes touché » (l.66)
-    expect(st.pendingDisengage).toBeNull();
-    expect(Ha.engagedWith).toEqual([]); // libéré de tous les Engagements
-    expect(st.battle!.action).toBeNull();
-    expect(st.battle!.reachable.size).toBeGreaterThan(0); // peut courir (budget de Course posé)
+    const avant = elanDe(E);
+    banc.getState().rompreLEngagement();
+    prendreLaVoie(banc.getState, 'fuir');
+    expect(elanDe(lu(E)), 'l’annonce, puis la touche (l.63, l.66)').toBe(avant + 2);
+    expect(etapeTenue(banc.getState(), 'toucheEnFuyant')).toMatchObject({ actorId: H.id, result: null });
+    expect(lu(H).engagedWith).toEqual([E.id]);
+    draineCascade(banc.getState);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(lu(H).engagedWith).toEqual([]);
+    expect(b().action).toBeNull();
+    expect(b().reachable.size).toBeGreaterThan(0);
   });
 
   it('attaque en DIAGONALE : un ennemi diagonalement adjacent est à portée de mêlée (distance Chebyshev)', () => {

@@ -1,10 +1,9 @@
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { openSequence, displayStep, monoStep, pushDisplay, choiceStep } from './rollSeam';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import {
   startCascade,
   pushStep,
@@ -26,6 +25,7 @@ import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { voyageStakeRef } from '../data';
+import { imposerLesD100 } from './battleRng.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep } from './pendings/cascade';
@@ -37,7 +37,8 @@ import { applyCounterspellOutcome } from './combat/contreSort';
 import { openCastCascade } from './combat/incantation';
 import { activeCombatant } from './combat/arme';
 import { commitPlacedZone, advanceTurn } from './combat/enchainement';
-import { startDisengage } from './combat/deplacement';
+import { startDisengage } from './rompreLeContact';
+import { esquiver, prendreLaVoie } from './rompreLeContact.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { emptyScene } from './monde/scene';
 import { actorIn } from './monde/combatants';
@@ -50,12 +51,10 @@ import type { Combatant } from '../engine/types';
 import type { CritChoice, CastResult } from '../engine/magic';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { entreeDeNarration } from '../engine/journal';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
 import type { Jeu } from './etat';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { PASSE } from './laissezPasser.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jouerAuxDes, testEtendu } from './testEtendu.testkit';
@@ -1158,30 +1157,21 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   const genres = () => banc.getState().pendingCascade?.participants.map((p) => `${p.kind}${p.committed ? '[C]' : ''}`);
 
-  for (const [critique, attendu] of [
-    [false, ['desengagement[C]', 'issueDuPiegeALame']],
-    [true, ['desengagement[C]', 'deviation', 'mouvementDeFuite', 'issueDuPiegeALame']],
-  ] as const) {
-    it(`Fuite (coup dans le dos ${critique ? 'critique' : 'simple'}) : l’hôte de Désengagement est validé, ses conséquences s’insèrent devant l’étape qui le suit`, () => {
-      const { heros, ennemi } = duel();
-      heros.engagedWith = [ennemi.id]; ennemi.engagedWith = [heros.id];
-      startDisengage(banc.getState, banc.setState, heros);
-      suiteDejaAppendue(heros);
-      banc.setState({
-        pendingDisengage: {
-          moverId: heros.id, foeId: ennemi.id, canSacrifice: false, phase: 'fuir', coup: PASSE, atk: null, def: null, result: null,
-          fuir: { participants: [
-            { id: ennemi.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: critique ? 11 : 30, netSL: 1, location: 'corps', damage: critique ? 50 : 4, woundsLost: critique ? 50 : 4, critical: critique, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
-            { id: heros.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: verdictFixe(false), roll: 70, target: 50, sl: drFixe(-2) } },
-          ] },
-        },
-      });
-      banc.getState().jetValider('fuite');
-      expect(banc.getState().pendingDisengage).toBeNull();
-      expect(genres()).toEqual(attendu);
-      expect(banc.getState().pendingCascade!.cursor).toBe(1);
-    });
-  }
+  it('Fuite (coup dans le dos critique) : le coup, ses conséquences puis le Test du fuyard passent devant l’étape qui suit le choix', () => {
+    const { heros, ennemi } = duel();
+    heros.engagedWith = [ennemi.id]; ennemi.engagedWith = [heros.id];
+    heros.armour = { tete: 2, corps: 2, brasG: 2, brasD: 2, jambeG: 2, jambeD: 2 };
+    heros.wounds = blessuresDeBase(60, 60, heros);
+    ennemi.characteristics['capacite-de-combat'] = 60;
+    startDisengage(banc.getState, banc.setState, heros);
+    suiteDejaAppendue(heros);
+    imposerLesD100(33);
+    prendreLaVoie(banc.getState, 'fuir');
+    vi.restoreAllMocks();
+    expect(genres()).toEqual(['coupDansLeDos[C]', 'localisationDuCoup', 'toucheEnFuyant']);
+    const [{ participants, cursor }] = banc.getState().suspendedCascades;
+    expect(participants[cursor].kind, 'la suite attend son tour').toBe('issueDuPiegeALame');
+  });
 
   describe('#4255 lot 2 — toute tentative de ZdE se résout par `applyCast`', () => {
     const rate: CastResult = { cast: false, roll: 77, target: 40, sl: drFixe(-3), isCritical: false, isFumble: false };
@@ -1261,37 +1251,31 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       suiteDejaAppendue(heros);
       return { heros, ennemi };
     }
-    const suiteAuCurseur = (hote: string) => {
-      expect(genres()).toEqual([`${hote}[C]`, 'issueDuPiegeALame']);
-      expect(banc.getState().pendingCascade!.cursor).toBe(1);
+    const suiteAuCurseur = (...jouees: string[]) => {
+      expect(genres()).toEqual([...jouees.map((genre) => `${genre}[C]`), 'issueDuPiegeALame']);
+      expect(banc.getState().pendingCascade!.cursor).toBe(jouees.length);
     };
 
-    it('Sacrifier l’Avantage : l’hôte de Désengagement est validé, l’étape qui le suit reste au curseur (LDB 15 l.47)', () => {
+    it('Sacrifier l’Avantage : l’étape qui suit le choix reste au curseur (LDB 15 l.47)', () => {
       const { heros } = desengagementSuivi(3);
-      expect(banc.getState().pendingDisengage!.canSacrifice, 'prémisse : l’option est offerte').toBe(true);
-      banc.getState().jetRegler('desengagement', 'sacrifier', true);
-      expect(banc.getState().pendingDisengage).toBeNull();
-      expect(heros.advantage).toBe(0);
-      expect(heros.engagedWith).toEqual([]);
+      prendreLaVoie(banc.getState, 'sacrifier');
+      expect(heros).toMatchObject({ advantage: 0, engagedWith: [] });
       expect(banc.getState().battle!.acted, 'l’Action est préservée').toBe(false);
       suiteAuCurseur('desengagement');
     });
 
-    it('Esquive appliquée : l’hôte de Désengagement est validé, l’étape qui le suit reste au curseur (LDB 15 l.49)', () => {
+    it('Esquive appliquée : l’étape qui suit le Désengagement reste au curseur (LDB 15 l.49)', () => {
       const { heros, ennemi } = desengagementSuivi(0);
-      banc.setState({ pendingDisengage: { ...banc.getState().pendingDisengage!, phase: 'esquive',
-        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false }, def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, result: 'reussite' } });
-      banc.getState().jetValider('desengagement');
-      expect(banc.getState().pendingDisengage).toBeNull();
+      esquiver(banc.getState, banc.setState, 'gagne');
       expect(heros.engagedWith).not.toContain(ennemi.id);
       expect(banc.getState().battle!.acted, 'l’Esquive est l’Action').toBe(true);
-      suiteAuCurseur('desengagement');
+      suiteAuCurseur('desengagement', 'esquiveDuDesengagement');
     });
 
-    it('menu de Désengagement renoncé : l’hôte est validé, l’étape qui le suit reste au curseur', () => {
-      desengagementSuivi(0);
-      banc.getState().jetAnnuler('desengagement');
-      expect(banc.getState().pendingDisengage).toBeNull();
+    it('Désengagement renoncé : l’étape qui le suit reste au curseur, rien ne s’est joué', () => {
+      const { heros, ennemi } = desengagementSuivi(0);
+      banc.getState().jetAnnuler('cascade');
+      expect([heros.engagedWith, banc.getState().battle!.acted]).toEqual([[ennemi.id], false]);
       suiteAuCurseur('desengagement');
     });
 

@@ -51,12 +51,6 @@ const P = <T2,>(s: object, k: string): T2 => (s as Record<string, T2>)[k];
 const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, contexte: 'equipage', navigation: propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
 /** Participant à 3 champs : la réussite est le d100 propre (≤ cible). */
 const partRead = (get: (s: object) => { roll: number }) => (s: object) => { const r = get(s); return { roll: r.roll, success: r.roll <= T }; };
-/** Tests OPPOSÉS binaires : `def` = jet de l'acteur, `atk` figé, issue `'reussite'`. */
-const opposedFixture = (key: string, extra: Record<string, unknown>): Fixture => ({
-  state: { [key]: { ...extra, def: rateTR, atk: { roll: 20, target: 50, success: true, sl: 3, isDouble: false }, result: 'fail' } },
-  read: (s) => ({ roll: P<{ def: { roll: number } }>(s, key).def.roll, success: P<{ result: string }>(s, key).result === 'reussite' }),
-});
-
 export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   attaque: {
     state: { pendingAttack: { attackerId: 'H', targetId: 'E', location: null, result: atkResult, defenseEnv: { parade: [], esquive: [] } } },
@@ -112,14 +106,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     pid: 'd1',
     read: (s) => { const v = P<{ participants: { de: { result: { roll: number } } }[] }>(s, 'pendingCascade').participants[0].de.result.roll; return { roll: v, success: v <= T }; },
   },
-  fuite: {
-    state: { pendingDisengage: { moverId: 'E', foeId: 'H', fuir: { participants: [{ id: 'H', kind: 'backstab', interactive: true, result: atkResult }] } } },
-    pid: 'H',
-    read: (s) => {
-      const r = P<{ fuir: { participants: { result: { attackerRoll: number; attackerDetail: { success: boolean } } }[] } }>(s, 'pendingDisengage').fuir.participants[0].result;
-      return { roll: r.attackerRoll, success: r.attackerDetail.success };
-    },
-  },
   // Dés du monde d'une étape : ils tombent, ni réussite ni échec ; la garde lit la valeur posée contre la cible commune.
   lotDeDes: {
     state: { pendingCascade: cascadeDeTest([{ id: 'l1', kind: 'lotDeDes', worldOwner: true, lot: { lot: { cible: 'milieu' }, participants: [{ id: 'de-1', label: dataLabel(HERO.label), spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } }]) },
@@ -136,7 +122,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     pid: 'H',
     read: partRead((s) => P<{ participants: { result: { roll: number } }[] }>(s, 'pendingShipBattery').participants[0].result),
   },
-  desengagement: opposedFixture('pendingDisengage', { moverId: 'H', foeId: 'E' }),
 };
 
 /** Les flux qui portent `imposerLeResultat`. */

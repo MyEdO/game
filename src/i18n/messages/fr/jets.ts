@@ -108,9 +108,6 @@ export const jets = {
   'reglage.cascade.choix': 'Choisir',
   'reglage.cascade.quantite': 'Quantité',
   'reglage.cascade.issue': 'Issue',
-  'reglage.desengagement.sacrifier': 'Sacrifier l’Avantage',
-  'reglage.desengagement.fuir': 'Fuir',
-  'reglage.desengagement.acrobaties': 'Représentation (Acrobaties)',
   'reglage.participants': 'Participants',
   'reglage.voie': 'Test tenté',
   'reglage.cascade.avantage': 'Avantage dépensé',
@@ -299,7 +296,6 @@ export const jets = {
   'jet.incantation': 'Incantation',
   'jet.test': 'Test',
   'jet.testEtendu': 'Test étendu',
-  'jet.desengagement': 'Se désengager',
   // L'unité d'un score sans unité déclarée : une séquence de Tests compte des DR (`uniteDeScore`).
   'jet.uniteDR': 'DR',
   // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).
@@ -399,7 +395,6 @@ export const jets = {
   'casc.opposedPrevails': 'l’emporte',
   'casc.opposedTie': 'égalité, rien ne se passe',
   // La précision du coup porté dans le dos d'un fuyard (LDB 15 l.63).
-  'casc.dansLeDos': 'dans le dos',
   'sk.aLaPlace': '{competence} à la place',
   'instructionDestinee.titre': 'La Destinée de {nom}',
   'instructionDestinee.prophetie': 'Prédiction — {prediction}',
@@ -453,6 +448,11 @@ export const jets = {
   // Un bouton de choix est du texte joueur au même titre que le titre d'étape (`step.*`) ; il en est
   // séparé parce qu'il se lit en position d'ACTION, pas de situation. ──
   'opt.renoncer': 'Renoncer',
+  'opt.desengagement.sacrifier': 'Sacrifier l’Avantage',
+  'opt.desengagement.sacrifierLElan': 'Sacrifier l’Élan',
+  'opt.desengagement.esquive': 'Esquive',
+  'opt.desengagement.acrobaties': 'Représentation (Acrobaties)',
+  'opt.desengagement.fuir': 'Fuir',
   'opt.garderSonAction': 'Garder son Action',
   'opt.rituel.focaliser': 'Focaliser',
   'opt.rituel.incanter': 'Incanter',

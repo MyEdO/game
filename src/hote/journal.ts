@@ -983,11 +983,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: t(e.reussi ? 'wreck.issueSwims' : 'wreck.issueDrowns'),
     nomme: true, dr: false,
   }),
-  dansLeDos: (_c, e) => ({
-    label: stepPrecision(nomDuSujet(e.camp.sujet), t('casc.dansLeDos')),
-    issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'),
-    nomme: true, dr: true,
-  }),
   calfatage: (_c, e) => ({
     label: t('fleuve.calfatageLabel', { skill: nomDuSujet(e.camp.sujet), diff: difficulteDuSujet(e.camp.sujet) }),
     issue: t(e.reussi ? 'fleuve.voieDEauColmatee' : 'fleuve.calfatageRate'),

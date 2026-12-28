@@ -24,6 +24,7 @@ import { isOutOfAction, poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { ciblePsy } from '../engine/psych/ciblage';
+import { etapeTenue } from './rompreLeContact.testkit';
 
 /**
  * #5042 — le tour de l'IA se joue par les GESTES du joueur (`cliquerLaCase` sous le pilote IA). V1, le déplacement : la
@@ -87,7 +88,7 @@ describe('#5043 — l’IA sous Peur s’approche par la porte du joueur (`reten
     sousLaPeur(6, 5);
     const avant = chebyshev(ici('e').pos!, ici('h').pos!);
     tourDe('e', 1);
-    expect(jetsDe('e'), 'le Test a été joué, et raté').toEqual([false]);
+    expect(jetsDe('e')[0], 'le Test a été joué, et raté').toBe(false);
     expect(chebyshev(ici('e').pos!, ici('h').pos!), 'retenue').toBeGreaterThanOrEqual(avant);
     expect([g().pendingCascade, g().battle!.turn], 'aucune fenêtre ne reste, le tour a passé').toEqual([null, 1]);
   });
@@ -221,13 +222,13 @@ describe('le Brisé que la frappe gratuite abat dans sa fuite passe la main (LDB
     banc.setState({ battle: { ...g().battle!, acted: true } });
     seedBattleRng(1);
     let ouverte: string | undefined;
-    const unsub = banc.subscribe((s) => { if (s.pendingDisengage?.moverId === 'f' && s.battle?.tourEnCours?.cle !== '1:1:f') ouverte = s.battle?.tourEnCours?.cle ?? 'aucun tour'; });
+    const unsub = banc.subscribe((s) => { if (etapeTenue(s, 'desengagement')?.actorId === 'f' && s.battle?.tourEnCours?.cle !== '1:1:f') ouverte = s.battle?.tourEnCours?.cle ?? 'aucun tour'; });
     runEnemyAI(g, banc.setState, 'e');
     banc.reprendreTout();
     unsub();
     expect(isOutOfAction(ici('e'), catalogueDuProcessus()), 'témoin : la fuite l’abat').toBe(true);
     expect(ouverte, 'le Désengagement du suivant s’ouvre dans son tour décidé').toBeUndefined();
-    expect([g().pendingDisengage, g().battle!.over !== null || g().battle!.turn !== 1], 'le tour du suivant passe').toEqual([null, true]);
+    expect([etapeTenue(g(), 'desengagement') ?? null, g().battle!.over !== null || g().battle!.turn !== 1], 'le tour du suivant passe').toEqual([null, true]);
   });
 });
 
@@ -305,11 +306,11 @@ describe('non-régression : en Rapide, le Désengagement d’un héros manuel re
     banc = ouvrirLeBanc({ cadence: 'rapide' });
     poser([C('heros', 'h', 10, { engagedWith: ['e'] }), C('ennemi', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
     g().cliquerLaCase({ x: 7, y: 10 }, undefined, { confirm: true });
-    const menu = g().pendingDisengage;
-    expect(menu, 'témoin : le Désengagement du héros est ouvert').toMatchObject({ moverId: 'h' });
+    const menu = etapeTenue(g(), 'desengagement');
+    expect(menu, 'témoin : le Désengagement du héros est ouvert').toMatchObject({ actorId: 'h' });
     jouerLesFenetresDuPiloteIA(g);
     banc.reprendreTout();
-    expect(g().pendingDisengage).toBe(menu);
+    expect(etapeTenue(g(), 'desengagement')).toBe(menu);
   });
 });
 
@@ -340,12 +341,12 @@ describe('#5042 — touché en fuyant, le héros en Auto-combat joue sa fenêtre
     banc.setState({ party: [h], battle: { ...g().battle!, acted: true } });
     seedBattleRng(1);
     let fuite = false;
-    const unsub = banc.subscribe((s) => { if (s.pendingDisengage?.fuir?.participants.some((p) => p.kind === 'touche')) fuite = true; });
+    const unsub = banc.subscribe((s) => { if (etapeTenue(s, 'toucheEnFuyant')) fuite = true; });
     runEnemyAI(g, banc.setState, 'h');
     jusquAuTourSuivant();
     unsub();
-    expect(fuite, 'témoin : la fuite ouvre la rangée « Touché en fuyant » du héros').toBe(true);
-    expect([g().pendingDisengage, g().battle!.turn], 'la fenêtre de fuite est jouée, et le tour passe').toEqual([null, 1]);
+    expect(fuite, 'témoin : la fuite ouvre le Test du héros touché en fuyant').toBe(true);
+    expect([g().pendingCascade, g().battle!.turn], 'la fenêtre de fuite est jouée, et le tour passe').toEqual([null, 1]);
   });
 });
 

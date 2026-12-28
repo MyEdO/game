@@ -16,6 +16,7 @@ import { refusDeCharge } from './refusDuTour';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combatReduit } from './combatDeTest.testkit';
+import { etapeTenue } from './rompreLeContact.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -99,7 +100,7 @@ describe('clic-sol implicite — tap 1 aperçu, tap 2 déplace', () => {
     const at = { ...h.pos! };
     banc.getState().cliquerLaCase({ x: at.x - 1, y: at.y });
     const st = banc.getState();
-    expect(st.pendingDisengage ?? null).not.toBeNull(); // menu A/B ouvert (Avantages égaux)
+    expect(etapeTenue(st, 'desengagement')).toBeDefined();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(at);
   });
 });

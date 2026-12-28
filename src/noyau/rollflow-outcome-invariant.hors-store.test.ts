@@ -15,10 +15,9 @@ import { FLOW_VERBS, fluxAccepte, type FlowKey } from './flowVerbs';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const sort: SpellData = {
@@ -152,17 +151,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
       pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
     }),
   },
-  // ── Opposés BINAIRES (issue = jet de l'ACTEUR, foe figé) ──
-  desengagement: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDisengage: { moverId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
-  // ── Fuir (flux MULTI HÉTÉROGÈNE : slot `backstab` du frappeur 'B' — déjà résolu, il fait perdre des
-  //    PB donc le Test `fuite` est dû — + slot `touche` du fuyard 'A', celui que la Chance influence) ──
-  fuite: { pid: 'A', make: (win) => ({
-    battle: arena(),
-    pendingDisengage: { moverId: 'A', foeId: 'B', fuir: { participants: [
-      { id: 'B', kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: atkDetail(true) } },
-      { id: 'A', kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: win ? WIN : LOSE },
-    ] } },
-  }) },
   // ── MULTI (participant/round/étape « A ») ──
   opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
@@ -212,8 +200,8 @@ beforeEach(() => {
 });
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
-  // Les 8 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['attaque', 'defense', 'incantation', 'opposition', 'desengagement', 'fuite', 'cascadeEnBande'];
+  // Les flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
+  const REQUIRED: readonly FlowKey[] = ['attaque', 'defense', 'incantation', 'opposition', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);

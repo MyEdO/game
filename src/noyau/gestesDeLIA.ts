@@ -890,7 +890,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'usage-objet': utiliserLObjet,
   defensive: prendreLaDefensive,
   'action-de-plus': { decision: 'poursuivreLeTour' },
-  desengagement: { decision: 'reglagesDuDesengagement' },
+  desengagement: { decision: 'voieDuDesengagement' },
   'sortie-du-combat': LECTURE,
   incantation: LECTURE,
   'incantation-gratuite': { decision: 'incantationLibreVoulue' },

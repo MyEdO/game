@@ -12,7 +12,9 @@ import { jouerLeTourDeLIA, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit
 import { draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { crochetDePoussee } from './combat/enchainement';
-import { mobileDuTour, sacrifierLAvantagePourPartir, startDisengage } from './combat/deplacement';
+import { mobileDuTour, sacrifierLAvantagePourPartir } from './combat/deplacement';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue } from './rompreLeContact.testkit';
 import { poserLeRecul } from './combat/coup';
 import { combatAdvanceBlocked } from './combatGate';
 import { ACTION_GATES } from './actionRegistry';
@@ -234,7 +236,7 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
       expect(ACTION_GATES.engage({ scene: g().scene, active: ici('H'), battle: g().battle!, gameTime: 0 }), 'l’action Se désengager est offerte').toEqual({ ok: true });
       expect(refusEngage(g().battle!.combatants, ici('H')), 'le refus « déjà Engagé » vaut pour le couple').toEqual({ motif: 'alreadyEngaged' });
       g().cliquerLaCaseDuCombat({ x: 6, y: 10 }, { confirm: true });
-      expect(g().pendingDisengage, 'le Désengagement s’ouvre').toBeTruthy();
+      expect(etapeTenue(g(), 'desengagement'), 'le Désengagement s’ouvre').toBeDefined();
       expect([ici('H').pos, ici('M').pos], 'le couple reste').toEqual([{ x: 10, y: 10 }, { x: 10, y: 10 }]);
     }
   });

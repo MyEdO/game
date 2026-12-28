@@ -4,7 +4,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { openAttackCascade } from './combat/attaque';
-import { startDisengage } from './combat/deplacement';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue } from './rompreLeContact.testkit';
 import { openCastCascade, openCastOpposition, shareCastStep } from './combat/incantation';
 import { applyMiscast, resolveDeviation } from './combat/enchainement';
 import { previewCritEntry } from './combat/critique';
@@ -67,7 +68,7 @@ function setup(enemyPos: { x: number; y: number }, enemyWeapons: Weapon[], net: 
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingDefense: null, pendingAttack: null, pendingDisengage: null, pendingCast: null,
+    pendingDefense: null, pendingAttack: null, pendingCast: null,
     pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {}, ...net },
   } as never);
@@ -135,17 +136,13 @@ describe('#1262 lot 5a — ATTAQUE : l’étape hôte suit son `pendingAttack`',
   });
 });
 
-describe('#1262 lot 5a — DÉSENGAGEMENT : le menu est hôté sur `pendingDisengage`', () => {
-  it('l’étape `disengage` est mintée après la pose du pending, et porte le fuyard', () => {
+describe('Désengagement : la voie est un choix de la cascade', () => {
+  it('l’étape `desengagement` porte le fuyard', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
     hero.engagedWith = [enemy.id];
     enemy.engagedWith = [hero.id];
     startDisengage(banc.getState, banc.setState, hero);
-    expect(banc.getState().pendingDisengage!.moverId).toBe(hero.id);
-    const st = etape('desengagement')!;
-    expect(st.id).toBe('disengage');
-    expect(st.kind).toBe('desengagement');
-    expect(st.actorId).toBe(hero.id);
+    expect(etapeTenue(banc.getState(), 'desengagement')).toMatchObject({ actorId: hero.id, meta: { choiceTargetId: enemy.id } });
     expect(modalOwnerOf(banc.getState()), 'COOP : le fuyard de l’invité tranche SON désengagement').toBe(hero.id);
   });
 });

@@ -44,7 +44,6 @@ const STATE_FIELDS = {
   refus: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingDefense: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },
-  pendingDisengage: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingInteract: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingCast: { init: null, resetOn: ['combatStart'] },
   /** LOT DE DÉS d'un étal (#1426) : ouvert AVANT l'écran de marché/port, refermé à sa validation. */

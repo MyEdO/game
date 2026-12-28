@@ -44,6 +44,8 @@ import { tailleDuHeros } from '../engine/character';
 import { evalCondition, type ActorView, type Condition, type TriggeredEffect } from '../engine/flowCore';
 import { d100 } from '../engine/dice';
 import { jeterLeD100 } from './battleRng.testkit';
+import type { CascadeRoll } from './pendings/cascade';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();
@@ -443,8 +445,9 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
       h.engagedWith = E.map((e) => e.id);
       for (const e of E) reluDans(banc.getState, e).engagedWith = [H.id];
       banc.getState().rompreLEngagement();
-      banc.getState().jetLancer('desengagement');
-      return banc.getState().pendingDisengage!.def!;
+      prendreLaVoie(banc.getState, 'esquive');
+      banc.getState().jetLancer('cascade', etapeTenue(banc.getState(), 'esquiveDuDesengagement')!.id);
+      return etapeTenue(banc.getState(), 'esquiveDuDesengagement')!.result as CascadeRoll;
     };
     expect(jete(CAT_5E, 2).sources?.map((s) => [s.cause, s.sens])).toEqual([['regles/desengagement/en-surnombre', 'desavantage']]);
     expect(jete(CAT_5E, 1).sources, 'un contre un').toBeUndefined();

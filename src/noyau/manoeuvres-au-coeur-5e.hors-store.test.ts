@@ -26,6 +26,7 @@ import { effetActif } from '../engine/conditions';
 import { EFFET_DISTRAIT } from '../engine/effetsActifs';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import { etapeTenue } from './rompreLeContact.testkit';
 
 
 /** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.364 ; CRB 021 l.199 */
@@ -267,7 +268,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       setEngaged(vif(D), vif(E1));
       expect(departLibre({ active: vif(A), battle: banc.getState().battle!, scene: banc.getState().scene }, DUEL_5E), 'son départ est libre').toBe(true);
       banc.getState().rompreLEngagement();
-      expect([banc.getState().pendingDisengage, vif(A).engagedWith ?? []], 'couvert, il part sans Test').toEqual([null, []]);
+      expect([banc.getState().pendingCascade, vif(A).engagedWith ?? []], 'couvert, il part sans Test').toEqual([null, []]);
     });
 
     it.each([[90, 10], [10, 90]])('Engagé avec E1 couvert (CC %i) et E2 (CC %i), il quitte E1 librement et ne se Désengage que de E2 (CRB 035 l.47)', (cc1, cc2) => {
@@ -279,7 +280,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       setEngaged(vif(A), vif(E2));
       setEngaged(vif(D), vif(E1));
       banc.getState().rompreLEngagement();
-      expect([banc.getState().pendingDisengage?.foeId, vif(A).engagedWith]).toEqual([E2.id, [E2.id]]);
+      expect([etapeTenue(banc.getState(), 'desengagement')?.meta?.choiceTargetId, vif(A).engagedWith]).toEqual([E2.id, [E2.id]]);
     });
 
     it('le porteur perd le Momentum et le donne à ses seuls alliés au contact qui ont le Talent', () => {

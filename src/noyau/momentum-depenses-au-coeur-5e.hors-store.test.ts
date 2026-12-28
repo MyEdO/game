@@ -19,8 +19,7 @@ import { offresDeLActif } from './actionRegistry';
 import type { Combatant } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
 import { nomDe } from '../engine/nom';
-import { fenetreDuJeu } from './combatAuto';
-import { libelleDuGeste } from './libelles';
+import { etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 describe('Dépenses du Momentum au cœur 5e', () => {
@@ -55,7 +54,7 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     const { H: [H], E } = combat([herosDeLElan()], 2);
     expect(E.map((e) => elanDe(vif(e))), 'prémisse : sans Momentum avant la Fuite').toEqual([0, 0]);
     desengager(H, E);
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    prendreLaVoie(banc.getState, 'fuir');
     seDefendre();
     seDefendre();
     jouerLaCascade();
@@ -70,7 +69,7 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     vif(E).traits = [...(vif(E).traits ?? []), { id: MORSURE, value: 3 }];
     apprendre(vif(E), ASSAUT);
     desengager(H, [E]);
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    prendreLaVoie(banc.getState, 'fuir');
     seDefendre();
     jouerLaCascade();
     expect(vif(E).freeAttacksThisTurn?.momentum, 'prémisse : l’attaque contre le fuyard est achetée').toBe(1);
@@ -90,26 +89,22 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     poserLElan(H, 1);
     poserLElan(E, 1);
     desengager(H, [E]);
-    expect(banc.getState().pendingDisengage?.canSacrifice, 'l’option est ouverte').toBe(true);
-    const s = banc.getState();
-    const sacrifier = fenetreDuJeu(s)?.gestes.find((g) => g.flux === 'desengagement' && g.reglage === 'sacrifier');
-    expect(sacrifier && libelleDuGeste(sacrifier, s.catalogue, s), 'la fenêtre nomme l’Élan').toBe('Sacrifier l’Élan');
-    banc.getState().jetRegler('desengagement', 'sacrifier', true);
+    expect(etapeTenue(banc.getState(), 'desengagement')?.options?.find((o) => o.key === 'sacrifier')?.label, 'la fenêtre nomme l’Élan').toBe('Sacrifier l’Élan');
+    prendreLaVoie(banc.getState, 'sacrifier');
     expect([elanDe(vif(H)), vif(H).engagedWith ?? []]).toEqual([0, []]);
   });
 
   it('Représentation (Acrobaties) est offerte au lieu de l’Esquive à qui en a des Avancements, à personne d’autre (CRB 035 l.49)', () => {
     const sans = combat([herosDeLElan()], 1);
     desengager(sans.H[0], sans.E);
-    expect(banc.getState().pendingDisengage?.acrobaties, 'sans Avancement').toBeUndefined();
+    expect(voiesOffertes(banc.getState())?.acrobaties, 'sans Avancement').toBeUndefined();
     const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
     vif(H).skills = [...vif(H).skills, { id: 'representation', spec: 'acrobaties', characteristic: 'agilite', advances: 30 }];
     desengager(H, [E]);
-    expect(banc.getState().pendingDisengage?.acrobaties, 'avec des Avancements').toBe(true);
-    banc.getState().jetRegler('desengagement', 'acrobaties', true);
-    banc.getState().jetLancer('desengagement');
+    expect(voiesOffertes(banc.getState())?.acrobaties, 'avec des Avancements').toBeNull();
+    prendreLaVoie(banc.getState, 'acrobaties');
     const sujet = { skill: { id: 'representation', spec: 'acrobaties' } };
-    expect(banc.getState().pendingDisengage?.def?.target, 'le Test se fait en Acrobaties').toBe(testValue(vif(H), sujet, undefined, DUEL_5E));
+    expect(etapeTenue(banc.getState(), 'esquiveDuDesengagement')?.target, 'le Test se fait en Acrobaties').toBe(testValue(vif(H), sujet, undefined, DUEL_5E));
   });
 
   it.each([[true, 1], [false, 0]] as const)('Commandement réussi %s : l’allié gagne le Momentum (%s), le meneur le perd (CRB 037 l.29)', (reussi, attendu) => {

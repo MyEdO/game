@@ -17,7 +17,6 @@ import { intentAllowedFor, ROUTES } from './netOwnership';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import type { Jeu } from './etat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 
 type Entry = { kind: 'mono' | 'multi'; verbs: readonly RollVerb[]; pidIsActor?: boolean };
@@ -55,12 +54,6 @@ const groupCascade = {
 
 /** Un pending OUVERT par flux (les 2 héros en participants) — table totale, vérifiée ci-dessous. */
 const FIXTURES: Record<string, Partial<Jeu>> = {
-  fuite: {
-    ...groupCascade,
-    pendingDisengage: { moverId: H_HOST, fuir: { participants: [
-      { id: H_HOST, kind: 'backstab', result: null }, { id: H_OWNER, kind: 'touche', test: testDeRegle('fuite', 'touche-en-fuyant'), jet: null },
-    ] } },
-  } as unknown as Partial<Jeu>,
   opposition: { ...groupCascade, pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: parts } } as unknown as Partial<Jeu>,
   manoeuvreDuNavire: { pendingShipManeuver: { shipId: 'ship1', participants: parts } } as unknown as Partial<Jeu>,
   tirDeBatterie: { pendingShipBattery: { shipId: 'ship1', targetId: 'e1', side: 'babord', participants: parts } } as unknown as Partial<Jeu>,

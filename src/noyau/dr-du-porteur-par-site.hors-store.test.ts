@@ -25,7 +25,6 @@ import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
 import { emptyScene } from './monde/scene';
-import { fleeBackstab } from './pendings/fuite';
 import { candidatsDuTest, monoStep, openSequence } from './rollSeam';
 import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
@@ -63,10 +62,10 @@ function enCombat(h: Combatant, e: Combatant, cat: Catalogue): Banc {
 }
 afterEach(() => { vi.restoreAllMocks(); });
 
-type Flux = 'attaque' | 'defense' | 'fuite';
+type Flux = 'attaque' | 'defense';
 type Lu = { roll: number; sl: number; success: boolean };
 /** Un jet de combat du héros : son flux, la Compétence de son Test, son ouverture et son issue rangée. */
-const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
+const SITES: Record<string, { flux: Flux; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
   attaque: {
     flux: 'attaque', skill: 'corps-a-corps',
     ouvrir: (over, cat) => {
@@ -88,29 +87,20 @@ const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (
     },
     lu: (b: Banc) => b.getState().pendingDefense!.result!.defenderDetail!,
   })),
-  'coup dans le dos': {
-    flux: 'fuite', pid: 'h', skill: 'corps-a-corps',
-    ouvrir: (over, cat) => {
-      const banc = enCombat(heros(over), ennemi(), cat);
-      banc.setState({ pendingDisengage: { moverId: 'e', foeId: 'h', canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null, fuir: { participants: [{ id: 'h', kind: 'backstab', interactive: true, result: null }] } } as never });
-      return banc;
-    },
-    lu: (b) => fleeBackstab(b.getState().pendingDisengage!)!.result!.attackerDetail!,
-  },
 };
 const issue = ({ roll, sl, success }: Lu): Lu => ({ roll, sl, success });
 /** Les issues du dé 1 : jeté, forcé, choisi deux fois sur ce jet forcé, puis fixé deux fois sur un jet de 98. Le 5e force
  *  avant de jeter. LDB 17 l.68 ; CRB 025 l.32 */
 function auMeilleurDe(site: string, over: Partial<Combatant>, coeur: Coeur): Lu[] {
-  const { flux, pid, ouvrir, lu } = SITES[site];
+  const { flux, ouvrir, lu } = SITES[site];
   const jet = (de: number, forcer: boolean): Banc => {
     const banc = ouvrir(over, JEU[coeur]);
     imposerLesD100(de);
-    if (!forcer || coeur === '4e') banc.getState().jetLancer(flux, pid);
-    if (forcer) banc.getState().jetForcerLaReussite(flux, pid);
+    if (!forcer || coeur === '4e') banc.getState().jetLancer(flux);
+    if (forcer) banc.getState().jetForcerLaReussite(flux);
     return banc;
   };
-  const choisir = (banc: Banc): Lu => { banc.getState().jetImposerLeResultat(flux, 1, pid); return issue(lu(banc)); };
+  const choisir = (banc: Banc): Lu => { banc.getState().jetImposerLeResultat(flux, 1); return issue(lu(banc)); };
   const [force, rate] = [jet(98, true), jet(98, false)];
   expect(lu(rate).success, 'prémisse : le dé posé rate').toBe(false);
   return [issue(lu(jet(1, false))), issue(lu(force)), choisir(force), choisir(force), choisir(rate), choisir(rate)];

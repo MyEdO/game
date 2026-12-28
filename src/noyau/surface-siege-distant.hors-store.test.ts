@@ -22,11 +22,12 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { pilotedByHuman, defenseSurfaced, aiDriven } from './netOwnership';
 import { tenuParUnHumain, seatOwns } from './sieges';
-import { fleeTouche, fleeToucheDu } from './pendings/fuite';
 import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +50,7 @@ function coop(vivants = 1): { H: Combatant[]; E: Combatant[] } {
   enemies.slice(vivants).forEach((e) => (e.dead = true));
   const E = enemies.slice(0, vivants);
   H[0].pos = { x: 10, y: 10 };
-  set({ battle: { ...b }, pendingCascade: null, suspendedCascades: [], pendingCleave: null, pendingDisengage: null } as never);
+  set({ battle: { ...b }, pendingCascade: null, suspendedCascades: [], pendingCleave: null } as never);
   set({ net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], ownership: { [H[0].id]: 1 } } } as never);
   return { H, E };
 }
@@ -119,18 +120,11 @@ describe('Le héros d’un siège DISTANT garde ses fenêtres chez l’hôte (#1
     H[0].wounds = blessuresDeBase(40, 40, H[0]);
     H[0].engagedWith = [E[0].id];
     E[0].engagedWith = [H[0].id];
-    set({
-      battle: { ...g().battle! },
-      pendingDisengage: { moverId: H[0].id, foeId: E[0].id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
-    } as never);
-
-    g().jetRegler('desengagement', 'fuir', true);
-
-    const pd = g().pendingDisengage;
-    expect(pd, 'la fenêtre de fuite a été résolue sans le fuyard').toBeTruthy();
-    expect(pd!.fuir, 'le flux `fuite` doit être OUVERT').toBeTruthy();
-    expect(fleeTouche(pd!)!.interactive, 'le fuyard est un acteur JOUÉ : le Test de sa fiche `fuite` lui revient').toBe(true);
-    expect(fleeToucheDu(pd!) ? fleeTouche(pd!)!.jet : null, 'le Test de sa fiche `fuite` a été jeté à sa place').toBeNull();
+    startDisengage(g, banc.setState, H[0]);
+    prendreLaVoie(g, 'fuir');
+    const touche = etapeTenue(g(), 'toucheEnFuyant');
+    expect(touche, 'la fenêtre de fuite a été résolue sans le fuyard').toMatchObject({ actorId: H[0].id });
+    expect(touche!.result, 'le Test de sa fiche `fuite` a été jeté à sa place').toBeNull();
     // …et le siège qui le possède peut mener la fenêtre à son terme.
     expect(seatOwns(g(), 1, H[0].id)).toBe(true);
   });

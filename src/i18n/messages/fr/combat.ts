@@ -52,7 +52,6 @@ export const combat = {
   // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 13 l.84 ; LDB 10 l.1037 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
-  'elan.reglage.sacrifier.momentum': 'Sacrifier l’Élan',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
   // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
   'attaque.degats': 'Dégâts +{dmg}',

@@ -22,7 +22,8 @@ import { runFlow } from './effets/effets';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyAttackResult, doAttack } from './combat/enchainement';
 import { resolveAttack } from './combat/resolution';
-import { startDisengage } from './combat/deplacement';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 import { modalOwnerOf } from './modalArbiter';
 import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
@@ -165,12 +166,14 @@ describe('le Test adverse sans fenêtre', () => {
     banc.setState({ battle: { ...s().battle!, turn: s().battle!.order.indexOf('h2') } });
     startDisengage(banc.getState, banc.setState, lu('h2'));
     des(5, 60);
-    s().jetLancer('desengagement');
-    const { atk, def } = s().pendingDisengage!;
+    prendreLaVoie(s, 'esquive');
+    const etape = () => etapeTenue(s(), 'esquiveDuDesengagement')!;
+    s().jetLancer('cascade', etape().id);
+    const { roll } = etape().result!;
+    expect(etape().meta!.opposed!.aT.roll).toBe(5);
     des(97);
-    s().jetImposerLaRelance('desengagement');
-    expect([atk!.roll, s().pendingDisengage!.atk!.roll, lu('h1').fortune]).toEqual([5, 97, 1]);
-    expect(s().pendingDisengage!.def!.roll).toBe(def!.roll);
+    s().jetImposerLaRelance('cascade', etape().id);
+    expect([etape().meta!.opposed!.aT.roll, etape().result!.roll, lu('h1').fortune]).toEqual([97, roll, 1]);
   });
 
   it('dans une bande, la rangée de l’adversaire se lance et se relance au siège du lanceur', () => {

@@ -37,6 +37,7 @@ import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
+import { TABLES as rompreLeContact } from './rompreLeContact';
 import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
 import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
@@ -213,6 +214,7 @@ function assembler() {
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
+    rompreLeContact.appliers,
     poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
     problemeDeVehicule.appliers,
@@ -274,6 +276,7 @@ function assembler() {
     partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
+    rompreLeContact.clotures,
     problemeDeVehicule.clotures,
     machineEnRoute.clotures,
     pursuitFlow.clotures,

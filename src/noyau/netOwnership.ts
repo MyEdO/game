@@ -63,7 +63,6 @@ import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { CascadeStep } from './pendings/cascade';
 import type { PendingCast } from './pendings/incantation';
 import type { PendingDefense } from './pendings/defense';
-import type { PendingDisengage } from './pendings/fuite';
 
 /** Fenêtres HORS-modale indexées par leur `pending*` (#1016) — la possession du CLIC DE CARTE s'y
  *  prend quand `targetingHolder` désigne l'une d'elles. */
@@ -333,7 +332,6 @@ export const JET_FIGE = {
       ...attendus.map(({ id }) => ({ id, interactive: true })),
     ],
   }),
-  desengagement: (pd: PendingDisengage): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.def) }),
   /** L'étape opposée d'une cascade (`meta.opposed`) : chaque rangée de sa bande, ou son acteur. */
   cascade: (step: CascadeStep): JetFige => ({
     ownerId: step.meta?.opposed?.attackerId,

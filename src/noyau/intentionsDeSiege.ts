@@ -94,7 +94,6 @@ const OUVERTURE_DES_FLUX = {
   attaque: { parInvite: ['cliquerLaCase'] },
   defense: { interne: 'réaction : combat/defense.maybeOpenDefense / openSurfacedDefense' },
   incantation: { parInvite: ['cliquerLaCase', 'incanterLeSort', 'incanterEnActionGratuite'] },
-  desengagement: { parInvite: ['rompreLEngagement'] },
 } satisfies Record<FluxMono, Ouverture>;
 void OUVERTURE_DES_FLUX;
 

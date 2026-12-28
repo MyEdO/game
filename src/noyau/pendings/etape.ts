@@ -7,6 +7,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
 import type { RefusNonTentable, RaisonDuRefus } from '../../engine/journal';
+import type { RollBreakdown } from '../../engine/combat';
 import type { Scene } from '../monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../engine/ops';
@@ -61,6 +62,9 @@ import type { PorteurDuFlow } from './dialogue';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
 import type { CandidatDuTest } from './test';
+
+/** Le jet `detail` que `qui` a déjà fait. */
+export interface JetSubi { qui: string; detail: RollBreakdown }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
@@ -124,6 +128,7 @@ export interface CascadeStepMeta {
     | IdentitesDuChoix
     | import('../combatManeuvers').IntimidationEngagee
     | IssueDeTest
+    | JetSubi
     | import('../../engine/rest').JourneeVecue
     | LigneDeDR[]
     | ManeuverDefenseFreeze
@@ -557,6 +562,10 @@ export interface CascadeStepMeta {
   /** Jet ATTAQUANT FIGÉ d'un `testDeclenche` OPPOSÉ — présent ⇒ l'issue du défenseur vient de
    *  `resolveOpposed(jetDéfenseur, aT)` au lieu de `roll ≤ target` (Assommante). Absent ⇒ Test simple. */
   opposed?: OpposedFreeze;
+  /** Le jet déjà tranché qui impose ce Test à son jeteur, lu en face du sien : le coup reçu dans le dos d'une Fuite. LDB 15 l.63-66 */
+  jetSubi?: JetSubi;
+  /** Le jet de l'étape est celui d'un coup, que l'entrée de ce coup dit au journal : l'étape ne le trace pas. #1291 */
+  jetAuCoup?: true;
   /** Contexte d'attaque gratuite (Frappe réactive : la branche success porte `grantFreeAttack`) — la frappe
    *  vise le tiers `targetId` ; sans lui, elle entre en file à sa seule clé (`FileDeFrappes`). Reconstruit l'`exec` impur
    *  de l'applier. Absent ⇒ branche purement data. */
@@ -656,9 +665,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   icon?: IconId;
   /** Étape-JET : le jet d'attaque/défense/magie/désengagement EST l'étape 0 de
    *  la séquence, rendu dans la fenêtre de la cascade → une seule fenêtre. Les données vivent dans `pendingAttack`/
-   *  `pendingDefense`/`pendingCast`/`pendingDisengage`
+   *  `pendingDefense`/`pendingCast`
    *  (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
-  jet?: 'attaque' | 'defense' | 'incantation' | 'desengagement';
+  jet?: 'attaque' | 'defense' | 'incantation';
   /** Étape de GROUPE (action collective : enfoncer une porte à plusieurs) — l'arbitre coop lui donne
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId`. Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;
@@ -732,6 +741,10 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  Encombrement, passifs, SOUTIEN (`soutienMod`) — vivent en lignes NOMMÉES de `mods`, et la
    *  Difficulté dans `difficulty`. La CIBLE (`target`), elle, dérive de la valeur fondue. */
   base?: number;
+  /** La Difficulté que les circonstances composent quand elle n'est aucun cran de l'échelle, et ce qui la compose
+   *  (`RollLineParts`). LDB 14 l.91-96 */
+  difficultyCombined?: number;
+  difficultyParts?: ModLine[];
   /** Modificateurs circonstanciels NOMMÉS de la ligne (compris dans `target`) — un malus RAW qui n'est
    *  PAS une Difficulté (dérive MSRC 7 l.38, hors de contrôle l.41, −5 cumulatif du redressement l.40)
    *  se nomme ICI : aucun +N anonyme dans la cible. La Difficulté, elle, voyage dans `difficulty`. */

@@ -533,7 +533,6 @@ import {
   jouerLOffre,
   frappePiloteeEnAttente,
   jouerLeGesteVoulu,
-  reglagesDuDesengagement,
   porteursDuDeplacement,
   REDECISIONS_DU_TOUR_MAX,
   empoignerParLeGeste,
@@ -4660,7 +4659,7 @@ function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, { spellId, suppor
 
 /** Le déplacement d'un tour d'IA, puis sa suite. La Marche et la Course se jouent par le GESTE du joueur
  *  (`cliquerLaCase`, sous `jouerSousLePiloteIA`) : chemin et empreinte de la monture, Test de Course, Peur ; Engagé, le
- *  geste ouvre le Désengagement, que la décision règle (`reglagesDuDesengagement`), puis le même clic le fait partir.
+ *  geste ouvre le Désengagement, dont la voie d'office le mène (`voieDuDesengagement`), puis le même clic le fait partir.
  *  Un geste refusé, où rien n'a bougé, écarte sa case et l'IA re-décide (`redeciderLeTour`). Arrivé au contact en
  *  Marchant, il frappe ; sinon son tour finit après le glissé. */
 function deplacerPuisSuivre(get: Get, set: SetFn, enemy: Combatant, mv: Extract<GesteDeSuite, { kind: 'deplacer' }>): void {
@@ -4668,7 +4667,6 @@ function deplacerPuisSuivre(get: Get, set: SetFn, enemy: Combatant, mv: Extract<
   const avant = etatDuGeste(get, enemy);
   const clic = () => get().cliquerLaCase({ ...mv.vers }, undefined, { confirm: true, ...(mv.allure === 'course' ? { intentionId: 'course' } : {}) });
   const engage = adversairesEngages({ active: enemy, battle: get().battle! }, get().catalogue).length > 0;
-  if (engage) poserLesReglages(get, enemy, 'desengagement', reglagesDuDesengagement(get, enemy));
   jouerSousLePiloteIA(get, enemy, () => {
     clic();
     if (engage && !tourPasse(get().battle!, enemy) && !combatAdvanceBlocked(get()) && !adversairesEngages({ active: enemy, battle: get().battle! }, get().catalogue).length) clic();

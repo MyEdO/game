@@ -22,6 +22,7 @@ import { dansLeContour } from '../geometry/contour';
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { etapeTenue } from './rompreLeContact.testkit';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -185,7 +186,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
       selle('heros', 3, { ecart: 2 });
       setEngaged(cavalier, adversaire);
       banc.getState().terminerLeTour();
-      expect(banc.getState().pendingDisengage).toBeTruthy();
+      expect(etapeTenue(banc.getState(), 'desengagement')).toBeDefined();
       expect(banc.getState().battle!.turn).toBe(0);
     });
   });

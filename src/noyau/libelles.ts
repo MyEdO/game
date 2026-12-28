@@ -23,7 +23,7 @@ const texte = (cle: string): string | null => (estUneCle(cle) ? t(cle) : null);
 export const libelleDuVerbe = (verbe: string): string | null => texte(`verbe.${verbe}`);
 
 /** Les réglages qui nomment l'élan, par `<flux>.<reglage>` : leur libellé suit l'unité du cœur (`libelleDElan`). */
-const REGLAGES_DE_L_ELAN: Readonly<Record<string, SorteDeLibelleDElan>> = { 'desengagement.sacrifier': 'reglageDeSacrifice', 'cascade.avantage': 'reglageDeDepense' };
+const REGLAGES_DE_L_ELAN: Readonly<Record<string, SorteDeLibelleDElan>> = { 'cascade.avantage': 'reglageDeDepense' };
 
 /** Le libellé du réglage `reglage` du jet du flux `flux` sous `cat` : celui de l'élan (`REGLAGES_DE_L_ELAN`), sinon sa clé
  *  `reglage.<flux>.<reglage>`, sinon celle du réglage (`reglage.<reglage>`) ; le catalogue nomme chaque réglage déclaré

@@ -31,6 +31,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,7 +70,6 @@ const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind 
 const INFLUENCE: RollVerb[] = ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat'];
 const CORRUPTION_VERBS = verbs('cascadeEnBande', [...INFLUENCE, 'deciderLIssue']);
 const RUN_VERBS = verbs('cascade', ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser']);
-const DISENGAGE_VERBS = verbs('desengagement', ['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat']);
 const ACTIVITY_VERBS = verbs('cascade', INFLUENCE);
 
 describe('#1015 — sonde 1 : `corruption` sous une fenêtre PRIORITAIRE d’un autre siège', () => {
@@ -114,11 +114,11 @@ describe('#1015 — sonde 4 : `disengage`, Test OPPOSÉ — le porteur est le MO
     const e = mk('e', 'ennemi', { x: 1, y: 0 }, { engagedWith: ['a'], advantage: elanFixe(0)});
     banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a] });
     g().rompreLEngagement();
-    const pd = g().pendingDisengage!;
-    expect([pd.moverId, pd.foeId], 'précondition : mover et foe sont deux sièges DIFFÉRENTS').toEqual(['a', 'e']);
-    for (const i of DISENGAGE_VERBS) {
-      // Le champ `foeId` donnerait [false,false,true] : l'Esquive du fuyard influencée par son adversaire.
-      expect(seats(i), `${i} : la Chance de l’Esquive appartient au fuyard`).toEqual([true, false, false]);
+    prendreLaVoie(g, 'esquive');
+    const { id, actorId, meta } = etapeTenue(g(), 'esquiveDuDesengagement')!;
+    expect([actorId, meta?.opposed?.attackerId], 'précondition : mover et foe sont deux sièges DIFFÉRENTS').toEqual(['a', 'e']);
+    for (const i of RUN_VERBS) {
+      expect(seats(i, id), `${i} : la Chance de l’Esquive appartient au fuyard`).toEqual([true, false, false]);
     }
   });
 });

@@ -5,6 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { inexplique } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { garanti } from '../lib/garanti';
+import { rollStep } from './rollSeam';
 import { rollLine, assertSeparabilite, SEPARABILITE, type RollLineCombat } from './ligneDeJet';
 import { openCombatEndCascade, openContractionCascade } from './combat/finDeCombat';
 import { openAttackCascade } from './combat/attaque';
@@ -480,27 +481,13 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
     expect(inexplique({ ...l })).toBe(0);
   });
 
-  /**
-   * GARDE DE LA TRAPPE `rollStep` — l'étaleur d'étape ne relaie NI `difficulty` NI `difficultyParts`
-   * (ses appelants posent la Difficulté eux-mêmes après l'étalement ; ils DÉCROISSENT à mesure que les
-   * mints de la porte absorbent les montages — 18 mesurés au lot 2 V2, #1262). C'est SANS effet tant
-   * qu'aucun d'eux n'ouvre le mode plafonné : lui seul dérive un palier. Le jour où un site
-   * l'ouvrira, ses chips seraient amputées de leurs circonstances SANS le palier qui les porte →
-   * écart « autres » à l'écran. La garde rougit à ce site-là, pas avant. STRUCTURELLE : elle lit le
-   * SOURCE (l'appel et son objet-spec), jamais une liste tenue à la main.
-   */
-  it('TRAPPE — aucun appelant de `rollStep` n’ouvre le mode plafonné (sinon : relayer le palier)', () => {
-    const sites: string[] = [];
-    let vus = 0;
-    for (const { rel, text: src } of readCorpus(['src'])) {
-      // L'appel + son objet-spec (jusqu'à la parenthèse fermante de premier niveau, sur N lignes).
-      for (const m of src.matchAll(/rollStep\(([\s\S]{0,600}?)\)\s*[,;)\]}]/g)) {
-        vus++;
-        if (/plafond\s*:/.test(m[1])) sites.push(`${rel} — ${m[1].slice(0, 80).replace(/\s+/g, ' ')}`);
-      }
+  it('l’étape porte la Difficulté que ses circonstances composent, sans la laisser en chip ni la perdre (LDB 14 l.91-96)', () => {
+    for (const { mods } of MATRICE) {
+      const spec: Parameters<typeof rollLine>[0] = { difficulty: 'intermediaire', valeur: 60, surLaCible: mods, plafond: 'difficultes' };
+      const { difficulty, difficultyCombined, difficultyParts } = rollLine(spec);
+      const etape = rollStep(spec);
+      expect([etape.difficulty, etape.difficultyCombined, etape.difficultyParts]).toEqual([difficulty, difficultyCombined, difficultyParts]);
     }
-    expect(vus, 'le scan doit VOIR des appels — un scan cassé rendrait la garde vide et verte').toBeGreaterThan(16);
-    expect(sites, 'un appelant plafonné doit relayer `difficulty`/`difficultyParts` depuis `rollLine`').toEqual([]);
   });
 });
 
@@ -705,7 +692,7 @@ describe('DIFFICULTÉ COMBINÉE — étanchéité du vocabulaire et du champ dé
  * TOTAL juste et la Difficulté fausse — un mensonge muet.
  *
  * Sans mock de MODULE, la régression se simule en appelant l'invariant avec une combinaison qui ment, et le
- * CÂBLAGE se mesure sur le SOURCE du monteur (même technique que la garde de la trappe `rollStep`).
+ * CÂBLAGE se mesure sur le SOURCE du monteur.
  */
 describe('SÉPARABILITÉ du plafond — le monteur refuse une combinaison qui déborde (#1153)', () => {
   const mods: ModLine[] = [

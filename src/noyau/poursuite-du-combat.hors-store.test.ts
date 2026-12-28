@@ -26,13 +26,13 @@ import { adversaireDeCourse } from './pursuit.testkit';
 import { distanceDeCombat } from './monde/lineOfSight';
 import type { CascadeStep } from './pendings/cascade';
 import type { IssueDuCoupDeFuite } from './pendings/gels';
-import { trancherLeCoupDeLaFuite } from './poursuiteDuCombat';
 import { courseEnPointsOf } from './poursuiteComplexe';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
 import { pursuitOf } from './pursuitFlow';
 import { spawnEnemy } from './monde/spawn';
-import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue } from './rompreLeContact.testkit';
 
 const combattant = (banc: Banc, id: string): Combatant => inBattleId(banc.getState().battle, id)!;
 const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
@@ -180,9 +180,9 @@ describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA
     combattant(banc, 'h1').pos = { x: 4, y: 4 };
     mutant.pos = { x: 3, y: 4 };
     engager(combattant(banc, 'h1'), mutant);
-    donnerUnTourNeuf(banc, mutant.id);
     banc.setState({ pendingCascade: null, suspendedCascades: [], pendingRoundStart: false } as never);
-    expect(trancherLeCoupDeLaFuite(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(true);
+    donnerUnTourNeuf(banc, mutant.id, { acted: true });
+    startDisengage(banc.getState, banc.setState, mutant);
     draineEtapes(banc.getState, 1, undefined, () => choix);
     return banc;
   };
@@ -190,17 +190,17 @@ describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA
   it('renoncer au coup laisse partir le fuyard, sa rupture sans coup', () => {
     const banc = fuite('poursuivre');
     expect(banc.getState().battle!.rupture).toEqual({ voie: 'fuite', sansCoup: true });
-    expect(banc.getState().pendingDisengage).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('frapper ouvre le coup dans le dos', () => {
-    expect(fuite('frapper').getState().pendingDisengage).toMatchObject({ phase: 'fuir', coup: PASSE });
+    expect(etapeTenue(fuite('frapper').getState(), 'coupDansLeDos')).toMatchObject({ actorId: 'h1' });
   });
 
   it('le laisser filer ne lui prend pas son avance (LDB 15 l.63)', () => {
     const banc = fuite('laisser');
     expect(banc.getState().battle!.rupture).toEqual({ voie: 'fuite', sansCoup: false });
-    expect(banc.getState().pendingDisengage).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('une issue que la Marche ne laisse pas quitter à ce Tour n’offre pas la course', () => {
@@ -209,14 +209,18 @@ describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA
     for (const e of autres) e.dead = true;
     combattant(banc, 'h1').pos = { x: 8, y: 8 };
     mutant.pos = { x: 7, y: 8 };
-    expect(trancherLeCoupDeLaFuite(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(true);
+    engager(combattant(banc, 'h1'), mutant);
+    donnerUnTourNeuf(banc, mutant.id, { acted: true });
+    startDisengage(banc.getState, banc.setState, mutant);
     expect(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'frapperLesFuyards')?.options?.map((o) => o.key)).toEqual(['frapper', 'laisser']);
   });
 
   it('un compagnon encore debout n’offre pas la course', () => {
     const banc = rencontre(['h1']);
     const [mutant] = ennemis(banc);
-    expect(trancherLeCoupDeLaFuite(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(true);
+    engager(combattant(banc, 'h1'), mutant);
+    donnerUnTourNeuf(banc, mutant.id, { acted: true });
+    startDisengage(banc.getState, banc.setState, mutant);
     expect(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'frapperLesFuyards')?.options?.map((o) => o.key)).toEqual(['frapper', 'laisser']);
   });
 });

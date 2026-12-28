@@ -4,7 +4,7 @@
  * CRB 116 l.15 ; CRB 024 l.81. Les règles du LDB n'y jouent pas (#1816).
  */
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, catalogueDuJeu5e, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
@@ -38,6 +38,7 @@ import type { EntreeDuCoup } from '../engine/journal';
 import { bus, EVT } from './bus';
 import type { Combatant } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { esquiver } from './rompreLeContact.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
 const VOL_D_AVANTAGE = 'vol-d-avantage-de-fixture';
@@ -125,7 +126,7 @@ describe('Momentum au cœur 5e, au combat', () => {
   /** Le combat de la scène de fixture, ouvert sous le cœur 5e : le héros et les `n` premiers ennemis, les autres hors de
    *  combat, le tour au héros. */
   function combat(n: number): { H: Combatant; E: Combatant[] } {
-    banc = ouvrirLeBanc({ catalogue: CAT_5E });
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(SANS_DEROUTE) });
     ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.kind === 'heros')!;
@@ -142,13 +143,6 @@ describe('Momentum au cœur 5e, au combat', () => {
     H.engagedWith = E.map((e) => e.id);
     for (const e of E) e.engagedWith = [H.id];
     banc.getState().rompreLEngagement();
-  }
-  /** L'Esquive du Désengagement ouvert jugée `issue` (le jet de Corps à corps de l'adversaire réussi), puis appliquée. */
-  function esquiver(issue: 'reussite' | 'echec'): void {
-    const pd = banc.getState().pendingDisengage!;
-    const jetDe = (success: boolean, sl: number) => ({ roll: success ? 10 : 90, target: 40, success: verdictFixe(success), sl: drFixe(sl), isDouble: false });
-    banc.setState({ pendingDisengage: { ...pd, phase: 'esquive', atk: jetDe(true, 1), def: jetDe(issue === 'reussite', issue === 'reussite' ? 3 : -2), result: issue } });
-    banc.getState().jetValider('desengagement');
   }
 
   it('la Charge depuis la portée de Course donne le Momentum (CRB 035 l.41)', () => {
@@ -183,7 +177,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     const { H, E } = combat(2);
     desengager(H, E);
     const n = banc.getState().battle!.log.length;
-    esquiver('echec');
+    esquiver(banc.getState, banc.setState, 'perdu');
     expect(E.map(lu)).toEqual([1, 1]);
     expect(banc.getState().battle!.log.slice(n).map((l) => l.entree), 'le raté, puis le gain de chaque adversaire, en Momentum').toEqual([
       esquive(H, E[0], false),
@@ -196,7 +190,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     poserLElan(E[0], 1);
     desengager(H, E);
     const n = banc.getState().battle!.log.length;
-    esquiver('reussite');
+    esquiver(banc.getState, banc.setState, 'gagne');
     expect([lu(H), lu(E[0])]).toEqual([0, 0]);
     expect(banc.getState().battle!.log.slice(n, n + 2).map((l) => l.entree), 'la perte de l’adversaire, puis la réussite, sans gain').toEqual([
       { sorte: 'fait', fait: { genre: 'avantage', cible: E[0].id, camp: 'hostile', valeur: -1, total: 0, unite: 'momentum' }, nom: nomDe(E[0]) },

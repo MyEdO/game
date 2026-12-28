@@ -937,7 +937,8 @@ function ecrireLesTirages(get: Get, steps: readonly CascadeStep[]): void {
  *    figurant sans fiche se compte dans son flux ;
  *  - MONO : l'étape à jet résolue par un pilote SANS fenêtre — le pilote le DÉCLARE (`unwitnessed`,
  *    `runCascadeImmediate` ; `advanceCascade` le RE-DÉRIVE de `surfaceOf(porteurDe)` pour le dé que le
- *    curseur a posé lui-même), il n'est pas déduit d'un champ d'étape (rien n'entre dans la sauvegarde).
+ *    curseur a posé lui-même), il n'est pas déduit d'un champ d'étape (rien n'entre dans la sauvegarde) ; le jet d'un
+ *    coup se lit à l'entrée de ce coup (`meta.jetAuCoup`).
  *
  * PARTITION : « Tout lancer » (`resolveRemainingCascade`) n'étampe rien — sa modale reste ouverte sur le
  * BILAN, où chaque rangée montre son dé. Et le journal n'est pas la SEULE surface possible d'une rangée
@@ -961,7 +962,7 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   const refusMono = refusSansJet(step);
   const nomDuPas = step.actorId ? nomDuPorteurDeTrace(get(), step.actorId) : null;
   if (unwitnessed && !step.participants && refusMono != null) out.push({ entree: entreeDeRefus(refusMono) });
-  if (unwitnessed && !step.participants && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {
+  if (unwitnessed && !step.participants && !step.meta?.jetAuCoup && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {
     out.push({ entree: entreeDuJetMono(step, nomDuPas, step.result, get().catalogue) });
   }
   // DÉ NU (#1508) : même règle, même déclaration du pilote — le dé qu'aucune fenêtre n'a montré a le

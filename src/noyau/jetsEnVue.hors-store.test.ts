@@ -13,7 +13,7 @@ import { testScene } from '../scenes/test-fixture';
 import { MODAL_DEFS, type ModalDef, type ModalKey } from './modalArbiter';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
-import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { CascadeRoll, CascadeStep, PendingCascade } from './pendings/cascade';
 import type { PendingAttack } from './pendings/attaque';
 import { fenetreDuJeu } from './combatAuto';
 import { rollCrewRole } from '../engine/crewMorale';
@@ -22,7 +22,6 @@ import { CRIT_TABLE_IDS } from './combat/critique';
 import { tableStepDef } from './cascade';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
-import type { TestNomme } from '../engine/reglesChiffrees';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuBanc } from './banc.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -57,7 +56,6 @@ const bd = (label: string, roll: number, target: number): RollBreakdown => {
 };
 const jet = (roll: number, target: number) => { const t = evaluateTest(roll, cibleDuTest(target)); return { roll, target, sl: t.sl, success: t.success }; };
 const RESISTANCE = { skill: { id: 'resistance' } };
-const TEST: TestNomme = { skill: { id: 'athletisme' }, difficulty: 'intermediaire', label: 'Course' };
 const COUP: AttackResult = {
   hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: bd('Corps à corps', 21, 45), defenderDetail: { ...bd('Esquive', 60, 40), mode: 'esquive' },
@@ -96,29 +94,18 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     },
     flux: ['incantation', 'opposition'],
   },
-  desengagement: {
-    patch: { pendingCascade: cascade(etapeHote('desengagement')), pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'esquive', atk: tr(30, 45), def: tr(20, 40), result: 'reussite' } },
-    flux: ['desengagement'],
-    oppose: true,
-  },
 };
 
-/** Le coup dans le dos et le Test `fuite` d'une fuite (`disengage`, phase `fuir`). */
-const FUITE: Fixture = {
-  patch: {
-    pendingCascade: cascade(etapeHote('desengagement')),
-    pendingDisengage: {
-      moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
-      fuir: { participants: [{ id: E.id, kind: 'backstab', result: { ...COUP, defenderDetail: undefined } }, { id: H.id, kind: 'touche', test: TEST, jet: jet(66, 40) }] },
-    },
-  },
-  flux: ['fuite'],
-};
+/** L'Esquive de H, seule rangée d'une étape, en face du Corps à corps figé de E. LDB 15 l.49 */
+const esquiveOpposee = (aT: TestResult, result: CascadeRoll | null): CascadeStep => ({
+  id: 'e', kind: 'esquiveDuDesengagement', actorId: H.id, rollLabel: 'Esquive', difficulty: 'intermediaire', teste: { skill: { id: 'esquive' } }, target: 40, base: 40, result,
+  meta: { opposed: { aT, attackerId: E.id, attackerName: fixtureText(E.label), test: { skill: { id: 'corps-a-corps' } }, difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
+});
 
 const PART = { id: H.id, difficulty: 'intermediaire' as const, teste: { skill: { id: 'calme' } }, base: 40, target: 40, result: jet(25, 40) };
 
 /** Les interactions de cascade qui lancent un dé, hors étape hôte. */
-const INTERACTIONS: Record<'jet' | 'jetOppose' | 'batch' | 'batchOppose' | 'table' | 'de' | 'lot' | 'bilan', Fixture> = {
+const INTERACTIONS: Record<'jet' | 'jetOppose' | 'jetSubi' | 'batch' | 'batchOppose' | 'table' | 'de' | 'lot' | 'bilan', Fixture> = {
   lot: { patch: { pendingCascade: cascade({ id: 'lot', kind: 'lotDeDes', worldOwner: true, label: fixtureText('Étal'), lot: { lot: { cible: 'milieu' }, participants: [{ id: 'q', label: fixtureText('Quantité'), spec: { n: 1, sides: 6 }, value: 4, interactive: true, result: null }] } }) }, flux: ['lotDeDes'] },
   jet: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45) }) }, flux: ['cascade'] },
   jetOppose: {
@@ -126,6 +113,7 @@ const INTERACTIONS: Record<'jet' | 'jetOppose' | 'batch' | 'batchOppose' | 'tabl
     flux: ['cascade'],
     oppose: true,
   },
+  jetSubi: { patch: { pendingCascade: cascade({ id: 'f', kind: 'toucheEnFuyant', actorId: H.id, rollLabel: 'Calme', difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, target: 40, base: 40, result: jet(66, 40), meta: { jetSubi: { qui: E.id, detail: bd('Corps à corps', 21, 45) } } }) }, flux: ['cascade'] },
   batch: { patch: { pendingCascade: cascade({ id: 'b', kind: 'testDeclencheEnBande', groupOwner: true, aggregate: 'none', participants: [{ ...PART, label: 'Calme' }] }) }, flux: ['cascadeEnBande'] },
   batchOppose: {
     patch: { pendingCascade: cascade({ id: 'b', kind: 'testDeclencheEnBande', groupOwner: true, aggregate: 'none', participants: [{ ...PART, label: 'Calme' }], meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
@@ -185,7 +173,6 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   for (const [nom, f] of Object.entries(ETAPES_HOTES)) {
     it(`étape-jet « ${nom} » : chaque ligne lancée dit son dé`, () => { for (const x of verifier(nom, f)) vus.add(x); });
   }
-  it('fuite : le coup dans le dos et le Test `fuite`', () => { for (const x of verifier('fuite', FUITE)) vus.add(x); });
   for (const [nom, f] of Object.entries(INTERACTIONS)) {
     it(`cascade « ${nom} » : chaque ligne lancée dit son dé`, () => { for (const x of verifier(nom, f)) vus.add(x); });
   }
@@ -213,7 +200,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   });
 
   it('un Test opposé dit la ligne gagnante et le DR net — égalité : aucune gagnante', () => {
-    const egalite = { ...BASE, pendingCascade: cascade(etapeHote('desengagement')), pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'esquive', atk: tr(25, 40), def: tr(25, 40), result: 'egalite' } } as Jeu;
+    const egalite = { ...BASE, pendingCascade: cascade(esquiveOpposee(tr(25, 40), { ...tr(25, 40), statuQuo: true })) } as Jeu;
     expect(jetsEnVue(egalite)[0].oppose).toEqual({ gagnante: null, drNet: 0 });
     const attaque = jetsEnVue({ ...BASE, ...ETAPES_HOTES.attaque.patch } as Jeu)[0];
     expect(attaque.oppose).toEqual({ gagnante: 0, drNet: 2 });
@@ -262,10 +249,10 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   });
 
   it('le jet figé d’un Test opposé reste à lancer, sans gagnante ni DR net, tant que la réponse n’est pas jetée', () => {
-    const s = { ...BASE, pendingCascade: cascade(etapeHote('desengagement')), pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'esquive', atk: tr(20, 50), def: null, result: null } } as Jeu;
-    expect(jetsEnVue(s)).toMatchObject([{ flux: 'desengagement', sorte: 'oppose', oppose: null, lignes: [
-      { genre: 'test', qui: E.id, test: 'Corps à corps', cible: null, jet: null, etat: 'masque' },
-      { genre: 'test', qui: H.id, test: 'Esquive', cible: null, jet: null, etat: 'aJouer' },
+    const s = { ...BASE, pendingCascade: cascade(esquiveOpposee(tr(20, 50), null)) } as Jeu;
+    expect(jetsEnVue(s)).toMatchObject([{ flux: 'cascade', sorte: 'oppose', oppose: null, lignes: [
+      { genre: 'test', qui: E.id, test: `${E.label} — Corps à corps`, cible: null, jet: null, etat: 'masque' },
+      { genre: 'test', qui: H.id, test: 'Esquive', cible: 40, jet: null, etat: 'aJouer' },
     ] }]);
   });
 

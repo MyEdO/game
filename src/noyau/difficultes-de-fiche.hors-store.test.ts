@@ -17,7 +17,6 @@ import { mountUp } from './mount';
 import type { Pt } from './monde/path';
 import { gainCorruption } from './corruptionFlow';
 import { etapeDeMarcheForcee } from './restFlow';
-import { fleeTouche } from './pendings/fuite';
 import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
 import { clampTarget, rollTest, cibleDuTest } from '../engine/tests';
@@ -36,6 +35,9 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -62,7 +64,7 @@ function heros(): Combatant {
 
 /** Combat de la scène de test, tour du héros, rien d'engagé. */
 function auCombat(): { H: Combatant; E: Combatant } {
-  banc.setState({ party: [heros()], pendingDisengage: null, pendingCascade: null });
+  banc.setState({ party: [heros()], pendingCascade: null });
   g().lancerLaScene(testScene());
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
@@ -173,19 +175,16 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     }
   });
 
-  it('Fuite : `jetRegler(\'desengagement\', \'fuir\')` pose le Test de `fuite` sur le slot du fuyard, `jetLancer@fuite` le jette', () => {
+  it('Fuite : le fuyard touché dans le dos doit le Test de `fuite`', () => {
     const { H, E } = auCombat();
     E.characteristics['capacite-de-combat'] = 90;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    banc.setState({
-      battle: { ...g().battle! },
-      pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
-    });
-    g().jetRegler('desengagement', 'fuir', true);
-    expect(fleeTouche(g().pendingDisengage!)!.test).toMatchObject(testDeFiche('fuite', 'touche-en-fuyant'));
-    g().jetLancer('fuite', H.id);
-    expect(fleeTouche(g().pendingDisengage!)!.jet!.target).toBe(cible(H, 'fuite', 'touche-en-fuyant'));
+    H.wounds = blessuresDeBase(40, 40, H);
+    startDisengage(g, banc.setState, H);
+    prendreLaVoie(g, 'fuir');
+    const { skill, difficulty } = testDeFiche('fuite', 'touche-en-fuyant');
+    expect(etapeTenue(g(), 'toucheEnFuyant')).toMatchObject({ teste: { skill }, difficulty, target: cible(H, 'fuite', 'touche-en-fuyant') });
   });
 
   it('Se rapprocher d’une Peur, clic-sol : le Test `se-rapprocher`, posé puis jeté', () => {

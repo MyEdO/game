@@ -64,6 +64,7 @@ import { cleDuConsentement } from '../engine/actesReconnus';
 import { fermerLesGestes, infractionsDuGeste } from '../engine/magic';
 import { focaliserJusquA } from './sortDeTest.testkit';
 import { nomDe } from '../engine/nom';
+import { faireFuir } from './rompreLeContact.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -189,7 +190,7 @@ describe('l’attaque gratuite acceptée (LDB 32 l.26 ; CRB 035 l.57)', () => {
     engage(h, n);
     bataille(h, n, loin());
     deDeCombat(20);
-    fuirDevant(banc.getState, banc.setState, vif('nain'), vif(), (suite) => suite());
+    fuirDevant(banc.getState, banc.setState, vif('nain'), vif());
   }
 
   it('le « oui » dit le commandement et son prix, et vaut consentement : une seule fenêtre, puis le Péché', () => {
@@ -441,15 +442,14 @@ describe('la Fuite accorde un coup, elle ne l’impose pas (LDB 15 l.63)', () =>
     const n = nain();
     engage(h, n);
     bataille(n, h, loin());
-    banc.setState({ pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
     deDeCombat(20);
-    g().jetRegler('desengagement', 'fuir', true);
+    faireFuir(g, banc.setState, vif('nain'));
   }
   /** Tranche le coup, puis mène la fuite. */
   function menerLaFuite(coup?: string, de = 5): CascadeStep[] {
     const vues: CascadeStep[] = [];
-    for (let i = 0; i < 20 && (g().pendingCascade || g().pendingDisengage); i++) {
-      if (g().pendingDisengage?.phase === 'fuir') { for (const id of ['h', 'nain']) g().jetLancer('fuite', id); g().jetValider('fuite'); } else vues.push(...mener(coup ? { frapperLesFuyards: coup } : {}, de));
+    for (let i = 0; i < 20 && g().pendingCascade; i++) {
+      vues.push(...mener(coup ? { frapperLesFuyards: coup } : {}, de));
       banc.avancer(1);
     }
     return vues;
@@ -485,8 +485,7 @@ describe('la Fuite accorde un coup, elle ne l’impose pas (LDB 15 l.63)', () =>
     engage(h, n);
     bataille(n, h, combattant({ id: 'loin', kind: 'ennemi', pos: { x: 30, y: 30 } }));
     deDeCombat(20);
-    banc.setState({ pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
-    g().jetRegler('desengagement', 'fuir', true);
+    faireFuir(g, banc.setState, vif('nain'));
     menerLaFuite();
     expect(issue()).toEqual([frappe, 0, true, 'fuite']);
   });
@@ -496,8 +495,7 @@ describe('la Fuite accorde un coup, elle ne l’impose pas (LDB 15 l.63)', () =>
     engage(h, n);
     bataille(n, h);
     glacis();
-    banc.setState({ pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
-    g().jetRegler('desengagement', 'fuir', true);
+    faireFuir(g, banc.setState, vif('nain'));
     const { options, defaultChoice } = choix();
     expect([options!.map((o) => [o.key, AVERTI.test(o.detail ?? '')]), defaultChoice]).toEqual([[['frapper', true], ['laisser', false], ['poursuivre', false]], 'laisser']);
   });
@@ -597,16 +595,15 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   /** Mène jusqu'à leur terme les fenêtres ouvertes ; rend les Tests de Conscience joués. */
   function terme(de: number, choix: Record<string, string> = {}): number {
     let fenetres = 0;
-    for (let i = 0; i < 60 && (g().pendingCascade || g().pendingDefense || g().pendingDisengage); i++) {
+    for (let i = 0; i < 60 && (g().pendingCascade || g().pendingDefense); i++) {
       if (g().pendingDefense) { if (!g().pendingDefense!.result) g().jetLancer('defense'); g().jetValider('defense'); }
-      else if (g().pendingDisengage?.phase === 'fuir') { for (const id of ['h', 'nain']) g().jetLancer('fuite', id); g().jetValider('fuite'); }
       else fenetres += combien(mener(choix, de), 'protection');
       banc.avancer(1);
     }
     return Math.max(fenetres, jetsDeConscience());
   }
-  const reste = () => [!!g().pendingCascade, !!g().pendingDefense, !!g().pendingDisengage, g().suspendedCascades.length];
-  const VIDE = [false, false, false, 0];
+  const reste = () => [!!g().pendingCascade, !!g().pendingDefense, g().suspendedCascades.length];
+  const VIDE = [false, false, 0];
   /** Un tireur au talent Tir rapide. */
   const tireur = (id: string, y: number, garde: Partial<Combatant> = {}) => combattant({ ...garde, id, kind: 'ennemi', pos: { x: 8, y }, weapons: [ARC], items: [{ uid: 'arc', label: 'Arc', kind: 'distance', qualities: [] }], loadouts: [{ id: 's', main: 'arc' }], activeLoadoutId: 's', talents: [talent('tir-rapide')] } as never);
   /** La restitution de l'Action, dernier maillon de ce qui suit le coup. */
@@ -682,17 +679,15 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       champ(ia, de, { advantage: elanFixe(2) }, n, adversaires === 2 ? second : loin());
       engage(vif(), vif('nain'));
       if (adversaires === 2) engage(vif('second'), vif('nain'));
-      banc.setState({ battle: { ...g().battle!, turn: 1, acted: false } });
-      if (ia) g().rompreLEngagement();
-      else banc.setState({ pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
-      g().jetRegler('desengagement', 'fuir', true);
+      banc.setState({ battle: { ...g().battle!, turn: 1 } });
+      faireFuir(g, banc.setState, vif('nain'));
       const tests = terme(de, { frapperLesFuyards: 'frapper', choixDeclenche: 'oui' });
       const frappe = !protege || de === 5;
       const faits = g().battle!.log.map((l) => `${l.kind}:${l.actorId}`).filter((f, rang, tous) => /^(fuite|information|attaque|peur):/.test(f) && (f !== 'information:h' || f !== tous[rang - 1]));
       const conscience = protege ? ['information:h'] : [];
       const coup = frappe ? ['attaque:h'] : [];
       expect(faits, 'le Test, le coup, puis ce qui les suit, une seule fois').toEqual(coeur === '4e'
-        ? [...conscience, 'fuite:nain', ...coup]
+        ? [...conscience, 'fuite:nain', ...coup, ...(!ia && de === 5 ? ['information:nain'] : [])]
         : ['fuite:nain', ...conscience, ...coup, ...(adversaires === 2 ? ['attaque:second'] : []), 'peur:nain']);
       expect(vif('nain').conditions.find((c) => c.id === 'brise')?.value).toBe(coeur === '4e' ? undefined : adversaires);
       expect(['nain', 'h', 'second'].map((id) => g().battle!.combatants.find((c) => c.id === id)?.engagedWith?.length ?? 0)).toEqual([0, 0, 0]);
@@ -704,9 +699,9 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   it.each([5, 95])('ce que le coup rendu ouvre reçoit la suite : le fuyard du joueur se défend avant de partir : dé %s (CRB 035 l.57)', (de) => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
     champ(true, de, { advantage: elanFixe(2) }, cible(true, true), loin());
-    banc.setState({ net: { ...g().net, gmSeat: 0 }, battle: { ...g().battle!, turn: 1, acted: false }, pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
+    banc.setState({ net: { ...g().net, gmSeat: 0 }, battle: { ...g().battle!, turn: 1 } });
     engage(vif(), vif('nain'));
-    g().jetRegler('desengagement', 'fuir', true);
+    faireFuir(g, banc.setState, vif('nain'));
     const film: unknown[] = [];
     for (let i = 0; i < 20 && (g().pendingCascade || g().pendingDefense); i++) {
       film.push([g().pendingDefense ? 'defense' : kinds()[0], g().battle!.rupture?.voie]);
@@ -727,8 +722,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       bataille({ ...pretre(), advantage: elanFixe(2) }, cible(true, true), loin());
       engage(vif(), vif('nain'));
       deDeCombat(5);
-      banc.setState({ battle: { ...g().battle!, turn: 1 }, pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
-      g().jetRegler('desengagement', 'fuir', true);
+      banc.setState({ battle: { ...g().battle!, turn: 1 } });
+      faireFuir(g, banc.setState, vif('nain'));
       terme(5);
       expect([refus(), vif('nain').wounds.current, g().battle!.rupture?.voie, reste()]).toEqual([[{ motif: 'gesteFerme', qui: nomDe(vif()), culte: { id: 'sigmar' } }], 90, 'fuite', VIDE]);
     });
@@ -809,8 +804,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     bataille(frappeur('h', 2), cible(true, false), ...(adversaires === 2 ? [frappeur('second', 4)] : []), loin());
     for (const id of ['h', ...(adversaires === 2 ? ['second'] : [])]) engage(vif(id), vif('nain'));
     deDeCombat(5);
-    banc.setState({ net: { ...g().net, gmSeat: 0 }, battle: { ...g().battle!, turn: 1 }, pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
-    g().jetRegler('desengagement', 'fuir', true);
+    banc.setState({ net: { ...g().net, gmSeat: 0 }, battle: { ...g().battle!, turn: 1 } });
+    faireFuir(g, banc.setState, vif('nain'));
     terme(5, { choixDeclenche: 'oui' });
     expect(g().battle!.log.map((l) => `${l.kind}:${l.actorId}`)).toEqual(['fuite:nain', 'attaque:h', ...(adversaires === 2 ? ['attaque:second'] : []), 'peur:nain']);
     expect([vif('nain').engagedWith?.length ?? 0, g().battle!.rupture?.voie, reste()]).toEqual([0, 'fuite', VIDE]);
@@ -1012,11 +1007,9 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     let tests = 0;
     engage(vif(), vif('nain'));
     for (let i = 0; i < 2; i++) {
-      banc.setState({ battle: { ...g().battle!, turn: 1, acted: false, rupture: undefined } });
+      banc.setState({ battle: { ...g().battle!, turn: 1, rupture: undefined } });
       engage(vif(), vif('nain'));
-      if (ia) g().rompreLEngagement();
-      else banc.setState({ pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
-      g().jetRegler('desengagement', 'fuir', true);
+      faireFuir(g, banc.setState, vif('nain'));
       tests = Math.max(tests, terme(95, { frapperLesFuyards: 'frapper' }));
       expect([tests, g().battle!.rupture?.voie, reste()]).toEqual([1, 'fuite', VIDE]);
     }

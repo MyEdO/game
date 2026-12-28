@@ -54,7 +54,7 @@ import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import type { PendingShoreLeave } from './voyageEnMer/escale';
 import type * as tavernFlow from './tavernFlow';
-import type { ChargeDeChoc, PendingDisengage } from './pendings/fuite';
+import type { ChargeDeChoc } from './pendings/fuite';
 import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings/echeances';
 import type { PendingLoot } from './pendings/butin';
 import type { PendingAttack, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
@@ -1241,7 +1241,6 @@ export interface EtatDeJeu {
   pendingSiegeAim: PendingSiegeAim | null;
   pendingZoneADeplacer: PendingZoneADeplacer | null;
   pendingDefense: PendingDefense | null;
-  pendingDisengage: PendingDisengage | null;
   /** Déplacement-puis-interaction : le décor visé ET la case où la marche PLANIFIÉE se termine
    *  (`ExploreMovePlan.dest` — abord d'une place, ou case adjacente d'un décor fouillable). L'interaction
    *  se consomme À CETTE CASE : une adjacence CROISÉE en chemin ne l'ouvre pas (le chemin vers l'abord
