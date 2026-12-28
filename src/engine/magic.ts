@@ -33,6 +33,8 @@ import {
   evaluateTest,
   issueAgregee,
   cibleDuTest,
+  avecDR,
+  cibleDe,
   cibleBrute,
   cibleMesuree,
   avecSource,
@@ -1213,6 +1215,9 @@ export interface CastResult extends CibleMesuree {
    *  absent/0 si aucun doublement (aucun objet, ou réserve épuisée). Écriture de la réserve
    *  (`consumeMalepierre`) déférée au site de résolution (state layer). */
   malepierreConsumed?: number;
+  /** Les DR de la cible du jet, avant ceux de l'Avantage, des parts du porteur et des modificateurs propres au Test, absents à
+   *  0 : un Test refait s'y juge (`cibleDuLancement`). LDB 12 l.40 ; LDB 17 l.68 ; CRB 024 l.58-63 */
+  drDeLaCible?: DR;
   /** DR de la réserve de Focalisation compris dans `sl` (`reserveAuDr`). CRB 070 l.59 */
   drDeReserve?: number;
   /** NI que le DR doit atteindre pour que le Sort soit lancé (`LDB 46 l.24`) — absent quand la
@@ -1559,9 +1564,10 @@ export function resolveCasting(
   cat: Catalogue = catalogueDuProcessus(),
   /** Les sources d'Avantage du Test (`SupportDetail.avantage`). CRB 024 l.144 */
   sources: readonly LigneDeSource[] = [],
+  /** La cible du jet : celle du Test qu'il refait (`cibleDuLancement`), sinon celle du lanceur. LDB 12 l.40 */
+  cible: Cible | null = castTestTarget(caster, spell, difficulty, extraMod, cat, sources),
 ): CastResult {
   if (castInfo(spell).sansTest) return lancementSansTest(toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)).roll : 0);
-  const cible = castTestTarget(caster, spell, difficulty, extraMod, cat, sources);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   const jet = jeterLeDe({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, de, cible, undefined, getTestPolicy(cat), cat);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
@@ -1571,7 +1577,8 @@ export function resolveCasting(
   // `malepierreConsumed` figé sur le résultat.
   const malepierreConsumed = adj.success && !estUneRune(spell) ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(caster, cat)) : 0;
   const res = evaluateCasting(caster, spell, malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj, !!sea.atSea, env, niMods, cat);
-  return malepierreConsumed ? { ...res, malepierreConsumed } : res;
+  const { dr } = cibleDe(jet);
+  return { ...res, ...(dr ? { drDeLaCible: dr } : {}), ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }
 
 /**
@@ -1893,6 +1900,14 @@ export function castTestOf(res: Pick<CastResult, 'roll' | 'sl' | 'base' | 'sansT
   return { roll: res.roll, ...cibleMesuree(res), success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
+/** La cible mesurée du Test d'Incantation posé `res`, sans les modificateurs propres au Test, que son dé refait reçoit de
+ *  nouveau (`withCastTestDRMods`) : `cibleDe` en rend la cible du dé neuf, `cibleBrute` celle du dé inversé. LDB 12 l.40, l.42 ;
+ *  LDB 17 l.68 ; CRB 024 l.58-63 */
+export function cibleDuLancement(res: CibleMesuree & Pick<CastResult, 'drDeLaCible'>): CibleMesuree {
+  const nue = avecDR(cibleBrute({ ...res, roll: 0, drComptes: res.drDeLaCible }), (res.drDAvantage ?? 0) + (res.drDeSequelle ?? 0));
+  return cibleMesuree({ ...res, drComptes: nue.dr });
+}
+
 /** Issue d'un Contre-sort : le jet du contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà ajustés) de son Test `teste` opposé au Test
  *  d'Incantation figé `castT`. Source UNIQUE de l'opposition et du journal, lue par l'applier de la bande du
  *  Contre-sort. La valeur NUE du contre-lanceur est RELUE ici, jamais héritée du `counterT`, dont
@@ -1969,8 +1984,10 @@ export function resolveMagicMissile(
   env: MagieDuTest,
   cat: Catalogue = catalogueDuProcessus(),
   sources: readonly LigneDeSource[] = [],
+  /** Même cible que `resolveCasting`. */
+  cible: Cible | null | undefined = undefined,
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat, sources);
+  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat, sources, cible);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 
@@ -2137,7 +2154,7 @@ export function evaluateMissile(
  * relance pas le d100 — le succès reste celui du jet propre ; on recalcule cast/NI et, pour un
  * Projectile magique, les Dégâts. Cumulable (on ajoute `bonusSL` au DR courant).
  * `current.malepierreConsumed` (déjà figé au premier Test, doublement inclus dans `current.sl`)
- * est REPORTÉ tel quel, et la réserve de Focalisation (`drDeReserve`) ressort du DR, qu'`evaluateCasting` y remet :
+ * et les DR de sa cible (`current.drDeLaCible`) sont REPORTÉS tels quels, et la réserve de Focalisation (`drDeReserve`) ressort du DR, qu'`evaluateCasting` y remet :
  * re-dériver ne consomme ni ne restitue une seconde fois la réserve.
  * Le DR courant porte déjà `castTestDRModsSurReussite` si le Test était réussi : cette part suit le verdict, retirée du
  * Test devenu échec, ajoutée au Test devenu réussite (CRB 024 l.58-63).
@@ -2164,7 +2181,8 @@ export function rederiveCastSL(
   const t = surReussite ? bumpSL(bonifie, bonifie.success ? surReussite : -surReussite, policy) : bonifie;
   const cr = evaluateCasting(caster, spell, t, !!sea.atSea, env, niMods, cat);
   const res = missile ? evaluateMissile(caster, target, spell, cr, undefined, undefined, cat) : cr;
-  return current.malepierreConsumed ? { ...res, malepierreConsumed: current.malepierreConsumed } : res;
+  const { malepierreConsumed, drDeLaCible } = current;
+  return { ...res, ...(malepierreConsumed ? { malepierreConsumed } : {}), ...(drDeLaCible ? { drDeLaCible } : {}) };
 }
 
 export interface FocusResult extends Partial<CibleMesuree> {

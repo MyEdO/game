@@ -72,7 +72,7 @@ import {
   type EchecSansJet,
   type JetPose,
 } from '../engine/tests';
-import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
+import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import {
@@ -288,6 +288,14 @@ function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche:
   return [...lines, ...acheverLaManoeuvre(get, set, attacker, touche, tgt, avant)];
 }
 
+/** Le visé de `def` réagit à l'attaque, touché ou non, l'attaquant en `victim` ; une manœuvre de zone n'attaque personne en
+ *  propre. LDB 48 l.134 ; VDM 10 l.342 */
+function reagirALaManoeuvre(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, issue: IssueDeTest | undefined = undefined, woundsDealt = 0): EntreeDuJournal[] {
+  const lines: EntreeDuJournal[] = [];
+  if (def.ciblage === 'melee' || def.ciblage === 'distance') emitCombatEvent('onAttacked', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt, issue, contactDuCorps: true, attackKind: def.kind, attackType: def.ciblage } });
+  return lines;
+}
+
 /** Ce que joue la touche d'une manœuvre une fois ses effets appliqués, `avant` : les Blessures et l'État Empêtré de la
  *  cible avant eux (clôture `acheverLaManoeuvre` quand un dé les faisait attendre), l'attribut de Domaine du Sort qu'elle
  *  délivre (`riderDesAttributs`), puis les effets qui accordent des frappes (`FileDeFrappes`, #7491). */
@@ -313,6 +321,7 @@ function acheverLaManoeuvre(
     }));
   }
   lines.push(...tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, avant.empetre) ?? []);
+  lines.push(...reagirALaManoeuvre(get, set, attacker, def, tgt, issues?.cible, wl));
   const accordent = effetsDeLaTouche(def, cat).filter((e) => flowHasFreeAttack(e.flow));
   if (!accordent.length) return lines;
   enfilerAuJournal(get, set, lines, tgt.id);
@@ -1047,7 +1056,7 @@ export function resolveManeuver(
     const manquer = (): EntreeDuJournal[] => {
       emitCoupDeManoeuvre(attacker, def, tgt, false);
       floatTag(tgt, def.defense === 'init' ? t('fx.resists') : t('fx.dodge'));
-      return [];
+      return reagirALaManoeuvre(get, set, attacker, def, tgt);
     };
     // LDB 85 l.290
     const toucher = (netSL?: number, defense: JetPose | EchecSansJet = ECHEC_SANS_JET): EntreeDuJournal[] => {
@@ -1719,8 +1728,9 @@ export const TABLES = {
       if (step.result.success) {
         emitCoupDeManoeuvre(attacker, def, hero, false);
         floatTag(hero, def.defense === 'init' ? t('fx.resists') : t('fx.dodge'));
+        const applique = reagirALaManoeuvre(get, set, attacker, def, hero);
         syncManeuver();
-        return { applique: [] };
+        return { applique };
       }
       // L'attaquant l'emporte : l'opposition de l'étape (`oppositionDeLEtape`) donne la MARGE NETTE (RAW Regard :
       // +1 DR/Avantage variable), puis on applique les effets.

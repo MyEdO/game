@@ -7,7 +7,7 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast, castCommitZone } from './combat/enchainement';
+import { advanceTurn, applyAttackResult, applyCast, castCommitZone } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -28,6 +28,8 @@ import { isWeatherWarded } from '../engine/exposure';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
+import { resolveBackstabAttack } from '../engine/combat';
+import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition, issuesDuTest, removeActiveEffects, stacks } from '../engine/conditions';
 import { evalCondition } from '../engine/flowCore';
@@ -233,6 +235,22 @@ describe('les serviteurs divins', () => {
     expect([false, true].map((magique) => incomingDamageNullified(envoye, { types: [], magique, provenance: 'melee', attaquant: lu(b, 'e') }, cat(b)))).toEqual([true, true]);
     for (let i = 0; i < 5; i++) finDuRound(b);
     expect(yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)).toEqual(['mage']);
+  });
+  it.each(['oeil-de-l-aigle', 'yeux-de-chat'])('%s : ni un Sort ni une arme magique ne blessent la créature (LDB 42 l.157, l.225)', (id) => {
+    /** Un témoin, puis la créature envoyée, perdent-ils des Blessures à `coup`, chacun d'un combat neuf ? */
+    const perdent = (coup: (b: Banc, cible: string) => void): boolean[] => [false, true].map((creature) => {
+      const b = ouvrir('4e', [mage(), pion('t', 'heros', 7), pion('e', 'ennemi', 8, { weapons: [{ ...armeDeTest('epee'), qualities: [{ id: 'magique' }] }] }), pion('loin', 'ennemi', 29)]);
+      lancer(b, id);
+      const cible = creature ? b.getState().battle!.combatants.find((c) => c.summon?.spellId === id)!.id : 't';
+      const avant = lu(b, cible).wounds.current;
+      coup(b, cible);
+      return lu(b, cible).wounds.current < avant;
+    });
+    const frapper = (b: Banc, cible: string) => {
+      applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, cible), lu(b, 'e').weapons[0], resolveBackstabAttack(lu(b, 'e'), lu(b, cible), { roll: 1 }, cat(b)), { suite: { passe: PASSE } });
+      draineCascade(b.getState, 20);
+    };
+    expect([perdent(frapper), perdent((b, cible) => lancer(b, 'lame-de-fond', { sur: [cible], dr: 6 }))]).toEqual([[true, false], [true, false]]);
   });
   it('l’aigle spectral n’a pas de quoi frapper', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 20)]);

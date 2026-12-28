@@ -35,6 +35,7 @@ import { actionDePlusOfferte } from './endTurnGuard';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { auCombat, CAT, dits, incanter, MORT_VIVANT, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 import { mettreLeMJ, type Banc } from './banc.testkit';
+import { cat, loin, lu, mage, ouvrir, pion } from './sortsJoues.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
@@ -247,6 +248,48 @@ describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
     expect(tester(qui('l'), jet('l', LANGUE))).toEqual([2, 35]);
     expect(tester(qui('l'), jet('l', LANGUE, { contexte: 'incantation', domaine: 'feu' }))).toEqual([3, 35]);
     expect(tester(qui('l'), jet('l', LANGUE, { contexte: 'incantation', domaine: 'feu' }))).toEqual([2, 35]);
+  });
+
+  describe.each(['4e', '5e'] as const)('l’Incantation refaite garde les DR de celle qu’elle remplace, au cœur %s', (coeur) => {
+    /** Les DR de l'Incantation au dé `de`, `refaite` ensuite, puis ceux du Sort d'après, le lanceur sous un ajout ou non. */
+    const incantations = (ajout: boolean, de: number, refaite: (b: Banc) => void): number[] => {
+      const lanceur = mage({
+        fortune: 5, resilience: 5, characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 } as never,
+        skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }], spells: ['carreau'], weapons: [armeDeTest('dague')],
+      });
+      const b = ouvrir(coeur, [lanceur, pion('c', 'ennemi', 6, { weapons: [armeDeTest('dague')] }), loin()]);
+      const jeter = (d: number) => {
+        donnerUnTourNeuf(b, 'mage');
+        lu(b, 'mage').focus = { spell: 'carreau', dr: 9 } as Combatant['focus'];
+        b.getState().incanterLeSort('mage', 'carreau');
+        if (!b.getState().pendingCast) cliquerSurLeCombattant(b.getState, 'c', { confirm: true });
+        lesDesA(5, d, () => b.getState().jetLancer('incantation'));
+      };
+      const dr = () => b.getState().pendingCast!.result!.sl;
+      if (de === 91) applyOps(lu(b, 'mage'), [{ op: 'grantReverseToken' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b), label: 'Jeton' });
+      if (ajout) poser(lu(b, 'mage'), { op: 'testMod', amount: 1, unite: 'dr', contexte: 'incantation', usage: 'prochain' });
+      jeter(de);
+      const premier = dr();
+      refaite(b);
+      const second = dr();
+      valider(b);
+      jeter(13);
+      return [premier, second, dr()];
+    };
+    const refaites: [string, number, (b: Banc) => void][] = [
+      ['relance', 97, (b) => lesDesA(5, 13, () => b.getState().jetRelancer('incantation'))],
+      ['dé fixé', 97, (b) => b.getState().jetImposerLeResultat('incantation', 13)],
+    ];
+    const refaitesAu4e: typeof refaites = [
+      ['dé choisi', 97, (b) => { b.getState().jetForcerLaReussite('incantation'); b.getState().jetImposerLeResultat('incantation', 13); }],
+      ['réussite forcée', 97, (b) => b.getState().jetForcerLaReussite('incantation')],
+      ['inversion', 91, (b) => b.getState().jetInverser('incantation')],
+    ];
+    it.each([...refaites, ...(coeur === '4e' ? refaitesAu4e : [])])('%s : l’ajout d’un seul usage compte une fois, et plus au Sort suivant (LDB 12 l.40, l.42 ; LDB 17 l.68)', (_, de, refaite) => {
+      const [temoin, aide] = [false, true].map((ajout) => incantations(ajout, de, refaite));
+      expect(temoin[1], 'prémisse : le raté s’est refait').toBeGreaterThan(temoin[0]);
+      expect(aide.map((x, i) => x - temoin[i])).toEqual([1, 1, 0]);
+    });
   });
 
   it('Prémonition : ± 10 au prochain Test choisi, un seul effet à la fois', () => {

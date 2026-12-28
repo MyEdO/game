@@ -394,6 +394,17 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     surprendreParLInvisible(b.getState, lu(b, 'mage'), lu(b, 'e'));
     expect(leVisent(b)).toEqual([true, false]);
   });
+  it.each([[1], [99]])('Cape d’activité : l’attaque du lanceur, au dé %i, le montre à l’attaqué seul (ISS 13 l.19)', (de) => {
+    const b = ouvrir('4e', [mage({ weapons: [armeDeTest('dague')] }), pion('e', 'ennemi', 6), loin()]);
+    lancer(b, 'cape-d-activite');
+    donnerUnTourNeuf(b, 'mage');
+    expect(leVisent(b)).toEqual([false, false]);
+    openAttackCascade(b.getState, b.setState, { attackerId: 'mage', targetId: 'e', location: null, result: null }, 'Attaque', 'action/attaquer');
+    lesDesA(de, de, () => b.getState().jetLancer('attaque'));
+    b.getState().jetValider('attaque');
+    draineCascade(b.getState, 40);
+    expect(leVisent(b)).toEqual([true, false]);
+  });
   it.each([[1, true], [99, false]] as const)('Cape d’activité : l’Intuition de l’observateur, à son Tour, au dé de %i le perce : %s', (de, perce) => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), loin()]);
     lancer(b, 'cape-d-activite');

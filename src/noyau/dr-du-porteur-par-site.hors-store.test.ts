@@ -62,6 +62,7 @@ function enCombat(h: Combatant, e: Combatant, cat: Catalogue): Banc {
 afterEach(() => { vi.restoreAllMocks(); });
 
 type Flux = 'attaque' | 'defense' | 'fuite';
+type FluxDeFenetre = Flux | 'opposition' | 'enfoncerLaPorte' | 'chansonDeMarin' | 'desengagement';
 type Lu = { roll: number; sl: number; success: boolean };
 /** Un jet de combat du héros : son flux, la Compétence de son Test, son ouverture et son issue rangée. */
 const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
@@ -122,6 +123,77 @@ describe.each(Object.keys(SITES))('%s au cœur 5e : jeté 1 = forcé = choisi 1 
     const [jete, ...choisis] = auMeilleurDe(site, over, '5e');
     expect(choisis).toEqual(choisis.map(() => jete));
     expect(jete.sl - auMeilleurDe(site, {}, '5e')[0].sl).toBe(dr);
+  });
+});
+
+/** Les autres flux dont le jet se lance de sa fenêtre : leur Compétence, leur ouverture et leur jet rangé. */
+const FENETRES: Record<string, { enValeur?: true; flux: FluxDeFenetre; pid?: string; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => { sl: number } }> = {
+  ...SITES,
+  'coup dans le dos': { ...SITES['coup dans le dos'], enValeur: true },
+  opposition: {
+    flux: 'opposition', pid: 'h', skill: 'calme',
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros(over), ennemi(), cat);
+      banc.setState({
+        pendingCast: { casterId: 'e', targetId: 'h', spellId: 'sommeil', missile: false, result: { cast: true, roll: 21, target: 60, sl: 4, isCritical: false, isFumble: false } } as never,
+        pendingCastOpposition: { test: { skill: { id: 'calme' } }, participants: [{ id: 'h', interactive: true, result: null }] } as never,
+      });
+      return banc;
+    },
+    lu: (b) => b.getState().pendingCastOpposition!.participants[0].result!.oppose,
+  },
+  porte: {
+    flux: 'enfoncerLaPorte', pid: 'h', skill: 'corps-a-corps',
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros(over), ennemi(), cat);
+      banc.setState({ pendingForceDoor: { label: 'Porte', doorBE: 0, doorB: 99, participants: [{ id: 'h', interactive: true, result: null }] } as never });
+      return banc;
+    },
+    lu: (b) => b.getState().pendingForceDoor!.participants[0].result!,
+  },
+  chanson: {
+    flux: 'chansonDeMarin', skill: 'divertissement',
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros(over), ennemi(), cat);
+      banc.setState({ pendingShanty: { singerId: 'h', shantyId: 'x', result: null } as never });
+      return banc;
+    },
+    lu: (b) => b.getState().pendingShanty!.result!,
+  },
+  desengagement: {
+    flux: 'desengagement', skill: 'esquive',
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros(over), ennemi(), cat);
+      banc.setState({ pendingDisengage: { moverId: 'h', foeId: 'e', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } as never });
+      return banc;
+    },
+    lu: (b) => b.getState().pendingDisengage!.def!,
+  },
+  fuyard: {
+    flux: 'fuite', pid: 'h', skill: 'calme',
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros(over), ennemi(), cat);
+      const test = { label: 'Calme', skill: { id: 'calme' }, difficulty: 'intermediaire' };
+      banc.setState({ pendingDisengage: { moverId: 'h', foeId: 'e', canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null, fuir: { participants: [{ id: 'h', kind: 'touche', interactive: true, test, jet: null }] } } as never });
+      return banc;
+    },
+    lu: (b) => (b.getState().pendingDisengage!.fuir!.participants[0] as { jet: { sl: number } }).jet,
+  },
+};
+
+describe.each(Object.keys(FENETRES).flatMap((site) => (['4e', '5e'] as const).map((coeur) => [site, coeur] as const)))('%s au cœur %s', (site, coeur) => {
+  it('le jet relancé garde l’ajout d’un seul usage que le jet refait avait pris (LDB 12 l.40)', () => {
+    const { enValeur, flux, pid, skill, ouvrir, lu } = FENETRES[site];
+    const prochain = { activeEffects: [{ label: 'Ajout', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'testMod', ...(enValeur ? { amount: 20 } : { amount: 2, unite: 'dr' }), skills: [{ id: skill }], usage: 'prochain' }] }] } as unknown as Partial<Combatant>;
+    const issues = (over: Partial<Combatant>): number[] => {
+      const jeter = (premier: number): Banc => { const banc = ouvrir(over, JEU[coeur]); imposerLesD100(premier, premier); banc.getState().jetLancer(flux, pid); return banc; };
+      const refait = jeter(98);
+      imposerLesD100(12);
+      refait.getState().jetRelancer(flux, pid);
+      return [lu(jeter(12)).sl, lu(refait).sl];
+    };
+    const [nu, ajoute] = [issues({}), issues(prochain)];
+    expect([nu[1], ajoute]).toEqual([nu[0], [nu[0] + 2, nu[0] + 2]]);
   });
 });
 

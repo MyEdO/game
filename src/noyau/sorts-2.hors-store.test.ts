@@ -23,6 +23,7 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { castCommitZone, commitPlacedZone } from './combat/enchainement';
 import { leverLeSort } from './combat/etapes';
+import { sortsDissipables } from './combat/incantation';
 import { menerLeCouple } from './combat/crochets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { invoque } from './sortJoue.testkit';
@@ -119,6 +120,15 @@ describe('Azyr, le Domaine des Cieux', () => {
     c.qui('l').dead = true;
     c.banc.getState().terminerLeTour();
     expect([absentDuMonde(c.qui('c')), stacks(c.qui('c'), COND.sonne, CAT), stacks(c.qui('c'), COND.aTerre, CAT), narrees('arche-de-saphir')]).toEqual([false, 1, 1, 0]);
+  });
+
+  it('Arche de saphir : qui vole au-dessus de ses 3 mètres passe (VDM 07 l.260)', () => {
+    const passe = (m: number) => {
+      const c = lancer(auCombat(E('c', 7, { activeEffects: [{ label: 'Envol', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'altitude', m }] }] } as never), E('d', 20)), 'arche-de-saphir', { en: { x: 5, y: 4 } });
+      mener(c, 'c', 3);
+      return !absentDuMonde(c.qui('c'));
+    };
+    expect([passe(2), passe(3)]).toEqual([false, true]);
   });
 
   it.each([['intentions', 'c veut votre perte.'], ['destinee', 'Aucune destinée n’est écrite pour c.']] as const)('Destin éclairci : %s de la cible, dites au lanceur (VDM 07 l.297-299)', (choix, mot) => {
@@ -343,6 +353,14 @@ describe('Shyish, le Domaine de la Mort', () => {
   it('Contraindre les esprits : l’esprit qui perd le Test opposé obéit, pas le mort-vivant de chair (VDM 09 l.311-314)', () => {
     const c = lancer(auCombat(E('s', 3, { traits: [{ id: 'mort-vivant' }, { id: 'ethere' }], characteristics: { 'force-mentale': 1 } } as never), E('m', 2, { ...MORT_VIVANT, pos: { x: 3, y: 5 } })), 'contraindre-les-esprits', { choix: 'soumettre', en: { x: 3, y: 4 }, de: RATE });
     expect([campOf(c.qui('s')) === campOf(c.qui('l')), campOf(c.qui('m')) === campOf(c.qui('l'))]).toEqual([true, false]);
+  });
+
+  it('Contraindre les esprits : nulle Dissipation ne le vise, quand un autre Sort actif s’offre (VDM 09 l.313)', () => {
+    const c = lancer(auCombat(E('s', 3, { traits: [{ id: 'mort-vivant' }, { id: 'ethere' }], characteristics: { 'force-mentale': 1 } } as never), E('loin', 19)), 'contraindre-les-esprits', { choix: 'soumettre', en: { x: 3, y: 4 }, de: RATE });
+    expect(campOf(c.qui('s'))).toBe(campOf(c.qui('l')));
+    donnerUnTourNeuf(c.banc, 'l');
+    lancer(c, 'etreinte-d-iyrtu');
+    expect(sortsDissipables(c.banc.getState()).map((x) => x.spellId)).toEqual(['etreinte-d-iyrtu']);
   });
 
   it('Embrasser son destin : l’allié sans Peur, la Terreur devenue Peur, le Désespoir ôté pour de bon (VDM 09 l.352)', () => {
