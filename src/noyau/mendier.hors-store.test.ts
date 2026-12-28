@@ -86,8 +86,8 @@ describe('Formula `{dr}` — le DR du Test courant (LDB 09 l.97 « Bonus de Soci
     expect(n).toBe(0);
   });
 
-  it('`sl` est DÉCLARÉE aux clés de Formula — la garde de données la connaît', () => {
-    expect([...FORMULA_OBJECT_KEYS]).toContain('sl');
+  it('`dr` est DÉCLARÉE aux clés de Formula — la garde de données la connaît', () => {
+    expect([...FORMULA_OBJECT_KEYS]).toContain('dr');
   });
 });
 

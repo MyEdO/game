@@ -167,7 +167,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     ['scenes.0.entities.0.usable.actions.0.flow.effet.objet.id', false],
     [`${CHEMIN_D_OP}.objet.id`, false],
     [`scenes.0.entities.1.appearance.apparencesObjets.${'@'}`, true],
-    [`narratif.presetsPnj.0.apparence.apparencesObjets.${'@'}`, true],
+    [`narratif.presetsPnj.0.appearance.apparencesObjets.${'@'}`, true],
   ] as const;
   /** Les repères du parse de mesure vers `id`, aux quatre positions. */
   const reperesVers = (id: string) =>
@@ -209,7 +209,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).toEqual([
-      `scenes.0.entities.0.usable.actions.0.flow.effet.apparence.id :: L’objet « ${objet.id} » n’admet pas l’apparence « cape ».`,
+      `scenes.0.entities.0.usable.actions.0.flow.effet.appearance.id :: L’objet « ${objet.id} » n’admet pas l’apparence « cape ».`,
     ]);
   });
 
@@ -217,7 +217,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     ['apparencesObjets null', { appearance: { apparencesObjets: null } }, 'scenes.0.entities.1.appearance.apparencesObjets :: Entrée invalide : record attendu, null reçu'],
     ['apparencesObjets valeur chaîne', { appearance: { apparencesObjets: { [objet.id]: 'epee' } } }, `scenes.0.entities.1.appearance.apparencesObjets.${objet.id} :: Entrée invalide : objet attendu, chaîne de caractères reçu`],
     ['apparencesObjets valeur null', { appearance: { apparencesObjets: { [objet.id]: null } } }, `scenes.0.entities.1.appearance.apparencesObjets.${objet.id} :: Entrée invalide : objet attendu, null reçu`],
-    ['Effet giveTrapping apparence chaîne', { effet: { type: 'giveTrapping', objet: { id: objet.id }, apparence: 'cape' } }, 'scenes.0.entities.0.usable.actions.0.flow.effet.apparence :: Entrée invalide : objet attendu, chaîne de caractères reçu'],
+    ['Effet giveTrapping appearance chaîne', { effet: { type: 'giveTrapping', objet: { id: objet.id }, appearance: 'cape' } }, 'scenes.0.entities.0.usable.actions.0.flow.effet.appearance :: Entrée invalide : objet attendu, chaîne de caractères reçu'],
   ] as const)('%s : le contrôle sous portée se tait, seule la faute de forme du nœud sort', (_cas, malforme, attendue) => {
     const doc = document(objet.id) as { scenes: { entities: Record<string, unknown>[] }[] };
     const [coffre, pnj] = doc.scenes[0].entities as [{ usable: { actions: { flow: Record<string, unknown> }[] } }, Record<string, unknown>];
@@ -279,7 +279,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     const doc = document(objet.id, { op: 'giveTrapping', objet: { id: objet.id }, appearance: { id: 'epee' } });
     expect(mesureDeLOp(doc)).toEqual({
       reperes: [
-        [`${CHEMIN_D_OP}.apparence.id`, 'apparence', false],
+        [`${CHEMIN_D_OP}.appearance.id`, 'apparence', false],
         [`${CHEMIN_D_OP}.objet.id`, 'local:narratif.objets', false],
       ],
       ops: [CHEMIN_D_OP],

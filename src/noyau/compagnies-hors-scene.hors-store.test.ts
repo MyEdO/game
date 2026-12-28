@@ -57,7 +57,7 @@ function aLEchoppe(objets: ItemInstance[] = [], portee?: 'compagnie') {
   const { banc } = membre;
   const scene = emptyScene('marche', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
-  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', ...(portee ? { portee, tenirComptes: false, rayon: ['dague'] } : {}) } } as never);
+  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville', ...(portee ? { portee, tenirComptes: false, rayon: ['dague'] } : {}) } } as never);
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'marche', projet: null });
   banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => withBourseMoney(
     { ...h, items: [...(h.items ?? []), ...(h.id === 'r' ? objets : [])] }, { gold: 10, silver: 0, brass: 0 }, idsDeTest,

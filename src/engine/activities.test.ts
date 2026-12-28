@@ -496,7 +496,7 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
   it('le schéma refuse une bande à `palier` et `drMin`', () => {
     const doc = collectionDuCatalogue('activities', cat).map((a, i) => (i === 0 ? { ...a, issues: [{ palier: 'impressionnant', drMin: 4 }] } : a));
     const r = parserSousCatalogue(activitesSchema, doc, cat);
-    expect(r.error?.issues).toEqual([expect.objectContaining({ path: [expect.any(Number), 'outcomes', 0, 'palier'] })]);
+    expect(r.error?.issues).toEqual([expect.objectContaining({ path: [expect.any(Number), 'issues', 0, 'palier'] })]);
   });
 });
 

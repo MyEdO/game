@@ -1,10 +1,11 @@
 /**
  * Migration #1463, quatrième lot — les notions qui gardaient deux noms de champ : `localisation`, `domain`, `spell`, `gravite`,
- * `stake`, `issue`, `titre`, `texte`, `rule`, `target`, `who`, `value`, `effects`, `movement`, `blessures`, et le DR partout où
+ * `stake`, `issue`, `titre`, `texte`, `rule`, `target`, `who`, `value`, `effects`, `movement`, `blessures`, `when`, et le DR partout où
  * la donnée disait `SL`.
  *
  * GESTE : chaque clé de `REGLES`, à toute profondeur, prend le nom gardé, à son rang. Un homonyme prend le nom de sa propre
- * notion : l'État nommé (`etat`) contre le prédicat (`condition`), les terres gardées, les valeurs d'un Sort, le DR à atteindre.
+ * notion : l'État nommé (`etat`) contre le prédicat (`condition` d'un nœud `si`, `when` ailleurs), les terres gardées, les
+ * valeurs d'un Sort, le DR à atteindre.
  *
  * ENTRÉES : `documentsDe` (`lib/renommage.mjs`).
  * CARDINAL ASSERTÉ par clé, IDEMPOTENT, FAIL-FAST avant toute écriture (`jouerLeRenommage`).
@@ -36,6 +37,8 @@ const REGLES = [
   { cle: 'sort', nom: 'spell' },
   { cle: 'sorts', nom: 'spells' },
   { cle: 'condition', nom: 'etat', ou: nommeUnEtat },
+  { cle: 'condition', nom: 'when', ou: (porteur, chemin) => estObjet(porteur.condition) && ['surincantation', 'groupes', 'lecture'].includes(chemin.at(-1)) },
+  { cle: 'gate', nom: 'when', ou: ({ gate }) => estObjet(gate) && gate.kind !== undefined },
   { cle: 'maneuver', nom: 'manoeuvre' },
   { cle: 'severity', nom: 'gravite' },
   { cle: 'enjeu', nom: 'stake' },
@@ -90,6 +93,7 @@ const REGLES = [
   { cle: 'psych', nom: 'psychTypes', ou: ({ psych }) => Array.isArray(psych) },
   { cle: 'psych', nom: 'psychType' },
   { cle: 'psychologies', nom: 'psychTypes' },
+  { cle: 'type', nom: 'psychType', ou: ({ op }) => op === 'beginPsych' || op === 'endPsych' },
   { cle: 'testType', nom: 'crewTestType' },
   { cle: 'alignement', nom: 'align' },
   { cle: 'effect', nom: 'effet' },
@@ -129,7 +133,7 @@ const CARDINAL = {
   'maneuver→manoeuvre': 1, 'daysPerSL→joursParDR': 1, 'psychologies→psychTypes': 2, 'ammo→munitions': 53,
   'ferme→closed': 2, 'rollModPerNegativeSL→modDuJetParDRNegatif': 1, 'modifiers→modificateurs': 1, 'seasons→saisons': 1,
   'capacites→capabilities': 2, 'choices→choix': 743, 'profile→profilDuToit': 265, 'archetype→merchantArchetype': 7,
-  'chancePct→chance': 3, 'threshold→seuil': 4,
+  'chancePct→chance': 3, 'threshold→seuil': 4, 'type→psychType': 59, 'condition→when': 24, 'gate→when': 62,
 };
 
 jouerLeRenommage({ racine: fileURLToPath(new URL('../../', import.meta.url)), titre: 'migration 1463, le reste', regles: REGLES, cardinal: CARDINAL });

@@ -266,7 +266,7 @@ export function controlerLeTestVise({ skill, characteristic, menace, sauf }: Tes
 export const decisionDuTestSchema = nommerChamps(z.strictObject({
   easierIf: facilitationSchema.optional(),
   /** MDG 15 l.157, l.173 */
-  gate: conditionSchema.optional(),
+  when: conditionSchema.optional(),
   /** La première ligne dont la Condition est vraie fixe la Difficulté (`difficulty`), ou la décale de `crans` depuis la
    *  déclarée, au signe d'`easeDifficulty` (négatif : plus dure). LDB 16 l.54 ; LDB 23 l.197 */
   difficultyBy: z.array(z.union([
@@ -275,7 +275,7 @@ export const decisionDuTestSchema = nommerChamps(z.strictObject({
   ])).optional(),
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
   exceptGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
-}), { easierIf: { label: "facilité conditionnelle" }, gate: { label: "condition d’accès" }, difficultyBy: { label: "difficultés conditionnelles" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, exceptGroups: { label: "groupes exclus" , texte: { regime: "technique"} } });
+}), { easierIf: { label: "facilité conditionnelle" }, when: { label: "condition d’accès" }, difficultyBy: { label: "difficultés conditionnelles" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, exceptGroups: { label: "groupes exclus" , texte: { regime: "technique"} } });
 
 type ConditionAuteur = z.output<typeof conditionSchema>;
 type AvecConditionDuMoteur<V> = V extends ConditionAuteur ? Condition
@@ -576,7 +576,7 @@ function seTireEnSecret(v: Readonly<Record<string, unknown>>, ctx: z.RefinementC
 }
 
 /** Le Test de flux de la famille que `runFlow` joue (`REGIMES_DE_SCENE`) : `chacun`, chaque héros vivant admis par sa
- *  `gate` fait le Test (étape à participants), sur sa meilleure voie. EDOC 08 l.227 ; Lustria 83 l.117 */
+ *  `when` fait le Test (étape à participants), sur sa meilleure voie. EDOC 08 l.227 ; Lustria 83 l.117 */
 export const flowTestDeSceneSchema = testDeDonnee(
   stakeRefSchema,
   { ...ajoutDuTestDeFlux, ...champsDuTestDeChacun, ...champsDesVoies },

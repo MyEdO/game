@@ -44,7 +44,7 @@ const EXPECTED_ANCHOR: Partial<Record<GameOp['op'], string>> = {
 /** Remplit les références laissées à choisir d'un brouillon depuis les choix de son schéma. */
 function sample(kind: string): GameOp {
   const schema = OP_DEFS[kind];
-  let brouillon = kind === 'narrative' ? { ...newOp(kind), text: 'Texte du journal.' } : newOp(kind);
+  let brouillon = kind === 'narrative' ? { ...newOp(kind), texte: 'Texte du journal.' } : newOp(kind);
   coDescendre(schema, brouillon, ({ noeuds, valeur, chemin }) => {
     if (valeur !== '') return;
     const feuille = noeuds.find(estFeuilleDId);

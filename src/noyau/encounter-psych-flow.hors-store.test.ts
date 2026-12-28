@@ -445,7 +445,7 @@ describe('encounterPsychFlow — l’étiquette de la scène, source sans PNJ (#
   beforeEach(() => {
     banc.getState().ensemencerLeTirage(2);
   });
-  const etiquetee = (groups?: string[]): Scene => ({ ...scene([]), groups });
+  const etiquetee = (groupes?: string[]): Scene => ({ ...scene([]), groupes });
 
   it('Haine (Richesse) dans une scène qui porte la richesse, sans PNJ : Test dû, et l’échec laisse la Haine active', () => {
     const h = timoreux('H');

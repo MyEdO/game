@@ -6,7 +6,7 @@ import { landMarketProfileSchema } from '../../defs-scenes/worldmap';
 import { schema } from './contrebande';
 
 const source = { book: 'livre-de-test', page: 1 };
-const bien = { cargaison: { id: 'drap-de-test' }, nature: { id: 'nature-de-test' } };
+const bien = { cargo: { id: 'drap-de-test' }, nature: { id: 'nature-de-test' } };
 const issue = { gagne: { pct: 1 }, perdu: { pct: 0 }, source };
 const statut = (id: string, min: number, max: number) => ({ id, min, max, label: id, coutPct: 1, cargaisons: [bien] });
 const offre = { statut: { id: 'bas' }, cargaisons: [bien] };
@@ -50,7 +50,7 @@ describe('les règles de la contrebande (`contrebande.json`)', () => {
   it('une cargaison désigne un bien terrestre et une nature déclarée', () => {
     const avec = (b: object) => fautes(generateur({ ...statut('bas', 1, 3), cargaisons: [b] }, statut('haut', 4, 6)));
     expect(avec({ ...bien, nature: { id: 'nature-absente' } })).toEqual(['generateur.entries.0.cargaisons.0.nature.id']);
-    expect(avec({ ...bien, cargaison: { id: 'algue-de-test' } })).toEqual(['generateur.entries.0.cargaisons.0.cargaison.id']);
+    expect(avec({ ...bien, cargo: { id: 'algue-de-test' } })).toEqual(['generateur.entries.0.cargaisons.0.cargo.id']);
   });
 });
 

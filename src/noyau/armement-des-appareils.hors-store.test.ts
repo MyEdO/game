@@ -315,7 +315,7 @@ describe('la bordée (MDG 14 l.128)', () => {
   /** Les pièces `engin`, toutes en proue, `servants` d'entre l'équipage à chacune, devant la cible. */
   const ranger = (engin: string, servants: string[], mise: Mise = {}, combien = 1) => commencer({
     vehicule: 'ballon-de-guerre', distance: 10, competents: [true, true, true, true],
-    postes: Array.from({ length: combien }, () => ({ engin: { id: engin }, side: 'proue', crewIds: servants, ...(engin === BRISEUR ? { ammo: { [BOULET]: 10 } } : {}) })), ...mise,
+    postes: Array.from({ length: combien }, () => ({ engin: { id: engin }, side: 'proue', crewIds: servants, ...(engin === BRISEUR ? { munitions: { [BOULET]: 10 } } : {}) })), ...mise,
   });
 
   it('en vol, le Test d’équipage perd 2 DR ; au sol, rien', () => {

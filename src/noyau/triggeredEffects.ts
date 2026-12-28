@@ -792,7 +792,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
 function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
   const ft = contreLIncantation(avecLeContexteDEtat(flow, catalogueDu(ctx)).test, ctx);
-  // GATE (op-level groupes + Condition générique `gate`) + difficulté DYNAMIQUE (`difficultyBy`) :
+  // GATE (op-level groupes + Condition générique `when`) + difficulté DYNAMIQUE (`difficultyBy`) :
   // SOURCE UNIQUE partagée avec la voie cascade (`resolveFlowTest`). Le `ConditionCtx` est construit de la
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
   // fermée ⇒ no-op (ni jet ni branche, comme `onlyGroups` — un Test top-level n'a pas d'`after`).

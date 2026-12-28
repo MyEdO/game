@@ -49,7 +49,7 @@ describe('munitions nommées d’un poste', () => {
 
     expect(refusDeLEntite(entite, a)).toEqual([]);
     expect(refusDeLEntite(entite, b)).toEqual([{
-      chemin: ['postes', 0, 'ammo', boulet],
+      chemin: ['postes', 0, 'munitions', boulet],
       message: `munition « ${boulet} » que la pièce « ${piece} » ne charge pas`,
     }]);
     expect(refusDeLEntite(entite, a)).toEqual([]);

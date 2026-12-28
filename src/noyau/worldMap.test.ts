@@ -516,10 +516,10 @@ describe.each([
       repos: { restZones: [{ rect, places: { maison: 'oui' } }] },
       faute: /chez soi:.*booléen attendu/,
     },
-    { variante: 'qualité globale inconnue', repos: { rest: { quality: 'confortable' } }, faute: /qualité: Option invalide/ },
+    { variante: 'qualité globale inconnue', repos: { rest: { qualiteDuRepos: 'confortable' } }, faute: /qualité: Option invalide/ },
     {
       variante: 'qualité de zone inconnue',
-      repos: { restZones: [{ rect, places: {}, quality: 'confortable' }] },
+      repos: { restZones: [{ rect, places: {}, qualiteDuRepos: 'confortable' }] },
       faute: /qualité: Option invalide/,
     },
   ])('refuse la variante « $variante »', ({ repos, faute }) => {

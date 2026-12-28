@@ -191,7 +191,7 @@ describe('`jouerAction` sous une fenêtre qui tient la main', () => {
 describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre et dit par le verbe', () => {
   const mort = () => heros({ dead: true });
   /** effet, état posé, raison attendue */
-  const FERME = { type: 'extendedTest', characteristic: 'force', difficulty: 'intermediaire', label: 'Pousser', drCible: 5, flag: 'pousse', gate: { kind: 'flag', expr: 'jamais' } } as const satisfies Effect;
+  const FERME = { type: 'extendedTest', characteristic: 'force', difficulty: 'intermediaire', label: 'Pousser', drCible: 5, flag: 'pousse', when: { kind: 'flag', expr: 'jamais' } } as const satisfies Effect;
   const CAS: [string, Effect, () => Partial<Jeu>, RaisonDuRefus][] = [
     ['castSpell', { type: 'castSpell', casterId: 'absent', spell: { id: 'fleche-aethyrique' }, mode: 'jet' }, () => ({}), { motif: 'lanceurAbsent', id: 'absent' }],
     ['castSpell (cible absente)', { type: 'castSpell', casterId: SOEUR, spell: { id: 'fleche-aethyrique' }, targetId: 'absent', mode: 'jet' }, () => ({}), { motif: 'cibleAbsente', id: 'absent' }],

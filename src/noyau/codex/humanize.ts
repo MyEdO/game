@@ -493,7 +493,7 @@ function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean,
     const absent = (c.op === '==' && c.value === 0) || (c.op === '<' && c.value <= 1);
     if (holds || absent) {
       const carries = holds !== neg; // « porte » vrai si (seuil de présence) XOR négation
-      return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { who: who, etat: stateItal(c.subject.etat, cat) });
+      return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: who, etat: stateItal(c.subject.etat, cat) });
     }
   }
   const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? t('codex.f.tire', { nom: c.value.tire }) : subjectNoun(c.value, cat, auteur);
@@ -1082,8 +1082,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       }) + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
     }
     case 'removeCondition': return o.grapple ? t('codex.op.lachePrise') : t('codex.op.perd', { quoi: `${o.id ? t('codex.op.etat', { etat: stateItal(o.id.id, cat) }) : t('codex.op.etatAuChoix') + (o.sauf ? t('codex.op.etatAuChoix.sauf', { etats: o.sauf.map((e) => stateItal(e, cat)).join(', ') }) : '')}${o.valueParDR ? ` (${humanizePerSL(o.valueParDR)})` : ''}` }) + (o.devient ? t('codex.op.perd.devient', { etat: stateItal(o.devient.id, cat) }) : '') + (o.verrouCompris ? t('codex.op.perd.verrouCompris') : '') + auDebutDeLAventure(o);
-    case 'endPsych': return o.type ? t('codex.op.finDePsychologie', { nom: refLabel('psychologies', { id: o.type.id }, undefined, cat) }) : t('codex.op.finDePsychologie.instance');
-    case 'beginPsych': return t('codex.op.debutDePsychologie', { psy: libelleDePsy(o.type.id, o.target && cibleDeRef(o.target), undefined, cat), indice: o.indice != null ? ` ${humanizeFormula(o.indice, cat)}` : '' }) + (o.source ? t('codex.op.debutDePsychologie.source', { source: libelleDeValeur(sourceDeLaPosePsy, o.source) }) : '');
+    case 'endPsych': return o.psychType ? t('codex.op.finDePsychologie', { nom: refLabel('psychologies', { id: o.psychType.id }, undefined, cat) }) : t('codex.op.finDePsychologie.instance');
+    case 'beginPsych': return t('codex.op.debutDePsychologie', { psy: libelleDePsy(o.psychType.id, o.target && cibleDeRef(o.target), undefined, cat), indice: o.indice != null ? ` ${humanizeFormula(o.indice, cat)}` : '' }) + (o.source ? t('codex.op.debutDePsychologie.source', { source: libelleDeValeur(sourceDeLaPosePsy, o.source) }) : '');
     case 'charMod': return `${[t(estDebit(o.mod) ? 'codex.op.modificateur.subitEn' : 'codex.op.modificateur.gagneEn', { mod: formuleSignee(o.mod, cat), nom: CHAR_LABELS[o.characteristic] }), plancher(o), plafond(o)].filter(Boolean).join(', ')}${pendant(o, cat)}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     case 'ap': {
       const { perte, n } = gainOuPerte(o.amount, cat);
@@ -1914,7 +1914,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return o.tantQuIvre?.length ? t('codex.op.ivresse.effet', { cause, ops: o.tantQuIvre.map((op) => humanizeOp(op, cat)).join(' ; ') }) : cause;
     }
     case 'narrative': return o.count === undefined && !o.parDR ? o.texte : t('codex.op.nombreNarratif', {
-      texte: o.texte,
+      text: o.texte,
       n: `${nombreEtParDR(o.count, o.parDR, cat)}${o.max === undefined ? '' : t('codex.op.modificateurDeTrait.max', { max: humanizeFormula(o.max, cat) })}`,
     });
     case 'jauge': {
@@ -2213,7 +2213,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
     case 'test': {
       const who = testSkillLabel(f.test, cat) ?? t('codex.flow.unTest');
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
-      const { gate } = f.test;
+      const { when: gate } = f.test;
       const sujet = `${deElide(who)}${precisionsDuJet(f.test, etats, cat)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
       return t(f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
     }

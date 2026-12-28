@@ -5635,7 +5635,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       id, label, min: null, max: null, desc: 'Un albatros paraît.',
       consequence: {
         kind: 'test',
-        test: { skill: { id: 'priere' }, difficulty: 'complexe', gate: benediction },
+        test: { skill: { id: 'priere' }, difficulty: 'complexe', when: benediction },
         reussite: EMPTY_FLOW,
         echec: EMPTY_FLOW,
       },

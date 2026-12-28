@@ -29,7 +29,7 @@ import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
-const CIBLEE = { cibles: ['groupe', 'individu'] };
+const CIBLEE = { targets: ['groupe', 'individu'] };
 const V5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') };
 
 /** Une Psychologie de fixture : sa forme de base sourcée au LDB, et sa variante du cœur 5e sourcée au CRB. */

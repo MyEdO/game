@@ -102,12 +102,12 @@ const KEBAB_IDS: string[] = ENTREES.map((x): string => x.id).concat(CHAR_KEYS)
 
 const firstKebab = (s: string): string | undefined => KEBAB_IDS.find((id) => s.includes(id));
 
-/** Conditions (nœuds `si`, gate/difficultyBy des `test`) d'un Flow. */
+/** Conditions (nœuds `si`, `when`/`difficultyBy` des `test`) d'un Flow. */
 function collectConditions(flow: Flow): Condition[] {
   const out: Condition[] = [];
   walkFlow(flow, (n) => {
     if (n.kind === 'si') out.push(n.condition);
-    if (n.kind === 'test') { if (n.test.gate) out.push(n.test.gate); for (const d of n.test.difficultyBy ?? []) out.push(d.when); }
+    if (n.kind === 'test') { if (n.test.when) out.push(n.test.when); for (const d of n.test.difficultyBy ?? []) out.push(d.when); }
   });
   return out;
 }

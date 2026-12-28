@@ -114,7 +114,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
   /** Ouvre l'armurier ambulant (Marchandage 45) et marchande `mode`, d100 imposés (joueur, marchand). */
   function marchander(mode: 'achat' | 'vente', joueur: number, marchand: number): Combatant {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-    sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+    sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
     const h = negociateur();
     set({ party: [h], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
     get().ouvrirLeMarchand('pnj');
@@ -134,7 +134,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
    *  `joueur` contre `marchand` puis après sa validation, et le prix que sa fenêtre prévoit entre les deux. */
   function venteMarchandee(joueur: number, marchand: number): { avant: number; apres: number; prevu: ConsequenceEnVue[] } {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-    sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+    sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
     const h = negociateur();
     const objet = { uid: 'piece-pre-valuee', label: 'Pièce pré-valuée', qualities: [], kind: 'misc', enc: 0, equipped: false, valeurDeMarche: { gold: 1, silver: 0, brass: 0 } } satisfies ItemInstance;
     h.items = [...(h.items ?? []), objet];

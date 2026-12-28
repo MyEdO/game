@@ -149,7 +149,7 @@ describe('le schéma d’une jauge', () => {
 
   it('admet la jauge à recalcul et à paliers, et refuse qu’un facteur y compte une seule fois', () => {
     expect(juger(CADENCEE)).toEqual([]);
-    expect(juger({ ...CADENCEE, once: true }).map(([champ]) => champ)).toEqual(['0.uneFois']);
+    expect(juger({ ...CADENCEE, once: true }).map(([champ]) => champ)).toEqual(['0.once']);
   });
 
   it('refuse des paliers troués, en les nommant, ou une base hors d’eux', () => {

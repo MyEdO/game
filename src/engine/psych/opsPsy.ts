@@ -27,13 +27,13 @@ type PeurInfligee = NonNullable<EntreeDuDataset<'regles'>['peurInfligee']>;
 type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
 
 /** Les champs d'une pose autres que son type et sa Cible. */
-export type ChampsDePose = Omit<OpDe<'beginPsych'>, 'op' | 'type' | 'target'> & { readonly cible?: CiblePsy };
+export type ChampsDePose = Omit<OpDe<'beginPsych'>, 'op' | 'psychType' | 'target'> & { readonly cible?: CiblePsy };
 
 export const opPsy = {
   /** Pose (ou met à jour) l'état psychologique `type`. */
   pose(type: string, champs: ChampsDePose = {}): OpDe<'beginPsych'> {
     const { cible, ...reste } = champs;
-    return { op: 'beginPsych', type: { id: type }, ...(cible !== undefined ? { target: refDeCible(cible) } : {}), ...reste };
+    return { op: 'beginPsych', psychType: { id: type }, ...(cible !== undefined ? { target: refDeCible(cible) } : {}), ...reste };
   },
   /** La Peur `peur` (`regles.peurInfligee`) que `source` inflige au DR net `net` de son Test, de sa cause `cause`. LDB 09 l.204,
    *  l.287 ; CRB 037 l.33 */
@@ -46,7 +46,7 @@ export const opPsy = {
   },
   /** Met fin à l'état psychologique `type`. */
   fin(type: string): OpDe<'endPsych'> {
-    return { op: 'endPsych', type: { id: type } };
+    return { op: 'endPsych', psychType: { id: type } };
   },
   /** Met fin à l'instance d'affliction dont l'effet porte l'op (`OpsCtx.affliction`). */
   finDeLInstance(): OpDe<'endPsych'> {

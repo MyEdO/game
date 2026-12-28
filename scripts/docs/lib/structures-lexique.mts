@@ -294,7 +294,6 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'texte', statut: 'cible' },
       { sig: 'texte+…', statut: 'cible' },
     ],
-    noyau: ['texte'],
   },
   {
     id: 'reference',
@@ -391,7 +390,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'brass,silver', statut: 'cible' },
       { sig: 'gold,silver', statut: 'cible' },
     ],
-    noyau: ['gold', 'silver'],
+    noyau: ['brass', 'gold', 'silver'],
     noyauMin: 1,
   },
   {
@@ -604,8 +603,8 @@ export const CONCEPTS: readonly Concept[] = [
     id: 'valeur-d-identite',
     label: 'valeur d’un repère d’identité, et sa provenance',
     strate: 'Valeur',
-    signatures: [{ sig: 'repere,valeur+…', statut: 'cible', note: '`source` ⊕ `adapteDe`, l’un des deux REQUIS au schéma' }],
-    noyau: ['repere', 'valeur'],
+    signatures: [{ sig: 'repere,value+…', statut: 'cible', note: '`source` ⊕ `adapteDe`, l’un des deux REQUIS au schéma' }],
+    noyau: ['repere', 'value'],
   },
   // Porte : `couchageDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `price` est la
   // clé de tout service payant (MyEdO/game#5468). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.247. #4277.

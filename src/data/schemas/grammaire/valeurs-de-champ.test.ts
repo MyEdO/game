@@ -90,6 +90,7 @@ const NOMMES = [
   // `sujetDeNouvelleSchema` : ce dont parle qui raconte des nouvelles. MyEdO/game#7917
   'places|routes|travail',
   // `sorteDAcquisSchema` : ce que perd l'op `perdreUnAcquis`. TOS 28 l.115 ; EDOC 13 l.295
+  // `incompatibleSchema` : le type de ce qui s'exclut. CRB 021 l.394
   'talent|skill',
   // `axeDuCielSchema` : ce que compose l'auteur d'une météo imposée. TOS 28 l.164
   'temps|precipitations|temperature|visibilite|vent',
@@ -144,8 +145,6 @@ const NOMMES = [
   'dr|desavantage|avantage|cran',
   // `sortEnJeu.est` : ce qu'est le Sort en train de s'appliquer. CRB 071 l.507 ; CRB 074 l.11, l.39
   'durable|protecteur',
-  // `incompatibleSchema` : le type de ce qui s'exclut. CRB 021 l.394
-  'talent|skill',
   // `domains.environmentBonus` : ce que donne un lieu, et à quel Test. CRB 070 l.71
   'avantage',
   'incantation|focalisation',
@@ -413,7 +412,7 @@ const NOMMES = [
   // `faceDuMotif` (#6457) : la face d'une case qu'habille une tuile de motif (`terrains.json`).
   'dessus|flanc|flanc-haut',
   // `zone.gate` : les seuls occupants que la zone garde. LDB 48 l.387/393 ; TOS 28 l.89
-  // `terrains.json › difficulte` (#6163) : la rangée de terrain de « neige, eau, terrain difficile » (LDB 14 l.82 ; CRB 036 l.167).
+  // `terrains.json › terrainDifficile` (#6163) : la rangée de terrain de « neige, eau, terrain difficile » (LDB 14 l.82 ; CRB 036 l.167).
   'profond|boue',
   // `maneuvers.json › entraine` (#7040) : la proie que la touche entraîne, Engagée ou non (LDB 85 l.213 ; CRB 115 l.328).
   'proie|proieEngagee',
@@ -955,7 +954,7 @@ describe('libellés de VALEURS — stock nominatif décroissant des VOCABULAIRES
   });
 
   it('les champs resolver des Activités désignent exactement les entrées du registre des résolveurs', () => {
-    for (const chemin of [[0, 'resolver'], [0, 'outcomes', 0, 'resolver']]) {
+    for (const chemin of [[0, 'resolver'], [0, 'issues', 0, 'resolver']]) {
       const registres = noeudsAuChemin(schemaActivites, undefined, chemin)
         .filter((noeud) => noeud instanceof z.ZodEnum)
         .map((noeud) => noeud.options.slice().sort());

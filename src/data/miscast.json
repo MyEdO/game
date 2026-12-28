@@ -467,7 +467,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           }
         ],
         "test": {
@@ -1268,7 +1268,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           }
         ],
         "test": {
@@ -2645,7 +2645,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           }
         ],
         "test": {
@@ -3295,7 +3295,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           },
           {
             "op": "condition",
@@ -3464,7 +3464,7 @@
                       "id": "priere"
                     },
                     "difficulty": "accessible",
-                    "gate": {
+                    "when": {
                       "kind": "compare",
                       "subject": {
                         "who": "target",
@@ -3682,7 +3682,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           }
         ],
         "test": {
@@ -3926,7 +3926,7 @@
                       "id": "priere"
                     },
                     "difficulty": "intermediaire",
-                    "gate": {
+                    "when": {
                       "kind": "compare",
                       "subject": {
                         "who": "target",
@@ -4055,7 +4055,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           }
         ],
         "test": {
@@ -4133,7 +4133,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           }
         ],
         "test": {
@@ -4834,7 +4834,7 @@
                           "id": "priere"
                         },
                         "difficulty": "accessible",
-                        "gate": {
+                        "when": {
                           "kind": "compare",
                           "subject": {
                             "who": "target",
@@ -5048,7 +5048,7 @@
                 },
                 "ignoreTB": true,
                 "ignoreAP": true,
-                "damage": true
+                "enDegats": true
               }
             ],
             "test": {
@@ -5300,7 +5300,7 @@
                           "id": "priere"
                         },
                         "difficulty": "intermediaire",
-                        "gate": {
+                        "when": {
                           "kind": "compare",
                           "subject": {
                             "who": "target",
@@ -5443,7 +5443,7 @@
                 },
                 "ignoreTB": true,
                 "ignoreAP": true,
-                "damage": true
+                "enDegats": true
               }
             ],
             "test": {
@@ -5521,7 +5521,7 @@
                 },
                 "ignoreTB": true,
                 "ignoreAP": true,
-                "damage": true
+                "enDegats": true
               }
             ],
             "test": {
@@ -5890,7 +5890,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "peur"
                 },
                 "indice": 1
@@ -6561,7 +6561,7 @@
           }
         ],
         "test": {
-          "gate": {
+          "when": {
             "kind": "all",
             "of": [
               {
@@ -6656,7 +6656,7 @@
             "amount": 2,
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           }
         ],
         "test": {
@@ -6816,7 +6816,7 @@
               "amount": 3,
               "ignoreTB": true,
               "ignoreAP": true,
-              "damage": true
+              "enDegats": true
             }
           ]
         },
@@ -6833,11 +6833,11 @@
               "amount": 1,
               "ignoreTB": true,
               "ignoreAP": true,
-              "damage": true
+              "enDegats": true
             },
             {
               "op": "beginPsych",
-              "type": {
+              "psychType": {
                 "id": "frenesie"
               }
             }
@@ -6891,7 +6891,7 @@
               },
               "ignoreTB": true,
               "ignoreAP": true,
-              "damage": true
+              "enDegats": true
             }
           ]
         },
@@ -7009,7 +7009,7 @@
             },
             "ignoreTB": true,
             "ignoreAP": true,
-            "damage": true
+            "enDegats": true
           },
           {
             "op": "condition",
@@ -7157,7 +7157,7 @@
             "ignoreTB": true,
             "ignoreAP": true,
             "localisation": "tete",
-            "damage": true
+            "enDegats": true
           }
         ],
         "descRef": {

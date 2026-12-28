@@ -116,7 +116,7 @@ export function varianteDe(cible: CiblePsy): VarianteDeCible {
   return selonCible<VarianteDeCible>(cible, { groupe: () => 'groupe', individu: () => 'individu' });
 }
 
-/** Le type de psychologie `type` de `cat` admet-il la `variante` (`psychology.json`, `cibles`) ? */
+/** Le type de psychologie `type` de `cat` admet-il la `variante` (`psychology.json`, `targets`) ? */
 export function varianteAdmise(type: string, variante: VarianteDeCible, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!entreeDe('psychologies', type, cat)?.targets?.includes(variante);
 }
@@ -170,7 +170,7 @@ export function libelleDePsy(
   return cible === undefined ? psy : t('step.sujetPrecision', { sujet: psy, precision: libelleDeCible(cible, nomDIndividu, cat) });
 }
 
-/** Le type de psychologie `type` de `cat` vise-t-il une Cible (`psychology.json`, `cibles`) ? */
+/** Le type de psychologie `type` de `cat` vise-t-il une Cible (`psychology.json`, `targets`) ? */
 export function estCibleType(type: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   return entreeDe('psychologies', type, cat)?.targets !== undefined;
 }

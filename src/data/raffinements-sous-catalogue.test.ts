@@ -140,7 +140,7 @@ describe('le Trait posé (`traitInstanceSchema`) se lit dans le catalogue passé
 
   it('l’alignement d’une pose ne s’admet que sur un Trait qui tire ses mutations (EDOC 12 l.58 ; TT 10 l.153)', () => {
     expect(messages(traitInstanceSchema, { id: TRAIT_DE_MUTATION, value: 2, align: 'khorne' })).toEqual([]);
-    expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, align: 'khorne' })).toContain(`Trait « ${TRAIT_A_DISTANCE} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.`);
+    expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, align: 'khorne' })).toContain(`Trait « ${TRAIT_A_DISTANCE} » : sa def ne déclare pas « mutationAtSpawn » — « align » ne s'y pose pas.`);
   });
 });
 
@@ -266,7 +266,7 @@ describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
 
 describe('la Cible d’un état psy posé (`beginPsych`) se lit dans le catalogue passé', () => {
   it('un état du seul catalogue qui vise un Groupe en admet un', () => {
-    expect(messages(gameOpSchema, { op: 'beginPsych', type: { id: PSY }, target: { id: GROUPE } })).toEqual([]);
+    expect(messages(gameOpSchema, { op: 'beginPsych', psychType: { id: PSY }, target: { id: GROUPE } })).toEqual([]);
   });
 });
 
@@ -366,7 +366,7 @@ describe('le billet d’une route (`mapRouteSchema`) se lit dans les véhicules 
   const SANS_PASSAGE = catalogueDeTest({ 'vehicles.json': [VEHICULE_DU_LIVRE] });
   const route = (prix: Record<string, number>) => ({
     id: 'route', a: { id: 'A' }, b: { id: 'B' }, from: { id: 'A' }, km: 10, modes: [VEHICULE],
-    billets: { [VEHICULE]: { prix, maison: 'Billet du livre de test' } },
+    billets: { [VEHICULE]: { price: prix, maison: 'Billet du livre de test' } },
   });
   /** Les fautes que le billet porte, à `billets.<véhicule>`. */
   const fautesDuBillet = (prix: Record<string, number>, cat: Catalogue) =>

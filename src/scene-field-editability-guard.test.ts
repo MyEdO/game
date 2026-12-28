@@ -488,7 +488,7 @@ export const tracerCalque = () => {
       'Scene.entryPoints.x', // valeur d'un Record<K,V>
       'Scene.reliefDefaults.ramp', // clé LITTÉRALE d'un type mappé, sans déclaration de propriété
       'Dialogue.nodes',
-      'DialogueNode.choices',
+      'DialogueNode.choix',
       // Feuille PARTAGÉE d'un AUTRE module (`grammaire/valeurs/monnaie.ts`, `moneyPartialSchema`) que le document
       // COMPOSE : elle n'entre que par l'inclusion par IDENTITÉ — une frontière posée sur le MODULE
       // perdait les 3 champs de coût d'un choix de dialogue (239 → 236, cf. le test d'identité).

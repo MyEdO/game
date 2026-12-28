@@ -137,8 +137,8 @@ describe('testAnnonce — le jet vient du FLUX, en ids stables', () => {
     expect(refus({ interlocuteur: true }), 'l’interlocuteur le jette').toBeUndefined();
   });
 
-  it('nœud `test` dont le `gate` est FERMÉ : l’annonce suit la Condition du flux — aucun tag', () => {
-    const ferme = { ...testDIntuition, test: { ...(testDIntuition as { test: object }).test, gate: { kind: 'flag', expr: 'jamais' } } } as Flow;
+  it('nœud `test` dont le `when` est FERMÉ : l’annonce suit la Condition du flux — aucun tag', () => {
+    const ferme = { ...testDIntuition, test: { ...(testDIntuition as { test: object }).test, when: { kind: 'flag', expr: 'jamais' } } } as Flow;
     expect(testAnnonce(ferme, contexte)).toBeUndefined();
   });
 
@@ -238,7 +238,7 @@ describe('Dialogue sous le catalogue de la partie', () => {
   type FluxDeReponse = NonNullable<DialogueNode['choix'][number]['flow']>;
   const jet = (
     characteristic: CharKey,
-    decision: Pick<Extract<FluxDeReponse, { kind: 'test' }>['test'], 'gate' | 'difficultyBy'> = {},
+    decision: Pick<Extract<FluxDeReponse, { kind: 'test' }>['test'], 'when' | 'difficultyBy'> = {},
   ): FluxDeReponse => ({ kind: 'test', test: { characteristic, ...decision }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
 
   let ambiant: Catalogue | null;
@@ -272,7 +272,7 @@ describe('Dialogue sous le catalogue de la partie', () => {
 
   it('transmet au test son catalogue pour sa garde et sa difficulté', () => {
     const dlg = noeud([
-      { id: 'garde', label: 'Sonder avec une garde', flow: jet('force', { gate: condition }) },
+      { id: 'garde', label: 'Sonder avec une garde', flow: jet('force', { when: condition }) },
       { id: 'difficulte', label: 'Sonder avec une difficulté', flow: jet('agilite', { difficultyBy: [{ when: condition, difficulty: 'difficile' }] }) },
     ]);
     const difficultes = (cat: Catalogue) =>

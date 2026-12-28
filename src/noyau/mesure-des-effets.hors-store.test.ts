@@ -190,7 +190,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     const immunite: GameOp[] = [{ op: 'immunitePsy', psychTypes: ['peur'] }];
     expect(surSoi([{ op: 'peurInspiree', indice: 1 }])).toBeGreaterThan(0);
     expect(surSoi(immunite)).toBeGreaterThan(0);
-    expect(surSoi(immunite, effroi)).toBeCloseTo(-surSoi([{ op: 'beginPsych', type: { id: 'peur' }, indice: 1, sourceId: 'adverse' }], effroi));
+    expect(surSoi(immunite, effroi)).toBeCloseTo(-surSoi([{ op: 'beginPsych', psychType: { id: 'peur' }, indice: 1, sourceId: 'adverse' }], effroi));
     expect(surSoi(immunite, effroi)).toBeGreaterThan(surSoi(immunite));
   });
 
@@ -366,7 +366,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
       const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', radiusM: 2, ...reste }] } };
       return spellActionValue(auteur, { ...sortDe([]), effects } as unknown as SpellData, { kind: 'self' }, ctx());
     };
-    const contre = { qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'mort-vivant' } }, barriere: {} };
+    const contre = { who: { kind: 'has', who: 'target', what: 'group', ref: { id: 'mort-vivant' } }, barriere: {} };
     const mortVivant = { groups: ['mort-vivant'] };
     expect(zone(contre, { over: mortVivant })).toBeGreaterThan(0);
     expect(zone(contre)).toBe(0);
@@ -399,7 +399,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   it('la Frénésie coûte à qui incante, et sert moins qui tire que qui se bat au contact', () => {
-    const fureur: GameOp[] = [{ op: 'beginPsych', type: { id: 'frenesie' } }] as GameOp[];
+    const fureur: GameOp[] = [{ op: 'beginPsych', psychType: { id: 'frenesie' } }] as GameOp[];
     expect(mal(coeur, fureur, { armes: ['arc'] })).toBeGreaterThan(mal(coeur, fureur, { armes: ['epee'] }));
     expect(mal(coeur, fureur, { ...NU, over: LANCEUR })).toBeGreaterThan(0);
     expect(mal(coeur, fureur)).toBeLessThan(0);
@@ -547,7 +547,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   it('un Tour imposé se compte sur l’Action que les autres effets donnent', () => {
-    const fureur: GameOp = { op: 'beginPsych', type: { id: 'frenesie' } } as GameOp;
+    const fureur: GameOp = { op: 'beginPsych', psychType: { id: 'frenesie' } } as GameOp;
     const surTous: GameOp = { op: 'tourImpose', geste: 'attaquer', parmi: 'tous' } as GameOp;
     expect(mal(coeur, [fureur, surTous])).toBeGreaterThan(mal(coeur, [surTous]));
     expect(valeur(coeur, 'tourment-somptueux')).toBeGreaterThan(0);

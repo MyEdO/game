@@ -906,7 +906,7 @@
                     },
                     "ignoreTB": true,
                     "ignoreAP": true,
-                    "damage": true
+                    "enDegats": true
                   }
                 ]
               }
@@ -1006,7 +1006,7 @@
                         },
                         "ignoreTB": true,
                         "ignoreAP": true,
-                        "damage": true
+                        "enDegats": true
                       }
                     ]
                   }
@@ -1421,7 +1421,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "haine"
                 },
                 "target": {
@@ -1465,7 +1465,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "frenesie"
                 }
               }
@@ -1547,7 +1547,7 @@
               "ops": [
                 {
                   "op": "beginPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 }
@@ -4957,7 +4957,7 @@
                             "ops": [
                               {
                                 "op": "beginPsych",
-                                "type": {
+                                "psychType": {
                                   "id": "terreur"
                                 },
                                 "indice": 1
@@ -5043,7 +5043,7 @@
                               "ops": [
                                 {
                                   "op": "beginPsych",
-                                  "type": {
+                                  "psychType": {
                                     "id": "terreur"
                                   },
                                   "indice": 1

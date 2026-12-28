@@ -222,7 +222,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
       apprendre(vif(H), FEINTE);
       poserLElan(vif(H), 1);
-      applyOps(vif(H), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: DUEL_5E });
+      applyOps(vif(H), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: DUEL_5E });
       attaquer(H, E);
       banc.getState().jetRegler('attaque', 'feinte', true);
       imposerLesD100(1, 99);

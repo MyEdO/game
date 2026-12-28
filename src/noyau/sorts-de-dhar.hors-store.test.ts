@@ -32,10 +32,10 @@ const RONGE = sortEnCombat('ronge', surLaCible({ op: 'damageArmour', bypass: 'no
 const VOLE = sortEnCombat('vole', surLaCible({ op: 'lifeSteal', num: 1, den: 2, maximum: true }), { missile: true, damage: 6, bypass: 'all', ignoreBE: true, ...INSTANT });
 const PARTAGE = sortEnCombat('partage', surLaCible({ op: 'partagerLesTraitsPsy' }));
 const VOL = sortEnCombat('vol', feuilleDOps('caster', { op: 'teleport', metres: 20, auxDeuxBouts: { radiusM: 4,
-  test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', gate: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<=', value: 3 } }, echec: [{ op: 'condition', id: { id: 'a-terre' } }] } }),
+  test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', when: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<=', value: 3 } }, echec: [{ op: 'condition', id: { id: 'a-terre' } }] } }),
 { target: { kind: 'self' }, ...INSTANT });
 const PAROLE = sortEnCombat('parole', RIEN, { missile: true, damage: 2, ...INSTANT, surincantation: [{ options: [{ id: 'plus', label: 'Plus', dr: 0,
-  epreuve: { test: { characteristic: 'intelligence', difficulty: 'intermediaire' }, spell: { damage: 12 }, echec: feuilleDOps('caster', { op: 'condition', id: { id: 'aveugle' } }) } }] }] });
+  epreuve: { test: { characteristic: 'intelligence', difficulty: 'intermediaire' }, valeursDuSort: { damage: 12 }, echec: feuilleDOps('caster', { op: 'condition', id: { id: 'aveugle' } }) } }] }] });
 const DON = sortEnCombat('don', feuilleDOps('caster', { op: 'sortOuvert', auChoix: true, canal: { id: 'dhar' } }), { target: { kind: 'self' }, duration: { kind: 'rounds', value: 9 } });
 
 const CAPE = sortEnCombat('cape', feuilleDOps('caster', { op: 'drDeFocalisationDouble', domains: ['dhar'] }), { target: { kind: 'self' } });

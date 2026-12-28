@@ -24,16 +24,16 @@ export const famille = 'entite';
 /** Les kinds que nourrit le lecteur du remplacement d'une table d'Imparfaites (`miscastTableId`). */
 const KINDS_DES_IMPARFAITES: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['regle', 'all', 'any', 'not']);
 
-/** Test imbriqué d'une rangée, dû au seul lanceur qui remplit `gate` (TT 11 l.66) : ses ops d'échec ignorent le Péché (`opDeContrecoupSchema`). */
+/** Test imbriqué d'une rangée, dû au seul lanceur qui remplit `when` (TT 11 l.66) : ses ops d'échec ignorent le Péché (`opDeContrecoupSchema`). */
 const testImbriqueSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
-  gate: conditionSchema.optional(),
+  when: conditionSchema.optional(),
   test: testFixeSchema,
   echec: executeesDe(opDeContrecoupSchema),
   onFailHard: nommerChamps(z.strictObject({ dr: z.number(), ops: executeesDe(opDeContrecoupSchema), remplace: z.literal(true).optional() }), {
     dr: { label: 'DR' }, ops: { label: 'opérations' }, remplace: { label: 'remplace l’échec simple', hint: 'Vide : ses opérations s’y ajoutent' },
   }).optional(),
 }), 'difficulty'), {
-  gate: { label: 'condition d’accès', hint: 'Vide : tout lanceur le passe' },
+  when: { label: 'condition d’accès', hint: 'Vide : tout lanceur le passe' },
   test: { label: 'Test' },
   echec: { label: 'échec' },
   onFailHard: { label: 'échec aggravé' },

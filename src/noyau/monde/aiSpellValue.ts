@@ -788,7 +788,7 @@ function malDeLaPeur(c: Combatant, source: Combatant, rounds: number, ctx: OpEva
   if (!subie) return 0;
   const test = sansPeurVs(c, s, cat) ? testDePsy(subie.kind, true, source, cat) : undefined;
   return (test ? 1 - chanceDuTest(test, c, source, test.difficulty, cat) : 1)
-    * Math.max(0, -bienfaitDesOps(source, c, [{ op: 'beginPsych', type: { id: subie.kind }, indice: subie.indice, sourceId: source.id }], { ...ctx, passifs: undefined, touche: undefined, horizon: rounds }));
+    * Math.max(0, -bienfaitDesOps(source, c, [{ op: 'beginPsych', psychType: { id: subie.kind }, indice: subie.indice, sourceId: source.id }], { ...ctx, passifs: undefined, touche: undefined, horizon: rounds }));
 }
 
 /** Ce que valent pour `c` les Tests d'un combat face à `adverse` (`testsDuCombat`), à la part des combats qui les demandent. */

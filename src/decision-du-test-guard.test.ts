@@ -9,7 +9,7 @@ import { detenteur } from './lib/detenteur.testkit';
 
 /**
  * LA DÉCISION D'UN TEST A UNE SOURCE (#1874) — `resoudreFlowTest` (`src/engine/decisionDuTest.ts`) est le
- * seul lecteur de `difficulty`, `gate`, `onlyGroups`, `exceptGroups`, `difficultyBy` et `easierIf` d'un Test qui
+ * seul lecteur de `difficulty`, `when`, `onlyGroups`, `exceptGroups`, `difficultyBy` et `easierIf` d'un Test qui
  * PEUT porter une décision.
  * La cible est le DÉCLARANT de ces champs, `JetDecidable` (`jetSchema` et `decisionDuTestSchema`,
  * `grammaire/mecanique/tests.ts`) : tout Test qui en dérive les porte sous les mêmes déclarations de propriété
@@ -18,7 +18,7 @@ import { detenteur } from './lib/detenteur.testkit';
  */
 const GARDE = {
   question:
-    'Quel site de `src/` lit la Difficulté, le `gate`, les `onlyGroups`/`exceptGroups`, les `difficultyBy` ou '
+    'Quel site de `src/` lit la Difficulté, le `when`, les `onlyGroups`/`exceptGroups`, les `difficultyBy` ou '
     + 'l’`easierIf` d’un Test qui peut porter une décision, hors de `resoudreFlowTest` ? Une lecture à cru ignore la décision que la donnée déclare.',
   primitive: '`scanFieldReads` (`scripts/guards/lib/fieldConsumers.mjs`), Program du dépôt tenu par `detenteur`.',
   perimetre: '`src/` de production (`listProdFiles`, tests exclus)',
@@ -87,12 +87,12 @@ describe('decision-du-test-guard', () => {
    *  orphelin. */
   it('contre-épreuve : morsure, Test étendu, porteur sans décision, marqueur, marqueur orphelin', () => {
     const fixtures: Record<string, string> = {
-      'src/data/schemas/grammaire/mecanique/tests.ts': `export type JetDecidable = { difficulty?: string } & { gate?: boolean; difficultyBy?: string[]; easierIf?: { steps?: number } };
+      'src/data/schemas/grammaire/mecanique/tests.ts': `export type JetDecidable = { difficulty?: string } & { when?: boolean; difficultyBy?: string[]; easierIf?: { steps?: number } };
 export type FlowTest = JetDecidable & { label?: string };
-export type JetFixe = Omit<FlowTest, 'gate' | 'difficultyBy' | 'easierIf'>;
+export type JetFixe = Omit<FlowTest, 'when' | 'difficultyBy' | 'easierIf'>;
 `,
       'src/engine/decisionDuTest.ts': `import type { FlowTest } from '../data/schemas/grammaire/mecanique/tests';
-export const resoudre = (ft: FlowTest) => ft.gate !== false && ft.difficulty;
+export const resoudre = (ft: FlowTest) => ft.when !== false && ft.difficulty;
 `,
       'src/ouvreur.ts': `import type { FlowTest, JetFixe } from './data/schemas/grammaire/mecanique/tests';
 export const aCru = (ft: FlowTest) => ft.difficulty;

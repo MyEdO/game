@@ -90,5 +90,5 @@ export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogu
 /** L'étiquette de `scene` : la source psychologique des Groupes qu'elle porte (`Scene.groups`), en vue partout
  *  dans la scène, en combat comme hors combat ; aucune sans Groupe. #3045 */
 export function etiquetteDeScene(scene: Scene): SourceEnVue[] {
-  return scene.groups?.length ? [{ genre: 'etiquette', id: 'scene', label: scene.label, groups: scene.groups }] : [];
+  return scene.groupes?.length ? [{ genre: 'etiquette', id: 'scene', label: scene.label, groups: scene.groupes }] : [];
 }

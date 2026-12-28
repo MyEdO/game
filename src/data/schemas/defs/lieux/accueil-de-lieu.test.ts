@@ -27,7 +27,7 @@ describe('la table d’accueil', () => {
 
   it.each([
     ['une autre op', [{ op: 'wounds', amount: 1 }]],
-    ['un Trait envers une Cible écrite', [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, cible: { id: 'elfe' } }]],
+    ['un Trait envers une Cible écrite', [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, target: { id: 'elfe' } }]],
   ])('%s est refusée', (_, ops) => {
     expect(dit(table({ entries: [rangee({ ops })] }))).toMatch(/que des Traits psychologiques envers le porteur/);
   });

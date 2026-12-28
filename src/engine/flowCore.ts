@@ -1045,7 +1045,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */
-export const CHAMPS_DE_DECISION = ['gate', 'onlyGroups', 'exceptGroups', 'difficultyBy', 'easierIf'] satisfies readonly (keyof FlowTest)[];
+export const CHAMPS_DE_DECISION = ['when', 'onlyGroups', 'exceptGroups', 'difficultyBy', 'easierIf'] satisfies readonly (keyof FlowTest)[];
 /** Un champ de `CHAMPS_DE_DECISION`. */
 export type ChampDeDecision = (typeof CHAMPS_DE_DECISION)[number];
 
@@ -1381,7 +1381,7 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
 export const seJoueAuxRoundsDeCombat = <E = EffectOp>(flow: Flow<E>): boolean =>
   (flow.kind === 'si' ? flow.condition.kind === 'roundDeCombat' && !flow.sinon
     // lecture déclarée : la garde dit la cadence de l'effet, avant tout sujet du Test
-    : flow.kind === 'test' && flow.test.gate?.kind === 'roundDeCombat');
+    : flow.kind === 'test' && flow.test.when?.kind === 'roundDeCombat');
 
 /** Un nœud à branches d'un Flow. */
 export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' | 'repartition' | 'pourChaque' | 'quantite' | 'repeter' }>;

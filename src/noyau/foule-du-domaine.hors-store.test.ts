@@ -36,7 +36,7 @@ const RANGEES = [
   rangee('hasard', 31, 40, { sortAuHasard: { radiusM: 10 } }),
   rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusM: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
   rangee('oubli', 51, 60, { ops: [{ op: 'oublierLeSort', auHasard: true }] }),
-  rangee('poussee', 61, 70, { test: { gate: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, echec: [etat('assourdi')] } }),
+  rangee('poussee', 61, 70, { test: { when: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, echec: [etat('assourdi')] } }),
   rangee('milieu', 71, 100),
   rangee('ouverte', 101, null),
 ];

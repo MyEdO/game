@@ -82,7 +82,7 @@ function lancer(n: number, { type = 'tank-de-test', heros = ['locomotion'], gens
   banc.setState({ party });
   const cote = camp === 'allie' ? { side: 'allie' as const } : {};
   const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'allie' ? party.map((h) => h.id) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)],
-    postes: pieces.map(({ engin, prix }) => ({ engin: { id: engin }, loaded: true, ammo: { [MUNITION]: 9 }, station: { id: 'tir' }, unParRound: true, cout: { en: { id: VAPEUR }, points: prix } })) };
+    postes: pieces.map(({ engin, prix }) => ({ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' }, unParRound: true, cout: { en: { id: VAPEUR }, points: prix } })) };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], metresPerTile: 2, terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, homme('adversaire', ...adversaire), ...gens],
     encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...cote }, { entityId: { id: 'adversaire' } }, ...gens.map((x) => ({ entityId: { id: x.id }, ...(x.station ? cote : { side: 'allie' as const }) }))] }],

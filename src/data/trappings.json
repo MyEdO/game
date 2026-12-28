@@ -15641,7 +15641,7 @@
           "id": "resistance"
         },
         "difficulty": "complexe",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -16013,7 +16013,7 @@
                         "id": "resistance"
                       },
                       "difficulty": "complexe",
-                      "gate": {
+                      "when": {
                         "kind": "not",
                         "of": {
                           "kind": "has",
@@ -16090,7 +16090,7 @@
                             "id": "resistance"
                           },
                           "difficulty": "complexe",
-                          "gate": {
+                          "when": {
                             "kind": "not",
                             "of": {
                               "kind": "has",
@@ -16399,7 +16399,7 @@
               "id": "resistance"
             },
             "difficulty": "tresFacile",
-            "gate": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "has",
@@ -17414,7 +17414,7 @@
                       "onlyGroups": [
                         "mort-vivant"
                       ],
-                      "gate": {
+                      "when": {
                         "kind": "not",
                         "of": {
                           "kind": "has",
@@ -17810,7 +17810,7 @@
               "id": "resistance"
             },
             "difficulty": "accessible",
-            "gate": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "has",
@@ -18042,7 +18042,7 @@
               "id": "resistance"
             },
             "difficulty": "complexe",
-            "gate": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "has",
@@ -18410,7 +18410,7 @@
             "id": "resistance"
           },
           "difficulty": "intermediaire",
-          "gate": {
+          "when": {
             "kind": "not",
             "of": {
               "kind": "has",
@@ -18803,7 +18803,7 @@
               "id": "resistance"
             },
             "difficulty": "intermediaire",
-            "gate": {
+            "when": {
               "kind": "not",
               "of": {
                 "kind": "has",
@@ -18915,7 +18915,7 @@
                         "id": "resistance"
                       },
                       "difficulty": "intermediaire",
-                      "gate": {
+                      "when": {
                         "kind": "not",
                         "of": {
                           "kind": "has",
@@ -19280,7 +19280,7 @@
                     "id": "resistance"
                   },
                   "difficulty": "accessible",
-                  "gate": {
+                  "when": {
                     "kind": "not",
                     "of": {
                       "kind": "has",
@@ -26216,7 +26216,7 @@
                         "id": "resistance"
                       },
                       "difficulty": "intermediaire",
-                      "gate": {
+                      "when": {
                         "kind": "not",
                         "of": {
                           "kind": "has",
@@ -26244,7 +26244,7 @@
                             "amount": 5,
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "damage": true
+                            "enDegats": true
                           }
                         ]
                       }
@@ -26319,7 +26319,7 @@
           "id": "resistance"
         },
         "difficulty": "difficile",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -26485,7 +26485,7 @@
           "id": "resistance"
         },
         "difficulty": "difficile",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -28231,7 +28231,7 @@
         "ops": [
           {
             "op": "beginPsych",
-            "type": {
+            "psychType": {
               "id": "frenesie"
             }
           },
@@ -28251,7 +28251,7 @@
                 "ops": [
                   {
                     "op": "endPsych",
-                    "type": {
+                    "psychType": {
                       "id": "frenesie"
                     }
                   },
@@ -28285,7 +28285,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "frenesie"
                 }
               },
@@ -28308,7 +28308,7 @@
                         "ops": [
                           {
                             "op": "endPsych",
-                            "type": {
+                            "psychType": {
                               "id": "frenesie"
                             }
                           }
@@ -34525,7 +34525,7 @@
                   "amount": 1,
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }
@@ -35146,7 +35146,7 @@
           "id": "resistance"
         },
         "difficulty": "complexe",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -35222,7 +35222,7 @@
           "id": "resistance"
         },
         "difficulty": "intermediaire",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -35318,7 +35318,7 @@
           "id": "resistance"
         },
         "difficulty": "complexe",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -35394,7 +35394,7 @@
           "id": "resistance"
         },
         "difficulty": "difficile",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -35477,7 +35477,7 @@
           "id": "resistance"
         },
         "difficulty": "intermediaire",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -35577,7 +35577,7 @@
                         "id": "resistance"
                       },
                       "difficulty": "intermediaire",
-                      "gate": {
+                      "when": {
                         "kind": "not",
                         "of": {
                           "kind": "has",
@@ -42145,7 +42145,7 @@
           "id": "resistance"
         },
         "difficulty": "difficile",
-        "gate": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "has",
@@ -47384,7 +47384,7 @@
       "spell": {
         "id": "portail-d-ombre"
       },
-      "condition": {
+      "when": {
         "kind": "not",
         "of": {
           "kind": "astreVisible",
@@ -48785,7 +48785,7 @@
                         },
                         "ignoreTB": true,
                         "ignoreAP": true,
-                        "damage": true
+                        "enDegats": true
                       },
                       {
                         "op": "condition",
@@ -49372,7 +49372,7 @@
       "spell": {
         "id": "carreau-de-la-mort-ardente"
       },
-      "condition": {
+      "when": {
         "kind": "not",
         "of": {
           "kind": "effetDurable",
@@ -52232,7 +52232,7 @@
                         "id": "resistance"
                       },
                       "difficulty": "complexe",
-                      "gate": {
+                      "when": {
                         "kind": "not",
                         "of": {
                           "kind": "has",
@@ -52343,7 +52343,7 @@
                         "id": "resistance"
                       },
                       "difficulty": "complexe",
-                      "gate": {
+                      "when": {
                         "kind": "not",
                         "of": {
                           "kind": "has",
@@ -52433,7 +52433,7 @@
                             "id": "resistance"
                           },
                           "difficulty": "difficile",
-                          "gate": {
+                          "when": {
                             "kind": "not",
                             "of": {
                               "kind": "has",
@@ -52856,7 +52856,7 @@
         "ops": [
           {
             "op": "beginPsych",
-            "type": {
+            "psychType": {
               "id": "frenesie"
             }
           },
@@ -52917,7 +52917,7 @@
                 "ops": [
                   {
                     "op": "endPsych",
-                    "type": {
+                    "psychType": {
                       "id": "frenesie"
                     }
                   }

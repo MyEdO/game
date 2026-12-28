@@ -67,7 +67,7 @@ function marchandeur(valeur = 80): Combatant {
  *  son étape annonce une fois jetée, puis les entrées que sa validation écrit. */
 function marchanderChezLArmurier(mode: 'achat' | 'vente', joueur: number, marchand: number): { prevu: EntreeDuJournal[]; entrees: EntreeDuJournal[] } {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
   set({ party: [marchandeur()], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
   get().ouvrirLeMarchand('pnj');
   validerLeLotDeDes(get);

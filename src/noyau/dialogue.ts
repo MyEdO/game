@@ -57,8 +57,8 @@ const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
 function aDistance(d: Dialogue): Dialogue {
   return { ...d, nodes: d.nodes.map((n) => {
-    const choices = n.choix.filter((c) => !c.price && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
-    return { ...n, choices: choices.length || !n.choix.length ? choices : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
+    const choix = n.choix.filter((c) => !c.price && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
+    return { ...n, choix: choix.length || !n.choix.length ? choix : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
   }) };
 }
 

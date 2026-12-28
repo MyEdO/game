@@ -259,7 +259,7 @@ describe('la sortie « établissement »', () => {
   const DE_L_AUTEUR: PlaceService = { id: ENSEIGNE, kind: { id: AUBERGE }, label: 'Ancien nom', scene: { id: 'relais' }, rest: { qualiteDuRepos: 'grande' } };
   const REECRIRE = { ...TIRER_LA_TAVERNE, lieu: { lieu: { id: BOURG }, etablissement: { id: ENSEIGNE } } } as const satisfies Effect;
   const ETABLISSEMENT = (des: Readonly<Record<string, number>>) => ({
-    kind: { id: AUBERGE }, label: 'Rangée 1', rest: { qualiteDuRepos: 'pietre', couchages: [expect.objectContaining({ id: 'commune', prix: { brass: 10 } })] },
+    kind: { id: AUBERGE }, label: 'Rangée 1', rest: { qualiteDuRepos: 'pietre', couchages: [expect.objectContaining({ id: 'commune', price: { brass: 10 } })] },
     offres: [expect.objectContaining({ id: 'ragout' })], tirage: { generateur: { id: TAVERNE.id }, des },
   });
 

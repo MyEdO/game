@@ -106,7 +106,7 @@ describe('références des enchaînements de bataille', () => {
     for (const id of ['activite-inconnue-1615', 'planification']) {
       const r = parserSousCatalogue(activitesSchema, enchainement(id), catalogueDuProcessus());
       expect(r.error?.issues).toEqual([
-        expect.objectContaining({ path: [expect.any(Number), 'outcomes', 0, 'chains', 0], message: expect.stringContaining(id) }),
+        expect.objectContaining({ path: [expect.any(Number), 'issues', 0, 'chains', 0], message: expect.stringContaining(id) }),
       ]);
     }
   });

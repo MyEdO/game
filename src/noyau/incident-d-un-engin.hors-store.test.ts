@@ -108,7 +108,7 @@ interface Mise { type?: string; pieces?: string[]; equipage?: readonly (readonly
 function lancer(n: number, { type = 'tank-de-test', pieces = [], equipage = EQUIPAGE }: Mise = {}): void {
   banc.setState({ party: [{ ...heroDuDuel(), id: 'h0' as never, label: 'H0' }] as Combatant[] });
   const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: equipage.map(([id]) => id),
-    postes: pieces.map((id) => ({ engin: { id }, loaded: true, ammo: { [MUNITION]: 9 }, station: { id: 'tir' } })) } as unknown as SceneEntity;
+    postes: pieces.map((id) => ({ engin: { id }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' } })) } as unknown as SceneEntity;
   const gens = equipage.map(([id, station]) => homme(id, station));
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 10 }, entities: [char, ...gens],

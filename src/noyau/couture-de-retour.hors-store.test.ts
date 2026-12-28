@@ -368,7 +368,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',
-    'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').level] }]);': 'lecture',
+    'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').niveau] }]);': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };': 'creation',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
     'src/noyau/partyFlow.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) };': 'gain',

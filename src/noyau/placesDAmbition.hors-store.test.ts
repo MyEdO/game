@@ -88,7 +88,7 @@ describe('la grammaire', () => {
 
   it('la Cible se tait quand l’offenseur est inconnu (DPG 22 l.13), et se refuse sous une sorte sans Trait', () => {
     const fautes = (a: Ambition) => parserSousCatalogue(narratifSchema, { ...emptyNarratif(), ambitions: [a] }, CAT).error?.issues.map((i) => i.path.join('.'));
-    expect([fautes(ambition('x', 'rancune')), fautes(ambition('x', 'ambition-longue', ELFE))]).toEqual([undefined, ['ambitions.0.cible']]);
+    expect([fautes(ambition('x', 'rancune')), fautes(ambition('x', 'ambition-longue', ELFE))]).toEqual([undefined, ['ambitions.0.target']]);
   });
 });
 

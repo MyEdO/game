@@ -88,7 +88,7 @@ function lancer(type = 'tank-de-test'): void {
     statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 90, initiative: 30, endurance: 10, force: 30, agilite: 30, 'capacite-de-tir': 40 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', value: 60 }] },
   });
   const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: EQUIPAGE.map(([id]) => id),
-    postes: ['canon-de-test', 'tourelle-de-test'].map((id) => ({ engin: { id }, loaded: true, ammo: { [MUNITION]: 9 }, station: { id: 'tir' } })) };
+    postes: ['canon-de-test', 'tourelle-de-test'].map((id) => ({ engin: { id }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' } })) };
   const gens = EQUIPAGE.map(([id, station]) => homme(id, station));
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 10 }, entities: [char, ...gens],

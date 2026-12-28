@@ -480,7 +480,7 @@ function pionsDeLaSurcharge(c: Combatant, id: string, pose: PoseDEtat, cat: Cata
 const compteDepuis = (portant: string, id: string, cat: Catalogue): boolean =>
   !!entreeDe('etats', portant, cat)?.effects?.some(({ tousLes, flow }) => {
     if (tousLes == null || flow.kind !== 'test') return false;
-    const porte = flow.test.gate; // lecture déclarée : la porte AUTHORÉE nomme l'État dont la pose ouvre le compte, aucun Test ne se décide ici
+    const porte = flow.test.when; // lecture déclarée : la porte AUTHORÉE nomme l'État dont la pose ouvre le compte, aucun Test ne se décide ici
     return !!porte && (porte.kind === 'all' ? porte.of : [porte]).some((c) => c.kind === 'compare' && 'etat' in c.subject && c.subject.etat === id);
   });
 

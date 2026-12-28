@@ -520,7 +520,7 @@ export const inflictTraumaSchema = nommerChamps(z.strictObject({
  *  — en combat par position, hors combat le groupe (à partyPos) — subissent les `ops` (vocabulaire
  *  unique `GameOp`, appliquées par `applyOps` cible par cible). Bombe, grenade, piège de zone…
  *  Dégâts BRUTS par défaut (`op:'wounds'` ignore BE+PA) ; mitiger = `{ignoreTB:false, ignoreAP:false}` ;
- *  sans mitigation, `degats: true` les offre au Martyr. LDB 43 l.107 */
+ *  sans mitigation, `enDegats: true` les offre au Martyr. LDB 43 l.107 */
 export const zoneBlastSchema = nommerChamps(z.strictObject({
   type: z.literal('zoneBlast'),
   center: cell2Schema,
@@ -1099,7 +1099,7 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   intrigue: nommerChamps(z.strictObject({ ...champsDeLIntrigue, demasque: sceneFlowSchema.optional() }).check(controleDeLaMethode), {
     ...META_DE_L_INTRIGUE, demasque: { label: 'Démasqué', hint: 'Joué sur l’intrigant, l’objectif échoué' },
   }).optional(),
-}).refine((v) => v.pendantJours === undefined || v.when !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, when: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" }, vers: { label: "où il mène" }, enRetrait: { label: "en retrait", hint: "Derrière ceux qui sont déjà ouverts" }, intrigue: { label: "intrigue" } }), 'setObjective.desc');
+}).refine((v) => v.pendantJours === undefined || v.when !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « when », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, when: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" }, vers: { label: "où il mène" }, enRetrait: { label: "en retrait", hint: "Derrière ceux qui sont déjà ouverts" }, intrigue: { label: "intrigue" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {

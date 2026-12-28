@@ -323,7 +323,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const armes = c.weapons.filter((w) => w.trappingId === 'massue');
     expect(armes).toHaveLength(1);
     expect(armes[0]).toMatchObject({ uid: massue?.uid, damage: { flat: 7 } });
-    expect(c.mentions).toEqual([{ label: 'Grandes ambitions', nature: 'intangible', count: 1 }]);
+    expect(c.mentions).toEqual([{ label: 'Grandes ambitions', nature: 'intangible', nombre: 1 }]);
   });
 
   it.each([false, true])('Middenheim 02 l.85-89 : Wolfgard conserve 2 PA à la tête et au torse (heaume d’auteur %s)', (heaume) => {
@@ -960,7 +960,7 @@ describe('spawnEnemy — le nombre d’un objet d’auteur et ses objets hors ca
   });
 
   it('le schéma refuse un objet hors catalogue au nombre tiré aux dés, à son champ', () => {
-    const issues = (count: object) => parserSousCatalogue(sceneEntitySchema, pnj({ objetsLibres: [{ text: 'Lettre de la fixture', count } as never] }), cat).error?.issues.map((i) => i.path.join('.')) ?? [];
+    const issues = (count: object) => parserSousCatalogue(sceneEntitySchema, pnj({ objetsLibres: [{ texte: 'Lettre de la fixture', count } as never] }), cat).error?.issues.map((i) => i.path.join('.')) ?? [];
     expect(issues({ fixed: 2 })).toEqual([]);
     expect(issues({ roll: { n: 1, sides: 10 } })).toEqual(['objetsLibres.0.count']);
   });

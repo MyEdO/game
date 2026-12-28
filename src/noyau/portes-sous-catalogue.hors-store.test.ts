@@ -38,7 +38,7 @@ const CAT = catalogueAvec({
 });
 
 /** Une scène vide qui porte le groupe `groupe`. */
-const scene = (groupe: string): Scene => ({ ...emptyScene('scene-des-portes', 3, 3), label: 'Scène des portes', groups: [groupe] });
+const scene = (groupe: string): Scene => ({ ...emptyScene('scene-des-portes', 3, 3), label: 'Scène des portes', groupes: [groupe] });
 
 /** Un PNJ à statbloc qui porte le groupe `groupe`. */
 const pnj = (groupe: string): SceneEntity => ({ kind: 'personnage', id: 'pnj-des-portes', pos: { x: 1, y: 1 }, statblock: { ...emptyStatblock('PNJ des portes'), groupes: [groupe] } }) as SceneEntity;
@@ -54,12 +54,12 @@ const erreursDeSchema = (s: Scene) => validateScene([s], undefined, undefined, C
 
 describe('portes du noyau — chaque id jugé sous le catalogue passé', () => {
   it('parseSceneDeProjet', () => {
-    expect(parseSceneDeProjet(scene(GROUPE), CAT).groups).toEqual([GROUPE]);
+    expect(parseSceneDeProjet(scene(GROUPE), CAT).groupes).toEqual([GROUPE]);
     expect(() => parseSceneDeProjet(scene(MORT), CAT)).toThrow(MORT);
   });
 
   it('parseProject', () => {
-    expect(parseProject(projet(scene(GROUPE)), CAT).scenes[0].groups).toEqual([GROUPE]);
+    expect(parseProject(projet(scene(GROUPE)), CAT).scenes[0].groupes).toEqual([GROUPE]);
     expect(() => parseProject(projet(scene(MORT)), CAT)).toThrow(MORT);
   });
 

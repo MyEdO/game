@@ -74,7 +74,7 @@ describe('le chargement d’un générateur (MyEdO/game#7489)', () => {
     ['une offre du répertoire qu’aucun apport ne cite', taverne({ offres: [...TAVERNE.sortie.offres, { ...TAVERNE.sortie.offres[0], id: 'oubliee' }] }), 'sortie.offres.5 : offre « oubliee » qu’aucun apport ne pose'],
     ['un échange d’une offre qu’aucun apport antérieur ne pose', auxApports('plat', { roti: { offres: ['roti'], remplace: { ragout: null } } }), 'sortie.apports.2.parRangee.roti.remplace.ragout : offre « ragout » qu’aucun apport antérieur ne pose'],
     ['un couchage que deux apports écrivent', auxApports('situation', { ville: { rest: { couchages: [LIT] } } }), 'sortie.apports.5.parRangee.commune.rest.couchages.0 : couchage « commune »'],
-    ['une qualité que deux apports écrivent', auxApports('lit', { aucun: { rest: { qualiteDuRepos: 'grande', couchages: [] } } }), 'sortie.apports.5.parRangee.aucun.rest.quality : qualité du repos'],
+    ['une qualité que deux apports écrivent', auxApports('lit', { aucun: { rest: { qualiteDuRepos: 'grande', couchages: [] } } }), 'sortie.apports.5.parRangee.aucun.rest.qualiteDuRepos : qualité du repos'],
     ['un repos sur une sorte sans hébergement', { ...BOUTIQUE, sortie: { ...BOUTIQUE.sortie, apports: [{ etape: { id: 'etal' }, parRangee: { corde: { offres: ['corde', 'lanterne'], rest: { couchages: [] } } } }] } }, 'sortie.apports.0.parRangee.corde.rest : la sorte'],
   ])('refuse %s, à son champ', (_cas, gen, attendu) => {
     expect(fautes(gen).filter((f) => f.startsWith(attendu)), fautes(gen).join('\n')).toHaveLength(1);

@@ -607,7 +607,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     /** L'effet d'une fiche d'objet qui se joue aussi l'objet rangé (`effectSourcesOf`). TOS 20 l.9 */
     memeRange: z.literal(true).optional(),
     /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État ou de l'effet actif, ou celle de l'État
-     *  que sa porte (`gate`) exige si elle la suit (`ConditionInstance.roundsDepuisLaPose`), et
+     *  que sa Condition (`when`) exige si elle la suit (`ConditionInstance.roundsDepuisLaPose`), et
      *  lue par `sourcesDEtats` et `sourcesDesEffetsActifs` (LDB 16 l.74 ; LDB 48 l.296 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
     tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
   }).superRefine((v, ctx) => {
@@ -658,7 +658,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['skills'], message: `« skills » filtre l’issue d’un Test : ${DECLENCHEURS_DE_L_ISSUE_D_UN_TEST.map((d) => `« ${d} »`).join(' ou ')}.` });
     // #5172
     if (trigger === 'onRoundEnd' && arbre.kind !== 'test' && flowHasTest(arbre))
-      ctx.addIssue({ code: 'custom', path: ['flow'], message: 'Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`gate`).' });
+      ctx.addIssue({ code: 'custom', path: ['flow'], message: 'Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`when`).' });
     // #5676 #5699
     if ((DECLENCHEURS_SANS_DE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.` });

@@ -299,7 +299,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
     }
     case 'constructeurDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      set({ vessel: { ...vessel, constructeurDEscale: { valeur: o.value, duration: o.duration } } });
+      set({ vessel: { ...vessel, constructeurDEscale: { value: o.value, duration: o.duration } } });
       return poser(o);
     }
     case 'rationsDEscale': {

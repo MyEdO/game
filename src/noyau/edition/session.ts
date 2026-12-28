@@ -454,7 +454,7 @@ export interface PatchDArchitecture {
   pieces?: string[];
   apparence?: string;
   z?: number;
-  masse?: { niveaux?: number; profile?: BuildingMass['profilDuToit']; pitchDeg?: number; material?: BuildingMass['material']; ridge?: 'x' | 'y' | null; eaveSide?: BuildingMass['eaveSide'] | null };
+  masse?: { niveaux?: number; profilDuToit?: BuildingMass['profilDuToit']; pitchDeg?: number; material?: BuildingMass['material']; ridge?: 'x' | 'y' | null; eaveSide?: BuildingMass['eaveSide'] | null };
 }
 
 /** Les profils de toit et leur libellé (`roofProfileSchema`). */

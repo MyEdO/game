@@ -508,7 +508,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'copierCaracteristique': return { op: 'copierCaracteristique', characteristics: ['force'] };
     case 'entrerEnCarriere': return { op: 'entrerEnCarriere', carrieres: [''] };
     case 'ouvrirLePassage': return { op: 'ouvrirLePassage' };
-    case 'reparerUnObjet': return { op: 'reparerUnObjet', qualite: { id: '' } };
+    case 'reparerUnObjet': return { op: 'reparerUnObjet', quality: { id: '' } };
     case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
     case 'faveurAcquittee': return { op: 'faveurAcquittee', niveaux: ['majeure'] };
     case 'depotsRestreints': return { op: 'depotsRestreints', genres: ['planque'] };

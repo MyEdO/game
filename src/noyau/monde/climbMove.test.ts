@@ -77,7 +77,7 @@ describe('planClimb', () => {
       const resultats = [cat, sansAppui, cat].map((catalogue) => {
         const plan = planClimb(scene, to, from, false, {}, catalogue);
         if (plan?.kind !== 'test') throw new Error('attendu Test');
-        return { kind: plan.kind, enjeu: plan.flow.test.stake, escalade: plan.escalade };
+        return { kind: plan.kind, stake: plan.flow.test.stake, escalade: plan.escalade };
       });
       const avecChute = {
         kind: 'test', stake: { key: { dataset: 'combat', kind: 'escalade-test' }, values: { metres: 4 } },

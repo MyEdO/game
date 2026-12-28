@@ -35,11 +35,16 @@ describe('garde — aucune branche sur la forme cylindre hors du socle', () => {
       `if ('${FORME}' === p.kind) return;`,
       `if (p['kind'] === '${FORME}') return;`,
       `if (['${FORME}'].includes(p.kind)) return;`,
-      `const d = p.kind === 'box' || p.kind === 'prism' ? p.size.hM : p.${COTE};`,
-      `const d = 'size' in p ? p.size.hM : p.${COTE};`,
-      `const d = p['${COTE}'];`,
-      `if ('${COTE}' in p) return;`,
     ]) expect(sitesFautifs(ligne), ligne).toHaveLength(1);
+    for (const lecture of [
+      `p.kind === 'box' || p.kind === 'prism' ? p.size.hM : p.${COTE}`,
+      `'size' in p ? p.size.hM : p.${COTE}`,
+      `p['${COTE}']`,
+      `'${COTE}' in p`,
+    ]) {
+      expect(sitesFautifs(`const d = (p: PropPrimitive) => ${lecture};`), lecture).toHaveLength(1);
+      expect(sitesFautifs(`const d = (p: Navire) => ${lecture};`), lecture).toEqual([]);
+    }
     // Sur DEUX lignes : le site est la ligne où la comparaison commence.
     expect(sitesFautifs(`if (p.kind ===\n  '${FORME}') return;`)).toEqual([{ ligne: 1, texte: 'if (p.kind ===' }]);
     for (const ligne of [

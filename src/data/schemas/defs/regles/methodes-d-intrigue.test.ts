@@ -39,7 +39,7 @@ describe('le chargement d’une méthode d’intrigue', () => {
     ['une complexité d’effet absente', effets({ complexite: { id: 'nulle' } }), 'actes.1.issues.0.effects.complexite'],
     ['une adhésion d’effet absente', effets({ adhesion: { id: 'nulle' } }), 'actes.1.issues.0.effects.adhesion.id : '],
     ['une tactique requise absente', issues({ label: 'a', tactiques: ['nulle'] }), 'actes.1.issues.0.tactiques.0 : '],
-    ['des effets vides', effets({}), 'actes.1.issues.0.effets : aucun effet'],
+    ['des effets vides', effets({}), 'actes.1.issues.0.effects : aucun effet'],
     ['un modificateur nul', effets({ modificateur: { dr: 0, label: 'x' } }), 'actes.1.issues.0.effects.modificateur.dr : '],
   ])('refuse %s', (_, methode, faute) => {
     expect(fautes(methode).some((f) => f.startsWith(faute)), fautes(methode).join('\n')).toBe(true);

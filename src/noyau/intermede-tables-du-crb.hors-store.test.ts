@@ -369,7 +369,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
 
   it('+DR de Domaine à l’Incantation et à la Focalisation pendant la prochaine aventure (CRB 046 l.17)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'skillDRBonus' && 'domain' in o && o.domain !== undefined));
-    const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domain' in o && o.domain ? [{ skill: o.skill, bonus: o.bonus, domain: o.domain.id }] : []));
+    const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domain' in o && o.domain ? [{ skill: o.skill, bonus: o.bonus, domaine: o.domain.id }] : []));
     const effets = aLaCloture(r, (e) => e.drBonus);
     expect(effets.flatMap((e) => e.drBonus!)).toEqual(attendus);
     expect(effets.map((e) => e.duration)).toEqual(attendus.map(() => ({ scale: 'adventure' })));

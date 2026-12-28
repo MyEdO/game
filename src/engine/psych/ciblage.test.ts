@@ -83,7 +83,7 @@ describe('cibleDeRef / refDeCible — la seule couture entre la référence d’
   });
 });
 
-describe('varianteAdmise — les variantes que `psychology.json` déclare (`cibles`)', () => {
+describe('varianteAdmise — les variantes que `psychology.json` déclare (`targets`)', () => {
   const ciblees = psychologies.filter((p) => p.targets);
 
   it('les variantes d’une entrée ciblée sont exactement les admises', () => {
@@ -140,7 +140,7 @@ describe('libelleDeCible — le libellé joueur d’une Cible', () => {
 });
 
 describe('estCibleType — dérivé de `psychology.json`', () => {
-  it('vrai pour toute entrée à `cibles`, faux pour les autres', () => {
+  it('vrai pour toute entrée à `targets`, faux pour les autres', () => {
     const ciblees = psychologies.filter((p) => p.targets);
     const autres = psychologies.filter((p) => !p.targets);
     expect(ciblees.length).toBeGreaterThan(0);

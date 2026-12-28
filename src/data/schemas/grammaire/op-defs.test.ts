@@ -221,7 +221,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
       const res = parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', ...cible, bonus: 1 }, catalogueDuProcessus());
       expect(res.success).toBe(false);
       expect(res.error!.issues.map((i) => i.code)).toEqual(['invalid_union']);
-      expect(res.error!.issues[0].message).toMatch(/GameOp « skillDRBonus » : cible EXCLUSIVE : « skill » .* OU « testType »/);
+      expect(res.error!.issues[0].message).toMatch(/GameOp « skillDRBonus » : cible EXCLUSIVE : « skill » .* OU « crewTestType »/);
     }
     // Une cible UNIQUE mais fausse garde le refus de sa FEUILLE, pas celui de l'exclusivité.
     const fantome = parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', skill: { id: 'id-fantome' }, bonus: 1 }, catalogueDuProcessus());
@@ -342,10 +342,10 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   it('les CHAMPS D’OP À SLOT se lisent sur `OP_DEFS` : feuille `idDe` du champ, jamais celles d’une op imbriquée', () => {
     const champs = champsDOpASlot();
     // `summon.count` : une `Formula` porte le terme `{rule}`, feuille `idDe('regleOptionnelle')` ; `summon.addTraits`
-    // des `traitInstanceSchema`, dont l'`id` est la feuille `idDe('trait')` ; `rollThreshold.thresholds` : le seuil
+    // des `traitInstanceSchema`, dont l'`id` est la feuille `idDe('trait')` ; `rollThreshold.seuils` : le seuil
     // `atLeast` est une `Formula` (terme `{rule}`), ses `ops` imbriquées n'y comptent pas ;
     // `zone.perRound`, `zone.onCross` : un Flow, dont le Test et les Conditions désignent par id.
-    for (const k of ['grantTrait.trait', 'removeTrait.trait', 'diseaseTestMod.diseases', 'testMod.exceptSkills', 'rollTable.table', 'transform.creature', 'summon.count', 'summon.addTraits', 'grantWeapon.form', 'rollThreshold.thresholds', 'zone.perRound', 'zone.onCross']) {
+    for (const k of ['grantTrait.trait', 'removeTrait.trait', 'diseaseTestMod.diseases', 'testMod.exceptSkills', 'rollTable.table', 'transform.creature', 'summon.count', 'summon.addTraits', 'grantWeapon.objet', 'rollThreshold.seuils', 'zone.perRound', 'zone.onCross']) {
       expect(champs.has(k), k).toBe(true);
     }
     // `entries`/`ops`/`passive` portent des ops IMBRIQUÉES (`z.lazy`) : aucun n'est un champ à slot.

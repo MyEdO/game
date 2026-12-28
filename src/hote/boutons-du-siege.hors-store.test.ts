@@ -138,7 +138,7 @@ describe('#5298 — l’échoppe (#3059) : « Ajouter au panier » au siège du 
   function echoppe(net: Partial<NetState>): Jeu {
     const { career, careerLevel } = statutLePlusHaut();
     const scene = { ...emptyScene('marche', 4, 4), id: 'marche' };
-    scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', buyMarkup: 1.5 } } as never);
+    scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville', buyMarkup: 1.5 } } as never);
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h) => withBourseMoney({ ...h, career, careerLevel }, { gold: 50, silver: 0, brass: 0 }, idsDeTest));
     const p = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: heros, scene }, ENTREES);
     try {

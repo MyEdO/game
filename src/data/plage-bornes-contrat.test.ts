@@ -82,7 +82,7 @@ const POSITIONS_OUVERTES = [
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
   'sea-navigation.json::.zones[].reperes[]',
   'ship-construction.json::.standard[].longueurM', 'sites.json::[].entries[]', 'structure-criticals.json::.entries[]', 'tables-de-coque.json::[].souffle.bandes[]', 'tables.json::[].entries[]',
-  'tavernGames.json::[].table[]', 'weather.json::.seasons[].entries[]',
+  'tavernGames.json::[].table[]', 'weather.json::.saisons[].entries[]',
 ];
 /** Les paliers d'une jauge n'ont pas de domaine déclaré : un bout chiffré y arrête le score, `null` le laisse libre. */
 const SANS_DOMAINE = 'jauges.json';
@@ -414,7 +414,7 @@ describe('Couverture des tables de création', () => {
 
   const signe = (id: string, min: number, max: number) => ({
     ...repere(id, min, max), source, desc: 'Un signe.', signe: 'Signe', classique: 'Classique',
-    ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
+    ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', appearance: 'Apparence',
   });
   const simple = signe('simple', 1, 3);
   const rangee = signe('rangee', 4, 6);

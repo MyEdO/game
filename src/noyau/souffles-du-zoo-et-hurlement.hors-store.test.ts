@@ -64,7 +64,7 @@ const cauchemars = (parDR: object) => ({
   alors: { kind: 'sequence', etapes: [
     { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', contexte: 'toxineAmbiante' }, reussite: rien,
       echec: ops({ op: 'condition', id: { id: 'brise' }, value: 2, valueParDR: { every: 1, amount: 1, enCasDEchec: true, ...parDR } }) },
-    ops({ op: 'beginPsych', type: { id: 'peur' }, indice: 2 }),
+    ops({ op: 'beginPsych', psychType: { id: 'peur' }, indice: 2 }),
   ] },
 });
 const CAUCHEMARS = {

@@ -69,7 +69,7 @@ const CLAIR = { kind: 'compare', subject: { who: 'caster', jauge: { id: CLARTE }
 const SACRIFICE = { kind: 'any', of: [{ kind: 'has', who: 'caster', what: 'effet', effet: OFFRANDE }, { kind: 'has', who: 'caster', what: 'sequelle', ref: { id: 'cecite' } }] };
 const portee = { range: { kind: 'distance', value: 40, unite: 'm' } };
 const RESERVE = sortDeTest('reserve', { cn: 2, ...portee, target: { kind: 'count', n: 1 }, effects: ops('target', etat('extenue')),
-  surincantation: [{ condition: { kind: 'all', of: [CLAIR, SACRIFICE] }, options: [{ id: 'percer', label: 'Percer', dr: 2, effects: ops('target', etat('assourdi')) }] }] } as unknown as Partial<SpellData>);
+  surincantation: [{ when: { kind: 'all', of: [CLAIR, SACRIFICE] }, options: [{ id: 'percer', label: 'Percer', dr: 2, effects: ops('target', etat('assourdi')) }] }] } as unknown as Partial<SpellData>);
 const COURONNES = sortDeTest('couronnes', { cn: 2, ...portee, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, missile: true, damage: 6, bypass: 'all',
   effects: ops('target', etat('en-flammes'), etat('en-flammes')), voisins: { metres: 8, damage: 3, effects: ops('target', etat('en-flammes')) } } as unknown as Partial<SpellData>);
 const court = { duration: { kind: 'rounds', value: 3 } };
@@ -170,7 +170,7 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
   it('les DR exigés, la qualité et l’Encombrement changent, et l’objet naît avec', () => {
     const banc = forger('marteau-de-guerre');
     const { cible } = heros(banc).ouvrages![0];
-    lancer(banc, { sur: 'ordinaire', drDivise: 4, qualites: ['raffine'], enc: -1 });
+    lancer(banc, { sur: 'ordinaire', drDivise: 4, qualities: ['raffine'], enc: -1 });
     expect(heros(banc).ouvrages![0]).toMatchObject({ cible: Math.ceil(cible / 4), objet: { atouts: ['raffine'], enc: -1, sort: 'pris' } });
     pratiquer(banc.getState, 'A', 'craft');
     banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
@@ -184,17 +184,17 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
 
   it('un seul Sort par ouvrage, sauf rouvert ; ni un magique, ni une autre catégorie, ni aucun ouvrage', () => {
     const banc = forger('dague');
-    lancer(banc, { sur: 'magique', qualites: ['leger'] });
-    lancer(banc, { sur: 'ordinaire', categories: ['armor'], qualites: ['leger'] });
+    lancer(banc, { sur: 'magique', qualities: ['leger'] });
+    lancer(banc, { sur: 'ordinaire', categories: ['armor'], qualities: ['leger'] });
     expect(objet(banc)).toMatchObject({ atouts: [] });
-    lancer(banc, { sur: 'ordinaire', qualites: ['raffine'] });
-    lancer(banc, { sur: 'ordinaire', qualites: ['leger'] });
+    lancer(banc, { sur: 'ordinaire', qualities: ['raffine'] });
+    lancer(banc, { sur: 'ordinaire', qualities: ['leger'] });
     expect(objet(banc)!.atouts).toEqual(['raffine']);
     lancer(banc, { rouvre: true });
-    lancer(banc, { sur: 'magique', qualites: ['leger'] });
+    lancer(banc, { sur: 'magique', qualities: ['leger'] });
     expect(objet(banc)!.atouts).toEqual(['raffine', 'leger']);
     const vide = forger('');
-    lancer(vide, { sur: 'ordinaire', qualites: ['raffine'] });
+    lancer(vide, { sur: 'ordinaire', qualities: ['raffine'] });
     expect(objet(vide)).toBeUndefined();
   });
 

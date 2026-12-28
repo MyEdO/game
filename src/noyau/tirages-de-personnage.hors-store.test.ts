@@ -101,7 +101,7 @@ describe('sur la fiche d’un héros', () => {
     b.recomposer(catalogue(false));
     expect([vues(b, 'a'), offerts(b, 'a'), ficheDuPorteur(b.getState(), 'b')?.caractere]).toEqual([[[ETAPES.temoin.label, null, 'Rangée 0']], [], undefined]);
     b.actions.tirerSurLaFiche('b', CARACTERE.id);
-    expect(b.getState().refus?.raison).toEqual({ motif: 'regleEteinte', rule: { id: 'tables-de-personnage' } });
+    expect(b.getState().refus?.raison).toEqual({ motif: 'regleEteinte', regle: { id: 'tables-de-personnage' } });
   });
 
   it('l’écran montre la section, le bouton et la puce qui s’ouvre', () => {

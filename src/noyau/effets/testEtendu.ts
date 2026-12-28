@@ -43,7 +43,7 @@ export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet,
 }
 
 /** Les candidats du Test étendu `e`, au contexte `contexte`, dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
- *  Difficulté et ses DR ajoutés (`bonusSL`), et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le
+ *  Difficulté et ses DR ajoutés (`bonusSL`), et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou son `when` le
  *  ferme au proposé (`resoudreFlowTest`). `reussite` n'y admet que le porteur du Flow `porteurId`. L'interlocuteur du dialogue en écarte ceux qu'il refuse (`haisDeLInterlocuteur`).
  *  LDB 12 l.170-200 ; LDB 21 l.39 ; PUR. */
 export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>, { porteurId, contexte }: { porteurId?: string; contexte?: ContexteDeTest } = {}): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {

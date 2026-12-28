@@ -33,7 +33,7 @@ const REGLES = [
   { cle: 'widthM', nom: 'largeurM' },
   { cle: 'wM', nom: 'largeurM' },
   { cle: 'hM', nom: 'hauteurM', ou: sous('layers', 'courses') },
-  { cle: 'largeur', nom: 'longueurM', ou: sous('partiesDuChantier') },
+  { cle: 'largeur', nom: 'longueurM', ou: (porteur) => porteur.type === 'partiesDuChantier' },
   { cle: 'largeur', nom: 'largeurM', ou: batis },
   { cle: 'largeur', nom: 'largeurM', ou: (porteur) => porteur.kind === 'area' },
   { cle: 'hauteur', nom: 'hauteurM', ou: batis },

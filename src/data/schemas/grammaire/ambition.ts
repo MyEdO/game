@@ -40,7 +40,7 @@ const traitDAmbitionSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogu
   const { estCibleType } = lireLesCiblesPsy(lire);
   const cat = lire.catalogueLu('psychology');
   return ({ trait }, ctx) => {
-    if (entreeDe('psychologies', trait.id, cat()) && !estCibleType(trait.id)) ctx.addIssue({ code: 'custom', path: ['trait'], message: `« ${trait.id} » ne vise aucune Cible : voir ses « cibles » (psychology.json).` });
+    if (entreeDe('psychologies', trait.id, cat()) && !estCibleType(trait.id)) ctx.addIssue({ code: 'custom', path: ['trait'], message: `« ${trait.id} » ne vise aucune Cible : voir ses « targets » (psychology.json).` });
   };
 }), {
   trait: { label: 'Trait' },
@@ -144,7 +144,7 @@ export function refuserLesAmbitionsFautives(
     const traits = Object.values(sorte?.coeurs ?? {}).flatMap((c) => c?.tantQuElleCourt?.trait.id ?? []).filter((id) => entreeDe('psychologies', id, cat));
     const { target: cible, heritiers = [] } = ambition;
     const nonVisee = (c: NonNullable<typeof cible>) => traits.some((trait) => !varianteAdmise(trait, varianteDe(cibleDeRef(c)), cat));
-    const NON_VISEE = 'Le Trait de sa sorte ne vise pas cette sorte de Cible : voir ses « cibles » (psychology.json).';
+    const NON_VISEE = 'Le Trait de sa sorte ne vise pas cette sorte de Cible : voir ses « targets » (psychology.json).';
     if (heritiers.length && !cible) faute(['heritiers'], 'Un héritier succède à une Cible : elle manque.');
     if (cible && !traits.length) faute(['target'], 'Cible sans effet : sa sorte ne fait tenir aucun Trait à Cible.');
     if (cible && nonVisee(cible)) faute(['target'], NON_VISEE);

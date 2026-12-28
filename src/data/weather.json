@@ -922,7 +922,7 @@
           ],
           "difficulty": "accessible",
           "chacun": "pourSoi",
-          "gate": {
+          "when": {
             "kind": "beteAuTrait",
             "trait": {
               "id": "nerveux"
@@ -1091,7 +1091,7 @@
               ],
               "difficulty": "accessible",
               "chacun": "pourSoi",
-              "gate": {
+              "when": {
                 "kind": "beteAuTrait",
                 "trait": {
                   "id": "nerveux"

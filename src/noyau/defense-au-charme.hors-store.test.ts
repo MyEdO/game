@@ -58,7 +58,7 @@ describe('la défense dans une Compétence sociale', () => {
   const poser = (c: Combatant, op: GameOp, auteur: Combatant): void => {
     applyOps(vif(c), [op], { auteurId: auteur.id, idNeuf: idsDeTest, catalogue: g().catalogue });
   };
-  const effrayer = (c: Combatant, source: Combatant): void => poser(c, { op: 'beginPsych', type: { id: 'peur' }, sourceId: source.id, cause: { id: 'intimider' }, indice: 1 } as GameOp, source);
+  const effrayer = (c: Combatant, source: Combatant): void => poser(c, { op: 'beginPsych', psychType: { id: 'peur' }, sourceId: source.id, cause: { id: 'intimider' }, indice: 1 } as GameOp, source);
   const peurs = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, indiceDePeur(p)]);
   const estDetourne = (c: Combatant, de: Combatant): boolean => detourneDe(vif(c), vif(de), bataille().combatants, g().catalogue);
   const donnerLaMain = (E: Combatant, de: number): void => {

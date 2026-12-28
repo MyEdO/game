@@ -159,7 +159,7 @@ describe('ce qu’un temps ajoute aux Tests de contraction, et ses heures (Lustr
   const ref = { category: 'weatherConditions', id: 'pluie' };
 
   it('sur la cible, au DR, ou rien', () => {
-    expect([ligne(sous({ contraction: { cible: -10 } })), ligne(sous({ contraction: { dr: -1 } })), ligne(sous({}))]).toEqual([[[[-10, ref]], []], [[], [[-1, ref]]], [[], []]]);
+    expect([ligne(sous({ contraction: { target: -10 } })), ligne(sous({ contraction: { dr: -1 } })), ligne(sous({}))]).toEqual([[[[-10, ref]], []], [[], [[-1, ref]]], [[], []]]);
     expect(lignesDeContractionDuTemps(undefined, sous({}))).toEqual({ mods: [], modsDR: [] });
   });
 

@@ -1526,7 +1526,7 @@
                   "entryCategory": "seaBoardEvents"
                 }
               },
-              "gate": {
+              "when": {
                 "kind": "talent",
                 "id": "beni",
                 "spec": "manann"
@@ -2559,7 +2559,7 @@
                   "entryCategory": "seaBoardEvents"
                 }
               },
-              "gate": {
+              "when": {
                 "kind": "talent",
                 "id": "beni",
                 "spec": "manann"

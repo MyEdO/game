@@ -29,6 +29,42 @@ const CHAR_ACCESS_EXEMPT: { file: string; match: string; count: number; reason: 
     count: 1,
     reason: "champ `characteristics: CharKey[]` d'un NIVEAU de carrière (CareerLevel), pas un Combatant.",
   },
+  {
+    file: 'src/noyau/codex/humanize.ts',
+    match: 'o.characteristics',
+    count: 2,
+    reason: "champ d’une op (`summon`, `copierCaracteristique`) : la donnée que la fiche dit, pas un Combatant.",
+  },
+  {
+    file: 'src/noyau/codex/registry.ts',
+    match: 'g.characteristics[k]',
+    count: 1,
+    reason: "champ d’un gabarit de créature (sa modification), pas un Combatant.",
+  },
+  {
+    file: 'src/noyau/codex/registry.ts',
+    match: 'g.moitie?.characteristics',
+    count: 1,
+    reason: "liste des caractéristiques qu’un gabarit divise, pas un Combatant.",
+  },
+  {
+    file: 'src/noyau/monde/aiSpellValue.ts',
+    match: 'op.characteristics',
+    count: 1,
+    reason: "valeurs que pose une invocation (`summon`), pas un Combatant.",
+  },
+  {
+    file: 'src/noyau/monde/planDuNiveau.ts',
+    match: 'plan.characteristics',
+    count: 2,
+    reason: "achats prévus d’un plan de niveau, pas un Combatant.",
+  },
+  {
+    file: 'src/noyau/summonFlow.ts',
+    match: 'summon.characteristics',
+    count: 1,
+    reason: "valeurs que pose une invocation (`summon`), pas un Combatant.",
+  },
 ];
 
 describe('garde-fou lecteurs canoniques carac/compétence à l’affichage (#498)', () => {

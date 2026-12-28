@@ -20,15 +20,15 @@ import { violationsDesLivres } from '../../../../../scripts/source/porteDuSource
 import { fichierDuChapitre } from '../../source/decoupe';
 import { parseLineCitation } from '../../../../../scripts/guards/lib/folioLineAlign.mjs';
 
-type Niveau = { id: string; status: unknown; [k: string]: unknown };
-/** Le document réel, dont le PREMIER Niveau porte le Statut `status`. */
+type Niveau = { id: string; statut: unknown; [k: string]: unknown };
+/** Le document réel, dont le PREMIER Niveau porte le Statut `statut`. */
 const avecStatut = (status: unknown): Niveau[] => {
   const doc = versDisque(careerLevelsJson) as unknown as Niveau[];
-  doc[0] = { ...doc[0], status };
+  doc[0] = { ...doc[0], statut: status };
   return doc;
 };
 
-describe('careerLevels — `status` est un Statut en ids (`statutSchema`)', () => {
+describe('careerLevels — `statut` est un Statut en ids (`statutSchema`)', () => {
   it('un Statut en ids passe, Standing 0 et Standing au-delà de 5 compris (LDB 08 l.9, l.101)', () => {
     expect(validateDataset('careerLevels.json', avecStatut({ tier: 'or', standing: 2 }), catalogueDuProcessus())).toBeNull();
     expect(validateDataset('careerLevels.json', avecStatut({ tier: 'bronze', standing: 0 }), catalogueDuProcessus())).toBeNull();

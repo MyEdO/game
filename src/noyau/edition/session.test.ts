@@ -637,9 +637,9 @@ describe('session d’édition, les écrivains dédiés de la scène (#3606)', (
     const groupes = groupesDuLieu().map((g) => g.valeur);
     expect(groupes, 'un groupe relatif ne se déclare pas').not.toContain('etranger');
     const [g] = groupes as string[];
-    const declares = jouer(ouverte(), sur({ scalaires: { groups: [g] } }));
-    expect(sceneEditee(declares).groups).toEqual([g]);
-    expect('groups' in sceneEditee(jouer(declares, sur({ scalaires: { groups: null } })))).toBe(false);
+    const declares = jouer(ouverte(), sur({ scalaires: { groupes: [g] } }));
+    expect(sceneEditee(declares).groupes).toEqual([g]);
+    expect('groupes' in sceneEditee(jouer(declares, sur({ scalaires: { groupes: null } })))).toBe(false);
   });
 
   it('une ouverture de façade : son apparence parmi celles de sa sorte, puis le défaut du rendu ; une ouverture absente laisse la session', () => {
@@ -675,7 +675,7 @@ describe('les couchages d’auberge de la scène (#5149)', () => {
     const vide = (['commune', 'chambre', 'grande', 'repas'] as const).reduce((x, couchage) => jouer(x, sur({ repos: { couchage: { retirer: couchage } } })), revendu);
     expect(couchages(vide), 'la liste vidée reste, qui ne retombe pas sur celles du catalogue').toEqual([]);
     const porteur = porteurDeLaSel(revendu.sel, 'scene', idDeLaSceneEditee(revendu))!;
-    const prix = (...cle: string[]) => ['rest', 'couchages', 3, 'prix', ...cle];
+    const prix = (...cle: string[]) => ['rest', 'couchages', 3, 'price', ...cle];
     const note = jouer(revendu, { geste: 'valeur', porteur, chemin: prix(), valeur: {} }, { geste: 'valeur', porteur, chemin: prix('brass'), valeur: 0 });
     expect(sceneEditee(note).rest?.couchages?.[3].price).toEqual({ brass: 0 });
     expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur, chemin: ['rest', 'couchages', 3, 'id'], valeur: 'commune' }), 'son identifiant ne s’écrit que par son écrivain').toBe('nonOffert');
@@ -855,7 +855,7 @@ describe('le retrait d’un champ que son objet exige (#3606)', () => {
   it('vidé, le drapeau de la condition d’un flux `si` est requis : le flux, qui exige encore sa suite, reste entier', () => {
     const dialogue = { id: 'dlg1', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une porte close.', choix: [{ id: 'choix1', label: 'Entrer', flow: FLUX }] }] };
     const s = ouverteSur({ ...emptyScene('retrait', 6, 6), dialogues: [dialogue] } as unknown as Scene);
-    const g = retrait('dialogue', 'dlg1', ['nodes', 0, 'choices', 0, 'flow', 'condition', 'expr']);
+    const g = retrait('dialogue', 'dlg1', ['nodes', 0, 'choix', 0, 'flow', 'condition', 'expr']);
     expect(refusDeLaValeur(s, g)).toBe('requis');
     expect(editer(s, g), 'la session telle quelle').toBe(s);
   });
@@ -872,9 +872,9 @@ describe('le retrait d’un champ que son objet exige (#3606)', () => {
   });
 
   it('vidé, le drapeau de la porte d’un Test de traversée retire la porte, qui ne portait rien d’autre ; le Test reste', () => {
-    const zone = { id: 'z1', label: 'Pont-levis', area: { kind: 'rect', x: 0, y: 0, w: 2, h: 2 }, crossTest: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', gate: { kind: 'flag', expr: 'pont_baisse' } } };
+    const zone = { id: 'z1', label: 'Pont-levis', area: { kind: 'rect', x: 0, y: 0, w: 2, h: 2 }, crossTest: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', when: { kind: 'flag', expr: 'pont_baisse' } } };
     const s = ouverteSur({ ...emptyScene('retrait', 6, 6), effectZones: [zone] } as unknown as Scene);
-    const g = retrait('zone', 'z1', ['crossTest', 'gate', 'expr']);
+    const g = retrait('zone', 'z1', ['crossTest', 'when', 'expr']);
     expect(refusDeLaValeur(s, g)).toBeNull();
     expect(sceneEditee(editer(s, g)).effectZones?.[0].crossTest).toEqual({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' });
   });
@@ -946,14 +946,14 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const marchand = (s: SessionDEdition) => entiteDeLaSelection(sceneEditee(s), s.sel)?.merchant;
     const [, second] = MERCHANT_ARCHETYPES;
     const merchant = formulaireDe('entite', entiteDeLaSelection(sceneEditee(pose), pose.sel)!, cadre()).find((f) => f.key === 'merchant')!;
-    const archetype = champsDeclares(champsDeclares(merchant.noeud)!.find(([cle]) => cle === 'archetype')![1])!.find(([cle]) => cle === 'id')![1];
+    const archetype = champsDeclares(champsDeclares(merchant.noeud)!.find(([cle]) => cle === 'merchantArchetype')![1])!.find(([cle]) => cle === 'id')![1];
     expect(choixDuNoeud(archetype)!.map((o) => o.valeur), 'chaque archétype de marchand du catalogue').toEqual(MERCHANT_ARCHETYPES.map((a) => a.id));
-    const ecrit = jouer(pose, valeur(id, ['merchant'], valeurNeuveDe(merchant.noeud)), valeur(id, ['merchant', 'archetype', 'id'], second.id),
+    const ecrit = jouer(pose, valeur(id, ['merchant'], valeurNeuveDe(merchant.noeud)), valeur(id, ['merchant', 'merchantArchetype', 'id'], second.id),
       valeur(id, ['merchant', 'settlement'], 'ville'), valeur(id, ['merchant', 'resaleRate'], 0.25), valeur(id, ['merchant', 'buyMarkup'], 1.5), valeur(id, ['merchant', 'restockDays'], 3),
       valeur(id, ['merchant', 'guild'], true), valeur(id, ['merchant', 'marketMode'], 'simplifie'), valeur(id, ['merchant', 'tenirComptes'], false));
     expect(marchand(ecrit)).toEqual({ merchantArchetype: { id: second.id }, settlement: 'ville', resaleRate: 0.25, buyMarkup: 1.5, restockDays: 3, guild: true, marketMode: 'simplifie', tenirComptes: false });
     expect([
-      refusDeLaValeur(ecrit, valeur(id, ['merchant', 'archetype', 'id'], 'inconnu')),
+      refusDeLaValeur(ecrit, valeur(id, ['merchant', 'merchantArchetype', 'id'], 'inconnu')),
       refusDeLaValeur(ecrit, valeur(id, ['merchant', 'settlement'], 'hameau')),
       refusDeLaValeur(ecrit, valeur(id, ['merchant', 'resaleRate'], 1.5)),
       refusDeLaValeur(ecrit, valeur(id, ['merchant', 'buyMarkup'], 0)),
@@ -1020,8 +1020,8 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
 
   it.each([
     [{ type: 'setVessel', navire: { id: 'cogue' } }, 'navire', 'loup-imperial', ['diligence', 'navire-inconnu']],
-    [{ type: 'castSpell', casterId: 'lanceur', spell: { id: 'chute' } }, 'sort', 'flechette', ['sort-inconnu']],
-    [{ type: 'learnSpell', spell: { id: 'chute' } }, 'sort', 'flechette', ['sort-inconnu']],
+    [{ type: 'castSpell', casterId: 'lanceur', spell: { id: 'chute' } }, 'spell', 'flechette', ['sort-inconnu']],
+    [{ type: 'learnSpell', spell: { id: 'chute' } }, 'spell', 'flechette', ['sort-inconnu']],
   ] as const satisfies readonly (readonly [Effect, string, string, readonly string[]])[])(
     'la référence de l’effet %j se choisit et s’écrit dans son catalogue',
     (effet, champ, cible, refuses) => {
@@ -1103,7 +1103,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     expect(variantes.map((v) => v.valeur)).toEqual([{ id: 'rapide' }, note]);
     const posee = jouer(avecTrait, valeur(id, ['combat', 'optionals', 0], note));
     expect(entiteDeLaSelection(sceneEditee(posee), posee.sel)?.combat?.optionals).toEqual([note]);
-    const editee = jouer(posee, valeur(id, ['combat', 'optionals', 0, 'wounds'], 30));
+    const editee = jouer(posee, valeur(id, ['combat', 'optionals', 0, 'blessures'], 30));
     expect(entiteDeLaSelection(sceneEditee(editee), editee.sel)?.combat?.optionals?.[0], 'posée, la note s’édite').toEqual({ ...note, blessures: 30 });
   });
 
@@ -1351,15 +1351,15 @@ describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)',
     const brasero = poser('brasero');
     const une = jouer(brasero, valeur(brasero, ['usable'], { actions: [fouille('fouiller')] }));
     const prix = (s: SessionDEdition) => decor(s).usable?.actions?.[0].price;
-    const pose = jouer(une, valeur(une, ['usable', 'actions', 0, 'prix'], valeurNeuveDe(prixSchema)));
+    const pose = jouer(une, valeur(une, ['usable', 'actions', 0, 'price'], valeurNeuveDe(prixSchema)));
     expect(prix(pose), 'le prix absent se pose vide').toEqual(valeurNeuveDe(prixSchema));
-    const cree = jouer(pose, valeur(pose, ['usable', 'actions', 0, 'prix', 'montant', 'brass'], 12));
+    const cree = jouer(pose, valeur(pose, ['usable', 'actions', 0, 'price', 'montant', 'brass'], 12));
     expect(prix(cree)).toEqual({ montant: { brass: 12 }, payeur: 'groupe' });
-    const modifie = jouer(cree, valeur(cree, ['usable', 'actions', 0, 'prix', 'montant', 'brass'], { bonusOf: 'sociabilite' }),
-      valeur(cree, ['usable', 'actions', 0, 'prix', 'payeur'], 'compagnie'));
+    const modifie = jouer(cree, valeur(cree, ['usable', 'actions', 0, 'price', 'montant', 'brass'], { bonusOf: 'sociabilite' }),
+      valeur(cree, ['usable', 'actions', 0, 'price', 'payeur'], 'compagnie'));
     expect(prix(modifie)).toEqual({ montant: { brass: { bonusOf: 'sociabilite' } }, payeur: 'compagnie' });
-    expect(refusDeLaValeur(modifie, valeur(modifie, ['usable', 'actions', 0, 'prix', 'montant', 'brass'], { dice: { n: 1, sides: 10 } })), 'un prix se lit avant tout jet').not.toBeNull();
-    const supprime = jouer(modifie, valeur(modifie, ['usable', 'actions', 0, 'prix']));
+    expect(refusDeLaValeur(modifie, valeur(modifie, ['usable', 'actions', 0, 'price', 'montant', 'brass'], { dice: { n: 1, sides: 10 } })), 'un prix se lit avant tout jet').not.toBeNull();
+    const supprime = jouer(modifie, valeur(modifie, ['usable', 'actions', 0, 'price']));
     expect(decor(supprime).usable?.actions?.[0]).toEqual(fouille('fouiller'));
   });
 
@@ -1418,19 +1418,19 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
     expect(choix(servi, ['postes', 0, 'crewIds', 0]), 'ni un autre poste de la coque').toEqual(equipage.slice(1));
     expect(choix(servi, ['postes', postes.length, 'crewIds', 0]), 'le servant courant reste offert').toEqual(equipage);
     expect(coque(cogue).postes![0].engin.id).toBe('canon-moyen');
-    expect([...(choix(cogue, ['postes', 0, 'ammo']) as string[])].sort(), 'canon → boulet et mitraille seulement').toEqual(['boulet-et-poudre', 'mitraille-et-poudre']);
-    expect(choix(jouer(ajoute, valeur(['postes', postes.length, 'engin', 'id'], 'belier-ade2')), ['postes', postes.length, 'ammo']), 'bélier → aucune').toEqual([]);
-    expect(refusDeLaValeur(cogue, valeur(['postes', 0, 'ammo', 'carreau-de-baliste'], 2)), 'un carreau n’est pas offert au coffre d’un canon').toBe('nonOffert');
+    expect([...(choix(cogue, ['postes', 0, 'munitions']) as string[])].sort(), 'canon → boulet et mitraille seulement').toEqual(['boulet-et-poudre', 'mitraille-et-poudre']);
+    expect(choix(jouer(ajoute, valeur(['postes', postes.length, 'engin', 'id'], 'belier-ade2')), ['postes', postes.length, 'munitions']), 'bélier → aucune').toEqual([]);
+    expect(refusDeLaValeur(cogue, valeur(['postes', 0, 'munitions', 'carreau-de-baliste'], 2)), 'un carreau n’est pas offert au coffre d’un canon').toBe('nonOffert');
     const canonACarreaux = { ...coque(cogue), postes: [{ engin: { id: 'canon-moyen' }, munitions: { 'carreau-de-baliste': 2, 'boulet-et-poudre': 4 } }] };
     expect(refusDeLEntite(canonACarreaux as EntiteAJuger, catalogueDuProcessus()), 'le parse refuse un carreau au coffre d’un canon')
-      .toEqual([{ chemin: ['postes', 0, 'ammo', 'carreau-de-baliste'], message: expect.stringContaining('ne charge pas') }]);
-    const dote = jouer(cogue, valeur(['postes', 0, 'ammo', 'mitraille-et-poudre'], 3));
+      .toEqual([{ chemin: ['postes', 0, 'munitions', 'carreau-de-baliste'], message: expect.stringContaining('ne charge pas') }]);
+    const dote = jouer(cogue, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], 3));
     expect(coque(dote).postes![0].munitions).toMatchObject({ 'mitraille-et-poudre': 3 });
-    expect(refusDeLaValeur(dote, valeur(['postes', 0, 'ammo', 'mitraille-et-poudre'], 0)), 'une quantité nulle').toEqual({ regle: 'Trop petit : nombre doit être >=1' });
+    expect(refusDeLaValeur(dote, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], 0)), 'une quantité nulle').toEqual({ regle: 'Trop petit : nombre doit être >=1' });
     expect(choix(dote, ['postes', 0, 'selectedAmmo', 'id'])).toEqual(Object.keys(coque(dote).postes![0].munitions!));
     const choisie = jouer(dote, valeur(['postes', 0, 'selectedAmmo', 'id'], 'mitraille-et-poudre'));
     expect(coque(choisie).postes![0].selectedAmmo).toEqual({ id: 'mitraille-et-poudre' });
-    expect(refusDeLaValeur(choisie, valeur(['postes', 0, 'ammo', 'mitraille-et-poudre'], undefined)), 'la munition choisie quitte le coffre')
+    expect(refusDeLaValeur(choisie, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], undefined)), 'la munition choisie quitte le coffre')
       .toEqual({ regle: expect.stringContaining('hors du coffre') });
   });
 
@@ -2177,7 +2177,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect(choix(['modes', 1])).toContainEqual([vehicule.id, vehicule.label]);
     expect(choix(['speed'])).toContainEqual([vehicule.id, vehicule.label]);
     expect(choix(['billets'])).toEqual([[vehicule.id, vehicule.label]]);
-    expect(choix(['billets', vehicule.id, 'prix'])).toEqual([['pont', 'Pont']]);
+    expect(choix(['billets', vehicule.id, 'price'])).toEqual([['pont', 'Pont']]);
   });
 
   it('le départ d’un billet ne s’offre qu’aux extrémités de sa route à double sens, chacune à son nom : un autre lieu de la carte est refusé', () => {
@@ -2420,7 +2420,7 @@ describe('les points d’intérêt d’un lieu, sur le plan du lieu de la carte 
       jouer(revendu, { geste: 'ajouterCouchage', etablissement: 'forgeron', couchage: 'repas' }),
       jouer(revendu, { geste: 'retirerCouchage', etablissement: 'absent', couchage: 'repas' }),
     ], 'un couchage déjà vendu, un établissement qui n’héberge pas ou absent : sans objet').toEqual([revendu, revendu, revendu]);
-    const prix = jouer(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'couchages', 3, 'prix'], valeur: {} });
+    const prix = jouer(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'couchages', 3, 'price'], valeur: {} });
     expect(carte(prix).places[0].services?.[0].rest?.couchages?.[3].price).toEqual({});
     expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'couchages', 3, 'id'], valeur: 'commune' }), 'son identifiant ne s’écrit que par ses écrivains').toBe('nonOffert');
     expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 1, 'rest'], valeur: {} }), 'un forgeron n’héberge pas').toBe('nonOffert');
@@ -2660,8 +2660,8 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const pose = jouer(s, valeur('etats', 'humeur', ici(), identiteNeuve()));
     const lignes = choixDuChamp('etats', etat(pose), ici('lignes', 0), cadreDeLaSession(pose))!;
     expect(lignes.slice(0, 2)).toEqual([
-      { valeur: { espece: 'humain', sexe: 'M', valeurs: [] }, libelle: 'Humain masculin', refus: null },
-      { valeur: { espece: 'humain', sexe: 'F', valeurs: [] }, libelle: 'Humain féminin', refus: null },
+      { valeur: { race: 'humain', sex: 'M', valeurs: [] }, libelle: 'Humain masculin', refus: null },
+      { valeur: { race: 'humain', sex: 'F', valeurs: [] }, libelle: 'Humain féminin', refus: null },
     ]);
     const ligne = jouer(pose, valeur('etats', 'humeur', ici('lignes', 0), lignes[0].valeur));
     expect(identite(ligne).lignes).toEqual([{ race: 'humain', sex: 'M', valeurs: [{ repere: 'repere-1', value: '' }] }]);
@@ -2671,10 +2671,10 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const renomme = jouer(repere, { geste: 'identifier', element: 'repere-2', id: 'titre' });
     expect([identite(renomme).reperes.map((r) => r.id), identite(renomme).lignes[0].valeurs.map((v) => v.repere)]).toEqual([['repere-1', 'titre'], ['repere-1', 'titre']]);
     expect(refusDuRenommage(renomme, { geste: 'identifier', element: 'titre', id: 'repere-1' })).toBe('Identifiant « repere-1 » déjà porté par le repère 1');
-    const saisi = jouer(renomme, valeur('etats', 'humeur', ici('lignes', 0, 'valeurs', 1, 'valeur'), 'Baron'));
+    const saisi = jouer(renomme, valeur('etats', 'humeur', ici('lignes', 0, 'valeurs', 1, 'value'), 'Baron'));
     expect([refusDeRetrait(saisi, 'titre'), jouer(saisi, { geste: 'supprimer', element: 'titre' })]).toEqual(['Valeur saisie pour : Humain masculin — videz-la d’abord.', saisi]);
     const retire = jouer(renomme, { geste: 'supprimer', element: 'titre' });
-    expect([identite(retire).reperes.map((r) => r.id), identite(retire).lignes[0].valeurs]).toEqual([['repere-1'], [{ repere: 'repere-1', valeur: '' }]]);
+    expect([identite(retire).reperes.map((r) => r.id), identite(retire).lignes[0].valeurs]).toEqual([['repere-1'], [{ repere: 'repere-1', value: '' }]]);
     expect(refusDeRetrait(retire, 'repere-1')).toBe('Une identité garde au moins un repère.');
   });
 
@@ -2682,7 +2682,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'heros' });
     const ici = (...chemin: Segment[]) => ['forme', 'identite', ...chemin];
     const forme = (x: SessionDEdition) => narratif(x).etats[0].forme as { kind: string; identite?: ReturnType<typeof identiteNeuve> };
-    const pose = jouer(s, valeur('etats', 'humeur', ici(), identiteNeuve()), valeur('etats', 'humeur', ici('lignes', 0), { espece: 'humain', sexe: 'M', valeurs: [] }), valeur('etats', 'humeur', ici('lignes', 1), { espece: 'humain', sexe: 'F', valeurs: [] }));
+    const pose = jouer(s, valeur('etats', 'humeur', ici(), identiteNeuve()), valeur('etats', 'humeur', ici('lignes', 0), { race: 'humain', sex: 'M', valeurs: [] }), valeur('etats', 'humeur', ici('lignes', 1), { race: 'humain', sex: 'F', valeurs: [] }));
     const sansLigne = jouer(pose, valeur('etats', 'humeur', ici('lignes', 0)));
     expect([forme(sansLigne).identite?.lignes, sansLigne.historique.passe.length]).toEqual([[{ race: 'humain', sex: 'F', valeurs: [{ repere: 'repere-1', value: '' }] }], pose.historique.passe.length + 1]);
     expect(refusDeLaValeur(sansLigne, valeur('etats', 'humeur', ici('lignes', 0, 'valeurs', 0, 'repere'), 'autre'))).toBe('nonOffert');
@@ -2704,12 +2704,12 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const avecPnj = { ...NARRATIF, presetsPnj: [{ id: 'pnj-guet', base: { id: 'sergent-du-guet' } }] } as unknown as typeof NARRATIF;
     const s = choisir(ouvert(avecPnj), 'presetsPnj', 'pnj-guet');
     const preset = () => narratif(s).presetsPnj[0];
-    expect(choixDuChamp('presetsPnj', preset(), ['apparence', 'apparencesObjets'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(['arme-simple']);
+    expect(choixDuChamp('presetsPnj', preset(), ['appearance', 'apparencesObjets'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(['arme-simple']);
     const autres = apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }).filter((a) => a.id !== findTrappingById('arme-simple')!.shape!.id);
-    expect(choixDuChamp('presetsPnj', preset(), ['apparence', 'apparencesObjets', 'arme-simple'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(autres.map((a) => ({ id: a.id })));
-    const choisie = jouer(s, valeur('presetsPnj', 'pnj-guet', ['apparence'], {}), valeur('presetsPnj', 'pnj-guet', ['apparence', 'apparencesObjets'], {}), valeur('presetsPnj', 'pnj-guet', ['apparence', 'apparencesObjets', 'arme-simple'], { id: autres[0].id }));
+    expect(choixDuChamp('presetsPnj', preset(), ['appearance', 'apparencesObjets', 'arme-simple'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(autres.map((a) => ({ id: a.id })));
+    const choisie = jouer(s, valeur('presetsPnj', 'pnj-guet', ['appearance'], {}), valeur('presetsPnj', 'pnj-guet', ['appearance', 'apparencesObjets'], {}), valeur('presetsPnj', 'pnj-guet', ['appearance', 'apparencesObjets', 'arme-simple'], { id: autres[0].id }));
     expect(narratif(choisie).presetsPnj[0].appearance).toEqual({ apparencesObjets: { 'arme-simple': { id: autres[0].id } } });
-    expect(refusDeLaValeur(choisie, valeur('presetsPnj', 'pnj-guet', ['apparence', 'apparencesObjets', 'dague'], { id: autres[0].id })), 'un objet hors de ses armes').toBe('nonOffert');
+    expect(refusDeLaValeur(choisie, valeur('presetsPnj', 'pnj-guet', ['appearance', 'apparencesObjets', 'dague'], { id: autres[0].id })), 'un objet hors de ses armes').toBe('nonOffert');
   });
 
   it('une faute du narratif se lit à la validation de la session avant l’enregistrement et mène à son porteur : son document ouvert, lui sélectionné', () => {

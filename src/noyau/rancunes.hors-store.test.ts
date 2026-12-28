@@ -46,7 +46,7 @@ const CAT = catalogueAvec({ 'sortesDAmbition.json': SORTES as never }, { regles:
 const ambition = (id: string, champs: object = {}, sorteId = 'grief'): Ambition => ({
   id, titre: id, desc: 'Le récit.', sorte: { id: sorteId }, etapes: [{ id: `${id}-reglee`, desc: 'Obtenir réparation.', when: drapeau(`${id}-reglee`) }], ...champs,
 }) as Ambition;
-const abattu = (cible: object, min?: number) => ({ kind: 'abattu', cible, ...(min ? { min } : {}) });
+const abattu = (cible: object, min?: number) => ({ kind: 'abattu', target: cible, ...(min ? { min } : {}) });
 const AMBITIONS = [
   ambition('affront', { target: { personnage: 'pere' }, heritiers: [{ when: drapeau('pere-mort'), target: { personnage: 'fils' } }, { when: drapeau('fils-mort'), target: { personnage: 'petit-fils' } }] }),
   ambition('vol'), ambition('silence', {}, 'griefs-tus'),
@@ -103,7 +103,7 @@ describe('l’offenseur mort, son héritier (DPG 22 l.53)', () => {
     const heritiers = [{ when: abattu({ personnage: 'chef' }), target: { personnage: 'fils' } }];
     const tue = (quand: object) => ambition('x', { target: { personnage: 'chef' }, heritiers, etapes: [{ id: 'x-reglee', desc: 'x', when: quand }] });
     expect(fautes(ambition('x', { heritiers }))).toEqual(['ambitions.0.heritiers']);
-    expect(fautes(tue(abattu({ personnage: 'chef' })))).toEqual(['ambitions.0.heritiers.0.cible']);
+    expect(fautes(tue(abattu({ personnage: 'chef' })))).toEqual(['ambitions.0.heritiers.0.target']);
     expect(fautes(tue(abattu({ personnage: 'fils' })))).toBeUndefined();
     expect(fautes(tue({ kind: 'any', of: [abattu({ personnage: 'chef' }), abattu({ personnage: 'fils' })] }))).toBeUndefined();
   });

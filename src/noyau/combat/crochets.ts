@@ -262,7 +262,7 @@ export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 
             || (e.duration.scale === 'clock' && duree.scale === 'clock' && e.duration.until > duree.until)));
         if (!finitPlusTard) {
           removeActiveEffects(cible, estSaFin, lignes, cat);
-          const fin: GameOp = { op: 'endPsych', type: { id: PSY.peur }, sourceId: id };
+          const fin: GameOp = { op: 'endPsych', psychType: { id: PSY.peur }, sourceId: id };
           if (duree.scale !== 'permanent') lignes.push(...applyOps(cible, [{ op: 'atExpiry', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [fin] } } }], ctx));
         }
       }

@@ -321,7 +321,7 @@ const DIALOGUE_RENOMME = 'dialogue-joue';
 
 /** Les choix qui ajoutent une réponse à chaque nœud de ce dialogue, leur première prise pressée avant de renommer ses
  *  éléments : le jeu de son inspecteur finit par retirer ce qu'il a ajouté. */
-const REPONSE_AJOUTEE = /^valeur\/nodes\/\d+\/choices\/ajouter$/;
+const REPONSE_AJOUTEE = /^valeur\/nodes\/\d+\/choix\/ajouter$/;
 
 /** L'action ajoutée au `DECOR`, renommée (`identifier`). */
 const ACTION_RENOMMEE = { famille: 'identifier/action/', vers: 'action-jouee' } as const;
@@ -510,7 +510,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
   const palier = premierBouton(s, 'scene/integrite/', '/aucune');
-  for (const champ of [['integrite'], ['integrite', 'regle', 'id'], ['integrite', 'score']]) consigner(s, palier, champ, out);
+  for (const champ of [['integrite'], ['integrite', 'rule', 'id'], ['integrite', 'score']]) consigner(s, palier, champ, out);
   consigner(presser(s, palier), 'scene/effondre', ['integrite', 'effondre'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
@@ -635,7 +635,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   jouerLeModificateur(action, FLUX_DU_DECOR.slice(0, -'kind'.length), out);
   const sousEffet = EFFET_DU_DECOR.slice(0, -'type'.length);
   const references = [
-    ['poserEtat', ['etat', 'valeur']],
+    ['poserEtat', ['etat', 'value']],
     ['designerHeros', ['etat']],
     ['poserAmbition', ['ambitionId', 'ambitionQuittee']],
     ['ambitionLost', ['ambitionId']],
@@ -682,7 +682,7 @@ function ecrituresDesEtatsLus(): EcritureJouee[] {
   jouerLEtatLu(cloture, 'valeur/when/', out);
   const objet = ajouter(narratif, 'objets', []);
   jouerLeModificateur(presser(objet, 'valeur/onHitEffects/ajouter'), 'valeur/onHitEffects/0/flow/', out);
-  jouerLEtatLu(jouer(objet, gesteDuChoix(objet, 'valeur/lecture/forme', (v) => estObjet(v) && 'sansTest' in v)), 'valeur/lecture/condition/', out);
+  jouerLEtatLu(jouer(objet, gesteDuChoix(objet, 'valeur/lecture/forme', (v) => estObjet(v) && 'sansTest' in v)), 'valeur/lecture/when/', out);
   return out;
 }
 
@@ -730,7 +730,7 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string, out: Ecritur
 
   const psy = choisir('beginPsych');
   const typesACible = new Set<string>(psychologies.filter((p) => p.targets?.includes('groupe')).map((p) => p.id));
-  const typePsy = gesteDuChoix(psy, `${op}type/id`, (v) => typeof v === 'string' && typesACible.has(v));
+  const typePsy = gesteDuChoix(psy, `${op}psychType/id`, (v) => typeof v === 'string' && typesACible.has(v));
   jouerLInspecteur(jouer(psy, typePsy), out, [`${op}cible`]);
 
   const avecTexte = jouerLInspecteur(choisir('narrative'), out, [`${op}text`]);
@@ -755,12 +755,12 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string, out: Ecritur
   const auToucher = `${op}onHitEffects/`;
   const arme = jouerLInspecteur(choisir('augmentWeapon'), out, [`${auToucher}ajouter`]);
   const effetDArme = `${auToucher}0/`;
-  jouerLInspecteur(arme, out, ['trigger', 'on/', 'condition', 'attackType', 'coupCritique', 'optional'].map((champ) => effetDArme + champ));
+  jouerLInspecteur(arme, out, ['trigger', 'on/', 'etat', 'attackType', 'coupCritique', 'optional'].map((champ) => effetDArme + champ));
   const comparaison = `${effetDArme}flow/condition/`;
   const gardee = jouer(arme, gesteDuChoix(arme, `${effetDArme}flow/kind`, (v) => estObjet(v) && v.kind === 'si'));
   const comparee = jouer(gardee, gesteDuChoix(gardee, `${comparaison}kind`, (v) => estObjet(v) && v.kind === 'compare'));
-  const etats = jouer(comparee, gesteDuChoix(comparee, `${comparaison}value/forme`, (v) => estObjet(v) && 'condition' in v));
-  jouerLInspecteur(jouer(etats, gesteDuChoix(etats, `${comparaison}value/condition/forme`, (v) => Array.isArray(v))), out, [`${comparaison}value/condition/ajouter`]);
+  const etats = jouer(comparee, gesteDuChoix(comparee, `${comparaison}value/forme`, (v) => estObjet(v) && 'etat' in v));
+  jouerLInspecteur(jouer(etats, gesteDuChoix(etats, `${comparaison}value/etat/forme`, (v) => Array.isArray(v))), out, [`${comparaison}value/etat/ajouter`]);
   const flux = ecrire(arme, gesteDuChoix(arme, `${effetDArme}flow/kind`, (v) => estObjet(v) && v.kind === 'effet'), 'saisieChoix', out, 'kind');
   ecrituresDeLaFeuilleDOperations(flux, `${effetDArme}flow/effet/`, out);
 }
@@ -1047,7 +1047,7 @@ const avecUneLigne = (s: SessionDEdition): SessionDEdition =>
 function repereSurLesLignes(s: SessionDEdition, out: EcritureJouee[]): SessionDEdition {
   const avecLigne = avecUneLigne(s);
   if (!lignesDeLIdentite(avecLigne)) throw new Error('l’identité de l’état ne porte aucune ligne où le repère neuf pose sa valeur');
-  jouerLInspecteur(avecLigne, out, ['valeur/forme/identite/lignes/0/espece', 'valeur/forme/identite/lignes/0/sexe']);
+  jouerLInspecteur(avecLigne, out, ['valeur/forme/identite/lignes/0/race', 'valeur/forme/identite/lignes/0/sex']);
   return consigner(avecLigne, REPERE_AJOUTE, ['forme', 'identite', 'lignes', 0, 'valeurs'], out);
 }
 
@@ -1079,7 +1079,7 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   const aEtat = ajouter(narratifMisEnPlace(), 'origines', []);
   const effet = jouer(aEtat, gesteDuChoix(aEtat, 'valeur/flow/kind', (v) => estObjet(v) && v.kind === 'effet'));
   const etatPose: EcritureJouee[] = [];
-  jouerLInspecteur(jouer(effet, gesteDuChoix(effet, 'valeur/flow/effet/type', (v) => estObjet(v) && v.type === 'poserEtat')), etatPose, ['valeur/flow/effet/etat', 'valeur/flow/effet/valeur']);
+  jouerLInspecteur(jouer(effet, gesteDuChoix(effet, 'valeur/flow/effet/type', (v) => estObjet(v) && v.type === 'poserEtat')), etatPose, ['valeur/flow/effet/etat', 'valeur/flow/effet/value']);
   out.push(...etatPose, ...ecrituresDUnRecit());
   const avecProfil = presser(presser(s, `logique/presetsPnj/${(porteursDe(s, 'presetsPnj')[0] as { id: string }).id}`), 'valeur/profil/trappings/ajouter');
   for (const id of choixDe(avecProfil, /^valeur\/profil\/trappings\/\d+\/forme$/)) jouerLesVariantes(avecProfil, id, out);
@@ -1090,7 +1090,7 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   jouerLInspecteur(enumere, out);
   s = jouerLInspecteur(ajouter(s, 'indices', out), out, ['valeur/refs', 'valeur/ambitionId']);
   const pnj = ajouter(s, 'presetsPnj', out);
-  s = jouerLInspecteur(ecrire(pnj, gesteDuChoix(pnj, 'valeur/base/id', (v) => v === ENROLE.fiche), 'saisieChoix', out), out, ['valeur/apparence', 'valeur/profil']);
+  s = jouerLInspecteur(ecrire(pnj, gesteDuChoix(pnj, 'valeur/base/id', (v) => v === ENROLE.fiche), 'saisieChoix', out), out, ['valeur/appearance', 'valeur/profil']);
   for (const id of choixDe(s, /^valeur\/profil\/trappings\/\d+\/forme$/)) jouerLesVariantes(s, id, out);
   s = renommer(jouerLInspecteur(ajouter(s, 'objets', out), out), out, 'objets-joue');
   s = renommer(jouerLInspecteur(cree(s, presser(s, premierBouton(s, 'logique/ecart/ajouter/')), 'ecart', out), out), out);

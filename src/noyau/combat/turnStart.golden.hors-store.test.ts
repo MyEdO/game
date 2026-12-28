@@ -22,7 +22,7 @@ import { texteRedige } from '../../hote/journal.testkit';
  */
 const FRENESIE = {
   id: 'frenesie-de-test', type: 'maneuvers', label: 'Frénésie de test', kind: 'technique', activation: 'free', coutEnAvantage: 3, ciblage: 'soi', modeDAvantage: 'tout',
-  effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'beginPsych', type: { id: 'frenesie' } }] } } }],
+  effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'beginPsych', psychType: { id: 'frenesie' } }] } } }],
   source: { book: 'LDB', page: 0 },
 } as never;
 poserLeDataset('maneuvers', (livre) => [...livre, FRENESIE]);

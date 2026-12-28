@@ -18,17 +18,23 @@ export const BRANCHE_CYLINDRE = /\bkind\s*[!=]==?\s*(['"`])cylinder\1|\bcase\s+(
 /** La cote PROPRE au cylindre, écrite par morceaux : ce module est lui-même balayé. */
 const COTE = ['longueur', 'M'].join('');
 
-/** Tous les motifs mordus, sur le texte ENTIER (`\s` franchit les fins de ligne) :
+/** Un texte qui traite une primitive de décor : seul lui lit la cote du cylindre, le même nom mesure ailleurs un navire ou une façade. */
+const TRAITE_UNE_PRIMITIVE = /\bPropPrimitive\b|\bvolume\??\.primitives\b|\bcylinder\b/;
+
+/** Les branches mordues, sur le texte ENTIER (`\s` franchit les fins de ligne) :
  *  - la valeur `cylinder` de part ou d'autre d'une comparaison stricte (`p['kind']`, forme inversée) ;
  *  - `case` d'un `switch` ;
- *  - un tableau de valeurs qui l'inclut (`[…].includes(p.kind)`) ;
- *  - la LECTURE de la cote propre au cylindre (`COTE` par point, par crochets, ou par `in`) —
- *    ce qui mord aussi le calcul PAR ÉLIMINATION des autres formes. */
-export const MOTIFS = [
+ *  - un tableau de valeurs qui l'inclut (`[…].includes(p.kind)`). */
+const BRANCHES = [
   /[!=]==?\s*(['"`])cylinder\1/g,
   /(['"`])cylinder\1\s*[!=]==?/g,
   /\bcase\s+(['"`])cylinder\1\s*:/g,
   /\[\s*(['"`])cylinder\1[^\]]*\]\s*\.\s*includes\b/g,
+];
+
+/** La LECTURE de la cote propre au cylindre (`COTE` par point, par crochets, ou par `in`), dans un texte qui
+ *  traite une primitive : ce qui mord aussi le calcul PAR ÉLIMINATION des autres formes. */
+const LECTURES_DE_LA_COTE = [
   new RegExp(`\\.\\s*${COTE}\\b`, 'g'),
   new RegExp(`\\[\\s*(['"\`])${COTE}\\1\\s*\\]`, 'g'),
   new RegExp(`(['"\`])${COTE}\\1\\s+in\\b`, 'g'),
@@ -119,6 +125,12 @@ export const EXEMPTIONS = [
     raison: RAISON_COTE,
     date: "2026-09-26",
   },
+  {
+    fichier: "scripts/guards/lib/horsStrateStock.mjs",
+    ancre: "{ fichier: 'src/data#ship-construction', ref: '.standard[].longueur\u004d', occurrence: 1 },",
+    raison: "adresse d’une structure de la donnée (la longueur d’un navire), aucune géométrie",
+    date: "2026-12-28",
+  },
 ];
 
 /** Sites fautifs d'un texte : `[{ ligne, texte }]`, un par ligne où COMMENCE un motif, triés. PURE. */
@@ -132,7 +144,7 @@ export function sitesFautifs(texte) {
     return n;
   };
   const vues = new Set();
-  for (const motif of MOTIFS)
+  for (const motif of TRAITE_UNE_PRIMITIVE.test(texte) ? [...BRANCHES, ...LECTURES_DE_LA_COTE] : BRANCHES)
     for (const m of texte.matchAll(motif)) vues.add(ligneDe(m.index));
   return [...vues].sort((a, b) => a - b).map((n) => ({ ligne: n + 1, texte: lignes[n].trim() }));
 }

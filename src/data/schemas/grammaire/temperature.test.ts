@@ -25,7 +25,7 @@ describe('l’équipement qui protège d’une température', () => {
   });
 
   it('une capacité répétée : refusée', () => {
-    expect(refus({ capabilities: ['weatherProtection', 'weatherProtection'], abri: true, dispenseSiComplet: false, cransParPieceManquante: 1 })).toEqual(['equipement.capacites']);
+    expect(refus({ capabilities: ['weatherProtection', 'weatherProtection'], abri: true, dispenseSiComplet: false, cransParPieceManquante: 1 })).toEqual(['equipement.capabilities']);
   });
 
   it('ni dispense ni cran : refusé', () => {
@@ -33,7 +33,7 @@ describe('l’équipement qui protège d’une température', () => {
   });
 
   it('ni capacité ni abri : refusé', () => {
-    expect(refus({ capabilities: [], abri: false, dispenseSiComplet: true, cransParPieceManquante: 0 })).toEqual(['equipement.capacites']);
+    expect(refus({ capabilities: [], abri: false, dispenseSiComplet: true, cransParPieceManquante: 0 })).toEqual(['equipement.capabilities']);
   });
 });
 

@@ -138,7 +138,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
 
     const op: Extract<GameOp, { op: 'beginPsych' }> = {
       op: 'beginPsych',
-      type: { id: idDeFixtureSousCatalogue('psychology', choc, undefined, avec) },
+      psychType: { id: idDeFixtureSousCatalogue('psychology', choc, undefined, avec) },
       target: { personnage: 'interlocuteur-du-temoin' },
     };
     const jouer = (cat: Catalogue) => {
@@ -149,7 +149,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
       return { refus, journal, etats: cible.psychState?.map(({ type }) => type) };
     };
     const a = jouer(avec);
-    expect(a.refus).toEqual({ op: 'beginPsych', psych: op.type.id, immunisePar: immunite });
+    expect(a.refus).toEqual({ op: 'beginPsych', psych: op.psychType.id, immunisePar: immunite });
     expect(a.journal).toEqual([]);
     expect(a.etats).toEqual([immunite]);
 

@@ -68,7 +68,7 @@ export function lectureDe(
   const refus = refusDUsage(c, item, maintenant, resoudre, cat);
   if (refus) return { refus };
   if ('sansTest' in p.lecture) {
-    const { condition, imparfaite } = p.lecture;
+    const { when: condition, imparfaite } = p.lecture;
     if (condition && !tient(condition)) return { refus: { motif: 'conditionDOptionNonTenue', condition } };
     return { lecture: { uid: item.uid, sansTest: true, ...(imparfaite ? { imparfaite } : {}) } };
   }

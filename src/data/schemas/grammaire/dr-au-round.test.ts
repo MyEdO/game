@@ -100,7 +100,7 @@ describe('à l’expiration et à la traversée d’un Sort', () => {
 it.each([
   ['parDR', 'target', (every: number) => blesse(1, { every, amount: 1 })],
   ['longueurParDR', 'caster', (every: number) => ({ op: 'zone', shape: 'wall', longueurM: 2, longueurParDR: { every, formule: 2 } })],
-  ['castWard.parDR', 'target', (every: number) => ({ op: 'castWard', radius: 4, mod: -20, parDR: { every, formule: 4 } })],
+  ['castWard.parDR', 'target', (every: number) => ({ op: 'castWard', radiusM: 4, mod: -20, parDR: { every, formule: 4 } })],
 ])('« %s » : l’intervalle est d’au moins 1 DR', (_champ, on, porter) => {
   expect(juger(on, porter(0))).toContain('› intervalle');
   expect(juger(on, porter(1))).toBeNull();

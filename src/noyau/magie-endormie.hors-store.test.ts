@@ -65,7 +65,7 @@ const cat = catalogueAvec({
     qualite('discrete', { polarite: 'defaut', subType: 'particularite', effects: A_L_AUBE, passive: [{ op: 'charMod', characteristic: 'sociabilite', mod: -10 }] } as never),
   ],
   'trappings.json': [
-    arme('lame'), arme('arc-du-banc', { categorie: 'distance', subType: { id: 'arc' }, hands: 2, reach: null, range: 50, munitions: { id: 'fleche-du-banc' } }),
+    arme('lame'), arme('arc-du-banc', { categorie: 'distance', subType: { id: 'arc' }, hands: 2, reach: null, range: 50, munitions: ['fleche-du-banc'] }),
     objet('fleche-du-banc', { categorie: 'ammunition', subType: { id: 'arc' }, damage: { plusBF: false, flat: 0 } }),
     objet('cuirasse', { categorie: 'armor', subType: { id: 'plate' }, enc: 3, localisation: 'Corps', pa: 2 }),
     objet('anneau-du-banc', { subType: { id: 'vetements-et-accessoires' }, artefact: { id: 'talisman' }, passive: [{ op: 'grantTrait', trait: { id: 'spectral' } }, { op: 'grantTalent', talent: { id: 'sixieme-sens' } }, { op: 'skillDRBonus', skill: { id: 'perception' }, bonus: 1 }] }),

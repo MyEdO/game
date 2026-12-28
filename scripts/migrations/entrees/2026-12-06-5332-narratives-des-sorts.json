@@ -5567,7 +5567,7 @@
                       "characteristic": "agilite",
                       "difficulty": "difficile",
                       "label": "Forêt d'épines",
-                      "gate": {
+                      "when": {
                         "kind": "not",
                         "of": {
                           "kind": "has",
@@ -7360,7 +7360,7 @@
                         "amount": {
                           "bonusOf": "force-mentale"
                         },
-                        "damage": true
+                        "enDegats": true
                       }
                     ]
                   }
@@ -9288,7 +9288,7 @@
                                 },
                                 "difficulty": "accessible",
                                 "menace": "magie",
-                                "gate": {
+                                "when": {
                                   "kind": "compare",
                                   "subject": {
                                     "who": "target",
@@ -11005,7 +11005,7 @@
                             },
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "damage": true
+                            "enDegats": true
                           }
                         ]
                       }
@@ -11071,7 +11071,7 @@
                             },
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "damage": true
+                            "enDegats": true
                           }
                         ]
                       }
@@ -11376,7 +11376,7 @@
                     "typeDeDegats": {
                       "id": "feu"
                     },
-                    "damage": true
+                    "enDegats": true
                   },
                   {
                     "op": "condition",
@@ -11420,7 +11420,7 @@
                   "typeDeDegats": {
                     "id": "feu"
                   },
-                  "damage": true
+                  "enDegats": true
                 },
                 {
                   "op": "condition",
@@ -11924,7 +11924,7 @@
                         "sides": 10
                       }
                     },
-                    "damage": true
+                    "enDegats": true
                   }
                 ]
               }
@@ -11945,7 +11945,7 @@
                         "sides": 10
                       }
                     },
-                    "damage": true
+                    "enDegats": true
                   }
                 ]
               }
@@ -18181,7 +18181,7 @@
                               "ops": [
                                 {
                                   "op": "beginPsych",
-                                  "type": {
+                                  "psychType": {
                                     "id": "peur"
                                   },
                                   "indice": 1,
@@ -18551,7 +18551,7 @@
                   },
                   {
                     "op": "beginPsych",
-                    "type": {
+                    "psychType": {
                       "id": "peur"
                     },
                     "indice": 1,
@@ -18843,7 +18843,7 @@
                     "ops": [
                       {
                         "op": "beginPsych",
-                        "type": {
+                        "psychType": {
                           "id": "peur"
                         },
                         "indice": 4
@@ -18867,7 +18867,7 @@
                       "ops": [
                         {
                           "op": "beginPsych",
-                          "type": {
+                          "psychType": {
                             "id": "peur"
                           },
                           "indice": 3
@@ -18891,7 +18891,7 @@
                         "ops": [
                           {
                             "op": "beginPsych",
-                            "type": {
+                            "psychType": {
                               "id": "peur"
                             },
                             "indice": 2
@@ -18907,7 +18907,7 @@
                         "ops": [
                           {
                             "op": "beginPsych",
-                            "type": {
+                            "psychType": {
                               "id": "peur"
                             },
                             "indice": 1
@@ -19993,7 +19993,7 @@
                         "ops": [
                           {
                             "op": "beginPsych",
-                            "type": {
+                            "psychType": {
                               "id": "peur"
                             },
                             "indice": 2
@@ -20060,7 +20060,7 @@
                                 "id": "calme"
                               },
                               "difficulty": "intermediaire",
-                              "gate": {
+                              "when": {
                                 "kind": "not",
                                 "of": {
                                   "kind": "has",
@@ -22602,7 +22602,7 @@
                       "ops": [
                         {
                           "op": "beginPsych",
-                          "type": {
+                          "psychType": {
                             "id": "peur"
                           },
                           "indice": 1,
@@ -22648,7 +22648,7 @@
                       "ops": [
                         {
                           "op": "beginPsych",
-                          "type": {
+                          "psychType": {
                             "id": "peur"
                           },
                           "indice": 1,
@@ -24089,7 +24089,7 @@
                             "id": "calme"
                           },
                           "difficulty": "accessible",
-                          "gate": {
+                          "when": {
                             "kind": "parCeSort",
                             "etat": {
                               "id": "empetre"
@@ -25130,7 +25130,7 @@
               "ops": [
                 {
                   "op": "beginPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 },
@@ -25143,7 +25143,7 @@
                       "ops": [
                         {
                           "op": "endPsych",
-                          "type": {
+                          "psychType": {
                             "id": "frenesie"
                           }
                         }

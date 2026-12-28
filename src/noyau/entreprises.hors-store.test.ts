@@ -1041,7 +1041,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     clore(banc);
     const ensuite = de(tirer(banc, {}), 'suiteDEvenement').length;
     expect([gardee, ordre.slice(1).every((n, i) => n > ordre[i]), de(etapes, 'suiteDEvenement').map((e) => e.actorId), posee, ensuite]).toEqual([
-      [{ rangee: 'approvisionnement-de-fixture', heroId: MENEUR, quand: 'interludeSuivant' }], true, [MENEUR],
+      [{ rangee: 'approvisionnement-de-fixture', heroId: MENEUR, moment: 'interludeSuivant' }], true, [MENEUR],
       [['revenusDIntermede', 'approvisionnement-de-fixture', 'cloture']], 0,
     ]);
   });

@@ -2710,7 +2710,7 @@
             },
             "difficulty": "intermediaire",
             "label": "Contrôle de la Frénésie",
-            "gate": {
+            "when": {
               "kind": "has",
               "who": "target",
               "what": "psych",
@@ -2727,7 +2727,7 @@
               "ops": [
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 },
@@ -5821,7 +5821,7 @@
                         "ops": [
                           {
                             "op": "beginPsych",
-                            "type": {
+                            "psychType": {
                               "id": "frenesie"
                             }
                           }
@@ -18571,7 +18571,7 @@
           ]
         },
         {
-          "condition": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "talent",
@@ -18622,7 +18622,7 @@
           ]
         },
         {
-          "condition": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "talent",
@@ -18708,7 +18708,7 @@
           ]
         },
         {
-          "condition": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "talent",
@@ -18758,7 +18758,7 @@
           ]
         },
         {
-          "condition": {
+          "when": {
             "kind": "has",
             "who": "caster",
             "what": "talent",

@@ -79,10 +79,10 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
   const poser = (c: Combatant, ops: object[]): void => {
     applyOps(vif(c), ops as never, { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
   };
-  const effrayer = (c: Combatant, source: Combatant): void => poser(c, [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source.id, indice: 2 }]);
+  const effrayer = (c: Combatant, source: Combatant): void => poser(c, [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: source.id, indice: 2 }]);
   /** La Peur que l'action `cause` de `source` a posée sur `c`, d'Indice `indice` quand il est nommé. */
   const effrayerPar = (c: Combatant, source: Combatant, cause: string, indice?: number): void =>
-    poser(c, [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source.id, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }]);
+    poser(c, [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: source.id, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }]);
   /** Chaque Peur de `c` : sa source, sa cause, son Indice. */
   const causes = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, p.cause, p.indice]);
   /** Le Test de scène ouvert, jeté au résultat `d100` et validé ; rend son DR. */

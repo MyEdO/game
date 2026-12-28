@@ -130,20 +130,20 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'psychologies', id: o.psychType.id, label, show: label };
     }
     case 'endPsych': {
-      if (!o.type) return textRow(o, cat); // l'instance de l'effet : pas d'ancre
-      const label = refLabel('psychologies', { id: o.type.id }, undefined, cat);
-      return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label };
+      if (!o.psychType) return textRow(o, cat); // l'instance de l'effet : pas d'ancre
+      const label = refLabel('psychologies', { id: o.psychType.id }, undefined, cat);
+      return { t: 'ref', category: 'psychologies', id: o.psychType.id, label, show: label };
     }
     case 'beginPsych': {
-      const label = refLabel('psychologies', { id: o.type.id }, undefined, cat);
+      const label = refLabel('psychologies', { id: o.psychType.id }, undefined, cat);
       // LDB 21 l.19, l.25, l.48 ; CRB 041 l.17 ; CRB 115 l.15
-      const entree = o.active != null ? entreeDe('psychologies', o.type.id, cat) : undefined;
+      const entree = o.active != null ? entreeDe('psychologies', o.psychType.id, cat) : undefined;
       const sociales = entree ? lignesSocialesDeLaPsy(entree, o.active === true) : [];
       const badge = [
         (o.target ? libelleDeCible(cibleDeRef(o.target), undefined, cat) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice, cat) : undefined),
         ...sociales.map((l) => t('codex.ligne.sociabilite', { mod: montantAffiche(l) })),
       ].filter((s) => !!s).join(' · ') || undefined;
-      return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label, badge };
+      return { t: 'ref', category: 'psychologies', id: o.psychType.id, label, show: label, badge };
     }
     case 'condition': {
       const label = refLabel('etats', { id: o.id.id }, undefined, cat);

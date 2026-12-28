@@ -162,7 +162,7 @@ const menaceDeLEtat = (id: string, m: Mesurage): number => Math.max(0, -m.desOps
 const coutDeLaMiseHorsDeCombat = (blessures: number, m: Mesurage): number =>
   (blessures > 0 ? -Math.max(blessures + m.rounds * (m.action() + mouvementDuSujet(m)), menaceDeLEtat(COND.inconscient, m)) : 0);
 /** Le bienfait, négatif quand elle dessert, de la Psychologie `id` que l'adverse inspire à qui subit l'op. */
-const psychologie = (id: string, m: Mesurage): number => m.desOps([{ op: 'beginPsych', type: { id }, sourceId: m.adverse.id }]);
+const psychologie = (id: string, m: Mesurage): number => m.desOps([{ op: 'beginPsych', psychType: { id }, sourceId: m.adverse.id }]);
 /** Ce que vaut d'écarter la Psychologie `id` : son mal, à la chance qu'un adversaire l'inspire. */
 const psychologieEcartee = (id: string, m: Mesurage): number => (m.inspire(id) ? 1 : PART_DUNE_GARDE) * Math.max(0, -psychologie(id, m));
 const viseUnDesGroupes = (c: Combatant, groupes: readonly string[] | undefined, cat: Catalogue): boolean =>
@@ -176,9 +176,9 @@ const soin = (rendues: number, manque: number, m: Mesurage): number =>
 /** Ce que fait éprouver la Psychologie que pose l'op : sa fiche, l'État de son Test raté, et celle qu'elle devient.
  *  LDB 21 l.54-56 */
 function psychologiePosee(op: OpDe<'beginPsych'>, m: Mesurage): number | GameOp {
-  const { failCondition, becomes, mode } = psychResolution(op.type.id, m.cat);
+  const { failCondition, becomes, mode } = psychResolution(op.psychType.id, m.cat);
   if (!failCondition) return mode === 'etendu' ? { ...op, sourceId: op.sourceId ?? m.auteur.id } : op;
-  const test = testDePsy(op.type.id, false, m.adverse, m.cat);
+  const test = testDePsy(op.psychType.id, false, m.adverse, m.cat);
   return (1 - m.reussite(test, m.sujet, test.difficulty)) * m.desOps([{ op: 'condition', id: { id: failCondition }, value: op.indice ?? 1 }])
     + (becomes ? psychologie(becomes, m) : 0);
 }

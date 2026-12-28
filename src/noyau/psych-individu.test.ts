@@ -172,13 +172,13 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
     expect(parserSousCatalogue(gameOpSchema, { op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: { id: groupe.id } }, catalogueDuProcessus()).success).toBe(true);
     for (const op of [
       { op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: { personnage: 'p' } },
-      { op: 'beginPsych', type: { id: mixte!.id }, target: { personnage: 'p' } },
+      { op: 'beginPsych', psychType: { id: mixte!.id }, target: { personnage: 'p' } },
       { op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: { id: '@p' } },
       { op: 'grantPsychTrait', psychType: { id: individuSeul!.id }, target: { id: groupe.id } },
     ]) {
       const refus = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
       expect(refus.success).toBe(false);
-      expect(refus.error?.issues.map((i) => i.path[0])).toContain('cible');
+      expect(refus.error?.issues.map((i) => i.path[0])).toContain('target');
     }
   });
 
@@ -187,7 +187,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
     if (Array.isArray(noeud)) return noeud.map(opPsyACible).find((o) => o !== undefined);
     if (!noeud || typeof noeud !== 'object') return undefined;
     const o = noeud as Record<string, unknown>;
-    if ((o.op === 'beginPsych' || o.op === 'grantPsychTrait') && o.cible !== undefined) return o;
+    if ((o.op === 'beginPsych' || o.op === 'grantPsychTrait') && o.target !== undefined) return o;
     return Object.values(o).map(opPsyACible).find((x) => x !== undefined);
   };
 
@@ -201,10 +201,10 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
     expect(lus.length, 'aucun document du catalogue ne porte d’op psy à Cible').toBeGreaterThan(0);
     const { d, donnee } = lus[0];
     expect(parserSousCatalogue(d.schema, donnee, catalogueDuProcessus()).success).toBe(true);
-    opPsyACible(donnee)!.cible = { personnage: 'p' };
+    opPsyACible(donnee)!.target = { personnage: 'p' };
     const refus = parserSousCatalogue(d.schema, donnee, catalogueDuProcessus());
     expect(refus.success).toBe(false);
-    expect(refus.error?.issues.map((i) => i.path[i.path.length - 1])).toContain('cible');
+    expect(refus.error?.issues.map((i) => i.path[i.path.length - 1])).toContain('target');
   });
 
   const statblocAvec = (arg: string) => ({ type: 'statblock', label: 'Chien', char: {}, traits: [{ id: traitMixte!.id, arg }] });

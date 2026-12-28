@@ -512,6 +512,18 @@ describe('structures de la donnée — stock nominatif décroissant (#1463 L0)',
   });
 });
 
+/** Tous les objets de la donnée, avec leur site et la clé qui les porte. */
+const brutParNom = new Map<string, unknown>([[PAQUET_DE_TEST, paquetDeTest],
+  ...listerDocuments(ROOT, PAQUETS).map((d) => [d.nom, JSON.parse(readFileSync(join(ROOT, d.chemin), 'utf8'))] as const)]);
+const objets: { site: string; dataset: string; champ: string; o: Record<string, unknown> }[] = [];
+const marche = (v: unknown, dataset: string, champ: string, chemin: string): void => {
+  if (Array.isArray(v)) { v.forEach((e, i) => marche(e, dataset, champ, `${chemin}[${i}]`)); return; }
+  if (!estObjet(v)) return;
+  objets.push({ site: `${dataset} › ${chemin || '(racine)'}`, dataset, champ, o: v });
+  for (const [k, e] of Object.entries(v)) marche(e, dataset, k, `${chemin}.${k}`);
+};
+for (const [nom, brut] of brutParNom) marche(brut, nom, '', '');
+
 describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)', () => {
   const occurrence = (dataset: string, champ: string, sig: string) =>
     scan.formes.find((f) => f.concept === 'reference' && f.dataset === dataset && f.champ === champ && f.signature === sig);
@@ -569,8 +581,8 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
     const espaces = new Set((Object.keys(TYPES) as TypeEntite[]).map((t) => lireCleDEspace(espaceDe(t)).fichier));
     const hors = typees.flatMap((f) => f.cibles.filter((c) => !espaces.has(c)).map((c) => `${f.dataset} › ${f.champ} → ${c}`));
     expect(hors, 'une référence typée résout hors de l’espace de son type').toEqual([]);
-    const sites = new Set(typees.map((f) => `${f.dataset}|${f.champ}`));
-    const ambigues = scan.ambigues.filter((a) => a.cle === 'id' && sites.has(`${a.dataset}|${a.champ}`)).map((a) => `${a.dataset} › ${a.champ} : ${a.valeur}`);
+    const portees = new Set(objets.flatMap(({ dataset, champ, o }) => 'type' in o && 'id' in o ? [`${dataset}|${champ}|${String(o.id)}`] : []));
+    const ambigues = scan.ambigues.filter((a) => a.cle === 'id' && portees.has(`${a.dataset}|${a.champ}|${a.valeur}`)).map((a) => `${a.dataset} › ${a.champ} : ${a.valeur}`);
     expect(ambigues, 'un id de référence typée compté AMBIGU : son type nomme pourtant son espace').toEqual([]);
   });
 
@@ -631,14 +643,14 @@ describe('les concepts de VALEUR sont reconnus à leur noyau (contrats positifs)
     expect(classement(palette, 'palette', 'materials.json'), 'le champ `palette` ne classe plus rien : seule la pose reconnaît.').toBeNull();
     expect(classerValeur(sig(palette), Object.keys(palette), { dataset: 'x.json', champ: 'autre', poses: new Set(['palette-d-objet']) })).toMatchObject({ concept: 'palette-d-objet', statut: 'cible' });
     expect(classerValeur('crew,m,propulsion', ['crew', 'm', 'propulsion'], { dataset: 'x.json', champ: 'autre', poses: new Set(['profil-de-propulsion']) })).toMatchObject({ concept: 'profil-de-propulsion', statut: 'cible' });
-    expect(classerValeur('prix', ['prix'], { dataset: 'merchants.json', champ: 'offres', poses: new Set(['billet-de-route']) })).toMatchObject({ concept: 'billet-de-route', statut: 'cible' });
+    expect(classerValeur('price', ['price'], { dataset: 'merchants.json', champ: 'offres', poses: new Set(['billet-de-route']) })).toMatchObject({ concept: 'billet-de-route', statut: 'cible' });
   });
 
-  it('un service à `prix` n’est ni une offre d’auberge ni un billet hors de leur pose (MyEdO/game#5468)', () => {
+  it('un service à `price` n’est ni une offre d’auberge ni un billet hors de leur pose (MyEdO/game#5468)', () => {
     const service = { id: 'offrir', label: 'Offrir', price: {} };
-    expect(classement(service, 'actions', PAQUET_DE_TEST), 'la clé `prix` seule ne nomme aucun concept.').toBeNull();
+    expect(classement(service, 'actions', PAQUET_DE_TEST), 'la clé `price` seule ne nomme aucun concept.').toBeNull();
     expect(classement({ price: {} }, 'choix', PAQUET_DE_TEST)).toBeNull();
-    expect(classerValeur('id,prix,source', ['id', 'prix', 'source'], { dataset: PAQUET_DE_TEST, champ: 'couchages', poses: new Set(['offre-d-auberge']) })).toMatchObject({ concept: 'offre-d-auberge', statut: 'cible' });
+    expect(classerValeur('id,price,source', ['id', 'price', 'source'], { dataset: PAQUET_DE_TEST, champ: 'couchages', poses: new Set(['offre-d-auberge']) })).toMatchObject({ concept: 'offre-d-auberge', statut: 'cible' });
   });
 
   it('une clé RÉSERVÉE encore homonyme ne force aucun concept (`count`, `cost`, `skill`)', () => {
@@ -735,19 +747,7 @@ describe('les concepts de VALEUR sont reconnus à leur noyau (contrats positifs)
  * du scan et sur le paquet de test du commun, co-descendue avec ses defs.
  */
 describe('le lexique reconnaît un concept à sa POSE de grammaire (#3012)', () => {
-  const brutParNom = new Map<string, unknown>([
-    ...listerDocuments(ROOT, PAQUETS).map((d) => [d.nom, JSON.parse(readFileSync(join(ROOT, d.chemin), 'utf8'))] as const),
-    [PAQUET_DE_TEST, paquetDeTest],
-  ]);
   const poses = posesDesObjets(DEFS, brutParNom);
-  const objets: { site: string; dataset: string; champ: string; o: Record<string, unknown> }[] = [];
-  const marche = (v: unknown, dataset: string, champ: string, chemin: string): void => {
-    if (Array.isArray(v)) { v.forEach((e, i) => marche(e, dataset, champ, `${chemin}[${i}]`)); return; }
-    if (!estObjet(v)) return;
-    objets.push({ site: `${dataset} › ${chemin || '(racine)'}`, dataset, champ, o: v });
-    for (const [k, e] of Object.entries(v)) marche(e, dataset, k, `${chemin}.${k}`);
-  };
-  for (const [nom, brut] of brutParNom) marche(brut, nom, '', '');
   const conceptsDesPoses = (ids: ReadonlySet<IdConceptPose> | undefined) => new Set([...(ids ?? [])].map((p) => CONCEPT_DE_LA_POSE[p]));
   const STRUCTURELS = CONCEPTS.filter((c) => c.exigeCandidatureStructurelle).map((c) => c.id);
 
@@ -852,17 +852,18 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire (#3012)', () 
  * Strate DOCUMENT (#1633) — les concepts d'ENVELOPPE. Le DoD interdit le « débordement global
  * silencieux » : ces trois sondes le mesurent au lieu de le supposer.
  */
-describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOYAU, jamais au CHAMP', () => {
+describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOYAU ou à leur DÉCLARATION, jamais au CHAMP', () => {
   const documents = CONCEPTS.filter((c) => c.strate === 'Document');
 
   // #2001
   it('prose nommée : le texte et sa provenance locale forment une enveloppe', () => {
-    const classement = (o: object) => classerValeur(signature(Object.keys(o)), Object.keys(o));
+    const classement = (o: object, ...poses: 'prose-nommee'[]) => classerValeur(signature(Object.keys(o)), Object.keys(o), { dataset: '', champ: '', poses: new Set(poses) });
     for (const o of [
       { texte: 'Maison' },
       { texte: 'Copie', source: { book: 'ldb', page: 12 } },
       { texte: 'Adaptation', adapteDe: { book: 'ldb', page: 12 } },
-    ]) expect(classement(o)).toMatchObject({ concept: 'prose-nommee', strate: 'Document', statut: 'cible' });
+    ]) expect(classement(o, 'prose-nommee')).toMatchObject({ concept: 'prose-nommee', strate: 'Document', statut: 'cible' });
+    expect(classement({ texte: 'Dotation' }), 'la clé `texte` seule ne dit pas la prose nommée : une dotation la porte aussi.').toBeNull();
     expect(classement({ source: { book: 'ldb', page: 12 } })).toBeNull();
     expect(classement({ book: 'ldb', page: 12 })).toMatchObject({ concept: 'source' });
     expect(classement({ book: 'ldb', ch: '12', parts: [] })).toMatchObject({ concept: 'adresse' });
@@ -880,7 +881,7 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
       documents.filter((c) => c.champs?.length).map((c) => c.id),
       'un concept d’ENVELOPPE keyé par champ volerait toute forme posée sous ce nom (`talents.json › when {rule}`, une RÉFÉRENCE, tomberait sous `condition`) — le noyau de clés REQUISES est la seule reconnaissance admise.',
     ).toEqual([]);
-    expect(documents.every((c) => (c.noyau?.length ?? 0) > 0), 'un concept d’enveloppe sans noyau ne reconnaît rien.').toBe(true);
+    expect(documents.every((c) => c.reconnaitProseNommee || (c.noyau?.length ?? 0) > 0), 'un concept d’enveloppe sans noyau ni déclaration de prose ne reconnaît rien.').toBe(true);
   });
 
   it('B — chaque site classé `Document` est un projet de scène, ou un site dont la déclaration de schéma reconnaît la prose nommée', () => {
@@ -1111,8 +1112,7 @@ describe('l’enveloppe : ce qu’un document doit porter (contrats positifs)', 
     const embarque = mesurerEnveloppe([
       { document: 'flow.json', chemin: 'etapes[].effet', portee: 'embarqué', famille: 'entité', nbEntrees: 5, cles: [cle('texte', 'string', 5), cle('nom', 'string', 5), cle('titre', 'string', 5), cle('type', 'string', 5)] },
     ]);
-    // `titre` est la forme CIBLE de son rôle (sous-titre) : il ne compte pas — seules `texte` et `nom`,
-    // graphies divergentes de la prose et du libellé, sont relevées.
+    // `titre` est la forme CIBLE de son rôle (sous-titre) : seules les graphies divergentes `texte` et `nom` sont relevées.
     expect(embarque.map((e) => `${e.role} | ${e.cle} | ${e.motif}`).sort()).toEqual([
       'identité | nom | clé divergente',
       'libellé | nom | clé divergente',

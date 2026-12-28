@@ -391,7 +391,7 @@ interface ChampsDOp {
   perdreUnAcquis: string;
   damageArmour: `pa${number}`;
   scheduleRespawn: 'blessures';
-  poserDesQualites: `cible${number}` | 'enMunitions.nombre';
+  poserDesQualites: `cible${number}` | 'enMunitions.count';
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort' | ChampDuGrimoire;
   rollMutation: string;
@@ -724,7 +724,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const munitions = enDes(nombre) && !ctx.sansMunitions && munitionDesQualites(o, enJeuApres(avant, target, ctx).objets[0], ctx.resolveTrapping, cat);
     return [
       ...('target' in o ? desDesCibles(tablesDuTirage(o), cat) : []),
-      ...(munitions ? [{ champ: 'enMunitions.nombre' as const, spec: nombre.dice, libelle: t('op.don.deNombre') }] : []),
+      ...(munitions ? [{ champ: 'enMunitions.count' as const, spec: nombre.dice, libelle: t('op.don.deNombre') }] : []),
     ];
   },
   grantTrait: (o, _target, ctx) => desDesCibles(tablesDuTirage(o), catalogueDu(ctx)),
@@ -832,7 +832,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'condition.value': return { libelle: t('op.etat.dePions'), unite: 'pions' };
     case 'charDamage.amount': return { libelle: t('op.caracteristique.dePerte') };
     case 'amputer.unites': return { libelle: t('op.amputation.de') };
-    case 'push.meters': return { libelle: t('op.poussee.de'), unite: 'm' };
+    case 'push.metres': return { libelle: t('op.poussee.de'), unite: 'm' };
     case 'giveTrapping.count': return { libelle: t('op.don.deNombre') };
     case 'money.montant': return { libelle: t('op.argent.de') };
     case 'emprisonner.terme': return { libelle: t('op.peine.de') };
@@ -898,7 +898,7 @@ function desDesFormules(o: GameOp, drs: DrsDuCtx = {}): DeDeclare[] {
   const enPlus = o.op === 'money' ? slBonus(drs, o.diceParDR) : 0; // VDM 05 l.506
   visiterLesDes(o, (champ, ecrit) => {
     const spec = desTires(ecrit, drs);
-    if (spec && (o.op !== 'poserDesQualites' || champ !== 'enMunitions.nombre')) des.push({ champ, spec: enPlus ? { ...spec, n: spec.n + enPlus } : spec, ...habillageDuDe(o.op, champ) });
+    if (spec && (o.op !== 'poserDesQualites' || champ !== 'enMunitions.count')) des.push({ champ, spec: enPlus ? { ...spec, n: spec.n + enPlus } : spec, ...habillageDuDe(o.op, champ) });
   });
   return des;
 }

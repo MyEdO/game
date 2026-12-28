@@ -12647,7 +12647,7 @@
                           "ops": [
                             {
                               "op": "beginPsych",
-                              "type": {
+                              "psychType": {
                                 "id": "frenesie"
                               }
                             }
@@ -29162,7 +29162,7 @@
                             "amount": 3,
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "damage": true
+                            "enDegats": true
                           },
                           {
                             "op": "leverLEffetDurable",

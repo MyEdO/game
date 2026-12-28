@@ -152,7 +152,7 @@ export function leverLEffetDeLAction(get: Get, auteur: Combatant, actionId: Id<'
     const leves = removeActiveEffects(c, (e) => e.detournement?.de === auteur.id && e.source?.kind === 'action' && e.source.id === actionId, sortie, cat);
     sortie.push(...leves.map((e) => finDEffet(c, e)));
   }
-  return [...opsDeLAction(get, battle, battle.combatants, { op: 'endPsych', type: { id: PSY.peur }, sourceId: auteur.id, cause: { id: actionId } }, auteur, actionId), ...sortie];
+  return [...opsDeLAction(get, battle, battle.combatants, { op: 'endPsych', psychType: { id: PSY.peur }, sourceId: auteur.id, cause: { id: actionId } }, auteur, actionId), ...sortie];
 }
 
 /** L'essai de l'influence `actionId` d'`auteur` sur `cibles`, d'issue `issue` : gagné, elles ne l'attaquent plus de ce Round ;

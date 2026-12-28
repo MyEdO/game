@@ -99,7 +99,7 @@ const OPS: GameOp[] = [
   { op: 'sinMod', amount: -2 }, { op: 'sinMod', amount: 0 }, { op: 'sinMod', amount: 1 }, { op: 'penitenceAchevee' },
   { op: 'removePsychTrait' }, { op: 'removePsychTrait', psychType: { id: 'peur' } }, { op: 'removePsychTrait', psychType: { id: 'haine' } },
   { op: 'removePsychTrait', psychType: { id: 'haine' }, target: { id: 'elfe' } }, { op: 'removePsychTrait', psychType: { id: 'haine' }, target: { id: 'gobelin' } },
-  { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', type: { id: 'haine' } },
+  { op: 'endPsych', psychType: { id: 'peur' } }, { op: 'endPsych', psychType: { id: 'haine' } },
   { op: 'removeCondition', id: { id: 'extenue' } }, { op: 'removeCondition', id: { id: 'a-terre' } }, { op: 'removeCondition' },
   { op: 'removeTrait', trait: { id: 'amphibie' } },
   { op: 'cureDisease' }, { op: 'reduceDiseaseDays', jours: 1 }, { op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }, { op: 'reduceDiseaseDays', jours: 0 },
@@ -116,7 +116,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', { op: 'removeCondition', id: { id: 'extenue' } }, { op: 'removeCondition', etat: 'extenue' }],
     ['aTerreVerrouille', { op: 'removeCondition', id: { id: 'a-terre' } }, { op: 'removeCondition', etat: 'a-terre' }],
     ['vierge', { op: 'removeTrait', trait: { id: 'amphibie' } }, { op: 'removeTrait', trait: { id: 'amphibie' } }],
-    ['vierge', { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', psych: 'peur' }],
+    ['vierge', { op: 'endPsych', psychType: { id: 'peur' } }, { op: 'endPsych', psych: 'peur' }],
     ['vierge', { op: 'endPsych', instance: 'courante' }, { op: 'endPsych' }],
     ['enFrenesie', PEUR_SOURCEE, { op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }],
     ['enHaine', opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), { op: 'beginPsych', psych: 'haine' }],
@@ -200,7 +200,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
   });
 
   it('chaque op de retrait ou de pose nue de la matrice est sans objet sur une fiche ET agit sur une autre', () => {
-    const SANS_EFFET_POSSIBLE = new Set(['{"op":"sinMod","amount":0}', '{"op":"sinMod","amount":1}', '{"op":"reduceDiseaseDays","days":0}', '{"op":"removePsychTrait","psychType":{"id":"haine"},"cible":{"id":"gobelin"}}',
+    const SANS_EFFET_POSSIBLE = new Set(['{"op":"sinMod","amount":0}', '{"op":"sinMod","amount":1}', '{"op":"reduceDiseaseDays","jours":0}', '{"op":"removePsychTrait","psychType":{"id":"haine"},"target":{"id":"gobelin"}}',
       JSON.stringify(opPsy.pose('haine', { cible: ciblePsy.groupe('nain') })), JSON.stringify(RETEST_DE_HAINE), JSON.stringify(opPsy.pose('haine', { cible: ciblePsy.groupe('elfe'), active: false, fromTest: true }))]);
     for (const o of OPS.filter((x) => !SANS_EFFET_POSSIBLE.has(JSON.stringify(x)))) {
       const etats = Object.values(FICHES).map((f) => opSansObjet(f(), o, ctx()) == null);
@@ -222,7 +222,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
 
   it('`endPsych` d’une affliction CIBLÉE la désactive et garde son marqueur de rencontre (LDB 21 l.9)', () => {
     const c = FICHES.enHaine();
-    applyOps(c, [{ op: 'endPsych', type: { id: 'haine' } }], ctx());
+    applyOps(c, [{ op: 'endPsych', psychType: { id: 'haine' } }], ctx());
     expect(c.psychState).toEqual([{ type: 'haine', cible: ciblePsy.groupe('elfe'), active: false }]);
   });
 

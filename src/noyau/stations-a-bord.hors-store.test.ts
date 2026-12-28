@@ -42,7 +42,7 @@ const manoeuvre = (id: string) => ({
 });
 const donne = (id: string) => ({ op: 'grantTrait', trait: { id: `${id}-de-test` } });
 const station = (id: string, plus: object) => ({ id: `${id}-de-test`, type: 'stations', label: `Station ${id}`, desc: 'Fixture.', source: SOURCE, ...plus });
-const A_BORD = (...stations: [string, number?][]) => stations.map(([id, nombre]) => ({ station: { id: `${id}-de-test` }, ...(nombre ? { nombre } : {}) }));
+const A_BORD = (...stations: [string, number?][]) => stations.map(([id, nombre]) => ({ station: { id: `${id}-de-test` }, ...(nombre ? { count: nombre } : {}) }));
 const CHAR = 'char-de-test';
 const FOURGON = 'fourgon-de-test';
 const [NEF, NEF_A_PONTS] = ['nef-de-test', 'nef-a-ponts-de-test'];

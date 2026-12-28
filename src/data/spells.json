@@ -11454,7 +11454,7 @@
                           "ops": [
                             {
                               "op": "beginPsych",
-                              "type": {
+                              "psychType": {
                                 "id": "frenesie"
                               }
                             }
@@ -21436,7 +21436,7 @@
                     "characteristic": "agilite",
                     "difficulty": "difficile",
                     "label": "Forêt d'épines",
-                    "gate": {
+                    "when": {
                       "kind": "not",
                       "of": {
                         "kind": "has",
@@ -21543,7 +21543,7 @@
                         },
                         "difficulty": "difficile",
                         "label": "Forêt d'épines",
-                        "gate": {
+                        "when": {
                           "kind": "not",
                           "of": {
                             "kind": "has",
@@ -25478,7 +25478,7 @@
                   "ops": [
                     {
                       "op": "beginPsych",
-                      "type": {
+                      "psychType": {
                         "id": "peur"
                       },
                       "indice": 1,
@@ -25836,7 +25836,7 @@
                       "amount": {
                         "bonusOf": "force-mentale"
                       },
-                      "damage": true
+                      "enDegats": true
                     }
                   ]
                 }
@@ -30710,7 +30710,7 @@
                               },
                               "difficulty": "accessible",
                               "menace": "magie",
-                              "gate": {
+                              "when": {
                                 "kind": "compare",
                                 "subject": {
                                   "who": "target",
@@ -36669,7 +36669,7 @@
                           },
                           "ignoreTB": true,
                           "ignoreAP": true,
-                          "damage": true
+                          "enDegats": true
                         }
                       ]
                     }
@@ -36735,7 +36735,7 @@
                           },
                           "ignoreTB": true,
                           "ignoreAP": true,
-                          "damage": true
+                          "enDegats": true
                         }
                       ]
                     }
@@ -36833,7 +36833,7 @@
                                   },
                                   "ignoreTB": true,
                                   "ignoreAP": true,
-                                  "damage": true
+                                  "enDegats": true
                                 }
                               ]
                             }
@@ -36899,7 +36899,7 @@
                                   },
                                   "ignoreTB": true,
                                   "ignoreAP": true,
-                                  "damage": true
+                                  "enDegats": true
                                 }
                               ]
                             }
@@ -37658,7 +37658,7 @@
                   "typeDeDegats": {
                     "id": "feu"
                   },
-                  "damage": true
+                  "enDegats": true
                 },
                 {
                   "op": "condition",
@@ -37812,7 +37812,7 @@
                 "typeDeDegats": {
                   "id": "feu"
                 },
-                "damage": true
+                "enDegats": true
               },
               {
                 "op": "condition",
@@ -37872,7 +37872,7 @@
                     "typeDeDegats": {
                       "id": "feu"
                     },
-                    "damage": true
+                    "enDegats": true
                   }
                 ]
               }
@@ -37935,7 +37935,7 @@
                     "typeDeDegats": {
                       "id": "feu"
                     },
-                    "damage": true
+                    "enDegats": true
                   },
                   {
                     "op": "condition",
@@ -37980,7 +37980,7 @@
                       "typeDeDegats": {
                         "id": "feu"
                       },
-                      "damage": true
+                      "enDegats": true
                     }
                   ]
                 }
@@ -39888,7 +39888,7 @@
                       "sides": 10
                     }
                   },
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }
@@ -39909,7 +39909,7 @@
                       "sides": 10
                     }
                   },
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }
@@ -40015,7 +40015,7 @@
                         "every": 1,
                         "amount": 1
                       },
-                      "damage": true
+                      "enDegats": true
                     }
                   ]
                 }
@@ -40040,7 +40040,7 @@
                         "every": 1,
                         "amount": 1
                       },
-                      "damage": true
+                      "enDegats": true
                     }
                   ]
                 }
@@ -41499,7 +41499,7 @@
                   "amount": 1,
                   "de": "option"
                 },
-                "damage": true
+                "enDegats": true
               },
               {
                 "op": "testMod",
@@ -51994,7 +51994,7 @@
                             "ops": [
                               {
                                 "op": "beginPsych",
-                                "type": {
+                                "psychType": {
                                   "id": "peur"
                                 },
                                 "indice": 1,
@@ -52813,7 +52813,7 @@
                 },
                 {
                   "op": "beginPsych",
-                  "type": {
+                  "psychType": {
                     "id": "peur"
                   },
                   "indice": 1,
@@ -53203,7 +53203,7 @@
                   "ops": [
                     {
                       "op": "beginPsych",
-                      "type": {
+                      "psychType": {
                         "id": "peur"
                       },
                       "indice": 4
@@ -53227,7 +53227,7 @@
                     "ops": [
                       {
                         "op": "beginPsych",
-                        "type": {
+                        "psychType": {
                           "id": "peur"
                         },
                         "indice": 3
@@ -53251,7 +53251,7 @@
                       "ops": [
                         {
                           "op": "beginPsych",
-                          "type": {
+                          "psychType": {
                             "id": "peur"
                           },
                           "indice": 2
@@ -53267,7 +53267,7 @@
                       "ops": [
                         {
                           "op": "beginPsych",
-                          "type": {
+                          "psychType": {
                             "id": "peur"
                           },
                           "indice": 1
@@ -55137,7 +55137,7 @@
                       "ops": [
                         {
                           "op": "beginPsych",
-                          "type": {
+                          "psychType": {
                             "id": "peur"
                           },
                           "indice": 2
@@ -55204,7 +55204,7 @@
                               "id": "calme"
                             },
                             "difficulty": "intermediaire",
-                            "gate": {
+                            "when": {
                               "kind": "not",
                               "of": {
                                 "kind": "has",
@@ -59430,7 +59430,7 @@
                     "ops": [
                       {
                         "op": "beginPsych",
-                        "type": {
+                        "psychType": {
                           "id": "peur"
                         },
                         "indice": 1,
@@ -59476,7 +59476,7 @@
                     "ops": [
                       {
                         "op": "beginPsych",
-                        "type": {
+                        "psychType": {
                           "id": "peur"
                         },
                         "indice": 1,
@@ -60951,7 +60951,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "not",
           "of": {
             "kind": "relation",
@@ -62349,7 +62349,7 @@
                           "id": "calme"
                         },
                         "difficulty": "accessible",
-                        "gate": {
+                        "when": {
                           "kind": "parCeSort",
                           "etat": {
                             "id": "empetre"
@@ -65620,7 +65620,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }
@@ -66652,7 +66652,7 @@
                         "amount": 1,
                         "ignoreTB": true,
                         "ignoreAP": true,
-                        "damage": true
+                        "enDegats": true
                       },
                       {
                         "op": "augmentWeapon",
@@ -70254,7 +70254,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "frenesie"
                 }
               },
@@ -70267,7 +70267,7 @@
                     "ops": [
                       {
                         "op": "endPsych",
-                        "type": {
+                        "psychType": {
                           "id": "frenesie"
                         }
                       }
@@ -71456,7 +71456,7 @@
                     },
                     "difficulty": "intermediaire",
                     "label": "Linceul de nuit",
-                    "gate": {
+                    "when": {
                       "kind": "not",
                       "of": {
                         "kind": "any",
@@ -71615,7 +71615,7 @@
                         },
                         "difficulty": "intermediaire",
                         "label": "Linceul de nuit",
-                        "gate": {
+                        "when": {
                           "kind": "not",
                           "of": {
                             "kind": "any",
@@ -85100,7 +85100,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }
@@ -86487,7 +86487,7 @@
                                           },
                                           "difficulty": "intermediaire",
                                           "menace": "magie",
-                                          "gate": {
+                                          "when": {
                                             "kind": "compare",
                                             "subject": {
                                               "who": "target",
@@ -86630,7 +86630,7 @@
                                           },
                                           "difficulty": "intermediaire",
                                           "menace": "magie",
-                                          "gate": {
+                                          "when": {
                                             "kind": "compare",
                                             "subject": {
                                               "who": "target",
@@ -86773,7 +86773,7 @@
                                           },
                                           "difficulty": "intermediaire",
                                           "menace": "magie",
-                                          "gate": {
+                                          "when": {
                                             "kind": "compare",
                                             "subject": {
                                               "who": "target",
@@ -86916,7 +86916,7 @@
                                           },
                                           "difficulty": "intermediaire",
                                           "menace": "magie",
-                                          "gate": {
+                                          "when": {
                                             "kind": "compare",
                                             "subject": {
                                               "who": "target",
@@ -87059,7 +87059,7 @@
                                           },
                                           "difficulty": "intermediaire",
                                           "menace": "magie",
-                                          "gate": {
+                                          "when": {
                                             "kind": "compare",
                                             "subject": {
                                               "who": "target",
@@ -87202,7 +87202,7 @@
                                           },
                                           "difficulty": "intermediaire",
                                           "menace": "magie",
-                                          "gate": {
+                                          "when": {
                                             "kind": "compare",
                                             "subject": {
                                               "who": "target",
@@ -87345,7 +87345,7 @@
                                           },
                                           "difficulty": "intermediaire",
                                           "menace": "magie",
-                                          "gate": {
+                                          "when": {
                                             "kind": "compare",
                                             "subject": {
                                               "who": "target",
@@ -93120,25 +93120,25 @@
               "ops": [
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "prejuge"
                   }
                 },
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "animosite"
                   }
                 },
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "peur"
                   }
                 },
                 {
                   "op": "endPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 }
@@ -93719,7 +93719,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -93875,7 +93875,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -93998,7 +93998,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -94103,7 +94103,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -94165,7 +94165,7 @@
         ]
       },
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -94328,7 +94328,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -95067,7 +95067,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "compare",
           "subject": {
             "who": "caster",
@@ -95211,7 +95211,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "compare",
           "subject": {
             "who": "caster",
@@ -95375,7 +95375,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "compare",
           "subject": {
             "who": "caster",
@@ -95538,7 +95538,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "compare",
           "subject": {
             "who": "caster",
@@ -95693,7 +95693,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "compare",
           "subject": {
             "who": "caster",
@@ -95853,7 +95853,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "compare",
           "subject": {
             "who": "caster",
@@ -96412,7 +96412,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -96602,7 +96602,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -96773,7 +96773,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -96948,7 +96948,7 @@
                             ],
                             "ignoreTB": true,
                             "ignoreAP": true,
-                            "damage": true
+                            "enDegats": true
                           }
                         ]
                       }
@@ -96971,7 +96971,7 @@
         ]
       },
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -97208,7 +97208,7 @@
     },
     "surincantation": [
       {
-        "condition": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -102585,7 +102585,7 @@
                 },
                 "difficulty": "intermediaire",
                 "menace": "magie",
-                "gate": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "target",

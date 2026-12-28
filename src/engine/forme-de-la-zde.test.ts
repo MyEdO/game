@@ -19,8 +19,8 @@ describe('formeDeLaZdE : l’axe Zone multiplie la dimension que nomme la Cible'
   it.each<[string, SpellTarget, unknown, unknown]>([
     ['rayon', { kind: 'area', span: 'radius', metres: 4 }, { kind: 'disque', rayon: 2 }, { kind: 'disque', rayon: 4 }],
     ['diamètre', { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } }, { kind: 'disque', rayon: 1 }, { kind: 'disque', rayon: 2 }],
-    ['largeur d’une ligne', { kind: 'area', span: 'ligne-largeur', metres: 6 }, { kind: 'ligne', largeurM: 3, longueur: 6 }, { kind: 'ligne', largeurM: 7, longueur: 6 }],
-    ['longueur d’une ligne', { kind: 'area', span: 'ligne-longueur', metres: 8, largeurM: 1 }, { kind: 'ligne', largeurM: 1, longueur: 4 }, { kind: 'ligne', largeurM: 1, longueur: 8 }],
+    ['largeur d’une ligne', { kind: 'area', span: 'ligne-largeur', metres: 6 }, { kind: 'ligne', largeur: 3, longueur: 6 }, { kind: 'ligne', largeur: 7, longueur: 6 }],
+    ['longueur d’une ligne', { kind: 'area', span: 'ligne-longueur', metres: 8, largeurM: 1 }, { kind: 'ligne', largeur: 1, longueur: 4 }, { kind: 'ligne', largeur: 1, longueur: 8 }],
   ])('%s : un pas de Zone double la valeur', (_nom, target, sans, avecUnPas) => {
     expect([forme(target, { zone: 0, range: 0 }), forme(target, { zone: 1, range: 0 })]).toEqual([sans, avecUnPas]);
   });

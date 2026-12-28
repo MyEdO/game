@@ -305,7 +305,7 @@ export function flowTestsWithoutStake(src: string): number[] {
  * celle de `flowTestsWithoutStake` — c'est exactement ce que PROUVE le rejeu de l'ancien périmètre
  * ci-dessous, site par site.
  *
- * NB `noSupport`/`gate`/`menace`/`label` ne sont PAS requis : facultatifs sur un descripteur réel, les
+ * NB `noSupport`/`when`/`menace`/`label` ne sont PAS requis : facultatifs sur un descripteur réel, les
  * exiger rétrécirait la mesure au sous-ensemble le mieux authoré — l'inverse du but.
  */
 export function literalTestsWithoutStake(src: string): number[] {

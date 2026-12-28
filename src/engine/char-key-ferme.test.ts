@@ -76,7 +76,7 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
       fixture: (carac) => [{ id: 'activite-fixture', type: 'activities', label: 'Activité fixture', icon: 'navigation/repos', contexts: ['voyage'], tests: [{ characteristic: carac }], source: SOURCE }] },
     { nom: 'miscast.entries[].test.test.characteristic', schema: miscastSchema,
       fixture: (carac) => (versDisque(BIBLIOTHEQUE['miscast.json']) as readonly { entries: readonly { id: string; min: number; max: number; label: string }[] }[]).map((table, t) => (t ? table : {
-        ...table, entries: table.entries.map((r, i) => (i ? r : { id: r.id, min: r.min, max: r.max, label: r.label, test: { test: { characteristic: carac, difficulty: 'accessible' }, onFail: [] } })),
+        ...table, entries: table.entries.map((r, i) => (i ? r : { id: r.id, min: r.min, max: r.max, label: r.label, test: { test: { characteristic: carac, difficulty: 'accessible' }, echec: [] } })),
       })) },
     { nom: 'weather.physicalTestChars', schema: weatherSchema,
       fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]), physicalTestChars: [carac],

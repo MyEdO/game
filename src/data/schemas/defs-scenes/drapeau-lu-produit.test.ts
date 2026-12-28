@@ -41,7 +41,7 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
       entities: [{ id: 'e', usable: { actions: [
         { id: 'a', flow: { kind: 'sequence', etapes: [
           { kind: 'effet', effet: { type: 'setFlag', flag: 'par-action' } },
-          { kind: 'test', test: { skill: { id: 'perception' }, gate: flag('porte') }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
+          { kind: 'test', test: { skill: { id: 'perception' }, when: flag('porte') }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
         ] } },
       ] } }],
       encounters: [{ id: 'r', onVictory: si({ kind: 'partyDead', who: { etat: 'sosie' } }) }],
@@ -54,7 +54,7 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
     narratif: { clotures: [{ id: 'fin', when: flag('clos') }] },
   });
 
-  it('lieu, route, clôture, déclencheur (`when` et `flow`), action, rencontre, choix, `if` de dialogue, `gate` de test, `cancelFlag` sont NOMMÉS ; un drapeau posé dans `usable.actions[].flow` ou `triggers[].flow` ne l’est pas', () => {
+  it('lieu, route, clôture, déclencheur (`when` et `flow`), action, rencontre, choix, `if` de dialogue, `when` de test, `cancelFlag` sont NOMMÉS ; un drapeau posé dans `usable.actions[].flow` ou `triggers[].flow` ne l’est pas', () => {
     expect(lusSansProducteur(jouet())).toEqual([
       's › déclencheur t : drapeau dec',
       's › dialogue d : drapeau choix',

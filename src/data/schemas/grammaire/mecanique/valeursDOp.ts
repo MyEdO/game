@@ -455,9 +455,9 @@ export function refuserLaCibleHorsCiblage(
 ): void {
   if (cible === undefined) return;
   if (!estCibleType(type)) {
-    ctx.addIssue({ code: 'custom', path: ['target'], message: `« ${type} » ne vise aucune Cible : « cible » est refusée.` });
+    ctx.addIssue({ code: 'custom', path: ['target'], message: `« ${type} » ne vise aucune Cible : « target » est refusée.` });
   } else if (!varianteAdmise(type, 'groupe')) {
-    ctx.addIssue({ code: 'custom', path: ['target'], message: `« ${type} » ne vise pas un Groupe : voir ses « cibles » (psychology.json).` });
+    ctx.addIssue({ code: 'custom', path: ['target'], message: `« ${type} » ne vise pas un Groupe : voir ses « targets » (psychology.json).` });
   }
 }
 
@@ -719,14 +719,14 @@ export const ciblePsyExecutee = z.union([ciblePsyDeGroupe, ciblePsyIndividuelle]
 
 export const champsDePosePsy = {
   op: z.literal('beginPsych'),
-  type: ref(idDe('psychology', undefined, { nue: true })),
+  psychType: ref(idDe('psychology', undefined, { nue: true })),
   indice: formulaSchema.optional(),
   active: z.boolean().optional(),
 };
 
 export const metaDePosePsy = {
   op: { label: 'opération' },
-  type: { label: 'état psychologique', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
+  psychType: { label: 'état psychologique', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
   indice: { label: 'Indice', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   active: { label: 'subi' },
 } as const;

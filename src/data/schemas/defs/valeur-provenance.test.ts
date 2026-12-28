@@ -42,7 +42,7 @@ describe('valeur d’un Trait, d’une Taille, d’une Caractéristique et d’u
 
   it('le Trait de Taille ne porte pas de valeur', () => {
     const taille = { ...trait, specsSource: 'sizes', provenanceDeLaValeur: { maison: 'raison' } };
-    expect(chemins(parserSousCatalogue(traits, [taille], cat))).toEqual(['0.valeur']);
+    expect(chemins(parserSousCatalogue(traits, [taille], cat))).toEqual(['0.value']);
   });
 });
 

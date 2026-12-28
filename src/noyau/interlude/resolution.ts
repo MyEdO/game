@@ -283,7 +283,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // LDB 23 l.242-248 ; CRB 048 l.133-137
       const revenus = revenusDeLActivite(get, set, pa, h, pa.success);
       const cible = pa.designee;
-      const gagnes = pa.success && cible ? applyOps(h, FOULE_ACQUISE.map((effet) => ({ op: 'effetDurable', effet, cible, pourLaProchaineAventure: 'pendant' })), { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) : [];
+      const gagnes = pa.success && cible ? applyOps(h, FOULE_ACQUISE.map((effet) => ({ op: 'effetDurable', effet, target: cible, pourLaProchaineAventure: 'pendant' })), { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) : [];
       return { lines: [...revenus.lines, ...gagnes], patch: { ...revenus.patch, dissensionReady: false } };
     }
     case 'invention': {

@@ -114,7 +114,7 @@ const cat = catalogueDeTest({
       } },
       { trigger: 'onOwnTestFailed', on: 'soi', flow: {
         kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Force Mentale (crampes)',
-          gate: { kind: 'slThreshold', op: '<=', value: -4 } }, reussite: EMPTY_FLOW, echec: poser('a-terre'),
+          when: { kind: 'slThreshold', op: '<=', value: -4 } }, reussite: EMPTY_FLOW, echec: poser('a-terre'),
       } },
       { trigger: 'onOwnTestFailed', on: 'soi', flow: {
         kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: poser('inconscient'),

@@ -616,7 +616,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       }
     }
     /** Bornes des fenêtres horaires d'une Condition — chaque site de l'énumérateur unique (`sitesDeLaScene`,
-     *  `sites-de-paquet.ts` : `when`, `gate`, `difficultyBy`, `crossTest`). */
+     *  `sites-de-paquet.ts` : `when`, `difficultyBy`, `crossTest`). */
     const checkCondTimes = (cond: Condition, refId: string, scope: Warning['scope']) =>
       walkConditionLeaves(cond, (feuille) => {
         if (feuille.kind !== 'time') return;

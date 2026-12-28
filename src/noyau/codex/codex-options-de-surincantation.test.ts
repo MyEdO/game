@@ -10,10 +10,10 @@ const etat = (id: string, label: string) => ({ id, type: 'etats', label, source,
 const poser = (id: string) => ({ op: 'condition', id: { id }, value: 1 });
 const effet = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [poser(id)] } });
 const groupes = (option: object) => [
-  { condition: { kind: 'compare', subject: { who: 'caster', etat: 'aveugle' }, op: '>=', value: 1 }, price: [poser('extenue')], echelle: true,
+  { when: { kind: 'compare', subject: { who: 'caster', etat: 'aveugle' }, op: '>=', value: 1 }, price: [poser('extenue')], echelle: true,
     options: [{ id: 'a', label: 'Éblouir', dr: 3, remplace: true, effects: effet('sonne'), ...option }] },
 ];
-const GROUPES = groupes({ sort: { range: { kind: 'touch' }, damage: 4 } });
+const GROUPES = groupes({ valeursDuSort: { range: { kind: 'touch' }, damage: 4 } });
 const sort = { id: 'sort-a-option', type: 'spells', famille: 'arcane', ecole: 'sort', subType: null, cn: 0, label: 'Sort', source, range: null, target: null, duration: null, missile: true, damage: 1, desc: 'Prose.' };
 const talent = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, test: null, source, surincantation: { domain: { id: 'feu' }, groupes: groupes({}) } };
 const livre = {

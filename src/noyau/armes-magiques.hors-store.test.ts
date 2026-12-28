@@ -39,7 +39,7 @@ const auCoeur = (coeur: '4e' | '5e') => catalogueAvec({
     qualite('bannissante-fx', { passive: [{ op: 'avantageCompte', amount: 3 }] }),
     qualite('terrible-fx', { passive: [{ op: 'grantTalent', talent: { id: PEUR } }] }),
     qualite('magique-fx', { capabilities: { objetMagique: true } }),
-    qualite('rageuse-fx', { effects: ['onCombatStart', 'onDegaine'].map((trigger) => ({ trigger, on: 'soi', flow: ops({ op: 'beginPsych', type: { id: 'frenesie' } }) })) }),
+    qualite('rageuse-fx', { effects: ['onCombatStart', 'onDegaine'].map((trigger) => ({ trigger, on: 'soi', flow: ops({ op: 'beginPsych', psychType: { id: 'frenesie' } }) })) }),
     qualite('salee-fx', { agit: 'fourreau', passive: [{ op: 'actionSupplementaire', round: 1 }] }),
     qualite('lourde-fx', {}),
     qualite('changeante-fx', { effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops({ op: 'augmentWeapon', auChoix: ['prompte-fx', 'lourde-fx'], durationRounds: 1 }) }] }),

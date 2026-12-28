@@ -1,6 +1,6 @@
 /**
  * LA DÉCISION d'un `FlowTest` (#1874) : joué ou non, Difficulté EFFECTIVE, cause d'allègement, sujet du
- * jet. Seul lecteur de `gate`, `onlyGroups`, `exceptGroups`, `difficultyBy`, `easierIf` et `difficulty` (garde
+ * jet. Seul lecteur de `when`, `onlyGroups`, `exceptGroups`, `difficultyBy`, `easierIf` et `difficulty` (garde
  * `src/decision-du-test-guard.test.ts`) : les ouvreurs (`openSkillTest`, `simpleTriggeredTestStep`, bandes),
  * l'annonce de dialogue (`testAnnonce`) et la voie inline la consomment. PUR.
  */
@@ -32,7 +32,7 @@ type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'dos
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {
-  /** Évalue `gate` et chaque `difficultyBy[].when`. */
+  /** Évalue `when` et chaque `difficultyBy[].when`. */
   cc: ConditionCtx;
   /** Le catalogue de la partie (#5069), lu par `catalogueDu`. */
   catalogue?: Catalogue;
@@ -115,7 +115,7 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
   const volet = voletDuContexte(ft.contexte);
   const adverse: ContexteDuJet = ft.opposed ? { contexte: 'oppose' as const, ...contexteDeQuiSOppose({ skill: ft.opposed.attackerSkill }, cat, ctx.adversaire, ctx.sujet) } : {};
   return {
-    joue: doses >= 1 && !(ctx.sujet && volet && isWeatherWarded(ctx.sujet, volet, cat)) && (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || (peutLancerLeTest(ctx.sujet, ft) && !testInterdit(ctx.sujet, ft.skill, cat))),
+    joue: doses >= 1 && !(ctx.sujet && volet && isWeatherWarded(ctx.sujet, volet, cat)) && (ft.when == null || evalCondition(ft.when, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || (peutLancerLeTest(ctx.sujet, ft) && !testInterdit(ctx.sujet, ft.skill, cat))),
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),

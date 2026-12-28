@@ -81,18 +81,18 @@ describe('renommeRef — le renommage propagé, PUR', () => {
     expect(referencesA(p, { registre: 'indices', id: 'ind' }, []).length).toBe(2);
   });
 
-  it('une valeur d’état renommée : la valeur posée (`poserEtat.valeur`) et comparée (`etat.value`) de CET état bougent, pas une homonyme', () => {
+  it('une valeur d’état renommée : la valeur posée (`poserEtat.value`) et comparée (`etat.value`) de CET état bougent, pas une homonyme', () => {
     const p = projet();
     p.scenes[1].triggers = [{ id: 'u', when: { kind: 'etat', etat: 'issue', value: 'relache' }, flow: { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', value: 'relache' } },
       { kind: 'effet', effet: { type: 'poserEtat', etat: 'autre', value: 'relache' } },
     ] } }] as never;
     expect(referencesA(p, { registre: 'etats', id: 'issue', sous: 'relache' }, []).map((x) => `${x.chemin.join('.')}:${'cle' in x ? x.cle : ''}`))
-      .toEqual(['scenes.1.triggers.0.flow.etapes.0.effet:valeur', 'scenes.1.triggers.0.when:value']);
+      .toEqual(['scenes.1.triggers.0.flow.etapes.0.effet:value', 'scenes.1.triggers.0.when:value']);
     const r = renommeRef(p, { registre: 'etats', id: 'issue', sous: 'relache' }, 'libere', []);
     const t = (r.scenes[1].triggers as unknown as { when: unknown; flow: { etapes: { effet: unknown }[] } }[])[0];
     expect(t.when).toEqual({ kind: 'etat', etat: 'issue', value: 'libere' });
-    expect(t.flow.etapes.map((x) => x.effet)).toEqual([{ type: 'poserEtat', etat: 'issue', valeur: 'libere' }, { type: 'poserEtat', etat: 'autre', valeur: 'relache' }]);
+    expect(t.flow.etapes.map((x) => x.effet)).toEqual([{ type: 'poserEtat', etat: 'issue', value: 'libere' }, { type: 'poserEtat', etat: 'autre', value: 'relache' }]);
   });
 
   it('un stade renommé : seul le `stade` de l’Effect bouge', () => {
@@ -156,7 +156,7 @@ describe('fautes — la FK de la porte lit le MÊME visiteur', () => {
     const p = { ...projet(), worldMap: { places: [{ id: 'cap', rapporte: { kind: 'effet', effet: pose } }] } };
     const ici = 'worldMap.places.0.rapporte.effet';
     expect(sitesDuProjet(p).map((x) => `${x.chemin.join('.')}:${x.cle}`))
-      .toEqual(expect.arrayContaining([`${ici}.intrigue.target:presetId`, `${ici}.quand:indiceId`, `${ici}.intrigue.cadres.0.when:indiceId`]));
+      .toEqual(expect.arrayContaining([`${ici}.intrigue.target:presetId`, `${ici}.when:indiceId`, `${ici}.intrigue.cadres.0.when:indiceId`]));
     expect(refsNarrativesPendantes(p, { ...narratif(), presetsPnj: [] }).map((f) => f.chemin.join('.'))).toContain(`${ici}.intrigue.target.presetId`);
     expect(renommeRef(p, { registre: 'presetsPnj', id: 'pnj' }, 'dame', []).worldMap.places[0].rapporte.effet.intrigue.target.presetId).toBe('dame');
   });

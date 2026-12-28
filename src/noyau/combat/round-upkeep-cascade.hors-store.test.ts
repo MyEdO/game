@@ -25,8 +25,8 @@ const recuperation = (id: string, skill: 'calme' | 'resistance', label: string):
   trigger: 'onRoundEnd', on: 'soi', flow: {
     kind: 'test', test: {
       skill: { id: skill }, difficulty: 'intermediaire', label,
-      ...(id === COND.brise && { gate: { kind: 'not', of: { kind: 'engaged' } } }),
-      ...(id === COND.sonne && { gate: { kind: 'roundDeCombat' } }),
+      ...(id === COND.brise && { when: { kind: 'not', of: { kind: 'engaged' } } }),
+      ...(id === COND.sonne && { when: { kind: 'roundDeCombat' } }),
     },
     reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{
       op: 'removeCondition', id: { id }, value: 1, valueParDR: { every: 1, amount: 1 },

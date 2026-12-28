@@ -113,7 +113,7 @@ describe('barrières — infranchissables pour les créatures gatées (via occup
   const battleWith = (zones: BattleZone[]): BattleState => ({ combatants: [], zones } as unknown as BattleState);
 
   it('sceneZonesToBattle porte la barrière', () => {
-    const [z] = sceneZonesToBattle([{ id: 'w', label: 'Ward', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, barriere: { deuxSens: true }, qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } }]);
+    const [z] = sceneZonesToBattle([{ id: 'w', label: 'Ward', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, barriere: { deuxSens: true }, who: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } }]);
     expect([z.barriere, z.qui]).toEqual([{ deuxSens: true }, { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } }]);
   });
 

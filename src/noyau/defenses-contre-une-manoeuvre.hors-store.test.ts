@@ -491,6 +491,6 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   });
 
   it('`degats` ne se dit que d’une op qui ignore le Bonus d’Endurance', () => {
-    expect([true, false].map((ignoreTB) => gameOpSchema.safeParse(degats({ ignoreTB, damage: true })).success)).toEqual([true, false]);
+    expect([true, false].map((ignoreTB) => gameOpSchema.safeParse(degats({ ignoreTB, enDegats: true })).success)).toEqual([true, false]);
   });
 });

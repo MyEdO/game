@@ -25,7 +25,7 @@ const affaiblir = { op: 'charMod', characteristic: 'force', mod: -10 };
 const FM_INTERMEDIAIRE = { characteristic: 'force-mentale', difficulty: 'intermediaire' };
 
 const EPROUVE = sortEnCombat('eprouve', feuilleDOps('target', affaiblir), { surincantation: [{ options: [
-  { id: 'durer', label: 'Durer', dr: 2, epreuve: { test: FM_INTERMEDIAIRE, spell: { duration: { kind: 'rounds', value: 9 } } } }] }] });
+  { id: 'durer', label: 'Durer', dr: 2, epreuve: { test: FM_INTERMEDIAIRE, valeursDuSort: { duration: { kind: 'rounds', value: 9 } } } }] }] });
 const MALEFICE = sortEnCombat('malefice', feuilleDOps('target', affaiblir));
 const FAVEUR = sortEnCombat('faveur', feuilleDOps('target', { ...affaiblir, mod: 10 }));
 const PRIERE = sortEnCombat('priere', feuilleDOps('target', { ...affaiblir, characteristic: 'agilite', mod: 10 }), { famille: 'invocation', cn: null });

@@ -195,11 +195,11 @@ describe('États portés par un canal PASSIF — la fenêtre de Détermination e
     const declarable = (w: unknown): boolean =>
       w === undefined || w === 'none'
       || (!!w && typeof w === 'object'
-        && ((w as Record<string, unknown>).scale === 'rounds' ? isValidFormula((w as Record<string, unknown>).left)
-          : (w as Record<string, unknown>).scale === 'clock' && isValidFormula((w as Record<string, unknown>).minutes)));
+        && ((w as Record<string, unknown>).echelle === 'rounds' ? isValidFormula((w as Record<string, unknown>).left)
+          : (w as Record<string, unknown>).echelle === 'clock' && isValidFormula((w as Record<string, unknown>).minutes)));
     const fautifs = porteurs
       .filter((p) => !declarable(p.window))
-      .map((p) => `${p.file} › ${p.id} porte l'État « ${p.cond} » avec une fenêtre illisible : ${JSON.stringify(p.window)} — attendu « none », {scale:'rounds',left:Formula}, {scale:'clock',minutes:Formula}, ou rien (LDB 16 l.117).`);
+      .map((p) => `${p.file} › ${p.id} porte l'État « ${p.cond} » avec une fenêtre illisible : ${JSON.stringify(p.window)} — attendu « none », {echelle:'rounds',left:Formula}, {echelle:'clock',minutes:Formula}, ou rien (LDB 16 l.117).`);
     expect(fautifs, 'fenêtre de Détermination non déclarable').toEqual([]);
   });
 
@@ -207,7 +207,7 @@ describe('États portés par un canal PASSIF — la fenêtre de Détermination e
     const vus = porteurs.filter((p) => p.file === 'symptoms.json').map((p) => `${p.id}→${p.cond}`).sort();
     expect(vus).toEqual(['ecoulement-oculaire→aveugle', 'ecoulement-oculaire→aveugle', 'ecoulement-oculaire→aveugle', 'fievre→inconscient', 'malaise→extenue', 'toxine→inconscient']);
     expect(porteurs.find((p) => p.id === 'malaise')!.window, 'le verrou de l.188 n’est plus en donnée').toBe('none');
-    expect(porteurs.find((p) => p.id === 'fievre')!.window).toEqual({ scale: 'clock', minutes: { rule: 'maladie-conscience-determination-minutes' } });
+    expect(porteurs.find((p) => p.id === 'fievre')!.window).toEqual({ echelle: 'clock', minutes: { rule: 'maladie-conscience-determination-minutes' } });
   });
 
   /**

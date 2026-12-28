@@ -114,7 +114,7 @@ function peindre(depart: SessionDEdition, { presser, cliquer }: OutilsDuBanc, ou
 /** Une fiche est ajoutée à chacune des couvertures depuis son choix dédié. */
 function couvrir(depart: SessionDEdition, { presser, cliquer }: OutilsDuBanc, out: EcritureDOutil[]): void {
   ajout(depart, option(depart, 'scene/couvre/ajouter'), ['couvre'], presser, out);
-  ajout(depart, option(depart, 'scene/groupes/ajouter'), ['groups'], presser, out);
+  ajout(depart, option(depart, 'scene/groupes/ajouter'), ['groupes'], presser, out);
   for (const [sorte, collection] of [['effect', 'effectZones'], ['trigger', 'triggers']] as const) {
     const s = cliquer(presser(presser(depart, 'outil/zone'), `zone/${sorte}`), 2, 2);
     ajout(s, option(s, 'zone/couvre/ajouter'), [collection, rangSelectionne(s, collection), 'couvre'], presser, out);

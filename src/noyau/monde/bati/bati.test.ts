@@ -693,8 +693,8 @@ describe('les modèles de porte', () => {
 
   it('refuse l’arc de pierre plus large que haut', () => {
     const trapue = { ...porte('cintree'), largeurM: 3, hauteurM: 1.4 };
-    expect(refus(trapue)).toContain('ajouts.0.hauteur');
-    expect(refus({ ...trapue, modele: 'linteau' })).not.toContain('ajouts.0.hauteur');
+    expect(refus(trapue)).toContain('ajouts.0.hauteurM');
+    expect(refus({ ...trapue, modele: 'linteau' })).not.toContain('ajouts.0.hauteurM');
   });
 });
 

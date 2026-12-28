@@ -836,7 +836,7 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
 
   describe('un temps qui effraie les bêtes d’un Trait : le Test de chaque cavalier, sinon la bête s’enfuit ; Lustria 83 l.56 ; EDOC 08 l.233', () => {
     const effraie = (trait: Id<'trait'>): Variante['pluie'] => ({ consequence: {
-      kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', chacun: 'pourSoi', gate: { kind: 'beteAuTrait', trait: { id: trait } } },
+      kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', chacun: 'pourSoi', when: { kind: 'beteAuTrait', trait: { id: trait } } },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },

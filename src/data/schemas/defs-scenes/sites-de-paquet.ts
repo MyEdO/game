@@ -6,7 +6,7 @@
  * Sites, dans l'ordre du document :
  *  - scène : `when` des déclencheurs et des choix de dialogue ; chaque RACINE de Flow (`racinesDeFlow` :
  *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`) et l'arbre entier par `walkFlow` —
- *    `condition` des `si`, `gate` et `difficultyBy[].when` des `test`, feuilles `effet`, leur `quand`, les `when` des
+ *    `condition` des `si`, `when` et `difficultyBy[].when` des `test`, feuilles `effet`, leur `when`, les `when` des
  *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
  *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci et des routes, Flow des offres
  *    et de ce que rapporte un lieu, Effects des péripéties de route ;
@@ -77,10 +77,10 @@ function pousseCondition(out: Sortie, v: unknown, chemin: Chemin, ou: Ou): void 
   if (estObjet(v)) out.conditions.push({ chemin, ...ou, condition: v });
 }
 
-/** Sites d'un `FlowTest` : son `gate` et chaque `difficultyBy[].when`. */
+/** Sites d'un `FlowTest` : son `when` et chaque `difficultyBy[].when`. */
 function sitesDeTest(test: unknown, chemin: Chemin, ou: Ou, out: Sortie): void {
   const t = objet(test);
-  pousseCondition(out, t.gate, [...chemin, 'gate'], ou);
+  pousseCondition(out, t.when, [...chemin, 'when'], ou);
   liste(t.difficultyBy).forEach((d, k) => pousseCondition(out, objet(d).when, [...chemin, 'difficultyBy', k, 'when'], ou));
 }
 

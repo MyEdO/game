@@ -626,7 +626,7 @@ export interface CampaignVessel {
   /** Constructeur de navires de l'escale (op `constructeurDEscale`) : la Compétence de son Test de réparation et la
    *  durée en jours de chacun de ses travaux, tirée à chaque réparation ou Amélioration ; levé à l'appareillage.
    *  MDG 15 l.254 */
-  constructeurDEscale?: { valeur: number; duration: Formula };
+  constructeurDEscale?: { value: number; duration: Formula };
   /** Prix de la ration-jour de vivres frais à l'escale (op `rationsDEscale`), en sous de cuivre ; levé à l'appareillage.
    *  MDG 15 l.261 */
   rationsDEscale?: number;

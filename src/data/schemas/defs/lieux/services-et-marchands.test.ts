@@ -1,5 +1,5 @@
 /**
- * #2968 L17 — l'archétype de marchand (`lieux-services.json › merchantArchetype`, `SceneEntity.merchant.archetype`) se
+ * #2968 L17 — l'archétype de marchand (`lieux-services.json › merchantArchetype`, `SceneEntity.merchant.merchantArchetype`) se
  * désigne par `ref('merchant')`, le type d'un établissement de lieu (`MapPlace.services[].kind`) par
  * `ref('serviceDeLieu')` : `{ id }` refiné au parse contre l'index des ids. La cible d'un point d'intérêt
  * (`PlacePoi.service`, #4277) : `src/noyau/validateScene.test.ts`. Fixtures : référence connue, inconnue,
@@ -33,7 +33,7 @@ const messages = (schema: z.ZodType, doc: unknown): string => {
  *  `retouche` sur une copie. */
 const projet = (retouche: (copie: Projet) => void): Projet => {
   const copie: Projet = structuredClone(paquetDeTest);
-  copie.scenes[RANG_SCENE].entities.push({ id: 'marchand-de-test', kind: 'personnage', pos: { x: 3, y: 3 }, label: 'Marchand de test', merchant: { archetype: { id: 'armurier' } }, creature: { id: 'humain' } });
+  copie.scenes[RANG_SCENE].entities.push({ id: 'marchand-de-test', kind: 'personnage', pos: { x: 3, y: 3 }, label: 'Marchand de test', merchant: { merchantArchetype: { id: 'armurier' } }, creature: { id: 'humain' } });
   Object.assign(copie.worldMap.places[0], { services: ['auberge', 'forgeron'].map((id) => ({ id, kind: { id } })) });
   retouche(copie);
   return copie;
@@ -46,9 +46,9 @@ const PORTEURS = [
     avec: (v: unknown) => lieuxServicesJson.map((s, i) => (i === RANG_FORGERON ? { ...s, merchantArchetype: v } : s)),
   },
   {
-    porteur: 'scenes[].entities[].merchant.archetype', schema: projetSchema, chemin: `scenes.${RANG_SCENE}.entities.${RANG_MARCHAND}.merchant.archetype`,
+    porteur: 'scenes[].entities[].merchant.merchantArchetype', schema: projetSchema, chemin: `scenes.${RANG_SCENE}.entities.${RANG_MARCHAND}.merchant.merchantArchetype`,
     connue: 'maquignon', etrangere: 'temple', catalogue: 'archétypes de marchand',
-    avec: (v: unknown) => projet((c) => Object.assign(c.scenes[RANG_SCENE].entities[RANG_MARCHAND], { merchant: { archetype: v } })),
+    avec: (v: unknown) => projet((c) => Object.assign(c.scenes[RANG_SCENE].entities[RANG_MARCHAND], { merchant: { merchantArchetype: v } })),
   },
   {
     porteur: 'worldMap.places[].services[].kind', schema: projetSchema, chemin: 'worldMap.places.0.services.1.kind',
@@ -67,7 +67,7 @@ describe('#2968 L17 — archétype de marchand et service de lieu désignés par
     const doc = versDisque(projet(() => {}));
     expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
     const paths = (type: string) => jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc)).reperes.filter((r) => r.type === type).map((r) => r.path.join('.'));
-    expect(paths('merchant')).toEqual([`scenes.${RANG_SCENE}.entities.${RANG_MARCHAND}.merchant.archetype.id`]);
+    expect(paths('merchant')).toEqual([`scenes.${RANG_SCENE}.entities.${RANG_MARCHAND}.merchant.merchantArchetype.id`]);
     expect(paths('serviceDeLieu')).toEqual(['worldMap.places.0.services.0.kind.id', 'worldMap.places.0.services.1.kind.id']);
   });
 

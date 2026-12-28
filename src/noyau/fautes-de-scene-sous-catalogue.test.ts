@@ -77,7 +77,7 @@ describe('les fautes croisées d’une entité de scène se jugent contre le cat
     const poste = (ammo: Record<string, number>) => navire('N', { postes: [{ engin: { id: PIECE }, munitions: ammo }] });
     expect(parserSousCatalogue(sceneEntitySchema, poste({ [BOULET]: 2 }), CAT).success).toBe(true);
     expect(fautesCustom(parserSousCatalogue(sceneEntitySchema, poste({ [BOULET]: 2, [FLECHE]: 1 }), CAT))).toEqual([
-      { path: ['postes', 0, 'ammo', FLECHE], message: `munition « ${FLECHE} » que la pièce « ${PIECE} » ne charge pas` },
+      { path: ['postes', 0, 'munitions', FLECHE], message: `munition « ${FLECHE} » que la pièce « ${PIECE} » ne charge pas` },
     ]);
   });
 

@@ -136,7 +136,7 @@ describe('grantWeapon — référence de forme emboîtée', () => {
     expect(parserSousCatalogue(catalogueDesSorts, catalogue('arme-simple'), catalogueDuProcessus()).success).toBe(true);
     const r = parserSousCatalogue(catalogueDesSorts, catalogue('forme-inconnue'), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => [i.path, i.message])).toEqual([
-      [[0, 'effects', 'effet', 'ops', 0, 'form', 'id'], '« forme-inconnue » est absent du catalogue des objets (trappings.json).'],
+      [[0, 'effects', 'effet', 'ops', 0, 'objet', 'id'], '« forme-inconnue » est absent du catalogue des objets (trappings.json).'],
     ]);
   });
 });

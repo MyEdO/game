@@ -31,7 +31,7 @@ const INSTANT = { duration: { kind: 'instant' } };
 const surLaCible = (...ops: object[]) => feuilleDOps('target', ...ops);
 const AVEUGLE = { op: 'condition', id: { id: 'aveugle' } };
 
-const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', who: { auChoix: { count: 2, portee: 4, autourDeLaCible: true } }, faire: surLaCible(AVEUGLE) });
+const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', who: { auChoix: { count: 2, range: 4, autourDeLaCible: true } }, faire: surLaCible(AVEUGLE) });
 const ENTRAVE = sortEnCombat('entrave', surLaCible({ op: 'condition', id: { id: 'empetre' }, value: 3 }, { op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
   flow: { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire', parPion: { id: 'empetre' } }, reussite: surLaCible({ op: 'removeCondition', id: { id: 'empetre' }, value: 1 }), echec: RIEN } }] }));
 const MARCHE = sortEnCombat('marche', surLaCible({ op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',

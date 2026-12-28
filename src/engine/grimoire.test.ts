@@ -101,14 +101,14 @@ describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.309 ; LRCC 23 l.105) — MyE
 });
 
 describe('coûts de mémorisation (Talents LDB 10)', () => {
-  it('un passif `remiseEnPx` à `sorts` rabat le prix, arrondi au supérieur ; sans `sorts`, le prix reste (HEPG 19 l.23)', () => {
+  it('un passif `remiseEnPx` à `spells` rabat le prix, arrondi au supérieur ; sans `spells`, le prix reste (HEPG 19 l.23)', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'bruits', 'choc'] });
-    const prix = (op: { sorts: true } | { talents: ['affable'] }, pct = 50) => {
+    const prix = (op: { spells: true } | { talents: ['affable'] }, pct = 50) => {
       const h = structuredClone(c);
       h.activeEffects = [{ label: 'remise', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'remiseEnPx', pct, ...op }] }];
       return spellCost(h, sp('flechette'), CAT);
     };
-    expect([spellCost(c, sp('flechette'), CAT), prix({ sorts: true }), prix({ sorts: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
+    expect([spellCost(c, sp('flechette'), CAT), prix({ spells: true }), prix({ spells: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
   });
   it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.715), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3

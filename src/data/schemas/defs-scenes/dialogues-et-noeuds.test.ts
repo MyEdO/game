@@ -20,7 +20,7 @@ const HUB = {
   ...structuredClone(paquetDeTest.scenes[0]),
   entities: [
     ...structuredClone(paquetDeTest.scenes[0].entities),
-    { id: 'marchand', kind: 'personnage', pos: { x: 0, y: 2 }, label: 'Marchand', creature: { id: 'humain' }, dialogueId: { id: 'dialogue-marchand' }, merchant: { archetype: { id: 'medecin' } } },
+    { id: 'marchand', kind: 'personnage', pos: { x: 0, y: 2 }, label: 'Marchand', creature: { id: 'humain' }, dialogueId: { id: 'dialogue-marchand' }, merchant: { merchantArchetype: { id: 'medecin' } } },
   ],
   dialogues: [
     { id: 'dialogue-de-test', start: { id: 'accueil' }, nodes: [
@@ -125,7 +125,7 @@ describe('#2968 L15 — dialogues et nœuds désignés par `ref(portee)`', () =>
 
   it('la portée est LOCALE : un nœud ajouté au dialogue est désignable, un dialogue retiré de la scène ne l’est plus', () => {
     const ajoute = hub((c) => {
-      Object.assign(c.dialogues[0], { nodes: [...c.dialogues[0].nodes, { id: 'nœud-neuf', desc: 'Réplique.', choices: [] }] });
+      Object.assign(c.dialogues[0], { nodes: [...c.dialogues[0].nodes, { id: 'nœud-neuf', desc: 'Réplique.', choix: [] }] });
       Object.assign(c.dialogues[0].nodes[0].choix[0], { next: { id: 'nœud-neuf' } });
     });
     expect(parserSousCatalogue(sceneSchema, ajoute, catalogueDuProcessus()).success).toBe(true);

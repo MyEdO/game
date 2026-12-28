@@ -338,7 +338,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }
@@ -949,7 +949,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }
@@ -1218,7 +1218,7 @@
                       },
                       "ignoreTB": true,
                       "ignoreAP": true,
-                      "damage": true
+                      "enDegats": true
                     }
                   ]
                 }
@@ -2370,7 +2370,7 @@
                   "ignoreTB": true,
                   "ignoreAP": true,
                   "localisation": "corps",
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }

@@ -1027,7 +1027,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
   const poste = postes[rang];
   if (!poste) return undefined;
   if (cle === 'engin' && (element === undefined || element === 'id')) return engins((id) => element === undefined ? { id } : id);
-  if (cle === 'ammo' && element === undefined) return munitionsDeLaPiece(poste.engin.id, catalogue);
+  if (cle === 'munitions' && element === undefined) return munitionsDeLaPiece(poste.engin.id, catalogue);
   if (cle === 'selectedAmmo' && (element === undefined || element === 'id')) {
     return Object.keys(poste.munitions ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: entreeDe('trappings', id, catalogue)?.label ?? id, refus: null }));
   }
@@ -1122,7 +1122,7 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
   const pose = (valeur: { id: string }) => [{ valeur, libelle: valeur.id, refus: null }];
   if (choices === undefined) return rang === dlg.nodes.length ? pose(noeudNeuf(dlg)) : undefined;
   const noeud = dlg.nodes[rang];
-  return noeud && choices === 'choices' && rangDuChoix === noeud.choix.length ? pose(choixNeuf(noeud)) : undefined;
+  return noeud && choices === 'choix' && rangDuChoix === noeud.choix.length ? pose(choixNeuf(noeud)) : undefined;
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */
@@ -1310,10 +1310,10 @@ function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }
 function choixDuBillet(route: MapRoute, mode: Segment, reste: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...sous] = reste;
   if (cle === 'depuis' && (sous.length === 0 || (sous.length === 1 && sous[0] === 'id'))) return departsDuBillet(route, sous[0], cadre);
-  if (cle === 'prix' && !sous.length) return classesDuBillet(mode, cadre.catalogue);
+  if (cle === 'price' && !sous.length) return classesDuBillet(mode, cadre.catalogue);
   if (cle === 'suite' && sous.length === 1 && typeof sous[0] === 'number') return suitesDuBillet(route, mode, sous[0], cadre);
   const [paliers, rang, prix, ...plus] = sous;
-  return cle === 'marchandage' && paliers === 'paliers' && typeof rang === 'number' && prix === 'prix' && !plus.length ? classesDuBillet(mode, cadre.catalogue) : undefined;
+  return cle === 'marchandage' && paliers === 'paliers' && typeof rang === 'number' && prix === 'price' && !plus.length ? classesDuBillet(mode, cadre.catalogue) : undefined;
 }
 
 /** Les choix que le contexte de la route `route` pose au chemin `chemin` de sa donnée : chacun de ses modes
@@ -1426,8 +1426,8 @@ const champsDeLIdentite = (identite: Identite): CheminsOfferts => [
   [...IDENTITE, 'ancres'],
   ...champsDesElements(REPERES, repereDIdentiteSchema, identite.reperes),
   ...identite.lignes.flatMap((l, j) => [
-    [...LIGNES, j, 'espece'],
-    [...LIGNES, j, 'sexe'],
+    [...LIGNES, j, 'race'],
+    [...LIGNES, j, 'sex'],
     ...l.valeurs.flatMap((_, k) => CHAMPS_DE_LA_VALEUR_D_IDENTITE.map(([c]) => [...LIGNES, j, 'valeurs', k, c])),
   ]),
   [...LIGNES, identite.lignes.length],
@@ -1481,9 +1481,9 @@ function choixDuPreset(preset: PresetPnj, chemin: readonly Segment[], { projet: 
   );
 }
 
-/** L'apparence des objets d'un PNJ, par objet : la sienne (`PresetPnj.apparence.apparencesObjets`), et celle de son profil
+/** L'apparence des objets d'un PNJ, par objet : la sienne (`PresetPnj.appearance.apparencesObjets`), et celle de son profil
  *  (`PresetPnj.profil.appearance.apparencesObjets`). */
-const APPARENCES_DU_PRESET = [['apparence', 'apparencesObjets'], ['profil', 'appearance', 'apparencesObjets']] as const;
+const APPARENCES_DU_PRESET = [['appearance', 'apparencesObjets'], ['profil', 'appearance', 'apparencesObjets']] as const;
 
 /** Ce que déclare le formulaire d'une entrée de chaque registre créable du narratif (`RegistreCreable`) : son schéma,
  *  ses champs, chacun hors de son identifiant, que le renommage propage (`renommeAuProjet`), et les choix de son
@@ -1557,7 +1557,7 @@ function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { c
  *  porteur singulier de son document, son ouverture. Chacun déclare la portée des avertissements qui le
  *  désignent ; ceux de la carte, la portée `worldMap` ; ceux du narratif, la portée `narratif`. */
 export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<DonneeDuPorteur[S]> } = {
-  zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ...(zone.onCross ? [['franchit']] : []), ['perRound'], ['rendu'], ['qui'], ...(zone.barriere ? [['barriere', 'deuxSens'], ['barriere', 'test'], ['barriere', 'reussite']] : [])] },
+  zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ...(zone.onCross ? [['franchit']] : []), ['perRound'], ['rendu'], ['who'], ...(zone.barriere ? [['barriere', 'deuxSens'], ['barriere', 'test'], ['barriere', 'reussite']] : [])] },
   declencheur: { acces: { document: 'scene', collection: 'triggers' }, sel: 'trigger', schema: triggerSchema, portee: 'trigger', logique: true, champs: () => [['when'], ['flow']] },
   entite: {
     acces: { document: 'scene', collection: 'entities' },
@@ -1828,7 +1828,7 @@ const lecteurDuPorteur = (schema: unknown, donnee: unknown): ReturnType<typeof l
 /** Les choix que le contexte du porteur de sorte `sorte`, de donnée `donnee`, pose au chemin `chemin` de sa donnée, dans
  *  leur ordre, dans le cadre `cadre` : sous une adresse de prose, ceux de son `Source/` (`choixSousUneAdresse`) ; d'une
  *  référence narrative, chaque entrée du registre que son narratif désigne (`entreesNarratives`), hors d'une référence
- *  au catalogue sous la même clé (`estRefEmboitee`) ; d'une
+ *  au catalogue sous la même clé (`estRefEmboitee`, `declarationDeFeuilleDId`) ; d'une
  *  sous-référence, chaque sous-entrée de l'entrée que désigne sa référence parente (`choixDeLaSousReference`) ; des dés
  *  d'un générateur, chacune de ses étapes (`choixDesEtapes`) ; d'une référence locale, chaque élément que sa portée
  *  admet, ouverte par le porteur, sa scène ou son projet (`choixDeLaReferenceLocale`, `ouvreursDuCadre`), restreints à ceux de son porteur s'il en pose (`FORMULAIRES`) ;
@@ -1840,7 +1840,7 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
   const deLAdresse = choixSousUneAdresse(lire, chemin, cadre.source);
   if (deLAdresse) return deLAdresse;
   const { noeuds } = lire(chemin);
-  if (estReferenceNarrative(cle) && !noeuds.some(estRefEmboitee)) return entreesNarratives(cadre.projet.narratif, cle).map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
+  if (estReferenceNarrative(cle) && !noeuds.some((n) => estRefEmboitee(n) || declarationDeFeuilleDId(n) !== undefined)) return entreesNarratives(cadre.projet.narratif, cle).map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
   const sous = estSousReference(cle) ? choixDeLaSousReference(donnee, chemin, cle, cadre.projet.narratif) : undefined;
   if (sous) return sous;
   const ouvreursInterieursDesObjets: Ouvreur[] = [];

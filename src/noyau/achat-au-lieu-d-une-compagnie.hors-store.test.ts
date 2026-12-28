@@ -80,7 +80,7 @@ const CATALOGUE = catalogueAvec({
       { id: 'par-chance', label: 'Par chance', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'parChance', chance: 99, ops: [{ op: 'px', amount: 5 }] }] } } },
       { id: 'faim', label: 'Faim', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'inflictHunger', jours: 1, target: 'groupe' } } },
       { id: 'reservee', label: 'Réservée', temps: { minutes: 0 }, when: { kind: 'flag', expr: 'cle' }, refus: { texte: 'Réservée aux porteurs de la clé.' }, flow: poser('pris') },
-      { id: 'test-garde', label: 'Test gardé', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', gate: { kind: 'flag', expr: 'cle' } }, reussite: poser('joue'), echec: poser('joue') } },
+      { id: 'test-garde', label: 'Test gardé', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', when: { kind: 'flag', expr: 'cle' } }, reussite: poser('joue'), echec: poser('joue') } },
       { id: 'chacun', label: 'Chacun', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', chacun: 'tous' }, reussite: poser('joue'), echec: poser('joue') } },
       { id: 'volontaires', label: 'Volontaires', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui donne ?' }, ops: [{ op: 'giveTrapping', objet: { id: ARTICLE } }] } } },
       { id: 'effacer', label: 'Effacer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'clearObjective', id: 'x' } } },
@@ -424,7 +424,7 @@ describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se j
     expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez le groupe').toEqual({ motif: 'accesReserve', texte: 'Réservée aux porteurs de la clé.' });
   });
 
-  it('la `gate` d’un Test du Flow de la compagnie se juge sur son porteur, et le Test se joue chez elle', () => {
+  it('le `when` d’un Test du Flow de la compagnie se juge sur son porteur, et le Test se joue chez elle', () => {
     cleChez(B, 'B');
     expect(prendre(B, 'test-garde')).toBeNull();
     expect([drapeauxDe(B).joue, g().flags.joue ?? null], 'clé chez la compagnie').toEqual([true, null]);

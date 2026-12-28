@@ -75,7 +75,7 @@ describe.each(SITES)('adapteDe — site $nom', (site) => {
 
 describe('adapteDe — la prose d’un nœud de dialogue et d’un journal reste exigée', () => {
   it.each([
-    ['dialogues[].nodes[]', dialogueNodeSchema, { id: 'n1', choices: [], adapteDe: ADAPTE }],
+    ['dialogues[].nodes[]', dialogueNodeSchema, { id: 'n1', choix: [], adapteDe: ADAPTE }],
     ['journal', journalSchema, { type: 'journal', adapteDe: ADAPTE }],
   ] as const)('%s : `adapteDe` sans texte est refusé (prose obligatoire)', (_site, schema, valeur) => {
     const r = parserSousCatalogue(schema, valeur, catalogueDuProcessus());

@@ -1811,8 +1811,8 @@ type OpPose = Extract<GameOp, { op: 'beginPsych' }>;
  *  `type`, `sourceId` et `cause` sinon ; −1 si elle en crée une. LDB 21 l.25 ; LDB 09 l.287 */
 function rangDeLaPose(list: readonly PsychAffliction[], o: OpPose): number {
   const cible = o.target === undefined ? undefined : cibleDeRef(o.target);
-  if (cible === undefined) return list.findIndex((p) => p.type === o.type.id && p.sourceId === o.sourceId && p.cause === o.cause?.id);
-  const identite = identiteDeCiblage(o.type.id, cible);
+  if (cible === undefined) return list.findIndex((p) => p.type === o.psychType.id && p.sourceId === o.sourceId && p.cause === o.cause?.id);
+  const identite = identiteDeCiblage(o.psychType.id, cible);
   return list.findIndex((p) => identiteDeCiblage(p.type, p.cible) === identite);
 }
 
@@ -1843,13 +1843,13 @@ export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'location' | 'drDIncantat
 function afflictionsFinies(c: Combatant, o: Extract<GameOp, { op: 'endPsych' }>, ctx: ContexteDeRetrait, cat: Catalogue): PsychAffliction[] {
   const visee = o.instance
     ? (p: PsychAffliction) => !!ctx.affliction && identiteDeCiblage(p.type, p.cible) === identiteDeCiblage(ctx.affliction.type, ctx.affliction.cible)
-    : (p: PsychAffliction) => p.type === o.type?.id && (o.sourceId === undefined || (p.sourceId === o.sourceId && p.cause === o.cause?.id));
+    : (p: PsychAffliction) => p.type === o.psychType?.id && (o.sourceId === undefined || (p.sourceId === o.sourceId && p.cause === o.cause?.id));
   return (c.psychState ?? []).filter((p) => visee(p) && (!estCibleType(p.type, cat) || p.active === true));
 }
 
 /** Le type d'état psy que nomme une op `endPsych` (celui de l'instance du contexte, sinon le sien). */
 const typeDeFin = (o: Extract<GameOp, { op: 'endPsych' }>, ctx: ContexteDeRetrait): string | undefined =>
-  o.instance ? ctx.affliction?.type : o.type?.id;
+  o.instance ? ctx.affliction?.type : o.psychType?.id;
 
 /** Un compte `base` + échelle de DR est-il positif sous `ctx` ? */
 function comptePositif(base: number, parDR: PerSL | undefined, ctx: ContexteDeRetrait): boolean {
@@ -2043,7 +2043,7 @@ export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDu
   'genre' in raison ? entreeDeFait(c, raison) : entreeDeSansObjet(nomDe(c), raison);
 
 /** L'op `wounds` inflige-t-elle des Dégâts, et non une perte de Blessures ? LDB 43 l.107, l.115 ; CRB 067 l.288 */
-export const estUnDegat = (o: Extract<GameOp, { op: 'wounds' }>): boolean => o.ignoreTB === false || !!o.damage;
+export const estUnDegat = (o: Extract<GameOp, { op: 'wounds' }>): boolean => o.ignoreTB === false || !!o.enDegats;
 
 /** Ce que l'objet `id` a produit : tout ce qui vient de lui, ou, s'il a plusieurs préparations, de celles qui sont un
  *  poison. ZI 13 l.549 ; MSRC 04 l.77-93 */
@@ -2130,10 +2130,10 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       return type ? { op: 'endPsych', psych: type } : { op: 'endPsych' };
     }
     case 'beginPsych': {
-      const immunisant = o.active === false ? undefined : etatImmunisant(c, o.type.id, cat);
-      if (immunisant) return { op: 'beginPsych', psych: o.type.id, immunisePar: immunisant.type };
-      const ignoree = o.active !== false && psychologiesIgnorees(c).includes(o.type.id);
-      return ignoree || poseSansEffet(c, o, cat) ? { op: 'beginPsych', psych: o.type.id } : null;
+      const immunisant = o.active === false ? undefined : etatImmunisant(c, o.psychType.id, cat);
+      if (immunisant) return { op: 'beginPsych', psych: o.psychType.id, immunisePar: immunisant.type };
+      const ignoree = o.active !== false && psychologiesIgnorees(c).includes(o.psychType.id);
+      return ignoree || poseSansEffet(c, o, cat) ? { op: 'beginPsych', psych: o.psychType.id } : null;
     }
     case 'transform': return dansLaForme(c, o.tag) ? { op: 'transform' } : null;
     case 'endTransform': return dansLaForme(c, o.tag) ? null : { op: 'endTransform' };
@@ -2693,14 +2693,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'beginPsych': {
         // Pose/mise à jour d'un état psychologique porté (collection `psychState`, ≠ `conditions`).
         // UPSERT par identité pour un Trait CIBLÉ, par (`type` + `sourceId` + `cause`) sinon (`rangDeLaPose`). #1816
-        if (!psychologieOfferte(o.type.id, cat)) break;
-        const { mode } = psychResolution(o.type.id, cat);
+        if (!psychologieOfferte(o.psychType.id, cat)) break;
+        const { mode } = psychResolution(o.psychType.id, cat);
         if (o.active === undefined && o.sourceId === undefined && (mode === 'terreur' || mode === 'etendu')) {
-          if (ctx.auteurId && ctx.onFrayeur) lines.push(...ctx.onFrayeur(target, { kind: o.type.id, indice: o.indice != null ? Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) : 0, source: o.source }, ctx.auteurId, ctx));
+          if (ctx.auteurId && ctx.onFrayeur) lines.push(...ctx.onFrayeur(target, { kind: o.psychType.id, indice: o.indice != null ? Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) : 0, source: o.source }, ctx.auteurId, ctx));
           break;
         }
         const list = [...(target.psychState ?? [])];
-        const type = o.type.id;
+        const type = o.psychType.id;
         // LDB 21 l.25 ; TOS 27 l.40
         const sourceId = o.sourceId ?? (psychResolution(type, cat).mode === 'etendu' && ctx.auteurId ? ctx.auteurId : undefined);
         const cible = o.target === undefined ? undefined : cibleDeRef(o.target);
@@ -2730,7 +2730,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const entre = !avant && apres;
         // L'échéance que la pose déclare : l'effet porteur met fin, à son expiration, à l'entrée de même identité. LDB 09 l.204
         if (o.durationRounds != null || o.jusquALaFinDuProchainTour) {
-          const fin: GameOp = { op: 'endPsych', type: o.type, ...(o.sourceId !== undefined && o.cause ? { sourceId: o.sourceId, cause: o.cause } : {}) };
+          const fin: GameOp = { op: 'endPsych', psychType: o.psychType, ...(o.sourceId !== undefined && o.cause ? { sourceId: o.sourceId, cause: o.cause } : {}) };
           poserUnPorteur(target, { flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [fin] } } }, ctx, dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)));
         }
         if (entre) annoncerLEtatPsychologique(target, type);

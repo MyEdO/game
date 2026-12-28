@@ -192,7 +192,7 @@ describe('la barrière à Test', () => {
     expect([passe.pos, hasCondition(passe, 'sonne')]).toEqual([{ x: 9, y: 5 }, true]);
   });
   it('un Test que son porteur ne doit pas laisse passer et la suite se joue', () => {
-    const banc = combat([{ ...garde, barriere: { test: { ...AGILITE, gate: MORT_VIVANT } } }, fosse], pion('c', 'heros', 3));
+    const banc = combat([{ ...garde, barriere: { test: { ...AGILITE, when: MORT_VIVANT } } }, fosse], pion('c', 'heros', 3));
     suivre(banc, 'c', 3, 4, 5, 6, 7, 8, 9);
     expect([qui(banc, 'c').pos, 40 - pv(banc, 'c')]).toEqual([{ x: 9, y: 5 }, 3]);
   });

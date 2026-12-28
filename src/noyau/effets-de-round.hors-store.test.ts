@@ -39,7 +39,7 @@ const BRUT = { ignoreTB: true, ignoreAP: true };
 const FRAPPE = { op: 'wounds', amount: 8, ...PAR_DR, ...BRUT };
 /** Un Test dont les deux issues posent l'État. */
 const testPuis = (id: string, gate?: object) => ({
-  kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire', ...(gate ? { gate } : {}) }, reussite: ops('target', etat(id)), echec: ops('target', etat(id)),
+  kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire', ...(gate ? { when: gate } : {}) }, reussite: ops('target', etat(id)), echec: ops('target', etat(id)),
 });
 const sort = (nom: string, effects: object, champs: object = {}): EntreeVivante<SpellData> => sortDeTest(nom, {
   cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 }, effects, ...champs,
@@ -64,7 +64,7 @@ const MUR = sort('mur-qui-frappe', ops('caster', { op: 'zone', shape: 'wall', lo
 const DES_CIEUX = sort('eclair-des-cieux', ops('target', { op: 'wounds', amount: 1, ...BRUT }), { domain: { id: 'cieux' } });
 const FOUET = sort('fouet', suite(
   ops('target', { op: 'wounds', amount: 5, ...BRUT, localisationAuHasard: true }),
-  { ...testPuis('sonne'), test: { characteristic: 'force-mentale', difficulty: 'intermediaire', difficultyBy: [3, 2, 1].map((n) => ({ cond: { kind: 'slThreshold', op: '>=', value: n, de: 'incantation' }, crans: -n })) } },
+  { ...testPuis('sonne'), test: { characteristic: 'force-mentale', difficulty: 'intermediaire', difficultyBy: [3, 2, 1].map((n) => ({ when: { kind: 'slThreshold', op: '>=', value: n, de: 'incantation' }, crans: -n })) } },
 ));
 const SORTS = [ZONE, AU_TOUR, TANT_QUE, A_CHAQUE_ROUND, MUR, DES_CIEUX, FOUET];
 

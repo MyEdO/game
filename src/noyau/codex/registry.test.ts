@@ -853,7 +853,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
   it('la transaction d’atelier refuse un dé que les rangées d’une race ne couvrent plus', () => {
     const ecrit = enregistrerEntree('eyes', { ...fixture['eyes.json'], tirage: { die: { n: 2, sides: 4 } } }, 0, [], cat);
     expect(ecrit.ok).toBe(false);
-    expect(JSON.stringify(ecrit)).toMatch(/races\.json › [a-z-]+ › eyes/);
+    expect(JSON.stringify(ecrit)).toMatch(/races\.json › [a-z-]+ › yeux/);
   });
 });
 

@@ -59,7 +59,7 @@ function apportsJouables({ sorte, offres, apports }: Extract<Sortie, { genre: 'e
       for (const [j, id] of (apport.offres ?? []).entries()) poser(id, [...chemin, 'offres', j]);
       if (!apport.rest) continue;
       if (type && !type.hebergement) dire([...chemin, 'rest'], `la sorte « ${sorte.id} » n’est pas un hébergement : elle n’a pas de repos`);
-      if (apport.rest.qualiteDuRepos) ecrire('quality', [...chemin, 'rest', 'quality'], 'qualité du repos');
+      if (apport.rest.qualiteDuRepos) ecrire('quality', [...chemin, 'rest', 'qualiteDuRepos'], 'qualité du repos');
       for (const [j, { id }] of (apport.rest.couchages ?? []).entries()) ecrire(`couchages/${id}`, [...chemin, 'rest', 'couchages', j], `couchage « ${id} »`);
     }
     for (const id of siennes) posables.add(id);

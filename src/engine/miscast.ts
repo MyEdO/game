@@ -176,7 +176,7 @@ function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
     reussite: { kind: 'sequence', etapes: [] },
     echec: fail,
   };
-  return t.gate ? { kind: 'si', condition: t.gate, alors: test } : test;
+  return t.when ? { kind: 'si', condition: t.when, alors: test } : test;
 }
 
 // ---------------------------------------------------------------------------

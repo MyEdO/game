@@ -10,7 +10,7 @@ import { TAILLES_DOSEES } from './tailles.testkit';
 import { immunityTypes } from './traits/dispatch';
 import type { SizeCategory } from './size';
 
-/** #1874 — la décision d'un `FlowTest` : table de vérité `gate × difficultyBy × easierIf × défaut`, puis la
+/** #1874 — la décision d'un `FlowTest` : table de vérité `when × difficultyBy × easierIf × défaut`, puis la
  *  voie (subi / volontaire), les Groupes et la Difficulté déclarée d'un Test opposé. */
 
 const VRAI: Condition = { kind: 'flag', expr: 'oui' };
@@ -30,7 +30,7 @@ const artificier = combattantDeTest({ id: 'a', skills: [{ id: 'projectiles', spe
 const profane = combattantDeTest({ id: 'p' });
 const PROJECTILES = { hasSkill: { id: 'projectiles', spec: 'poudre-noire' } };
 
-describe('resoudreFlowTest — table de vérité gate × difficultyBy × easierIf × défaut', () => {
+describe('resoudreFlowTest — table de vérité when × difficultyBy × easierIf × défaut', () => {
   const axes: {
     gate: (Condition | undefined)[]; difficultyBy: FlowTest['difficultyBy'][]; easierIf: FlowTest['easierIf'][];
     difficulty: (Difficulty | undefined)[]; allegeur: Combatant[];
@@ -45,7 +45,7 @@ describe('resoudreFlowTest — table de vérité gate × difficultyBy × easierI
     axes.difficulty.flatMap((difficulty) => axes.allegeur.map((allegeur) => ({ gate, difficultyBy, easierIf, difficulty, allegeur }))))));
 
   it.each(cas)('%#', ({ gate, difficultyBy, easierIf, difficulty, allegeur }) => {
-    const ft: FlowTest = { skill: PERCEPTION, ...(gate ? { gate } : {}), ...(difficultyBy ? { difficultyBy } : {}), ...(easierIf ? { easierIf } : {}), ...(difficulty ? { difficulty } : {}) };
+    const ft: FlowTest = { skill: PERCEPTION, ...(gate ? { when: gate } : {}), ...(difficultyBy ? { difficultyBy } : {}), ...(easierIf ? { easierIf } : {}), ...(difficulty ? { difficulty } : {}) };
     const d = resoudreFlowTest(ft, { cc, catalogue, sujet: allegeur });
     const declaree = difficulty ?? DIFFICULTE_PAR_DEFAUT;
     const dynamique = difficultyBy?.[0].when === VRAI ? 'accessible' : declaree;
@@ -96,8 +96,8 @@ describe('resoudreFlowTest — joué ou non', () => {
     expect(resoudreFlowTest(ft, { cc, catalogue, sujet: profane }).joue).toBe(true);
   });
 
-  it('`gate` d’Immunité : une cible Immunisée au poison ne teste pas (LDB 85 l.174)', () => {
-    const ft: FlowTest = { skill: { id: 'resistance' }, difficulty: 'complexe', gate: { kind: 'not', of: { kind: 'has', who: 'target', what: 'immunity', ref: { id: 'poison' } } } };
+  it('`when` d’Immunité : une cible Immunisée au poison ne teste pas (LDB 85 l.174)', () => {
+    const ft: FlowTest = { skill: { id: 'resistance' }, difficulty: 'complexe', when: { kind: 'not', of: { kind: 'has', who: 'target', what: 'immunity', ref: { id: 'poison' } } } };
     const immunise = combattantDeTest({ traits: [{ id: 'immunite', arg: 'poison' }] });
     expect(resoudreFlowTest(ft, { cc: { ...cc, target: buildActorView(profane, catalogue) }, catalogue, sujet: profane }).joue).toBe(true);
     expect(resoudreFlowTest(ft, { cc: { ...cc, target: buildActorView(immunise, catalogue) }, catalogue, sujet: immunise }).joue).toBe(false);
@@ -159,7 +159,7 @@ describe('Immunité d’un Trait au poison (CRB 040 l.23 ; LDB 85 l.174)', () =>
   it('le poison gardé par l’Immunité épargne le Mort-vivant en 5e ; celui qui le vise, sans cette garde, le teste', () => {
     const cat = sous('5e');
     const contexte = { cc: { ...cc, target: buildActorView(mort, cat) }, catalogue: cat, sujet: mort };
-    expect(resoudreFlowTest({ skill: { id: 'resistance' }, difficulty: 'complexe', gate: GATE }, contexte).joue).toBe(false);
+    expect(resoudreFlowTest({ skill: { id: 'resistance' }, difficulty: 'complexe', when: GATE }, contexte).joue).toBe(false);
     expect(resoudreFlowTest({ skill: { id: 'resistance' }, difficulty: 'complexe', onlyGroups: ['mort-vivant'] }, contexte).joue).toBe(true);
   });
 });
@@ -173,6 +173,6 @@ describe('un Test gardé par l’effet d’un objet (`has what:\'objet\'`)', () 
     ['aucun effet', combattantDeTest(), false],
   ])('%s', (_cas, sujet, joue) => {
     const gate: Condition = { kind: 'has', who: 'target', what: 'objet', ref: { id: DOSE } };
-    expect(resoudreFlowTest({ skill: PERCEPTION, gate }, { cc: { ...cc, target: buildActorView(sujet, catalogue) }, catalogue, sujet }).joue).toBe(joue);
+    expect(resoudreFlowTest({ skill: PERCEPTION, when: gate }, { cc: { ...cc, target: buildActorView(sujet, catalogue) }, catalogue, sujet }).joue).toBe(joue);
   });
 });

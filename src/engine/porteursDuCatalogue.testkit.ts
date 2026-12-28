@@ -21,7 +21,7 @@ export const CLE_PAR_CHAMP: Partial<Record<keyof Combatant, CleDuPorteur>> = {
 };
 
 /** Les champs propres à l'entrée d'un porteur : la Psychologie ciblée, que son instance pose active (`isPsychAfflictionActive`). */
-export const CHAMPS_DE_L_ENTREE: Partial<Record<CleDuPorteur, Record<string, unknown>>> = { psychologies: { cibles: ['groupe', 'individu'] } };
+export const CHAMPS_DE_L_ENTREE: Partial<Record<CleDuPorteur, Record<string, unknown>>> = { psychologies: { targets: ['groupe', 'individu'] } };
 
 /** Un porteur : son nom, le champ du combattant qu'il écrit, et sa pose de `passive` (mute `c`). */
 export type Porteur = readonly [nom: string, champ: keyof Combatant, poser: (c: Combatant, passive: OpPassive[]) => void];

@@ -70,7 +70,7 @@ export function optionsDuLancement(
   return porteurs.flatMap(({ porteur, source, groupes }) => groupes.filter((g) => inflige || !g.siDegats).map(({ options = [], ...groupe }) => ({
     ...groupe,
     source,
-    ouvert: !groupe.condition || evalCondition(groupe.condition, { flags: {}, gameTime: 0, caster, target: buildActorView(cible, cat) }, cat),
+    ouvert: !groupe.when || evalCondition(groupe.when, { flags: {}, gameTime: 0, caster, target: buildActorView(cible, cat) }, cat),
     options: options.map((option) => ({ ...option, ...(option.attribut ? { attribut: attributDeLOption(option.attribut, source, groupe.siDegats) } : {}), cle: `${porteur}:${option.id}` as const })),
   })));
 }

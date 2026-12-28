@@ -408,8 +408,8 @@ export const DECLARATIONS_D_OPS = {
     domains: refs('domain', { min: 1 }).optional(),
     chaos: z.literal(true).optional(),
     essai: z.literal(true).optional(),
-  }).refine((o) => o.spells || !(o.domains || o.chaos || o.essai), { path: ['spells'], message: '« domaines », « chaos » et « essai » précisent les « sorts » dissipés.' })
-    .refine((o) => o.spells || o.prieres, { message: 'une dissipation nomme ce qu’elle ôte : « sorts » ou « prieres ».' }),
+  }).refine((o) => o.spells || !(o.domains || o.chaos || o.essai), { path: ['spells'], message: '« domains », « chaos » et « essai » précisent les « spells » dissipés.' })
+    .refine((o) => o.spells || o.prieres, { message: 'une dissipation nomme ce qu’elle ôte : « spells » ou « prieres ».' }),
   { op: { label: "opération" }, spells: { label: 'Sorts' }, prieres: { label: 'Bénédictions et Miracles' }, domains: { label: 'Domaines des Sorts', texte: { regime: "technique" } }, chaos: { label: 'Sorts du Chaos' }, essai: { label: 'par une tentative gratuite de l’auteur' } }),
   /** `severite` : ce que le jet du Tableau des Critiques ajoute, ou le prix en CO de l'objet que la composition de l'Activité
    *  a choisi (`giveTrapping.aComposer`), figé par `flowDeLActivite`. `entree` : la Blessure que la règle nomme, sans jet.
@@ -834,10 +834,10 @@ export const DECLARATIONS_D_OPS = {
     /** LDB 85 l.174 ; ADE II 04 l.366 ; HEPG 09 l.82 */
     typeDeDegats: ref('damageType').optional(),
     /** Des Dégâts qui ignorent le Bonus d'Endurance (`estUnDegat`). LDB 43 l.107, l.115 ; CRB 067 l.288 */
-    damage: z.literal(true).optional(),
-  }).refine((o) => !(o.damage && o.ignoreTB === false), { path: ['damage'], message: 'Une op qui déduit le Bonus d’Endurance est déjà un Dégât.' })
+    enDegats: z.literal(true).optional(),
+  }).refine((o) => !(o.enDegats && o.ignoreTB === false), { path: ['enDegats'], message: 'Une op qui déduit le Bonus d’Endurance est déjà un Dégât.' })
     .refine((o) => [o.localisationAuHasard, o.localisation, o.apFrom].filter((x) => x !== undefined).length <= 1, { path: ['localisation'], message: 'Une seule Localisation : nommée, tirée au hasard, ou celle dont on lit les PA.' })
-    .refine((o) => !o.projectile || [o.weaponHit, o.apFrom, o.parDR, o.min, o.extraAP, o.critiqueAZero, o.jusquAZero, o.typeDeDegats, o.damage].every((x) => x === undefined), { path: ['projectile'], message: 'Un Projectile magique ne porte que ses Dégâts, ce qu’il ignore, sa Localisation et ses Groupes.' }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, ignoreTB: { label: "ignore le Bonus d’Endurance" }, ignoreAP: { label: "ignore les PA" }, bypassArmour: { label: "armure percée" }, apFrom: { label: "PA lus à" }, localisation: { label: "Localisation touchée" }, localisationAuHasard: { label: "Localisation tirée au hasard" }, min: { label: "minimum" }, extraAP: { label: "PA additionnels" }, weaponHit: { label: "coup d’arme" }, projectile: { label: "Projectile magique", hint: "DR et Bonus de Force Mentale s’ajoutent aux Dégâts, que l’Endurance et les PA réduisent" }, critiqueAZero: { label: "Critique dès 0 Blessure", hint: "La perte qui mène à 0 Blessure ouvre la Blessure critique" }, jusquAZero: { label: "s’arrête à 0 Blessure" }, typeDeDegats: { label: "Type de Dégâts", hint: "L’armure qui résiste à ce Type ou l’atténue en tient compte" }, damage: { label: "Dégâts qui ignorent le BE", hint: "Un Martyr les reçoit à la place de la cible" } }),
+    .refine((o) => !o.projectile || [o.weaponHit, o.apFrom, o.parDR, o.min, o.extraAP, o.critiqueAZero, o.jusquAZero, o.typeDeDegats, o.enDegats].every((x) => x === undefined), { path: ['projectile'], message: 'Un Projectile magique ne porte que ses Dégâts, ce qu’il ignore, sa Localisation et ses Groupes.' }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, ignoreTB: { label: "ignore le Bonus d’Endurance" }, ignoreAP: { label: "ignore les PA" }, bypassArmour: { label: "armure percée" }, apFrom: { label: "PA lus à" }, localisation: { label: "Localisation touchée" }, localisationAuHasard: { label: "Localisation tirée au hasard" }, min: { label: "minimum" }, extraAP: { label: "PA additionnels" }, weaponHit: { label: "coup d’arme" }, projectile: { label: "Projectile magique", hint: "DR et Bonus de Force Mentale s’ajoutent aux Dégâts, que l’Endurance et les PA réduisent" }, critiqueAZero: { label: "Critique dès 0 Blessure", hint: "La perte qui mène à 0 Blessure ouvre la Blessure critique" }, jusquAZero: { label: "s’arrête à 0 Blessure" }, typeDeDegats: { label: "Type de Dégâts", hint: "L’armure qui résiste à ce Type ou l’atténue en tient compte" }, enDegats: { label: "Dégâts qui ignorent le BE", hint: "Un Martyr les reçoit à la place de la cible" } }),
   ap: nommerChamps(z.strictObject({
     op: z.literal('ap'),
     localisation: hitLocationSchema.optional(),
@@ -1358,7 +1358,7 @@ export const DECLARATIONS_D_OPS = {
     parDR: formuleParDRSchema.optional(),
     genres: listeSansCle(z.array(verrouSchema.shape.genre).min(1)).optional(),
     saufMagique: z.literal(true).optional(),
-  }).refine((o) => o.geste === 'deverrouiller' || (o.count === undefined && !o.parDR && !o.genres && !o.saufMagique), { path: ['geste'], message: '« fermer » referme la porte entière : retirer « nombre », « parDR », « genres » et « saufMagique ».' }), {
+  }).refine((o) => o.geste === 'deverrouiller' || (o.count === undefined && !o.parDR && !o.genres && !o.saufMagique), { path: ['geste'], message: '« fermer » referme la porte entière : retirer « count », « parDR », « genres » et « saufMagique ».' }), {
     op: { label: "opération" }, geste: { label: "geste" }, count: { label: "verrous défaits", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, parDR: { label: "de plus par DR" }, genres: { label: "genres de verrou", hint: "Vide : tous" }, saufMagique: { label: "sauf les verrous magiques" },
   }),
   /** Dit au siège du lanceur, ou à qui nomme `a`, un fait vrai de l'état (`revelation.ts`) : ce que `champs` nomme de la cible, d'un mort ou de l'objet visé, le
@@ -1406,7 +1406,7 @@ export const DECLARATIONS_D_OPS = {
     exige('enVue', [], ['presences']);
     exige('count', ['meteo'], ['indice', 'mort', 'personne', 'objet']);
     exige('durationRounds', [], ['objets']);
-    if (o.parDR && o.radiusM === undefined && o.count === undefined) ctx.addIssue({ code: 'custom', path: ['parDR'], message: 'reveler : `parDR` accroît `radiusM` ou `nombre` : écrire l’un ou l’autre.' });
+    if (o.parDR && o.radiusM === undefined && o.count === undefined) ctx.addIssue({ code: 'custom', path: ['parDR'], message: 'reveler : `parDR` accroît `radiusM` ou `count` : écrire l’un ou l’autre.' });
     const sujet = o.quoi === 'mort' || o.quoi === 'objet' ? o.quoi : undefined;
     if (o.champs?.some((c) => SUJET_DU_CHAMP[c] !== sujet)) ctx.addIssue({ code: 'custom', path: ['champs'], message: 'reveler : la cause, la date et l’espèce se disent d’une `mort`, le danger d’un `objet`, les autres champs d’une `personne`.' });
     if ((o.vers === 'objetPerdu') !== (o.quoi === 'direction' && o.objet !== undefined)) ctx.addIssue({ code: 'custom', path: ['objet'], message: 'reveler : la direction d’un `objetPerdu` nomme l’`objet`, et aucune autre.' });
@@ -1950,7 +1950,7 @@ export const DECLARATIONS_D_OPS = {
       }
       if (!cible) return;
       if (arg !== undefined) {
-        ctx.addIssue({ code: 'custom', path: ['target'], message: `Trait « ${id} » : sa Cible est posée (« trait.arg ») ou tirée (« cible »), jamais les deux.` });
+        ctx.addIssue({ code: 'custom', path: ['target'], message: `Trait « ${id} » : sa Cible est posée (« trait.arg ») ou tirée (« target »), jamais les deux.` });
       }
       const refuse = groupeTirableRefuse(cible.table.id, id, specAuCatalogue, cat());
       if (refuse) {
@@ -1968,17 +1968,17 @@ export const DECLARATIONS_D_OPS = {
     const ciblage = lireLesCiblesPsy(lire);
     const psy = lire.catalogueLu('psychology');
     return (o, ctx) => {
-      refuserLaCibleHorsCiblage(o.type.id, o.target, ctx, ciblage);
-      const resolution = entreeDe('psychologies', o.type.id, psy())?.resolution;
+      refuserLaCibleHorsCiblage(o.psychType.id, o.target, ctx, ciblage);
+      const resolution = entreeDe('psychologies', o.psychType.id, psy())?.resolution;
       // LDB 21 l.25, l.54-56 ; R1 de #6901
       if (o.indice === undefined && (resolution === 'etendu' || resolution === 'terreur')) {
-        ctx.addIssue({ code: 'custom', path: ['indice'], message: `« ${o.type.id} » se résout contre son Indice : « indice » est requis.` });
+        ctx.addIssue({ code: 'custom', path: ['indice'], message: `« ${o.psychType.id} » se résout contre son Indice : « indice » est requis.` });
       }
       if (o.active !== undefined && resolution === 'terreur') {
-        ctx.addIssue({ code: 'custom', path: ['active'], message: `« ${o.type.id} » se joue par son Test : « active » ne la pose pas telle quelle.` });
+        ctx.addIssue({ code: 'custom', path: ['active'], message: `« ${o.psychType.id} » se joue par son Test : « active » ne la pose pas telle quelle.` });
       }
       if (o.source !== undefined && resolution !== 'etendu' && resolution !== 'terreur') {
-        ctx.addIssue({ code: 'custom', path: ['source'], message: `« ${o.type.id} » ne s'éprouve contre aucune source : « source » n'y a pas d'objet.` });
+        ctx.addIssue({ code: 'custom', path: ['source'], message: `« ${o.psychType.id} » ne s'éprouve contre aucune source : « source » n'y a pas d'objet.` });
       }
     };
   }), { ...metaDePosePsy, target: { label: 'Cible', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, source: { label: 'causé par' } }),
@@ -1987,13 +1987,13 @@ export const DECLARATIONS_D_OPS = {
    *  ailleurs aucune instance ne voyage dans le contexte). LDB 09 l.204, l.287 */
   endPsych: declarerPayload({
     op: z.literal('endPsych'),
-    type: ref(idDe('psychology', undefined, { nue: true })).optional(),
+    psychType: ref(idDe('psychology', undefined, { nue: true })).optional(),
     sourceId: reserve(z.string().optional()),
     cause: reserve(ref('action').optional()),
     instance: reserve(z.literal('courante').optional()),
-  }, { op: { label: "opération" }, type: { label: "état psychologique", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, sourceId: { label: "source de l’état", texte: { regime: "technique", usage: "identifiant de la source à l’exécution" } }, cause: { label: "action qui l’a causé" }, instance: { label: "l’instance en cours" } }, z.superRefine((o, ctx) => {
-    if ((o.type === undefined) === (o.instance === undefined)) ctx.addIssue({ code: 'custom', message: 'fin d’état psychologique : « type » (un état du catalogue) OU « instance » (celle de l’effet qui porte l’op), exactement l’un des deux.' });
-    if ((o.sourceId === undefined) !== (o.cause === undefined) || (o.sourceId !== undefined && o.type === undefined)) ctx.addIssue({ code: 'custom', message: 'fin d’état psychologique : « sourceId » et « cause » visent ensemble les états d’un « type ».' });
+  }, { op: { label: "opération" }, psychType: { label: "état psychologique", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, sourceId: { label: "source de l’état", texte: { regime: "technique", usage: "identifiant de la source à l’exécution" } }, cause: { label: "action qui l’a causé" }, instance: { label: "l’instance en cours" } }, z.superRefine((o, ctx) => {
+    if ((o.psychType === undefined) === (o.instance === undefined)) ctx.addIssue({ code: 'custom', message: 'fin d’état psychologique : « psychType » (un état du catalogue) OU « instance » (celle de l’effet qui porte l’op), exactement l’un des deux.' });
+    if ((o.sourceId === undefined) !== (o.cause === undefined) || (o.sourceId !== undefined && o.psychType === undefined)) ctx.addIssue({ code: 'custom', message: 'fin d’état psychologique : « sourceId » et « cause » visent ensemble les états d’un « psychType ».' });
   })),
   /** `envers` (sorts, Qualités, rangées d'une table d'accueil), `resistanceSiAmis` et les durées (sorts), et `auChoix`, le
    *  Trait que choisit la cible, ou l'auteur qui désigne aussi `envers` qui, sont réservés : une mutation ou une maladie, qui
@@ -2038,7 +2038,7 @@ export const DECLARATIONS_D_OPS = {
   removePsychTrait: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('removePsychTrait'), psychType: ref(idDe('psychology', undefined, { nue: true })).optional(), target: ciblePsyDeGroupe.optional() }), (lire) => {
     const ciblage = lireLesCiblesPsy(lire);
     return (o, ctx) => {
-      if (o.target !== undefined && !o.psychType) ctx.addIssue({ code: 'custom', path: ['target'], message: '« cible » vise une instance d’un Trait : « psychType » est requis.' });
+      if (o.target !== undefined && !o.psychType) ctx.addIssue({ code: 'custom', path: ['target'], message: '« target » vise une instance d’un Trait : « psychType » est requis.' });
       else if (o.psychType) refuserLaCibleHorsCiblage(o.psychType.id, o.target, ctx, ciblage);
     };
   }), { op: { label: "opération" }, psychType: { label: "Trait psychologique", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, target: { label: "Cible", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } } }),
@@ -2213,7 +2213,7 @@ export const DECLARATIONS_D_OPS = {
   tourImpose: z.union([
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('attaquer'), parmi: enumNomme({ adversaires: 'le plus proche de ses adversaires', tous: 'la plus proche des créatures, alliées comprises', allies: 'le plus proche de ses alliés', designee: 'celle que son invocateur désigne' }), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, parmi: { label: 'cible' }, durationRounds: { label: 'durée en Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), { label: 'attaquer' }),
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('errer') }), { op: { label: 'opération' }, geste: { label: 'geste' } }), { label: 'errer au hasard' }),
-    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('rejoindre'), who: enumNomme({ plusProche: 'la créature la plus proche', lanceur: 'le lanceur', objet: 'who', point: 'le point où se tient le Sort' }), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, who: { label: 'qui' }, durationRounds: { label: 'durée en Rounds' } }), { label: 'rejoindre quelqu’un' }),
+    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('rejoindre'), who: enumNomme({ plusProche: 'la créature la plus proche', lanceur: 'le lanceur', objet: 'qui tient l’objet du Sort', point: 'le point où se tient le Sort' }), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, who: { label: 'qui' }, durationRounds: { label: 'durée en Rounds' } }), { label: 'rejoindre quelqu’un' }),
   ]),
   /** `detourneDeLAuteur` — passif : le porteur n'attaque plus l'auteur de l'op, la cible du Sort s'il en est l'auteur, ou la personne `connu` (`detourneDe`, `engine/engagement.ts`) ;
    *  `effet` : l'effet durable qu'il porte alors ;
@@ -2394,7 +2394,7 @@ export const DECLARATIONS_D_OPS = {
   /** Le porteur oublie un Sort qu'il connaît : celui qu'il lançait (`OpsCtx.sortDuContrecoup`), `sort`, ou l'un des siens tiré
    *  au sort (`auHasard`), à jamais ou pendant `durationDays`. CRB 070 l.208 ; EDOC 13 l.507 ; TT 11 l.80 */
   oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), spell: ref('spell').optional(), auHasard: z.literal(true).optional(), ecrits: z.literal(true).optional(), durationDays: formulaSchema.optional() })
-    .refine((o) => !o.auHasard || (!o.spell && !o.ecrits), { path: ['auHasard'], message: 'Un Sort tiré au sort (« auHasard ») ne se nomme pas (« sort ») et n’efface aucun écrit (« ecrits »)' })
+    .refine((o) => !o.auHasard || (!o.spell && !o.ecrits), { path: ['auHasard'], message: 'Un Sort tiré au sort (« auHasard ») ne se nomme pas (« spell ») et n’efface aucun écrit (« ecrits »)' })
     .refine((o) => o.durationDays === undefined || !o.ecrits, { path: ['durationDays'], message: 'Un écrit effacé (« ecrits ») l’est sans terme.' }), {
     op: { label: "opération" }, spell: { label: 'Sort', hint: 'Absent : le Sort lancé' }, auHasard: { label: 'l’un des siens, au hasard' }, ecrits: { label: 'écrits compris', hint: 'Les écrits du porteur où ce Sort est inscrit sont détruits' },
     durationDays: { ...META_DE_DUREE_D_OBJET.durationDays, hint: 'Absente : à jamais' },
@@ -2404,8 +2404,8 @@ export const DECLARATIONS_D_OPS = {
    *  qu'il porte ou de ceux qu'il connaît, au choix de l'auteur ; `armure` : les pièces qu'il porte ne le protègent plus (`armureOtee`).
    *  MSRC 04 l.211 ; HEPG 42 l.79, l.95 ; VDM 10 l.453 */
   suspendreLObjet: nommerChamps(z.strictObject({ op: z.literal('suspendreLObjet'), origine: ref('trapping').optional(), spell: ref('spell').optional(), magiques: z.literal(true).optional(), qualities: refs('quality', { min: 1 }).optional(), auChoix: z.literal(true).optional(), armure: z.literal(true).optional() })
-    .refine((o) => o.magiques || !o.qualities, { path: ['qualities'], message: '« qualites » borne les objets magiques (« magiques »).' })
-    .refine((o) => [o.origine, o.spell, o.magiques, o.auChoix, o.armure].filter(Boolean).length === 1, { message: 'une suspension nomme son objet (« origine »), son sort (« sort »), vise les objets magiques (« magiques ») ou l’armure (« armure »), ou laisse le choix à son auteur (« auChoix »).' }),
+    .refine((o) => o.magiques || !o.qualities, { path: ['qualities'], message: '« qualities » borne les objets magiques (« magiques »).' })
+    .refine((o) => [o.origine, o.spell, o.magiques, o.auChoix, o.armure].filter(Boolean).length === 1, { message: 'une suspension nomme son objet (« origine »), son sort (« spell »), vise les objets magiques (« magiques ») ou l’armure (« armure »), ou laisse le choix à son auteur (« auChoix »).' }),
   { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, spell: { label: 'sort suspendu', texte: { regime: "technique" } }, magiques: { label: 'ses objets magiques' }, qualities: { label: 'de l’une de ces qualités', texte: { regime: "technique" } }, auChoix: { label: 'un objet magique ou un sort, au choix de l’auteur' }, armure: { label: 'l’armure qu’il porte' } }),
   /** Les zones du Sort qui offre le geste vont à la case que choisit son lanceur, à portée du Sort. LDB 48 l.100 ; LRCC 23 l.269 ;
    *  VDM 07 l.402 */
@@ -2522,7 +2522,7 @@ export const DECLARATIONS_D_OPS = {
     maxZeroDR: z.boolean().optional(),
     /** Avec `blocked` : ni Contre-sort ni dissipation. ADE3 56 l.137 ; MDG 07 l.250 */
     dissipation: z.boolean().optional(),
-    spell: enumNomme({ ouvert: 'spell', dissipe: 'spell' }).optional(),
+    spell: enumNomme({ ouvert: 'sort ouvert par un effet', dissipe: 'sort que le porteur vient de dissiper' }).optional(),
     spells: refs('spell', { min: 1 }).optional(),
     /** Tout double de ses Tests d'Incantation et de Focalisation tire une Imparfaite, que rien ne prévient ; il n'incante plus de
      *  Critique. HEPG 42 l.123-125 */

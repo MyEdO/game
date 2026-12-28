@@ -560,7 +560,7 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
     franchit: z.franchit,
     perRound: z.perRound && surLOccupant(z.perRound),
     barriere: barriereDeLaScene(z),
-    qui: z.qui,
+    qui: z.who,
     rendu: z.rendu,
   }));
 }

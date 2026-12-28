@@ -492,7 +492,7 @@ describe('bornesSchema — les deux bornes d’un réglage vont par paire', () =
 });
 
 /**
- * `water-exposure.json › modifiers[].auto` — le prédicat `{kind:'woundsLost', op:'between'}` porte
+ * `water-exposure.json › modificateurs[].auto` — le prédicat `{kind:'woundsLost', op:'between'}` porte
  * ses deux bornes par la SHAPE de `plageSchema` (#1463 L-gram-1). Ce ne sont pas les bornes d'une
  * rangée tirable (la table du document, `diseases`, compose depuis P1-a) : c'est le MÊME nœud de
  * bornes, sur un autre porteur.

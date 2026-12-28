@@ -3545,7 +3545,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "frenesie"
                 }
               }
@@ -3564,7 +3564,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "frenesie"
                 }
               }
@@ -4605,7 +4605,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "damage": true
+                  "enDegats": true
                 }
               ]
             }

@@ -48,7 +48,7 @@ const errante = (nombre?: number) => duLanceur({ op: 'zone', shape: 'disc', vort
 const ESPRITS = sort('esprits', { ...dansUnDisque, effects: errante(), surincantation: [{ options: [2, 3].map((n) => ({ id: `esprits-${n}`, label: `Esprits ${n}`, dr: n, remplace: true, effects: errante(n) })) }] });
 const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unite: 'minutes' }, effects: duLanceur({
   op: 'zone', shape: 'disc', barriere: { when: { kind: 'has', who: 'target', what: 'group', ref: { id: 'demon' } } },
-  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, facteur: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, damage: true }),
+  onCross: surLaCible({ op: 'wounds', amount: { times: { of: { surLaCible: { mutations: true } }, facteur: 6 } }, onlyGroups: ['mutants'], ignoreTB: true, ignoreAP: true, enDegats: true }),
 }) });
 const DARDS = sort('dards', { target: { kind: 'count', n: 1 }, effects: surLaCible({ op: 'condition', id: { id: 'sonne' }, value: 1 }) });
 const SORTS = [BRUME, MEMOIRE, ESPRITS, PURETE, DARDS];

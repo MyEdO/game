@@ -34,5 +34,5 @@ it('l’acte de l’Effet, l’acte, l’adhésion et la complexité de la Condi
   expect(fautes({ type: 'intriguer', acte: { id: 'nul' } })).toEqual(['acte']);
   const quand = (c: object) => fautes({ type: 'setObjective', id: 'o', titre: 'o', desc: 'o', when: { kind: 'intrigue', ...c } });
   expect(quand({ acte: { id: 'ecouter' }, adhesion: { id: 'vive' }, complexite: { id: 'majeure' } })).toEqual([]);
-  expect(quand({ acte: { id: 'nul' }, adhesion: { id: 'nulle' }, complexite: { id: 'nulle' } })).toEqual(['quand.acte', 'quand.adhesion', 'quand.complexite']);
+  expect(quand({ acte: { id: 'nul' }, adhesion: { id: 'nulle' }, complexite: { id: 'nulle' } })).toEqual(['when.acte', 'when.adhesion', 'when.complexite']);
 });

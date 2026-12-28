@@ -233,7 +233,7 @@ describe('La grammaire et l’IA', () => {
   });
 
   it('un prix a un montant, des objets, ou les deux', () => {
-    const paye = (prix: object) => refus(flowSchema, choix({ id: 'a', label: 'A', prix }, { id: 'b', label: 'B' }));
+    const paye = (price: object) => refus(flowSchema, choix({ id: 'a', label: 'A', price }, { id: 'b', label: 'B' }));
     expect(paye({ objets: [{ objet: { id: 'ration' }, count: 1 }], payeur: 'heros' })).toEqual([]);
     expect(paye({ payeur: 'heros' })).toHaveLength(1);
   });

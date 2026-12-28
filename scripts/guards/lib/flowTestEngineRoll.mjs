@@ -76,7 +76,7 @@ const NODE_TYPES = new Set(['FlowTest', 'FlowTestNode', 'CritTestNode', 'ShipCre
 /** Champs de `FlowTest` (`src/engine/flowCore.ts`) — leur accès À TRAVERS `.test` est la lecture du
  *  nœud (critère (L)(b)). @type {Set<string>} */
 const FLOWTEST_FIELDS = new Set([
-  'skill', 'characteristic', 'difficulty', 'difficultyBy', 'requireSL', 'sense', 'stake', 'gate',
+  'skill', 'characteristic', 'difficulty', 'difficultyBy', 'requireSL', 'sense', 'stake', 'when',
   'opposed', 'menace', 'noSupport', 'tool', 'argDifficulty', 'argGroup', 'onlyGroups',
   'exceptGroups', 'vsGroups', 'vsStatus', 'contexte', 'vsCapricieux', 'easierIf',
 ]);

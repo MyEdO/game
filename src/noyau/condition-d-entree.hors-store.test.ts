@@ -112,7 +112,7 @@ describe('la Condition `sorts`', () => {
   });
 
   it('refuse à la saisie un minimum au-delà des sorts listés, comptés une fois', () => {
-    const admise = (sorts: string[], min: number) => parserSousCatalogue(conditionCondCtxSchema, { kind: 'sorts', sorts, min }, CAT).success;
+    const admise = (sorts: string[], min: number) => parserSousCatalogue(conditionCondCtxSchema, { kind: 'sorts', spells: sorts, min }, CAT).success;
     expect([admise([A, B], 2), admise([A, B], 3), admise([A, A], 2), admise([], 1), admise([A], 0)]).toEqual([true, false, false, false, false]);
   });
 

@@ -464,7 +464,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         if (groupe.length && !capables.length) return { kind: 'sequence', etapes: [node.echec, after] };
         return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, cc, capables, porteur), after, after);
       }
-      // Test non joué ou personne ne peut tenter → on reprend directement la continuation. La `gate` et le `testeur`
+      // Test non joué ou personne ne peut tenter → on reprend directement la continuation. Le `when` et le `testeur`
       // d'un Flow porté se jugent sur son porteur seul, ou sur chaque membre de la compagnie pour qui il le porte.
       const cc = ccDuFlow();
       if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, porteur), after, after);

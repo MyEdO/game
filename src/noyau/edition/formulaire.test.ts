@@ -168,7 +168,7 @@ function champ(champs: readonly FieldDesc[], donnee: unknown, cle: Segment, ...r
 describe('la description du formulaire d’une zone d’effet', () => {
   it('offre son Test de traversée, ses effets à la traversée et à chaque Round, chacun une liste d’ops, et son rendu ; absent, le Test s’ajoute vide', () => {
     const champs = formulaireDe('zone', zone(), CADRE_VIDE);
-    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['qui', 'ne concerne que', true]]);
+    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['who', 'ne concerne que', true]]);
     expect(valeurNeuveDe(champs[0].noeud)).toEqual({});
     for (const liste of champs.slice(1, 3)) expect(unionDuNoeud(elementDuNoeud(liste.noeud))?.discriminant, liste.key).toBe('op');
   });
@@ -176,7 +176,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
   it('barrée, elle offre aussi de retenir qui veut sortir', () => {
     const z = zone({ barriere: {} });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
-    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'qui', 'barriere']);
+    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'who', 'barriere']);
     expect(champ(champs, z, 'barriere', 'deuxSens').nullable).toBe(true);
   });
 
@@ -194,8 +194,8 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const opposition = champ(champs, z, 'crossTest', 'opposed');
     expect(champsDeclares(opposition.noeud), 'un objet absent s’ajoute').toBeDefined();
     expect(valeurNeuveDe(opposition.noeud)).toEqual({ attacker: 'capacite-de-combat' });
-    expect(unionDuNoeud(champ(champs, z, 'crossTest', 'gate').noeud)?.discriminant).toBe('kind');
-    expect(valeurNeuveDe(elementDuNoeud(champ(champs, z, 'crossTest', 'difficultyBy').noeud))).toEqual({ cond: CONDITION_TOUJOURS, difficulty: 'tresFacile' });
+    expect(unionDuNoeud(champ(champs, z, 'crossTest', 'when').noeud)?.discriminant).toBe('kind');
+    expect(valeurNeuveDe(elementDuNoeud(champ(champs, z, 'crossTest', 'difficultyBy').noeud))).toEqual({ when: CONDITION_TOUJOURS, difficulty: 'tresFacile' });
     const enjeu = champ(champs, z, 'crossTest', 'stake');
     expect([champsDeclares(enjeu.noeud)?.map(([cle]) => cle), unionDuNoeud(enjeu.noeud)], 'l’enjeu d’un Test de scène est la phrase que la scène écrit').toEqual([['authored', 'source', 'adapteDe'], undefined]);
   });
@@ -401,11 +401,11 @@ describe('l’écriture bornée par le formulaire', () => {
     const noeud = (id: string, next?: string) => ({ ...(valeurNeuveDe(dialogueNodeSchema) as object), id, desc: `Réplique ${id}.`, choix: next ? [{ id: `${id}-suite`, label: 'suite', next: { id: next } }] : [] });
     const dialogue = { id: 'd', start: { id: 'a' }, nodes: [noeud('a', 'c'), noeud('b'), noeud('c', 'mort')] };
     const deja = parserSousCatalogue(dialogueSchema, dialogue, catalogueDuProcessus()).error?.issues.map((i) => i.path.slice(0, 5));
-    expect(deja, 'la référence morte du nœud `c` est une faute préexistante').toEqual([['nodes', 2, 'choices', 0, 'next']]);
+    expect(deja, 'la référence morte du nœud `c` est une faute préexistante').toEqual([['nodes', 2, 'choix', 0, 'next']]);
     const [sansA, sansB, sansC] = dialogue.nodes.map((_, rang) => dialogue.nodes.filter((_, i) => i !== rang));
     const fauteAu = (nodes: unknown[], chemin: Segment[]) => parserSousCatalogue(dialogueSchema, { ...dialogue, nodes }, catalogueDuProcessus()).error!.issues.find((i) => jsonCanonique(i.path.slice(0, chemin.length)) === jsonCanonique(chemin))!.message;
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 0], undefined, () => undefined, CAT), 'le nœud de départ').toEqual({ ok: false, refus: { regle: fauteAu(sansA, ['start']) } });
-    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 2], undefined, () => undefined, CAT), 'le nœud suivant d’une réponse').toEqual({ ok: false, refus: { regle: fauteAu(sansC, ['nodes', 0, 'choices', 0, 'next']) } });
+    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 2], undefined, () => undefined, CAT), 'le nœud suivant d’une réponse').toEqual({ ok: false, refus: { regle: fauteAu(sansC, ['nodes', 0, 'choix', 0, 'next']) } });
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 1], undefined, () => undefined, CAT), 'non référencé : la faute de `c` passe du rang 2 au rang 1, déjà là').toEqual({ ok: true, valeur: { ...dialogue, nodes: sansB } });
     const ajoutes = [...dialogue.nodes, valeurNeuveDe(dialogueNodeSchema)];
     expect(parserSousCatalogue(dialogueSchema, { ...dialogue, nodes: ajoutes }, catalogueDuProcessus()).error?.issues.length, 'le nœud neuf porte une faute neuve').toBeGreaterThan(deja!.length);
@@ -634,16 +634,16 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
   it('le nœud de départ et le nœud suivant d’une réponse se choisissent parmi ses nœuds, posés `{ id }` ; le locuteur parmi les personnages de la scène (#3606)', () => {
     const noeuds = [{ valeur: { id: 'a' }, libelle: 'a', refus: null }, { valeur: { id: 'b' }, libelle: 'b', refus: null }];
     expect(choixDuChamp('dialogue', DIALOGUE, ['start'], CADRE_DU_DIALOGUE)).toEqual(noeuds);
-    expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 0, 'choices', 0, 'next'], CADRE_DU_DIALOGUE)).toEqual(noeuds);
+    expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 0, 'choix', 0, 'next'], CADRE_DU_DIALOGUE)).toEqual(noeuds);
     expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 1, 'speakerId'], CADRE_DU_DIALOGUE)?.map((c) => c.valeur)).toEqual([{ id: 'pnj' }]);
   });
 
   it('au rang qui suit le dernier, le nœud neuf et le choix neuf ont un id frais, posés par leur id ; ailleurs, aucun (#3606)', () => {
     const pris = { ...DIALOGUE, nodes: [...DIALOGUE.nodes, { id: 'n3', choix: [] }] };
-    expect(choixDuChamp('dialogue', pris, ['nodes', 3], CADRE_DU_DIALOGUE)).toEqual([{ value: { id: 'n4', choix: [] }, libelle: 'n4', refus: null }]);
-    expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 0, 'choices', 1], CADRE_DU_DIALOGUE)).toEqual([{ valeur: { id: 'choix-0', label: '' }, libelle: 'choix-0', refus: null }]);
-    expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 1, 'choices', 0], CADRE_DU_DIALOGUE)?.[0].valeur).toEqual({ id: 'choix-0', label: '' });
-    for (const chemin of [['nodes', 1], ['nodes', 0, 'choices', 0], ['nodes', 5, 'choices', 0]] as Segment[][]) expect(choixDuChamp('dialogue', DIALOGUE, chemin, CADRE_DU_DIALOGUE), chemin.join('/')).toBeUndefined();
+    expect(choixDuChamp('dialogue', pris, ['nodes', 3], CADRE_DU_DIALOGUE)).toEqual([{ valeur: { id: 'n4', choix: [] }, libelle: 'n4', refus: null }]);
+    expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 0, 'choix', 1], CADRE_DU_DIALOGUE)).toEqual([{ valeur: { id: 'choix-0', label: '' }, libelle: 'choix-0', refus: null }]);
+    expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 1, 'choix', 0], CADRE_DU_DIALOGUE)?.[0].valeur).toEqual({ id: 'choix-0', label: '' });
+    for (const chemin of [['nodes', 1], ['nodes', 0, 'choix', 0], ['nodes', 5, 'choix', 0]] as Segment[][]) expect(choixDuChamp('dialogue', DIALOGUE, chemin, CADRE_DU_DIALOGUE), chemin.join('/')).toBeUndefined();
   });
 
   it('la sélection d’un dialogue désigne son porteur, comme celle d’un déclencheur, d’une zone, d’une entité ; une entrée, aucun ; aucune sélection, la scène ouverte', () => {
@@ -662,15 +662,15 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
     it('écrit le départ, ajoute un nœud et une réponse, écrit son libellé, son suivant, le locuteur, le prix et la condition d’une réponse, les entrées couvertes', () => {
       const [neuf] = choixDuChamp('dialogue', DIALOGUE, ['nodes', 2], CADRE_DU_DIALOGUE)!;
       const ajoute = jouer(depart, ['nodes', 2], neuf.valeur);
-      const [reponse] = choixDuChamp('dialogue', leDialogue(ajoute), ['nodes', 2, 'choices', 0], CADRE_DU_DIALOGUE)!;
+      const [reponse] = choixDuChamp('dialogue', leDialogue(ajoute), ['nodes', 2, 'choix', 0], CADRE_DU_DIALOGUE)!;
       const ecrit = ([
         [['start'], { id: 'n3' }],
-        [['nodes', 2, 'choices', 0], reponse.valeur],
-        [['nodes', 2, 'choices', 0, 'label'], 'Partir'],
-        [['nodes', 2, 'choices', 0, 'next'], { id: 'a' }],
+        [['nodes', 2, 'choix', 0], reponse.valeur],
+        [['nodes', 2, 'choix', 0, 'label'], 'Partir'],
+        [['nodes', 2, 'choix', 0, 'next'], { id: 'a' }],
         [['nodes', 2, 'speakerId'], { id: 'pnj' }],
-        [['nodes', 0, 'choices', 0, 'prix', 'montant', 'brass'], 36],
-        [['nodes', 0, 'choices', 0, 'when', 'expr'], 'y'],
+        [['nodes', 0, 'choix', 0, 'price', 'montant', 'brass'], 36],
+        [['nodes', 0, 'choix', 0, 'when', 'expr'], 'y'],
         [['couvre'], ['EDO-01#beat1']],
       ] as [Segment[], unknown][]).reduce((s, [chemin, valeur]) => jouer(s, chemin, valeur), ajoute);
       expect(leDialogue(ecrit)).toEqual({
@@ -686,7 +686,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
     });
 
     it('un prix retiré et un enchaînement retiré quittent la réponse', () => {
-      const sansCout = jouer(jouer(depart, ['nodes', 0, 'choices', 0, 'prix']), ['nodes', 0, 'choices', 0, 'flow']);
+      const sansCout = jouer(jouer(depart, ['nodes', 0, 'choix', 0, 'price']), ['nodes', 0, 'choix', 0, 'flow']);
       expect(Object.keys(laReponse(sansCout))).toEqual(['id', 'label', 'when', 'next']);
     });
   });
@@ -924,7 +924,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
   it('le sélecteur de héros, la fenêtre de Détermination, l’échéance d’un modificateur de navire, la cible d’un effet et d’un effet déclenché se choisissent par variante nommée, les fragments d’une adresse de prose s’ajoutent et se choisissent de même', () => {
     const effets = ['setObjective', 'journal', 'grantFavor'].map((type) => `declencheur/flow<kind=effet>/effet<type=${type}>/descRef/parts`);
     const attendues: Record<string, string> = Object.fromEntries([
-      ...['partyDead', 'skill', 'talent', 'career', 'species', 'status'].map((kind) => [`zone/crossTest/gate<kind=${kind}>/who`, 'variantes']),
+      ...['partyDead', 'skill', 'talent', 'career', 'species', 'status'].map((kind) => [`zone/crossTest/when<kind=${kind}>/who`, 'variantes']),
       ['zone/onCross/0<op=condition>/resolveWindow', 'variantes'],
       ...['<op=navireMod>/jusqua', '<kind=effet>/effet/on'].map((fin) => [fin, 'variantes']),
       ['objets/onHitEffects/0/on', 'variantes'],
@@ -948,8 +948,8 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
     }
     const horsObjet = ['zone/onCross/0<op=condition>/resolveWindow', '<op=navireMod>/jusqua'];
     expect(horsObjet.map((c) => saisieDe(`${c}<forme=0>`)), 'la variante hors objet se choisit parmi ses valeurs').toEqual(horsObjet.map(() => 'choix'));
-    const donnee = zone({ crossTest: { characteristic: 'force', gate: { kind: 'partyDead', who: 'any' } } });
-    const selecteur = champ(formulaireDe('zone', donnee, CADRE_VIDE), donnee, 'crossTest', 'gate', 'who');
+    const donnee = zone({ crossTest: { characteristic: 'force', when: { kind: 'partyDead', who: 'any' } } });
+    const selecteur = champ(formulaireDe('zone', donnee, CADRE_VIDE), donnee, 'crossTest', 'when', 'who');
     const scalaire = unionDuNoeud(selecteur.noeud)?.variantes.find((v) => v.cle === '0');
     expect(choixDuNoeud(scalaire?.noeud)?.map((c) => c.valeur)).toEqual(expect.arrayContaining(['any', 'all']));
   });
@@ -958,12 +958,12 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
     const attendues: Record<string, string> = {
       'route/modes/0': 'choix',
       'route/billets': 'ajouter',
-      'route/billets/diligence/prix': 'ajouter',
-      'route/billets/diligence/prix/interieur': 'nombre',
+      'route/billets/diligence/price': 'ajouter',
+      'route/billets/diligence/price/interieur': 'nombre',
       'route/billets/diligence/suite/0': 'choix',
       'route/billets/diligence/depuis/id': 'choix',
       'route/billets/diligence/marchandage/presetId': 'choix',
-      'route/billets/diligence/marchandage/paliers/0/prix/interieur': 'nombre',
+      'route/billets/diligence/marchandage/paliers/0/price/interieur': 'nombre',
       'route/speed': 'ajouter',
       'route/speed/pied': 'nombre',
       'presetsPnj/profil/appearance/apparencesObjets': 'aucune',
@@ -1006,8 +1006,8 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
 
   it('la carrière et l’espèce d’une Condition se choisissent à leur catalogue (#4234)', () => {
     const attendues: Record<string, string> = {
-      'zone/crossTest/gate<kind=career>/id': 'choix',
-      'zone/crossTest/gate<kind=species>/id': 'choix',
+      'zone/crossTest/when<kind=career>/id': 'choix',
+      'zone/crossTest/when<kind=species>/id': 'choix',
     };
     expect(tableTotale(Object.keys(attendues), (c) => saisies.get(c))).toEqual(attendues);
   });
@@ -1257,11 +1257,11 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
   });
 
   it('l’identité posée s’écrit par ses champs, jamais ses repères ni ses lignes entiers ni le repère d’une valeur ; elle et chacune de ses lignes se retirent entières, déclarées ; un rang non déclaré, non', () => {
-    const identite = { ancres: ['Nom'], reperes: [{ id: 'repere-1', fragment: 'Nom' }], lignes: [{ espece: 'humain', sexe: 'M', valeurs: [{ repere: 'repere-1', valeur: 'Otto' }] }] };
+    const identite = { ancres: ['Nom'], reperes: [{ id: 'repere-1', fragment: 'Nom' }], lignes: [{ race: 'humain', sex: 'M', valeurs: [{ repere: 'repere-1', value: 'Otto' }] }] };
     const avec = { id: 'elu', label: 'Élu', maison: 'fixture', forme: { kind: 'heros', identite } } as unknown as (typeof NARRATIF.etats)[number];
     const ici = (...chemin: Segment[]) => ['forme', 'identite', ...chemin];
     const ecrit = (chemin: Segment[], v?: unknown) => avecLaValeurDuPorteur('etats', avec, chemin, v, cadre);
-    expect([ecrit(ici('ancres'), ['Nom', 'Baron']), ecrit(ici('reperes', 0, 'fragment'), 'Baron Nom'), ecrit(ici('lignes', 0, 'sexe'), 'F'), ecrit(ici('lignes', 0, 'valeurs', 0, 'valeur'), 'Karl')].map((e) => e.ok))
+    expect([ecrit(ici('ancres'), ['Nom', 'Baron']), ecrit(ici('reperes', 0, 'fragment'), 'Baron Nom'), ecrit(ici('lignes', 0, 'sex'), 'F'), ecrit(ici('lignes', 0, 'valeurs', 0, 'value'), 'Karl')].map((e) => e.ok))
       .toEqual([true, true, true, true]);
     expect([ecrit(ici('lignes', 0, 'valeurs', 0, 'repere'), 'autre'), ecrit(ici('reperes'), []), ecrit(ici('lignes'), []), ecrit(ici(), { ...identite, lignes: [] }), ecrit(ici('reperes', 0, 'id'), 'autre')].map((e) => (e.ok ? 'ok' : e.refus)))
       .toEqual(['nonOffert', 'nonOffert', 'nonOffert', 'nonOffert', 'nonOffert']);
@@ -1309,7 +1309,7 @@ describe('une sous-référence se choisit parmi les sous-entrées de l’entrée
 
   it('la valeur comparée de la clôture, la valeur posée d’un effet et la valeur d’une condition de déclencheur : les valeurs déclarées de l’état désigné', () => {
     expect(choixDuChamp('clotures', { id: 'fin', when: { kind: 'etat', etat: 'humeur' }, titre: '' }, ['when', 'value'], CADRE)).toEqual(VALEURS);
-    expect(choixDuChamp('declencheur', avecEffet({ type: 'poserEtat', etat: 'humeur', value: 'calme' }), ['flow', 'effet', 'valeur'], CADRE)).toEqual(VALEURS);
+    expect(choixDuChamp('declencheur', avecEffet({ type: 'poserEtat', etat: 'humeur', value: 'calme' }), ['flow', 'effet', 'value'], CADRE)).toEqual(VALEURS);
     expect(choixDuChamp('declencheur', declencheur({ kind: 'etat', etat: 'humeur' } as Condition), ['when', 'value'], CADRE)).toEqual(VALEURS);
   });
 

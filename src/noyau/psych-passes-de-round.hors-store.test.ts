@@ -56,7 +56,7 @@ function setup(heros = 1, ennemis = 1, groups?: string[]) {
   banc.getState().ensemencerLeTirage(7);
   const party = Array.from({ length: heros }, (_, i) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i + 1}`, seed: i + 1 }));
   banc.setState({ party });
-  g().lancerLaScene({ ...testScene(), groups });
+  g().lancerLaScene({ ...testScene(), groupes: groups });
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
   banc.abandonner();

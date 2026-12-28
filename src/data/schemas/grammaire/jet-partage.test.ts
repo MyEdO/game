@@ -77,7 +77,7 @@ describe('decisionDuTestSchema — une décision, deux porteurs', () => {
 
 /** Une valeur VALIDE de chaque champ de décision : le Test de flux l'accepte, le Test fixe refuse la clé. */
 const DECISION_VALIDE: Record<ChampDeDecision, unknown> = {
-  gate: { kind: 'always' },
+  when: { kind: 'always' },
   onlyGroups: ['nain'],
   exceptGroups: ['nain'],
   difficultyBy: [{ when: { kind: 'always' }, difficulty: 'facile' }],
@@ -148,7 +148,7 @@ describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.145, l.149)', () =>
     expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, crewTestType: { id: test.crewTestType } } }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(opDeScene, { ...op, test: { crewTestType: test.crewTestType } }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, crewTestType: 'inconnu' } }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, gate: DECISION_VALIDE.gate } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, when: DECISION_VALIDE.when } }, catalogueDuProcessus()).success).toBe(false);
   });
 });
 

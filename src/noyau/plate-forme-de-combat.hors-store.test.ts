@@ -202,7 +202,7 @@ describe('une plate-forme d’un autre nom, sans code', () => {
   it('le schéma refuse une règle à plusieurs rangées, et une perte sans règle', () => {
     const { desc: _desc, ...nue } = entreeDe('stations', 'toit', surLeChar().getState().catalogue)!;
     const lue = (plus: object) => parserSousCatalogue(schemaDesStations, [{ ...nue, ...plus }], surLeChar().getState().catalogue).error?.issues.map((i) => i.path.join('.')) ?? [];
-    expect([lue({ regle: REGLE, perdueSous: ['sonne'] }), lue({ regle: { id: 'combat-monte' } }), lue({ perdueSous: ['sonne'] })]).toEqual([[], ['0.regle'], ['0.perdueSous']]);
+    expect([lue({ rule: REGLE, perdueSous: ['sonne'] }), lue({ rule: { id: 'combat-monte' } }), lue({ perdueSous: ['sonne'] })]).toEqual([[], ['0.rule'], ['0.perdueSous']]);
   });
 });
 

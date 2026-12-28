@@ -142,7 +142,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       // EW 18 l.7-9.
       marquerProduit(nommerChamps(z.strictObject({ reserve: enumNomme({ score: 'son score', marge: 'ce qui la sépare de son maximum' }) }), { reserve: { label: "réserve de son véhicule" } }), 'optionsDeFormule', 'reserve'),
       // DSLF 024 l.43.
-      marquerProduit(nommerChamps(z.strictObject({ presents: marquerProduit(nommerChamps(z.strictObject({ radiusM: soi }), { radiusM: { label: "rayon (m)" } }), 'optionsDeFormule', 'presents.rayon') }), { presents: { label: "personnes présentes" } }), 'optionsDeFormule', 'presents'),
+      marquerProduit(nommerChamps(z.strictObject({ presents: marquerProduit(nommerChamps(z.strictObject({ radiusM: soi }), { radiusM: { label: "rayon (m)" } }), 'optionsDeFormule', 'presents.radiusM') }), { presents: { label: "personnes présentes" } }), 'optionsDeFormule', 'presents'),
       // DSLF 040 l.17.
       marquerProduit(nommerChamps(z.strictObject({ mise: z.literal(true) }), { mise: { label: "mise" } }), 'optionsDeFormule', 'mise'),
     ),

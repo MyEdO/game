@@ -1368,7 +1368,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.145, l.149, l.155-157, l.
 
   it('la donnée réserve la Prière des deux Présages au Béni (Manann)', () => {
     for (const id of ['presage-divin-albatros', 'presage-divin-feu-bleu']) {
-      expect(JSON.stringify(consequence(id))).toContain('"gate":{"kind":"talent","id":"beni","spec":"manann"}');
+      expect(JSON.stringify(consequence(id))).toContain('"when":{"kind":"talent","id":"beni","spec":"manann"}');
     }
   });
 
@@ -1700,7 +1700,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
 
   it('la fiche Codex dit le combat, le repli et la suite de la victoire', () => {
     const triton = humanizeFlow(consequence('triton')!, []);
-    expect(triton).toContain(t('codex.op.combatEnMer', { count: 1, adversaire: 'Triton' }));
+    expect(triton).toContain(t('codex.op.combatEnMer', { nombre: 1, adversaire: 'Triton' }));
     expect(triton).toContain(t('codex.op.combatEnMer.victoire', { victoire: '' }).trim());
     const monstre = humanizeFlow(consequence('monstre-marin')!, []);
     expect(monstre).toContain(t('codex.op.combatEnMer.repousse', { pct: 50, s: '' }));

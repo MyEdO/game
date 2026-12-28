@@ -47,10 +47,10 @@ const sort = (nom: string, surincantation: object[], champs: object = {}): Entre
 
 const PAYANT = sort('payant', [
   { price: [perdre(5)], options: [option('aveugle', 1, { effects: ops('target', etat('aveugle')) }), option('assourdi', 2, { effects: ops('target', etat('assourdi')) })] },
-  { condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { effects: ops('target', etat('sonne')) })] },
+  { when: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { effects: ops('target', etat('sonne')) })] },
 ], { effects: { kind: 'sequence', etapes: [ops('target', etat('extenue')), ops('caster', { op: 'heal', amount: 3 })] } });
 const A_ECHELLE = sort('a-echelle', [
-  { condition: AVEUGLE_AU_LANCEUR, echelle: true, price: [perdre(5)] },
+  { when: AVEUGLE_AU_LANCEUR, echelle: true, price: [perdre(5)] },
   { options: [option('remplace', 2, { remplace: true, effects: ops('target', etat('assourdi')) }), option('plus', 2, { effects: ops('target', etat('sonne')) })] },
 ], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle', { valueParDR: { every: 1, amount: 1, de: 'option' } })) });
 const CHANGEANT = sort('changeant', [{ options: [
@@ -90,7 +90,7 @@ const CUMULE = (nom: string, champs: object = {}) => sort(nom, [{ options: [
 ] }], { ...ROUNDS, effects: ops('target', FORCE, { op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { op: 'grantTalent', talent: { id: 'seigneur-de-guerre' } }), ...champs });
 const CUMUL = CUMULE('cumul');
 const CUMUL_PRIERE = CUMULE('cumul-priere', { famille: 'invocation' });
-const CONDITIONNE = sort('conditionne', [{ condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
+const CONDITIONNE = sort('conditionne', [{ when: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
 const SORTS = [CUMUL_PRIERE, CONDITIONNE, REPETE, PAR_CIBLE, PAR_ROUND, EN_AURA, CUMUL, SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE, EXCLUSIF];
 const TALENT = 'fixture-pacte';
 const cle = (s: EntreeVivante<SpellData>, ...ids: string[]) => ids.map((id) => `spells:${s.id}:${id}`);
@@ -402,7 +402,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
     expect([refus(banc, k), refus(banc, k, k, k)]).toEqual([null, 'conditionDOptionNonTenue']);
   });
 
-  it('« ajoute » une cible par prise, après « sort » ; un pas de Cible ajoute la Cible imprimée', () => {
+  it('« ajoute » une cible par prise, après « valeursDuSort » ; un pas de Cible ajoute la Cible imprimée', () => {
     const { banc, acteur } = ouvrirSur(PAR_CIBLE);
     const capacite = () => fenetreDIncantation(banc.getState())!.surincantation!.cibles?.capacite;
     prendre(banc, ...cle(PAR_CIBLE, 'un-de-plus', 'un-de-plus', 'trois'));
@@ -541,7 +541,7 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
 
   it('écarte l’option dont le prix passe le gain, la condition non tenue et l’option hors de portée', () => {
     expect(plan(60, [{ price: [perdre(30)], options: [FRAPPE(2, 8)] }])).toEqual({});
-    expect(plan(60, [{ condition: AVEUGLE_AU_LANCEUR, options: [FRAPPE(2, 8)] }])).toEqual({});
+    expect(plan(60, [{ when: AVEUGLE_AU_LANCEUR, options: [FRAPPE(2, 8)] }])).toEqual({});
     expect(plan(60, [{ options: [FRAPPE(6, 20)] }])).toEqual({});
   });
 

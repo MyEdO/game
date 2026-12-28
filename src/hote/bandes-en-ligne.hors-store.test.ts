@@ -1415,7 +1415,7 @@ describe('la partie d’une bande chez son joueur', () => {
 
   it('un mandat qui vise un membre d’une autre bande ne lève ni n’échoue chez son chasseur, et court toujours au monde', () => {
     const { o, bande } = session();
-    const chasse = { id: 'chasse', titre: 'Chasse', texte: 'Le meneur.', porteur: { compagnie: bande }, mandat: { cible: 'meneur', lieu: B } };
+    const chasse = { id: 'chasse', titre: 'Chasse', texte: 'Le meneur.', porteur: { compagnie: bande }, mandat: { target: 'meneur', lieu: B } };
     garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
       party: s.party.map((h) => ({ ...h, casier: { mandats: [{ lieu: B, gravite: 'grave', vivant: 240, mort: 120 }] } as never })), objectives: [chasse as never],
     }));

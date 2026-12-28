@@ -117,12 +117,12 @@ describe('Salissures (MDG 13 l.144-159)', () => {
 
 describe('Orientation — Repères & Changement de cap (MDG 13 l.307-331)', () => {
   it('bandes de Repères : 4+ exact ; 0-3 correct ; −1/−2 mineur (sans effet la 1ʳᵉ fois) ; −3/−4 dérive ; ≤−5 dérive majeure (+2)', () => {
-    expect(orientationOutcome(4, false, cat)).toMatchObject({ issue: 'exact', changeDeCap: false });
-    expect(orientationOutcome(2, false, cat)).toMatchObject({ issue: 'correct', changeDeCap: false });
-    expect(orientationOutcome(-1, false, cat)).toMatchObject({ issue: 'derive-mineure', changeDeCap: false });
-    expect(orientationOutcome(-2, true, cat)).toMatchObject({ issue: 'derive-mineure', changeDeCap: true }); // « s'il se reproduit »
-    expect(orientationOutcome(-3, false, cat)).toMatchObject({ issue: 'derive', changeDeCap: true, courseChangeBonus: 0 });
-    expect(orientationOutcome(-6, false, cat)).toMatchObject({ issue: 'derive-majeure', changeDeCap: true, courseChangeBonus: 2 });
+    expect(orientationOutcome(4, false, cat)).toMatchObject({ outcome: 'exact', changeDeCap: false });
+    expect(orientationOutcome(2, false, cat)).toMatchObject({ outcome: 'correct', changeDeCap: false });
+    expect(orientationOutcome(-1, false, cat)).toMatchObject({ outcome: 'derive-mineure', changeDeCap: false });
+    expect(orientationOutcome(-2, true, cat)).toMatchObject({ outcome: 'derive-mineure', changeDeCap: true }); // « s'il se reproduit »
+    expect(orientationOutcome(-3, false, cat)).toMatchObject({ outcome: 'derive', changeDeCap: true, courseChangeBonus: 0 });
+    expect(orientationOutcome(-6, false, cat)).toMatchObject({ outcome: 'derive-majeure', changeDeCap: true, courseChangeBonus: 2 });
   });
 
   it('Changement de cap : 1-3 sans conséquence ; 4-6 +10 % ; 7-9 +25 % ; 10-11 90° ; 12 demi-tour ; côté 1-5 tribord', () => {

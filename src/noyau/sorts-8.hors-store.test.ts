@@ -238,7 +238,7 @@ describe('Les miracles d’Ulric (PDTC 35)', () => {
   it('Cœur du loup : les alliés ne craignent plus rien', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6, { conditions: [{ id: 'brise', stacks: 2 }] } as never), loin()]);
     lancer(b, 'courage-du-loup', { sur: ['a'] });
-    expect([stacks(lu(b, 'a'), 'brise'), JSON.stringify(effetsDe(lu(b, 'a'), 'courage-du-loup')).includes('"psych":["peur","terreur"]')]).toEqual([0, true]);
+    expect([stacks(lu(b, 'a'), 'brise'), JSON.stringify(effetsDe(lu(b, 'a'), 'courage-du-loup')).includes('"psychTypes":["peur","terreur"]')]).toEqual([0, true]);
   });
 });
 

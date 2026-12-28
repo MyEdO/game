@@ -900,7 +900,7 @@ export const objetEnJeu = (spell: SortJoue, objets: readonly ObjetVise[], choisi
   (spell.cibleObjet?.count === 'tous' ? objets.map((o) => o.uid) : (objets.find((o) => o.uid === choisi) ?? objets[0])?.uid);
 
 /** Le Domaine du Sort effectif `spell`, pour la charge de ses appels. */
-export const domaineDe = (spell: Pick<SpellData, 'domain'>): { domain?: string } => (spell.domain ? { domain: spell.domain.id } : {});
+export const domaineDe = (spell: Pick<SpellData, 'domain'>): { domaine?: string } => (spell.domain ? { domaine: spell.domain.id } : {});
 
 /** Aucun pas de Surincantation : la forme initiale d'une ZdE. */
 export const SANS_PALIER = { zone: 0, range: 0 } as const;
@@ -1664,7 +1664,7 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     domaine: domaineDuLancement(lanceur, spell, cat),
     extendedDrTarget: ni,
-    meta: { spell: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
+    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
     ...(rituel ? {} : { annulable: {} }),
   }, cat);
 }

@@ -603,7 +603,7 @@ function domainesCanalises(c: Combatant, spell: SpellLike, cat: Catalogue): (str
 
 /** `spell` rendu au Domaine de chacun de ses Vents, tel quel s'il n'en réunit pas plusieurs. HEPG 37 l.7 */
 function aChacunDeSesVents<S extends Pick<SpellLike, 'ventsDeMagie'>>(spell: S): S[] {
-  return spell.ventsDeMagie ? spell.ventsDeMagie.map((id) => ({ ...spell, domainId: { id } })) : [spell];
+  return spell.ventsDeMagie ? spell.ventsDeMagie.map((id) => ({ ...spell, domain: { id } })) : [spell];
 }
 
 /** Les Vents que `c` peut canaliser pour `spell` au-delà de ceux de son Domaine : ceux d'un effet qui le lui ouvre
@@ -1234,7 +1234,7 @@ export type MagieDuTest = MagicEnvironment & { resistance?: readonly LigneDeDR[]
  * (`reserveDeFocalisation`) quand elle baisse le NI — `effectiveCastingNumber` fait toute l'arithmétique. Le NI IMPRIMÉ de départ
  * est celui de la parenthèse quand le lanceur est fourni et que le Rituel lui ouvre sa valeur
  * réduite (`VDM 02 l.398`, `ritualReduction`) : c'est une autre valeur de BASE, pas un
- * modificateur — la clause vise les Domaines du LANCEUR, là où `CastingNumberSubject.domainId`
+ * modificateur — la clause vise les Domaines du LANCEUR, là où `CastingNumberSubject.domain`
  * porte celui du SORT. Absent sans NI chiffré : une Prière, ou un Sort que refusent `refusDIncanter` et
  * `refusDeFocalisation`. LDB 40 l.13 ; VDM 02 l.567, l.620, l.718 ; VDM 15 l.407
  */

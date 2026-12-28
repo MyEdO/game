@@ -2,7 +2,7 @@
  * #1659 L-1659-3 — le nom d'une SAISON vit dans la DONNÉE, une seule fois.
  *
  * La doctrine du dépôt (AGENTS.md, « toute LOGIQUE est keyée par id STABLE, le `label` est de
- * l'AFFICHAGE ») : le libellé est authoré (`weather.json › seasons[].label`, éditable au Codex) et se
+ * l'AFFICHAGE ») : le libellé est authoré (`weather.json › saisons[].label`, éditable au Codex) et se
  * lit par `seasonLabel(id)` (`src/data/index.ts`), au même patron que `specLabel`/`refLabel`. Une
  * carte id→libellé en code fait ÉCRAN à la donnée : renommer au Codex ne changerait rien à l'écran.
  *
@@ -60,7 +60,7 @@ describe('libellés de saison — une SOURCE, la donnée (#1659)', () => {
     }
     expect(
       sites,
-      'un libellé de saison est écrit en dur : il vit dans `weather.json › seasons[].label` et se lit par `seasonLabel(id)` (`src/data/index.ts`) — une table d’écran en fait un second gisement, que la traduction et l’édition au Codex ne suivent pas.',
+      'un libellé de saison est écrit en dur : il vit dans `weather.json › saisons[].label` et se lit par `seasonLabel(id)` (`src/data/index.ts`) — une table d’écran en fait un second gisement, que la traduction et l’édition au Codex ne suivent pas.',
     ).toEqual([]);
   });
 });

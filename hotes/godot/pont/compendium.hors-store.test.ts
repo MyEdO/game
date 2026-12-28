@@ -386,7 +386,7 @@ describe('compendium', () => {
     const signe = { id: 'signe-test', label: 'Un signe', min: 1, max: 100, source: { book: 'archives-de-l-empire-2', page: 39 }, sub: { min: 1, max: 5 } };
     const rangeeDuSigne = {
       id: 'rangee-test', label: 'Une rangée', min: 1, max: 100, desc: 'Une rangée', signe: 'Signe', classique: 'Classique',
-      ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence', source: signe.source,
+      ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', appearance: 'Apparence', source: signe.source,
     };
     const formulaire = (zones: ZonesDuCompendium, chemin: string): Formulaire => {
       const trouve = zones['compendium.atelier'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === `valeur/${chemin}`);
@@ -399,7 +399,7 @@ describe('compendium', () => {
 
     it.each([
       {
-        categorie: 'races', id: 'gnome', chemin: 'hairs/entries/0', max: 20,
+        categorie: 'races', id: 'gnome', chemin: 'cheveux/entries/0', max: 20,
         poser: () => {
           setDataset('races', datasetArray('races').map((race) => (race.id === 'gnome' ? { ...race, cheveux: { ...race.cheveux, entries: [couleur] } } : race)));
         },

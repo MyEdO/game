@@ -472,7 +472,7 @@
               "ops": [
                 {
                   "op": "beginPsych",
-                  "type": {
+                  "psychType": {
                     "id": "peur"
                   },
                   "indice": 2
@@ -549,7 +549,7 @@
                   "ops": [
                     {
                       "op": "beginPsych",
-                      "type": {
+                      "psychType": {
                         "id": "peur"
                       },
                       "indice": 2

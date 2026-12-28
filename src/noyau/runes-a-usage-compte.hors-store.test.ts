@@ -212,7 +212,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
     banc.actions.dissiperLeSort('nain', SORT.id, 'mage');
     dissiper(banc, 5);
     const lu = banc.getState().party.find((c) => c.id === 'mage')!;
-    expect([lu.activeEffects ?? [], lu.castPenalties]).toMatchObject([[], [{ spell: { id: SORT.id }, blocked: true, roundsLeft: 4 }]]);
+    expect([lu.activeEffects ?? [], lu.castPenalties]).toMatchObject([[], [{ sort: { id: SORT.id }, blocked: true, roundsLeft: 4 }]]);
   });
 
   it('Rupture et Valaya : le dé imposé vaut à la dissipation d’un Sort persistant, sa charge payée au seul jet imposé (DPG 34 l.219, l.361)', () => {

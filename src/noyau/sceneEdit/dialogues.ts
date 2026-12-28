@@ -59,7 +59,7 @@ export function renameDialogueNode(dialogue: Dialogue, from: string, to: string)
     nodes: dialogue.nodes.map((n) => ({
       ...n,
       id: n.id === from ? next : n.id,
-      choices: n.choix.map((c) => (c.next?.id === from ? { ...c, next: { id: next } } : c)),
+      choix: n.choix.map((c) => (c.next?.id === from ? { ...c, next: { id: next } } : c)),
     })),
   };
 }
@@ -76,5 +76,5 @@ export function removeDialogueNode(dialogue: Dialogue, id: string): Dialogue {
   };
   const { reprises, ...reste } = dialogue;
   const gardees = reprises?.filter((r) => r.noeud.id !== id);
-  return { ...reste, ...(gardees?.length ? { reprises: gardees } : {}), nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choices: n.choix.map(coupe) })) };
+  return { ...reste, ...(gardees?.length ? { reprises: gardees } : {}), nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choix: n.choix.map(coupe) })) };
 }

@@ -129,7 +129,7 @@ describe('le tableau des vents en vol (EER 014 l.17-23)', () => {
     const { calme, ...reste } = EFFETS;
     const refus = (effets: typeof EFFETS) => (parserSousCatalogue(schema, { ...AIR, effects: effets }, cat).error?.issues ?? []).map((i) => i.path);
     expect(refus(EFFETS)).toEqual([]);
-    expect(refus({ ...reste, ouragan: calme })).toEqual([['effets', 'ouragan'], ['effets', 'calme']]);
+    expect(refus({ ...reste, ouragan: calme })).toEqual([['effects', 'ouragan'], ['effects', 'calme']]);
   });
 
   it('les revues tombent à l’aube, à midi, au crépuscule et à minuit, heures du catalogue', () => {
@@ -155,7 +155,7 @@ describe('le tableau des vents en vol (EER 014 l.17-23)', () => {
 });
 
 describe('le carburant (EER 014 l.43 ; DPG 29 l.52, l.66)', () => {
-  const CHARBON = { heures: 6, cargaison: { cargaison: { id: TOURBE }, enc: 10 } };
+  const CHARBON = { heures: 6, cargo: { cargo: { id: TOURBE }, enc: 10 } };
 
   it('une journée de vapeur brûle 40 Enc, d’un trait ou en tranches', () => {
     expect(carburantBrule(CHARBON, 0, MINUTES_PER_DAY)).toBe(40);
@@ -183,7 +183,7 @@ describe('le carburant (EER 014 l.43 ; DPG 29 l.52, l.66)', () => {
 
 describe('le charbon de l’altitude (EER 014 l.45)', () => {
   const cat = catalogueDuProcessus();
-  const CHARBON = { heures: 6, cargaison: { cargaison: { id: 'charbon' as const }, enc: 10 } };
+  const CHARBON = { heures: 6, cargo: { cargo: { id: 'charbon' as const }, enc: 10 } };
   const uneHeure = (pieds: number) => { const feu = consommationDAltitude(CHARBON, pieds, 0, cat); return feu ? encBrule([feu], 60) : 0; };
 
   it('2 Enc par heure et par tranche de 500 pieds au-dessus de 500, toute tranche entamée comptée', () => {

@@ -157,7 +157,7 @@ describe('ce que le Round rend et ce qu’il fait tester', () => {
   it('la Peur qu’un Sort cause de son lanceur se teste à la fin du Round, son DR gardé pour le suivant, et se tait sous la stase (VDM 10 l.556)', () => {
     const dues = () => collectRoundEndPsych(banc.getState, lu('h1'), s().battle!.round).map((d) => [d.kind, d.sourceId, d.indice, d.prevDR]);
     expect(dues()).toEqual([]);
-    poser('h1', { op: 'beginPsych', type: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
+    poser('h1', { op: 'beginPsych', psychType: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
     expect(dues()).toEqual([['peur', e1, 9, 0]]);
     poserBattleRng(deDeLaPartie(desEnSuite([20], { boucle: true })));
     finirLeRound();

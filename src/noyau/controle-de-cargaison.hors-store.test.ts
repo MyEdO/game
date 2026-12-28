@@ -315,6 +315,6 @@ describe('les Tests de la contrebande dans les tables', () => {
         return undefined;
       });
     expect(tests.length).toBeGreaterThan(0);
-    for (const t of tests) expect([t.difficulty, t.difficultyBy]).toEqual([moindre.difficulty, pires.map((n) => ({ cond: { kind: 'lotsIllicites', nature: { id: n.id } }, difficulty: n.difficulty })).reverse()]);
+    for (const t of tests) expect([t.difficulty, t.difficultyBy]).toEqual([moindre.difficulty, pires.map((n) => ({ when: { kind: 'lotsIllicites', nature: { id: n.id } }, difficulty: n.difficulty })).reverse()]);
   });
 });

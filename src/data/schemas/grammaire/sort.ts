@@ -274,7 +274,7 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
   damage: z.number().optional(),
   degatsContre: degatsContreSchema.optional(),
 }).superRefine((v, ctx) => {
-  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « sort ».' });
+  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « valeursDuSort ».' });
   if (v.target?.kind === 'area' && v.target.choixDeCibles)
     ctx.addIssue({ code: 'custom', path: ['target', 'choixDeCibles'], message: 'les cibles se choisissent au lancement, avant toute option : retirer « choixDeCibles » de la Cible de l’option.' });
 }), {
@@ -322,17 +322,17 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   valeursDuSort: valeursDOptionSchema.optional(),
   ajoute: ajoutsDOptionSchema.optional(),
   epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, valeursDuSort: valeursDOptionSchema.optional(), effects: effetsDeSortSchema.optional(), echec: effetsDeSortSchema.optional() })
-    .refine((v) => v.valeursDuSort || v.effects, 'le Test d’une option ouvre des valeurs (« sort »), des effets (« effects »), ou les deux.'), {
+    .refine((v) => v.valeursDuSort || v.effects, 'le Test d’une option ouvre des valeurs (« valeursDuSort »), des effets (« effects »), ou les deux.'), {
     test: { label: 'Test du lanceur' }, valeursDuSort: { label: 'Valeurs du sort changées, à la réussite' }, effects: { label: 'Effets, à la réussite' }, echec: { label: 'Effets, à l’échec' },
   }).optional(),
   effects: effetsDeSortSchema.optional(),
   epargne: z.union([nommerNoeud(z.number().int().min(1), { label: 'Points de Corruption' }), nommerNoeud(z.literal('tout'), { label: 'tout' })]).optional(),
   attribut: z.array(effetDeclencheDeManoeuvreSchema).min(1).optional(),
 }).superRefine((v, ctx) => {
-  if (!v.valeursDuSort && !v.ajoute && !v.epreuve && !v.effects && !v.epargne && !v.attribut) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), en augmente une valeur (« ajoute »), lui ajoute des effets (« effects », « attribut »), ou épargne son contrecoup au lanceur (« epargne »).' });
+  if (!v.valeursDuSort && !v.ajoute && !v.epreuve && !v.effects && !v.epargne && !v.attribut) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« valeursDuSort »), en augmente une valeur (« ajoute »), lui ajoute des effets (« effects », « attribut »), ou épargne son contrecoup au lanceur (« epargne »).' });
   if (v.max !== undefined && !v.chaque) ctx.addIssue({ code: 'custom', path: ['max'], message: '« max » borne les prises d’une option « chaque » : écrire « chaque », ou retirer « max ».' });
   if (v.chaque && !v.dr) ctx.addIssue({ code: 'custom', path: ['chaque'], message: 'une option gratuite se prend une fois : lui donner un coût en DR, ou retirer « chaque ».' });
-  if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« sort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
+  if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« valeursDuSort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
   for (const [i, e] of (v.attribut ?? []).entries())
     if (e.trigger !== 'onHit' && e.trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['attribut', i, 'trigger'], message: 'un attribut du sort joue à la touche (« onHit ») ou une fois le sort lancé (« onCastResolved »).' });
   if (!opsRetenues([v.effects, v.epreuve?.effects], (n) => n.op === 'push' && n.direction === 'auChoix', (n) => n.op === 'effetsDeclenches').next().done)
@@ -367,7 +367,7 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
  *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts ; `exclusif` : une seule, à la place de
  *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
-  condition: conditionSchema.optional(),
+  when: conditionSchema.optional(),
   price: executeesDe().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
@@ -376,16 +376,16 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   options: listeCle(optionDeSurincantationSchema, 'id').optional(),
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
-  if (v.marge === undefined && !v.condition) for (const [i, o] of (v.options ?? []).entries())
-    if (!o.dr && !o.remplace) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace »), ou s’ouvre à la « marge » ou à la « condition » de son groupe.' });
-  if (v.condition) walkConditionLeaves(v.condition, (f) => {
-    if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
+  if (v.marge === undefined && !v.when) for (const [i, o] of (v.options ?? []).entries())
+    if (!o.dr && !o.remplace) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace »), ou s’ouvre à la « marge » ou au « when » de son groupe.' });
+  if (v.when) walkConditionLeaves(v.when, (f) => {
+    if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['when'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
   });
   // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle
   if (!opsRetenues([v.price, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.dr === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
     ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort ou de l’option qui les remplace.' });
 }), {
-  condition: { label: 'Condition', hint: 'Lue sur le lanceur, ou sur la relation de la cible au lanceur' },
+  when: { label: 'Condition', hint: 'Lue sur le lanceur, ou sur la relation de la cible au lanceur' },
   price: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
   marge: { label: 'DR au-delà du NI', hint: 'Une seule des options ouvertes par une marge joue par lancer' },
@@ -419,7 +419,7 @@ export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | nu
 /** Les groupes d'options d'un porteur qui ignore le sort lancé : un Talent, un Domaine. */
 export const surincantationHorsDuSortSchema = listeSansCle(surincantationSchema.superRefine((groupes, ctx) => {
   if (groupes.some((g) => g.echelle)) ctx.addIssue({ code: 'custom', message: '« echelle » gouverne l’échelle d’un sort : elle s’écrit au sort, jamais à qui ignore le sort lancé.' });
-  if (groupes.some((g) => g.options?.some((o) => o.valeursDuSort || o.ajoute))) ctx.addIssue({ code: 'custom', message: '« sort » et « ajoute » changent les valeurs d’un sort : les écrire au sort, jamais à qui ignore le sort lancé.' });
+  if (groupes.some((g) => g.options?.some((o) => o.valeursDuSort || o.ajoute))) ctx.addIssue({ code: 'custom', message: '« valeursDuSort » et « ajoute » changent les valeurs d’un sort : les écrire au sort, jamais à qui ignore le sort lancé.' });
   // Rien n'y dit ce que pose le sort lancé : une zone ou un rebond y exige toujours « remplace ».
   refuserLesPosesEnTrop(ctx, [], [{ op: 'zone' }, { op: 'chain' }], groupes.flatMap((g) => g.options ?? []));
 }));

@@ -95,7 +95,7 @@ describe('#93 — marketRule : override par-entité prime sur le catalogue', () 
 describe('Marché elfique (HEPG 09 l.5-20, l.99-120)', () => {
   beforeEach(reset);
   const ouvrir = (merchant: Record<string, unknown> = {}) => {
-    banc.setState({ party: [hero()], scene: sceneWith({ archetype: { id: 'marche-elfique' }, tenirComptes: false, settlement: 'cite', ...merchant }) });
+    banc.setState({ party: [hero()], scene: sceneWith({ merchantArchetype: { id: 'marche-elfique' }, tenirComptes: false, settlement: 'cite', ...merchant }) });
     banc.getState().ouvrirLeMarchand('pnj');
     const { merchant: m, party } = banc.getState();
     return { m: m!, prix: (id: string) => prixDeLigne(m!, id, banc.getState().scene!.entities[0], party) };

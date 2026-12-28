@@ -41,11 +41,11 @@ import * as drunkennessDef from './schemas/defs/sante/drunkenness';
 import * as oupsDef from './schemas/defs/combat/oups';
 import * as domainsDef from './schemas/defs/magie/domains';
 import * as godsDef from './schemas/defs/magie/gods';
+import * as breathTypesDef from './schemas/defs/creatures/breath-types';
 import * as activitiesDef from './schemas/defs/regles/activities';
 import * as careerLevelsDef from './schemas/defs/personnages/careerLevels';
 import * as careersDef from './schemas/defs/personnages/careers';
 import * as speciesDef from './schemas/defs/personnages/species';
-import * as breathTypesDef from './schemas/defs/creatures/breath-types';
 import * as sizesDef from './schemas/defs/creatures/sizes';
 import * as carrieresAleatoiresDef from './schemas/defs/personnages/carrieres-aleatoires';
 import { entreeEffective } from '../engine/variantes';
@@ -506,7 +506,7 @@ const A_TRAITER_880: { id: string; tokens: string[] }[] = [];
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, trappingsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file, godsDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, trappingsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file, godsDef.file, breathTypesDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

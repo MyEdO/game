@@ -165,7 +165,7 @@
               "amount": 1,
               "ignoreTB": true,
               "ignoreAP": true,
-              "damage": true
+              "enDegats": true
             }
           ]
         }

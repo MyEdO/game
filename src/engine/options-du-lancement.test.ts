@@ -54,22 +54,22 @@ describe('schéma des options d’un Sort', () => {
   it('admet un groupe à prix, un groupe à condition et un groupe qui gouverne l’échelle', () => {
     expect(lire([
       { price: [EPUISE], options: [option('a'), option('b', { valeursDuSort: { range: { kind: 'touch' }, damage: 4 } })] },
-      { condition: AVEUGLE_AU_LANCEUR, echelle: true },
+      { when: AVEUGLE_AU_LANCEUR, echelle: true },
       { options: [option('c', { remplace: true, effects: ops('caster', SOIN) })] },
     ], { effects: ops('target', ECHELLE), missile: true })).toEqual([]);
   });
 
   it('admet une option gratuite, sous la relation de la cible au lanceur', () => {
-    expect(lire([{ condition: { kind: 'relation', who: 'target', is: 'allie' }, options: [{ ...option('a'), dr: 0 }] }])).toEqual([]);
+    expect(lire([{ when: { kind: 'relation', who: 'target', is: 'allie' }, options: [{ ...option('a'), dr: 0 }] }])).toEqual([]);
   });
 
   it('refuse un groupe vide, une option sans objet, un coût négatif ou fractionnaire, une gratuite sous « chaque »', () => {
     refuse([{}], 'au moins une option');
     refuse([{ price: [EPUISE], options: [] }], 'au moins une option');
     refuse([{ options: [option('a', {})] }], 'une option change le sort');
-    refuse([{ options: [option('a', { valeursDuSort: {} })] }], 'retirer « sort »');
+    refuse([{ options: [option('a', { valeursDuSort: {} })] }], 'retirer « valeursDuSort »');
     for (const dr of [-1, 1.5]) expect(lire([{ options: [{ ...option('a'), dr }] }])).toHaveLength(1);
-    refuse([{ condition: { kind: 'relation', who: 'target', is: 'allie' }, options: [{ ...option('a', { effects: ops('target', SOIN) }), dr: 0, chaque: true }] }], 'gratuite');
+    refuse([{ when: { kind: 'relation', who: 'target', is: 'allie' }, options: [{ ...option('a', { effects: ops('target', SOIN) }), dr: 0, chaque: true }] }], 'gratuite');
   });
 
   it('admet l’option gratuite d’un groupe à marge, l’épargne et les effets d’attribut joués à la touche ou au lancer (TOS 28 l.5-15)', () => {
@@ -82,7 +82,7 @@ describe('schéma des options d’un Sort', () => {
   });
 
   it('refuse une condition qui se lit ailleurs que sur le lanceur, à toute profondeur', () => {
-    const groupe = (condition: object) => [{ condition, options: [option('a')] }];
+    const groupe = (condition: object) => [{ when: condition, options: [option('a')] }];
     const surLaCible = { ...AVEUGLE_AU_LANCEUR, subject: { who: 'target', etat: 'aveugle' } };
     refuse(groupe(surLaCible), 'se juge sur le lanceur');
     refuse(groupe({ kind: 'all', of: [AVEUGLE_AU_LANCEUR, { kind: 'not', of: surLaCible }] }), 'se juge sur le lanceur');
@@ -107,8 +107,8 @@ describe('schéma des options d’un Sort', () => {
     expect(lire([{ options: [option('a', { chaque: true, ajoute: { targets: { dice: { n: 1, sides: 10 } } } })] }])).not.toEqual([]);
   });
 
-  it('« ajoute » s’adresse à une zone chiffrée, à un nombre de cibles ou à une Durée chiffrée, après « sort »', () => {
-    const plus = (ajoute: object, valeurs?: object) => [{ options: [option('a', { ajoute, ...(valeurs ? { sort: valeurs } : {}) })] }];
+  it('« ajoute » s’adresse à une zone chiffrée, à un nombre de cibles ou à une Durée chiffrée, après « valeursDuSort »', () => {
+    const plus = (ajoute: object, valeurs?: object) => [{ options: [option('a', { ajoute, ...(valeurs ? { valeursDuSort: valeurs } : {}) })] }];
     const zone = { target: { kind: 'area', span: 'radius', metres: 4 } };
     refuse(plus({ zone: 1 }), 'zone chiffrée');
     expect(lire(plus({ zone: 1 }), zone)).toEqual([]);
@@ -207,14 +207,14 @@ describe('optionsDuLancement', () => {
   const avecPacte = livre({ 'talents.json': [PACTE] });
   const DEUX_GROUPES = donnee({ domain: { id: 'feu' }, surincantation: [
     { price: [EPUISE], options: [option('a'), option('b')] },
-    { condition: AVEUGLE_AU_LANCEUR, echelle: true, options: [option('c')] },
+    { when: AVEUGLE_AU_LANCEUR, echelle: true, options: [option('c')] },
   ] });
   const lanceur = (champs: object = {}) => combattantDeTest({ id: 'l', ...champs });
 
   it('rend chaque groupe du Sort : ses options sous leur clé stable, son prix, son échelle', () => {
     expect(optionsDuLancement(lanceur(), DEUX_GROUPES, CAT)).toEqual([
       { source: { kind: 'sort', id: 's' }, ouvert: true, price: [EPUISE], options: [{ ...option('a'), cle: 'spells:s:a' }, { ...option('b'), cle: 'spells:s:b' }] },
-      { source: { kind: 'sort', id: 's' }, ouvert: false, condition: AVEUGLE_AU_LANCEUR, echelle: true, options: [{ ...option('c'), cle: 'spells:s:c' }] },
+      { source: { kind: 'sort', id: 's' }, ouvert: false, when: AVEUGLE_AU_LANCEUR, echelle: true, options: [{ ...option('c'), cle: 'spells:s:c' }] },
     ]);
   });
 

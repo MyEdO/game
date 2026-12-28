@@ -70,7 +70,7 @@ describe('`peurInspiree` posée par un Sort', () => {
 });
 
 describe('`beginPsych` causé par le lanceur', () => {
-  const POSE: GameOp = { op: 'beginPsych', type: { id: 'peur' }, indice: 2, source: 'caster' };
+  const POSE: GameOp = { op: 'beginPsych', psychType: { id: 'peur' }, indice: 2, source: 'caster' };
   it('part au crochet avec sa source, le lanceur : VDM 10 l.556', () => {
     const c = horreur(), recues: unknown[] = [];
     applyOps(c, [POSE], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat, source: SORT, onFrayeur: (_cible, frayeur, auteurId) => { recues.push([frayeur, auteurId]); return []; } });

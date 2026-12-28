@@ -139,13 +139,13 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
 });
 
 describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité et la valeur (VDM 08 l.374 ; EDOC 13 l.325)', () => {
-  const peur = surLaCible([{ op: 'beginPsych', type: { id: 'peur' }, indice: 1 }]);
+  const peur = surLaCible([{ op: 'beginPsych', psychType: { id: 'peur' }, indice: 1 }]);
   const zone = (plus: object): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', quiLaVoit: peur, ...plus }] } }) as Flow;
   const valeur = (effects: Flow) => spellActionValue(combattant('lanceur', 'ennemi', { x: 0, y: 0 }), sortDansSaZone(sort('vue', { effects })), { kind: 'area', covered: [combattant('heros', 'heros', { x: 1, y: 0 })] },
     { landProb: 1, refEnemy: null, horizon: 1, catalogue: CAT });
   it.each([
     ['elle prend quiconque la voit : comme la même Peur à la cible', {}, 'ennemi', true],
-    ['elle trie qui elle prend : rien', { qui: { kind: 'has', who: 'target', what: 'group', ref: { id: 'vivant' } } }, 'tout', false],
+    ['elle trie qui elle prend : rien', { who: { kind: 'has', who: 'target', what: 'group', ref: { id: 'vivant' } } }, 'tout', false],
   ] as const)('%s', (_nom, plus, cote, offensif) => {
     const s = sort('vue', { effects: zone(plus) });
     expect([spellAffinity(s, CAT), spellIsOffensive(s, CAT)]).toEqual([cote, offensif]);

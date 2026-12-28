@@ -67,7 +67,7 @@ describe('parseProject — forme vivante', () => {
     expect(disque.worldMap.routes[0].refus).toEqual(recu.worldMap.routes[0].refus);
     expect(disque.scenes[0].triggers[0].flow.etapes.slice(0, 2).map((n: { effet: Record<string, unknown> }) => n.effet)).toEqual([
       { type: 'setObjective', id: 'objectif', titre: 'Objectif', descRef: DESC_REF },
-      { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', descRef: DESC_REF },
+      { type: 'grantFavor', niveau: 'mineure', owedTo: 'Créancier', descRef: DESC_REF },
     ]);
     const materialise = structuredClone(disque);
     for (const n of materialise.scenes[0].triggers[0].flow.etapes.slice(0, 2)) n.effet.desc = TEXTE;

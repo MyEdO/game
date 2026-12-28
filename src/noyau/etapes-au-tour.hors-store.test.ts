@@ -77,7 +77,7 @@ const tableDEtape = (id: string, ops: readonly unknown[], consequence?: object) 
 
 /** La suite de la Pluie : la bête en selle de chaque voyageur s'enfuit au Test de son cavalier, manqué d'avance (`drRequis`). */
 const EFFROI = {
-  kind: 'test', test: { characteristic: 'force', chacun: 'pourSoi', drRequis: 90, gate: { kind: 'beteAuTrait', trait: { id: 'dresse-monture' } } },
+  kind: 'test', test: { characteristic: 'force', chacun: 'pourSoi', drRequis: 90, when: { kind: 'beteAuTrait', trait: { id: 'dresse-monture' } } },
   reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },
 };
 

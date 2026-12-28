@@ -108,7 +108,7 @@ export const STRUCTURES_CIBLES = [
   { concept: "forme-d-etat", signature: "identite,kind", date: "2026-10-17" },
   { concept: "identite-de-heros", signature: "ancres,lignes,reperes", date: "2026-10-17" },
   { concept: "ligne-d-identite", signature: "race,sex,valeurs", date: "2026-10-17" },
-  { concept: "valeur-d-identite", signature: "repere,valeur+…", date: "2026-10-17" },
+  { concept: "valeur-d-identite", signature: "repere,value+…", date: "2026-10-17" },
   { concept: "billet-de-route", signature: "price", date: "2026-10-16" },
   { concept: "billet-de-route", signature: "price+…", date: "2026-10-16" },
   { concept: "offre-d-auberge", signature: "id,price,source", date: "2026-11-15" },

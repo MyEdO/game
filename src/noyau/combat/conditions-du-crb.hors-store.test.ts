@@ -74,13 +74,13 @@ const ETATS = [
     { passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true }),
   etat('sonne', {
     passive: [{ op: 'testMod', amount: -10 }], perStack: true, gating: { action: 'none', movement: 'half' },
-    effects: [HORS_COMBAT_SANS_TEST, { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne'), { gate: { kind: 'roundDeCombat' } }) }],
+    effects: [HORS_COMBAT_SANS_TEST, { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne'), { when: { kind: 'roundDeCombat' } }) }],
     aLaSortie: [{ op: 'condition', id: { id: 'extenue' }, unlessCondition: { id: 'extenue' } }],
   }, {
     passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true, gating: { movement: 'half' },
     effects: [
       HORS_COMBAT_SANS_TEST,
-      { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne', APRES_LE_PREMIER), { gate: { kind: 'roundDeCombat' } }) },
+      { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne', APRES_LE_PREMIER), { when: { kind: 'roundDeCombat' } }) },
       { trigger: 'onGainCondition', on: 'soi', condition: 'sonne', flow: {
         kind: 'si', condition: { kind: 'compare', subject: { who: 'target', etat: 'sonne' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
         alors: ops({ op: 'condition', id: { id: 'inconscient' }, value: 1, durationHours: 3 }) } },

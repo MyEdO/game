@@ -696,7 +696,7 @@
             "characteristic": "force-mentale",
             "difficulty": "intermediaire",
             "label": "Force Mentale (crampes)",
-            "gate": {
+            "when": {
               "kind": "slThreshold",
               "op": "<=",
               "value": -4

@@ -74,8 +74,8 @@ describe('schéma de la pose d’auteur (LDB 21 l.56, l.17-19)', () => {
   });
 
   it('une référence à plat (id nu au lieu de `{ id }`) est refusée : un seul dialecte (#1468)', () => {
-    expect(parse({ op: 'beginPsych', type: nonCiblee!.id }).success).toBe(false);
-    expect(parse({ op: 'endPsych', type: nonCiblee!.id }).success).toBe(false);
+    expect(parse({ op: 'beginPsych', psychType: nonCiblee!.id }).success).toBe(false);
+    expect(parse({ op: 'endPsych', psychType: nonCiblee!.id }).success).toBe(false);
     expect(parse({ op: 'removePsychTrait', psychType: nonCiblee!.id }).success).toBe(false);
     expect(parse({ ...opPsy.octroi(ciblee!.id), target: groupe.id }).success).toBe(false);
   });

@@ -130,7 +130,7 @@ describe('les spécialisations du Groupe lu se désignent sous le Groupe cible',
   });
 
   it('deux niveaux qui nomment la même Compétence, l’un par le Groupe lu, n’en ouvrent qu’un emplacement, compté une fois', () => {
-    const niveaux = [1, 2].map((level) => ({ level, skills: [{ id: 'corps-a-corps', spec: level === 1 ? CIBLE : LU }], talents: [] })) as unknown as EmplacementsDuNiveau[];
+    const niveaux = [1, 2].map((niveau) => ({ niveau, skills: [{ id: 'corps-a-corps', spec: niveau === 1 ? CIBLE : LU }], talents: [] })) as unknown as EmplacementsDuNiveau[];
     const valides = (cat: Catalogue) => competencesDeCompletionValidees({ skills: [cac(CIBLE, 10), cac(LU, 10)] }, 2, { skillSlots: skillSlots(niveaux, 2, cat), designations: {} }, cat);
     expect(skillSlots(niveaux, 2, C5).flatMap((s) => candidatsDuSlot(s, C5))).toEqual([`corps-a-corps|${CIBLE}`]);
     expect(skillSlots(niveaux, 2, C4).flatMap((s) => candidatsDuSlot(s, C4))).toEqual([`corps-a-corps|${CIBLE}`, `corps-a-corps|${LU}`]);

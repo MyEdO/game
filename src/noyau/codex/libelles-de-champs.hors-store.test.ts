@@ -455,12 +455,12 @@ describe('libellés de VALEURS à toute profondeur', () => {
     expect(Object.keys(kind.valeurs ?? {})).toHaveLength(8);
   });
 
-  it('cas RÉEL en RANGÉE — `drunkenness.json` `outcome` rend un select nommé', () => {
+  it('cas RÉEL en RANGÉE — `drunkenness.json` `issue` rend un select nommé', () => {
     // Un document à `rangee` porte sa charge en `entries` (`grammaire/document.ts`) : le nœud du
     // sous-formulaire est celui de la RANGÉE, pas celui de l'enveloppe.
     const entries = enfantsDe(noeudObjet(schemaForFile('drunkenness.json'))).find((e) => e.cle === 'entries')?.noeud;
-    const cols = inferFields([{ outcome: 'blackout' }], { niveau: 'profondeur', noeud: noeudObjet(entries) });
-    const outcome = cols.find((f) => f.key === 'outcome')!;
+    const cols = inferFields([{ issue: 'blackout' }], { niveau: 'profondeur', noeud: noeudObjet(entries) });
+    const outcome = cols.find((f) => f.key === 'issue')!;
     expect(outcome.kind).toBe('select');
     expect(outcome.valeurs?.blackout).toBe('Trou noir (gueule de bois)');
     expect(Object.keys(outcome.valeurs ?? {})).toHaveLength(5);

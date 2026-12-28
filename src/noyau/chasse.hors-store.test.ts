@@ -239,7 +239,7 @@ describe('le mandat et son affiche', () => {
   it('se garde à la sauvegarde, avec la chasse', () => {
     const { banc } = traque({}, 'odieux');
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), DATE)), null, CATALOGUE);
-    expect(typeof lue === 'string' ? lue : (lue as { data: { objectives: unknown[] } }).data.objectives).toMatchObject([{ mandat: { cible: 'r1', lieu: B } }]);
+    expect(typeof lue === 'string' ? lue : (lue as { data: { objectives: unknown[] } }).data.objectives).toMatchObject([{ mandat: { target: 'r1', lieu: B } }]);
   });
 });
 

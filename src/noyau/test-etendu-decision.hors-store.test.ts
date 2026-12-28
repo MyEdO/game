@@ -1,7 +1,7 @@
 /**
  * La DÉCISION d'un Test ÉTENDU est celle d'un Test de flux (#1874 C3) : l'annonce de dialogue (`testAnnonce`) et
- * l'applier `extendedTest` (`effets/effets.ts`) la prennent de `resoudreFlowTest`, sur le même contexte. Une `gate`
- * fermée n'ouvre rien et la suite du Flow se joue. Chemin réel : `runFlow`. LDB 12 l.172-174 ; LDB 12 l.166.
+ * l'applier `extendedTest` (`effets/effets.ts`) la prennent de `resoudreFlowTest`, sur le même contexte. Un `when`
+ * fermé n’ouvre rien et la suite du Flow se joue. Chemin réel : `runFlow`. LDB 12 l.172-174 ; LDB 12 l.166.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -69,16 +69,16 @@ describe('Test étendu — la décision de `resoudreFlowTest`', () => {
     expect(cibleOuverte(dynamique)).toBe(cibleOuverte(etendu({ difficulty: 'tresDifficile' })));
   });
 
-  it('`gate` fermée : rien n’est annoncé, aucun Test ne s’ouvre, la suite du Flow se joue', () => {
-    const garde = etendu({ gate: { kind: 'flag', expr: 'grille-atteinte' } });
+  it('`when` fermé : rien n’est annoncé, aucun Test ne s’ouvre, la suite du Flow se joue', () => {
+    const garde = etendu({ when: { kind: 'flag', expr: 'grille-atteinte' } });
     expect(annonce(garde)).toBeUndefined();
     runFlow(get, banc.setState, puis(garde));
     expect(testEtendu(get())).toBeNull();
     expect(get().flags.apres).toBe(true);
   });
 
-  it('`gate` ouverte : le Test s’ouvre et porte la suite', () => {
-    const garde = etendu({ gate: { kind: 'flag', expr: 'grille-atteinte' } });
+  it('`when` ouvert : le Test s’ouvre et porte la suite', () => {
+    const garde = etendu({ when: { kind: 'flag', expr: 'grille-atteinte' } });
     banc.setState({ flags: { 'grille-atteinte': true } });
     expect(annonce(garde)?.difficulty).toBe('difficile');
     runFlow(get, banc.setState, puis(garde));

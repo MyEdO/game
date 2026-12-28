@@ -39,8 +39,8 @@ describe('apparence décidée à la naissance', () => {
     expect(itemFromGive({ trappingId: objet.id, appearance: { id: 'hache_naine' } }, idsDeTest, undefined, resolve).apparence).toBe('hache_naine');
   });
   it.each([
-    { patch: { especes: ['nains'] }, contexte: { espece: 'nains' } },
-    { patch: { especes: undefined, classes: ['guerriers'] }, contexte: { classe: 'guerriers' } },
+    { patch: { species: ['nains'] }, contexte: { espece: 'nains' } },
+    { patch: { species: undefined, classes: ['guerriers'] }, contexte: { classe: 'guerriers' } },
   ])('correspondance par espèce ou classe : %j', ({ patch, contexte }) => {
     poserVariantesDeNaissance(varianteDeNaissance(patch));
     expect(itemFromTrappingRef({ id: 'arme-simple' }, idsDeTest, undefined, contexte)?.apparence).toBe('naissance-naine');

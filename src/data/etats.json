@@ -596,7 +596,7 @@
               "id": "calme"
             },
             "label": "Récupération du Brisé",
-            "gate": {
+            "when": {
               "kind": "all",
               "of": [
                 {
@@ -753,7 +753,7 @@
                 },
                 "difficulty": "intermediaire",
                 "label": "Récupération du Brisé",
-                "gate": {
+                "when": {
                   "kind": "all",
                   "of": [
                     {
@@ -1211,7 +1211,7 @@
             "difficulty": "intermediaire",
             "label": "Empoisonné et Inconscient",
             "argDifficulty": true,
-            "gate": {
+            "when": {
               "kind": "all",
               "of": [
                 {
@@ -1409,7 +1409,7 @@
                 "difficulty": "intermediaire",
                 "label": "Empoisonné et Inconscient",
                 "argDifficulty": true,
-                "gate": {
+                "when": {
                   "kind": "all",
                   "of": [
                     {
@@ -2203,7 +2203,7 @@
             },
             "difficulty": "intermediaire",
             "label": "Résistance au Sonné",
-            "gate": {
+            "when": {
               "kind": "roundDeCombat"
             }
           },
@@ -2333,7 +2333,7 @@
                 },
                 "difficulty": "intermediaire",
                 "label": "Résistance au Sonné",
-                "gate": {
+                "when": {
                   "kind": "roundDeCombat"
                 }
               },
@@ -3032,7 +3032,7 @@
           "test": {
             "characteristic": "endurance",
             "difficulty": "facile",
-            "gate": {
+            "when": {
               "kind": "roundDeCombat"
             }
           },

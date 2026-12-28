@@ -238,7 +238,7 @@ describe('Lumière, Mort et Ombres', () => {
     const cheval = invoque(b, 'cheval');
     const op = JSON.stringify(cheval.activeEffects);
     expect(['infravision', 'ethere', 'magique', 'insensible-a-la-douleur', 'furtif', 'foulee'].filter((t) => op.includes(`"id":"${t}"`))).toEqual(['infravision', 'ethere', 'magique', 'insensible-a-la-douleur']);
-    expect(op).toContain('"amount":2,"quand"');
+    expect(op).toContain('"amount":2,"when"');
   });
   it.each([true, false])('Destrier d’ombre, en combat %s : ses Traits lui viennent dès sa venue', (enCombat) => {
     const b = ouvrir('5e', enCombat ? [mage(), loin()] : [mage()], enCombat);

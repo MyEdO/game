@@ -134,7 +134,7 @@ function reglagesDeLaMasse(corps: Corps, masse: Corps['masses'][number], cat: Ca
     choix('masse/couche', t('ecran.editeur.masse.sommet'), corps.storeys.map((e) => e.z).sort((a, b) => a - b)
       .map((z) => boutonDEdition(`masse/couche/${z}`, t('ecran.editeur.couche', { z }), { geste: 'architecture', patch: { z } }, masse.z === z))),
     ...reglette('masse/niveaux', t('ecran.editeur.masse.niveaux', { v: masse.niveaux }), masse.niveaux, PAS_D_ETAGE, (v) => sur({ niveaux: v })),
-    choix('masse/profil', t('ecran.editeur.toiture.profil'), PROFILS_DE_TOIT.map(([p, libelle]) => boutonDEdition(`masse/profil/${p}`, libelle, sur({ profile: p }), masse.profilDuToit === p)), 'liste'),
+    choix('masse/profil', t('ecran.editeur.toiture.profil'), PROFILS_DE_TOIT.map(([p, libelle]) => boutonDEdition(`masse/profil/${p}`, libelle, sur({ profilDuToit: p }), masse.profilDuToit === p)), 'liste'),
     choix('masse/faitage', t('ecran.editeur.masse.faitage'), ([null, 'x', 'y'] as const).map((a) => boutonDEdition(`masse/faitage/${a ?? 'auto'}`, t(`ecran.editeur.masse.faitage.${a ?? 'auto'}`), sur({ ridge: a }), (masse.ridge ?? null) === a))),
     ...(masse.profilDuToit === 'shed' ? [choixDEgout('masse/egout', masse.eaveSide, (c) => sur({ eaveSide: c }))] : []),
     ...reglette('masse/pente', t('ecran.editeur.toiture.pente', { v: masse.pitchDeg }), masse.pitchDeg, PAS_DE_PENTE, (v) => sur({ pitchDeg: v })),

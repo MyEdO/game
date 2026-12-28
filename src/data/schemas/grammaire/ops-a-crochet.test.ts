@@ -357,7 +357,7 @@ describe('#5172 — le Test ou le choix d’un effet de fin de Round s’ouvre �
 
   it.each([['si', SI], ['séquence', { kind: 'sequence', etapes: [TEST] }]])('sous « %s » : refusé en fin de Round, admis à son début', (_nom, flow) => {
     expect(fautes(effets, effet(flow))).toEqual([
-      '0.flow Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`gate`).',
+      '0.flow Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`when`).',
     ]);
     expect(fautes(effets, effet(flow, 'onRoundStart'))).toEqual([]);
   });
