@@ -82,15 +82,15 @@ export function brancherLePointeur(champ: HTMLElement, pointDe: (ev: MouseEvent)
 
 /** Le champ sous les ronds est déplacé avec la molette enfoncée.
  *  La molette zoome sous le pointeur et les ronds autour du centre du plan. Avec `tient`, il se glisse de tout bouton et du
- *  doigt, sauf quand elle dit une chose prise. */
-export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: DessinsDeLHote, bornes: { loin: number; pres: number }, poser: (k: number) => void, tient?: () => boolean) {
+ *  doigt, sauf quand elle dit une chose prise. `libre` : la part de l'écran où cadrer, au lieu de la surface. */
+export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: DessinsDeLHote, bornes: { loin: number; pres: number }, poser: (k: number) => void, tient?: () => boolean, libre?: typeof planDeLEditeur) {
   const ronds = { zoomAvant: dessins.icone('interface/zoom-avant'), zoomArriere: dessins.icone('interface/zoom-arriere') };
   surface.insertAdjacentHTML('beforeend', rondsDuZoom(ronds));
   const zoom = zoomDuChamp(champ, { bornes, poser, ronds });
   const emplacement = () => {
-    if (!surface.closest('.edition-complete')) return planDeLEditeur();
+    if (libre) return libre();
     const { x, y, width, height } = surface.getBoundingClientRect();
-    return { x, y, largeur: width, hauteur: height };
+    return width && height ? { x, y, largeur: width, hauteur: height } : planDeLEditeur();
   };
   const cadrer = (ouverture: number) => {
     const plan = emplacement();

@@ -1337,14 +1337,11 @@ function cadenceDeLaRencontre({ allie }: Record<Equipe, boolean>): Cadence {
   return !allie ? 'auto' : choisie === 'auto' ? 'manuel' : choisie;
 }
 
-/** Ce que le joueur choisit de la cadence d'une rencontre (`cadenceDeLaRencontre`) : Manuel ou Rapide ; ses alliés à l'IA,
- *  les jets se lancent seuls et Manuel se ferme. */
-export function choixDeLaCadence(aLaMain: Record<Equipe, boolean>): { tenue: 'manuel' | 'rapide'; offres: [string, string, string?][]; aide: string } {
+/** Les cadences d'une rencontre, celle qu'elle tient (`cadenceDeLaRencontre`) et ce qu'elle fait. */
+export function choixDeLaCadence(aLaMain: Record<Equipe, boolean>): { tenue: Cadence; offres: [string, string][]; aide: string } {
   const { libelles, aides } = preferenceDef('combat-cadence')!;
-  const jouee = cadenceDeLaRencontre(aLaMain);
-  const refus = jouee === 'auto' ? 'L’ordinateur dirige les alliés : tous les jets se lancent seuls.' : undefined;
-  const tenue = jouee === 'manuel' ? 'manuel' : 'rapide';
-  return { tenue, offres: [['manuel', libelles!.manuel, refus], ['rapide', libelles!.rapide]], aide: refus ?? aides![tenue] };
+  const tenue = cadenceDeLaRencontre(aLaMain);
+  return { tenue, offres: Object.entries(libelles!), aide: aides![tenue] };
 }
 
 /** Ouvre à la graine `graine` la rencontre `combat` de la scène `scene` (`lancer`), aux dés fixés des préférences

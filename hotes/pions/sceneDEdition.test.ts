@@ -24,7 +24,7 @@ function monter(placementDePersonnages = false, pions: readonly PionDuPlacement[
   const session = ouvrirLEdition(projet, { duDepot: false, placementDePersonnages });
   const surface = document.body.appendChild(document.createElement('div'));
   const jouer = vi.fn();
-  const scene = monterLaSceneDEdition(surface, dessins, jouer, placementDePersonnages ? () => pions : undefined);
+  const scene = monterLaSceneDEdition(surface, dessins, jouer, placementDePersonnages ? { pions: () => pions, libre: planDeLEditeur } : undefined);
   fermetures.push(scene.fermer);
   scene.rendre(session);
   const champ = surface.querySelector<HTMLElement>('.champ-de-la-scene')!;

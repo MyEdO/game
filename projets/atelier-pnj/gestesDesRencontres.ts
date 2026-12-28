@@ -31,7 +31,7 @@ const nombreLu = (n: number): string => Math.round(n).toLocaleString('fr-FR');
 
 /** Pourquoi la rencontre `r` ne se lance pas, `undefined` si elle se lance : chaque camp a au moins un membre.
  *  MyEdO/game#6549 */
-export function refusDeLancer(r: RencontreGardee): string | undefined {
+function refusDeLancer(r: RencontreGardee): string | undefined {
   const membres = membresDe(r);
   const vides = CAMPS.map(([camp]) => camp).filter((camp) => !membres.some((m) => campDe(m) === camp));
   return vides.length === 2 ? 'Ajoutez un allié et un adversaire pour jouer.' : vides.length ? `Ajoutez un ${vides[0] === 'allie' ? 'allié' : 'adversaire'} pour jouer.` : undefined;
@@ -232,6 +232,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
       case 'lireLesCombats': dialogue = { sorte: 'journaux', rang: 0 }; return;
       case 'combatALire': dialogue = { sorte: 'journaux', rang: Number(valeur) }; return;
       case 'quiDirige': e.aLaMain = { ...e.aLaMain, [sorte as Equipe]: k === 'joueur' }; return;
+      case 'cadenceDuCombat': e.aLaMain = { ...e.aLaMain, allie: k !== 'auto' }; return;
       case 'changerDeTerrain': dialogue = { sorte: 'terrain' }; return;
       case 'terrainVide': return poserSurLeTerrain();
       case 'supprimerLaRencontre': dialogue = { sorte: 'supprimer' }; return;
@@ -317,8 +318,8 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
     donnees() {
       const liste = noms().map((nom) => {
         const r = deNom(nom);
-        const camps = membresDe(r).map(campDe);
-        return { nom, adversaires: camps.filter((c) => c === 'ennemi').length, allies: camps.filter((c) => c === 'allie').length, terrain: terrainDe(r), ouverte: nom === ouverte };
+        const pions = pionsDuPlacement(editionDeLaRencontre(nom, r.scene), r.combat).map((p) => ({ ...p, id: `${nom}/${p.id}` }));
+        return { nom, terrain: terrainDe(r), camps: { allie: pions.filter((p) => p.camp === 'heros'), ennemi: pions.filter((p) => p.camp === 'ennemi') } };
       });
       if (ouverte === undefined) return { liste };
       const r = courante();
@@ -333,7 +334,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
           nom: ouverte, terrain: terrainDe(r), refus: refusDeLancer(r), bilan: e.bilans.get(ouverte), essais: COMBATS_MESURES, cadence: choixDeLaCadence(e.aLaMain),
           camps: CAMPS.map(([camp, titre]) => ({
             camp, titre, valeur: nombreLu(lue[camp].valeur), main: e.aLaMain[camp] ? 'joueur' as const : 'ordinateur' as const,
-            lignes: lue[camp].lignes.map(({ ids: [id], nom, sousTitre, nombre }) => ({ id, nom, sousTitre: sousTitre || source(id), nombre, figure: figures.get(id) })),
+            lignes: lue[camp].lignes.map(({ ids, ids: [id], nom, sousTitre, nombre }) => ({ id, ids, nom, sousTitre: sousTitre || source(id), nombre, figure: figures.get(id) })),
           })),
           offre: { groupes: [
             ...(e.mes.length ? [{ nom: 'Mes personnages', entrees: e.mes.map((p) => ({ ...mien(p), cle: refKey(MIEN, p.entite.id) })) }] : []),

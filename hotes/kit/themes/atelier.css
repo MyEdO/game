@@ -62,17 +62,6 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .mes-personnages .ligne-de-liste.a-precision { height: auto; min-height: 54px; padding-block: 6px; }
 .atelier .mes-personnages .case-a-cocher { padding-left: 8px; }
 .atelier .compte-de-la-selection { align-self: center; }
-.atelier .bilan { margin-top: 14px; }
-.atelier .bilan > .issue { display: block; font-size: 18px; line-height: 26px; }
-.atelier .bilan > .rub:not(:first-child) { margin-top: 8px; }
-/* la rencontre : ses deux camps face à face, puis « Jouer » toujours en vue au pied */
-.atelier .face-a-face { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; }
-.atelier .camp-de-la-rencontre > * + * { margin-top: 10px; }
-.atelier .camp-de-la-rencontre > .ligne-de-liste + .ligne-de-liste { margin-top: 0; }
-.atelier .camp-de-la-rencontre .ligne-de-liste.a-precision { height: auto; min-height: 58px; padding-block: 5px; }
-.atelier .tete-du-camp { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.atelier .qui-dirige { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.atelier .atelier-droite .zone-pied { padding-block: 10px 0; border-top: 1px solid var(--filet-encre); }
 /* les dialogues */
 .dialogues .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .dialogues .dialogue { width: min(760px, 100%); }
@@ -85,9 +74,6 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .dialogues .plateaux-de-projet { justify-content: center; }
 .dialogues .plateau-de-projet { max-width: 100%; }
 @media (max-width: 899px) {
-  .atelier .face-a-face { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .atelier .atelier-droite:has(.face-a-face) .zone-pied { position: sticky; bottom: 0; z-index: 3; flex-wrap: nowrap; padding-block: 10px; background: var(--parchemin); }
-  .atelier .ecran-plein:has(.face-a-face) { scroll-padding-bottom: 90px; }
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier :is(button.plaque, .segments > button), .dialogues button.plaque { min-height: 40px; }
   .atelier .cadenas, .dialogues .dialogue > .tete > .fermer { width: 40px; height: 40px; }

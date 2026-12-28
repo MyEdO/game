@@ -53,17 +53,17 @@ describe('l’ouverture', () => {
 });
 
 describe('le thème', () => {
-  it('clair d’office ; le choix s’applique aussitôt et revient au rechargement', () => {
+  it('Vieux Monde d’office ; le choix s’applique aussitôt et revient au rechargement', () => {
     const racine = pageSansPersonnage();
     const pose = () => document.documentElement.dataset.themeDuKit;
-    expect(pose()).toBe('clair');
+    expect(pose()).toBe('empire');
     const menu = () => $(racine, '.menu-de-gestes:has([data-a="theme"])') as HTMLDetailsElement;
     menu().open = true;
     presser(racine, 'theme', 'sombre');
     expect(pose()).toBe('sombre');
     expect(menu().open, 'un pas laisse le menu ouvert').toBe(true);
     const relue = recharger();
-    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'clair', 'nuit']);
+    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'clair', 'empire']);
   });
 });
 
@@ -155,7 +155,7 @@ describe('« Retour » du navigateur (MyEdO/game#7800)', () => {
 
   it('quitte les réglages, puis les rencontres, sans quitter la page', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), [rencontreNeuve('Duel')]));
-    const chezLesPersonnages = () => !!$(racine, '.mes-personnages');
+    const chezLesPersonnages = () => !!$(racine, '.vue:not([hidden]) .mes-personnages');
     ouvrir(racine);
     presser(racine, 'lieu', 'rencontres');
     expect(chezLesPersonnages()).toBe(false);

@@ -3,7 +3,7 @@
  *  gardé le porte. MyEdO/game#7507, MyEdO/game#6553 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SaisieDAtelier } from '../../../hotes/pions/pageDAtelier';
-import { dialogueDesRencontres, rencontresDAtelier } from '../../../hotes/pions/rencontresDAtelier';
+import { dialogueDesRencontres, rencontresEnScene } from '../../../hotes/pions/rencontresDAtelier';
 import { areneDuCombat } from '../../../src/hote/combat';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { editer, emptyNarratif, ficheEditee } from '../../../src/noyau';
@@ -31,6 +31,8 @@ function ouvrir() {
     ajouter: (sorte: 'ennemi' | 'allie', valeur: string) => jouer('ajouterALaRencontre', { valeur, sorte }),
     message: () => projet.donnees().message,
     liste: () => page.donnees().liste.map((l) => l.nom),
+    /** Combien de personnages montre chaque camp de chaque rencontre. */
+    effectifs: () => page.donnees().liste.map(({ nom, terrain, camps }) => [nom, camps.ennemi.length, camps.allie.length, terrain]),
   };
 }
 type Page = ReturnType<typeof ouvrir>;
@@ -57,8 +59,7 @@ describe('les rencontres du document', () => {
     p.jouer('voirLaRencontre', { k: 'Rencontre 1' });
     p.ajouter('ennemi', LOUP);
     const recharge = ouvrir();
-    expect(recharge.page.donnees()).toEqual({ liste: [
-      { nom: 'Rencontre 1', adversaires: 1, allies: 0, terrain: 'Terrain vide', ouverte: false }, { nom: 'Rencontre 2', adversaires: 0, allies: 0, terrain: 'Terrain vide', ouverte: false }] });
+    expect([recharge.effectifs(), recharge.page.donnees().ouverte]).toEqual([[['Rencontre 1', 1, 0, 'Terrain vide'], ['Rencontre 2', 0, 0, 'Terrain vide']], undefined]);
   });
 
   it('un nom neuf se garde, sa rencontre reste ouverte ; vide ou pris, il se refuse et le dit', () => {
@@ -112,7 +113,7 @@ describe('les camps', () => {
     expect(p.camp('ennemi').lignes.map((l) => l.nombre)).toEqual([1, 1, 1]);
     expect(p.camp('ennemi').lignes[0]).toMatchObject({ nom: 'Loup', sousTitre: 'Bestiaire' });
     expect(p.camp('ennemi').lignes[1].sousTitre).toMatch(/Soldate? 1/);
-    expect(p.page.donnees().liste[0]).toMatchObject({ nom: 'Rencontre 1', adversaires: 0, allies: 0 });
+    expect(p.effectifs()[0]).toEqual(['Rencontre 1', 0, 0, 'Terrain vide']);
   });
 
   it('plus et moins règlent le nombre, moins à un retire la ligne ; la fiche fait passer en face', () => {
@@ -324,7 +325,7 @@ describe('« Ajouter à une rencontre »', () => {
 
 it('chaque état se dessine, et chaque dialogue', () => {
   const p = peuplee();
-  expect(rencontresDAtelier(p.page.donnees()).droite.corps.html).toContain('Rencontre 1');
+  expect(rencontresEnScene(p.page.donnees(), { enPlacement: false, choisi: null, defait: { annuler: false, retablir: false }, refus: null })).toMatchObject({ sorte: 'ouverte', nom: { valeur: 'Rencontre 1' } });
   for (const a of ['tirerUneBande', 'changerDeTerrain', 'supprimerLaRencontre', 'dansUneRencontre']) {
     p.jouer(a, { k: 'fiche' });
     expect(dialogueDesRencontres(p.page.dialogue()!).titre, a).toBeTruthy();

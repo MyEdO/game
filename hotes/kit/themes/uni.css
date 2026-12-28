@@ -11,7 +11,7 @@
     --encre-vive: #e6dfd3; --encre-pale: #a79e90; --ligne: #3b3733; --ligne-vive: #5d564e; --foyer: #e0a15a; --bonne: #a9c886; --mauvaise: #f0907a; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
     color-scheme: dark;
   }
-  [data-theme-du-kit="nuit"] {
+  [data-theme-du-kit="lustrie"] {
     --page-unie: #0c1a1e; --papier: #11262c; --feuille: #1a343b; --accent: #c23b2a; --accent-ecrit: #e9b757; --sur-accent: #fff4e6;
     --encre-vive: #f1e9d8; --encre-pale: #b9bfb4; --ligne: #24424a; --ligne-vive: #3f636c; --foyer: #e9b757; --bonne: #9fd08a; --mauvaise: #ff9d86; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
     color-scheme: dark;
@@ -19,6 +19,11 @@
   [data-theme-du-kit="malepierre"] {
     --page-unie: #0e0a14; --papier: #17111f; --feuille: #221a2c; --accent: #c9973c; --accent-ecrit: #e5b657; --sur-accent: #1b1208;
     --encre-vive: #f4ead5; --encre-pale: #b9b0bd; --ligne: #3a2f45; --ligne-vive: #5d4f6b; --foyer: #e5b657; --bonne: #a9c6e8; --mauvaise: #ff9d8a; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
+    color-scheme: dark;
+  }
+  [data-theme-du-kit="empire"] {
+    --page-unie: #1b100a; --papier: #26180f; --feuille: #362416; --accent: #9c2a1a; --accent-ecrit: #e2c06a; --sur-accent: #f3e6c6;
+    --encre-vive: #f3e6c6; --encre-pale: #cdbd99; --ligne: #4a3524; --ligne-vive: #7a5b38; --foyer: #e2c06a; --bonne: #a9c886; --mauvaise: #ff9d86; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
     color-scheme: dark;
   }
   [data-theme-du-kit] {
@@ -70,7 +75,6 @@
   [data-theme-du-kit] .ligne-de-liste > .n > .precision:not(.fiche-de-pnj *) { font-family: var(--police-unie); font-size: 13.5px; }
   [data-theme-du-kit] .filet { color: var(--ligne); }
   [data-theme-du-kit] .filet::before, [data-theme-du-kit] .filet::after { opacity: 1; }
-  [data-theme-du-kit] .edition:not(.edition-complete) :is(.edition-barre-d-outils [data-id="rencontre"], .edition-inspecteur [data-id="pion"]) .glose { font: 700 18px/26px var(--police-unie); color: var(--encre-vive); }
   [data-theme-du-kit] .etiquette.or { border-color: var(--accent); border-radius: 4px; background: var(--accent); color: var(--sur-accent); font-family: var(--police-unie); letter-spacing: normal; }
   [data-theme-du-kit] .etiquette.cire { border-color: var(--accent); border-radius: 4px; background: var(--accent); color: var(--sur-accent); font-family: var(--police-unie); letter-spacing: normal; }
   [data-theme-du-kit] .etiquette.fer { border-color: var(--ligne); border-radius: 4px; background: var(--page-unie); color: var(--encre-pale); font-family: var(--police-unie); letter-spacing: normal; }
@@ -217,7 +221,7 @@
   [data-theme-du-kit] .commerce .porteur { background: var(--feuille); border-color: var(--ligne); }
   [data-theme-du-kit] .commerce .porteur.pris { background: var(--feuille); border-color: var(--accent-ecrit); box-shadow: none; }
   /* de nuit, l'encadré d'un PNJ quitte le papier de l'imprimé */
-  [data-theme-du-kit="sombre"] .fiche-de-pnj { --encre: var(--encre-vive); --fond-fiche: var(--feuille); --bord-fiche: var(--ligne-vive); --filet-fiche: var(--ligne-vive); --bandeau-fiche: var(--ligne); background-image: none; box-shadow: none; }
+  :is([data-theme-du-kit="sombre"], [data-theme-du-kit="lustrie"], [data-theme-du-kit="malepierre"], [data-theme-du-kit="empire"]) .fiche-de-pnj { --encre: var(--encre-vive); --fond-fiche: var(--feuille); --bord-fiche: var(--ligne-vive); --filet-fiche: var(--ligne-vive); --bandeau-fiche: var(--ligne); background-image: none; box-shadow: none; }
   [data-theme-du-kit] :focus-visible { outline: 2px solid var(--foyer); outline-offset: 1px; }
   /* hors de toute matière : la phrase posée sur la page, le nom de l'ennemi sur la barre, la Voie au portrait, le lieu tenu du comptoir */
   [data-theme-du-kit] :is(.joueur-de-campagne > header, .decision) > .glose { color: var(--encre-pale); }
@@ -229,6 +233,6 @@
   [data-theme-du-kit] .apercu .paliers-apercu :is(.ici, .prochain) > * { background: var(--feuille); }
   /* la ligne écrite se cerne elle-même (`pieces.css`) : son champ ne double pas le cerne */
   [data-theme-du-kit] .ligne-ecrite .champ > input:focus-visible { outline: none; }
-  /* la nuit et la malepierre : les titres à la plume de la grande scène */
-  :is([data-theme-du-kit="nuit"], [data-theme-du-kit="malepierre"]) :is(.bois, .parchemin) :is(.titre, .cadre.de-titre .n), :is([data-theme-du-kit="nuit"], [data-theme-du-kit="malepierre"]) .titre.ecran { font-family: "Grenze Gotisch", serif; font-weight: 500; color: var(--encre-vive); }
+  /* les palettes de la grande scène : les titres à la plume de la grande scène */
+  :is([data-theme-du-kit="lustrie"], [data-theme-du-kit="malepierre"], [data-theme-du-kit="empire"]) :is(.bois, .parchemin) :is(.titre, .cadre.de-titre .n), :is([data-theme-du-kit="lustrie"], [data-theme-du-kit="malepierre"], [data-theme-du-kit="empire"]) .titre.ecran { font-family: "Grenze Gotisch", serif; font-weight: 500; color: var(--encre-vive); }
 }

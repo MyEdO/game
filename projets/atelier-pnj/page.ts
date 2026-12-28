@@ -176,7 +176,7 @@ import {
   type Lecture,
   type RencontreGardee,
 } from './mesPnj';
-import { gestesDesRencontres, refusDeLancer } from './gestesDesRencontres';
+import { gestesDesRencontres } from './gestesDesRencontres';
 import { reunir } from './reunion';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
@@ -765,13 +765,12 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return montres.sort((x, y) => x[cle].localeCompare(y[cle]));
   }
 
-  /** La scène de la rencontre `nom`, que l'hôte monte dans l'éditeur du plateau, et ce que ses gestes en écrivent. */
+  /** La scène de la rencontre `nom`, dont l'hôte montre le terrain, et ce que ses gestes en écrivent. */
   function rencontre(nom: string): ReturnType<ProjetDAtelier['rencontre']> {
     const r = e.rencontres.find((x) => x.nom === nom)!;
     return {
       combat: () => r.combat,
-      refus: () => refusDeLancer(r),
-      edition: () => editionDeLaRencontre(r.nom, r.scene),
+      edition: (tenue) => (tenue && sceneEditee(tenue) === r.scene ? tenue : editionDeLaRencontre(r.nom, r.scene)),
       editer(s: SessionDEdition) {
         const scene = sceneEditee(s);
         if (scene === r.scene) return;

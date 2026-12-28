@@ -214,13 +214,13 @@ export const cadresDesPersonnages = (fiche: FicheOuverte | undefined, g: GaucheD
   montre: 'ficheMontree' in g && g.ficheMontree ? 'droite' : 'gauche', gauche: gaucheDAtelier(g, fiche), droite: droiteDAtelier(g, fiche, optionsOuvertes),
 });
 
-/** La vue de l'atelier pour le gabarit du kit : sa barre, et les cadres du lieu ouvert. */
-export function vueDAtelier({ personnages, rencontres }: DonneesDAtelier, lieu: LieuDAtelier, cadres: CadresDAtelier, theme: ReglageDePage): VueDeLAtelier {
+/** La vue de Personnages pour le gabarit du kit : sa barre, et ses cadres. */
+export function vueDAtelier({ personnages, rencontres }: DonneesDAtelier, cadres: CadresDAtelier, theme: ReglageDePage): VueDeLAtelier {
   return {
     titre: 'Atelier',
     lieux: [
-      { id: 'personnages', nom: 'Personnages', compte: personnages, ouvert: lieu === 'personnages' },
-      { id: 'rencontres', nom: 'Rencontres', compte: rencontres, ouvert: lieu === 'rencontres' },
+      { id: 'personnages', nom: 'Personnages', compte: personnages, ouvert: true },
+      { id: 'rencontres', nom: 'Rencontres', compte: rencontres },
     ],
     fichiers: { nom: 'Fichiers et thème', reglage: theme, aide: entreeDuSignalement(), gestes: [
       { a: 'importerFichier', libelle: 'Importer un fichier', titre: 'Ajoute les personnages et les rencontres d’un export de l’atelier' },

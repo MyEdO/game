@@ -18,6 +18,9 @@ type Point = { case: { x: number; y: number }; f: { x: number; y: number } };
 const TRAIT = '#efe2bd';
 const CHOISI = '#ffe2a6';
 
+/** Le fondu du sol autour de la carte, en fois celui du jeu : il tient l'écran entier. */
+const FONDU_DU_PLACEMENT = 3;
+
 /** Le losange de la case `c` du plateau `p`, levé à sa hauteur. */
 const losange = (p: Plateau, c: { x: number; y: number; z: number }, attrs: string) =>
   `<path d="${diamondPath(c.x, c.y, { w: p.terrain.w, h: p.terrain.h })}" transform="translate(0,${-levee(p, c.x, c.y, c.z)})" ${attrs}/>`;
@@ -35,6 +38,7 @@ function surcouche(p: Plateau, s: SessionDEdition, pions: readonly PionDuPlaceme
  *  MyEdO/game#7507 */
 function monterLePlacement(plateauEl: HTMLElement, champ: HTMLElement, jouer: Jouer) {
   let plateau: Plateau | null = null;
+  let dessine: ReturnType<typeof terrainDeLEdition> | null = null;
   let session: SessionDEdition;
   let pions: readonly PionDuPlacement[] = [];
   /** L'écart du pointeur à la case du pion pris, au dernier appui ; `null` : aucun pion pris. */
@@ -77,8 +81,10 @@ function monterLePlacement(plateauEl: HTMLElement, champ: HTMLElement, jouer: Jo
       session = s;
       pions = montres;
       const terrain = terrainDeLEdition(s);
-      if (!plateau || (s.geste === null && plateau.terrain !== terrain)) {
-        plateau = dessinerLePlateau(terrain);
+      if (!plateau || (s.geste === null && dessine !== terrain)) {
+        dessine = terrain;
+        const { horsCarte } = terrain;
+        plateau = dessinerLePlateau({ ...terrain, horsCarte: { ...horsCarte, fonduCases: horsCarte.fonduCases * FONDU_DU_PLACEMENT, penombre: 'var(--gs-nuit)' } });
         plateauEl.innerHTML = `${plateau.svg}<div class="pions"></div>`;
       }
       const p = plateau;
@@ -98,20 +104,21 @@ function monterLePlacement(plateauEl: HTMLElement, champ: HTMLElement, jouer: Jo
 }
 
 /** Le plateau entier entre les cadres du lieu, à l'échelle de l'écran. Les marges du champ
- *  laissent glisser le dessin derrière ces cadres même quand la carte tient dans le plan. */
-export function monterLaSceneDEdition(surface: HTMLElement, dessins: DessinsDeLHote, jouer: Jouer, pionsDe?: (s: SessionDEdition) => readonly PionDuPlacement[]) {
+ *  laissent glisser le dessin derrière ces cadres même quand la carte tient dans le plan. `placer` : les personnages à
+ *  placer, et ce que l'écran laisse libre pour eux. */
+export function monterLaSceneDEdition(surface: HTMLElement, dessins: DessinsDeLHote, jouer: Jouer, placer?: { pions: (s: SessionDEdition) => readonly PionDuPlacement[]; libre: typeof planDeLEditeur }) {
   surface.innerHTML = '<div class="champ-de-la-scene"><div class="cadre-de-la-scene"><div class="plateau"></div></div></div>';
   const champ = surface.querySelector<HTMLElement>('.champ-de-la-scene')!;
   const cadre = champ.querySelector<HTMLElement>('.cadre-de-la-scene')!;
   const contenu = cadre.querySelector<HTMLElement>('.plateau')!;
-  const placement = pionsDe && monterLePlacement(contenu, champ, jouer);
+  const placement = placer && monterLePlacement(contenu, champ, jouer);
   let plan: ReturnType<typeof monterLePlanDeScene> | undefined;
   const bornes = { loin: 0.01, pres: 8 };
   let plateau: ReturnType<NonNullable<typeof placement>['rendre']> | ReturnType<NonNullable<typeof plan>['rendre']> | undefined;
   let sceneId: string | undefined;
   const zoom = monterLeZoom(surface, champ, dessins, bornes, (k) => {
     if (plateau) poserALEchelle(cadre, contenu, plateau.cadrage, k);
-  }, placement?.tient);
+  }, placement?.tient, placer?.libre);
   const cadrer = () => {
     if (!plateau) return;
     const { terrain: { w, h }, cadrage: boite } = plateau;
@@ -130,23 +137,24 @@ export function monterLaSceneDEdition(surface: HTMLElement, dessins: DessinsDeLH
       return;
     }
     const { pied, pieds } = plateau;
-    const plan = planDeLEditeur();
+    const plan = placer!.libre();
     const coins = [pied(0, 0, 1), pied(w - 1, 0, 1), pied(0, h - 1, 1), pied(w - 1, h - 1, 1)];
-    const { emprise, k } = pieds.length ? ouvertureDuPlateau(pieds, plan, bornesDuZoom(plateau.recul)) : ouvertureDuPlateau(coins, plan, bornes);
+    const { emprise, k } = pieds.length ? ouvertureDuPlateau(pieds, plan, { ...bornes, pres: bornesDuZoom(plateau.recul).pres }) : ouvertureDuPlateau(coins, plan, bornes);
     const echelle = zoom.cadrer(k);
     champ.scrollLeft = champ.clientWidth + (emprise.x + emprise.largeur / 2 - boite.x) * echelle - plan.x - plan.largeur / 2;
     champ.scrollTop = champ.clientHeight + (emprise.y + emprise.hauteur / 2 - boite.y) * echelle - plan.y - plan.hauteur / 2;
   };
   window.addEventListener('resize', cadrer);
   return {
+    cadrer,
     rendre(s: SessionDEdition, url?: string) {
       const precedent = plateau;
       const autre = sceneId !== s.historique.present.sceneId;
       sceneId = s.historique.present.sceneId;
-      plateau = placement ? placement.rendre(s, pionsDe(s)) : (plan ??= monterLePlanDeScene(contenu, champ, jouer)).rendre(s, autre, url);
+      plateau = placement ? placement.rendre(s, placer.pions(s)) : (plan ??= monterLePlanDeScene(contenu, champ, jouer)).rendre(s, autre, url);
       contenu.style.width = `${plateau.cadrage.largeur}px`;
       contenu.style.height = `${plateau.cadrage.hauteur}px`;
-      if (autre || !precedent || precedent.terrain.w !== plateau.terrain.w || precedent.terrain.h !== plateau.terrain.h) cadrer();
+      if (autre || !precedent || precedent.terrain.w !== plateau.terrain.w || precedent.terrain.h !== plateau.terrain.h || ('pieds' in plateau && 'pieds' in precedent && precedent.pieds.length !== plateau.pieds.length)) cadrer();
     },
     fermer() {
       window.removeEventListener('resize', cadrer);

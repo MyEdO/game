@@ -272,6 +272,7 @@ const OUTILS = new Set([
   'registreDesEtapes',
   'reglageDeScene',
   'releve',
+  'rencontreDeScene',
   'repartirLesRegles',
   'reposerLesRondsDuZoom',
   'rondDeScene',

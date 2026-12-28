@@ -1417,23 +1417,7 @@ function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   return listesDeSorts(fiche, s.catalogue).length ? [ligne('sorts/connus', t('ecran.editeur.sorts.connus', { liste: liste(fiche.spells ?? []) }))] : [];
 }
 
-export const retirerLEntite = (libelle = t('ecran.editeur.inspecteur.supprimer')) =>
-  boutonDEdition('entite/supprimer', libelle, { geste: 'supprimer' });
-
-/** Le pion choisi de la rencontre `combat` : son nom, son camp, le retirer de la scène. MyEdO/game#6787, MyEdO/game#7507 */
-export function inspecteurDuPion(s: SessionDEdition, combat: string | null): ZonesDeLEditeur['editeur.inspecteur'] {
-  const pion = pionsDuPlacement(s, combat).find((p) => p.choisi);
-  if (!pion) return [];
-  const camp = (cle: 'ennemi' | 'allie', libelle: string, presse: boolean) =>
-    boutonDEdition(`pion/${cle}`, libelle, { geste: 'membre', patch: { rencontre: combat, camp: cle } }, presse);
-  return [
-    ligne('pion', pion.nom),
-    choix('pion/camp', t('ecran.editeur.placement.camp'), [
-      camp('ennemi', t('ecran.editeur.placement.adversaire'), pion.camp === 'ennemi'), camp('allie', t('ecran.editeur.rencontre.allie'), pion.camp === 'heros'),
-    ]),
-    retirerLEntite(t('ecran.editeur.inspecteur.retirer')),
-  ];
-}
+const retirerLEntite = () => boutonDEdition('entite/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' });
 
 /** Les rencontres du personnage `ent` de la session `s` : dans chacune, enrôlé ou non, ennemi ou allié, piloté par l'IA
  *  s'il est allié ; l'enrôler dans une rencontre neuve. */
@@ -1752,10 +1736,6 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue, branches?: readonly
 /** Pourquoi rien ne se colle dans la session `s` : la case pointée n'est pas sur la couche éditée ; `null` si elle l'est. */
 const refusHorsCouche = (s: SessionDEdition): string | null => (s.pointee?.z !== s.z ? t('ecran.editeur.coller.horsCouche') : null);
 
-/** Dupliquer l'entité sélectionnée de la session `s`, refusé de `sansChoix` sans elle. */
-const dupliquer = (s: SessionDEdition, sansChoix: string): Bouton =>
-  boutonDEdition('dupliquer', t('ecran.editeur.dupliquer'), { geste: 'dupliquer' }, false, entiteDeLaSelection(sceneEditee(s), s.sel) ? null : sansChoix);
-
 /** Copier l'entité sélectionnée de la session `s`, la coller sur la case pointée, la dupliquer. */
 function presse(s: SessionDEdition): Bouton[] {
   const choisie = entiteDeLaSelection(sceneEditee(s), s.sel) ? null : t('ecran.editeur.presse.aucune');
@@ -1763,7 +1743,7 @@ function presse(s: SessionDEdition): Bouton[] {
   return [
     boutonDEdition('copier', t('ecran.editeur.copier'), { geste: 'copier' }, false, choisie),
     boutonDEdition('coller', t('ecran.editeur.coller'), { geste: 'coller' }, false, coller),
-    dupliquer(s, t('ecran.editeur.presse.aucune')),
+    boutonDEdition('dupliquer', t('ecran.editeur.dupliquer'), { geste: 'dupliquer' }, false, choisie),
   ];
 }
 
@@ -2712,14 +2692,6 @@ export function reperesDuPlan(s: SessionDEdition) {
   if (!carte) return {};
   const { places, routes, label, id } = carte;
   return { titre: label || id, routes: routes.map((r) => ({ ...r, mer: procedureDeLaVoie(r.voie?.id) === 'mer' })), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
-}
-
-/** Les zones natives du placement ; le projet y ajoute le titre, la sortie et l'inspecteur du pion choisi. */
-export function zonesDuPlacement(s: SessionDEdition): ZonesDeLEditeur {
-  return {
-    ...ZONES_VIDES, 'editeur.historique': historique(s), 'editeur.presse': [dupliquer(s, t('ecran.editeur.placement.aucun'))],
-    'editeur.pointee': [ligne('aide', t('ecran.editeur.placement.aide'))],
-  };
 }
 
 /** Un personnage de la rencontre à placer, tel que le combat le montre. */
