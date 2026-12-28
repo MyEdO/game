@@ -1810,7 +1810,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return o.quoi === 'testDePsy' ? t('codex.op.premierEvite.testDePsy', { psych: refLabel('psychologies', o.psych, undefined, cat), periode })
         : t('codex.op.premierEvite.blessureCritique', { periode });
     }
-    case 'moveScale': return `${o.num === 1 && o.den === 2 ? t('codex.op.echelleDeMouvement.moitie') : t('codex.op.echelleDeMouvement', { num: o.num, den: o.den })}${pendant(o, cat)}`;
+    case 'moveScale': return `${o.subi ? o.num === 0 ? t('codex.op.echelleDeMouvement.subi.aucun') : t('codex.op.echelleDeMouvement.subi', { num: o.num, den: o.den }) : o.num === 1 && o.den === 2 ? t('codex.op.echelleDeMouvement.moitie') : t('codex.op.echelleDeMouvement', { num: o.num, den: o.den })}${pendant(o, cat)}`;
     case 'moveMod': {
       const echelle = o.perSL ? ` (${humanizePerSL(o.perSL)})` : '';
       const borne = 'max' in o ? plafond(o) : undefined;

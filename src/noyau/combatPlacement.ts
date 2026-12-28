@@ -5,6 +5,7 @@
  */
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
+import { echelleDesDeplacementsSubis } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
 import { terrainEntree } from './monde/terrain';
@@ -79,7 +80,7 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   const { scene, battle } = etat;
   const target = battle && corpsQuiRecule(battle.combatants, cible);
   if (!scene || !battle || !attacker.pos || !target?.pos) return null;
-  const echelle = echelleDe(scene), cases = casesDansLaPorteeSansPlancher(metres, echelle);
+  const echelle = echelleDe(scene), cases = casesDansLaPorteeSansPlancher(metres * echelleDesDeplacementsSubis(target, cat), echelle);
   const recul = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelle), target.pos, cases, moveEnv(scene, battle, target, cat), cat);
   return { ...recul, bloque: recul.chute === undefined && recul.pushed < cases };
 }

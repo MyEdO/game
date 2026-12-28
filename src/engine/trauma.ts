@@ -1408,9 +1408,13 @@ function pmods<K extends OpPassive['op']>(c: Combatant, op: K, additive: boolean
 /** Les fractions du Mouvement de `c` que ses `moveScale` écrivent, sans cumul : la pire qui réduit, la meilleure qui augmente,
  *  1 sans elle. LDB 46 l.119 ; LDB 18 l.220, l.285 ; Lustria 53 l.116 */
 export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { reduit: number; augmente: number } {
-  const fractions = pmods(c, 'moveScale', undefined, cat).map((o) => o.num / o.den);
+  const fractions = pmods(c, 'moveScale', undefined, cat).filter((o) => !o.subi).map((o) => o.num / o.den);
   return { reduit: Math.min(1, ...fractions), augmente: Math.max(1, ...fractions) };
 }
+
+/** La fraction de tout déplacement qu'un autre impose à `c` que lui laissent ses `moveScale` `subi`, 1 sans eux. VDM 08 l.532 ; VDM 11 l.446 */
+export const echelleDesDeplacementsSubis = (c: Combatant, cat: Catalogue): number =>
+  Math.min(1, ...pmods(c, 'moveScale', undefined, cat).filter((o) => o.subi).map((o) => o.num / o.den));
 
 
 /** Σ des `attrMod` de l'attribut `attr` parmi `mods`, évalués sur `ref` avant tout jet (#3060). */

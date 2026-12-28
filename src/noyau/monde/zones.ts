@@ -111,7 +111,7 @@ export interface BattleZone {
   lumiere?: { centre: Pt; radiusM: number; tone?: string } | 'tenebres';
   /** Ce que la zone projette sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
   passive?: OpPassive[];
-  /** La hauteur (m) de sa barrière, que franchit qui se tient au moins aussi haut. VDM 04 l.359 */
+  /** Sa hauteur (m) : qui se tient au moins aussi haut la survole (`survole`). VDM 04 l.359 ; VDM 10 l.528 */
   hauteurM?: number;
   /** La Structure qu'elle vaut, et les Blessures qui lui restent hors combat (`structuresDesZones`). VDM 04 l.363 ; VDM 06 l.335 */
   structure?: { id: string; blessures?: number };
@@ -589,12 +589,15 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
   }));
 }
 
+/** `c` se tient-il au moins aussi haut que la zone `z` ? VDM 04 l.359 ; VDM 07 l.260 ; VDM 10 l.528 */
+const survole = (z: Pick<BattleZone, 'hauteurM'>, c: Combatant, cat: Catalogue): boolean => z.hauteurM !== undefined && altitudeDe(c, cat) >= z.hauteurM;
+
 /** La barrière de `z` arrête-t-elle `mover` sans Test, et de quel côté de son bord se tient-il ? `null` : elle le laisse passer,
  *  un Test l'éprouve (`barriereFranchie`), ou il est dedans et n'y entre donc pas. Un mover inconnu est dehors. VDM 10 l.520 */
 export function coteDeLaBarriere(z: BattleZone, mover: Combatant | undefined, combatants: readonly Combatant[], scene: Scene | null, cat: Catalogue): 'dehors' | 'dedans' | null {
   if (!z.barriere || z.barriere.test) return null;
   if (!mover) return 'dehors';
-  if (z.hauteurM !== undefined && altitudeDe(mover, cat) >= z.hauteurM) return null;
+  if (survole(z, mover, cat)) return null;
   if (zoneSansEffetSur(z, mover, cat) || !barriereConcerne(z, mover, poseurDeLaZone(z, combatants), cat)) return null;
   if (!mover.pos || !enDecaDuBord(z, mover, mover.pos, scene, cat)) return 'dehors';
   return z.barriere.deuxSens ? 'dedans' : null;
@@ -822,7 +825,7 @@ export function priseDeLaTraversee(
 ): PriseDeZone | null {
   if (mover.dead || isOutOfAction(mover, cat) || !z.onCross) return null;
   const caster = z.casterId ? resolveCaster(z.casterId) : undefined;
-  if (!zoneTargets(z, mover, caster, cat)) return null;
+  if (survole(z, mover, cat) || !zoneTargets(z, mover, caster, cat)) return null;
   if (z.franchit ? bordFranchi(z, corps, [depart, ...path], z.franchit, scene, cat) === undefined : !zoneTraversee(z, corps, path, scene, cat)) return null;
   const sansEffet = zoneSansEffetSur(z, mover, cat);
   const franchissement = z.passiveDesPris && z.id ? { franchissement: { entrant: mover.id, zone: z.id } } : {};

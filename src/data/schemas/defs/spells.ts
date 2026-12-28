@@ -24,7 +24,7 @@ import { conditionAuxKinds, conditionSurLaVue } from '../grammaire/mecanique/con
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
-import { cibleLue, opsRetenues, type Condition } from '../../../engine/flowCore';
+import { cibleLue, opsRetenues, spellOps, type Condition } from '../../../engine/flowCore';
 import { ancreDeLaZdE, murDuSort } from '../../../engine/spellRange';
 import {
   effetsDeSortSchema,
@@ -346,7 +346,8 @@ const doc = document(
           const cible = sort?.target ?? target;
           attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
           const mur = murDuSort(v as Parameters<typeof murDuSort>[0]);
-          for (const dimension of ['lengthMeters', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
+          for (const dimension of ['lengthMeters', 'largeurM'] as const) attendre(dimension, !!mur, 'une dimension de mur');
+          attendre('hauteurM', spellOps(e.effects as Parameters<typeof spellOps>[0], 'caster').some((o) => o.op === 'zone' && o.hauteurM !== undefined), 'la hauteur d’une zone');
           attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
           attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;

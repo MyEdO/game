@@ -1523,6 +1523,8 @@ export const codex = {
   'codex.op.premierEvite.testDePsy': 'réussit d’office le premier Test de {psych} {periode}',
   'codex.op.echelleDeMouvement': 'voit son Mouvement multiplié par {num}/{den}',
   'codex.op.echelleDeMouvement.moitie': 'voit son Mouvement réduit de moitié',
+  'codex.op.echelleDeMouvement.subi': 'voit tout déplacement imposé multiplié par {num}/{den}',
+  'codex.op.echelleDeMouvement.subi.aucun': 'ne peut pas être déplacé',
   'codex.op.modificateurDeMouvement.gagne': 'gagne {mod} en Mouvement',
   'codex.op.modificateurDeMouvement.subit': 'subit {mod} en Mouvement',
   'codex.op.malusHorsTerrain': "est diminué hors de son terrain d'élection",

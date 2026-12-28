@@ -26,7 +26,7 @@ import { fireTriggers } from './triggeredEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { attackModifiers, ligneDeLocalisationVisee, psychDRAdjust } from '../engine/combat';
 import { elanFixe } from '../engine/elan.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { sommeDesModificateursDR } from '../engine/types';
 import { effectiveChar } from '../engine/characteristics';
@@ -450,6 +450,49 @@ describe('Transe ambrée (VDM 11 l.436)', () => {
     const [sans, avec, hostile] = [transe('heros', []), transe('heros', ['hibernation']), transe('ennemi', ['hibernation'])];
     expect([sans.offre, avec.offre, hostile.offre]).toEqual([[null], [null], ['conditionDOptionNonTenue']]);
     expect([sans.jours! < 1, avec.jours! > 1 && avec.jours! <= 101, hostile.jours === undefined || hostile.jours < 1]).toEqual([true, true, true]);
+  });
+});
+
+describe('Qui ne peut être déplacé (VDM 11 l.440 ; VDM 08 l.532)', () => {
+  /** Ce que Poussée fait parcourir à `c` et à son témoin, `c` sous le Sort `id`. */
+  const pousses = (id?: string, choix?: string) => {
+    const b = ouvrir('4e', [mage(), pion('c', 'heros', 7), pion('t', 'heros', 3), loin()]);
+    if (id) lancer(b, id, { sur: ['c'], choix });
+    lancer(b, 'poussee', { sur: ['c', 't'], centre: { x: 5, y: 5 }, rayon: 4 });
+    return [lu(b, 'c').pos!.x - 7, 3 - lu(b, 't').pos!.x];
+  };
+  it('la Transe ambrée ne se pousse pas ; son voisin, si', () => {
+    const [libre, temoin] = pousses();
+    expect([libre > 0, temoin > 0]).toEqual([true, true]);
+    const [transe, voisin] = pousses('transe-ambree');
+    expect([transe, voisin > 0]).toEqual([0, true]);
+  });
+  it('dans l’ombre d’un autre, la cible ne se pousse pas', () => expect(pousses('substance-de-l-ombre', 'cible')[0]).toBe(0));
+});
+
+describe('Sommeil (LDB 47 l.277)', () => {
+  const endormir = (...aTerre: string[]) => {
+    const b = ouvrir('4e', [mage(), pion('d', 'ennemi', 7), pion('t', 'ennemi', 6), loin()]);
+    for (const id of aTerre) poserLEtat(lu(b, id), 'a-terre', 1, cat(b));
+    for (const id of ['d', 't']) lancer(b, 'sommeil', { sur: [id] });
+    return b;
+  };
+  const dort = (b: Banc, id: string) => stacks(lu(b, id), 'inconscient', cat(b)) > 0;
+  it('à terre elle s’endort ; debout elle tombe, consciente', () => {
+    const b = endormir('d');
+    expect([dort(b, 'd'), dort(b, 't'), stacks(lu(b, 't'), 'a-terre', cat(b))]).toEqual([true, false, 1]);
+  });
+  it('la bousculer la réveille, elle seule', () => {
+    const b = endormir('d', 't');
+    lancer(b, 'poussee', { sur: ['d'], centre: { x: 5, y: 5 }, rayon: 4 });
+    expect([dort(b, 'd'), dort(b, 't')]).toEqual([false, true]);
+  });
+  it('un coup de feu la réveille', () => {
+    const b = endormir('d');
+    applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'loin'), armeDeTest('pistolet'), {
+      hit: false, attackerRoll: 72, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, damage: 0, woundsLost: 0, issue: MANQUE_DE_TEST,
+    }, { suite: { passe: PASSE } });
+    expect(dort(b, 'd')).toBe(false);
   });
 });
 

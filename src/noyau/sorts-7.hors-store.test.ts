@@ -267,13 +267,12 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
     const b = ouvrir('4e', [mage(), pion('bronze', 'heros', 7, rang(1)), pion('argent', 'heros', 8, rang(3)), pion('e', 'ennemi', 9, rang(1))]);
     expect(affectes(b, 'serrez-les-rangs', ['bronze', 'argent', 'e'])).toEqual(['bronze']);
   });
-  it('Sous ma protection : le Calme chaque jour, Exténué s’il rate, jusqu’à l’amende honorable', () => {
+  it('Sous ma protection : le Calme chaque matin, Exténué s’il rate, jusqu’à l’amende honorable', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 7)], {}, false);
     lancer(b, 'sous-ma-protection', { sur: ['h'] });
-    const jour = (de: number) => { b.getState().avancerLHorloge(1440); draineCascade(b.getState, 40, () => de); return stacks(lu(b, 'h'), 'extenue'); };
-    const avant = stacks(lu(b, 'h'), 'extenue');
-    const apres = jour(100);
-    expect([avant, apres]).toEqual([0, 1]);
+    const passer = (heures: number) => { b.getState().avancerLHorloge(heures * 60); draineCascade(b.getState, 40, () => 100); return stacks(lu(b, 'h'), 'extenue'); };
+    // Midi, minuit, 5 h, 7 h, midi, 7 h le surlendemain.
+    expect([0, 12, 5, 2, 5, 19].map(passer)).toEqual([0, 0, 0, 1, 1, 2]);
     b.getState().jouerLeGesteOffert('h', 'spells/sous-ma-protection');
     draineCascade(b.getState, 20);
     expect(effetsDe(lu(b, 'h'), 'sous-ma-protection')).toEqual([]);

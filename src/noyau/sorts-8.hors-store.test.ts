@@ -10,7 +10,10 @@ import { runFlow } from './combatEffects';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { advanceTurn, applyCast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { surprendreParLInvisible } from './combat/arme';
+import { openAttackCascade } from './combat/attaque';
 import { effectiveSpellOf } from './combat/surincantation';
+import { ouvrirLesReperages } from './combat/turnHooks';
 import { etatDeTourNeuf } from './combat/tour';
 import { finalizeBattle } from './combat/finDeCombat';
 import { bulkCarriers } from './carriers';
@@ -32,6 +35,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
+import { armeDeTest } from '../engine/objetsDeTest.testkit';
+import { apercoit } from '../engine/perception';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -41,6 +46,7 @@ import { objetsDuSort } from '../engine/objetsDuSort';
 import { sansVoix } from '../engine/voix';
 import { texteAuJournal } from '../hote/journal';
 import { t } from '../i18n';
+import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
 import { personnesHorsJeu } from './revelation';
 
@@ -231,9 +237,23 @@ describe('Le Domaine de Slaanesh (PDTC 27)', () => {
 
 describe('Les miracles d’Ulric (PDTC 35)', () => {
   it('Anéantissement des faibles : une relance d’attaque manquée, rouverte chaque Round', () => {
-    const b = ouvrir('4e', [mage(), loin()]);
+    const b = ouvrir('4e', [mage({ fortune: 0, weapons: [armeDeTest('dague')] }), pion('e', 'ennemi', 6, { weapons: [], conditions: [{ id: 'surpris', value: 1 }] } as never), loin()]);
     lancer(b, 'aneantissement-des-faibles');
-    expect(JSON.stringify(effetsDe(lu(b, 'mage'), 'aneantissement-des-faibles'))).toMatch(/"cadence":"round"/);
+    /** Le mage attaque au dé `de` ; sa relance offerte, puis ce qu'elle rejoue. */
+    const attaquer = (de: number) => {
+      donnerUnTourNeuf(b, 'mage');
+      openAttackCascade(b.getState, b.setState, { attackerId: 'mage', targetId: 'e', location: null, result: null }, 'Attaque', 'action/attaquer');
+      lesDesA(de, de, () => b.getState().jetLancer('attaque'));
+      const offerte = fermeturesDuFlux(b.getState(), 'attaque').relancer === null;
+      lesDesA(1, 1, () => b.getState().jetRelancer('attaque'));
+      const relancee = !!b.getState().pendingAttack!.rerolled;
+      b.getState().jetValider('attaque');
+      draineCascade(b.getState, 40);
+      return [offerte, relancee];
+    };
+    expect([attaquer(1), attaquer(99), attaquer(99)]).toEqual([[false, false], [true, true], [false, false]]);
+    finDuRound(b);
+    expect(attaquer(99)).toEqual([true, true]);
   });
   it('Cœur du loup : les alliés ne craignent plus rien', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6, { conditions: [{ id: 'brise', stacks: 2 }] } as never), loin()]);
@@ -366,12 +386,19 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     lancer(b, 'parole-d-oiseau', { test: 2 });
     expect(!!sansVoix(lu(b, 'mage'), cat(b))).toBe(true);
   });
-  it('Cape d’activité cède à la première attaque', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), loin()]);
+  const leVisent = (b: Banc) => ['e', 'loin'].map((id) => apercoit(lu(b, id), lu(b, 'mage'), cat(b), 'adversaire'));
+  it('Cape d’activité : nul ne vise le lanceur ; celui qu’il attaque le perce à jour, et lui seul (ISS 07)', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), loin()]);
     lancer(b, 'cape-d-activite');
-    expect(effetsDe(lu(b, 'mage'), 'cape-d-activite').length).toBeGreaterThan(0);
-    evenement(b, 'mage', 'onAttackResolved', { victim: lu(b, 'e') });
-    expect(effetsDe(lu(b, 'mage'), 'cape-d-activite').length).toBe(0);
+    expect(leVisent(b)).toEqual([false, false]);
+    surprendreParLInvisible(b.getState, lu(b, 'mage'), lu(b, 'e'));
+    expect(leVisent(b)).toEqual([true, false]);
+  });
+  it.each([[1, true], [99, false]] as const)('Cape d’activité : l’Intuition de l’observateur, à son Tour, au dé de %i le perce : %s', (de, perce) => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), loin()]);
+    lancer(b, 'cape-d-activite');
+    lesDesA(de, de, () => { ouvrirLesReperages(b.getState, b.setState, lu(b, 'e')); draineCascade(b.getState, 20); });
+    expect(leVisent(b)).toEqual([perce, false]);
   });
   it.each([['precieux', 5], ['rien', 0]])('Splendeur ombreuse : %s, l’objet paraît valoir %i fois son prix', (choix, facteur) => {
     const b = seul(['dague']);

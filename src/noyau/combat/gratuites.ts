@@ -1,3 +1,4 @@
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
@@ -465,8 +466,9 @@ function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combat
   const b = get().battle!;
   const cat = get().catalogue;
   const proie = corpsQuiRecule(b.combatants, tgt);
-  if (!proie?.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return { lignes: [], attend: false };
-  const r = pullToward(get().scene!, attacker.pos, proie.pos, distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos), moveEnv(get().scene, b, proie, cat), cat);
+  const subi = proie ? echelleDesDeplacementsSubis(proie, cat) : 0;
+  if (!subi || !proie?.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return { lignes: [], attend: false };
+  const r = pullToward(get().scene!, attacker.pos, proie.pos, Math.floor(distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos) * subi), moveEnv(get().scene, b, proie, cat), cat);
   if (r.pulled <= 0) return { lignes: [], attend: false };
   const { bouge, attend } = poserLeRecul(get, set, tgt, r);
   if (!bouge) return { lignes: [], attend };

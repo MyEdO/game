@@ -1,3 +1,4 @@
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { nomDe } from '../../engine/nom';
 import { METRES_PAR_PIED } from '../../engine/coque';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
@@ -119,6 +120,7 @@ export function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre:
   if (!battle || !scene) return;
   for (const c of battle.combatants.filter((x) => x.pos && !isStructure(x) && zoneCovers(zone, x, scene, cat) && zoneTargets(zone, x, poseurDeLaZone(zone, battle.combatants), cat) && !zoneSansEffetSur(zone, x, cat))) {
     const corps = mountOf(battle, c) ?? c;
+    if (!echelleDesDeplacementsSubis(corps, cat)) continue;
     const depart = { ...corps.pos! };
     const env = moveEnv(scene, battle, corps, cat);
     const voulu = sensDepuis(centre, depart, echelleDe(scene));

@@ -11,7 +11,7 @@ import { runFlow } from './combatEffects';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { menerLeCouple } from './combat/crochets';
-import { advanceTurn, applyCast, applyMiscast } from './combat/enchainement';
+import { advanceTurn, applyAttackResult, applyCast, applyMiscast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -35,6 +35,7 @@ import { freeRerollOf } from '../engine/activeFlags';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { passifsSubis } from '../engine/trauma';
 import { sortsAOublier } from '../engine/sortsDuPnj';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { campOf } from '../engine/relations';
@@ -413,6 +414,21 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
     expect(blessuresPerdues(b, 'mage')).toBe(0);
     jouerLeGeste(b, 'pustule-toxique');
     expect([blessuresPerdues(b, 'mage'), gestesDesEffets(lu(b, 'mage')).length, effetsDe(lu(b, 'mage'), 'pustule-toxique')]).toEqual([1, 0, []]);
+  });
+  it.each([['ratée', 99, 0, 1 + 4], ['réussie', 1, 0, 1], ['ratée', 99, 3, 3 + 4]] as const)('Pustule toxique : l’arme enduite, Résistance %s (%i), un coup à %i Blessure en coûte %i (LRCC 23 l.359)', (_, de, woundsLost, attendu) => {
+    const b = ouvrir('4e', [mage({ items: [objet('dague')], loadouts: [{ id: 's', main: 'dague' }], activeLoadoutId: 's' }), ennemi({}, 6), loin()]);
+    const frapper = () => {
+      const avant = blessuresPerdues(b, 'e');
+      lesDesA(de, de, () => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'e'), lu(b, 'mage').weapons[0], {
+        hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+      }, { suite: { passe: PASSE } }));
+      draineCascade(b.getState, 20, () => de);
+      return [blessuresPerdues(b, 'e') - avant, /"resistance"[^}]*}},"difficulte":"(\w+)"/.exec(JSON.stringify(b.getState().battle!.log))?.[1]];
+    };
+    expect(frapper()[0], 'arme nue').toBe(woundsLost);
+    lancer(b, 'pustule-toxique');
+    jouerLeGeste(b, 'pustule-toxique');
+    expect(frapper()).toEqual([attendu, 'difficile']);
   });
   it.each([['échec', 60, 3, 3], ['Maladresse', 99, 6, 7]] as const)('Éclair fracassant, %s', (_, test, aveugle, sonne) => {
     const b = ouvrir('4e', [mage(), ennemi()]);

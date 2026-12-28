@@ -33,7 +33,7 @@ import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfS
 import { sizeGap } from '../../engine/size';
 import type { FormeDeZdE } from '../../engine/magic';
 import { requiredTerrains } from '../../engine/ops';
-import { opsDuPorteur, passiveMods } from '../../engine/trauma';
+import { echelleDesDeplacementsSubis, opsDuPorteur, passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
 import { maxBy } from '../../engine/pick';
 import type { Designe } from '../../engine/journal';
@@ -188,13 +188,13 @@ export function cannotStopOn(scene: Scene | null, battle: FilePosee, mover: Comb
   return scene?.deplacement === 'libre' ? new Set() : casesTenues(battle.combatants, mover.altitude, traverseSansArret(mover, cat));
 }
 
-/** Les combattants qui barrent le passage de `mover` : tout autre, sauf plus petit que lui (LDB 85 l.373-374). */
+/** Les combattants qui barrent le passage de `mover` : tout autre, sauf plus petit que lui et qui se laisse déplacer. LDB 85 l.373-374 ; VDM 11 l.446 */
 const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): boolean =>
-  typeof mover === 'string' ? c.id !== mover : c.id !== mover.id && !(mover.size !== undefined && sizeGap(c.size, mover.size, cat) < 0);
+  typeof mover === 'string' ? c.id !== mover : c.id !== mover.id && !(mover.size !== undefined && sizeGap(c.size, mover.size, cat) < 0 && echelleDesDeplacementsSubis(c, cat) > 0);
 
 /** Ceux que `mover` traverse sans pouvoir s'y arrêter (`cannotStopOn`). */
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>
-  footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size, cat) < 0;
+  footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && !barreA(mover, cat)(c);
 
 /** Le combattant a-t-il à `altitude` (absente ou 0 : au sol) un corps posé et debout, que ni la scène (`porteParLaScene`) ni un autre
  *  (`estSuspendu`) ne porte ? LDB 85 l.437 */

@@ -14274,7 +14274,7 @@
         "options": [
           {
             "id": "bougie",
-            "label": "Une bougie ou une torche",
+            "label": "Une bougie",
             "flow": {
               "kind": "effet",
               "effet": {
@@ -14317,7 +14317,112 @@
                     ],
                     "lumiere": {
                       "radiusMeters": 10
-                    }
+                    },
+                    "durationHours": 8
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "torche",
+            "label": "Une torche",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 10,
+                    "passive": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "resistance",
+                          "spec": "maladie"
+                        }
+                      },
+                      {
+                        "op": "testMod",
+                        "amount": 0,
+                        "unite": "dr",
+                        "contexte": "dissipation",
+                        "skills": [
+                          {
+                            "id": "langue"
+                          }
+                        ],
+                        "domains": [
+                          "necromancie",
+                          "demonologie",
+                          "dhar"
+                        ],
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "de": "incantation"
+                        }
+                      }
+                    ],
+                    "lumiere": {
+                      "radiusMeters": 10
+                    },
+                    "durationHours": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "lampe-a-huile",
+            "label": "Une lampe à huile",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 10,
+                    "passive": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "resistance",
+                          "spec": "maladie"
+                        }
+                      },
+                      {
+                        "op": "testMod",
+                        "amount": 0,
+                        "unite": "dr",
+                        "contexte": "dissipation",
+                        "skills": [
+                          {
+                            "id": "langue"
+                          }
+                        ],
+                        "domains": [
+                          "necromancie",
+                          "demonologie",
+                          "dhar"
+                        ],
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "de": "incantation"
+                        }
+                      }
+                    ],
+                    "lumiere": {
+                      "radiusMeters": 10
+                    },
+                    "durationHours": 4
                   }
                 ]
               }
@@ -14325,7 +14430,7 @@
           },
           {
             "id": "lanterne",
-            "label": "Une lanterne ou une lampe-tempête",
+            "label": "Une lanterne ou une lampe tempête",
             "flow": {
               "kind": "effet",
               "effet": {
@@ -14368,7 +14473,8 @@
                     ],
                     "lumiere": {
                       "radiusMeters": 20
-                    }
+                    },
+                    "durationHours": 4
                   }
                 ]
               }
@@ -17367,6 +17473,9 @@
                     }
                   ]
                 }
+              },
+              "hauteurM": {
+                "metres": 3
               }
             }
           ]
@@ -20046,6 +20155,12 @@
                     }
                   },
                   {
+                    "op": "moveScale",
+                    "num": 0,
+                    "den": 1,
+                    "subi": true
+                  },
+                  {
                     "op": "inapercu",
                     "forme": "invisible"
                   },
@@ -22359,45 +22474,148 @@
     "avant": "4189bd3161e0bde9",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Embraser aussi le sol, l’eau et la pierre ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+            "id": "laisser",
+            "label": "Les laisser",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "condition",
-                  "id": {
-                    "id": "en-flammes"
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        }
+                      },
+                      {
+                        "op": "wounds",
+                        "amount": 0,
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "typeDeDegats": {
+                          "id": "feu"
+                        }
+                      }
+                    ]
                   }
                 },
                 {
-                  "op": "wounds",
-                  "amount": 0,
-                  "perSL": {
-                    "every": 1,
-                    "amount": 1
-                  },
-                  "ignoreTB": false,
-                  "ignoreAP": false,
-                  "typeDeDegats": {
-                    "id": "feu"
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "feuDuDecor",
+                        "geste": "allumer"
+                      }
+                    ]
                   }
                 }
               ]
             }
           },
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+            "id": "embraser",
+            "label": "Les embraser",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "feuDuDecor",
-                  "geste": "allumer"
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        }
+                      },
+                      {
+                        "op": "wounds",
+                        "amount": 0,
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "typeDeDegats": {
+                          "id": "feu"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "feuDuDecor",
+                        "geste": "allumer"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "onCross": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "perRound": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -22725,6 +22943,57 @@
                             }
                           }
                         ]
+                      }
+                    },
+                    {
+                      "trigger": "onAttacked",
+                      "on": "victime",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "any",
+                          "of": [
+                            {
+                              "kind": "attackKind",
+                              "is": "empoignade"
+                            },
+                            {
+                              "kind": "attackKind",
+                              "is": "etreinte"
+                            },
+                            {
+                              "kind": "attackKind",
+                              "is": "tentacules"
+                            },
+                            {
+                              "kind": "attackKind",
+                              "is": "langue"
+                            }
+                          ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": 8,
+                                "perSL": {
+                                  "every": 1,
+                                  "amount": 1,
+                                  "de": "incantation"
+                                },
+                                "ignoreTB": false,
+                                "ignoreAP": false,
+                                "typeDeDegats": {
+                                  "id": "feu"
+                                }
+                              }
+                            ]
+                          }
+                        }
                       }
                     },
                     {
@@ -23543,7 +23812,10 @@
                   "op": "zone",
                   "shape": "disc",
                   "barriere": {},
-                  "expulse": true
+                  "expulse": true,
+                  "hauteurM": {
+                    "metres": 2
+                  }
                 }
               ]
             }
@@ -24544,6 +24816,12 @@
                       "den": 1
                     },
                     {
+                      "op": "moveScale",
+                      "num": 0,
+                      "den": 1,
+                      "subi": true
+                    },
+                    {
                       "op": "noBreath"
                     },
                     {
@@ -24611,6 +24889,12 @@
                     "den": 1
                   },
                   {
+                    "op": "moveScale",
+                    "num": 0,
+                    "den": 1,
+                    "subi": true
+                  },
+                  {
                     "op": "noBreath"
                   },
                   {
@@ -24662,7 +24946,7 @@
           }
         ]
       },
-      "maison": "Valeur maison : seule une cible adversaire du lanceur tente le Test de Calme Difficile (−20) pour résister ; le lanceur et ses alliés sont des cibles volontaires (VDM 11 l.446-448), #5332."
+      "maison": "Valeur maison : seule une cible adversaire du lanceur tente le Test de Calme Difficile (−20) pour résister ; le lanceur et ses alliés sont des cibles volontaires (VDM 11 l.446-448), #5332. La cible ne garde aucun souvenir de sa transe : figée, elle n’en a rien tiré que le jeu puisse lui ôter (VDM 11 l.446)."
     }
   },
   {
@@ -27060,34 +27344,44 @@
                     {
                       "trigger": "onHorloge",
                       "tousLes": {
-                        "jours": 1
+                        "minutes": 60
                       },
                       "on": "soi",
                       "flow": {
-                        "kind": "test",
-                        "test": {
-                          "skill": {
-                            "id": "calme"
+                        "kind": "si",
+                        "condition": {
+                          "kind": "time",
+                          "window": {
+                            "afterHour": 6,
+                            "beforeHour": 7
+                          }
+                        },
+                        "alors": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "calme"
+                            },
+                            "difficulty": "intermediaire"
                           },
-                          "difficulty": "intermediaire"
-                        },
-                        "reussite": {
-                          "kind": "sequence",
-                          "etapes": []
-                        },
-                        "echec": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "extenue"
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "extenue"
+                                  }
                                 }
-                              }
-                            ]
+                              ]
+                            }
                           }
                         }
                       }

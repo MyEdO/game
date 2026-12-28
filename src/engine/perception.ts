@@ -117,9 +117,9 @@ export function reperer(observateur: Combatant, cible: Combatant, cat: Catalogue
   }
 }
 
-/** `victime`, que `auteur` attaque, ne se laisse plus prendre à ce qui le cachait aux seuls Groupes dont elle est. ISS 08 l.57 */
+/** `victime`, que `auteur` attaque, ne le prend plus pour autre chose que son adversaire. ISS 08 l.57 ; ISS 13 l.19 */
 export function demasquer(victime: Combatant, auteur: Combatant): void {
-  for (const e of effetsAgissants(auteur)) if (!e.repereePar?.includes(victime.id) && cachesDeLEffet(e).some((o) => o.groupes)) e.repereePar = [...(e.repereePar ?? []), victime.id];
+  for (const e of effetsAgissants(auteur)) if (!e.repereePar?.includes(victime.id) && cachesDeLEffet(e).some((o) => o.forme === 'leurre')) e.repereePar = [...(e.repereePar ?? []), victime.id];
 }
 
 /** `observateur` aperçoit-il `cible`, la Ligne de Vue mise à part ? `comme` : son `corps`, qu'un leurre laisse voir ; un
