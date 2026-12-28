@@ -35,7 +35,7 @@ describe('opPsy — références emboîtées', () => {
 
   it('le type et la Cible sont des `{ id }`, sans clé absente posée à `undefined`', () => {
     expect(opPsy.octroi(ciblee!.id, ciblePsy.groupe(groupe.id))).toEqual({ op: 'grantPsychTrait', psychType: { id: ciblee!.id }, target: { id: groupe.id } });
-    expect(Object.keys(opPsy.pose(nonCiblee!.id))).toEqual(['op', 'type']);
+    expect(Object.keys(opPsy.pose(nonCiblee!.id))).toEqual(['op', 'psychType']);
     expect(Object.keys(opPsy.retrait())).toEqual(['op']);
   });
 

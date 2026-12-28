@@ -453,7 +453,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     expect(c.conditions.map((e) => e.id)).toEqual(['betes-perdues']);
   });
 
-  const CANONS = (['tribord', 'babord', 'proue'] as const).map((side) => ({ engin: { id: 'canon-moyen' as const }, side, ammo: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' as const } }));
+  const CANONS = (['tribord', 'babord', 'proue'] as const).map((side) => ({ engin: { id: 'canon-moyen' as const }, side, munitions: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' as const } }));
   const auTourDe = (id: string) => {
     if (get().pendingRoundStart) get().fenetreValider('debutDuRound');
     draineCascade(get);

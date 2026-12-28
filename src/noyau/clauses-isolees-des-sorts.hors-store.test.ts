@@ -167,7 +167,7 @@ describe('`visionNocturne` portée par un effet (MSRC 17 l.149)', () => {
     poser(c, { op: 'visionNocturne', rangeM: 20, extensionM: 0 });
     expect(portee(c)).toEqual([10, 0]);
   });
-  it.each([[{ facteur: 2 }, true], [{ porteeM: 1, extensionM: 1 }, true], [{ porteeM: 1 }, false], [{ facteur: 2, porteeM: 1, extensionM: 1 }, false], [{}, false]])('%j se lit : %s', (champs, admis) => {
+  it.each([[{ facteur: 2 }, true], [{ rangeM: 1, extensionM: 1 }, true], [{ rangeM: 1 }, false], [{ facteur: 2, rangeM: 1, extensionM: 1 }, false], [{}, false]])('%j se lit : %s', (champs, admis) => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'visionNocturne', ...champs }, CAT).success).toBe(admis);
   });
 });

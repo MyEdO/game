@@ -36,7 +36,7 @@ const VOILE = { ...SORT_A, id: 'voile-de-fixture', label: 'Voile', cn: 3, effect
 const MORSURE = { ...SORT_A, id: 'morsure-de-fixture', label: 'Morsure', cn: 3, effects: ops('target', { op: 'wounds', amount: 0, ignoreTB: true, ignoreAP: true }) };
 const PACTE = 'pacte-de-fixture';
 const lie = (spec: string) => ({ kind: 'has', who: 'caster', what: 'talent', ref: { id: PACTE, spec } });
-const auPacte = (spec: string, ...options: object[]) => ({ condition: lie(spec), marge: 3, siDegats: true, options });
+const auPacte = (spec: string, ...options: object[]) => ({ when: lie(spec), marge: 3, siDegats: true, options });
 const TALENT = {
   id: PACTE, type: 'talents', label: 'Pacte', max: 4, test: null, specs: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }], source: { book: 'livre-de-base', page: 1 },
   surincantation: { domain: { id: DOMAINE.id }, groupes: [

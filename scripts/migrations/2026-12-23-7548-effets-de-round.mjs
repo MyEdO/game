@@ -65,7 +65,7 @@ const APRES = {
     effects: suite(ops('target',
       etat('empetre', { valueParDR: { every: 2, amount: 1, de: 'option' }, escapeStrength: { charOf: 'intelligence' } }),
       { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
-        { trigger: 'onRoundEnd', on: 'soi', flow: test({ skill: { id: 'calme' }, difficulty: 'accessible', gate: EMPETRE }, ops('target', etat('extenue'))) },
+        { trigger: 'onRoundEnd', on: 'soi', flow: test({ skill: { id: 'calme' }, difficulty: 'accessible', when: EMPETRE }, ops('target', etat('extenue'))) },
         { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: EMPETRE }, alors: ops('target', { op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' }) } },
       ] },
     )),

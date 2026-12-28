@@ -30,7 +30,7 @@ const TRACT = lot('tract', 'laine-terre', { nature: 'subversive', enc: 5 });
 /** La carte du tour sans ses tenants de fixture, le sel interdit au marché de B. */
 const carteAuSelInterdit = (): WorldMap => {
   const c = carte();
-  const market = { produits: [], trafic: [{ statut: { id: 'interdite-courante' }, cargaisons: [{ cargaison: { id: 'sel' }, nature: { id: 'interdite' } }] }] };
+  const market = { produits: [], trafic: [{ statut: { id: 'interdite-courante' }, cargaisons: [{ cargo: { id: 'sel' }, nature: { id: 'interdite' } }] }] };
   return { ...c, places: c.places.map(({ tenant: _tenant, ...p }) => (p.id === B ? { ...p, market } : p)) } as never; // ids littéraux du catalogue
 };
 

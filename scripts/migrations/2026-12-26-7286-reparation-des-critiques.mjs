@@ -85,7 +85,7 @@ const ETATS = [
     id: 'mat-fissure', type: 'etats', label: 'Mât fissuré', source: mdg(118),
     desc: 'Le mât tient encore : à chaque Tour, le navire réussit un Test de Résistance Facile (+40), ou son mât se brise.',
     effects: finDeRound({
-      kind: 'test', test: { characteristic: 'endurance', difficulty: 'facile', gate: { kind: 'roundDeCombat' } },
+      kind: 'test', test: { characteristic: 'endurance', difficulty: 'facile', when: { kind: 'roundDeCombat' } },
       reussite: { kind: 'sequence', etapes: [] },
       echec: ops({ op: 'shipCritical', location: { id: 'greement' }, rangee: { par: 'mat-brise', remplace: 'mat-fissure' }, count: 1 }),
     }),

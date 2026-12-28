@@ -765,6 +765,7 @@ const LITTERAL_RX = /\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/gs;
  *  `...(cond ? { mods } : {})` est justement ce qui échappe à `LITTERAL_RX`). */
 const MONTEE_FORGEE_RX = /montee:\s*\{/g;
 
+/** La valeur d'une clé `target` qui nomme une CIBLE (référence, sélecteur, schéma), jamais le score d'un jet. */ const NOMME_UNE_CIBLE = /^(\{|'|ciblePsy)/;
 const sansEnveloppe = (e: ts.Expression): ts.Expression =>
   (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isNonNullExpression(e) ? sansEnveloppe(e.expression) : e);
 
@@ -783,7 +784,7 @@ function litterauxProfonds(sf: ts.SourceFile, texte: string, lus: readonly [numb
   const cles = (o: ts.ObjectLiteralExpression, noms: Set<string>): boolean => {
     let monte = false;
     for (const p of o.properties) {
-      if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && vive(p.name)) {
+      if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && vive(p.name) && !(p.name.text === 'target' && NOMME_UNE_CIBLE.test(p.initializer.getText(sf)))) {
         noms.add(p.name.text);
         if (p.name.text === 'montee' && duMonteur(p.initializer)) monte = true;
       } else if (ts.isSpreadAssignment(p)) {
@@ -822,7 +823,7 @@ function etapesALaMain(src: string, rel = 'src/state/probe.ts', analyse?: Analys
     const lit = m[0];
     lus.push([m.index, m.index + lit.length]);
     if (!/(^|[\s,{])kind:\s/.test(lit)) continue;
-    if (!/(^|[\s,{])target:\s/.test(lit)) continue;
+    if (!/(^|[\s,{])target:\s(?!\{|'|ciblePsy)/.test(lit)) continue;
     if (/\.\.\.roll(Step|Line)\(/.test(lit)) continue;
     n++;
   }
@@ -841,8 +842,8 @@ describe('CLIQUET 2 — une étape-JET ne se monte plus à la main, même sans a
     expect(etapesALaMain(`import * as noms from '../data/schemas/grammaire/meta'; noms.nommerNoeud(schema, { kind: { label: 'Type' }, target: { label: 'Cible' } });`)).toBe(0);
     const physique = `{ target: z.number(), opposed: z.strictObject({ kind: z.literal('resist') }) }`;
     const nomme = `${importeur} const s = { target: z.number(), opposed: nommer(z.strictObject({ kind: z.literal('resist') }), { kind: { label: 'Type' } }) };`;
-    expect(etapesALaMain(physique)).toBe(1);
-    expect(etapesALaMain(nomme)).toBe(etapesALaMain(physique));
+    expect([physique, nomme].map((x) => etapesALaMain(x))).toEqual([1, 1]);
+    expect([`{ id: 'peau-verte' }`, `'heros'`, 'ciblePsyExecutee', 'cible'].map((v) => etapesALaMain(`const c = { kind: 'abattu', target: ${v} };`)), 'une Cible nommée n’est pas un score').toEqual([0, 0, 0, 1]);
   });
 
   it('le scanner VOIT bien la famille qu’il prétend mesurer (les 5 sites de restFlow d’avant migration)', () => {

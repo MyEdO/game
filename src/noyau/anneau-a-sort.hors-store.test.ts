@@ -52,7 +52,7 @@ const CAT = catalogueAvec({
   'trappings.json': [
     bijou(ANNEAU, { specsSource: 'sorts', lecture: { sansTest: true, effects: EXPOSE }, recharge: { heures: 24 } }),
     bijou(RUBIS, { lecture: { sansTest: true, spell: { id: PROJECTILE } }, recharge: { heures: 24, usages: 3 } }),
-    bijou(OBSCUR, { lecture: { sansTest: true, spell: { id: SORT }, condition: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
+    bijou(OBSCUR, { lecture: { sansTest: true, spell: { id: SORT }, when: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
     bijou(ECORCE, { specsSource: 'groupesDAppartenance' }),
   ],
   'tables.json': [{
