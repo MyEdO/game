@@ -10,6 +10,7 @@ import { dialogueDesRencontres, rencontresDAtelier, type DialogueDesRencontres, 
 
 const OUVERTE: RencontreOuverte = {
   nom: 'Embuscade <du> pont', terrain: 'Pont en forêt', offre: { entrees: [{ cle: 'profil|gobelin', nom: 'Gobelin' }] }, essais: 20, journaux: 0,
+  cadence: { tenue: 'manuel', offres: [['manuel', 'Manuel'], ['rapide', 'Rapide']], aide: 'Chaque jet attend.' },
   camps: [
     { camp: 'allie', titre: 'Alliés', valeur: '4 380', main: 'joueur', lignes: [{ id: 'a1', nom: 'Greta Holz', sousTitre: 'Agitatrice', nombre: 1 }] },
     { camp: 'ennemi', titre: 'Adversaires', valeur: '5 890', main: 'ordinateur', lignes: [{ id: 'e1', nom: 'Otto le Borgne', sousTitre: 'Hors-la-loi', nombre: 1 }, { id: 'e2', nom: 'Gobelin', sousTitre: 'Bestiaire', nombre: 5 }] },
@@ -75,11 +76,20 @@ describe('la rencontre ouverte', () => {
       ];
     };
     expect([dit('joueur', 'ordinateur'), dit('joueur', 'joueur'), dit('ordinateur', 'joueur'), dit('ordinateur', 'ordinateur')]).toEqual([
-      ['joueur', 'ordinateur', 'Vous dirigez les alliés, l’ordinateur les adversaires.', 'Jouer le combat'],
-      ['joueur', 'joueur', 'Vous dirigez les deux camps.', 'Jouer le combat'],
-      ['ordinateur', 'joueur', 'Vous dirigez les adversaires, l’ordinateur les alliés.', 'Jouer le combat'],
+      ['joueur', 'ordinateur', 'Vous dirigez les alliés, l’ordinateur les adversaires. Chaque jet attend votre geste.', 'Jouer le combat'],
+      ['joueur', 'joueur', 'Vous dirigez les deux camps. Chaque jet attend votre geste.', 'Jouer le combat'],
+      ['ordinateur', 'joueur', 'Vous dirigez les adversaires, l’ordinateur les alliés. Chaque jet attend votre geste.', 'Jouer le combat'],
       ['ordinateur', 'ordinateur', 'L’ordinateur dirige les deux camps, vous regardez.', 'Regarder le combat'],
     ]);
+  });
+
+  it('la cadence se choisit avant de lancer, dit ce qu’elle fait, et ferme avec sa raison celle qui ne vaut pas', () => {
+    const refus = 'L’ordinateur dirige les alliés.';
+    monter({ liste: LISTE, ouverte: { ...OUVERTE, cadence: { tenue: 'rapide', offres: [['manuel', 'Manuel', refus], ['rapide', 'Rapide']], aide: 'Les jets vont seuls.' } } });
+    const [manuel, rapide] = document.querySelectorAll<HTMLButtonElement>('[data-a="cadenceDuCombat"]');
+    expect([manuel.disabled, manuel.dataset.bulle, rapide.getAttribute('aria-pressed')]).toEqual([true, refus, 'true']);
+    expect(rapide.closest('.bloc')!.textContent).toBe('CadenceManuelRapideLes jets vont seuls.');
+    expect(zone('atelier-droite/pied').textContent).toContain('Les jets se lancent seuls.');
   });
 
   it('le portrait d’une ligne montre son personnage, à la teinte de son camp ; une fiche fautive n’en a pas', () => {

@@ -108,6 +108,8 @@ import {
   type ResultatDeLAppel,
   type Scene,
   type SceneEntity,
+  type Cadence,
+  preferenceDef,
   type SessionDEdition,
   type StepId,
   type TraitPose,
@@ -1328,15 +1330,30 @@ export const editionDeLaRencontre = (nom: string, scene: Scene): SessionDEdition
 const lancer = (scene: Scene, combat: string, entrees: EntreesDeLEntete): PartieOuverte =>
   ouvrirLeLancement(entrees, JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: combat }), () => {});
 
-/** Ouvre à la graine `graine` la rencontre `combat` de la scène `scene` (`lancer`), à la cadence et aux dés fixés des
- *  préférences (`entreesDuJeu`), chaque camp tenu par le joueur ou par l'IA (`aLaMain`) : la cadence Auto donne les alliés
- *  à l'IA, toute autre au joueur ; les ennemis reviennent au siège de la page au rôle de MJ que le noyau offre
+/** La cadence d'une rencontre où le joueur dirige les camps d'`aLaMain` : Auto donne les alliés à l'IA, toute autre au
+ *  joueur, à la sienne (`combat-cadence`). */
+function cadenceDeLaRencontre({ allie }: Record<Equipe, boolean>): Cadence {
+  const choisie = preferenceDef('combat-cadence')!.get() as Cadence;
+  return !allie ? 'auto' : choisie === 'auto' ? 'manuel' : choisie;
+}
+
+/** Ce que le joueur choisit de la cadence d'une rencontre (`cadenceDeLaRencontre`) : Manuel ou Rapide ; ses alliés à l'IA,
+ *  les jets se lancent seuls et Manuel se ferme. */
+export function choixDeLaCadence(aLaMain: Record<Equipe, boolean>): { tenue: 'manuel' | 'rapide'; offres: [string, string, string?][]; aide: string } {
+  const { libelles, aides } = preferenceDef('combat-cadence')!;
+  const jouee = cadenceDeLaRencontre(aLaMain);
+  const refus = jouee === 'auto' ? 'L’ordinateur dirige les alliés : tous les jets se lancent seuls.' : undefined;
+  const tenue = jouee === 'manuel' ? 'manuel' : 'rapide';
+  return { tenue, offres: [['manuel', libelles!.manuel, refus], ['rapide', libelles!.rapide]], aide: refus ?? aides![tenue] };
+}
+
+/** Ouvre à la graine `graine` la rencontre `combat` de la scène `scene` (`lancer`), aux dés fixés des préférences
+ *  (`entreesDuJeu`) et à la cadence de `cadenceDeLaRencontre`, chaque camp tenu par le joueur ou par l'IA (`aLaMain`) :
+ *  les ennemis reviennent au siège de la page au rôle de MJ que le noyau offre
  *  (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les résultats
  *  de ses appels. MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
 export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, aLaMain: Record<Equipe, boolean>): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
-  const entrees = entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles);
-  const cadence = !aLaMain.allie ? 'auto' : entrees.cadence === 'auto' ? 'manuel' : entrees.cadence;
-  const o = lancer(scene, combat, { ...entrees, cadence });
+  const o = lancer(scene, combat, { ...entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles), cadence: cadenceDeLaRencontre(aLaMain) });
   const recus = [o.lancement];
   if (aLaMain.ennemi) {
     const { net } = o.partie.etat();

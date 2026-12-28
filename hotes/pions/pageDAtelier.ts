@@ -3,6 +3,7 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { ficheEnTexte } from '../../src/hote/ficheDePnj';
 import { dessinDeLIcone } from '../../src/hote/icones';
+import { reglerUnePreference } from '../../src/hote/preferences';
 import { enregistrerLeFichier, FICHIER_REFUSE } from '../kit/fichier';
 import { monterLeGabarit } from '../kit/gabarits';
 import { poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression } from '../kit/pose';
@@ -14,7 +15,16 @@ import {
   avecLeMessage, cadresDesPersonnages, dialogueDAtelier, vueDAtelier, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
   type EncadreDAtelier, type LieuDAtelier, type OngletDAtelier, type PersonnagesDAtelier, type SorteDeCreation,
 } from './vueDAtelier';
-import { dessinsDeLaPage, installerLaPage, racineDeLaPage, VIE_DE_LA_PAGE, reglageDuTheme, choisirLeTheme, CHOISIR_LE_THEME } from './page';
+import {
+  dessinsDeLaPage,
+  installerLaPage,
+  racineDeLaPage,
+  STOCKAGE_DE_LA_PAGE,
+  VIE_DE_LA_PAGE,
+  reglageDuTheme,
+  choisirLeTheme,
+  CHOISIR_LE_THEME,
+} from './page';
 import { tenirLOuvrage } from './signalement';
 import { ouvrirLeCombat, type SourceVivante } from './ecranDeCombat';
 import { inspecteurDuPion, pionsDuPlacement } from '../../src/hote/editeur';
@@ -414,6 +424,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     rencontres.saisir(action, saisie);
     switch (action) {
       case 'lieu': lieu = saisie.k as LieuDAtelier; break;
+      case 'cadenceDuCombat': reglerUnePreference(STOCKAGE_DE_LA_PAGE, 'combat-cadence', saisie.k); break;
       case 'voirLaRencontre': lieu = 'rencontres'; break;
       case 'mesurerLaRencontre': case 'tirerLaBande': case 'tirerANouveau': mesurer(); break;
       case 'jouerLaRencontre': return jouerLaRencontre();

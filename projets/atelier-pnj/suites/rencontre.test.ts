@@ -502,6 +502,19 @@ describe('la cadence du joueur', () => {
       expect(preferenceDef('combat-cadence')!.get(), 'le réglage du joueur reste le sien').toBe(cadence);
     });
 
+  it('elle se choisit sur la page de la rencontre, se garde, et se ferme quand l’ordinateur dirige les alliés', () => {
+    localStorage.clear();
+    reglerUnePreference(null, 'combat-cadence', 'auto');
+    const racine = ouverte([], [duel()], 'Duel');
+    const lue = () => [...racine.querySelectorAll<HTMLButtonElement>('[data-a="cadenceDuCombat"]')].map((b) => `${b.dataset.k}${b.disabled ? ' fermée' : ''}${b.matches('.la') ? ' tenue' : ''}`);
+    expect(lue(), 'une cadence Auto gardée laisse les alliés au joueur').toEqual(['manuel tenue', 'rapide']);
+    presser(racine, 'cadenceDuCombat', 'rapide');
+    expect([lue(), preferenceDef('combat-cadence')!.get(), JSON.parse(localStorage.getItem('wfrp4.prefs')!)]).toEqual([['manuel', 'rapide tenue'], 'rapide', { 'combat-cadence': 'rapide' }]);
+    presser(racine, 'cadenceDuCombat', 'manuel');
+    racine.querySelector<HTMLElement>('[data-a="quiDirige"][data-sorte="allie"][data-k="ordinateur"]')!.click();
+    expect([lue(), preferenceDef('combat-cadence')!.get()]).toEqual([['manuel fermée', 'rapide tenue'], 'manuel']);
+  });
+
   it('un combat mesuré et un personnage tiré au hasard rendent au joueur sa cadence et ses dés fixés : il mène ses alliés au combat suivant', () => {
     const lues = () => [preferenceDef('combat-cadence')!.get(), preferenceDef('des-fixes')!.get()];
     reglerUnePreference(null, 'combat-cadence', 'manuel');

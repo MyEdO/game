@@ -35,6 +35,8 @@ export interface RencontreOuverte {
   offre: ListeDAtelier;
   /** Ce que le dernier tirage a tiré, tant qu'il se retire. */
   tirage?: string;
+  /** La cadence du combat : la tenue, celles qu'on choisit (`segments`), et ce que fait la tenue. */
+  cadence: { tenue: 'manuel' | 'rapide'; offres: [string, string, string?][]; aide: string };
   /** Combien de combats compte un essai. */
   essais: number;
   /** Son essai ; `bande`, le rang de la bande tirée qu'il corrige. */
@@ -94,11 +96,12 @@ function camp({ camp: c, titre, valeur, main, lignes }: CampOuvert, { offre, tir
 }
 
 /** Ce que « Jouer » va faire, dit avant le clic. */
-function ceQuiVaSePasser(camps: RencontreOuverte['camps']): { texte: string; geste: string } {
+function ceQuiVaSePasser({ camps, cadence }: RencontreOuverte): { texte: string; geste: string } {
   const [allies, adversaires] = (['allie', 'ennemi'] as const).map((c) => camps.find((x) => x.camp === c)!.main === 'joueur');
-  if (allies && adversaires) return { texte: 'Vous dirigez les deux camps.', geste: 'Jouer le combat' };
-  if (allies) return { texte: 'Vous dirigez les alliés, l’ordinateur les adversaires.', geste: 'Jouer le combat' };
-  if (adversaires) return { texte: 'Vous dirigez les adversaires, l’ordinateur les alliés.', geste: 'Jouer le combat' };
+  const jets = cadence.tenue === 'manuel' ? 'Chaque jet attend votre geste.' : 'Les jets se lancent seuls.';
+  if (allies && adversaires) return { texte: `Vous dirigez les deux camps. ${jets}`, geste: 'Jouer le combat' };
+  if (allies) return { texte: `Vous dirigez les alliés, l’ordinateur les adversaires. ${jets}`, geste: 'Jouer le combat' };
+  if (adversaires) return { texte: `Vous dirigez les adversaires, l’ordinateur les alliés. ${jets}`, geste: 'Jouer le combat' };
   return { texte: 'L’ordinateur dirige les deux camps, vous regardez.', geste: 'Regarder le combat' };
 }
 
@@ -113,6 +116,10 @@ const terrain = ({ nom, terrain: ou, camps }: RencontreOuverte): string => `<sec
     ...petite, ...(camps.some((c) => c.lignes.length) ? {} : { fermee: true, titre: 'Ajoutez d’abord un personnage.' }),
   }),
 })}</section>`;
+
+/** La cadence du combat, et ce qu'elle fait. */
+const cadenceDuCombat = ({ cadence: { tenue, offres, aide } }: RencontreOuverte): string => `<section class="bloc">${filet()}<div class="qui-dirige">${
+  rubrique({ texte: 'Cadence' })}${segments(offres, tenue, 'data-a="cadenceDuCombat"')}</div>${glose({ texte: esc(aide) })}</section>`;
 
 /** Les combats d'essai, que l'ordinateur joue seul, et les combats à relire ; le bilan du dernier combat. Rien tant que la
  *  rencontre ne se joue pas. */
@@ -130,14 +137,14 @@ function essais({ mesure, bilan, refus, journaux, essais: total }: RencontreOuve
 
 const corps = (r: RencontreOuverte): string => [
   `<section class="bloc">${champ('', 'data-a="nomDeLaRencontre" aria-label="Nom de la rencontre"', { valeur: r.nom, enTitre: true })}<div class="face-a-face">${r.camps.map((c) => camp(c, r)).join('')}</div></section>`,
-  terrain(r), essais(r),
+  terrain(r), cadenceDuCombat(r), essais(r),
 ].join('');
 
 /** Ce que la page Rencontres montre sous la barre de l'atelier. */
 export function rencontresDAtelier({ liste: rencontres, ouverte: r }: PageDesRencontres): Pick<VueDeLAtelier, 'montre' | 'gauche' | 'droite'> {
   const gauche = { corps: { cle: 'rencontres', html: liste(rencontres) } };
   if (!r) return { montre: 'gauche', gauche, droite: { corps: { cle: '', html: glose({ texte: 'Ouvrez une rencontre ou commencez-en une : ses deux camps se règlent ici.', variante: 'vide' }) } } };
-  const { texte, geste } = ceQuiVaSePasser(r.camps);
+  const { texte, geste } = ceQuiVaSePasser(r);
   return {
     montre: 'droite', gauche,
     droite: {

@@ -7,7 +7,7 @@ import { enListe } from '../../src/lib/enListe';
 import { numerote } from '../../src/lib/numerote';
 import { parseRefKey, refKey } from '../../src/noyau';
 import {
-  editionDeLaRencontre, libelleDe, mesurerLaRencontre, ouvrirLaRencontre, pionsDuPlacement, survivantsDeLaRencontre, texteDeLEtat,
+  choixDeLaCadence, editionDeLaRencontre, libelleDe, mesurerLaRencontre, ouvrirLaRencontre, pionsDuPlacement, survivantsDeLaRencontre, texteDeLEtat,
   type Equipe, type IssueDuCombat, type MesureDeLaRencontre, type SceneEntity,
 } from './atelier';
 import { compteRendu, enTexte, type CombatGarde } from './compteRendu';
@@ -330,7 +330,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
       return {
         liste,
         ouverte: {
-          nom: ouverte, terrain: terrainDe(r), refus: refusDeLancer(r), bilan: e.bilans.get(ouverte), essais: COMBATS_MESURES,
+          nom: ouverte, terrain: terrainDe(r), refus: refusDeLancer(r), bilan: e.bilans.get(ouverte), essais: COMBATS_MESURES, cadence: choixDeLaCadence(e.aLaMain),
           camps: CAMPS.map(([camp, titre]) => ({
             camp, titre, valeur: nombreLu(lue[camp].valeur), main: e.aLaMain[camp] ? 'joueur' as const : 'ordinateur' as const,
             lignes: lue[camp].lignes.map(({ ids: [id], nom, sousTitre, nombre }) => ({ id, nom, sousTitre: sousTitre || source(id), nombre, figure: figures.get(id) })),
