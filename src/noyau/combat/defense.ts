@@ -8,7 +8,16 @@ import type { DefenseDue } from '../pendings/defense';
 import type { SuiteDeCoup } from '../pendings/coup';
 import type { Combatant, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
-import { DEFENSE_LABEL, bestRangedDefense, composeAttack, crowdMod, defenseTargetMods, frozenDifficulty, hydrateAttackTR, rangedDefenseModes } from '../../engine/combat';
+import {
+  DEFENSE_LABEL,
+  bestRangedDefense,
+  composeAttack,
+  crowdMod,
+  defenseTargetMods,
+  frozenDifficulty,
+  hydrateAttackTR,
+  rangedDefenseModes,
+} from '../../engine/combat';
 import type { AttackResult, RollBreakdown, LignesDeDefense } from '../../engine/combat';
 import { reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
