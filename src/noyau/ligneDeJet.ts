@@ -5,7 +5,6 @@
  */
 import {
   DIFFICULTY_NAMES,
-  estLigneDeDR,
   modificateurDeDifficulte,
   sommeDesModificateursDR,
   type Combatant,
@@ -43,8 +42,7 @@ import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
 import {
-  cransPassifs,
-  drDesEffets,
+  lignesDuTesteur,
   testStatePenaltyParts,
   sourcesDAvantage,
 } from '../engine/conditions';
@@ -374,12 +372,10 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   // Canal COMBAT : la valeur dérive du moteur, qui lit déjà `Combatant.envPrecipitation` (`engine/combat.ts`).
   if (spec.combat && spec.temps) throw new Error('rollLine : `temps` sur un canal de combat — le moteur de combat lit `Combatant.envWeather`, la ligne serait comptée deux fois.');
   if (spec.combat && spec.pont) throw new Error('rollLine : `pont` sur un canal de combat — le moteur de combat lit `Combatant.envPrecipitation`, la ligne serait comptée deux fois.');
-  const crans = spec.actor
-    ? cransPassifs(spec.actor, { skill: t.skill?.id, characteristic: t.characteristic, sense: t.sense, contexte: t.contexte, psych: t.psych }, spec.difficulty, cat)
-    : [];
+  const duTesteur = spec.actor && lignesDuTesteur(spec.actor, t, spec.difficulty, cat);
   const circonstances = [...(spec.surLaCible ?? []), ...precipitationTestMods(spec.pont, t.skill, cat),
     ...weatherTestMods(spec.temps, spec.actor && (t.skill || t.characteristic) ? effectiveSkillCharKey(spec.actor, t, undefined, cat) : null, cat),
-    ...crans.filter((l): l is ModLine => !estLigneDeDR(l))];
+    ...(duTesteur?.mods ?? [])];
   const ameliorations = imposee ? [...split.mods, ...dansLaValeur, ...circonstances].reduce((s, m) => s + Math.max(0, m.value), 0) : 0;
   const surLaCible: ModLine[] = imposee && ameliorations ? [...circonstances, { label: tr('ligne.sansAmelioration', { source: imposee.source.label }), value: -ameliorations, famille: 'jet', ref: imposee.source.ref }] : circonstances;
   const brut = surLaCible.reduce((s, m) => s + m.value, 0);
@@ -391,7 +387,7 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy(cat);
   // CRB 024 l.58-63 ; CRB 028 l.220
-  const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, { ...contexteDesEtats(spec.actor, t, t.sense, cat), skill: t.skill?.id }, cat) : []), ...crans.filter(estLigneDeDR)].filter((l) => !imposee || l.dr < 0);
+  const surLeDR = [...(spec.surLeDR ?? []), ...(duTesteur?.modsDR ?? [])].filter((l) => !imposee || l.dr < 0);
   const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
   const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense, cat) : [];
   const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];

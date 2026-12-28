@@ -3,7 +3,7 @@
  * recalculée par `jauges.ts`), dont ce document dit aussi les paies et les constats du bord. MDG 14 l.133-202
  *
  * Le Test d'équipage additionne les DR de jets distincts, le rôle essentiel doublé, là où le Test Soutenu ajoute à un seul
- * jet (LDB 12) : il a donc son propre additionneur, un `rollTest` par contributeur. MDG 14 l.7-19
+ * jet (LDB 12) : il a donc son propre additionneur, un jet par contributeur. MDG 14 l.7-19
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -12,7 +12,7 @@ import type { RNG } from './dice';
 import { blessesDUneLigne } from './effectifs';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type Jauge, type JaugesPortees } from './jauges';
 import {
-  rollTest,
+  jeterLeTest,
   easeDifficulty,
   bumpSL,
   cibleMesuree,
@@ -21,6 +21,7 @@ import {
   type JetTente,
   type JetDeTest,
 } from './tests';
+import { cibleDuTesteur } from './conditions';
 import { drDuCritiqueDeNavire } from './shipCritical';
 import { meilleurTestDe, refusNePeutTenter } from './skills';
 import { findTableEntry, tableOuverte } from './tables';
@@ -298,7 +299,7 @@ export function rollCrewRole(
   const rv = crewRoleValue(crew, role, navigation, sense, cat);
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
-  const t = rollTest(jetDuRole(crew, rv.used, contexte), rv.value, difficulteDuRole(cumul), rng, surCible);
+  const t = jeterLeTest(jetDuRole(crew, rv.used, contexte), cibleDuTesteur(crew, { skill: rv.used, contexte: 'equipage', sense }, difficulteDuRole(cumul), cat, { valeur: rv.value, points: surCible }), rng, undefined, undefined, cat);
   const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(navire, rv.used, cat)));
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }

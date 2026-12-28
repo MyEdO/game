@@ -4,7 +4,7 @@
  *  `degatsDEnfoncement` (`engine/woundsCalc.ts`). PUR. */
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { testValue, type TestDesigne } from '../engine/skills';
+import type { TestDesigne } from '../engine/skills';
 import { attackTestOf } from '../engine/combat';
 import { itemCapability } from '../engine/capabilities';
 import { weaponFromItem } from '../engine/items';
@@ -28,14 +28,9 @@ export function armeDEnfoncement(actor: Combatant, part: Pick<ForceDoorParticipa
   return part.armeUid ? armesDEnfoncement(actor, cat).find((w) => w.uid === part.armeUid) : undefined;
 }
 
+/** Le Test d'enfoncement de `actor`. EDO 11 l.93 */
 export function testDEnfoncement(actor: Combatant, arme: Weapon | undefined, cat: Catalogue): TestDesigne {
   return arme ? attackTestOf(actor, arme, arme.type, { cat }) : TEST_A_MAINS_NUES;
-}
-
-/** Valeur du Test d'enfoncement — EDO 11 l.93. */
-export function valeurDEnfoncement(actor: Combatant, arme: Weapon | undefined, cat: Catalogue): number {
-  const t = testDEnfoncement(actor, arme, cat);
-  return testValue(actor, t, undefined, cat);
 }
 
 /** Bilan d'un Round d'enfoncement — EDO 11 l.89-95. `complet` : tous les héros ont frappé. */

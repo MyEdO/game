@@ -13,18 +13,27 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe, desDe } from '../engine/dice.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
-import { castingValue, castLandProbability, focalisationValue, incantationArcane, resolveCasting } from '../engine/magic';
+import { castingBaseValue, castingValue, castLandProbability, focalisationValue, incantationArcane, resolveCasting } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { findMutationById, spells } from '../data';
-import { cibleBrute, cibleDe, cibleDuTest, evaluateTest, forcedTR, evaluerLeDeChoisi, jeterLeDe, type JetDeTest } from '../engine/tests';
+import { drFixe } from '../engine/tests.testkit';
+import { cibleBrute, cibleDe, cibleDuTest, evaluateTest, forcedTR, evaluerLeDeChoisi, estJete, jeterLeDe, type JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { JEU_DE_TEST, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avecLaSeconde, avecLaSecondeInversee, drDuJetDeCascade, issueEntiere, jetDeLEtape, jeterLEtape, secondReadOf } from './cascade';
 import { resolveFlowTest } from './combat/triggeredTest';
-import { heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
+import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
+import { reagirSansFenetre, rollSansPilote } from './testSansFenetre';
 import { previsualiserLeTest, runFlow } from './combatEffects';
+import { rollCrewRole } from '../engine/crewMorale';
+import { creatureAttacks } from '../engine/creatureAttacks';
+import { enSecret } from './approches';
+import { resolveManeuver } from './combatManeuvers';
+import { PASSE } from './laissezPasser.testkit';
+import { TEST_DE_CHANSON } from './shipCrew';
+import { ligneDuRole } from './shipManeuver';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { previewCast } from './combat/apercu';
 import { hitProbability } from './monde/aiSpellValue';
@@ -401,5 +410,124 @@ describe('la Désorientation : −1 DR à tout Test d’Agilité, de Dextérité
       expect(malade(skill, coeur, 72, true)).toEqual({ success: false, sl: malade(skill, coeur, 72, false).sl - 1 });
     }
     expect(malade('charme', coeur, 43, true)).toEqual({ success: true, sl: 0 });
+  });
+});
+
+describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que sa ligne annonce, piloté ou non (TOS 28 l.198 ; CRB 024 l.58-75)', (coeur) => {
+  type Portee = Pick<Extract<GameOp, { op: 'testMod' }>, 'characteristic'>;
+  const cat = CATALOGUES[coeur];
+  const lu = ({ success, sl }: Issue): Issue => ({ success, sl });
+  const subir = (c: Combatant, portee: Portee | null) => {
+    if (portee) applyOps(c, [{ op: 'testMod', amount: -4, unite: 'dr', ...portee }], { auteurId: null, idNeuf: idsDeTest, label: 'Volonté effilochée', defaultDurationRounds: 60, now: 0, catalogue: cat });
+  };
+  /** Un héros et son adversaire, à 60 partout, dont `qui` subit −4 DR de portée `portee`. */
+  const combat = (qui: 'H' | 'E', portee: Portee | null, desFixes = true) => {
+    const banc = ouvrirLeBanc({ catalogue: cat, desFixes, cadence: 'manuel' });
+    const pions = heroFaceAUnEnnemi(banc, testScene());
+    for (const c of [pions.H, pions.E]) Object.assign(c, { talents: [], traits: [], activeEffects: [], characteristics: { ...c.characteristics, agilite: 60, 'capacite-de-combat': 60, 'force-mentale': 60 } });
+    pions.E.skills = [];
+    subir(pions[qui], portee);
+    return { banc, ...pions };
+  };
+  type Joue = (portee: Portee | null) => Issue;
+  const SITES_DU_DE: Record<string, [NonNullable<Portee['characteristic']>, Joue]> = {
+    'Test sans pilote': ['force-mentale', (portee) => {
+      const { banc, E } = combat('E', portee);
+      let jet!: Issue;
+      rollSansPilote(banc.getState, E, { skill: { id: 'calme' } }, 60, 'intermediaire', deFixe(23), (t) => { jet = lu(t); return []; }, { menace: 'corruption' });
+      return jet;
+    }],
+    'réaction sans fenêtre': ['agilite', (portee) => {
+      const { banc, E } = combat('E', portee);
+      let jet!: Issue;
+      reagirSansFenetre(banc.getState, banc.setState, E, { teste: { skill: { id: 'esquive' } }, valeur: 60, base: 60 }, evaluateTest(31, cibleDuTest(50)), deFixe(23), (t) => { jet = lu(t); return []; });
+      return jet;
+    }],
+    'résistance à un Sort': ['force-mentale', (portee) => {
+      const { banc, H, E } = combat('E', portee);
+      const spellId = coeur === '4e' ? 'fauche-demon' : 'facon-d-ame';
+      H.spells = [spellId];
+      E.groups = ['demon'];
+      imposerLesD100(23);
+      banc.setState({ pendingCast: { casterId: H.id, targetId: E.id, spellId, missile: false, result: { cast: true, roll: 30, target: 70, sl: drFixe(1), base: castingBaseValue(H, incantationArcane()), isCritical: false, isFumble: false } } as never });
+      banc.getState().jetValider('incantation');
+      const { ligne, result } = banc.getState().pendingCastOpposition!.participants.find((p) => p.id === E.id)!;
+      expect(result!.oppose.drComptes ?? 0, 'la ligne et son dé').toBe(ligne.modsDR?.reduce((n, l) => n + l.dr, 0) ?? 0);
+      return lu(result!.oppose);
+    }],
+    soin: ['intelligence', (portee) => {
+      const h = porteur(0, { items: [{ uid: 'b', label: 'Bandage', trappingId: 'bandages', kind: 'misc', enc: 0, equipped: false, qualities: [] }] });
+      subir(h, portee);
+      const banc = banqueAvec([h, combattantDeTest({ kind: 'heros', id: 'patient', wounds: blessuresDeBase(24, 2) })], coeur, true);
+      banc.getState().ouvrirLeMedecin('patient');
+      imposerLesD100(23);
+      banc.getState().jetLancer('soins');
+      return lu(banc.getState().pendingHeal!);
+    }],
+    'Chanson de marin': ['sociabilite', (portee) => {
+      const h = porteur(0, { skills: [{ ...TEST_DE_CHANSON.skill, advances: 1, characteristic: 'sociabilite' }] });
+      subir(h, portee);
+      const banc = banqueAvec([h], coeur, true);
+      banc.setState({ pendingShanty: { shipId: 'navire', singerId: 'h', shantyId: 'tous-a-la-vigie', result: null } });
+      imposerLesD100(23);
+      banc.getState().jetLancer('chansonDeMarin');
+      return lu(banc.getState().pendingShanty!.result!);
+    }],
+    'rôle d’équipage': ['initiative', (portee) => {
+      const h = porteur(0, { characteristics: { initiative: 43 } });
+      subir(h, portee);
+      banqueAvec([h], coeur);
+      const { result } = rollCrewRole(h, 'vigie', { id: 'voile' }, deFixe(23), false, undefined, undefined, cat)!;
+      if (!estJete(result)) throw new Error('vigie sans jet');
+      const ligne = ligneDuRole(h, { roleId: 'vigie', navigation: { id: 'voile' } }, cat)!;
+      expect(result.drComptes ?? 0, 'la ligne et son dé').toBe(ligne.modsDR?.reduce((n, l) => n + l.dr, 0) ?? 0);
+      return { success: coeur === '4e' ? result.roll <= result.target : result.sl >= 0, sl: result.sl };
+    }],
+    'Test tiré en secret': ['force-mentale', (portee) => {
+      const h = porteur(0, { characteristics: { 'force-mentale': 43 } });
+      subir(h, portee);
+      banqueAvec([h], coeur);
+      const { jet, cible } = enSecret(h, { skill: { id: 'calme' } }, 'intermediaire', cat);
+      return lu(jeterLeDe(jet, 23, cible, undefined, undefined, cat));
+    }],
+    'défense d’une manœuvre en fenêtre': ['agilite', (portee) => {
+      const { banc, H, E } = combat('H', portee);
+      H.skills = [...H.skills.filter(({ id }) => id !== 'esquive'), { id: 'esquive', characteristic: 'agilite', advances: 20 }];
+      E.traits = [{ id: 'souffle', value: 14, arg: 'feu' }];
+      const { def, indice } = creatureAttacks(E.traits, cat).find((a) => a.kind === 'souffle')!;
+      resolveManeuver(banc.getState, banc.setState, PASSE, E, def, indice, evaluateTest(31, cibleDuTest(50)), 0, H);
+      const etape = banc.getState().pendingCascade!.participants.find((p) => p.kind === 'defenseDeManoeuvre')!;
+      if (!etape.teste || etape.target == null) throw new Error('étape sans Test');
+      return lu(jeterLEtape(jetDeLEtape({ ...etape, teste: etape.teste }), { ...etape, target: etape.target }, 23));
+    }],
+    'porte enfoncée': ['capacite-de-combat', (portee) => {
+      const { banc, H } = combat('H', portee);
+      banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 90, heroIds: [H.id] });
+      imposerLesD100(23);
+      banc.getState().jetLancer('enfoncerLaPorte', H.id);
+      const { sl, target, roll } = banc.getState().pendingForceDoor!.participants[0].result as { sl: number; target: number; roll: number };
+      return { success: coeur === '4e' ? roll <= target : sl >= 0, sl };
+    }],
+    ...Object.fromEntries([false, true].map((parAcrobaties): [string, [NonNullable<Portee['characteristic']>, Joue]] => [`désengagement ${parAcrobaties ? 'par Acrobaties' : 'à l’Esquive'}`, ['agilite', (portee) => {
+      const { banc, H, E } = combat('H', portee);
+      H.engagedWith = [E.id]; E.engagedWith = [H.id];
+      donnerUnTourNeuf(banc, H.id);
+      banc.getState().rompreLEngagement();
+      const p = banc.getState().pendingDisengage!;
+      banc.setState({ pendingDisengage: parAcrobaties ? { ...p, parAcrobaties } : p });
+      imposerLesD100(23, 23);
+      banc.getState().jetLancer('desengagement');
+      const def = banc.getState().pendingDisengage!.def!;
+      expect(lu(evaluateTest(def.roll, cibleBrute(def), def.base, undefined, cat)), 'le dé relu garde ses DR').toEqual(lu(def));
+      return lu(def);
+    }]])),
+  };
+
+  it.each(Object.keys(SITES_DU_DE))('%s : −4 DR de sa Caractéristique ou sans Caractéristique, rien d’une autre', (site) => {
+    const [characteristic, joue] = SITES_DU_DE[site];
+    const nu = joue(null);
+    expect(nu.success, 'prémisse : le dé réussit sans l’effet').toBe(true);
+    const sousLEffet = { success: coeur === '4e' || nu.sl >= 4, sl: nu.sl - 4 };
+    expect([joue({ characteristic }), joue({}), joue({ characteristic: 'force' })]).toEqual([sousLEffet, sousLEffet, nu]);
   });
 });

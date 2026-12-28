@@ -13,6 +13,7 @@ import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defe
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
+  cibleDuTesteur,
   COND,
   hasCondition,
   isActionLocked,
@@ -54,7 +55,7 @@ import { suffocationTick } from '../engine/suffocation';
 import { effetsAgissants, suspendSource } from '../engine/suspension';
 import { reserveALIA } from '../engine/talentEffects';
 import { traitsPortes } from '../engine/talentsPossedes';
-import { cibleDe, cibleDuTest, probabiliteDeReussite, reverseRoll } from '../engine/tests';
+import { cibleDe, probabiliteDeReussite, reverseRoll } from '../engine/tests';
 import { receiveMedicalAid } from '../engine/trauma';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ItemInstance, type Weapon } from '../engine/types';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
@@ -478,8 +479,7 @@ const dirigerLEquipe: ValeurDuGeste = (x) => {
 
 /** La chance de plus que l'encouragement donne à `c` au Test de Calme. */
 function gainAuCalme(c: Combatant, cat: Catalogue): number {
-  const policy = getTestPolicy(cat);
-  const chance = (malus: number): number => probabiliteDeReussite(cibleDuTest(testValue(c, CALME, undefined, cat), DIFFICULTE_PAR_DEFAUT, malus, policy), policy, cat);
+  const chance = (points: number): number => probabiliteDeReussite(cibleDuTesteur(c, CALME, DIFFICULTE_PAR_DEFAUT, cat, { points }), getTestPolicy(cat), cat);
   return chance(BONUS_DE_LENCOURAGEMENT) - chance(0);
 }
 

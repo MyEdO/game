@@ -29,6 +29,8 @@ import {
   effectRef,
   sommeDesModificateursDR,
   type ModLine,
+  type ModificateursDuTest,
+  verser,
   type ConditionLocks,
   type Difficulty,
   type Main,
@@ -122,15 +124,25 @@ import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { issueDeMarge } from './issueDeTest';
 import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
+import { getTestPolicy } from './testPolicy';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import {
   isDoubleRoll,
   DIFFICULTY_LADDER,
+  type Cible,
   type JetDeTest,
+  cibleDuTest,
   contexteTenu,
 } from './tests';
-import { contexteDuTesteur, effectiveSkillCharKey, type TestDesigne } from './skills';
+import {
+  contexteDesEtats,
+  contexteDuTesteur,
+  effectiveSkillCharKey,
+  testValue,
+  type SujetContextualise,
+  type TestDesigne,
+} from './skills';
 import {
   dropExpiredGrantedPsych,
   dropExpiredGrantedTraits,
@@ -1491,6 +1503,25 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
     const { label, ref } = passivePartLine(m, ecart, cat);
     return [{ label, famille: 'circonstance' as const, ref, ...(POLITIQUES_DU_COEUR[coeur].echelle === 'dr' ? { dr: ecart } : { value: ecart }) }];
   });
+}
+
+/** Ce que les effets actifs (`drDesEffets`) et les crans de Difficulté des passifs (`cransPassifs`) de `c` ajoutent à son Test
+ *  `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
+export function lignesDuTesteur(c: Combatant, sujet: SujetContextualise & Pick<EtatTestCtx, 'sense'>, difficulty: Difficulty, cat: Catalogue): ModificateursDuTest {
+  const ctx: EtatTestCtx = { ...contexteDesEtats(c, sujet, sujet.sense, cat), skill: sujet.skill?.id };
+  const lues: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
+  verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat));
+  return lues;
+}
+
+/** La cible du Test `sujet` de `c`, telle que la lisent son dé et la chance qu'on en annonce : `valeur` et ce que `lignesDuTesteur`
+ *  y ajoute, `points` et `dr` de l'appelant en sus. LDB 12 l.92-94 ; CRB 024 l.58-63 */
+export function cibleDuTesteur(
+  c: Combatant, sujet: Parameters<typeof lignesDuTesteur>[1], difficulty: Difficulty, cat: Catalogue,
+  { valeur = testValue(c, sujet, sujet.sense, cat), points = 0, dr = 0 }: { valeur?: number; points?: number; dr?: number } = {},
+): Cible {
+  const { mods, modsDR } = lignesDuTesteur(c, sujet, difficulty, cat);
+  return cibleDuTest(valeur, difficulty, mods.reduce((n, l) => n + l.value, points), getTestPolicy(cat), dr + sommeDesModificateursDR(modsDR));
 }
 
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son

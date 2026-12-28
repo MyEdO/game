@@ -558,7 +558,7 @@ export const TABLES = {
           for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
             { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },
             ...fatigueApply(c, jet.success, jet.sl, catalogue),
-          ])) sink(e, c);
+          ], { contexte: 'etat' })) sink(e, c);
         }
       },
     },

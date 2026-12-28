@@ -40,6 +40,7 @@ import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
 import { objetsPrevusEnVue, refusDeLObjetPrevu } from './objetPrevu';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { rollLine } from './ligneDeJet';
 import { viseeDuSoinDeclare } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { corruptionDue } from './corruptionDue.testkit';
@@ -150,9 +151,10 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
 
   it('les chances du soin annoncé en tiennent compte', () => {
     const b = seul(catAvec(SANS_MALUS));
-    const soin = { healerId: 'H', targetId: 'H', mode: 'blessures', test: 'guerison', bandages: false, skillValue: 40, difficulty: 'difficile', intBonus: 3, roll: null } as unknown as NonNullable<Jeu['pendingHeal']>;
+    const soinA = (difficulty: 'difficile' | 'intermediaire') => ({ healerId: 'H', targetId: 'H', mode: 'blessures', test: 'guerison', bandages: false, skillValue: 40, difficulty, ligne: rollLine({ difficulty, valeur: 40 }, b.getState().catalogue), intBonus: 3, roll: null }) as unknown as NonNullable<Jeu['pendingHeal']>;
+    const soin = soinA('difficile');
     const chances = (p: typeof soin & { sansMalus?: true }) => viseeDuSoinDeclare({ ...b.getState(), pendingHeal: p }, p).chances;
-    expect(chances({ ...soin, sansMalus: true })).toBeCloseTo(chances({ ...soin, difficulty: 'intermediaire' }));
+    expect(chances({ ...soin, sansMalus: true })).toBeCloseTo(chances(soinA('intermediaire')));
     expect(chances(soin)).toBeLessThan(chances({ ...soin, sansMalus: true }));
   });
 

@@ -18,8 +18,9 @@ import type { NomDeDonnee } from '../i18n/playerText';
 import { drQuIlFaut, rangDansLAccord, SEMAINES_DU_DU } from '../engine/accords';
 import { minutesParSemaine } from '../engine/clock';
 import { argentEnMots } from '../engine/money';
-import { peutTenter, testValue } from '../engine/skills';
-import { cibleDuTest, drDesCentDes } from '../engine/tests';
+import { peutTenter } from '../engine/skills';
+import { cibleDuTesteur } from '../engine/conditions';
+import { drDesCentDes } from '../engine/tests';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { CONDITIONS_DE_REDDITION, type ConditionDeReddition } from '../engine/siegeDUnePlace';
@@ -110,7 +111,7 @@ function termes(s: EnJeu, x: Omit<Proposition, 'de'>): string {
 function propositions(s: EnJeu, faction: Id<'faction'>): GesteDuService[] {
   const groupe = s.compagnieDuGroupe;
   const { skill, difficulty } = testDeRegle('diplomatie', 'negocier', s.catalogue);
-  const des = membresDebout(s, groupe).filter((h) => peutTenter(h, { skill }, s.catalogue)).map((h) => drDesCentDes(cibleDuTest(testValue(h, { skill }, undefined, s.catalogue), difficulty), s.catalogue));
+  const des = membresDebout(s, groupe).filter((h) => peutTenter(h, { skill }, s.catalogue)).map((h) => drDesCentDes(cibleDuTesteur(h, { skill }, difficulty, s.catalogue), s.catalogue));
   const toutes = collectionDuCatalogue('accords', s.catalogue).flatMap(({ id, dit }) => [...(dit.premiere ? [true] : []), ...(dit.seconde ? [false] : [])].flatMap((doit) => {
     const x = propositionDe(groupe, faction, id, doit);
     const refus = refusDeProposerUnAccord(s, groupe, x);

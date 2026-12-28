@@ -1,6 +1,7 @@
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { TestDesigne } from '../engine/skills';
+import type { porteeDuSujet, TestDesigne } from '../engine/skills';
+import { cibleDuTesteur, type EtatTestCtx } from '../engine/conditions';
 import type { EntreeDuJournal } from '../engine/journal';
 import {
   d100,
@@ -13,6 +14,7 @@ import {
   contexteDuJet,
   resolveOpposed,
   rollTest,
+  cibleDuTest,
   type CeQueTeste,
   type JetDeTest,
   type OpposedResult,
@@ -43,21 +45,23 @@ import { jouerLIssueDuTest } from './triggeredEffects';
  *
  * Un acteur surfacé est refusé par `refusePorte` ; en PROD le jet est rendu quand même.
  *
- * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`, et `modifier`/`dr` de
- * `sur` : la forme de `rollTest` (`engine/tests.ts`), passés tels quels ; son `set` et son `tue` vont à l'issue
- * (`jouerLIssueDuTest`) ; le reste de `sur` : le contexte du jet
- * (`contexteDuJet`).
+ * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng` : la forme de `rollTest`
+ * (`engine/tests.ts`) ; `modifier`/`dr` de `sur` : ce que l'appelant ajoute à ce que la porte lit du porteur
+ * (`cibleDuTesteur`) ; son `set` et son `tue` vont à l'issue (`jouerLIssueDuTest`) ; le reste de `sur` : la portée du Test
+ * (`porteeDuSujet`) et le contexte du jet (`contexteDuJet`).
  */
 export function rollSansPilote(
   get: Get, actor: Combatant, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG, denouer: (jet: TestResult) => EntreeDuJournal[],
-  sur: { modifier?: number; dr?: number; set?: SetFn; tue?: boolean } & ReturnType<typeof contexteDuJet> = {},
+  sur: { modifier?: number; dr?: number; set?: SetFn; tue?: boolean } & ReturnType<typeof contexteDuJet> & Parameters<typeof porteeDuSujet>[0] & Pick<EtatTestCtx, 'sense'> = {},
 ): EntreeDuJournal[] {
   if (surfaceDuJet(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
   const porte: JetDeTest = { porteur: actor.id, teste, ...contexteDuJet(sur) };
   const peche = actor.sinPoints ?? 0; // LDB 40 l.36, l.46
-  const jet = rollTest(porte, value, difficulty, rng, sur.modifier, undefined, catalogueDu(get()), [], sur.dr);
+  const cat = catalogueDu(get());
+  const jet = jeterLeTest(porte, 'puissance' in teste ? cibleDuTest(value, difficulty, sur.modifier, getTestPolicy(cat), sur.dr)
+    : cibleDuTesteur(actor, { ...sur, ...teste }, difficulty, cat, { valeur: value, points: sur.modifier, dr: sur.dr }), rng, undefined, undefined, cat);
   const entrees = denouer(jet);
-  return [...entrees, ...jouerLIssueDuTest(get, actor, { issue: issueDeTest(jet, { gagne: jet.success, net: jet.sl }, catalogueDu(get())), de: jet.roll, jet: porte, peche, set: sur.set, enLigne: true, tue: sur.tue })];
+  return [...entrees, ...jouerLIssueDuTest(get, actor, { issue: issueDeTest(jet, { gagne: jet.success, net: jet.sl }, cat), de: jet.roll, jet: porte, peche, set: sur.set, enLigne: true, tue: sur.tue })];
 }
 
 /** La réaction de `defenseur` contre le jet figé `aT` : `denouer` joue ce que l'opposition décide, puis
@@ -67,8 +71,8 @@ export function reagirSansFenetre(
   denouer: (jet: TestResult, opposition: OpposedResult) => EntreeDuJournal[],
 ): EntreeDuJournal[] {
   const cat = catalogueDu(get());
-  const porte: JetDeTest = { porteur: defenseur.id, teste };
-  const jet = { ...rollTest(porte, valeur, 'intermediaire', rng, 0, getTestPolicy(cat), cat), base };
+  const porte: JetDeTest = { porteur: defenseur.id, teste, enDefense: true }; // CRB 036 l.175
+  const jet = jeterLeTest(porte, cibleDuTesteur(defenseur, teste, 'intermediaire', cat, { valeur }), rng, base, undefined, cat);
   const opposition = resolveOpposed(aT, jet);
   const entrees = denouer(jet, opposition);
   if (opposition.winner === 'egalite') return entrees;

@@ -1528,28 +1528,39 @@ function resultatChoisi(jet: JetDeTest, cible: Cible, defender: Combatant, visee
   return choisi;
 }
 
-/** Jet du DÉFENSEUR seul (Parade = Corps à corps, Esquive = Agilité + avances ;
- *  « Sur la défensive »). C'est le SEUL jet relancé par un point de Chance. Sa cible porte les valeurs et les sources de
- *  la composition entière de la défense (`defenseTargetMods`), que l'aperçu et la ligne résolue lisent ; son DR compte
- *  au Test opposé (`combineOpposed`), comme celui de l'attaque. CRB 024 l.50-54, l.58-63 */
-export function rollMeleeDefender(
+/** Le Test de défense de `defender` avant son dé (Parade = Corps à corps, Esquive = Agilité + avances ;
+ *  « Sur la défensive »). Sa cible porte les valeurs et les sources de la composition entière de la défense
+ *  (`defenseTargetMods`), que l'aperçu et la ligne résolue lisent ; `modsDR` : ses DR, hors de la cible. CRB 024 l.50-54, l.58-63 */
+export function testDuDefenseur(
   defender: Combatant,
   mode: DefenseMode,
-  de: De,
   defenseEnv: LignesDeDefense | undefined = undefined,
   parryWeapon: Weapon | undefined = defaultParryWeapon(defender), // arme de parade choisie (spé + pénalité main 2nde)
   vsWeapon: Weapon | undefined = undefined, // LDB 62 l.298-302
   sub: SubstitutionJetee | undefined = undefined, // la Compétence substituée (mode 'substituee')
   cat: Catalogue = catalogueDuProcessus(),
-): TestResult {
+): { jet: JetDeTest; cible: Cible; base: number; modsDR: readonly LigneDeDR[] } {
   const defVal = defenseValue(defender, mode, parryWeapon, sub, cat);
   const teste = mode !== 'substituee' ? testDeDefenseArmee(defender, mode, parryWeapon, cat) : sub && { skill: sub.competence };
-  if (!teste) throw new Error('rollMeleeDefender : défense substituée sans Compétence');
+  if (!teste) throw new Error('testDuDefenseur : défense substituée sans Compétence');
   const m = defenseTargetMods(defender, mode, defenseEnv, parryWeapon, vsWeapon, cat, sub);
   const mods = combineMods(m.mods, cat);
   // La Parade est un Test de Corps à corps fait en combat, l'Esquive non. CRB 036 l.72-74
   const cible = mode === 'parade' ? cibleDuJetDeCombat(defVal, 'intermediaire', mods) : cibleDuTest(defVal, 'intermediaire', mods);
-  return { ...jeterLeDe({ porteur: defender.id, teste, enDefense: true, malus: malusDeCombat(m, defenseValueModParts(defender, mode, parryWeapon, cat, sub), cat) }, de, m.sources.reduce(avecSource, cible), undefined, undefined, cat), base: defenseBaseValue(defender, mode, parryWeapon, sub, cat) }; // LDB 12 l.160
+  return {
+    jet: { porteur: defender.id, teste, enDefense: true, malus: malusDeCombat(m, defenseValueModParts(defender, mode, parryWeapon, cat, sub), cat) },
+    cible: m.sources.reduce(avecSource, cible), base: defenseBaseValue(defender, mode, parryWeapon, sub, cat), modsDR: m.modsDR, // LDB 12 l.160
+  };
+}
+
+/** Ce qui règle la défense, hors de qui se défend et comment (`testDuDefenseur`). */
+type ReglagesDeDefense = Parameters<typeof testDuDefenseur> extends [Combatant, DefenseMode, ...infer R] ? R : never;
+
+/** Jet du DÉFENSEUR seul (`testDuDefenseur`), le SEUL relancé par un point de Chance ; son DR compte au Test opposé
+ *  (`combineOpposed`), comme celui de l'attaque. */
+export function rollMeleeDefender(defender: Combatant, mode: DefenseMode, de: De, ...[defenseEnv, parryWeapon, vsWeapon, sub, cat]: ReglagesDeDefense): TestResult {
+  const { jet, cible, base } = testDuDefenseur(defender, mode, defenseEnv, parryWeapon, vsWeapon, sub, cat);
+  return { ...jeterLeDe(jet, de, cible, undefined, undefined, cat), base };
 }
 
 /** Contexte du Test de Force d'Empoignade : il implique un déplacement (LDB 16 l.64). */

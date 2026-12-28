@@ -39,7 +39,16 @@ import {
   tireLaCoque,
   plafondEnVigueur,
 } from '../engine/shipCritical';
-import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess, difficulteDuRole, jetDuRole } from '../engine/crewMorale';
+import {
+  crewRoleValue,
+  crewRoleTestMods,
+  crewTestModParts,
+  type CrewRoleValue,
+  capToSuccesMinime,
+  crewTestSuccess,
+  difficulteDuRole,
+  jetDuRole,
+} from '../engine/crewMorale';
 import { autoFormCrews, emettreLaFormation, placementPenalty, translaterFormation, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -106,8 +115,8 @@ import { openRoll, testeurDOffice } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
-function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, valeur: number, navigation: RefDesignee, cumul: boolean, sense: PairedSense | undefined, cat: Catalogue): RollLineParts {
-  return rollLine({ actor: crew, difficulty: difficulteDuRole(cumul), valeur, surLaCible: crewRoleTestMods(crew, role, navigation, sense, cat) }, cat);
+function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, { value: valeur, used }: Extract<CrewRoleValue, { value: number }>, navigation: RefDesignee, cumul: boolean, sense: PairedSense | undefined, cat: Catalogue): RollLineParts {
+  return rollLine({ actor: crew, test: { skill: used, contexte: 'equipage', sense }, difficulty: difficulteDuRole(cumul), valeur, dansLaValeur: crewTestModParts(crew), surLaCible: crewRoleTestMods(crew, role, navigation, sense, cat) }, cat);
 }
 
 /** La ligne qu'annonce, avant son dé, la rangée `p` d'un Test d'équipage tenue par `crew` : celle que jette `rollCrewRole` ;
@@ -115,7 +124,7 @@ function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, valeur: number
 export function ligneDuRole(crew: Combatant, p: Pick<ShipManeuverParticipant, 'roleId' | 'navigation' | 'cumul' | 'sense'>, cat: Catalogue): RollLineParts | null {
   const role = entreeDe('crewRoles', p.roleId, cat);
   const rv = role && crewRoleValue(crew, role, p.navigation, p.sense, cat);
-  return rv && rv.refus == null ? ligneDuRoleTentable(crew, role, rv.value, p.navigation, !!p.cumul, p.sense, cat) : null;
+  return rv && rv.refus == null ? ligneDuRoleTentable(crew, role, rv, p.navigation, !!p.cumul, p.sense, cat) : null;
 }
 
 /** Résilience « Je ne faillirai pas ! » pour UN contributeur (PJ) : DR MAXIMAL à son rôle (LDB 17 l.68). PUR. */
@@ -134,7 +143,7 @@ export function forceCrewRole(
   // au jumeau qui roule (`rollCrewRole`). Effet MESURÉ aux bornes seulement : une valeur
   // de rôle à 110 rend DR 9 (cible 99), pas DR 11. Alignement VOULU : les deux
   // voies d'un même Test — roulé et forcé par Résilience — ne peuvent pas jetter sur deux cibles.
-  const ligne = ligneDuRoleTentable(crew, role, rv.value, navigation, cumul, sense, cat);
+  const ligne = ligneDuRoleTentable(crew, role, rv, navigation, cumul, sense, cat);
   const { target } = ligne;
   const cible = cibleDe(ligne);
   const die = bestForcedRoll(target);
