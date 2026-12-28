@@ -305,6 +305,8 @@ export const codex = {
   'codex.c.cibleEnVue.hostile.non': "aucun membre de sa Cible n'est en vue, hostile",
   'codex.c.regarde.caster': 'la cible regarde vers le lanceur',
   'codex.c.regarde.caster.non': 'la cible ne regarde pas vers le lanceur',
+  'codex.c.regarde.caster.auContact': 'la cible est à portée de main du lanceur',
+  'codex.c.regarde.caster.auContact.non': 'la cible n’est pas à portée de main du lanceur',
   'codex.c.regarde.point': 'la cible regarde vers le point visé',
   'codex.c.regarde.point.non': 'la cible ne regarde pas vers le point visé',
   'codex.c.regarde.feu': 'la cible regarde vers un feu qui brûle',

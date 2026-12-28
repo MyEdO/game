@@ -62,7 +62,7 @@ function auCombat(cibleEn: Partial<Combatant> = {}) {
 }
 
 const narratives = (id: string, option?: string) => JSON.stringify(effectiveSpellOf({ spellId: id, ...(option ? { effetAuChoix: option } : {}) }, undefined, CAT)?.effects);
-const EPEE: ItemInstance = { uid: 'epee', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true };
+const EPEE: ItemInstance = { uid: 'epee', label: 'Épée', kind: 'melee', matiere: 'metal', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true };
 /** Une épée en main, et ses qualités. */
 const armer = (...qualities: ItemInstance['qualities']): Partial<Combatant> => {
   const objet = { ...EPEE, qualities };
@@ -147,6 +147,15 @@ describe('Le choix se fait au lancer, une fois', () => {
     laide.jouer('forge-de-chamon', 'c', 'defaut/laid');
     expect(laide.qui('c').weapons?.[0].removedQualities).toContain('laid');
     expect(laide.lancer('forge-de-chamon', 'c').map((o) => o.id)).toEqual(atouts);
+  });
+
+  it.each([['metal', ['pratique'], ['defaut/laid']], [undefined, [], []]] as const)('Forge de Chamon : une arme de matière %s reçoit %j et rend %j (LDB 48 l.446)', (matiere, recus, rendus) => {
+    const arme = armer({ id: 'laid' });
+    arme.items![0].matiere = matiere;
+    const { lancer, jouer, qui } = auCombat(arme);
+    expect(lancer('forge-de-chamon', 'c').map((o) => o.id).filter((id) => id.startsWith('defaut/'))).toEqual(rendus);
+    jouer('forge-de-chamon', 'c', 'atout/pratique');
+    expect((qui('c').weapons?.[0].qualities ?? []).map((q) => q.id).filter((id) => id === 'pratique')).toEqual(recus);
   });
 
   it.each([

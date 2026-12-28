@@ -111,7 +111,7 @@ const passer = (b: Banc, minutes: number): void => { b.getState().avancerLeTemps
 const chance = (b: Banc) => ['mage', 'h'].map((x) => lu(b, x).fortune ?? 0);
 
 describe('Handrich', () => {
-  it.each([[1, 'abondance', [-1]], [1, 'penurie', [1]], [99, 'penurie', []]] as const)('L’offre et la demande, Ragot au dé %i, « %s »', (de, choix, crans) => {
+  it.each([[1, 'abondance', [-1]], [25, 'abondance', [-1]], [35, 'abondance', []], [1, 'penurie', [1]], [99, 'penurie', []]] as const)('L’offre et la demande, Ragot au dé %i, « %s »', (de, choix, crans) => {
     const b = ouvrir('4e', [mage()], {}, false);
     lancer(b, 'l-offre-et-la-demande', { choix, de });
     expect((lu(b, 'mage').activeEffects ?? []).flatMap((e) => e.disponibiliteAuTroc?.crans ?? [])).toEqual(crans);
@@ -143,6 +143,15 @@ describe('Solkan', () => {
     expect(effetsDe(lu(b, 'e'), 'revigorer').length).toBeGreaterThan(0);
     lancer(b, 'apaiser-les-vents', { sur: ['e'], centre: { x: 8, y: 5 } });
     expect([effetsDe(lu(b, 'e'), 'revigorer').length, !!castBlockedBy(lu(b, 'e'), 'langue', cat(b)), !!castBlockedBy(lu(b, 'loin'), 'langue', cat(b))]).toEqual([0, true, false]);
+  });
+});
+
+describe('Myrmidia', () => {
+  it('En Terrain Dangereux : l’allié ne reçoit aucun État Brisé, l’ennemi si (AA 06 l.519)', () => {
+    const b = ouvrir('4e', [mage(), pion('a', 'heros', 6), pion('e', 'ennemi', 7), loin()]);
+    lancer(b, 'en-terrain-dangereux', { sur: atteints(b, 'en-terrain-dangereux', ['a', 'e']) });
+    const brise = (id: string) => { applyOps(lu(b, id), [{ op: 'condition', id: { id: 'brise' } }, { op: 'condition', id: { id: 'sonne' } }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) }); return [hasCondition(lu(b, id), 'brise'), hasCondition(lu(b, id), 'sonne')]; };
+    expect(['a', 'e'].map(brise)).toEqual([[false, true], [true, true]]);
   });
 });
 
@@ -197,13 +206,13 @@ describe('Magie naturelle', () => {
     const degats = (sur: string) => resolveMeleePassive(lu(b, 'mage'), lu(b, sur), dague, { roll: 41, target: 90, success: verdictFixe(true), sl: drFixe(2), isDouble: false }, { catalogue: cat(b) }).damage!;
     expect(degats('e') - degats('loin')).toBe(plus);
   });
-  it('Pieu funeste garde contre le seul type choisi, 100 mètres, un mois', () => {
-    const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: ['peau-verte'] as never }), pion('e', 'ennemi', 21)]);
-    lancer(b, 'pieu-funeste', { choix: 'peaux-vertes', centre: { x: 6, y: 5 }, rayon: 3 });
+  it.each([['pieu-funeste', 'homme-bete'], ['pieu-funeste-demons', 'demon'], ['pieu-funeste-peaux-vertes', 'peau-verte'], ['pieu-funeste-ogres', 'ogre'], ['pieu-funeste-fimirs', 'fimir'], ['pieu-funeste-trolls', 'trolls'], ['pieu-funeste-morts-vivants', 'mort-vivant']])('%s : le type se fixe à l’apprentissage, et le pieu garde contre le seul Groupe %s, 100 mètres, un mois (ADE3 56 l.29-31)', (id, groupe) => {
+    const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: [groupe] as never }), pion('e', 'ennemi', 21, { groups: [groupe === 'peau-verte' ? 'ogre' : 'peau-verte'] as never })]);
+    lancer(b, id, { centre: { x: 6, y: 5 }, rayon: 3 });
     const [zone] = b.getState().battle!.zones!;
     const vise = (id: string) => evalCondition(zone.qui as never, combatConditionCtx(lu(b, id), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b));
     expect([vise('gob'), vise('e'), zone.franchit]).toEqual([true, false, 'entree']);
-    expect([sort(b, 'pieu-funeste').target, sort(b, 'pieu-funeste').duration]).toEqual([{ kind: 'area', span: 'radius', meters: 100 }, { kind: 'clock', value: 1, unit: 'months' }]);
+    expect([sort(b, id).effects?.kind, sort(b, id).target, sort(b, id).duration]).toEqual(['effet', { kind: 'area', span: 'radius', meters: 100 }, { kind: 'clock', value: 1, unit: 'months' }]);
   });
   it.each(COEURS)('Revigorer ôte le malus d’Exténué sans ôter l’État (%s)', (c) => {
     const b = ouvrir(c, [mage(), pion('h', 'heros', 6, { conditions: [{ id: 'extenue', value: 2 }] as never })]);

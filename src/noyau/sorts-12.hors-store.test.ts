@@ -395,12 +395,12 @@ describe('Miracles', () => {
 describe('hors du Livre de base', () => {
   it.each([[1, true], [99, false]] as const)('Pieu funeste : qui se remet de Brisé, au Test d’Intuition jeté %i, comprend %s (ADE3 56 l.35)', (de, compris) => {
     const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: ['peau-verte'] as never }), loin()]);
-    lancer(b, 'pieu-funeste', { choix: 'peaux-vertes', centre: { x: 6, y: 5 }, rayon: 3 });
+    lancer(b, 'pieu-funeste-peaux-vertes', { centre: { x: 6, y: 5 }, rayon: 3 });
     imposerLesD100(99);
     applyZoneCrossings(b.getState, b.setState, lu(b, 'gob'), { x: 20, y: 5 }, Array.from({ length: 14 }, (_x, i) => ({ x: 19 - i, y: 5 })));
     draineCascade(b.getState, 40);
     expect(hasCondition(lu(b, 'gob'), 'brise')).toBe(true);
-    const dit = () => JSON.stringify([b.getState().journal, b.getState().battle!.log]).includes('"quoi":"sorts","nom":"gob","ids":["pieu-funeste"]');
+    const dit = () => JSON.stringify([b.getState().journal, b.getState().battle!.log]).includes('"quoi":"sorts","nom":"gob","ids":["pieu-funeste-peaux-vertes"]');
     b.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === 'gob' ? { ...c, conditions: [] } : c)) } }));
     imposerLesD100(de);
     finDuRound(b, de);

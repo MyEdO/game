@@ -361,6 +361,8 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'presages': return r.effets.length ? t('journal.revelation.presages', { nom: r.nom, presages: listeEt(r.effets.map((e) => libelleDeValeur(effetDurableSchema, e as never))) }) : t('journal.revelation.presages.aucun', { nom: r.nom });
     case 'malefices': return r.malefices.length ? t('journal.revelation.malefices', { nom: r.nom, malefices: r.malefices.map(texteDuMalefice).join(' ; ') }) : t('journal.revelation.malefices.aucun', { nom: r.nom });
     case 'apparenceFardee': return t('journal.revelation.apparenceFardee', { nom: r.nom });
+    case 'mensonge': return t(r.oui ? 'journal.revelation.mensonge' : 'journal.revelation.mensonge.non', { nom: r.nom });
+    case 'reticence': return t('journal.revelation.reticence', { nom: r.nom });
     case 'sorcier': return t(r.oui ? 'journal.revelation.sorcier' : 'journal.revelation.sorcier.non', { nom: r.nom });
     case 'specialisation': return r.domaine ? t('journal.revelation.specialisation', { nom: r.nom, domaine: libellesDe('domains', [r.domaine]) }) : t('journal.revelation.specialisation.aucune', { nom: r.nom });
     case 'magie': return r.vents.length ? t('journal.revelation.magie', { nom: r.nom, vents: libellesDe('domains', r.vents) }) : r.sort ? t('journal.revelation.magie.sort', { nom: r.nom }) : t('journal.revelation.magie.aucune', { nom: r.nom });

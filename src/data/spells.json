@@ -15951,7 +15951,8 @@
                 ],
                 "damageBonus": {
                   "bonusOf": "force-mentale"
-                }
+                },
+                "magie": "absente"
               }
             ]
           }
@@ -16471,7 +16472,8 @@
           "label": "Retirer le Défaut",
           "parmi": {
             "de": "defauts",
-            "subType": "objet"
+            "subType": "objet",
+            "matiere": "metal"
           },
           "flow": {
             "kind": "effet",
@@ -16483,7 +16485,8 @@
                   "op": "augmentWeapon",
                   "removeQualities": [
                     "$arg"
-                  ]
+                  ],
+                  "matiere": "metal"
                 }
               ]
             }
@@ -16506,7 +16509,8 @@
                   "op": "augmentWeapon",
                   "addQualities": [
                     "$arg"
-                  ]
+                  ],
+                  "matiere": "metal"
                 }
               ]
             }
@@ -16546,7 +16550,8 @@
                   "label": "Retirer le Défaut",
                   "parmi": {
                     "de": "defauts",
-                    "subType": "objet"
+                    "subType": "objet",
+                    "matiere": "metal"
                   },
                   "flow": {
                     "kind": "effet",
@@ -16558,7 +16563,8 @@
                           "op": "augmentWeapon",
                           "removeQualities": [
                             "$arg"
-                          ]
+                          ],
+                          "matiere": "metal"
                         }
                       ]
                     }
@@ -16581,7 +16587,8 @@
                           "op": "augmentWeapon",
                           "addQualities": [
                             "$arg"
-                          ]
+                          ],
+                          "matiere": "metal"
                         }
                       ]
                     }
@@ -19755,7 +19762,7 @@
                         "skill": {
                           "id": "intuition"
                         },
-                        "difficulty": "difficile",
+                        "difficulty": "complexe",
                         "contre": "incantation"
                       }
                     }
@@ -31240,7 +31247,8 @@
                         "id": "resistance"
                       },
                       "difficulty": "intermediaire",
-                      "menace": "magie"
+                      "menace": "magie",
+                      "contexte": "coutDeRelance"
                     },
                     "reussite": {
                       "kind": "sequence",
@@ -42087,7 +42095,7 @@
                           "op": "reveler",
                           "quoi": "personne",
                           "champs": [
-                            "intention"
+                            "mensonge"
                           ]
                         }
                       ]
@@ -42177,7 +42185,7 @@
                               "op": "reveler",
                               "quoi": "personne",
                               "champs": [
-                                "intention"
+                                "mensonge"
                               ]
                             }
                           ]
@@ -42251,8 +42259,20 @@
             }
           },
           "reussite": {
-            "kind": "sequence",
-            "etapes": []
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "personne",
+                  "champs": [
+                    "reticence"
+                  ]
+                }
+              ]
+            }
           },
           "echec": {
             "kind": "effet",
@@ -42318,8 +42338,20 @@
                 }
               },
               "reussite": {
-                "kind": "sequence",
-                "etapes": []
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "personne",
+                      "champs": [
+                        "reticence"
+                      ]
+                    }
+                  ]
+                }
               },
               "echec": {
                 "kind": "effet",
@@ -42339,7 +42371,8 @@
           ]
         }
       }
-    ]
+    ],
+    "maison": "Qui résiste ne livre aucun indice, qu’il refuse de répondre, taise un détail mineur (+2 DR) ou important (+4 DR), ou mente ouvertement (+6 DR) : le lanceur apprend seulement qu’il résiste. Valeur maison révisable (LDB 43 l.299)."
   },
   {
     "id": "sagesse-de-la-chouette",
@@ -47080,12 +47113,25 @@
             "parmi": {
               "kind": "not",
               "of": {
-                "kind": "has",
-                "who": "target",
-                "what": "group",
-                "ref": {
-                  "id": "animaux"
-                }
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "animaux"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "vegetal"
+                    }
+                  }
+                ]
               }
             },
             "radiusMeters": {
@@ -51557,28 +51603,13 @@
       "invite": "Que lire dans le destin de la cible ?",
       "options": [
         {
-          "id": "intentions",
-          "label": "Ses intentions",
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "reveler",
-                  "quoi": "personne",
-                  "champs": [
-                    "intention"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
           "id": "destinee",
           "label": "Sa Destinée",
+          "quand": {
+            "kind": "regarde",
+            "vers": "caster",
+            "auContact": true
+          },
           "flow": {
             "kind": "effet",
             "effet": {
@@ -51597,6 +51628,26 @@
               ]
             }
           }
+        },
+        {
+          "id": "intentions",
+          "label": "Ses intentions",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "personne",
+                  "champs": [
+                    "intention"
+                  ]
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -51608,7 +51659,7 @@
       "id": "cieux"
     },
     "family": "arcane",
-    "maison": "Le Sort dit en une fois toute l’intention de la cible : les questions suivantes de l’incantation n’ont plus d’objet. Valeur maison révisable (VDM 07 l.297)."
+    "maison": "Le Sort dit en une fois toute l’intention de la cible : les questions suivantes de l’incantation n’ont plus d’objet. Toucher la cible, c’est l’avoir à portée de main, sans autre Test que l’Incantation. Valeur maison révisable (VDM 07 l.297-299)."
   },
   {
     "id": "ennemi-previsible",
@@ -75014,7 +75065,7 @@
             "skill": {
               "id": "esquive"
             },
-            "difficulty": "difficile",
+            "difficulty": "complexe",
             "menace": "magie"
           },
           "reussite": {
@@ -75859,7 +75910,7 @@
               "op": "grantTrait",
               "trait": {
                 "id": "venin",
-                "arg": "difficile"
+                "arg": "complexe"
               },
               "remplace": true
             }
@@ -87835,7 +87886,7 @@
         "skill": {
           "id": "ragot"
         },
-        "difficulty": "difficile"
+        "difficulty": "complexe"
       },
       "echec": {
         "kind": "sequence",
@@ -87887,7 +87938,7 @@
       "page": 47,
       "note": "ADE3 34 l.39"
     },
-    "maison": "Valeur maison : le Test de Ragot Difficile (−10) se joue à l’invocation (ADE3 34 l.47), #6255."
+    "maison": "Valeur maison : le Test de Ragot Complexe (−10) se joue à l’invocation (ADE3 34 l.47), #6255."
   },
   {
     "id": "ruissellement",
@@ -89496,7 +89547,7 @@
   {
     "id": "pieu-funeste",
     "type": "spells",
-    "label": "Pieu funeste",
+    "label": "Pieu funeste (Hommes-bêtes)",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Magie naturelle",
@@ -89532,1046 +89583,1282 @@
       ]
     },
     "effects": {
-      "kind": "choix",
-      "invite": "Contre quelles créatures dresser le Pieu ?",
-      "options": [
-        {
-          "id": "hommes-betes",
-          "label": "Les Hommes-bêtes",
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "qui": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "group",
-                    "ref": {
-                      "id": "homme-bete"
-                    }
-                  },
-                  "franchit": "entree",
-                  "onCross": {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "calme"
-                      },
-                      "difficulty": "intermediaire",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "sequence",
-                      "etapes": [
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "homme-bete"
+              }
+            },
+            "franchit": "entree",
+            "onCross": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
                         {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "brise"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "si",
-                          "condition": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "brise"
-                            },
-                            "op": ">",
-                            "value": 0
-                          },
-                          "alors": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "effetsDeclenches",
-                                  "effects": [
-                                    {
-                                      "trigger": "onRoundEnd",
-                                      "on": "soi",
-                                      "flow": {
-                                        "kind": "test",
-                                        "test": {
-                                          "skill": {
-                                            "id": "intuition"
-                                          },
-                                          "difficulty": "intermediaire",
-                                          "menace": "magie",
-                                          "gate": {
-                                            "kind": "compare",
-                                            "subject": {
-                                              "who": "target",
-                                              "condition": "brise"
-                                            },
-                                            "op": "==",
-                                            "value": 0
-                                          }
-                                        },
-                                        "reussite": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "reveler",
-                                                "quoi": "personne",
-                                                "champs": [
-                                                  "sorts"
-                                                ],
-                                                "a": "cible"
-                                              },
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        "echec": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
                           }
                         }
                       ]
                     }
-                  }
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "demons",
-          "label": "Les Démons",
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "qui": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "group",
-                    "ref": {
-                      "id": "demon"
-                    }
                   },
-                  "franchit": "entree",
-                  "onCross": {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "calme"
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "brise"
                       },
-                      "difficulty": "intermediaire",
-                      "menace": "magie"
+                      "op": ">",
+                      "value": 0
                     },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
                               {
-                                "op": "condition",
-                                "id": {
-                                  "id": "brise"
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "intuition"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "menace": "magie",
+                                    "gate": {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "brise"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "reveler",
+                                          "quoi": "personne",
+                                          "champs": [
+                                            "sorts"
+                                          ],
+                                          "a": "cible"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
                                 }
                               }
                             ]
                           }
-                        },
-                        {
-                          "kind": "si",
-                          "condition": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "brise"
-                            },
-                            "op": ">",
-                            "value": 0
-                          },
-                          "alors": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "effetsDeclenches",
-                                  "effects": [
-                                    {
-                                      "trigger": "onRoundEnd",
-                                      "on": "soi",
-                                      "flow": {
-                                        "kind": "test",
-                                        "test": {
-                                          "skill": {
-                                            "id": "intuition"
-                                          },
-                                          "difficulty": "intermediaire",
-                                          "menace": "magie",
-                                          "gate": {
-                                            "kind": "compare",
-                                            "subject": {
-                                              "who": "target",
-                                              "condition": "brise"
-                                            },
-                                            "op": "==",
-                                            "value": 0
-                                          }
-                                        },
-                                        "reussite": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "reveler",
-                                                "quoi": "personne",
-                                                "champs": [
-                                                  "sorts"
-                                                ],
-                                                "a": "cible"
-                                              },
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        "echec": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
+                        ]
+                      }
                     }
                   }
-                }
-              ]
+                ]
+              }
             }
           }
-        },
-        {
-          "id": "peaux-vertes",
-          "label": "Les Orques et les Gobelins",
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "qui": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "group",
-                    "ref": {
-                      "id": "peau-verte"
-                    }
-                  },
-                  "franchit": "entree",
-                  "onCross": {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "calme"
-                      },
-                      "difficulty": "intermediaire",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "brise"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "si",
-                          "condition": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "brise"
-                            },
-                            "op": ">",
-                            "value": 0
-                          },
-                          "alors": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "effetsDeclenches",
-                                  "effects": [
-                                    {
-                                      "trigger": "onRoundEnd",
-                                      "on": "soi",
-                                      "flow": {
-                                        "kind": "test",
-                                        "test": {
-                                          "skill": {
-                                            "id": "intuition"
-                                          },
-                                          "difficulty": "intermediaire",
-                                          "menace": "magie",
-                                          "gate": {
-                                            "kind": "compare",
-                                            "subject": {
-                                              "who": "target",
-                                              "condition": "brise"
-                                            },
-                                            "op": "==",
-                                            "value": 0
-                                          }
-                                        },
-                                        "reussite": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "reveler",
-                                                "quoi": "personne",
-                                                "champs": [
-                                                  "sorts"
-                                                ],
-                                                "a": "cible"
-                                              },
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        "echec": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "ogres",
-          "label": "Les Ogres",
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "qui": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "group",
-                    "ref": {
-                      "id": "ogre"
-                    }
-                  },
-                  "franchit": "entree",
-                  "onCross": {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "calme"
-                      },
-                      "difficulty": "intermediaire",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "brise"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "si",
-                          "condition": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "brise"
-                            },
-                            "op": ">",
-                            "value": 0
-                          },
-                          "alors": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "effetsDeclenches",
-                                  "effects": [
-                                    {
-                                      "trigger": "onRoundEnd",
-                                      "on": "soi",
-                                      "flow": {
-                                        "kind": "test",
-                                        "test": {
-                                          "skill": {
-                                            "id": "intuition"
-                                          },
-                                          "difficulty": "intermediaire",
-                                          "menace": "magie",
-                                          "gate": {
-                                            "kind": "compare",
-                                            "subject": {
-                                              "who": "target",
-                                              "condition": "brise"
-                                            },
-                                            "op": "==",
-                                            "value": 0
-                                          }
-                                        },
-                                        "reussite": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "reveler",
-                                                "quoi": "personne",
-                                                "champs": [
-                                                  "sorts"
-                                                ],
-                                                "a": "cible"
-                                              },
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        "echec": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "fimirs",
-          "label": "Les Fimirs",
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "qui": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "group",
-                    "ref": {
-                      "id": "fimir"
-                    }
-                  },
-                  "franchit": "entree",
-                  "onCross": {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "calme"
-                      },
-                      "difficulty": "intermediaire",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "brise"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "si",
-                          "condition": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "brise"
-                            },
-                            "op": ">",
-                            "value": 0
-                          },
-                          "alors": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "effetsDeclenches",
-                                  "effects": [
-                                    {
-                                      "trigger": "onRoundEnd",
-                                      "on": "soi",
-                                      "flow": {
-                                        "kind": "test",
-                                        "test": {
-                                          "skill": {
-                                            "id": "intuition"
-                                          },
-                                          "difficulty": "intermediaire",
-                                          "menace": "magie",
-                                          "gate": {
-                                            "kind": "compare",
-                                            "subject": {
-                                              "who": "target",
-                                              "condition": "brise"
-                                            },
-                                            "op": "==",
-                                            "value": 0
-                                          }
-                                        },
-                                        "reussite": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "reveler",
-                                                "quoi": "personne",
-                                                "champs": [
-                                                  "sorts"
-                                                ],
-                                                "a": "cible"
-                                              },
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        "echec": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "trolls",
-          "label": "Les Trolls",
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "qui": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "group",
-                    "ref": {
-                      "id": "trolls"
-                    }
-                  },
-                  "franchit": "entree",
-                  "onCross": {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "calme"
-                      },
-                      "difficulty": "intermediaire",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "brise"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "si",
-                          "condition": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "brise"
-                            },
-                            "op": ">",
-                            "value": 0
-                          },
-                          "alors": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "effetsDeclenches",
-                                  "effects": [
-                                    {
-                                      "trigger": "onRoundEnd",
-                                      "on": "soi",
-                                      "flow": {
-                                        "kind": "test",
-                                        "test": {
-                                          "skill": {
-                                            "id": "intuition"
-                                          },
-                                          "difficulty": "intermediaire",
-                                          "menace": "magie",
-                                          "gate": {
-                                            "kind": "compare",
-                                            "subject": {
-                                              "who": "target",
-                                              "condition": "brise"
-                                            },
-                                            "op": "==",
-                                            "value": 0
-                                          }
-                                        },
-                                        "reussite": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "reveler",
-                                                "quoi": "personne",
-                                                "champs": [
-                                                  "sorts"
-                                                ],
-                                                "a": "cible"
-                                              },
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        "echec": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "morts-vivants",
-          "label": "Les Morts-vivants",
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "qui": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "group",
-                    "ref": {
-                      "id": "mort-vivant"
-                    }
-                  },
-                  "franchit": "entree",
-                  "onCross": {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "calme"
-                      },
-                      "difficulty": "intermediaire",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "brise"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "si",
-                          "condition": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "brise"
-                            },
-                            "op": ">",
-                            "value": 0
-                          },
-                          "alors": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "effetsDeclenches",
-                                  "effects": [
-                                    {
-                                      "trigger": "onRoundEnd",
-                                      "on": "soi",
-                                      "flow": {
-                                        "kind": "test",
-                                        "test": {
-                                          "skill": {
-                                            "id": "intuition"
-                                          },
-                                          "difficulty": "intermediaire",
-                                          "menace": "magie",
-                                          "gate": {
-                                            "kind": "compare",
-                                            "subject": {
-                                              "who": "target",
-                                              "condition": "brise"
-                                            },
-                                            "op": "==",
-                                            "value": 0
-                                          }
-                                        },
-                                        "reussite": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "reveler",
-                                                "quoi": "personne",
-                                                "champs": [
-                                                  "sorts"
-                                                ],
-                                                "a": "cible"
-                                              },
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        "echec": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "leverLEffetDurable",
-                                                "sort": {
-                                                  "id": "pieu-funeste"
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 62,
       "note": "ADE3 56 l.23"
     },
-    "maison": "Valeur maison : la liste des types de créatures que vise le Pieu funeste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), sans ajout, car le RAW en laisse l'extension aux MJ et rien ne la tranche ailleurs (ADE3 56 l.31), #5332."
+    "maison": "Valeur maison : chaque type de créature s’apprend comme un Sort à part, et la liste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), que rien n’étend ailleurs (ADE3 56 l.29-31), #5332."
+  },
+  {
+    "id": "pieu-funeste-demons",
+    "type": "spells",
+    "label": "Pieu funeste (Démons)",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 100
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "unit": "months"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fellstave",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "86de5a88509838d5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "demon"
+              }
+            },
+            "franchit": "entree",
+            "onCross": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "brise"
+                      },
+                      "op": ">",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "intuition"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "menace": "magie",
+                                    "gate": {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "brise"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "reveler",
+                                          "quoi": "personne",
+                                          "champs": [
+                                            "sorts"
+                                          ],
+                                          "a": "cible"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-demons"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-demons"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.23"
+    },
+    "maison": "Valeur maison : chaque type de créature s’apprend comme un Sort à part, et la liste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), que rien n’étend ailleurs (ADE3 56 l.29-31), #5332."
+  },
+  {
+    "id": "pieu-funeste-peaux-vertes",
+    "type": "spells",
+    "label": "Pieu funeste (Orques et Gobelins)",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 100
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "unit": "months"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fellstave",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "86de5a88509838d5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "peau-verte"
+              }
+            },
+            "franchit": "entree",
+            "onCross": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "brise"
+                      },
+                      "op": ">",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "intuition"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "menace": "magie",
+                                    "gate": {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "brise"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "reveler",
+                                          "quoi": "personne",
+                                          "champs": [
+                                            "sorts"
+                                          ],
+                                          "a": "cible"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-peaux-vertes"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-peaux-vertes"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.23"
+    },
+    "maison": "Valeur maison : chaque type de créature s’apprend comme un Sort à part, et la liste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), que rien n’étend ailleurs (ADE3 56 l.29-31), #5332."
+  },
+  {
+    "id": "pieu-funeste-ogres",
+    "type": "spells",
+    "label": "Pieu funeste (Ogres)",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 100
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "unit": "months"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fellstave",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "86de5a88509838d5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "ogre"
+              }
+            },
+            "franchit": "entree",
+            "onCross": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "brise"
+                      },
+                      "op": ">",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "intuition"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "menace": "magie",
+                                    "gate": {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "brise"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "reveler",
+                                          "quoi": "personne",
+                                          "champs": [
+                                            "sorts"
+                                          ],
+                                          "a": "cible"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-ogres"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-ogres"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.23"
+    },
+    "maison": "Valeur maison : chaque type de créature s’apprend comme un Sort à part, et la liste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), que rien n’étend ailleurs (ADE3 56 l.29-31), #5332."
+  },
+  {
+    "id": "pieu-funeste-fimirs",
+    "type": "spells",
+    "label": "Pieu funeste (Fimirs)",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 100
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "unit": "months"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fellstave",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "86de5a88509838d5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "fimir"
+              }
+            },
+            "franchit": "entree",
+            "onCross": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "brise"
+                      },
+                      "op": ">",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "intuition"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "menace": "magie",
+                                    "gate": {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "brise"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "reveler",
+                                          "quoi": "personne",
+                                          "champs": [
+                                            "sorts"
+                                          ],
+                                          "a": "cible"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-fimirs"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-fimirs"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.23"
+    },
+    "maison": "Valeur maison : chaque type de créature s’apprend comme un Sort à part, et la liste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), que rien n’étend ailleurs (ADE3 56 l.29-31), #5332."
+  },
+  {
+    "id": "pieu-funeste-trolls",
+    "type": "spells",
+    "label": "Pieu funeste (Trolls)",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 100
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "unit": "months"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fellstave",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "86de5a88509838d5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "trolls"
+              }
+            },
+            "franchit": "entree",
+            "onCross": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "brise"
+                      },
+                      "op": ">",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "intuition"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "menace": "magie",
+                                    "gate": {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "brise"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "reveler",
+                                          "quoi": "personne",
+                                          "champs": [
+                                            "sorts"
+                                          ],
+                                          "a": "cible"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-trolls"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-trolls"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.23"
+    },
+    "maison": "Valeur maison : chaque type de créature s’apprend comme un Sort à part, et la liste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), que rien n’étend ailleurs (ADE3 56 l.29-31), #5332."
+  },
+  {
+    "id": "pieu-funeste-morts-vivants",
+    "type": "spells",
+    "label": "Pieu funeste (Morts-vivants)",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 100
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "unit": "months"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fellstave",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "86de5a88509838d5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "mort-vivant"
+              }
+            },
+            "franchit": "entree",
+            "onCross": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "brise"
+                      },
+                      "op": ">",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "intuition"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "menace": "magie",
+                                    "gate": {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "brise"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "reveler",
+                                          "quoi": "personne",
+                                          "champs": [
+                                            "sorts"
+                                          ],
+                                          "a": "cible"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-morts-vivants"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "pieu-funeste-morts-vivants"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.23"
+    },
+    "maison": "Valeur maison : chaque type de créature s’apprend comme un Sort à part, et la liste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), que rien n’étend ailleurs (ADE3 56 l.29-31), #5332."
   },
   {
     "id": "revigorer",

@@ -117,7 +117,9 @@ export type FaitRevele =
   | { quoi: 'magie'; nom: PlayerText; vents: readonly string[]; /** Un Sort tient sur elle. */ sort?: true }
   /** Son apparence cache quelque chose. EDOC 13 l.288 */
   | { quoi: 'apparenceFardee'; nom: PlayerText }
-  | { quoi: 'sorcier'; nom: PlayerText; oui: boolean }
+  | { quoi: 'sorcier' | 'mensonge'; nom: PlayerText; oui: boolean }
+  /** Il a résisté à la question posée, sans dire de combien. LDB 43 l.299 */
+  | { quoi: 'reticence'; nom: PlayerText }
   | { quoi: 'specialisation'; nom: PlayerText; domaine?: string }
   | { quoi: 'metal'; nom: PlayerText; /** Chaque objet, et la Qualité de son alliage (`capabilities.alliage`), d'acier sans elle. ISS 10 l.55 */ objets: readonly { nom: PlayerText; alliage?: string }[]; pistoles: number }
   | { quoi: 'auteur'; nom: PlayerText; auteur?: PlayerText }

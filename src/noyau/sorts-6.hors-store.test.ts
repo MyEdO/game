@@ -62,6 +62,11 @@ const loin = () => pion('loin', 'ennemi', 29);
 const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, { talents: INVOCATION, ...plus });
 const objet = (id: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id });
 
+/** Une scène où `id` tient un dialogue d'une réplique, un mensonge si `ment`. */
+const quiParle = (id: string, ment: boolean) => ({
+  entities: [{ id, kind: 'personnage', label: id, creature: { id: 'humain' }, pos: { x: 9, y: 5 }, dialogueId: { id: 'd' } }],
+  dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', text: 'Texte.', speaker: { nom: id }, choices: [], ...(ment ? { mensonge: true } : {}) }] }],
+}) as unknown as Partial<Scene>;
 function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enCombat = true): Banc {
   const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);
   const banc = ouvrirLeBanc({ catalogue, ...(coeur === '5e' ? { jeu: JEU_DE_TEST_5E } : {}), desFixes: true });
@@ -384,19 +389,19 @@ describe('Ulric et Verena', () => {
     expect(hasCondition(lu(b, 'e'), 'empetre')).toBe(criminel);
     expect([/\+1 Point de Péché/.test(dites(b)), /colère des dieux/i.test(dites(b))]).toEqual([!criminel, !criminel]);
   });
-  it.each([['4e', 1, true], ['4e', 99, false], ['5e', 1, true], ['5e', 99, false]] as const)('Justice aveugle (%s) perce les illusions au prix d’une Perception, et l’intention d’une Intuition du lanceur, au dé %i : %s', (c, de, dite) => {
-    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 9)]);
+  it.each([['4e', 1, true], ['4e', 99, false], ['5e', 1, true], ['5e', 99, false]] as const)('Justice aveugle (%s) perce les illusions au prix d’une Perception, et le mensonge d’une Intuition du lanceur, au dé %i : %s', (c, de, dite) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 9)], quiParle('e', true));
     lancer(b, 'justice-aveugle');
     expect(lu(b, 'mage').activeEffects!.flatMap((e) => e.passive ?? [])).toContainEqual({ op: 'percer', quoi: ['illusion'], test: { skill: { id: 'perception' }, difficulty: 'intermediaire' } });
     jouerLeGeste(b, 'justice-aveugle', 'e', de);
-    expect(dites(b).includes('e veut votre perte')).toBe(dite);
+    expect([dites(b).includes('e vous ment'), dites(b).includes('e veut votre perte')]).toEqual([dite, false]);
   });
-  it.each(COEURS)('Justice aveugle sonde aussi un allié (%s)', (c) => {
-    const b = ouvrir(c, [mage(), pion('h', 'heros', 6), loin()]);
+  it.each(COEURS)('Justice aveugle sonde aussi un allié, et dit qui croit dire vrai (%s)', (c) => {
+    const b = ouvrir(c, [mage(), pion('h', 'heros', 6), loin()], quiParle('h', false));
     lancer(b, 'justice-aveugle');
-    expect(dites(b)).not.toContain('h ne vous veut aucun mal');
+    expect(dites(b)).not.toContain('h pense vous dire la vérité');
     jouerLeGeste(b, 'justice-aveugle', 'h');
-    expect(dites(b)).toContain('h ne vous veut aucun mal');
+    expect(dites(b)).toContain('h pense vous dire la vérité');
   });
   it.each(COEURS)('Épée de justice : qui frappe le criminel Inconscient coûte un Péché au lanceur, une fois debout il n’en coûte plus (%s)', (c) => {
     const b = ouvrir(c, [mage({ sinPoints: 0, items: [{ ...objet('rapiere'), equipped: true }] }), pion('h', 'heros', 7), pion('e', 'ennemi', 6, { groups: ['criminel'] as never })]);
@@ -410,10 +415,10 @@ describe('Ulric et Verena', () => {
     expect(hasCondition(lu(b, 'e'), 'inconscient')).toBe(false);
     expect(frappe()).toEqual([1, 0, 0]);
   });
-  it.each([['4e', 1, 0, true], ['4e', 200, 0, false], ['4e', 200, 19, true], ['5e', 1, 0, true], ['5e', 200, 0, false], ['5e', 200, 19, true]] as const)('La Vérité éclatera, %s, Force Mentale %i contre une Prière à %i DR : la cible répond %s', (c, fm, dr, dit) => {
+  it.each([['4e', 1, 0, true], ['4e', 200, 0, false], ['4e', 200, 19, true], ['5e', 1, 0, true], ['5e', 200, 0, false], ['5e', 200, 19, true]] as const)('La Vérité éclatera, %s, Force Mentale %i contre une Prière à %i DR : la cible répond %s, sinon le lanceur apprend qu’elle résiste (LDB 43 l.299)', (c, fm, dr, dit) => {
     const b = ouvrir(c, [mage({ characteristics: { sociabilite: 90 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': fm } as never }), loin()]);
     lancer(b, 'la-verite-eclatera', { sur: ['e'], dr });
-    expect(/Le sort ne révèle rien de neuf/.test(dites(b))).toBe(dit);
+    expect([/Le sort ne révèle rien de neuf/.test(dites(b)), /e résiste à votre question/.test(dites(b))]).toEqual([dit, !dit]);
   });
   it.each(COEURS)('Verena est mon témoin : dire la vérité convainc toujours, rien d’autre (%s)', (c) => {
     const b = ouvrir(c, [mage()]);

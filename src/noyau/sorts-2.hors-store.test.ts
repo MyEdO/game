@@ -24,6 +24,8 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { castCommitZone, commitPlacedZone } from './combat/enchainement';
 import { leverLeSort } from './combat/etapes';
 import { menerLeCouple } from './combat/crochets';
+import { optionsAdmises } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { invoque } from './sortJoue.testkit';
 import { leFeuBrule, type Scene } from './monde/scene';
@@ -121,9 +123,14 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([absentDuMonde(c.qui('c')), stacks(c.qui('c'), COND.sonne, CAT), stacks(c.qui('c'), COND.aTerre, CAT), narrees('arche-de-saphir')]).toEqual([false, 1, 1, 0]);
   });
 
-  it.each([['intentions', 'c veut votre perte.'], ['destinee', 'Aucune destinée n’est écrite pour c.']] as const)('Destin éclairci : %s de la cible, dites au lanceur (VDM 07 l.297-299)', (choix, mot) => {
-    const c = lancer(auCombat(E('c', 5, { fate: 2 } as never)), 'destin-eclairci', { cible: 'c', choix });
+  it.each([['intentions', 'c veut votre perte.'], ['destinee', 'Aucune destinée n’est écrite pour c.']] as const)('Destin éclairci : %s de la cible touchée, dites au lanceur (VDM 07 l.297-299)', (choix, mot) => {
+    const c = lancer(auCombat(E('c', 3, { fate: 2 } as never)), 'destin-eclairci', { cible: 'c', choix });
     expect(dites(c)).toContain(mot);
+  });
+
+  it.each([[3, ['destinee', 'intentions']], [5, ['intentions']]])('Destin éclairci : la cible à la colonne %i s’ouvre à %j (VDM 07 l.299)', (x, admises) => {
+    const { banc, qui } = auCombat(E('c', x)), effets = sort('destin-eclairci').effects;
+    expect(effets?.kind === 'choix' && optionsAdmises(effets.options, qui('l'), qui('c'), CAT, faitsDuLieu(banc.getState)).map((o) => o.id)).toEqual(admises);
   });
 
   it('Ennemi prévisible : jamais Surpris, et les ennemis de l’alentour se sentent (VDM 07 l.315)', () => {

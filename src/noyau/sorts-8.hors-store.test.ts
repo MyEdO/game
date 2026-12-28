@@ -34,9 +34,9 @@ import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import type { CastResult } from '../engine/magic';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { apercoit } from '../engine/perception';
+import { castBlockedBy, type CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -191,11 +191,12 @@ describe('Le Domaine de Slaanesh (PDTC 27)', () => {
     const v = lu(b, 'v');
     expect(hasCondition(v, 'empetre') ? 'empetre' : v.wounds.current < 60 ? 'blesse' : 'rien').toBe(subit);
   });
-  it('Marionnette de chair : gagné, le Test opposé étendu livre la cible ; perdu, il la laisse', () => {
+  it('Marionnette de chair : gagné, le Test opposé étendu livre la cible, qui n’incante plus ; perdu, il la laisse (PDTC 27 l.303)', () => {
     for (const [fm, camp] of [[90, 'groupe'], [5, 'hostile']] as const) {
       const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': fm } as never }), pion('e', 'ennemi', 7), loin()]);
       lancer(b, 'marionnette-de-chair', { sur: ['e'], test: 50 });
       expect(campOf(lu(b, 'e'))).toBe(camp);
+      expect(!!castBlockedBy(lu(b, 'e'), 'langue')).toBe(camp === 'groupe');
     }
   });
   it('Pavane de Slaanesh : qui danse n’est Surpris qu’à la première attaque', () => {

@@ -171,6 +171,11 @@ describe('le Métal', () => {
 });
 
 describe('la Mort', () => {
+  it.each([['4e', 0, 2, true], ['4e', 0, 1, false], ['4e', 1, 2, false], ['5e', 0, 0, true], ['5e', 1, 2, false]] as const)('Mort rapide (%s) : à %i Blessure et %i Blessures Critiques, la cible touchée meurt : %s (LDB 48 l.546 ; CRB 071 l.135)', (c, current, criticalWounds, meurt) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6, { wounds: { ...blessuresDeBase(12), current }, criticalWounds }), pion('loin', 'ennemi', 29)]);
+    lancer(b, 'mort-rapide', { sur: ['e'] });
+    expect(!!lu(b, 'e').dead).toBe(meurt);
+  });
   it.each(COEURS)('Dernières paroles dit de quoi et quand le mort a péri (%s)', (c) => {
     const b = ouvrir(c, [mage(), pion('m', 'ennemi', 6, { dead: true, species: 'nain', deces: { genre: 'coup', a: 700 } } as never)]);
     expect(refus(b, 'dernieres-paroles', 'm')).toBeUndefined();
