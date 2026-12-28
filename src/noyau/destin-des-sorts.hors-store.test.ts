@@ -95,7 +95,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
     const { banc, mage } = combat('5e', [heros('h1', 3), heros('h2', 5)]);
     const g = banc.getState;
     applyCast(g, banc.setState, PASSE, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT, INCANTATION, false);
-    expect(g().pendingFateSave, 'la fenêtre de H1 tient la main').toMatchObject({ heroId: 'h1', source: 'avantLesDegats', suite: { mode: 'sort' } });
+    expect(g().pendingFateSave, 'la fenêtre de H1 tient la main').toMatchObject({ heroId: 'h1', source: 'avantLesDegats', touche: { mode: 'sort' } });
     expect(g().fateSaveQueue.map((p) => p.heroId), 'celle de H2 attend son rang').toEqual(['h2']);
     expect([etat(banc, 'h1'), etat(banc, 'h2')].map((e) => e.blessures), 'rien d’écrit avant les choix').toEqual([12, 12]);
     g().fenetreChoisir('destin', 'issue', 'eviter');
@@ -139,7 +139,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
     setCadence('auto');
     try {
       applyCast(banc.getState, banc.setState, PASSE, mage, [vivant(banc, 'h1')], SORT, INCANTATION, false);
-      expect(banc.getState().pendingFateSave, 'chemin : la fenêtre ouverte').toMatchObject({ heroId: 'h1', suite: { mode: 'sort' } });
+      expect(banc.getState().pendingFateSave, 'chemin : la fenêtre ouverte').toMatchObject({ heroId: 'h1', touche: { mode: 'sort' } });
       banc.getState().reprendreLaCadence();
       banc.jusquA((s) => !s.pendingFateSave);
       expect(etat(banc, 'h1')).toEqual({ blessures: 3, destin: 0, aveugle: false });

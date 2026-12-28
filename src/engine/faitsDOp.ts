@@ -2,7 +2,7 @@ import { CHAR_LABELS, type Combatant, type HitLocation, type ItemInstance, type 
 import { isUnarmed } from './items';
 import { estMagique, isUnbreakable } from './qualities/dispatch';
 import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
-import { totalDuDe, type DiceSpec, type LancerUnDe } from './dice';
+import { appelleUnAutreDe, totalDuDe, type DiceSpec, type LancerUnDe } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { DesAuDR, Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
@@ -892,15 +892,24 @@ function visiterLesDes(o: GameOp, voir: (champ: string, spec: DiceSpec | DesAuDR
   }
 }
 
+/** Le champ du dé qui suit, à la relance de celui de `champ` (`DiceSpec.relanceAuMax`). */
+const champDuDeSuivant = (champ: string): string => `${champ}+`;
+
 /** Les dés des formules que l'op `o` résout sous les DR `drs`, ceux d'une somme grossis au DR (`dicePerSL`). Une chute et les munitions d'une Qualité disent elles-mêmes les leurs
- *  (`DES_DUNE_OP`) ; les attaques subies se jouent hors d'elle. */
-function desDesFormules(o: GameOp, drs: DrsDuCtx = {}): DeDeclare[] {
+ *  (`DES_DUNE_OP`) ; les attaques subies se jouent hors d'elle. Un dé de l'op de `rang` qui se relance en demande un autre à
+ *  chaque chute sur sa plus haute face (`des`). CRB 067 l.436 */
+function desDesFormules(o: GameOp, drs: DrsDuCtx & Pick<OpsCtx, 'des'> = {}, rang = 0): DeDeclare[] {
   if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
   const des: DeDeclare[] = [];
   const enPlus = o.op === 'money' ? slBonus(drs, o.dicePerSL) : 0; // VDM 05 l.506
   visiterLesDes(o, (champ, ecrit) => {
     const spec = desTires(ecrit, drs);
-    if (spec && (o.op !== 'poserDesQualites' || champ !== 'enMunitions.nombre')) des.push({ champ, spec: enPlus ? { ...spec, n: spec.n + enPlus } : spec, ...habillageDuDe(o.op, champ) });
+    if (!spec || (o.op === 'poserDesQualites' && champ === 'enMunitions.nombre')) return;
+    const habillage = habillageDuDe(o.op, champ);
+    for (let suivant: string | undefined = champ; suivant !== undefined;) {
+      des.push({ champ: suivant, spec: enPlus ? { ...spec, n: spec.n + enPlus } : spec, ...habillage });
+      suivant = appelleUnAutreDe(spec, drs.des?.get(cleDeDe(rang, suivant)) ?? 0) ? champDuDeSuivant(suivant) : undefined;
+    }
   });
   return des;
 }
@@ -908,8 +917,9 @@ function desDesFormules(o: GameOp, drs: DrsDuCtx = {}): DeDeclare[] {
 /** Les ops `ops`, chaque dé de formule tombé à la porte (`des`, `cleDeDe`) remplacé par sa valeur : mute `ops`. */
 export function poserLesDes(ops: readonly GameOp[], des: ReadonlyMap<string, number>): void {
   ops.forEach((o, rang) => visiterLesDes(o, (champ, _spec, poser) => {
-    const valeur = des.get(cleDeDe(rang, champ));
-    if (valeur !== undefined) poser(valeur);
+    let total: number | undefined;
+    for (let suivant = champ, valeur = des.get(cleDeDe(rang, suivant)); valeur !== undefined; suivant = champDuDeSuivant(suivant), valeur = des.get(cleDeDe(rang, suivant))) total = (total ?? 0) + valeur;
+    if (total !== undefined) poser(total);
   }));
 }
 
@@ -978,7 +988,7 @@ export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: Op
     return [...(autres.length ? [de] : []), ...demandesDeDes(ops, target, { ...situe, location: bras })];
   }
   return ops.flatMap((o, rang) => (estOpDuMonde(o) || ('onlyGroups' in o && !viseLeGroupe(o, target, catalogueDu(ctx))) ? []
-    : [...desDeclaresDe(o, target, ctx, ops.slice(0, rang), rang), ...desDesFormules(o, ctx)]
+    : [...desDeclaresDe(o, target, ctx, ops.slice(0, rang), rang), ...desDesFormules(o, ctx, rang)]
       .map(({ champ, ...d }) => ({ cle: cleDeDe(rang, champ), ...d }))));
 }
 

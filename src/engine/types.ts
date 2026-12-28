@@ -606,9 +606,9 @@ export interface ConditionInstance {
     regenerable?: string;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
-    /** L'objet, le sort ou la Prière, avec son `lancer`, qui a posé ce pion, que son antidote ou `leverLEffetDurable` retire, ou la règle, dont la suspension tait ses
+    /** L'objet, le sort ou la Prière, avec son `lancer`, ou le symptôme, qui a posé ce pion, que son antidote ou `leverLEffetDurable` retire, ou la règle, dont la suspension tait ses
      *  pénalités aux Tests (`passiveMods`) ; sans suite propre. CRB 040 l.5-7 ; EDOC 13 l.443 ;
-     *  Lustria 83 l.72 ; LSS 38 l.15 ; LDB 46 l.160 */
+     *  Lustria 83 l.72 ; LSS 38 l.15 ; LDB 46 l.160 ; AU2 24 l.90 */
     source?: EffectSource;
     /** Ce qui a posé ce pion est magique : ses Dégâts blessent l'Éthéré (`pionsQuiBlessent`) ; sans suite propre. LDB 85 l.134 */
     magique?: true;
@@ -922,6 +922,8 @@ export interface ActiveEffect {
   effectId?: string;
   /** L'id du Sort que l'effet durable désigne (op `effetDurable.surLeSort`). HEPG 47 l.59 */
   surLeSort?: string;
+  /** La Localisation que l'effet durable désigne (op `effetDurable.localisation`). CRB 072 l.114-120 */
+  localisation?: HitLocation;
   /** La cible contre qui vaut l'effet durable `effectId`. LDB 23 l.244 ; CRB 048 l.133 */
   cible?: CibleNommee;
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
@@ -2466,6 +2468,8 @@ export interface Combatant {
   /** Le déclencheur `onZeroWounds` a déjà été émis pour ce combattant, réarmé quand ses Blessures remontent : garde
    *  d'unicité, comme `slainNotified`. #5578 */
   zeroNotifie?: boolean;
+  /** Il vient de regagner des Blessures, qu'un effet porté attend (`onBlessuresRegagnees`) : lu et levé par le balayage. ADE2 02 l.863 */
+  blessuresRegagnees?: true;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
   slainNotified?: boolean;

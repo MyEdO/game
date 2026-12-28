@@ -652,7 +652,7 @@ export function tickCombatAuto(get: Get, set: Set): void {
         const porteur = porteurParId(s, destin.heroId);
         const assaillant = destin.source === 'avantLesDegats' ? porteurParId(s, destin.cause.assaillantId) : undefined;
         const issue = destin.source !== 'avantLesDegats' ? (eviter ? 'eviter' : 'survivre')
-          : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat, faitsDuLieu(() => s)) ? 'eviter' : 'accepter';
+          : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.touche, cat, faitsDuLieu(() => s)) ? 'eviter' : 'accepter';
         programmer(() => {
           const courant = get();
           if (!memeFenetre(courant.pendingFateSave, destin) || pickActiveModalKey(courant) !== 'destin'

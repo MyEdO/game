@@ -14,10 +14,11 @@ import { MOTIF_D_ID_DE_GROUPE } from '../../../engine/psych/ciblage';
 export const file = 'groups.json';
 
 /** Les Groupes relatifs, chacun lu par `vise` : Engagés avec le porteur (LDB 85 l.282), hors de son camp et de
- *  ses liens (Préjugé (Étrangers)), d'une autre Race que la sienne (LDB 19 l.152 ; EDOC 12 l.219). #3045 */
+ *  ses liens (Préjugé (Étrangers)), de son camp (CRB 074 l.91), d'une autre Race que la sienne (LDB 19 l.152 ; EDOC 12 l.219). #3045 */
 export const relatifSchema = enumNomme({
   engagesAvecPorteur: 'Engagés avec le porteur',
   etrangersAuPorteur: 'Étrangers au porteur',
+  alliesDuPorteur: 'Alliés du porteur',
   autresRacesQueLePorteur: 'D’une autre Race que le porteur',
 });
 export type Relatif = z.infer<typeof relatifSchema>;

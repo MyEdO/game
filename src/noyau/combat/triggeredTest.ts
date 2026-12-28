@@ -80,6 +80,7 @@ import {
   incomingTestLines,
   requiredTerrains,
 } from '../../engine/ops';
+import { estOpDuMonde } from '../../engine/faitsDOp';
 import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { areGrappling } from '../../engine/grapple';
 import { campOf } from '../../engine/relations';
@@ -378,12 +379,12 @@ const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
   return cc;
 };
 
-/** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, la levée d'un
+/** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet ou du monde, la levée d'un
  *  effet durable ou le geste à cumul dont la fin se joue, un Critique de coque, un Test
  *  imbriqué, une op qui demande un dé à la porte (#1508) ou un choix à sa cible, ou une feuille au héros qu'elle désigne (`heroId`), que le
  *  chemin pur ne joue pas. */
 export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
-  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical' || o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert') || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
+  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical' || o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert' || estOpDuMonde(o)) || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
 
 /** L'issue du `jet` de l'étape `step`, ou de sa `rangee` quand chaque rangée joue sa branche : au DR net de l'opposition
  *  figée de l'étape ; sinon au DR exigé (`requireSL`), la Maladresse d'une étape à rangées se lisant sur elles sous l'agrégat

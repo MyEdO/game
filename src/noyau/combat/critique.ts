@@ -168,10 +168,13 @@ export function finalizeHeroDeath(get: Get, set: SetFn, hero: Combatant, avantLe
   }
 }
 
-/** La tête de la file du Destin tranchée : la fenêtre suivante prend le slot, seule couture où la file avance. */
-export function avancerLaFileDuDestin(get: Get, set: SetFn): void {
+/** La tête de la file du Destin tranchée : la fenêtre suivante prend le slot, et la suite qu'elle portait avec lui, seule couture
+ *  où la file avance. Rend la suite de la dernière, que l'appelant joue. */
+export function avancerLaFileDuDestin(get: Get, set: SetFn): Suite {
   const [suivante, ...reste] = get().fateSaveQueue;
-  set({ pendingFateSave: suivante ?? null, fateSaveQueue: reste });
+  const suite = get().pendingFateSave?.suite ?? [];
+  set({ pendingFateSave: suivante ? { ...suivante, ...(suite.length ? { suite: [...suite, ...suivante.suite ?? []] } : {}) } : null, fateSaveQueue: reste });
+  return suivante ? [] : suite;
 }
 
 /** Le porteur tel qu'avant le coup : copie profonde, prise avant toute écriture du coup sur lui (Blessures, Critiques,

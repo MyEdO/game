@@ -95,7 +95,7 @@ describe('cœur 5e : une fenêtre de Destin par cible touchée, dans l’ordre d
     const { banc, mage } = combat('5e', [H1, H2]);
     lancer(banc, mage, [H1, H2]);
     const g = banc.getState;
-    expect(g().pendingFateSave, 'la fenêtre de H1 tient la main').toMatchObject({ heroId: 'h1', source: 'avantLesDegats', suite: { mode: 'projectile' } });
+    expect(g().pendingFateSave, 'la fenêtre de H1 tient la main').toMatchObject({ heroId: 'h1', source: 'avantLesDegats', touche: { mode: 'projectile' } });
     expect(g().fateSaveQueue.map((p) => p.heroId), 'celle de H2 attend son rang').toEqual(['h2']);
     expect([vivant(banc, 'h1').wounds.current, vivant(banc, 'h2').wounds.current], 'rien d’écrit avant les choix').toEqual([12, 12]);
     const l0 = g().battle!.log.length;

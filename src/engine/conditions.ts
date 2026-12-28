@@ -1014,7 +1014,7 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;
   if (etatReserveALaMagie(c, id, cat) && !m.pose?.magique && !suiteDUnMalMagique(c, entite, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id, magieSeule: true })];
-  const provenance = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite && ['objet', 'sort', 'priere', 'regle'].includes(entite.kind) || entite?.lancer ? entite : undefined;
+  const provenance = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite && ['objet', 'sort', 'priere', 'regle', 'symptome'].includes(entite.kind) || entite?.lancer ? entite : undefined;
   const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(provenance && { source: provenance }) }, m.duree, cat, suites); });
   const duree = m.duree && dureeDuFait(m.duree);
   return [
@@ -1754,8 +1754,8 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
 
 /** Ce que les STATUTS portés (États, Psychologie) et les effets portés ou projetés (op `restriction`) ôtent à `c` — lu
  *  en DONNÉES (`gatingDeStatutSchema`), jamais par-nom. Seule lecture. Agrégation : `sansCouvertDeStructure`, `rampe`,
- *  `augmentations`, `vol`, les `ambitions` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
- *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences` et `determination` nomment qui les
+ *  `augmentations`, `vol`, `gratuites`, les `ambitions` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
+ *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences`, `elan` et `determination` nomment qui les
  *  impose ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
@@ -1765,12 +1765,13 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   noAction: NomDeDonnee | undefined; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; rampe: boolean;
   interdit: ReadonlyMap<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>; competences: readonly { skill: RefDesignee; source: NomDeDonnee }[];
   augmentationsIgnorees: boolean; determination: NomDeDonnee | undefined; volInterdit: boolean; ambitions: ReadonlySet<string>;
+  elanIntransmissible: NomDeDonnee | undefined; gratuitesPerdues: boolean;
 } {
   let noAction: NomDeDonnee | undefined; let rampe = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Map<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>();
   const competences: { skill: RefDesignee; source: NomDeDonnee }[] = [];
   let augmentationsIgnorees = false; let determination: NomDeDonnee | undefined; let volInterdit = false;
-  const ambitions = new Set<string>();
+  const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false;
   const apply = (g: GatingDeStatut | undefined, nom: string): void => {
     if (!g) return;
     const source = dataLabel(nom);
@@ -1785,11 +1786,13 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     if (g.determination) determination ??= source;
     if (g.vol) volInterdit = true;
     for (const id of g.ambitions ?? []) ambitions.add(id);
+    if (g.elan) elanIntransmissible ??= source;
+    if (g.gratuites) gratuitesPerdues = true;
   };
   for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
   for (const p of afflictionsDe(c, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
   for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
-  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions };
+  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues };
 }
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui

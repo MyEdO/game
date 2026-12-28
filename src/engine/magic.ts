@@ -931,6 +931,10 @@ export const formeDuMur = (mur: Pick<Extract<GameOp, { op: 'zone' }>, 'largeurM'
   ...(mur.largeurM === undefined ? {} : { largeur: Math.max(1, porteeEnCases(valeurSansTirage(mur.largeurM, caster, cat), echelle)) }), ...(mur.dansLAxe ? { dansLAxe: true } : {}),
 });
 
+/** La Portée et la Durée de `spell` quand `lanceur` porte un bien de la cible, qu'il n'a plus à voir ; sinon null. CRB 072 l.124-130 */
+export const parUnBienDeLaCible = (spell: Pick<SpellData, 'avecUnBienDeLaCible'>, lanceur: Combatant, cibleId: string): SpellData['avecUnBienDeLaCible'] | null =>
+  (lanceur.items?.some((i) => i.provenance === cibleId) && spell.avecUnBienDeLaCible) || null;
+
 /** La Portée chiffrée `range` du Sort `spell` en mètres, multipliée par ce que porte son lanceur ; `undefined` sinon. ADE II 04 l.448 */
 const metresDeLaPortee = (spell: { family?: string }, range: SpellRange | null | undefined, caster: Combatant, cat: Catalogue): number | undefined =>
   range?.kind === 'distance' ? valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1) * facteurDesSorts(caster, spell, 'portee', cat) : undefined;

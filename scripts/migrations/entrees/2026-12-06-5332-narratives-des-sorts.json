@@ -3592,8 +3592,58 @@
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Trollboyaux : Tout Personnage autre qu'un ogre qui récupère des Blessures sous l'effet de ce sort doit se soumettre à un Test de Résistance Accessible (+20). En cas d'échec, la chair qui se forme sur les blessures prend une apparence verdâtre ou d'un bleu tacheté, qui ressemble fortement à la peau d'un troll."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onBlessuresRegagnees",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "group",
+                            "ref": {
+                              "id": "ogre"
+                            }
+                          }
+                        },
+                        "alors": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "accessible"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "effetDurable",
+                                  "effet": "chair-de-troll",
+                                  "mutation": {
+                                    "id": "peau-etrange"
+                                  },
+                                  "horsCompte": true,
+                                  "sansEcheance": true
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -6418,6 +6468,20 @@
                         "on": "target",
                         "ops": [
                           {
+                            "op": "effetDurable",
+                            "effet": "localisation-frappee",
+                            "localisation": "tete"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
                             "op": "condition",
                             "id": {
                               "id": "sonne"
@@ -6474,6 +6538,20 @@
                         "on": "target",
                         "ops": [
                           {
+                            "op": "effetDurable",
+                            "effet": "localisation-frappee",
+                            "localisation": "corps"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
                             "op": "condition",
                             "id": {
                               "id": "extenue"
@@ -6518,50 +6596,88 @@
                 "id": "bras-gauche",
                 "label": "Bras gauche : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement",
                 "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "disarm",
-                        "loc": "brasG"
-                      },
-                      {
-                        "op": "amputer",
-                        "sequels": [
-                          "main-bras-ampute"
-                        ],
-                        "loc": "brasG",
-                        "passagere": true
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "localisation-frappee",
+                            "localisation": "brasG"
+                          }
+                        ]
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "disarm",
+                            "loc": "brasG"
+                          },
+                          {
+                            "op": "amputer",
+                            "sequels": [
+                              "main-bras-ampute"
+                            ],
+                            "loc": "brasG",
+                            "passagere": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               },
               {
                 "id": "bras-droit",
                 "label": "Bras droit : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement",
                 "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "disarm",
-                        "loc": "brasD"
-                      },
-                      {
-                        "op": "amputer",
-                        "sequels": [
-                          "main-bras-ampute"
-                        ],
-                        "loc": "brasD",
-                        "passagere": true
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "localisation-frappee",
+                            "localisation": "brasD"
+                          }
+                        ]
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "disarm",
+                            "loc": "brasD"
+                          },
+                          {
+                            "op": "amputer",
+                            "sequels": [
+                              "main-bras-ampute"
+                            ],
+                            "loc": "brasD",
+                            "passagere": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               },
               {
@@ -6570,6 +6686,20 @@
                 "flow": {
                   "kind": "sequence",
                   "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "localisation-frappee",
+                            "localisation": "jambeG"
+                          }
+                        ]
+                      }
+                    },
                     {
                       "kind": "si",
                       "condition": {
@@ -6643,6 +6773,20 @@
                 "flow": {
                   "kind": "sequence",
                   "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "localisation-frappee",
+                            "localisation": "jambeD"
+                          }
+                        ]
+                      }
+                    },
                     {
                       "kind": "si",
                       "condition": {
@@ -6743,7 +6887,21 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "ciblesDuSort",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "effetDurable",
+                                      "effet": "localisation-frappee",
+                                      "localisation": "tete"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
                                   "ops": [
                                     {
                                       "op": "condition",
@@ -6771,7 +6929,7 @@
                                   "kind": "effet",
                                   "effet": {
                                     "type": "ops",
-                                    "on": "ciblesDuSort",
+                                    "on": "target",
                                     "ops": [
                                       {
                                         "op": "condition",
@@ -6787,6 +6945,16 @@
                                 }
                               }
                             ]
+                          },
+                          "quand": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "effet",
+                              "effet": "localisation-frappee",
+                              "localisation": "tete"
+                            }
                           }
                         },
                         {
@@ -6799,7 +6967,21 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "ciblesDuSort",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "effetDurable",
+                                      "effet": "localisation-frappee",
+                                      "localisation": "corps"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
                                   "ops": [
                                     {
                                       "op": "condition",
@@ -6827,7 +7009,7 @@
                                   "kind": "effet",
                                   "effet": {
                                     "type": "ops",
-                                    "on": "ciblesDuSort",
+                                    "on": "target",
                                     "ops": [
                                       {
                                         "op": "condition",
@@ -6840,30 +7022,69 @@
                                 }
                               }
                             ]
+                          },
+                          "quand": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "effet",
+                              "effet": "localisation-frappee",
+                              "localisation": "corps"
+                            }
                           }
                         },
                         {
                           "id": "bras-gauche",
                           "label": "Bras gauche",
                           "flow": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "ciblesDuSort",
-                              "ops": [
-                                {
-                                  "op": "disarm",
-                                  "loc": "brasG"
-                                },
-                                {
-                                  "op": "amputer",
-                                  "sequels": [
-                                    "main-bras-ampute"
-                                  ],
-                                  "loc": "brasG",
-                                  "passagere": true
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "effetDurable",
+                                      "effet": "localisation-frappee",
+                                      "localisation": "brasG"
+                                    }
+                                  ]
                                 }
-                              ]
+                              },
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "disarm",
+                                      "loc": "brasG"
+                                    },
+                                    {
+                                      "op": "amputer",
+                                      "sequels": [
+                                        "main-bras-ampute"
+                                      ],
+                                      "loc": "brasG",
+                                      "passagere": true
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "quand": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "effet",
+                              "effet": "localisation-frappee",
+                              "localisation": "brasG"
                             }
                           }
                         },
@@ -6871,24 +7092,53 @@
                           "id": "bras-droit",
                           "label": "Bras droit",
                           "flow": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "ciblesDuSort",
-                              "ops": [
-                                {
-                                  "op": "disarm",
-                                  "loc": "brasD"
-                                },
-                                {
-                                  "op": "amputer",
-                                  "sequels": [
-                                    "main-bras-ampute"
-                                  ],
-                                  "loc": "brasD",
-                                  "passagere": true
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "effetDurable",
+                                      "effet": "localisation-frappee",
+                                      "localisation": "brasD"
+                                    }
+                                  ]
                                 }
-                              ]
+                              },
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "disarm",
+                                      "loc": "brasD"
+                                    },
+                                    {
+                                      "op": "amputer",
+                                      "sequels": [
+                                        "main-bras-ampute"
+                                      ],
+                                      "loc": "brasD",
+                                      "passagere": true
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "quand": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "effet",
+                              "effet": "localisation-frappee",
+                              "localisation": "brasD"
                             }
                           }
                         },
@@ -6898,6 +7148,20 @@
                           "flow": {
                             "kind": "sequence",
                             "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "effetDurable",
+                                      "effet": "localisation-frappee",
+                                      "localisation": "jambeG"
+                                    }
+                                  ]
+                                }
+                              },
                               {
                                 "kind": "si",
                                 "condition": {
@@ -6927,7 +7191,7 @@
                                   "kind": "effet",
                                   "effet": {
                                     "type": "ops",
-                                    "on": "ciblesDuSort",
+                                    "on": "target",
                                     "ops": [
                                       {
                                         "op": "condition",
@@ -6949,7 +7213,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "ciblesDuSort",
+                                  "on": "target",
                                   "ops": [
                                     {
                                       "op": "amputer",
@@ -6963,6 +7227,16 @@
                                 }
                               }
                             ]
+                          },
+                          "quand": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "effet",
+                              "effet": "localisation-frappee",
+                              "localisation": "jambeG"
+                            }
                           }
                         },
                         {
@@ -6971,6 +7245,20 @@
                           "flow": {
                             "kind": "sequence",
                             "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "effetDurable",
+                                      "effet": "localisation-frappee",
+                                      "localisation": "jambeD"
+                                    }
+                                  ]
+                                }
+                              },
                               {
                                 "kind": "si",
                                 "condition": {
@@ -7000,7 +7288,7 @@
                                   "kind": "effet",
                                   "effet": {
                                     "type": "ops",
-                                    "on": "ciblesDuSort",
+                                    "on": "target",
                                     "ops": [
                                       {
                                         "op": "condition",
@@ -7022,7 +7310,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "ciblesDuSort",
+                                  "on": "target",
                                   "ops": [
                                     {
                                       "op": "amputer",
@@ -7036,6 +7324,24 @@
                                 }
                               }
                             ]
+                          },
+                          "quand": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "effet",
+                              "effet": "localisation-frappee",
+                              "localisation": "jambeD"
+                            }
+                          }
+                        },
+                        {
+                          "id": "aucune",
+                          "label": "Aucune",
+                          "flow": {
+                            "kind": "sequence",
+                            "etapes": []
                           }
                         }
                       ]
@@ -7044,6 +7350,13 @@
                       "kind": "sequence",
                       "etapes": []
                     }
+                  },
+                  "viseUnAdversaire": true,
+                  "parmi": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "effet",
+                    "effet": "localisation-frappee"
                   }
                 }
               ]
@@ -7923,26 +8236,36 @@
     "avant": "b977b351fadef8ab",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "inapercu",
-                  "forme": "sansTache"
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "inapercu",
+              "forme": "sansTache",
+              "reperage": {
+                "skill": {
+                  "id": "perception"
                 },
-                {
-                  "op": "narrative",
-                  "text": "La réussite d'un Test de Perception Difficile (-20) révèle que quelque chose ne va pas, mais sans révéler quoi."
+                "difficulty": "difficile"
+              }
+            },
+            {
+              "op": "inapercu",
+              "forme": "sansTache",
+              "reperage": {
+                "skill": {
+                  "id": "perception"
+                },
+                "difficulty": "intermediaire",
+                "talent": {
+                  "id": "seconde-vue"
                 }
-              ]
+              }
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -10036,11 +10359,8 @@
                   "id": "commandement"
                 }
               ],
-              "usage": "prochain"
-            },
-            {
-              "op": "narrative",
-              "text": "Commander la Légion : Vous pouvez donner un ordre à n'importe quel allié dans votre ligne de vue."
+              "usage": "prochain",
+              "effet": "ordre-a-vue"
             }
           ]
         }
@@ -10077,11 +10397,17 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Connais Ton Ennemi : Le MJ doit vous permettre de consulter le profil, les Traits, les Compétences et les Talents de la cible."
+                  "op": "reveler",
+                  "quoi": "personne",
+                  "champs": [
+                    "profil",
+                    "traits",
+                    "competences",
+                    "talents"
+                  ]
                 }
               ]
             }
@@ -10130,8 +10456,38 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Frappe Rapide : Tant que le Miracle est actif, au début de chaque Round, vous pouvez tenter un Test d'Initiative Intermédiaire (+0) pour gagner une attaque gratuite immédiate en dehors de l'ordre normal du Tour."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onRoundStart",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "initiative",
+                          "difficulty": "intermediaire"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "grantFreeAttack",
+                                "weapon": "mainHand",
+                                "when": "immediate"
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -13492,10 +13848,6 @@
                     "formule": 1,
                     "de": "option"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Crevasse : les véhicules y tombent automatiquement"
                 }
               ]
             }
@@ -13503,12 +13855,24 @@
           {
             "kind": "si",
             "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "group",
-              "ref": {
-                "id": "chevaux"
-              }
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "chevaux"
+                  }
+                },
+                {
+                  "kind": "ouvrage",
+                  "who": "target",
+                  "sortes": [
+                    "vehicule"
+                  ]
+                }
+              ]
             },
             "alors": {
               "kind": "effet",
@@ -13739,7 +14103,8 @@
                           "sl": "incantation"
                         },
                         "ignoreTB": true,
-                        "ignoreAP": true
+                        "ignoreAP": true,
+                        "degats": true
                       }
                     ]
                   }
@@ -19828,16 +20193,50 @@
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Âme emprisonnée : sous réserve que votre victime l'ait déjà rencontré."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Âme emprisonnée : Si le Sort donne lieu à une Incantation Imparfaite, le réceptacle se brise et l'âme est relâchée comme décrit plus haut."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onMiscast",
+                      "on": "porteurs",
+                      "sorts": [
+                        "telepathie"
+                      ],
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "inconscient"
+                          },
+                          "op": ">",
+                          "value": 0
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "summon",
+                                "creature": {
+                                  "id": "fantome"
+                                },
+                                "count": 1,
+                                "surLaCible": true,
+                                "conduite": "soi"
+                              },
+                              {
+                                "op": "kill"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "sansEcheance": true
                 }
               ]
             }
@@ -21155,6 +21554,9 @@
                   "id": "magie-des-arcanes",
                   "spec": "mort"
                 }
+              },
+              "dejaVuesDe": {
+                "id": "ame-emprisonnee"
               }
             },
             "flow": {
@@ -22122,7 +22524,8 @@
                                             "sl": "incantation"
                                           },
                                           "ignoreTB": true,
-                                          "ignoreAP": true
+                                          "ignoreAP": true,
+                                          "degats": true
                                         }
                                       ]
                                     }
@@ -22205,7 +22608,8 @@
                                   "sl": "incantation"
                                 },
                                 "ignoreTB": true,
-                                "ignoreAP": true
+                                "ignoreAP": true,
+                                "degats": true
                               }
                             ]
                           }
@@ -25751,22 +26155,35 @@
     "avant": "2d644b3483a14336",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "effetsDeclenches",
+              "effects": [
                 {
-                  "op": "narrative",
-                  "text": "Any creature you meet must pass a **Hard (-20) Cool** Test to remember more than two facts about your appearance."
+                  "trigger": "onDelit",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "delitSolde",
+                          "issue": "meconnu"
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },

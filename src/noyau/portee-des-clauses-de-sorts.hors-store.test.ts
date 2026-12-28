@@ -130,6 +130,9 @@ describe('Crevasse : la chute (VDM 04 l.339)', () => {
   it('À Terre au-delà du Bonus d’Endurance seulement (LDB 15 l.84)', () => {
     expect([tomber(99, 0, ENDURANT, 1), tomber(99, 0, ENDURANT, 5)]).toEqual([{ perdues: 4, aTerre: false, broyee: true }, { perdues: 8, aTerre: true, broyee: true }]);
   });
+  it('un véhicule y tombe sans Test, un piéton agile non', () => {
+    expect([tomber(1).broyee, tomber(1, 0, { bodyShape: 'vehicule' }).broyee]).toEqual([false, true]);
+  });
   it.each(['crevasse-lumiere', 'puits-de-tarnus'])('%s en 5e : le Test d’Endurance raté met à Terre, réussi non (CRB 037 l.45)', (id) => {
     const aTerre = (endurance: number) => {
       const combat = auCombat({ id: 'c', x: 3 });

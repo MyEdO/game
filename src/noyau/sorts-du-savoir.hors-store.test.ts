@@ -75,6 +75,12 @@ describe('lire une personne', () => {
     expect(vus()).toEqual([{ id: 'mutant', faits: [3, ['chair-duveteuse']] }]);
   });
 
+  it('Connais Ton Ennemi : la cible dit son profil, ses Traits, ses Compétences et ses Talents (AA 06 l.485)', () => {
+    const b = ouvrir('4e', [mage(), pion('a', 'ennemi', 7, { traits: [{ id: 'infravision' }], skills: [{ id: 'calme', characteristic: 'force-mentale', advances: 5 }], talents: [{ talentId: 'chanceux', times: 1 }] } as unknown as Partial<Combatant>), loin()]);
+    lancer(b, 'connais-ton-ennemi', { sur: ['a'] });
+    expect(reveles(b).map((f) => f.quoi).sort()).toEqual(['competences', 'profil', 'talents', 'traits']);
+  });
+
   it.each([[0, 0], [2, 1], [4, 2]])('Dévoiler l’inconnu : à %i DR, %i Trait de la cible (VDM 05 l.350)', (dr, n) => {
     const b = ouvrir('4e', [mage(), pion('a', 'ennemi', 7, { traits: [{ id: 'bestial' }, { id: 'infravision' }, { id: 'nerveux' }] } as unknown as Partial<Combatant>), loin()]);
     lancer(b, 'devoiler-l-inconnu', { sur: ['a'], option: dr, choix: 'corps' });

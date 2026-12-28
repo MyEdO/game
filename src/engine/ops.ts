@@ -2105,6 +2105,9 @@ function contrecoupVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: C
   return o.effet || o.sort ? () => false : vientDeLObjet(o.origine.id, cat);
 }
 
+/** Un de ces `symptomes` a-t-il posé le pion `p` ? AU2 24 l.90 */
+const estDesSymptomes = (p: { source?: EffectSource }, symptomes: readonly string[]): boolean => p.source?.kind === 'symptome' && symptomes.some((id) => id === p.source?.id);
+
 /** Les pions d'État que lève l'op `o` sur `c` : ceux que son objet d'origine ou son Sort a posés, hors les États `sauf` et l'État qu'un
  *  verrou tient. CRB 040 l.5-7 ; CRB 042 l.95 */
 function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant, ctx: Parameters<typeof lanceurLeve>[1], cat: Catalogue): Parameters<typeof retirerLesPions>[1] {
@@ -2139,6 +2142,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'condition': return !o.perRound && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;
     case 'removeCondition': {
       if (o.grapple) return c.grapplingWith?.length ? null : { op: 'removeCondition' };
+      if (o.desSymptomes) return c.conditions.some((x) => x.pionsLies?.some((p) => estDesSymptomes(p, o.desSymptomes!))) ? null : { op: 'removeCondition' };
       const id = etatARetirer(c, o);
       if (!id) return { op: 'removeCondition' };
       const verrouille = o.verrouCompris === true;
@@ -2696,6 +2700,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const autre = garanti(ctx.caster, o.op, 'autre partie de la prise');
           clearGrapple(target, autre);
           for (const x of [target, autre]) if (!x.grapplingWith?.length) absorber(retirerLEtat(x, garanti(o.id, o.op, 'État de la prise').id, 'tous', cat, sourceDuLot(ctx)));
+          break;
+        }
+        if (o.desSymptomes) {
+          const { desSymptomes } = o, lignes: Applique = [];
+          retirerLesPions(target, (p) => estDesSymptomes(p, desSymptomes), lignes, cat);
+          absorber(lignes);
           break;
         }
         const id = etatARetirer(target, o)!; // `opSansObjet` : un État retirable est porté
@@ -3571,6 +3581,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // LDB 40 l.79, l.84 ; LDB 18 l.15 ; AA 10 l.127
         if (isStructure(target)) target.effondree = true;
         loseWounds(target, target.wounds.current, auteur, sortie, null, cat, undefined, sourceDuLot(ctx));
+        if (o.sol && ctx.onZone) absorber(ctx.onZone({ op: 'zone', shape: 'disc', radiusMeters: 1, sol: { terrain: o.sol, permanent: true } }, 1, target, ctx)); // Lustria 53 l.157
         break;
       }
       case 'banish': {
@@ -4543,7 +4554,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const pose = bornee ? sansDuree(bornee) : (o as Exclude<typeof o, NonNullable<typeof bornee>>);
         const ordre = o.op === 'tourImpose' && o.geste === 'attaquer' && o.parmi === 'designee';
         target.activeEffects = (target.activeEffects ?? []).filter((e) => !ordre || e.cibleDesignee === undefined);
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [pose], ...(ordre ? { cibleDesignee: garanti(ctx.victime, o.op, 'cible désignée').id } : {}),
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [pose], ...(ordre ? { cibleDesignee: (o.op === 'tourImpose' && o.geste === 'attaquer' ? o.connu : undefined) ?? garanti(ctx.victime, o.op, 'cible désignée').id } : {}),
           ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: o.connu ?? garanti(ctx.auteurId === target.id ? ctx.victime?.id : ctx.auteurId, o.op, 'auteur de l’op'), ...(o.manoeuvre ? { manoeuvre: o.manoeuvre.id } : {}) }, ...(o.effet ? { effectId: o.effet } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) } : {}) });
         if (o.op === 'psychDevient') changerLesAfflictions(target, [{ de: o.de.id, vers: o.vers.id }], cat);
         appliquer(pose, duree);
@@ -4734,22 +4745,22 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           appliquer({ op: 'effetDurable', effet: o.effet, objet: o.objet, ...(o.remetEnEtat ? { remetEnEtat: true } : {}) });
           break;
         }
-        const duration: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
+        const duration: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
-        const pose = (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.cible) && (!!o.cible || !e.cible) && e.surLeSort === o.surLeSort?.id && memeFin(e.duration));
+        const pose = (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.cible) && (!!o.cible || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && memeFin(e.duration));
         if (duration.scale === 'permanent' && pose.length && !o.surPlace) break;
         const remplaces: Applique = [];
         removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);
         const nommee = o.mutation && garanti(mutationById(o.mutation.id, cat), o.mutation.id, 'mutation');
-        const mutation = nommee && attacherLaMutation(target, nommee, ciblesTombees(tablesDeCiblesDe(nommee), lecteurDe(iOp, desDeclaresDe(o, target, ctx)), cat), remplaces, cat,
+        const mutation = nommee && attacherLaMutation(target, { ...nommee, ...(o.horsCompte && { horsCompte: o.horsCompte }) }, ciblesTombees(tablesDeCiblesDe(nommee), lecteurDe(iOp, desDeclaresDe(o, target, ctx)), cat), remplaces, cat,
           duration.scale === 'permanent' ? undefined : dureeDuFait(duration).duree);
         applyActiveEffect(target, {
           ...(mutation ? { grantedMutation: mutation } : {}),
-          label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.cible ? [o.cible.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.cible ? { cible: structuredClone(o.cible) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
+          label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.cible ? [o.cible.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.localisation ? { localisation: o.localisation } : {}), ...(o.cible ? { cible: structuredClone(o.cible) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
           ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.finDeScene ? { finDeScene: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}), ...(o.dansLAire && ctx.aire ? { aire: ctx.aire } : {}),
         }, remplaces, cat);
         absorber(remplaces);
-        const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, penitences: _penitences, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
+        const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, penitences: _penitences, sansEcheance: _sans, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
         appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
         break;
       }

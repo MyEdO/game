@@ -95,6 +95,8 @@ export const effectTriggerSchema = enumNomme({
   onSlain: 'À sa mise hors de combat',
   onDeath: 'À sa mort',
   onZeroWounds: 'À 0 Blessure',
+  /** Le PORTEUR vient de regagner des Blessures (`applyHealWounds`), au balayage qui suit. ADE2 02 l.863 */
+  onBlessuresRegagnees: 'En regagnant des Blessures',
   onMutation: 'En gagnant une Mutation de Corruption',
   onMortDuMaitre: 'À la mort de son propriétaire',
   onRoundStart: 'Au début du Round',

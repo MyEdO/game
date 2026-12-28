@@ -51,6 +51,11 @@ export const spellRangeSchema = z.discriminatedUnion('kind', [
   }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
 ]);
 
+/** La Portée et la Durée d'un Sort dont le lanceur porte un bien de la cible. CRB 072 l.124-130 */
+export const avecUnBienDeLaCibleSchema = structureDuDomaine(nommerChamps(z.strictObject({ range: spellRangeSchema, duration: spellDurationSchema }), {
+  range: { label: 'Portée' }, duration: { label: 'Durée' },
+}), { raison: 'la Portée et la Durée qu’un bien de la cible donne à un Sort : seul le def des Sorts les compose', ticket: 6255 });
+
 /** Cible d'un Sort (`SpellTarget` en dérive, `engine/spellRange.ts`). `maison` : valeur maison ÉDITABLE portant sa
  *  justification, quand le RAW laisse un point ouvert — AGENTS.md règle 7. */
 export const spellTargetSchema = z.discriminatedUnion('kind', [

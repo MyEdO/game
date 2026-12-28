@@ -352,8 +352,8 @@ describe('la Magie noire', () => {
     expect(dites(b)).toMatch(/Présences à 40 m au plus : diablotin\./);
   });
 
-  it.each([[90, 'groupe'], [10, 'hostile']] as const)('Manifestation de Démon mineur : à %i en Force Mentale, le Démon est du camp %s', (fm, camp) => {
-    const b = ouvrir('4e', [FOCALISATEUR(fm), pion('e', 'ennemi', 20)]);
+  it.each([['4e', 90, 'groupe'], ['4e', 10, 'hostile'], ['5e', 90, 'groupe'], ['5e', 10, 'hostile']] as const)('Manifestation de Démon mineur (%s) : à %i en Force Mentale, le Démon est du camp %s', (coeur, fm, camp) => {
+    const b = ouvrir(coeur, [FOCALISATEUR(fm), pion('e', 'ennemi', 20)]);
     deDeCombat(35);
     lancer(b, 'manifestation-de-demon-mineur', { de: 35 });
     expect(campOf(b.getState().battle!.combatants.find((c) => c.summon)!)).toBe(camp);

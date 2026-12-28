@@ -192,6 +192,20 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
   jouerLesClotures(get, set, file.fin);
 }
 
+/** Joue l'attaque gratuite du début du Round (`onRoundStart`) de chaque combattant debout qu'un effet en dote, hors de l'ordre du
+ *  Tour : ses cibles sont les adversaires que son arme atteint. AA 06 l.525 */
+export function jouerLesAttaquesDuDebutDeRound(get: Get, set: SetFn): void {
+  const { battle, campaignNarratif, catalogue: cat } = get();
+  const debout = (battle?.combatants ?? []).filter((c) => !isOutOfAction(c, cat));
+  const frappes = debout.flatMap((c) => freeAttackSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).flatMap((src) => src.effects.flatMap((eff): FileDeFrappes['frappes'] => {
+    if (eff.trigger !== 'onRoundStart' || !flowHasFreeAttack(eff.flow)) return [];
+    const frappe = { frappeurId: c.id, cle: src.key, label: src.label, flow: eff.flow, ...(eff.source ? { source: eff.source } : {}) };
+    const cibles = corpsAPortee(get, c, { ...frappe, cibles: [] }, debout.filter((x) => campOf(x) !== campOf(c) && !isInanimate(x)));
+    return cibles.length ? [{ ...frappe, cibles: cibles.map((x) => x.id) }] : [];
+  })));
+  if (frappes.length) poursuivreLesFrappes(get, set, { frappes, fin: [] });
+}
+
 /**
  * LA FUITE de `mover` devant `foe`, choisie au Désengagement (`desengagement.fuir`) ou imposée
  * (`fuiteDeLaMontureNonDressee`) : le bouclier du binôme lâché sous un État qui force la fuite, l'élan des adversaires

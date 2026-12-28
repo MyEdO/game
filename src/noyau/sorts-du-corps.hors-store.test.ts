@@ -1,5 +1,5 @@
 /**
- * CORPS, SELLE, PLAIES ET GESTES QUI LÈVENT, joués : chaque Sort fait ce que son livre annonce. LDB 43 ; LDB 48 ; VDM 06 ; VDM 07 ; VDM 08 ; VDM 10 ;
+ * CORPS, SELLE, PLAIES, COUPS ET GESTES QUI LÈVENT, joués : chaque Sort fait ce que son livre annonce. AA 06 ; ADE2 02 ; CRB 067 ; CRB 074 ; LDB 43 ; LDB 48 ; VDM 06 ; VDM 07 ; VDM 08 ; VDM 10 ;
  * VDM 11 ; PDTC 27 ; LRCC 23 ; MDG 11 ; EDOC 13 ; ADE3 56 ; ADE3 64
  */
 import { describe, expect, it } from 'vitest';
@@ -8,18 +8,32 @@ import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyLeafOps } from './combatEffects';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn, applyAttackResult, applyCast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { emitMiscastTriggered } from './combat/imparfaite';
+import { lancerLeGesteOffert } from './consumableFlow';
+import { ciblesDuGesteOffert } from './visee';
+import { voileDuLieu } from './meteoDuLieu';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { effectiveSpellOf } from './combat/surincantation';
+import { refusDeTransmettreLElan, sourcesDesGratuitesDArme } from './refusDuTour';
+import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
 import { fireTriggers } from './triggeredEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { ligneDeLocalisationVisee } from '../engine/combat';
+import { attackModifiers, ligneDeLocalisationVisee, psychDRAdjust } from '../engine/combat';
+import { elanFixe } from '../engine/elan.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { armeDeTest } from '../engine/objetsDeTest.testkit';
+import { sommeDesModificateursDR } from '../engine/types';
 import { effectiveChar } from '../engine/characteristics';
-import { poserLEtat, purgerLesEtats, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { effectivePsychTraits, sourceCombattant, vise } from '../engine/psychology';
+import { spendableAdvantage } from './combat/advantagePool';
+import { poserLEtat, purgerLesEtats, removeActiveEffects, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { ouvrirLesReperages } from './combat/turnHooks';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
@@ -433,5 +447,197 @@ describe('Transe ambrée (VDM 11 l.436)', () => {
     const [sans, avec, hostile] = [transe('heros', []), transe('heros', ['hibernation']), transe('ennemi', ['hibernation'])];
     expect([sans.offre, avec.offre, hostile.offre]).toEqual([[null], [null], ['conditionDOptionNonTenue']]);
     expect([sans.jours! < 1, avec.jours! > 1 && avec.jours! <= 101, hostile.jours === undefined || hostile.jours < 1]).toEqual([true, true, true]);
+  });
+});
+
+describe('Trahison de Tzeentch au cœur 5e (CRB 074 l.91)', () => {
+  const trahir = (plus: Partial<Combatant>) => {
+    const b = ouvrir('5e', [mage(), pion('ami', 'ennemi', 11), pion('traitre', 'ennemi', 10, { advantage: elanFixe(1), ...plus }), loin()]);
+    lancer(b, 'trahison-de-tzeentch', { sur: ['traitre'] });
+    tourDe(b, 'traitre');
+    const { battle } = b.getState();
+    b.getState().transmettreLeMomentum('ami');
+    return {
+      envers: ['ami', 'mage'].map((id) => effectivePsychTraits(lu(b, 'traitre'), cat(b)).some((p) => p.type === 'animosite' && vise(p.cible!, sourceCombattant(lu(b, id)), 'percu', lu(b, 'traitre'), cat(b)))),
+      refus: refusDeTransmettreLElan(battle, lu(b, 'traitre'), cat(b))?.motif,
+      garde: spendableAdvantage(battle, lu(b, 'traitre')) === 1,
+    };
+  };
+  it('la cible a l’Animosité envers ses seuls alliés et ne leur transmet plus son Avantage ; un immunisé le transmet encore', () => {
+    expect(trahir({})).toEqual({ envers: [true, false], refus: 'elanIntransmissible', garde: true });
+    expect(trahir({ traits: [{ id: 'fabrique' }, { id: 'immunite-psychologique' }] as never }).refus).toBeUndefined();
+  });
+});
+
+describe('Vaincre les impies au cœur 5e (CRB 067 l.358)', () => {
+  it('un tel ennemi tué, la Haine vaut +2 DR contre eux et rien contre un homme, jusqu’au terme du Miracle', () => {
+    const vert = { groups: ['peau-verte'] } as never;
+    const b = ouvrir('5e', [mage(), pion('orc', 'ennemi', 6, { ...vert as object, wounds: blessuresDeBase(1) }), pion('gob', 'ennemi', 7, vert), pion('homme', 'ennemi', 8), loin()]);
+    lancer(b, 'vaincre-les-impies', { sur: ['mage'] });
+    const dr = (id: string) => psychDRAdjust(lu(b, 'mage'), lu(b, id), cat(b)) + sommeDesModificateursDR(attackModifiers(lu(b, 'mage'), lu(b, id), armeDeTest('epee'), { kind: 'melee' }, cat(b)).modsDR);
+    const avant = [dr('gob'), dr('homme')];
+    applyLeafOps(b.getState, b.setState, lu(b, 'orc'), { type: 'ops', ops: [{ op: 'kill' }] } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId });
+    constaterLesMisesHorsDeCombat(b.getState, b.setState);
+    jouer(b);
+    const apres = [dr('gob'), dr('homme')];
+    const [haine, double] = [lu(b, 'mage').activeEffects!.find((e) => e.grantedTrait), lu(b, 'mage').activeEffects!.find((e) => e.effectId === 'haine-redoublee')];
+    expect([avant, apres, double?.duration]).toEqual([[1, 0], [2, 0], haine?.duration]);
+  });
+});
+
+describe('Fureur d’Ulric au cœur 5e (CRB 067 l.436)', () => {
+  const furieux = (des: number[], enFrenesie = true) => {
+    const b = ouvrir('5e', [mage(), pion('cible', 'ennemi', 6), loin()]);
+    lancer(b, 'fureur-d-ulric', { sur: ['mage'] });
+    if (enFrenesie) applyOps(lu(b, 'mage'), [{ op: 'beginPsych', type: { id: 'frenesie' } }], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat(b) });
+    const gratuites = sourcesDesGratuitesDArme(lu(b, 'mage'), cat(b)).length;
+    finDuRound(b, { de: 1 });
+    const file = [...des];
+    const coup = () => {
+      const avant = lu(b, 'cible').wounds.current;
+      toucherSansJouer(b);
+      draineCascade(b.getState, 40, () => file.shift());
+      return avant - lu(b, 'cible').wounds.current;
+    };
+    return { gratuites, coups: [coup(), coup()] };
+  };
+  const toucherSansJouer = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'cible'), armeDeTest('epee'), {
+    hit: true, attackerRoll: 32, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, { suite: { passe: PASSE } });
+  it('la Frénésie perd son attaque gratuite et sa première touche du tour ajoute 1d10 Dégâts, relancé et ajouté à chaque 10', () => {
+    expect(furieux([4])).toEqual({ gratuites: 0, coups: [7, 3] });
+    expect(furieux([10, 10, 2]).coups).toEqual([25, 3]);
+    expect(furieux([4], false).coups).toEqual([3, 3]);
+  });
+});
+
+describe('Commander la Légion (AA 06 l.477)', () => {
+  it('l’ordre suivant atteint tout allié en vue, hors de portée de voix, et non celui qu’un mur cache', () => {
+    const b = ouvrir('4e', [mage(), pion('loup', 'heros', 28), loin()]);
+    const entendent = () => alliesAPorteeDeVoix(b.getState().scene, lu(b, 'mage'), b.getState().battle!.combatants).map((c) => c.id);
+    b.setState((s) => ({ scene: { ...s.scene!, metresPerTile: 20 } }));
+    const avant = entendent();
+    lancer(b, 'commander-la-legion', { sur: ['mage'] });
+    const [vus, dos] = [entendent(), testStatePenaltyParts(lu(b, 'mage'), 'commandement', {}, cat(b)).map((l) => l.value)];
+    expect([avant, vus, dos]).toEqual([[], ['loup'], [10]]);
+  });
+});
+
+describe('Frappe rapide (AA 06 l.527)', () => {
+  const frapper = (de: number, x: number) => {
+    const b = ouvrir('4e', [mage(), pion('cible', 'ennemi', x), pion('autre', 'ennemi', x), loin()]);
+    lu(b, 'mage').weapons = [armeDeTest('epee')];
+    lancer(b, 'frappe-rapide', { sur: ['mage'] });
+    b.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
+    advanceTurn(b.getState, b.setState);
+    const vues = jouer(b, { de, choix: 'autre' });
+    return { frappe: vues.includes('jetDAttaque'), touche: lu(b, 'autre').wounds.current < 60, epargne: lu(b, 'cible').wounds.current === 60, agi: b.getState().battle!.acted };
+  };
+  it('au début du Round, le Test d’Initiative réussi porte une attaque hors du tour sur la cible choisie ; raté ou hors de portée, rien', () => {
+    expect(frapper(1, 6)).toEqual({ frappe: true, touche: true, epargne: true, agi: false });
+    const rien = { frappe: false, touche: false, epargne: true, agi: false };
+    expect([frapper(99, 6), frapper(1, 12)]).toEqual([rien, rien]);
+  });
+});
+
+describe('Trollboyaux (ADE2 02 l.863)', () => {
+  const guerir = (de: number, plus: Partial<Combatant> = {}) => {
+    const b = ouvrir('4e', [mage(), pion('cible', 'heros', 6, plus), loin()]);
+    lu(b, 'cible').wounds.current = 20;
+    lancer(b, 'trollboyaux', { sur: ['cible'] });
+    const avant = lu(b, 'cible').mutations?.length ?? 0;
+    applyLeafOps(b.getState, b.setState, lu(b, 'cible'), { type: 'ops', ops: [{ op: 'heal', amount: 2 }] } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId });
+    constaterLesMisesHorsDeCombat(b.getState, b.setState);
+    jouer(b, { de });
+    for (let i = 0; i < 5; i++) finDuRound(b, { de });
+    return { avant, tient: effetsDe(lu(b, 'cible'), 'trollboyaux').some((e) => e.effectId !== 'chair-de-troll'), chair: (lu(b, 'cible').mutations ?? []).map((m) => [m.id, m.horsCompte]) };
+  };
+  it('des Blessures regagnées, la Résistance ratée laisse une chair de troll qui survit au Sort, une mutation en apparence ; un ogre n’en a pas', () => {
+    expect(guerir(99)).toEqual({ avant: 0, tient: false, chair: [['peau-etrange', true]] });
+    expect(guerir(1).chair).toEqual([]);
+    expect(guerir(99, { groups: ['ogre'] } as never).chair).toEqual([]);
+  });
+});
+
+describe('Malédiction de malchance au cœur 5e (CRB 072 l.124-130)', () => {
+  const viser = (provenance: string) => {
+    const b = ouvrir('5e', [mage({ items: [{ ...itemFromTrappingById('dague', idsDeTest), provenance }] as never }), pion('cible', 'ennemi', 20, { fate: 0 }), loin()], true, { walls: Array.from({ length: 11 }, (_, y) => ({ x: 12, y, side: 'E' as const })) });
+    const sort = effectiveSpellOf({ spellId: 'malediction-de-malchance', targetId: 'cible' } as Parameters<typeof effectiveSpellOf>[0], lu(b, 'mage'), cat(b))!;
+    return { refus: castTargetBlock(b.getState, lu(b, 'mage'), sort, lu(b, 'cible'))?.refus?.motif ?? null, duree: sort.duration };
+  };
+  it('un bien de la cible la touche derrière un mur, pour des jours ; sans lui, il faut la voir', () => {
+    expect(viser('cible')).toEqual({ refus: null, duree: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'days' } });
+    const nu = viser('loin');
+    expect([nu.refus, nu.duree]).toEqual(['sansLigneDeVue', expect.not.objectContaining({ unit: 'days' })]);
+  });
+});
+
+describe('Aspect sublimé (EDOC 13 l.288)', () => {
+  const regarder = (de: number, plus: Partial<Combatant> = {}, observateur: Combatant['kind'] = 'heros') => {
+    const b = ouvrir('4e', [mage(plus), pion('beau', observateur === 'heros' ? 'ennemi' : 'heros', 7), pion('garde', observateur, 8, plus), loin()]);
+    lancer(b, 'aspect-sublime', { sur: ['beau'] });
+    imposerLesD100(de);
+    ouvrirLesReperages(b.getState, b.setState, lu(b, 'garde'));
+    jouer(b, { de });
+    return JSON.stringify([b.getState().journal, b.getState().battle!.log]);
+  };
+  const LOUCHE = '"quoi":"apparenceFardee","nom":"beau"', SORT = '"quoi":"magie","nom":"beau","vents":[],"sort":true';
+  it('la Perception réussie dit que quelque chose ne va pas ; avec Seconde vue, qu’un Sort est en place', () => {
+    const voyant = { talents: [{ talentId: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;
+    const vus = [regarder(1), regarder(99), regarder(1, voyant), regarder(1, {}, 'ennemi')];
+    expect(vus.map((j) => [j.includes(LOUCHE), j.includes(SORT)])).toEqual([[true, false], [false, false], [false, true], [false, false]]);
+  });
+});
+
+describe('Excrétions incontrôlables (AU2 24 l.90)', () => {
+  const souffrir = (de: number) => {
+    const b = ouvrir('4e', [mage(), pion('cible', 'ennemi', 6), loin()]);
+    lesDesA(de, 50, () => lancer(b, 'excretions-incontrolables', { sur: ['cible'], de }));
+    return { b, symptomes: (lu(b, 'cible').activeEffects ?? []).flatMap((e) => e.grantedSymptom?.symptomId ?? []) };
+  };
+  it('donne 1d10 moins le Bonus de Force Mentale symptômes, dans l’ordre du livre', () => {
+    expect([4, 6, 10].map((de) => souffrir(de).symptomes)).toEqual([[], ['convulsions', 'touxEternuements'], ['convulsions', 'touxEternuements', 'fievre', 'intoxication', 'nausee']]);
+  });
+  it('à son terme, les États de ces symptômes s’en vont, les autres restent', () => {
+    const { b } = souffrir(10);
+    const c = lu(b, 'cible'), ctx = { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat(b) };
+    applyOps(c, [{ op: 'condition', id: { id: 'extenue' }, value: 2 }], { ...ctx, source: { kind: 'symptome', id: 'nausee' } });
+    applyOps(c, [{ op: 'condition', id: { id: 'extenue' } }], ctx);
+    expect(stacks(c, 'extenue')).toBe(3);
+    jouerLesFinsDEffet(b.getState, b.setState, c, removeActiveEffects(c, (e) => e.sourceSpellId === 'excretions-incontrolables', [], cat(b)));
+    jouer(b);
+    expect([stacks(lu(b, 'cible'), 'extenue'), lu(b, 'cible').activeEffects?.some((e) => e.grantedSymptom) ?? false]).toEqual([1, false]);
+  });
+});
+
+describe('Malédiction de douleur paralysante (LDB 49 l.50 ; CRB 072 l.114-120)', () => {
+  const repiquer = (coeur: '4e' | '5e', focalisation: number, choix: string) => {
+    const b = ouvrir(coeur, [mage(), pion('cible', 'ennemi', 7), pion('autre', 'ennemi', 8), loin()]);
+    lancer(b, 'malediction-de-douleur-paralysante', { sur: ['cible'], choix: 'corps', de: 1 });
+    const [offert] = gestesDesEffets(lu(b, 'mage'), cat(b));
+    const s = b.getState(), visees = ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, lu(b, 'mage')), lu(b, 'mage'), offert, cat(b), s.gameTime).map((c) => c?.id);
+    const offertes: string[] = [];
+    lesDesA(focalisation, focalisation, () => lancerLeGesteOffert(b.getState, b.setState, lu(b, 'mage'), offert, lu(b, 'cible')));
+    draineCascade(b.getState, 60, (e) => (e.target == null ? undefined : e.actorId === 'mage' ? focalisation : 99), (e) => { offertes.push(...e.options?.map((o) => o.key) ?? []); return e.options?.some((o) => o.key === choix) ? choix : undefined; });
+    return { visees, offertes, sonne: [stacks(lu(b, 'cible'), 'sonne') > 0, stacks(lu(b, 'mage'), 'sonne') > 0] };
+  };
+  it.each(['4e', '5e'] as const)('au cœur %s, la Focalisation réussie poignarde une autre Localisation de la seule cible, qui résiste elle-même', (coeur) => {
+    const autres = ['tete', 'bras-gauche', 'bras-droit', 'jambe-gauche', 'jambe-droite', 'aucune'];
+    expect(repiquer(coeur, 1, 'tete')).toEqual({ visees: ['cible'], offertes: autres, sonne: [true, false] });
+    expect(repiquer(coeur, 99, 'tete')).toEqual({ visees: ['cible'], offertes: [], sonne: [false, false] });
+  });
+});
+
+describe('Âme emprisonnée (VDM 09 l.268-270)', () => {
+  const rompre = (sort: string) => {
+    const b = ouvrir('4e', [mage(), pion('victime', 'ennemi', 6), pion('temoin', 'ennemi', 7), loin()]);
+    lancer(b, 'ame-emprisonnee', { sur: ['victime'] });
+    emitMiscastTriggered(b.getState, b.setState, lu(b, 'mage'), sort);
+    jouer(b);
+    return { morts: ['mage', 'victime', 'temoin'].filter((id) => lu(b, id).dead), fantomes: b.getState().battle!.combatants.filter((c) => c.summon).length };
+  };
+  it('une Imparfaite de Télépathie brise le réceptacle : la victime meurt, son fantôme se lève ; d’un autre Sort, rien', () => {
+    expect(rompre('telepathie')).toEqual({ morts: ['victime'], fantomes: 1 });
+    expect(rompre('flechette')).toEqual({ morts: [], fantomes: 0 });
   });
 });

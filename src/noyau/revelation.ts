@@ -23,11 +23,13 @@ import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { domainesPratiques } from '../engine/grimoire';
 import { ficheDObjetPorte, itemFromTrappingById, itemLabel, objetsVisables, objetTenu, revelerLObjet } from '../engine/items';
 import type { EntreeDuJournal, FaitRevele, IntentionRevelee, LieuRevele, MaleficeRevele, MortRevelee, ObjetRevele } from '../engine/journal';
+import { effectiveMovement } from '../engine/encumbrance';
 import { nomDe } from '../engine/nom';
 import type { GameOp, OpsCtx, RevelationAuLanceur } from '../engine/ops';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { effectivelyHostile } from '../engine/relations';
-import { traitsPortes } from '../engine/talentsPossedes';
+import { testValue } from '../engine/skills';
+import { effectiveTalents, traitsPortes } from '../engine/talentsPossedes';
 import { semble } from '../engine/trauma';
 import type { SpellData } from '../data';
 import { CATEGORY_BY_SOURCE_KIND, type CharKey, type Combatant, type ItemInstance } from '../engine/types';
@@ -114,8 +116,11 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
       const valeurs = caracteristiquesEffectives(c, cat);
       return { quoi: champ, nom, attribut: ATTRIBUTS_PHYSIQUES.reduce((m, k) => (valeurs[k] > valeurs[m] ? k : m)) };
     }
+    case 'profil': return { quoi: champ, nom, mouvement: effectiveMovement(c, cat), blessures: c.wounds.max, caracteristiques: caracteristiquesEffectives(c, cat) };
+    case 'competences': return { quoi: champ, nom, competences: (c.skills ?? []).map((x) => ({ id: x.id, ...(x.spec === undefined ? {} : { spec: x.spec }), valeur: testValue(c, { skill: x }, undefined, cat) })) };
+    case 'talents': return { quoi: champ, nom, talents: effectiveTalents(c, cat).map((x) => ({ id: x.talentId, ...(x.spec === undefined ? {} : { spec: x.spec }), rang: x.times })) };
     case 'traits': return { quoi: champ, nom, ids: [...new Set(traitsPortes(c, cat).map((x) => x.id))].slice(0, nombre) };
-    case 'mutations': return { quoi: champ, nom, ids: mutationsComptees(c).filter((m) => !auRegard || (m.kind === 'physique' && !semble(c, 'sansTache', cat))).map((m) => m.id) };
+    case 'mutations': return { quoi: champ, nom, ids: (auRegard ? (c.mutations ?? []).filter((m) => m.kind === 'physique' && !semble(c, 'sansTache', cat)) : mutationsComptees(c)).map((m) => m.id) };
     case 'sorts': return { quoi: champ, nom, ids: sorts().map((x) => x.spellId) };
     case 'sorcier': return { quoi: champ, nom, oui: !muet && domainesPratiques(c, cat).length > 0 };
     case 'specialisation': {
@@ -142,7 +147,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
 
 type FaitDUnePersonne = Extract<FaitRevele, { nom: PlayerText; quoi: ChampDUnePersonne }>;
 /** Le fait `f` dit-il quelque chose, ou seulement qu'il n'y a rien à dire ? */
-const ditQuelqueChose = (f: FaitDUnePersonne): boolean => (f.quoi === 'corruption' ? f.points > 0 || !!f.trait : f.quoi === 'traits' || f.quoi === 'mutations' || f.quoi === 'sorts' ? f.ids.length > 0
+const ditQuelqueChose = (f: FaitDUnePersonne): boolean => (f.quoi === 'corruption' ? f.points > 0 || !!f.trait : f.quoi === 'competences' ? f.competences.length > 0 : f.quoi === 'talents' ? f.talents.length > 0 : f.quoi === 'traits' || f.quoi === 'mutations' || f.quoi === 'sorts' ? f.ids.length > 0
   : f.quoi === 'metal' ? f.objets.length > 0 || f.pistoles > 0 : f.quoi === 'magie' ? f.vents.length > 0 || !!f.sort : f.quoi === 'sorcier' ? f.oui : f.quoi === 'specialisation' ? !!f.domaine : f.quoi === 'malefices' ? f.malefices.length > 0 : true);
 
 /** Un effet de scène ou une op qui nuit à qui le subit. LDB 47 l.53 */

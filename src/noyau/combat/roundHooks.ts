@@ -57,6 +57,7 @@ import {
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog, emettreHorsSurete } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
+import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { runPureFlowLines } from './flowEval';
@@ -128,7 +129,8 @@ function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): Entree
 /** DÉBUT DE ROUND, chemin UNIQUE du Round 1 (`lancerLeCombat`) et du franchissement (crochet `fire-round-start-triggers`) :
  *  pour chaque combattant en action, `onRoundStart` émis par le bus (#316) pour lui seul, l'incident d'une réserve hors de sa
  *  plage sûre (`emettreHorsSurete`), puis les entrées que ses Flows ont
- *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs. Un hors-combat n'y réagit pas : le
+ *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs —, enfin les attaques gratuites de ce moment
+ *  (`jouerLesAttaquesDuDebutDeRound`). Un hors-combat n'y réagit pas : le
  *  dispatcher autorise `on:'soi'` sur un hors-combat. */
 export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx['sink']): void {
   const { battle: ouvert, scene, catalogue: cat } = get();
@@ -141,6 +143,7 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
     emettreHorsSurete(get, set, c);
     for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
   }
+  jouerLesAttaquesDuDebutDeRound(get, set);
 }
 
 /** Sur chaque porteur d'un Trait que la table des Vents nomme, lève les effets du tirage précédent et joue ceux de la rangée

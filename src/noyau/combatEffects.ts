@@ -1736,11 +1736,11 @@ type SlotAPorteur = { [K in keyof Jeu]-?: PorteSuite<NonNullable<Jeu[K]>> extend
 
 /**
  * Les GESTES JOUEUR hors cascade (#2689) : le slot ouvert tient la main, et porte la suite qu'on lui confie
- * jusqu'à sa clôture (sortie du document, choix de la désignation). Registre EXHAUSTIF par le type : tout slot de
+ * jusqu'à sa clôture (sortie du document, choix de la désignation, choix du Destin). Registre EXHAUSTIF par le type : tout slot de
  * `Jeu` qui porte une `suite` y figure (`_registreExhaustif`). Un geste tenu par une étape de cascade (Test, Test
  * étendu, porte, choix) n'y figure pas : son étape est marquée `differeLaSuite`.
  */
-export const PORTEURS_DE_GESTE = ['document', 'pendingDesignationHeros'] as const satisfies readonly SlotAPorteur[];
+export const PORTEURS_DE_GESTE = ['document', 'pendingDesignationHeros', 'pendingFateSave'] as const satisfies readonly SlotAPorteur[];
 const _registreExhaustif: [Exclude<SlotAPorteur, (typeof PORTEURS_DE_GESTE)[number]>] extends [never] ? true : never = true;
 void _registreExhaustif;
 

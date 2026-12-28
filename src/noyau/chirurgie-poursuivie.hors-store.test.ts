@@ -209,6 +209,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(s().pendingFateSave?.heroId).toBe('p');
     expect(s().gameTime, 'la passe s’arrête au Destin').toBe(0);
     s().fenetreChoisir('destin', 'issue', 'eviter');
+    avanceEtapeCascade(s); // l’étape du critique évité, qui tient la suite de la passe
     const p = lePatient();
     expect(p.fate).toBe(0);
     expect(p.wounds.current).toBe(1);
@@ -226,6 +227,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     const plaie = lePatient().traumas![0].uid;
     expect(s().pendingFateSave?.heroId).toBe('p');
     s().fenetreChoisir('destin', 'issue', 'eviter');
+    avanceEtapeCascade(s); // l’étape du critique évité, qui tient la suite de la passe
     expect(lePatient().traumas!.map((x) => x.uid)).not.toContain(plaie);
     expect(s().medic?.surgery).toBeUndefined();
     const sequences = [s().pendingCascade, ...s().suspendedCascades];

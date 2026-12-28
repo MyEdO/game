@@ -296,6 +296,7 @@ describe('Lustrie (Lustria 35 et 53)', () => {
     b.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, { ...structureCombatant(entreeDe('structures', structure, cat(b))!, id, cat(b)), ...fort, pos: { x: 9, y: 5 }, structureEdge: { x: 9, y: 5, side: 'E', z: 0 } } as Combatant] } }));
     lancer(b, 'ruine-des-cites', { sur: [id], ...(option ? { options: [`spells:ruine-des-cites:${option}` as CleDOption] } : {}) });
     expect(structureIsDown(b.getState().scene!, w)).toBe(tombe);
+    expect(b.getState().scene!.solsPoses?.poses.map((p) => p.terrain) ?? []).toEqual(tombe ? ['decombres'] : []);
   });
   it.each([['esquivé', 5, 0, false], ['écrasé', 95, 17, true]] as const)('Ruine des cités : un occupant %s', (_, test, perdues, enseveli) => {
     const b = ouvrir('4e', [mage(), ennemi(), loin()]);

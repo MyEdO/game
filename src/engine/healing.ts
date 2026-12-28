@@ -474,6 +474,7 @@ export function applyHealWounds(
   if (healed > 0) {
     bornerLeReleveDExposition(target); // MSRC 04 l.213
     bornerLesBlessuresDeFeu(target); // LDB 85 l.298
+    if (target.activeEffects?.some((x) => x.effects?.some((e) => e.trigger === 'onBlessuresRegagnees'))) target.blessuresRegagnees = true;
   }
   // CRB 038 l.13, #253. Chaque PB rendu réduit le manque de toutes les journées en attente.
   // Une perte ultérieure ne reconstitue aucun de ces soldes.

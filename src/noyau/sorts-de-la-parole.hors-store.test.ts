@@ -38,7 +38,7 @@ import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { castBlockedBy } from '../engine/magic';
 import { passiveMods } from '../engine/trauma';
-import { drDesEffets, hasCondition, testStatePenalty } from '../engine/conditions';
+import { attaqueImposee, drDesEffets, hasCondition, testStatePenalty } from '../engine/conditions';
 import { ouvrirDialogue } from './dialogue';
 import { pnjsAReveler } from './revelation';
 import { yeuxDe } from './visionState';
@@ -171,6 +171,16 @@ describe('un objet, un sort et le lieu qui parlent', () => {
     expect(options()).toEqual(['envoyer', 'relayer/collegue', 'lire']);
     lancer(b, 'telepathie', { choix: 'relayer/collegue' });
     expect(choixOffert(b)).toEqual(['dire', 'donner']);
+  });
+  it('Âme emprisonnée : elle ne mène qu’à qui sa victime a rencontré (VDM 09 l.270)', () => {
+    const MORT = { combat: { talents: [{ id: 'magie-des-arcanes', spec: 'mort' }] } };
+    const b = enScene([pnj('victime', 6), pnj('collegue', 7, MORT)]);
+    const { effects } = entreeDe('spells', 'telepathie', cat(b))!;
+    const relais = () => (effects?.kind === 'choix' ? optionsAdmises(effects.options, lu(b, 'mage'), lu(b, 'mage'), cat(b), faitsDuLieu(b.getState)).map((o) => o.id).filter((id) => id.startsWith('relayer')) : []);
+    lancerSurLePnj(b, 'ame-emprisonnee', 'victime', { dr: 0 });
+    const croise = relais();
+    b.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.filter((e) => e.id !== 'victime') } }));
+    expect([croise, relais()]).toEqual([['relayer/collegue'], []]);
   });
 });
 
@@ -311,6 +321,21 @@ describe('tenir un être en son pouvoir', () => {
     expect(verdict()).toMatchObject({ motif: 'detourneDeLaCible', averti: true });
     expect([verdict(), !!b.getState().pendingAttack || !!b.getState().pendingCascade]).toEqual([undefined, true]);
     expect(detourneDe(lu(b, 'h'), lu(b, 'mage'), b.getState().battle!.combatants)).toBe(true);
+  });
+});
+
+describe('Bannissement de Böl (RM 48 l.257-261)', () => {
+  const bannir = (provenance: string | undefined, choix: string) => {
+    const b = ouvrir('4e', [mage({ items: [{ ...itemFromTrappingById('dague', idsDeTest), provenance }] as never }), pion('spectre', 'ennemi', 6, { traits: [{ id: 'mort-vivant' }], characteristics: { 'force-mentale': 5 } as never }), pion('proie', 'pnj', 9), pion('pres', 'heros', 7)], true, { entities: [pnj('proie', 9)] });
+    b.setState((s) => ({ personnesVues: { [s.scene!.id]: { proie: 'La proie' } } as never }));
+    lancer(b, 'bannissement-de-bol', { sur: ['spectre'], choix });
+    const spectre = lu(b, 'spectre'), { combatants } = b.getState().battle!;
+    return { detourne: detourneDe(spectre, lu(b, 'mage'), combatants), imposee: attaqueImposee(spectre, cat(b), combatants)?.designee };
+  };
+  it('la créature fuit le lanceur ; un souvenir de la personne la lance sur elle, sans lui elle va au plus proche', () => {
+    expect(bannir('proie', 'presenter/proie')).toEqual({ detourne: true, imposee: 'proie' });
+    expect(bannir('un-autre', 'presenter/proie')).toEqual({ detourne: true, imposee: undefined });
+    expect(bannir('proie', 'proche')).toEqual({ detourne: true, imposee: undefined });
   });
 });
 

@@ -7,6 +7,7 @@
 import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
+import { hasSecondeVue } from '../../engine/windsOfMagic';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { candidatsDuTest, idDansLaSequence, surfaceDuChoix, surfaceDuJet, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
@@ -35,7 +36,7 @@ import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
 import { drQuiBatLIncantation } from '../../engine/flowCore';
-import { reperagesOuverts, reperer } from '../../engine/perception';
+import { apercoit, reperagesOuverts, reperer } from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { applyOps, incomingTestLines } from '../../engine/ops';
 import { auDRRequis, cibleDuTest } from '../../engine/tests';
@@ -323,7 +324,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   const { battle, scene } = etat;
   const cat = catalogueDu(etat);
   const ouverts = reperagesOuverts(c, cible, cat);
-  if (!battle || !ouverts.length) return undefined;
+  if (!battle || !ouverts.length || (campOf(c) !== 'groupe' && apercoit(c, cible, cat, 'adversaire'))) return undefined;
   const enVue = !!scene && !!c.pos && !!cible.pos && cibleDegagee(scene, pointDeVueDe(c, c.pos), cible, makeLosMemo(scene, voileDuLieu(get(), c), cat).clear, cat);
   const souvenir = c.activeEffects?.find((e) => e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
   const duSouvenir = souvenir && souvenir.effectId !== `${memoireDeLInvisible(cible.id)}${battle.round}` ? rangeeDeRegle('adversaire-invisible', 'reperer', cat)?.palier : undefined;
@@ -377,15 +378,17 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: a };
     },
-    // VDM 12 l.556
+    // EDOC 13 l.288 ; VDM 12 l.556
     reperage: (get, set, step, hero) => {
       const cible = inBattleId(get().battle, String(step.meta?.cibleId));
       if (!hero || !cible || !step.result) return;
       if (auDRRequis(step.result, step.requireSL ?? 0)) {
+        const farde = apercoit(hero, cible, get().catalogue, 'adversaire');
         reperer(hero, cible, get().catalogue);
         hero.activeEffects = hero.activeEffects?.filter((e) => !e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
         set(touchActors(get()));
-        return {};
+        const nom = nomDe(cible);
+        return farde ? { applique: [{ sorte: 'revelation', revele: hasSecondeVue(hero, get().catalogue) ? { quoi: 'magie', nom, vents: [], sort: true } : { quoi: 'apparenceFardee', nom } }] } : {};
       }
       if (!step.meta?.surprend) return {};
       const applique = applyOps(hero, [{ op: 'condition', id: { id: COND.surpris }, value: 1 }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, source: { kind: 'regle', id: 'adversaire-invisible' } });

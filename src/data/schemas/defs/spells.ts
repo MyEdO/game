@@ -33,6 +33,7 @@ import {
   spellTargetSchema,
   surincantationSchema,
   degatsContreSchema,
+  avecUnBienDeLaCibleSchema,
 } from '../grammaire/sort';
 import { hitLocationSchema, spellDurationSchema } from '../grammaire/valeurs';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
@@ -137,6 +138,8 @@ const champs = {
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),
   duration: spellDurationSchema.nullable(),
+  /** CRB 072 l.124-130 */
+  avecUnBienDeLaCible: avecUnBienDeLaCibleSchema.optional(),
   missile: z.boolean().optional(),
   /** LDB 48 l.423 ; LDB 50 l.71 */
   damage: formuleSansTirageSchema.optional(),
@@ -204,7 +207,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
@@ -256,6 +259,7 @@ const doc = document(
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
     echec: { label: 'Effets de l’échec', hint: 'Joués quand le Test d’Incantation ou de Prière échoue, jamais quand un Contre-sort dissipe le sort ; les conséquences d’un Rituel' },
+    avecUnBienDeLaCible: { label: 'Avec un bien de la cible', hint: 'Portée et Durée du Sort quand son lanceur porte une chose qui vient de la cible ; il n’a plus à la voir' },
     conditionDeLancement: { label: 'Condition de lancement', hint: 'Fermée, le sort ne se lance pas ; elle lit le lanceur, la cible et le lieu' },
     uneFois: { label: 'Usage unique', hint: 'Une cible qui l’a déjà subi ne peut plus en être la cible' },
     declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },

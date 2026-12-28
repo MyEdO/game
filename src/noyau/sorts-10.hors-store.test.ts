@@ -313,6 +313,21 @@ describe('Magie du Chaos (EDOC 13)', () => {
     lancer(m, 'parole-de-tzeentch', { sur: ['h'], test: 99 });
     expect([etats(m, 'h', 'inconscient'), corruptionDe(m, 'h')]).toEqual([[1], 1]);
   });
+  it.each([['échec', 85, [1, 0, 0]], ['Maladresse', 99, [0, 0, 1]], ['réussite', 5, [0, 0, 0]]] as const)('Parole de Tzeentch sur un adversaire que nul ne tient, %s : le Test se joue à la fin du Round', (_, de, attendu) => {
+    const b = ouvrir('4e', [mage(carac({ intelligence: 80 })), ennemi(carac({ intelligence: 30, endurance: 40 }), 7), loin()]);
+    lancer(b, 'parole-de-tzeentch', { sur: ['e'], test: 50 });
+    projeterLesEtats(lu(b, 'e'), []);
+    lesDesA(5, de, () => finDuRound(b));
+    expect([corruptionDe(b, 'e'), ...['parole-de-tzeentch', 'sans-ambition-courte'].map((id) => (lu(b, 'e').activeEffects ?? []).filter((x) => (x.effectId ?? x.sourceSpellId) === id).length)]).toEqual(attendu);
+  });
+  it('la Peur de Corne d’Andar nomme sa source : la fin du Round joue son Test de Calme', () => {
+    const b = ouvrir('4e', [mage(), ennemi(), loin()]);
+    lancer(b, 'corne-d-andar', { sur: ['e'], test: 95 });
+    const peur = () => lu(b, 'e').psychState?.filter((p) => p.type === 'peur').map((p) => [p.indice, p.sourceId, p.lastTestRound]);
+    expect(peur()).toEqual([[1, 'mage', undefined]]);
+    finDuRound(b, 95);
+    expect(peur()).toEqual([[1, 'mage', 1]]);
+  });
   it('Parole de Tzeentch hors combat : les États partis, un seul Test de Résistance, au premier Round qui passe', () => {
     const b = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'heros', 7, carac({ intelligence: 30, endurance: 40 }))], {}, false);
     lancer(b, 'parole-de-tzeentch', { sur: ['h'], test: 50 });
@@ -346,9 +361,10 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
     const passifs = (id: string) => passifsSubis(lu(b, id), cat(b)).flatMap(({ op }) => (op.op === 'tantQue' ? [] : [op.op === 'restriction' ? 'vol' : 'amount' in op ? `${op.op} ${String(op.amount)}` : op.op]));
     expect(['mage', 'a', 'e', 'dehors'].map(passifs)).toEqual([['incomingAttackMod -10'], ['incomingAttackMod -10'], ['testMod -10', 'vol'], []]);
   });
-  it('Faveur du Rat Cornu ne se reprend pas avant treize heures', () => {
-    const b = ouvrir('4e', [mage()], {}, false);
+  it('Faveur du Rat Cornu donne un Point de Chance et ne se reprend pas avant treize heures', () => {
+    const b = ouvrir('4e', [mage({ fortune: 0 })], {}, false);
     lancer(b, 'faveur-du-rat-cornu');
+    expect(lu(b, 'mage').fortune).toBe(1);
     expect(refus(b, 'faveur-du-rat-cornu')).toBe('sortDejaActif');
     b.getState().avancerLHorloge(13 * 60);
     expect(refus(b, 'faveur-du-rat-cornu')).toBeUndefined();

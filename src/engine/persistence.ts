@@ -139,6 +139,7 @@ export const REPORT_DE_COMBATTANT = {
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
+  blessuresRegagnees: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
   reduitAZero: rencontre('chute à 0 Blessure, lue par le balayage de la rencontre'),
   dernierCoup: rencontre('dernier coup d’arme encaissé, lu par le balayage de la rencontre'),

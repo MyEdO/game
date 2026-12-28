@@ -646,6 +646,7 @@ export const refus = {
   'refus.soinDejaRecu': 'A déjà reçu son soin de Blessures (une fois par rencontre)',
   'refus.soinHorsCombat': 'Ce soin ne se pratique pas en combat.',
   'refus.etatVerrouille': 'l’État est verrouillé',
+  'refus.elanIntransmissible': '{qui} ne peut pas transmettre son Avantage à ses alliés ({source}).',
   'refus.determinationInterdite': '{qui} ne peut pas dépenser de Détermination ({source}).',
   'refus.sansDetermination': 'aucun point de Détermination',
   'refus.etatNonPorte': 'l’État n’est pas porté',

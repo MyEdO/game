@@ -254,7 +254,7 @@ function acheverLeMouvementImpose(get: Get, set: SetFn, c: Combatant, chemin: Pt
   checkBattleOver(get, set);
 }
 
-/** Émet `onZeroWounds` UNE fois par chute des Blessures de `c` à 0 : celle que la bascule a notée avec sa cause
+/** Émet `onBlessuresRegagnees` quand `c` vient d'en regagner (`blessuresRegagnees`), puis `onZeroWounds` UNE fois par chute des Blessures de `c` à 0 : celle que la bascule a notée avec sa cause
  *  (`reduitAZero`), sinon ses Blessures trouvées à 0 (garde `zeroNotifie`, réarmée quand elles remontent) ; ce que
  *  l'événement met hors de combat l'est par l'auteur de la chute (LDB 85 l.98 ; EDOC 13 l.443 ; #5578). Puis
  *  `onSlain` UNE seule fois pour un combattant mis HORS DE COMBAT — effets de DONNÉE
@@ -268,6 +268,10 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
   const lines: EntreeDuJournal[] = [];
   const sink = (entree: EntreeDuJournal) => lines.push(entree);
   const parActeur = [{ actorId: c.id, lines }];
+  if (c.blessuresRegagnees) {
+    delete c.blessuresRegagnees;
+    emitCombatEvent('onBlessuresRegagnees', { get, set, battle: get().battle, self: c, sink });
+  }
   const chute = c.reduitAZero;
   delete c.reduitAZero;
   const aZero = c.wounds.current <= 0;
@@ -345,7 +349,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       touche = true;
     }
     if (retarderLaMort(battle, c, catalogue)) { touche = true; continue; }
-    touche ||= !!c.reduitAZero;
+    touche ||= !!c.reduitAZero || !!c.blessuresRegagnees;
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
     delete c.dernierCoup;

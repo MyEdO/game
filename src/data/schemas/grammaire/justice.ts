@@ -11,7 +11,7 @@ export const graviteSchema = enumNomme({ mineur: 'Mineur', modere: 'Modéré', g
 export type Gravite = z.output<typeof graviteSchema>;
 
 /** Ce qu'il advient d'un délit : jamais connu, jugé et puni, ou jugé sans faute. DSLF 084 l.27-33 ; DSLF 085 l.11 ; DSLF 088 l.19 */
-export const issueDuDelitSchema = enumNomme({ ignore: 'Resté inconnu', coupable: 'Jugé coupable', acquitte: 'Acquitté' });
+export const issueDuDelitSchema = enumNomme({ ignore: 'Resté inconnu', coupable: 'Jugé coupable', acquitte: 'Acquitté', meconnu: 'Auteur non reconnu' });
 export type IssueDuDelit = z.output<typeof issueDuDelitSchema>;
 
 /** Ce qu'un établissement garde de prisonniers ; `maitre` : des asservis, jusqu'à leur rachat ou leur évasion. DSLF 085 l.11,

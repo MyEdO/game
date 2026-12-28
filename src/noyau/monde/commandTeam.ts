@@ -13,7 +13,7 @@ import { campOf } from '../../engine/relations';
 import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
-import { isOutOfAction, stacks } from '../../engine/conditions';
+import { effetActif, isOutOfAction, stacks } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
@@ -26,7 +26,7 @@ import { maxBy } from '../../engine/pick';
 import type { Combatant, Difficulty, LigneDeDR, Weapon } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';
-import type { VoileDeVue } from './lineOfSight';
+import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { combatConditionCtx } from '../combat/flowEval';
@@ -55,11 +55,14 @@ export function servesTeamWeapon(c: Combatant): boolean {
 }
 
 /** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, pas un objet inanimé (`isInanimate`), encore en
- *  action, À PORTÉE de voix. SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ;
- *  LDB 09 l.124-126 ; #6163 (Q5). PURE. */
+ *  action, À PORTÉE de voix, ou en Ligne de Vue sous l'effet `ordre-a-vue`. SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ;
+ *  LDB 09 l.124-126 ; AA 06 l.477 ; #6163 (Q5). PURE. */
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
-  if (!chef.pos || sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.906
-  return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && withinVoice(scene, chef, c));
+  if (!chef.pos) return [];
+  const { voit, oeil } = scene && effetActif(chef, 'ordre-a-vue') ? { voit: makeLosMemo(scene).clear, oeil: pointDeVueDe(chef, chef.pos) } : {};
+  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.906
+  const atteint = (c: Combatant): boolean => (scene && voit && oeil ? !!c.pos && cibleDegagee(scene, oeil, c, voit) : withinVoice(scene, chef, c));
+  return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && atteint(c));
 }
 
 /** Le bonus de l'encouragement aux Tests de Psychologie. LDB 09 l.124 */

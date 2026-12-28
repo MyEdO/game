@@ -84,6 +84,7 @@ import {
   formeParDefaut,
   reprouve,
   castingCharKey,
+  parUnBienDeLaCible,
 } from '../../engine/magic';
 import type { MagieDuTest, FormeDeZdE, CastResult, CritChoice, MissileResult, SpellLike, SortNomme } from '../../engine/magic';
 import type { OvercastAxis } from '../../engine/overcast';
@@ -299,7 +300,8 @@ export const refusSurLaCase = (s: JeuAvecCatalogue, caster: Combatant, spell: So
 export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, spell: SpellData, target: Combatant): { reason: 'range' | 'los' | 'cible-invalide'; refus: RaisonDuRefus } | null {
   const s = get();
   const cat = catalogueDu(s);
-  if (sortSansVoirSaCible(s, caster, target)) return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
+  const bien = parUnBienDeLaCible(spell, caster, target.id);
+  if (!bien && sortSansVoirSaCible(s, caster, target)) return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
   if (ancreDeLaZdE(spell) === 'target'
     && (!s.battle || !target.pos || isOutOfAction(target, cat) || campOf(target) === 'neutre' || !effectivelyHostile(caster, target))) {
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
@@ -322,13 +324,13 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (detourne) return { reason: 'cible-invalide', refus: detourne };
   if (spell.cibleObjet && !objetsQueViseLeSort(s, caster, target, spell, undefined).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
-  const range = porteeAvecSesOptions(caster, spell, echelleDe(s.scene), cat);
+  const range = porteeAvecSesOptions(caster, { ...spell, ...bien }, echelleDe(s.scene), cat);
   const auContact = spell.range?.kind === 'touch';
   if (motifDeSeparation(s.battle.combatants, caster, target, cat) === 'enPlongee') return { reason: 'los', refus: { motif: 'enPlongee' } };
   if (auContact && !aMemeAltitude(caster, target, cat)) return { reason: 'range', refus: { motif: 'enVol', qui: nomDe(target.altitude ? target : caster) } }; // LDB 85 l.437
   if (range != null && (auContact ? distanceDeContact : distanceDeCombat)(s.scene, caster, target, cat) > range)
     return { reason: 'range', refus: { motif: 'sortHorsDePortee', sort: { id: spell.id }, portee: range, ...echelleDuFait(s.scene) } };
-  if (castTargetSightBlocked(get, caster, target))
+  if (!bien && castTargetSightBlocked(get, caster, target))
     return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
   return null;
 }

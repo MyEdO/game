@@ -104,10 +104,15 @@ export type FaitRevele =
   | { quoi: 'ambitions'; nom: PlayerText; ambitions: readonly { sorte: string; titre: PlayerText }[] }
   | { quoi: 'sante'; nom: PlayerText; blessures: number; max: number; etats: readonly string[]; critiques: number; maladies: readonly string[] }
   | { quoi: 'attributPhysique'; nom: PlayerText; attribut: CharKey }
+  | { quoi: 'profil'; nom: PlayerText; mouvement: number; blessures: number; caracteristiques: Readonly<Record<CharKey, number>> }
+  | { quoi: 'competences'; nom: PlayerText; competences: readonly { id: string; spec?: string; valeur: number }[] }
+  | { quoi: 'talents'; nom: PlayerText; talents: readonly { id: string; spec?: string; rang: number }[] }
   | { quoi: 'traits' | 'mutations'; nom: PlayerText; ids: readonly string[] }
   | { quoi: 'sorts'; nom: PlayerText; ids: readonly string[] }
   | { quoi: 'malefices'; nom: PlayerText; malefices: readonly MaleficeRevele[] }
   | { quoi: 'magie'; nom: PlayerText; vents: readonly string[]; /** Un Sort tient sur elle. */ sort?: true }
+  /** Son apparence cache quelque chose. EDOC 13 l.288 */
+  | { quoi: 'apparenceFardee'; nom: PlayerText }
   | { quoi: 'sorcier'; nom: PlayerText; oui: boolean }
   | { quoi: 'specialisation'; nom: PlayerText; domaine?: string }
   | { quoi: 'metal'; nom: PlayerText; objets: readonly PlayerText[]; pistoles: number }
@@ -878,7 +883,7 @@ export type RaisonDuRefus =
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
       | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
   | { motif: 'attaqueInterdite'; qui: NomDeDonnee; portee: PorteeDAssaut; source: NomDeDonnee }
-  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose' | 'elanIntransmissible'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'attaqueImposee'; qui: NomDeDonnee; cible: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'equipeTropReduite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }

@@ -16,6 +16,8 @@ import { testDeRegle } from '../../engine/reglesChiffrees';
 import { meleeReachTiles } from '../../engine/engagement';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { elanDe } from '../../engine/elan';
+import { parUnBienDeLaCible } from '../../engine/magic';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
 import { sizeGap } from '../../engine/size';
@@ -306,9 +308,10 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
   if (!battle) return ids;
   const active = activeCombatant(battle);
   if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
+  const sort = battle.selectedSpellId ? entreeDe('spells', battle.selectedSpellId, get().catalogue) : undefined;
   for (const c of battle.combatants) {
     if (campOf(c) === campOf(active) || isOutOfAction(c, get().catalogue) || !c.pos) continue; // camp RELATIF
-    if (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c)) ids.add(c.id);
+    if (!(sort && parUnBienDeLaCible(sort, active, c.id)) && (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c))) ids.add(c.id);
   }
   return ids;
 }

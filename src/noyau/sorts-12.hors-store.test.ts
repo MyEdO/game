@@ -313,7 +313,10 @@ describe('Démonologie et Chaos', () => {
     emitCombatEvent('onCrit', { get: b.getState, set: b.setState, battle: b.getState().battle, self: lu(b, 'e'), sink: () => {}, triggerCtx: { victim: lu(b, 'loin'), weapon: lame() } });
     draineCascade(b.getState, 60, () => de);
     expect(imposee()).toBe(cible);
-    for (let i = 0; i < 2; i++) finDuRound(b, 1);
+    for (let i = 0; i < 2; i++) {
+      finDuRound(b, 1);
+      draineCascade(b.getState, 60, () => 1);
+    }
     expect(imposee()).toBeUndefined();
   });
 });
@@ -387,7 +390,7 @@ describe('hors du Livre de base', () => {
     applyZoneCrossings(b.getState, b.setState, lu(b, 'gob'), { x: 20, y: 5 }, Array.from({ length: 14 }, (_x, i) => ({ x: 19 - i, y: 5 })));
     draineCascade(b.getState, 40);
     expect(hasCondition(lu(b, 'gob'), 'brise')).toBe(true);
-    const dit = () => JSON.stringify(b.getState().battle!.log).includes('magically induced panic');
+    const dit = () => JSON.stringify([b.getState().journal, b.getState().battle!.log]).includes('"quoi":"sorts","nom":"gob","ids":["pieu-funeste"]');
     b.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === 'gob' ? { ...c, conditions: [] } : c)) } }));
     imposerLesD100(de);
     finDuRound(b, de);

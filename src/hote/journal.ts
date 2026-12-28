@@ -350,10 +350,14 @@ export function texteDeLaRevelation(r: FaitRevele): string {
       ...r.etats.map((id) => refLabel('etats', { id })), ...r.maladies.map((id) => refLabel('maladies', { id })),
     ].join(', ') });
     case 'attributPhysique': return t('journal.revelation.attributPhysique', { nom: r.nom, attribut: CHAR_LABELS[r.attribut] });
+    case 'profil': return t('journal.revelation.profil', { nom: r.nom, valeurs: [`${t('journal.revelation.profil.mouvement')} ${r.mouvement}`, ...CHAR_KEYS.map((k) => `${CHAR_LABELS[k]} ${r.caracteristiques[k]}`), t('journal.revelation.profil.blessures', { n: r.blessures })].join(', ') });
+    case 'competences': return r.competences.length ? t('journal.revelation.competences', { nom: r.nom, ids: r.competences.map(({ valeur, ...x }) => `${refLabel('skills', x)} ${valeur}`).join(', ') }) : t('journal.revelation.competences.aucune', { nom: r.nom });
+    case 'talents': return r.talents.length ? t('journal.revelation.talents', { nom: r.nom, ids: r.talents.map(({ rang, ...x }) => `${refLabel('talents', x)}${rang > 1 ? ` ${rang}` : ''}`).join(', ') }) : t('journal.revelation.talents.aucun', { nom: r.nom });
     case 'traits': return r.ids.length ? t('journal.revelation.traits', { nom: r.nom, ids: libellesDe('traits', r.ids) }) : t('journal.revelation.traits.aucun', { nom: r.nom });
     case 'mutations': return r.ids.length ? t('journal.revelation.mutations', { nom: r.nom, ids: libellesDe('mutations', r.ids) }) : t('journal.revelation.mutations.aucune', { nom: r.nom });
     case 'sorts': return r.ids.length ? t('journal.revelation.sorts', { nom: r.nom, ids: libellesDe('spells', r.ids) }) : t('journal.revelation.sorts.aucun', { nom: r.nom });
     case 'malefices': return r.malefices.length ? t('journal.revelation.malefices', { nom: r.nom, malefices: r.malefices.map(texteDuMalefice).join(' ; ') }) : t('journal.revelation.malefices.aucun', { nom: r.nom });
+    case 'apparenceFardee': return t('journal.revelation.apparenceFardee', { nom: r.nom });
     case 'sorcier': return t(r.oui ? 'journal.revelation.sorcier' : 'journal.revelation.sorcier.non', { nom: r.nom });
     case 'specialisation': return r.domaine ? t('journal.revelation.specialisation', { nom: r.nom, domaine: libellesDe('domains', [r.domaine]) }) : t('journal.revelation.specialisation.aucune', { nom: r.nom });
     case 'magie': return r.vents.length ? t('journal.revelation.magie', { nom: r.nom, vents: libellesDe('domains', r.vents) }) : r.sort ? t('journal.revelation.magie.sort', { nom: r.nom }) : t('journal.revelation.magie.aucune', { nom: r.nom });

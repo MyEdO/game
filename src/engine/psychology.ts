@@ -166,6 +166,9 @@ const RELATIFS: Record<Relatif, (s: SourcePsy, porteur: Combatant, lecture: Lect
   etrangersAuPorteur: (s, porteur, lecture, cat) =>
     !lieAuPorteur(s, porteur, lecture, cat) &&
     (s.genre !== 'combattant' || relationBetween({ id: s.c.id, camp: campOf(s.c) }, { id: porteur.id, camp: campOf(porteur) }) === 'adversaire'),
+  // CRB 074 l.91
+  alliesDuPorteur: (s, porteur) =>
+    s.genre === 'combattant' && !estLePorteur(s, porteur) && relationBetween({ id: s.c.id, camp: campOf(s.c) }, { id: porteur.id, camp: campOf(porteur) }) === 'allie',
   // LDB 19 l.152 ; EDOC 12 l.219 ; #3045
   autresRacesQueLePorteur: (s, porteur, lecture, cat) => {
     const siennes = racesDe(groupesDe(porteur, cat), cat);

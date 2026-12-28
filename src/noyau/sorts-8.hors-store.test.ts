@@ -26,6 +26,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { bourseBrass } from '../engine/bourse';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionGating, hasCondition, stacks } from '../engine/conditions';
+import { detourneDe } from '../engine/engagement';
 import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -267,6 +268,12 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     expect(effectiveChar(lu(b, 'e'), 'sociabilite', cat(b))).toBe(40);
     for (const _coup of [1, 2]) evenement(b, 'loup', 'onHitTaken', { victim: lu(b, 'e'), woundsDealt: 3 });
     expect(effectiveChar(lu(b, 'e'), 'sociabilite', cat(b))).toBe(30);
+  });
+  it.each([[1, true], [99, false]])('Repousser la cruauté : qui la voit, l’Intuition jetée à %i, s’en détourne : %s ; la bête sans raison, jamais', (de, detourne) => {
+    const b = ouvrir('4e', [mage(), pion('loup', 'heros', 6, { traits: [{ id: 'bestial' }] } as never), pion('e', 'ennemi', 7), pion('ours', 'ennemi', 8, { groups: ['sans-raison'] } as never), loin()]);
+    lancer(b, 'repousser-la-cruaute', { sur: ['loup'] });
+    evenement(b, 'loup', 'onCombatStart', {}, de);
+    expect(['e', 'ours'].map((id) => detourneDe(lu(b, id), lu(b, 'loup'), b.getState().battle!.combatants))).toEqual([detourne, false]);
   });
   it.each([[2, false], [3, true]])('Dégoût : à %i de Corruption, qui rate son Test se trahit : %s', (corruption, trahi) => {
     const b = ouvrir('4e', [mage({ items: [objet('dague')] }), pion('e', 'ennemi', 7, { corruption, characteristics: { 'force-mentale': 5 } as never }), loin()]);

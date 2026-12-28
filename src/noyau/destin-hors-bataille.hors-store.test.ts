@@ -3,9 +3,11 @@
  * (`porteurParId`). LDB 17 l.29-32 ; `.claude/rules/moteur-et-flux.md:13`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { draineCascade } from './cascade.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Banc } from './banc.testkit';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
+import { runFlow } from './combatEffects';
 import { testScene } from '../scenes/test-fixture';
 import { hasCondition, COND } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
@@ -84,5 +86,18 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     });
     expect(H.outOfRencontre).toBeFalsy();
     expect(faitsDe(s.journal.slice(dit)), 'EXACTEMENT la mort, par le coup').toEqual([{ genre: 'mort', cible: H.id, camp: 'groupe', cause: 'coup', valeur: -1 }]);
+  });
+
+  it('ce qui suit la mort dans le même flux attend le choix, et se joue une fois', () => {
+    const { banc, H } = horsBataille(testScene());
+    const ops = (...liste: unknown[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: H.id, ops: liste } });
+    lesDesA(10, 100, () => {
+      runFlow(banc.getState, banc.setState, { kind: 'sequence', etapes: [ops({ op: 'wounds', amount: 40, ignoreTB: true, ignoreAP: true }), ops({ op: 'corruption', amount: 1 })] } as never, 'mort suivie');
+      for (let i = 0; i < 9 && !banc.getState().pendingFateSave; i++) avanceEtapeCascade(banc.getState);
+    });
+    expect([banc.getState().pendingFateSave?.heroId, H.corruption ?? 0]).toEqual([H.id, 0]);
+    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    draineCascade(banc.getState);
+    expect([banc.getState().pendingFateSave, H.corruption ?? 0]).toEqual([null, 1]);
   });
 });

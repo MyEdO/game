@@ -85,7 +85,6 @@ import { finishPlayerAction, openContractionCascade } from './combat/finDeCombat
 import { instantaneAvantLeCoup } from './combat/critique';
 import { perdreDesBlessures } from './combat/enchainement';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { destinEnAttente } from './combat/hitModifiers';
 import {
   dieStep,
   idDansLaSequence,
@@ -94,7 +93,7 @@ import {
   surfaceDesEtapes,
   surfaceDuChoix,
 } from './rollSeam';
-import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE } from './combatEffects';
+import { cloturer, confierAuGeste, gesteOuvert, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
 import {
   cibleDeLOperation,
@@ -130,7 +129,7 @@ import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
+import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
@@ -267,7 +266,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
     perdreDesBlessures(get, set, patient, { blessures: garanti(de, patient.id, 'dé de Blessures de la passe'), lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
   }
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
-  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'suivreLaPasse', heroId: patient.id, minutes: extraction?.minutes ?? TIME_COST.combatRound }]);
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'suivreLaPasse', minutes: extraction?.minutes ?? TIME_COST.combatRound }]);
 }
 
 /** La passe de l'opération `sg` sur `patient` lui inflige-t-elle Hémorragie et Blessures ? Ni la rééducation, ni l'extraction, ni la
@@ -275,10 +274,11 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
 const passeQuiBlesse = (patient: Combatant, sg: NonNullable<MedicState['surgery']>, cat: Catalogue): boolean =>
   sg.drCible != null && sg.kind !== 'reeducation' && !extractionDe(patient, sg.traumaUid, cat);
 
-/** Le Round de la passe écoulé (LDB 12 l.172), ou ses `minutes` (RM 31 l.33), puis l'opération poursuivie (`poursuivreLOperation`) ; rien tant
- *  que le Destin du patient `heroId` attend (`reprendreLOperationApresLeDestin`). */
-function suivreLaPasse(get: Get, set: Set, { heroId, minutes }: Pick<Extract<Cloture, { verbe: 'suivreLaPasse' }>, 'heroId' | 'minutes'>): void {
-  if (destinEnAttente(get(), heroId)) return;
+/** Le Round de la passe écoulé (LDB 12 l.172), ou ses `minutes` (RM 31 l.33), puis l'opération poursuivie (`poursuivreLOperation`) ; rien quand
+ *  le Destin du patient l'a fermée (`fermerLOperationDuMourant`), et après lui tant qu'il attend. */
+function suivreLaPasse(get: Get, set: Set, { minutes }: Pick<Extract<Cloture, { verbe: 'suivreLaPasse' }>, 'minutes'>): void {
+  if (!get().medic?.surgery) return;
+  if (gesteOuvert(get())) return confierAuGeste(set, [{ verbe: 'suivreLaPasse', minutes }]);
   cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes }, { verbe: 'poursuivreLOperation' }]);
 }
 
@@ -359,14 +359,10 @@ function reparerLaPlaie(get: Get, patient: Combatant, sg: NonNullable<MedicState
   log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue, critiqueId)); // LDB 18
 }
 
-/** Le Destin du patient `heroId` qu'une passe a ouvert (LDB 17 l.29-32) : « Comment ça a pu rater ? » rejoue la suite
- *  de la passe ; « Meurs un autre jour » et la mort ferment l'opération. Sans opération dont la passe attend sur ce
- *  patient, rien. */
-export function reprendreLOperationApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
+/** « Meurs un autre jour » et la mort du patient `heroId` ferment l'opération dont une passe a ouvert son Destin. LDB 17 l.29-32 */
+export function fermerLOperationDuMourant(get: Get, set: Set, heroId: string): void {
   const m = get().medic;
-  if (!m?.surgery || get().pendingSurgery || m.patientId !== heroId) return;
-  if (issue === 'eviter') suivreLaPasse(get, set, { heroId, minutes: TIME_COST.combatRound });
-  else fermerLOperation(get, set);
+  if (m?.surgery && !get().pendingSurgery && m.patientId === heroId) fermerLOperation(get, set);
 }
 
 /** Annule la Chirurgie : le cumul du Test étendu (LDB 12 l.170-174) est perdu. Jamais commencée

@@ -2080,7 +2080,7 @@ function destinEnJeu(etat: Jeu, cle: string): Element[] {
   const heros = p && porteurParId(etat, p.heroId);
   if (!heros) return [];
   const [enjeu, refus] = p.source === 'avantLesDegats'
-    ? [t(`ecran.destin.avantLesDegats.${p.suite.mode}`), t(`ecran.destin.refus.avantLesDegats.${p.suite.mode}`)]
+    ? [t(`ecran.destin.avantLesDegats.${p.touche.mode}`), t(`ecran.destin.refus.avantLesDegats.${p.touche.mode}`)]
     : [t(`ecran.destin.cause.${p.cause.genre}`), t('ecran.destin.refus')];
   return [ligne(`${cle}/enjeu`, enjeu, 'alerte', refus), puce(`${cle}/points`, t('ecran.destin'), String(heros.fate ?? 0))];
 }

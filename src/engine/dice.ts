@@ -68,6 +68,8 @@ export interface DiceSpec {
   /** Multiplicateur du total des dés, avant `plus` (NADJ 15 l.112). */
   fois?: number;
   plus?: number;
+  /** Un dé seul : sur sa plus haute face, un autre s'ajoute, et ainsi de suite. CRB 067 l.436 */
+  relanceAuMax?: true;
 }
 
 /** La plage des dés NATURELS que `spec` peut sortir, `n` dés de `sides` faces totalisés. PURE. */
@@ -78,7 +80,7 @@ export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
 /** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`. PUR. */
 export const totalDuDe = (dc: DiceSpec, naturel: number): number => naturel * (dc.fois ?? 1) + (dc.plus ?? 0);
 /** Le total moyen d'un `DiceSpec`. PUR. */
-export const moyenneDuDe = (dc: DiceSpec): number => totalDuDe(dc, dc.n * (dc.sides + 1) / 2);
+export const moyenneDuDe = (dc: DiceSpec): number => totalDuDe(dc, dc.n * (dc.sides + 1) / 2) * (dc.relanceAuMax ? dc.sides / (dc.sides - 1) : 1);
 /** La valeur que l'exemplaire `cle` garde de `spec` : la même à chaque lecture, sans qu'un dé tombe. */
 export function valeurDeLExemplaire(spec: DiceSpec, cle: string): number {
   const { min, max } = plageNaturelle(spec);
@@ -91,7 +93,12 @@ export const DE_CENT: DiceSpec = { n: 1, sides: 100 };
 /** Un dé à dix faces. */
 export const DE_DIX: DiceSpec = { n: 1, sides: 10 };
 /** Roule un `DiceSpec` (n dés à `sides` faces, × `fois`, + `plus`). PUR (RNG injecté). */
-export const rollDice = (dc: DiceSpec, rng: RNG): number => totalDuDe(dc, roll(dc.n, dc.sides, rng));
+export function rollDice(dc: DiceSpec, rng: RNG): number {
+  const naturel = roll(dc.n, dc.sides, rng);
+  return totalDuDe(dc, naturel) + (appelleUnAutreDe(dc, naturel) ? rollDice(dc, rng) : 0);
+}
+/** Le dé `dc` tombé sur `naturel` en appelle-t-il un autre (`relanceAuMax`) ? CRB 067 l.436 */
+export const appelleUnAutreDe = (dc: DiceSpec, naturel: number): boolean => !!dc.relanceAuMax && naturel === dc.sides;
 
 /** Écriture canonique d'un `DiceSpec` (« 1d10 », « 3d10+5 », « 1d10×2,5+100 ») — formateur
  *  d'affichage. */
