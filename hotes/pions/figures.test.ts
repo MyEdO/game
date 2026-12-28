@@ -3,6 +3,7 @@ import { teteDessineePortee, type CombattantProjete } from '../../src/hote/proje
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
+import { deTroisQuarts } from './posture';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
 import { dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
@@ -11,8 +12,6 @@ type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<Apparence['portee']>;
 type Element = Portee['portees'][number];
 
-/** Le contenu d'un document SVG, sans sa balise ouvrante. */
-const corpsDuDessin = (svg: string) => svg.slice(svg.indexOf('>') + 1);
 /** Le document `svg` tel que la figurine l'imbrique dans la boîte de coin (`x`, `y`). */
 const imbriquee = (svg: string, x: number, y: number, l: number, h: number) => svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${l}" height="${h}"`);
 
@@ -85,12 +84,12 @@ describe('figurines depuis l’apparence de l’hôte', () => {
   describe('les races, de leur ligne de donnée (#6432)', () => {
     const tete = (id: string): Element => ({ cle: { champ: 'tete', id }, label: 'Tête' });
     const coiffure = (id: string): Element => ({ cle: { champ: 'coiffure', id }, label: 'Coiffure' });
-    const dessinDe = (id: string) => corpsDuDessin(dessinDeLaCoiffure({ id }).svg!);
+    const dessinDe = (id: string) => deTroisQuarts(dessinDeLaCoiffure({ id }).svg!);
 
     it('dessine chaque tête de la garde-robe de sa propre ligne, sans en nommer aucune', () => {
       const tetes = gardeRobe.filter((e) => e.kind === 'tete');
       expect(tetes.length, 'la garde-robe porte des têtes').toBeGreaterThan(0);
-      for (const { id } of tetes) expect(figurine(humain([tete(id)]), 'heros'), id).toContain(corpsDuDessin(dessinDeLaTete({ id }).svg));
+      for (const { id } of tetes) expect(figurine(humain([tete(id)]), 'heros'), id).toContain(deTroisQuarts(dessinDeLaTete({ id }).svg));
     });
 
     it('coiffe chaque sexe de la coiffure de sa race, et de celle de sa tenue', () => {
@@ -106,7 +105,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const palette = { cheveux: '#aa5511' };
       const rasee = '<g style="--cheveux:initial;--cheveux-ombre:initial">';
       const tueur = figurine(humain([tete('humain'), coiffure('crete')], { palette }), 'heros');
-      expect(tueur).toContain(`${rasee}${imbriquee(dessinDeLaTete({ id: 'humain' }).svg, -20, -30, 40, 40)}</g>`);
+      expect(tueur).toContain(`${rasee}${deTroisQuarts(dessinDeLaTete({ id: 'humain' }).svg)}</g>`);
       expect(tueur).toContain('--cheveux:#aa5511');
       expect(figurine(humain([tete('humain'), coiffure('cheveux-longs')], { palette }), 'heros')).not.toContain(rasee);
     });
@@ -168,7 +167,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
   describe('toute allure porte ses pièces, à son squelette (#6464)', () => {
     const ALLURES = ['debout', 'voute', 'brute', 'os'] as const;
-    const doc = (d: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${d}" fill="var(--vet1, #8a684d)"/></svg>`;
+    const doc = (d: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${d}" data-temoin="${d}" fill="var(--vet1, #8a684d)"/></svg>`;
     const T = { torse: 'M1,-40L2,-41', jambes: 'M5,-10L6,-11', dos: 'M7,-50L8,-51', deRace: 'M11,-40L12,-41', parDefaut: 'M13,-40L14,-41' };
     const PEAU = { torse: 'M21,-40L22,-41', jambes: 'M25,-10L26,-11', dos: 'M27,-50L28,-51' };
     const corpsDeRace = (griffes: boolean) => ({
@@ -388,7 +387,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
   });
 
   describe('les pièces dessinées, chacune de sa ligne de garde-robe (#6455)', () => {
-    const doc = (viewBox: string, d: string, fill = 'var(--vet1, #8a684d)') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${d}" fill="${fill}"/></svg>`;
+    const doc = (viewBox: string, d: string, fill = 'var(--vet1, #8a684d)') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${d}" data-temoin="${d}" fill="${fill}"/></svg>`;
     const fig = (d: string) => doc('-50 -130 100 150', d), tete = (d: string) => doc('-20 -30 40 60', d);
     const T = {
       dessous: 'M1,-40L2,-41', dessus: 'M3,-40L4,-41', jambes: 'M5,-10L6,-11', dos: 'M7,-50L8,-51', propre: 'M9,-40L10,-41',

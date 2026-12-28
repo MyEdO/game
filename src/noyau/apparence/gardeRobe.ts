@@ -72,10 +72,10 @@ export function dessinDuCorps({ id }: { id: CorpsId }, cat: Catalogue = catalogu
 /** Le dessin d'une tête : son document SVG, au repère de la tête, et le haut de son dessin. */
 export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg' | 'sommet'>;
 
-/** Le dessin de la tête `tete` de la garde-robe. MyEdO/game#6432 */
-export function dessinDeLaTete({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaTete {
-  const { svg, sommet } = garanti(ligneDeGardeRobe('tete', id, cat), id, 'tête de la garde-robe');
-  return { svg, sommet };
+/** Le dessin de la tête `tete` de la garde-robe, sur une femme ou un homme (`sex`). MyEdO/game#6432 */
+export function dessinDeLaTete({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus(), sex: 'M' | 'F' = 'M'): DessinDeLaTete {
+  const { svg, svgFeminin, sommet } = garanti(ligneDeGardeRobe('tete', id, cat), id, 'tête de la garde-robe');
+  return { svg: (sex === 'F' && svgFeminin) || svg, sommet };
 }
 
 /** Le dessin d'une coiffure : son document SVG au repère de la coiffure et le haut de son dessin, absents pour une

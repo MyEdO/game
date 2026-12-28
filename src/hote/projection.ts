@@ -790,7 +790,7 @@ export function teteDessineePortee(portee: PorteeDeComposition | null | undefine
   const { coiffures, ...silhouette } = silhouetteDeLaRace(tete.cle);
   const deLaRace = coiffures[portee.sex]?.id;
   const portees = portee.portees.flatMap(({ cle }) => (cle.champ === 'coiffure' ? [cle.id] : []));
-  return { ...dessinDeLaTete(tete.cle), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
+  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
 }
 
 /** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la

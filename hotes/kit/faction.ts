@@ -23,10 +23,11 @@ export const FACTION = {
   socle: [],
 } as const satisfies Gabarit;
 
-/** Où se tient chaque membre de la bande regardée, son chef au centre : quatre devant, quatre dans leurs intervalles. */
+/** Où se tient chaque membre de la bande regardée, son chef au centre : quatre devant, quatre dans leurs intervalles, dos à
+ *  dos, chacun tourné vers le dehors. */
 const POSES: readonly PoseDeFigure[] = [
-  { x: 400, pied: -8, hauteur: 404, rang: 8 }, ...[235, 565, 70].map((x, i) => ({ x, pied: 18, hauteur: 342, versLaGauche: x > 400, rang: 7 - i })),
-  ...[150, 318, 484, 650].map((x, i) => ({ x, pied: 98, hauteur: 292, loin: true, versLaGauche: x >= 400, rang: 1 + i })),
+  { x: 424, pied: -14, hauteur: 452, rang: 8 }, ...[268, 584, 122].map((x, i) => ({ x, pied: 14, hauteur: 372, versLaGauche: x < 424, rang: 7 - i })),
+  ...[196, 346, 506, 664].map((x, i) => ({ x, pied: 88, hauteur: 312, loin: true, versLaGauche: x < 424, rang: 1 + i })),
 ];
 
 const puceDe = (e: Entite, id: string): Puce | undefined => e.elements.find((x): x is Puce => x.type === 'puce' && x.id === id);
