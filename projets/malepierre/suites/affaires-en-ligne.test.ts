@@ -41,7 +41,7 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
     expect(affaires(), 'sa bataille').toEqual([false]);
     for (const nom of membresDeMarc) expect(recusAJouer(relais, 1).some((texte) => texte.includes(nom)), `Anna reçoit ${nom}`).toBe(false);
     await anna.combattre();
-    for (let n = 0; n < 40 && !marc.$('[data-bilan-lu]') && !marc.$(AUX_ORDRES); n++) await marc.pas();
+    for (let n = 0; n < 40 && !marc.$('[data-bilan-lu]') && !marc.$(AUX_ORDRES); n++) await (marc.suite() ? marc : anna).pas();
     expect(marc.$('[data-bilan-lu]'), 'l’affaire d’Anna finie, le bilan de l’hôte').not.toBeNull();
     await marc.mener();
     expect([affaires(), anna.$('[data-fouille-lue]') !== null], 'le site fouillé d’office, sans autre affaire, et elle lit ce qu’elle y trouve').toEqual([[false], true]);

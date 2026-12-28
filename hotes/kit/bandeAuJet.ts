@@ -22,20 +22,22 @@ export function rangeesDeLaBande(z: Zones): Jet[] {
 /** Le bouton `e` ne joue-t-il que la rangée de l'un de `jets` ? */
 export const deLaRangee = (e: Element, jets: readonly Jet[]): boolean => jets.some((j) => e.id.endsWith(`/${j.combattant}`));
 
-function laRangee(j: Jet, gestes: readonly Bouton[], d: DessinsDeLHote): string {
+/** La rangée du jet `j` ; `oppose` : l'issue du Test opposé se dit au-dessus, et la rangée ne montre que le DR qui la départage. */
+function laRangee(j: Jet, gestes: readonly Bouton[], oppose: boolean, d: DessinsDeLHote): string {
   const tombe = j.resultat !== null, chance = tombe ? [] : (j.reserves ?? []).map((r) => `${r.libelle} ${r.valeur ?? ''}`);
-  const dit = tombe ? [`${j.libelle} ${j.cible ?? ''}`, j.resultat, j.dr] : [j.libelle, ...chance];
+  const dit = tombe ? [`${j.libelle} ${j.cible ?? ''}`, j.resultat, oppose ? null : j.dr] : [j.libelle, ...chance];
   const suites = pucesDeScene((j.suites ?? []).map((p) => ({ nom: p.libelle, valeur: p.valeur, mal: p.ton === 'echec' || p.ton === 'alerte' })));
-  const bout = tombe ? majuscule(j.verdict ?? '') : j.chances ? `${j.chances.pourcent} %` : j.cible ?? '';
+  const bout = tombe ? (oppose ? j.dr : null) ?? majuscule(j.verdict ?? '') : j.chances ? `${j.chances.pourcent} %` : j.cible ?? '';
   return `<li>${j.combattant ? rondDeScene(j.combattant, undefined, d) : ''}<div><b>${esc(quiJette(j))}</b><small>${esc(dit.filter(Boolean).join(' · '))}</small></div>
     ${suites}${pucesDeScene(gestes.map((b) => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}` })))}
-    <em class="${j.ton === 'neutre' ? '' : j.ton}" data-bulle="${esc(calcul(j))}">${esc(bout)}</em></li>`;
+    <em class="${j.ton === 'neutre' || oppose ? '' : j.ton}" data-bulle="${esc(calcul(j))}">${esc(bout)}</em></li>`;
 }
 
 /** Le corps de la fenêtre des zones `z` où les rangées `jets` se jouent ensemble. */
 export function bandeAuJet(z: Zones, jets: readonly Jet[], d: DessinsDeLHote): string {
   const corps = z['fenetre.corps'] ?? [], gestes = de(z['fenetre.gestes'] ?? [], 'bouton').filter((b) => b.refus === null);
+  const oppose = de(corps, 'ligne').some((l) => l.id === 'verdict');
   const dits = de(corps, 'ligne').filter((l) => !TUS.test(l.id) && !/(^|\/)consequence\//.test(l.id)).map((l) => l.texte);
   return `<div class="gs-exposition">${paragraphes(dits)}</div>${jets.every((j) => j.resultat === null) ? issuesDuTest(enjeuxDe(corps)) : ''}
-    <ul class="gs-rangees">${jets.map((j) => laRangee(j, gestes.filter((b) => deLaRangee(b, [j])), d)).join('')}</ul>`;
+    <ul class="gs-rangees">${jets.map((j) => laRangee(j, gestes.filter((b) => deLaRangee(b, [j])), oppose, d)).join('')}</ul>`;
 }

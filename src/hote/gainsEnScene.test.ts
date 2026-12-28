@@ -26,7 +26,7 @@ describe('fouilleEnScene', () => {
   });
   it('dit une fouille vide, et rien quand les siens n’ont pas fouillé', () => {
     const s = banc();
-    expect(fouilleEnScene(s, [tour('fouille', s.compagnieDuGroupe)])).toMatchObject({ trouvaille: null });
+    expect(fouilleEnScene(s, [tour('fouille', s.compagnieDuGroupe)])).toMatchObject({ trouvaille: null, dits: ['Vos gens repartent les mains vides.'] });
     expect(fouilleEnScene(s, [tour('fouille', 'autre'), vivres(5)])).toBeNull();
   });
 });

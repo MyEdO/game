@@ -351,6 +351,7 @@ export {
 export { texteDeLaFaute } from '../engine/fauteDeDonnee';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
+export { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
@@ -554,7 +555,7 @@ export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
 export { refusDeDesignerLeMeneur } from './marcheDuGroupe';
 export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
-export { apercuDuPreview, consigneDuCiblage, couvertDeLApercu } from './targetingModes';
+export { apercuDuPreview, apercuSurLaCible, consigneDuCiblage, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
 export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
@@ -1049,9 +1050,10 @@ export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
-export { chefDeBande, porteursDuPot, rangsDeLaBande, sansCommandement, type RangDuMembre } from './lieutenants';
-export { bandesCroisees, type PresenceAuCroisement } from './croisement';
+export { arriveLieutenant, chefDeBande, lieutenantsDe, porteursDuPot, rangsDeLaBande, sansCommandement, type RangDuMembre } from './lieutenants';
+export { bandesCroisees, litLaReponse, type PresenceAuCroisement } from './croisement';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
+export { casesDuDeploiement, combattantsAPlacer } from './deploiement';
 export { planEnVue } from './planEnVue';
 export { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';
 export { objetQuiExpose } from './clockHooks';
@@ -1233,6 +1235,7 @@ export {
   joursDuTour,
   ordresDuSiege,
   siegesEnAttente,
+  nomDuLieuDe,
   ouDeLaRencontre,
   plateauDeLaRencontre,
   premierTour,
@@ -1315,6 +1318,7 @@ export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient, 
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { isVehicle, premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coque';
+export { isInanimate } from '../engine/structures';
 export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';

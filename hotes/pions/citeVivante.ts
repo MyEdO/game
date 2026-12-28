@@ -86,8 +86,9 @@ export function monterLeFondDeLaCite(racine: HTMLElement, pose: HTMLElement, dev
    *  loin que rien ne loge se tait. */
   const rangerLesNoms = (ou: (p: { x: number; y: number }) => { x: number; y: number }) => {
     const points = new Map(vue!.lieux.map((p) => [p.id, ou(p)])), { l: large, h: haut } = ecran(), cadreDeLEcran = { x: 0, y: 0, l: large, h: haut };
-    const proches = noms.filter(({ el }) => !el.matches('.loin'));
-    const fixes = [...pris, ...proches.map(({ id, rayon }) => ({ x: points.get(id)!.x - rayon, y: points.get(id)!.y - rayon, l: 2 * rayon, h: 2 * rayon }))];
+    const discret = (el: HTMLElement) => el.matches('.loin:not(.choisi)');
+    const proches = noms.filter(({ el }) => !discret(el));
+    const fixes = [...pris, ...noms.map(({ id, rayon }) => ({ x: points.get(id)!.x - rayon, y: points.get(id)!.y - rayon, l: 2 * rayon, h: 2 * rayon }))];
     const poses = new Map<string, Cadre>();
     const ranger = ({ el, id, l, h, rayon }: (typeof noms)[number]) => {
       const p = points.get(id)!, r = rayon + AIR, occupes = [...fixes, ...[...poses].flatMap(([autre, c]) => (autre === id ? [] : [c]))];
@@ -99,7 +100,7 @@ export function monterLeFondDeLaCite(racine: HTMLElement, pose: HTMLElement, dev
         return { place, cadre, gene: occupes.reduce((n, o) => n + empiete(o, cadre), COUPE * (cadre.l * cadre.h - empiete(cadreDeLEcran, cadre))) };
       });
       const { place, cadre, gene } = essais.reduce((a, b) => (b.gene < a.gene ? b : a));
-      const tait = gene > 0 && el.matches('.loin');
+      const tait = gene > 0 && discret(el);
       el.dataset.place = place;
       el.style.setProperty('--glisse', `${glisse}px`);
       el.classList.toggle('tait', tait);
@@ -107,7 +108,7 @@ export function monterLeFondDeLaCite(racine: HTMLElement, pose: HTMLElement, dev
       else poses.set(id, cadre);
     };
     for (let n = 0; n < REPRISES; n++) proches.forEach(ranger);
-    noms.filter(({ el }) => el.matches('.loin')).forEach(ranger);
+    noms.filter(({ el }) => discret(el)).forEach(ranger);
   };
   /** Relit les tailles des noms et de ce qui se lit devant, puis place tout. */
   const mesurer = () => {

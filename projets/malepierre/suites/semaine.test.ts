@@ -13,13 +13,12 @@ import { demarrer } from '../page';
 import { JEU, partie } from '../partie';
 
 type Page = ReturnType<typeof enBande>;
-/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou avec autant des moins chères que sa bourse en paie. */
-function enBande(faction: Bande, hommes: number | 'moins-cheres') {
+/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
+function enBande(faction: Bande, hommes: number | 'tout', metier?: string) {
   const p = pageDeLaFaction({ demarrer, jeu: JEU, partie });
   p.choisir(faction);
   p.prendreUnChef();
-  if (hommes !== 'moins-cheres') p.engager(hommes);
-  else for (let n = 0; n < 12; n++) p.tous('.joueur-de-campagne [data-id^="engager/"]:not([aria-disabled="true"])').slice(-1)[0]?.click();
+  p.engager(hommes, metier);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
@@ -27,18 +26,20 @@ const dans = (sel: string) => `${EN_SCENE} ${sel}`;
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 const missions = (p: Page) => p.tous(dans(':is(.gs-mission, .gs-groupe > b)')).map((e) => e.textContent);
 const bourse = (s: Partie) => toBrass(bourseDeLaCompagnie(s, s.compagnieDuGroupe));
-const sous = (texte: string) => {
+/** La somme que dit `texte` à sa fin (« 3 CO 4/6 »), en sous. */
+const sousDuTexte = (texte: string): number => {
   const [, co, p, s] = /(?:(\d+)\sCO\s?)?(?:(\d+)\/(\d+|–))?$/.exec(texte.trim())!;
   return (Number(co ?? 0) * 20 + Number(p ?? 0)) * 12 + (s && s !== '–' ? Number(s) : 0);
 };
 /** Les comptes du bilan : ce que la bourse tenait, ses mouvements, ce qu'il en reste, en sous. */
-const comptes = (p: Page) => p.tous(dans('.gs-comptes tr')).map((tr) => ({ nom: tr.querySelector('th')!.textContent!, sous: (tr.classList.contains('depense') ? -1 : 1) * sous(tr.querySelector('td')!.textContent!) }));
+const comptes = (p: Page) => p.tous(dans('.gs-comptes tr')).map((tr) => ({ nom: tr.querySelector('th')!.textContent!, sous: (tr.classList.contains('depense') ? -1 : 1) * sousDuTexte(tr.querySelector('td')!.textContent!) }));
 /** Joue ce qui demande le joueur jusqu'au bilan ; rend ce que ces fenêtres ont montré. */
 function jusquAuBilan(p: Page): string[] {
   const vues: string[] = [];
   for (let n = 0; n < 200 && !p.$(dans('[data-bilan-lu]')); n++) {
     if (combatOuvert()) { jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert()); continue; }
     if (p.$(dans('[data-fouille-lue]'))) { p.clic(dans('[data-fouille-lue]')); continue; }
+    if (p.$(dans('[data-moment-lu]'))) { vues.push(p.$(dans('.gs-panneau h2'))!.textContent!); p.clic(dans('[data-moment-lu]')); continue; }
     vues.push(p.$('.joueur-de-campagne .vue')!.textContent!.trim());
     p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
       .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
@@ -53,7 +54,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('« R » ouvre la page préremplie : un ordre se donne au groupe, ou à un seul homme, qui en sort ; ce qu’il ne peut pas mener se ferme sur ce qui lui manque ; Échap rend la scène, rien joué', () => {
-    const p = enBande('bande-de-mordheim', 'moins-cheres');
+    const p = enBande('bande-de-mordheim', 'tout');
     const avant = p.gardee()!;
     presser('r');
     expect(p.$(dans('h1'))?.textContent).toBe('Une semaine à Essen');
@@ -82,7 +83,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste ; une semaine de sortie mène au même bilan, qui dit ce que le quartier pris a rapporté et à qui', () => {
-    const p = enBande('clan-eshin', 3);
+    const p = enBande('clan-eshin', 3, 'coureur-nocturne');
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
@@ -94,9 +95,9 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     const lignes = comptes(p), [lundi, ...suite] = lignes, reste = suite.pop()!;
     expect([lundi, reste.nom]).toEqual([{ nom: 'En bourse lundi', sous: bourse(avant) }, 'Il vous reste']);
     expect(suite.some((l) => l.nom.startsWith('Gages d')), 'la solde des hommes').toBe(true);
-    expect(-suite.filter((l) => /^(Gages d|Repas et coucher$)/.test(l.nom)).reduce((n, l) => n + l.sous, 0), 'ce que la page annonçait').toBe(sous(annonce));
+    expect(-suite.filter((l) => /^(Gages d|Repas et coucher$)/.test(l.nom)).reduce((n, l) => n + l.sous, 0), 'ce que la page annonçait').toBe(sousDuTexte(annonce.split(' · ')[0]));
     expect(suite.reduce((n, l) => n + l.sous, lundi.sous)).toBe(reste.sous);
-    expect(p.tous(dans('.gs-echo')).length, 'ce que chacun a vécu').toBeGreaterThan(0);
+    expect(p.tous(dans('.gs-vecu :is(.gs-essai, .gs-ligne)')).length, 'ce que chacun a vécu').toBeGreaterThan(0);
     p.clic(dans('[data-bilan-lu]'));
     expect(p.$(AUX_ORDRES)).not.toBeNull();
     const apres = p.gardee()!;
@@ -104,21 +105,19 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     presser('c');
     p.clic('.gs-quartier[data-quartier="porte-sud"]');
     presser('Enter');
-    jusquAuBilan(p);
-    const titre = p.tous(dans('.gs-panneau h3')).find((h) => h.textContent === 'Vos quartiers');
-    const ligne = titre!.nextElementSibling!;
-    expect(`${ligne.querySelector('b')!.textContent} : ${ligne.querySelector('small')!.textContent}`).toMatch(/^La porte Sud : .+/);
+    expect(jusquAuBilan(p), 'le quartier pris a son écran, avant le bilan').toContain('La porte Sud est à vous');
+    expect(comptes(p).find((l) => l.nom === 'La porte Sud')!.sous, 'ce qu’il rapporte se lit aux comptes').toBeGreaterThan(0);
     p.clic(dans('[data-bilan-lu]'));
   }, 240_000);
 
   it('qui la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ', () => {
-    const p = enBande('mercenaires-de-marienburg', 3);
+    const p = enBande('mercenaires-de-marienburg', 'tout', 'arquebusier');
     presser('r');
     const annonces = p.tous(dans('.gs-pret p')).map((e) => e.textContent!);
     const noms = /^(.+) quitte(?:nt)? la bande cette semaine\.$/.exec(annonces.find((x) => /la bande cette semaine/.test(x)) ?? '')?.[1];
-    expect([annonces[0], noms, annonces.some((x) => x.startsWith('Il manque '))]).toEqual(['Tous prêts à se battre', expect.any(String), true]);
+    expect([noms?.split(/, | et /).length, annonces.some((x) => x.startsWith('Il manque ')), annonces.some((x) => x.includes('se battre'))], 'le chef reste seul : nul autre à compter').toEqual([2, true, false]);
     presser('Enter');
     jusquAuBilan(p);
-    expect(p.tous(dans('.gs-echo')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+    expect(p.tous(dans('.gs-suivi .gs-ligne')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
   }, 120_000);
 });

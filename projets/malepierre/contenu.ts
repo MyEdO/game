@@ -89,27 +89,27 @@ const profil = (buts: NonNullable<Profil['ordres']>['buts'], liste: readonly Rec
 /** Chaque bande : les buts de l'IA qui la mène, les francs-tireurs qu'elle engage à la suite, et la liste entière de ses recrues, son chef au premier rang, longue de son
  *  `effectifMax` moins un au plus. Valeurs d'adaptation MyEdO/game#5215 */
 const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; liste: readonly Recrue[]; francs: readonly Recrue[] }>> = {
-  'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: [
+  'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4, explorer: 0.2 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: [
     ...recrues(2, 'soldat'), ...recrues(1, 'spadassin'), ...recrues(1, 'arquebusier'), ...recrues(1, 'soldat', 'nains'), ...recrues(1, 'voleur', 'halflings'), ...recrues(1, 'eclaireur', 'elfes-sylvains'),
     ...recrues(2, 'soldat'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier'), ...recrues(1, 'voleur')] },
-  'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: [
+  'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4, explorer: 0.2 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: [
     ...recrues(3, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
     ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
-  'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3 }, francs: francs('gladiateur-a-louer'), liste: [
+  'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: [
     ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(4, 'nonne'), ...deSigmar(1, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(5, 'nonne')] },
-  repurgateurs: { buts: { chasser: 1, conquerir: 0.3 }, francs: francs('chevalier-solitaire'), liste: [
+  repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: [
     ...recrues(2, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(2, 'flagellant'), ...creatures(2, 'chien-de-chasse'),
     ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...creatures(1, 'chien-de-chasse')] },
-  'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5 }, francs: francs('mage-a-louer'), liste: [
+  'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     ...creatures(1, 'sorcier-du-chaos'), ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(1, 'gor'),
     ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(2, 'gor')] },
-  'clan-eshin': { buts: { conquerir: 1 }, francs: francs('mage-a-louer'), liste: [
+  'clan-eshin': { buts: { conquerir: 1, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     ...creatures(1, 'coureur-d-egouts'), ...creatures(2, 'coureur-nocturne'), ...creatures(2, 'skaven'), ...creatures(1, 'jeune-skaven'), ...creatures(1, 'rat-geant'),
     ...creatures(1, 'coureur-d-egouts'), ...creatures(3, 'skaven'), ...creatures(4, 'jeune-skaven'), ...creatures(3, 'rat-geant'), ...creatures(1, 'rat-ogre')] },
-  'morts-vivants': { buts: { conquerir: 1, defendre: 0.5 }, francs: francs('ogre-a-louer'), liste: [
+  'morts-vivants': { buts: { conquerir: 1, defendre: 0.5, explorer: 0.2 }, francs: francs('ogre-a-louer'), liste: [
     ...creatures(1, 'necromancien'), ...creatures(1, 'vampire'), ...creatures(2, 'goule-de-crypte'), ...creatures(2, 'zombie'), ...creatures(1, 'loup-funeste'),
     ...creatures(2, 'goule-de-crypte'), ...creatures(3, 'zombie'), ...creatures(2, 'loup-funeste')] },
-  'peaux-vertes': { buts: { conquerir: 1, chasser: 0.5 }, francs: francs('ogre-a-louer'), liste: [
+  'peaux-vertes': { buts: { conquerir: 1, chasser: 0.5, explorer: 0.2 }, francs: francs('ogre-a-louer'), liste: [
     ...creatures(2, 'guerrier-orc'), ...creatures(1, 'archer-orc'), ...creatures(1, 'chamane-orc-sauvage'), ...creatures(2, 'gobelin'), ...creatures(1, 'squig'),
     ...creatures(2, 'guerrier-orc'), ...creatures(2, 'archer-orc'), ...creatures(5, 'gobelin'), ...creatures(2, 'squig'), ...creatures(1, 'troll')] },
 };

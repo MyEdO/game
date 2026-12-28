@@ -62,12 +62,13 @@ export function trouvailleEnScene(s: Partie, journal: readonly LigneDuJournal[])
 }
 
 /** La dernière fouille de la compagnie du groupe que disent les lignes `journal` (fait `fouille`, jusqu'au fait du tour suivant) : son lieu,
- *  ce qu'il était devenu, en un nom et dans les mots de sa table, et sa trouvaille ; `null` : elle n'a rien fouillé. */
-export function fouilleEnScene(s: Partie, journal: readonly LigneDuJournal[]): { lieu: Designe; titre: string; dit: string | null; trouvaille: Trouvaille | null } | null {
+ *  ce qu'il était devenu, en un nom, dans les mots de sa table, ceux de sa fouille vaine sans trouvaille, et sur sa gravure, et sa trouvaille ; `null` : elle n'a rien fouillé. */
+export function fouilleEnScene(s: Partie, journal: readonly LigneDuJournal[]): { lieu: Designe; titre: string; dits: string[]; gravure: string | null; trouvaille: Trouvaille | null } | null {
   const fouille = fouilleAuJournal(journal.map(entreeDeLaLigne), s.compagnieDuGroupe);
   if (!fouille) return null;
   const { fait: { lieu, rangee }, debut, fin } = fouille;
-  return { lieu, titre: rangee.nom, dit: rangeeDeSite(rangee.id, catalogueDu(s))?.desc ?? null, trouvaille: trouvailleEnScene(s, journal.slice(debut, fin)) };
+  const { desc, vaine, gravure } = rangeeDeSite(rangee.id, catalogueDu(s)) ?? {}, trouvaille = trouvailleEnScene(s, journal.slice(debut, fin));
+  return { lieu, titre: rangee.nom, dits: [...(desc ? [desc] : []), ...(trouvaille ? [] : [...(vaine ? [vaine] : []), t('ecran.gain.rien')])], gravure: gravure ?? null, trouvaille };
 }
 
 /** Les lignes du journal de `s` qui disent la fouille de la compagnie du groupe au tour que le monde vient de jouer, aucune sans elle. PUR. */

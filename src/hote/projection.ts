@@ -20,9 +20,12 @@ import { listeEt, t } from '../i18n';
 import { texteDeLaRevelation } from './journal';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
+import { avecSigne } from '../lib/avecSigne';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   butsAuSol,
+  casesDuDeploiement,
+  combattantsAPlacer,
   activeCombatant,
   actorIn,
   critiquesEnVigueur,
@@ -66,6 +69,7 @@ import {
   rayonDuCorps,
   reperesDuReleve,
   apercuDuPreview,
+  apercuSurLaCible,
   couvertDeLApercu,
   jetsEnVue,
   consequencesDeLEtape,
@@ -223,6 +227,7 @@ import {
   type EndroitDeLaCarte,
   interlocuteursEnScene,
 } from '../noyau/index';
+import { NOM_DE_VERBE } from './verbes.generated';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
  *  chaque nom à l'échelle `echelle` autour de son pivot (`boitesAuNiveau`). Le même pour tout hôte
@@ -1304,6 +1309,19 @@ export function motsDeLaCase(etat: EtatPourLaProjection, { zone, case: ou, cout 
   return zone === 'marche' || zone === 'course' ? t(MOTS_DE_L_ALLURE[zone], { distance }) : distance;
 }
 
+/** Ce que dit un combattant `id` au survol : son nom, ses Blessures en vue, et ce que l'attaque armée fait de lui s'il est
+ *  `vise` : son Test et ses Dégâts avant le dé. */
+export function motsDuCombattant(etat: EtatPourLaProjection, id: string, vise: boolean): string | null {
+  const c = porteurEnVue(etat, id) ? porteurParId(etat, id) : null, nom = nomEnVue(etat, id);
+  if (!c || !nom) return nom;
+  const attaque = vise ? apercuSurLaCible(() => etat, id) : undefined;
+  return [
+    nom,
+    ...(c.wounds.max > 0 ? [`${t('ecran.jauge.blessures')} ${t('ecran.jauge', { courant: Math.max(0, c.wounds.current), max: c.wounds.max })}`] : []),
+    ...(attaque?.inRange && !attaque.blocked ? [t('ecran.combat.toucher', { cible: attaque.target }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
+  ].join(t('ecran.separateur'));
+}
+
 /** Les cases que couvrirait la zone en pose déposée sur `c`, en clés (`cleDeLaCase`), et si elle s'y pose ; `null` sans zone
  *  en pose. */
 export function zoneSurLaCase(etat: EtatPourLaProjection, c: Pt): { cles: string[]; valide: boolean } | null {
@@ -1350,6 +1368,17 @@ export const portesDuTour = (etat: EtatPourLaProjection): PorteDuTour[] =>
     const { x, z, nx, nz, largeur: largeurM } = porte;
     return [{ libelle, geste, ...reperesDuReleve(etat.scene!).enScene({ x, y: z }), largeurM, angle: Math.atan2(-nx, nz) }];
   });
+
+/** Le déploiement que le joueur mène encore : ceux qu'il place, celui qu'il tient, et les cases de son bord où un clic le pose. */
+export interface DeploiementEnVue { siens: readonly string[]; tenu: string; cases: ReadonlyMap<string, GesteDuNoyau> }
+
+/** Le déploiement à l'écran, `tenu` celui des siens que le joueur a pris, à défaut le premier ; `null` : rien ne s'y place. */
+export function deploiementEnVue(etat: EtatPourLaProjection, tenu: string | null): DeploiementEnVue | null {
+  const siens = combattantsAPlacer(etat);
+  if (!siens.length) return null;
+  const pris = siens.find((id) => id === tenu) ?? siens[0];
+  return { siens, tenu: pris, cases: new Map(casesDuDeploiement(etat, pris).map((p) => [cleDeLaCase(p.x, p.y, p.z ?? 0), { verbe: NOM_DE_VERBE.poserLeCombattant, args: [pris, p] }])) };
+}
 
 export type EtatPourLaProjection = Jeu & { readonly catalogue?: Catalogue };
 

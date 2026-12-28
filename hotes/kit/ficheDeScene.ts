@@ -34,8 +34,8 @@ export interface VueDeLaFiche {
 
 /** Ce que le kit écrit lui-même à la fiche. */
 const MOTS = {
-  blessures: 'Blessures', sur: 'sur', px: 'PX', co: 'CO', pistoles: 'Pistoles', qualites: 'Talents et traits', moment: 'En ce moment', rapides: 'Sous la main en bataille',
-  libre: 'Libre', armure: 'Armure portée', biens: 'Ses biens', vide: 'Rien', sorts: 'Sorts', caracs: 'Caractéristiques', competences: 'Compétences', talents: 'Talents', traits: 'Traits', bande: 'Dans la bande',
+  blessures: 'Blessures', sur: 'sur', px: 'PX', aDepenser: 'PX à dépenser', co: 'CO', pistoles: 'Pistoles', qualites: 'Talents et traits', moment: 'En ce moment', rapides: 'Sous la main en bataille',
+  libre: 'Libre', armure: 'Armure portée', biens: 'Ses biens', vide: 'Rien', sorts: 'Sorts', caracs: 'Caractéristiques', competences: 'Compétences', talents: 'Talents', traits: 'Traits',
   test: 'Au Test', garder: 'Garder', ferme: 'Impossible pour le moment',
 };
 /** Le score à partir duquel une Compétence se lit en vert. */
@@ -108,8 +108,8 @@ function acquisEtOfferts(els: readonly Element[]): [acquis: Puce[], offerts: Puc
 /** Le geste qui achète `p` au bout de sa ligne, et son prix au détail. */
 const achatDe = (p: Puce): Bouton | undefined => elementDe(p.page?.elements ?? [], 'bouton', 'acheter');
 
-/** Une page de la fiche : ce qui se tient en tête, puis son corps qui défile ; `volet` : ce qu'elle dit à droite quand rien n'y est ouvert. */
-interface Page { tete: string; corps: string; volet?: string }
+/** Une page de la fiche : ce qui se tient en tête, puis son corps qui défile */
+interface Page { tete: string; corps: string }
 type Lue = Pick<VueDeLaFiche, 'zones' | 'scene' | 'objet' | 'deroule'> & { porteur: Entite; section: (id: string) => readonly Element[]; page: (id: string) => readonly Element[]; ouvrir: (objet: string) => string };
 
 function enCombat({ zones, objet, porteur, section, page, ouvrir }: Lue): Page {
@@ -205,14 +205,12 @@ function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue): 
     [MOTS.caracs, scene.caracs.map((c) => ({ nom: c.nom, mot: String(c.valeur), valeur: c.px === null ? '' : `${c.px} ${MOTS.px}`, bon: c.refus === null, attrs: ouvrir(`carac/${c.cle}`), tenue: objet === `carac/${c.cle}` }))],
     ...([['competences', MOTS.competences], ['talents', MOTS.talents], ['traits', MOTS.traits]] as const).map(([id, titre]): [string, EntreeDeListe[]] => [titre, puces(section(id)).flatMap(achetable)]),
   ];
-  const place = porteur.elements.filter((e) => ['mener', 'rang', 'rang-de-bande', 'lieutenant', 'proprietaire', 'proprietaire/px', 'donner-des-px', 'renvoi'].includes(e.id));
-  const enPlace = place.length ? aLaSuite(place) : '', auVolet = objet === undefined && !!enPlace;
+  const partage = porteur.elements.filter((e) => ['proprietaire', 'proprietaire/px', 'donner-des-px'].includes(e.id));
   return {
-    ...(auVolet ? { volet: enPlace } : {}),
     tete: carriere || etre.length ? `<div class="gs-carriere">${niveau ? `<p>${esc(niveau.texte)}</p>` : ''}${passage ? `${h3(passage.nom)}${scoresDeScene([...(px ? [{ valeur: px.valeur ?? '0', nom: MOTS.px }] : []), ...puces(passage.elements).map((c) => ({ valeur: c.valeur ?? '', nom: c.libelle }))], 1 + passage.elements.length)}` : ''}
-      <div>${pucesDeScene(etre.map(puceDe))}${office ? outilsDeScene([gesteDe(office)]) : ''}</div></div>` : '',
+      <div>${pucesDeScene(etre.map(puceDe))}${office ? outilsDeScene([gesteDe(office)]) : ''}</div></div>` : px ? `<p>${esc(px.valeur ?? '0')} ${MOTS.aDepenser}</p>` : '',
     corps: achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
-      + (enPlace && !auVolet ? h3(MOTS.bande) + enPlace : '') + aLaSuite(parcours.filter((e) => e.id !== 'carriere'))
+      + aLaSuite(partage) + aLaSuite(parcours.filter((e) => e.id !== 'carriere'))
       + ['caractere', 'enfants'].map((id) => { const s = elementDe(zones['fiche.sections'], 'entite', `section/${id}`); return s ? aLaSuite([s]) : ''; }).join('') + aLaSuite(zones['fiche.source']),
   };
 }
@@ -337,10 +335,10 @@ export function ficheDeScene(v: VueDeLaFiche, d: DessinsDeLHote): string {
   const ouverte = pages.find(({ o }) => o === v.onglet) ?? pages[0];
   const objet = zones['fiche.objet'][0], bien = objet?.id.startsWith('dossier/') ? objet : undefined;
   const parcours = elementDe(lue.section('parcours'), 'entite', 'carriere')?.elements ?? [];
-  const blessures = elementDe(porteur.elements, 'jauge', 'blessures');
+  const blessures = elementDe(porteur.elements, 'jauge', 'blessures'), px = elementDe(porteur.elements, 'puce', 'experience');
   const chiffres: ScoreDeScene[] = [
     ...zones['fiche.profil'].filter((p) => p.id !== 'profil/b').map((p) => ({ valeur: p.valeur ?? '', nom: p.libelle, attrs: gesteDeLaPuce(p), tenue: p.ton === 'reussite' })),
-    ...puces(porteur.elements).filter((p) => p.id === 'experience' || p.id.startsWith('reserve/')).map((p) => ({ valeur: p.valeur ?? '', nom: p.id === 'experience' ? MOTS.px : p.libelle })),
+    ...puces(porteur.elements).filter((p) => p.id.startsWith('reserve/')).map((p) => ({ valeur: p.valeur ?? '', nom: p.libelle })),
     ...(scene.bourse ? [scene.bourse.gold ? { valeur: String(scene.bourse.gold), nom: MOTS.co } : { valeur: `${scene.bourse.silver}/${scene.bourse.brass || '–'}`, nom: MOTS.pistoles }] : []),
   ];
   const [fermer] = zones['fiche.gestes'];
@@ -353,10 +351,9 @@ export function ficheDeScene(v: VueDeLaFiche, d: DessinsDeLHote): string {
     corps: bien ? dossierDeScene(bien, v.deroule, d) : auxPlaces({
       cle, pied: piedDeScene(porteur.id, undefined, d),
       mesures: (blessures ? mesure(MOTS.blessures, blessures.courant, blessures.max, undefined, ouvrir('profil/b')) : '') + scoresDeScene(chiffres, chiffres.length > 14 ? 8 : 7),
-      onglets: ongletsDeScene(pages.map(({ o }) => ({ nom: ONGLETS[o], attrs: `data-onglet-de-fiche="${o}"`, tenue: o === ouverte?.o }))),
+      onglets: ongletsDeScene(pages.map(({ o }) => ({ nom: ONGLETS[o], marque: o === 'progression' && Number(px?.valeur) > 0 ? `${px!.valeur} ${MOTS.aDepenser}` : undefined, attrs: `data-onglet-de-fiche="${o}"`, tenue: o === ouverte?.o }))),
       page: ouverte?.page ?? { tete: '', corps: '' },
-      panneau: ouvertAuVolet ? chose(ouvertAuVolet, { ...v, onglet: ouverte?.o ?? v.onglet }, elementDe(parcours, 'bouton', 'suivre-le-plan'), cle, d)
-        : ouverte?.page.volet ? panneauDeScene({ titre: MOTS.bande, corps: ouverte.page.volet, cle }, d) : '',
+      panneau: ouvertAuVolet ? chose(ouvertAuVolet, { ...v, onglet: ouverte?.o ?? v.onglet }, elementDe(parcours, 'bouton', 'suivre-le-plan'), cle, d) : '',
     }),
   });
 }

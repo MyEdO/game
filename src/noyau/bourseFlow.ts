@@ -161,8 +161,18 @@ export function totalDesBourses(party: readonly Combatant[]): Money {
 /** Les bourses de `porteurs`, ensemble, couvrent-elles `montant` ? Verdict UNIQUE de solvabilité. */
 export const bourseCouvre = (porteurs: readonly Combatant[], montant: Money): boolean => canAfford(totalDesBourses(porteurs), montant);
 
+/** Qui paie la cotisation `cotisation` : ses porteurs (`porteursDeLaCotisation`) ; un seul héros qui porte le pot de sa bande sous la règle
+ *  `solde-des-hommes-de-main`, lui puis les autres porteurs du pot. PUR. MyEdO/game#7875 */
+export function payeursDeLaCotisation(s: EtatDesRangs, cotisation?: Cotisation): Combatant[] {
+  const porteurs = porteursDeLaCotisation(s, cotisation);
+  if (typeof cotisation !== 'object' || !('heros' in cotisation) || typeof cotisation.heros !== 'string' || !regle('solde-des-hommes-de-main', catalogueDu(s))) return porteurs;
+  const place = placeDuHeros(s, cotisation.heros);
+  const pot = place ? porteursDeLaCotisation(s, { compagnie: compagnieDeLaPlace(s, place) }) : [];
+  return pot.some((h) => h.id === cotisation.heros) ? [...porteurs, ...pot.filter((h) => h.id !== cotisation.heros)] : porteurs;
+}
+
 /** Ce que la cotisation `cotisation` peut payer, défaut le groupe : les bourses que `payFromGroup` débite. PUR. MyEdO/game#7875 */
-export const bourseDeLaCotisation = (s: EtatDesRangs, cotisation?: Cotisation): Money => totalDesBourses(porteursDeLaCotisation(s, cotisation));
+export const bourseDeLaCotisation = (s: EtatDesRangs, cotisation?: Cotisation): Money => totalDesBourses(payeursDeLaCotisation(s, cotisation));
 
 /** Pourquoi les bourses de `porteurs` ne paient pas `montant` (`bourseCouvre`) ; `null` si elles le paient. */
 export const refusDesPorteurs = (porteurs: readonly Combatant[], montant: Money): RaisonDuRefus | null =>
@@ -178,11 +188,11 @@ export function cotisationDuPrix(s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'posse
 }
 
 /** Pourquoi `montant` ne se paie pas : aucun héros ne porte la cotisation d'un seul héros, ou les bourses de ses
- *  porteurs (`porteursDeLaCotisation`), ceux que `payFromGroup` débite, ne le couvrent pas ; `null` s'il se paie.
+ *  payeurs (`payeursDeLaCotisation`), ceux que `payFromGroup` débite, ne le couvrent pas ; `null` s'il se paie.
  *  Verdict UNIQUE d'une dépense. */
 export function refusDuMontant(s: EtatDesRangs, montant: Money, cotisation?: Cotisation): RaisonDuRefus | null {
   if (typeof cotisation === 'object' && 'heros' in cotisation && cotisation.heros === undefined) return { motif: 'prixSansPayeur' };
-  return refusDesPorteurs(porteursDeLaCotisation(s, cotisation), montant);
+  return refusDesPorteurs(payeursDeLaCotisation(s, cotisation), montant);
 }
 
 /** Paie `montant` de gages par la cotisation `cotisation`, défaut le groupe, au seul motif des gages, chaque bourse débitée au journal sous `source`, ou rend
@@ -467,7 +477,7 @@ export function payWithAllocation(
  *  (l'allocation gloutonne est bâtie en cuivre par `toBrass`/`fromBrass`). Sans bénéficiaires, la dépense se
  *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie l'allocation débitée, `null` sur refus. */
 export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, cotisation?: Cotisation): Record<string, Money> | null {
-  const porteurs = porteursDeLaCotisation(get(), cotisation);
+  const porteurs = payeursDeLaCotisation(get(), cotisation);
   if (!bourseCouvre(porteurs, cost)) return null;
   const debits = debitsDesPorteurs(porteurs, toBrass(cost));
   return payWithAllocation(get, set, { debits, motif: depense.motif,

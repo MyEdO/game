@@ -329,7 +329,7 @@ describe('recette du projet malepierre', () => {
         const membres = o.partie.etat().party.map((h) => h.id);
         leverLaBande(o, 1);
         const recrue = o.partie.etat().party.find((h) => !membres.includes(h.id))!;
-        expect(o.partie.etat().party.find((h) => h.id === recrue.id), 'la recrue à gages, liée au chef').toMatchObject({ gages: { payeeJusqua: semaineCourante(o.partie.etat()) }, patron: premier });
+        expect([recrue.gages?.payeeJusqua, recrue.patron], 'la recrue à gages, liée au chef, ou lieutenant à la place d’un mort').toEqual([semaineCourante(o.partie.etat()), releves.some((h) => !h.patron) ? undefined : premier]);
 
         expect(o.partie.etat().party.some((h) => h.wounds.current < h.wounds.max), 'aucun blessé avant l’interlude').toBe(true);
         const veille = o.partie.etat();

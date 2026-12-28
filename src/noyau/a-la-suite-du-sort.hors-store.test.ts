@@ -232,6 +232,20 @@ describe('Une Mutation à la suite du Sort', () => {
     expect(vivant(banc, 'lanceur').mutations ?? []).toEqual([]);
   });
 
+  it('la mutation reçue en bataille se lit aussi au journal de la partie, une fois (MyEdO/game#7875)', () => {
+    const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
+    lancer(banc, ESPRIT);
+    draineJusquALaCorruption(banc.getState);
+    banc.getState().jetLancer('cascadeEnBande', 'cible');
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 99, 'cible');
+    banc.getState().jetValider('cascade');
+    draineCascade(banc.getState);
+    attendreLaSuite(banc);
+    expect(vivant(banc, 'cible').mutations).toHaveLength(1);
+    expect(banc.getState().battle, 'prémisse : la bataille dure').not.toBeNull();
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'mutation' ? [e.fait.cible] : []))).toEqual(['cible']);
+  });
+
   it('le siège distant qui tient la victime voit et joue son seuil, puis sa table mentale', () => {
     const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
     lancer(banc, ESPRIT);

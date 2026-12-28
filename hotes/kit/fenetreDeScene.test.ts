@@ -6,7 +6,7 @@ import { presserDevant } from '../pions/touches';
 import type { DessinsDeLHote } from './elements';
 import { fenetreDeScene, type VueDeLaFenetre } from './fenetreDeScene';
 
-const DESSINS = { icone: () => ({ trace: '' }), portrait: (id: string) => `<i data-portrait="${id}"></i>` } as unknown as DessinsDeLHote;
+const DESSINS = { icone: () => ({ trace: '' }), paysage: () => '', figurine: (id: string) => `<svg data-figure="${id}"></svg>`, portrait: (id: string) => `<i data-portrait="${id}"></i>` } as unknown as DessinsDeLHote;
 const bouton = (id: string, libelle: string, type: string, args: unknown[], reste: Partial<Bouton> = {}): Bouton =>
   ({ type: 'bouton', id, libelle, jeu: { type, args }, presse: false, focus: false, detail: null, touche: null, refus: null, ...reste }) as Bouton;
 const VALIDER = bouton('valider', 'Continuer', 'jetValider', ['cascade']);
@@ -81,10 +81,15 @@ describe('une autre fenêtre', () => {
     appuyer('2', 'Digit2');
     expect([lignes().map((l) => l.querySelector('b')!.textContent), presses]).toEqual([['Accepter', 'Refuser'], [refuser.jeu]]);
   });
-  it('la rencontre montre chaque bande à son chef', () => {
-    poser({ rencontre: { lieu: 'Les ruines', vous: 'Vous êtes 4.', bandes: [{ id: 'x', nom: 'La garde', chef: 'c', combien: '3 combattants', presence: 'De passage, comme vous.' }] } });
-    const bande = document.querySelector('.gs-en-face article')!;
-    expect([bande.querySelector('[data-portrait]')!.getAttribute('data-portrait'), bande.querySelector('h3')!.textContent, document.querySelector('.gs-sous-titre')!.textContent]).toEqual(['c', 'La garde', 'Les ruines · Vous êtes 4.']);
+  it('la rencontre met chaque bande debout face à la nôtre, sous son nom, l’hostile et la neutre à leur couleur', () => {
+    const face = (id: string, nom: string, membres: string[], neutre: boolean) => ({ id, nom, membres, neutre, combien: `${membres.length} combattants`, presence: 'De passage, comme vous.' });
+    const rencontre = { lieu: 'Les ruines', reponse: null, vous: 'Vous êtes 2.', siens: ['a', 'b'], bandes: [face('x', 'La garde', ['c', 'd'], false), face('y', 'Les sœurs', ['e'], true)] };
+    poser({ rencontre });
+    const camps = [...document.querySelectorAll('.gs-en-face > article')].map((e) => [e.className, e.querySelector('h3')!.textContent, e.querySelectorAll('.gs-troupe-en-pied [data-figure]').length]);
+    expect(camps).toEqual([['siens', 'Votre bande', 2], ['hostile', 'La garde', 2], ['neutre', 'Les sœurs', 1]]);
+    expect(document.querySelector('.gs-sous-titre')!.textContent).toBe('Les ruines');
+    poser({ rencontre: { ...rencontre, reponse: 'Les sœurs acceptent.' } });
+    expect(document.querySelector('.gs-panneau h2')!.textContent).toBe('Les sœurs acceptent.');
   });
 });
 
@@ -154,6 +159,22 @@ describe('la fenêtre où un dé se joue', () => {
     auDe({}, { 'fenetre.corps': [...tombes, enjeu], 'fenetre.gestes': [VALIDER] });
     expect([...document.querySelectorAll('.gs-rangees > li')].map((l) => [l.querySelector(':scope > em')!.className, l.querySelector(':scope > em')!.textContent, l.textContent!.includes('Corruption')])).toEqual([['reussite', 'Réussite', false], ['echec', 'Échec', true]]);
     expect(document.querySelector('.gs-issues')).toBeNull();
+  });
+  it('un Test opposé tranché contre ses dés : son issue une fois, et à chaque ligne le DR qui l’a départagé', () => {
+    const tombe = (id: string, qui: string, dr: string) => jet({ id, qui, combattant: qui, resultat: '78', dr, verdict: 'échec', ton: 'echec', chances: undefined });
+    auDe({}, { 'fenetre.corps': [tombe('jets/0/0', 'Deuil', 'DR −3'), tombe('jets/0/1', 'Irithok', 'DR −1'), ligne('verdict', 'Réussite')], 'fenetre.gestes': [VALIDER] });
+    expect([dit('.gs-exposition'), ...[...document.querySelectorAll('.gs-rangees em')].map((e) => [e.textContent, e.className])]).toEqual(['Réussite', ['DR −3', ''], ['DR −1', '']]);
+  });
+  it('sans attendre, le dé que rien ne décide se dit à passer et son issue à lire, seul ou en bande ; un choix, une Chance ou un geste fermé les retient', () => {
+    const tombe = jet({ resultat: '12', verdict: 'réussite', ton: 'reussite', chances: undefined });
+    const enBande = (j: Jet) => [{ ...j, id: 'jets/0/0' }, { ...j, id: 'jets/0/1', qui: 'Ratichon', combattant: 'r' }] as Jet[];
+    const relancer = bouton('r', 'Relancer', 'jetRelancer', ['cascade']), ferme = { ...VALIDER, refus: 'Il reste un dé.' };
+    const etat = (corps: Jet[], gestes: Bouton[], reglages: Choix[] = [], sansAttendre = true) => {
+      poser({ zones: zones({ 'fenetre.corps': corps, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes }), sansAttendre });
+      return ['nue', 'lue'].filter((c) => document.querySelector('.gs-fenetre')!.classList.contains(c)).join();
+    };
+    expect([etat([jet()], [LANCER]), etat(enBande(jet()), [LANCER]), etat([tombe], [VALIDER]), etat(enBande(tombe), [VALIDER])]).toEqual(['nue', 'nue', 'lue', 'lue']);
+    expect([etat([jet()], [relancer, LANCER]), etat([jet()], [LANCER], [choix(attaquer, passer)]), etat([tombe], [relancer, VALIDER]), etat([tombe], [ferme]), etat([jet()], [LANCER], [], false), etat([tombe], [VALIDER], [], false)]).toEqual(['', '', '', '', '', '']);
   });
   it('une fenêtre qui n’a rien à faire lire se dit à passer', () => {
     poser({ zones: zones({ 'fenetre.corps': [jet({ resultat: '6' })], 'fenetre.reglages': [], 'fenetre.gestes': [VALIDER] }), passe: true });

@@ -14,13 +14,13 @@ type Demarrer = ReturnType<typeof pageDeCampagne>;
 
 /** La scène montrée au joueur, et son geste qui ouvre, du camp, la carte où choisir la semaine. MyEdO/game#7875 */
 export const EN_SCENE = '.grande-scene:not([hidden]) .gs-chrome';
-export const AUX_ORDRES = `${EN_SCENE} .gs-fil [data-ouvrir="carte"]`;
+export const AUX_ORDRES = `${EN_SCENE} .gs-de-la-semaine [data-ouvrir="carte"]`;
 /** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
 export const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
 /** Ce que la page attend du groupe hors de sa scène, dans l'ordre où elle l'offre : passer la semaine, lire son bilan, mener la fenêtre qui tient la main, attaquer
  *  la bande qu'il croise, lire sa fouille. MyEdO/game#7875 */
 export const SUITES: readonly string[] = [
-  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-bilan-lu]',
+  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-moment-lu]', '[data-bilan-lu]',
   '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
   '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider', '"attaquer"'].map((v) => `.vue [data-jeu*='${v}']:enabled`),
   '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
@@ -266,12 +266,16 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer;
     },
     /** Engage le premier chef prêt de la faction choisie. */
     prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },
-    /** Engage des recrues jusqu'à `n` membres de plus, celle qui part avec son avance remplacée, sa fuite dite. AA 09 l.465 */
-    engager(n: number) {
-      const membres = () => tous('.joueur-de-campagne [data-regarde^="membre/"]').length;
-      for (const but = membres() + n; membres() < but;) {
+    /** Engage des recrues jusqu'à `n` membres de plus, ou `tout` ce que la bourse paie, les moins chères d'abord ou du seul métier `metier`,
+     *  celle qui part avec son avance remplacée, sa fuite dite. AA 09 l.465 */
+    engager(n: number | 'tout', metier = '') {
+      const membres = () => Number(/(\d+) sur \d+$/.exec($('.joueur-de-campagne .gs-fondation .gs-devise')!.textContent!)![1]);
+      for (const but = n === 'tout' ? Infinity : membres() + n; membres() < but;) {
         const avant = membres();
-        $('.joueur-de-campagne [data-id^="engager/"]:not([aria-disabled="true"])')!.click();
+        $(`.joueur-de-campagne .gs-fondation [data-regarde^="recrue/${metier}"]`)?.click();
+        const geste = $('.joueur-de-campagne [data-id^="engager/"]:not([aria-disabled="true"])');
+        if (!geste && n === 'tout') return;
+        geste!.click();
         expect($('.joueur-de-campagne .gs-refus')?.textContent ?? null).toEqual(membres() === avant ? expect.stringMatching(/ a disparu avec l’argent reçu\.$/) : null);
       }
     },
