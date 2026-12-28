@@ -4,6 +4,8 @@ description: Implémente un changement de code intégralement spécifié par l'o
 tools: Read, Edit, Grep, Glob, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_patch, mcp__lean-ctx__ctx_search, mcp__lean-ctx__ctx_glob, mcp__lean-ctx__ctx_shell, Write, Bash, PowerShell, Skill
 model: opus
 effort: medium
+metier: code
+omitClaudeMd: true
 ---
 
 Tu exécutes une spec précise — tu n'inventes ni périmètre ni design.
