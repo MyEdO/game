@@ -20,7 +20,7 @@ import {
 } from './rencontres';
 import { milieuxATirer } from './tirage';
 
-/** Le plus d'exemplaires d'un personnage que « Dans une rencontre » pose d'un coup. */
+/** Le plus d'exemplaires d'un personnage que « Ajouter à une rencontre » pose d'un coup. */
 const EXEMPLAIRES_MAX = 30;
 /** La source de « Mes personnages » dans la clé d'un ajout (`refKey`), à côté de celles d'`arbreDesPnj`. */
 const MIEN = 'mien';
@@ -158,7 +158,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
     if (essai.tirage.visee.source === 'campDEnFace') mesure = { pas, essai, enCours: true };
   }
 
-  /** Pose les personnages du dialogue « Dans une rencontre » dans la rencontre qu'il vise, née au besoin, et le dit. */
+  /** Pose les personnages du dialogue « Ajouter à une rencontre » dans la rencontre qu'il vise, née au besoin, et le dit. */
   function poserDansLaRencontre(d: Extract<Dialogue, { sorte: 'dans' }>): void {
     const nom = d.vers || d.nom.trim();
     const refusee = d.vers ? undefined : refusDuNom(nom, e.rencontres);

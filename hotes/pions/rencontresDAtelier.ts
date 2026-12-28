@@ -186,7 +186,7 @@ export function dialogueDesRencontres(d: DialogueDesRencontres): Parameters<type
       };
     }
     case 'dans': return {
-      titre: 'Dans une rencontre', fermer,
+      titre: 'Ajouter à une rencontre', fermer,
       corps: [
         `<p>${esc(d.qui.join(', '))}</p>`,
         choix('Rencontre', 'data-a="versLaRencontre"', { entrees: [{ cle: '', nom: 'Nouvelle rencontre' }, ...d.rencontres.map((nom) => ({ cle: nom, nom }))] }, d.vers),
@@ -198,7 +198,7 @@ export function dialogueDesRencontres(d: DialogueDesRencontres): Parameters<type
       pied: plaque('Annuler', fermer) + plaque('Ajouter', 'data-a="poserDansLaRencontre"', { armee: true }),
     };
     case 'pose': return {
-      titre: 'Dans une rencontre', fermer, corps: `<p>${esc(d.dit)}</p>${d.refus.map(avertissement).join('')}`,
+      titre: 'Ajouter à une rencontre', fermer, corps: `<p>${esc(d.dit)}</p>${d.refus.map(avertissement).join('')}`,
       pied: plaque('Fermer', fermer) + plaque('Voir la rencontre', `data-a="voirLaRencontre" data-k="${esc(d.nom)}"`, { armee: true }),
     };
   }

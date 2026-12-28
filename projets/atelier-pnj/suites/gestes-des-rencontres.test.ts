@@ -297,7 +297,7 @@ describe('mesurer et jouer', () => {
   });
 });
 
-describe('« Dans une rencontre »', () => {
+describe('« Ajouter à une rencontre »', () => {
   it('dans une neuve nommée ici, puis dans une de la liste, au camp et au nombre dits', () => {
     const p = ouvrir();
     p.personnage('quelPnj', '2|garde');

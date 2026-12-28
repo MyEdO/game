@@ -382,7 +382,7 @@ describe('la page Rencontres', () => {
     expect([racine.querySelector<HTMLInputElement>('[data-a="nomDeLaRencontre"]')?.value, gardes().length]).toEqual(['Duel', 1]);
   });
 
-  it('« Dans une rencontre », de la fiche gardée ou de la sélection, y pose sans quitter Personnages ; « Voir la rencontre » y mène', () => {
+  it('« Ajouter à une rencontre », de la fiche gardée ou de la sélection, y pose sans quitter Personnages ; « Voir la rencontre » y mène', () => {
     const racine = page(ecrireLeDocument([{ entite: CARRIERE }, { entite: PROFIL }], []));
     expect(bouton(racine, 'dansUneRencontre'), 'un personnage neuf').toBeNull();
     ouvrir(racine);

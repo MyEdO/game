@@ -105,18 +105,21 @@ export interface PersonnagesDAtelier {
   filtre?: { recherche: string; tris: readonly (readonly [string, string])[]; tri: string };
 }
 
-/** Les gestes de la création pas à pas de `nom` : l'ouvrir ; laissée en route, la reprendre ou recommencer. */
-const pasAPas = (sorte: SorteDeCreation, nom: string, titre: string, laissee: boolean) => (laissee
-  ? plaque(`Reprendre le ${nom} en cours`, `data-a="creer" data-k="${sorte}"`, { ...petite, armee: true, titre: 'Rouvre sa création où vous l’avez laissée' })
-    + plaque(`Autre ${nom} pas à pas`, `data-a="recreer" data-k="${sorte}"`, { ...petite, titre })
-  : plaque(`${nom} pas à pas`, `data-a="creer" data-k="${sorte}"`, { ...petite, titre }));
+/** Une façon de faire naître un personnage : ce qu'on obtient, dit sous son nom. */
+const naissance = (nom: string, precision: string, attrs: string) => ligneDeListe({ nom, precision, attrs: `role="button" tabindex="0" ${attrs}` });
+
+/** La création pas à pas de `sorte` : l'ouvrir ; laissée en route, la reprendre ou recommencer. */
+const pasAPas = (sorte: SorteDeCreation, [un, autre]: readonly [string, string], precision: string, laissee: boolean) => (laissee
+  ? naissance(`<b>Reprendre ${un} en cours</b>`, 'Sa création, là où vous l’avez laissée.', `data-a="creer" data-k="${sorte}"`)
+    + naissance(`${autre}, étape par étape`, precision, `data-a="recreer" data-k="${sorte}"`)
+  : naissance(`${un[0].toUpperCase()}${un.slice(1)}, étape par étape`, precision, `data-a="creer" data-k="${sorte}"`));
 
 const nouveauPersonnage = ({ offre, laissees }: PersonnagesDAtelier) => bloc('Nouveau personnage', [
   choix('', 'data-a="quelPnj" data-codex="pnj"', offre, undefined, 'Un garde, un prêtre, un gobelin…'),
-  `<div class="barre">${plaque('Au hasard', 'data-a="auHasard"', { ...petite, titre: 'Tire l’espèce, la carrière, le Niveau et le nom' })}${
-    pasAPas('pnj', 'PNJ', 'Espèce, carrière, caractéristiques… une étape après l’autre', laissees.includes('pnj'))}${
-    pasAPas('pj', 'PJ', 'Comme à la table, avec Destin et Résilience', laissees.includes('pj'))}${
-    plaque('Partir de rien', 'data-a="partirDeRien"', { ...petite, titre: 'Une fiche vierge, à remplir à la main' })}</div>`,
+  naissance('Au hasard', 'Tout est tiré d’un coup : espèce, carrière, Niveau et nom.', 'data-a="auHasard"'),
+  pasAPas('pnj', ['un PNJ', 'Un autre PNJ'], 'Vous choisissez son espèce, sa carrière, ses caractéristiques…', laissees.includes('pnj')),
+  pasAPas('pj', ['un personnage de joueur', 'Un autre personnage de joueur'], 'Comme à la table, avec Destin et Résilience.', laissees.includes('pj')),
+  naissance('Une fiche vierge', 'Vous remplissez tout à la main.', 'data-a="partirDeRien"'),
 ]);
 
 /** Les lignes de Mes personnages : chacune ouvre le sien, ou le choisit pendant la sélection. Le geste cible le rang dans
@@ -139,7 +142,7 @@ function selection({ choisis: n = 0, lignes }: PersonnagesDAtelier): string {
   const fermee = { ...petite, fermee: !n };
   return `<div class="barre">${lignes.every((l) => l.choisi) ? plaque('Tout laisser', 'data-a="aucunChoisir"', petite) : plaque('Tout choisir', 'data-a="toutChoisir"', petite)
     }<span class="compte-de-la-selection">${n} choisi${n > 1 ? 's' : ''}</span></div><div class="barre">${
-    plaque('Dans une rencontre', 'data-a="dansUneRencontre" data-k="selection"', fermee)}${plaque('Imprimer', 'data-a="imprimerLaSelection"', fermee)}${plaque('Exporter', 'data-a="exporterLaSelection"', { ...fermee, titre: 'Un fichier à rouvrir par « Importer un fichier »' })}${
+    plaque('Ajouter à une rencontre', 'data-a="dansUneRencontre" data-k="selection"', fermee)}${plaque('Imprimer', 'data-a="imprimerLaSelection"', fermee)}${plaque('Exporter', 'data-a="exporterLaSelection"', { ...fermee, titre: 'Un fichier à rouvrir par « Importer un fichier »' })}${
     n ? menuDeGestes('Autres gestes sur les choisis', plaque('Copier le texte', 'data-a="copierTexteLaSelection"') + plaque('Copier pour Word', 'data-a="copierPourWordLaSelection"') + plaque('Supprimer', 'data-a="supprimerLaSelection"')) : ''}</div>`;
 }
 
@@ -147,7 +150,7 @@ function selection({ choisis: n = 0, lignes }: PersonnagesDAtelier): string {
 function personnagesDAtelier(v: PersonnagesDAtelier): string {
   const enSelection = v.choisis !== undefined;
   const fin = !v.total ? '' : enSelection ? plaque('Fini', 'data-a="finirDeChoisir"', petite)
-    : plaque('Choisir', 'data-a="choisirPlusieurs"', { ...petite, titre: 'Pour en imprimer, exporter ou supprimer plusieurs' });
+    : plaque('Choisir plusieurs', 'data-a="choisirPlusieurs"', { ...petite, titre: 'Pour en imprimer, exporter ou supprimer plusieurs' });
   const filtre = v.filtre ? `<div class="barre">${champ('', 'data-a="recherche" aria-label="Filtrer mes personnages"', { valeur: v.filtre.recherche, attente: 'Nom, carrière, note…' })}${
     segments(v.filtre.tris.map(([k, t]) => [k, esc(t)] as const), v.filtre.tri, 'data-a="tri"')}</div>` : '';
   return `${nouveauPersonnage(v)}<section class="bloc">${filet()}${rubrique({ texte: `Mes personnages (${v.total})`, fin })}${filtre}${
@@ -182,9 +185,9 @@ function gaucheDAtelier(g: GaucheDAtelier, fiche?: FicheOuverte): VueDeLAtelier[
 function gestesDeLaFiche({ neuve, duHasard }: FicheOuverte): Pick<VueDeLAtelier['droite'], 'retour' | 'gestes' | 'menu'> {
   const gestes: (GesteDeLAtelier | false)[] = [
     neuve && { a: 'garder', libelle: 'Garder', armee: true, titre: 'L’ajoute à Mes personnages' },
-    duHasard && { a: 'unAutre', libelle: 'Un autre', titre: 'Retire au hasard ; un cadenas, dans Modifier, garde un trait' },
+    duHasard && { a: 'unAutre', libelle: 'Tirer un autre', titre: 'Retire au hasard ; un cadenas, dans Modifier, garde un trait' },
     { a: 'modifier', libelle: 'Modifier', armee: !neuve },
-    !neuve && { a: 'dansUneRencontre', k: 'fiche', libelle: 'Dans une rencontre' },
+    !neuve && { a: 'dansUneRencontre', k: 'fiche', libelle: 'Ajouter à une rencontre' },
   ];
   const autres: (GesteDeLAtelier | false)[] = [
     { a: 'imprimer', libelle: 'Imprimer' }, { a: 'copierTexte', libelle: 'Copier le texte' }, { a: 'copierMarkdown', libelle: 'Copier en Markdown' },

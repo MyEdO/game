@@ -150,7 +150,7 @@ describe('les dialogues', () => {
     expect(neuf.querySelector<HTMLInputElement>('[data-filtre]')!.value).toBe('Forêt');
   });
 
-  it('« Dans une rencontre » demande un nom à la neuve seule, et dit son refus', () => {
+  it('« Ajouter à une rencontre » demande un nom à la neuve seule, et dit son refus', () => {
     const d = { sorte: 'dans', qui: ['Bella'], rencontres: ['Pont'], vers: 'Pont', nom: 'Rencontre 1', camps: [['ennemi', 'Adversaires'], ['allie', 'Alliés']], camp: 'allie', nombre: 1, nombreMax: 30 } as const;
     expect(gestes(ouvrir(d))).toEqual(['fermerDialogue', 'campDansLaRencontre', 'campDansLaRencontre', 'nombreDansLaRencontre', 'fermerDialogue', 'poserDansLaRencontre']);
     const neuve = ouvrir({ ...d, vers: '', refus: 'Une rencontre porte un nom.' });

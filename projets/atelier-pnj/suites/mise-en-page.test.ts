@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** La mise en page de l'atelier : la saisie sous ses onglets, chacun ses blocs ; « Garder » au premier clic après une
- *  saisie ; « Partir de rien » qui ouvre les réglages d'une fiche vierge ; le focus gardé sur la liste après un choix ; l'impression hors
+ *  saisie ; « Une fiche vierge » qui ouvre les réglages d'une fiche vierge ; le focus gardé sur la liste après un choix ; l'impression hors
  *  de la vue. MyEdO/game#5814 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { profilsDuBestiaire } from '../atelier';
@@ -57,7 +57,7 @@ describe('la mise en page de l’atelier', () => {
     expect([avant, augm().value]).toEqual(['0', '0']);
   });
 
-  it('« Partir de rien » ouvre les réglages d’une fiche vierge, sous un id libre, sans rien du précédent', () => {
+  it('« Une fiche vierge » ouvre les réglages d’une fiche vierge, sous un id libre, sans rien du précédent', () => {
     const racine = page();
     choisir(racine, 'nom', 'Nom de test');
     choisir(racine, 'notes', 'Note de test');

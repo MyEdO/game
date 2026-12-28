@@ -965,7 +965,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     enregistrerLesReglages();
   }
 
-  /** Les personnages gardés que vise un geste (« Supprimer », « Dans une rencontre ») : les choisis, ou celui qui est ouvert. */
+  /** Les personnages gardés que vise un geste (« Supprimer », « Ajouter à une rencontre ») : les choisis, ou celui qui est ouvert. */
   const vises = (choisies: boolean): PnjGarde[] => (choisies ? selection() : e.mes.slice(rangOuvert(), rangOuvert() + 1));
 
   /** Les Augmentations ou le rang que dit la saisie `valeur`, jamais sous 0, et le dit. */
