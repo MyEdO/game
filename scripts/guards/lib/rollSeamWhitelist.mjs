@@ -11,9 +11,7 @@
 //     fichiers est rouge, et un site migré exige de mettre le compte à jour ICI. Cette liste décroît
 //     jusqu'à disparaître ; on n'y ajoute pas de fichier.
 //     DEUX sorties LÉGITIMES du stock, pas une seule : (a) `openRoll` — le jet est SURFACÉ (policy
-//     M/V/I) ; (b) `rollSansPilote` (`testSansFenetre.ts`) — le call-site a DÉJÀ établi qu'aucun humain ne
-//     contrôle l'acteur, le jet reste inline mais l'invariant (« pas de jet silencieux d'un acteur
-//     `humanControlled` ») est asserté dans le noyau au lieu d'être bricolé au call-site.
+//     M/V/I) ; (b) `jouerLaSequence` (`rollSeam.ts`) — l'étape que nul siège n'attend tombe sur place.
 //
 // Les formes (S) « position de spec » et (M) « dé de monde » ne sont pas des entrées de liste : elles
 // sont reconnues STRUCTURELLEMENT par le scanner (cf. en-tête de `rollSeamExclusivity.mjs`).

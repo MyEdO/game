@@ -7,7 +7,7 @@
  *    corps/esprit par espèce, tirage sur le Tableau physique/mentale) ; puis LIMITES (l.87)
  *    → damné, il quitte le groupe (`emporterLesSortants`), la bête son propriétaire.
  *  - Les Tests d'Exposition et de seuil se jouent en bandes de la cascade (`combatEndBands`) : ceux d'un même
- *    moment, hors d'un combat en cours, tiennent en une fenêtre, une rangée par personnage (`pousserLaBande`).
+ *    moment, hors d'un combat en cours, tiennent en une fenêtre, une rangée par personnage (`jouerLaBande`).
  *  - « Je te renie ! » (LDB 17 l.67) : un HÉROS avec de la Résilience peut REFUSER la mutation
  *    (1 Point de Résilience ; « comme vous ne mutez pas, vous ne perdez aucun Point de
  *    Corruption ») → étape de choix `renierLaMutation`, la mutation est suspendue.
@@ -20,7 +20,6 @@ import { effetsAgissants } from '../engine/suspension';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { Combatant, Difficulty, EffectSource } from '../engine/types';
-import { battleRng } from './battleRng';
 import { zoneCovers, zonesEnJeu } from './monde/zones';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { attacherLaMutation } from '../engine/items/usure';
@@ -74,7 +73,6 @@ import { detruireLaPossession } from './possessionsFlow';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
 import type { ColonnesDeMutation, PendingMutationStep } from './pendings/incident';
 import type { CorruptionDue } from './pendings/critique';
-import { testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { applyOps, type OpsCtx, type SourceDExposition } from '../engine/ops';
 import { partageLaCorruption } from '../engine/possession';
@@ -90,8 +88,21 @@ import { bandeDeFinDeCombat, bandesReunies, combatEndBands, combatEndRowMeta } f
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
 import { inversionsPassives } from '../engine/reverseToken';
-import { choiceStep, gardeDeDeuxJets, monoStep, plusHaut, tableStep, stepDetail, stepPrecision, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
-import { rollSansPilote } from './testSansFenetre';
+import {
+  choiceStep,
+  gardeDeDeuxJets,
+  jouerLaSequence,
+  monoStep,
+  plusHaut,
+  surfaceDesEtapes,
+  surfaceRow,
+  tableStep,
+  stepDetail,
+  stepPrecision,
+  worldStep,
+  type DeuxJets,
+  type TableSpec,
+} from './rollSeam';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -101,7 +112,7 @@ import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { debiterLaChance } from './reserveCommune';
 import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
-import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
  *  `difficulty` quand la source en imprime une (ZI 13 l.197). SEULE construction du Test, pour tout producteur
@@ -127,12 +138,20 @@ const accueilDuCorrompu = (s: Pick<Jeu, 'pendingCascade' | 'battle'>): PendingCa
   return accueil === 'test' && s.pendingCascade?.purpose !== 'test' ? (s.battle ? 'combat' : 'sequence') : accueil;
 };
 
-/** Pousse le Test `etape`, en bande, à la séquence en cours, sinon à la sienne. Hors d'un combat qui se joue, sa fin comprise, il rejoint la bande
- *  de la même entrée de règle dont aucun dé n'est tombé : les Tests d'un même moment tiennent en une fenêtre. LDB 19 l.29, l.70 ; MyEdO/game#7875 */
-function pousserLaBande(get: Get, set: Set, etape: BuiltCascadeStep | undefined): void {
-  if (!etape) return;
+/** Joue le Test `etape`, en bande : qu'aucun siège n'attende, il tombe sur place ; sinon il rejoint la séquence en cours, à défaut ouvre la
+ *  sienne. Hors d'un combat qui se joue, sa fin comprise, il rejoint la bande de la même entrée de règle dont aucun dé n'est tombé : les Tests
+ *  d'un même moment tiennent en une fenêtre. Rend `true` s'il attend ; joué sur place, ce qui l'amène (`avant`) se dit d'abord. LDB 19 l.29, l.70 ; MyEdO/game#7875 */
+function jouerLaBande(get: Get, set: Set, etape: BuiltCascadeStep | undefined, avant: Applique = []): boolean {
+  if (!etape) return false;
   const [bande] = combatEndBands([etape]), { battle, pendingCascade } = get(), auCombat = battle && !battle.over && !pendingCascade?.combatEndBoundary;
+  if (surfaceDesEtapes(get, [etape]) === 'I') {
+    journaliser(get, set, avant.splice(0));
+    const participants = bande.participants?.map((r) => surfaceRow(get, r.id, r, bande));
+    jouerLaSequence(get, set, { title: bande.label ?? t('cor.renounceTitle'), icon: bande.icon, purpose: accueilDuCorrompu(get()), steps: [{ ...bande, participants }] });
+    return false;
+  }
   pushStep(set, (index) => ({ ...bande, id: `${bande.id}-${index}`, survitAuCombat: true, attendLaFin: true }), accueilDuCorrompu, auCombat ? {} : { joindre: bandesReunies });
+  return true;
 }
 
 /**
@@ -140,8 +159,7 @@ function pousserLaBande(get: Get, set: Set, etape: BuiltCascadeStep | undefined)
  * installée aux portes qui tiennent l'état (`effets/ops.applyLeafOps`, `effets/ops.ctxRepris`, le contexte
  * des effets déclenchés, les `applyOps` directs d'ops d'auteur). La cible arrive en argument, jamais capturée.
  *
- * L'exposition d'un porteur éligible tenu par un siège humain ouvre son
- * étape ; sans siège, le Test passe par la porte sans pilote et sa ligne de dé va au journal.
+ * L'exposition d'un porteur éligible ouvre son étape, qui tombe sur place sans siège qui l'attende.
  * L'exposition d'un maître ou de sa bête liée s'ouvre aussi chez l'autre (`liesParLaCorruption`), au niveau de la source ;
  * chacun n'a que son propre abri (`exposerSousAbri`).
  * LDB 19 l.29 ; LDB 19 l.70 ; ADE3 70 l.47
@@ -220,7 +238,7 @@ export function expositionsDues(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascad
   })));
 }
 
-/** `s` n'attend-elle que des Expositions dont aucun dé n'est tombé ? Une autre du même moment s'y joint (`pousserLaBande`). MyEdO/game#7875 */
+/** `s` n'attend-elle que des Expositions dont aucun dé n'est tombé ? Une autre du même moment s'y joint (`jouerLaBande`). MyEdO/game#7875 */
 export function nAttendQueDesExpositions(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): boolean {
   const { pendingCascade: p } = s;
   return !!p && !s.suspendedCascades.length && p.participants.slice(p.cursor).every((e) => e.kind === EXPOSITION_A_LA_CORRUPTION && !e.participants?.some((r) => r.result));
@@ -237,20 +255,10 @@ function exposerSousAbri(get: Get, set: Set, c: Combatant, { niveau: impose, sur
   return [entreeDeFait(c, { genre: 'corruption', cible: c.id, camp: campOf(c), valeur: 0, contre: 'protection' })];
 }
 
-/** Le Test d'Exposition de `cible` à `due` : son étape s'il est tenu par un siège humain, sinon joué par la porte
- *  sans pilote. LDB 19 l.29 */
-function ouvrirLExposition(get: Get, set: Set, cible: Combatant, due: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined): EntreeDuJournal[] {
-  const { catalogue: cat } = get();
-  if (tenuParUnHumain(get(), cible.id)) {
-    pousserLaBande(get, set, etapeDExposition(cible, due, nature, difficulty, domaine, cat));
-    return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: due.niveau })];
-  }
-  const { test } = testDExposition(nature, difficulty, cat);
-  return rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
-    { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
-    ...denouementDExposition(get, set, cible, corruptionGain(due.niveau, tst.success, tst.sl, cat, due.surEchec), suiteDe(due), due.mutation),
-  ], { menace: 'corruption' });
-}
+/** Joue le Test d'Exposition de `cible` à `due`, et dit son ouverture s'il attend son joueur. LDB 19 l.29 */
+const ouvrirLExposition = (get: Get, set: Set, cible: Combatant, due: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined): EntreeDuJournal[] =>
+  (jouerLaBande(get, set, etapeDExposition(cible, due, nature, difficulty, domaine, get().catalogue))
+    ? [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: due.niveau })] : []);
 
 /** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée
  *  `c`, ou les bêtes liées du héros `c` (`partageLaCorruption`), en combat comme hors combat, où qu'elles soient (distance
@@ -393,22 +401,13 @@ function recevoirLaCorruption(get: Get, set: Set, hero: Combatant, n: number, su
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche
   // `corrompu` ; succès = contenu « pour cette fois », échec = mutation.
   if (!corruptionThresholdExceeded(hero, cat)) return sortie;
-  const test = testDeRegle('corrompu', 'contenir', cat);
-  const sujet = { teste: { skill: test.skill }, difficulte: test.difficulty, precision: { entite: { kind: 'regle', id: 'corrompu' } } } as const;
-  // Un siège humain TIENT le porteur (`tenuParUnHumain`, #1426 — la SURFACE, pas l'affordance locale : le héros d'un AUTRE
-  // siège tient sa propre rangée) : le Test du seuil est un VRAI jet, à son étape.
-  if (tenuParUnHumain(get(), hero.id)) {
-    lines.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: hero.id, nom: nomDe(hero) }, test: 'seuil', sujet }));
-    pousserLaBande(get, set, etapeDuSeuil(hero, { ...suite, mutation }, cat));
-    return sortie;
+  if (jouerLaBande(get, set, etapeDuSeuil(hero, { ...suite, mutation }, cat), sortie)) {
+    const { skill, difficulty } = testDeRegle('corrompu', 'contenir', cat);
+    lines.push(entreeDeJalon({
+      flux: 'corruption', moment: 'ouverture', porteur: { id: hero.id, nom: nomDe(hero) }, test: 'seuil',
+      sujet: { teste: { skill }, difficulte: difficulty, precision: { entite: { kind: 'regle', id: 'corrompu' } } },
+    }));
   }
-  // REPLI AUTO-RÉSOLU — atteint SEULEMENT quand AUCUN siège humain ne tient le porteur (le `return`
-  // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune fenêtre, ni de seuil, ni de
-  // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
-  lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
-    { sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success },
-    ...(tst.success ? [] : applyMutation(get, set, hero, suite, undefined, mutation)),
-  ], { menace: 'mutation' }));
   return sortie;
 }
 

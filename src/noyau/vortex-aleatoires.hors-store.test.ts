@@ -333,7 +333,7 @@ describe('Vortex aléatoires : l’IA', () => {
     const sort = entreeDe('spells', CENDRE, banc.getState().catalogue)!;
     imposerLesD100(5, 50, 50);
     applyCast(banc.getState, banc.setState, PASSE, lu('sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, false);
-    expect(draineEtapes(banc.getState).map((e) => [e.kind, e.de?.result !== undefined])).toEqual([['vortexDistance', true]]);
+    expect(draineEtapes(banc.getState).map((e) => [e.kind, e.de?.result !== undefined])).toEqual([['vortexTrajectoire', false]]);
     expect(vortex()[0].vortex?.centre.x).toBeGreaterThan(7);
     expect(perdu(lu('lanceur'))).toBe(6);
   });

@@ -282,14 +282,13 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     for (let graine = 1; graine <= 60; graine++) {
       E.corruption = 99;
       g().ensemencerLeTirage(graine);
-      const lignes = gainCorruption(g, banc.setState, E, 1);
+      banc.setState({ battle: { ...g().battle!, log: [] } });
+      expect(gainCorruption(g, banc.setState, E, 1)).toEqual([]);
       expect(corruptionDue(g())).toBeNull();
       const contenue = reussit(graine, skill, d);
-      const [, jet, ...mutation] = lignes;
-      expect(jet?.sorte === 'jet' ? { sujet: jet.camp.sujet, reussi: jet.reussi } : jet, `graine ${graine}`).toEqual({
-        sujet: { teste: { skill: { id: skill } }, difficulte: d, precision: { entite: { kind: 'regle', id: 'corrompu' } } },
-        reussi: contenue,
-      });
+      const [gain, jet, ...mutation] = g().battle!.log.map((e) => e.entree);
+      expect(gain, `graine ${graine}`).toMatchObject({ sorte: 'fait', fait: { genre: 'corruption', valeur: 1 } });
+      expect(jet, `graine ${graine}`).toMatchObject({ sorte: 'jet', camp: { sujet: { teste: { skill: { id: skill } }, difficulte: d } }, reussi: contenue });
       expect(mutation.length > 0, `graine ${graine} : l’échec mute, la Corruption contenue s’arrête au jet`).toBe(!contenue);
       if (reussit(graine, jeuSkill, d) !== reussit(graine, skill, d)) ecarts.competence++;
       if (reussit(graine, skill, jeuDiff) !== reussit(graine, skill, d)) ecarts.difficulte++;

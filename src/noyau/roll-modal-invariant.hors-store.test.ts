@@ -80,9 +80,7 @@ const codeDuCombat = () => readCorpus(['src/noyau/combat']).map(({ text }) => st
 const SRC: Record<string, string> = {
   get combat() { return codeDuCombat(); },
   combatManeuvers: readCode('../noyau/combatManeuvers.ts'),
-  corruptionFlow: readCode('../noyau/corruptionFlow.ts'),
   roundHooks: readCode('../noyau/combat/roundHooks.ts'),
-  turnHooks: readCode('../noyau/combat/turnHooks.ts'),
   testDeclenche: readCode('../noyau/combat/triggeredTest.ts'),
   triggeredEffects: readCode('../noyau/triggeredEffects.ts'),
 };
@@ -123,13 +121,11 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combat', fn: 'applySurprise', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
   { file: 'combat', fn: 'eprouverLApproche', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : idem pour le craintif
   { file: 'combat', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
-  { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /surfaceDuJet[^]*aSonPilote/ }, // #1262 V1 lot 2 ; #5385
+  { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /attendSonPorteur/ }, // #1262 V1 lot 2 ; #5385
   { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceDuChoix/ }, // #5385 : la SURFACE, porteur en action ; #7854
-  { file: 'turnHooks', fn: 'resolveActGates', pred: /surfaceDuJet/ }, // #1262 V1 : la SURFACE, pas l'affordance locale
   { file: 'testDeclenche', fn: 'resolveFlowTest', pred: /surfaceDuJet/ }, // #1262 V1 lot 3 : la SURFACE, pas l'affordance locale
   { file: 'testDeclenche', fn: 'resolveFlowChoice', pred: /surfaceDuChoix/ }, // #1262 V1 lot 3 : décider revient au siège du décideur ; #7854
   { file: 'triggeredEffects', fn: 'exercerSurLaCible', pred: /surfaceDuJet/ }, // #1262 V1 lot 2 (voie `deferInteractiveTest`) + lot 3 (l'opt-in)
-  { file: 'corruptionFlow', fn: 'recevoirLaCorruption', pred: /tenuParUnHumain/ }, // #1426 : la SURFACE, pas l'affordance locale
 ];
 
 /** Sites AUTORISÉS à faire jouer une défense (jet du défenseur / choix de sa meilleure défense RAW à

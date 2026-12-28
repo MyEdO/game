@@ -7,7 +7,7 @@ import type { PendingCasseDArme, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { brasDeLaMain } from '../../engine/localisations';
-import { ev, evDuGeste, journaliser, prolonger } from '../combatLog';
+import { evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait, faitDObjet } from '../../engine/faits';
 import type { Applique, FaitDObjet, IssueDObjet } from '../../engine/faits';
@@ -73,7 +73,7 @@ import { lieuTire, TABLE_DE_LA_JAMBE, tableDeLocalisation } from '../tablesDeLoc
 import type { Scene } from '../monde/scene';
 import { echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { bornesDeLaScene } from '../monde/espaceDeLaScene';
-import { corpsQuiRecule, mouvementDonne, mountOf, desengagerLeCouple, actionDeLaMonturePrise, prendreLesPertes } from '../mount';
+import { corpsQuiRecule, mountOf, desengagerLeCouple, actionDeLaMonturePrise, prendreLesPertes } from '../mount';
 import { distanceDeCombat, trajetDuSouffle } from '../monde/lineOfSight';
 import { posteDeLaBataille, bordQuiSepare } from '../monde/shipPostes';
 import { jouerLesVictimes } from '../problemeDeVehicule';
@@ -173,9 +173,9 @@ export function publierLaTransition(set: SetFn, suite:
 /**
  * OUVRE LE TOUR de rang `turn`, point UNIQUE des deux ouvertures (`ouvrirLeRound`, `advanceTurn`) : les postures du tour
  * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.767-773), ses effets de
- * début de tour (`fireTurnStartTriggers`), son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
- * (`ouvrirLesReperages`, VDM 12 l.556) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se replie
- * dans le budget du tour posé. Rend `false` quand le combat s'achève à l'ouverture.
+ * début de tour (`fireTurnStartTriggers`) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se
+ * replie dans le budget du tour posé ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
+ * (`ouvrirLesReperages`, VDM 12 l.556) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
  */
 export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   const ouvert = get().battle;
@@ -195,16 +195,14 @@ export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     const monture = mountOf(battle, actif);
     if (monture) monture.aCouru = undefined;
     fireTurnStartTriggers(get, set, actif);
-    const gate = resolveActGates(get, set, actif);
-    ouvrirLesReperages(get, set, actif);
     const courant = get().battle;
     if (!courant || courant.over) return false;
-    courant.log = prolonger(get(), courant.log, gate.lines.map((line) => ev('detail', line, actif.id)));
     ({ movementUsed = 0, acted = false, reserveTenue } = prendreLesPertes(get(), courant, actif));
     if (actionDeLaMonturePrise(actif)) acted = true; // AA 09 l.27
-    if (gate.loseMovement && movementUsed === 0) ({ movementUsed } = mouvementDonne(get().scene, courant, actif, get().catalogue));
   }
   publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour });
+  if (actif) resolveActGates(get, set, actif);
+  if (actif) ouvrirLesReperages(get, set, actif);
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
   if (actif) fuiteDeLaMontureNonDressee(get, set, actif);

@@ -19,9 +19,7 @@ import { reprouve } from '../../engine/magic';
 import type { SpellData } from '../../data';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
-import { nomDe } from '../../engine/nom';
-import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
-import { testValue } from '../../engine/skills';
+import { type EntreeDuJournal } from '../../engine/journal';
 import { deplacementDuVortex, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
@@ -30,7 +28,6 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { bus, EVT } from '../bus';
-import { battleRng } from '../battleRng';
 import { changerLesZones } from '../effets/echeances';
 import { revealPurpose } from '../effets/journal';
 import { collapseStructure } from './critique';
@@ -41,13 +38,11 @@ import { journaliser } from '../combatLog';
 import { agressionDe, choixAverti, consentir, franchirLaPorte, sortSEnPrendA } from '../infraction';
 import { jouerLAgression } from '../triggeredEffects';
 import { touchActors } from '../combatOrParty';
-import { designeGaranti } from '../ligneDeJet';
 import { quitterLesAires } from '../combatPlacement';
 import { refusHorsDEtatDAgir } from '../refusDuTour';
 import { pushStep } from '../cascade';
 import { tenuParUnHumain } from '../sieges';
-import { choiceStep, openSequence, pousseSi, pushChoice, pushDie, pushMono, surfaceOf, tableStep } from '../rollSeam';
-import { rollSansPilote } from '../testSansFenetre';
+import { choiceStep, openSequence, pousseSi, pushChoice, pushDie, pushMono, tableStep } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
@@ -161,18 +156,11 @@ export function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeD
   const { test } = deplacementDuVortex(tableauDe(zone), cat);
   const { difficulty } = test;
   const lignes = agresses.flatMap((c) => jouerLAgression(get, set, passe, lanceur, c));
-  if (surfaceOf(get, lanceur.id)) {
-    pushMono(set, (i) => ({
-      id: `vortexTrajectoire-${id}-${i}`, kind: 'vortexTrajectoire', icon: 'navigation/des', label: t('step.vortex.trajectoire', { sort: dataLabel(zone.label) }),
-      actor: lanceur, ligne: { test, combat: { kind: 'test' } }, difficulty, stake: combatStakeRef(ENJEU, undefined, cat), meta: { differeLaSuite: true, vortex: { zoneId: id, cap } },
-    }), cat);
-    return lignes;
-  }
-  const teste = designeGaranti(test, id);
-  return [...lignes, ...rollSansPilote(get, lanceur, teste, testValue(lanceur, test, undefined, cat), difficulty, battleRng(), (jet) => {
-    suivreLaTrajectoire(get, set, { zoneId: id, cap }, jet.success);
-    return [{ sorte: 'jet', camp: campDuJet(nomDe(lanceur), { teste, difficulte: difficulty }, jet), reussi: jet.success }];
-  })];
+  pushMono(set, (i) => ({
+    id: `vortexTrajectoire-${id}-${i}`, kind: 'vortexTrajectoire', icon: 'navigation/des', label: t('step.vortex.trajectoire', { sort: dataLabel(zone.label) }),
+    actor: lanceur, ligne: { test, combat: { kind: 'test' } }, difficulty, stake: combatStakeRef(ENJEU, undefined, cat), meta: { differeLaSuite: true, vortex: { zoneId: id, cap } },
+  }), cat);
+  return lignes;
 }
 
 /** Le Test réussi garde le cap choisi ; raté, le Tableau de mouvements le tire. VDM 02 l.79 */

@@ -163,7 +163,7 @@ function rendu() {
     runConsumable: 'remède administré : le Test de soin s\'est jeté dans la fenêtre du soin (`etapeDuSoin.ts`), sa branche se joue sur le patient.',
     runPureFlowLines: 'hôte PUR des effets déclenchés sans voie de jet : il LÈVE sur un nœud `test`, jamais de branche muette.',
     resolveFlowTest: 'Test d’acteur en combat et hors combat. Le siège qui tient le porteur joue une étape influençable dans la séquence d’accueil. Les automates résolvent le Test directement.',
-    resolveInlineFlowTest: 'nœud `test` RACINE d\'un effet déclenché que personne ne tient : jet par `rollSansPilote`, branche jouée par `runPureFlowLines`.',
+    resolveInlineFlowTest: 'nœud `test` RACINE d\'un effet déclenché que personne ne tient : son dé tombe sur place, branche jouée par `runPureFlowLines`.',
     bandeTriggeredTest: 'MÊME porte, N TESTEURS (#1657) : une BANDE de N rangées pour les porteurs surfacés.',
     collectRoundEndTestSteps: 'Tests de FIN DE ROUND d\'un porteur surfacé : une étape influençable par source d\'effet.',
     routeTriggeredTest: 'Porte canonique des Tests déclenchés en et hors combat. Un Test subi simple et autonome hors rencontre conserve sa modale. Les Tests de gain d’État et d’entretien à l’horloge rejoignent la cascade par `runCombatFlow`.',

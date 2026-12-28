@@ -73,6 +73,7 @@ import {
   participantsDuJet,
   surfaceDesEtapes,
   surfaceDeLEtapeA,
+  surfaceDuChoix,
   deNuDOffice,
 } from './rollSeam';
 import { garanti } from '../lib/garanti';
@@ -2649,9 +2650,9 @@ function repriseDe(ctx: ContexteDuPilote | undefined): ReprisePilote {
 /**
  * L'étape attend-elle un VRAI CHOIX d'un siège humain (#3534) ? Le jet qu'un siège lance (puis sa Chance, son
  * Pacte, sa Résilience), la rangée d'une bande qu'un siège tient, le tirage qu'un siège peut fixer (`canFixDie`)
- * ou qu'un siège distant tient, le choix, la quantité et l'objet à engager (`aEngager`) du porteur qu'un siège tient. Une étape d'affichage, un tirage que le siège local tient
- * sans le fixer n'en sont pas : ils s'appliquent et vont au journal. Jugé au porteur (`porteurDe`), comme toute
- * surface.
+ * ou qu'un siège distant tient, le choix, la quantité et l'objet à engager (`aEngager`) que son porteur tranche
+ * (`surfaceDuChoix`). Une étape d'affichage, un tirage que le siège local tient sans le fixer n'en sont pas : ils
+ * s'appliquent et vont au journal. Jugé au porteur (`porteurDe`), comme toute surface.
  */
 export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   const p = porteurDe(st);
@@ -2661,8 +2662,8 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
     case 'batch': return st.participants!.some((r) => r.interactive !== false && !r.result);
     case 'table': return tirage(!!st.table!.result);
     case 'de': return tirage(!!st.de!.result);
-    case 'choix': case 'quantite': return tenuParUnHumain(get(), p);
-    case 'affichage': return !!st.aEngager && tenuParUnHumain(get(), p);
+    case 'choix': case 'quantite': return surfaceDuChoix(get, p);
+    case 'affichage': return !!st.aEngager && surfaceDuChoix(get, p);
   }
 }
 

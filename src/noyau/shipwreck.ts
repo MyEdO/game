@@ -1,35 +1,29 @@
 // LDB 09 l.372-376 ; LDB 18 l.344-346 ; MDG 13 l.522/656/674
 import { nomDe } from '../engine/nom';
-import { battleRng } from './battleRng';
 import { nomDuNavire } from './carriers';
 import { garanti } from '../lib/garanti';
 import { checkPartyWiped } from './partyWipe';
 import { arriverAuLieu } from './lieuFlow';
 import { designeLeLieu, lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } from './worldMap';
 import { condCtx } from './bourseFlow';
-import { testValue, type TestDesigne } from '../engine/skills';
 import { tireLaCoque } from '../engine/shipCritical';
 import { hasCondition, isOutOfAction, rentrerDansLaRencontre } from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
-import { startCascade } from './cascade';
-import { rollStep } from './rollSeam';
-import { rollSansPilote } from './testSansFenetre';
-import { humanControlled } from './netOwnership';
+import { jouerLaSequence, monoStep } from './rollSeam';
 import { EMBARK_CHILD_NATURES } from '../engine/possession';
 import { detruireLaPossession, perdreLeNavireDeCampagne } from './possessionsFlow';
 import { appliquerAuNavire, navireVise } from './navireOps';
 import { ecrireLePorteur } from './monde/combatants';
-import type { CascadeStep } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeJalon, type Designe, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
+import { entreeDeJalon, type Designe, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
@@ -39,7 +33,6 @@ export const swimTestLabel = (diff: Difficulty): PlayerText =>
 
 // LDB 09 l.372-376
 const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
-const NATATION: TestDesigne = { skill: SUJET_NATATION.skill };
 
 // LDB 18 l.344-346
 export type IssueDuNaufrage =
@@ -139,7 +132,6 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   const aboardSet = opts.aboardIds ? new Set(opts.aboardIds) : null;
   const isAboard = (h: Combatant) => (aboardSet ? aboardSet.has(h.id) : !h.dead);
 
-  const pilotes = new Set<string>();
   const noyades: Applique = [];
   const swimmerIds: string[] = [];
   const inconscients: string[] = [];
@@ -153,76 +145,33 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
       return noye;
     }
     swimmerIds.push(h.id);
-    if (humanControlled(get(), h)) pilotes.add(h.id);
     return h;
   });
-  const stake = pilotes.size ? stakeRef('voyage', 'mer-naufrage-nage', undefined, cat) : undefined;
+  const stake = swimmerIds.length ? stakeRef('voyage', 'mer-naufrage-nage', undefined, cat) : undefined;
 
   // MDG 13 l.674 ; #6877
   const source = { libelle: t('wreck.title') };
   const opening: EntreeDuJournal[] = sombrerAvecLeNavire(get, set);
   if (vessel) opening.push(...perdreLeNavireDeCampagne(get, set, vessel, source));
-  const enNage = new Set(stake ? swimmerIds : []);
-  opening.push(...coulerLesPossessions(get, set, get().party.filter((h) => isAboard(h) && !enNage.has(h.id)).map((h) => h.id)));
+  opening.push(...coulerLesPossessions(get, set, get().party.filter((h) => isAboard(h) && !swimmerIds.includes(h.id)).map((h) => h.id)));
   set({ party, travelPlan: null, travelRecap: null, worldMapOpen: false });
   get().ecrireAuJournal([entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }), ...opening, ...noyades]);
 
   const naufrage: NaufrageEnCours = { navire, inconscients, rivage: shore };
-  if (!swimmerIds.length) { emitShipwreckLines(get, finishShipwreck(get, set, naufrage, [], diff)); return; }
+  if (!stake) { get().ecrireAuJournal(finishShipwreck(get, set, naufrage, [], diff)); return; }
 
-  const swimmers = swimmerIds.map((id) => get().party.find((h) => h.id === id)!);
-
-  // Repli AUCUN pilote humain à bord (IA/rafale/cadence auto) : résolution inline VISIBLE (patron
-  // `corruptionFlow` — un pilote humain remonte en modale, sinon on résout et on journalise).
-  if (!stake) {
-    const lines: EntreeDuJournal[] = [];
-    const nages: Nage[] = [];
-    for (const h of swimmers) {
-      // Aucune rangée nulle part sur ce chemin (repli sans pilote humain, aucune cascade démarrée) —
-      // le journal est la SEULE surface.
-      const value = testValue(h, SUJET_NATATION, undefined, cat);
-      lines.push(...rollSansPilote(get, h, NATATION, value, diff, battleRng(), (tr) => {
-        const suite: Applique = [{
-          sorte: 'jet', camp: campDuJet(nomDe(h), { teste: NATATION, difficulte: diff }, tr), reussi: tr.success,
-          contexte: { id: 'naufrage' },
-        }];
-        nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
-        if (tr.success) rentrerDansLaRencontre(h); else fateSaveOrDie(h, { genre: 'noyade' }, null, false, suite, cat);
-        return suite;
-      }));
-    }
-    set({ party: [...get().party] });
-    emitShipwreckLines(get, [...lines, ...finishShipwreck(get, set, naufrage, nages, diff)]);
-    return;
-  }
-
-  // Cascade influençable : une étape de Natation par nageur conscient ; le socle tire celle du héros qu'aucun siège ne
-  // pilote (`cascade.tirageSansSiege`). La clôture (dernière étape validée) exécute `finishShipwreck` —
-  // `purpose:'test'` : aucun crochet dédié requis dans le store (générique, `dispatchCascadeDone`
-  // n'a rien à router).
+  // La clôture (dernière étape validée) exécute `finishShipwreck`.
   const meta = { ...(shore ? { lieu: shore.id } : {}), navire: navire.nom, inconscients };
-  const steps: CascadeStep[] = swimmers.map((h) => ({
-    id: `shipwreck-${h.id}`, kind: 'naufrageNatation', actorId: h.id, icon: 'nautique/natation',
-    label: t('step.natation'), rollLabel: refLabel('skills', SUJET_NATATION.skill, undefined, cat), difficulty: diff, teste: structuredClone(NATATION), // #2097
-    ...rollStep({ actor: h, test: SUJET_NATATION, difficulty: diff }, cat),
-    stake,
-    result: null,
-    meta,
-  }));
-  startCascade(get, set, { title: t('wreck.title'), icon: 'nautique/natation', purpose: 'test', steps });
+  const steps = get().party.filter((h) => swimmerIds.includes(h.id)).flatMap((h) => monoStep({
+    id: `shipwreck-${h.id}`, kind: 'naufrageNatation', icon: 'nautique/natation', label: t('step.natation'),
+    actor: h, ligne: { test: SUJET_NATATION }, difficulty: diff, stake, meta,
+  }, cat) ?? []);
+  jouerLaSequence(get, set, { title: t('wreck.title'), icon: 'nautique/natation', purpose: 'test', steps });
 }
 
-/** Journalise (réellement, `get().ecrireAuJournal`) une liste de lignes accumulées AVANT qu'elles n'existent dans
- *  le journal (chemin inline/sans-nageur — le pilote CASCADE les fait vivre via le retour d'applier,
- *  poussées par `commitStep`). Petite brique pour ne pas dupliquer la boucle aux deux sites inline. */
-function emitShipwreckLines(get: Get, lines: EntreeDuJournal[]): void {
-  for (const l of lines) get().ecrireAuJournal(l);
-}
-
-/** Clôture commune (inline ET cascade) : rescapés = les nageurs dont le Test de Natation a réussi, échouage au
+/** Clôture : rescapés = les nageurs dont le Test de Natation a réussi, échouage au
  *  rivage le plus proche (`arriverAuLieu`), document du naufrage (`DocumentDeNaufrage`, l'issue de chaque héros dans
- *  l'ordre du groupe), puis `checkPartyWiped`. Renvoie les lignes à journaliser par l'appelant (dans le BON ordre —
- *  cascade : via le retour d'applier ; inline : via `emitShipwreckLines`). */
+ *  l'ordre du groupe), puis `checkPartyWiped`. Renvoie les lignes à journaliser par l'appelant. */
 function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: Nage[], difficulty: Difficulty): EntreeDuJournal[] {
   const shore = naufrage.rivage;
   const heros = get().party.flatMap((h): DocumentDeNaufrage['heros'] => {

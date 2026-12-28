@@ -232,7 +232,7 @@ describe('le Test qui garde le tour', () => {
   const ouvrir = (id: string, de: number) => {
     deDeCombat(de);
     ouvrirLeTourSuivant(banc, id === 'h1' ? e2 : 'h2', id);
-    const genres = (s().pendingCascade?.participants ?? []).map((x) => x.kind);
+    const genres = (s().pendingCascade?.participants ?? []).filter((x) => !x.committed).map((x) => x.kind);
     draineCascade(banc.getState, 200, () => de);
     banc.abandonner();
     const b = s().battle!;

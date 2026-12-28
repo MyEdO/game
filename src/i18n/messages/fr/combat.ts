@@ -112,8 +112,6 @@ export const combat = {
   // ── Phase C : narration moteur de tour (psychologie/Frénésie de l'IA, noyau/combat/turnHooks). ──
   'turn.reperage': 'Repérer un adversaire inaperçu',
   'turn.testDAgir': 'Garder ses moyens ({label})',
-  'turn.issueAgirLibre': 'Action et Mouvement',
-  'turn.issueAgirEntrave': 'garde son Action, perd son Mouvement',
   'turn.choixDAgir': 'Que garder ce Round ?',
   'turn.testDAgirOptionAction': 'L’Action (perdre le Mouvement)',
   'turn.testDAgirOptionMouvement': 'Le Mouvement (perdre l’Action)',

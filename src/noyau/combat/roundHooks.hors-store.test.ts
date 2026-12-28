@@ -65,7 +65,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     ] }],
   }],
   'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, test: null, source }],
-  'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes'].map((id) => ({
+  'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes', 'combat-fatigue', 'combat-sort-prolonge'].map((id) => ({
     id, type: 'stakes', label: 'Vents du témoin', cascade: 'combat', template: 'Les Vents du témoin.', form: 'descripteur', entryFromSource: true, source,
   })),
   'vents-tourbillonnants.json': {
@@ -83,12 +83,12 @@ const combatant = (over: SurchargeDeCombattant = {}): Combatant => combattantDeT
   id: 'x', label: 'X', kind: 'ennemi', ...over, characteristics: { endurance: 1, ...over.characteristics },
 });
 
-const ctx = (combatants: Combatant[], catalogue = catalogueDeBase, dits: EntreeDuJournal[] = []): CombatHookCtx => {
+const ctx = (combatants: Combatant[], catalogue = catalogueDeBase): CombatHookCtx => {
   const battle: BattleState = {
     combatants, order: combatants.map(({ id }) => id), turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
-  return { get: () => ({ ...banc.getState(), battle, catalogue }), set: () => {}, battle, sink: (e) => { dits.push(e); } };
+  return { get: () => ({ ...banc.getState(), battle, catalogue }), set: () => {}, battle, sink: () => {} };
 };
 
 let banc: Banc;
@@ -118,6 +118,10 @@ it('joue les options du catalogue du round, indépendamment de la partie branch�
   ]);
 });
 
+/** Ce que la fin du Round, jouée au banc sous le `catalogue` et la graine `graine`, dit de `c` au journal du combat. */
+const ditsDeLaFinDuRound = (c: Combatant, catalogue: Catalogue, graine: number): EntreeDuJournal[] =>
+  jouerAuBanc([c], catalogue, finDuRound, () => seedBattleRng(graine)).battle.log.filter((e) => e.actorId === c.id).map((e) => e.entree);
+
 describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   it('règle OFF (défaut) : aucun effet, le compteur ne bouge pas', () => {
     const c = combatant({ effortRounds: 5 });
@@ -134,10 +138,8 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   });
 
   it('au seuil, Test de Résistance raté → État Exténué, compteur remis à zéro', () => {
-    seedBattleRng(4); // 1ᵉʳ d100 = 93 → Test de Résistance raté (cible ≈ Endurance basse)
     const c = combatant({ effortRounds: 0 }); // E=1 → seuil 1
-    const dits: EntreeDuJournal[] = [];
-    runCombatHooks('onRoundEnd', ctx([c], fatigueActive, dits));
+    const dits = ditsDeLaFinDuRound(c, fatigueActive, 4); // 1ᵉʳ d100 = 93 → Test de Résistance raté (cible ≈ Endurance basse)
     expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(true);
     expect(c.effortRounds).toBe(0);
     expect(dits.map((e) => (e.sorte === 'jet' ? { sorte: 'jet', reussi: e.reussi } : e)), 'le jet raté, puis l’Exténué dit par son seul fait').toEqual([
@@ -147,10 +149,8 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   });
 
   it('au seuil, Test de Résistance réussi (DR obtenu) → délai repoussé de DR Rounds, pas 1+DR (LDB 16 l.97)', () => {
-    seedBattleRng(9); // 1ᵉʳ d100 = 20 → cible 40 (E) : réussite, DR = 2
     const c = combatant({ characteristics: { endurance: 40 }, effortRounds: 3 }); // BE=4 → seuil 4 (atteint après incrément)
-    const dits: EntreeDuJournal[] = [];
-    runCombatHooks('onRoundEnd', ctx([c], fatigueActive, dits));
+    const dits = ditsDeLaFinDuRound(c, fatigueActive, 9); // 1ᵉʳ d100 = 20 → cible 40 (E) : réussite, DR = 2
     expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(false);
     expect(c.effortRounds).toBe(2); // 4 (seuil atteint) − DR(2) — PAS 4 − (1+2) = 1
     expect(dits, 'le jet de Résistance, et rien d’autre').toEqual([
@@ -163,10 +163,8 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   const plusEffect = (): ActiveEffect => ({ label: 'Arme aethyrique', bonus: 0, duration: { scale: 'rounds', left: 1 }, sourceSpellId: 'arme-aethyrique' });
 
   it('Test de Force Mentale réussi (FM haute) → +1 Round, aucune offre laissée en attente', () => {
-    seedBattleRng(5); // graine donnant un jet bas
     const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 95 } });
-    const dits: EntreeDuJournal[] = [];
-    runCombatHooks('onRoundEnd', ctx([c], catalogueDeBase, dits));
+    const dits = ditsDeLaFinDuRound(c, catalogueDeBase, 5); // graine donnant un jet bas
     expect(dits.map((e) => (e.sorte === 'jet' ? [e.sorte, e.camp.sujet, e.reussi] : [e.sorte])), 'le jet de Force Mentale, puis la prolongation').toEqual([
       ['jet', { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' }, true], ['fait'],
     ]);

@@ -49,7 +49,6 @@ import {
   stepDetail,
   stepPrecision,
   strandingPenalty,
-  swimTestLabel,
   testSkillLabel,
   toDate,
   tonDuFait,
@@ -983,12 +982,6 @@ type Jet = Extract<EntreeDuJournal, { sorte: 'jet' }>;
 type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet;
 
 const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
-  naufrage: (_c, e) => ({
-    label: 'teste' in e.camp.sujet ? swimTestLabel(e.camp.sujet.difficulte) : e.camp.sujet.libelle,
-    // LDB 18 l.344
-    issue: t(e.reussi ? 'wreck.issueSwims' : 'wreck.issueDrowns'),
-    nomme: true, dr: false,
-  }),
   calfatage: (_c, e) => ({
     label: t('fleuve.calfatageLabel', { skill: nomDuSujet(e.camp.sujet), diff: difficulteDuSujet(e.camp.sujet) }),
     issue: t(e.reussi ? 'fleuve.voieDEauColmatee' : 'fleuve.calfatageRate'),
@@ -1024,11 +1017,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     nomme: false, dr: false,
   }),
   seuil: (c, e) => ({ label: libelleDuSujet(e.camp.sujet), issue: c.verdict, nomme: true, dr: false }),
-  testDAgir: (_c, e) => ({
-    label: libelleDuSujet(e.camp.sujet),
-    issue: t(e.reussi ? 'turn.issueAgirLibre' : 'turn.issueAgirEntrave'),
-    nomme: true, dr: true,
-  }),
 };
 
 function gabaritDuJet(e: Jet): GabaritDuJet {

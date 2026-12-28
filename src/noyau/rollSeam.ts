@@ -386,7 +386,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * TIENT son porteur (`sieges.tenuParUnHumain`, SEAT-AGNOSTIQUE) ET que la cadence n'est pas déférée
  * à un automate (`cadenceAuto`, cadence GLOBALE : il n'existe pas de cadence par siège — #1264).
  *
- * SOURCE UNIQUE pour le MONO (`surfaceDeLEtape`, `rollSansPilote`) comme pour les RANGÉES
+ * SOURCE UNIQUE pour le MONO (`surfaceDeLEtape`) comme pour les RANGÉES
  * (`surfaceRow`) et pour les TIRAGES d'étape (`cascade.tirageSansSiege`). Ce qu'elle N'EST PAS : un
  * prédicat d'affordance LOCALE (`pilotedByHuman`, `humanControlled`) — ceux-là disent « qui a la main
  * devant CET écran », et bâtir le surfaçage dessus fait rouler en silence, chez l'hôte, le jet du
@@ -1142,7 +1142,7 @@ export function openWorldTest(
  *  alors de la DÉGRADATION (fenêtre ouverte diminuée, rangée écartée), jamais du silence.
  *
  *  EXPORTÉ pour les fabriques qui montent PAR les mints sans être des mints (`nightBands` : elle
- *  regroupe des déclarations et appelle `bandStep`) et la porte sans fenêtre (`rollSansPilote`) — elles refusent par le MÊME canal, jamais par un
+ *  regroupe des déclarations et appelle `bandStep`) et les dés sans fenêtre (`testSansFenetre.ts`) — elles refusent par le MÊME canal, jamais par un
  *  `console.warn` local qui ne casserait rien en DEV. */
 export function refusePorte(msg: string): void {
   const m = `[seam] ${msg}`;
@@ -2176,14 +2176,17 @@ export function openSequence(get: Get, set: Set, opts: {
 }
 
 /**
- * Joue une séquence d'étapes : elle s'ouvre (`openSequence`) dès qu'une étape attend un vrai choix (`attendUnVraiChoix`,
- * un dé que le siège peut poser compris), sinon ses dés tombent et s'appliquent sur place, dits au journal. L'appelant lit
- * à ses porteurs de suite (`comptePorteursDeSuite`) si une étape lui a pris la main. #1474
+ * Joue une séquence d'étapes : elle s'ouvre (`openSequence`, sa `borne` comprise) dès qu'une étape attend un vrai choix
+ * (`attendUnVraiChoix`, un dé que le siège peut poser compris), sinon ses dés tombent et s'appliquent sur place, dits au journal, et la
+ * suite de l'appelant ne porte pas la borne. Rend `true` si elle s'est ouverte. L'appelant lit à ses porteurs de suite
+ * (`comptePorteursDeSuite`) si une étape jouée sur place lui a pris la main. #1474
  */
-export function jouerLaSequence(get: Get, set: Set, sequence: { title: string; icon?: IconId; purpose: PendingCascade['purpose']; steps: readonly BuiltCascadeStep[] }): void {
+export function jouerLaSequence(get: Get, set: Set, sequence: Pick<Parameters<typeof openSequence>[2], 'title' | 'icon' | 'purpose' | 'steps' | 'borne'>): boolean {
   const { steps, title, purpose } = sequence;
-  if (steps.some((e) => attendUnVraiChoix(get, e))) openSequence(get, set, sequence);
+  const ouverte = steps.some((e) => attendUnVraiChoix(get, e));
+  if (ouverte) openSequence(get, set, sequence);
   else if (steps.length) runCascadeImmediate(get, set, [...steps], { title, purpose, arret: 'vraisChoix' });
+  return ouverte;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────────────────────────

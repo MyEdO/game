@@ -29,7 +29,7 @@ import { excesDeProfondeur, isVehicle, seDeplace, voieDePlongee } from '../engin
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { qualityRefLabel, refLabel } from '../data/schemas/catalogue/libelles';
 import { refKey } from '../engine/careerSlots';
 import {
   CATEGORY_BY_SOURCE_KIND,
@@ -84,11 +84,8 @@ import {
   evalCondition,
   EMPTY_FLOW,
   lierLesTirages,
-  avecLeContexteDEtat,
-  contreLIncantation,
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
-import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { faitsDuLieu } from './faitsDuLieu';
 import { cleDuDonDeQualite } from '../engine/passifsDObjet';
 import { viseParLePassif } from '../engine/enversDuPassif';
@@ -103,7 +100,6 @@ import { hasActiveFlag } from '../engine/activeFlags';
 import { traitTu } from '../engine/grantedTraits';
 import {
   isOutOfAction,
-  combatTestPenalty,
   difficulteDeLEtat,
   pionsRetirables,
   effetsAPenitence,
@@ -127,8 +123,7 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceDuChoix, surfaceDuJet } from './rollSeam';
 import { ouiOuNon } from './noeudDeChoix';
-import { rollSansPilote } from './testSansFenetre';
-import { battleRng } from './battleRng';
+import { resolveInlineFlowTest } from './testSansFenetre';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { jaugesTenues } from '../engine/jauges';
@@ -150,14 +145,12 @@ import { matchOutcomes } from '../engine/activities';
 import { isFumble } from '../engine/oups';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { tablesPosees } from './tablesPosees';
-import { contexteDuJet, difficulteDeLArg, type JetDeTest } from '../engine/tests';
-import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
-import { designeGaranti } from './ligneDeJet';
+import { difficulteDeLArg, type JetDeTest } from '../engine/tests';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
-import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
+import { issueDeMarge, type IssueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { niveauDuTalent } from '../engine/talentsPossedes';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
@@ -173,13 +166,10 @@ import { invocationsEnScene } from './summonFlow';
 import type { Scene } from './monde/scene';
 import {
   ancreDuDeclencheur,
-  applyTriggeredTestBranch,
   brancheDuWalkerDeCombat,
-  entreeDuTestDeclenche,
   dansUnEvenement,
   routeTriggeredTest,
   runCombatFlow,
-  apportsAuJetBrut,
   ligneDeDesignation,
 } from './combat/triggeredTest';
 import {
@@ -780,45 +770,6 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     case 'repeter': return flowHasChoiceSeulement(flow.faire);
     case 'quantite': return false;
   }
-}
-
-/** Résolution INLINE d'un nœud `test` TOP-LEVEL sans routeur cadence-aware (entretien HORS COMBAT, Test de fin de Round
- *  que personne ne tient) — jumeau de la branche NON-interactive de `resolveFlowTest` : le jet passe par `rollSansPilote`
- *  (`combatTestPenalty` comme un Test simple), puis branche `reussite`/`echec` jouée par `runPureFlowLines` (mêmes ops), ou par le walker de
- *  combat (`applyTriggeredTestBranch`) quand `set` est là et que la branche l'exige. Un `test` ENFOUI
- *  LÈVE — un tel cas exige la voie cadence-aware (jamais de branche succès muette).
- *  `c` SUBIT le Test (son jet) ; `porteur` est le `caster` de la branche — même paire que la voie routée
- *  (`routeTriggeredTest(get, set, t, actor, …)`). */
-function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get: Get, set?: SetFn): EntreeDuJournal[] {
-  if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
-  const ft = contreLIncantation(avecLeContexteDEtat(flow, catalogueDu(ctx)).test, ctx);
-  // GATE (op-level groupes + Condition générique `when`) + difficulté DYNAMIQUE (`difficultyBy`) :
-  // SOURCE UNIQUE partagée avec la voie cascade (`resolveFlowTest`). Le `ConditionCtx` est construit de la
-  // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
-  // fermée ⇒ no-op (ni jet ni branche, comme `onlyGroups` — un Test top-level n'a pas d'`after`).
-  const cat = catalogueDu(ctx);
-  const cc = combatConditionCtx(c, ctx, faitsDuLieu(get));
-  const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
-  if (!decision.joue) return [];
-  // `base` BRUT (sans pénalité d'État) + `combatTestPenalty` une SEULE fois (RAW : −10 d'Empoisonné/Sonné/
-  // Brisé compté une fois, LDB 16) — MÊME convention que `simpleTriggeredTestStep` (héros) → récupération identique.
-  const base = rawCombatTestBase(c, ft, undefined, cat);
-  const { difficulty } = decision;
-  const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
-  const teste = designeGaranti(ft, skillLabel);
-  const apports = apportsAuJetBrut(c, ft, difficulty, cc, cat, get().battle);
-  return rollSansPilote(get, c, teste, base, difficulty, battleRng(), (res) => {
-    // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
-    const issue = issueDeTest(res, { requis: ft.drRequis ?? 0 }, cat);
-    const branch = issue.reussi ? flow.reussite : flow.echec;
-    // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès que `set` est là. #5676
-    return [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(set && brancheDuWalkerDeCombat(branch)
-      ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
-      : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, faitsDuLieu(get)))];
-  }, {
-    modifier: combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + apports.value,
-    dr: apports.dr, ...contexteDuJet(ft), set, tue: ctx.issueTue,
-  });
 }
 
 /** Écart d'Avantage de `actor` avec ses adversaires ENGAGÉS : `max(0, meilleur Avantage ennemi engagé −

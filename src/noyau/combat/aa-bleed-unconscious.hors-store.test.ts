@@ -41,8 +41,8 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
     advanceTurn(banc.getState, banc.setState);
     const b = banc.getState().battle!;
     expect(b.log.filter((e) => e.actorId === E.id).map((e) => ({ kind: e.kind, entree: donneeDe(e.entree) }))).toEqual([
-      { kind: 'detail', entree: { sorte: 'jet', camp: { nom: 'E', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' }, roll: 51, cible: 30, dr: -2 }, reussi: false } },
-      { kind: 'etat', entree: faitDEtat(E.id, COND.inconscient) },
+      { kind: 'information', entree: { sorte: 'jet', camp: { nom: 'E', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' }, roll: 51, cible: 30, dr: -2 }, reussi: false } },
+      { kind: 'information', entree: faitDEtat(E.id, COND.inconscient) },
     ]);
     expect([b.round, b.order[b.turn]]).toEqual([round, H.id]);
   });

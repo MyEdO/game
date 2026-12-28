@@ -358,7 +358,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
   it('assertion INVERSE : les 3 portes existent, et AUCUN moteur ne résout un nœud hors d’elles', () => {
     const portes: [string, string][] = [
       ['resolveFlowTest', 'src/noyau/combat/triggeredTest.ts'],
-      ['resolveInlineFlowTest', 'src/noyau/triggeredEffects.ts'],
+      ['resolveInlineFlowTest', 'src/noyau/testSansFenetre.ts'],
       ['bandeTriggeredTest', 'src/noyau/combat/triggeredTest.ts'],
     ];
     const RACINE = fileURLToPath(new URL('../..', import.meta.url));

@@ -109,7 +109,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     avancer();
     expect([bataille().round, tests().length, hasCondition(actif('e'), 'inconscient', catalogue)]).toEqual([2, 0, false]);
     expect(bataille().log.filter((e) => e.actorId === 'e' && e.entree.sorte === 'jet')).toMatchObject([
-      { kind: 'etat', entree: { reussi: true, camp: { sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' } } } },
+      { kind: 'information', entree: { reussi: true, camp: { sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' } } } },
     ]);
   });
 

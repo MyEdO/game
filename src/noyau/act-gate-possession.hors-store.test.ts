@@ -24,8 +24,6 @@ import { testScene } from '../scenes/test-fixture';
 import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { redigerLEntree } from '../hote/journal';
-import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,6 +66,9 @@ function setup(hero: Combatant, net: Record<string, unknown>): Combatant {
 const COOP = { mode: 'hote', mySeat: 0, ownership: { H1: 1 }, slots: [0, 1, 0, 0] };
 const SOLO = { mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] };
 
+/** Les jets que le journal du combat a écrits. */
+const jets = () => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'jet' ? [entree] : []));
+
 describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se roule pas chez l’hôte', () => {
   it('COOP — la fenêtre s’ouvre au siège du porteur, et son Mouvement reste intact', () => {
     const hero = setup(mk('H1'), COOP);
@@ -79,10 +80,9 @@ describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se
       surfaceOf: surfaceOf(g, hero.id),
     }).toEqual({ ownsLocal: false, humanControlled: false, surfaceOf: true });
 
-    const out = resolveActGates(g, banc.setState, hero);
-
-    expect(out.lines, 'aucune ligne inline : le dé n’a pas été jeté en silence chez l’hôte').toEqual([]);
-    expect(out.loseMovement, 'le Mouvement de l’invité ne se perd pas sans qu’il ait été consulté').toBe(false);
+    resolveActGates(g, banc.setState, hero);
+    expect(jets(), 'le dé n’a pas été jeté en silence chez l’hôte').toEqual([]);
+    expect(g().battle!.movementUsed, 'le Mouvement de l’invité ne se perd pas sans qu’il ait été consulté').toBe(0);
 
     const [st] = etapes();
     expect(st, 'une étape de cascade INFLUENÇABLE est ouverte').toBeTruthy();
@@ -102,25 +102,17 @@ describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se
 
   it('SOLO — inchangé : le héros manuel garde SA fenêtre (le fix est inobservable ici)', () => {
     const hero = setup(mk('H1'), SOLO);
-    const out = resolveActGates(g, banc.setState, hero);
-    expect(out.lines).toEqual([]);
-    expect(out.loseMovement).toBe(false);
+    resolveActGates(g, banc.setState, hero);
+    expect(jets()).toEqual([]);
     expect(etapes()[0]?.actorId).toBe('H1');
   });
 
-  it('porteur qu’AUCUN siège ne tient (héros conduit par l’IA) → jet INLINE, aucune fenêtre', () => {
+  it('porteur qu’AUCUN siège ne tient (héros conduit par l’IA) → son jet tombe sur place, aucune fenêtre', () => {
     const hero = setup(mk('H1', { aiControlled: true } as Partial<Combatant>), COOP);
     expect(surfaceOf(g, hero.id)).toBe(false);
-    const out = resolveActGates(g, banc.setState, hero);
-    expect(out.loseMovement, 'FM 20, graine 3 : le Test échoue → l’Action est gardée, le Mouvement perdu').toBe(true);
-    const [jet] = out.lines;
-    expect(out.lines, 'le seul jet, au contexte qui dit l’entrave').toEqual([{
-      sorte: 'jet', reussi: false, contexte: { id: 'testDAgir' },
-      camp: expect.objectContaining({ nom: 'H1', sujet: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' }, cible: 20 }),
-    }]);
-    if (jet.sorte !== 'jet') throw new Error('jet attendu');
-    const generique = redigerLEntree({ ...jet, contexte: undefined })!;
-    expect(redigerLEntree(jet), 'le gabarit générique, l’issue dite par le contexte').toBe(generique.replace(t('casc.autoRowMiss'), t('turn.issueAgirEntrave')));
+    resolveActGates(g, banc.setState, hero);
+    expect(jets(), 'le seul jet').toMatchObject([{ sorte: 'jet', reussi: false, camp: { nom: 'H1', sujet: { teste: { characteristic: 'force-mentale' } }, cible: 20 } }]);
+    expect(g().battle!.movementUsed, 'FM 20, graine 3 : le Test échoue → l’Action est gardée, le Mouvement perdu').toBeGreaterThan(0);
     expect(g().pendingCascade, 'aucune fenêtre pour un porteur que personne ne tient').toBeNull();
   });
 });

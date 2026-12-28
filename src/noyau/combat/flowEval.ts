@@ -5,7 +5,7 @@
  * le `ConditionCtx` de combat vivent ICI ; la décision du Test, dans `engine/decisionDuTest`.
  *
  * Module FEUILLE : n’importe ni le flux de combat ni `effets/` (que des briques engine + le modèle `flow`)
- * → aucun cycle. Définit l'hôte pur `runPureFlowLines` (`executerFlow`) ; réutilisé par `triggeredEffects` (resolveInlineFlowTest)
+ * → aucun cycle. Définit l'hôte pur `runPureFlowLines` (`executerFlow`) ; réutilisé par `testSansFenetre` (resolveInlineFlowTest)
  * et `combat/triggeredTest` (resolveFlowTest / simpleTriggeredTestStep).
  */
 import { type Combatant } from '../../engine/types';

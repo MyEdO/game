@@ -41,7 +41,7 @@ import { chargerLAttelage } from './attelage';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { humanizeFlow } from './codex/humanize';
-import { rollFrozenOpposedAttacker, runCombatFlow } from './combat/triggeredTest';
+import { runCombatFlow } from './combat/triggeredTest';
 import { comptePorteursDeSuite, jouerLesClotures } from './effets/suites';
 import { enfilerAuJournal } from './effets/journal';
 import { payerDeLaReserve } from './effets/ops';
@@ -67,10 +67,9 @@ import { terrainEntree } from './monde/terrain';
 import { corpsQuiPorte } from './mount';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { auPasEnCombat, vehiculeHorsDUsage } from './problemeDeVehicule';
-import { pushChoice, pushMono, surfaceOf } from './rollSeam';
+import { idDansLaSequence, jouerLaSequence, monoStep, pushChoice, surfaceOf } from './rollSeam';
 import { refuserGeste } from './refusVisible';
 import { laCoqueTient, porterLaCoque, viragesAdmis } from './shipManeuver';
-import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Qui jette la défense quand `attaquant` frappe `cible` en mêlée : elle-même ; pour un véhicule, qui tient la station d'où il
@@ -407,13 +406,15 @@ function eperonner(get: Get, set: Set, coque: Combatant, corps: string[]): boole
   const combatants = garanti(battle, coque.id, 'combat de l’engin').combatants;
   const conducteur = quiConduit(combatants, coque, cat), defense = defenseDuVehicule(coque, cat);
   if (!conducteur || !defense || combatants.every((c) => !corps.includes(c.id) || campOf(c) === campOf(coque))) esquiver(get, set, coque, corps, SANS_TEST);
-  else if (surfaceOf(get, conducteur.id)) {
-    pushMono(set, (i) => ({
-      id: `${EPERONNER}-${coque.id}-${i}`, kind: EPERONNER, icon: 'navigation/des', label: refLabel('regles', { id: EPERONNER }, undefined, cat), actor: conducteur,
+  else {
+    const icon = 'navigation/des', label = refLabel('regles', { id: EPERONNER }, undefined, cat);
+    const etape = monoStep({
+      id: idDansLaSequence(get, `${EPERONNER}-${coque.id}`, 'combat'), kind: EPERONNER, icon, label, actor: conducteur,
       ligne: { test: { skill: { id: defense.skill.id } } }, difficulty: 'intermediaire',
       stake: derivedStake({ kind: 'regle', id: EPERONNER }, cat), meta: { eperonnage: { coqueId: coque.id, corps }, differeLaSuite: true },
-    }), cat);
-  } else esquiver(get, set, coque, corps, rollFrozenOpposedAttacker(conducteur, { skill: { id: defense.skill.id } }, 'intermediaire', conditionsTenues(get()), cat));
+    }, cat);
+    if (etape) jouerLaSequence(get, set, { title: label, icon, purpose: 'combat', steps: [etape] });
+  }
   return comptePorteursDeSuite(get()) > avant;
 }
 
