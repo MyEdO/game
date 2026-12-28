@@ -9,7 +9,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
-import { runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './voyageEnMer/journee';
 import type { WorldMap } from './worldMap';
 import { entreeDeMaladie } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';

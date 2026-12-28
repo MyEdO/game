@@ -3,11 +3,11 @@
  *  (`skills.json`), l'`ajustement` et les `milieux` d'un profil du bestiaire (`creatures.json`).
  *  MyEdO/game#6552 ; MyEdO/game#6550 ; MyEdO/game#6609 */
 import { describe, expect, it } from 'vitest';
-import { schema as traits } from './traits';
-import { schema as sizes } from './sizes';
-import { schema as creatures } from './creatures';
-import { schema as characteristics } from './characteristics';
-import { schema as skills } from './skills';
+import { schema as traits } from './creatures/traits';
+import { schema as sizes } from './creatures/sizes';
+import { schema as creatures } from './creatures/creatures';
+import { schema as characteristics } from './personnages/characteristics';
+import { schema as skills } from './personnages/skills';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';
@@ -22,12 +22,12 @@ const chemins = (r: { success: boolean; error?: { issues: readonly { path: reado
 
 describe('valeur d’un Trait, d’une Taille, d’une Caractéristique et d’une Compétence', () => {
   const source = { book: 'livre-de-base', page: 1 };
-  const trait = { id: idDeFixture('trait', 'trait-de-fixture'), type: 'traits', label: 'Trait de fixture', desc: 'Trait de fixture.', source, valeur: { base: 50, parPoint: -10 } };
+  const trait = { id: idDeFixture('trait', 'trait-de-fixture'), type: 'traits', label: 'Trait de fixture', desc: 'Trait de fixture.', source, value: { base: 50, parPoint: -10 } };
   const TABLE = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
   const COMPTE = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
   const caracteristique = { id: 'force', type: 'characteristics', label: 'Force', abr: 'F', nature: 'roll', desc: 'Caractéristique de fixture.', source, compteALaValeur: true };
   const competence = { id: idDeFixture('skill', 'competence-de-fixture'), type: 'skills', label: 'Compétence de fixture', characteristic: 'force', acces: 'base', desc: 'Compétence de fixture.', source, compteALaValeur: true };
-  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, blessures: BLESSURES_DU_BANC, cranCRB: TABLE, compteAuSurnombre: COMPTE, shipboardEnc: TABLE, vehicleEnc: TABLE, footprintSide: TABLE, valeur: { grande: 100 } };
+  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, blessures: BLESSURES_DU_BANC, cranCRB: TABLE, compteAuSurnombre: COMPTE, shipboardEnc: TABLE, vehicleEnc: TABLE, footprintSide: TABLE, value: { grande: 100 } };
 
   it.each([
     ['un Trait', traits, [trait], '0.provenanceDeLaValeur'],
@@ -42,7 +42,7 @@ describe('valeur d’un Trait, d’une Taille, d’une Caractéristique et d’u
 
   it('le Trait de Taille ne porte pas de valeur', () => {
     const taille = { ...trait, specsSource: 'sizes', provenanceDeLaValeur: { maison: 'raison' } };
-    expect(chemins(parserSousCatalogue(traits, [taille], cat))).toEqual(['0.valeur']);
+    expect(chemins(parserSousCatalogue(traits, [taille], cat))).toEqual(['0.value']);
   });
 });
 
@@ -54,7 +54,7 @@ describe('provenance des valeurs d’un profil du bestiaire', () => {
     'planDeBestiaire.json': [{ id: espece, type: 'planDeBestiaire', label: 'Espèce de fixture', omis: 'Fixture sans rendu.', localisations: 'humanoide', maison: 'fixture' }],
   });
   const profil = {
-    id: idDeFixture('creature', 'profil-de-fixture'), type: 'creatures', label: 'Profil de fixture', title: null, folder: null, char: { B: 10 },
+    id: idDeFixture('creature', 'profil-de-fixture'), type: 'creatures', label: 'Profil de fixture', titre: null, folder: null, char: { B: 10 },
     traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: { book: 'livre-de-base', page: 1 }, appearance: { species: espece }, sansRecolte: 'Créature de banc.',
   };
 

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { castSpell } from './combat/incantation';
-import { resolveRoundBoundary, advanceTurn } from './combat/enchainement';
+import { resolveRoundBoundary, advanceTurn } from './combat/passageDuTour';
 import { counterspellCandidates, contreSortAttendu } from './combat/contreSort';
 import { createHero } from '../engine/character';
 import { acquerirTalent } from '../engine/careerSlots';
@@ -13,6 +13,8 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { voileDuLieu } from './meteoDuLieu';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -20,10 +22,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE
 /** Joue l'incantation en cours jusqu'à son application : chaque « Valider » d'hôte, chaque étape du Contre-sort que
  *  la séquence tient au curseur (`declaration` : le choix des déclarants tenus). */
 function jouerLIncantation(declaration = 'passer'): void {
-  for (let k = 0; k < 12 && banc.getState().pendingCast; k++) {
-    const p = banc.getState().pendingCascade;
-    if (!p || p.participants[p.cursor]?.jet === 'incantation') banc.getState().jetValider('incantation');
-    else avanceEtapeCascade(banc.getState, undefined, () => declaration);
+  for (let k = 0; k < 12 && incantationEnCours(banc.getState()); k++) {
+    avanceEtapeCascade(banc.getState, undefined, () => declaration);
   }
 }
 
@@ -61,9 +61,9 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     H.skills = H.skills.filter((sk) => sk.id !== 'langue');
     H.spells = ['tendre-l-oreille'];
     castSpell(banc.getState, banc.setState, H, E, 'tendre-l-oreille', null);
-    banc.getState().jetLancer('incantation');
-    for (let k = 0; k < 4 && banc.getState().pendingCast; k++) banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast, 'aucun effet d’Incantation Critique en attente').toBeNull();
+    jeterLIncantation(banc.getState());
+    for (let k = 0; k < 4 && incantationEnCours(banc.getState()); k++) banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState()), 'aucun effet d’Incantation Critique en attente').toBeNull();
     expect(entreesDuContreSort(banc.getState, H.id), 'aucun Contre-sort').toEqual([]);
     expect(reluDans(banc.getState, E).dispelledThisRound, 'l’essai du Round reste entier').toBeFalsy();
     const journal = banc.getState().battle!.log.map((e) => e.entree);
@@ -87,16 +87,16 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     banc.getState().ensemencerLeTirage(3);
     const { H, E } = setup();
     castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast!.result!.isCritical, 'prémisse : aucun choix de Critique dû').toBe(false);
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())!.result!.isCritical, 'prémisse : aucun choix de Critique dû').toBe(false);
     expect(entreesDuContreSort(banc.getState, H.id), 'rien au jet : le Contre-sort suit les déclarations').toEqual([]);
     jouerLIncantation();
     expect(entreesDuContreSort(banc.getState, H.id).map((e) => e.actorId)).toEqual([E.id]);
     expect(reluDans(banc.getState, E).dispelledThisRound).toBe(true);
     // 2e incantation du même Round : l'essai est consommé, plus de candidat.
     castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
-    banc.getState().jetLancer('incantation');
-    expect(contreSortAttendu(banc.getState(), banc.getState().pendingCast!), 'l’essai du Round est consommé').toEqual([]);
+    jeterLIncantation(banc.getState());
+    expect(contreSortAttendu(banc.getState(), incantationEnCours(banc.getState())!), 'l’essai du Round est consommé').toEqual([]);
   });
 
   it.each([
@@ -107,9 +107,9 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     const { H, E } = setup();
     H.spells = ['tendre-l-oreille']; // sans Projectile : la ligne du Sort va au journal à sa résolution
     castSpell(banc.getState, banc.setState, H, E, 'tendre-l-oreille', null);
-    banc.getState().jetLancer('incantation');
+    jeterLIncantation(banc.getState());
     let dispelled: boolean | undefined;
-    const stop = banc.subscribe((s) => { dispelled ??= s.pendingCast?.result?.dispelled; });
+    const stop = banc.subscribe((s) => { dispelled ??= incantationEnCours(s)?.result?.dispelled; });
     try { jouerLIncantation(); } finally { stop(); }
     expect(!!dispelled, 'le dé de la graine').toBe(dissipe);
     draineCascade(banc.getState);
@@ -144,7 +144,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     advanceTurn(banc.getState, banc.setState); // H finit → E actif → IA : Carreau pré-roulé (aucun « Lancer »)
     banc.avancer(5000);
     let st = banc.getState();
-    expect(st.pendingCast?.casterId).toBe(E.id); // incantation ennemie figée → tour suspendu sur le lanceur
+    expect(incantationEnCours(st)?.casterId).toBe(E.id); // incantation ennemie figée → tour suspendu sur le lanceur
     expect(st.battle!.order[st.battle!.turn]).toBe(E.id);
     expect(st.battle!.round).toBe(1);
     // Le « Valider » de la table cède la main au Contre-sort dû : le héros tenu déclare qu'il passe, puis l'hôte qui
@@ -156,7 +156,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     draineCascade(banc.getState);
     banc.avancer(2000);
     st = banc.getState();
-    expect(st.pendingCast).toBeNull();
+    expect(incantationEnCours(st)).toBeNull();
     expect(st.battle!.round).toBe(2); // frontière franchie : la main est bien passée
   });
 
@@ -175,7 +175,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     acquerirTalent(hero, { id: 'beni', spec: 'shallya' }); // LDB 10 l.109
     hero.spells = ['benediction-de-guerison'];
     castSpell(banc.getState, banc.setState, hero, hero, 'benediction-de-guerison', null);
-    banc.getState().jetLancer('incantation');
-    expect(contreSortAttendu(banc.getState(), banc.getState().pendingCast!), 'une Prière ne se dissipe pas').toEqual([]);
+    jeterLIncantation(banc.getState());
+    expect(contreSortAttendu(banc.getState(), incantationEnCours(banc.getState())!), 'une Prière ne se dissipe pas').toEqual([]);
   });
 });

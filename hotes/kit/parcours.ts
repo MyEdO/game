@@ -6,7 +6,7 @@
  * de chacune (`PIECES`, `DETAILS`) ; ce qu'aucune place ne prend, hors son gain, va à la place sans ids quand l'étape en déclare une,
  * sinon à la suite de sa dernière place (`restes`), la page du choix défilant quand il la dépasse. Chaînes HTML que dispose `parcours.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
 import { fenetreDeLaScene } from './decision';
 import { CADRES, auxPlaces, cadreA, ecran, place } from './ecran';

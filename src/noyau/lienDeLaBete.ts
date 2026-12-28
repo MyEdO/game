@@ -22,13 +22,15 @@ import {
   RESERVES_CEDEES,
   type ChoixDeNaissance,
 } from '../engine/naissanceDuFamilier';
-import { damageString } from '../engine/items';
+import { damageString } from '../engine/items/arme';
 import { removeActiveEffects, sortirDeLaRencontre } from '../engine/conditions';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
 import { carryOverState } from '../engine/persistence';
 import { effetAgissant } from '../engine/suspension';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, encDePortage, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { SIZE_LABEL, sizeFromTraits, type SizeCategory } from '../engine/size';
 import { valeurDeLaReserve } from '../engine/talentEffects';
@@ -36,7 +38,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeApplier } from './cascade';
-import { revealPurpose } from './combatEffects';
+import { revealPurpose } from './effets/journal';
 import { devoirLaSemaine } from './dressageDInterlude';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -45,7 +47,9 @@ import { membreParId } from './compagnies';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { ouvrirLesNaissancesPuis } from './naissances';
-import type { CascadeStep, Cloture, NaissanceEnCours } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Cloture } from './pendings/cloture';
+import type { NaissanceEnCours } from './pendings/incantation';
 import { apprendreLeTrait, desapprendreLeTrait, detruireLaPossession, inscrireLaPossession } from './possessionsFlow';
 import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
@@ -193,7 +197,7 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
 /** Crée le familier de `maitre`, avec lui, sans objet offert ; sa Taille du Rituel prime sur celle de sa fiche, ses autres
  *  Traits lui sont acquis. VDM 02 l.507-533 ; VDM 13 l.420-424 */
 function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<GameOp, { op: 'naitreLeFamilier' }>): EntreeDuJournal[] {
-  const { creature, domaine, traits } = garanti(creation, maitre.id, 'création du familier');
+  const { creature, domain: domaine, traits } = garanti(creation, maitre.id, 'création du familier');
   const taille = sizeFromTraits(traits);
   const portes = traits.filter((x) => !sizeFromTraits([x]));
   const uid = inscrireLaPossession(get, set, {

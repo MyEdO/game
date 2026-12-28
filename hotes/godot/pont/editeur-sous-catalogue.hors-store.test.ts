@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { table, type Reponse } from './pont.testkit';
 import { remettreLaDonnee } from '../../../src/hote/catalogue.testkit';
 import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../../../src/hote/elements';
-import type { ZonesDeLEditeur } from '../../../src/hote/editeur';
+import type { ZonesDeLEditeur } from '../../../src/hote/editeur/zones';
 import { buildScene } from '../../../src/noyau/mapSpec';
 import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
 import { datasetArray, setDataset } from '../../../src/data/overrides';
@@ -25,7 +25,7 @@ const DECLARE: ReturnType<typeof vehiculeDuLivreDeTest> = { ...vehiculeDuLivreDe
 const VEHICULE = DECLARE.id;
 /** Le véhicule déclaré et son livre, posés au seam. */
 function poserLeVehicule(): void {
-  setDataset('books', [...datasetArray('books'), { id: DECLARE.source!.book, label: 'Livre du navire de test', type: 'books', abbr: 'LNT', language: null, folder: null }]);
+  setDataset('books', [...datasetArray('books'), { id: DECLARE.source!.book, label: 'Livre du navire de test', type: 'books', abbr: 'LNT', langue: null, folder: null }]);
   setDataset('vehicles', [...datasetArray('vehicles'), DECLARE]);
 }
 /** Le véhicule supprimé au Compendium, l'issue de l'écriture au dépôt `reussi`. */

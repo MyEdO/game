@@ -33,12 +33,13 @@ import { appliquerIssueActivite } from './activityIssue';
 import { runCascadeImmediate, type TableStepDef } from './cascade';
 import { testDExposition } from './corruptionFlow';
 import { tenuParUnHumain } from './sieges';
-import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
 import type { EtatDeJeu, Jeu, MemoireDeCompagnie } from './etat';
 import { journalAvec } from './journal';
 import { memoireDeLaCompagnie } from './partDesCles';
 import type { IdDeCompagnie } from './designations';
-import type { CascadeStepMeta } from './pendings';
+import type { CascadeStepMeta } from './pendings/etape';
 import {
   avecLaCompagnie,
   compagnieDeLaPlace,
@@ -202,7 +203,7 @@ function fouillesOffertes(etat: Pick<EtatDuSite, 'closes' | 'surPiste'>, rangee:
 }
 
 /** Le lieu `lieu` porte-t-il un site qui offre encore une fouille : de rangée inconnue, ou dont la rangée connue
- *  (`siteIci`) en offre une (`fouillesOffertes`). Lu par le but `explorer` (`CANDIDATS`, `tourDeCampagne.ts`). PUR.
+ *  (`siteIci`) en offre une (`fouillesOffertes`). Lu par le but `explorer` (`CANDIDATS`, `tourDeCampagne/`). PUR.
  *  MyEdO/game#7014 */
 export function siteAFouiller(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, lieu: MapPlace): boolean {
   const cat = catalogueDu(s);
@@ -535,7 +536,7 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
 }
 
 /** L'Exposition à la Corruption que la réussite de l'Activité `def` coûte à qui la joue. LDB 19 l.29 */
-const expositionDe = (def: ActivityDef) => def.onSuccess?.find((o) => o.op === 'corruptionExposure' && o.level !== undefined);
+const expositionDe = (def: ActivityDef) => def.reussite?.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
 
 /** Les membres debout de la compagnie `compagnie` qui peuvent se risquer à l'Activité `def` (`seTenteAuSite`), le plus résistant à son Exposition d'abord, et sa `valeur` au
  *  Test `test` qu'elle lui coûte (`testDExposition`). PUR. LDB 19 l.29 ; valeur maison MyEdO/game#7875 */
@@ -554,7 +555,7 @@ const LAISSER = 'laisser', UN_AUTRE = 'autre';
 function demanderQuiRamasse(get: Get, set: Set, compagnie: IdDeCompagnie, def: ActivityDef, etat: EtatDuSite, tous: boolean): void {
   const s = get(), cat = s.catalogue;
   const membres = parResistance(s, compagnie, def);
-  const objets = def.onSuccess?.reduce((n, o) => n + (o.op === 'giveTrapping' && typeof o.count !== 'object' ? o.count ?? 1 : 0), 0) ?? 0;
+  const objets = def.reussite?.reduce((n, o) => n + (o.op === 'giveTrapping' && typeof o.count !== 'object' ? o.count ?? 1 : 0), 0) ?? 0;
   const plusieurs = objets > 1;
   const { desc } = garanti(rangeeDeSite(etat.rangee, cat), etat.rangee, 'rangée du site de la question');
   const lieu = designeLeLieu(s.worldMap, garanti(etat.lieu, compagnie, 'lieu du site de la question')).nom;
@@ -780,7 +781,7 @@ function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, ra
     gestes: s.party.map((h) => ({ heros: h.id, test: testDuFouilleur(s, h, def), geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(plateauDeLaGarde(s)) ? {
       engages: engagesDuGroupe(s).length,
-      adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),
+      adversaires: def.adversaires.map(({ id, count: nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),
       geste: { verbe: 'affronterLaGarde', args: [def.id] }, refus: refusDAffronterLaGarde(s, def.id),
     } : null,
   };

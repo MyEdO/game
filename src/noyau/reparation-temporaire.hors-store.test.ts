@@ -10,7 +10,9 @@ import {
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { reparationTemporaireTient, reparerAuPort, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
+import { reparationTemporaireTient } from './voyageEnMer/reparationTemporaire';
+import { reparerAuPort } from './voyageEnMer/reparationAuPort';
+import { synchroniserAvariesDuNavire, voyageShip } from './voyageEnMer/coque';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { ouvrirLeTestDEquipage } from './navireOps';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
@@ -19,7 +21,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { buildRiverDayCascade } from './riverVoyageFlow';
 import { applierDe, poserLeDeDEtape, startCascade } from './cascade';
 import { garanti } from '../lib/garanti';
-import { appliquerEnChaine, draineCascade, membresHorsDifficulte } from './cascade.testkit';
+import { appliquerEnChaine, draineCascade, membresHorsDifficulte, avanceEtapeCascade } from './cascade.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { creditBourse, totalDesBourses } from './bourseFlow';
 import { createHero, skillCharacteristicById } from '../engine/character';
@@ -31,7 +33,7 @@ import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { modificateurDeDifficulte, type Combatant, type Difficulty, type SkillInstance } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Applique } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import type { Camp } from '../engine/relations';
@@ -234,7 +236,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     seedBattleRng(7);
     set({
       battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' },
-      pendingShipManeuver: null, pendingCascade: null, suspendedCascades: [], scene: null as never, travelPlan: null, worldMap: carteDuReik,
+      pendingCascade: null, suspendedCascades: [], scene: null as never, travelPlan: null, worldMap: carteDuReik,
       vessel: { uid: 'navire-1', vehicleId: 'bateau-de-patrouille', jauges: moralDeTest(), wounds: { current: 30, max: 40 }, ...(reparationTemporaire ? { conditions: [{ id: 'reparation-temporaire', value: 1 }] } : {}) },
     } as never);
     lierLaCoqueDeCampagne(coqueDuCombat(), get().vessel!);
@@ -245,8 +247,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
   function manoeuvrer(reparationTemporaire: boolean, fluvial = false): void {
     poser(reparationTemporaire, fluvial);
     get().manoeuvrerLeNavire('helm');
-    get().jetLancer('manoeuvreDuNavire', 'helm');
-    get().jetValider('manoeuvreDuNavire');
+    avanceEtapeCascade(get);
   }
   /** La Manœuvre d'un navire de l'IA : son barreur n'est tenu par aucun siège. */
   function manoeuvrerParLeBarreurDeLIA(): void {

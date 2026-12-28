@@ -76,7 +76,7 @@ describe('creatureAttacks — attaques + RÈGLES dérivées des traits (RAW)', (
   });
   it('le trait octroie la manœuvre PAR ID (grantsManeuvers) ; le Type de Souffle la compose', () => {
     expect(by(DRAGON, 'souffle').def).toEqual(souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'feu', undefined, cat));
-    expect(by([{ id: 'souffle', value: 10, arg: 'poison', difficulte: 'difficile' }], 'souffle').def).toEqual(souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'poison', 'difficile', cat));
+    expect(by([{ id: 'souffle', value: 10, arg: 'poison', difficulty: 'difficile' }], 'souffle').def).toEqual(souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'poison', 'difficile', cat));
     // L'Indice de l'instance est porté (injecté en {indiceOf}).
     const m = by([{ id: 'morsure', value: 10 }], 'morsure');
     expect([m.def.id, m.indice]).toEqual(['morsure', 10]);

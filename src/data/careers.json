@@ -1557,7 +1557,7 @@
             "table": {
               "id": "evenements-de-contrebande"
             },
-            "cible": "heros"
+            "target": "heros"
           }
         ]
       }
@@ -1832,7 +1832,7 @@
                   "table": {
                     "id": "complications-des-revenus-de-hors-la-loi"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -4933,7 +4933,7 @@
         "id": "magie-des-arcanes",
         "spec": "cieux"
       },
-      "sorts": [
+      "spells": [
         "ironie-du-destin",
         "maudit",
         "le-premier-signe-d-amul",
@@ -5102,7 +5102,7 @@
                   "table": {
                     "id": "complications-des-revenus-de-hors-la-loi"
                   },
-                  "cible": "heros"
+                  "target": "heros"
                 }
               ]
             }
@@ -5895,7 +5895,7 @@
             "table": {
               "id": "evenements-de-contrebande"
             },
-            "cible": "heros"
+            "target": "heros"
           }
         ]
       }
@@ -7502,7 +7502,7 @@
     "coeur": "4e",
     "seuilsDesDomaines": {
       "augmentations": 10,
-      "sorts": 4
+      "spells": 4
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -7732,7 +7732,7 @@
             "kind": "not",
             "of": {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "touche-de-l-artiste",
                 "patience-de-vaul",
                 "grace-de-vaul",
@@ -7748,7 +7748,7 @@
           },
           {
             "kind": "sorts",
-            "domaine": {
+            "domain": {
               "id": "haute-magie"
             },
             "hors": [
@@ -7826,7 +7826,7 @@
             "kind": "not",
             "of": {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "lien-avec-les-poissons",
                 "sens-des-tempetes",
                 "fureur-de-l-ocean",
@@ -7843,7 +7843,7 @@
           },
           {
             "kind": "sorts",
-            "domaine": {
+            "domain": {
               "id": "haute-magie"
             },
             "hors": [
@@ -7922,7 +7922,7 @@
             "kind": "not",
             "of": {
               "kind": "sorts",
-              "sorts": [
+              "spells": [
                 "stylet-divin",
                 "illumination-de-hoeth",
                 "perspicacite-arcanique",
@@ -7939,7 +7939,7 @@
           },
           {
             "kind": "sorts",
-            "domaine": {
+            "domain": {
               "id": "haute-magie"
             },
             "hors": [
@@ -8042,7 +8042,7 @@
             "table": {
               "id": "evenements-de-contrebande"
             },
-            "cible": "heros"
+            "target": "heros"
           }
         ]
       }

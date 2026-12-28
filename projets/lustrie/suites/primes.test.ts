@@ -32,7 +32,7 @@ describe('la prime du déserteur, au tableau de la tour d’Eriksson (MyEdO/game
       x = auJoueurEn(x, preneur, TOUR);
       expect(contratsOuverts(x.partie.etat(), TOUR, preneur).length, 'l’avis au tableau').toBe(1);
       x.partie.envoyer({ type: 'prendreLOffre', args: ['tableau-de-la-place', `mandat-${TOUR}-${cible}`, preneur] } as never);
-      expect(x.partie.etat().objectives.filter((o) => o.mandat)).toMatchObject([{ mandat: { cible, lieu: TOUR } }]);
+      expect(x.partie.etat().objectives.filter((o) => o.mandat)).toMatchObject([{ mandat: { target: cible, lieu: TOUR } }]);
       const payeur = garanti(x.partie.etat().objectives.find((o) => o.mandat)?.poseur, 'payeur', cible);
       x = auJoueurEn(x, payeur, TOUR);
       x = auJoueurEn(x, preneur, CAST_AWAY);

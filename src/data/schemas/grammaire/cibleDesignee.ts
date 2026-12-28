@@ -11,7 +11,7 @@ import { tenantDeFactionSchema } from './faction';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref } from './ref';
 import { LIEUX_DU_PROJET } from './route';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** Ce que peut être la cible qu'une Activité fait désigner (`ActivityDef.designe`). */
 export const natureDeCibleSchema = enumNomme({ personne: 'Une personne', lieu: 'Un lieu', faction: 'Une faction' });
@@ -43,11 +43,11 @@ export const cibleNommeeSchema = nommerChamps(z.strictObject({ designee: cibleDe
 export type CibleNommee = z.output<typeof cibleNommeeSchema>;
 
 /** Les champs d'une op ou d'un Effet qui porte sur une cible désignée : `aDesigner` en donnée, que la
- *  composition ou l'offre remplace par la `cible` choisie (`avecLaCible`, `noyau/cibleDesignee.ts`). */
-export const champsDeCible = { aDesigner: z.literal(true).optional(), cible: cibleNommeeSchema.optional() };
-export const META_DE_CIBLE = { aDesigner: { label: 'cible à désigner' }, cible: { label: 'cible désignée' } };
-export const cibleUnique = (v: { aDesigner?: true; cible?: unknown }): boolean => !(v.aDesigner && v.cible);
-export const CIBLE_UNIQUE = { path: ['cible'], message: 'La cible est à désigner ou désignée, pas les deux.' };
+ *  composition ou l'offre remplace par la `target` choisie (`avecLaCible`, `noyau/cibleDesignee.ts`). */
+export const champsDeCible = { aDesigner: z.literal(true).optional(), target: cibleNommeeSchema.optional() };
+export const META_DE_CIBLE = { aDesigner: { label: 'cible à désigner' }, target: { label: 'cible désignée' } };
+export const cibleUnique = (v: { aDesigner?: true; target?: unknown }): boolean => !(v.aDesigner && v.target);
+export const CIBLE_UNIQUE = { path: ['target'], message: 'La cible est à désigner ou désignée, pas les deux.' };
 
 /** `v` porte-t-il, à toute profondeur, une cible à désigner (`aDesigner`) ? */
 export const porteUneCibleADesigner = (v: unknown): boolean =>

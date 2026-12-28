@@ -20,6 +20,8 @@ import type { Combatant } from '../../engine/types';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { poserLesNavires, provenanceDesNavires, pontsAuContact } from '../planDeNavire';
 import { sourceDeLaGraine } from '../rollSeam';
+import { bordeeEnCours } from '../equipageEnCombat.testkit';
+import { avanceEtapeCascade, jouerLInitiative } from '../cascade.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -41,7 +43,7 @@ const BARGE = 'barge-du-groupe';
 const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'];
 
 /** Le roster des membres de la rencontre (la cogue, la barge du groupe, l'équipage de la cogue), par la fiche que
- *  `combatSlice` spawne au démarrage (`ficheDEntite`). */
+ *  `combat/ouverture.ts` spawne au démarrage (`ficheDEntite`). */
 function spawnRoster(): Combatant[] {
   const ids = [COGUE, BARGE, ...EQUIPAGE];
   return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheDEntite(e, presetPnjById, sourceDeLaGraine));
@@ -142,7 +144,7 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
   it('applyShipPostes pose le mannedPoste sur le Soldat + le Chasseur, et l’attaque « Servir » apparaît', () => {
     const party = scen.construire(idsDeTest, CAT).party;
     const all = [...party, ...spawnRoster()];
-    applyShipPostes(all); // comme combatSlice au démarrage
+    applyShipPostes(all); // comme combat/ouverture.ts au démarrage
     const gunners = party.filter((h) => h.mannedPoste);
     expect(gunners.length).toBe(2); // le Soldat (seed 101) + le Chasseur (seed 303)
     const battle = { combatants: all, acted: false } as unknown as BattleState;
@@ -188,15 +190,14 @@ describe('combat-naval — bordée de la barge sur un pirate, par la porte du jo
     seedBattleRng(7);
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest, banc.getState().catalogue));
     if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
+    jouerLInitiative(banc.getState);
     const PIRATE = 'pirate-1';
     const pirate = () => banc.getState().battle!.combatants.find((c) => c.id === PIRATE)!;
     const avant = pirate().wounds.current;
     const logAvant = banc.getState().battle!.log.length;
     banc.getState().ouvrirLaBordee(BARGE, PIRATE);
-    const p = banc.getState().pendingShipBattery;
-    expect(p, `bordée refusée : ${JSON.stringify(banc.getState().refus?.raison)}`).not.toBeNull();
-    for (const x of p!.participants) if (!x.result) banc.getState().jetLancer('tirDeBatterie', x.id);
-    expect(() => banc.getState().jetValider('tirDeBatterie')).not.toThrow();
+    expect(bordeeEnCours(banc.getState()), `bordée refusée : ${JSON.stringify(banc.getState().refus?.raison)}`).toBeDefined();
+    expect(() => avanceEtapeCascade(banc.getState)).not.toThrow();
     draineCascade(banc.getState);
     const coups = banc.getState().battle!.log.slice(logAvant).filter((e) => e.targetId === PIRATE && GUNNER_IDS.includes(e.actorId ?? ''));
     expect(new Set(coups.map((e) => e.actorId)), 'un coup par pierrier servi, touché ou raté').toEqual(new Set(GUNNER_IDS));

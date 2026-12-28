@@ -117,8 +117,8 @@ describe('entrée d’un héros au niveau N', () => {
 const planDeTest = (id: string, carriere: string): EntreeDuDataset<'plansDeCarriere'> => ({
   id, type: 'plans-de-carriere', label: 'Plan de test', maison: 'Plan de test.', carriere: { id: carriere },
   talents: { 1: [{ id: 'trappeur' }], 2: [{ id: 'tir-precis' }] },
-  competences: { 1: [{ id: 'perception' }], 2: [{ id: 'calme' }] },
-  caracteristiques: { 1: ['agilite'], 2: ['capacite-de-tir'] },
+  skills: { 1: [{ id: 'perception' }], 2: [{ id: 'calme' }] },
+  characteristics: { 1: ['agilite'], 2: ['capacite-de-tir'] },
   equipement: { 1: [{ id: 'hallebarde' }] },
 } as EntreeDuDataset<'plansDeCarriere'>);
 const VARIANTE = planDeTest('chasseur-variante', 'chasseur');

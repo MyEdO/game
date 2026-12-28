@@ -1,0 +1,62 @@
+import type { Difficulty } from '../../engine/types';
+import type { PlayerText } from '../../i18n/playerText';
+import type { LigneMontee } from '../rollSeam';
+import type { IssueDeTestEtendu } from '../tablesPosees';
+import type { Suite } from './cloture';
+import type { CascadeStepMeta } from './etape';
+
+/** Un aidant d'un Test Étendu et la ligne de son propre Test. CRB 076 l.115 */
+export type AidantDuTestEtendu = { id: string; difficulty: Difficulty } & LigneMontee;
+/** La porte que frappe l'étape `enfoncerLaPorte` : ce qu'elle garde d'un Round au suivant, une étape chacun, une rangée par héros.
+ *  EDO 11 l.89-95 */
+export interface PorteAEnfoncer {
+  /** Son Bonus d'Endurance, et les Blessures qui lui restent. */
+  doorBE: number;
+  doorB: number;
+  /** Drapeau de scène posé quand elle cède. */
+  flag?: string;
+  /** Ce qui s'ouvre quand elle cède (`PorteurDeVerrous.cle`). */
+  verrou?: string;
+  /** L'arme de chaque héros (`armesDEnfoncement`), par son id ; absente : à mains nues. */
+  armes: Readonly<Record<string, string>>;
+}
+
+/** DÉSIGNATION d'un héros pour l'état de campagne `etat` (Effet `designerHeros`, EDO 02 l.91) : décision
+ *  de GROUPE, refermée par son choix (`designationHeros.heros`) ou, sans héros vivant, par sa sortie, qui rejouent `suite`, ce
+ *  qu'on lui a confié (`confierLaSuite`, #2689). `invite` = la prose de l'Effet affichée par la modale. */
+export interface PendingDesignationHeros {
+  etat: string;
+  invite?: string;
+  suite?: Suite;
+}
+
+/** Le Test étendu que joue l'étape `testEtendu` : ce qu'il garde d'un Round au suivant, une étape chacun, dont les rangées sont le
+ *  meneur puis ses aidants. LDB 12 l.170-185 ; CRB 076 l.111-115 */
+export interface TestEtendu {
+  /** Le DR cumulé à atteindre ; nul : un Test simple, qu'une réussite clôt. */
+  drCible: number;
+  /** Le DR cumulé des Rounds clos. */
+  total: number;
+  /** Le rang de ce Round, depuis 1. */
+  round: number;
+  /** Le nombre de Rounds au plus ; absent : jusqu'à la réussite ou au renoncement. MDG 15 l.274-286 */
+  tentativesMax?: number;
+  /** Drapeau de scène posé à la réussite. */
+  flag?: string;
+  /** L'issue de domaine (table `issuesDeTestEtendu`) jouée à la clôture du Test, réussi ou non ; ses paramètres sérialisables. */
+  outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
+  /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps. ADE3 24 l.17 */
+  minutesParRound?: number;
+  /** Le DR de chaque jet raté des Rounds clos. DSLF 095 l.15-19 */
+  rates: readonly number[];
+  /** Ceux qui ont jeté ou aidé aux Rounds clos (`participantsDuJet`). DSLF 095 l.5 */
+  impliques: readonly string[];
+  /** Le meneur y ignore ses pénalités de Critique (`testEtenduSansCritiques`). HEPG 45 l.73 */
+  critiquesIgnorees?: true;
+}
+
+/** Un Test étendu clos, tel que son issue de domaine le lit : son dernier Round compris. */
+export interface TestEtenduClos extends TestEtendu {
+  label: PlayerText;
+  meneur: string;
+}

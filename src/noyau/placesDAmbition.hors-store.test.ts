@@ -12,12 +12,12 @@ import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { carnetEnVue } from './campagne';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { narratifSchema, type Ambition } from '../data/schemas/defs-scenes/narratif';
-import { schema as sortesSchema } from '../data/schemas/defs/sortesDAmbition';
+import { schema as sortesSchema } from '../data/schemas/defs/personnages/sortesDAmbition';
 import { traitsPsyPossedes } from '../engine/psychology';
 import { fortuneMax } from '../engine/talentEffects';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -36,8 +36,8 @@ const SORTES = [
 const CAT = catalogueAvec({ 'sortesDAmbition.json': SORTES as never }, { regles: {}, coeur: '5e' });
 
 const ambition = (id: string, sorteId: string, cible?: object): Ambition => ({
-  id, titre: id, desc: 'Le récit.', sorte: { id: sorteId }, ...(cible ? { cible } : {}),
-  etapes: [{ id: `${id}-reglee`, desc: 'Obtenir réparation.', quand: { kind: 'flag', expr: `${id}-reglee` } }],
+  id, titre: id, desc: 'Le récit.', sorte: { id: sorteId }, ...(cible ? { target: cible } : {}),
+  etapes: [{ id: `${id}-reglee`, desc: 'Obtenir réparation.', when: { kind: 'flag', expr: `${id}-reglee` } }],
 }) as Ambition;
 const ELFE = { id: 'elfe' };
 const AMBITIONS = [
@@ -88,7 +88,7 @@ describe('la grammaire', () => {
 
   it('la Cible se tait quand l’offenseur est inconnu (DPG 22 l.13), et se refuse sous une sorte sans Trait', () => {
     const fautes = (a: Ambition) => parserSousCatalogue(narratifSchema, { ...emptyNarratif(), ambitions: [a] }, CAT).error?.issues.map((i) => i.path.join('.'));
-    expect([fautes(ambition('x', 'rancune')), fautes(ambition('x', 'ambition-longue', ELFE))]).toEqual([undefined, ['ambitions.0.cible']]);
+    expect([fautes(ambition('x', 'rancune')), fautes(ambition('x', 'ambition-longue', ELFE))]).toEqual([undefined, ['ambitions.0.target']]);
   });
 });
 

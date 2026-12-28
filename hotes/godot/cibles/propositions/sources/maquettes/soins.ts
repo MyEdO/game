@@ -4,7 +4,7 @@
  * (`../../lieux-et-nuit.md`, section `soins`) ; entre héros, la même page posée sur la salle de La Diligence, sans
  * prix, le soigneur choisi au bandeau du jet (`../../exploration-et-recit.md`, section `soins-entre-heros`).
  */
-import type { Bouton, Choix, Element, Entite } from '../../../../../../src/hote/elements.ts';
+import type { Bouton, Element, Entite } from '../../../../../../src/hote/elements.ts';
 import { groupeAuBandeau } from './compagnie.ts';
 import { bouton, choix, entite, jauge, ligne, puce } from './elements.ts';
 import type { Ecran, Soins } from './maquette.ts';
@@ -12,7 +12,7 @@ import type { Ecran, Soins } from './maquette.ts';
 /** Un acte de soin : son dessin, son nom, le Test qu'il demande, son prix, la raison qui le ferme. */
 interface Acte { id: string; nom: string; dessin: string; test: string; prix?: string; refus?: string }
 const acte = (a: Acte, pris: boolean): Bouton => ({
-  ...bouton(`jetRegler@soins#mode/${a.id}`, a.nom, { type: 'jetRegler', args: ['soins', 'mode', a.id] }, pris, a.refus ?? null),
+  ...bouton(`fenetreChoisir@infirmerie#acte/${a.id}`, a.nom, { type: 'fenetreChoisir', args: ['infirmerie', 'acte', a.id] }, pris, a.refus ?? null),
   dessin: a.dessin, exige: a.test, ...(a.prix ? { prix: a.prix } : {}),
 });
 /** Le choix de Greta pour patiente, parmi le groupe. */
@@ -21,12 +21,12 @@ const patiente = choix('fenetreChoisir@infirmerie#patient', 'Patiente', groupeAu
   return bouton(`patient/${id}`, h.nom, { type: 'fenetreChoisir', args: ['infirmerie', 'patient', id] }, id === 'greta');
 }));
 /** La page ouverte sur Greta : son lieu, le premier des `actes` choisi, le geste qui la ferme, ce que `zones` ajoute. */
-const zones = (lieu: Entite, attentes: Element[], actes: Acte[], fermer: { libelle: string; icone: string }, reglages: Choix[] = []): Soins['zones'] => ({
-  'exploration.lieu': [lieu], 'soins.praticien': [], 'soins.compte': [],
+const zones = (lieu: Entite, attentes: Element[], actes: Acte[], fermer: { libelle: string; icone: string }): Soins['zones'] => ({
+  'exploration.lieu': [lieu], 'soins.praticien': [], 'soins.soigneur': [], 'soins.compte': [],
   'soins.patient': [entite('greta', 'Greta Hartmann', [jauge('blessures', 'Blessures', 8, 14), ...attentes])],
   'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [],
-  'fenetre.reglages': [patiente, choix('jetRegler@soins#mode', 'Acte', actes.map((a, k) => acte(a, k === 0)), 'liste'), ...reglages],
-  'fenetre.gestes': [{ ...bouton('fenetreFermer@infirmerie', fermer.libelle, { type: 'fenetreFermer', args: ['infirmerie'] }), icone: fermer.icone }],
+  'fenetre.reglages': [patiente, choix('fenetreChoisir@infirmerie#acte', 'Acte', actes.map((a, k) => acte(a, k === 0)), 'liste')],
+  'fenetre.gestes': [bouton('fenetreValider@infirmerie', 'Soigner', { type: 'fenetreValider', args: ['infirmerie'] }), { ...bouton('fenetreFermer@infirmerie', fermer.libelle, { type: 'fenetreFermer', args: ['infirmerie'] }), icone: fermer.icone }],
   'groupe.heros': groupeAuBandeau(),
 });
 
@@ -52,14 +52,13 @@ export default {
     },
   }, {
     nom: 'soins-entre-heros', gabarit: 'lieu-et-voyage', decor: 'salle', kit: 'soins',
-    zones: zones(
-      { ...entite('lieu', 'La Diligence', [ligne('sous', 'Auberge-relais · salle commune')]), icone: 'repos/lit' }, [],
-      [{ id: 'blessures', nom: 'Panser les Blessures', dessin: 'journal/soin', test: 'Guérison' }, { id: 'hemorragie', nom: 'Arrêter l’Hémorragie', dessin: 'etat/hemorragique', test: 'Guérison', refus: 'Greta ne saigne pas.' }],
-      { libelle: 'Explorer', icone: 'scenario/voyage' },
-      [
-        choix('jetRegler@soins#test', 'Test', [bouton('jetRegler@soins#test/guerison', 'Guérison', { type: 'jetRegler', args: ['soins', 'test', 'guerison'] }, true)]),
-        choix('jetRegler@soins#soigneur', 'Soigneur', [bouton('jetRegler@soins#soigneur/aldric', 'Aldric', { type: 'jetRegler', args: ['soins', 'soigneur', 'aldric'] }, true)]),
-      ],
-    ),
+    zones: {
+      ...zones(
+        { ...entite('lieu', 'La Diligence', [ligne('sous', 'Auberge-relais · salle commune')]), icone: 'repos/lit' }, [],
+        [{ id: 'blessures', nom: 'Panser les Blessures', dessin: 'journal/soin', test: 'Guérison' }, { id: 'hemorragie', nom: 'Arrêter l’Hémorragie', dessin: 'etat/hemorragique', test: 'Guérison', refus: 'Greta ne saigne pas.' }],
+        { libelle: 'Explorer', icone: 'scenario/voyage' },
+      ),
+      'soins.soigneur': [entite('heros/aldric', 'Aldric', [ligne('test', 'Guérison')])],
+    },
   }],
 } satisfies Ecran;

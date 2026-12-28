@@ -28,15 +28,15 @@ export function poserLesEngins(): void {
   poserLeDataset('critiquesDeCoque', (l) => l.map((d) => (d.tables.includes(DE_CHARRETTE) ? { ...d, tables: [...d.tables, ...COQUES.map(({ id }) => id as typeof DE_CHARRETTE)] } : d)));
   poserLeDataset('vehicles', (l) => {
     const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, choc: _choc, ...charrette } = l.find((v) => v.id === 'charrette')!;
-    const place = (id: Station, nombre: number, bord: 'dedans' | 'dessus' | null = 'dedans') => ({ station: { id }, nombre, ...(bord ? { bord: { id: bord } } : {}) });
-    const bords = [{ id: 'dedans' as const, places: 5, ferme: true as const, trappe: { id: 'trappe' as const } }, { id: 'dessus' as const, places: 2 }];
+    const place = (id: Station, nombre: number, bord: 'dedans' | 'dessus' | null = 'dedans') => ({ station: { id }, count: nombre, ...(bord ? { bord: { id: bord } } : {}) });
+    const bords = [{ id: 'dedans' as const, places: 5, closed: true as const, trappe: { id: 'trappe' as const } }, { id: 'dessus' as const, places: 2 }];
     const stations = [place('locomotion', 1), place('chaudiere', 1), place('tir', 2), place('trappe', 1, null), place('toit', 2, 'dessus')];
     const hull = { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const, footprint: 2 };
     return [...l,
       { ...charrette, id: 'belier-de-test', label: 'Bélier', tableDeCoque: { id: 'coque-du-belier' as typeof DE_CHARRETTE }, reserve: { id: 'points-de-vapeur' as const }, marche: { avant: 3, arriere: 2, virage: 45 }, choc: 10, bords, stations,
-        hull: { ...hull, size: 'enorme' as const, traits: [{ id: 'terreur' as const, value: 1 }] }, defense: { competence: { id: 'conduite-d-attelage' as const }, station: { id: 'locomotion' as const } } },
+        hull: { ...hull, size: 'enorme' as const, traits: [{ id: 'terreur' as const, value: 1 }] }, defense: { skill: { id: 'conduite-d-attelage' as const }, station: { id: 'locomotion' as const } } },
       { ...charrette, id: 'tortue-de-test', label: 'Tortue', tableDeCoque: { id: 'coque-de-la-tortue' as typeof DE_CHARRETTE }, reserve: { id: RESSORT as 'points-de-vapeur' }, marche: { avant: 4, arriere: 6, virage: 90 }, choc: 4, bords, stations,
-        hull: { ...hull, size: 'grande' as const }, defense: { competence: { id: 'chevaucher' as const }, station: { id: 'tir' as const } } },
+        hull: { ...hull, size: 'grande' as const }, defense: { skill: { id: 'chevaucher' as const }, station: { id: 'tir' as const } } },
       { ...charrette, id: 'char-ouvert-de-test', label: 'Char ouvert', bords: [{ id: 'dessus' as const, places: 2 }], stations: [place('toit', 2, 'dessus'), place('conduite', 1, 'dessus')], hull },
     ];
   });

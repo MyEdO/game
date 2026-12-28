@@ -7,7 +7,7 @@ import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/magie-des-objets';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 

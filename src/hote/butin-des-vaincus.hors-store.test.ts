@@ -19,12 +19,14 @@ import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { porteurDeLObjet } from '../noyau/monde/carrier';
-import { butinDesVaincus, EFFECT_HANDLERS, gearFromEffects, previsualiserLeTest, vaincusADepouiller, verserLesBourses } from '../noyau/combatEffects';
+import { butinDesVaincus, gearFromEffects, vaincusADepouiller, verserLesBourses } from '../noyau/effets/butin';
+import { EFFECT_HANDLERS } from '../noyau/effets/effets';
+import { previsualiserLeTest } from '../noyau/effets/branches';
 import { corruptionTarget } from '../noyau/corruptionFlow';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, objetTenu } from '../engine/items';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
@@ -34,7 +36,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
-import type { LootGear } from '../noyau/pendings';
+import type { LootGear } from '../noyau/pendings/butin';
 import { t } from '../i18n';
 import { tableTotale } from '../lib/tableTotale';
 import { lesDesA } from '../noyau/battleRng.testkit';
@@ -263,7 +265,7 @@ describe('#5204 — le Soutien d’un Test de scène : le camp en bataille, le g
   const soutiensDuTestEtendu = (s: Jeu) => {
     let ids: readonly string[] = [];
     const e = { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'facile', label: 'Déchiffrer', drCible: 3, flag: '' } as const;
-    EFFECT_HANDLERS.extendedTest.apply(e, { get: () => ({ ...s, ouvrirLeTestEtendu: (p: { support?: { ids: readonly string[] } }) => { ids = p.support?.ids ?? []; } }) } as never);
+    EFFECT_HANDLERS.extendedTest.apply(e, { get: () => ({ ...s, ouvrirLeTestEtendu: ({ jet }: { jet: { support?: { ids: readonly string[] } } }) => { ids = jet.support?.ids ?? []; } }) } as never);
     return ids;
   };
 

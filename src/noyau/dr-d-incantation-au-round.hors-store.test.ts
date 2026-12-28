@@ -7,7 +7,8 @@ import { composerLeJeu } from '../hote/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -15,25 +16,28 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { runFlow, jouerFlowEntier } from './combatEffects';
+import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const BASE = 10;
 const DR = 7;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const sort = (nom: string, effects: object, cn = 2): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects,
+  cn, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects,
 } as Partial<SpellData>);
-const BLESSE = { op: 'wounds', amount: BASE, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: true, ignoreAP: true } as const;
+const BLESSE = { op: 'wounds', amount: BASE, parDR: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: true, ignoreAP: true } as const;
 const PORTE = { op: 'perRound', ops: [BLESSE] };
 
 const EFFET = sort('effet-au-round', ops('target', PORTE));
 const EFFET_APRES_UN_TEST = sort('effet-au-round-apres-un-test', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', PORTE), echec: ops('target', PORTE),
 });
-const DISQUE = { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: ops('target', BLESSE) };
+const DISQUE = { op: 'zone', shape: 'disc', radiusM: 2, perRound: ops('target', BLESSE) };
 const ZONE = sort('zone-au-round', ops('caster', DISQUE));
 const EFFET_A_NI_0 = sort('effet-au-round-ni-0', ops('target', PORTE), 0);
 const ZONE_A_NI_0 = sort('zone-au-round-ni-0', ops('caster', DISQUE), 0);
@@ -61,15 +65,15 @@ function incanter(banc: Banc, s: EntreeVivante<SpellData>): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: DR });
-  jeu().jetValider('incantation');
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: DR });
+  jeu().jetValider('cascade');
   draineCascade(jeu);
 }
 /** Un lancer garanti : son DR est le NI du Sort. */
 const forcer = (banc: Banc, s: EntreeVivante<SpellData>): void => {
-  jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', sort: { id: s.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
+  jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', spell: { id: s.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
 };
 const vivant = (banc: Banc, id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const cible = (banc: Banc) => vivant(banc, 'cible');

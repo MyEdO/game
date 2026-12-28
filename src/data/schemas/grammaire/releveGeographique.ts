@@ -5,7 +5,8 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
-import { enumNomme, sourceRefSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { sourceRefSchema } from './valeurs/source';
 import { richesseDuLieuSchema } from '../defs-scenes/worldmap';
 import { structureDuDomaine } from './interne/domaine';
 

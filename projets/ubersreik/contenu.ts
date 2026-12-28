@@ -123,7 +123,7 @@ const LEVEES_DE_LA_VILLE: NonNullable<ReglageDuTour['levees']> = {
   'chasseurs-de-primes': { profil: 'chasseurs-de-primes', label: 'Chasseurs de primes', rythme: { semaines: 2 }, plafond: 1 },
   recherches: {
     profil: 'recherche', label: 'Recherché', rythme: { semaines: 1 }, plafond: 4, cachee: true,
-    puis: [{ op: 'tirageCommun', table: { id: 'mandat-du-tribunal' }, cible: 'heros' }],
+    puis: [{ op: 'tirageCommun', table: { id: 'mandat-du-tribunal' }, target: 'heros' }],
   },
 };
 

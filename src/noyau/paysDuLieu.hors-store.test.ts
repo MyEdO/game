@@ -44,7 +44,7 @@ const auPays = (s: Jeu, scores: Record<string, number>): Partial<Jeu> => ({ post
   const { jauges, ...e }: EtatDesPostes = s.postesDesLieux[lieu as never] ?? {};
   return [lieu, { ...e, jauges: { ...jauges, prosperite: { score: n, depuis: s.gameTime } } }];
 })) } });
-const abrites = (o: PartieAuGroupe, lieu: string) => refugiesDuLieu(etat(o), lieu as never).map(([origine, e]) => [origine, e.milice?.[0].nombre]);
+const abrites = (o: PartieAuGroupe, lieu: string) => refugiesDuLieu(etat(o), lieu as never).map(([origine, e]) => [origine, e.milice?.[0].count]);
 const milices = (o: PartieAuGroupe) => [A, B, C, D].map((l) => auLieu(o, l, 'milice'));
 type Sous = NonNullable<Parameters<typeof partie>[1]>;
 
@@ -54,7 +54,7 @@ describe('la guerre appauvrit un lieu', () => {
     const lu = (regles: Sous['regles'], n?: number) => {
       const neuve = partie({ [A]: garnison(100) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, gouvernements: { [A]: G }, regles });
       const o = rouverte(neuve, (s) => ({ ...(n === undefined ? {} : auPays(s, { [A]: n })), worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === A ? { ...p, taille: 3, richesse: 3 } : p)) } }));
-      return fermer(o, () => [richesseDuLieu(place(o, A), conditionCtxDe(etat(o))), paysDuLieu(etat(o), A as never).prix, impotLeve(etat(o), A as never, G) / recettes(etat(o), G)]);
+      return fermer(o, () => [richesseDuLieu(place(o, A), conditionCtxDe(etat(o))), paysDuLieu(etat(o), A as never).price, impotLeve(etat(o), A as never, G) / recettes(etat(o), G)]);
     };
     expect([undefined, 76, 60, 30, 5].map((n) => lu({}, n))).toEqual([[3, 0, 1], [3, 0, 1], [2, 10, expect.closeTo(0.85, 3)], [1, 25, expect.closeTo(0.6, 3)], [1, 50, expect.closeTo(0.3, 3)]]);
     expect(lu({ 'pays-qui-souffre': false }, 5)).toEqual([3, 0, 1]);
@@ -182,7 +182,7 @@ describe('ses soldats sans maître se font brigands', () => {
     const id = poserSous(o, 'Perdus', ['p'], B, GUILDE, 'conquerants');
     return rouverte(o, (s) => ({ compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, effectif: garnison(n) as never, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, dead: true } })) } : c)) }), sous(de));
   };
-  const bandes = (o: PartieAuGroupe) => etat(o).compagnies.filter((c) => c.faction === BELLIGERANTE).map((c) => [c.reserve.length, c.effectif?.garnison?.[0].nombre ?? 0]);
+  const bandes = (o: PartieAuGroupe) => etat(o).compagnies.filter((c) => c.faction === BELLIGERANTE).map((c) => [c.reserve.length, c.effectif?.garnison?.[0].count ?? 0]);
 
   it('ils forment une bande où ils se sont dispersés, ses membres pris parmi eux ; les suivants la rejoignent', () => {
     const o = sansMaitre(10);

@@ -3,7 +3,7 @@
  */
 import type { Combatant, Weapon } from './types';
 import type { ShipSize } from '../data';
-import { ammoFamily } from './items';
+import { ammoFamily } from './items/munitions';
 import { hullShipSize, tableDeLaCoque } from './shipBuild';
 import { SHIP_SIZE_ORDER } from './coque';
 import { bonus, effectiveChar } from './characteristics';

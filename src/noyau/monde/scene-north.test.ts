@@ -15,7 +15,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type Scene } from './scene';
-import { setNorthDeg } from '../sceneEdit';
+import { setNorthDeg } from '../sceneEdit/racine';
 import { exporterLaSauvegarde, lireSave, snapshotSave } from '../persistance/save';
 import { etatInitialDuJeu } from '../etat';
 import { FORMAT_SAVE } from '../persistance/formats.generated';

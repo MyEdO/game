@@ -23,7 +23,7 @@ import { t } from '../i18n';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import type { PortProfile } from '../engine/seaVoyage';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { PlayerText } from '../i18n/playerText';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { GenreDEtape } from './tablesPosees';
@@ -204,7 +204,7 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
   const SONDE = 'sonde-echec-sans-jet';
   const SYMPTOMES_LIVRES = [...symptoms];
   const porteur = (): Combatant => heros({
-    diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: SONDE }], minutesLeft: 1e5, durationMinutes: 1e5 }],
+    diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: SONDE }], minutesLeft: 1e5, durationMinutes: 1e5 }],
   } as Partial<Combatant>);
   beforeEach(() => {
     setDataset('symptoms', [...SYMPTOMES_LIVRES, {

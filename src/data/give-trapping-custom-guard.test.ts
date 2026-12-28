@@ -1,6 +1,6 @@
 /**
  * Garde-fou de SAISIE : un `giveTrapping` `custom` ne doit jamais RECRÉER un objet du catalogue.
- * Un `custom` n'est qu'une étiquette (`customTrapping`, engine/items.ts) — kind `misc`, sans profil
+ * Un `custom` n'est qu'une étiquette (`customTrapping`, engine/items/don.ts) — kind `misc`, sans profil
  * de Dégâts, sans PA, sans `capabilities` : « Épée » custom n'est pas une arme, « Ration » custom ne
  * nourrit personne. La forme canonique d'un objet existant est `trappingId` (id STABLE), les qualités
  * de scène se fusionnant par `withGiveQualities`.

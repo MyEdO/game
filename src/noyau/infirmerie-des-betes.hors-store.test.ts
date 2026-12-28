@@ -2,6 +2,7 @@
  * L'infirmerie soigne les bêtes qui suivent le groupe (#6145) : patientes comme les membres, soignées par le Test que
  * le soigneur ouvre sur elles (`bestHealerFor`), un soin de Blessures par rencontre. LDB 09 l.521-528
  */
+import { lancerLeSoin, poserLIssue, soinTenu, validerLeSoin } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -10,7 +11,6 @@ import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { refusDeLActeALInfirmerie } from './acteDeSoin';
 import { refusDeSoins } from './medicFlow';
-import { garanti } from '../lib/garanti';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -35,20 +35,19 @@ const blessuresDuChien = () => {
 };
 /** Lance le soin posé, le jet tenu pour une réussite à +2 DR, et l'applique. */
 function soignerAvecSucces(): void {
-  g().jetLancer('soins');
-  const ph = garanti(g().pendingHeal, 'soins', 'soin lancé');
-  banc.setState({ pendingHeal: { ...ph, roll: 10, success: verdictFixe(true), sl: drFixe(2) } });
-  g().jetValider('soins');
+  lancerLeSoin(banc);
+  poserLIssue(banc, { roll: 10, success: verdictFixe(true), sl: drFixe(2) });
+  validerLeSoin(banc);
 }
 function poser(party: Combatant[]): void {
-  banc.setState({ mode: 'exploration', battle: null, party, possessions: [chien(party[0].id)], pendingHeal: null, pendingSurgery: null, medic: null, journal: [] });
+  banc.setState({ mode: 'exploration', battle: null, party, possessions: [chien(party[0].id)], medic: null, journal: [] });
 }
 
 describe('infirmerie des bêtes (#6145, LDB 09 l.521-528)', () => {
   it('un soigneur à Soin aux animaux ouvre l’infirmerie sur la bête blessée et la soigne par Soin aux animaux', () => {
     poser([heros('doc', ['soin-aux-animaux'])]);
     g().ouvrirLeMedecin();
-    expect(g().pendingHeal).toMatchObject({ healerId: 'doc', targetId: 'pos-chien', mode: 'blessures', test: 'soin-aux-animaux' });
+    expect(soinTenu(g())).toMatchObject({ healerId: 'doc', targetId: 'pos-chien', mode: 'blessures', test: 'soin-aux-animaux' });
     soignerAvecSucces();
     expect(blessuresDuChien(), 'les Blessures soignées sont écrites dans la possession').toBeGreaterThan(3);
   });

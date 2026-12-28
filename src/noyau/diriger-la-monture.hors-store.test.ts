@@ -11,13 +11,17 @@ import { COND, poserLEtat } from '../engine/conditions';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { advanceTurn, runEnemyAI } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { refusDeCourse } from './refusDuTour';
 import { actionDeLaMonturePrise, ciblesDeLaMonture, mountUp, sansTourPropre } from './mount';
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
+import { testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const EPEE = { uid: 'ep', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const CENTRE = { x: 10, y: 10 };
@@ -110,7 +114,7 @@ describe('la monture dirigée au cœur 4e', () => {
   it('dressée pour la guerre, elle frappe sans Test, pour l’Action du cavalier. AA 09 l.27', () => {
     selle({ traits: [GUERRE, NERVEUX] });
     banc.getState().dirigerLaMonture(second.id);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     banc.reprendreTout();
     draineCascade(banc.getState);
     expect(aFrappe()).toBe(true);
@@ -176,10 +180,7 @@ describe('la monture dirigée au cœur 4e', () => {
     else premier.pos = { x: 22, y: 21 };
     for (let i = 0; i < 20; i++) {
       banc.reprendreLesEnAttente();
-      const { pendingAttack, pendingDefense, pendingCascade, jetLancer, jetValider } = banc.getState();
-      if (pendingAttack) { jetLancer('attaque'); jetValider('attaque'); }
-      else if (pendingDefense) { jetLancer('defense'); jetValider('defense'); }
-      else if (pendingCascade) avanceEtapeCascade(banc.getState);
+      avanceEtapeCascade(banc.getState);
     }
     expect(banc.getState().battle!.acted, 'prémisse : la monture a frappé, ou non').toBe(agit);
     advanceTurn(banc.getState, banc.setState);
@@ -205,9 +206,8 @@ describe('la monture dirigée au cœur 4e', () => {
     selle({ camp: 'ennemi', emerite: true, traits: [GUERRE, NERVEUX] });
     runEnemyAI(banc.getState, banc.setState, cavalier.id);
     banc.reprendreTout();
-    expect(banc.getState().pendingDefense, 'prémisse : le cavalier frappe d’abord').toMatchObject({ attackerId: cavalier.id });
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    expect(defenseEnCours(banc.getState()), 'prémisse : le cavalier frappe d’abord').toMatchObject({ attackerId: cavalier.id });
+    jouerLaDefense(banc.getState);
     banc.reprendreTout();
     expect(banc.getState().battle!.log.some((l) => JSON.stringify(l).includes('diriger-la-monture-gratuite'))).toBe(true);
   });

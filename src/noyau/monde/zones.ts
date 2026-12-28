@@ -10,7 +10,7 @@
  */
 import type { VortexDeclare } from '../../engine/spellRange';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
-import type { LancerDuSort } from '../pendings';
+import type { LancerDuSort } from '../pendings/coup';
 import { combatConditionCtx } from '../combat/flowEval';
 import { debordDuCorps, footprintChebyshev, footprintN, occupiesTile, rayonDuCorps, type Corps } from './footprint';
 import type { Pt } from './path';
@@ -32,7 +32,10 @@ import type {
   EffectSource,
   HitLocation,
 } from '../../engine/types';
-import { ctxDeLaDuree, type FormuleSansTirage, type GameOp, type OpPassive, type OpsCtx, type RaisonSansObjet } from '../../engine/ops';
+import { ctxDeLaDuree, type OpsCtx } from '../../engine/ops/contexte';
+import type { FormuleSansTirage } from '../../engine/ops/formules';
+import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { RaisonSansObjet } from '../../engine/ops/sansObjet';
 import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
@@ -136,7 +139,7 @@ export interface BattleZone {
   source?: EffectSource;
   /** Le Domaine où son lanceur a lancé le sort qui la pose (`domaineDuLancement`), figé à la pose : elle survit à son
    *  lanceur. LDB 47 l.309 */
-  domainId?: { id: string };
+  domain?: { id: string };
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
@@ -250,7 +253,7 @@ export const poseurDeLaZone = (z: Pick<BattleZone, 'casterId'>, combatants: read
 /** Pourquoi la zone est sans effet sur `c` : posée par un Sort auquel il est immunisé (`immuniseAuSort`) ; `null` sinon.
  *  SEUL prédicat de la traversée, du Test de traversée et du Round. VDM 13 l.24, l.61 ; ZI 08 l.28 ; RM 06 l.119-121 */
 export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }> | null =>
-  z.source?.kind === 'sort' && immuniseAuSort(c.traits, { family: entreeDe('spells', z.source.id, cat)?.family, domaine: z.domainId?.id }, cat)
+  z.source?.kind === 'sort' && immuniseAuSort(c.traits, { famille: entreeDe('spells', z.source.id, cat)?.famille, domaine: z.domain?.id }, cat)
     ? { motif: 'immuniteAuxSorts', sort: z.source.id } : null;
 
 /** Ce dont l'appartenance d'un corps à une zone se lit : son ancre, son empreinte ou son rayon, et son altitude. */
@@ -560,7 +563,7 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
     franchit: z.franchit,
     perRound: z.perRound && surLOccupant(z.perRound),
     barriere: barriereDeLaScene(z),
-    qui: z.qui,
+    qui: z.who,
     rendu: z.rendu,
   }));
 }
@@ -602,9 +605,9 @@ export const enDecaDuBord = (z: Pick<BattleZone, 'tiles'>, c: CorpsDeZone, pos: 
 /** Ce dont un centre arrêté au bord d'un disque le dépasse au plus (unité du plan). */
 const MARGE_DU_BORD = 1e-3;
 
-/** La barrière de `z` tient-elle `c` : à son altitude, la zone le concerne, et la Condition `si` de sa barrière tient ? LDB 50 l.57 ; LDB 85 l.437 */
+/** La barrière de `z` tient-elle `c` : à son altitude, la zone le concerne, et la Condition `when` de sa barrière tient ? LDB 50 l.57 ; LDB 85 l.437 */
 const barriereConcerne = (z: BattleZone, c: Combatant, caster: Combatant | undefined, cat: Catalogue): boolean =>
-  (z.altitude ?? 0) === (c.altitude ?? 0) && zoneTargets(z, c, caster, cat) && tientSur(z.barriere?.si, c, caster, cat);
+  (z.altitude ?? 0) === (c.altitude ?? 0) && zoneTargets(z, c, caster, cat) && tientSur(z.barriere?.when, c, caster, cat);
 
 /** Les cases que les barrières de `zones` ferment à `mover` : celles de la zone à qui est dehors, toutes les autres du plan de
  *  `scene` à qui y est retenu. Injectées dans `occupied()` : marche, saut, vol, poussée et téléport les respectent.
@@ -744,7 +747,7 @@ export function decayZones(zones: BattleZone[] | undefined, now: number): { zone
 /** Ce que la zone `z` dit d'elle à ses effets sur `vise`, l'un des `presents` : son libellé, son entité, et le DR du
  *  lancer qui l'a posée tel que `vise` le subit, et sa Localisation. LDB 46 l.101 ; LDB 85 l.302 ; LDB 10 l.1026 ; LDB 48 l.286 */
 export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[], cat: Catalogue): Pick<OpsCtx, 'label' | 'source' | 'drDIncantation' | 'drDOption' | 'location'> => {
-  const subi = { domainId: z.domainId, family: z.source?.kind === 'sort' ? entreeDe('spells', z.source.id, cat)?.family : undefined };
+  const subi = { domain: z.domain, famille: z.source?.kind === 'sort' ? entreeDe('spells', z.source.id, cat)?.famille : undefined };
   return {
     label: z.label, ...(z.source ? { source: z.source } : {}), ...(z.location ? { location: z.location } : {}), ...(z.drDOption !== undefined ? { drDOption: z.drDOption } : {}),
     ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, vise, zoneTalentSpellDRMod(presents, cat, subi), cat, subi) }),
@@ -833,10 +836,10 @@ export function portesJumelles(zone: BattleZone, centre: Pt, lanceur: Pt, idNeuf
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */
 export function resolveZoneMeters(
   base: FormuleSansTirage,
-  perSL: FormuleParDR | undefined,
+  parDR: FormuleParDR | undefined,
   ref: Combatant,
   drs: DrsDuCtx,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return Math.max(0, valeurSansTirage(base, ref, cat)) + quantiteParDR(perSL, drs, ref, cat);
+  return Math.max(0, valeurSansTirage(base, ref, cat)) + quantiteParDR(parDR, drs, ref, cat);
 }

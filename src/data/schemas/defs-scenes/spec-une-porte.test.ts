@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import { narratifSchema } from './narratif';
 import { customStatblockSchema } from './communs';
-import { entreePartielle } from '../defs/creatures';
+import { entreePartielle } from '../defs/creatures/creatures';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { refOuSpec } from '../grammaire/ref';
 import { ficheDeHerosSchema } from '../grammaire/ficheDeHeros';

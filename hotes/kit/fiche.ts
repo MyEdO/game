@@ -4,7 +4,7 @@
  * cases, deux panneaux à ruban ou à onglets. Le kit ne lit aucune donnée de jeu : il reçoit des libellés, des nombres et
  * du HTML déjà rendu par ses primitives. Chaînes HTML que dessine `fiche.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Icone, Jauge, Ligne, Puce } from '../../src/hote/elements';
 import { CADRES, aLaPlace, auxPlaces, cadreA, ecran, type Rect } from './ecran';
 import {

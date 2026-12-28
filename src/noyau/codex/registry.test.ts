@@ -1,16 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import {
-  CODEX,
-  CODEX_GROUPS,
-  categoriesIn,
-  categoryByKey,
-  clustersIn,
-  codexGroupLabel,
-  codexLookupById,
-  creatureStatblock,
-  raceTalentSection,
-  type CodexItem,
-} from './registry';
+import { CODEX, CODEX_GROUPS, categoriesIn, categoryByKey, clustersIn, codexGroupLabel, codexLookupById } from './registry';
+import { creatureStatblock } from './categories/monde';
+import { raceTalentSection } from './categories/personnage';
+import type { CodexItem } from './fiche';
 import { brancherLeCatalogue } from '../../engine/policy';
 import { tokenizeLinks } from './relations';
 import { woundsForSize } from '../../engine/size';
@@ -23,10 +15,10 @@ import { tableDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { garanti } from '../../lib/garanti';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { charAbr, refLabel } from '../../data/schemas/catalogue/libelles';
-import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
-import { file as fichierDemeures } from '../../data/schemas/defs/astrology';
-import { file as fichierExposition } from '../../data/schemas/defs/water-exposure';
-import { file as fichierPhenomenes } from '../../data/schemas/defs/arcane-phenomena';
+import { file as fichierBataille } from '../../data/schemas/defs/combat/mass-battle';
+import { file as fichierDemeures } from '../../data/schemas/defs/personnages/astrology';
+import { file as fichierExposition } from '../../data/schemas/defs/voyage/water-exposure';
+import { file as fichierPhenomenes } from '../../data/schemas/defs/magie/arcane-phenomena';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { t } from '../../i18n';
 import { datasetArray, datasetObject, setDataset } from '../../data/overrides';
@@ -45,7 +37,7 @@ describe('Codex registry', () => {
     const idLivre = 'atlas-registre-de-test';
     const idCompetence = 'competence-registre-de-test';
     const miniature = (titre: string, abbr: string, terme: string) => ({
-      'books.json': [{ id: idLivre, type: 'books', label: titre, abbr, language: 'VF', folder: 'Atlas' }],
+      'books.json': [{ id: idLivre, type: 'books', label: titre, abbr, langue: 'VF', folder: 'Atlas' }],
       'skills.json': [{
         id: idCompetence, type: 'skills', label: terme, desc: '', acces: 'base', characteristic: 'force',
         source: { book: idLivre, page: 1 },
@@ -260,7 +252,7 @@ describe('Codex registry — statbloc bestiaire compact', () => {
   const blessures = (talents: EntreeDuDataset<'creatures'>['talents']): string => {
     const creature: EntreeDuDataset<'creatures'> = {
       id: idDeFixture('creature', 'creature-de-fixture'), type: 'creatures', label: 'Créature de test', source,
-      title: null, folder: null, appearance: { species: 'humain' },
+      titre: null, folder: null, appearance: { species: 'humain' },
       char: { force: 30, endurance: 30, 'force-mentale': 30 }, traits: [], optionals: [], skills: [], talents, trappings: [], spells: [],
     };
     return creatureStatblock(creature, catalogueDeTaille).profile.find((f) => f.label === 'B')!.value;
@@ -749,9 +741,9 @@ describe('Codex registry — Effets de Saturation par Vent (libellé de Domaine 
     const rows = categoryByKey('arcanePhenomena')!.items.filter((i) => i.group === 'Effets de Saturation par Vent');
     expect(rows.length).toBe(windSaturationEffects.length);
     for (const w of windSaturationEffects) {
-      const domain = entreeDuCoeurDe('domains', w.domainId.id, cat)!;
+      const domain = entreeDuCoeurDe('domains', w.domain.id, cat)!;
       const item = rows.find((i) => i.id === w.id)!;
-      expect(item.label).toBe(`${w.wind} — ${domain.label}`);
+      expect(item.label).toBe(`${w.ventDeMagie} — ${domain.label}`);
     }
   });
 });
@@ -778,7 +770,7 @@ describe('Codex — rangées de référence par id (#1897)', () => {
   const second = idDeFixture('spell', 'second-sort-de-fixture');
   const sort = {
     type: 'spells', label: 'Miracle homonyme', desc: 'Un miracle de test.', source: { book: 'livre-de-base', page: 1 },
-    family: 'invocation', ecole: 'Invocation', subType: null, cn: null, range: null, target: null, duration: null,
+    famille: 'invocation', ecole: 'Invocation', subType: null, cn: null, range: null, target: null, duration: null,
   } as const;
   const culte = 'culte-de-fixture';
   const bibliotheque = {
@@ -831,7 +823,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
   ];
   const fixture = {
     ...livre,
-    'races.json': livre['races.json']!.map((race) => ({ ...race, eyes: { source, tirages: 1, entries: rangees(race.id) }, hairs: { source, entries: rangees(race.id) } })),
+    'races.json': livre['races.json']!.map((race) => ({ ...race, yeux: { source, tirages: 1, entries: rangees(race.id) }, cheveux: { source, entries: rangees(race.id) } })),
     'eyes.json': { ...livre['eyes.json']!, tirage: { die: { n: 2, sides: 3 } } },
     'hairs.json': { ...livre['hairs.json']!, tirage: { die: { n: 2, sides: 3 } } },
   } satisfies LivreDeTest;
@@ -853,7 +845,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
   it('la transaction d’atelier refuse un dé que les rangées d’une race ne couvrent plus', () => {
     const ecrit = enregistrerEntree('eyes', { ...fixture['eyes.json'], tirage: { die: { n: 2, sides: 4 } } }, 0, [], cat);
     expect(ecrit.ok).toBe(false);
-    expect(JSON.stringify(ecrit)).toMatch(/races\.json › [a-z-]+ › eyes/);
+    expect(JSON.stringify(ecrit)).toMatch(/races\.json › [a-z-]+ › yeux/);
   });
 });
 

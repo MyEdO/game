@@ -29,7 +29,7 @@ import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import { emporterLesSortants } from './partyFlow';
 import { attendreUnAbsent } from './retraitDuJeu';
-import type { PendingCascade } from './pendings';
+import type { PendingCascade } from './pendings/cascade';
 import { bandesDesJoueurs } from './sieges';
 
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge

@@ -14,7 +14,7 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { faitsDe } from '../engine/faits';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { montantAffiche, type Combatant } from '../engine/types';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -24,6 +24,8 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import { poserLAltitude } from './monde/shipPostes';
 import { garanti } from '../lib/garanti';
 import { redigerLEntree } from '../hote/journal';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'mer-des-griffes', page: 1 };
 const chute = [{ op: 'fall', hauteur: { metres: 1 } }];
@@ -107,14 +109,14 @@ const declarer = () => {
   const c = enJeu(COQUE);
   partie!.envoyer({ type: 'cliquerLaCase', args: [{ ...c.pos! }, c.id, { confirm: true }] });
 };
-const viser = (lieu: string | null) => partie!.envoyer({ type: 'jetRegler', args: ['attaque', 'localisation', lieu] });
+const viser = (lieu: string | null) => partie!.envoyer({ type: 'jetRegler', args: ['cascade', 'localisation', lieu, idDeLAttaque(etat())] });
 const offres = () => fenetreDAttaque(etat())?.localisation?.options.map((o) => o.valeur) ?? null;
 /** Frappe à `jet`, par défaut au double 11 (un Coup Critique) ; les dés que la suite demande tombent sur `de`. */
 function frapper(de = 1, jet = 11): string[] {
   const genres: string[] = [];
-  partie!.envoyer({ type: 'jetLancer', args: ['attaque'] });
-  partie!.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', jet] });
-  partie!.envoyer({ type: 'jetValider', args: ['attaque'] });
+  partie!.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(etat())] });
+  partie!.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', jet, idDeLAttaque(etat())] });
+  partie!.envoyer({ type: 'jetValider', args: ['cascade'] });
   for (let p = etat().pendingCascade; p && genres.length < 10; p = etat().pendingCascade) {
     genres.push(String(p.participants[p.cursor]?.kind));
     avanceEtapeCascade(etat, () => de);
@@ -144,9 +146,9 @@ describe('la coque offre ses emplacements à la visée', () => {
     viser('essieu');
     viser('nacelle');
     expect(etat().refus?.raison).toMatchObject({ motif: 'choixInconnu', cle: 'nacelle', voies: ['essieu', 'plateau'] });
-    expect(etat().pendingAttack).toMatchObject({ emplacement: { id: 'essieu' }, location: null });
+    expect(attaqueEnCours(etat())).toMatchObject({ emplacement: { id: 'essieu' }, location: null });
     viser('tete');
-    expect(etat().pendingAttack).toMatchObject({ emplacement: { id: 'essieu' }, location: null });
+    expect(attaqueEnCours(etat())).toMatchObject({ emplacement: { id: 'essieu' }, location: null });
   });
 });
 
@@ -171,13 +173,13 @@ describe('le Critique d’un coup visé s’ouvre à l’emplacement', () => {
     face('carriole', SOLDAT);
     declarer();
     viser('plateau');
-    partie!.envoyer({ type: 'jetLancer', args: ['attaque'] });
-    partie!.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 11] });
-    const degats = etat().pendingAttack!.result!.damage!;
+    partie!.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(etat())] });
+    partie!.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 11, idDeLAttaque(etat())] });
+    const degats = attaqueEnCours(etat())!.result!.damage!;
     const touche = enJeu(OCCUPANTS[1]);
     const be = Math.floor(touche.characteristics.endurance / 10);
     const avant = OCCUPANTS.map((id) => enJeu(id).wounds.current);
-    partie!.envoyer({ type: 'jetValider', args: ['attaque'] });
+    partie!.envoyer({ type: 'jetValider', args: ['cascade'] });
     draineCascade(etat, 50, () => 2);
     const perte = Math.max(0, Math.floor(degats / 2) - be - touche.armour.corps);
     expect(perte, 'prémisse : le coup traverse').toBeGreaterThan(0);
@@ -216,10 +218,10 @@ describe('un aéronef encaisse comme un personnage et garde son cap (DPG 28 l.23
     const heros = garanti(etat().battle!.combatants.find((c) => c.kind === 'heros'), role, 'héros').id;
     expect(etat().facing[COQUE], 'sans cap écrit : le nord').toBe('N');
     declarer();
-    partie!.envoyer({ type: 'jetLancer', args: ['attaque'] });
-    partie!.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 12] });
-    const degats = etat().pendingAttack!.result!.damage!;
-    partie!.envoyer({ type: 'jetValider', args: ['attaque'] });
+    partie!.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(etat())] });
+    partie!.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 12, idDeLAttaque(etat())] });
+    const degats = attaqueEnCours(etat())!.result!.damage!;
+    partie!.envoyer({ type: 'jetValider', args: ['cascade'] });
     const { wounds: { current, max }, characteristics: { endurance } } = enJeu(COQUE);
     expect(max - current).toBe(Math.max(1, degats - Math.floor(endurance / 10)));
     expect([etat().facing[heros], etat().facing[COQUE]]).toEqual(['E', 'N']);
@@ -233,11 +235,11 @@ describe('où porte chaque coup sur un aéronef : le dé d’attaque inversé, a
   it.each([['l’avant', AVANT, 'ballon'], ['le flanc', FLANC, 'coque'], ['l’arrière', ARRIERE, 'ballon']] as const)('un tir au 17 depuis %s touche au 71 ; l’écran et le journal le disent', (_, depuis, lieu) => {
     face('dirigeable-moyen', CHASSEUR, CAT, { depuis });
     declarer();
-    partie!.envoyer({ type: 'jetLancer', args: ['attaque'] });
-    partie!.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 17] });
-    expect(etat().pendingAttack!.result).toMatchObject({ hit: true, critical: false, emplacement: { id: lieu } });
+    partie!.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(etat())] });
+    partie!.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 17, idDeLAttaque(etat())] });
+    expect(attaqueEnCours(etat())!.result).toMatchObject({ hit: true, critical: false, emplacement: { id: lieu } });
     expect(fenetreDAttaque(etat())!.issue!.coup).toMatchObject({ chiffres: { emplacement: { id: lieu } } });
-    partie!.envoyer({ type: 'jetValider', args: ['attaque'] });
+    partie!.envoyer({ type: 'jetValider', args: ['cascade'] });
     expect(touches()).toHaveLength(1);
     expect(redigerLEntree(touches()[0])).toMatch(new RegExp(`Coque.* \\(${lieu}\\) : `));
     expect(etat().pendingCascade).toBeNull();

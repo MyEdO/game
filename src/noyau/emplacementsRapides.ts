@@ -14,12 +14,12 @@ import {
   cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, entreesPossedees, materialiserLaBarre, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
 } from './dispositionConsole';
 import type { IconId } from '../data/schemas/icons';
-import type { SelecteurDAction } from '../data/schemas/defs/actions';
+import type { SelecteurDAction } from '../data/schemas/defs/combat/actions';
 import type { Combatant, EntreeBarre } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { TrappingResolver } from '../engine/items';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { nomDuSort } from '../engine/grimoire';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 

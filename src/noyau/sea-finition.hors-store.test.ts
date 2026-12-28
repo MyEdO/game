@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, lotOuvert } from './cargaison.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { t } from '../i18n';
@@ -26,19 +26,20 @@ import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { escaleEnVue } from './escaleEnVue';
 import { escale } from '../hote/escale';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
 import type { Element, Entite } from '../hote/elements';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -97,7 +98,7 @@ function freshState() {
  *  (Forcer le rythme/Prière) soit À PARTICIPANTS (batch, Tests d'équipage MDG
  *  ch.14 — `jetLancer('cascadeEnBande')` par contributeur). Garde-fou 40 pas (crises/événements possibles).
  *  `await tick()` reprend le jeton de reprise (`programmer`, 0 ms) d'un applier surfacé isolément
- *  (Ouragan/Prière — `seaVoyageFlow.ts`), comme un vrai clic UI l'espacerait. */
+ *  (Ouragan/Prière — `voyageEnMer/`), comme un vrai clic UI l'espacerait. */
 const tick = async (): Promise<void> => { banc.avancer(0); };
 
 async function runOneSeaDay(vues: CascadeStep[] = []): Promise<string[]> {
@@ -118,17 +119,7 @@ async function runOneSeaDay(vues: CascadeStep[] = []): Promise<string[]> {
 async function runSeaActivities() {
   for (let i = 0; i < 40; i++) {
     if (get().pendingRest) break;
-    const casc = get().pendingCascade;
-    const ext = get().pendingExtendedTest;
-    // La fenêtre `extended` d'abord : son étape hôte n'est prête que quand elle a rendu sa donnée (#1765).
-    if (ext) {
-      const cur = ext.rounds[ext.rounds.length - 1];
-      if (!cur.result) get().jetLancer('testEtendu', cur.id);
-      get().jetValider('testEtendu');
-      await tick();
-      continue;
-    }
-    if (casc) {
+    if (get().pendingCascade) {
       avanceEtapeCascade(get);
       await tick();
       continue;
@@ -263,7 +254,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     const avant = toBrass(partyMoneyTotal(get));
     jouerLaSemaine(get, { [h.id]: { activityId: 'commerce-opportunite', investGold: 0 } });
     expect(get().travelPlan?.log?.flatMap((jour) => jour.lines.map((l) => l.entree))).toEqual([{ sorte: 'refus', raison: { motif: 'sansMise', qui: h.label } }]);
-    expect(get().pendingExtendedTest).toBeNull();
+    expect(testEtendu(get())).toBeNull();
     expect(toBrass(partyMoneyTotal(get))).toBe(avant);
   });
 
@@ -313,13 +304,13 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     jouerLaSemaine(get, { [heroes[0].id]: { activityId: 'commerce-opportunite', investGold: 10 } });
     // La mise est débitée D'OFFICE (avant tout jet).
     expect(toBrass(partyMoneyTotal(get))).toBe(before - 10 * PA_PER_CO);
-    expect(get().pendingExtendedTest).toBeTruthy(); // Test étendu ouvert (primitive #273 Étape 1)
-    expect(get().pendingExtendedTest!.tentativesMax).toBe(3);
+    expect(testEtendu(get())).toBeTruthy(); // Test étendu ouvert (primitive #273 Étape 1)
+    expect(testEtendu(get())!.tentativesMax).toBe(3);
     // L'enjeu est celui de l'Activité, sur l'étape que la fenêtre lit (#1117).
-    expect(get().pendingCascade?.participants.find((e) => e.jet === 'testEtendu')?.stake).toEqual(activityStakeRef('commerce-opportunite'));
+    expect(testEtendu(get())!.etape.stake).toEqual(activityStakeRef('commerce-opportunite'));
     await runSeaActivities();
     // La halte suit la clôture du Test étendu (file `opportunityQueue` vidée).
-    expect(get().pendingExtendedTest).toBeNull();
+    expect(testEtendu(get())).toBeNull();
     expect(get().pendingRest).toBeTruthy();
     expect(get().pendingSeaActivities).toBeNull();
   });
@@ -336,10 +327,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(mises.reduce((n, m) => n + m, 0)).toBe(10 * PA_PER_CO);
     expect(mises.every((m) => m > 0)).toBe(true);
     for (const dr of [2, 2, 1]) {
-      const p = get().pendingExtendedTest!;
-      const courant = p.rounds[p.rounds.length - 1];
-      set({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: 10, sl: drFixe(dr), success: verdictFixe(true) } }] } });
-      get().jetValider('testEtendu');
+      jouerLeRound(banc, dr);
     }
     const rendus = mises.map((m) => Math.floor(m / 2));
     expect(get().journal.filter((e) => e.sorte === 'fait')).toEqual([argent(a, -mises[0]), argent(b, -mises[1]), argent(a, rendus[0]), argent(b, rendus[1])]);
@@ -349,7 +337,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
 
 /** Draine la CASCADE de vente au port (le choix `vendre` au port, dernier reliquat #275/#274 — Ragot → acheteur
  *  → Marchandage, chacun un `openRoll` séparé enchaîné via `chainStep`/`programmer(…, 0)`, patron
- *  `seaVoyageFlow.ts` `merDesertion`) : un `tick()` par itération reprend le jeton d'une étape
+ *  `voyageEnMer/` `merDesertion`) : un `tick()` par itération reprend le jeton d'une étape
  *  déférée, comme un clic UI l'espacerait. */
 async function drainPortSellCascade(): Promise<void> {
   for (let i = 0; i < 30; i++) {
@@ -361,7 +349,7 @@ async function drainPortSellCascade(): Promise<void> {
 /** Ouvre le port et valide les dés de son étal, dont la fenêtre tient la main. */
 function entrerAuPort(): void {
   get().ouvrirLePort();
-  if (get().pendingEtalLot) get().jetValider('etalLot');
+  if (lotOuvert(get())) get().jetValider('cascade');
 }
 
 describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
@@ -400,7 +388,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
 
   it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450 ; 3 héros Moyens en surnombre, 18 Enc)', () => {
     // MDG 12 l.21-35 : 15 inscrits remplissent l'Équipage 15, les 3 héros embarquent au-delà, 6 Enc chacun.
-    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
+    set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 15 }], cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
     expect(encLibreNominale(get())).toBe(12); // 300 − (270 + 18) (nominal)
     expect(encEmbarquable(get())).toBe(162); // 450 − (270 + 18) (surcharge possible)
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-2', cargoId: 'bois-mer', enc: 420, basePriceGold: 1 }] } });
@@ -411,7 +399,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   it('l’escale dit, au navire, combien de recrues il prend sans surcharge, et le marché qu’un achat surcharge la cale (MDG 12 l.21, l.72-77)', () => {
     seedBattleRng(2);
     // 15 inscrits remplissent l'Équipage 15 et les 3 héros en surnombre prennent 18 Enc de cale.
-    const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-s', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
+    const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 15 }], cargo: [{ uid: 'lot-s', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
     const alerte = (elements: readonly Element[]) => elements.some((e) => e.type === 'ligne' && e.id === 'surcharge' && e.ton === 'alerte');
     const navire = () => escale(get()).find((e) => e.id === 'escale/navire')!;
     const achatEnSurcharge = () => {
@@ -435,7 +423,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   it('l’escale dit au navire déjà surchargé son palier, même quand ses places d’Équipage libres prennent encore des recrues (MDG 12 l.70-79)', () => {
     seedBattleRng(2);
     // 5 inscrits et les 3 héros laissent 7 places d'Équipage libres, hors cale.
-    const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 5 }], cargo: [{ uid: 'lot-c', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
+    const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 5 }], cargo: [{ uid: 'lot-c', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
     const enSurcharge = () => escale(get()).find((e) => e.id === 'escale/navire')!.elements.find((e) => e.type === 'ligne' && e.id === 'cale' && e.ton === 'alerte');
     entrerAuPort();
     cale(300);
@@ -451,7 +439,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
 
   it('#243 — l’achat au-delà de la Contenance surcharge (jusqu’à 150 %) et l’avertit ; jamais au-delà du plafond dur', async () => {
     seedBattleRng(2);
-    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-3', cargoId: 'bois-mer', enc: 290, basePriceGold: 1 }] } });
+    set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 15 }], cargo: [{ uid: 'lot-3', cargoId: 'bois-mer', enc: 290, basePriceGold: 1 }] } });
     fund(get().party[0].id, { gold: 100000, silver: 0, brass: 0 }); // bourse large pour l'achat en surcharge
     entrerAuPort();
     const offer = get().port!.offers[0]; // production/surplus copieux (Taille 4 + Richesse 4 × d10 × 10)

@@ -6,7 +6,7 @@
  */
 
 import type { z } from 'zod';
-import type { entityAppearanceSchema, Sexe } from '../data/schemas/grammaire/valeurs';
+import type { entityAppearanceSchema, Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 
 declare const ESPECE_D_APPARENCE: unique symbol;
 

@@ -339,7 +339,7 @@
               "kind": "compare",
               "subject": {
                 "who": "target",
-                "condition": "hemorragique"
+                "etat": "hemorragique"
               },
               "op": "==",
               "value": 0
@@ -703,7 +703,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           }
@@ -711,7 +711,7 @@
         "escalation": {
           "onNextCritWhileCondition": {
             "label": "Commotion cérébrale",
-            "location": "tete",
+            "localisation": "tete",
             "whileCondition": "extenue",
             "test": {
               "kind": "test",
@@ -1749,7 +1749,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -3396,7 +3396,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           }
@@ -5191,10 +5191,10 @@
                         "sequels": [
                           "orteil-ampute"
                         ],
-                        "unitesPerSL": {
+                        "unitesParDR": {
                           "every": 1,
                           "amount": 1,
-                          "onFailure": true
+                          "enCasDEchec": true
                         }
                       }
                     ]
@@ -6609,7 +6609,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           }
@@ -7204,7 +7204,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -8858,7 +8858,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           }
@@ -10586,10 +10586,10 @@
                         "sequels": [
                           "orteil-ampute"
                         ],
-                        "unitesPerSL": {
+                        "unitesParDR": {
                           "every": 1,
                           "amount": 1,
-                          "onFailure": true
+                          "enCasDEchec": true
                         }
                       }
                     ]
@@ -11378,7 +11378,7 @@
               "kind": "compare",
               "subject": {
                 "who": "target",
-                "condition": "hemorragique"
+                "etat": "hemorragique"
               },
               "op": "==",
               "value": 0
@@ -11706,7 +11706,7 @@
                     "sides": 10
                   }
                 },
-                "factor": 24
+                "facteur": 24
               }
             }
           },
@@ -12583,7 +12583,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -15132,7 +15132,7 @@
                       "of": {
                         "bonusOf": "endurance"
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -16018,10 +16018,10 @@
                         "sequels": [
                           "orteil-ampute"
                         ],
-                        "unitesPerSL": {
+                        "unitesParDR": {
                           "every": 1,
                           "amount": 1,
-                          "onFailure": true
+                          "enCasDEchec": true
                         }
                       }
                     ]

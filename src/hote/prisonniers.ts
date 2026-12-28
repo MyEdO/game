@@ -15,7 +15,7 @@ import {
 } from '../noyau/index';
 import { compteEnLettres, enTete, pluriel, t } from '../i18n';
 import { avecIcone, page, voiesDuNoyau, type TenueAuCommerce, type Voie } from './commerce';
-import type { ZonesDeLEcran } from './ecran';
+import type { ZonesDeLEcran } from './ecran/zones';
 import { entite, jauge, ligne, puce, type Element, type Entite } from './elements';
 import { quitterLeLieu, sansArticle, sousDuLieu } from './lieuTenu';
 

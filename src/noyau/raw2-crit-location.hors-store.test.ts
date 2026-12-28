@@ -13,6 +13,8 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { critiquesDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { critiqueAuDe } from '../engine/critical.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,7 +60,7 @@ describe('applyCriticalToTarget — libellé de localisation adapté à la forme
 describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! » sous (B) (LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1)", () => {
   beforeEach(() => {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    banc.setState({ battle: null, pendingAttack: null });
+    banc.setState({ battle: null, pendingCascade: null });
   });
 
   /** Le héros attaque une cible à `current` Blessures, `paBrasG` PA au Bras gauche et `autresPA` ailleurs, `chanceux` ou sous Mort subite ; la graine fait rater son jet. */
@@ -81,14 +83,14 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     seedBattleRng(3);
-    banc.getState().jetLancer('attaque');
-    expect(banc.getState().pendingAttack!.result!.hit, 'la graine fait rater le jet').toBe(false);
+    lancerLAttaque(banc.getState());
+    expect(attaqueEnCours(banc.getState())!.result!.hit, 'la graine fait rater le jet').toBe(false);
   }
   /** « Je ne faillirai pas ! » : le résultat choisi réussit sans double. */
   function forcer(valeur = 21) {
-    banc.getState().jetForcerLaReussite('attaque');
-    banc.getState().jetImposerLeResultat('attaque', valeur);
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', valeur, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.hit).toBe(true);
     expect(res.critical, 'aucun double : pas de Coup Critique au jet').toBe(false);
   }
@@ -96,10 +98,10 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
   it("'aa', cible déjà à 0 (branche 1) : le choix est accepté et le Critique tombe à la Localisation choisie", () => {
     attaqueRatee(0);
     forcer();
-    banc.getState().jetRegler('attaque', 'localisationDuCritique', 'jambeG');
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetRegler('cascade', 'localisationDuCritique', 'jambeG', idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.critLocation).toBe('jambeG');
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     expect(res.location).toBe('jambeG');
   });
 
@@ -109,11 +111,11 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
       attaqueRatee(2, pa, 9);
       forcer(32);
       const E = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
-      const res = banc.getState().pendingAttack!.result!;
+      const res = attaqueEnCours(banc.getState())!.result!;
       expect(res.location, 'le jet inversé, 23, est le Bras gauche').toBe('brasG');
-      banc.getState().jetRegler('attaque', 'localisationDuCritique', 'jambeG');
+      banc.getState().jetRegler('cascade', 'localisationDuCritique', 'jambeG', idDeLAttaque(banc.getState()));
       expect(res.critLocation, 'aucun d100 de Localisation à choisir').toBeUndefined();
-      banc.getState().jetValider('attaque');
+      banc.getState().jetValider('cascade');
       const critiques = critiquesDe((banc.getState().battle?.log ?? []).map((l) => l.entree));
       return { res, cible: E, critiques };
     };
@@ -129,16 +131,16 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
 
   it('sans Résilience dépensée : aucun choix', () => {
     attaqueRatee(0);
-    banc.getState().jetRegler('attaque', 'localisationDuCritique', 'jambeG');
-    expect(banc.getState().pendingAttack!.result!.critLocation).toBeUndefined();
+    banc.getState().jetRegler('cascade', 'localisationDuCritique', 'jambeG', idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.result!.critLocation).toBeUndefined();
   });
 
   it('cible sous Mort subite, double forcé : aucun choix (LDB 18 l.44 ; AA 07 l.65 ; #1595 c.6219992594)', () => {
     attaqueRatee(20, 0, 0, false);
-    banc.getState().jetForcerLaReussite('attaque');
-    banc.getState().jetImposerLeResultat('attaque', 11);
-    expect(banc.getState().pendingAttack!.result!.critical, 'précondition : le double fait le Coup Critique au jet').toBe(true);
-    banc.getState().jetRegler('attaque', 'localisationDuCritique', 'tete');
-    expect(banc.getState().pendingAttack!.result!.critLocation).toBeUndefined();
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 11, idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.result!.critical, 'précondition : le double fait le Coup Critique au jet').toBe(true);
+    banc.getState().jetRegler('cascade', 'localisationDuCritique', 'tete', idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.result!.critLocation).toBeUndefined();
   });
 });

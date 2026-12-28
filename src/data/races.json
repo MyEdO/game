@@ -3633,7 +3633,7 @@
         "note": "LDB 05 l.726-728"
       }
     },
-    "eyes": {
+    "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -3731,7 +3731,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -4882,7 +4882,7 @@
         "note": "LDB 05 l.726-728"
       }
     },
-    "eyes": {
+    "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -4982,7 +4982,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -6612,7 +6612,7 @@
         "note": "LDB 05 l.726-728"
       }
     },
-    "eyes": {
+    "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -6712,7 +6712,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -6830,7 +6830,7 @@
           "note": "HEPG 26 l.11, l.15-17, l.25, l.31, l.68-74, l.86, l.106-110, l.138"
         },
         "maison": "Le livre propose la Feinte du Gladiateur et les Compétences du Marin des plus beaux navires : elles sont au choix du joueur. Le patronage, la position à la cour et la charte sont des titres, sans prix imprimé.",
-        "especes": [
+        "species": [
           "hauts-elfes-caledor",
           "hauts-elfes-ellyrion",
           "hauts-elfes-avelorn",
@@ -6966,7 +6966,7 @@
                   ]
                 },
                 "par": {
-                  "text": "Arme magique"
+                  "texte": "Arme magique"
                 }
               }
             ]
@@ -7186,7 +7186,7 @@
           "page": 61,
           "note": "HEPG 26 l.62"
         },
-        "especes": [
+        "species": [
           "hauts-elfes-tiranoc",
           "hauts-elfes-nagarythe",
           "hauts-elfes-chrace",
@@ -8728,7 +8728,7 @@
         "note": "LDB 05 l.726-728"
       }
     },
-    "eyes": {
+    "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -8828,7 +8828,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -11888,7 +11888,7 @@
         "note": "LDB 05 l.726-728"
       }
     },
-    "eyes": {
+    "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -11988,7 +11988,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
@@ -12274,7 +12274,7 @@
         "note": "NADJ 15 l.112"
       }
     },
-    "eyes": {
+    "yeux": {
       "source": {
         "book": "nuits-agitees-et-dures-journees",
         "page": 89,
@@ -12374,7 +12374,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "source": {
         "book": "nuits-agitees-et-dures-journees",
         "page": 89,
@@ -12719,7 +12719,7 @@
         "note": "ADE II 02 l.315"
       }
     },
-    "eyes": {
+    "yeux": {
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 21,
@@ -12819,7 +12819,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 21,
@@ -12976,7 +12976,7 @@
       },
       "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
     },
-    "eyes": {
+    "yeux": {
       "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
       "tirages": 1,
       "entries": [
@@ -13009,7 +13009,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
       "entries": [
         {
@@ -13108,7 +13108,7 @@
       },
       "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
     },
-    "eyes": {
+    "yeux": {
       "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
       "tirages": 1,
       "entries": [
@@ -13141,7 +13141,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
       "entries": [
         {
@@ -13237,7 +13237,7 @@
       },
       "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
     },
-    "eyes": {
+    "yeux": {
       "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
       "tirages": 1,
       "entries": [
@@ -13279,7 +13279,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
       "entries": [
         {
@@ -13379,7 +13379,7 @@
       },
       "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
     },
-    "eyes": {
+    "yeux": {
       "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
       "tirages": 1,
       "entries": [
@@ -13412,7 +13412,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
       "entries": [
         {
@@ -13523,7 +13523,7 @@
       },
       "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
     },
-    "eyes": {
+    "yeux": {
       "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
       "tirages": 1,
       "entries": [
@@ -13556,7 +13556,7 @@
         }
       ]
     },
-    "hairs": {
+    "cheveux": {
       "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
       "entries": [
         {
@@ -13812,7 +13812,7 @@
       },
       "maison": "Jet de Taille des hauts elfes (LDB 05 l.726-728), que le livre n’imprime pas pour un elfe noir."
     },
-    "eyes": {
+    "yeux": {
       "tirages": 2,
       "entries": [
         {
@@ -13908,7 +13908,7 @@
       ],
       "maison": "Couleurs des yeux des hauts elfes (LDB 05 l.744-754 ; LDB 05 l.716), que le livre n’imprime pas pour un elfe noir."
     },
-    "hairs": {
+    "cheveux": {
       "entries": [
         {
           "id": "blond-blanc",

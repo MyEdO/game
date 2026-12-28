@@ -11,16 +11,17 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
 import { issueDeTest } from '../engine/issueDeTest';
 import { cibleBrute, evaluateTest } from '../engine/tests';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuDuel } from './elanDuDuel.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { chargerLaSave, snapshotSave } from './persistance/save';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const marque = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
 const lit = (nom: string): Flow => ({
@@ -39,10 +40,10 @@ describe('l’issue d’un Test de scène', () => {
     [65, ['branche-dr', 'choix-dr', 'cloture-dr']],
   ])('un %i raté : branche, choix et clôture relus de la sauvegarde lisent la même issue', (d100, attendus) => {
     const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite: 40 } })] } });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, ECHEC));
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', d100);
-    banc.getState().jetValider('test');
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, ECHEC));
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     const cascade = banc.getState().pendingCascade;
     expect(cascade?.participants[cascade.cursor]?.kind).toBe('choixDeFlux');
     banc.setState(chargerLaSave(JSON.parse(JSON.stringify(snapshotSave(banc.getState(), 'x')))).etat);
@@ -94,32 +95,42 @@ describe('un DR exigé ne fait pas une Maladresse (LDB 12 l.92-94, l.127)', () =
     const marteau = { ...itemFromTrappingById('marteau', idsDeTest)!, qualities: [{ id: 'bacle' }, ...(pratique ? [{ id: 'pratique' }] : [])] };
     const hero = combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite }, items: [marteau] });
     const banc = ouvrirLeBanc({ desFixes: true, ...(cat ? { catalogue: cat } : {}), etat: { party: [hero] } });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', requireSL }, BRANCHES.reussite, BRANCHES.echec));
-    banc.getState().jetLancer('test');
-    if (avant !== undefined) banc.getState().jetImposerLeResultat('test', avant);
-    const sousLeDR = banc.getState().pendingTest!.sousLeDR;
-    banc.getState().jetImposerLeResultat('test', d100);
-    const pose = banc.getState().pendingTest!;
-    banc.getState().jetValider('test');
-    return { avant: sousLeDR, pose, drapeaux: Object.keys(banc.getState().flags).sort(), brise: !!banc.getState().party[0].items![0].destroyed };
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', drRequis: requireSL }, BRANCHES.reussite, BRANCHES.echec));
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    if (avant !== undefined) banc.getState().jetImposerLeResultat('cascade', avant, idDuTest(banc.getState()));
+    const avantLeDe = testOuvert(banc.getState())!;
+    banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
+    const pose = testOuvert(banc.getState())!;
+    banc.getState().jetValider('cascade');
+    return { avant: avantLeDe, pose, drapeaux: Object.keys(banc.getState().flags).sort(), brise: !!banc.getState().party[0].items![0].destroyed };
   }
 
   it('un double réussi sous le DR exigé prend l’échec, sans Maladresse, et l’objet Bâclé tient', () => {
-    expect(auMarteau(33, 3)).toMatchObject({ pose: { success: false, sousLeDR: true }, drapeaux: ['echec'], brise: false });
+    expect(auMarteau(33, 3)).toMatchObject({ pose: { success: false }, drapeaux: ['echec'], brise: false });
   });
 
   it('un double raté est une Maladresse et brise l’objet Bâclé (LDB 60 l.50)', () => {
-    expect(auMarteau(66, 3)).toMatchObject({ pose: { success: false, sousLeDR: undefined }, drapeaux: ['branche-dr', 'branche-maladresse', 'echec'], brise: true });
+    expect(auMarteau(66, 3)).toMatchObject({ pose: { success: false }, drapeaux: ['branche-dr', 'branche-maladresse', 'echec'], brise: true });
   });
 
-  it('un nouveau dé ne garde pas le `sousLeDR` de l’ancien', () => {
-    expect(auMarteau(66, 3, { avant: 33 })).toMatchObject({ avant: true, pose: { sousLeDR: undefined }, brise: true });
-    expect(auMarteau(11, 1, { avant: 40 })).toMatchObject({ avant: true, pose: { success: true, sousLeDR: undefined }, brise: false });
+  it('un nouveau dé ne garde pas l’échec de l’ancien', () => {
+    expect(auMarteau(66, 3, { avant: 33 })).toMatchObject({ avant: { success: false }, pose: { success: false }, brise: true });
+    expect(auMarteau(11, 1, { avant: 40 })).toMatchObject({ avant: { success: false }, pose: { success: true }, brise: false });
   });
 
   it('en 5e, un double raté que l’outil Pratique porte à une réussite sous le DR exigé n’est pas une Maladresse (CRB 024 l.43-46)', () => {
     const cat = catalogueDuDuel({ regles: {}, coeur: '5e' });
-    expect(auMarteau(66, 6, { cat, dexterite: 60 })).toMatchObject({ pose: { success: false, sousLeDR: undefined }, brise: true });
-    expect(auMarteau(66, 6, { cat, dexterite: 60, pratique: true })).toMatchObject({ pose: { success: false, sousLeDR: true }, drapeaux: ['echec'], brise: false });
+    expect(auMarteau(66, 6, { cat, dexterite: 60 })).toMatchObject({ pose: { success: false }, brise: true });
+    expect(auMarteau(66, 6, { cat, dexterite: 60, pratique: true })).toMatchObject({ pose: { success: false }, drapeaux: ['echec'], brise: false });
+  });
+
+  it.each([[33, true], [10, false]])('au DR exigé 3 contre 40, un %i réussi sous lui est un Test raté de son porteur : %s', (d100, rate) => {
+    const depit = { id: 'depit', source: 'depit', label: 'Dépit', duration: { scale: 'days', left: 1 }, effects: [{ trigger: 'onOwnTestFailed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } }] } as never;
+    const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite: 40 }, activeEffects: [depit] })] } });
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', drRequis: 3 }, EMPTY_FLOW, EMPTY_FLOW));
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
+    expect(banc.getState().party[0].conditions?.some((c) => c.id === 'sonne') ?? false).toBe(rate);
   });
 });

@@ -3,7 +3,7 @@ import { parseQualityInstance } from './refFormatLivre';
 import { findQualityById, findTrappingById, qualities, qualityRefLabel, trappings } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { describeQuality } from '../engine/qualities/describe';
 import { resolveQualities } from '../engine/qualities/dispatch';
 

@@ -1,6 +1,6 @@
 /**
  * LA FICHE d'une entité de scène — projection UNIQUE `SceneEntity` → `Combatant`, lue par le spawn de
- * rencontre (`combatSlice`), la Psychologie à la rencontre (`encounterPsychFlow`) et tous les flux qui
+ * rencontre (`combat/ouverture.ts`), la Psychologie à la rencontre (`encounterPsychFlow`) et tous les flux qui
  * font JOUER un PNJ hors combat (table de taverne, marchandage, billet, infirmerie payante). Un PNJ a UNE
  * fiche, quelle que soit la porte par laquelle la partie le rencontre (#1882), et ce que la partie écrit sur elle se garde
  * (`ficheDuPnjDeScene`, #2333).
@@ -11,7 +11,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import type { Combatant } from '../../engine/types';
-import type { TrappingResolver } from '../../engine/items';
+import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { idDuCorps, type Scene, type SceneEntity } from './scene';
 import { spawnEnemy } from './spawn';
@@ -28,7 +28,7 @@ import { ficheSousLaGardee } from '../../engine/persistence';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 import { isNamed, profilsStandardDe } from '../../data/schemas/catalogue/porteurs';
 import { sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
-import type { Sexe } from '../../data/schemas/grammaire/valeurs';
+import type { Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
 import { generateName } from '../../engine/names';
 import { tirerLesDetails } from '../../engine/creation';
 import type { SourceDeDes } from '../../engine/dice';

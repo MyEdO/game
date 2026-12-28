@@ -5,7 +5,7 @@ import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
 import { slugId } from '../data/schemas/slug';
 import type { Characteristics, Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { emptyArmour } from '../engine/items';
+import { emptyArmour } from '../engine/items/charge';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 

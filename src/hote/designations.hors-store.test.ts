@@ -61,21 +61,21 @@ describe('la valeur d’un réglage de jet ou d’un choix de fenêtre se contr�
   const refus = refusDe('jetRegler');
 
   it('une valeur à la forme de son réglage passe', () => {
-    expect(refus(['attaque', 'localisation', 'tete'])).toBeNull();
-    expect(refus(['attaque', 'localisation', null])).toBeNull();
-    expect(refus(['incantation', 'surincantationDuree', 2])).toBeNull();
+    expect(refus(['cascade', 'localisation', 'tete'])).toBeNull();
+    expect(refus(['cascade', 'localisation', null])).toBeNull();
+    expect(refus(['cascade', 'surincantationDuree', 2])).toBeNull();
   });
 
   it('une valeur d’une autre forme, un réglage ou un flux que la partie ne déclare pas se refusent', () => {
-    expect(refus(['attaque', 'localisation', 42]), 'un nombre n’est pas une Localisation').not.toBeNull();
-    expect(refus(['attaque', 'deuxArmes', 'oui']), 'une bascule est un booléen').not.toBeNull();
-    expect(refus(['incantation', 'surincantationDuree', true]), 'des pas sont un nombre').not.toBeNull();
-    expect(refus(['incantation', 'localisation', 'tete'])).toContain('n’est pas un réglage du flux incantation');
+    expect(refus(['cascade', 'localisation', 42]), 'un nombre n’est pas une Localisation').not.toBeNull();
+    expect(refus(['cascade', 'deuxArmes', 'oui']), 'une bascule est un booléen').not.toBeNull();
+    expect(refus(['cascade', 'surincantationDuree', true]), 'des pas sont un nombre').not.toBeNull();
+    expect(refus(['cascadeEnBande', 'localisation', 'tete'])).toContain('n’est pas un réglage du flux cascadeEnBande');
     expect(refus(['course', 'localisation', 'tete'])).toContain('n’est pas un flux réglé');
   });
 
   it('un id que l’état ne désigne pas se refuse en nommant les ids valides', () => {
-    expect(refus(['chansonDeMarin', 'chanson', 'pas-une-chanson'])).toContain('pas-une-chanson');
+    expect(refus(['cascade', 'chanson', 'pas-une-chanson'])).toContain('pas-une-chanson');
   });
   describe('un choix de fenêtre', () => {
     const choix = refusDe('fenetreChoisir');

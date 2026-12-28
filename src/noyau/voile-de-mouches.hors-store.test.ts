@@ -6,11 +6,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { combatTestPenalty, pendingPlusExtensions } from '../engine/conditions';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { seedBattleRng } from './battleRng';
 import { attackModifiers } from '../engine/combat';
 import { dissipateSpell } from '../engine/dispel';
@@ -46,7 +46,7 @@ function terrain() {
   F.pos = { x: 10 - cases(4) - 3, y: 10 };
   banc.setState({ net: { ...banc.getState().net, ...NET_SOLO }, pendingCascade: null, pendingLogQueue: [] });
   donnerUnTourNeuf(banc, W.id, { movedPreAction: false });
-  applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: W.id, sort: { id: 'nuee-de-mouches' }, targetId: W.id, mode: 'forcerLaReussite' }]);
+  applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: W.id, spell: { id: 'nuee-de-mouches' }, targetId: W.id, mode: 'forcerLaReussite' }]);
   return { W: W.id, A: A.id, E: E.id, F: F.id, caseM };
 }
 

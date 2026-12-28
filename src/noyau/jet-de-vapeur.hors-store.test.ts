@@ -8,8 +8,8 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { datasetArray } from '../data/overrides';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as manoeuvresSchema } from '../data/schemas/defs/maneuvers';
-import { schema as enginsSchema } from '../data/schemas/defs/siege-engines';
+import { schema as manoeuvresSchema } from '../data/schemas/defs/creatures/maneuvers';
+import { schema as enginsSchema } from '../data/schemas/defs/combat/siege-engines';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { poserLEtat } from '../engine/conditions';
 import { poserLElan, elanDe } from '../engine/elan';
@@ -30,6 +30,7 @@ import { serveAtPoste } from './monde/shipPostes';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -43,7 +44,7 @@ type Engin = ReturnType<typeof datasetArray<'siegeEngines'>>[number];
 
 const souffleDe = (id: string, plus: Pick<Manoeuvre, 'stat' | 'range' | 'blast' | 'trajet'>, ops: { ignoreTB: boolean; ignoreAP: boolean }): EntreeVivante<Manoeuvre> => ({
   id, type: 'maneuvers', label: id, kind: 'souffle', activation: 'action', coutEnAvantage: 0, defense: 'esquive', ciblage: 'zone', rendu: { id: 'souffle' }, source: SOURCE, ...plus,
-  effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { indiceOf: true }, perSL: { every: 1, amount: 1 }, ...ops }] } } }],
+  effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { indiceOf: true }, parDR: { every: 1, amount: 1 }, ...ops }] } } }],
 });
 const VAPEUR_DE_TEST = souffleDe('vapeur-de-test', { stat: { id: 'projectiles', spec: 'ingenierie' }, range: { plus: 20 }, blast: { plus: 5 }, trajet: true }, { ignoreTB: false, ignoreAP: true });
 /** Le souffle du second engin : une Caractéristique, un rayon, aucun couloir, et l'Endurance ignorée. */
@@ -64,9 +65,9 @@ poserLeDataset('siegeEngines', (l) => [...l, ...pieces(l)]);
 poserLeDataset('stations', (l) => [...l, ...[BANC, TOIT].map((id) => ({ id, type: 'stations' as const, label: id, desc: 'Fixture.', source: SOURCE }))]);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, ...charrette } = l.find((v) => v.id === 'charrette')!;
-  const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
+  const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
   const engin = (id: string, reserve: string) => ({ ...charrette, id, label: id, reserve: { id: reserve as typeof VAPEUR }, tableDeCoque: { id: 'engin-a-vapeur' as const }, hull: { char: { endurance: 25, B: 90 }, bodyShape: 'vehicule' as const },
-    bords: [{ id: 'dedans', places: 5, ferme: true as const, ouvertPar: { id: 'acces-detruit' as const } }, { id: 'dessus', places: 2 }], stations: [place('tir', 2, 'dedans'), place(BANC, 3, 'dedans'), place(TOIT, 2, 'dessus')] });
+    bords: [{ id: 'dedans', places: 5, closed: true as const, ouvertPar: { id: 'acces-detruit' as const } }, { id: 'dessus', places: 2 }], stations: [place('tir', 2, 'dedans'), place(BANC, 3, 'dedans'), place(TOIT, 2, 'dessus')] });
   return [...l, engin('blinde-de-test', VAPEUR), engin('manege-de-test', RESSORT)];
 });
 
@@ -284,7 +285,7 @@ describe('le tir indirect paie comme le tir direct (AA 10 l.169-171 ; EW 19 l.5-
     lancer({ engin: 'mortier-de-test', prix: 4 });
     g().armerLAttaque('poste');
     g().poserLePointDImpact({ x: 13, y: 10 });
-    lesDesA(5, de, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
+    lesDesA(5, de, () => { lancerLAttaque(g()); g().jetValider('cascade'); });
     finir(de);
   };
   it('un raté sur un double est une Maladresse (LDB 14 l.19)', () => {

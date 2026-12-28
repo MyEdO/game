@@ -11,7 +11,7 @@ import { figerVuesDeLEcran } from '../recettes/ecran';
 import { nomme, zonesDeLaScene } from '../scenes.testkit';
 import type { Entite, Puce } from '../../../src/hote/elements';
 import { catalogueDeLaPartie } from '../../../src/hote/contenu';
-import { zonesDeLEcran } from '../../../src/hote/ecran';
+import { zonesDeLEcran } from '../../../src/hote/ecran/ensemble';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { nouvelEntete, ouvrirLaPartie } from '../../../src/hote/partieDeTest';
 import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';

@@ -8,7 +8,7 @@ import type { Get, Set } from './flowTypes';
 import type { IdDAffaireDeVille, IdDeCompagnie, IdDeDeliberation, IdDeHerosPlace, IdDeSiege, IdDeVoix, IdDIssue } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { TestResult, CeQueTeste } from '../engine/tests';
@@ -38,7 +38,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { battleRng } from './battleRng';
 import { payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
 import { oppositionDeLEtape } from './cascade';
-import { lignesDuStatut, reactionAuStatutActive } from './combatEffects';
+import { lignesDuStatut, reactionAuStatutActive } from './effets/feuille';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { deEnSilence, dieStep, idDansLaSequence, monoStep, openChoice, openSequence } from './rollSeam';
@@ -183,7 +183,7 @@ export function refusDeProposer(s: VilleEnJeu, id: IdDeCompagnie, herosId: strin
   if (!seigneur && siegeDuHeros(s, la.lieu, herosId) === undefined) return { motif: 'sansVoixAuConseil' };
   const visee = entreeDe('affairesDeVille', affaire, catalogueDu(s));
   const { affaires, proposition = -Infinity } = villeDe(s, la.lieu, la.g);
-  if (!visee || visee.quand || affaires?.[affaire] || !visee.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
+  if (!visee || visee.when || affaires?.[affaire] || !visee.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
   return !seigneur && s.gameTime < proposition + DELAI_ENTRE_PROPOSITIONS * MINUTES_PER_DAY ? { motif: 'propositionRecente' } : null;
 }
 

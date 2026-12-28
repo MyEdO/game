@@ -1,6 +1,6 @@
 /**
  * LES DETTES D'UN PERSONNAGE : ce que l'op `dette` lui laisse à payer (`ActiveEffect.dette`), réclamé à la clôture de chaque
- * intermède (`devisDeCloture`, `noyau/verdictsDInterlude.ts`). DSLF 040 l.19
+ * intermède (`devisDeCloture`, `noyau/verdictsDInterlude/cloture.ts`). DSLF 040 l.19
  */
 import type { Combatant } from './types';
 

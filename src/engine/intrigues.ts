@@ -125,7 +125,7 @@ export function appliquerLesEffets(etat: EtatDIntrigue, methode: MethodeDIntrigu
 /** La réponse `reponse` est-elle favorable à l'intrigant ? HEPG 51 l.210-219 */
 export function reponseFavorable(reponse: NonNullable<EtatDIntrigue['reponse']>, methode: MethodeDIntrigue): boolean {
   const on = methode.actes.find((a) => a.id === reponse.acte.id)?.issues[reponse.issue]?.on;
-  return on ? on === 'reussite' : reponse.sl > 0;
+  return on ? on === 'reussite' : reponse.dr > 0;
 }
 
 /** Les Tests que les rivaux de `etat` doivent à la minute `maintenant`, un par `semaine` en jeu, un par Activité à

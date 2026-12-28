@@ -19,7 +19,7 @@
  * le motif précis.
  */
 import type { Coeur, IssueDuGroupe, SaveGame } from '../../noyau/index';
-import { coeurSchema } from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { estObjet } from '../../lib/objet.mjs';
 
 export const PROTOCOL_VERSION = 7;

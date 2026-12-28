@@ -4,7 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { canonEdge, emptyScene, structureAt, type WallSeg } from './monde/scene';
 import { wallBetween } from './monde/scene';
 import { edgeWallState, nearestEdge, pickWallEdge } from './sceneEditLecture';
-import { toggleEdgeWall, toggleDiagonalWall, paintHeight, patchWall, deleteSel } from './sceneEdit';
+import { toggleEdgeWall, toggleDiagonalWall, paintHeight, patchWall } from './sceneEdit/murs';
+import { deleteSel } from './sceneEdit/selection';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 

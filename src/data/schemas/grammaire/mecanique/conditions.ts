@@ -2,25 +2,14 @@ import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { tableTotale } from '../../../../lib/tableTotale';
-import {
-  effetDurableSchema,
-  ouvrageSchema,
-  favorLevelSchema,
-  objetDonneSchema,
-  environnementDeSceneSchema,
-  armeAdverseSchema,
-  marqueurDeGroupeSchema,
-  attackKindSchema,
-  charKeySchema,
-  combatFeatureSchema,
-  enumNomme,
-  hitLocationSchema,
-  statutSchema,
-  ouReserve,
-  palierDuJetSchema,
-  ruleValueSchema,
-  drLuSchema,
-} from '../valeurs';
+import { effetDurableSchema, ouvrageSchema, environnementDeSceneSchema, attackKindSchema, enumNomme, palierDuJetSchema } from '../valeurs/enums';
+import { favorLevelSchema, statutSchema } from '../valeurs/recolte';
+import { objetDonneSchema } from '../valeurs/objets';
+import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
+import { charKeySchema } from '../valeurs/profil';
+import { combatFeatureSchema } from '../valeurs/combat';
+import { ouReserve, drLuSchema } from '../valeurs/plages';
+import { ruleValueSchema } from '../valeurs/variantes';
 import { graviteSchema } from '../justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
@@ -88,7 +77,7 @@ const LIBELLES_D_ACTEUR = { target: 'la cible', caster: 'le lanceur', victime: '
 export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
- *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/combatEffects.ts`), puis l'acteur du déclenché. */
+ *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/effets/cibles.ts`), puis l'acteur du déclenché. */
 export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
 
 /** `Relation | Camp` (`src/engine/relations.ts`) — union complète lue par la Condition `relation`.
@@ -178,7 +167,7 @@ const charRefSchema = nommerChamps(z.strictObject({ who: actorRefSchema, charact
 const etatsComptesSchema = z.union([variante('Un État', idDe('etat')), variante('Plusieurs États', listeSansCle(z.array(idDe('etat'))))]);
 const compareSubjectSchema = z.union([
   nommerChamps(z.strictObject({ who: actorRefSchema, field: actorFieldSchema }), { who: { label: "acteur"  }, field: { label: "champ"  } }),
-  nommerChamps(z.strictObject({ who: actorRefSchema, condition: etatsComptesSchema }), { who: { label: "acteur"  }, condition: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, etat: etatsComptesSchema }), { who: { label: "acteur"  }, etat: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} } }),
   charRefSchema,
   nommerChamps(z.strictObject({ who: actorRefSchema, skill: ref('skill') }), { who: { label: "acteur" }, skill: { label: "compétence" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, dosesDuJour: ref('trapping') }), { who: { label: "acteur" }, dosesDuJour: { label: "doses prises ce jour" } }),
@@ -186,18 +175,18 @@ const compareSubjectSchema = z.union([
   nommerChamps(z.strictObject({ who: actorRefSchema, ecartAvecLeLieu: z.literal('echelon') }), { who: { label: "acteur" }, ecartAvecLeLieu: { label: "écart d’Échelon avec l’établissement où se tient le groupe" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge') }), { who: { label: "acteur" }, jauge: { label: "score de la jauge", hint: "D’un navire : celle du bord où il se tient" } }),
 ]);
-/** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `factor`. */
-const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), factor: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, factor: { label: "facteur" } });
-/** `CompareSubject & { factor?: number }` (`engine/flowCore.ts`) : l'UNION des branches de `CompareSubject`, chacune
- *  portant son `factor`, car un `z.intersection` d'une union de `strictObject` refuse les clés propres à chaque branche. */
+/** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `facteur`. */
+const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), facteur: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, facteur: { label: "facteur" } });
+/** `CompareSubject & { facteur?: number }` (`engine/flowCore.ts`) : l'UNION des branches de `CompareSubject`, chacune
+ *  portant son `facteur`, car un `z.intersection` d'une union de `strictObject` refuse les clés propres à chaque branche. */
 const compareValueSchema = z.union([
   nommerNoeud(z.number(), { label: 'nombre' }),
   nommerChamps(z.strictObject({
     who: actorRefSchema,
     field: actorFieldSchema,
-    factor: z.number().optional(),
-  }), { who: { label: "acteur"  }, field: { label: "champ"  }, factor: { label: "facteur" } }),
-  nommerChamps(z.strictObject({ who: actorRefSchema, condition: etatsComptesSchema, factor: z.number().optional() }), { who: { label: "acteur"  }, condition: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} }, factor: { label: "facteur" } }),
+    facteur: z.number().optional(),
+  }), { who: { label: "acteur"  }, field: { label: "champ"  }, facteur: { label: "facteur" } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, etat: etatsComptesSchema, facteur: z.number().optional() }), { who: { label: "acteur"  }, etat: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} }, facteur: { label: "facteur" } }),
   valeurDeCaracteristiqueSchema,
   variante('Valeur liée', nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: "valeur liée", texte: { regime: "technique" } } })),
 ]);
@@ -340,10 +329,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Compétence du groupe', conditionDeCompetenceSchema),
     variante('Talent du groupe', conditionDeTalentSchema),
     // MyEdO/game#7492
-    variante('Sorts connus du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sorts'), sorts: refs('spell', { min: 1 }).optional(), domaine: ref('domain').optional(), hors: refs('spell', { min: 1 }).optional(), min: z.number().int().min(1), who: partySelectorSchema.optional() })
-      .refine((c) => c.hors === undefined || c.domaine !== undefined, { path: ['hors'], message: 'Condition « sorts » : `hors` écarte des sorts d’un Domaine : nommez `domaine`.' })
-      .refine((c) => (c.sorts === undefined) !== (c.domaine === undefined), { message: 'Condition « sorts » : `sorts` (une liste) ou `domaine` (ceux d’un Domaine), exactement l’un des deux.' })
-      .refine((c) => c.sorts === undefined || c.min <= new Set(c.sorts).size, { path: ['min'], message: 'Condition « sorts » : `min` dépasse le nombre de sorts listés — baissez-le, ou listez d’autres sorts.' }), { kind: { label: "type" }, sorts: { label: "sorts", texte: { regime: "technique" } }, domaine: { label: "d’un Domaine" }, hors: { label: "hors ces sorts", texte: { regime: "technique" } }, min: { label: "minimum" }, who: { label: "acteur" } }), 'conditionDe', 'condition.sorts')),
+    variante('Sorts connus du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sorts'), spells: refs('spell', { min: 1 }).optional(), domain: ref('domain').optional(), hors: refs('spell', { min: 1 }).optional(), min: z.number().int().min(1), who: partySelectorSchema.optional() })
+      .refine((c) => c.hors === undefined || c.domain !== undefined, { path: ['hors'], message: 'Condition « sorts » : `hors` écarte des sorts d’un Domaine : nommez `domain`.' })
+      .refine((c) => (c.spells === undefined) !== (c.domain === undefined), { message: 'Condition « sorts » : `spells` (une liste) ou `domain` (ceux d’un Domaine), exactement l’un des deux.' })
+      .refine((c) => c.spells === undefined || c.min <= new Set(c.spells).size, { path: ['min'], message: 'Condition « sorts » : `min` dépasse le nombre de sorts listés — baissez-le, ou listez d’autres sorts.' }), { kind: { label: "type" }, spells: { label: "sorts", texte: { regime: "technique" } }, domain: { label: "d’un Domaine" }, hors: { label: "hors ces sorts", texte: { regime: "technique" } }, min: { label: "minimum" }, who: { label: "acteur" } }), 'conditionDe', 'condition.sorts')),
     variante('Carrière du groupe', conditionDeCarriereSchema),
     variante('Espèce du groupe', conditionDEspeceSchema),
     variante('Race du groupe', conditionDeRaceSchema),
@@ -359,9 +348,9 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // DSLF 066 l.27-35
     variante('Soutien d’un établissement', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('soutien'), contacts: refs('contact', { min: 1 }).optional(), avocat: z.literal(true).optional() })
       .refine((c) => (c.contacts === undefined) === (c.avocat === true), { message: 'Condition « soutien » : `contacts`, ou `avocat`, exactement l’un des deux.' }), { kind: { label: "type" }, contacts: { label: "qui présente un Contact des sortes", texte: { regime: "technique" } }, avocat: { label: "qui fournit un avocat pour son délit" } }), 'conditionDe', 'condition.soutien')),
-    variante('Sous un effet durable', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('effetDurable'), id: effetDurableSchema.optional(), surLeSort: ref('spell').optional(), sort: ref('spell').optional(), who: enumNomme({ interlocuteur: 'l’interlocuteur du dialogue' }).optional() })
-      .refine((c) => (c.id === undefined) !== (c.sort === undefined), { message: 'Condition « effetDurable » : `id`, ou `sort`, exactement l’un des deux.' })
-      .refine((c) => c.surLeSort === undefined || c.id !== undefined, { path: ['surLeSort'], message: 'Condition « effetDurable » : `surLeSort` précise `id`.' }), { kind: { label: "type"  }, id: { label: "effet durable" }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, sort: { label: "d’un Sort ou d’une Prière", texte: { regime: "technique" } }, who: { label: "porté par", hint: "Vide : un membre du groupe" } }), 'conditionDe', 'condition.effetDurable')),
+    variante('Sous un effet durable', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('effetDurable'), id: effetDurableSchema.optional(), surLeSort: ref('spell').optional(), spell: ref('spell').optional(), who: enumNomme({ interlocuteur: 'l’interlocuteur du dialogue' }).optional() })
+      .refine((c) => (c.id === undefined) !== (c.spell === undefined), { message: 'Condition « effetDurable » : `id`, ou `spell`, exactement l’un des deux.' })
+      .refine((c) => c.surLeSort === undefined || c.id !== undefined, { path: ['surLeSort'], message: 'Condition « effetDurable » : `surLeSort` précise `id`.' }), { kind: { label: "type"  }, id: { label: "effet durable" }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, spell: { label: "d’un Sort ou d’une Prière", texte: { regime: "technique" } }, who: { label: "porté par", hint: "Vide : un membre du groupe" } }), 'conditionDe', 'condition.effetDurable')),
     variante('Statut du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('status'), atLeast: statutSchema, who: partySelectorSchema.optional(), carriere: enumNomme({ entree: 'au Statut d’entrée de sa carrière' }).optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  }, carriere: { label: "Statut lu" } }), 'conditionDe', 'condition.status')),
     variante('Valeur du porteur (comparaison)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('compare'), subject: compareSubjectSchema, op: compareOpSchema, value: compareValueSchema }).superRefine((o, ctx) => {
       // La Taille de deux acteurs se compare en cran, jamais en catégorie absolue. LDB 85 l.342-354 ; CRB 115 l.206-216
@@ -399,8 +388,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // VDM 15 l.336-340 ; VDM 12 l.147
     variante('Milieu du site', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('milieu'), est: refs('milieu', { min: 1 }) }), { kind: { label: "type" }, est: { label: "milieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.milieu')),
     // LDB 48 l.335-365 ; LDB 42 l.159-165 ; VDM 10 l.413
-    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle' }), feuMaxM: z.number().positive().optional(), qui: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
-      .refine((c) => c.feuMaxM === undefined || c.vers === 'feu', { path: ['feuMaxM'], message: '« feuMaxM » borne un feu : écrire « vers: feu ».' }), { qui: { label: "qui regarde", hint: "Vide : la cible" }, feuMaxM: { label: "largeur de la flamme au plus (m)", hint: "Vide : tous les feux" }, kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
+    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle' }), feuMaxM: z.number().positive().optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
+      .refine((c) => c.feuMaxM === undefined || c.vers === 'feu', { path: ['feuMaxM'], message: '« feuMaxM » borne un feu : écrire « vers: feu ».' }), { who: { label: "qui regarde", hint: "Vide : la cible" }, feuMaxM: { label: "largeur de la flamme au plus (m)", hint: "Vide : tous les feux" }, kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
     variante('En espace clos', reservee('enEspaceClos', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enEspaceClos') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enEspaceClos'))),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged'), auDebutDuTour: z.literal(true).optional() }), { kind: { label: "type"  }, auDebutDuTour: { label: 'au début de son Tour', hint: 'Lu par la seule ouverture d’une manœuvre' } }), 'conditionDe', 'condition.engaged')),
     variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
@@ -445,7 +434,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Est profane', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('profane'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.profane')),
     variante('L’interlocuteur est de l’un des Groupes, ou celui que le Sort vise', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-      /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops.ts`). VDM 08 l.548 */
+      /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops/passifs.ts`). VDM 08 l.548 */
       cibleDuSort: z.union([variante('La cible du Sort', z.literal(true)), variante('Son id', z.string())]).optional(),
     }).superRefine((c, ctx) => {
       if ((c.groupes === undefined) === (c.cibleDuSort === undefined)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: 'interlocuteur : exactement l’un de `groupes` et `cibleDuSort`.' });
@@ -488,7 +477,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // Lustria 83 l.56
     variante('Suivi d’une bête à un Trait', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('beteAuTrait'), trait: ref('trait') }), { kind: { label: "type" }, trait: { label: "Trait de la bête" } }), 'conditionDe', 'condition.beteAuTrait')),
     // DPG 22 l.53
-    variante('Adversaire abattu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('abattu'), cible: ciblePsyExecutee, min: z.number().int().min(2).optional() }).refine((c) => c.min === undefined || 'id' in c.cible, { path: ['min'], message: 'Condition « abattu » : `min` compte les membres d’un Groupe.' }), { kind: { label: "type" }, cible: { label: "cible" }, min: { label: "au moins, dans le même combat" } }), 'conditionDe', 'condition.abattu')),
+    variante('Adversaire abattu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('abattu'), target: ciblePsyExecutee, min: z.number().int().min(2).optional() }).refine((c) => c.min === undefined || 'id' in c.target, { path: ['min'], message: 'Condition « abattu » : `min` compte les membres d’un Groupe.' }), { kind: { label: "type" }, target: { label: "cible" }, min: { label: "au moins, dans le même combat" } }), 'conditionDe', 'condition.abattu')),
     // Lustria 87 l.83
     variante('Faveur due par le groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('faveurDue'), niveaux: z.array(favorLevelSchema).min(1), auHeros: z.literal(true).optional(), continent: z.literal(true).optional() }), { kind: { label: "type" }, niveaux: { label: "niveaux" }, auHeros: { label: "due au héros" }, continent: { label: "sur le continent du lieu" } }), 'conditionDe', 'condition.faveurDue')),
     // ADE3 09 l.5, l.11, l.79
@@ -524,7 +513,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Lieux tenus par une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lieuxTenus'), faction: ref('faction').optional(), min: z.number().int().min(1).optional(), enTete: z.literal(true).optional() }).refine((c) => (c.min === undefined) !== (c.enTete === undefined), { message: 'lieuxTenus : exactement l’un de `min` et `enTete`.' }), { kind: { label: "type" }, faction: { label: "faction" }, min: { label: "minimum" }, enTete: { label: "en tête des factions" } }), 'conditionDe', 'condition.lieuxTenus')),
     // `faction` absente : celle de la compagnie du groupe ; `rivales` : toutes les autres. MyEdO/game#7430 ; MyEdO/game#5325
     variante('Membres vivants d’une faction ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('membresVivants'), faction: ref('faction').optional(), rivales: z.literal(true).optional(), min: z.number().int().min(1) }).refine((c) => c.faction === undefined || c.rivales === undefined, { message: 'membresVivants : `faction` ou `rivales`, pas les deux.' }), { kind: { label: "type" }, faction: { label: "faction" }, rivales: { label: "des autres factions" }, min: { label: "minimum" } }), 'conditionDe', 'condition.membresVivants')),
-    variante('Valeur d’une règle optionnelle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regle'), regle: ref('regleOptionnelle'), valeur: ruleValueSchema }), { kind: { label: "type" }, regle: { label: "règle" }, valeur: { label: "valeur", texte: { regime: "technique" } } }), 'conditionDe', 'condition.regle')),
+    variante('Valeur d’une règle optionnelle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regle'), rule: ref('regleOptionnelle'), value: ruleValueSchema }), { kind: { label: "type" }, rule: { label: "règle" }, value: { label: "valeur", texte: { regime: "technique" } } }), 'conditionDe', 'condition.regle')),
     variante('TOUS (ET)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('all'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.all')),
     variante('AU MOINS UN (OU)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('any'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.any')),
     variante('NON', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('not'), of: renvoi }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.not')),

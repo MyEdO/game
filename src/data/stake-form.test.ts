@@ -7,7 +7,7 @@
  *    cité par `source.note` — donc recollable tel quel (règle stricte 5), sans préfixe fabriqué et
  *    sans fragment qui enjambe une coupure de folio (les marqueurs `data-folio` coupent les lignes) ;
  *  • `descripteur` : assemblage MÉCANIQUE assumé (ce que l'applier fait) — aucune contiguïté promise ;
- *    la porte vers la règle est exigée par le schéma (`schemas/defs/stakes.ts`), sauf au voyage.
+ *    la porte vers la règle est exigée par le schéma (`schemas/defs/regles/stakes.ts`), sauf au voyage.
  *
  * Un assemblage NON déclaré échoue : c'est exactement le défaut qu'avait `maladie-test-quotidien` (préfixes
  * « **Blessé :** »/« **Toxine :** » fabriqués, 2ᵉ fragment à cheval sur deux folios).
@@ -116,7 +116,7 @@ describe('stakes — la FORME de chaque enjeu est déclarée et tenue (#1117 L0b
 describe('etats — la FORME de chaque enjeu de récupération est tenue', () => {
   it('tout `recover.enjeu` déclaré VERBATIM est localisable ET contigu au chapitre cité, bloc par bloc', () => {
     const defauts = defautsDeContiguite(etats.filter((x) => x.recover?.form === 'verbatim')
-      .map((e) => ({ id: e.id, book: e.source.book, note: (e.source as { note?: string }).note, texte: e.recover!.enjeu })));
+      .map((e) => ({ id: e.id, book: e.source.book, note: (e.source as { note?: string }).note, texte: e.recover!.stake })));
     expect(defauts, 'le déclarer `descripteur` ou le rendre contigu').toEqual([]);
   });
 });

@@ -26,7 +26,7 @@ const SYMPTOME = {
 
 const sous = (coeur: Coeur) => catalogueAvec({ 'symptoms.json': [SYMPTOME] }, { ...catalogueDuProcessus().composition, coeur });
 const maladie = (phase: Disease['phase']): Disease =>
-  ({ id: 'maladie-de-fixture', phase, minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptomId: SYMPTOME.id }] });
+  ({ id: 'maladie-de-fixture', phase, minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME.id }] });
 const possede = (coeur: Coeur, phase: Disease['phase'], suspendu = false): boolean => {
   const c = combattantDeTest({ talents: [{ talentId: TALENT, spec: 'Vue', times: 1 }], diseases: [maladie(phase)] });
   if (suspendu) suspendSymptom(c, SYMPTOME.id, { scale: 'rounds', left: 3 }, 'Remède');

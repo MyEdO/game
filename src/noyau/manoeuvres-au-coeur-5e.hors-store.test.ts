@@ -8,7 +8,8 @@ import { draineCascade } from './cascade.testkit';
 import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, catalogueDuDuel, FEINTE, INTUITION, RANG } from './elanDuDuel.testkit';
-import { advanceTurn, runEnemyAI } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { finalizeBattle } from './combat/finDeCombat';
 import { resolveDistraire } from './combatManeuvers';
 import { departLibre } from './combat/desengagement';
@@ -26,6 +27,10 @@ import { effetActif } from '../engine/conditions';
 import { EFFET_DISTRAIT } from '../engine/effetsActifs';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import { etapeTenue } from './rompreLeContact.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 
 /** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.364 ; CRB 021 l.199 */
@@ -36,7 +41,7 @@ const TALENT_DISTRAIRE = {
   effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }] } } }],
   variants: [{
     when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 },
-    combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'representation' }, { id: 'escamotage' }], contre: { id: 'perception' }, portee: 2 } },
+    combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'representation' }, { id: 'escamotage' }], contre: { id: 'perception' }, range: 2 } },
     effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', jusquALaFinDuProchainTour: true }, { op: 'spendAdvantage' }] } } }],
   }],
 };
@@ -196,7 +201,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       setEngaged(vif(H), vif(E));
       vif(H).weapons = [MELEE];
       cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-      expect(banc.getState().pendingAttack?.targetId, 'prémisse : l’attaque de E').toBe(E.id);
+      expect(attaqueEnCours(banc.getState())?.targetId, 'prémisse : l’attaque de E').toBe(E.id);
     }
 
     it('feintée, la cible ne se défend qu’en Intuition, au jet comme à sa relance', () => {
@@ -204,32 +209,32 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       apprendre(vif(H), FEINTE);
       poserLElan(vif(H), 1);
       attaquer(H, E);
-      banc.getState().jetRegler('attaque', 'feinte', true);
+      banc.getState().jetRegler('cascade', 'feinte', true, idDeLAttaque(banc.getState()));
       imposerLesD100(96);
-      banc.getState().jetLancer('attaque');
+      lancerLAttaque(banc.getState());
       vi.restoreAllMocks();
-      expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'au jet').toBe(INTUITION.label);
-      const jet = banc.getState().pendingAttack?.result;
+      expect(attaqueEnCours(banc.getState())?.result?.defenderDetail?.label, 'au jet').toBe(INTUITION.label);
+      const jet = attaqueEnCours(banc.getState())?.result;
       vif(H).fortune = 1;
-      banc.getState().jetRelancer('attaque');
-      expect(banc.getState().pendingAttack?.result, 'prémisse : relancé').not.toBe(jet);
-      expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'à la relance').toBe(INTUITION.label);
+      banc.getState().jetRelancer('cascade', idDeLAttaque(banc.getState()));
+      expect(attaqueEnCours(banc.getState())?.result, 'prémisse : relancé').not.toBe(jet);
+      expect(attaqueEnCours(banc.getState())?.result?.defenderDetail?.label, 'à la relance').toBe(INTUITION.label);
     });
 
     it('feintée et battue en Intuition, la cible garde la Peur que son Intimidation a causée (LDB 09 l.287)', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
       apprendre(vif(H), FEINTE);
       poserLElan(vif(H), 1);
-      applyOps(vif(H), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: DUEL_5E });
+      applyOps(vif(H), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: DUEL_5E });
       attaquer(H, E);
-      banc.getState().jetRegler('attaque', 'feinte', true);
+      banc.getState().jetRegler('cascade', 'feinte', true, idDeLAttaque(banc.getState()));
       imposerLesD100(1, 99);
-      banc.getState().jetLancer('attaque');
+      lancerLAttaque(banc.getState());
       vi.restoreAllMocks();
-      const res = banc.getState().pendingAttack?.result;
+      const res = attaqueEnCours(banc.getState())?.result;
       expect([res?.hit, res?.defenderDetail?.competenceSubstituee?.id], 'prémisse : la défense en Intuition battue').toEqual([true, INTUITION.id]);
-      banc.getState().jetValider('attaque');
-      banc.jusquA((s) => !s.pendingAttack);
+      banc.getState().jetValider('cascade');
+      banc.jusquA((s) => !attaqueEnCours(s));
       expect((vif(H).psychState ?? []).map((p) => [p.sourceId, p.cause])).toEqual([[E.id, 'intimider']]);
     });
 
@@ -239,8 +244,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       poserLElan(vif(H), porteur);
       poserLElan(vif(E), cible);
       attaquer(H, E);
-      banc.getState().jetRegler('attaque', 'feinte', true);
-      expect(banc.getState().pendingAttack?.feinte).toBeUndefined();
+      banc.getState().jetRegler('cascade', 'feinte', true, idDeLAttaque(banc.getState()));
+      expect(attaqueEnCours(banc.getState())?.feinte).toBeUndefined();
     });
 
     it.each<[string, number, boolean]>([['moindre', 5, true], ['supérieure', 95, false]])('l’IA feinte quand l’Intuition de la cible est %s à sa meilleure défense', (_nom, initiative, feinte) => {
@@ -252,8 +257,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       setEngaged(vif(H), vif(E));
       donnerUnTourNeuf(banc, E.id);
       runEnemyAI(banc.getState, banc.setState, E.id);
-      for (let i = 0; i < 6 && banc.enAttente() && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
-      const pd = banc.getState().pendingDefense;
+      for (let i = 0; i < 6 && banc.enAttente() && !defenseEnCours(banc.getState()); i++) banc.reprendreLesEnAttente();
+      const pd = defenseEnCours(banc.getState());
       expect(pd, 'prémisse : la fenêtre de Défense de H').not.toBeNull();
       expect([pd?.feinte, pd?.feinte ? pd.competenceSubstituee?.id : undefined]).toEqual(feinte ? [true, INTUITION.id] : [undefined, undefined]);
     });
@@ -267,7 +272,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       setEngaged(vif(D), vif(E1));
       expect(departLibre({ active: vif(A), battle: banc.getState().battle!, scene: banc.getState().scene }, DUEL_5E), 'son départ est libre').toBe(true);
       banc.getState().rompreLEngagement();
-      expect([banc.getState().pendingDisengage, vif(A).engagedWith ?? []], 'couvert, il part sans Test').toEqual([null, []]);
+      expect([banc.getState().pendingCascade, vif(A).engagedWith ?? []], 'couvert, il part sans Test').toEqual([null, []]);
     });
 
     it.each([[90, 10], [10, 90]])('Engagé avec E1 couvert (CC %i) et E2 (CC %i), il quitte E1 librement et ne se Désengage que de E2 (CRB 035 l.47)', (cc1, cc2) => {
@@ -279,7 +284,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       setEngaged(vif(A), vif(E2));
       setEngaged(vif(D), vif(E1));
       banc.getState().rompreLEngagement();
-      expect([banc.getState().pendingDisengage?.foeId, vif(A).engagedWith]).toEqual([E2.id, [E2.id]]);
+      expect([etapeTenue(banc.getState(), 'desengagement')?.meta?.choiceTargetId, vif(A).engagedWith]).toEqual([E2.id, [E2.id]]);
     });
 
     it('le porteur perd le Momentum et le donne à ses seuls alliés au contact qui ont le Talent', () => {

@@ -302,7 +302,7 @@ rend par \`picto\` (\`hotes/kit/kit.ts\`), qui peint un tracé nu au trait de la
 \`Dessin\` (\`hotes/godot/projet/scripts/dessin.gd\`) et \`IconeDuCatalogue\`
 (\`hotes/godot/projet/scripts/icone_du_catalogue.gd\`) le rendent par le catalogue des dessins, un tracé nu à leur
 \`epaisseur\` exportée (0 : celle du catalogue), aux couleurs du thème. La donnée valide l’identifiant par \`idDIconeSchema\`
-(\`src/data/schemas/grammaire/valeurs.ts\`).
+(\`src/data/schemas/grammaire/valeurs/enums.ts\`).
 
 ## 5. Icône portée par une DONNÉE (JSON)
 

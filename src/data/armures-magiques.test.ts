@@ -1,14 +1,14 @@
 /** Les tableaux d'armures et de boucliers magiques, tirés sur l'objet en jeu. ADE II 04 l.300-396 */
 import { describe, expect, it } from 'vitest';
 import { effectTables, qualities } from './index';
-import { type GameOp } from '../engine/ops';
+import type { GameOp } from './schemas/grammaire/mecanique/typesDesOps';
 import { capacitesDeLObjet, encDeLObjet } from '../engine/qualities/dispatch';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { qualitesDArtisanat } from './schemas/catalogue/objets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { ItemInstance } from '../engine/types';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
@@ -68,13 +68,13 @@ describe('les pièces, l’espèce et la taille (ADE II 04 l.306-337, l.378-383)
     expect(encDeLObjet(tirer('tailles-d-armure-magique', 'plastron', [8]))).toBe(encDeLObjet(itemFromTrappingById('plastron', idsDeTest)!) + 1);
   });
   it('l’Artisanat ne vise aucune des Qualités que ces tableaux posent', () => {
-    const posees = [ATOUTS, 'atouts-de-bouclier-magique'].flatMap((id) => effectTables.find((t) => t.id === id)!.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id) : []))));
+    const posees = [ATOUTS, 'atouts-de-bouclier-magique'].flatMap((id) => effectTables.find((t) => t.id === id)!.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualities ?? []).map((q) => q.id) : []))));
     const { atouts, defauts } = qualitesDArtisanat(catalogueDuProcessus());
     expect(posees).toContain('armure-offerte');
     expect(posees.filter((q) => [...atouts, ...defauts].some((x) => x === q))).toEqual([]);
   });
   it('chaque capacité magique d’armure ou de bouclier est posée par une rangée', () => {
-    const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id) : [])))));
+    const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualities ?? []).map((q) => q.id) : [])))));
     expect(qualities.filter((q) => q.artefacts?.some((a) => a === 'armure' || a === 'bouclier') && !posees.has(q.id)).map((q) => q.id)).toEqual([]);
   });
 });

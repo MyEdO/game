@@ -6,7 +6,7 @@
  * Chaînes HTML que dessine `ouverture.css`.
  */
 import type { ZonesDeLAccueil, ZonesDeLEcranTitre } from '../../src/hote/accueil';
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Entite, Ligne, Paysage } from '../../src/hote/elements';
 import type { ZonesDeLaPause } from '../../src/hote/sauvegardes';
 import { CADRES, auxPlaces, ecran, place } from './ecran';

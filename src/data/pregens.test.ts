@@ -5,7 +5,7 @@ import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
-import { meta } from './schemas/defs/pregens';
+import { meta } from './schemas/defs/personnages/pregens';
 import { validateDataset } from './schemas/validate';
 import { versDisque } from './schemas/grammaire/prose';
 import { ficheDeHerosSchema } from './schemas/grammaire/ficheDeHeros';
@@ -50,6 +50,6 @@ describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
   });
 
   it('aucune dotation texte n’imprime une quantité aux dés (elle est un `count.roll`, tiré à l’engagement)', () => {
-    for (const d of pregens) for (const t of d.trappings) if ('text' in t) expect(t.text, d.id).not.toMatch(/\d+d\d+/);
+    for (const d of pregens) for (const t of d.trappings) if ('texte' in t) expect(t.texte, d.id).not.toMatch(/\d+d\d+/);
   });
 });

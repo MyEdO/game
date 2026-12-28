@@ -31,7 +31,7 @@ const marchandageJoue = () => !!banc.getState().merchant?.bargainBuy;
 
 const sceneWith = (merchant: Record<string, unknown>) => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', ...merchant } });
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville', ...merchant } });
   return sc;
 };
 
@@ -95,7 +95,7 @@ describe('#93 — marketRule : override par-entité prime sur le catalogue', () 
 describe('Marché elfique (HEPG 09 l.5-20, l.99-120)', () => {
   beforeEach(reset);
   const ouvrir = (merchant: Record<string, unknown> = {}) => {
-    banc.setState({ party: [hero()], scene: sceneWith({ archetype: { id: 'marche-elfique' }, tenirComptes: false, settlement: 'cite', ...merchant }) });
+    banc.setState({ party: [hero()], scene: sceneWith({ merchantArchetype: { id: 'marche-elfique' }, tenirComptes: false, settlement: 'cite', ...merchant }) });
     banc.getState().ouvrirLeMarchand('pnj');
     const { merchant: m, party } = banc.getState();
     return { m: m!, prix: (id: string) => prixDeLigne(m!, id, banc.getState().scene!.entities[0], party) };
@@ -113,7 +113,7 @@ describe('Marché elfique (HEPG 09 l.5-20, l.99-120)', () => {
   });
 
   it('la surcharge de scène remplace les qualités minimales de l’archétype', () => {
-    expect(ouvrir({ qualitesMinimales: { qualites: [{ id: 'raffine' }] } }).prix('arme-simple')).toEqual(co(2));
+    expect(ouvrir({ qualitesMinimales: { qualities: [{ id: 'raffine' }] } }).prix('arme-simple')).toEqual(co(2));
   });
 
   it('l’objet acheté porte les qualités de l’offre', () => {

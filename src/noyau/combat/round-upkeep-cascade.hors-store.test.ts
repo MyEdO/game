@@ -2,7 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { openRoundEndCascade } from './enchainement';
+import { openRoundEndCascade } from './passageDuTour';
 import { startCascade } from '../cascade';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -25,11 +25,11 @@ const recuperation = (id: string, skill: 'calme' | 'resistance', label: string):
   trigger: 'onRoundEnd', on: 'soi', flow: {
     kind: 'test', test: {
       skill: { id: skill }, difficulty: 'intermediaire', label,
-      ...(id === COND.brise && { gate: { kind: 'not', of: { kind: 'engaged' } } }),
-      ...(id === COND.sonne && { gate: { kind: 'roundDeCombat' } }),
+      ...(id === COND.brise && { when: { kind: 'not', of: { kind: 'engaged' } } }),
+      ...(id === COND.sonne && { when: { kind: 'roundDeCombat' } }),
     },
     reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{
-      op: 'removeCondition', id: { id }, value: 1, valuePerSL: { every: 1, amount: 1 },
+      op: 'removeCondition', id: { id }, value: 1, valueParDR: { every: 1, amount: 1 },
     }] } },
     echec: { kind: 'sequence', etapes: [] },
   },
@@ -259,7 +259,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     const { H, E } = setup();
     const battle = banc.getState().battle!;
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf(E.id) } });
-    // Fragment 1 : la séquence de fin de Round, telle que l'ouvre `openRoundEndCascade` (combat/enchainement).
+    // Fragment 1 : la séquence de fin de Round, telle que l'ouvre `openRoundEndCascade` (combat/passageDuTour).
     startCascade(banc.getState, banc.setState, {
       title: 'Fin de Round', icon: 'temps/heure', purpose: 'combat', roundBoundary: true,
       steps: [{ id: 'fear', kind: cleDeFixture('note'), actorId: H.id, outcome: [{ entree: entreeDeNarration(fixtureText('Peur de fin de Round')) }]}],
@@ -271,8 +271,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     });
     const merged = banc.getState().pendingCascade!;
     expect(merged.participants.map((s) => s.id)).toEqual(['fear', 'zone-def']); // fusion, aucun fragment perdu
-    // `maneuverResume` est posé de la même façon par `combatManeuvers.ts` (`resolveManeuver`,
-    // `openManeuverDefenseCascade` : tag sur la séquence `purpose:'combat'` en cours).
+    // `maneuverResume` est posé de la même façon par `combatManeuvers.ts` (`resolveManeuver` : tag sur la séquence `purpose:'combat'` en cours).
     banc.setState({ pendingCascade: { ...merged, maneuverResume: { attackerId: E.id } } });
 
     banc.getState().jetLancer('cascade');
@@ -280,7 +279,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
 
     // La reprise de tour a joué : la machinerie de tours est RÉ-ARMÉE (jeton d'avance posé) et la pause
     // de début de Round n'a PAS gelé le combat. Précédence `maneuverResume` > `roundBoundary` (#942 L1,
-    // site canonique `dispatchCascadeDone`, `noyau/combatSlice.ts`) : cette pause et son reset per-Round
+    // site canonique `dispatchCascadeDone`, `noyau/combat/clotureDeLaCascade.ts`) : cette pause et son reset per-Round
     // sont SACRIFIÉS pour le Round courant — les décomptes de fin de Round, eux, ont déjà été joués par
     // `advanceTurn` AVANT l'ouverture de la séquence.
     expect(banc.getState().pendingRoundStart, 'la pause de Round ne doit pas geler la reprise de tour').toBeNull();

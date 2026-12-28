@@ -30,8 +30,9 @@ import { tireLaCoque } from '../engine/shipCritical';
 import { recitDeLaRangee } from './recitDeRangee';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
-import type { OpPassive } from '../engine/ops';
-import { humanizeSommeil } from './codex/humanize';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { humanizeSommeil } from './codex/mots/noms';
+import { gardeDite } from './codex/mots/flux';
 import {
   entiteConnue,
   nomEnVue,
@@ -66,17 +67,13 @@ import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, skillBaseValue, testValue, testValueParts, type TestDesigne } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
-import {
-  activeLoadout,
-  formeResolue,
-  isWearable,
-  itemLabel,
-  libelleMunitionRequise,
-  loadedAmmo,
-  trappingDuCatalogue,
-  unitesDeLObjet,
-  type SourceDeForme,
-} from '../engine/items';
+import { activeLoadout } from '../engine/items/lots';
+import { formeResolue, type SourceDeForme } from '../engine/items/apparence';
+import { isWearable } from '../engine/items/port';
+import { itemLabel } from '../engine/items/don';
+import { unitesDeLObjet } from '../engine/items/inventaire';
+import { libelleMunitionRequise, loadedAmmo } from '../engine/items/munitions';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { tireSesMunitions } from '../engine/relations';
 import { commandementsDe, culteDe, gardesDesCommandements, penitencesDe } from '../engine/magic';
 import { acteRouvertLe } from '../engine/actesReconnus';
@@ -100,13 +97,14 @@ import {
   skillInstanceLabel,
   sourceRefLabel,
 } from '../data/schemas/catalogue/libelles';
-import type { Accord, NatureDeMention, SourceRef } from '../data/schemas/grammaire/valeurs';
+import type { Accord } from '../data/schemas/grammaire/valeurs/motifs';
+import type { NatureDeMention } from '../data/schemas/grammaire/valeurs/monnaie';
+import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
 import { armesDuCombattant } from './equipementDessine';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
-import { gardeDite } from './codex/humanize';
 import { enTete, t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDeLaCible } from '../engine/cibleDesignee';
@@ -266,7 +264,7 @@ function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
 const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
   (c.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
-    return sp && isPrayerFamily(sp.family) === priere
+    return sp && isPrayerFamily(sp.famille) === priere
       ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
   });
 

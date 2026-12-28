@@ -1,7 +1,7 @@
 /**
  * LE REGISTRE DES ACTIONS, côté noyau (spec HUD « Zone 12 », sondes du juge promues) : sa COHÉRENCE INTERNE (tout mode
  * de ciblage a son action porteuse, chaque gate rend un verdict motivé) et les sorties d'interlude, chacune par SON
- * dispatcher. Qu'un id de code nommé par `actions.json` se résolve est tenu par la compilation (`defs/actions.ts`).
+ * dispatcher. Qu'un id de code nommé par `actions.json` se résolve est tenu par la compilation (`defs/combat/actions.ts`).
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -11,7 +11,7 @@ import { bibliothequeDe, collectionDuCatalogue, entreeDe, fichierDuDataset, type
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { remedes, actionGate, creerVerbesDeLaBarre, offresDeLActif } from './actionRegistry';
-import { createCombatSlice } from './combatSlice';
+import { gestesDuCombat } from './combat/gestes';
 import { TARGETING_MODES, targetingModeLabel, CAST_MODE } from './targetingModes';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
@@ -82,7 +82,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * POURQUOI CHAQUE INTERLUDE PORTE SON PROPRE DISPATCHER (#1411 P0-B) — les sorties ne sont pas
  * interchangeables : `armerLeMode` (sortie de la bordée) est AVALÉ sous un flux différé
- * (`combatBusy`, `combatSlice.ts`), là où `fenetreFermer('frappeMortelle')`/`fenetreFermer('secondeFrappe')` sont justement les verbes
+ * (`combatBusy`, `combat/fenetres.ts`), là où `fenetreFermer('frappeMortelle')`/`fenetreFermer('secondeFrappe')` sont justement les verbes
  * DE ces flux. Un dispatcher mutualisé rendrait la sortie muette dès qu'un flux se superpose. Le
  * témoin POSITIF (sans flux, la sortie mord) borne la mesure.
  */
@@ -93,7 +93,7 @@ describe('sorties d’interlude — le dispatcher mutualisé est inexprimable (t
     h.id = 'h1';
     h.pos = { x: 5, y: 5 };
     banc.setState({
-      party: [h], scene: emptyScene('scene-test', undefined, undefined, CAT), pendingCleave: null, pendingDualStrike: null, pendingCast: null,
+      party: [h], scene: emptyScene('scene-test', undefined, undefined, CAT), pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
       battle: {
         combatants: [h], order: [h.id], baseOrder: [h.id], turn: 0, round: 1, action: 'bordee',
         selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false,
@@ -125,7 +125,7 @@ describe('sorties d’interlude — le dispatcher mutualisé est inexprimable (t
     expect(cherche(prive)?.geste).toEqual({ verbe: 'armerLIntention', args: [id] });
     expect(banc.getState().localIntent).toBeNull();
     const get = () => etatSous(prive);
-    const actions = creerVerbesDeLaBarre(get, banc.setState, createCombatSlice(get, banc.setState));
+    const actions = creerVerbesDeLaBarre(get, banc.setState, gestesDuCombat(get, banc.setState));
     actions.armerLIntention(id);
     expect(banc.getState().localIntent?.actionId).toBe(id);
     expect(entreeDe('actions', id, catalogueDu({}))).toBeUndefined();

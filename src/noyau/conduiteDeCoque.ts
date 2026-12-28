@@ -14,14 +14,14 @@ import { cannotDefend, isOutOfAction, retirerLEtat } from '../engine/conditions'
 import { defenseDuVehicule, isVehicle, metresParPoint, seDeplace, voieEnVigueur } from '../engine/coque';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../engine/flowCore';
 import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
-import { buildWeapon } from '../engine/items';
+import { buildWeapon } from '../engine/items/arme';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
 import { mouvementDeLAttelage } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
 import { casesDansLaPortee, distanceEntre } from '../engine/grid';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { rangeesDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { campOf } from '../engine/relations';
 import { isInanimate } from '../engine/structures';
@@ -40,9 +40,11 @@ import { garanti } from '../lib/garanti';
 import { chargerLAttelage } from './attelage';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
-import { humanizeFlow } from './codex/humanize';
-import { rollFrozenOpposedAttacker, runCombatFlow } from './combat/triggeredTest';
-import { comptePorteursDeSuite, enfilerAuJournal, jouerLesClotures, payerDeLaReserve } from './combatEffects';
+import { humanizeFlow } from './codex/mots/flux';
+import { runCombatFlow } from './combat/triggeredTest';
+import { comptePorteursDeSuite, jouerLesClotures } from './effets/suites';
+import { enfilerAuJournal } from './effets/journal';
+import { payerDeLaReserve } from './effets/ops';
 import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { piloteQuiSOppose } from './airVoyageFlow';
@@ -65,10 +67,9 @@ import { terrainEntree } from './monde/terrain';
 import { corpsQuiPorte } from './mount';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { auPasEnCombat, vehiculeHorsDUsage } from './problemeDeVehicule';
-import { pushChoice, pushMono, surfaceOf } from './rollSeam';
+import { idDansLaSequence, jouerLaSequence, monoStep, pushChoice, surfaceOf } from './rollSeam';
 import { refuserGeste } from './refusVisible';
 import { laCoqueTient, porterLaCoque, viragesAdmis } from './shipManeuver';
-import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Qui jette la défense quand `attaquant` frappe `cible` en mêlée : elle-même ; pour un véhicule, qui tient la station d'où il
@@ -302,9 +303,9 @@ interface Etape { pos: Pt; cap: Dir8; reste: number; cases: number; gestes: (Pas
 const quiArrete = (combatants: readonly Combatant[], coque: Combatant, cat: Catalogue): Combatant[] =>
   combatants.filter((c) => !entreeDe('vehicles', coque.creatureId, cat)?.choc || isInanimate(c) || !!vehiculeDeBord(combatants, c, cat));
 
-/** `coque` entrerait-elle, l'ancre en `pos`, sur un terrain qui gêne (`terrains.json › difficulte`) ? EW 18 l.35 */
+/** `coque` entrerait-elle, l'ancre en `pos`, sur un terrain qui gêne (`terrains.json › terrainDifficile`) ? EW 18 l.35 */
 const terrainGenant = (scene: Scene, coque: Combatant, pos: Pt, cat: Catalogue): boolean =>
-  footprintTiles(pos, footprintN(coque, cat)).some(({ x, y }) => !!terrainEntree(terrainSousLeCorps(scene, { x, y, z: coque.pos?.z }, cat), cat)?.difficulte);
+  footprintTiles(pos, footprintN(coque, cat)).some(({ x, y }) => !!terrainEntree(terrainSousLeCorps(scene, { x, y, z: coque.pos?.z }, cat), cat)?.terrainDifficile);
 
 /** `etape`, un pas plus loin : les mètres de son point s'ajoutent au reste et paient chaque case, au double sur un terrain qui
  *  gêne ; un mur, une coque ou un corps l'arrête (`laCoqueTient`), le pas non viré ; un engin qui éperonne passe sur un corps
@@ -405,13 +406,15 @@ function eperonner(get: Get, set: Set, coque: Combatant, corps: string[]): boole
   const combatants = garanti(battle, coque.id, 'combat de l’engin').combatants;
   const conducteur = quiConduit(combatants, coque, cat), defense = defenseDuVehicule(coque, cat);
   if (!conducteur || !defense || combatants.every((c) => !corps.includes(c.id) || campOf(c) === campOf(coque))) esquiver(get, set, coque, corps, SANS_TEST);
-  else if (surfaceOf(get, conducteur.id)) {
-    pushMono(set, (i) => ({
-      id: `${EPERONNER}-${coque.id}-${i}`, kind: EPERONNER, icon: 'navigation/des', label: refLabel('regles', { id: EPERONNER }, undefined, cat), actor: conducteur,
-      ligne: { test: { skill: { id: defense.competence.id } } }, difficulty: 'intermediaire',
+  else {
+    const icon = 'navigation/des', label = refLabel('regles', { id: EPERONNER }, undefined, cat);
+    const etape = monoStep({
+      id: idDansLaSequence(get, `${EPERONNER}-${coque.id}`, 'combat'), kind: EPERONNER, icon, label, actor: conducteur,
+      ligne: { test: { skill: { id: defense.skill.id } } }, difficulty: 'intermediaire',
       stake: derivedStake({ kind: 'regle', id: EPERONNER }, cat), meta: { eperonnage: { coqueId: coque.id, corps }, differeLaSuite: true },
-    }), cat);
-  } else esquiver(get, set, coque, corps, rollFrozenOpposedAttacker(conducteur, { skill: { id: defense.competence.id } }, 'intermediaire', conditionsTenues(get()), cat));
+    }, cat);
+    if (etape) jouerLaSequence(get, set, { title: label, icon, purpose: 'combat', steps: [etape] });
+  }
   return comptePorteursDeSuite(get()) > avant;
 }
 
@@ -427,7 +430,7 @@ const esquiver = (get: Get, set: Set, coque: Combatant, corps: readonly string[]
 function subirLEperonnage(get: Get, set: Set, coque: Combatant, corps: Combatant, jet: TestResult): void {
   const cat = get().catalogue, source = { kind: 'regle' as const, id: EPERONNER }, label = refLabel('regles', { id: EPERONNER }, undefined, cat);
   const choc = flowFromEffects<Effect>([{ type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'choc', when: 'immediate' }] }]);
-  const conduite = garanti(defenseDuVehicule(coque, cat), coque.id, 'défense de l’engin qui éperonne').competence.id;
+  const conduite = garanti(defenseDuVehicule(coque, cat), coque.id, 'défense de l’engin qui éperonne').skill.id;
   runCombatFlow(
     { get, set, target: corps, caster: coque, label, opsCtx: { label, source, jetDeLAuteur: { ...jet, teste: { skill: { id: conduite } } } }, freeAttack: { targetId: corps.id, cap: 1, key: `${EPERONNER}:${corps.id}` } },
     cannotDefend(corps, cat) ? choc : testFlow<Effect>({

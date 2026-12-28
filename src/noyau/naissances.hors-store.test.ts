@@ -20,7 +20,7 @@ import { desFixes, setDesFixes } from '../engine/fixedDie';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Scene, SceneEntity } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 const GARDE = 'garde-anonyme';
 const RECRUE = 'recrue-nommee';

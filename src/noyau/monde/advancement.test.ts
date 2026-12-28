@@ -111,7 +111,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
 
   it('cible de progression : le Niveau suivant exige la complétion (LDB 07 l.137)', () => {
     const v = buildAdvancementView(ETAT, hero());
-    const next = v.targets.find((t) => t.level === 2);
+    const next = v.targets.find((t) => t.niveau === 2);
     expect(next).toBeTruthy();
     expect(next!.career).toBe('agitateur');
     expect(next!.label).toBe('Agitateur'); // libellé du Niveau 2 (label de niveau, pas un id)

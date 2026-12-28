@@ -33,9 +33,10 @@ import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catal
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeDifficulte } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { EtatDialogue } from './pendings';
+import type { EtatDialogue } from './pendings/dialogue';
 import { condCtx, conditionCtxDe, prixHorsChoix, refusDuPrix, type EtatDesConditions, type PrixResolu } from './bourseFlow';
-import { refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
+import { refusDOuvrirLeFlow } from './effets/effets';
+import { voiesDuTestDeFlux } from './effets/testDuFlux';
 import { engagementDuPersonnage, gagesDeLEngagement } from './creation/engagement';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
@@ -56,8 +57,8 @@ const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
 function aDistance(d: Dialogue): Dialogue {
   return { ...d, nodes: d.nodes.map((n) => {
-    const choices = n.choices.filter((c) => !c.prix && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
-    return { ...n, choices: choices.length || !n.choices.length ? choices : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
+    const choix = n.choix.filter((c) => !c.price && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
+    return { ...n, choix: choix.length || !n.choix.length ? choix : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
   }) };
 }
 
@@ -192,10 +193,10 @@ export function devisDeReponse(s: Jeu, choix: DialogueChoice): { prix?: PrixReso
   if (choix.offre) {
     const offre = offreDeLaReponse(s, choix);
     const refus = refusDeLOffreDuService(s, choix.offre.etablissement.id, choix.offre.offre);
-    return { ...(offre?.prix ? { prix: prixHorsChoix(s, offre.prix) } : {}), ...(refus ? { refus } : {}) };
+    return { ...(offre?.price ? { prix: prixHorsChoix(s, offre.price) } : {}), ...(refus ? { refus } : {}) };
   }
-  if (!choix.prix) return {};
-  const nominal = prixHorsChoix(s, choix.prix);
+  if (!choix.price) return {};
+  const nominal = prixHorsChoix(s, choix.price);
   const cuivre = toBrass(nominal.montant);
   const alimentPayant = choix.aliment && cuivre > 0;
   const facteur = alimentPayant ? facteurDuPrixDesAliments(s) : 1;
@@ -220,7 +221,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
   const cc = condCtx(get);
   const cat = catalogueDu(s);
   const out: ReponseDeDialogue[] = [];
-  node.choices.forEach((c) => {
+  node.choix.forEach((c) => {
     if (c.when && !evalCondition(c.when, cc, cat)) return;
     const devis = devisDeReponse(s, c);
     const titre = c.when && titreDeLaCondition(c.when, cc, cat);
@@ -287,7 +288,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
  * Ce que la réponse ANNONCE, en clair : « Compétence — Difficulté », plus le DR CUMULÉ d'un Test ÉTENDU ou le jeteur
  * d'un Test que fait l'interlocuteur. Les ids
  * STABLES viennent du FLUX (`testAnnonce`) ; ici, et ici seulement, ils se résolvent en libellés au registre
- * (`testSkillLabel`, `libelleDeDifficulte`), pour l'hôte qui l'affiche (`hote/ecran.ts`) — un auteur n'écrit JAMAIS la
+ * (`testSkillLabel`, `libelleDeDifficulte`), pour l'hôte qui l'affiche (`hote/ecran/`) — un auteur n'écrit JAMAIS la
  * Compétence dans le libellé de sa réponse (garde `scripts/guards/lib/dialogueLabelTest.mjs`).
  */
 export function libelleDuTestAnnonce(test: TestAnnonce, cat: Catalogue = catalogueDuProcessus()): string {

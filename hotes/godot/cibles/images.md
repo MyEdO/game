@@ -230,7 +230,7 @@ de design du 2026-11-16. Ce qui se joue vient des livres : MSRC 13, MDG 15 l.321
 ## Hors partie et outils (2026-11-17)
 
 Aucune cible écrite. Le contenu vient de `src/hote/salon.ts`, `src/hote/coop/salon.ts`, `src/noyau/sieges.ts`,
-`src/hote/editeur.ts`, `src/hote/compendium.ts`.
+`src/hote/editeur/`, `src/hote/compendium.ts`.
 
 | État | Intention | Choix à valider |
 |---|---|---|

@@ -12,10 +12,10 @@ const { SANS_LIVRE_DEFINITIF } = await import('../../../src/data/schemas/grammai
 // Module ESM pur, exécutable par `node` nu — consommé par `scripts/data/audit-citations.mjs`
 // (rapport) ET par `src/data/citation-coverage-guard.test.ts` (verrou cliquet).
 
-/** Une entrée cite sa source si `source.book` (forme `sourceRefSchema`, `src/data/schemas/grammaire/valeurs.ts`),
+/** Une entrée cite sa source si `source.book` (forme `sourceRefSchema`, `src/data/schemas/grammaire/valeurs/source.ts`),
  *  le champ `maison` non vide top-level (il porte SA justification : rationale +
  *  réfs dans le texte même, ex. `proue-idole-de-stromfels` #221, EST la source de l'entrée), ou
- *  `alsoIn` porte au moins un emplacement bien formé (forme `secondarySourceRefSchema`, `src/data/schemas/grammaire/valeurs.ts`
+ *  `alsoIn` porte au moins un emplacement bien formé (forme `secondarySourceRefSchema`, `src/data/schemas/grammaire/valeurs/source.ts`
  *  — #563 : l'ancre `source` reste la forme retenue, mais un `alsoIn` seul ne doit JAMAIS compter
  *  « non cité » si un futur schéma le rend co-porteur ; réfuté par `!Array.isArray(rec.source)` qui
  *  ne voit QUE l'ancre — trou permissif inverse : une entrée sans ancre valide mais avec des
@@ -91,7 +91,7 @@ function estTableTiree(v) {
  *   `ranges` imbriqués ne comptent pas). Une propriété DIRECTE nœud `{ die, entries }` compte ses
  *   `entries` comme une telle catégorie (`land-cargo.json.rumeurs`).
  * - `single` : objet de config unique — cité si sa RACINE porte `source` (convention
- *   documentée `SourceRef`, `src/data/schemas/grammaire/valeurs.ts` : "à la racine quand le dataset est un objet de config unique
+ *   documentée `SourceRef`, `src/data/schemas/grammaire/valeurs/source.ts` : "à la racine quand le dataset est un objet de config unique
  *   plutôt qu'une liste" — couvre alors TOUT le fichier, y compris les tableaux/sous-tables
  *   imbriqués, ex. `river-navigation.json.windForces`). Sans racine citée ET sans
  *   tableau à convention par-entrée, le fichier entier est UNE entrée non citée.
@@ -127,7 +127,7 @@ export function auditDataset(data) {
     return { total, cited, missing, shape: 'array' };
   }
   if (estObjet(data)) {
-    // La RACINE citée prime (convention documentée `SourceRef`, `src/data/schemas/grammaire/valeurs.ts`) : elle couvre tout le
+    // La RACINE citée prime (convention documentée `SourceRef`, `src/data/schemas/grammaire/valeurs/source.ts`) : elle couvre tout le
     // fichier, y compris les tableaux/sous-tables imbriqués (`river-navigation.json.windForces`…) — même quand une valeur scalaire annexe (`sea-events.json.humeur`) est la seule
     // réellement visée par cette réf précise, le fichier est considéré couvert.
     if (isCitedItem(data)) return { total: 1, cited: 1, missing: [], shape: 'single' };

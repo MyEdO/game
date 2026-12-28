@@ -6,15 +6,9 @@
  * Protection des boucliers via la qualité qui leur donne leurs PA). Présentation pure → testable hors UI.
  */
 import type { Combatant, HitLocation, WeaponDamageSpec } from './types';
-import {
-  type GabaritDObjet,
-  damageScore,
-  isShieldItem,
-  isUnarmed,
-  damageString,
-  reachRankOf,
-  mainsNuesDe,
-} from './items';
+import { type GabaritDObjet } from './items/gabarit';
+import { damageScore, isShieldItem, isUnarmed, damageString, reachRankOf } from './items/arme';
+import { mainsNuesDe } from './items/armesDuPorteur';
 import { paNette } from './pieceDArmure';
 import { effectiveRange } from './weaponDamage';
 import { bonusDeForce } from './characteristics';

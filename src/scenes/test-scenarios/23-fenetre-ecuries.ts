@@ -95,7 +95,7 @@ const DIALOGUES: Dialogue[] = [
         id: 'h1',
         speakerId: { id: 'homme-de-main' },
         desc: '« Personne ne monte ici. Redescendez par où vous êtes venus — ou par la fenêtre, si vous préférez. »',
-        choices: [
+        choix: [
           {
             id: 'tirer-epee',
             label: 'Tirer l’épée.',

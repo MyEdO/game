@@ -1,11 +1,11 @@
 /**
  * L'éditeur de scène (#4411) : un plan de travail, pas un lieu, en zones de l'éditeur (`zonesDeLEditeur`,
- * `src/hote/editeur.ts`) (`../../outils.md`, sections `editeur-scene`, `editeur-outil-terrain`, `editeur-supprimer`).
+ * `src/hote/editeur/vues.ts`) (`../../outils.md`, sections `editeur-scene`, `editeur-outil-terrain`, `editeur-supprimer`).
  * États : `porte`, une porte choisie et son inspecteur ; `outil-terrain`, l'outil « Terrain » armé, ses options à la
  * place de l'inspecteur ; `supprimer`, un personnage choisi et son « Supprimer », « Retirer cette couche » fermée pour
  * le rez. Sous le plan, une esquisse (`decor`).
  */
-import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
+import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur/zones.ts';
 import type { Bouton, Choix } from '../../../../../../src/hote/elements.ts';
 import { CADRE } from './editeur.ts';
 import { bouton, choix, ligne } from './elements.ts';

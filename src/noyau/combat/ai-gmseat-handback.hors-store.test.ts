@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { runEnemyAI } from './enchainement';
+import { runEnemyAI } from './tourDeLIA';
 import { poserLeSiegeMJ } from '../sieges';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
@@ -9,7 +9,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { humanControlled, aiDriven } from '../netOwnership';
 
 /**
- * Bac-à-sable MJ × exécution DIFFÉRÉE (#918 phase 2a). `maybeRunEnemyTurn` (`combat/enchainement.ts`) évalue
+ * Bac-à-sable MJ × exécution DIFFÉRÉE (#918 phase 2a). `maybeRunEnemyTurn` (`combat/passageDuTour.ts`) évalue
  * `aiDriven` PUIS diffère par `programmer` ; `poserLeSiegeMJ` (`sieges.ts`) n'attend aucune fenêtre
  * de combat. Un siège MJ pris entre la planification et le tir rend l'ennemi conduit À LA MAIN
  * (`pilotedByHuman` d'un ennemi = « un siège porte le rôle MJ », `netOwnership.ts`) : `runEnemyAI` doit

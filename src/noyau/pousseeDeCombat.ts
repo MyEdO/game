@@ -1,7 +1,7 @@
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceEntre } from '../engine/grid';
-import { mannedPosteWeapon } from '../engine/items';
+import { mannedPosteWeapon } from '../engine/items/postes';
 import { bus, EVT } from './bus';
 import { entiteDAction, evDuGeste, evLines, prolonger } from './combatLog';
 import { applyOps } from '../engine/ops';

@@ -1,0 +1,104 @@
+import type { Compagnie, Jeu } from '../etat';
+import type { GesteDuNoyau, GesteFermable } from '../actionsDuNoyau';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import type { IdDeCompagnie } from '../designations';
+import type { IdDeLieu } from '../../lib/idDeLieu';
+import { compagnieParId } from '../compagnies';
+import { lieuDuGroupe, otherEnd, routesCliquables } from '../worldMap';
+import type { MapRoute } from '../worldMap';
+import { conditionCtxDe } from '../bourseFlow';
+import { baseHoursPerDay, vitesseAPied, vivresDuTrajet } from '../travelFlow';
+import type { TravelMode } from '../../engine/travel';
+import { toBrass } from '../../engine/money';
+import { sePrepare } from '../previsionsDeTrajet';
+import type { TronconPaye } from '../previsionsDeTrajet';
+import type { Approche } from '../approches';
+import { seSuit } from '../pistage';
+import type { OrdreDeCampagne } from './etat';
+import { ordresPossibles, refusDOrdonner, memeOrdre, seGuette, ordresDApprocher, estUneApproche, ordresDuCamp } from './ordres';
+import { TENIR } from './reglage';
+import { marcheSurLeChamp, devisDeMarche } from './marche';
+import { cheminVers } from './conduite';
+
+/** L'offre d'ordres de la compagnie `compagnie` : chaque ordre possible (`ordresPossibles`) que `refusDOrdonner` admet ;
+ *  vide quand elle n'en reçoit aucun. PUR. MyEdO/game#5221 */
+export const offreDOrdres = (s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] =>
+  ordresPossibles(s, compagnie).filter((o) => refusDOrdonner(s, compagnie, o) === null);
+
+/** L'offre de marcher de la compagnie `compagnie` par la route `route` depuis `lieu` au mode `mode` : son ordre
+ *  (`ordonner`), l'ordre déjà reçu (`donne`), celui de tenir, qui le retire (`TENIR`), et son refus (`refusDOrdonner`) ;
+ *  `surLeChamp` : la marche ne prend pas le tour (`marcheSurLeChamp`). PUR. MyEdO/game#7024 */
+export function gesteDeMarcher(s: Jeu, compagnie: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode): GesteFermable & { donne: boolean; surLeChamp: boolean } {
+  const vers = otherEnd(route, lieu);
+  const marche: OrdreDeCampagne = { verbe: 'deplacer', route: route.id, vers: { lieu: vers }, mode };
+  const recu = s.tourDeCampagne?.ordres[compagnie];
+  const donne = recu !== undefined && memeOrdre(recu, marche);
+  const ordre = donne ? TENIR : marche;
+  return { geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre), donne, surLeChamp: marcheSurLeChamp(s, compagnie, route, vers) };
+}
+
+/** L'offre des ordres qui se donnent au bout d'une route sans la prendre, à la compagnie `compagnie` qui se tient à `lieu` : guetter la route `route` (`seGuette`), repérer ou infiltrer la place où elle mène
+ *  (`ordresDApprocher`) ; chacun son ordre (`ordonner`), l'ordre déjà reçu (`donne`), celui de tenir, qui le retire (`TENIR`), et son refus (`refusDOrdonner`). PUR. DSLF 099 l.7 ;
+ *  ADE II 08 l.75, l.102 ; MyEdO/game#7467 ; MyEdO/game#7710 */
+export function gestesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu): (GesteFermable & { ordre: 'embusquer' | Approche; donne: boolean })[] {
+  const c = compagnieParId(s, compagnie);
+  const offerts: OrdreDeCampagne[] = [...(seGuette(s, route) ? [{ verbe: 'embusquer' as const, route: route.id }] : []), ...(c ? ordresDApprocher(s, { ...c, assiege: undefined }, lieu, [route]) : [])];
+  return offerts.flatMap((offert) => {
+    if (offert.verbe !== 'embusquer' && !estUneApproche(offert)) return [];
+    const recu = s.tourDeCampagne?.ordres[compagnie];
+    const donne = recu !== undefined && memeOrdre(recu, offert);
+    const ordre = donne ? TENIR : offert;
+    return [{ ordre: offert.verbe, geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre), donne }];
+  });
+}
+
+/** L'offre de pister la compagnie `proie` pour la compagnie `compagnie` : son ordre (`ordonner`), l'ordre déjà reçu (`donne`),
+ *  celui de tenir, qui le retire (`TENIR`), et son refus (`refusDOrdonner`) ; `null` quand elle ne se suit pas (`seSuit`). PUR. MyEdO/game#7875 */
+export function gesteDePister(s: Jeu, compagnie: IdDeCompagnie, proie: Compagnie): (GesteFermable & { donne: boolean }) | null {
+  const c = compagnieParId(s, compagnie);
+  if (!c || !seSuit(s, c)(proie)) return null;
+  const piste: OrdreDeCampagne = { verbe: 'pister', proie: proie.id };
+  const recu = s.tourDeCampagne?.ordres[compagnie];
+  const donne = recu !== undefined && memeOrdre(recu, piste);
+  const ordre = donne ? TENIR : piste;
+  return { geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre), donne };
+}
+
+/** Un ordre du camp : sortir au lieu `lieu`, en guetter les abords ou y porter son camp. MyEdO/game#7875 */
+export interface GesteDuCamp extends GesteFermable { ordre: 'sortir' | 'embusquer' | 'camper'; lieu: IdDeLieu }
+
+/** L'ordre `ordre` de la compagnie `compagnie`, et son refus (`refusDOrdonner`). */
+const gesteDOrdonner = (s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): GesteFermable => ({ geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre) });
+
+/** L'offre de passer le tour où la compagnie `compagnie` se tient. PUR. */
+export const gesteDeTenir = (s: Jeu, compagnie: IdDeCompagnie): GesteFermable => gesteDOrdonner(s, compagnie, TENIR);
+
+/** L'offre des ordres du camp de la compagnie `compagnie` (`ordresDuCamp`), chacun à son lieu. PUR. MyEdO/game#7875 */
+export function gestesDuCamp(s: Jeu, compagnie: IdDeCompagnie): GesteDuCamp[] {
+  const c = compagnieParId(s, compagnie);
+  return c ? ordresDuCamp(s, c).flatMap((o) => ('lieu' in o && (o.verbe === 'sortir' || o.verbe === 'embusquer' || o.verbe === 'camper') ? [{ ordre: o.verbe, lieu: o.lieu, ...gesteDOrdonner(s, compagnie, o) }] : [])) : [];
+}
+
+/** Le départ du groupe vers le lieu `cible`, au plus court (`cheminVers`) : le lieu que gagne sa première marche et l'offre
+ *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), les jours et le prix de tout
+ *  le chemin, et s'il en mange sur ses sacs (`surSesSacs`, `vivresDuTrajet`) ; vers un voisin dont la route est fermée ou le passage hors de sa bourse, l'offre et son refus ; `null` sans chemin, hors de tout lieu, au lieu
+ *  même, ou depuis un camp (`ReglageDuTour.depuisLeCamp`). PUR. MyEdO/game#7827 ; MyEdO/game#7888 */
+export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; jours: number; prix: number; surSesSacs: boolean }) | null {
+  const ici = lieuDuGroupe(s)?.id;
+  if (ici === undefined || ici === cible || s.reglageDuTour?.depuisLeCamp) return null;
+  const surSesSacs = (t: Pick<TronconPaye, 'route' | 'jours' | 'mode' | 'etapes'>) => vivresDuTrajet(s, { compagnie: s.compagnieDuGroupe }, t, t.mode, baseHoursPerDay(s.worldMap!)) !== null;
+  const chemin = cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
+  if (!chemin.length) {
+    const fermee = routesCliquables(s.worldMap!, ici, conditionCtxDe(s)).find(({ route }) => otherEnd(route, ici) === cible)?.route;
+    if (!fermee) return null;
+    const { geste, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0]);
+    const { plan, passage } = devisDeMarche(s, s.compagnieDuGroupe, fermee, ici, fermee.modes[0], undefined, vitesseAPied(s, { compagnie: s.compagnieDuGroupe }));
+    const jours = surLeChamp ? 0 : plan?.days ?? 0;
+    return { geste, refus, par: cible, surLeChamp, jours, prix: passage?.cost ? toBrass(passage.cost) : 0, surSesSacs: surSesSacs({ route: fermee, mode: fermee.modes[0], jours }) };
+  }
+  const [{ route, mode, vers }] = chemin;
+  const { geste: marcher, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
+  const geste: GesteDuNoyau = !surLeChamp && chemin.some((x) => sePrepare(s, x.route, x.mode, x.jours)) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode, cible] } : marcher;
+  const somme = (f: (t: TronconPaye) => number) => chemin.reduce((n, t) => n + f(t), 0);
+  return { geste, refus, par: vers, surLeChamp, jours: somme((t) => t.jours), prix: somme((t) => t.passage), surSesSacs: chemin.some(surSesSacs) };
+}

@@ -8,7 +8,7 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ba
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { campaignStart, dayIndex, echeancesFranchies, MINUTES_PER_DAY, minutesParSemaine, rangDuMois, semainesCompletes } from '../engine/clock';
@@ -24,7 +24,7 @@ import { clore, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { finalizeBattle } from './combat/finDeCombat';
 import { testScene } from '../scenes/test-fixture';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';

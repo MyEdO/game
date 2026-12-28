@@ -15,7 +15,7 @@ import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testk
 import { apaiser, avancer, corpsDuBanc, homme, lancerLEngin, MENER, type Mise, poserLesEngins } from './enginQuiEperonne.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
 poserLesEngins();
@@ -77,7 +77,7 @@ describe('la route de l’engin (EW 18 l.35-39)', () => {
     avancer(banc, 3);
     jouer(banc, 15, 95);
     expect(['char', 'h0'].map((id) => [corpsDuBanc(banc, id).advantage, corpsDuBanc(banc, id).engagedWith ?? []])).toEqual([[2, []], [2, []]]);
-    expect([corpsDuBanc(banc, 'p1').engagedWith ?? [], banc.getState().pendingDisengage]).toEqual([[], null]);
+    expect([corpsDuBanc(banc, 'p1').engagedWith ?? [], banc.getState().pendingCascade]).toEqual([[], null]);
   });
   it('repassé dans le même Tour, le même corps n’est pas éperonné deux fois', () => {
     const banc = poser({ gens: [homme('p1', 9, 10)] });

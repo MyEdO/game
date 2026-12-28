@@ -7,7 +7,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './
 import { heroDuDuel } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { faitsAuJet } from './combat/critique';
 import { porteurParId } from './monde/combatants';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';

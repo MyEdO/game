@@ -40,12 +40,12 @@ import {
   capsizeRightDifficulty, capsizeRightCumulative,
 } from '../engine/riverNavigation';
 import { meteoDeMer, windEffect, windForces } from '../engine/seaWeather';
-import { schema as seaWeatherSchema } from '../data/schemas/defs/sea-weather';
+import { schema as seaWeatherSchema } from '../data/schemas/defs/mer/sea-weather';
 import { overloadMaxEnc, offerPricePct } from '../engine/seaVoyage';
 import { minCargoEnc, partialSurchargePct, rollMerchantSkill, rollWineQuality } from '../engine/landCargo';
 import { rollAvailability, barterRatio, colonneDeLaTaille } from '../engine/disponibilite';
 import { dawnMinute, duskMinute, isTravelDaylight, daysPerYear } from '../engine/clock';
-import { SEA_BOARD_EVENT_TABLE } from './seaVoyageFlow';
+import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import { STAKES, flowStakeRef, combatStakeRef, resolveStake, seaShanties, maladies } from '../data/index';
 import { traitLabelById } from '../engine/traits/dispatch';
 import { versionDuDataset } from '../data/versionDataset';
@@ -279,7 +279,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('une bande de longueur de coque ÉDITÉE : `shipSizeOfLength` lit la NOUVELLE colonne « Taille »', () => {
     expect(shipSizeOfLength(11)).not.toBe('minuscule');
-    setDataset('shipHullSizes', datasetArray('shipHullSizes').map((r) => (r.size === 'minuscule' ? { ...r, lengthM: { min: 1, max: 12 } } : r)));
+    setDataset('shipHullSizes', datasetArray('shipHullSizes').map((r) => (r.size === 'minuscule' ? { ...r, longueurM: { min: 1, max: 12 } } : r)));
     banc.recomposerSurLaBase();
     expect(shipSizeOfLength(11)).toBe('minuscule');
   });
@@ -386,7 +386,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('un mois ALLONGÉ : `daysPerYear` suit `calendarMonths`', () => {
     const avant = daysPerYear();
-    setDataset('calendarMonths', datasetArray('calendarMonths').map((m, i) => (i === 0 ? { ...m, days: m.days + 3 } : m)));
+    setDataset('calendarMonths', datasetArray('calendarMonths').map((m, i) => (i === 0 ? { ...m, jours: m.jours + 3 } : m)));
     banc.recomposerSurLaBase();
     expect(daysPerYear()).toBe(avant + 3);
   });

@@ -188,7 +188,7 @@ describe('l’humeur des habitants (EERC 108)', () => {
     const sous = deJours(7);
     const notes = ['faubourgs-rases', 'corvee-des-habitants'];
     const o = enSaison(partie({ [D]: milice(20, garnison(30)) }, { sous, enceintes: [D] }), 'ete', sous,
-      (depuis) => ({ [D]: { travaux: { [FAUBOURGS]: { journees: 0, equipe: { milice: [{ id: SOLDAT, nombre: 10 }] } } }, jauges: { [POPULARITE]: { score: 27, notes, depuis } } } }));
+      (depuis) => ({ [D]: { travaux: { [FAUBOURGS]: { journees: 0, equipe: { milice: [{ id: SOLDAT, count: 10 }] } } }, jauges: { [POPULARITE]: { score: 27, notes, depuis } } } }));
     fermer(o, () => {
       resoudreAuSiege(o);
       expect(o.partie.etat().pendingCascade, 'aucun joueur ne commande le lieu : ses dés se jouent d’office').toBeNull();

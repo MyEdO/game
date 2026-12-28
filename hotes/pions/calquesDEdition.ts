@@ -1,5 +1,5 @@
 /** Les planches du plateau et de la carte restent sur le poste de l'auteur. MyEdO/game#6789 */
-import { calqueAffiche, calquesGardes, plancheEnAttente, suiteDesCalques } from '../../src/hote/editeur';
+import { calqueAffiche, calquesGardes, plancheEnAttente, suiteDesCalques } from '../../src/hote/editeur/calques';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { choisirUnePlanche, estUnePlanche } from '../kit/fichier';
 

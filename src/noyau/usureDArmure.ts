@@ -2,7 +2,10 @@
 import { refusDAcces } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { armureUtilisableA, pieceEtendue } from '../engine/pieceDArmure';
-import { avantagesDuModele, briserLaPiece, deblocageDuModele, itemLabel, objetTenu, refusDuMecanisme, userLaPieceA } from '../engine/items';
+import { avantagesDuModele, deblocageDuModele, refusDuMecanisme } from '../engine/items/mecanisme';
+import { briserLaPiece, userLaPieceA } from '../engine/items/usure';
+import { itemLabel } from '../engine/items/don';
+import { objetTenu } from '../engine/items/gabarit';
 import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet } from '../engine/faits';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
@@ -10,15 +13,17 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { hitLocationSchema, issueDUsureSchema } from '../data/schemas/grammaire/valeurs';
+import { hitLocationSchema, issueDUsureSchema } from '../data/schemas/grammaire/valeurs/armure';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
 import { pushStep, type TableStepDef } from './cascade';
 import { cloreLaReprise } from './combat/finDeCombat';
-import { recompterLeCoupDevie, solderLeCoup } from './combat/enchainement';
+import { recompterLeCoupDevie, solderLeCoup } from './combat/critiquesDuCoup';
 import { reprendreLeCritiqueSuspendu, suspendreLeCritique, type CoupDevie } from './combat/critique';
-import { cloturer, MAIN_RENDUE, revealPurpose } from './combatEffects';
+import { cloturer } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
+import { revealPurpose } from './effets/journal';
 import { diviseurDeReparation } from '../engine/repair';
 import { touchActors } from './combatOrParty';
 import type { IdDObjet } from './designations';
@@ -31,7 +36,7 @@ import { tablesTirees } from './partyFlow';
 import { refuserGeste } from './refusVisible';
 import { MINUTES_PAR_TEST, objetATravailler, objetPorte } from './reparationFlow';
 import { candidatsDuTest, openPartyTest, tableStep } from './rollSeam';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire } from './verrousDeFiche';
 
@@ -64,7 +69,7 @@ export function refusDeReparerLeMecanisme(s: EtatDuMecanisme, uid: string): Rais
   const porte = objetATravailler(s, uid);
   if ('refus' in porte) return porte.refus;
   if (!refusDuMecanisme(porte.item, cat)) return mecanismeLibre(porte.item, cat);
-  const { metier, difficulte, ...acces } = deblocageDe(porte.item, cat);
+  const { metier, difficulty: difficulte, ...acces } = deblocageDe(porte.item, cat);
   if (!candidatsDuTest({ membres: s.party }, { skill: metier }, { difficulty: difficulte, contexte: 'reparation' }, cat)) return refusPersonneNePeutTenter({ skill: metier });
   return refusDAcces(acces, conditionCtxDe(s));
 }
@@ -102,7 +107,7 @@ export function creerActionsDuMecanisme(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const cat = s.catalogue;
       const { item } = garanti(objetPorte(s, uid), uid, 'pièce bloquée');
-      const { metier, difficulte } = deblocageDe(item, cat);
+      const { metier, difficulty: difficulte } = deblocageDe(item, cat);
       openPartyTest(get, set, {
         skill: metier, actionLabel: t('mecanisme.titre', { objet: itemLabel(item, cat) }), difficulty: difficulte, contexte: 'reparation',
         stake: stakeRef('flux', 'deblocage-du-mecanisme', undefined, cat),

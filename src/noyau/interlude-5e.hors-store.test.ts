@@ -24,9 +24,11 @@ import { actorStatus } from '../engine/social';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { activityById, type ActivityDef } from '../engine/activities';
 import { avecActivite } from '../engine/activiteMer.testkit';
-import { interludeCatalog, type BankDeposit } from './interludeFlow';
-import { devisDeCloture, refusDeLActivite } from './verdictsDInterlude';
-import { pratiquer } from './interlude.testkit';
+import { interludeCatalog } from './interlude/catalogue';
+import { type BankDeposit } from './interlude/etat';
+import { devisDeCloture } from './verdictsDInterlude/cloture';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -85,7 +87,7 @@ describe('Catalogue par édition (CRB 116 l.3-35)', () => {
       const banc = apresLeTirage(heros('soldat-5e', 1, '5e'));
       expect(refusDeLActivite(banc.getState(), lui(banc).id, LDB)).toEqual({ motif: 'activiteFermee', activite: LDB.label });
       pratiquer(banc.getState, lui(banc).id, 'fx-ldb');
-      expect(banc.getState().pendingActivity).toBeNull();
+      expect(activiteOuverte(banc.getState())).toBeNull();
       expect(banc.getState().interlude!.perHero[lui(banc).id].left).toBe(banc.getState().interlude!.perHero[lui(banc).id].granted);
     });
   });
@@ -103,13 +105,13 @@ it('une Activité sous une règle optionnelle ne se propose ni ne s’ouvre sans
 describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tombe à zéro sur un Échec Stupéfiant (LDB 08 l.110)', () => {
   /** Les bandes de chaque livre, telles que leur texte les donne. */
   const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e', {
-    outcomes: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
+    issues: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
   });
   const REVENUS = auLivre('revenus', 'fx-revenus', 'livre-de-base', {
-    outcomes: [
+    issues: [
       { on: 'reussite', resolver: 'income', payoutPct: 100 },
-      { on: 'echec', minSL: -5, resolver: 'income', payoutPct: 50 },
-      { on: 'echec', maxSL: -6, resolver: 'income', payoutPct: 0 },
+      { on: 'echec', drMin: -5, resolver: 'income', payoutPct: 50 },
+      { on: 'echec', drMax: -6, resolver: 'income', payoutPct: 0 },
     ],
   });
 
@@ -119,9 +121,9 @@ describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tom
       const banc = apresLeTirage(h);
       banc.actions.ensemencerLeTirage(42);
       pratiquer(banc.getState, lui(banc).id, def.id);
-      banc.actions.jetLancer('activite');
-      banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
-      banc.actions.jetValider('activite');
+      banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+      banc.setState((s) => issueDActivite(s, { roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) }));
+      banc.actions.jetValider('cascade');
       tomberLesDes(banc.getState);
       return banc.getState().interlude!.perHero[lui(banc).id].revenueBrass ?? 0;
     });
@@ -240,9 +242,9 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
       for (let i = 0; i < 2; i++) {
         tirer(banc);
         pratiquer(banc.getState, lui(banc).id, 'fx-income');
-        banc.actions.jetLancer('activite');
-        banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
-        banc.actions.jetValider('activite');
+        banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+        banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
+        banc.actions.jetValider('cascade');
         tomberLesDes(banc.getState);
         expect(actorStatus(lui(banc)), `Income ${i + 1}`).toEqual({ tier: 'bronze', standing: 2 });
         banc.actions.fenetreValider('interlude');
@@ -258,7 +260,7 @@ describe('Raise Reputation, sans Test : le gain maximal d’Income dépensé, St
       const banc = apresLeTirage(heros('tueur-5e', 1, '5e'));
       const { granted } = banc.getState().interlude!.perHero[lui(banc).id];
       pratiquer(banc.getState, lui(banc).id, 'fx-reputation');
-      expect([banc.getState().pendingActivity, bourse(banc), banc.getState().interlude!.perHero[lui(banc).id].left]).toEqual([null, 2400 - 40, granted - 1]);
+      expect([activiteOuverte(banc.getState()), bourse(banc), banc.getState().interlude!.perHero[lui(banc).id].left]).toEqual([null, 2400 - 40, granted - 1]);
       banc.actions.fenetreValider('interlude');
       expect(actorStatus(lui(banc))).toEqual({ tier: 'bronze', standing: 3 });
     });
@@ -306,9 +308,9 @@ describe('Foment Dissent : deux Endeavours, et un Income pour l’Agitator (CRB 
   function reperage(h: Combatant, success: boolean): Banc {
     const banc = apresLeTirage(h, [], 2);
     pratiquer(banc.getState, lui(banc).id, 'fx-dissension');
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(success ? 1 : -2) } }));
-    banc.actions.jetValider('activite');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(success ? 1 : -2) }));
+    banc.actions.jetValider('cascade');
     return banc;
   }
 
@@ -326,7 +328,7 @@ describe('Foment Dissent : deux Endeavours, et un Income pour l’Agitator (CRB 
       const id = lui(banc).id;
       banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, [id]: { ...s.interlude!.perHero[id], left: 1 } } } }));
       pratiquer(banc.getState, id, 'fx-dissension');
-      expect([banc.getState().pendingActivity, banc.getState().interlude!.perHero[id].left]).toEqual([null, 1]);
+      expect([activiteOuverte(banc.getState()), banc.getState().interlude!.perHero[id].left]).toEqual([null, 1]);
     });
   });
 

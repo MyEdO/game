@@ -16,7 +16,7 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { createHero } from '../engine/character';
 import { aideOperante } from '../engine/healing';
 import { poserLEtat } from '../engine/conditions';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';

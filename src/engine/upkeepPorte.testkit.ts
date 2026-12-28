@@ -15,7 +15,7 @@ import type { EntreeDuJournal } from './journal';
 import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, EffectSource, UpkeepDeferTest } from './types';
 import type { RNG } from './dice';
-import { type GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { compterLaPerteLocalisee } from './disease';
 import { perteSansCritique } from './conditions';
 import { applyDiseaseEnd } from './rest';

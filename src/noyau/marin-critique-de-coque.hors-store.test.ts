@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
-import type { CoupDeTouche } from './pendings';
+import type { CoupDeTouche } from './pendings/critique';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { findSpellById } from '../data';

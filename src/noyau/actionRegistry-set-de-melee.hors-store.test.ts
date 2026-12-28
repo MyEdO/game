@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { ACTION_GATES, type ActionCtx } from './actionRegistry';
 import { spawnEnemy } from './monde/spawn';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import { sourceDeLaGraine } from './rollSeam';

@@ -1,7 +1,7 @@
 /**
  * LES GESTES DE COMBAT HORS DE LA BARRE DISENT LEUR REFUS (#3700, épique #3366) : chacun prend le verdict de la barre
  * (`etatDeLaBarre` : combat clos, actif non piloté, main tenue), un Sort qui désigne ses cibles ou pose sa zone
- * (`pendingCast`), puis ses refus propres, chacun dit par `refuserGesteDuSiege`. Refusé, le geste ne change rien d'autre.
+ * (une incantation en cours), puis ses refus propres, chacun dit par `refuserGesteDuSiege`. Refusé, le geste ne change rien d'autre.
  */
 import { etapeDuGenre } from './cargaison.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -12,6 +12,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { COND } from '../engine/conditions';
 import { initialNet } from './etat';
 import { nomEnVue } from './visionDuGroupe';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -98,7 +99,7 @@ describe('le verdict de la barre : chaque geste refusé le dit, et ne change rie
 
   it.each(GESTES)('%s : un Sort qui désigne ses cibles tient la main', (_v, geste) => {
     enBataille();
-    banc.setState({ pendingCast: { casterId: 'a', spellId: 'x', pickingTargets: true } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'a', spellId: 'x', pickingTargets: true } as never) });
     const avant = empreinte();
     geste();
     expect([refus(), empreinte()]).toEqual([{ motif: 'mainTenue' }, avant]);

@@ -49,7 +49,6 @@ import {
   stepDetail,
   stepPrecision,
   strandingPenalty,
-  swimTestLabel,
   testSkillLabel,
   toDate,
   tonDuFait,
@@ -135,12 +134,12 @@ import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { signalDuPortSchema } from '../data/schemas/defs/naval-ports';
-import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
+import { signalDuPortSchema } from '../data/schemas/defs/mer/naval-ports';
+import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { avecSigne, enScore } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
 import { raconter } from './nouvelles';
-import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
+import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs/enums';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
@@ -748,7 +747,7 @@ export function texteDuCompte(c: CompteDeFlux): string {
 /** La phrase d'une Faveur, par son issue ; une rupture payée d'un Échelon dit le Statut où elle ramène. LDB 23 l.139-151 ;
  *  CRB 048 l.206 */
 function texteDeLaFaveur(e: Extract<EntreeDuJournal, { sorte: 'faveur' }>): string {
-  const params = { name: e.nom, level: e.level, owedTo: e.owedTo };
+  const params = { name: e.nom, level: e.niveau, owedTo: e.owedTo };
   if (e.issue === 'avancee') return t('favor.avancee', { ...params, progress: e.progress, required: e.required });
   if (e.issue === 'rompue' && e.statut) return t('favor.rompue.statut', { ...params, status: libelleDuStatut(e.statut) });
   return t(`favor.${e.issue}`, params);
@@ -983,17 +982,6 @@ type Jet = Extract<EntreeDuJournal, { sorte: 'jet' }>;
 type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet;
 
 const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
-  naufrage: (_c, e) => ({
-    label: 'teste' in e.camp.sujet ? swimTestLabel(e.camp.sujet.difficulte) : e.camp.sujet.libelle,
-    // LDB 18 l.344
-    issue: t(e.reussi ? 'wreck.issueSwims' : 'wreck.issueDrowns'),
-    nomme: true, dr: false,
-  }),
-  dansLeDos: (_c, e) => ({
-    label: stepPrecision(nomDuSujet(e.camp.sujet), t('casc.dansLeDos')),
-    issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'),
-    nomme: true, dr: true,
-  }),
   calfatage: (_c, e) => ({
     label: t('fleuve.calfatageLabel', { skill: nomDuSujet(e.camp.sujet), diff: difficulteDuSujet(e.camp.sujet) }),
     issue: t(e.reussi ? 'fleuve.voieDEauColmatee' : 'fleuve.calfatageRate'),
@@ -1029,11 +1017,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     nomme: false, dr: false,
   }),
   seuil: (c, e) => ({ label: libelleDuSujet(e.camp.sujet), issue: c.verdict, nomme: true, dr: false }),
-  testDAgir: (_c, e) => ({
-    label: libelleDuSujet(e.camp.sujet),
-    issue: t(e.reussi ? 'turn.issueAgirLibre' : 'turn.issueAgirEntrave'),
-    nomme: true, dr: true,
-  }),
 };
 
 function gabaritDuJet(e: Jet): GabaritDuJet {
@@ -1802,9 +1785,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
         const effet = libelleDeLaSource(f.effetActif);
         return f.valeur === 0 ? t('journal.effet.prolonge', { name, effet, duree }) : t(f.demeure ? 'journal.effet.finPartielle' : 'journal.effet.fin', { name, effet });
       }
-      if (f.arme && f.op.op === 'poserDesQualites' && f.op.qualites?.length)
-        return t('journal.effet.qualites', { name, arme: f.arme.nom, qualites: f.op.qualites.map((q) => qualityRefLabel(q, catalogueDu({}))).join(', '), duree, src: nomDeSource({ label: source }) });
-      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
+      if (f.arme && f.op.op === 'poserDesQualites' && f.op.qualities?.length)
+        return t('journal.effet.qualites', { name, arme: f.arme.nom, qualites: f.op.qualities.map((q) => qualityRefLabel(q, catalogueDu({}))).join(', '), duree, src: nomDeSource({ label: source }) });
+      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, target: undefined } : f.op);
       const src = nomDeSource({ label: source });
       if (f.op.op === 'gardeDesCommandements') return t('journal.effet.garde', { name, src, duree, effet: gardeDite(f.op.flow, f.envers?.nom ?? null, catalogueDu({})) });
       const envers = f.envers ? t('journal.effet.envers', { envers: f.envers.nom }) : '';

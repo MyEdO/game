@@ -1,6 +1,6 @@
 /**
  * #1882, #2404 — ce qu'un effet NEUF sème avant tout choix d'auteur (`creatureSemee`, `vehiculeSeme`,
- * `navireSeme`, `objetSeme`, lus par `noyau/combatEffects.ts` et l'atelier) : la PREMIÈRE entrée
+ * `navireSeme`, `objetSeme`, lus par `noyau/effets/semis.ts` et l'atelier) : la PREMIÈRE entrée
  * offerte par son catalogue, et une entrée qui y EXISTE.
  */
 import { describe, expect, it } from 'vitest';

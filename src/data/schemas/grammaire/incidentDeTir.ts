@@ -2,13 +2,11 @@
 import { z } from 'zod';
 import { tableTiree } from './document';
 import { metaDesChamps, nommerChamps } from './meta';
-import {
-  diceSpecSchema,
-  enumNomme,
-  plageSchema,
-  sourceRefSchema,
-  difficultySchema,
-} from './valeurs';
+import { diceSpecSchema } from './valeurs/des';
+import { enumNomme } from './valeurs/enums';
+import { plageSchema } from './valeurs/plages';
+import { sourceRefSchema } from './valeurs/source';
+import { difficultySchema } from './valeurs/difficulte';
 import { structureDuDomaine } from './interne/domaine';
 
 const explosionSchema = nommerChamps(z.strictObject({ dr: z.number().int() }), { dr: { label: 'DR de la touche' } });

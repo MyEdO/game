@@ -24,7 +24,8 @@ import {
   localiserLaMaladie,
 } from './disease';
 import { effectivePsychTraits, isFrenzyCapable } from './psychology';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from './ops';
 import { issueDeMarge } from './issueDeTest';
 import { ciblePsy } from './psych/ciblage';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
@@ -45,9 +46,9 @@ type FeuilleDOp = Extract<CycleDuBanc['echec'], { kind: 'effet' }>['effet'];
 type OpsDuCycle = Extract<FeuilleDOp, { type: 'ops' }>['ops'];
 
 const unDix = { n: 1, sides: 10 } as const;
-const unDixJours = { dice: unDix, unit: 'days' } as const;
-const fixe = (plus: number, unit: MaladieDuBanc['incubation']['unit']): MaladieDuBanc['incubation'] => ({ dice: { n: 0, sides: 1, plus }, unit });
-const manifestation = (id: string, difficulty?: MaladieDuBanc['symptoms'][number]['difficulty']) => ({ symptomId: symptomeId(id), difficulty });
+const unDixJours = { dice: unDix, unite: 'days' } as const;
+const fixe = (plus: number, unit: MaladieDuBanc['incubation']['unite']): MaladieDuBanc['incubation'] => ({ dice: { n: 0, sides: 1, plus }, unite: unit });
+const manifestation = (id: string, difficulty?: MaladieDuBanc['symptoms'][number]['difficulty']) => ({ symptom: symptomeId(id), difficulty });
 const maladie = (
   id: string, symptoms: MaladieDuBanc['symptoms'], surcharges: Partial<MaladieDuBanc> = {},
 ): MaladieDuBanc => ({
@@ -65,7 +66,7 @@ const catalogue = catalogueDeTest({
     maladie('infection-mineure', [manifestation('blesse'), manifestation('malaise'), manifestation('persistant', 'facile')]),
     maladie('blessure-purulente', [manifestation('fievre'), manifestation('persistant', 'intermediaire'), manifestation('malaise'), manifestation('blesse')]),
     maladie('infection-du-sang', [manifestation('toxine')], { incubation: fixe(0, 'hours') }),
-    maladie('courante-galopante', [manifestation('malaise')], { incubation: { dice: unDix, unit: 'hours' } }),
+    maladie('courante-galopante', [manifestation('malaise')], { incubation: { dice: unDix, unite: 'hours' } }),
     maladie('mal-de-mer', [manifestation('malaise')], {
       incubation: fixe(0, 'hours'), duration: fixe(1, 'days'), endTestDifficulty: 'intermediaire', apresGuerison: 'accoutumance',
     }),
@@ -128,7 +129,7 @@ const catalogue = catalogueDeTest({
   })),
   'localisation.json': {
     type: 'localisation', id: 'localisation', label: 'Localisations du banc',
-    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] },
+    shapes: { humanoide: [{ min: 1, max: 9, localisation: 'tete' }, { min: 10, max: 100, localisation: 'corps' }] },
   },
   'etats.json': ['extenue', 'sonne', 'a-terre', 'inconscient', 'munition-logee'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -161,7 +162,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(dz.minutesLeft).toBe(3 * MINUTES_PER_DAY);
     expect(dz.durationMinutes).toBe(5 * MINUTES_PER_DAY);
     expect(dz.persistDifficulty).toBe('facile');
-    expect(dz.symptoms.map((s) => s.symptomId).sort()).toEqual(['blesse', 'malaise', 'persistant']);
+    expect(dz.symptoms.map((s) => s.symptom).sort()).toEqual(['blesse', 'malaise', 'persistant']);
   });
 
   it('contractDisease(nom inconnu) → null', () => {
@@ -362,7 +363,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 'instant', duration: enJours(1) })!] });
     const specs: { kind: string; meta?: Record<string, unknown> }[] = [];
     avancer(c, MINUTES_PER_DAY, seq([]), (spec) => specs.push(spec));
-    const bySymptom = Object.fromEntries(specs.map((s) => [s.kind, s.meta?.symptomId]));
+    const bySymptom = Object.fromEntries(specs.map((s) => [s.kind, s.meta?.symptom]));
     expect(bySymptom['maladie-test-quotidien'], 'le cycle quotidien nomme SON symptôme').toBe('blesse');
     expect(bySymptom['maladie-persistance'], 'la fin de Durée nomme le symptôme Persistant').toBe('persistant');
   });
@@ -437,19 +438,19 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
   describe('Toxine (LDB 20 l.211-215) — Test de Résistance quotidien indexé sur la sévérité, mort à l’échec', () => {
     it('difficulté par défaut Très Facile (+60), onFail = kill', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine' }, catalogue)!;
+      const tick = symptomOnTick({ symptom: 'toxine' }, catalogue)!;
       expect(tick.difficulty).toBe('tresFacile');
       expect(tick.onFail).toEqual([{ op: 'kill' }]);
     });
 
     it('« Toxine (Modéré) » → Facile (+40)', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine', severity: 'moderee' }, catalogue)!;
+      const tick = symptomOnTick({ symptom: 'toxine', gravite: 'moderee' }, catalogue)!;
       expect(tick.difficulty).toBe('facile');
       expect(tick.onFail).toEqual([{ op: 'kill' }]);
     });
 
     it('« Toxine (Grave) » → Accessible (+20)', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine', severity: 'grave' }, catalogue)!;
+      const tick = symptomOnTick({ symptom: 'toxine', gravite: 'grave' }, catalogue)!;
       expect(tick.difficulty).toBe('accessible');
     });
 
@@ -458,7 +459,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
       const c = sick({ diseases: [contracter('infection-du-sang', seq([]), { incubation: 'instant', duration: enJours(5) })!], ...over });
       const { specs, defer } = porteEntretien();
       avancer(c, MINUTES_PER_DAY, seq([]), defer);
-      const tick = specs.find((s) => s.kind === 'maladie-test-quotidien' && s.meta?.symptomId === 'toxine')!;
+      const tick = specs.find((s) => s.kind === 'maladie-test-quotidien' && s.meta?.symptom === 'toxine')!;
       expect(tick, 'la Toxine doit poser SON Test à la porte').toBeTruthy();
       return { c, tick };
     };
@@ -540,7 +541,6 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 // ── Maladies transmises par l'eau (MSRC 16, Mort sur le Reik Compagnon) ──────────────────────────
 import { COND, testStatePenalty, combatTestPenalty } from './conditions';
 import { passiveMods } from './trauma';
-import { applyOps } from './ops';
 
 const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id: 'p', label: 'Cobaye', kind: 'heros',
@@ -550,7 +550,7 @@ const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest(
 });
 
 const activeDisease = (symptomId: string, extra: Partial<import('./disease').Disease> = {}) => ({
-  id: `dz-${symptomId}`, phase: 'active' as const, symptoms: [{ symptomId }],
+  id: `dz-${symptomId}`, phase: 'active' as const, symptoms: [{ symptom: symptomId }],
   minutesLeft: 40 * MINUTES_PER_DAY, durationMinutes: 40 * MINUTES_PER_DAY, ...extra,
 });
 
@@ -594,7 +594,7 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
     const steps: { meta?: Record<string, unknown> }[] = [];
     const defer = (s: { meta?: Record<string, unknown> }) => steps.push(s);
     for (let d = 0; d < 8; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
-    const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('./ops').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
+    const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
     const dead = fullSick();
     opsAuxDes(dead, table, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-3), catalogue }, deFixe(10)); // d10=10 + |DR −3| = 13 → Mort
     expect(dead.dead).toBe(true);
@@ -723,7 +723,7 @@ describe('fin d’un symptôme à Test de fin (LDB 20 l.163 ; CRB 039 l.197)', (
     const { specs, defer } = porteEntretien();
     vivreUnJour(c, auxDes(desDuTest, catalogue), defer, false, undefined, catalogue);
     expect([specs.map((r) => [r.kind, r.meta, r.test, r.difficulty]), c.finsDeSymptome]).toEqual([
-      [['maladie-fin-de-symptome', { source: { kind: 'maladie', id: 'pustules-du-banc' }, symptomId: 'cicatrisant' }, { skill: resistance }, 'accessible']],
+      [['maladie-fin-de-symptome', { source: { kind: 'maladie', id: 'pustules-du-banc' }, symptom: 'cicatrisant' }, { skill: resistance }, 'accessible']],
       undefined,
     ]);
   });

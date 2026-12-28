@@ -28,7 +28,7 @@ import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data/schemas/catalogue
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { enumNomme } from '../../data/schemas/grammaire/valeurs';
+import { enumNomme } from '../../data/schemas/grammaire/valeurs/enums';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDuLitteral } from '../libelles';
 import { estObjet } from '../../lib/objet.mjs';
@@ -589,7 +589,7 @@ export function admetUneListe(noeud: unknown): boolean | undefined {
 /**
  * RÉGIME de libellé d'un champ : à quel étage du document il vit, et quelle méta d'édition le nomme.
  * L'enveloppe (`id`/`desc`/`source`…) n'existe qu'au PREMIER NIVEAU : un `maison` de bande de coût
- * (`naval-traits.json install.installation.bands[]`) ou un `id` d'op (`activities.json outcomes[].ops[]`)
+ * (`naval-traits.json install.installation.bands[]`) ou un `id` d'op (`activities.json issues[].ops[]`)
  * PARTAGE la clé d'un champ d'enveloppe sans en être un. `LIBELLES_ENVELOPPE` est indexée par
  * `CleEnveloppe` (`grammaire/document.ts`), et ces clés ne décrivent que le premier niveau —
  * `document()` refuse d'ailleurs une méta dessus. Y appliquer le nom d'enveloppe nommerait un champ

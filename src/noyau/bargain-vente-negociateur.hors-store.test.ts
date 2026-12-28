@@ -34,7 +34,7 @@ function negociateur(): Combatant {
  *  prix que le journal reçoit. */
 function marchanderLaVente(joueur: number, marchand: number) {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
   set({ party: [negociateur()], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
   get().ouvrirLeMarchand('pnj');
   marchanderChezLeMarchand(get, 'vente', marchand);

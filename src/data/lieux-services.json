@@ -140,7 +140,7 @@
       {
         "id": "offrande-a-la-nature",
         "label": "Faire une offrande à Rhya et aux dieux de la nature",
-        "prix": {
+        "price": {
           "montant": {
             "brass": 12
           },
@@ -1325,13 +1325,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 100
@@ -1363,13 +1363,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 80
@@ -1400,13 +1400,13 @@
     "maison": "Imports et exports (Lustria 86 l.36-40) : par lots de 10 Bois (10 CO l’import, 10 s l’export), toutes les quantités de Bois du livre étant des multiples de 10 ; à l’interlude seulement, l’encadré relevant de « Between Expeditions » ; les « boats » de l’export sont les coques du groupe à flot au lieu (son navire à quai et ses navires laissés au lieu), les bateaux des colons n’étant pas modélisés. Timber : la marchandise Bois (`bois-mer`).",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 150
@@ -1450,7 +1450,7 @@
             ]
           }
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -1480,7 +1480,7 @@
             ]
           }
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -1513,13 +1513,13 @@
             ]
           }
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 10
@@ -1613,13 +1613,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 150
@@ -1671,13 +1671,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 150
@@ -1733,13 +1733,13 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
           "objets": [
             {
-              "fret": {
+              "cargo": {
                 "id": "bois-mer"
               },
               "enc": 200
@@ -1813,7 +1813,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -2003,7 +2003,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -2021,7 +2021,7 @@
         "personnel": [
           {
             "id": "coursiers",
-            "nombre": 2
+            "count": 2
           }
         ],
         "amenagements": [
@@ -2037,7 +2037,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -2064,16 +2064,16 @@
         "personnel": [
           {
             "id": "coursiers",
-            "nombre": 2
+            "count": 2
           },
           {
             "id": "employes-du-depot",
-            "nombre": 2
+            "count": 2
           }
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 72000
           },
@@ -2110,11 +2110,11 @@
         "personnel": [
           {
             "id": "coursiers",
-            "nombre": 8
+            "count": 8
           },
           {
             "id": "employes-du-depot",
-            "nombre": 2
+            "count": 2
           }
         ],
         "amenagements": [
@@ -2171,7 +2171,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "deLEntreprise": {
                     "base": "interet",
@@ -2272,7 +2272,7 @@
               "type": "vehicle",
               "id": "chariot-moyen"
             },
-            "qualite": {
+            "quality": {
               "id": "peu-fiable"
             }
           }
@@ -2287,7 +2287,7 @@
               "type": "vehicle",
               "id": "barge-fluviale"
             },
-            "qualite": {
+            "quality": {
               "id": "peu-fiable"
             }
           }
@@ -2583,7 +2583,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 3600
           },
@@ -2628,7 +2628,7 @@
             }
           ],
           "atelier": {
-            "competences": [
+            "skills": [
               "art",
               "metier"
             ],
@@ -2658,7 +2658,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -2676,7 +2676,7 @@
         "personnel": [
           {
             "id": "apprentis",
-            "nombre": 1,
+            "count": 1,
             "parInvestisseur": true
           }
         ],
@@ -2694,7 +2694,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -2712,7 +2712,7 @@
         "personnel": [
           {
             "id": "artisans",
-            "nombre": 1,
+            "count": 1,
             "parInvestisseur": true
           }
         ],
@@ -2742,7 +2742,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 48000
           },
@@ -2779,12 +2779,12 @@
         "personnel": [
           {
             "id": "artisans",
-            "nombre": 1,
+            "count": 1,
             "parInvestisseur": true
           },
           {
             "id": "apprentis",
-            "nombre": 6
+            "count": 6
           }
         ],
         "amenagements": [
@@ -2836,7 +2836,7 @@
           {
             "op": "suiteDEvenement",
             "rangee": "atelier-nouvel-approvisionnement",
-            "quand": "interludeSuivant"
+            "moment": "interludeSuivant"
           }
         ]
       },
@@ -2967,7 +2967,7 @@
         "label": "Atelier d’un nouveau Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ],
             "mod": 20,
@@ -3022,7 +3022,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -3118,7 +3118,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -3163,12 +3163,12 @@
         "personnel": [
           {
             "id": "recrues",
-            "nombre": 12
+            "count": 12
           }
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -3213,11 +3213,11 @@
         "personnel": [
           {
             "id": "membres",
-            "nombre": 12
+            "count": 12
           },
           {
             "id": "recrues",
-            "nombre": 12
+            "count": 12
           }
         ],
         "amenagements": [
@@ -3233,7 +3233,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 96000
           },
@@ -3270,19 +3270,19 @@
         "personnel": [
           {
             "id": "membres",
-            "nombre": 12
+            "count": 12
           },
           {
             "id": "recrues",
-            "nombre": 12
+            "count": 12
           },
           {
             "id": "chefs",
-            "nombre": 3
+            "count": 3
           },
           {
             "id": "informateurs",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -3380,7 +3380,7 @@
                               {
                                 "op": "suiteDEvenement",
                                 "rangee": "entreprise-rival-debauche",
-                                "quand": "chaqueInterlude"
+                                "moment": "chaqueInterlude"
                               }
                             ]
                           }
@@ -3445,12 +3445,12 @@
           {
             "op": "revenusInterdits",
             "parLEntreprise": true,
-            "uneFois": true
+            "once": true
           },
           {
             "op": "suiteDEvenement",
             "rangee": "bande-se-faire-oublier",
-            "quand": "interludeSuivant",
+            "moment": "interludeSuivant",
             "duTireur": true
           }
         ]
@@ -3534,14 +3534,14 @@
         "gens": [
           {
             "id": "gardes",
-            "nombre": 2
+            "count": 2
           }
         ]
       },
       {
         "id": "informateurs-ecoutes",
         "label": "Informateurs écoutés",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -3728,7 +3728,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -4010,7 +4010,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -4046,7 +4046,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -4088,7 +4088,7 @@
         "personnel": [
           {
             "id": "pretres",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -4107,7 +4107,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 96000
           },
@@ -4311,7 +4311,7 @@
         "label": "Atelier d’un Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -4339,7 +4339,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -4455,7 +4455,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -4492,7 +4492,7 @@
         "personnel": [
           {
             "id": "chevaliers",
-            "nombre": 3
+            "count": 3
           }
         ],
         "amenagements": [
@@ -4505,7 +4505,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 72000
           },
@@ -4550,7 +4550,7 @@
         "personnel": [
           {
             "id": "chevaliers",
-            "nombre": 9
+            "count": 9
           }
         ],
         "amenagements": [
@@ -4566,7 +4566,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 96000
           },
@@ -4591,7 +4591,7 @@
         "personnel": [
           {
             "id": "chevaliers",
-            "nombre": 21
+            "count": 21
           }
         ],
         "amenagements": [
@@ -4829,7 +4829,7 @@
               "type": "creature",
               "id": "destrier-cheval-de-guerre-lourd"
             },
-            "nombre": 2,
+            "count": 2,
             "porte": [
               "selle-et-harnais",
               "barde"
@@ -4861,7 +4861,7 @@
         "label": "Atelier d’un Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -4883,7 +4883,7 @@
         "gens": [
           {
             "id": "hommes-d-armes",
-            "nombre": 20
+            "count": 20
           }
         ]
       },
@@ -4917,7 +4917,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -5005,7 +5005,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -5032,15 +5032,15 @@
         "personnel": [
           {
             "id": "serveurs",
-            "nombre": 2
+            "count": 2
           },
           {
             "id": "videur",
-            "nombre": 1
+            "count": 1
           },
           {
             "id": "palefrenier",
-            "nombre": 1
+            "count": 1
           }
         ],
         "amenagements": [
@@ -5053,7 +5053,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -5085,7 +5085,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 48000
           },
@@ -5122,19 +5122,19 @@
         "personnel": [
           {
             "id": "serveurs",
-            "nombre": 2
+            "count": 2
           },
           {
             "id": "videur",
-            "nombre": 1
+            "count": 1
           },
           {
             "id": "palefrenier",
-            "nombre": 1
+            "count": 1
           },
           {
             "id": "cocher",
-            "nombre": 1
+            "count": 1
           }
         ],
         "amenagements": [
@@ -5178,7 +5178,7 @@
           {
             "op": "suiteDEvenement",
             "rangee": "taverne-fournisseur",
-            "quand": "interludeSuivant"
+            "moment": "interludeSuivant"
           }
         ]
       },
@@ -5294,14 +5294,14 @@
               "type": "creature",
               "id": "cheval-de-trait"
             },
-            "nombre": 2
+            "count": 2
           }
         ]
       },
       {
         "id": "informateurs-ecoutes",
         "label": "Informateurs écoutés",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -5441,7 +5441,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -5531,7 +5531,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -5555,7 +5555,7 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 2
+            "count": 2
           }
         ],
         "amenagements": [
@@ -5569,7 +5569,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -5593,7 +5593,7 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 7
+            "count": 7
           }
         ],
         "amenagements": [
@@ -5608,7 +5608,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 48000
           },
@@ -5646,11 +5646,11 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 7
+            "count": 7
           },
           {
             "id": "gardes",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -5701,7 +5701,7 @@
           {
             "op": "suiteDEvenement",
             "rangee": "etal-demande-accumulee",
-            "quand": "interludeSuivant"
+            "moment": "interludeSuivant"
           }
         ]
       },
@@ -5781,7 +5781,7 @@
         "label": "Logement au-dessus de la boutique",
         "apporte": {
           "rest": {
-            "quality": "normale"
+            "qualiteDuRepos": "normale"
           }
         }
       },
@@ -5813,7 +5813,7 @@
         "label": "Atelier d’un Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -5849,14 +5849,14 @@
         "gens": [
           {
             "id": "gardes",
-            "nombre": 1
+            "count": 1
           }
         ]
       },
       {
         "id": "informateurs-ecoutes",
         "label": "Informateurs écoutés",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -5875,7 +5875,7 @@
             "ops": [
               {
                 "op": "faveurAcquise",
-                "level": "mineure",
+                "niveau": "mineure",
                 "sens": "due"
               },
               {
@@ -5902,10 +5902,10 @@
           "of": [
             {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "marchandage-contre-faveur"
               },
-              "valeur": true
+              "value": true
             },
             {
               "kind": "not",
@@ -6033,7 +6033,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -6125,7 +6125,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -6179,7 +6179,7 @@
         "personnel": [
           {
             "id": "voisins",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -6192,7 +6192,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 72000
           },
@@ -6229,17 +6229,17 @@
         "personnel": [
           {
             "id": "voisins",
-            "nombre": 5
+            "count": 5
           },
           {
             "id": "serfs",
-            "nombre": 200
+            "count": 200
           }
         ],
         "amenagements": [
           {
             "id": "train-de-vie",
-            "nombre": 3,
+            "count": 3,
             "parmi": [
               "bibliotheque",
               "atelier",
@@ -6253,7 +6253,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 120000
           },
@@ -6282,7 +6282,7 @@
         "amenagements": [
           {
             "id": "faste",
-            "nombre": 2,
+            "count": 2,
             "parmi": [
               "bibliotheque",
               "atelier",
@@ -6335,7 +6335,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "deLEntreprise": {
                     "base": "interet",
@@ -6487,7 +6487,7 @@
         "label": "Atelier d’un Métier",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -6502,13 +6502,13 @@
               "type": "trapping",
               "id": "costume-de-cour"
             },
-            "nombre": 3
+            "count": 3
           }
         ],
         "gens": [
           {
             "id": "tailleur",
-            "nombre": 1
+            "count": 1
           }
         ]
       },
@@ -6521,7 +6521,7 @@
               "type": "creature",
               "id": "cheval-de-monte"
             },
-            "nombre": 6,
+            "count": 6,
             "porte": [
               "selle-et-harnais"
             ]
@@ -6537,20 +6537,20 @@
               "type": "vehicle",
               "id": "diligence"
             },
-            "nombre": 2
+            "count": 2
           },
           {
             "modele": {
               "type": "creature",
               "id": "cheval-de-trait"
             },
-            "nombre": 4
+            "count": 4
           }
         ],
         "gens": [
           {
             "id": "valets",
-            "nombre": 2
+            "count": 2
           }
         ]
       },
@@ -6575,11 +6575,11 @@
         "gens": [
           {
             "id": "hommes-d-armes",
-            "nombre": 50
+            "count": 50
           },
           {
             "id": "capitaine",
-            "nombre": 1
+            "count": 1
           }
         ]
       },
@@ -6623,7 +6623,7 @@
     "maison": "Personnel (ADE3 18 l.21) : l’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs, aux Tests de son art. L’art de la Troupe (ADE3 18 l.19) se choisit une fois par héros. La scène spectaculaire donne +20, les coulisses +10 et leurs costumes raffinés, aux Tests de Divertissement, de Représentation et de Musicien faits dans la salle ; les trois bêtes dressées sont un chien, un singe et un ours. Le chariot qui se déplie en scène (l.23) est de l’histoire. Valeurs maison révisables.",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 1200
           },
@@ -6717,7 +6717,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -6761,12 +6761,12 @@
         "personnel": [
           {
             "id": "artistes",
-            "nombre": 5
+            "count": 5
           }
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 48000
           },
@@ -6803,11 +6803,11 @@
         "personnel": [
           {
             "id": "artistes",
-            "nombre": 5
+            "count": 5
           },
           {
             "id": "doublures",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -6820,7 +6820,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 72000
           },
@@ -6973,7 +6973,7 @@
               "type": "trapping",
               "id": "costume"
             },
-            "qualite": {
+            "quality": {
               "id": "laid"
             }
           },
@@ -6982,7 +6982,7 @@
               "type": "trapping",
               "id": "instrument"
             },
-            "qualite": {
+            "quality": {
               "id": "peu-fiable"
             }
           }
@@ -6997,7 +6997,7 @@
               "type": "trapping",
               "id": "costume"
             },
-            "nombre": 2
+            "count": 2
           },
           {
             "modele": {
@@ -7070,8 +7070,8 @@
               "type": "trapping",
               "id": "costume"
             },
-            "nombre": 3,
-            "qualite": {
+            "count": 3,
+            "quality": {
               "id": "raffine"
             }
           },
@@ -7080,8 +7080,8 @@
               "type": "trapping",
               "id": "instrument"
             },
-            "nombre": 2,
-            "qualite": {
+            "count": 2,
+            "quality": {
               "id": "raffine"
             }
           }
@@ -7092,7 +7092,7 @@
         "label": "Atelier d’accessoires",
         "apporte": {
           "atelier": {
-            "competences": [
+            "skills": [
               "metier"
             ]
           }
@@ -7264,7 +7264,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -7409,7 +7409,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 12000
           },
@@ -7466,7 +7466,7 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 3
+            "count": 3
           }
         ],
         "amenagements": [
@@ -7479,7 +7479,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -7521,11 +7521,11 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 3
+            "count": 3
           },
           {
             "id": "informateurs",
-            "nombre": 5
+            "count": 5
           }
         ],
         "amenagements": [
@@ -7538,7 +7538,7 @@
         ]
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -7581,15 +7581,15 @@
         "personnel": [
           {
             "id": "commis",
-            "nombre": 3
+            "count": 3
           },
           {
             "id": "informateurs",
-            "nombre": 5
+            "count": 5
           },
           {
             "id": "ecrivains",
-            "nombre": 12
+            "count": 12
           }
         ]
       }
@@ -7726,7 +7726,7 @@
                       {
                         "op": "suiteDEvenement",
                         "rangee": "edition-reimpression",
-                        "quand": "interludeSuivant",
+                        "moment": "interludeSuivant",
                         "duTireur": true
                       }
                     ]
@@ -7818,7 +7818,7 @@
       {
         "id": "commis-en-recherche",
         "label": "Commis envoyés en recherche",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -7826,7 +7826,7 @@
       {
         "id": "informateurs-ecoutes",
         "label": "Informateurs écoutés",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -7971,7 +7971,7 @@
     "maison": "Le livre ne compte pas les hommes d’un gang, il tire ceux qui répondent (DSLF 059 l.33). Chaque niveau en a autant que ce dé peut en donner, 2, 10, 20 ou 40, et de quoi envoyer en ville une équipe de deux hommes par niveau en gardant autant d’hommes au repaire. Un homme qui manque ne répond pas à l’appel ; la clôture d’un interlude où le chef a organisé le crime le remplace pour l’interlude suivant, et le nouveau ne répond qu’après le prochain appel (DSLF 060 l.49).",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 120
           },
@@ -7986,7 +7986,7 @@
         "personnel": [
           {
             "id": "gros-bras",
-            "nombre": 4
+            "count": 4
           }
         ],
         "source": {
@@ -7996,7 +7996,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 240
           },
@@ -8013,7 +8013,7 @@
         "personnel": [
           {
             "id": "gros-bras",
-            "nombre": 14
+            "count": 14
           }
         ],
         "source": {
@@ -8023,7 +8023,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 2400
           },
@@ -8041,7 +8041,7 @@
         "personnel": [
           {
             "id": "gros-bras",
-            "nombre": 26
+            "count": 26
           }
         ],
         "source": {
@@ -8051,7 +8051,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 24000
           },
@@ -8070,7 +8070,7 @@
         "personnel": [
           {
             "id": "gros-bras",
-            "nombre": 48
+            "count": 48
           }
         ],
         "source": {
@@ -8098,7 +8098,7 @@
       {
         "id": "guet-corrompu",
         "label": "Guet corrompu",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8118,7 +8118,7 @@
       {
         "id": "repaire-perdu",
         "label": "Repaire perdu",
-        "duree": {
+        "duration": {
           "borne": "aventure",
           "n": 3
         },
@@ -8132,7 +8132,7 @@
       {
         "id": "repression",
         "label": "Répression du Guet",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8143,7 +8143,7 @@
       {
         "id": "coup-d-eclat",
         "label": "Coup d’éclat",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8151,7 +8151,7 @@
       {
         "id": "profil-bas",
         "label": "Profil bas",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8167,7 +8167,7 @@
       {
         "id": "marche-tari",
         "label": "Marché tari",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8175,7 +8175,7 @@
       {
         "id": "clemence",
         "label": "Clémence du chef",
-        "duree": {
+        "duration": {
           "borne": "aventure",
           "n": 1
         },
@@ -8186,7 +8186,7 @@
       {
         "id": "pretre",
         "label": "Prêtre de Ranald",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8198,7 +8198,7 @@
       {
         "id": "appui-du-guet",
         "label": "Le Guet contre le rival",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8210,7 +8210,7 @@
       {
         "id": "affaire-classee",
         "label": "Affaire classée",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8222,7 +8222,7 @@
       {
         "id": "nouveau-marche",
         "label": "Nouveau marché",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -8230,7 +8230,7 @@
       {
         "id": "territoire-cede",
         "label": "Territoire cédé",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8257,7 +8257,7 @@
       {
         "id": "treve",
         "label": "Paix des gangs",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 5
         },
@@ -8266,7 +8266,7 @@
       {
         "id": "regicide",
         "label": "Succession contestée",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8277,7 +8277,7 @@
       {
         "id": "protection",
         "label": "Protection contre le Guet",
-        "duree": {
+        "duration": {
           "borne": "aventure",
           "n": 1
         }
@@ -8285,7 +8285,7 @@
       {
         "id": "guet-dans-l-embarras",
         "label": "Le Guet dans l’embarras",
-        "duree": {
+        "duration": {
           "borne": "aventure",
           "n": 1
         }
@@ -8306,7 +8306,7 @@
     "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). La bande loge et nourrit les siens (MyEdO/game#7616). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8315,7 +8315,7 @@
         "personnel": [
           {
             "id": "hors-la-loi",
-            "nombre": 4
+            "count": 4
           }
         ],
         "source": {
@@ -8325,7 +8325,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8334,7 +8334,7 @@
         "personnel": [
           {
             "id": "hors-la-loi",
-            "nombre": 8
+            "count": 8
           }
         ],
         "source": {
@@ -8362,7 +8362,7 @@
       {
         "id": "homme-perdu",
         "label": "Lieutenant perdu",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8377,7 +8377,7 @@
       {
         "id": "bon-camp",
         "label": "Camp bien tenu",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         },
@@ -8404,7 +8404,7 @@
     "maison": "Un membre doit ce que vaut un gang, une pièce de son Échelon par niveau et par mois : le livre ne chiffre pas l’appartenance. La guilde se réserve la prise d’un avis placardé, là où le livre réserve la prime ; un mandat non placardé reste ouvert à l’indépendant, que le livre laisse enchérir (DSLF 104 l.39 ; MyEdO/game#7467).",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8446,7 +8446,7 @@
     },
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8460,7 +8460,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8474,7 +8474,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8488,7 +8488,7 @@
         }
       },
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },
@@ -8666,7 +8666,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 360
           },
@@ -8696,7 +8696,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 1800
           },
@@ -8897,7 +8897,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 4800
           },
@@ -8943,7 +8943,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 240
           },
@@ -8989,7 +8989,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 4800
           },
@@ -9035,7 +9035,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 9600
           },
@@ -9081,7 +9081,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 9600
           },
@@ -9127,7 +9127,7 @@
                 "passive": [
                   {
                     "op": "statutAuxTests",
-                    "competences": [
+                    "skills": [
                       "charme",
                       "ragot"
                     ],
@@ -9162,7 +9162,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 4800
           },
@@ -9208,7 +9208,7 @@
         "temps": {
           "minutes": 60
         },
-        "prix": {
+        "price": {
           "montant": {
             "brass": 4800
           },
@@ -9377,7 +9377,7 @@
                             }
                           }
                         },
-                        "factor": -240
+                        "facteur": -240
                       }
                     }
                   }
@@ -9890,7 +9890,7 @@
       {
         "id": "a-la-tache",
         "label": "Le propriétaire au fond",
-        "duree": {
+        "duration": {
           "borne": "semaine",
           "n": 1
         },
@@ -10293,7 +10293,7 @@
       {
         "id": "gestion",
         "label": "Dirigée par son propriétaire",
-        "duree": {
+        "duration": {
           "borne": "cloture",
           "n": 1
         }
@@ -10301,7 +10301,7 @@
       {
         "id": "entrain",
         "label": "Mineurs pleins d’entrain",
-        "duree": {
+        "duration": {
           "borne": "mois",
           "n": 1
         },
@@ -10321,7 +10321,7 @@
       {
         "id": "chomage",
         "label": "Mine inondée",
-        "duree": {
+        "duration": {
           "borne": "semaine",
           "n": 2
         }
@@ -10329,7 +10329,7 @@
       {
         "id": "deblaiement",
         "label": "Déblaiement",
-        "duree": {
+        "duration": {
           "borne": "semaine",
           "n": 1
         }
@@ -10337,7 +10337,7 @@
       {
         "id": "proces",
         "label": "Procès en cours",
-        "duree": {
+        "duration": {
           "borne": "mois",
           "n": 1
         }
@@ -10503,7 +10503,7 @@
           "alchimiste",
           "avocat"
         ],
-        "duree": {
+        "duration": {
           "borne": "mois",
           "n": 1
         }
@@ -10722,7 +10722,7 @@
                                     }
                                   }
                                 },
-                                "psych": "frenesie"
+                                "psychType": "frenesie"
                               }
                             ]
                           }
@@ -10851,7 +10851,7 @@
     "icon": "objet/marteau",
     "niveaux": [
       {
-        "cout": {
+        "price": {
           "montant": {
             "brass": 0
           },

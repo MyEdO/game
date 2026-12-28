@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { GUEST_INTENTS, type Ouverture } from './intentionsDeSiege';
+import { GUEST_INTENTS } from './intentionsDeSiege';
 import type { ActionManuscrite, ClasseCoop, TableDesClasses } from './classesDesActions';
 
 let banc: Banc;
@@ -36,22 +36,11 @@ describe('#2724 — table TOTALE des classes coop : une action non classée ne c
     expect([neuve, champ, delegue, classe]).toHaveLength(4);
   });
 
-  it('un ouvreur `parMonde` reste `monde`, une élection locale reste `local`', () => {
+  it('une élection locale reste `local`', () => {
     const t = { terminerLeTour: 'invité' } as TableDesClasses;
-    // @ts-expect-error — `tenterLeTest` ouvre le flux `test` au siège du monde
-    const duMonde: TableDesClasses = { ...t, tenterLeTest: 'hôte' };
     // @ts-expect-error — `designerLeSupport` n'écrit qu'un champ hors snapshot
     const election: TableDesClasses = { ...t, designerLeSupport: 'invité' };
-    expect([duMonde.tenterLeTest, election.designerLeSupport]).toEqual(['hôte', 'invité']);
-  });
-
-  it('une ouverture `interne` nomme son site `<module>.<fonction>`', () => {
-    const site: Ouverture = { interne: 'combat/defense.maybeOpenDefense' };
-    // @ts-expect-error — ouverture muette
-    const muette: Ouverture = { interne: '' };
-    // @ts-expect-error — aucun site nommé
-    const vague: Ouverture = { interne: 'quelque part' };
-    expect([site, muette, vague]).toHaveLength(3);
+    expect(election.designerLeSupport).toBe('invité');
   });
 });
 

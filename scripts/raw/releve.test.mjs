@@ -132,7 +132,7 @@ test('#1887 : forme `tri` — `## Règle` seule, la section forte entière, la s
 
 // Le livre au RELEVÉ se lit au lecteur reçu (`livreDuReleve`, #5573) : un livre du registre dont la langue a ses motifs
 // de renvoi prête son dossier, ses chapitres sont forgés sous une racine jetable (`avecLivresForges`).
-const LIVRE_FORGE = REGISTRE_LIVRES.find((b) => estLivreExtrait(b) && MOTIFS_DE_RENVOI[b.language])
+const LIVRE_FORGE = REGISTRE_LIVRES.find((b) => estLivreExtrait(b) && MOTIFS_DE_RENVOI[b.langue])
 
 test('#5573 : `livreDuReleve` lit ses chapitres et son index imprimé au lecteur reçu', () => avecLivresForges({
   [LIVRE_FORGE.dir]: {

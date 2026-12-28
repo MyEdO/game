@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { FacteurDePoursuite, VerdictDePoursuite } from '../engine/pursuit';
 import type { Combatant, LigneDeSource } from '../engine/types';
@@ -16,7 +16,7 @@ import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
 import { TESTS_DE_LA_POURSUITE, adversaireDeCourse } from './pursuit.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { WorldMap } from './worldMap';
 
 const source = { book: 'core-rulebook-5e', page: 158 } as const;
@@ -31,7 +31,7 @@ const catalogue = catalogueDeTest({
   'skills.json': [...['athletisme', 'chevaucher', 'natation', 'escalade'].map((id) => competence(id, 'agilite')), ...['esquive', 'discretion', 'pistage'].map((id) => competence(id, 'force'))],
   'talents.json': [
     coureurAPied('fuyard-ne', { role: 'fleeing', dr: 1 }), coureurAPied('traqueur-ne', { role: 'pursuing', dr: 1 }),
-    coureurAPied('nageur-ne', { mouvementPar: { id: 'natation' }, dr: 2 }), coureurAPied('cavalier-ne', { mouvementPar: { id: 'chevaucher' }, mouvement: 1 }),
+    coureurAPied('nageur-ne', { mouvementPar: { id: 'natation' }, dr: 2 }), coureurAPied('cavalier-ne', { mouvementPar: { id: 'chevaucher' }, movement: 1 }),
     coureurAPied('marcheur-ne', { surSonTerrain: true, dr: 2 }, { specsSource: 'terrainsDElection' }),
   ] as never,
   'trappings.json': [{ type: 'trapping', id: 'corde', label: 'Corde', trappingType: 'trapping', source }] as never,
@@ -45,7 +45,7 @@ const catalogue = catalogueDeTest({
     obstaclesDePoursuite: { id: 'obstacles-du-banc' },
   }] as never,
   'tables.json': [{
-    type: 'tables', kind: 'tiree', id: 'obstacles-du-banc', label: 'Obstacles du banc', source, enjeu: { key: { dataset: 'combat', kind: 'poursuite-obstacle' } }, die: { n: 1, sides: 4 }, entries: [
+    type: 'tables', kind: 'tiree', id: 'obstacles-du-banc', label: 'Obstacles du banc', source, stake: { key: { dataset: 'combat', kind: 'poursuite-obstacle' } }, die: { n: 1, sides: 4 }, entries: [
       { id: 'chariot', min: 1, max: 1, label: 'Un chariot', ops: [], obstacle: { voies: [{ skill: { id: 'athletisme' } }, { skill: { id: 'esquive' } }] } },
       { id: 'fourre', min: 2, max: 2, label: 'Un fourré', ops: [], obstacle: { voies: [{ skill: { id: 'discretion' }, role: 'fleeing' }, { skill: { id: 'pistage' }, role: 'pursuing' }] } },
       { id: 'decouvert', min: 3, max: 3, label: 'À découvert', ops: [], obstacle: { voies: [{ skill: { id: 'chevaucher' }, mouvementPar: { id: 'chevaucher' } }] } },

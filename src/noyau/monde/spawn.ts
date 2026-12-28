@@ -32,7 +32,7 @@ import {
   type OptionalSwap,
 } from '../../engine/statEntry';
 import { choixDeLArg, type TraitPose } from '../../data/schemas/grammaire/reference';
-import { tablesDeCiblesSchema, type TableDeCibles } from '../../data/schemas/grammaire/valeurs';
+import { tablesDeCiblesSchema, type TableDeCibles } from '../../data/schemas/grammaire/valeurs/enums';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -57,7 +57,7 @@ import {
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
-import { requiredTerrains } from '../../engine/ops';
+import { requiredTerrains } from '../../engine/ops/passifs';
 import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';
@@ -67,28 +67,25 @@ import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-sc
 import { terrainAbsent } from './terrain';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
+import { apparencesObjetsDe, deciderApparencesDesArmes } from '../../engine/items/apparence';
 import {
-  apparencesObjetsDe,
   armuresSousLesRegles,
-  contexteDeNaissanceDObjet,
-  deciderApparencesDesArmes,
   equipConflicts,
-  emptyArmour,
   ensureDefaultLoadout,
   estUneVraieArme,
-  hydraterLesPostes,
-  loadoutSetActive,
-  newLoadoutId,
   chargerLesArmesDuCombattant,
   objetsDeLInventaire,
   objetDeSlot,
   recomputeLoadout,
-  resoudreLesDotations,
-  attacherLaMutation,
-  rapprocherDesMutations,
-  customTrapping,
-  type TrappingResolver,
-} from '../../engine/items';
+} from '../../engine/items/armesDuPorteur';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { emptyArmour } from '../../engine/items/charge';
+import { hydraterLesPostes } from '../../engine/items/postes';
+import { loadoutSetActive, newLoadoutId } from '../../engine/items/lots';
+import { resoudreLesDotations } from '../../engine/items/dotations';
+import { attacherLaMutation, rapprocherDesMutations } from '../../engine/items/usure';
+import { customTrapping } from '../../engine/items/don';
+import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
 import {
   doterLePorteur,
@@ -583,7 +580,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
     /** Ce que la Taille facultative et les Augmentations ajoutent à la Force. LDB 85 l.340 ; LDB 05 l.463 */
     forceAjoutee: chars.force - forceDorigine,
     retires: new Set(swaps.flatMap((s) => s.remove)),
-    blessuresImposees: swaps.map((s) => s.wounds).find((w): w is number => w != null),
+    blessuresImposees: swaps.map((s) => s.blessures).find((w): w is number => w != null),
     competences: [...competencesDAuteur, ...skillsFromBook(swapSkillRefs, surLImprime(chars), `spec:swap:${id}`, des, cat)],
   };
 }
@@ -763,7 +760,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
     ...parsePsychTraits(traits, cat), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
     ...(swarm ? { swarm: true } : {}), // LDB 85 l.253
     ...(sb.spells?.length ? { spells: sb.spells } : {}), // ids d'auteur, prouvés par le schéma de scène (`refs('spell')`) : au parse, et à `validateScene` pour une scène vivante
-    groups: groupsFor({ extras: sb.groups }, cat), // Groupes déclarés du statbloc ; Traits et culte lus en direct (`groupesDe`). LDB 21
+    groups: groupsFor({ extras: sb.groupes }, cat), // Groupes déclarés du statbloc ; Traits et culte lus en direct (`groupesDe`). LDB 21
     traits, // structurés → attaques gratuites + lecture sans re-parsing
     skills,
     talents,
@@ -798,7 +795,7 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
   if (porteur.vehicule !== undefined) {
     // MDG 13 : la coque (`vehicleCombatant`, facette `hull`), à PV, sans arme ni Mouvement, immune à la Psychologie,
     // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `kind: 'ennemi'`, que
-    // `side: 'allie'` du membre change en `'heros'` (`combatSlice`).
+    // `side: 'allie'` du membre change en `'heros'` (`combat/ouverture.ts`).
     const coque = entreeDe('vehicles', porteur.vehicule, cat);
     const c = coque && vehicleCombatant(coque, id);
     if (!c) throw new RefIrresoluble(porteur.vehicule, id);
@@ -843,7 +840,7 @@ function equiperDeLInventaire(
 
   const retire = (o: ItemInstance): boolean => {
     const v = inventaire[o.trappingId ?? ''];
-    return typeof v === 'object' && v.nombre === 0;
+    return typeof v === 'object' && v.count === 0;
   };
   const carriere = (c.items ?? []).filter((o) => !retire(o));
   const duProfil = fiche.items.filter((o) => !retire(o));
@@ -896,7 +893,7 @@ type ObjetLibre = ObjetsLibres[number];
  *  son nombre fixé (`quantiteImprimee` ; un nombre tiré aux dés est refusé, `refusDeLEntite`). MyEdO/game#5816 */
 function objetsLibresDe(libres: readonly ObjetLibre[], id: string): ItemInstance[] {
   let n = 0;
-  return libres.flatMap((l) => Array.from({ length: quantiteImprimee(l.count) }, () => customTrapping(l.text, () => `${id}-libre-${n++}`)));
+  return libres.flatMap((l) => Array.from({ length: quantiteImprimee(l.count) }, () => customTrapping(l.texte, () => `${id}-libre-${n++}`)));
 }
 
 /** Un PNJ de la fiche `porteur` nommé `label`, aux dés de `des`, sans case, rencontre ni bourse : le marin d'un rôle,
@@ -1028,9 +1025,9 @@ export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalo
 export function refusDesFigurants(valeur: unknown, cat: Catalogue): string[] {
   if (Array.isArray(valeur)) return valeur.flatMap((v) => refusDesFigurants(v, cat));
   if (typeof valeur !== 'object' || valeur === null) return [];
-  const v = valeur as { op?: unknown; type?: unknown; foes?: LivingRef[]; equipage?: { id: string }; passant?: { id: string } };
+  const v = valeur as { op?: unknown; type?: unknown; foes?: LivingRef[]; crew?: { id: string }; passant?: { id: string } };
   const siens = [
-    v.op === 'navireHostile' && v.equipage ? refusDuFigurant('Équipage hostile', { ref: v.equipage.id }, cat) : null,
+    v.op === 'navireHostile' && v.crew ? refusDuFigurant('Équipage hostile', { ref: v.crew.id }, cat) : null,
     v.passant ? refusDuFigurant('Passant', { ref: v.passant.id }, cat) : null,
     ...(v.type === 'startPursuit' ? v.foes ?? [] : []).map((f) => refusDuFigurant('Poursuite', 'id' in f ? { ref: f.id } : { statblock: f.custom }, cat)),
   ].filter((r): r is string => r !== null);

@@ -6,7 +6,6 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Combatant } from '../engine/types';
 import { entreeDeJalon, type RaisonDuRefus } from '../engine/journal';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -25,7 +24,7 @@ import { seaMagicContext } from './combatOrParty';
 import { membreParId } from './compagnies';
 import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
-import { effectiveTarget } from './rollSeam';
+import { jetDuPorteurSeul } from './effets/testEtendu';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 
 type Refraction = NonNullable<MagicEnvironment['refraction']>;
@@ -40,9 +39,9 @@ function refractionIci(s: Jeu, hero: Combatant, usage: UsageDuPrisme, cat: Catal
   const sea = seaMagicContext(s);
   const { environment } = scene;
   const faveur = (vent: string, env: MagicEnvironment): number => faveurDuVent(hero, vent, { env, sea }, cat) * 2
-    + (domainEnvironmentBonus(sousLePrisme({ domainId: { id: vent } }, env), environment, 'focalisation', cat) || ventsDominants(env)?.includes(vent) ? 1 : 0);
-  const refractes = usage.de ? [usage.de.id] : collectionDuCatalogue('domains', cat).flatMap((d) => (d.wind && d.arcane && !d.famille ? [d.id] : []));
-  const paires = domainesPratiques(hero, cat).filter((v) => entreeDe('domains', v, cat)?.wind)
+    + (domainEnvironmentBonus(sousLePrisme({ domain: { id: vent } }, env), environment, 'focalisation', cat) || ventsDominants(env)?.includes(vent) ? 1 : 0);
+  const refractes = usage.de ? [usage.de.id] : collectionDuCatalogue('domains', cat).flatMap((d) => (d.ventDeMagie && d.arcane && !d.famille ? [d.id] : []));
+  const paires = domainesPratiques(hero, cat).filter((v) => entreeDe('domains', v, cat)?.ventDeMagie)
     .flatMap((vers) => refractes.map((de) => {
       const refraction = { de: { id: de }, vers: { id: vers }, ...(usage.de ? {} : { echange: true as const }) } as Refraction;
       return { refraction, gain: faveur(vers, { ...nu, refraction }) - faveur(vers, nu) };
@@ -66,12 +65,11 @@ function poserLePrisme(get: Get, set: Set, uid: string, voie: UsageDuPrisme['voi
   const objet = garanti(hero.items?.find((i) => i.uid === uid)?.trappingId, uid, 'prisme');
   const usage = entreeDe('trappings', objet, cat)?.refraction?.find((u) => u.voie === voie);
   if (!usage || refuseSi(get, set, (s) => refusDeRefracter(s, hero, usage))) return;
-  const { test: { skill, difficulty }, drCible } = usage;
+  const { test, drCible } = usage;
   const { de, vers, echange } = garanti(refractionIci(get(), hero, usage, cat), objet, 'Vent à réfracter');
   const stake = derivedStake({ kind: 'objet', id: objet }, cat);
   ouvrirLeTestEtendu({
-    actorId: hero.id, label: dataLabel(refLabel('trappings', { id: objet }, undefined, cat)), skillLabel: refLabel('skills', skill, undefined, cat), skill,
-    ...effectiveTarget(hero, { skill }, difficulty, undefined, cat), drCible,
+    jet: jetDuPorteurSeul(hero, test, cat), label: refLabel('trappings', { id: objet }, undefined, cat), drCible,
     outcome: { kind: 'prismeDePouvoir', meta: { de: de.id, vers: vers.id, echange: echange === true } },
     ...(stake ? { stake } : {}),
   });
@@ -82,7 +80,7 @@ export const ISSUES_DE_TEST_ETENDU = ['prismeDePouvoir'] as const;
 
 export const TABLES = {
   issuesDeTestEtendu: {
-    prismeDePouvoir: (get, set, p, _total, done) => {
+    prismeDePouvoir: (get, set, p, done) => {
       const { scene } = get();
       const { de, vers, echange } = p.outcome?.meta ?? {};
       if (!done || !scene) return;

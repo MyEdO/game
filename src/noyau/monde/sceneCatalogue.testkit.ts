@@ -57,8 +57,8 @@ export const LIVRE_DE_SCENE = {
     ...['terre', 'pierre', 'pilier'].map((id) => ({ id, type: 'materials' as const, label: id, domain: 'relief' as const, face: '#665544' })),
     { id: 'toit-ardoise', type: 'materials', label: 'Ardoise de test', domain: 'roof', couverture: true },
     { id: 'tuile', type: 'materials', label: 'Tuile de test', domain: 'roof', couverture: true },
-    { id: 'bois-chene', type: 'materials', label: 'Chêne de test', domain: 'prop', color: '#665544', roughness: 1, metalness: 0 },
-    { id: 'ombre', type: 'materials', label: 'Ombre de test', domain: 'prop', color: '#110f0e', roughness: 1, metalness: 0 },
+    { id: 'bois-chene', type: 'materials', label: 'Chêne de test', domain: 'prop', couleur: '#665544', roughness: 1, metalness: 0 },
+    { id: 'ombre', type: 'materials', label: 'Ombre de test', domain: 'prop', couleur: '#110f0e', roughness: 1, metalness: 0 },
   ],
   'terrains.json': [
     terrainDeTest('herbe', { ascii: 'h' }),
@@ -80,7 +80,7 @@ export const LIVRE_DU_PERSONNAGE = {
     id: PERSONNAGE_DE_SCENE,
     type: 'creatures',
     label: 'Personnage de la scène de test',
-    title: null,
+    titre: null,
     folder: null,
     char: {
       M: 4, B: 12, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30,
@@ -107,7 +107,7 @@ export const LIVRE_DU_PERSONNAGE = {
 export const structureDeTest = (
   id: string, kind: 'mur' | 'porte', edgeKind?: 'mur',
 ): NonNullable<LivreDeTest['structures.json']>[number] => ({
-  id, type: 'structures', label: id, kind, edgeKind, char: { BE: 2, B: 8 }, traits: [], taille: 'grande',
+  id, type: 'structures', label: id, kind, edgeKind, char: { BE: 2, B: 8 }, traits: [], size: 'grande',
   maison: 'Structure du plan de test.', source: { book: 'livre-de-base', page: 1 },
 });
 

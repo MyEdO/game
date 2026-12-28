@@ -78,7 +78,7 @@ describe('Structures AA (AA 10 l.26-92)', () => {
    * en valeur MAISON, avec sa raison. DÉRIVÉ du dataset (aucun cardinal, aucune liste re-tapée).
    */
   it('Toute Structure porte sa Taille et la RAISON maison qui la nomme (AA 10 l.98)', () => {
-    const sansTaille = structures.filter((s) => !(s.taille in SIZE_ORDER));
+    const sansTaille = structures.filter((s) => !(s.size in SIZE_ORDER));
     expect(sansTaille.map((s) => s.id)).toEqual([]);
     const sansRaison = structures.filter((s) => !s.maison?.includes('Taille maison'));
     expect(sansRaison.map((s) => s.id)).toEqual([]);

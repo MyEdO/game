@@ -2,7 +2,9 @@
  * L'écran de la partie `etat` lu comme Godot le reçoit (`zonesDeLEcran`), et ses éléments à toute profondeur, pour les
  * tests qui jugent ce qu'un siège voit (#5298).
  */
-import { refaire, zonesDeLEcran, type ZonesDeLEcran } from './ecran';
+import { refaire } from './ecran/siege';
+import { zonesDeLEcran } from './ecran/ensemble';
+import { type ZonesDeLEcran } from './ecran/zones';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import type { Bouton, Choix, Element, Formulaire, PanneauDeLHote } from './elements';

@@ -29,7 +29,7 @@
     "label": "Boue",
     "maison": "la boue d’un chemin défoncé ou d’une berge, gorgée d’eau ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": true,
-    "difficulte": "boue",
+    "terrainDifficile": "boue",
     "priority": 2,
     "swatch": "#4a3d28",
     "stops": {
@@ -301,7 +301,7 @@
     "label": "Neige",
     "maison": "la neige épaisse qui recouvre le sol, où l’on enfonce : sa Difficulté de combat est celle du terrain profond (LDB 14 l.82 ; CRB 036 l.167) ; elle est de la toundra pour qui y a son terrain d’élection (CRB 115 l.292) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": true,
-    "difficulte": "profond",
+    "terrainDifficile": "profond",
     "priority": 2,
     "swatch": "#d8dce2",
     "stops": {
@@ -577,7 +577,7 @@
     "label": "Tourbe",
     "maison": "la tourbe spongieuse d’une tourbière, où l’on enfonce comme dans la boue : sa Difficulté de combat est celle de la boue (LDB 14 l.68 ; CRB 036 l.167) ; elle est un marais pour qui y a son terrain d’élection (CRB 115 l.292) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": true,
-    "difficulte": "boue",
+    "terrainDifficile": "boue",
     "priority": 2,
     "swatch": "#4f4226",
     "stops": {
@@ -659,7 +659,7 @@
     "label": "Glace",
     "maison": "la glace d’un étang ou d’un sol gelé : sa Difficulté de combat est celle de la boue (LDB 14 l.82 ; CRB 036 l.167) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": true,
-    "difficulte": "boue",
+    "terrainDifficile": "boue",
     "priority": 2,
     "swatch": "#b9d3df",
     "stops": {
@@ -676,7 +676,7 @@
     "label": "Eau peu profonde",
     "maison": "l’eau d’un gué ou d’une berge, où l’on a pied : sa Difficulté de combat est celle du terrain profond (LDB 14 l.82 ; CRB 036 l.167) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": true,
-    "difficulte": "profond",
+    "terrainDifficile": "profond",
     "priority": 1,
     "swatch": "#4f83a6",
     "stops": {

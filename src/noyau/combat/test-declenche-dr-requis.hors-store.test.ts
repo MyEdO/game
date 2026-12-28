@@ -5,7 +5,7 @@ import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { testScene } from '../../scenes/test-fixture';
 import { bandeTriggeredTest, frozenOpposedBatchStep, resolveFlowTest, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './triggeredTest';
-import { runFlow } from '../combatEffects';
+import { runFlow } from '../effets/effets';
 import { startCascade } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -35,7 +35,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 /** La branche `echec` du Test : elle pose l'État de la fixture sur son porteur. */
 const ECHEC = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: MARQUE } }] } } as Flow;
 /** Le Test de Force à DR +3 exigé, son enjeu lu sur l'État de la fixture. */
-const TEST: FlowTest = { characteristic: 'force', requireSL: 3, stake: { from: { kind: 'etat', id: MARQUE } } };
+const TEST: FlowTest = { characteristic: 'force', drRequis: 3, stake: { from: { kind: 'etat', id: MARQUE } } };
 
 /** Le héros du duel, Force 80 : le d100 75 le réussit à DR +1, sous le seuil. */
 function heros(): Combatant {
@@ -80,7 +80,7 @@ describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit 
 });
 
 /** Le Test de Force à DR +3 exigé et DR +2 accordé au jeteur : le d100 75 (DR +1) l'atteint. */
-const BONUS: FlowTest = { ...TEST, bonusSL: [{ dr: 2, label: 'Bonus de la fixture' }] };
+const BONUS: FlowTest = { ...TEST, drAjoutes: [{ dr: 2, label: 'Bonus de la fixture' }] };
 /** La branche `reussite` du Test : elle pose l'État de la fixture sur son porteur. */
 const REUSSITE = ECHEC;
 
@@ -95,7 +95,7 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
     const H = heros();
     imposerLesD100(75);
     runFlow(banc.getState, banc.setState, { kind: 'test', test: BONUS, reussite: REUSSITE, echec: EMPTY_FLOW }, 'Bonus de DR');
-    expect(jouer()).toBe('jetDeTestDeScene');
+    expect(jouer()).toBe('testDeScene');
     expect(marque(H), 'branche réussite jouée').toBe(true);
   });
 

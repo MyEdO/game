@@ -28,11 +28,11 @@ const testDuCavalierSchema = structureDuDomaine(porteurDeTestFixe(nommerChamps(z
 }), { test: { label: 'Test' }, fallM: { label: 'hauteur de chute' } }), 'skill', 'difficulty'), DE_LA_MONTE);
 
 /** Ce que coûte la bête forcée par son maître malgré la séquelle, ou menée chargée : le Flow joué sur elle, au plus une fois
- *  par jour (`prix`), et la séquelle qu'elle prend, menée au-delà de l'allure imposée (`devient`). EDOC 07 l.159, l.167 */
+ *  par jour (`price`), et la séquelle qu'elle prend, menée au-delà de l'allure imposée (`devient`). EDOC 07 l.159, l.167 */
 const siForceeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  prix: flowSchema.optional(),
+  price: flowSchema.optional(),
   devient: ref('incidentDeMonte').optional(),
-}), { prix: { label: 'prix' }, devient: { label: 'séquelle prise', texte: { regime: 'technique' } } }), DE_LA_MONTE);
+}), { price: { label: 'prix' }, devient: { label: 'séquelle prise', texte: { regime: 'technique' } } }), DE_LA_MONTE);
 
 /** Séquelle d'un Incident de monte (`MountIncidentEffects`, `src/engine/travelTables.ts`). EDOC 07 l.157-174 */
 export const sequelleDeMonteSchema = structureDuDomaine(nommerChamps(z.strictObject({

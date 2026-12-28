@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as schemaDesStations } from '../data/schemas/defs/stations';
+import { schema as schemaDesStations } from '../data/schemas/defs/voyage/stations';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
@@ -27,16 +27,19 @@ import { apaiser, bete, corpsDuBanc, lancerLEngin, tourDe, type Mise } from './e
 import { mountUp } from './mount';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const ESTRADE: string = 'estrade-de-test', ACROBATE: string = 'acrobate-de-test';
 const REGLE = { id: 'plate-forme-de-combat' as const };
-poserLeDataset('stations', (l) => [...l, { ...l.find((s) => s.id === 'toit')!, id: ESTRADE as 'toit', label: 'Estrade', regle: REGLE, perdueSous: ['sonne'] }]);
+poserLeDataset('stations', (l) => [...l, { ...l.find((s) => s.id === 'toit')!, id: ESTRADE as 'toit', label: 'Estrade', rule: REGLE, perdueSous: ['sonne'] }]);
 poserLeDataset('talents', (l) => [...l, { id: ACROBATE, type: 'talents', label: 'Acrobate', source: SOURCE, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['esquive-montee'] } }]);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, ...charrette } = l.find((v) => v.id === 'charrette')!;
   const avec = (id: string, station: string) => ({ ...charrette, id, label: id, chargement: 100, hull: { ...charrette.hull!, size: 'grande' as const },
-    stations: [{ station: { id: 'conduite' as const }, nombre: 1 }, { station: { id: 'attelage' as const } }, { station: { id: station as 'toit' } }] });
+    stations: [{ station: { id: 'conduite' as const }, count: 1 }, { station: { id: 'attelage' as const } }, { station: { id: station as 'toit' } }] });
   return [...l, avec('char-de-test', 'plate-forme'), avec('chariot-a-estrade', ESTRADE), avec('caisse-de-test', 'passager')];
 });
 afterEach(() => { vi.restoreAllMocks(); });
@@ -62,8 +65,8 @@ function attaquer(banc: Banc, de: string, a: string, d100: number): AttackResult
   tourDe(banc, de);
   lesDesA(5, d100, () => {
     for (let i = 0; i < 2; i++) cliquerSurLeCombattant(banc.getState, a);
-    banc.getState().jetLancer('attaque');
-    res = banc.getState().pendingAttack?.result;
+    lancerLAttaque(banc.getState());
+    res = attaqueEnCours(banc.getState())?.result;
   });
   return res;
 }
@@ -118,8 +121,8 @@ describe('−10 à viser l’un des gens, plus petit que la bête qui tire (SWC 
     corpsDuBanc(banc, 'h1').characteristics.agilite = 70;
     corpsDuBanc(banc, 'h1').wounds.current = 1; // l'IA achève
     lesDesA(5, 30, () => { jouerLeTourDeLIA(banc, 'h1', 'adversaire'); });
-    const { pendingDefense } = banc.getState();
-    expect([pendingDefense?.defenderId, pendingDefense?.env?.filter((l) => l.ref?.id === 'combat-monte').map(dit)]).toEqual(['h1', [MOINS_DIX]]);
+    const defense = defenseEnCours(banc.getState());
+    expect([defense?.defenderId, defense?.env?.filter((l) => l.ref?.id === 'combat-monte').map(dit)]).toEqual(['h1', [MOINS_DIX]]);
     expect(JSON.stringify(zonesDeLEtat(banc.getState()))).toContain('Esquive en selle ou à bord d’un char');
   });
 });
@@ -201,7 +204,7 @@ describe('une plate-forme d’un autre nom, sans code', () => {
   it('le schéma refuse une règle à plusieurs rangées, et une perte sans règle', () => {
     const { desc: _desc, ...nue } = entreeDe('stations', 'toit', surLeChar().getState().catalogue)!;
     const lue = (plus: object) => parserSousCatalogue(schemaDesStations, [{ ...nue, ...plus }], surLeChar().getState().catalogue).error?.issues.map((i) => i.path.join('.')) ?? [];
-    expect([lue({ regle: REGLE, perdueSous: ['sonne'] }), lue({ regle: { id: 'combat-monte' } }), lue({ perdueSous: ['sonne'] })]).toEqual([[], ['0.regle'], ['0.perdueSous']]);
+    expect([lue({ rule: REGLE, perdueSous: ['sonne'] }), lue({ rule: { id: 'combat-monte' } }), lue({ perdueSous: ['sonne'] })]).toEqual([[], ['0.rule'], ['0.perdueSous']]);
   });
 });
 

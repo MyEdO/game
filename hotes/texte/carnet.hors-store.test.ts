@@ -10,7 +10,8 @@ import { engage } from '../../src/noyau/creation/engagement.testkit';
 import { resetSceneRegistry } from '../../src/noyau/monde/registreDesScenes';
 import { emptyScene } from '../../src/noyau/monde/scene';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
-import { applyEffects, designeLePorteur, relireLesConditionsDEtat } from '../../src/noyau/combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from '../../src/noyau/effets/effets';
+import { designeLePorteur } from '../../src/noyau/effets/objectifs';
 import { dayIndex } from '../../src/engine/clock';
 import { formatMoney, fromBrass } from '../../src/engine/money';
 import { rendreLeCarnet } from './vue';
@@ -25,8 +26,8 @@ const MONTANT = 30;
 const VENGEANCE: Ambition = {
   id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.', sorte: { id: 'ambition-longue' },
   etapes: [
-    { id: 'premier', desc: 'Réunir la prime.', quand: { kind: 'money', atLeast: { brass: 0 } } },
-    { id: 'second', desc: 'Abattre le dernier.', quand: { kind: 'flag', expr: 'second' } },
+    { id: 'premier', desc: 'Réunir la prime.', when: { kind: 'money', atLeast: { brass: 0 } } },
+    { id: 'second', desc: 'Abattre le dernier.', when: { kind: 'flag', expr: 'second' } },
   ],
 };
 
@@ -60,7 +61,7 @@ describe('le carnet à l’hôte texte', () => {
     const scene = emptyScene('scene-carnet', 6, 6);
     scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
     banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene-carnet', narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: 'humain' }, profil: { label: 'Dame Elviel' } }] }, projet: null });
-    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'pacte', titre: 'Pacte', desc: 'Pacte', intrigue: { methode: { id: 'intrigue' }, cible: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }, { id: 'avide' }] } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'pacte', titre: 'Pacte', desc: 'Pacte', intrigue: { methode: { id: 'intrigue' }, target: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }, { id: 'avide' }] } }]);
     expect(rendreLeCarnet(banc.getState()).slice(1)).toEqual([
       '  intrigue · cible Dame Elviel · complexité Mineure', '  acte Persuader (persuader)', '  acte Observer la cible (observer)', '  acte Se renseigner sur la cible (se-renseigner)',
       '  acte Sonder la cible (sonder) · Aucune réponse n’est à sonder.',

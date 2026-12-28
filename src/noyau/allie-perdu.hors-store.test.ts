@@ -9,7 +9,7 @@ import { deuxCompagnies } from './compagnies.testkit';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { creditBourse } from './bourseFlow';
-import { jouerLesClotures } from './combatEffects';
+import { jouerLesClotures } from './effets/suites';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { findEffectTableById } from '../data/effectTables';

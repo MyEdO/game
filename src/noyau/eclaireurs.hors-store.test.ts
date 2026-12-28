@@ -19,7 +19,8 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { fenetreDeLaBande } from './partieDeLaBande';
 import { A, B, C, CONQUERANTS, D, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
-import { refusDEnvoyerUnEclaireur, type ReglageDuTour } from './tourDeCampagne';
+import { refusDEnvoyerUnEclaireur } from './tourDeCampagne/cloture';
+import { type ReglageDuTour } from './tourDeCampagne/etat';
 import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;

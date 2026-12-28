@@ -16,7 +16,7 @@ import type { CastResult } from '../engine/magic';
 import type { TraitInstance } from '../engine/statEntry';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { draineEtapes } from './cascade.testkit';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
@@ -118,7 +118,7 @@ describe('Canon des Barbe-de-Bronze (LSS 32 l.43)', () => {
 describe('Maladies du Clan Morbidus (LSS 61 l.95-113)', () => {
   const contracter = (c: Combatant, id: string) => { applyContraction(c, id, false, auxDes(makeRNG(4)), 0, undefined, CAT); return c.diseases!.find((d) => d.id === id)!; };
   it('Poumon écumant : un Skaven en est atteint sans être Blessé', () => {
-    const symptomes = (c: Combatant) => contracter(c, 'poumon-ecumant').symptoms.map((s) => s.symptomId);
+    const symptomes = (c: Combatant) => contracter(c, 'poumon-ecumant').symptoms.map((s) => s.symptom);
     expect(symptomes(combattantDeTest({ id: 'n' }))).toEqual(['touxEternuements', 'persistant', 'malaise', 'blesse']);
     expect(symptomes(combattantDeTest({ id: 's', groups: ['skaven'] }))).toEqual(['touxEternuements', 'persistant', 'malaise']);
   });

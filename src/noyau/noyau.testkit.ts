@@ -7,7 +7,8 @@ import { brancherLeJeu, debrancherLeJeu, jeuBranche } from './branchement';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tablesPosees, type TablesDuJeu } from './tablesPosees';
 import type { SequenceDef } from './sequenceContract';
-import { jouerFlowEntier, runFlow } from './combatEffects';
+import { jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 /** Une fixture de tables : une table nommée REMPLACE celle du jeu. Sa table de séquences est OUVERTE

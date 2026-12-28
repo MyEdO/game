@@ -5,7 +5,7 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { argumentsDuVerbe } from '../hote/geste';
 import { VERBES } from '../hote/verbes.generated';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -21,7 +21,7 @@ const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endu
 const emplacement = (id: string, pos: { x: number; y: number }): Combatant =>
   combattantDeTest({ id, label: id, kind: 'ennemi', pos, conditions: [], weapons: [], items: [], inert: true,
     wounds: blessuresDeBase(0), advantage: elanFixe(0),
-    postes: [hydratePoste({ engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 4, 'carreau-nain-norse': 4 } }, `${id}-poste-0`)] });
+    postes: [hydratePoste({ engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 4, 'carreau-nain-norse': 4 } }, `${id}-poste-0`)] });
 
 const heros = (pos: { x: number; y: number }): Combatant =>
   combattantDeTest({ id: 'hero', label: 'hero', kind: 'heros', characteristics: CHARS, pos, movement: 4,

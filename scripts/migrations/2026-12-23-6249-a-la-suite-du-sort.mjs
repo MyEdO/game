@@ -60,7 +60,7 @@ const APRES = {
   'tempete-de-feu-de-tzeentch': feu('horreur-rose', 2, OU_SOUS_LES_FLAMMES),
   'feu-spirituel': {
     effects: suite(test({ skill: { id: 'calme' }, difficulty: 'intermediaire' },
-      ops({ op: 'corruption', amount: 1, perSL: { every: 2, amount: 1, de: 'option' }, natureDeLaMutation: 'mentale' }))),
+      ops({ op: 'corruption', amount: 1, parDR: { every: 2, amount: 1, de: 'option' }, natureDeLaMutation: 'mentale' }))),
     declenches: [{ trigger: 'onMutation', on: 'soi', flow: si(PAR_CE_SORT, ops(etat('en-flammes'))) }],
   },
   'sang-bouillant': {
@@ -68,20 +68,20 @@ const APRES = {
     effects: suite(test({ skill: { id: 'resistance' }, difficulty: 'complexe' }, suite(ops(
       etat('aveugle', { value: 2 }),
       { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [
-        { trigger: 'onTurnStart', on: 'soi', flow: ops({ op: 'wounds', amount: 10, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: false, ignoreAP: true, ...FEU }) },
+        { trigger: 'onTurnStart', on: 'soi', flow: ops({ op: 'wounds', amount: 10, parDR: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: false, ignoreAP: true, ...FEU }) },
       ] },
     )))),
     declenches: [{
-      trigger: 'onDeath', on: { near: 'soi', radiusMeters: 2 },
-      flow: si(PAR_CE_SORT, si({ kind: 'regle', regle: { id: 'magie-vdm-incantation' }, valeur: true },
-        explosion(), explosion({ perSL: { every: 1, amount: 1, de: 'incantation' } }))),
+      trigger: 'onDeath', on: { near: 'soi', radiusM: 2 },
+      flow: si(PAR_CE_SORT, si({ kind: 'regle', rule: { id: 'magie-vdm-incantation' }, value: true },
+        explosion(), explosion({ parDR: { every: 1, amount: 1, de: 'incantation' } }))),
     }],
   },
   'bourbier-d-abattement': {
     effects: suite(ops(
-      etat('empetre', { valuePerSL: { every: 2, amount: 1, de: 'option' }, escapeStrength: { charOf: 'intelligence' } }),
+      etat('empetre', { valueParDR: { every: 2, amount: 1, de: 'option' }, escapeStrength: { charOf: 'intelligence' } }),
       { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
-        { trigger: 'onRoundEnd', on: 'soi', flow: test({ skill: { id: 'calme' }, difficulty: 'accessible', gate: sousLEtat('empetre') }, ops(etat('extenue'))) },
+        { trigger: 'onRoundEnd', on: 'soi', flow: test({ skill: { id: 'calme' }, difficulty: 'accessible', when: sousLEtat('empetre') }, ops(etat('extenue'))) },
         { trigger: 'onRoundEnd', on: 'soi', flow: si({ kind: 'not', of: sousLEtat('empetre') }, ops({ op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' })) },
       ] },
     )),

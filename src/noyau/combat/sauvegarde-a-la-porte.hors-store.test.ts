@@ -23,28 +23,34 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { tableTotale } from '../../lib/tableTotale';
 import { t as tr } from '../../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
 import { aiCreatureFreeAttacks } from './vueIA';
-import { applyAttackResult, applyCast, autoCleave, accorderLAttaqueGratuite, resolveDeviation } from './enchainement';
+import { applyAttackResult } from './toucheDuCoup';
+import { applyCast } from './resolutionDuSort';
+import { autoCleave, accorderLAttaqueGratuite, resolveDeviation } from './suiteDuCoup';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
 import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { emptyScene } from '../monde/scene';
-import { stepInteraction } from '../cascade';
+import { stepInteraction } from '../interactionDEtape';
 import { lectureDuTotal } from '../jetsEnVue';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
-import { MAIN_RENDUE } from '../combatEffects';
+import { MAIN_RENDUE } from '../effets/marche';
 import { lesDesA } from '../battleRng.testkit';
-import { avanceEtapeCascade, cascadeDeTest, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
 import { cannotDefend } from '../../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
-import { drFixe } from '../../engine/tests.testkit';
+import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { defensePosee } from '../defenseReactive.testkit';
+import type { DefenseDue } from '../pendings/defense';
+import { attaqueEnCours } from './attaqueEnCours';
+import { attaquePosee } from '../attaque.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -82,7 +88,7 @@ const touche = (): AttackResult => ({
 
 /** Aura de Dôme portée par `gardien`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
-  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusM: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
 
 /** L'étape COURANTE de la séquence en vol (celle que la fenêtre servirait). */
 const etapeCourante = (): CascadeStep | undefined => {
@@ -280,7 +286,7 @@ describe('Atout Taille : un coup IGNORÉ n’entame pas l’armure', () => {
 describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', () => {
   /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM. */
   const missileSpell = (): never =>
-    ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+    ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
   it('un Dard sur la protégée ouvre SA sauvegarde avant toute Blessure, et le dé posé décide', () => {
     const gardien = mk('heros', 'gardien', { pos: { x: 5, y: 5 }, activeEffects: dome(6) });
@@ -509,7 +515,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
   });
 });
 
-describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(\'attaque\')`/`jetValider(\'defense\')`', () => {
+describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation de l’attaque et de la défense', () => {
   // Ce que ces quatre contrats tiennent : ce qui DÉPEND de l'issue du coup ne se joue plus au retour de
   // l'appel (le dé n'est pas tombé) mais à la REPRISE, une fois — la suite voyage avec le coup.
   const epee = { uid: 'm', label: 'Épée', type: 'melee', hand: 'main', hands: 1, damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
@@ -518,9 +524,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
   const demoniaque = [{ id: 'demoniaque', value: 8 }] as never;
   const nul = (): typeof CHARS => tableTotale(CHAR_KEYS, () => 1);
 
-  /** La fenêtre de défense telle que `openDefenseCascade` la pose : son étape au curseur de la séquence de combat. */
-  const fenetreDeDefense = (defenseur: Combatant) =>
-    cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: defenseur.id }], { title: 'Défense', purpose: 'combat' });
+  const ATTAQUE_REUSSIE: DefenseDue['atk'] = { roll: 30, target: 50, base: 50, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
+  const PARADE_RATEE: CascadeRoll = { roll: 35, target: 30, success: verdictFixe(false), sl: drFixe(0) };
 
   /** La sauvegarde du porteur est l'étape COURANTE, et rien n'a encore bougé. */
   const sauvegardeEnCours = (porteur: Combatant): CascadeStep => {
@@ -537,9 +542,10 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque } as never);
     const sbire = mk('ennemi', 'sbire', { pos: { x: 2, y: 0 }, characteristics: nul() } as never);
     setBattle([heros, demon, sbire]);
+    mettreLeMJ(banc);
     // Un coup qui TUE (40 PB perdus sur 30) : la Frappe Mortelle (LDB 14 l.9) n'enchaîne qu'en tuant.
-    banc.setState({ pendingAttack: { attackerId: heros.id, targetId: demon.id, location: 'corps', result: { ...touche(), damage: 40, woundsLost: 40 } } as never });
-    banc.getState().jetValider('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: demon.id, location: 'corps', result: { ...touche(), damage: 40, woundsLost: 40 } } as never) });
+    banc.getState().jetValider('cascade');
     sauvegardeEnCours(demon);
     expect(banc.getState().pendingCleave, 'le balayage ne s’arme pas sur une mort qui n’a pas encore eu lieu').toBeNull();
     poser(5); // sauvegarde RATÉE (< 8) : le coup porte, le démon tombe
@@ -554,8 +560,9 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
       const heros = mk('heros', 'colosse', { pos: { x: 0, y: 0 }, weapons: [epee], size: 'enorme', traits: [{ id: 'attaque-caudale', value: 9 }] } as never);
       const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), size: 'moyenne', traits: demoniaque } as never);
       setBattle([heros, demon]);
-      banc.setState({ pendingAttack: { attackerId: heros.id, targetId: demon.id, location: 'corps', freeManeuverId: 'caudale', result: touche() } as never });
-      banc.getState().jetValider('attaque');
+      mettreLeMJ(banc);
+      banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: demon.id, location: 'corps', freeManeuverId: 'caudale', result: touche() } as never) });
+      banc.getState().jetValider('cascade');
       return { heros, demon };
     };
     const aTerre = (c: Combatant): unknown => c.conditions.find((x) => x.id === 'a-terre');
@@ -578,11 +585,13 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */ } as never);
     setBattle([heros, demon]);
+    mettreLeMJ(banc);
     const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 }, ...PARADE_MANQUEE } as AttackResult;
-    banc.setState({ pendingAttack: { attackerId: heros.id, targetId: demon.id, location: 'corps', dualMode: true, result: critique } as never });
-    banc.getState().jetValider('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: demon.id, location: 'corps', dualMode: true, result: critique } as never) });
+    banc.getState().jetValider('cascade');
     sauvegardeEnCours(demon);
     expect(banc.getState().pendingDualStrike, 'aucune 2ᵉ frappe tant que le dé n’est pas tombé').toBeNull();
+    mettreLeMJ(banc, false);
     poser(5); // < 8 : le coup porte, le Critique s'applique, SON étape est appendue
     const ds = banc.getState().pendingDualStrike;
     expect(ds, 'la 2ᵉ frappe s’ouvre à la reprise').not.toBeNull();
@@ -601,10 +610,12 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const demon = mk('ennemi', 'demon', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
     const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773 : un adversaire reste disponible
     setBattle([heros, demon, voisin]);
+    mettreLeMJ(banc);
     const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 }, ...PARADE_MANQUEE } as AttackResult;
-    banc.setState({ pendingAttack: { attackerId: heros.id, targetId: demon.id, location: 'corps', dualMode: true, result: critique } as never });
-    banc.getState().jetValider('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: demon.id, location: 'corps', dualMode: true, result: critique } as never) });
+    banc.getState().jetValider('cascade');
     expect(etapeCourante()?.kind).toBe('sauvegarde');
+    mettreLeMJ(banc, false);
     poser(5); // < 8 : le coup porte — Coup Critique PUIS dépassement (LDB 18 l.17)
     const crits = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
     expect(crits.map((s) => s.reveal?.origine), 'les deux Blessures critiques, dans leur ordre').toEqual(['coup-critique', 'depassement']);
@@ -626,8 +637,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
       ...(cannotDefend(cible, banc.getState().catalogue) ? {} : PARADE_MANQUEE), // LDB 16 l.135
       ...(critique || current === 0 ? { critLocation: 'corps' } : {}), // LDB 18 l.53, l.55 ; AA 07 l.25
     } as AttackResult;
-    banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result: premiere } as never });
-    banc.getState().jetValider('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result: premiere } as never) });
+    banc.getState().jetValider('cascade');
     draineJusquALaSecondeMain();
     const crits = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
     return { crits, jet: banc.getState().pendingDualStrike?.jet };
@@ -657,17 +668,14 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     });
   }
 
-  it('(iv) `jetValider(\'defense\')` : le maillon de balayage PARQUÉ reprend après le dé, sans balayage neuf', () => {
+  it('(iv) à la validation de la défense, le maillon de balayage PARQUÉ reprend après le dé, sans balayage neuf', () => {
     const ogre = mk('ennemi', 'ogre', { pos: { x: 5, y: 5 }, characteristics: { ...CHARS, 'capacite-de-combat': 90 }, size: 'enorme', weapons: [griffe] } as never);
     const h1 = mk('heros', 'h1', { pos: { x: 5, y: 6 }, characteristics: nul(), traits: [{ id: 'protection', value: 6 }] } as never);
     const h2 = mk('heros', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true } as never);
     setBattle([ogre, h1, h2]);
     seedBattleRng(4);
-    banc.setState({
-      pendingDefense: { attackerId: ogre.id, defenderId: h1.id, weapon: griffe, mode: 'parade', result: touche(), suite: { mode: 'machine', coup: { enchainement: { mode: 'chaine', hitIds: [h1.id], n: 0, bcc: 2, fm: false } } } } as never,
-      pendingCascade: fenetreDeDefense(h1),
-    });
-    banc.getState().jetValider('defense');
+    banc.setState(defensePosee({ attackerId: ogre.id, defenderId: h1.id, weapon: griffe, location: null, atk: ATTAQUE_REUSSIE, mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE, enchainement: { mode: 'chaine', hitIds: [h1.id], n: 0, bcc: 2, fm: false } } } }, PARADE_RATEE));
+    banc.getState().jetValider('cascade');
     sauvegardeEnCours(h1);
     expect(h2.wounds.current, 'le maillon suivant attend le dé du maillon courant').toBe(30);
     poser(5); // < 6 : le coup porte sur h1, puis la chaîne PARQUÉE reprend
@@ -679,16 +687,17 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
   it('(v) L’ENCHAÎNEMENT SE DÉCLARE : une frappe du Maniement de deux armes n’ouvre AUCUN balayage, même conduite par l’IA', () => {
     // Un héros conduit par l'IA (`aiControlled`) passe la garde `aiDriven` d'`autoCleave` ; sa frappe de
     // main directrice pose `res.cleave` (plus grand, LDB 85 l.362). C'est le SITE D'ORIGINE qui tranche :
-    // `jetValider('attaque')` n'a jamais balayé sur cette branche — la queue partagée ne doit pas le faire à sa place.
+    // la validation de l'attaque n'a jamais balayé sur cette branche — la queue partagée ne doit pas le faire à sa place.
     const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], size: 'enorme', aiControlled: true } as never);
     const e1 = mk('ennemi', 'e1', { pos: { x: 1, y: 0 }, characteristics: nul() } as never);
-    const e2 = mk('ennemi', 'e2', { pos: { x: 0, y: 1 }, characteristics: nul() } as never);
+    // De sa Taille : le Piétinement gratuit du tour ne l'atteint pas (LDB 85 l.387).
+    const e2 = mk('ennemi', 'e2', { pos: { x: 0, y: 1 }, characteristics: nul(), size: 'enorme' } as never);
     // L'œil du groupe (`regardsDuGroupe`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée du coup.
     const temoin = mk('heros', 'temoin', { pos: { x: 15, y: 5 } });
     setBattle([heros, e1, e2, temoin]);
     const coup = { ...touche(), cleave: true, attackerDetail: { roll: 30, target: 50, success: true, sl: 3 }, ...PARADE_MANQUEE } as AttackResult;
-    banc.setState({ pendingAttack: { attackerId: heros.id, targetId: e1.id, location: 'corps', dualMode: true, result: coup } as never });
-    banc.getState().jetValider('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: e1.id, location: 'corps', dualMode: true, result: coup } as never) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingDualStrike, 'la 2ᵉ frappe est celle de la machine (`aiDriven`) : aucune fenêtre').toBeNull();
     expect((banc.getState().battle?.log ?? []).filter((l) => l.actorId === heros.id && l.targetId === e1.id && l.kind === 'attaque').length, 'la suite est jouée : deux frappes sur e1').toBe(2);
     expect(banc.getState().pendingCleave, 'aucun balayage interactif n’est armé').toBeNull();
@@ -735,12 +744,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     seedBattleRng(4);
     // Parade RATÉE sur un DOUBLE (66) : « tout Test de combat qui est un échec et dont le résultat du jet
     // est un double est une Maladresse » (LDB 14 l.19) — due que ce coup soit un maillon de chaîne ou non.
-    const rate = { ...touche(), defenderDetail: { roll: 66, target: 20, success: false, sl: -4 } } as AttackResult;
-    banc.setState({
-      pendingDefense: { attackerId: ogre.id, defenderId: h1.id, weapon: griffe, mode: 'parade', result: rate, suite: { mode: 'machine', coup: { enchainement: { mode: 'chaine', hitIds: [h1.id], n: 0, bcc: 2, fm: false } } } } as never,
-      pendingCascade: fenetreDeDefense(h1),
-    });
-    banc.getState().jetValider('defense');
+    banc.setState(defensePosee({ attackerId: ogre.id, defenderId: h1.id, weapon: griffe, location: null, atk: ATTAQUE_REUSSIE, mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE, enchainement: { mode: 'chaine', hitIds: [h1.id], n: 0, bcc: 2, fm: false } } } }, { roll: 66, target: 20, success: verdictFixe(false), sl: drFixe(-4) }));
+    banc.getState().jetValider('cascade');
     sauvegardeEnCours(h1);
     poser(5); // < 6 : le coup porte sur h1 → Maladresse DUE, puis la chaîne parquée reprend
     const etapes = banc.getState().pendingCascade?.participants ?? [];
@@ -759,14 +764,14 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const e1 = mk('ennemi', 'e1', { pos: { x: 1, y: 0 }, characteristics: nul() } as never);
     const demon = mk('ennemi', 'demon', { pos: { x: 0, y: 1 }, characteristics: nul(), traits: demoniaque } as never);
     setBattle([heros, e1, demon]);
-    banc.setState({ pendingCleave: null, pendingDualStrike: null, pendingDefense: null });
-    banc.setState({ pendingAttack: { attackerId: heros.id, targetId: e1.id, location: 'corps', result: { ...touche(), cleave: true } } as never });
-    banc.getState().jetValider('attaque');
+    banc.setState({ pendingCleave: null, pendingDualStrike: null });
+    banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: e1.id, location: 'corps', result: { ...touche(), cleave: true } } as never) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCleave?.restitution, 'la chaîne de la gratuite emporte sa restitution').toEqual({ prevActed: false });
     banc.getState().frapperEnBalayage(demon.id);
-    const pa = banc.getState().pendingAttack!;
-    banc.setState({ pendingAttack: { ...pa, result: touche() } as never });
-    banc.getState().jetValider('attaque');
+    const pa = attaqueEnCours(banc.getState())!;
+    banc.setState({ ...attaquePosee({ ...pa, result: touche() } as never) });
+    banc.getState().jetValider('cascade');
     return demon;
   };
 
@@ -812,11 +817,11 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     // Pause de début de Round : le tireur n'est PAS actif (l'interruption est hors de l'ordre, LDB 11 l.97-103).
     banc.setState({ pendingRoundStart: { round: 2, promoted: null } as never });
     banc.getState().declencherLeTirPreventif(tireur.id, demon.id);
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa?.interrupt, 'le tir d’interruption a bien ouvert sa cascade-hôte').toBe(true);
-    banc.setState({ pendingAttack: { ...pa!, result: touche() } as never });
+    banc.setState({ ...attaquePosee({ ...pa!, result: touche() } as never) });
     const tourAvant = banc.getState().battle!.turn;
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     // Le coup a été SUSPENDU par la sauvegarde poussée DANS la cascade-hôte : refermer celle-ci d'office
     // l'aurait emportée avec le coup — le tir n'aurait JAMAIS été appliqué.
     expect(demon.wounds.current, 'le tir d’interruption s’applique, à travers sa sauvegarde').toBeLessThan(30);

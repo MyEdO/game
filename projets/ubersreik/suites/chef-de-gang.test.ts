@@ -12,7 +12,8 @@ import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { jouerLaRangee } from '../../../src/noyau/rangeesDeTable';
 import { dechoir } from '../../../src/noyau/developpement';
-import { partieDeLaRencontre, rapportDeLaRencontre, rendreLaRencontre } from '../../../src/noyau/tourDeCampagne';
+import { partieDeLaRencontre, rapportDeLaRencontre } from '../../../src/noyau/tourDeCampagne/rencontre';
+import { rendreLaRencontre } from '../../../src/noyau/tourDeCampagne/rendu';
 import { MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour, poserFace } from '../../../src/noyau/equipes.testkit';
 import type { Jeu } from '../../../src/noyau/etat';

@@ -1,12 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { Combatant, SkillInstance, Weapon } from '../engine/types';
 import { bilanDuRound } from './enfoncerUnePorte';
 import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { dureeDeChanson } from './shipCrew';
-import { drFixe } from '../engine/tests.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import type { BatchParticipant } from './pendings/cascade';
+import { porteFrappee } from './porteAEnfoncer.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -21,21 +23,21 @@ const heros = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
 describe('Enfoncer une porte (EDO 11 l.89-95)', () => {
   it('le Test roulé est Corps à corps (Bagarre) : Escrime +20, Bagarre +0 → cible 40 (EDO 11 l.93)', () => {
     const h = heros({ skills: [cc('escrime', 20), cc('bagarre', 0)] });
-    banc.setState({ battle: null, party: [h], pendingForceDoor: null, pendingCascade: null, suspendedCascades: [], flags: {} } as never);
+    banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], flags: {} } as never);
     banc.getState().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 4, doorB: 10, heroIds: [h.id] });
-    banc.getState().jetLancer('enfoncerLaPorte', h.id);
-    expect(banc.getState().pendingForceDoor!.participants[0].result!.target).toBe(40);
+    banc.getState().jetLancer('cascadeEnBande', h.id);
+    expect(porteFrappee(banc.getState())!.rangees[0].target).toBe(40);
   });
 
   const hache = (): Weapon => ({ ...unarmedWeapon(), unarmed: undefined, builtinId: undefined, qualities: [], uid: 'hache', label: 'Hache', subType: 'base', damage: { plusBF: true, flat: 4 } } as Weapon);
 
   it('avec une arme choisie, le Test suit sa Spécialisation : Base +10, Escrime +20 → cible 50 (EDO 11 l.93)', () => {
     const h = heros({ skills: [cc('base', 10), cc('escrime', 20)], weapons: [hache(), unarmedWeapon()] });
-    banc.setState({ battle: null, party: [h], pendingForceDoor: null, pendingCascade: null, suspendedCascades: [], flags: {} } as never);
+    banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], flags: {} } as never);
     banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 10, heroIds: [h.id] });
-    banc.getState().jetRegler('enfoncerLaPorte', 'arme', 'hache', h.id);
-    banc.getState().jetLancer('enfoncerLaPorte', h.id);
-    expect(banc.getState().pendingForceDoor!.participants[0].result!.target).toBe(50);
+    banc.getState().jetRegler('cascadeEnBande', 'arme', 'hache', h.id);
+    banc.getState().jetLancer('cascadeEnBande', h.id);
+    expect(porteFrappee(banc.getState())!.rangees[0].target).toBe(50);
   });
 
   it('dégâts : hache +BF+4, BF 4, DR 2 → 2 + ⌊8/2⌋ = 6 ; mains nues, DR 2, BF 4 → 6 ; BE retranché', () => {
@@ -46,10 +48,11 @@ describe('Enfoncer une porte (EDO 11 l.89-95)', () => {
   });
 
   it('la porte cède quand la somme du Round atteint ses Blessures restantes, et tient sinon', () => {
-    const coups = (...d: number[]) => ({ label: 'P', doorBE: 4, doorB: 5,
-      participants: d.map((damage, i) => ({ id: `h${i}`, interactive: true, result: { roll: 10, target: 40, sl: drFixe(3), damage } })) });
-    expect(bilanDuRound(coups(3, 2))).toEqual({ degats: 5, reste: 0, cede: true, complet: true });
-    expect(bilanDuRound(coups(3, 1))).toEqual({ degats: 4, reste: 1, cede: false, complet: true });
+    const h = heros({ characteristics: { force: 40 } as Combatant['characteristics'] });
+    const porte = { doorBE: 4, doorB: 5, armes: {} };
+    const coups = (...drs: number[]): BatchParticipant[] => drs.map((dr, i) => ({ id: `h${i}`, interactive: true, teste: { characteristic: 'force' }, base: 40, target: 40, difficulty: 'intermediaire', result: { roll: 10, target: 40, sl: drFixe(dr), success: verdictFixe(true) } }));
+    expect(bilanDuRound(porte, coups(3, 2), () => h, banc.getState().catalogue)).toEqual({ degats: 5, reste: 0 });
+    expect(bilanDuRound(porte, coups(3, 1), () => h, banc.getState().catalogue)).toEqual({ degats: 4, reste: 1 });
   });
 });
 

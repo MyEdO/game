@@ -5,7 +5,7 @@ import { echelleDuFait } from '../geometry/grid';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { distanceEnMots, echelleDe, humanizeRefus, humanizeSansObjet } from '../noyau/index';
-import { humanizeCondition } from '../noyau/codex/humanize';
+import { humanizeCondition } from '../noyau/codex/mots/conditions';
 import { redigerLEntree } from './journal';
 
 const VILLE = echelleDuFait({ metresPerTile: 2, deplacement: 'libre' });

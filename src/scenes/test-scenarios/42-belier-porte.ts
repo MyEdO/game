@@ -24,7 +24,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * → `engin-de-siege-vitesse-de-poussee`, plafond maison 2 cases/poussée) — EXACTEMENT 2 poussées plein Nord (2 cases
  * puis le reliquat de 1) amènent l'empreinte au contact DIRECT de la porte (dx=0, jamais en diagonale) : la
  * démonstration reste courte, zéro dérive de trajectoire. Un gobelin défend l'autre côté de la porte (5,2).
- * `heroStart` pose le GROUPE (4 héros) en colonne à `x−1` (`lancerLeCombat`, combatSlice.ts) → le Soldat (1er
+ * `heroStart` pose le GROUPE (4 héros) en colonne à `x−1` (`lancerLeCombat`, combat/ouverture.ts) → le Soldat (1er
  * du groupe que rend `construire` ci-dessous) atterrit en (3,8), qui EST le flanc gauche de la formation
  * (`crewFormationSlots` en (px−1,py) pour un affût posé en (4,8)) — les 5 servants occupent les autres
  * cases de la formation, aucune sur la colonne des 3 autres héros ((3,9)/(3,10)/(3,11)) ni sur l'affût.

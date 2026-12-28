@@ -4,7 +4,8 @@
  * est absorbé par le contenant et ne compte plus au total ; seul l'Enc du contenant compte).
  */
 import { describe, it, expect } from 'vitest';
-import { totalEncumbrance, containerFillEnc, canStow, defaultContainerFor } from './items';
+import { totalEncumbrance } from './items/charge';
+import { containerFillEnc, canStow, defaultContainerFor } from './items/rangement';
 import type { Combatant, ItemInstance } from './types';
 
 const mk = (items: ItemInstance[]): Combatant => ({ items } as unknown as Combatant);

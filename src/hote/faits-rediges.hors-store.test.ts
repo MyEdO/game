@@ -12,7 +12,8 @@ import { revealToStep } from '../noyau/revealStep';
 import { refLabel, type Jeu } from '../noyau/index';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { gainsDuGroupe, zonesDeLEcran } from './ecran';
+import { gainsDuGroupe } from './ecran/fenetreDeJet';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { projeter } from './projection';
 import { fenetreADessiner } from './gestes';
 import { catalogueDeLaPartie } from './contenu';
@@ -20,7 +21,8 @@ import type { Puce } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
@@ -81,7 +83,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'diagnostiquee', reste: 40 } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) demande encore 40 jours avant de pouvoir réutiliser ce membre.'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'soinManque' } }, 'Cobaye : le traitement de Déchirure musculaire (Mineure) (Bras gauche) échoue, le mal suivra son cours.'],
   // EDOC 08 l.104
-  [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
+  [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, gravite: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
   // LDB 18 l.305-311 ; AA 07 l.125
   [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
   // LDB 09 l.475
@@ -131,13 +133,13 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     expect(gains.map((e) => [e.id, e.nom, e.elements.map((x) => x.type)])).toEqual([['gains/h', 'Cobaye', ['puce', 'puce']]]);
   });
 
-  /** MUTATION : retirer `appliquer(o, …)` du `case 'polymorph'` (ops.ts) — aucune entrée ne dit la métamorphose. */
+  /** MUTATION : retirer `appliquer(o, …)` du joueur `polymorph` (ops/durees.ts) — aucune entrée ne dit la métamorphose. */
   it('la métamorphose se dit par son fait `effet` : « <nom> se métamorphose en <créature> pendant <durée> (<source>) », rien d’autre que des faits (LDB 48 l.23)', () => {
     const banc = ouvrirLeBanc();
     banc.recomposer(catalogueDeTest({
       ...livreDe(banc.getState().catalogue),
       'creatures.json': [{
-        id: 'bete-du-banc', type: 'creatures', label: 'Bête du banc', title: null, folder: 'Bêtes de test',
+        id: 'bete-du-banc', type: 'creatures', label: 'Bête du banc', titre: null, folder: 'Bêtes de test',
         char: { M: 4, 'capacite-de-combat': 35, 'capacite-de-tir': null, force: 55, endurance: 45, initiative: 20, agilite: 25, dexterite: 15, intelligence: 10, 'force-mentale': 15, sociabilite: null, B: 10 },
         traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, source: { book: 'livre-de-base', page: 315 },
       }],
@@ -299,7 +301,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 },
       { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'ajustee', valeur: 1, pa: 2, reste: 1 },
       { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'ajustee', valeur: 1, pa: 1 },
-      { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
+      { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, target: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
       { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
       { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
       { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'sort-du-banc' } } },
@@ -350,7 +352,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
 /** La puce de ce qu'un héros apprend d'un objet : son badge, son estimation ou ses soupçons en détail. ADE II 04 l.45-52 ;
  *  LDB 59 l.41 */
 describe('la puce de ce qu’un héros apprend d’un objet (#6859)', () => {
-  /** MUTATION : détail `null` sur `evaluee` ou sur `meprise` (`ecran.ts`) — rouge. */
+  /** MUTATION : détail `null` sur `evaluee` ou sur `meprise` (`ecran/`) — rouge. */
   it('identifié et magique, évalué et estimé, méprise et ses soupçons : leur libellé, leur badge, leur détail, leur ton', () => {
     const [q1, q2] = collectionDuCatalogue('qualities', catalogueDuBanc());
     const epee = { id: 'epee', nom: fixtureText('Épée') };

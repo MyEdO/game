@@ -24,7 +24,7 @@ import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
 import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
 import type { BattleState, Jeu } from './etat';
 import { cielAlentour } from './meteoDuLieu';
-import type { PendingCast } from './pendings';
+import type { IncantationEnCours } from './pendings/incantation';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
 import { currentTargetingMode, gisantSousLeSort, type OptionsDuClic } from './targetingModes';
@@ -83,7 +83,7 @@ type Vents = BattleState['windsOfMagic'];
 
 /** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
  *  LDB 46 l.179-190 ; ADE II 04 l.181 */
-export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, 'vents'> | null): Vents {
+export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<IncantationEnCours, 'vents'> | null): Vents {
   return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'hostile'] });
 }
 
@@ -92,7 +92,7 @@ export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, '
 export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
   return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
     && (!s.battle || w.id === lanceur.id
-      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
+      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusM, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
 }
 
 /** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape

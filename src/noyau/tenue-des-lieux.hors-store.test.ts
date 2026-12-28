@@ -9,17 +9,18 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeAvecLesFactions, factionDeTest, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { WorldMap } from './worldMap';
 import { tenantDe } from '../engine/factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { avecLaPosition } from './compagnies';
+import { idDuTest } from './testDeScene.testkit';
 
 const BOURG = lieuDeTest('bourg');
 const AUBERGE = etablissementDeTest('auberge');
@@ -50,8 +51,8 @@ const dansUnTest = (...ops: GameOp[]): Flow => {
 /** Joue `ops` dans une branche `test`, Test lancé puis validé. */
 function jouer(...ops: GameOp[]): void {
   runFlow(g, banc.setState, dansUnTest(...ops));
-  g().jetLancer('test');
-  g().jetValider('test');
+  g().jetLancer('cascade', idDuTest(g()));
+  g().jetValider('cascade');
 }
 
 /** Le refus de l'Effet `ops` qui porte `ops`. */
@@ -62,7 +63,7 @@ beforeEach(() => {
   const h = combattantDeTest({ id: 'h-1', label: 'H', kind: 'heros' });
   banc.setState({
     screen: 'campaign', battle: null, mode: 'exploration', party: [h], partyPos: { x: 0, y: 0 },
-    flags: {}, etats: { elu: 'h-1' }, journal: [], pendingTest: null, pendingCascade: null,
+    flags: {}, etats: { elu: 'h-1' }, journal: [], pendingCascade: null,
     worldMap: carte(), ...avecLaPosition(banc.getState(), { lieu: BOURG }), tenants: {}, ententes: {},
   });
   g().ensemencerLeTirage(7);

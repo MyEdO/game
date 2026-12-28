@@ -17,7 +17,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
 import type { Get, Set } from './flowTypes';
 import { Combatant } from '../engine/types';
-import type { CascadeStep, BatchParticipant } from './pendings';
+import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import { ficheExigeeDuPnjDeScene, nomDIndividu, type EtatDesFichesDePnj } from './monde/sceneNpc';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade } from './visionDuGroupe';

@@ -11,7 +11,7 @@ import { readCorpus } from '../../../scripts/guards/lib/sourceCorpus.mjs';
 import { dossierDe } from '../../../scripts/guards/lib/couches.mjs';
 import { codexLookupById } from './registry';
 import { ACTIONS, ACTIVITIES, STAKES, cibleCodex, crewTestTypes } from '../../data/index';
-import type { FoyerDeRegle } from '../../data/schemas/grammaire/valeurs';
+import type { FoyerDeRegle } from '../../data/schemas/grammaire/valeurs/enjeu';
 
 interface CodexRefLiteral {
   line: number;
@@ -24,7 +24,7 @@ interface CodexRefLiteral {
 /**
  * Le vocabulaire d'une ref Codex écrite en littéral — l'identité (`category`/`id`), son affichage
  * (`label`, `instance` = la spécialisation d'une entrée générique) et les clés de la rangée `CodexRow`
- * de forme `{ t: 'ref', … }` (`t`/`show`/`badge`, `CodexRow` de `src/noyau/codex/registry.ts`). Un littéral qui
+ * de forme `{ t: 'ref', … }` (`t`/`show`/`badge`, `CodexRow` de `src/noyau/codex/fiche.ts`). Un littéral qui
  * porte une clé HORS de ce jeu est d'une autre ESPÈCE : son `category` ne désigne pas une catégorie de
  * catalogue (service de ville, famille d'icône…). C'est la discrimination par la FORME — jamais une
  * exemption de fichier. Sonde ci-dessous : le jeu est PORTEUR (l'élargir ferait entrer des étrangers,
@@ -143,7 +143,8 @@ describe('refs Codex écrites EN LITTÉRAL — chacune pointe une fiche RÉELLE'
     const parProjecteur = new Map<string, number>();
     for (const s of sites) parProjecteur.set(s.rel, (parProjecteur.get(s.rel) ?? 0) + 1);
     expect(parProjecteur.get(`${PORTEE[0]}/opRows.ts`)).toBeGreaterThanOrEqual(3);
-    expect(parProjecteur.get(`${PORTEE[0]}/registry.ts`)).toBeGreaterThanOrEqual(3);
+    const duRegistre = [...parProjecteur].filter(([f]) => /\/codex\/(registry|fiche|categories\/\w+)\.ts$/.test(f));
+    expect(duRegistre.reduce((n, [, refs]) => n + refs, 0)).toBeGreaterThanOrEqual(3);
     expect(dynamiques, 'plus aucune ref dynamique vue : le compteur d’angle mort a lâché').toBeGreaterThan(50);
   });
 

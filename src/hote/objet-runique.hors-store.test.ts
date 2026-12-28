@@ -3,11 +3,11 @@
 import { expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { ItemInstance } from '../engine/types';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { jourImperial, toDate } from '../noyau/index';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 

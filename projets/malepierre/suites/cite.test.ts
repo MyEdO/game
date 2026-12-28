@@ -2,7 +2,7 @@
  *  ouvre, dit depuis la donnée. MyEdO/game#7875 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { flowFromEffects, mondeEnVue } from '../../../src/noyau';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { citeEnScene } from '../../../src/hote/citeEnScene';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';

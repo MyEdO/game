@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { combatStakeRef, resolveStake, findSpellById } from '../data';
@@ -16,7 +16,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * CÂBLAGE de l'ENJEU sur la voie `runFlow` (#1117) — la SECONDE porte d'un `FlowTest`, à côté de
- * `runCombatFlow` : `openSkillTest` (`combatEffects.ts`) bâtit lui-même l'étape qui lance, donc c'est
+ * `runCombatFlow` : `openSkillTest` (`effets/testDuFlux.ts`) bâtit lui-même l'étape qui lance, donc c'est
  * LUI qui doit faire descendre `FlowTest.stake` jusqu'à elle. Sans ce transport, un enjeu authoré au
  * site est une donnée MORTE : le cliquet le voit posé, le joueur ne le lit jamais.
  *
@@ -47,20 +47,20 @@ function cliff(): Scene {
 const firstStep = () => banc.getState().pendingCascade!.participants[0];
 
 describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, voie `runFlow` (#1117)', () => {
-  beforeEach(() => { banc.setState({ battle: null, pendingTest: null, pendingCascade: null, party: [hero()] }); });
+  beforeEach(() => { banc.setState({ battle: null, pendingCascade: null, party: [hero()] }); });
 
   it('`openSkillTest` transporte `spec.stake` jusqu’à l’étape de la cascade', () => {
     const stake = combatStakeRef('escalade-test', { values: { metres: 4 } });
-    runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, stake, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, stake, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const step = firstStep();
     expect(step.stake, 'étape muette : le joueur ne saurait pas ce que ce jet met en jeu').toEqual(stake);
     expect(resolveStake(step.stake!).text).toContain('4 m de chute');
     expect(resolveStake(step.stake!).rule).toEqual({ category: 'skills', id: 'escalade' });
   });
 
-  it('sans enjeu déclaré NI porteur, l’étape reste sans `stake` (le transport n’en invente pas)', () => {
-    runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(firstStep().stake).toBeUndefined();
+  it('sans enjeu déclaré NI porteur, l’étape dit celui du Test simple (LDB 12 l.7-15)', () => {
+    runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    expect(firstStep().stake).toEqual({ key: { dataset: 'flux', kind: 'test-simple' } });
   });
 
   /**
@@ -73,7 +73,7 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
    */
   it('étage 2 : un jet MUET exigé par une entité DÉRIVE son enjeu du porteur, jusqu’à l’étape', () => {
     routeTriggeredTest(banc.getState, banc.setState, banc.getState().party[0], banc.getState().party[0],
-      testFlow<Effect>({ skill: { id: 'escalade' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'chute' } });
+      testFlow<Effect>({ skill: { id: 'escalade' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'chute' } });
     const stake = firstStep().stake;
     expect(stake, 'jet muet : le porteur n’a pas été lu').toBeTruthy();
     const resolu = resolveStake(stake!);
@@ -84,7 +84,7 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
   it('étage 1 : l’enjeu DÉCLARÉ prime — la dérivation ne recouvre jamais l’auteur', () => {
     const stake = combatStakeRef('escalade-test', { values: { metres: 4 } });
     routeTriggeredTest(banc.getState, banc.setState, banc.getState().party[0], banc.getState().party[0],
-      testFlow<Effect>({ skill: { id: 'escalade' }, stake, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'chute' } });
+      testFlow<Effect>({ skill: { id: 'escalade' }, stake, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'chute' } });
     expect(firstStep().stake).toEqual(stake);
   });
 
@@ -96,7 +96,7 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
    */
   it('un enjeu AUTHORÉ par le document descend jusqu’à l’étape et se résout tel qu’écrit', () => {
     const stake = { authored: 'Franchir la corniche sans tomber : sinon la chute, et l’alerte donnée.' };
-    runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, stake, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, stake, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const step = firstStep();
     expect(step.stake).toEqual(stake);
     expect(resolveStake(step.stake!).text).toBe(stake.authored);

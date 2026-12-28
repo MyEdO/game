@@ -13,7 +13,7 @@ import { echelleDe } from '../geometry/grid';
 import { tileFromKey } from './monde/path';
 import { spawnEnemy } from './monde/spawn';
 import { computeMoveReach } from './combat/deplacement';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { offresDeLActif } from './actionRegistry';
 import { refusDeCharge } from './refusDuTour';
 import { mountUp } from './mount';
@@ -21,6 +21,8 @@ import { solDuTour } from './targeting';
 import { dansLeContour } from '../geometry/contour';
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { etapeTenue } from './rompreLeContact.testkit';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -66,10 +68,10 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
     return offresDeLActif({ scene: s.scene, active: cavalier, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === 'calmer-la-monture');
   };
   function jeter(d100: number): number {
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', d100);
-    const { sl } = banc.getState().pendingTest!;
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
+    const { sl } = testOuvert(banc.getState())!;
+    banc.getState().jetValider('cascade');
     relire();
     return sl;
   }
@@ -90,7 +92,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
   it('réussi : un État Brisé de moins, plus un par DR supplémentaire, pour l’Action et par le Test de Chevaucher Intermédiaire', () => {
     selle('heros', 6);
     banc.getState().calmerLaMonture(COND.brise);
-    const { sujet, difficulty } = banc.getState().pendingTest!;
+    const { sujet, difficulty } = testOuvert(banc.getState())!;
     expect(sujet.skill).toEqual({ id: 'chevaucher', spec: 'cheval' });
     expect(difficulty).toBe('intermediaire');
     expect(banc.getState().battle!.acted).toBe(true);
@@ -106,7 +108,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
     expect(bris()).toBe(2);
     expect(offre()?.gate.ok).toBe(false);
     banc.getState().calmerLaMonture(COND.brise);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('le cavalier Brisé lui-même ne la calme pas (LDB 16 l.52)', () => {
@@ -184,7 +186,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
       selle('heros', 3, { ecart: 2 });
       setEngaged(cavalier, adversaire);
       banc.getState().terminerLeTour();
-      expect(banc.getState().pendingDisengage).toBeTruthy();
+      expect(etapeTenue(banc.getState(), 'desengagement')).toBeDefined();
       expect(banc.getState().battle!.turn).toBe(0);
     });
   });

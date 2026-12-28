@@ -6,12 +6,18 @@ import { structureDuDomaine } from './interne/domaine';
 import { jetSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
-import { difficultySchema, enumNomme, formulaSchema, hitLocationSchema, plageOuverteSchema, plageSchema, shipSizeSchema, tirageSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { enumNomme } from './valeurs/enums';
+import { formulaSchema } from './valeurs/formules';
+import { hitLocationSchema } from './valeurs/armure';
+import { plageOuverteSchema, plageSchema } from './valeurs/plages';
+import { shipSizeSchema } from './valeurs/plan';
+import { tirageSchema } from './valeurs/des';
 
 /** Une rangée de la table de Localisation d'une forme de corps. LDB 13 l.137-145 ; LDB 76 l.15-29 */
-export const rangeeDeCorpsSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageSchema.shape, loc: hitLocationSchema }), {
+export const rangeeDeCorpsSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageSchema.shape, localisation: hitLocationSchema }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
-  loc: { label: 'localisation' },
+  localisation: { label: 'localisation' },
 }), { raison: 'la zone d’un corps que désigne une rangée de la table de Localisation', ticket: 7491 });
 
 const ADMISSION_DU_TIRAGE = { raison: 'le tirage de localisation d’une table de coque', ticket: 7491 };
@@ -73,9 +79,9 @@ const ADMISSION_DU_FEU = { raison: 'le feu d’une table de coque', ticket: 7421
 export const departDuFeuSchema = enumNomme({ cargaison: 'La cale porte ce qui y brûle', critique: 'La partie a déjà un Critique' });
 
 /** Ce qu'un objet de bord éteint : le Test qui l'emploie, ce qu'il ôte à l'intensité et ses usages. EER 014 l.79 */
-export const extinctionSchema = nommerChamps(z.strictObject({ ...jetSchema.shape, retire: tirageSchema, usages: z.number().int().positive() }), {
+export const extinctionSchema = nommerChamps(z.strictObject({ ...jetSchema.shape, remove: tirageSchema, usages: z.number().int().positive() }), {
   ...metaDesChamps(jetSchema, { exigees: true }),
-  retire: { label: 'intensité retirée' },
+  remove: { label: 'intensité retirée' },
   usages: { label: 'usages' },
 });
 
@@ -164,9 +170,9 @@ const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   bandes: z.array(structureDuDomaine(nommerChamps(z.strictObject({
-    tailles: z.array(shipSizeSchema).min(1),
+    sizes: z.array(shipSizeSchema).min(1),
     hauteurs: recordDIds('station', formulaSchema),
-  }), { tailles: { label: 'Tailles' }, hauteurs: { label: 'Hauteurs' } }), { raison: 'les hauteurs de chute d’une Taille de bateau', ticket: 7491 })).min(1),
+  }), { sizes: { label: 'Tailles' }, hauteurs: { label: 'Hauteurs' } }), { raison: 'les hauteurs de chute d’une Taille de bateau', ticket: 7491 })).min(1),
 }), { id: { label: 'Identifiant' }, label: { label: 'Libellé' }, bandes: { label: 'Bandes' } }), { raison: 'une table de hauteur de chute d’une table de coque', ticket: 7491 });
 
 export const tablesDeChuteSchema = listeCle(tableDeChuteSchema, 'id', { espace: {} });

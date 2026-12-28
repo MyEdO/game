@@ -99,10 +99,10 @@ function termesDuPrix(prix: unknown, voc: VocabulaireDuTag): string[] {
 }
 
 /** Une réponse telle que la donnée la porte : son libellé, et ce dont la fenêtre dérive l'annonce. */
-export interface ReponseBrute { label: string; flow?: unknown; prix?: unknown }
+export interface ReponseBrute { label: string; flow?: unknown; price?: unknown }
 
 /** Le PREMIER terme annoncé (Test du flux, puis coût) que le libellé recopie, ou `undefined`. */
 export function termeRecopie(reponse: ReponseBrute, voc: VocabulaireDuTag): string | undefined {
-  return [...termesDuFlux(reponse.flow as NoeudBrut, voc), ...termesDuPrix(reponse.prix, voc)]
+  return [...termesDuFlux(reponse.flow as NoeudBrut, voc), ...termesDuPrix(reponse.price, voc)]
     .find((terme) => contientLeTerme(reponse.label, terme));
 }

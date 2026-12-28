@@ -13,6 +13,8 @@ import { scenario } from '../../scenes/test-scenarios/23-fenetre-ecuries';
 import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
 import { computeVisible } from '../../noyau/monde/vision';
 import { lineOfSightCover } from '../../noyau/monde/lineOfSight';
+import { testOuvert } from '../testDeScene.testkit';
+import { defenseEnCours } from '../combat/oppositionDuCoup';
 
 const CAT = catalogueDuBanc();
 
@@ -70,10 +72,10 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
     banc.getState().lancerLaScene(scene);
     banc.setState({ lightLevel: 1 });
     expect(startOf(scene)).toEqual({ x: 7, y: 6, z: 1 });
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     banc.setState({ partyPos: { x: 1, y: 3, z: 1 } });
     poserLeGroupe(banc.getState, banc.setState, { x: 2, y: 2, z: 1 });
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.sujet?.skill?.id).toBe('perception');
     expect(pt.difficulty).toBe('complexe');
   });
@@ -95,7 +97,7 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
     expect(JSON.stringify(dlg)).toContain('"encounter":{"id":"enc-homme-de-main"}');
   });
 
-  beforeEach(() => banc.setState({ battle: null, flags: {}, pendingTest: null, dialogue: null }));
+  beforeEach(() => banc.setState({ battle: null, flags: {}, pendingCascade: null, dialogue: null }));
 });
 
 describe('Scénario « La fenêtre sur les écuries » — formation de début de combat', () => {
@@ -138,7 +140,7 @@ describe('Scénario « La fenêtre sur les écuries » — l’homme de main se 
     g().lancerLeCombat('enc-homme-de-main');
     const homme = () => g().battle!.combatants.find((c) => c.id === 'homme-de-main')!;
     expect(homme().pos!.z).toBe(1);
-    for (let i = 0; i < 80 && !g().pendingDefense; i++) {
+    for (let i = 0; i < 80 && !defenseEnCours(g()); i++) {
       if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
       while (g().pendingCascade) avanceEtapeCascade(g);
       const b = g().battle!;
@@ -147,7 +149,7 @@ describe('Scénario « La fenêtre sur les écuries » — l’homme de main se 
       banc.avancer(1000);
       expect(homme().pos!.z, `tour ${i} : l’homme de main a quitté l’étage`).toBe(1);
     }
-    const def = g().pendingDefense!;
+    const def = defenseEnCours(g())!;
     expect(def.attackerId).toBe('homme-de-main');
     const cible = g().battle!.combatants.find((c) => c.id === def.defenderId)!;
     expect(cible.pos!.z).toBe(1);

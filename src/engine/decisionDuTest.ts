@@ -1,6 +1,6 @@
 /**
  * LA DÉCISION d'un `FlowTest` (#1874) : joué ou non, Difficulté EFFECTIVE, cause d'allègement, sujet du
- * jet. Seul lecteur de `gate`, `onlyGroups`, `exceptGroups`, `difficultyBy`, `easierIf` et `difficulty` (garde
+ * jet. Seul lecteur de `when`, `onlyGroups`, `exceptGroups`, `difficultyBy`, `easierIf` et `difficulty` (garde
  * `src/decision-du-test-guard.test.ts`) : les ouvreurs (`openSkillTest`, `simpleTriggeredTestStep`, bandes),
  * l'annonce de dialogue (`testAnnonce`) et la voie inline la consomment. PUR.
  */
@@ -28,11 +28,11 @@ export const jeteurDuTest = (ft: Pick<FlowTest, 'jeteur'>, cible: Combatant, aut
   (ft.jeteur === 'auteur' ? garanti(auteur, cible.id, 'auteur du Test') : cible);
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
-type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups' | 'etat' | 'valeur'>;
+type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups' | 'etat' | 'value'>;
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {
-  /** Évalue `gate` et chaque `difficultyBy[].cond`. */
+  /** Évalue `when` et chaque `difficultyBy[].when`. */
   cc: ConditionCtx;
   /** Le catalogue de la partie (#5069), lu par `catalogueDu`. */
   catalogue?: Catalogue;
@@ -107,7 +107,7 @@ export const contexteDeQuiSOppose = ({ skill }: SujetDuJet, cat: Catalogue, jete
 export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): DecisionDuTest {
   const cat = catalogueDu(ctx);
   const declaree = ft.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-  const ligne = ft.difficultyBy?.find((d) => evalCondition(d.cond, ctx.cc, cat));
+  const ligne = ft.difficultyBy?.find((d) => evalCondition(d.when, ctx.cc, cat));
   const doses = dosesResistees(ft, ctx.sujet, cat);
   const parLigne = !ligne ? declaree : 'crans' in ligne ? easeDifficulty(declaree, ligne.crans) : ligne.difficulty;
   const dynamique = doses > 1 ? easeDifficulty(parLigne, 1 - doses) : parLigne;
@@ -115,10 +115,10 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
   const volet = voletDuContexte(ft.contexte);
   const adverse: ContexteDuJet = ft.opposed ? { contexte: 'oppose' as const, ...contexteDeQuiSOppose({ skill: ft.opposed.attackerSkill }, cat, ctx.adversaire, ctx.sujet) } : {};
   return {
-    joue: doses >= 1 && !(ctx.sujet && volet && isWeatherWarded(ctx.sujet, volet, cat)) && (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || (peutLancerLeTest(ctx.sujet, ft) && !testInterdit(ctx.sujet, ft.skill, cat))),
+    joue: doses >= 1 && !(ctx.sujet && volet && isWeatherWarded(ctx.sujet, volet, cat)) && (ft.when == null || evalCondition(ft.when, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || (peutLancerLeTest(ctx.sujet, ft) && !testInterdit(ctx.sujet, ft.skill, cat))),
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),
-    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...(ft.valeur === undefined ? {} : { valeur: ft.valeur }), ...contexteDuJet({ ...adverse, ...ft, contexte: ft.contexte ?? adverse.contexte }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
+    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...(ft.value === undefined ? {} : { value: ft.value }), ...contexteDuJet({ ...adverse, ...ft, contexte: ft.contexte ?? adverse.contexte }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
   };
 }

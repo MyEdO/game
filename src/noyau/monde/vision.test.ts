@@ -1,7 +1,7 @@
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
   computeVisible,

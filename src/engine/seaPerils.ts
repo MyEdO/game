@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { shipSizeSchema } from '../data/schemas/grammaire/valeurs';
+import { shipSizeSchema } from '../data/schemas/grammaire/valeurs/plan';
 import type { Difficulty } from './types';
 import type { ModLine } from './combat';
 import type { CodexTarget } from './ruleRefs';

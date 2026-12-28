@@ -1223,7 +1223,7 @@
         "nain"
       ],
       "exceptions": {
-        "regle": {
+        "rule": {
           "id": "interlude-hospitalite-naine"
         },
         "activites": [

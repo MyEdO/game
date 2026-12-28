@@ -13,7 +13,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { campagneDuJeu, type BuiltinCampaign } from './campagneLivree';
 import { poserLaCampagne } from './campagne.testkit';
 import { draineCascade, draineEtapes, parLaVoie, poseSansEffet } from './cascade.testkit';
-import { relireLesConditionsDEtat } from './combatEffects';
+import { relireLesConditionsDEtat } from './effets/effets';
 import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
 import { bourse } from './interlude.testkit';

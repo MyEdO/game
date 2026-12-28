@@ -6,42 +6,47 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
-import { applyCast, castCommitZone, openRoundEndCascade } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { castCommitZone } from './combat/lancement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { buildAiInput } from './combat/vueIA';
 import { castTargetBlock } from './combat/incantation';
 import { decayZones } from './monde/zones';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { expectedSpellOutput, spellActionValue } from './monde/aiSpellValue';
-import type { PendingCast } from './pendings';
+import type { IncantationEnCours } from './pendings/incantation';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, objetsVisables, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetsVisables } from '../engine/items/usure';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { drFixe } from '../engine/tests.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const FM = { bonusOf: 'force-mentale' } as const;
 const rien: SpellData['effects'] = { kind: 'sequence', etapes: [] };
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes }) as SpellData['effects'];
 const projectile = (nom: string, champs: Partial<SpellData>) => sortDeTest(nom, {
-  missile: true, damage: 8, effects: rien, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
+  missile: true, damage: 8, effects: rien, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
 } as Partial<SpellData>);
 const AU_DELA_DU_BE = { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } };
 const A_ZERO = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 };
 
-const CHAINE = projectile('chaine-au-dela-du-be', { damage: 12, effects: suite(ops('caster', { op: 'chain', si: AU_DELA_DU_BE, maxBounces: 2, hopMeters: FM, degatsParSaut: -1, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
-const CHAINE_A_ZERO = projectile('chaine-a-zero', { effects: suite(ops('caster', { op: 'chain', si: A_ZERO, maxBounces: 2, hopMeters: FM, dansLaPortee: true })) });
-const CHAINE_PAR_DR = projectile('chaine-par-dr', { damage: 12, effects: suite(ops('caster', { op: 'chain', si: AU_DELA_DU_BE, maxBounces: 1, hopMeters: FM, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
+const CHAINE = projectile('chaine-au-dela-du-be', { damage: 12, effects: suite(ops('caster', { op: 'chain', when: AU_DELA_DU_BE, maxBounces: 2, hopM: FM, degatsParSaut: -1, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
+const CHAINE_A_ZERO = projectile('chaine-a-zero', { effects: suite(ops('caster', { op: 'chain', when: A_ZERO, maxBounces: 2, hopM: FM, dansLaPortee: true })) });
+const CHAINE_PAR_DR = projectile('chaine-par-dr', { damage: 12, effects: suite(ops('caster', { op: 'chain', when: AU_DELA_DU_BE, maxBounces: 1, hopM: FM, ciblesParDR: { every: 2, amount: 1, de: 'option' } })) });
 const VORTEX = projectile('vortex', { missileContre: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } } as never, effects: suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })) });
-const BRASIER = projectile('brasier', { damage: 10, bypass: 'all', voisins: { damage: 5, bypass: 'all' }, target: { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never });
+const BRASIER = projectile('brasier', { damage: 10, bypass: 'all', voisins: { damage: 5, bypass: 'all' }, target: { kind: 'area', span: 'diameter', metres: 6, anchor: 'target' } as never });
 const BRASIER_ESQUIVE = projectile('brasier-esquive', {
-  damage: 10, bypass: 'all', target: { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never,
+  damage: 10, bypass: 'all', target: { kind: 'area', span: 'diameter', metres: 6, anchor: 'target' } as never,
   voisins: { damage: 5, bypass: 'all', effects: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire', menace: 'magie' }, reussite: rien, echec: ops('target', { op: 'condition', id: { id: 'en-flammes' } }) } as never },
 });
 const LANCE = projectile('lance', { localisationAuChoix: true });
@@ -50,16 +55,16 @@ const CREUSET = projectile('creuset', {
   damage: 6, bypass: 'all', ignoreBE: true, cibleObjet: METAL, variants: [{ when: { coeur: '5e' }, ignoreBE: false, cibleObjet: { ...METAL, unePartie: true } }],
   effects: suite(ops('target', { op: 'objetPerdu', tirage: 'vise' })),
 } as never);
-const CARESSE = projectile('caresse', { domainId: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, contactALaMain: true, effects: suite(
-  ops('target', { op: 'attrMod', attr: 'wounds', mod: { times: { of: { parTranche: 2, of: { woundsDealt: true } }, factor: -1 } } }),
+const CARESSE = projectile('caresse', { domain: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, contactALaMain: true, effects: suite(
+  ops('target', { op: 'attrMod', attr: 'wounds', mod: { times: { of: { parTranche: 2, of: { woundsDealt: true } }, facteur: -1 } } }),
   ops('caster', { op: 'gainFocus', amount: { parTranche: 2, of: { woundsDealt: true } } })) });
 const TOUCHER = projectile('toucher', { range: { kind: 'touch' } });
-const MIRACLE = projectile('miracle', { range: { kind: 'touch' }, family: 'invocation' });
-const BENEDICTION = projectile('benediction', { range: { kind: 'touch' }, family: 'beni' });
-const zone = { kind: 'area', span: 'diameter', meters: 4 } as never;
+const MIRACLE = projectile('miracle', { range: { kind: 'touch' }, famille: 'invocation' });
+const BENEDICTION = projectile('benediction', { range: { kind: 'touch' }, famille: 'beni' });
+const zone = { kind: 'area', span: 'diameter', metres: 4 } as never;
 const COMETE_AUX_DES = projectile('comete-aux-des', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: { n: 1, sides: 10 }, maison: 'fixture' } });
 const COMETE_FIXE = projectile('comete-fixe', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: FM, maison: 'fixture' } });
-const DISTINCT = { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never;
+const DISTINCT = { kind: 'area', span: 'diameter', metres: 6, anchor: 'target' } as never;
 const TEST_DES_VOISINS = { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire', menace: 'magie' }, reussite: rien, echec: ops('target', { op: 'condition', id: { id: 'en-flammes' } }) } as never;
 const JUGEMENT = projectile('jugement', {
   missile: undefined, damage: undefined, target: DISTINCT, effects: suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })),
@@ -90,17 +95,10 @@ const etats = (banc: Banc, id: string): string[] => (relu(banc, id).conditions ?
 const sort = (banc: Banc, s: { id: string }): SpellData => banc.getState().catalogue['spells.json']!.find((x) => x.id === s.id) as SpellData;
 
 /** `spell` lancé par `mage` sur `cible` par la validation de l'incantation, la cascade jouée. */
-function valider(banc: Banc, cible: string, spell: { id: string }, over: Partial<PendingCast> = {}, poser?: PoseDe): string[] {
+function valider(banc: Banc, cible: string, spell: { id: string }, over: Partial<IncantationEnCours> = {}, poser?: PoseDe): string[] {
   const s = sort(banc, spell);
-  banc.setState({ pendingCast: { casterId: 'mage', targetId: cible, spellId: s.id, missile: true, result: evaluateMissile(relu(banc, 'mage'), relu(banc, cible), s, jet(), undefined, 0, banc.getState().catalogue), ...over } });
-  banc.getState().jetValider('incantation');
-  const kinds: string[] = [];
-  for (let i = 0; i < 12; i++) {
-    if (banc.getState().pendingCascade) kinds.push(...draineCascade(banc.getState, 40, poser));
-    if (!banc.getState().pendingCast) break;
-    banc.getState().jetValider('incantation');
-  }
-  return kinds;
+  banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: cible, spellId: s.id, missile: true, result: evaluateMissile(relu(banc, 'mage'), relu(banc, cible), s, jet(), undefined, 0, banc.getState().catalogue), ...over }) });
+  return draineCascade(banc.getState, 40, poser).filter((kind) => kind !== 'incantation');
 }
 /** `spell` appliqué par `mage` sur `cibles`. */
 function appliquer(banc: Banc, cibles: string[], spell: { id: string }, drDOption = 0, jets: Partial<CastResult> = {}, extras: object = {}): void {
@@ -320,10 +318,10 @@ describe('`gainFocus` et maximum de Blessures : CRB 071 l.87', () => {
 
 describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDiffere`, cœur %s', (coeur, comete) => {
   /** La comète posée en (20,5), puis `rounds` fins de Round. */
-  function posee(x = 20, over: Partial<Combatant> = {}, cible: Partial<Combatant> = {}, lance: Partial<PendingCast> = {}): Banc {
+  function posee(x = 20, over: Partial<Combatant> = {}, cible: Partial<Combatant> = {}, lance: Partial<IncantationEnCours> = {}): Banc {
     const banc = combat(coeur, [pion('mage', 'heros', 5, over), pion('a', 'ennemi', x, cible), pion('loin', 'ennemi', 35)]);
     const s = sort(banc, comete);
-    banc.setState({ pendingCast: { casterId: 'mage', targetId: 'mage', spellId: s.id, missile: true, result: jet() as never, zone: { center: null, placing: true }, ...lance } });
+    banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: 'mage', spellId: s.id, missile: true, result: jet() as never, zone: { center: null, placing: true }, ...lance }) });
     castCommitZone(banc.getState, banc.setState, { x: 20, y: 5 });
     draineCascade(banc.getState);
     return banc;
@@ -364,7 +362,7 @@ describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDi
     expect(finDeRound(banc)).not.toContain('guidageDeLImpact');
     expect(perdues(banc, 'a')).toBeGreaterThan(0);
   });
-  it.each<[string, Partial<CastResult>, PendingCast['critChoice'], boolean]>([
+  it.each<[string, Partial<CastResult>, IncantationEnCours['critChoice'], boolean]>([
     ['lu, il tombe sous 0 DR au CRB seul', {}, undefined, coeur === '4e'],
     ['en Puissance totale, il ne tombe pas', { isCritical: true, roll: 11 }, 'puissance', true],
     ['sans Test, il ne tombe pas', { sansTest: true, target: 0 }, undefined, true],
@@ -383,7 +381,7 @@ describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDi
     expect([zones(banc).length, perdues(banc, 'a') > 0]).toEqual([0, true]);
   });
   it('repêché par la Puissance totale sur un allié, il lève à sa chute ce qui tenait jusqu’à la trahison de son lanceur : CRB 070 l.206', () => {
-    const tenu = (critChoice: PendingCast['critChoice']) => {
+    const tenu = (critChoice: IncantationEnCours['critChoice']) => {
       const mage = { activeEffects: [{ label: 'Tenu', bonus: 0, duration: { scale: 'adventure' }, regainDeFortune: { plafond: 1, jusqua: 'intermedeOuTrahison' } }] } as Partial<Combatant>;
       const banc = posee(20, mage, { kind: 'heros' }, { result: jet({ cast: false, isCritical: true, roll: 11, niRequired: 4, sl: drFixe(1) }) as never, critChoice });
       const releve = () => relu(banc, 'mage').activeEffects!.some((e) => e.regainDeFortune);

@@ -35,7 +35,7 @@ import { ecrireAuLieu } from './etatsDesLieux';
 import { commandeLeLieu, hommesDuLieuEntier, postesRefuses, rappelerLesEquipes } from './garde';
 import { desDuRecalcul, etapeDuRecalcul } from './jaugesALaPorte';
 import { jaugesDuLieu } from './paysDuLieu';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { refuserGeste } from './refusVisible';
 import { openSequence, stepPrecision } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';

@@ -50,7 +50,7 @@ function auTronc(payeur: PrixSansTirage['payeur'], bourses: { g: number; r: numb
   if (!auGroupe) banc.getState().mettreEnReserve('r');
   const scene = emptyScene('chapelle', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
-  scene.entities.push({ id: 'tronc', kind: 'prop', pos: { x: 3, y: 2 }, label: 'Tronc', usable: { actions: [{ id: 'offrir', label: 'Offrir', flow: TEMOIN, prix: prix(payeur) }] } });
+  scene.entities.push({ id: 'tronc', kind: 'prop', pos: { x: 3, y: 2 }, label: 'Tronc', usable: { actions: [{ id: 'offrir', label: 'Offrir', flow: TEMOIN, price: prix(payeur) }] } });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'chapelle', projet: null });
   banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => withBourseMoney(h, fromBrass(bourses[h.id as 'g' | 'r']), idsDeTest)));
   const bourse = (id: 'g' | 'r') => bourseDans(banc.getState(), id);
@@ -118,7 +118,7 @@ describe('le flow à prix que l’hôte joue (`jouerLeFlowDeScene`, MyEdO/game#5
 describe('le payeur `heros` d’un prix hors choix : le meneur, seul (MyEdO/game#5468)', () => {
   const DIALOGUE = {
     id: 'd-tronc', start: { id: 'n1' },
-    nodes: [{ id: 'n1', desc: '…', choices: [{ id: 'payer', label: 'Payer', prix: prix('heros'), flow: TEMOIN }] }],
+    nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'payer', label: 'Payer', price: prix('heros'), flow: TEMOIN }] }],
   } as Dialogue;
 
   it('l’action : sa bourse seule couvre le prix, ou l’offre se refuse', () => {

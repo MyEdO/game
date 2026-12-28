@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { runCombatFlow } from './triggeredTest';
-import { resolveRoundBoundary } from './enchainement';
+import { resolveRoundBoundary } from './passageDuTour';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { ev, prolonger } from '../combatLog';
 import { createHero } from '../../engine/character';

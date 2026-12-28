@@ -214,7 +214,7 @@ export function auditProgressionSchemas(sources = {}) {
 
   /** @type {Map<string, string>} livre qui imprime les niveaux, donc le Schéma, de chaque Carrière */
   const livreDesNiveaux = new Map()
-  for (const l of levels) if (l.source?.book) livreDesNiveaux.set(l.career.id, l.source.book)
+  for (const l of levels) if (l.source?.book) livreDesNiveaux.set(l.carriere.id, l.source.book)
 
   /** @type {Map<string, number>} schémas qui impriment chaque titre ou légende, par livre */
   const titresImprimes = new Map()
@@ -249,9 +249,9 @@ export function auditProgressionSchemas(sources = {}) {
     }
   }
 
-  /** @type {Map<string, any>} niveaux par `career`+`level` */
+  /** @type {Map<string, any>} niveaux par `carriere`+`level` */
   const levelOf = new Map()
-  for (const l of levels) levelOf.set(`${l.career.id}::${l.level}`, l)
+  for (const l of levels) levelOf.set(`${l.carriere.id}::${l.niveau}`, l)
 
   const violations = []
   const ambigus = []

@@ -5,7 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
@@ -17,6 +17,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -70,12 +71,12 @@ describe('porte secrète — découverte à l’approche', () => {
     brancherLeCatalogue(() => repli);
     try {
       marcher(3, 2); // hors zone (2 cases à 2 m : x 4..5)
-      expect(banc.getState().pendingTest).toBeNull();
+      expect(testOuvert(banc.getState())).toBeNull();
       marcher(4, 2);
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
     }
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.sujet?.skill?.id).toBe('perception');
     expect(pt.difficulty).toBe('complexe');
     expect(pt.contexte, 'la fouille d’un détail (LDB 67 l.7)').toBe('detailsPrecis');
@@ -92,7 +93,7 @@ describe('porte secrète — découverte à l’approche', () => {
       const items = [{ ...itemFromTrappingById('besicles', idsDeTest)!, equipped }];
       banc.setState({ party: heros().map((h) => ({ ...h, items })) });
       marcher(4, 2);
-      return banc.getState().pendingTest!.target;
+      return testOuvert(banc.getState())!.target;
     };
     expect(cible(true) - cible(false)).toBe(20);
   });
@@ -100,9 +101,9 @@ describe('porte secrète — découverte à l’approche', () => {
   it('réussite → porte révélée (`porteEnJeu`) et ligne de journal neutre', () => {
     explorer(plan(), { x: 3, y: 2 });
     marcher(4, 2);
-    expect(banc.getState().pendingTest?.sujet?.skill?.id).toBe('perception');
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 1, success: verdictFixe(true), sl: drFixe(3) } });
-    banc.getState().jetValider('test');
+    expect(testOuvert(banc.getState())?.sujet?.skill?.id).toBe('perception');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 1, success: verdictFixe(true), sl: drFixe(3) }) });
+    banc.getState().jetValider('cascade');
     expect(porteEnJeu(banc.getState().scene!, seg())).toBe(true);
     expect(banc.getState().journal.map((e) => texteRedige(e))).toContain(t('eff.porteSecreteTrouvee'));
   });
@@ -110,32 +111,32 @@ describe('porte secrète — découverte à l’approche', () => {
   it('échec → porte masquée ; ressortir et revenir ne relance rien (une tentative par porte)', () => {
     explorer(plan(), { x: 3, y: 2 });
     marcher(4, 2);
-    expect(banc.getState().pendingTest?.sujet?.skill?.id).toBe('perception');
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
-    banc.getState().jetValider('test');
+    expect(testOuvert(banc.getState())?.sujet?.skill?.id).toBe('perception');
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 99, success: verdictFixe(false), sl: drFixe(-3) }) });
+    banc.getState().jetValider('cascade');
     expect(porteMasquee(banc.getState().scene!, seg())).toBe(true);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     marcher(3, 2);
     marcher(4, 2);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('face opposée → rien ; la même approche lance le Test quand la face est `voisine`', () => {
     explorer(plan({ face: 'porteuse' }), { x: 8, y: 2 });
     marcher(7, 2);
     marcher(6, 2);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg())).toBe(false);
     explorer(plan({ face: 'voisine' }), { x: 8, y: 2 });
     marcher(7, 2);
     marcher(6, 2);
-    expect(banc.getState().pendingTest?.sujet?.skill?.id).toBe('perception');
+    expect(testOuvert(banc.getState())?.sujet?.skill?.id).toBe('perception');
   });
 
   it('zone hors vue : le noir, ou un mur latéral → rien ; la même case vue lance le Test', () => {
     explorer(plan(), { x: 3, y: 2 }, 0);
     marcher(4, 2);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg())).toBe(false);
 
     const repli = banc.getState().catalogue;
@@ -144,10 +145,10 @@ describe('porte secrète — découverte à l’approche', () => {
     try {
       explorer(plan({ lateral: true }), { x: 1, y: 0 });
       marcher(2, 0);
-      expect(banc.getState().pendingTest).toBeNull();
+      expect(testOuvert(banc.getState())).toBeNull();
       explorer(plan(), { x: 1, y: 0 });
       marcher(2, 0);
-      expect(banc.getState().pendingTest?.sujet?.skill?.id).toBe('perception');
+      expect(testOuvert(banc.getState())?.sujet?.skill?.id).toBe('perception');
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
     }
@@ -160,7 +161,7 @@ describe('porte secrète — découverte à l’approche', () => {
     banc.getState().lancerLaScene(s);
     banc.setState({ lightLevel: 1 });
     expect(banc.getState().partyPos).toMatchObject({ x: 4, y: 2 });
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg())).toBe(false);
   });
 });
@@ -185,7 +186,7 @@ describe('porte secrète — combat : aucune découverte', () => {
     });
     banc.getState().cliquerLaCase({ x: 4, y: 2 }, undefined, { confirm: true });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 4, y: 2 });
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg())).toBe(false);
   });
 });

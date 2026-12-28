@@ -17,16 +17,13 @@ import {
   reecrireFlow,
   reecrireLesOps,
 } from './flowCore';
-import type { Formula, GameOp } from './ops';
-import { type OpPassive } from './ops';
-import {
-  ficheDObjetPorte,
-  isRation,
-  isWearable,
-  refusHorsDuMonde,
-  type TrappingResolver,
-  unitesDeLObjet,
-} from './items';
+import type { Formula } from './ops/formules';
+import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { ficheDObjetPorte } from './items/naissance';
+import { isRation, unitesDeLObjet } from './items/inventaire';
+import { isWearable } from './items/port';
+import { refusHorsDuMonde } from './items/mecanisme';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { nomDe } from './nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -36,7 +33,7 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
 import { testDeSoinDe } from './healing';
-import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import { estCharge, rechargeA, type PouvoirRechargeable } from './recharge';
 import {
   objetAgissant,
@@ -50,8 +47,8 @@ import { magieDeFicheEndormie, raisonDuSommeil, resolveQualities, type QualityCa
  *  (« 2d10 minutes », « 1d10+5 heures ») ou facteur (« 1d10 × 10 minutes » via Formula `times`). */
 export interface ConsumableDuration {
   minutes?: Formula;
-  hours?: Formula;
-  days?: Formula;
+  heures?: Formula;
+  jours?: Formula;
 }
 
 /** Un usage de consommable d'un objet : sa préparation, son Flow, sa durée, sa Dose et les doses de l'unité qu'il prend ; sans
@@ -409,8 +406,8 @@ export function isConsumable(item: ObjetAUsage, resolveTrapping: TrappingResolve
  *  `undefined` sans `consumableDuration`. LDB 71 l.20-35 */
 export function dureeDeLUsage({ consumableDuration: d }: { consumableDuration?: ConsumableDuration }): Formula | undefined {
   if (!d) return undefined;
-  const en = (f: Formula | undefined, minutes: number): Formula[] => (f === undefined ? [] : [{ times: { of: f, factor: minutes } }]);
-  return { minimum: 0, of: { sum: [...en(d.minutes, 1), ...en(d.hours, 60), ...en(d.days, 24 * 60)] } };
+  const en = (f: Formula | undefined, minutes: number): Formula[] => (f === undefined ? [] : [{ times: { of: f, facteur: minutes } }]);
+  return { minimum: 0, of: { sum: [...en(d.minutes, 1), ...en(d.heures, 60), ...en(d.jours, 24 * 60)] } };
 }
 
 /** BAKE le Flow d'un consommable pour UN buveur : chaque feuille EffectOp est ciblée sur LUI
@@ -431,7 +428,7 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'pourChaque':
       case 'repeter': return { ...f, faire: bake(f.faire) };
       case 'quantite': return { ...f, puis: bake(f.puis) };
-      case 'repartition': return f.effets ? { ...f, effets: bake(f.effets) } : f;
+      case 'repartition': return f.effects ? { ...f, effects: bake(f.effects) } : f;
     }
   };
   return bake(flow);

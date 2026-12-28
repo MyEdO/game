@@ -17,6 +17,7 @@
  */
 import { readFileSync, existsSync } from 'node:fs'
 import { listerDossier } from '../guards/lib/lister.mjs'
+import { modulesDeDefs } from '../gen-registry.mjs'
 import { estModule } from '../guards/lib/importGraph.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { PLAFOND_PAQUET_NODE_MS, maxWorkersMono } from '../test/partition.mjs'
@@ -180,7 +181,7 @@ function rendu() {
    *  (`scripts/agents/compat-core.mjs`, `HOOKS_DE_SESSION`). Compter les FICHIERS en disant
    *  « déclarés » faisait mentir cet inventaire. */
   const NB_HOOKS_DECLARES = new Set(EVENEMENTS.flatMap((e) => hooksDeSession(e).map((h) => h.script))).size
-  const NB_DEFS = listerDossier(chemin('src/data/schemas/defs')).filter((f) => f.endsWith('.ts')).length
+  const NB_DEFS = modulesDeDefs(chemin('src/data/schemas/defs')).length
   const NB_DEFS_SCENES = listerDossier(chemin('src/data/schemas/defs-scenes')).filter((f) => f.endsWith('.ts')).length
   const NB_DATA_JSON = listerDossier(chemin('src/data')).filter((f) => f.endsWith('.json')).length
   const ART_REF = listerDossier(chemin('scripts/art-ref')).filter((f) => f.endsWith('.py'))
@@ -292,6 +293,13 @@ function rendu() {
    \`.gitattributes\` pour les modules de code et servi par \`${module}\` : un bloc en conflit fait
    seulement de déclarations \`import\` / \`export\` se fusionne par ensemble ; sans lui, deux
    chantiers qui ajoutent chacun un import au même endroit rouvrent un conflit à la fusion locale.`,
+    },
+    {
+      module: 'scripts/git-hooks/merge-cles.mjs',
+      texte: (module) =>
+        `Le pilote de fusion des listes de mots (${listeCode(pilotesDe(module))}), déclaré par
+   \`.gitattributes\` et servi par \`${module}\` : un bloc en conflit fait seulement d'entrées se
+   fusionne par clé.`,
     },
   ].map((f) => ({ ...f, porte: f.porte ?? clePiloteDe(f.module) }))
   for (const c of CONFIGS) {

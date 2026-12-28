@@ -5,7 +5,8 @@
  * test la nomme. Une fenêtre dont les verbes désignent une rangée par son id (flux de jet multi, verbes d'étape)
  * déclare de quoi rendre ce `pid`. Une surface partagée qui se ferme (`SURFACES_A_SORTIE`) en est une, sa sortie pour
  * verbe. Chaque fenêtre a son titre (`libelleDeLaFenetre`), et chaque réglage d'un flux de
- * jet (`REGLAGES_DU_JET`) et chaque choix d'une fenêtre (`CHOIX_DES_FENETRES`) est un geste d'une fenêtre, ou de la
+ * jet (`REGLAGES_DU_JET`) dit où il s'offre ou est le geste d'une interaction d'étape ; chaque choix d'une fenêtre
+ * (`CHOIX_DES_FENETRES`) est un geste d'une fenêtre, ou de la
  * conversation qui dessine ses réponses (`conversationEnVue`) : aucun ne se joue hors de celle qui le dessine.
  */
 import { describe, it, expect } from 'vitest';
@@ -18,7 +19,7 @@ import { CHOIX_DES_FENETRES } from './choixDesFenetres';
 import { conversationEnVue } from './dialogue';
 import { libelleDeLaFenetre, libelleDuGeste } from './libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { CLES_DES_FENETRES, ETAT, fenetresDuJeu, MODALES, type Fenetre } from './fenetres.testkit';
@@ -54,17 +55,17 @@ describe('chaque fenêtre que `fenetreDuJeu` peut rendre nomme ses verbes', () =
     expect(CLES_DES_FENETRES.filter((cle) => libelleDeLaFenetre(cle) === null), 'clé sans `fenetre.<clé>`').toEqual([]);
   });
 
-  it('chaque réglage d’un flux de jet (`REGLAGES_DU_JET`) est un geste d’une fenêtre', () => {
-    const declares = Object.entries(REGLAGES_DU_JET).flatMap(([flux, reglages]) => Object.keys(reglages).map((reglage) => `jetRegler@${flux}#${reglage}`));
+  it('chaque réglage d’un flux de jet (`REGLAGES_DU_JET`) dit où il s’offre, ou est le geste d’une interaction d’étape', () => {
+    const declares = Object.entries(REGLAGES_DU_JET).flatMap(([flux, reglages]) => Object.entries(reglages).filter(([, declaration]) => !('offre' in declaration)).map(([reglage]) => `jetRegler@${flux}#${reglage}`));
     const gestes = new Set(FENETRES.flatMap((f) => f.gestes.map(cleDuGeste)));
-    expect(declares.length, 'témoin : les réglages des flux de la partie').toBeGreaterThan(0);
+    expect(declares.length, 'témoin : les réglages des interactions d’étape').toBeGreaterThan(0);
     expect(declares.filter((cle) => !gestes.has(cle)), 'réglage qu’aucune fenêtre ne déclare').toEqual([]);
   });
 
   it('chaque choix d’une fenêtre (`CHOIX_DES_FENETRES`) est un geste de cette fenêtre', () => {
     const declares = Object.entries(CHOIX_DES_FENETRES).flatMap(([fenetre, axes]) => Object.keys(axes).map((axe) => `fenetreChoisir@${fenetre}#${axe}`));
     // La conversation, surface qui ne tient pas la main, dessine ses réponses hors de `fenetreDuJeu` (`conversationEnVue`).
-    const conversation = conversationEnVue({ ...ETAT, dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', choices: [{ id: 'r1', label: 'Oui' }] }] }, nodeId: 'n1', session: 1 } } as unknown as Jeu);
+    const conversation = conversationEnVue({ ...ETAT, dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', choix: [{ id: 'r1', label: 'Oui' }] }] }, nodeId: 'n1', session: 1 } } as unknown as Jeu);
     const reponses = (conversation?.reponses ?? []).map(({ geste: { verbe, args: [fenetre, axe] } }) => `${verbe}@${fenetre}#${axe}`);
     expect(reponses, 'témoin : la réponse de la conversation').toHaveLength(1);
     const gestes = new Set([...FENETRES.flatMap((f) => f.gestes.map(cleDuGeste)), ...reponses]);

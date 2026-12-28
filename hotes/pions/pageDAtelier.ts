@@ -17,7 +17,8 @@ import {
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, VIE_DE_LA_PAGE, reglageDuTheme, choisirLeTheme, CHOISIR_LE_THEME } from './page';
 import { tenirLOuvrage } from './signalement';
 import { ouvrirLeCombat, type SourceVivante } from './ecranDeCombat';
-import { inspecteurDuPion, pionsDuPlacement } from '../../src/hote/editeur';
+import { inspecteurDuPion } from '../../src/hote/editeur/pion';
+import { pionsDuPlacement } from '../../src/hote/editeur/placement';
 import { bouton, ligne } from '../../src/hote/elements';
 import { monterLEditeurDuPlateau } from './editeurDuPlateau';
 import { monterLesPlateaux } from './plateaux';

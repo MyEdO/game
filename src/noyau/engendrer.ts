@@ -21,7 +21,9 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { ancreDeLaCascade, pushStep, tableSpec, tableStepDef } from './cascade';
-import { desDeLaGrappe, poserLObjectif, revealPurpose } from './combatEffects';
+import { desDeLaGrappe } from './effets/ops';
+import { poserLObjectif } from './effets/objectifs';
+import { revealPurpose } from './effets/journal';
 import { journaliser } from './combatLog';
 import { sansLesFichesGardees } from './combatPlacement';
 import { membreParId, placeDuHeros, porteurDuFlow } from './compagnies';
@@ -30,7 +32,8 @@ import type { Get, Set } from './flowTypes';
 import { avecLePnj, desGardes, etablissementTire, etapesSansDe, tirageDeLEtape, tirer } from './generateur';
 import { ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { faireNaitre } from './naissances';
-import type { CascadeStepMeta, PendingCascade } from './pendings';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { PendingCascade } from './pendings/cascade';
 import { persisterLeHeros } from './plateforme';
 import { deEnSilence, idDansLaSequence, openSequence, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -91,7 +94,7 @@ function refusDeLEtablissement(s: Jeu, effet: Engendrer, sorte: PlaceService['ki
 export function refusDEngendrer(s: Jeu & Partial<CatalogueDeLaPartie>, effet: Engendrer): RaisonDuRefus | null {
   const { sortie } = generateurDe(effet, catalogueDu(s));
   if (sortie.genre === 'etablissement') return refusDeLEtablissement(s, effet, sortie.sorte);
-  if (sortie.genre === 'heros') return regle(sortie.regle.id, catalogueDu(s)) ? null : { motif: 'regleEteinte', regle: sortie.regle };
+  if (sortie.genre === 'heros') return regle(sortie.rule.id, catalogueDu(s)) ? null : { motif: 'regleEteinte', regle: sortie.rule };
   const { entityId } = effet;
   if (!entityId) return null;
   if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
@@ -165,7 +168,7 @@ export function rangeesDuTirage(gen: Generateur, { des }: TirageDuGenerateur, mo
 
 /** Les étapes que la sortie d'un PNJ lit dans son profil ; aucune pour une autre sortie. */
 export const etapesLues = (sortie: Generateur['sortie']): ReadonlySet<string> =>
-  new Set(sortie.genre === 'pnj' ? [sortie.espece.id, sortie.carriere.id, sortie.niveau.etape.id, sortie.sexe.etape.id] : []);
+  new Set(sortie.genre === 'pnj' ? [sortie.race.id, sortie.carriere.id, sortie.niveau.etape.id, sortie.sex.etape.id] : []);
 
 /** La sortie tait-elle l'étape `etape` aux joueurs : d'un PNJ, celle que son profil ne lit pas et qu'elle ne déclare pas vue ?
  *  GMI 01 l.38-64 */
@@ -199,7 +202,7 @@ function ecrireLaSortie(get: Get, set: Set, gen: Generateur, lus: Des, effet: En
   if (sortie.genre === 'affaire') {
     const text = gen.etapes.filter((etape) => rangees[etape.id] !== undefined).map((etape) => t('engendrer.affaire.etape', { etape: dataLabel(etape.label), resultat: rangeeDeLEtape(etape, rangees, cat).libelle })).join(' ');
     const porteur = porteurDuFlow(get(), porteurId);
-    poserLObjectif(get, set, { id: gen.id, titre: gen.label, text, tirage, ...(porteur ? { porteur } : {}) });
+    poserLObjectif(get, set, { id: gen.id, titre: gen.label, texte: text, tirage, ...(porteur ? { porteur } : {}) });
     return [];
   }
   const perdue = [entreeDeConsequencePerdue({ libelle: dataLabel(gen.label) }, 'cible')];

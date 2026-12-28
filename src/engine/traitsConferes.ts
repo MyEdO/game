@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { grantTrait, removeGrantedTrait } from './grantedTraits';
 import { groupesDe, groupMatch } from './groups';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import type { CodexTarget } from './ruleRefs';
 import type { TraitInstance } from './statEntry';

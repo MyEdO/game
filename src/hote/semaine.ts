@@ -35,6 +35,7 @@ import {
   suitDOffice,
   toBrass,
   toDate,
+  ACTIVITE_KIND,
   type FenetreDuJeu,
   type InterludeEnVue,
   type Money,
@@ -50,7 +51,7 @@ import {
 } from '../i18n';
 import { datesDeLaPeriode } from './citeEnScene';
 import { commandesDe, nomDeLaCommande } from './comptoirEnScene';
-import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran';
+import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran/interlude';
 import { chargeDuMembre } from './charge';
 import { avecCout, type Element, type Jeu } from './elements';
 import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
@@ -143,13 +144,12 @@ const auNomDe = (jeu: Geste, ids: readonly string[], id: string): Geste => ({ ..
 /** La fenêtre `f` demande-t-elle le joueur : un choix de son chef ou d'un lieutenant, ou un de leurs Tests
  *  où dépenser de la Chance (`enjeuDuTest`) ? PUR. MyEdO/game#7875 */
 export function demandeLeJoueur(s: Parameters<typeof fenetreDuJeu>[0], f: FenetreDuJeu): boolean {
-  if (f.cle !== 'cascade' && f.cle !== 'activite') return true;
+  if (f.cle !== 'cascade') return true;
   const mene = (id: string | undefined) => id !== undefined && porteurParId(s, id)?.patron === undefined && !!porteurParId(s, id);
-  if (f.cle === 'activite') return mene(s.pendingActivity!.heroId);
   const { etape } = f;
   if (!etape || ![etape.actorId, ...(etape.participants ?? []).map((p) => p.id)].some(mene)) return false;
   const interaction = stepInteraction(etape);
-  return interaction === 'choix' || interaction === 'quantite' || enjeuDuTest(s, etape) === 'aDecider';
+  return etape.kind === ACTIVITE_KIND || interaction === 'choix' || interaction === 'quantite' || enjeuDuTest(s, etape) === 'aDecider';
 }
 
 /** Joue sous le panneau `panneau`, chaque coup remis à `poser`, les fenêtres de `o` qui ne demandent pas le joueur ; `true` : la partie l'attend. */
@@ -205,7 +205,7 @@ function alertesDe(s: Partie, membres: readonly MembreDeLaBande[], partants: rea
 /** Le jour de l'instant `minute`, sans son année. */
 export function jourDit(minute: number): string {
   const d = toDate(minute);
-  return d.intercalaire ? d.intercalaire.nom : `${d.day} ${d.mois.nom}`;
+  return d.intercalaire ? d.intercalaire.nom : `${d.jour} ${d.mois.nom}`;
 }
 
 /** Le lieu de la semaine et ses dates : un nom que rien ne précède (« Essen », « Le Roc de Sigmar ») entre au titre, un autre en tête des dates. */
@@ -217,7 +217,7 @@ function enTete(s: Partie, jours: number): Pick<SemaineEnVue, 'titre' | 'dates'>
 
 /** Ouvre une semaine d'interlude dans la partie `o`. LDB 23 l.5 */
 const ouvrirLInterlude = (o: PartieDeLHote, panneau: CoupJoue['panneau']): CoupJoue =>
-  jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', weeks: 1 }]) }), panneau);
+  jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', semaines: 1 }]) }), panneau);
 
 /** Prépare la semaine de la partie `o` de la campagne `campagne`. */
 export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampagne, 'contenu' | 'semaine'>) {
@@ -252,7 +252,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     const progression = heros.career ? buildAdvancementView(s, heros) : null;
     if (!progression) return parVerbe;
     const niveaux = progression.targets.flatMap((x) => {
-      const activite = activiteDuChangement(heros, x.career, x.level, cat);
+      const activite = activiteDuChangement(heros, x.career, x.niveau, cat);
       return activite ? [mission(activite.id, x.label, t('ecran.semaine.prixEnPx', { px: x.cost }), x)] : [];
     });
     const metiers = autresCarrieres(s, heros, progression).flatMap((c) => c.offres.flatMap((offre) => {

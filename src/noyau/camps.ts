@@ -1,7 +1,7 @@
 /**
  * LE CAMP D'UNE BANDE (`ReglageDuTour.depuisLeCamp`, MyEdO/game#7875) : le lieu où elle vit, d'où elle sort chaque tour et où elle
  * rentre à sa clôture ; les lieux à sa portée, ceux qui l'accueillent, et la trêve des camps. L'ordre et le retour sont au tour
- * (`noyau/tourDeCampagne.ts`), la vue à `noyau/vueDesBandes.ts`.
+ * (`noyau/tourDeCampagne/`), la vue à `noyau/vueDesBandes.ts`.
  */
 import { tenantDe } from '../engine/factions';
 import type { ConditionCtx } from '../engine/flowCore';

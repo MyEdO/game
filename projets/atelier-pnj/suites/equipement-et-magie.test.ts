@@ -45,10 +45,10 @@ describe('Possessions', () => {
     expect(ligne.closest('table')!.dataset.categorie).toBe('Armes de mêlée');
     expect([...ligne.querySelectorAll('td')].slice(1, 4).map((td) => td.textContent)).toEqual([arme.sub!.split(' · ')[1], faitsDuCodex('trappings', arme.id).Dégâts, faitsDuCodex('trappings', arme.id).Allonge]);
     saisir(racine, 'qte', `id:${arme.id}`, '2');
-    expect(ecrite(racine).inventaire).toEqual({ [arme.id]: { porte: true, nombre: 2 } });
+    expect(ecrite(racine).inventaire).toEqual({ [arme.id]: { porte: true, count: 2 } });
     expect(ficheDuNoyau(ecrite(racine)).possessions.filter((p) => p.renvoi?.id === arme.id).reduce((n, p) => n + p.nombre, 0)).toBe(2);
     choisir(racine, 'ajouterPossession', arme.id);
-    expect(ecrite(racine).inventaire).toEqual({ [arme.id]: { porte: true, nombre: 3 } });
+    expect(ecrite(racine).inventaire).toEqual({ [arme.id]: { porte: true, count: 3 } });
     montreLaFiche(racine, ecrite(racine));
   });
 
@@ -64,7 +64,7 @@ describe('Possessions', () => {
     const avant = attaques();
     expect(tenue()).toBe(true);
     presser(racine, 'retirerPossession', `id:${armeTenue}`);
-    expect([tenue(), ecrite(racine).inventaire, attaques() <= avant]).toEqual([false, { [armeTenue]: { nombre: 0 } }, true]);
+    expect([tenue(), ecrite(racine).inventaire, attaques() <= avant]).toEqual([false, { [armeTenue]: { count: 0 } }, true]);
     choisir(racine, 'ajouterPossession', armeTenue);
     expect([tenue(), attaques()]).toEqual([true, avant]);
     saisir(racine, 'qte', `id:${armeTenue}`, '0');
@@ -76,7 +76,7 @@ describe('Possessions', () => {
     const racine = page();
     choisir(racine, 'ajouterPossession', objet.id);
     saisir(racine, 'qte', `id:${objet.id}`, '2');
-    expect(ecrite(racine).inventaire).toEqual({ [objet.id]: { porte: true, nombre: 2 } });
+    expect(ecrite(racine).inventaire).toEqual({ [objet.id]: { porte: true, count: 2 } });
     expect(etiquetteDe(racine, 'possessions', objet.label)).toBe(t('ecran.fiche.nombre', { nombre: 2 }));
   });
 
@@ -84,7 +84,7 @@ describe('Possessions', () => {
     const racine = page();
     choisir(racine, 'ajouterPossession', 'Lettre de test');
     choisir(racine, 'ajouterPossession', 'Lettre de test');
-    expect(ecrite(racine).objetsLibres).toEqual([{ text: 'Lettre de test', count: { fixed: 2 } }]);
+    expect(ecrite(racine).objetsLibres).toEqual([{ texte: 'Lettre de test', count: { fixed: 2 } }]);
     presser(racine, 'partirDeRien');
     presser(racine, 'onglet', 'equipement');
     expect(racine.querySelector('tr.possession[data-k="texte:Lettre de test"]')).toBeNull();
@@ -167,7 +167,7 @@ describe('Magie', () => {
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', 'carriere');
     const invocations = () => ficheDuNoyau(ecrite(racine)).talents.filter((t) => t.renvoi?.id === invocation);
-    const parcours = cles(racine, 'carriere').flatMap((c) => levelsForCareer(c, cat).filter((n) => n.talents.some((t) => 'id' in t && t.id === invocation)).map((n) => [c, n.level] as const));
+    const parcours = cles(racine, 'carriere').flatMap((c) => levelsForCareer(c, cat).filter((n) => n.talents.some((t) => 'id' in t && t.id === invocation)).map((n) => [c, n.niveau] as const));
     const tient = parcours.find(([c, n]) => {
       choisir(racine, 'carriere', c);
       choisir(racine, 'niveau', String(n));
@@ -188,9 +188,9 @@ describe('Magie', () => {
     const domaine = cles(racine, 'domaine').find((k) => k !== '(aucun)')!;
     choisir(racine, 'domaine', domaine);
     const listes: readonly string[] = entreesDuCodex('domains').map((d) => entreeDe('domains', d.id, cat)!).find((d) => d.id === domaine)!.extraSpells ?? [];
-    const ouverts = entreesDuCodex('spells').map((x) => entreeDe('spells', x.id, cat)!).filter((sp) => sp.family === 'arcane' && (sp.ritual
+    const ouverts = entreesDuCodex('spells').map((x) => entreeDe('spells', x.id, cat)!).filter((sp) => sp.famille === 'arcane' && (sp.ritual
       ? !sp.ritual.domains.length || sp.ritual.domains.some((d) => d === domaine)
-      : sp.commun || sp.domainId?.id === domaine || listes.includes(sp.id))).map((sp) => sp.id);
+      : sp.commun || sp.domain?.id === domaine || listes.includes(sp.id))).map((sp) => sp.id);
     const offerts = [...racine.querySelectorAll<HTMLElement>('details.reserve [data-a="ajouterSort"]')].map((b) => b.dataset.k!);
     expect(offerts.sort()).toEqual(ouverts.sort());
   });

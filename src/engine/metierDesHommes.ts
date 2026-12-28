@@ -39,7 +39,7 @@ export interface Montee extends HommeDuLieu { readonly vers: Profil; readonly no
  *  `auNiveau` ; un poste n'a qu'un homme sur `HOMMES_PAR_GRADE` au niveau `NIVEAU_DU_RANG`, arrondi au-dessus, et nul ne monte au-delà. PUR. */
 export function montees(e: EffectifDuLieu, combien: (t: HommeDuLieu & { readonly nombre: number; readonly niveau: number }) => number, cat: Catalogue, max = Infinity): Montee[] {
   let reste = max;
-  const grades = new Map(POSTES_DU_LIEU.map((poste) => [poste, (e[poste] ?? []).reduce((n, t) => n + ((niveauDuProfil(t.id, cat) ?? 0) >= NIVEAU_DU_RANG ? t.nombre : 0), 0)]));
+  const grades = new Map(POSTES_DU_LIEU.map((poste) => [poste, (e[poste] ?? []).reduce((n, t) => n + ((niveauDuProfil(t.id, cat) ?? 0) >= NIVEAU_DU_RANG ? t.count : 0), 0)]));
   return troupesDe(e).flatMap((t) => {
     const niveau = niveauDuProfil(t.id, cat);
     if (niveau === undefined || niveau >= NIVEAU_DU_RANG) return [];

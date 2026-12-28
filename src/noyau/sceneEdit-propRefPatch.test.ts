@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { propRefPatch } from './sceneEdit';
+import { propRefPatch } from './sceneEdit/entites';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { empreinteDuProp } from '../data/schemas/props.types';
 import { decorBoiteDeTest } from './monde/sceneCatalogue.testkit';

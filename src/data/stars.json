@@ -28,7 +28,7 @@
       "ascendant": "cœur de l'hiver",
       "dates": "12 vorhexen - 27 vorhexen",
       "dieux": "Manann",
-      "apparence": "un visage sévère",
+      "appearance": "un visage sévère",
       "ops": [
         {
           "op": "charMod",
@@ -75,7 +75,7 @@
       "ascendant": "cœur de l'hiver",
       "dates": "28 vorhexen - 8 nachhexen",
       "dieux": "Ulric",
-      "apparence": "un X",
+      "appearance": "un X",
       "ops": [
         {
           "op": "charMod",
@@ -122,7 +122,7 @@
       "ascendant": "fin de l'hiver/début du printemps",
       "dates": "9 nachhexen - 28 nachhexen",
       "dieux": "Vallich (forgerons et constructeurs de navires (Nordland)) ",
-      "apparence": "un archer bandant son arc",
+      "appearance": "un archer bandant son arc",
       "ops": [
         {
           "op": "charMod",
@@ -169,7 +169,7 @@
       "ascendant": "début du printemps",
       "dates": "29 nachhexen - 16 jahrdrung",
       "dieux": "Guvaur (taureaux (Ostland))",
-      "apparence": "un bœuf",
+      "appearance": "un bœuf",
       "ops": [
         {
           "op": "charMod",
@@ -216,7 +216,7 @@
       "ascendant": "printemps",
       "dates": "17 jahrdrung - 7 pflugzeit",
       "dieux": "Khaine",
-      "apparence": "un dragon cabré",
+      "appearance": "un dragon cabré",
       "ops": [
         {
           "op": "charMod",
@@ -263,7 +263,7 @@
       "ascendant": "printemps",
       "dates": "8 pflugzeit - 31 pflugzeit",
       "dieux": "Morr \r",
-      "apparence": "un amas d'étoiles rouges et bleues qui n'apparaissent qu'au crépuscule ",
+      "appearance": "un amas d'étoiles rouges et bleues qui n'apparaissent qu'au crépuscule ",
       "ops": [
         {
           "op": "charMod",
@@ -310,7 +310,7 @@
       "ascendant": "fin du printemps/début de l'été",
       "dates": "32 pflugzeit - 22 sigmarzeit",
       "dieux": "Grungni (nains, forgerons (Stirland)), Margileo (honneur (Averland)) ",
-      "apparence": "un nain équipé d'un fourreau",
+      "appearance": "un nain équipé d'un fourreau",
       "ops": [
         {
           "op": "charMod",
@@ -357,7 +357,7 @@
       "ascendant": "début de l'été",
       "dates": "23 sigmarzeit - 11 sommerzeit",
       "dieux": "Verena",
-      "apparence": "une chouette",
+      "appearance": "une chouette",
       "ops": [
         {
           "op": "charMod",
@@ -404,7 +404,7 @@
       "ascendant": "été",
       "dates": "12 sommerzeit - 29 sommerzeit",
       "dieux": "Ranald",
-      "apparence": "un visage souriant",
+      "appearance": "un visage souriant",
       "ops": [
         {
           "op": "charMod",
@@ -434,7 +434,7 @@
       "ascendant": "cœur de l'été",
       "dates": "30 sommerzeit - 13 vorgeheim",
       "dieux": "Ahalt (chasse, fertilité et sacrifice (Wissenland)) ",
-      "apparence": "deux bœufs",
+      "appearance": "deux bœufs",
       "ops": [
         {
           "op": "charMod",
@@ -478,7 +478,7 @@
       "ascendant": "fin de l'été",
       "dates": "14 vorgeheim - 2 nachgeheim",
       "dieux": "Millavog (danse (Wissenland))",
-      "apparence": "un danseur tourbillonnant",
+      "appearance": "un danseur tourbillonnant",
       "ops": [
         {
           "op": "charMod",
@@ -521,7 +521,7 @@
       "ascendant": "fin de l'été/début de l'automne",
       "dates": "3 nachgeheim - 24 nachgeheim",
       "dieux": "Lupos (prédateurs (Hochland))",
-      "apparence": "un tambour",
+      "appearance": "un tambour",
       "ops": [
         {
           "op": "charMod",
@@ -564,7 +564,7 @@
       "ascendant": "automne",
       "dates": "25 nachgeheim - 16 erntezeit",
       "dieux": "Ranald, Katya (beauté désarmante (Reikland)) ",
-      "apparence": "un flûtiste folâtre",
+      "appearance": "un flûtiste folâtre",
       "ops": [
         {
           "op": "charMod",
@@ -611,7 +611,7 @@
       "ascendant": "automne",
       "dates": "17 erntezeit - 6 brauzeit",
       "dieux": "Ranald",
-      "apparence": "pas d'étoiles",
+      "appearance": "pas d'étoiles",
       "ops": [
         {
           "op": "charMod",
@@ -654,7 +654,7 @@
       "ascendant": "automne",
       "dates": "7 brauzeit - 27 brauzeit",
       "dieux": "Nurgle",
-      "apparence": "une charrette avec une roue cassée",
+      "appearance": "une charrette avec une roue cassée",
       "ops": [
         {
           "op": "charMod",
@@ -698,7 +698,7 @@
       "ascendant": "fin de l'automne",
       "dates": "28 brauzeit - 17 kaldezeit",
       "dieux": "Taal",
-      "apparence": "une chèvre",
+      "appearance": "une chèvre",
       "ops": [
         {
           "op": "charMod",
@@ -741,7 +741,7 @@
       "ascendant": "début de l'hiver",
       "dates": "18 kaldezeit - 33 kaldezeit",
       "dieux": "Rhya",
-      "apparence": "un chaudron",
+      "appearance": "un chaudron",
       "ops": [
         {
           "op": "charMod",
@@ -784,7 +784,7 @@
       "ascendant": "hiver",
       "dates": "1er ulriczeit - 16 ulriczeit",
       "dieux": "Kakarol (chevaux (Ostland))",
-      "apparence": "deux pièces",
+      "appearance": "deux pièces",
       "ops": [
         {
           "op": "charMod",
@@ -827,7 +827,7 @@
       "ascendant": "hiver",
       "dates": "17 ulriczeit - 31 ulriczeit",
       "dieux": "Shallya",
-      "apparence": "un couteau",
+      "appearance": "un couteau",
       "ops": [
         {
           "op": "charMod",
@@ -874,7 +874,7 @@
       "ascendant": "hiver",
       "dates": "32 ulriczeit - 11 vorhexen",
       "dieux": "Soll",
-      "apparence": "une étoile très lumineuse",
+      "appearance": "une étoile très lumineuse",
       "descRef": {
         "book": "archives-de-l-empire-2",
         "ch": "03",

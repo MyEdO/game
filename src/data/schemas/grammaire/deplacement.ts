@@ -16,24 +16,20 @@ import {
   idDe,
 } from './ref';
 import { consequenceDeManiementSchema } from './reference';
-import {
-  difficultySchema,
-  enumNomme,
-  maisonSchema,
-  plageSchema,
-  sourceRefSchema,
-  tirageSchema,
-  coffreDePieceSchema,
-  posteSideSchema,
-} from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { enumNomme } from './valeurs/enums';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { plageSchema } from './valeurs/plages';
+import { tirageSchema } from './valeurs/des';
+import { coffreDePieceSchema, posteSideSchema } from './valeurs/plan';
 import { entreeDe } from '../catalogue/catalogue';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */
 export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   voie: ref('voieDeDeplacement'),
   m: z.number().positive().optional(),
-  lengthM: z.number().int().positive().optional(),
-}), { voie: { label: 'voie' }, m: { label: 'Mouvement' }, lengthM: { label: 'longueur en mètres' } }), { raison: 'les voies que parcourt un véhicule du catalogue', ticket: 7491 });
+  longueurM: z.number().int().positive().optional(),
+}), { voie: { label: 'voie' }, m: { label: 'Mouvement' }, longueurM: { label: 'longueur en mètres' } }), { raison: 'les voies que parcourt un véhicule du catalogue', ticket: 7491 });
 
 /** Les bords d'un véhicule, que ses stations nomment. */
 export const BORDS_DU_VEHICULE = { collection: 'bords', catalogue: 'bords du véhicule' } as const satisfies PorteeLocale;
@@ -43,12 +39,12 @@ export const BORDS_DU_VEHICULE = { collection: 'bords', catalogue: 'bords du vé
 export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   places: z.number().int().positive(),
-  ferme: z.literal(true).optional(),
+  closed: z.literal(true).optional(),
   trappe: ref('station').optional(),
   ouvertPar: ref('etat').optional(),
   /** EW 16 l.17 */
   chargement: z.number().positive().optional(),
-}).refine((b) => b.ferme || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' }, chargement: { label: 'chargement', hint: 'Les Points d’Encombrement qu’il contient, en plus de ses places' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
+}).refine((b) => b.closed || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, closed: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' }, chargement: { label: 'chargement', hint: 'Les Points d’Encombrement qu’il contient, en plus de ses places' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** Ce que chaque point de sa réserve fait parcourir à un véhicule. EW 18 l.31-35 */
 export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -60,42 +56,42 @@ export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictOb
 /** La défense d'un véhicule en mêlée : la Compétence de qui tient la station qui le conduit. Sans conducteur : le DR de sa table
  *  de coque (`drDuDefenseurImmobile`). EW 19 l.116 */
 export const defenseDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competence: ref('skill'),
+  skill: ref('skill'),
   station: ref('station'),
 }), {
-  competence: { label: 'Compétence' },
+  skill: { label: 'Compétence' },
   station: { label: 'station du conducteur' },
 }), { raison: 'la défense d’un véhicule du catalogue', ticket: 7491 });
 
 /** Une station à bord d'un véhicule, et combien s'y tiennent. */
 export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   station: ref('station'),
-  nombre: z.number().int().positive().optional(),
+  count: z.number().int().positive().optional(),
   /** EW 16 l.17-31 */
   unParRound: z.literal(true).optional(),
   /** EW 16 l.11-15 */
   bord: ref(BORDS_DU_VEHICULE).optional(),
-}), { station: { label: 'station' }, nombre: { label: 'nombre de places' }, unParRound: { label: 'un seul geste par Round' }, bord: { label: 'bord' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
+}), { station: { label: 'station' }, count: { label: 'nombre de places' }, unParRound: { label: 'un seul geste par Round' }, bord: { label: 'bord' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** Ce qu'un véhicule garde à bord, à l'état neuf. EER 014 l.79, l.115 */
 export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   objet: ref('trapping'),
-  nombre: z.number().int().positive(),
-}), { objet: { label: 'objet' }, nombre: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
+  count: z.number().int().positive(),
+}), { objet: { label: 'objet' }, count: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
 
 /** Une pièce d'artillerie montée : l'engin, son bord, son coffre, ce que coûte son tir et où on la sert. MDG 12-13 ; EW 19 l.5-9 */
 export const pieceMonteeSchema = nommerChamps(z.strictObject({
   engin: ref(idDe('engin', undefined, { nue: true })),
   /** Absent : pivot libre (`inFireArc`). */
   side: posteSideSchema.optional(),
-  ammo: coffreDePieceSchema.optional(),
+  munitions: coffreDePieceSchema.optional(),
   /** EW 19 l.7 */
   cout: coutEnReserveSchema.optional(),
   /** EW 19 l.5 */
   unParRound: z.literal(true).optional(),
   /** La station du véhicule où ses servants se tiennent. EW 16 l.17-31 */
   station: ref('station').optional(),
-}), { engin: { label: 'pièce' }, side: { label: 'côté' }, ammo: { label: 'munitions', texte: { regime: 'technique' } }, cout: { label: 'prix du tir' }, unParRound: { label: 'un seul tir par Round' }, station: { label: 'station' } });
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, munitions: { label: 'munitions', texte: { regime: 'technique' } }, cout: { label: 'prix du tir' }, unParRound: { label: 'un seul tir par Round' }, station: { label: 'station' } });
 
 export type PieceMontee = z.output<typeof pieceMonteeSchema>;
 
@@ -103,8 +99,8 @@ export type PieceMontee = z.output<typeof pieceMonteeSchema>;
  *  TOS 23 l.9-17 ; DPG 29 l.40, l.52-56 */
 export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...pieceMonteeSchema.shape,
-  nombre: z.number().int().min(1),
-}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), nombre: { label: 'nombre' } }), { raison: 'les pièces de conception, qu’un seul document porte : le véhicule est seul à avoir des bords à armer', ticket: 7494 });
+  count: z.number().int().min(1),
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), count: { label: 'nombre' } }), { raison: 'les pièces de conception, qu’un seul document porte : le véhicule est seul à avoir des bords à armer', ticket: 7494 });
 
 /** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.313 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -112,27 +108,27 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
   m: recordDIds('voieDeDeplacement', z.number().positive()).optional(),
 }), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
 
-/** Ce que brûle une propulsion : `cargaison.enc` de cette marchandise de la cale par `heures`, ou, sans cargaison, un
+/** Ce que brûle une propulsion : `cargo.enc` de cette marchandise de la cale par `heures`, ou, sans cargaison, un
  *  réservoir qui tient `heures`, ou `vapeurDUnePiece.heures` quand cette pièce, qui tire sa vapeur, sert à répétition.
  *  EER 014 l.43 ; DPG 29 l.52, l.66 */
 const carburantSchema = nommerChamps(z.strictObject({
   heures: z.number().positive(),
-  cargaison: nommerChamps(z.strictObject({ cargaison: ref('cargo'), enc: z.number().positive() }), {
-    cargaison: { label: 'marchandise' },
+  cargo: nommerChamps(z.strictObject({ cargo: ref('cargo'), enc: z.number().positive() }), {
+    cargo: { label: 'marchandise' },
     enc: { label: 'Encombrement brûlé' },
   }).optional(),
   vapeurDUnePiece: nommerChamps(z.strictObject({ engin: ref(idDe('engin', undefined, { nue: true })), heures: z.number().positive() }), {
     engin: { label: 'pièce' },
     heures: { label: 'heures de marche à l’usage répété' },
   }).optional(),
-}), { heures: { label: 'heures de marche' }, cargaison: { label: 'prise dans la cale' }, vapeurDUnePiece: { label: 'pièce qui tire sa vapeur' } });
+}), { heures: { label: 'heures de marche' }, cargo: { label: 'prise dans la cale' }, vapeurDUnePiece: { label: 'pièce qui tire sa vapeur' } });
 
 /** La Spécialisation que le véhicule fixe à la Compétence de sa propulsion. MDG 13 l.18 ; LDB 09 l.571 */
 const refuserLaSpecDeLaPropulsion = raffinementDeCatalogue<{ propulsion: { id: string }; spec?: string }>((lire) => {
   const cat = lire.catalogueLu('propulsion');
   const competences = lire.specialisations('skill');
   return ({ propulsion, spec }, ctx) => {
-    const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+    const competence = entreeDe('propulsions', propulsion.id, cat())?.skill;
     if (spec === undefined || !competence) return;
     const refus = competences.refus(competence.id, spec);
     if (competence.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['spec'], message: `la propulsion « ${propulsion.id} » fixe déjà la Spécialisation de sa Compétence` });
@@ -198,8 +194,8 @@ export const baremeDeSurchargeSchema = nommerChamps(z.strictObject({
 });
 
 /** La Compétence sans laquelle le pilote d'un véhicule subit `dr`. EER 014 l.7 */
-export const savoirDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ competence: refOuSpec('skill'), dr: z.number().int().negative() }), {
-  competence: { label: 'Compétence' }, dr: { label: 'DR sans elle' },
+export const savoirDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ skill: refOuSpec('skill'), dr: z.number().int().negative() }), {
+  skill: { label: 'Compétence' }, dr: { label: 'DR sans elle' },
 }), { raison: 'le savoir qu’un véhicule demande à son pilote', ticket: 7421 });
 
 /** Une cellule du tableau des vents en vol. EER 014 l.17-23 */
@@ -297,12 +293,12 @@ export const remorquageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   kmh: { label: 'Vitesse (km/h)' }, heuresParJour: { label: 'Heures par jour' }, maison: { label: 'Arbitrage maison' },
 }), { raison: 'le halage d’un aéronef', ticket: 7421 });
 /** Ce qu'une Amélioration change à l'arme de choc du véhicule (`armeDeChoc`), au vocabulaire de `ConsequenceDeManiement` ;
- *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`attackerBonusSL`). SWC 05 l.81-83 */
+ *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`drBonusDeLAttaquant`). SWC 05 l.81-83 */
 export const chocAmelioreSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  ...consequenceDeManiementSchema.pick({ qualites: true, removeQualities: true }).shape,
+  ...consequenceDeManiementSchema.pick({ qualities: true, removeQualities: true }).shape,
   drDuConducteur: z.number().int().optional(),
 }), {
-  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id du choc' },
+  qualities: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id du choc' },
   removeQualities: { label: 'Atouts et Défauts ôtés' },
   drDuConducteur: { label: 'DR du conducteur', hint: 'Ajoutés au jet gardé du conducteur qui piétine' },
 }), { raison: 'ce qu’une Amélioration change au choc d’un véhicule', ticket: 7491 });
@@ -316,7 +312,7 @@ export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject(
 /** Le moteur d'une propulsion : la localisation dont les Critiques sont ses pannes, et la Compétence de son mécanicien. MDG 12 l.313-354 ;
  *  MSRC 12 l.255-265 ; DPG 28 l.27 */
 export const moteurDePropulsionSchema = structureDuDomaine(
-  ref('localisationDeCoque', { competence: nommerNoeud(refOuSpec('skill'), { nom: 'Compétence du mécanicien' }) }),
+  ref('localisationDeCoque', { skill: nommerNoeud(refOuSpec('skill'), { nom: 'Compétence du mécanicien' }) }),
   { raison: 'le moteur d’une propulsion', ticket: 7491 },
 );
 
@@ -324,12 +320,12 @@ export const moteurDePropulsionSchema = structureDuDomaine(
  *  Difficulté de son Test au bout de chaque période de travail, et ce que gagne une machine poussée que son conducteur sert
  *  seul. EW 16 l.35-39 */
 export const machinisteDePropulsionSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competence: refOuSpec('skill'),
+  skill: refOuSpec('skill'),
   station: ref('station'),
   difficulty: difficultySchema,
   seul: z.array(rythmeForceSchema).min(1).optional(),
 }), {
-  competence: { label: 'Compétence' },
+  skill: { label: 'Compétence' },
   station: { label: 'Station' },
   difficulty: { label: 'Difficulté de son Test' },
   seul: { label: 'Rythme forcé, seul à bord', hint: 'Quand un même personnage conduit et sert la machine ; vide : impossible' },

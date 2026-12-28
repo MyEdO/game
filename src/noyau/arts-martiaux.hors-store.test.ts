@@ -11,7 +11,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { buyTalent } from '../engine/advancement';
 import { talentMaxReached } from '../engine/acquisitionTalents';
-import { mainsNuesDe, recomputeLoadout } from '../engine/items';
+import { mainsNuesDe, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';

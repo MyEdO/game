@@ -10,7 +10,7 @@ import { stacks } from '../engine/conditions';
 import { faitsDe, type Applique } from '../engine/faits';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { TraitInstance } from '../engine/statEntry';
 import { drFixe } from '../engine/tests.testkit';
@@ -19,10 +19,11 @@ import type { Weapon } from '../engine/types';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, applyCast } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry } from './combat/critique';
 import { emptyScene } from './monde/scene';
-import type { DeviationCtx } from './pendings';
+import type { DeviationCtx } from './pendings/critique';
 import { critiqueAuDe } from '../engine/critical.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -42,8 +43,8 @@ function duel(traits: TraitInstance[], deLAttaquant: TraitInstance[] = [], catal
   return { banc, cible, attaquant, cat: banc.getState().catalogue };
 }
 
-const SORT = collectionDuCatalogue('spells', catalogueDuBanc()).find((s) => s.family === 'arcane')!.id;
-const MIRACLE = collectionDuCatalogue('spells', catalogueDuBanc()).find((s) => s.family === 'invocation')!.id;
+const SORT = collectionDuCatalogue('spells', catalogueDuBanc()).find((s) => s.famille === 'arcane')!.id;
+const MIRACLE = collectionDuCatalogue('spells', catalogueDuBanc()).find((s) => s.famille === 'invocation')!.id;
 
 /** Chaque coup : son contexte, les Traits de son auteur, et s'il touche le familier créé. */
 const COUPS: [string, DeviationCtx, TraitInstance[], boolean][] = [

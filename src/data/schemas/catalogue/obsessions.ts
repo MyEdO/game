@@ -1,7 +1,7 @@
 import { findTableEntry, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
-import type * as obsessions from '../defs/obsessions';
-import type { TableDeCibles } from '../grammaire/valeurs';
+import type * as obsessions from '../defs/personnages/obsessions';
+import type { TableDeCibles } from '../grammaire/valeurs/enums';
 import { deDeTirageDe } from '../rangees';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from './catalogue';
 import { effectTableDie, findEffectTableById } from './effectTables';

@@ -17,7 +17,7 @@ const humain = {
   id: 'humain-du-livre-de-test',
   type: 'creatures',
   label: 'Humain',
-  title: null,
+  titre: null,
   folder: null,
   char: { B: 10 },
   appearance: { species: 'humain' },

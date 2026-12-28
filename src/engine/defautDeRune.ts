@@ -5,7 +5,8 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
-import { degatSansRempart, itemLabel } from './items';
+import { degatSansRempart } from './items/usure';
+import { itemLabel } from './items/don';
 import { entreeDeDonnee, type EntreeDuJournal, type MomentDuDefaut } from './journal';
 import { usagesEnCours, type PouvoirRechargeable } from './recharge';
 import type { IssueDeDefaut, ItemInstance, QualityInstance, SommeilDeRune } from './types';

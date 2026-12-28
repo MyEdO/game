@@ -9,7 +9,8 @@ import { poserLElan } from '../engine/elan';
 import { engage } from '../engine/engagement';
 import { distanceEntre } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { en, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
@@ -32,6 +33,8 @@ import { positionPosee } from './monde/spawn';
 import { dismount } from './mount';
 import { pushReachable } from './siegePush';
 import { freeTilesNear } from './summonFlow';
+import { prendreLaVoie } from './rompreLeContact.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const cat = catalogueDuProcessus();
 const M = 2;
@@ -145,8 +148,8 @@ describe('la Charge, la Fuite et le Désengagement', () => {
   it('la Charge s’arrête juste en deçà de 2 m de sa cible', () => {
     const { banc, g, heros, garde } = duel(RUE, { x: RUE.x + 5.5, y: RUE.y + 0.3 });
     g().cliquerLeCombattant('garde', { confirm: true, intentionId: 'charge' });
-    banc.jusquA((e) => !!e.pendingAttack);
-    expect(g().pendingAttack).toMatchObject({ fromCharge: true, targetId: 'garde' });
+    banc.jusquA((e) => !!attaqueEnCours(e));
+    expect(attaqueEnCours(g())).toMatchObject({ fromCharge: true, targetId: 'garde' });
     expect(auContact(rue, heros(), garde(), cat)).toBe(true);
     expect(distanceDeContact(rue, heros(), garde(), cat) * M).toBeCloseTo(1.99, 3);
   });
@@ -167,8 +170,8 @@ describe('la Charge, la Fuite et le Désengagement', () => {
     poserLElan(garde(), 0);
     expect(computeMoveReach(g).size).toBe(0);
     g().cliquerLaCaseDuCombat(but, { confirm: true });
-    g().jetRegler('desengagement', 'sacrifier', true);
-    expect(g().pendingDisengage).toBeNull();
+    prendreLaVoie(g, 'sacrifier');
+    expect(g().pendingCascade).toBeNull();
     g().cliquerLaCaseDuCombat(but, { confirm: true });
     expect(heros().pos).toMatchObject(but);
   });

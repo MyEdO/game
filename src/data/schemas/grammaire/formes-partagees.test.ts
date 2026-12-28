@@ -8,7 +8,9 @@ import { nommerChamps, metaDesChamps } from './meta';
 import { possessionDeCreatureSchema, trappingRefSchema } from './reference';
 import { flowTestSchema } from './mecanique/tests';
 import { gameOpSchema } from './mecanique/opsRecursives';
-import { NATURES_D_INFLUENCE, bornesSchema, ecartDeCoPresenceDesBornes, ecartsDeCouverture, plageOuverteSchema, plageSchema } from './valeurs';
+import { NATURES_D_INFLUENCE } from './valeurs/enums';
+import { bornesSchema, ecartDeCoPresenceDesBornes, plageOuverteSchema, plageSchema } from './valeurs/plages';
+import { ecartsDeCouverture } from './ecarts-de-couverture';
 import { schemaForFile, validateDataset, validateDocument } from '../validate';
 import criticals from '../../criticals.json';
 import localisation from '../../localisation.json';
@@ -73,7 +75,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
   });
 
   it('accepte {text} narratif hors catalogue', () => {
-    expect(trappingRefSchema.safeParse({ text: 'collection d’alcool sans pareille' }).success).toBe(true);
+    expect(trappingRefSchema.safeParse({ texte: 'collection d’alcool sans pareille' }).success).toBe(true);
   });
 
   it('accepte {id, type: vehicle} — dotation véhicule', () => {
@@ -96,7 +98,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
 
   it('accepte une somme, un objet à sa valeur, une mention de nature connue ; refuse une nature inconnue (#4053)', () => {
     expect(trappingRefSchema.safeParse({ monnaie: 'silver', count: { roll: { n: 3, sides: 10 } } }).success).toBe(true);
-    expect(parserSousCatalogue(trappingRefSchema, { id: 'bijoux', valeur: { monnaie: 'gold', count: { fixed: 50 } } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'bijoux', value: { monnaie: 'gold', count: { fixed: 50 } } }, catalogueDuProcessus()).success).toBe(true);
     expect(trappingRefSchema.safeParse({ label: 'Pamphlétaires', nature: 'personne', count: { fixed: 3 } }).success).toBe(true);
     expect(trappingRefSchema.safeParse({ label: 'Apprenti', nature: 'objet' }).success).toBe(false);
     expect(trappingRefSchema.safeParse({ monnaie: 'florin', count: { fixed: 1 } }).success).toBe(false);
@@ -205,8 +207,8 @@ describe('classes.json — une Classe ne porte que des dotations sans texte', ()
 
   it('une Classe nommée qui porte un `{text}`, à la racine ou dans un `{pick, of}`, est refusée', () => {
     expect(validateDataset('classes.json', classeDotee([{ id: 'dague' }, { pick: 1, of: [{ id: 'capuchon' }, { id: 'masque' }] }]), catalogueDuProcessus())).toBeNull();
-    expect(validateDataset('classes.json', classeDotee([{ id: 'dague' }, { text: 'Déjeuner' }]), catalogueDuProcessus())).toEqual(expect.stringContaining(`« ${classe.id} »`));
-    expect(validateDataset('classes.json', classeDotee([{ pick: 1, of: [{ id: 'capuchon' }, { text: 'Masque' }] }]), catalogueDuProcessus())).toEqual(expect.stringContaining(`« ${classe.id} »`));
+    expect(validateDataset('classes.json', classeDotee([{ id: 'dague' }, { texte: 'Déjeuner' }]), catalogueDuProcessus())).toEqual(expect.stringContaining(`« ${classe.id} »`));
+    expect(validateDataset('classes.json', classeDotee([{ pick: 1, of: [{ id: 'capuchon' }, { texte: 'Masque' }] }]), catalogueDuProcessus())).toEqual(expect.stringContaining(`« ${classe.id} »`));
   });
 
   it('une Classe nommée qui porte un joker d’arme, simple, à Groupe ou à Atout, ou un lot dans un « 1 parmi », est refusée', () => {
@@ -218,7 +220,7 @@ describe('classes.json — une Classe ne porte que des dotations sans texte', ()
 });
 
 /**
- * `plageSchema` (`grammaire/valeurs.ts`, vague `plage` #1463 P1) — les deux bornes d'une rangée de
+ * `plageSchema` (`grammaire/valeurs/plages.ts`, vague `plage` #1463 P1) — les deux bornes d'une rangée de
  * table de tirage se déclarent UNE fois et se composent par la SHAPE. Le spread est un ANGLE MORT du
  * scanner de redéclarations (`scripts/docs/lib/structures-scan.mts` lit les littéraux par AST et ne
  * résout pas un spread, cf. `talentRefSchema`, `grammaire/reference.ts`) : l'extinction d'une ligne de stock ne
@@ -376,14 +378,14 @@ describe('flowTestSchema.menace — FK vers les specs du talent Résistance', ()
 });
 
 /**
- * `corruptionExposure.nature` (`natureDInfluenceSchema`, `grammaire/valeurs.ts`) — la nature de
+ * `corruptionExposure.nature` (`natureDInfluenceSchema`, `grammaire/valeurs/enums.ts`) — la nature de
  * l'Influence est l'UNE des clés de la fiche `influences-corruptrices` (`LDB 19 l.29`). Les DEUX portes
  * du même concept — l'op `GameOp` et l'effet de scène — partagent la MÊME borne.
  */
 describe('corruptionExposure.nature — bornée aux clés de `influences-corruptrices` (LDB 19 l.29)', () => {
   const portes = {
-    'op GameOp': (nature?: string) => gameOpSchema.safeParse({ op: 'corruptionExposure', level: 'mineure', ...(nature ? { nature } : {}) }),
-    'effet de scène': (nature?: string) => corruptionExposureSchema.safeParse({ type: 'corruptionExposure', level: 'mineure', ...(nature ? { nature } : {}) }),
+    'op GameOp': (nature?: string) => gameOpSchema.safeParse({ op: 'corruptionExposure', niveau: 'mineure', ...(nature ? { nature } : {}) }),
+    'effet de scène': (nature?: string) => corruptionExposureSchema.safeParse({ type: 'corruptionExposure', niveau: 'mineure', ...(nature ? { nature } : {}) }),
   };
 
   for (const [nom, parse] of Object.entries(portes)) {
@@ -400,7 +402,7 @@ describe('corruptionExposure.nature — bornée aux clés de `influences-corrupt
 });
 
 /**
- * `plageOuverteSchema` (`grammaire/valeurs.ts`, #1463 L-gram-1) — la fourchette dont la DERNIÈRE
+ * `plageOuverteSchema` (`grammaire/valeurs/plages.ts`, #1463 L-gram-1) — la fourchette dont la DERNIÈRE
  * bande n'a pas de plafond (`max: null` ; LDB 07 l.49, bande « 71 et + » l.70), ou la PREMIÈRE pas de
  * plancher (`min: null` ; MDG 14 l.199, « 50 ou moins »). Même angle mort
  * qu'au-dessus : le scanner ne résout pas un spread, le gate est donc POSITIF et passe par la porte
@@ -438,7 +440,7 @@ describe('plageOuverteSchema — la bande EXTRÊME reste OUVERTE', () => {
 });
 
 /**
- * `bornesSchema` (`grammaire/valeurs.ts`, #1463 L-gram-1) — bornes de SAISIE d'un réglage, concept
+ * `bornesSchema` (`grammaire/valeurs/plages.ts`, #1463 L-gram-1) — bornes de SAISIE d'un réglage, concept
  * `bornes` du lexique. Le refine de co-présence ne traverse pas le spread de la shape : le site le
  * re-branche sur la MÊME fonction (`ecartDeCoPresenceDesBornes`), et c'est cette liaison-là que le
  * volet `reglesOptionnelles.json` mesure à la porte réelle.
@@ -447,7 +449,7 @@ describe('bornesSchema — les deux bornes d’un réglage vont par paire', () =
   it('l’invariant a UN porteur : `ecartDeCoPresenceDesBornes`, que le nœud et le site appellent tous deux', () => {
     // Le nœud `bornesSchema` n'est consommé comme SCHÉMA par aucun def (le spread ne transporte pas
     // son refine) : ce qui se vérifie ici est la FONCTION partagée — la seule écriture de la règle,
-    // appelée par le nœud ET par `defs/reglesOptionnelles.ts` (volet suivant, à la porte réelle).
+    // appelée par le nœud ET par `defs/regles/reglesOptionnelles.ts` (volet suivant, à la porte réelle).
     expect(ecartDeCoPresenceDesBornes({ min: 1, max: 10 })).toBeNull();
     expect(ecartDeCoPresenceDesBornes({})).toBeNull();
     expect(ecartDeCoPresenceDesBornes({ min: 1 })?.borne).toBe('max');
@@ -490,7 +492,7 @@ describe('bornesSchema — les deux bornes d’un réglage vont par paire', () =
 });
 
 /**
- * `water-exposure.json › modifiers[].auto` — le prédicat `{kind:'woundsLost', op:'between'}` porte
+ * `water-exposure.json › modificateurs[].auto` — le prédicat `{kind:'woundsLost', op:'between'}` porte
  * ses deux bornes par la SHAPE de `plageSchema` (#1463 L-gram-1). Ce ne sont pas les bornes d'une
  * rangée tirable (la table du document, `diseases`, compose depuis P1-a) : c'est le MÊME nœud de
  * bornes, sur un autre porteur.
@@ -499,15 +501,15 @@ describe('water-exposure › auto.between — les deux bornes du prédicat', () 
   it('sa donnée réelle passe, le MÊME prédicat sans `max` est REFUSÉ', () => {
     const doc = WATER_EXPOSURE;
     expect(validateDataset('water-exposure.json', doc, catalogueDuProcessus())).toBeNull();
-    const i = doc.modifiers.findIndex((m) => m.auto !== undefined && 'op' in m.auto && m.auto.op === 'between');
+    const i = doc.modificateurs.findIndex((m) => m.auto !== undefined && 'op' in m.auto && m.auto.op === 'between');
     expect(i, 'aucun prédicat `between` : la sonde ne mesure rien.').toBeGreaterThanOrEqual(0);
-    const modifiers = doc.modifiers.map((m, j) => {
+    const modifiers = doc.modificateurs.map((m, j) => {
       if (j !== i || m.auto === undefined || !('max' in m.auto)) return m;
       const { max: _absente, ...ampute } = m.auto;
       return { ...m, auto: ampute };
     });
     expect(
-      validateDataset('water-exposure.json', { ...doc, modifiers }, catalogueDuProcessus()),
+      validateDataset('water-exposure.json', { ...doc, modificateurs: modifiers }, catalogueDuProcessus()),
       'un prédicat `between` sans borne haute est accepté',
     ).not.toBeNull();
   });
@@ -531,7 +533,7 @@ describe('vehicles.json › ship.traits — foyer disjoint du bestiaire (#1463 L
 
 /**
  * COUVERTURE des deux tableaux de PRIX D'OFFRE (#1463 L-gram-3) — `ecartsDeCouverture` composé dans
- * `defs/sea-cargo.ts` et `defs/land-cargo.ts`. Gate POSITIF par la porte réelle (`validateDataset`) :
+ * `defs/commerce/sea-cargo.ts` et `defs/commerce/land-cargo.ts`. Gate POSITIF par la porte réelle (`validateDataset`) :
  * un refine ne se voit pas au scan de structures, et une garde jamais vue ROUGE ne prouve rien.
  *
  * Les quatre modes de panne, chacun avec le message qu'il doit NOMMER :

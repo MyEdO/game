@@ -5,10 +5,11 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -16,6 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,23 +50,23 @@ function ouvreParadeAuBouclier(seed: number, foi?: { dieu: string; groupe: strin
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, advantagePools: { allies: RESERVE, adversaires: 0 },
   } as unknown as BattleState;
   S({
-    battle, mode: 'battle', scene: testScene(), party: [hero], pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), party: [hero], pendingCascade: null,
     suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...G().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
   expect(ouvrirLaDefense(G, S, cur('a1'), cur('d1'), SWORD, { passe: PASSE, enchainement: { mode: 'aucun' } })).toBe(true);
-  G().jetRegler('defense', 'reaction', 'parade');
-  G().jetRegler('defense', 'armeDeParade', 'sh1');
-  G().jetRegler('defense', 'porteBouclier', 'degats');
+  G().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(G()));
+  G().jetRegler('cascade', 'armeDeParade', 'sh1', idDeLaDefense(G()));
+  G().jetRegler('cascade', 'porteBouclier', 'degats', idDeLaDefense(G()));
 }
 
-/** `jetValider('defense')` puis cascade vidée ; rend les bornes des tirages `rng.int` faits pendant la frappe. */
+/** `jetValider('cascade')` puis cascade vidée ; rend les bornes des tirages `rng.int` faits pendant la frappe. */
 function confirme(): string[] {
   const rng = battleRng();
   const int0 = rng.int.bind(rng);
   const tirages: string[] = [];
   rng.int = (a: number, b: number) => { tirages.push(`${a}..${b}`); return int0(a, b); };
   try {
-    G().jetValider('defense');
+    G().jetValider('cascade');
     for (let k = 0; k < 20 && G().pendingCascade; k++) avanceEtapeCascade(G, poseSurDeNonTombe(1), () => 'subir');
   } finally { rng.int = int0; }
   return tirages;
@@ -72,7 +74,7 @@ function confirme(): string[] {
 
 /** Frappe du bouclier : BF 4 + Dégâts 2 + DR opposé − BE 4 (PA 0), AA 13 l.84 ; LDB 13 l.151. */
 function attendFrappe(): void {
-  const res = G().pendingDefense!.result!;
+  const res = defenseEnCours(G())!.result!;
   expect(res.advantageTo).toBe('defenseur');
   expect(res.parryWeapon?.uid).toBe('sh1');
   const netSL = res.netSL;
@@ -88,31 +90,30 @@ describe('Porte-bouclier — chemin joueur, arme de parade déclarée sur tout c
 
   it('jet nu gagné : la frappe du bouclier part', () => {
     ouvreParadeAuBouclier(1);
-    G().jetLancer('defense');
+    G().jetLancer('cascade', idDeLaDefense(G()));
     attendFrappe();
   });
 
   it('dé fixé (Résilience) gagnant : parade au bouclier conservée, la frappe part', () => {
     ouvreParadeAuBouclier(1);
-    G().jetLancer('defense');
-    G().jetImposerLeResultat('defense', 5);
-    expect(G().pendingDefense!.def!.roll).toBe(5);
+    G().jetLancer('cascade', idDeLaDefense(G()));
+    G().jetImposerLeResultat('cascade', 5, idDeLaDefense(G()));
+    expect(defenseEnCours(G())!.def!.roll).toBe(5);
     attendFrappe();
   });
 
   it('forçage (« Je ne faillirai pas ! ») : parade au bouclier conservée, la frappe part', () => {
     ouvreParadeAuBouclier(5);
-    G().jetLancer('defense');
-    expect(G().pendingDefense!.result!.advantageTo).toBe('attaquant');
-    G().jetForcerLaReussite('defense');
-    expect(G().pendingDefense!.forcee).toBe(true);
+    G().jetLancer('cascade', idDeLaDefense(G()));
+    expect(defenseEnCours(G())!.result!.advantageTo).toBe('attaquant');
+    G().jetForcerLaReussite('cascade', idDeLaDefense(G()));
+    expect(defenseEnCours(G())!.forcee).toBe(true);
     attendFrappe();
   });
 
   it.each([['renoncer', false, 0], ['persister', true, 2]])('le prêtre que sa frappe trahirait est averti avant elle : %s (LDB 40 l.25-31)', (cle, frappe, peche) => {
     ouvreParadeAuBouclier(1, { dieu: 'sigmar', groupe: 'nain' });
-    G().jetLancer('defense');
-    G().jetValider('defense');
+    jouerLaDefense(G);
     const enCours = () => G().pendingCascade?.participants[G().pendingCascade!.cursor];
     expect([enCours()?.kind, cur('a1').wounds.current]).toEqual(['infraction', PB_ORQUE]);
     for (let k = 0; k < 20 && G().pendingCascade; k++) avanceEtapeCascade(G, poseSurDeNonTombe(1), (s) => (s.kind === 'infraction' ? cle : 'subir'));

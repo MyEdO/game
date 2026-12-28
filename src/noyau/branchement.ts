@@ -60,7 +60,7 @@ import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { relanceAuDe } from './rollFlowFactory';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
-import { dispatchCascadeDone } from './combatSlice';
+import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import {
   handleConditionGained,
   jouerLEtatPsychologique,

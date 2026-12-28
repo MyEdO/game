@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { Formula, GameOp } from '../../engine/ops';
+import type { Formula } from '../../engine/ops/formules';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { seaWeatherLabel } from '../../engine/seaWeather';
 import { spellFlowSection } from './describe';
-import { humanizeFormula, humanizeOp, humanizeQuantite, traitOctroyeLisible } from './humanize';
+import { humanizeFormula, humanizeQuantite } from './mots/nombres';
+import { humanizeOp } from './humanize';
+import { traitOctroyeLisible } from './mots/noms';
 import { opRow } from './opRows';
 
 const REGLE = 'maladie-conscience-determination-minutes';
@@ -51,7 +54,7 @@ const FLOW: Flow = {
   echec: RIEN,
   reussite: {
     kind: 'si',
-    condition: { kind: 'compare', subject: { who: 'target', condition: ETAT }, op: '>=', value: 1 },
+    condition: { kind: 'compare', subject: { who: 'target', etat: ETAT }, op: '>=', value: 1 },
     alors: {
       kind: 'effet',
       effet: {
@@ -86,7 +89,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
         },
         'tables-de-coque.json': [{
           type: 'tables-de-coque', id: 'navire', label: 'Table de test', source: SOURCE, critiqueAZero: 'toutCoup',
-          tablesDeChute: [{ id: table, label: nomTable, bandes: [{ tailles: ['moyenne'], hauteurs: { [station]: hauteur } }] }],
+          tablesDeChute: [{ id: table, label: nomTable, bandes: [{ sizes: ['moyenne'], hauteurs: { [station]: hauteur } }] }],
         }],
       });
       return { cat, pluie, nomTable, hauteur };
@@ -146,7 +149,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
       const unite = { ...remise, count: 1 };
       expect(humanizeOp(unite, cat)).toBe(`reçoit ${OBJET.label}`);
       expect(opRow(unite, undefined, cat)).toMatchObject({ t: 'ref', badge: undefined });
-      const parTranche: GameOp = { ...remise, perSL: { every: 2, amount: 1 }, parTranche: 3 };
+      const parTranche: GameOp = { ...remise, parDR: { every: 2, amount: 1 }, parTranche: 3 };
       const echelle = '(+1 par 2 DR, une unité par tranche de 3)';
       expect(humanizeOp(parTranche, cat)).toBe(`reçoit ${quantite}× ${OBJET.label} ${echelle}`);
       expect(opRow(parTranche, undefined, cat)).toMatchObject({ badge: `×${quantite} ${echelle}` });

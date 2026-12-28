@@ -6,13 +6,15 @@ import {
   candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, lireSave, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,
 } from '../../../src/noyau';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { francTireur } from '../../../src/engine/gages';
 import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
+import { soinTenu } from '../../../src/noyau/soin.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
 import { ficheDeLArticle } from '../../../src/noyau/merchantFlow';
-import { coutDeLActivite, refusDeLActivite } from '../../../src/noyau/verdictsDInterlude';
+import { coutDeLActivite } from '../../../src/noyau/verdictsDInterlude/offre';
+import { refusDeLActivite } from '../../../src/noyau/verdictsDInterlude/apprentissage';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -111,19 +113,20 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
         return o;
       };
       const reussi = (o: PartieDeLHote): boolean => {
-        auSiege(o, 'jetLancer', ['soins']);
-        return !!o.partie.etat().pendingHeal!.success;
+        auSiege(o, 'fenetreValider', ['infirmerie']);
+        auSiege(o, 'jetLancer', ['cascade', soinTenu(o.partie.etat())!.etape!.id]);
+        return !!soinTenu(o.partie.etat())!.success;
       };
       const tirages = Array.from({ length: 20 }, (_, n) => n).find((n) => reussi(soigner(n)))!;
       const o = soigner(tirages);
       expect(o.partie.etat().medic!.npc).toMatchObject({ id: soigneur, acts: ['blessures', 'hemorragique', 'traumatisme', 'chirurgie'].map((act) => ({ act })) });
-      const { targetId, mode } = o.partie.etat().pendingHeal!;
+      const { targetId, mode } = soinTenu(o.partie.etat())!;
       expect(mode).toBe('blessures');
       const pv = () => o.partie.etat().party.find((h) => h.id === targetId)!.wounds.current;
       const [avant, blesse] = [bourse(o), pv()];
       expect(reussi(o)).toBe(true);
+      auSiege(o, 'jetValider', ['cascade']);
       expect(avant - bourse(o), 'quatre pistoles').toBe(48);
-      auSiege(o, 'jetValider', ['soins']);
       expect(pv(), 'les Blessures soignées').toBeGreaterThan(blesse);
       auSiege(o, 'fenetreFermer', ['infirmerie']);
       auSiege(o, 'ouvrirLeLieu');
@@ -144,7 +147,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     jouerLesOps(o, [{ op: 'giveTrapping', objet: { id: 'justaucorps-de-cuir' } }] as GameOp[]);
     const cuir = () => o.partie.etat().party.flatMap((h) => h.items!).find((i) => i.trappingId === 'justaucorps-de-cuir')!;
     o.partie.etat().equiperLObjet(cuir().uid, true);
-    jouerLesOps(o, [{ op: 'damageArmour', material: 'cuir' }] as GameOp[]);
+    jouerLesOps(o, [{ op: 'damageArmour', matiere: 'cuir' }] as GameOp[]);
     expect(degatsSubis(cuir())).toBe(1);
     auSiege(o, 'ouvrirLeLieu');
     entrer(o, 'forge');

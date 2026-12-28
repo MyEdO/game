@@ -9,12 +9,12 @@
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeDe } from '../../../data/schemas/datasets';
-import type * as terrainsDef from '../../../data/schemas/defs/terrains';
+import type * as terrainsDef from '../../../data/schemas/defs/scene/terrains';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import type { Terrain } from '../../../data/schemas/defs-scenes/scene';
 import { hash32, seedStream } from '../../../lib/hash';
 import { DIR4_ORDER, type Dir4 } from '../../../geometry/dir8';
-import { ROLES_DES_TERRAINS, type RoleDeTerrain } from '../../../data/schemas/defs/terrains';
+import { ROLES_DES_TERRAINS, type RoleDeTerrain } from '../../../data/schemas/defs/scene/terrains';
 
 
 type TerrainDef = EntreeDe<typeof terrainsDef>;
@@ -30,7 +30,7 @@ export function tousLesTerrains(cat: Catalogue = catalogueDuProcessus()): readon
  * `<linearGradient>` du rendu et de la fiche Codex.
  * SVG lit les `<stop>` dans l'ordre d'ÉMISSION et clampe un offset qui recule sur son prédécesseur :
  * un arrêt émis hors ordre est inerte, sans un mot. L'ordre est aussi exigé au PARSE
- * (`schemas/defs/terrains.ts`) ; le tri ici rend l'émission indépendante de l'ordre des clés du Record.
+ * (`schemas/defs/scene/terrains.ts`) ; le tri ici rend l'émission indépendante de l'ordre des clés du Record.
  */
 export const terrainStopsOrdonnes = (stops: TerrainDef['stops']): [string, string][] =>
   Object.entries(stops).sort((a, b) => Number.parseInt(a[0], 10) - Number.parseInt(b[0], 10));
@@ -74,7 +74,7 @@ export function terrainBuilt(id: string, cat: Catalogue = catalogueDuProcessus()
  * LES RÔLES ADRESSÉS (#1789) — le moteur ne récite aucun id : il demande au dataset QUI tient le
  * rôle. `absence` = la non-tuile (ce qu'une couche porte là où rien n'est bâti) ; `bordDuMonde` = ce
  * que la grille rend au-delà de ses bornes ; `coqueDeNavire` = ce que la pose d'un navire met sous ses
- * ponts (#4106). Le schéma (`defs/terrains.ts`, `affinerDataset`) exige
+ * ponts (#4106). Le schéma (`defs/scene/terrains.ts`, `affinerDataset`) exige
  * qu'EXACTEMENT une entrée porte chacun : le porteur est donc une FONCTION du dataset, vivante comme
  * l'index, et l'absence de porteur est un dataset ROMPU, pas un cas à replier en silence.
  */

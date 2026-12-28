@@ -11,7 +11,7 @@ import { ref, refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../gr
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
-import { profilChiffreSchema, sizeCategorySchema } from '../grammaire/valeurs';
+import { profilChiffreSchema, sizeCategorySchema } from '../grammaire/valeurs/profil';
 import { ID_D_ENTREE } from '../source/dossier';
 
 /** Les scènes du projet, que désignent un lieu de la carte, son point d'intérêt, l'embuscade d'une route et
@@ -41,7 +41,7 @@ export const ptSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number
 export type SkillRefDesignee = RefDesignee & { value: number };
 /** `SkillRefDesignee` — la réf de la grammaire au régime qui DÉSIGNE (`{ id }` ou
  *  `{ id, spec }`, `refOuSpec`) + la valeur de Test IMPRIMÉE ; le statbloc du bestiaire
- *  (`defs/creatures.ts`) porte, lui, des emplacements (`choix`). */
+ *  (`defs/creatures/creatures.ts`) porte, lui, des emplacements (`choix`). */
 export const competenceChiffreeSchema: z.ZodType<SkillRefDesignee> = refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) });
 
 /** Identifiant GLOBAL d'une entrée de fiche de dossier de chapitre (#2290) : format `ID_D_ENTREE`
@@ -77,11 +77,11 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   /** LDB 85 ; absente, dérivée du Trait « Taille (X) ». */
   size: sizeCategorySchema.optional(),
   /** LDB 21. */
-  groups: groupesDuStatblocSchema.optional(),
+  groupes: groupesDuStatblocSchema.optional(),
   spells: sortsConnusSchema.optional(),
   skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
   talents: listeSansCle(z.array(talentRefSchema)).optional(),
-  /** LDB 77 l.7 ; la dotation d'un profil du Bestiaire (`defs/creatures.ts`). */
+  /** LDB 77 l.7 ; la dotation d'un profil du Bestiaire (`defs/creatures/creatures.ts`). */
   trappings: listeSansCle(z.array(possessionDeCreatureSchema)).optional(),
   /** AA/MDG 12 : un affût servi, sans réaction de combat ni tour propre (`isInanimate`). */
   inert: z.boolean().optional(),
@@ -90,7 +90,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   followsCharacterRules: z.boolean().optional(),
   /** LDB 77 l.85 ; `isNamed` (`catalogue/porteurs.ts`). MyEdO/game#7378 */
   named: z.boolean().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groups: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, trappings: { label: "Possessions" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" }, named: { label: "Individu nommé", hint: "Source unique de la nommé-ité (vs créature générique) — éditable au Codex" } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groupes: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, trappings: { label: "Possessions" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" }, named: { label: "Individu nommé", hint: "Source unique de la nommé-ité (vs créature générique) — éditable au Codex" } });
 
 /** Un jeu de taverne offert, par un joueur de la scène (`NADJ 04 l.72`, `SceneEntity.tavernGame`) ou par l'Effet
  *  `openTavernGames` : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,

@@ -221,7 +221,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     const o = partieDuScenario('embuscade-fluviale', 3, 'manuel');
     try {
       const heros = o.partie.etat().battle!.combatants.find((c) => c.kind === 'heros' && c.pos)!;
-      heros.activeEffects = [{ label: 'Veille', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'reveler', quoi: 'presences', radiusMeters: 200 }] }];
+      heros.activeEffects = [{ label: 'Veille', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'reveler', quoi: 'presences', radiusM: 200 }] }];
       const ecran = document.createElement('div');
       document.body.replaceChildren(ecran);
       ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...o, lignes: 0, jour: null }, recus: [o.lancement], dessins: DESSINS, stockage: null, fin: () => {} });

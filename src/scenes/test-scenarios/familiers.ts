@@ -61,13 +61,13 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'accueil',
       desc: '« La cour est à vous. Que voulez-vous faire ? »',
-      choices: [
+      choix: [
         { id: 'chat', label: 'Prendre le chat doué, pour Hedda.', when: { kind: 'flag', expr: '!chat_donne' }, flow: flowFromEffects([
           { type: 'givePossession', nature: 'bete', ref: { id: 'chat-doue', type: 'creature' }, heroId: 'hedda' },
           { type: 'setFlag', flag: 'chat_donne' },
           { type: 'endDialogue' },
         ]) },
-        { id: 'intermede', label: 'Rester trois semaines (intermède).', flow: flowFromEffects([{ type: 'endDialogue' }, { type: 'interlude', weeks: 3 }]) },
+        { id: 'intermede', label: 'Rester trois semaines (intermède).', flow: flowFromEffects([{ type: 'endDialogue' }, { type: 'interlude', semaines: 3 }]) },
         { id: 'combat', label: 'Chasser les gobelins du verger (combat).', when: { kind: 'flag', expr: '!verger_libre' }, flow: flowFromEffects([{ type: 'endDialogue' }, { type: 'startCombat', encounter: { id: 'enc-verger' } }]) },
         { id: 'partir', label: 'Plus tard.', flow: flowFromEffects([{ type: 'endDialogue' }]) },
       ],

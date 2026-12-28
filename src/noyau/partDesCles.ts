@@ -6,7 +6,7 @@ import { etatInitialDuJeu, type EtatDeJeu, type Jeu, type MemoireDeCompagnie, ty
 import type { IdDeCompagnie } from './designations';
 import type { PatchDeFlux } from './flowTypes';
 import type { DonneesDeSave } from './persistance/save';
-import type { ScheduledEffect } from './pendings';
+import type { ScheduledEffect } from './pendings/echeances';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import {
   avecLaCompagnie,
@@ -88,13 +88,13 @@ export const PART_DES_CLES = {
   travelPlan: 'partie', billetEnMain: 'partie', marchandagesDeBillet: 'partie', travelRecap: 'partie', worldMapOpen: 'partie', cadreDeLaCarte: 'partie',
   expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', suspendedCascades: 'partie', sequence: 'partie',
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
-  pendingOuverture: 'partie', pendingChapterRecap: 'partie', pendingTest: 'partie', pendingAttack: 'partie',
-  pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingDefense: 'partie', pendingDisengage: 'partie', pendingInteract: 'partie',
-  pendingCast: 'partie', pendingExtendedTest: 'partie', pendingForceDoor: 'partie', pendingDesignationHeros: 'partie', pendingEtalLot: 'partie',
-  pendingCascade: 'partie', pendingCastOpposition: 'partie', pendingHeal: 'partie', pendingSurgery: 'partie', pendingRest: 'partie',
-  pendingCouncil: 'partie', pendingCleave: 'partie', pendingDualStrike: 'partie', pendingLogQueue: 'partie', pendingShipManeuver: 'partie',
-  pendingShipBattery: 'partie', pendingShanty: 'partie', pendingRoundStart: 'partie', pendingFateSave: 'partie', pendingVictory: 'partie',
-  pendingLoot: 'partie', pendingCampaign: 'partie', pendingActivity: 'partie', pendingMountTarget: 'partie', pendingDeparture: 'partie',
+  pendingOuverture: 'partie', pendingChapterRecap: 'partie',
+  pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingInteract: 'partie',
+  pendingDesignationHeros: 'partie',
+  pendingCascade: 'partie', pendingRest: 'partie',
+  pendingCouncil: 'partie', pendingCleave: 'partie', pendingDualStrike: 'partie', pendingLogQueue: 'partie',
+  pendingRoundStart: 'partie', pendingFateSave: 'partie', pendingVictory: 'partie',
+  pendingLoot: 'partie', pendingCampaign: 'partie', pendingMountTarget: 'partie', pendingDeparture: 'partie',
   pendingSeaActivities: 'partie', pendingShoreLeave: 'partie', preparation: 'partie',
 } as const satisfies { [K in keyof DonneesDeSave]: PartDUneCle | CleDeParticipant<K> };
 
@@ -172,7 +172,7 @@ const compagnieDeLEntree = (s: EtatDesCompagniesEtPlaces, cle: CleAPorteur, entr
  *  (`chasseEncore`). DSLF 102 */
 const chasseUnAbsent = (entree: EntreeAPorteur, joue: (heros: string) => boolean): boolean => {
   const { mandat } = entree as Partial<Objective>;
-  return mandat !== undefined && !joue(mandat.cible);
+  return mandat !== undefined && !joue(mandat.target);
 };
 
 /** Le héros `id` de `s` est-il d'une compagnie que `portee` admet ou, sans place, un personnage du participant

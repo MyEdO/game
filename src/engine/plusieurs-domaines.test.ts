@@ -24,7 +24,7 @@ const vdm = catalogueAPlusieursDomaines(catalogueDuBanc(), { 'magie-vdm-incantat
 const [A, B, METAL, NOIR] = [DOMAINE_A.id, DOMAINE_B.id, DOMAINE_DE_METAL.id, DOMAINE_NOIR.id];
 const sort = (id: string, c: Catalogue = cat) => garanti(entreeDe('spells', id, c), id, 'sort de fixture');
 /** Le sort `id` lancé dans le Domaine `domaine`. */
-const lanceEn = (id: string, domaine: string) => ({ ...sort(id), domainId: { id: domaine } as never });
+const lanceEn = (id: string, domaine: string) => ({ ...sort(id), domain: { id: domaine } as never });
 /** `c` qui retient `id` sous chacun des `domaines`. */
 function retenant(c: Combatant, id: string, ...domaines: string[]): Combatant {
   for (const d of domaines) retenirLeSort(c, sort(id), d, cat);

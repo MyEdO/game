@@ -4,7 +4,8 @@ import { parLibelle } from '../../../lib/ordre.mjs';
 import { idDe, type Id } from '../grammaire/ref';
 import type { DotationDeMention, QualiteDObjetRef, QualityRef, Somme, TrappingRef } from '../grammaire/reference';
 import { libelleDeValeur } from '../grammaire/meta';
-import { natureDeMentionSchema, type MatiereDArmure, type NatureDeMention } from '../grammaire/valeurs';
+import { natureDeMentionSchema, type NatureDeMention } from '../grammaire/valeurs/monnaie';
+import { type MatiereDArmure } from '../grammaire/valeurs/armure';
 import type { TrappingData } from '../trappings.types';
 import {
   coeurDeLaPartie, collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, entreeDeLEdition,

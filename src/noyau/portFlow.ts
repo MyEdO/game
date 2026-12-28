@@ -2,7 +2,7 @@
  * ÉCRAN PORT (MDG 15 « Longs voyages ») — services au navire de campagne à quai, orchestrés côté
  * state (le moteur PUR vit dans `engine/seaVoyage` + `engine/shipBuild`, déjà testé) :
  *  - RÉPARATION / CARÉNAGE / AMÉLIORATIONS : `reparerAuPort` / `portCareenVessel` /
- *    `installerLAmelioration` (`seaVoyageFlow`, #30), actions du store ;
+ *    `installerLAmelioration` (`voyageEnMer/chantier`, #30), actions du store ;
  *  - COMMERCE MARITIME (l.309-436) : achat (Type/Taille/Marchandage) et vente (Trouver un
  *    acheteur/Prix d'offre/Marchandage) + bradage (l.399), résolus ICI contre le moteur.
  *
@@ -78,7 +78,9 @@ import {
   alterationsDuPort, profilDuMarche,
   type PortProfile, type AlterationDuMarche,
 } from '../engine/seaVoyage';
-import { surLesDesTombes, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
+import { surLesDesTombes, type DemandeDe } from '../engine/faitsDOp';
+import type { Formula } from '../engine/ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { natureAuLieu } from '../engine/contrebande';
 import {
   cargoBasePrice,
@@ -92,7 +94,8 @@ import {
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
-import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { Get, Set } from './flowTypes';
@@ -694,7 +697,7 @@ export function refusDEmbauche(roleId: string, refusDuQuai: RaisonDuRefus | null
 /** Refus de débarquer un membre du rôle `roleId` : `refusDuQuai` (`refusDeGesteAQuai`), ou aucun membre de ce rôle
  *  à bord ; `null` sinon. Tombe dans `renvoyerLEquipage`, lu par l'écran d'escale. */
 export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refusDuQuai: RaisonDuRefus | null): RaisonDuRefus | null {
-  return refusDuQuai ?? (vessel?.crew?.some((h) => h.roleId === roleId && h.count > 0) ? null : { motif: 'aucunABord', role: { id: roleId } });
+  return refusDuQuai ?? (vessel?.crew?.some((h) => h.role === roleId && h.count > 0) ? null : { motif: 'aucunABord', role: { id: roleId } });
 }
 
 /** RECRUTEMENT à quai (#228, escale-hub) : embauche `count` PNJ salariés au rôle `roleId` — fusionné
@@ -728,9 +731,9 @@ export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const refus = refusDeDebarquement(etat.vessel, roleId, refusDeGesteAQuai(etat));
   if (refus) { refuserGeste(get, set, refus); return []; }
   const vessel = garanti(get().vessel, 'vessel', 'navire du débarquement');
-  const inscrits = (vessel.crew ?? []).reduce((n, h) => n + (h.roleId === roleId ? h.count : 0), 0);
+  const inscrits = (vessel.crew ?? []).reduce((n, h) => n + (h.role === roleId ? h.count : 0), 0);
   const demandes = Math.max(0, Math.min(Math.floor(count), inscrits));
-  const { applique } = applyVesselCrewLoss(get, set, demandes, { roleId, registre: 'crew' }, 'congedie');
+  const { applique } = applyVesselCrewLoss(get, set, demandes, { role: roleId, registre: 'crew' }, 'congedie');
   log(get, set, applique);
   return applique;
 }
@@ -753,7 +756,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
 function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): { id: Id<'cargo'>; prixGold: number }[] {
   const saison = currentSeason(s.gameTime, cat);
   const brulees = propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat)
-    .flatMap(({ carburant }) => (carburant?.cargaison ? [carburant.cargaison.cargaison.id] : []));
+    .flatMap(({ carburant }) => (carburant?.cargo ? [carburant.cargo.cargo.id] : []));
   return [...new Set(brulees)].flatMap((id) => {
     const cargo = garanti(findCargoById(id, cat), id, 'marchandise que brûle le navire');
     return 'dice' in cargo.price ? [] : [{ id, prixGold: prixParPointDEnc(cargo.price[saison], cargo.voie, cat) }];

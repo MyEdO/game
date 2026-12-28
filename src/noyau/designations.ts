@@ -23,7 +23,7 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { usagesAuChoix, type UsageVise } from '../engine/consumables';
 import { libelleDeLUsage } from './verdictDeConsommation';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -36,7 +36,7 @@ import { sourcesDuCatalogue } from '../engine/croissances';
 import { rangeesDesSites } from '../data/schemas/catalogue/sites';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
-import { file as fichierActions } from '../data/schemas/defs/actions';
+import { file as fichierActions } from '../data/schemas/defs/combat/actions';
 import {
   cleDEntrainement,
   entrainementOptions,
@@ -62,7 +62,7 @@ import { combattantsAPlacer } from './deploiement';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
-import { creaturesADepecer, entityPickables } from './combatEffects';
+import { creaturesADepecer, entityPickables } from './effets/butin';
 import { activeCombatant } from './combat/arme';
 import { garnituresDe } from './emplacementsRapides';
 import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenetreDAttaque';
@@ -70,7 +70,9 @@ import { fenetreDeDefense } from './fenetreDeDefense';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
-import { NOUVEAU_CHANTIER, articlesACommander, cleDeLOption, traitsPsyChoisissables } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER, cleDeLOption } from './verdictsDInterlude/ouvrages';
+import { articlesACommander } from './verdictsDInterlude/inventions';
+import { traitsPsyChoisissables } from './verdictsDInterlude/cibles';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import {
   avecLaBataille,
@@ -115,6 +117,7 @@ import { runesDormantesDe } from './defautsDeRune';
 import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
 import { garanti } from '../lib/garanti';
 import { critiquesReparables, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
 export type IdDeCombattant = string;
@@ -174,7 +177,7 @@ export type IdDeCombattantPromouvable = string;
 export type IdDeCombattantAPlacer = string;
 /** Un tireur que le choix `debutDuRound.viser` et `declencherLeTirPreventif` acceptent (`preemptShooterIds`, `targeting.ts`). */
 export type IdDeTireurRapide = string;
-/** Une chanson que le réglage `chansonDeMarin.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
+/** Une chanson que le réglage `cascade.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
 export type IdDeChanson = string;
 /** Une forme que le Sort en attente laisse au choix de son lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature. LDB 47 l.321 ; LDB 48 l.23 */
 export type IdDeFormeConjuree = string;
@@ -190,7 +193,7 @@ export type IdDeCapDePoussee = string;
 export type IdDOptionDeSurincantation = string;
 /** Un choix de paie que le choix `conseil.paie` accepte (`choixDePaieOuverts`, `shipCrew.ts`). */
 export type IdDeChoixDePaie = string;
-/** Une créature que le choix `victoire.depecer` accepte (`creaturesADepecer`, `combatEffects.ts`). */
+/** Une créature que le choix `victoire.depecer` accepte (`creaturesADepecer`, `effets/butin.ts`). */
 export type IdDeCreatureADepecer = string;
 /** Le cavalier ou la monture que le choix `cibleDeMonture.cible` accepte (`idsDuCoupleMonte`, `targetingModes.ts`). */
 export type IdDuCoupleMonte = string;
@@ -200,7 +203,7 @@ export type IdDActiviteEnMer = string;
 export type IdDeReponseDeDialogue = string;
 /** Un geste que la vue du brouillon de la création en cours offre, par sa clé (`gestesOfferts`, `vueDeLaCreation.ts`). #6048 */
 export type IdDeGesteDeCreation = string;
-/** Une Blessure Critique que l'opération armée ou son brouillon peut viser, par son `uid` (`plaiesDeLOperation`, `acteDeSoin.ts`). */
+/** Une Blessure Critique que l'opération armée ou le soin de l'infirmerie peut viser, par son `uid` (`plaiesDeLOperation`, `acteDeSoin.ts`). */
 export type IdDePlaieDeLOperation = string;
 /** Un accès de pièce que le mobile du monde emprunte, par son `id` (`portesDuMobile`, `marcheDuGroupe.ts`). */
 export type IdDePorte = string;
@@ -398,12 +401,12 @@ export type IdDAttaque = string;
  *  son entrée. */
 export type IdDeGarniture = string;
 /** Un objet que le décor d'une entité de la scène courante donne à ramasser, par sa clé (`entityPickables`,
- *  `combatEffects.ts`). */
+ *  `effets/butin.ts`). */
 export type IdDObjetRamassable = string;
 /** Un stade qu'un indice du carnet a franchi (`ClueState.historique`), son stade courant compris. */
 export type IdDeStadeDIndice = string;
 /** Un Trait psychologique porté par un héros du groupe, par sa clé d'instance (`traitsPsyChoisissables`,
- *  `verdictsDInterlude.ts`). */
+ *  `verdictsDInterlude/cibles.ts`). */
 export type IdDeTraitPsyPorte = string;
 /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
 export type IdDeDisciplineDeDressage = string;
@@ -460,7 +463,7 @@ const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campai
 /** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
 const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
   const cat = catalogueDu(s);
-  const cible = inBattleId(s.battle, s.pendingAttack?.targetId);
+  const cible = inBattleId(s.battle, attaqueEnCours(s)?.targetId);
   const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
   return lieux.map((l) => {
     if (l.location !== undefined) return { id: l.location, label: locationLabel(l.location, cible?.bodyShape) };
@@ -548,7 +551,7 @@ const lesClassesDePassage = (): string[] => sansDoublon(travelVehicles().flatMap
 const lesOptionsDEtape = (s: Jeu) => (s.pendingCascade?.participants ?? []).flatMap((st) => st.options ?? []);
 /** Les gestes offerts du brouillon de la création en cours (`gestesOfferts`). #6048 */
 const lesGestesDeCreation = (s: JeuDesDesignations) => (s.creation ? gestesOfferts(s.creation.brouillon, catalogueDu(s)) : []);
-const FLUX_A_RANGEES = (Object.keys(FLOW_VERBS) as FlowKey[]).filter((flux) => FLOW_VERBS[flux].kind === 'multi');
+const FLUX_A_RANGEES = Object.keys(FLOW_VERBS) as FlowKey[];
 
 /** Les villes de la carte qu'administre un gouvernement, et leurs délibérations ouvertes. MyEdO/game#7769 */
 const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap((place) => {

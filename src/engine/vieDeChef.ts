@@ -79,7 +79,7 @@ export const estimeAFaire = (vie: VieDeChef, compagnie: string, score: number | 
 /** Compte la jauge `jauge` à chacune de ses échéances échues à `now` (`compterAuxEcheances`) : une semaine que rien n'assombrit suscite le constat `sansGrief` sous la base. */
 function compter(jauge: Jauge, avant: EtatDeJauge, caractere: CaractereDeChef, now: number, lancer: (de: DiceSpec) => number, cat: Catalogue): { etat: EtatDeJauge; souvenirs: Souvenir[] } {
   const { etat, comptes } = compterAuxEcheances(jauge, avant, now, (e) => {
-    const calme = e.score < jauge.base && !e.notes?.some((id) => facteurDeLaJauge(jauge, id).effect.sign < 0);
+    const calme = e.score < jauge.base && !e.notes?.some((id) => facteurDeLaJauge(jauge, id).effet.sign < 0);
     return calme ? facteursDuConstat(jauge, caractere, 'sansGrief') : [];
   }, lancer, cat);
   return { etat, souvenirs: comptes.map((c) => ({ jauge: jauge.id, ...c })) };

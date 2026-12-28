@@ -20,20 +20,23 @@ import { findTableEntry } from '../engine/tables';
 import { pushStep } from './cascade';
 import { tableStep } from './rollSeam';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { tablesDeCiblesSchema } from '../data/schemas/grammaire/valeurs';
+import { tablesDeCiblesSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { fenetreSansTemoin } from './combatAuto';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
-import { stepInteraction, stepReady } from './cascade';
+import { stepReady } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { modalOwnerOf } from './modalArbiter';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { mutationOfRow, mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { limitesDeMutation } from '../engine/corruption';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
-import { applyLeafOps, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE } from './combatEffects';
+import type { CascadeStep } from './pendings/cascade';
+import { applyLeafOps } from './effets/ops';
+import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 
 const DEUX_JETS_DE_MUTATION = 'talent-deux-jets-de-mutation-de-fixture';
@@ -55,7 +58,7 @@ const CATALOGUE = catalogueAvec({
     desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { deuxJets: ['mutation'] },
   }],
   'mutations.json': [mutationMentale(FM_MOINS, -10), mutationMentale(FM_PLUS, 10), mutationMentale(SANS_MOD), {
-    ...mutationMentale(CIBLEE), passive: [{ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }],
+    ...mutationMentale(CIBLEE), passive: [{ op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } }],
   }],
   'mutationTables.json': [{
     id: TABLE_CIBLEE, type: 'mutationTables', label: 'Table de fixture', die: { n: 1, sides: 10 },

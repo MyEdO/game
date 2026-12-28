@@ -14,13 +14,13 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { hash32, seedStream, tirerAuPoids } from '../lib/hash';
 import { terrainDuPourtour } from './lumiereDeLaScene';
 import { entiteFootTiles } from './monde/footprint';
-import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 import { heightAt, rectJouable, solPraticable, tileAt, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { isSheltered, shelterField } from './monde/volume/toits';
 import { terrainOpaque } from './monde/terrain';
 import { poserLesNavires } from './planDeNavire';
-import { putLayer, resizeGrid } from './sceneEdit';
+import { putLayer, resizeGrid } from './sceneEdit/terrain';
 
 /** Un bord de la scène (`lisieres.json`) : le nord (y vers 0) et l'ouest (x vers 0) sont au fond du plateau vu de haut. */
 type BordDeLaScene = EntreeDuDataset<'lisieres'>['bords'][number];

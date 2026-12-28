@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { jouerLesTirsDeBordee } from './combat/enchainement';
+import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { draineCascade } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';
 import type { Combatant, ShipPoste } from '../engine/types';
@@ -45,7 +45,7 @@ function bordee(cible: Combatant, graine: number): string[] {
   const ship = fregate();
   banc.setState({
     battle: { combatants: [ship, artilleur('g1'), artilleur('g2'), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
-    party: [artilleur('g1'), artilleur('g2')], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, suspendedCascades: [], scene: mer() as never,
+    party: [artilleur('g1'), artilleur('g2')], facing: { ship: 'N' }, pendingCascade: null, suspendedCascades: [], scene: mer() as never,
   });
   const tirs = resolveVolley(ship, ship.postes!, 3, true, [artilleur('g1'), artilleur('g2')]);
   jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue })) });

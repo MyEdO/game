@@ -24,7 +24,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { PendingCascade } from './pendings';
+import type { PendingCascade } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { RNG } from '../engine/dice';
 import type { CharKey, EffectSource } from '../engine/types';

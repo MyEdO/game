@@ -19,7 +19,7 @@ const NEUVE = {
   type: 'materials',
   label: 'Matière de sonde',
   domain: 'prop',
-  color: '#123456',
+  couleur: '#123456',
   roughness: 0.5,
   metalness: 0,
 } as const;

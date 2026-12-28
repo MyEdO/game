@@ -1,7 +1,7 @@
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { restoreFortune } from '../engine/fortune';
 import { fortuneMax } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';

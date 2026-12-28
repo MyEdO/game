@@ -23,6 +23,9 @@ import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } f
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { selectedAttackOption } from './combatManeuvers';
 import type { ActiveEffect, Combatant, Weapon } from '../engine/types';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee } from './incantation.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 2, monstrueuse: 3 };
@@ -33,7 +36,7 @@ const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
-  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', valeur: {},
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', value: {},
     provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, vehicleEnc: TAILLES, footprintSide: TAILLES },
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert de test', ref: 'LDB 14 l.86',
@@ -45,7 +48,7 @@ const CAT = catalogueDeTest({
   'regles.json': [
     ...REGLES_DE_MAGIE,
     { id: 'avantage', type: 'regles', label: 'Avantage de test', desc: '', source: SOURCE,
-      rangees: [{ id: 'par-point', label: 'Avantage', valeur: 10, famille: 'jet' }] },
+      rangees: [{ id: 'par-point', label: 'Avantage', value: 10, famille: 'jet' }] },
     ...LIVRE_DES_COMPETENCES['regles.json'],
   ],
   'etats.json': [...ETATS_DU_COMBAT,
@@ -62,8 +65,8 @@ const CAT = catalogueDeTest({
   'maneuvers.json': [{ id: 'pietinement', type: 'maneuvers', label: 'Piétinement du témoin', kind: 'pietinement',
     activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee',
     ecartDeTailleMin: 1, subType: { id: 'bagarre' }, damage: { plusBF: true, flat: 0 }, effects: [], source: SOURCE, rendu: null }],
-  'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', family: 'arcane',
-    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unit: 'm' },
+  'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', famille: 'arcane',
+    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
     target: null, duration: null, desc: '', missile: true, damage: 3, source: SOURCE }],
   'actions.json': [
     { id: 'attaque-trait-du-temoin', type: 'actions', label: 'Choisir une attaque de test', icon: 'action/attaquer',
@@ -97,7 +100,7 @@ function combat(over: Record<string, unknown> = {}) {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...over,
   } as never;
-  banc.setState({ battle, screen: 'campaign', scene: arena(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null, refus: null });
+  banc.setState({ battle, screen: 'campaign', scene: arena(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null, refus: null });
   return { hero, ally, e1, e2 };
 }
 
@@ -108,7 +111,7 @@ function cliqueSaCase(c: Combatant) {
 }
 
 describe('currentTargetingMode — aiguilleur unique', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('mode NEUTRE → attaque', () => {
     combat();
@@ -144,9 +147,9 @@ describe('currentTargetingMode — aiguilleur unique', () => {
     banc.setState({ pendingDualStrike: { attackerId: 'h1', offWeaponUid: 'x', jet: 1 } as never });
     expect(currentTargetingMode(banc.getState).id).toBe('deuxArmes');
   });
-  it('pendingCast.pickingTargets → mode Surincantation', () => {
+  it('incantation, ses cibles se désignent → mode Surincantation', () => {
     combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never) });
     expect(currentTargetingMode(banc.getState).id).toBe('surincantation');
   });
   it('pose de zone (pilonnage indirect) → mode placing-zone', () => {
@@ -157,7 +160,7 @@ describe('currentTargetingMode — aiguilleur unique', () => {
 });
 
 describe('candidates des modes à liste', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('soin : candidates = alliés que CE soigneur peut soigner (un allié blessé adjacent)', () => {
     const { hero, ally } = combat({ action: 'soins' });
@@ -180,7 +183,7 @@ describe('candidates des modes à liste', () => {
 
   it('surincantation : candidates = overcastTargetCandidates (autres ennemis en portée, hors la cible)', () => {
     const { hero } = combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never) });
     const mode = currentTargetingMode(banc.getState);
     const ids = mode.candidates!(banc.getState, hero).map((c) => c.id);
     expect(ids).toContain('e2'); // l'autre ennemi en portée
@@ -267,7 +270,7 @@ describe('réticule du Piétinement', () => {
 });
 
 describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile valide (#198)', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('catalogue = teleport + push + placing-zone, chacun avec tileValidAt/commitTile/tilePreview', () => {
     expect(TILE_MODES.map((m) => m.id).sort()).toEqual(['poseDeLaZone', 'poussee', 'teleportation']);
@@ -279,7 +282,7 @@ describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile val
   });
 
   it('teleport : tilePreview non-vide (target + chemin depuis le téléporté) sur une tuile de battle.reachable', () => {
-    const { hero } = combat({ action: 'teleportation', teleportes: [{ id: 'h1', cases: 0, op: { op: 'teleport', meters: 2 }, label: 'Téléportation' }], reachable: new Map([['9,6', 0]]) });
+    const { hero } = combat({ action: 'teleportation', teleportes: [{ id: 'h1', cases: 0, op: { op: 'teleport', metres: 2 }, label: 'Téléportation' }], reachable: new Map([['9,6', 0]]) });
     const mode = TILE_MODES.find((m) => m.id === 'teleportation')!;
     const pt = { x: 9, y: 6 };
     expect(mode.tileValidAt(banc.getState, hero, pt)).toBe(true);
@@ -321,7 +324,7 @@ describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile val
  * routée par `placingZoneOf` comme le commit l'est déjà (`commitPlacedZone`).
  */
 describe('interlude `poseDeLaZone` — la sortie du registre MORD, par source', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null }); });
 
   it('PILONNAGE : la sortie referme le placeur — le pending tombe et le mode avec lui', () => {
     combat({ selectedAttack: 'servir-mortier' });
@@ -335,11 +338,11 @@ describe('interlude `poseDeLaZone` — la sortie du registre MORD, par source', 
 
   it('SORT de zone : la MÊME sortie revient à la modale — le jet posé n’est pas perdu', () => {
     combat();
-    banc.setState({ pendingCast: { casterId: 'h1', spellId: 'projectile-des-modes', result: { cast: true }, zone: { placing: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'h1', spellId: 'projectile-des-modes', result: { cast: true }, zone: { placing: true } } as never) });
     expect(currentTargetingMode(banc.getState).id).toBe('poseDeLaZone');
     banc.jouerLaCase('retour-zone');
-    expect(banc.getState().pendingCast, 'le sort JETÉ survit : on revient à sa modale').not.toBeNull();
-    expect(banc.getState().pendingCast!.zone!.placing).toBe(false);
+    expect(incantationEnCours(banc.getState()), 'le sort JETÉ survit : on revient à sa modale').not.toBeNull();
+    expect(incantationEnCours(banc.getState())!.zone!.placing).toBe(false);
     expect(currentTargetingMode(banc.getState).id).not.toBe('poseDeLaZone');
   });
 });
@@ -361,7 +364,7 @@ describe('téléportation — les cases se lisent à la clé de `flyReachable`, 
     hero.pos = { x: 6, y: 6, ...(z ? { z } : {}) };
     const scene = etage();
     const reachable = flyReachable(scene, hero.pos, 3, { blocked: new Set<string>() }, banc.getState().catalogue);
-    banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', teleportes: [{ id: hero.id, cases: 0, op: { op: 'teleport', meters: 2 }, label: 'Téléportation' }], reachable } as never });
+    banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', teleportes: [{ id: hero.id, cases: 0, op: { op: 'teleport', metres: 2 }, label: 'Téléportation' }], reachable } as never });
     return { hero, reachable };
   }
 
@@ -425,7 +428,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     }));
   }
 
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCascade: null, pendingAttack: null, dispelCarrierId: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCascade: null, dispelCarrierId: null }); });
 
   it('deux Sorts sur le porteur → le clic ÉLIT le porteur (aucune attaque, aucun jet ouvert)', () => {
     const { hero, e1 } = combat({ action: 'dissipation' });
@@ -433,7 +436,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     porteur(e1, 2);
     cliquerSurLeCombattant(banc.getState, 'e1');
     expect(banc.getState().dispelCarrierId, 'le porteur est élu — le SORT reste à choisir').toBe('e1');
-    expect(banc.getState().pendingAttack, 'cliquer le porteur ne l’attaque JAMAIS en mode Dissiper').toBeNull();
+    expect(attaqueEnCours(banc.getState()), 'cliquer le porteur ne l’attaque JAMAIS en mode Dissiper').toBeNull();
     expect(banc.getState().pendingCascade, 'rien n’est engagé tant que le paramètre n’est pas choisi').toBeNull();
   });
 
@@ -459,7 +462,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     cliqueSaCase(e2);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansSortDissipable' });
     expect(banc.getState().dispelCarrierId).toBeNull();
-    expect(banc.getState().pendingAttack, 'jamais une attaque en mode Dissiper').toBeNull();
+    expect(attaqueEnCours(banc.getState()), 'jamais une attaque en mode Dissiper').toBeNull();
   });
 
   it('le refus ne CONSOMME rien : ni Action, ni Mouvement, ni Avantage, ni jet ouvert', () => {

@@ -26,8 +26,10 @@ function rendu() {
   const OUTIL = 'build-codex-relations'
   const RELATIONS = 'src/noyau/codex/relations.ts'
   const REGISTRY = 'src/noyau/codex/registry.ts'
+  const CATEGORIES_DU_MONDE = 'src/noyau/codex/categories/monde.ts'
   const DESCRIBE = 'src/noyau/codex/describe.ts'
   const HUMANIZE = 'src/noyau/codex/humanize.ts'
+  const MOTS = 'src/noyau/codex/mots/'
   const CONTRATS = ['src/data/schemas/exposition-contrats.test.ts', 'src/noyau/codex/codex-exposition-contrats.test.ts']
   const CONTRATS_CITES = CONTRATS.map((c) => `\`${c}\``).join(' et ')
 
@@ -81,7 +83,6 @@ function rendu() {
 
   // ── Catégories, familles et sous-groupes : le registre VIVANT (`CODEX`) ─────────────────────────
 
-  const REGISTRY_SRC = lire(REGISTRY)
   const { familles: FAMILLES, categories: SPECS, relations } = JSON.parse(
     sortieOutilLocal(process.cwd(), 'tsx', 'tsx', ['scripts/docs/lib/dump-codex.mts']),
   )
@@ -130,10 +131,10 @@ function rendu() {
   }
   const DOCS_API = docsComplets(RELATIONS)
 
-  /** Site du SEUL câblage de `bookContents` dans le registre — le fait « projeté DANS le build » ne
+  /** Site du SEUL câblage de `bookContents` dans les catégories du Codex — le fait « projeté DANS le build » ne
    *  s'écrit pas de mémoire : il se cite. */
-  const LIGNE_BOOKCONTENTS = REGISTRY_SRC.split('\n').findIndex((l) => /\bbookContents\(/.test(l)) + 1
-  if (!LIGNE_BOOKCONTENTS) abandon(`aucun appel \`bookContents(...)\` dans ${REGISTRY} — le câblage de la fiche Livre a bougé`)
+  const LIGNE_BOOKCONTENTS = lire(CATEGORIES_DU_MONDE).split('\n').findIndex((l) => /\bbookContents\(/.test(l)) + 1
+  if (!LIGNE_BOOKCONTENTS) abandon(`aucun appel \`bookContents(...)\` dans ${CATEGORIES_DU_MONDE} — le câblage de la fiche Livre a bougé`)
 
   /** Helpers de section / de phrase JOUEUR : les NOMS viennent des exports, jamais d'une liste tenue
    *  à la main qui se périme au premier renommage. */
@@ -143,7 +144,7 @@ function rendu() {
     return noms
   }
   const HELPERS_DESCRIBE = helpersDe(DESCRIBE)
-  const HELPERS_HUMANIZE = helpersDe(HUMANIZE)
+  const HELPERS_HUMANIZE = [HUMANIZE, ...['nombres', 'noms', 'conditions', 'portees', 'flux', 'sansObjet'].map((m) => `${MOTS}${m}.ts`)].flatMap(helpersDe)
 
   /** Contrats VÉRIFIÉS par les gardes d'exposition : leurs cas, tels qu'elles les NOMMENT, un même
    *  `describe` des deux gardes réuni sous son titre. */
@@ -227,7 +228,7 @@ La passerelle \`scripts/docs/lib/dump-codex.mts\` rapporte aussi les ${SPECS.len
 familles et sous-groupes. L'API publique vient de l'AST et du JSDoc. Les ${NB_DEFS} defs de
 \`src/data/schemas/defs/\` fournissent leur exposition déclarée par
 \`scripts/docs/lib/dump-exposition.mts\`. Les cas de contrat viennent de ${CONTRATS_CITES}
-et la liste des fonctions d'affichage des exports de \`${DESCRIBE}\` et \`${HUMANIZE}\`.
+et la liste des fonctions d'affichage des exports de \`${DESCRIBE}\`, de \`${HUMANIZE}\` et de \`${MOTS}\`.
 Le tableau couvre les couples qui produisent au moins un renvoi vers une fiche présente.
 Les correspondances sans occurrence et celles qui nécessitent une règle optionnelle inactive
 restent hors du relevé. Ce document rapporte l'API de l'auto-liage de prose, dont l'index
@@ -321,7 +322,7 @@ Le JSDoc est rapporté en ENTIER : le contrat d'une couture relationnelle tient 
 ${lignesApi}
 
 \`bookContents\` est projeté DANS le \`build\` (paresseux) de la catégorie Livres
-(\`${REGISTRY}:${LIGNE_BOOKCONTENTS}\`) : il ne lit que l'identité STATIQUE des catégories, jamais leurs
+(\`${CATEGORIES_DU_MONDE}:${LIGNE_BOOKCONTENTS}\`) : il ne lit que l'identité STATIQUE des catégories, jamais leurs
 items — aucun cycle de projection.
 
 ## Barre de catégories — sous-groupes repliables (\`cluster\`)
@@ -344,10 +345,10 @@ Regrouper une catégorie = poser \`cluster\` (clé de catalogue) sur son entrée
   son def et préciser la portée si nécessaire. Le titre d'affichage du couple peut se déclarer
   dans \`TITRES_INVERSES\` de \`${RELATIONS}\`. Les groupes sont disponibles dans les renvois de
   la fiche du Compendium.
-- **Nouveau champ de fiche** : enrichir l'\`item\` dans \`${REGISTRY}\` (méta \`fact(...)\` ou section via les
+- **Nouveau champ de fiche** : enrichir l'\`item\` dans sa famille (\`src/noyau/codex/categories/\`) (méta \`fact(...)\` ou section via les
   helpers de \`${DESCRIBE}\` : ${HELPERS_DESCRIBE.map((n) => `\`${n}\``).join(', ')}).
 - **Riders / effets / formules de sort en clair** : les sections rendent d'abord la phrase JOUEUR
-  (\`${HUMANIZE}\` — switchs EXHAUSTIFS, zéro id brut : ${HELPERS_HUMANIZE.map((n) => `\`${n}\``).join(', ')}),
+  (\`${HUMANIZE}\`, \`${MOTS}\` — tables et switchs EXHAUSTIFS, zéro id brut : ${HELPERS_HUMANIZE.map((n) => `\`${n}\``).join(', ')}),
   La forme technique reste disponible à l’éditeur du Compendium.
 - **Édition** : tout reste éditable au Compendium (DEV) ; les VIEWS ne sont pas éditables
   (\`isEditableCategory=false\`) — éditer la source.

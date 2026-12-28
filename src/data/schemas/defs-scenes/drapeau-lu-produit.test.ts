@@ -41,11 +41,11 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
       entities: [{ id: 'e', usable: { actions: [
         { id: 'a', flow: { kind: 'sequence', etapes: [
           { kind: 'effet', effet: { type: 'setFlag', flag: 'par-action' } },
-          { kind: 'test', test: { skill: { id: 'perception' }, gate: flag('porte') }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
+          { kind: 'test', test: { skill: { id: 'perception' }, when: flag('porte') }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
         ] } },
       ] } }],
       encounters: [{ id: 'r', onVictory: si({ kind: 'partyDead', who: { etat: 'sosie' } }) }],
-      dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [
+      dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [
         { id: 'a', label: 'a', when: flag('choix') },
         { id: 'b', label: 'b', flow: si(flag('si')) },
       ] }] }],
@@ -54,7 +54,7 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
     narratif: { clotures: [{ id: 'fin', when: flag('clos') }] },
   });
 
-  it('lieu, route, clôture, déclencheur (`when` et `flow`), action, rencontre, choix, `if` de dialogue, `gate` de test, `cancelFlag` sont NOMMÉS ; un drapeau posé dans `usable.actions[].flow` ou `triggers[].flow` ne l’est pas', () => {
+  it('lieu, route, clôture, déclencheur (`when` et `flow`), action, rencontre, choix, `if` de dialogue, `when` de test, `cancelFlag` sont NOMMÉS ; un drapeau posé dans `usable.actions[].flow` ou `triggers[].flow` ne l’est pas', () => {
     expect(lusSansProducteur(jouet())).toEqual([
       's › déclencheur t : drapeau dec',
       's › dialogue d : drapeau choix',
@@ -75,20 +75,20 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
 
   it('`poserEtat` et `designerHeros` produisent l’état qu’un lecteur lit, `poserEtat` la valeur comparée', () => {
     const p = jouet();
-    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'designerHeros', etat: 'sosie' } }, { kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', valeur: 'v' } });
+    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'designerHeros', etat: 'sosie' } }, { kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', value: 'v' } });
     expect(lusSansProducteur(p).filter((l) => / : (état|valeur) /.test(l))).toEqual([]);
   });
 
   it('une valeur comparée que nul `poserEtat` ne pose est nommée, même si l’état est produit', () => {
     const p = jouet();
-    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', valeur: 'autre' } });
+    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', value: 'autre' } });
     expect(lusSansProducteur(p).filter((l) => / : (état|valeur) /.test(l))).toEqual(['s › déclencheur u : valeur issue=v', 's › rencontre r : état sosie']);
   });
 
   it('un état déclaré que rien ne produit est nommé', () => {
     const p = jouet();
     (p.narratif as { etats?: unknown[] }).etats = [{ id: 'issue' }, { id: 'muet' }, { id: 'sosie' }];
-    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', valeur: 'v' } }, { kind: 'effet', effet: { type: 'designerHeros', etat: 'orphelin' } });
+    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', value: 'v' } }, { kind: 'effet', effet: { type: 'designerHeros', etat: 'orphelin' } });
     expect(declaresNonProduits(p)).toEqual(['muet', 'sosie']);
   });
 });

@@ -14,8 +14,6 @@ import { setContact, clearContact } from '../../engine/engagement';
 import { elanDe, faitDElan, perdreLElan } from '../../engine/elan';
 import type { RegleDElan } from '../../engine/elan';
 import { spendableAdvantage } from './advantagePool';
-import { acrobatiesMeilleures, departLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './desengagement';
-import { adversairesEngages } from './surnombre';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import type { FlowTest } from '../../engine/flowCore';
 import { faitsDuLieu } from '../faitsDuLieu';
@@ -39,12 +37,11 @@ import { distanceEntre } from '../../engine/grid';
 import { bus, EVT } from '../bus';
 import { combatAdvanceBlocked } from '../combatGate';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { pushCombatStep, drainPendingLog } from '../combatEffects';
+import { pushCombatStep, drainPendingLog } from '../effets/journal';
 import { runCombatFlow, simpleBatchTestStep } from './triggeredTest';
 import { frappeDArmeJouable, availableAttacks } from '../combatManeuvers';
 import type { AttackOption } from '../combatManeuvers';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
-import type { HostJet } from '../slotsDeJet';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { jouerPourLIA } from '../cascade';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
@@ -176,12 +173,12 @@ export function jouerLeGesteVoulu(get: Get, acteur: Combatant, geste: GesteDeLIA
   return jouerSousLePiloteIA(get, acteur, geste.jouer, geste.cibleId);
 }
 
-/** Les réglages `gestes` que la décision de l'IA pose sur l'étape-jet `jet` que son prochain geste ouvre à `acteur` :
- *  le jeu d'office les joue avant sa paire (`prendreLesReglagesDeLaDecision`). */
-export function poserLesReglages(get: Get, acteur: Combatant, jet: HostJet, gestes: readonly ArgumentsDuReglage[]): void {
+/** Les réglages `gestes` que la décision de l'IA pose sur l'étape d'attaque que son prochain geste ouvre à `acteur` :
+ *  le jeu d'office les joue avant son dé (`prendreLesReglagesDeLaDecision`). */
+export function poserLesReglages(get: Get, acteur: Combatant, gestes: readonly ArgumentsDuReglage[]): void {
   const tour = tourEnCoursDe(get().battle!, acteur.id);
   if (!tour) return;
-  if (gestes.length) tour.reglages = { [jet]: gestes };
+  if (gestes.length) tour.reglages = gestes;
   else delete tour.reglages;
 }
 
@@ -201,17 +198,6 @@ export function rienNaBouge(get: Get, acteur: Combatant, avant: ReturnType<typeo
   if (combatAdvanceBlocked(get())) return false;
   const apres = etatDuGeste(get, acteur);
   return (Object.keys(avant) as (keyof typeof avant)[]).every((k) => apres[k] === avant[k]);
-}
-
-/** La voie du Désengagement que la décision de l'IA prend au geste qui quitte le contact (LDB 15 l.43-61), en réglage
- *  de l'étape `desengagement` : l'Avantage s'il est ouvert, sinon l'Esquive (la paire de l'étape) ou Représentation
- *  (Acrobaties) quand elle vaut mieux, sinon la Fuite. CRB 035 l.47-49 */
-export function reglagesDuDesengagement(get: Get, acteur: Combatant): ArgumentsDuReglage[] {
-  const ctx = { active: acteur, battle: get().battle!, scene: get().scene };
-  if (!adversairesEngages(ctx).length || departLibre(ctx, get().catalogue)) return [];
-  if (peutSacrifierLAvantage(ctx, get().catalogue)) return [['desengagement', 'sacrifier', true]];
-  if (!refusDEsquiveDeDesengagement(ctx, get().catalogue)) return acrobatiesMeilleures(acteur, get().catalogue) ? [['desengagement', 'acrobaties', true]] : []; // CRB 035 l.49
-  return peutFuir(ctx) ? [['desengagement', 'fuir', true]] : [];
 }
 
 /** LDB 21 (Psychologie) l.27, Test de la fiche `calme-d-approche`. L'unité de la règle est LE DÉPLACEMENT :
@@ -265,9 +251,9 @@ export function eprouverLApproche(get: Get, set: SetFn, sourceId: string, fromPo
   // La Peur affrontée est la source de ses Tests : leurs lignes la nomment, d'où naît son geste.
   const opsCtx = { source: { kind: 'psychologie', id: PSY.peur } } as const;
   const bandes = new Map<string, typeof dues>();
-  for (const d of dues) {
-    // SURFACE (#1262), pas affordance locale : le craintif d'un AUTRE siège a SA rangée dans la bande.
-    if (!surfaceDuJet(get, d.c.id)) continue; // sa résolution reste inline (ci-dessous)
+  // SURFACE (#1262), pas affordance locale : le craintif d'un AUTRE siège a SA rangée dans la bande.
+  const enBande = dues.filter((d) => surfaceDuJet(get, d.c.id));
+  for (const d of enBande) {
     const cle = `${d.sourceIds.join('+')}-${d.indice ?? ''}`;
     bandes.set(cle, [...(bandes.get(cle) ?? []), d]);
   }
@@ -281,8 +267,7 @@ export function eprouverLApproche(get: Get, set: SetFn, sourceId: string, fromPo
       craintifs.map((d) => d.c), ft, branches, EMPTY_FLOW, `approach-fear-${cle}-${index}`, conditionsTenues(get()), opsCtx, get().battle, faitsDuLieu(get),
     ));
   }
-  for (const d of dues) {
-    if (surfaceDuJet(get, d.c.id)) continue; // sa rangée est dans la bande
+  for (const d of dues.filter((x) => !enBande.includes(x))) {
     const ft = testFor(d);
     runCombatFlow({ get, set, target: d.c, caster: d.c, label: ft.label, opsCtx }, testFlow<Effect>(ft, branches.onSuccess, branches.onFail));
   }

@@ -7,7 +7,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { profilDeTractionSchema } from '../data/schemas/grammaire/deplacement';
-import { schema as vehiculesSchema } from '../data/schemas/defs/vehicles';
+import { schema as vehiculesSchema } from '../data/schemas/defs/voyage/vehicles';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -26,14 +26,13 @@ import { garanti } from '../lib/garanti';
 import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { applierDe } from './cascade';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, jouerLInitiative } from './cascade.testkit';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { attackEnv } from './combat/environnement';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog } from './combat/journalIA';
-import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { areaTargets } from './combatArea';
 import { mountMovement } from './mount';
 import { capEnCombat } from './planDeNavire';
@@ -55,16 +54,20 @@ import { avecLaPosition } from './compagnies';
 import type { CampaignVessel } from './etat';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
-import { aCoule, buildVoyageCrewStep, combattreEnMer, mDeCroisiere, refusDuDepartEnMer } from './seaVoyageFlow';
+import { aCoule } from './voyageEnMer/coque';
+import { buildVoyageCrewStep } from './voyageEnMer/equipage';
+import { combattreEnMer } from './voyageEnMer/abordage';
+import { mDeCroisiere, refusDuDepartEnMer } from './voyageEnMer/croisiere';
 import { navigationDuNavire, propulsionEnJeu, shipCrewAssignments, shipUndercrew } from './shipCrew';
 import { shipManeuverParams } from './shipManeuver';
 import { baseHoursPerDay } from './travelFlow';
 import { bargeDuLivreDeTest, vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { Scene, SceneEntity } from './monde/scene';
 import type { MapRoute, WorldMap } from './worldMap';
+import { bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const [NEF, NEF_A_VOILES, HOWDAH, CHALAND, NEF_A_PONTS] = ['nef-de-test', 'nef-a-voiles-de-test', 'howdah-de-test', 'chaland-hale-de-test', 'nef-a-ponts-de-test'];
-const coqueDe = { hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' as const }, manoeuvre: 0, ship: { crew: 4, lengthM: 10, capacity: 100, traits: [] } };
+const coqueDe = { hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' as const }, manoeuvre: 0, ship: { crew: 4, longueurM: 10, capacity: 100, traits: [] } };
 const attelee = { propulsion: { id: 'bete-captive' as const }, betes: { min: 1, max: 1 }, spec: 'chien', m: 6, crew: 2 };
 const enMer = { ...coqueDe, voies: [{ voie: { id: 'maritime' as const } }], stations: [{ station: { id: 'pont' as const } }, { station: { id: 'attelage' as const } }] };
 const FIXTURES: NonNullable<LivreDeTest['vehicles.json']> = [
@@ -450,7 +453,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     expect(c.conditions.map((e) => e.id)).toEqual(['betes-perdues']);
   });
 
-  const CANONS = (['tribord', 'babord', 'proue'] as const).map((side) => ({ engin: { id: 'canon-moyen' as const }, side, ammo: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' as const } }));
+  const CANONS = (['tribord', 'babord', 'proue'] as const).map((side) => ({ engin: { id: 'canon-moyen' as const }, side, munitions: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' as const } }));
   const auTourDe = (id: string) => {
     if (get().pendingRoundStart) get().fenetreValider('debutDuRound');
     draineCascade(get);
@@ -476,7 +479,8 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     deuxNavires(NEF, { pos: { x: 6, y: 1 }, facing: 'E' });
     get().lancerLaScene({ ...get().scene!, entities: get().scene!.entities.map((e) => (e.id === 'coque-campagne' ? { ...e, postes: CANONS } : e)) });
     combattre();
-    expect(tirerLaBordeeDeLIA(get, set, en('coque-campagne'), en('coque-campagne'), 'leviathan')).toBe(true);
+    jouerLInitiative(get);
+    expect(bordeeDeLIA(banc, en('coque-campagne'), 'leviathan')).toBe(true);
     expect(bordees()).toEqual(['leviathan']);
   });
 
@@ -495,7 +499,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
   it('au contact d’un pont, elle n’entre pas dans l’abordage ; à la bataille suivante, elle est devant la proue', () => {
     armer(NEF, [jeune()]);
     appareiller();
-    combattreEnMer(get, set, { op: 'combatEnMer', adversaire: { id: 'gobelin', nombre: 1 } }, 'Assaut');
+    combattreEnMer(get, set, { op: 'combatEnMer', adversaire: { id: 'gobelin', count: 1 } }, 'Assaut');
     checkBattleOver(get, set);
     const surLePont = get().battle!.combatants;
     expect([surLePont.map((c) => c.id).includes('b1'), surLePont.filter((c) => c.conditions.some((e) => e.id === 'betes-perdues')), get().possessions.map((p) => laBeteEnJeu(get(), garanti(p.nature === 'bete' ? p : null, p.uid, 'bête')).station)]).toEqual([false, [], ['attelage']]);

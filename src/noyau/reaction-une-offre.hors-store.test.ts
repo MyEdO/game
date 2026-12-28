@@ -10,7 +10,8 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { resolveFreeAttacks, fileDesGratuites } from './combat/gratuites';
-import { runEnemyAI, doAttack } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
+import { doAttack } from './combat/porterLeCoup';
 import { distanceDeContact } from './monde/footprint';
 import { poserLEtat } from '../engine/conditions';
 import { emitCombatEvent } from './combatEvents';
@@ -20,13 +21,15 @@ import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { DECLENCHEURS_D_ATTAQUE_GRATUITE, opsRetenues } from '../engine/flowCore';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../data/schemas/grammaire/mecanique/regimes';
 import { jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
 type EffetDuTrait = NonNullable<TraitDeTest['effects']>[number];
@@ -102,8 +105,8 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
       expect(banc.getState().pendingCascade).toBeNull();
       expect(vif(H.id).freeAttacksThisRound).toBeUndefined();
     }
-    for (let i = 0; i < 6 && banc.enAttente() && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingDefense?.attackerId).toBe(E.id);
+    for (let i = 0; i < 6 && banc.enAttente() && !defenseEnCours(banc.getState()); i++) banc.reprendreLesEnAttente();
+    expect(defenseEnCours(banc.getState())?.attackerId).toBe(E.id);
   });
 
   it('B : un héros en Auto-combat charge un porteur ENNEMI — UN Test d’Initiative, une riposte', () => {
@@ -170,7 +173,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     let charge = false;
     const fin = banc.subscribe((st) => { if (st.battle?.combatants.find((c) => c.id === E.id)?.chargedThisTurn) charge = true; });
     runEnemyAI(banc.getState, banc.setState, E.id);
-    for (let i = 0; i < 2 && banc.enAttente() && !banc.getState().pendingCascade && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
+    for (let i = 0; i < 2 && banc.enAttente() && !banc.getState().pendingCascade && !defenseEnCours(banc.getState()); i++) banc.reprendreLesEnAttente();
     fin();
     expect(distanceDeContact(banc.getState().scene, vif(E.id), vif(H.id), banc.getState().catalogue), 'au contact').toBeLessThanOrEqual(1);
     expect(charge).toBe(false);
@@ -269,7 +272,7 @@ describe('#3159 — classe : le bus ne joue aucun Flow à attaque gratuite, reso
       expect(empetre(tiers.id) + empetre(porteur.id)).toBe(0);
       const trigger = DECLENCHEURS_D_ATTAQUE_GRATUITE.find((d) => d === eff.trigger);
       expect(trigger, 'la grammaire n’admet une attaque gratuite qu’aux déclencheurs de resolveFreeAttacks').toBeDefined();
-      resolveFreeAttacks(banc.getState, banc.setState, porteur, trigger!, tiers, { weapon, attackType, conditionName: eff.condition });
+      resolveFreeAttacks(banc.getState, banc.setState, porteur, trigger!, tiers, { weapon, attackType, conditionName: eff.etat });
       for (let i = 0; i < 4 && etapeCourante()?.kind === 'choixDeclenche'; i++) avanceEtapeCascade(banc.getState, undefined, () => 'oui');
       if (etapeCourante()?.kind === 'testDeclenche') avanceEtapeCascade(banc.getState);
       expect(imputees(porteur.id, tiers.id)).toBeLessThanOrEqual(1);

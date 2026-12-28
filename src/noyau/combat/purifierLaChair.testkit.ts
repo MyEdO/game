@@ -3,7 +3,7 @@
  * `applyMiscast` → `finishMiscast` → `runCombatFlow`, palier `onFailHard` atteint par un Test de Résistance raté sur 99.
  */
 import type { Banc } from '../banc.testkit';
-import { applyMiscast } from './enchainement';
+import { applyMiscast } from './contrecoupDuSort';
 import { avanceJusquAuGenre, draineEtapes } from '../cascade.testkit';
 import type { Combatant } from '../../engine/types';
 

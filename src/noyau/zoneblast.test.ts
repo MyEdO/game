@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { hasCondition } from '../engine/conditions';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';

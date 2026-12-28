@@ -13,6 +13,8 @@ import { buildScene } from './mapSpec';
 import type { SceneEntity } from './monde/scene';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const SOUFFLE = 'souffleDeCoque';
 /** Le d100 du tir, lu à l'envers : 51 sur le pont, 71 de face sur le ballon. EER 014 l.53-58 */
@@ -63,10 +65,10 @@ function bombarder(indice: number, jet: number, avant = () => {}, reponse?: 'per
     avanceEtapeCascade(banc.getState, undefined, () => reponse);
     banc.avancer(1);
   }
-  g().jetLancer('attaque');
-  g().jetImposerLeResultat('attaque', jet);
-  const { damage } = g().pendingAttack!.result!;
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  g().jetImposerLeResultat('cascade', jet, idDeLAttaque(g()));
+  const { damage } = attaqueEnCours(g())!.result!;
+  g().jetValider('cascade');
   return damage! - BE_D_UN_CORPS;
 }
 

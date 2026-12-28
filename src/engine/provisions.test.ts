@@ -8,7 +8,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import {
   catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, livreDe, type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
 import { makeRNG, RNG } from './dice';
 import {
@@ -36,10 +36,12 @@ import {
   noterLeRepas,
   lassitudeDuJour,
 } from './provisions';
-import { applyOps, opSansObjet, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { isRation } from './items';
+import { isRation } from './items/inventaire';
 import { lotsDeCale } from './caleDeTest.testkit';
 import { effectiveChar } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -714,7 +716,7 @@ describe('les vivres assurés d’une expédition (Lustria 88 l.62-68)', () => {
 });
 
 describe('la lassitude d’un vivre mangé seul (SYL 16 l.72)', () => {
-  const LASSITUDE = { apresJours: 3, chance: 20, maladie: { id: 'courante-galopante' as const } };
+  const LASSITUDE = { apresJours: 3, chance: 20, disease: { id: 'courante-galopante' as const } };
   const cat = catalogueDeTest({ ...livreDe(catalogue), 'trappings.json': catalogue['trappings.json'].map((v) => (v.id === BISCUITS ? { ...v, lassitude: LASSITUDE } : v)) });
   /** La lassitude de chacun des jours que nourrissent `repas`. */
   const jourParJour = (repas: readonly Parameters<typeof noterLeRepas>[1][]) => {

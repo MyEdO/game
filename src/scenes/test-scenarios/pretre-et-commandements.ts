@@ -4,7 +4,10 @@ import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { Scene } from '../../noyau/monde/scene';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, newLoadoutId, recomputeLoadout } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { newLoadoutId } from '../../engine/items/lots';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { addTalents, boostSkill, setChars } from './_casters';
 import { herosDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
@@ -86,7 +89,7 @@ const sceneDesAdversaires = (cat: Catalogue): Scene => avecRencontres(buildScene
   enemies: [
     {
       statblock: {
-        type: 'statblock', label: 'Nain', groups: ['nain'],
+        type: 'statblock', label: 'Nain', groupes: ['nain'],
         char: { M: 0, 'capacite-de-combat': 25, 'capacite-de-tir': 20, force: 25, endurance: 20, initiative: 10, agilite: 20, dexterite: 20, intelligence: 20, 'force-mentale': 30, sociabilite: 20, B: 2 },
         traits: [{ id: 'arme', value: 4 }],
       },
@@ -94,7 +97,7 @@ const sceneDesAdversaires = (cat: Catalogue): Scene => avecRencontres(buildScene
     },
     {
       statblock: {
-        type: 'statblock', label: 'Guerrier du Chaos', groups: ['cultiste'],
+        type: 'statblock', label: 'Guerrier du Chaos', groupes: ['cultiste'],
         char: { M: 0, 'capacite-de-combat': 25, 'capacite-de-tir': 20, force: 25, endurance: 20, initiative: 10, agilite: 20, dexterite: 20, intelligence: 20, 'force-mentale': 30, sociabilite: 20, B: 1 },
         traits: [{ id: 'arme', value: 4 }],
       },
@@ -102,7 +105,7 @@ const sceneDesAdversaires = (cat: Catalogue): Scene => avecRencontres(buildScene
     },
     {
       statblock: {
-        type: 'statblock', label: 'Brigand', groups: ['humain'],
+        type: 'statblock', label: 'Brigand', groupes: ['humain'],
         char: { M: 0, 'capacite-de-combat': 25, 'capacite-de-tir': 20, force: 25, endurance: 5, initiative: 5, agilite: 20, dexterite: 20, intelligence: 20, 'force-mentale': 30, sociabilite: 20, B: 0 },
         traits: [{ id: 'arme', value: 4 }],
       },
@@ -110,7 +113,7 @@ const sceneDesAdversaires = (cat: Catalogue): Scene => avecRencontres(buildScene
     },
     {
       statblock: {
-        type: 'statblock', label: 'Brigand', groups: ['humain'],
+        type: 'statblock', label: 'Brigand', groupes: ['humain'],
         char: { M: 0, 'capacite-de-combat': 25, 'capacite-de-tir': 20, force: 25, endurance: 20, initiative: 10, agilite: 20, dexterite: 20, intelligence: 20, 'force-mentale': 30, sociabilite: 20, B: 2 },
         traits: [{ id: 'arme', value: 4 }],
       },
@@ -118,7 +121,7 @@ const sceneDesAdversaires = (cat: Catalogue): Scene => avecRencontres(buildScene
     },
     {
       statblock: {
-        type: 'statblock', label: 'Mouton', groups: ['bete'],
+        type: 'statblock', label: 'Mouton', groupes: ['bete'],
         char: { M: 0, force: 15, endurance: 5, initiative: 5, agilite: 30, 'force-mentale': 10, B: 0 },
       },
       label: 'Mouton endormi', appearance: { species: 'mouton' }, pos: { x: 4, y: 7 }, facing: 'O',
@@ -130,7 +133,7 @@ const sceneDesAdversaires = (cat: Catalogue): Scene => avecRencontres(buildScene
 /** Aucune déroute avant la dernière perte : chaque adversaire attend le geste de son prêtre. MSRC 14 l.163-165 */
 const construireScene = (cat: Catalogue): Scene => {
   const scene = sceneDesAdversaires(cat);
-  return { ...scene, encounters: scene.encounters.map((e) => ({ ...e, deroute: { premierTest: 100, difficulte: 'accessible' } })) };
+  return { ...scene, encounters: scene.encounters.map((e) => ({ ...e, deroute: { premierTest: 100, difficulty: 'accessible' } })) };
 };
 
 export const scenario: TestScenario = {

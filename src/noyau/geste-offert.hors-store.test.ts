@@ -8,20 +8,22 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { testStatePenalty } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
-import { applyOps, type GameOp } from '../engine/ops';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { testScene } from '../scenes/test-fixture';
 import { offresDeLActif } from './actionRegistry';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { humanizeRefus } from './codex/refus';
 import { formatImperial } from '../engine/clock';
 import { touchActors } from './combatOrParty';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -65,9 +67,9 @@ const h = (banc: Banc) => banc.getState().party[0];
 const malus = (c: Combatant): number => testStatePenalty(c, undefined, {}, CAT);
 /** Le Test ouvert de scène tombe à `roll`. */
 const jouerLeTest = (banc: Banc, roll: number): void => {
-  banc.getState().jetLancer('test');
-  banc.getState().jetImposerLeResultat('test', roll);
-  banc.getState().jetValider('test');
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', roll, idDuTest(banc.getState()));
+  banc.getState().jetValider('cascade');
 };
 const offreDe = (banc: Banc) => offresDesGestesOfferts(banc.getState(), 'h')[0];
 const demange = (): Banc => { const banc = bancDe(); banc.actions.utiliserLObjet('g'); return banc; };
@@ -109,7 +111,7 @@ describe('le Test pour s’en remettre, hors combat (MSRC 04 l.211)', () => {
     expect(offreDe(banc)?.refus).toEqual(refus);
     const avant = malus(h(banc));
     expect(ditParLeGeste(banc, () => banc.actions.jouerLeGesteOffert('h', SOURCE)).refus).toEqual(refus);
-    expect([banc.getState().pendingTest, malus(h(banc))]).toEqual([null, avant]);
+    expect([testOuvert(banc.getState()), malus(h(banc))]).toEqual([null, avant]);
     banc.getState().avancerLeTemps(1);
     expect(offreDe(banc)?.refus).toBeNull();
     seRemettre(banc, 35);
@@ -164,7 +166,7 @@ describe('le Test pour s’en remettre, hors combat (MSRC 04 l.211)', () => {
     const refus = { motif: 'gesteOffertFerme', rouvre: banc.getState().gameTime + 10 };
     expect(offresDesGestesOfferts(banc.getState(), 'h')[0].refus).toEqual(refus);
     expect(ditParLeGeste(banc, () => banc.actions.jouerLeGesteOffert('h', SOURCE)).refus).toEqual(refus);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('la suspension et le geste survivent à la sauvegarde, et tombent à leur heure', () => {

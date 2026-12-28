@@ -4,7 +4,7 @@
  * (`fenetreDeDetermination`, l'infirmerie du Round `ouvrirLeMedecin`) ; l'État parti, le Test est sans objet. LDB 16 l.70-76 ; LDB 17 l.61 ; Lustria 83 l.125
  */
 import type { Combatant } from '../engine/types';
-import type { CascadeStep, PendingCascade } from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { RepriseEntretienDesRounds } from './outOfCombatUpkeep';
 import type { Jeu } from './etat';
 import type { IdDeCondition } from './designations';

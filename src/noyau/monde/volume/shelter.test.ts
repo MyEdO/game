@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { clearedSpace, isSheltered, massCovers, shelterField } from './toits';
 import { massFootprintCells } from '../buildings';
-import { effectiveArchitecture } from '../../sceneEdit';
+import { effectiveArchitecture } from '../../sceneEdit/toitures';
 import { emptyScene, type BuildingMass, type Scene } from '../scene';
 import { relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
 import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -21,8 +21,8 @@ const CAT = catalogueDeTest({
  */
 
 const masse = (patch: Partial<BuildingMass> = {}): BuildingMass => ({
-  id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 4, h: 2 }], levels: 1,
-  profile: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' }, ...patch,
+  id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 4, h: 2 }], niveaux: 1,
+  profilDuToit: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' }, ...patch,
 });
 
 const sceneAvec = (masses: BuildingMass[], w = 12): Scene => {
@@ -48,7 +48,7 @@ function couvertBalaye(scene: Scene): Map<string, number> {
 describe('Couvert bâti — UNE vérité pour le dégagement et pour la météo (#1176 P2-6)', () => {
   it.each([
     ['scène-témoin (toit simple)', sceneAvec([masse()])],
-    ['deux masses à étages différents', sceneAvec([masse(), masse({ id: 'tour', z: 1, levels: 2, footprint: [{ x: 8, y: 8, w: 2, h: 2 }] })])],
+    ['deux masses à étages différents', sceneAvec([masse(), masse({ id: 'tour', z: 1, niveaux: 2, footprint: [{ x: 8, y: 8, w: 2, h: 2 }] })])],
     ['relais à étage (masses dérivées aux deux niveaux)', relaisCouvert(CAT)],
   ])('%s : `shelterField` couvre EXACTEMENT les colonnes que `massCovers` couvre', (_cas, scene) => {
     const balaye = couvertBalaye(scene);

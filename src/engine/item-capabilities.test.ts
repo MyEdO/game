@@ -10,7 +10,8 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemCapability, hasCapability } from './capabilities';
-import { customTrapping, itemFromTrappingById } from './items';
+import { customTrapping } from './items/don';
+import { itemFromTrappingById } from './items/gabarit';
 import type { Combatant, ItemInstance, Weapon } from './types';
 
 const item = (uid: string, trappingId: string | undefined, extra: Partial<ItemInstance> = {}): ItemInstance =>

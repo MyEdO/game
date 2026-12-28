@@ -91,13 +91,13 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
   const cat = catalogueDu(etat);
   const idDeFaction = compagnieParId(etat, etat.compagnieDuGroupe)?.faction;
   const faction = idDeFaction && entreeDe('factions', idDeFaction, cat);
-  const dominante = faction?.especes?.[0];
+  const dominante = faction?.races?.[0];
   const membres = membresDeLaCompagnieDuGroupe(etat).filter((h) => !h.dead);
   const chef = chefDeBande(etat, etat.compagnieDuGroupe);
   const lieutenants = lieutenantsDe(etat, etat.compagnieDuGroupe);
   const creer: Bouton = { ...bouton('creation', t('ecran.fondation.creerUnChef'), { creation: { geste: 'ouvrir', args: [] } }), focus: true };
   return {
-    'fondation.monde': [...(etat.worldMap ? [ligne('monde', t('ecran.fondation.monde', { monde: etat.worldMap.label, annee: toDate(etat.gameTime, cat).year }))] : []), ligne('demande', t('ecran.groupe.factions.titre'))],
+    'fondation.monde': [...(etat.worldMap ? [ligne('monde', t('ecran.fondation.monde', { monde: etat.worldMap.label, annee: toDate(etat.gameTime, cat).annee }))] : []), ligne('demande', t('ecran.groupe.factions.titre'))],
     'fondation.titre': faction ? [{ ...entite('compagnie', faction.label, [ligne('etape', t(chef ? 'ecran.fondation.quiLaRejoint' : 'ecran.fondation.quiLaMene'))]), blason: blasonDeLaFaction(faction, cat) }] : [],
     'fondation.chefs': chef ? [] : [entite('chef/creer', t('ecran.fondation.votreChef'), [ligne('metier', t('ecran.fondation.votreChef.detail')), creer])],
     'fondation.membres': [...(chef ? [chef] : []), ...lieutenants, ...membres.filter((h) => h !== chef && !lieutenants.includes(h))].map((h) => entite(`membre/${h.id}`, h.label, [

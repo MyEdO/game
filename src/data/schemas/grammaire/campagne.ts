@@ -7,7 +7,11 @@ import { nommerChamps } from './meta';
  */
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
-import { enumNomme, graviteDuTirageSchema, sexeSchema, sourceRefSchema, statutSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { graviteDuTirageSchema } from './valeurs/plages';
+import { sexeSchema } from './valeurs/apparence';
+import { sourceRefSchema } from './valeurs/source';
+import { statutSchema } from './valeurs/recolte';
 import { idDe, ref, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
@@ -58,11 +62,11 @@ export const statutSousConditionSchema = structureDuDomaine(
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 
-/** Les tables de son document qu'une table remplace (`tables`), quand sa Condition est vraie (`quand`), lu par
+/** Les tables de son document qu'une table remplace (`tables`), quand sa Condition est vraie (`when`), lu par
  *  `tableQuiRemplace` (`src/engine/flowCore.ts`) : chaque document pose sa liste et les Conditions que son lecteur nourrit.
  *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
-export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>, C extends z.ZodType<Condition>>(tables: T, quand: C) =>
-  structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ tables, quand }), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, quand }), {
+export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>, C extends z.ZodType<Condition>>(tables: T, when: C) =>
+  structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ tables, when }), { tables: { label: 'tables remplacées' }, when: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, when }), {
     raison: 'le remplacement d’une table par une autre, que seul le document des deux tables compose', ticket: 5480,
   });
 
@@ -93,9 +97,9 @@ const modDesAmbitionsSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Le tirage d'une table par le groupe (`tirageDuGroupe`). LSS 48 l.39-48 */
 export const tirageDuGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  quand: conditionCondCtxSchema,
+  when: conditionCondCtxSchema,
   modDesAmbitions: modDesAmbitionsSchema.optional(),
-}), { quand: { label: 'quand' }, modDesAmbitions: { label: 'solde des Ambitions', hint: 'Une de plus par Ambition accomplie depuis le dernier intermède, une de moins par Ambition perdue' } }), {
+}), { when: { label: 'quand' }, modDesAmbitions: { label: 'solde des Ambitions', hint: 'Une de plus par Ambition accomplie depuis le dernier intermède, une de moins par Ambition perdue' } }), {
   raison: 'le tirage d’une table d’intermède par le groupe, que seul le document des tables compose', ticket: 7490,
 });
 
@@ -115,27 +119,27 @@ export const conduiteSchema = nommerChamps(z.strictObject({
  *  seul la ferme ; et ce qu'en fait un acteur conduit (`conduite`). MyEdO/game#7019 ; MyEdO/game#7020 ; HEPG 18 l.11 */
 export const etapeDAmbitionSchema = proseNommee(nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
-  quand: conditionCondCtxSchema.optional(),
+  when: conditionCondCtxSchema.optional(),
   declaree: z.literal(true).optional(),
   conduite: conduiteSchema.optional(),
-}).refine((e) => !e.declaree || e.quand === undefined, { path: ['declaree'], message: 'Une étape se solde par sa condition ou par la parole du joueur, jamais les deux.' }), { id: { label: "identifiant" , texte: { regime: "technique"} }, quand: { label: "condition de solde", hint: 'Absente, le joueur la déclare ou un effet la ferme' }, declaree: { label: 'déclarée par le joueur' }, conduite: { label: 'conduite' } }), 'narratif.ambitions[].etapes[].desc');
+}).refine((e) => !e.declaree || e.when === undefined, { path: ['declaree'], message: 'Une étape se solde par sa condition ou par la parole du joueur, jamais les deux.' }), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition de solde", hint: 'Absente, le joueur la déclare ou un effet la ferme' }, declaree: { label: 'déclarée par le joueur' }, conduite: { label: 'conduite' } }), 'narratif.ambitions[].etapes[].desc');
 
-/** Celui qui répond d'une Ambition à la place de sa Cible (`ambitionSchema`, `cible`) dès que `quand` est vraie. DPG 22 l.53 */
+/** Celui qui répond d'une Ambition à la place de sa Cible (`ambitionSchema`, `target`) dès que `when` est vraie. DPG 22 l.53 */
 const heritierDeLaCibleSchema = nommerChamps(z.strictObject({
-  quand: conditionCondCtxSchema,
-  cible: ciblePsyExecutee,
-}), { quand: { label: 'Dès que' }, cible: { label: 'Cible' } });
+  when: conditionCondCtxSchema,
+  target: ciblePsyExecutee,
+}), { when: { label: 'Dès que' }, target: { label: 'Cible' } });
 
 const champsDAmbition = {
   id: z.string().min(1, 'id vide.'),
   titre: z.string().min(1, 'titre vide.'),
-  cible: ciblePsyExecutee.optional(),
+  target: ciblePsyExecutee.optional(),
   heritiers: listeSansCle(z.array(heritierDeLaCibleSchema).min(1)).optional(),
   etapes: listeCle(etapeDAmbitionSchema, 'id'),
 };
 const metaDAmbition = {
   id: { label: "identifiant", texte: { regime: "technique" } }, titre: { label: "titre", texte: { regime: "designation" } },
-  cible: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait psychologique tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' },
+  target: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait psychologique tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' },
   heritiers: { label: 'Héritiers de la Cible', hint: 'Chacun prend sa place dès que sa condition est vraie ; le dernier l’emporte' },
   etapes: { label: "étapes" },
 } as const;
@@ -187,27 +191,27 @@ export const repereDIdentiteSchema = nommerChamps(z.strictObject({
  *  (`source`) ou adaptation (`adapteDe`) d'un passage. */
 export const valeurDIdentiteSchema = nommerChamps(z.strictObject({
   repere: z.string().min(1, 'repère vide.'),
-  valeur: sansMarkdown('valeur'),
+  value: sansMarkdown('valeur'),
   source: sourceRefSchema.optional(),
   ...champAdapteDe(),
 })
   .superRefine(refineAdapteDe)
   .superRefine((v, ctx) => {
     if (v.source === undefined && v.adapteDe === undefined) ctx.addIssue({ code: 'custom', path: ['source'], message: 'provenance manquante : la page copiée (source) ou le passage adapté (adapté de).' });
-  }), { repere: { label: "repère", texte: { regime: "technique" } }, valeur: { label: "valeur", texte: { regime: "designation" } }, source: { label: "source" }, ...META_ADAPTE_DE });
+  }), { repere: { label: "repère", texte: { regime: "technique" } }, value: { label: "valeur", texte: { regime: "designation" } }, source: { label: "source" }, ...META_ADAPTE_DE });
 
 /** Une ligne d'identité : la valeur de chaque repère pour une race et un sexe. */
 export const ligneDIdentiteSchema = nommerChamps(z.strictObject({
-  espece: idDe('race', undefined, { nue: true }),
-  sexe: sexeSchema,
+  race: idDe('race', undefined, { nue: true }),
+  sex: sexeSchema,
   valeurs: listeCle(valeurDIdentiteSchema, 'repere'),
-}), { espece: { label: "espèce" }, sexe: { label: "sexe" }, valeurs: { label: "valeurs" } });
+}), { race: { label: "espèce" }, sex: { label: "sexe" }, valeurs: { label: "valeurs" } });
 
 /** IDENTITÉ d'un état `heros` (EDO 02 l.112-127) : les repères du paquet et leur forme par espèce et sexe du héros désigné. */
 export const identiteSchema = nommerChamps(z.strictObject({
   ancres: z.array(sansMarkdown('ancre')).min(1, 'aucune ancre : une identité en déclare au moins une.'),
   reperes: listeCle(repereDIdentiteSchema, 'id', { min: { taille: 1, message: 'aucun repère : une identité en déclare au moins un.' } }),
-  lignes: listeCle(ligneDIdentiteSchema, { nom: 'espèce et sexe', de: (l) => (l.espece && l.sexe ? `${l.espece} ${l.sexe}` : undefined) }),
+  lignes: listeCle(ligneDIdentiteSchema, { nom: 'espèce et sexe', de: (l) => (l.race && l.sex ? `${l.race} ${l.sex}` : undefined) }),
 })
   .superRefine((id, ctx) => {
     const ancres = motifEnMot(id.ancres);
@@ -253,7 +257,7 @@ export const clotureSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Pose la VALEUR `valeur` (id déclaré) de l'état de campagne ÉNUMÉRÉ `etat` (`narratif.etats`, #2539) —
  *  EDO 01 l.241. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
-export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: z.string(), valeur: z.string() }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, valeur: { label: "valeur" , texte: { regime: "technique"} } });
+export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: z.string(), value: z.string() }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } });
 
 /** Ouvre la DÉSIGNATION d'un héros vivant pour l'état de campagne `etat` de forme `heros` — choix du
  *  joueur, non annulable (EDO 02 l.91) ; `invite` = la prose que la modale affiche. */

@@ -37,7 +37,7 @@ function halle(o: PartieDeLHote) {
       const trouve = cherche(marcheEnVue(etat(), etat().catalogue)!);
       if (trouve) return trouve;
       passer();
-      agir(o.partie.jouerLeFlowDeScene({ label: 'Un jour à Swamp Town', flow: flowFromEffects([{ type: 'rest', days: 1 }]) }));
+      agir(o.partie.jouerLeFlowDeScene({ label: 'Un jour à Swamp Town', flow: flowFromEffects([{ type: 'rest', jours: 1 }]) }));
     }
     throw new Error(`Rien à la halle de Swamp Town en ${SEJOUR} jours.`);
   };

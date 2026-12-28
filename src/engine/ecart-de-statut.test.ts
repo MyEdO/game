@@ -87,7 +87,7 @@ describe('les refus au parse', () => {
 
   it('hors des modificateurs d’un Test, la Condition d’interlocuteur est refusée nommément', () => {
     const { modificateurs: _m, ...sans } = deTest(parLEcart, { vsStatus: S('or', 1) });
-    expect(messages(flowTestDeSceneSchema, { ...sans, gate: parLEcart })).toEqual([expect.stringContaining('réservée')]);
+    expect(messages(flowTestDeSceneSchema, { ...sans, when: parLEcart })).toEqual([expect.stringContaining('réservée')]);
     expect(messages(conditionSchema, parLeGroupe)).toEqual([expect.stringContaining('réservée')]);
   });
 

@@ -21,5 +21,5 @@ export const jaugesDuLieu = (cat: Catalogue): readonly Jauge[] => [...jaugesDuPo
 export function paysDuLieu(s: Partial<Pick<Jeu, 'postesDesLieux'>> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): EffetsDuPays {
   const portees = s.postesDesLieux?.[lieu]?.jauges;
   const paliers = portees ? jaugesDuPays(catalogueDu(s)).flatMap((j) => (portees[j.id] && palierDeLaJauge(j, portees[j.id].score)?.pays) ?? []) : [];
-  return paliers[0] ?? { richesse: 0, habitants: 100, prix: 0 };
+  return paliers[0] ?? { richesse: 0, habitants: 100, price: 0 };
 }

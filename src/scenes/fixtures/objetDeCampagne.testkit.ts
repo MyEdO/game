@@ -2,11 +2,14 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { TrappingData } from '../../data';
 import { createHero } from '../../engine/character';
-import { apparencesCandidates, itemFromGive, loadoutCreate, loadoutSetSlot, recomputeLoadout } from '../../engine/items';
+import { apparencesCandidates } from '../../engine/items/apparence';
+import { itemFromGive } from '../../engine/items/don';
+import { loadoutCreate, loadoutSetSlot } from '../../engine/items/lots';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { emptyNarratif } from '../../noyau/monde/campaignNarratif';
 import { objetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
 import type { DescRef } from '../../data/schemas/source/decoupe';
-import { entree as trappingEntree } from '../../data/schemas/defs/trappings';
+import { entree as trappingEntree } from '../../data/schemas/defs/objets/trappings';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -23,7 +26,7 @@ export function porteurDObjetDeCampagne(idNeuf: FabriqueDId, apparence: string, 
   const objet = objetDeCampagne(proprietes, cat);
   const narratif = { ...emptyNarratif(), objets: [objet] };
   const resolveTrapping = objetDuNarratif(narratif, cat);
-  const item = itemFromGive({ trappingId: objet.id, apparence: { id: apparence } }, idNeuf, undefined, resolveTrapping);
+  const item = itemFromGive({ trappingId: objet.id, appearance: { id: apparence } }, idNeuf, undefined, resolveTrapping);
   const hero = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Porteur de campagne', seed: 3 });
   hero.items = [item];
   hero.loadouts = [];

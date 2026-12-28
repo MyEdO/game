@@ -21,14 +21,14 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene, type Scene } from './monde/scene';
 import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes } from './reglesDeLaPartie.testkit';
-import { runSeaDay } from './seaVoyageFlow';
-import type { CascadeStep } from './pendings';
+import { runSeaDay } from './voyageEnMer/journee';
+import type { CascadeStep } from './pendings/cascade';
 import { weatherFromRoll, weatherRef, type Weather } from '../engine/travelStages';
 import { campDuJet, entreeDeDonnee, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { buildAuthorPerilSteps } from './authorPerils';
 import type { MapRoute } from './worldMap';
 import { canFixDie } from './netOwnership';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { seatOwns } from './sieges';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { setCadence, resetCadence } from '../engine/cadence';
@@ -56,7 +56,7 @@ import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { validerLeLotDeDes } from './cargaison.testkit';
+import { validerLeLotDeDes, lotOuvert } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -395,7 +395,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
   const routeAvecPerils = (interrompt: number): MapRoute => ({
     id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 10, modes: ['pied'],
     perils: [0, 1, 2].map((i) => ({
-      label: `P${i}`, chancePct: 100,
+      label: `P${i}`, chance: 100,
       effects: i === interrompt ? [{ type: 'transition' as const, scene: { id: 'clairiere' } }] : [{ type: 'journal' as const, desc: `note ${i}` }],
     })),
   } as MapRoute);
@@ -454,7 +454,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
 
   it('JOURNAL — un péril ÉVITÉ se lit à la trace de son dé : 3 périls ratés = 3 traces, et rien d’autre', () => {
     const brut = routeAvecPerils(-1);
-    const route = { ...brut, perils: brut.perils!.map((p2) => ({ ...p2, chancePct: 0 })) } as MapRoute;
+    const route = { ...brut, perils: brut.perils!.map((p2) => ({ ...p2, chance: 0 })) } as MapRoute;
     planSur(route);
     set({ journal: [] });
     seedBattleRng(5);
@@ -550,7 +550,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
  */
 describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => {
   it('Météo : chaque saison couvre son d100 d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 08 l.52-59, l.230)', () => {
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const def = tableStepDef(`stage-weather-${saison.id}`)!;
       expect(def, `table de saison « ${saison.id} » enregistrée`).toBeTruthy();
       expect(def.rows[0].min).toBe(1);
@@ -560,7 +560,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
   });
 
   it('Météo à +40 (EDOC 08 l.230) : chaque naturel lit une rangée, un total au-delà de 100 la dernière de la saison', () => {
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const tableId = `stage-weather-${saison.id}`;
       const { rows } = tableStepDef(tableId)!;
       const derniere = rows[rows.length - 1];
@@ -573,7 +573,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
 
   it('Météo : CHAQUE ligne de CHAQUE saison est atteignable à la pose (aucun mod saisonnier)', () => {
     const inatteignables: string[] = [];
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const tableId = `stage-weather-${saison.id}`;
       const def = tableStepDef(tableId)!;
       for (const row of def.rows) {
@@ -586,7 +586,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
   });
 
   it('Météo : le dé POSÉ décide de la météo — la table et le résolveur d’origine s’accordent', () => {
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const tableId = `stage-weather-${saison.id}`;
       for (const face of [1, 25, 50, 75, 100]) {
         const r = rollTableStep({ tableId, forcedRoll: face }, deFixe(face));
@@ -635,7 +635,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
 
   function halle(): void {
     marcheAvecLot();
-    set({ landMarket: null, pendingEtalLot: null });
+    set({ landMarket: null, pendingCascade: null });
     seedBattleRng(9);
   }
 
@@ -643,9 +643,9 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     halle();
     resetDesFixes();
     ouvrirLeMarche(get, set);
-    expect(get().pendingEtalLot, 'la fenêtre suit la SURFACE du monde, pas l’option de confort').toBeTruthy();
+    expect(lotOuvert(get()), 'la fenêtre suit la SURFACE du monde, pas l’option de confort').toBeTruthy();
     expect(canFixDie(get(), WORLD_STEP_OWNER), 'option OFF : la pose n’est pas offerte').toBe(false);
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     expect(get().landMarket, 'l’étal existe après validation').toBeTruthy();
   });
 
@@ -654,7 +654,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     setDesFixes(true); // l’option ne rattrape rien : la cadence domine la surface
     setCadence('auto');
     ouvrirLeMarche(get, set);
-    expect(get().pendingEtalLot, 'cadence auto : rien à montrer, rien à poser').toBeNull();
+    expect(lotOuvert(get()), 'cadence auto : rien à montrer, rien à poser').toBeNull();
     expect(get().landMarket, 'l’étal existe').toBeTruthy();
   });
 
@@ -670,11 +670,11 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
       resetCadence();
       setDesFixes(option);
       ouvrirLeMarche(get, set);
-      const lot = get().pendingEtalLot;
+      const lot = lotOuvert(get());
       expect(lot, 'la fenêtre de lot s’ouvre AVANT l’écran').toBeTruthy();
       expect(lot!.participants.length, 'un lot vide n’aurait rien à poser').toBeGreaterThan(0);
-      get().jetValider('etalLot');
-      expect(get().pendingEtalLot, 'la validation referme la fenêtre').toBeNull();
+      get().jetValider('cascade');
+      expect(lotOuvert(get()), 'la validation referme la fenêtre').toBeNull();
       expect(etal(), `option ${option ? 'ON' : 'OFF'} : la fenêtre ne change RIEN par sa seule existence`).toEqual(sansFenetre);
     }
   });
@@ -683,17 +683,17 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     halle();
     setDesFixes(true);
     ouvrirLeMarche(get, set);
-    const avant = (() => { const g = get(); return g.pendingEtalLot!.participants.map((r) => r.value); })();
+    const avant = (() => { const g = get(); return lotOuvert(g)!.participants.map((r) => r.value); })();
     // On pose le DERNIER dé (un prix/une quantité, jamais la présence du marchand) à une valeur
     // franchement différente : l'étal doit suivre.
-    const parts0 = get().pendingEtalLot!.participants;
+    const parts0 = lotOuvert(get())!.participants;
     const dernier = parts0[parts0.length - 1];
     const neuf = dernier.value === dernier.spec.n * dernier.spec.sides ? dernier.spec.n : dernier.spec.n * dernier.spec.sides;
-    get().jetImposerLeResultat('etalLot', neuf, dernier.id);
-    const apres = get().pendingEtalLot!.participants.map((r) => r.value);
+    get().jetImposerLeResultat('lotDeDes', neuf, dernier.id);
+    const apres = lotOuvert(get())!.participants.map((r) => r.value);
     expect(apres[apres.length - 1], 'la valeur saisie est la valeur posée').toBe(neuf);
     expect(apres.slice(0, -1), 'aucun autre dé n’a bougé').toEqual(avant.slice(0, -1));
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     expect(get().landMarket, 'l’étal est ouvert après validation').toBeTruthy();
   });
 
@@ -701,22 +701,22 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     halle();
     setDesFixes(true);
     ouvrirLeMarche(get, set);
-    const lot = get().pendingEtalLot!;
+    const lot = lotOuvert(get())!;
     // Il faut deux dés de valeurs DIFFÉRENTES pour que la permutation se voie.
     const paire = lot.participants.findIndex((r, i) => i > 0 && r.value !== lot.participants[i - 1].value);
     if (paire < 1) return; // graine dégénérée : rien à permuter, le cas ne dit rien
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     const direct = etal();
 
     halle();
     setDesFixes(true);
     ouvrirLeMarche(get, set);
-    const l2 = get().pendingEtalLot!;
+    const l2 = lotOuvert(get())!;
     const a = l2.participants[paire - 1];
     const b = l2.participants[paire];
-    get().jetImposerLeResultat('etalLot', b.value, a.id);
-    get().jetImposerLeResultat('etalLot', a.value, b.id);
-    get().jetValider('etalLot');
+    get().jetImposerLeResultat('lotDeDes', b.value, a.id);
+    get().jetImposerLeResultat('lotDeDes', a.value, b.id);
+    get().jetValider('cascade');
     expect(etal(), 'deux dés permutés ne peuvent pas rendre le même étal').not.toEqual(direct);
   });
 
@@ -724,7 +724,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     halle();
     setDesFixes(true);
     ouvrirLeMarche(get, set);
-    for (const r of get().pendingEtalLot!.participants) {
+    for (const r of lotOuvert(get())!.participants) {
       expect(r.label.length, 'chaque rangée dit ce que son dé décide').toBeGreaterThan(0);
       expect(r.value).toBeGreaterThanOrEqual(r.spec.n);
       expect(r.value).toBeLessThanOrEqual(r.spec.n * r.spec.sides);
@@ -735,7 +735,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
 /**
  * UNE TABLE SE JOUE DANS SA FENÊTRE, QUEL QUE SOIT SON PORTEUR (#1426).
  *
- * Météo d'Étape (`travelFlow`) et Événement de bord (`seaVoyageFlow`) poussent une étape à TABLE de
+ * Météo d'Étape (`travelFlow`) et Événement de bord (`voyageEnMer/`) poussent une étape à TABLE de
  * MONDE. Elle est une ÉTAPE comme celle d'un héros : sa rangée s'affiche, le siège qui la POSSÈDE
  * lance (`CascadeModal`, branche `'table'`), et l'option « Dés fixés » n'ajoute que la POSE. Quand
  * aucun siège n'est à la manœuvre (`cadenceAuto`), le SEAM du pilote (`cascade.poserLeCurseur`, joué
@@ -1074,7 +1074,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
       steps: [etapeAffichage('sus', cleDeFixture('sonde-suspend')), etapeTableMonde('t2'), etapeAffichage('fin')],
     });
     // L'applier SUSPEND la séquence en plein vol ; la couture de CLÔTURE (`dispatchCascadeDone`,
-    // combatSlice) la REPREND aussitôt — slot libre, hors combat : c'est la reprise du jeu réel.
+    // combat/clotureDeLaCascade) la REPREND aussitôt — slot libre, hors combat : c'est la reprise du jeu réel.
     get().jetValider('cascade');
     expect(get().suspendedCascades, 'la pile est rendue').toHaveLength(0);
     expect(get().pendingCascade!.cursor, 'la reprise se pose SUR la table').toBe(1);

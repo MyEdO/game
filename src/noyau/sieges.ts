@@ -25,7 +25,7 @@ import {
   participantDeLaCompagnie,
   placeDuPorteur,
 } from './compagnies';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   inscrireLeNouveauParticipant,
   PARTICIPANT_LOCAL,

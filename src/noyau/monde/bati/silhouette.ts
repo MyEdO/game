@@ -57,7 +57,7 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
 
   function affaisse(x: number, y: number, z: number) {
     if (!maison || y < plancher) return 0;
-    const tour = tours.find((t) => { const d = Math.hypot(x - t.centre.x, z - t.centre.y); return d <= t.rayonM * 1.02 || (y > h + t.futM - 0.5 && d < t.rayonM * 1.3); });
+    const tour = tours.find((t) => { const d = Math.hypot(x - t.centre.x, z - t.centre.y); return d <= t.radiusM * 1.02 || (y > h + t.futM - 0.5 && d < t.radiusM * 1.3); });
     if (tour) return 0;
     const p = auLot(x, z), t = montee(p), toit = t * rise, rive = borne(1 - toit);
     const suit = borne((y - (h - PIED_DE_RIVE_M * rive)) / Math.max(1e-6, toit - TETE_DE_RIVE_M * rive + PIED_DE_RIVE_M * rive));
@@ -81,7 +81,7 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
   const cheminee = (x: number, y: number, z: number) => cheminees.find((c) => y > c.pied - 0.02 && Math.hypot(x - c.x, z - c.z) < COUDE.rayonM);
   const fleches = tours.filter((t) => t.recourbee || t.tortueuse).map((t, i) => {
     const pied = h + t.futM, faite = Math.min(h + rise, pied);
-    return { ...t.centre, depart: t.tortueuse ? faite : pied, pied, r: t.rayonM, haut: t.flecheM, angle: e.graine * 2.4 + i * 1.9, recourbee: t.recourbee, tortueuse: t.tortueuse };
+    return { ...t.centre, depart: t.tortueuse ? faite : pied, pied, r: t.radiusM, haut: t.flecheM, angle: e.graine * 2.4 + i * 1.9, recourbee: t.recourbee, tortueuse: t.tortueuse };
   });
 
   /** Où une maison penchée quitte l'aplomb : à l'étage qui surmonte sa ronde, sinon au sol. */

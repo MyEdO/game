@@ -15,7 +15,7 @@ import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, VILLE } from '../engine/m
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { garanti } from '../lib/garanti';
 import type { Casier } from '../engine/justice';
 import { avecLaPosition, placeDuHeros } from './compagnies';
@@ -25,9 +25,10 @@ import { refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
-import type { CascadeRoll } from './pendings';
+import type { CascadeRoll } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import type { EntreeDuJournal } from '../engine/journal';
+import { testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'deft-steps-light-fingers', page: 141 };
 const [CHASSE_DE_VOYAGE, CHASSER, BRACONNER] = ['chasse-de-voyage-de-fixture', 'chasser-de-fixture', 'braconner-de-fixture'];
@@ -40,7 +41,7 @@ const ENJEU = [{ genre: 'reussite', titre: 'Réussite', effet: 'Une prise de fix
 const objet = (id: string, extra: object = {}) => ({
   type: 'trappings', id, label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source, ...extra,
 });
-const rendement = { aLaReussite: 2, perSL: { every: 1, amount: 2 } };
+const rendement = { aLaReussite: 2, parDR: { every: 1, amount: 2 } };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: liste } });
 const rien = { kind: 'sequence', etapes: [] };
 const COUPABLE = { op: 'delitSolde', issue: 'coupable' };
@@ -48,7 +49,7 @@ const CRITIQUE = { op: 'blessureCritique', lieu: 'aleatoire' };
 const oppose = (skill: object, attacker: string, attackerSkill: string, adversaire: string) =>
   ({ skill, difficulty: 'intermediaire', opposed: { attacker, attackerSkill: { id: attackerSkill }, adversaire: { id: adversaire } } });
 const profil = (id: string, skill: string) => ({
-  id, type: 'creatures', label: id, title: null, folder: 'Fixture', source, traits: [], optionals: [], talents: [], trappings: [], spells: [], skills: [{ id: skill, value: 40 }],
+  id, type: 'creatures', label: id, titre: null, folder: 'Fixture', source, traits: [], optionals: [], talents: [], trappings: [], spells: [], skills: [{ id: skill, value: 40 }],
   char: { M: 4, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, B: 12 },
   appearance: { species: 'humain' }, grantGroups: ['humain'], milieux: [CONIFERES], provenanceDesMilieux: { maison: 'fixture' },
 });
@@ -58,7 +59,7 @@ const TABLES = [
     { id: 'personne-de-fixture', min: 1, max: 5, label: 'Personne', ops: [] },
     { id: 'garde-en-ronde-de-fixture', min: 6, max: 10, label: 'Un garde', ops: [], consequence: { kind: 'test', test: oppose({ id: 'discretion', spec: 'rurale' }, 'initiative', 'perception', GARDE), reussite: rien,
       echec: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'casier', gravite: 'grave' }, { kind: 'not', of: { kind: 'talent', id: NOBLE } }] },
-        alors: ops({ op: 'tirageCommun', table: { id: PEINE }, cible: 'heros' }), sinon: ops({ op: 'delitSolde', issue: 'ignore' }) } } },
+        alors: ops({ op: 'tirageCommun', table: { id: PEINE }, target: 'heros' }), sinon: ops({ op: 'delitSolde', issue: 'ignore' }) } } },
   ] },
   { id: PEINE, type: 'tables', kind: 'tiree', label: 'Peine', source, die: { n: 1, sides: 10 }, entries: [
     { id: 'doigt-de-fixture', min: 1, max: 6, label: 'Doigt', ops: [], consequence: ops({ op: 'amputer', sequels: ['doigt-ampute'], partieDuBras: 'main' }, COUPABLE) },
@@ -90,7 +91,7 @@ const CATALOGUE = catalogueAvec({
     { type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, resolver: 'forage', fourrage: 'chasse',
       when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: 'Il faut un arc.' }, tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }] },
     interludeDe(CHASSER, {}),
-    interludeDe(BRACONNER, { when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS } }, { domaine: { crans: 1, delit: 'mineur', delitNoble: 'grave', ronde: { id: RONDE } } }),
+    interludeDe(BRACONNER, { when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS } }, { terresGardees: { crans: 1, delit: 'mineur', delitNoble: 'grave', ronde: { id: RONDE } } }),
   ],
 } as never, composition);
 
@@ -153,7 +154,7 @@ function prisAuCerf(d10: number, m?: Montage): Banc {
   poserLeDe(banc, d10);
   return banc;
 }
-const finie = (banc: Banc) => [banc.getState().pendingCascade, banc.getState().pendingTest];
+const finie = (banc: Banc) => [banc.getState().pendingCascade, testOuvert(banc.getState())];
 
 describe('le domaine et ses prises', () => {
   it('offre le petit gibier et le gibier noble hors de son terrain, plus facile d’un cran, chacun à son délit', () => {
@@ -162,7 +163,7 @@ describe('le domaine et ses prises', () => {
     expect([offertes.has(LAPIN), offertes.get('petitGibier'), offertes.get(CERF), offertes.get('rentrer')])
       .toEqual([false, expect.stringMatching(/délit mineur$/), expect.stringMatching(/délit grave$/), expect.not.stringContaining('délit')]);
     choisir(banc, CERF);
-    expect(banc.getState().pendingTest?.difficulty).toBe('complexe');
+    expect(testOuvert(banc.getState())?.difficulty).toBe('complexe');
   });
 
   it('une prise est un délit, Mineur au petit gibier, Grave au cerf ; un Test raté n’en ajoute aucun ni ne tire de ronde', () => {
@@ -309,7 +310,7 @@ describe('la peine du braconnier', () => {
   it.each([true, false])('à 10, la nuit en forêt : Survie en extérieur Difficile, réussie %s, dont l’échec coûte une Blessure critique', (reussi) => {
     const banc = prisAuCerf(10);
     const entrees = capterLesEntrees(banc);
-    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'difficile', sujet: { skill: { id: 'survie-en-exterieur' } } });
+    expect(testOuvert(banc.getState())).toMatchObject({ difficulty: 'difficile', sujet: { skill: { id: 'survie-en-exterieur' } } });
     confirmerLeTestDuFlow(banc, reussi, reussi ? 0 : -2);
     purgee(banc, entrees, reussi);
   });

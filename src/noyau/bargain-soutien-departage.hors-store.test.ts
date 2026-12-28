@@ -10,7 +10,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { oppositionDeLEtape } from './cascade';
 import { estJete } from '../engine/tests';
 import { garanti } from '../lib/garanti';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
@@ -187,7 +187,7 @@ describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 13
 /** L'armurier ambulant (Marchandage 45) ouvert sur un groupe donné. */
 function setupAmbulant(party: Combatant[]): void {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
   set({ party, scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
   get().ouvrirLeMarchand('pnj');
 }

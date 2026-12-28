@@ -12,7 +12,7 @@
  * chaîne se prouve donc du SCHÉMA (la donnée valide) jusqu'au NI (la portée mord).
  */
 import { describe, it, expect } from 'vitest';
-import { schema as spellsSchema } from './schemas/defs/spells';
+import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { spells } from './index';
 import { arcanePhenomena } from './arcanePhenomena';
 import { castingNumberOf } from '../engine/magic';
@@ -58,8 +58,8 @@ describe('NI — une portée `kinds:[\'rituel\']` MORD sur une entrée taguée',
     const site = arcanePhenomena.find((p) => p.id === 'complexe-cairnapan')!;
     const mods = site.niMods as CastingNumberMod[];
     expect(mods.some((m) => m.scope?.kinds?.includes('rituel'))).toBe(true);
-    const rituelGhyran = { id: 'r', domainId: 'vie', kind: 'rituel' as const };
-    const sortGhyran = { id: 's', domainId: 'vie', kind: 'sort' as const };
+    const rituelGhyran = { id: 'r', domain: 'vie', kind: 'rituel' as const };
+    const sortGhyran = { id: 's', domain: 'vie', kind: 'sort' as const };
     expect(effectiveCastingNumber(9, rituelGhyran, mods)).toBe(4);
     expect(effectiveCastingNumber(9, sortGhyran, mods)).toBe(9);
   });

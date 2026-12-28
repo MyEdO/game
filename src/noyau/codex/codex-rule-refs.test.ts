@@ -31,7 +31,7 @@ describe('RULE_REF — la référence pointe une fiche Codex réelle', () => {
    * sur son DOMAINE COMPLET.
    */
   it('les refs PRODUITES résolvent au Codex — météo : chaque météo que tire une saison, force des Vents : les 10 faces du d10', () => {
-    // DOMAINE COMPLET dérivé de la DONNÉE (`weather.json › seasons[].entries[].weather`) : une météo qu'une saison
+    // DOMAINE COMPLET dérivé de la DONNÉE (`weather.json › saisons[].entries[].weather`) : une météo qu'une saison
     // ajoutée tire entre ici toute seule — une liste recopiée aurait laissé le trou en silence.
     for (const w of new Set(collectionDuCatalogue('weather', catalogueDuProcessus()).flatMap((s) => s.entries.map((e) => e.weather.id)))) {
       const ref = weatherRef(w);

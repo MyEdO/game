@@ -12,6 +12,7 @@ import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancerLeRoundDu } from '../ouvertureDuTour.testkit';
+import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 /** « Abattre le dirigeable », du premier tir à la victoire. EER 014 l.49-66, l.109-111 ; DPG 29 l.21 */
 const COQUE = 'enemy-dirigeable-0', PILOTE = 'enemy-dirigeable-1';
@@ -30,9 +31,9 @@ function tirer(tireur: string, cible: string, jet: number, poser?: PoseDe): void
   cliquerSurLeCombattant(g, cible, { confirm: true });
   if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', cible);
   expect(g().refus?.raison).toBeUndefined();
-  g().jetLancer('attaque');
-  g().jetImposerLeResultat('attaque', jet);
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  g().jetImposerLeResultat('cascade', jet, idDeLAttaque(g()));
+  g().jetValider('cascade');
   draineCascade(g, 60, poser);
 }
 

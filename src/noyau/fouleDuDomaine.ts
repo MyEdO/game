@@ -9,7 +9,7 @@ import { porteeEnCases } from '../engine/grid';
 import { groupesDe, groupMatch } from '../engine/groups';
 import { isOutOfAction, stacks } from '../engine/conditions';
 import { resolveFormula, valeurSansTirage } from '../engine/formule';
-import type { PassiveMod } from '../engine/ops';
+import type { PassiveMod } from '../engine/ops/passifs';
 import { passifsAvecLesTraits } from '../engine/trauma';
 import type { Combatant, LigneDeDR, LigneDeSource } from '../engine/types';
 import { t } from '../i18n';
@@ -22,7 +22,7 @@ import type { Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 
 type Foule = NonNullable<EntreeDuDataset<'domains'>['castBonus']>;
-type Rayon = Foule['rayon'];
+type Rayon = Foule['radiusM'];
 /** Un Groupe compté : ses membres à portée, ceux que son lanceur compte en plus (`fouleComptee`) compris, et les unités qu'ils font. */
 interface LigneDeFoule { groupe: string; membres: number; unites: number }
 type FouleComptee = Extract<PassiveMod['op'], { op: 'fouleComptee' }>;
@@ -52,7 +52,7 @@ function autresPresents(s: Jeu, lanceur: Combatant, cat: Catalogue): { c: Combat
 /** Ce que `lanceur` compte pour sa magie au-delà de la scène. TT 11 l.92, l.112, l.276 */
 const foulesComptees = (lanceur: Combatant, cat: Catalogue): FouleComptee[] =>
   passifsAvecLesTraits(lanceur, cat).flatMap(({ op }) => (op.op === 'fouleComptee' ? [op] : []));
-const nombreCompte = (f: FouleComptee, lanceur: Combatant, cat: Catalogue): number => resolveFormula(f.nombre ?? 0, lanceur, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+const nombreCompte = (f: FouleComptee, lanceur: Combatant, cat: Catalogue): number => resolveFormula(f.count ?? 0, lanceur, undefined, undefined, undefined, undefined, undefined, undefined, cat);
 
 /** Les membres de chaque Groupe que compte `foule` à `rayon` mètres de `lanceur`, ceux de `comptees` en plus ; aucun s'il compte
  *  pour isolé. TT 11 l.22-23, l.92, l.112 */
@@ -68,7 +68,7 @@ function lignesDeFoule(s: Jeu, lanceur: Combatant, { compte }: Foule, rayon: Ray
 }
 
 /** Les pions de l'État que compte `foule` à portée de `lanceur`, les siens compris, en combat. LDB 48 l.203 */
-function pionsDeLEtat(s: Jeu, lanceur: Combatant, { compte, rayon }: Foule, cat: Catalogue): number {
+function pionsDeLEtat(s: Jeu, lanceur: Combatant, { compte, radiusM: rayon }: Foule, cat: Catalogue): number {
   if (!('etat' in compte) || !lanceur.pos) return 0;
   const portee = porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(s.scene));
   return (s.battle?.combatants ?? [])
@@ -87,7 +87,7 @@ export function apportDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string | un
   const { mod, dr, donne, isole, tests } = foule;
   const refDuDomaine = { category: 'domains', id: domaine };
   const comptees = foulesComptees(lanceur, cat);
-  const lignes = !tests || tests.includes(test) ? lignesDeFoule(s, lanceur, foule, foule.rayon, comptees, cat).filter((l) => l.unites) : [];
+  const lignes = !tests || tests.includes(test) ? lignesDeFoule(s, lanceur, foule, foule.radiusM, comptees, cat).filter((l) => l.unites) : [];
   const unites = lignes.reduce((n, l) => n + l.unites, 0) + (!tests || tests.includes(test) ? pionsDeLEtat(s, lanceur, foule, cat) : 0);
   return {
     mod: (mod ?? 0) * unites,
@@ -107,7 +107,7 @@ export function ajoutDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string, cat:
   const ajout = contrecoup?.imparfaites?.foule;
   if (!castBonus || !ajout) return 0;
   const comptees = foulesComptees(lanceur, cat);
-  const lignes = lignesDeFoule(s, lanceur, castBonus, ajout.rayon, comptees.filter((f) => !f.brutAuxImparfaites), cat);
+  const lignes = lignesDeFoule(s, lanceur, castBonus, ajout.radiusM, comptees.filter((f) => !f.brutAuxImparfaites), cat);
   const bruts = comptees.filter((f) => f.brutAuxImparfaites).reduce((n, f) => n + nombreCompte(f, lanceur, cat), 0);
   return ajout.mod * lignes.reduce((n, l) => n + l.unites, 0) + bruts;
 }

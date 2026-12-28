@@ -9,9 +9,9 @@ const refus = (corps: Record<string, unknown>) => parserSousCatalogue(flowSchema
 const un = { id: 'un', label: 'Un', flow: effet };
 const deux = { id: 'deux', label: 'Deux' };
 const FERMETURES = {
-  quand: { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 },
+  when: { kind: 'compare', subject: { who: 'target', etat: 'extenue' }, op: '>=', value: 1 },
   cout: { en: 'avantage', points: 1 },
-  prix: { montant: { brass: 1 }, payeur: 'heros' },
+  price: { montant: { brass: 1 }, payeur: 'heros' },
 };
 
 describe('les options d’un `choix`', () => {

@@ -1,5 +1,5 @@
 /**
- * `castCommitZone` (`src/noyau/combat/enchainement.ts`) — le lanceur au sein de sa propre Zone d'Effet
+ * `castCommitZone` (`src/noyau/combat/lancement.ts`) — le lanceur au sein de sa propre Zone d'Effet
  * (`SpellTarget` kind:'area', `src/engine/spellRange.ts`) :
  *  - PAR DÉFAUT il est touché comme tout autre combattant (LDB 47 l.28, « Les Sorts marqués ZdE
  *    affectent tous les individus à l'intérieur de ce diamètre ») ;
@@ -10,22 +10,23 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 /** ZdE d'un rayon de 2 m : une case autour du centre à 2 m par case. */
-const PORTEE = { kind: 'distance', value: 40, unit: 'm' } as const;
+const PORTEE = { kind: 'distance', value: 40, unite: 'm' } as const;
 const DEGATS = sortDeTest('zone-de-degats', {
-  range: PORTEE, target: { kind: 'area', span: 'radius', meters: 2 },
+  range: PORTEE, target: { kind: 'area', span: 'radius', metres: 2 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] } },
 });
 const FORCE_SAUF_LANCEUR = sortDeTest('force-sauf-au-lanceur', {
-  range: PORTEE, target: { kind: 'area', span: 'radius', meters: 2, excludesCaster: true, affects: { kind: 'relation', who: 'target', is: 'allie' } },
+  range: PORTEE, target: { kind: 'area', span: 'radius', metres: 2, excludesCaster: true, affects: { kind: 'relation', who: 'target', is: 'allie' } },
   duration: { kind: 'rounds', value: 3 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } },
 });
@@ -64,11 +65,11 @@ function setupBattle(c: Combatant, others: Combatant[], spellId: string, missile
   } as never;
   banc.setState({ battle, scene: undefined, party: [] });
   banc.setState({
-    pendingCast: {
+    ...incantationPosee({
       casterId: c.id, targetId: c.id, spellId, missile,
       result: okCast() as never,
       zone: { center: null, placing: true },
-    } as never,
+    } as never),
   });
 }
 

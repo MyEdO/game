@@ -13,7 +13,7 @@ import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
-import { commitPlacedZone } from './combat/enchainement';
+import { commitPlacedZone } from './combat/lancement';
 import { leverLeSort } from './combat/etapes';
 import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
 import { armeDePosteDeTest, armeDeTest, objetDeTest } from '../engine/objetsDeTest.testkit';

@@ -48,7 +48,7 @@ registre ; pour un livre du registre, `folio-bootstrap` et `anchor-fill` prennen
 **Livre hors registre.** Un texte non publiable n'entre jamais dans ce dépôt : sa description, sa liste de
 découpe, son dossier découpé et ses corrections vivent dans un dépôt privé. La description :
 `{ "id", "titre", "pdf", "marker", "decoupe", "dir" }`, tous requis, chemins relatifs à ce fichier, et
-`"language": "VF"` si le livre est en français. Sont refusés l'id d'un livre EXTRAIT du registre (un livre inscrit
+`"langue": "VF"` si le livre est en français. Sont refusés l'id d'un livre EXTRAIT du registre (un livre inscrit
 sans texte, comme `salzenmund`, est admis), un champ manquant, une description ou une sortie sous le dépôt. Après une correction à la main, rejouer la réparation des schémas : un
 titre de niveau restitué y reçoit son glyphe.
 
@@ -528,7 +528,7 @@ Trois points d'enregistrement, dans cet ordre :
 1. **`src/data/books.json`** (SOURCE UNIQUE des acronymes, #585) — l'entrée du livre porte
    `abbr: '<ABRÉV>'`, `dir: 'Source/<dossier du livre>'`, `pdf: '<nom du PDF officiel sous Source/>'`
    (lu par la couture `pdfDe` de `scripts/raw/_lib.mjs` ; aucun script ne construit ni ne code en dur
-   un chemin de PDF de livre, garde `scripts/guards/lib/pdfHorsCouture.mjs`) et `language` : la langue DU LIVRE
+   un chemin de PDF de livre, garde `scripts/guards/lib/pdfHorsCouture.mjs`) et `langue` : la langue DU LIVRE
    (`'VF'`, ou `'VO'` pour un livre VO autorisé) — un livre déjà présent en placeholder VO sans `dir` se
    COMPLÈTE, jamais un doublon. **Aucun script ne porte la LISTE des livres** : `BOOKS`
    (`scripts/raw/_lib.mjs`, source unique partagée par `coverage.mjs`/`reconcile.mjs`/`reanchor.mjs`)
@@ -538,7 +538,7 @@ Trois points d'enregistrement, dans cet ordre :
    nominatifs se rendent en ordre canonique de clé (#1825). Cet ordre décide en revanche de
    l'affichage : les rapports de l'Atlas suivent `BOOKS` (section par livre de `docs/raw/coverage.md`,
    puces du rapport pur `docs/raw/implemente.generated.md`, référencé par chaque champ `**Implémente :**`), et au Compendium la catégorie « Livres »
-   (`src/noyau/codex/registry.ts`, `books.map` non trié) est REGROUPÉE par `folder`
+   (`src/noyau/codex/categories/monde.ts`, `books.map` non trié) est REGROUPÉE par `folder`
    (`CompendiumScreen.tsx`) : les rayons sortent dans l'ordre de leur PREMIÈRE apparition au fichier,
    et les livres dans l'ordre du fichier à l'intérieur d'un rayon. (Édition de `books.json` :
    round-trip octet-fidèle exigé par `src/data/serialize.test.ts`.)
@@ -556,7 +556,7 @@ Trois points d'enregistrement, dans cet ordre :
 
    **Livre de CŒUR (`coeur`)** — champ OPTIONNEL de la même entrée, la valeur nommant le corps de
    règles dont ce livre est le livre de base, une valeur du domaine `coeurSchema`
-   (`src/data/schemas/grammaire/valeurs.ts`). Un supplément ne le porte PAS. Le déclarer entraîne, sans une ligne de code (`coeurDe`, `scripts/raw/_lib.mjs`) :
+   (`src/data/schemas/grammaire/valeurs/enums.ts`). Un supplément ne le porte PAS. Le déclarer entraîne, sans une ligne de code (`coeurDe`, `scripts/raw/_lib.mjs`) :
    - **R0** — le cœur est un DOSSIER de l'Atlas : ses fiches, ses catalogues et ses pages d'auteur
      vivent sous `docs/raw/<coeur>/`, et le nom du dossier EST la valeur du champ. Un cœur déclaré
      sans dossier est DIT dans le rapport pur `docs/raw/atlas.generated.md` (« dossier à créer »), référencé par le routeur `docs/raw/00-index.md` ; une
@@ -691,7 +691,7 @@ des domaines ; chaque cœur déclaré porte au moins un domaine.
 La chaîne, dans l'ordre — **périmètre → workflow → assemble → apply → gardes** :
 
 1. **Périmètre** — `node scripts/raw/workflow-args.mjs <coeur> --avec-supplements|--coeur-seul --domaines a,b`
-   imprime le JSON `{ coeur, supplements, domaines: [{ cle, titre }], lot: [cle], livres: [{ ab, dir, coeur, language }] }`,
+   imprime le JSON `{ coeur, supplements, domaines: [{ cle, titre }], lot: [cle], livres: [{ ab, dir, coeur, langue }] }`,
    projeté des registres `src/data/books.json` et `scripts/raw/domaines.json`. Le drapeau de
    suppléments est EXIGÉ : le registre dit l'appartenance d'un livre à un cœur, il ne dit RIEN de la
    compatibilité d'un supplément avec ce cœur — c'est l'appelant qui déclare, et le résultat porte
@@ -708,7 +708,7 @@ La chaîne, dans l'ordre — **périmètre → workflow → assemble → apply �
    **`args`** (champ `args` du lanceur de workflows, collé tel quel). Il ne nomme **aucun livre** —
    rien à y éditer quand un livre s'ajoute. Langue des prompts : la **synthèse** d'une fiche est en
    français, les **citations, termes et abréviations de jeu** restent verbatim dans la langue du livre
-   cité (champ `language`), jamais traduits. Il ne nomme **aucun domaine** non plus : la carte et le
+   cité (champ `langue`), jamais traduits. Il ne nomme **aucun domaine** non plus : la carte et le
    lot lui arrivent par le même `args`.
    Tous ses agents sont en **LECTURE SEULE** (type d'agent sans outil d'écriture, écrit à chaque
    site d'appel, et clause dans chaque prompt) : un passage de source tronqué ou fusionné se
@@ -1078,7 +1078,7 @@ En plus de celles des § 0 (forme), § 6 (couverture, réconciliation, ré-ancra
   `externe` — le texte nomme un AUTRE livre du registre, la page est `{ book: <livre visé>, page }` de l'édition
   VO, sans cible ; ses titres et sigles se déclarent au champ `titresCites` de l'entrée du livre visé dans
   `src/data/books.json`, relevés au corpus, un titre ne désignant qu'un livre),
-  pour tout livre extrait dont la `language` a ses motifs (`MOTIFS_DE_RENVOI`, construits par comptage
+  pour tout livre extrait dont la `langue` a ses motifs (`MOTIFS_DE_RENVOI`, construits par comptage
   du corpus — une langue neuve se mesure avant de s'y ajouter). Stock nominatif décroissant
   `scripts/raw/renvois-stock.json` : les renvois `ambigu` et `introuvable`, clé
   `slug#occ :: p.N :: rang R` de la section porteuse. Une entrée part quand son renvoi se résout ;

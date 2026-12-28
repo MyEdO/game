@@ -15,7 +15,7 @@ import { resolveCritique } from '../engine/critical';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { zonesDeLEtat } from './ecran.testkit';
-import { lignesDuJournal } from './ecran';
+import { lignesDuJournal } from './ecran/ensemble';
 import { redigerSansRattache } from './journal';
 
 const PROSE = { combattant: 'PROSE SENTINELLE COMBATTANT', structure: 'PROSE SENTINELLE STRUCTURE', navire: 'PROSE SENTINELLE NAVIRE' };
@@ -33,7 +33,7 @@ function catalogueDesCritiques() {
   const criticals = structuredClone(livre['criticals.json']!);
   remplacer(criticals.find((d) => d.id === 'criticals-ldb-tete')!.entries, 63, 'fixture-combattant', { desc: PROSE.combattant });
   const structure = structuredClone(livre['structure-criticals.json']!);
-  remplacer(structure.entries, 40, 'fixture-structure', { note: PROSE.structure, wounds: 0 });
+  remplacer(structure.entries, 40, 'fixture-structure', { note: PROSE.structure, blessures: 0 });
   const navires = structuredClone(livre['critiques-de-coque.json']!);
   remplacer(navires.find((d) => d.id === 'navire-coque')!.entries, 5, 'fixture-navire', { note: PROSE.navire, shrapnel: 1 });
   return catalogueDeTest({ ...livre, 'criticals.json': criticals, 'structure-criticals.json': structure, 'critiques-de-coque.json': navires });

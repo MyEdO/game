@@ -2,7 +2,7 @@ import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_her
 import { diligenceCampaign } from '../campagnes';
 import { assoirALaPlace, paquetDuJeu, seatSlotsOf, type Scene, type SceneEntity } from '../../../src/noyau';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
-import type { Sexe } from '../../../src/data/schemas/grammaire/valeurs';
+import type { Sexe } from '../../../src/data/schemas/grammaire/valeurs/apparence';
 
 /** Où le groupe entre : au milieu de la salle, entre les tables (zone `zone-S-z0`) — case LIBRE, hors
  *  du passage d'entrée traversant (colonne 20), hors de l'allée de service du tenancier (à l'ouest du

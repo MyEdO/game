@@ -6,7 +6,11 @@ import { backstabWeapon, resolveMelee } from '../engine/combat';
 import { deSelonLaPlage, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { loadRegister } from '../engine/weaponLoad';
-import { hydratePoste, itemFromTrappingRef, loadWeapon, recomputeLoadout, spendChamberedRound, weaponFromItem } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { itemFromTrappingRef } from '../engine/items/gabarit';
+import { loadWeapon, spendChamberedRound } from '../engine/items/munitions';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { weaponFromItem } from '../engine/items/lots';
 import { hasQuality, magazineSize } from '../engine/qualities/dispatch';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import type { Weapon } from '../engine/types';
@@ -21,6 +25,8 @@ import { openAttackCascade } from './combat/attaque';
 import { combatReduit, heroDuDuel, heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { composerLeJeu } from '../hote/catalogue';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const hallebarde = (tailleAttachee = false) => weaponFromItem(itemFromTrappingRef({
   id: 'hallebarde', ...(tailleAttachee ? { qualities: [{ id: 'taille' }] } : {}),
@@ -37,7 +43,7 @@ function ouvrirLattaque(aa: boolean, usee = false) {
   openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
   const armeDuCoup = () => {
     const s = banc.getState();
-    return attackWeaponOf(findTrappingById, s.scene, s.battle!, H, E, s.pendingAttack!);
+    return attackWeaponOf(findTrappingById, s.scene, s.battle!, H, E, attaqueEnCours(s)!);
   };
   return { banc, H, E, arme, armeDuCoup };
 }
@@ -53,31 +59,31 @@ describe('Atouts optionnels (AA 08 l.69-77, l.302)', () => {
     const { banc, arme, armeDuCoup } = ouvrirLattaque(true);
     const etat = banc.getState;
     expect(profil(armeDuCoup())).toEqual(['defensive', 'taille']);
-    const geste = fenetreADessiner(etat())?.gestes.find((g) => g.cle === 'jetRegler@attaque#atoutOptionnel');
+    const geste = fenetreADessiner(etat())?.gestes.find((g) => g.cle === 'jetRegler@cascade#atoutOptionnel');
     expect(geste).toMatchObject({ ouvert: true, arguments: expect.arrayContaining([
       expect.objectContaining({ valeur: 'taille', valeurs: [{ valeur: 'taille', libelle: 'Taille', refus: null }, { valeur: 'empaleuse', libelle: 'Empaleuse', refus: null }] }),
     ]) });
-    const lire = (id: string) => gesteDuVerbe(etat(), { type: 'jetRegler', args: ['attaque', 'atoutOptionnel', id] }, SANS_PISTE);
+    const lire = (id: string) => gesteDuVerbe(etat(), { type: 'jetRegler', args: ['cascade', 'atoutOptionnel', id, idDeLAttaque(etat())] }, SANS_PISTE);
     expect(() => lire('precise')).toThrow(/precise/);
-    etat().jetRegler('attaque', 'atoutOptionnel', 'precise');
-    expect(etat().pendingAttack?.atoutChoisi).toBeUndefined();
-    const args = lire('empaleuse').args as ['attaque', 'atoutOptionnel', string];
+    etat().jetRegler('cascade', 'atoutOptionnel', 'precise', idDeLAttaque(etat()));
+    expect(attaqueEnCours(etat())?.atoutChoisi).toBeUndefined();
+    const args = lire('empaleuse').args as ['cascade', 'atoutOptionnel', string, string];
     etat().jetRegler(...args);
     expect(profil(armeDuCoup())).toEqual(['defensive', 'empaleuse']);
     const apercu = fenetreDAttaque(etat())?.jet;
     expect(apercu).toHaveProperty('pending');
     seedBattleRng(3);
-    etat().jetLancer('attaque');
-    const tombe = etat().pendingAttack!;
+    lancerLAttaque(etat());
+    const tombe = attaqueEnCours(etat())!;
     expect(tombe.weapon).toMatchObject({ uid: arme.uid, atoutOptionnel: 'empaleuse' });
     expect(profil(tombe.weapon!)).toEqual(['defensive', 'empaleuse']);
     expect(tombe.result?.attackerDetail?.target).toBe(apercu && 'pending' in apercu ? apercu.pending.target : undefined);
     expect(fenetreDAttaque(etat())?.choixDAtout).toBeNull();
-    etat().jetRegler('attaque', 'atoutOptionnel', 'taille');
-    expect(etat().pendingAttack?.atoutChoisi).toEqual({ weaponUid: arme.uid, id: 'empaleuse' });
-    etat().jetRelancer('attaque');
-    expect(etat().pendingAttack?.rerolled).toBe(true);
-    expect(etat().pendingAttack?.weapon).toEqual(tombe.weapon);
+    etat().jetRegler('cascade', 'atoutOptionnel', 'taille', idDeLAttaque(etat()));
+    expect(attaqueEnCours(etat())?.atoutChoisi).toEqual({ weaponUid: arme.uid, id: 'empaleuse' });
+    etat().jetRelancer('cascade', idDeLAttaque(etat()));
+    expect(attaqueEnCours(etat())?.rerolled).toBe(true);
+    expect(attaqueEnCours(etat())?.weapon).toEqual(tombe.weapon);
   });
 
   it('sur le tirage 10, la voie directe prend Taille par défaut et Empaleuse quand l’arme est déjà réglée', () => {
@@ -111,10 +117,10 @@ describe('Atouts optionnels (AA 08 l.69-77, l.302)', () => {
     const { banc, armeDuCoup } = ouvrirLattaque(true, true);
     expect(fenetreDAttaque(banc.getState())?.choixDAtout).toBeNull();
     expect(profil(armeDuCoup())).toEqual([]);
-    banc.getState().jetRegler('attaque', 'atoutOptionnel', 'empaleuse');
-    expect(banc.getState().pendingAttack?.atoutChoisi).toBeUndefined();
-    banc.getState().jetLancer('attaque');
-    const arme = banc.getState().pendingAttack?.weapon;
+    banc.getState().jetRegler('cascade', 'atoutOptionnel', 'empaleuse', idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())?.atoutChoisi).toBeUndefined();
+    lancerLAttaque(banc.getState());
+    const arme = attaqueEnCours(banc.getState())?.weapon;
     expect(arme).toBeDefined();
     expect(profil(arme!)).toEqual([]);
   });
@@ -127,7 +133,7 @@ function ouvrirLaBaliste() {
   const { H: [H, servant], E: [E] } = combatReduit(banc, testScene(), [{ ...heroDuDuel(), ...servir }, { ...heroDuDuel(), id: 'servant', label: 'Servant', ...servir }], 1);
   E.pos = { x: H.pos!.x + 8, y: H.pos!.y };
   E.wounds = blessuresDeBase(200);
-  const poste = hydratePoste({ engin: { id: 'serre-d-aigle' }, ammo: { 'carreau-de-baliste': 8 } }, 'baliste-de-test');
+  const poste = hydratePoste({ engin: { id: 'serre-d-aigle' }, munitions: { 'carreau-de-baliste': 8 } }, 'baliste-de-test');
   poste.crewIds = [H.id, servant.id];
   poste.item.loaded = true;
   H.mannedPoste = poste;
@@ -135,14 +141,14 @@ function ouvrirLaBaliste() {
   const tirer = (atout?: 'precise' | 'volee', avant?: () => void) => {
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: poste.item.uid }, 'Attaque', 'action/attaquer');
     avant?.();
-    if (atout) banc.getState().jetRegler('attaque', 'atoutOptionnel', atout);
+    if (atout) banc.getState().jetRegler('cascade', 'atoutOptionnel', atout, idDeLAttaque(banc.getState()));
     const s = banc.getState();
-    const arme = attackWeaponOf(findTrappingById, s.scene, s.battle!, H, E, s.pendingAttack!);
+    const arme = attackWeaponOf(findTrappingById, s.scene, s.battle!, H, E, attaqueEnCours(s)!);
     seedBattleRng(3);
-    banc.getState().jetLancer('attaque');
-    const tombe = banc.getState().pendingAttack!;
+    lancerLAttaque(banc.getState());
+    const tombe = attaqueEnCours(banc.getState())!;
     const salve = (tombe.result?.attackerDetail?.mods ?? []).filter((m) => m.ref?.id === 'volee' || m.ref?.id === 'salve');
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState);
     return { arme, salve, consommee: banc.getState().battle!.acted };
   };

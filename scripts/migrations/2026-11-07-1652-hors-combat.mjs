@@ -1,7 +1,7 @@
 /**
  * Migration #1652 lot 7 — nœuds hors combat : trois rangées de bord de `sea-events.json` passent de leur
  * genre (`kind` + `params`) à leur `consequence` en grammaire (`Flow`, joué par `runFlow`), et les deux
- * Présages divins réservent leur Test de Prière au Prêtre ou à la Nonne de Manann (`test.gate`, évaluée sur chaque héros).
+ * Présages divins réservent leur Test de Prière au Prêtre ou à la Nonne de Manann (`test.when`, évaluée sur chaque héros).
  *
  *   rangée                         consequence (dérivée des `params` de la rangée)
  *   `infestation-de-rats-geants`   op navire `infestation` : Test étendu `testType`, nuit = Enc gâtés
@@ -10,8 +10,8 @@
  *   `vaisseau-de-pestiferes`       `choice` aborder : cargaison (`cargoCrates`), rations (`biscuitDays`),
  *                                  eau (`waterBarrels`), `co` CO, puis les volontaires montent à bord et
  *                                  sont exposés à la peste noire                MDG 15 l.194-196
- *   `presage-divin-albatros`       `test.gate` : Béni (Manann)                 MDG 15 l.197-198
- *   `presage-divin-feu-bleu`       `test.gate` : Béni (Manann)                 MDG 15 l.230-232
+ *   `presage-divin-albatros`       `test.when` : Béni (Manann)                 MDG 15 l.197-198
+ *   `presage-divin-feu-bleu`       `test.when` : Béni (Manann)                 MDG 15 l.230-232
  *
  * Valeur MAISON, sur la consigne de l'utilisateur du 2026-11-07 (« met ce qui te semble juste ») : une
  * caisse de cargaison vaut 1 Enc (MDG 12 l.35 ne chiffre pas la caisse).
@@ -129,8 +129,8 @@ else {
       gestes++;
     } else if (PRESAGES.has(e.id)) {
       const test = testDuPresage(e, ou);
-      if (test && test.gate === undefined) {
-        test.gate = PRETRE_DE_MANANN;
+      if (test && test.when === undefined) {
+        test.when = PRETRE_DE_MANANN;
         gestes++;
       }
     }

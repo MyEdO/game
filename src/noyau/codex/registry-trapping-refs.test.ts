@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { categoryByKey, codexLookupById, type CodexItem, type CodexRow } from './registry';
+import { categoryByKey, codexLookupById } from './registry';
+import type { CodexItem, CodexRow } from './fiche';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
 import { FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../../engine/milieuxDeTest.testkit';

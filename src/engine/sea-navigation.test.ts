@@ -1,6 +1,6 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import {
   forcePaceDifficulty, exhaustionDifficulty, overspeedRow, foulingEffects,
   weeklyFoulingLevel, orientationOutcome, deDuChangementDeCap, rangeesDuChangementDeCap, coteDeLaDerive, lighthouseSpotDifficulty,
@@ -24,9 +24,9 @@ const source = { book: 'livre-de-navigation-du-temoin', page: 1 };
 const temoin = navigationDeTest(source);
 const vitesse = (min: number, max: number | null, difficulty: Difficulty, per: OverspeedRow['per'], damage: number) =>
   ({ min, max, difficulty, per, damage, source });
-const repere = (min: number | null, max: number | null, outcome: OrientationOutcome) => ({ min, max, outcome, desc: 'Repère', source });
-const changement = (min: number, max: number, outcome: ReturnType<typeof rangeesDuChangementDeCap>[number]['outcome'], delayPct?: number) =>
-  ({ min, max, outcome, delayPct, desc: 'Cap', source });
+const repere = (min: number | null, max: number | null, outcome: OrientationOutcome) => ({ min, max, issue: outcome, desc: 'Repère', source });
+const changement = (min: number, max: number, outcome: ReturnType<typeof rangeesDuChangementDeCap>[number]['issue'], delayPct?: number) =>
+  ({ min, max, issue: outcome, delayPct, desc: 'Cap', source });
 const delta = (min: number | null, max: number | null, delta: number) => ({ min, max, delta, source });
 
 const fiche: NonNullable<LivreDeTest['sea-navigation.json']> = {
@@ -34,9 +34,9 @@ const fiche: NonNullable<LivreDeTest['sea-navigation.json']> = {
   epuisement: { difficulty: 'accessible', forcedDifficulty: 'complexe', source },
   vitesseMax: { safeBonus: 4, source, table: [vitesse(5, 5, 'accessible', 'heure', 1), vitesse(6, 6, 'intermediaire', 'heure', 2),
     vitesse(7, 7, 'complexe', 'minute', 3), vitesse(8, 8, 'difficile', 'round', 5), vitesse(9, null, 'tresDifficile', 'round', 8)] },
-  salissures: { weeklyTest: true, source, levels: ([
+  salissures: { weeklyTest: true, source, niveaux: ([
     [1, -1, 0, 0, 5], [2, -1, -1, 0, 10], [3, -2, -1, 0, 15], [4, -2, -2, 0, 20], [5, -3, -2, -1, 25],
-  ] as const).map(([level, manDR, mMod, navDR, repairPctOfBase]) => ({ level, manDR, mMod, navDR, repairPctOfBase, desc: 'Salissure', source })) },
+  ] as const).map(([level, manDR, mMod, navDR, repairPctOfBase]) => ({ niveau: level, manDR, mMod, navDR, repairPctOfBase, desc: 'Salissure', source })) },
   orientation: {
     ...temoin.orientation,
     reperes: [repere(4, null, 'exact'), repere(0, 3, 'correct'), repere(-2, -1, 'derive-mineure'), repere(-4, -3, 'derive'), repere(null, -5, 'derive-majeure')],
@@ -61,7 +61,7 @@ const catalogueDeNavigation = (die = fiche.orientation.changementDeCap.die) => c
   'sea-navigation.json': { ...fiche, orientation: { ...fiche.orientation, changementDeCap: { ...fiche.orientation.changementDeCap, die } } },
   'trappings.json': [{
     type: 'trappings', id: 'boussole', label: 'Boussole', accord: 'feminin', categorie: 'trapping', subType: { id: 'outils-et-necessaires' },
-    enc: 0, availability: 'limitee', reach: null, loc: null, pa: null, damage: null, qualities: [], desc: '', source,
+    enc: 0, availability: 'limitee', reach: null, localisation: null, pa: null, damage: null, qualities: [], desc: '', source,
     price: null, passive: [{ op: 'skillDRBonus', skill: { id: 'orientation' }, bonus: 1 }],
   }],
 });
@@ -105,7 +105,7 @@ describe('Salissures (MDG 13 l.144-159)', () => {
     expect(foulingEffects(1, cat)).toMatchObject({ manDR: -1, mMod: 0, repairPctOfBase: 5 });
     expect(foulingEffects(3, cat)).toMatchObject({ manDR: -2, mMod: -1, repairPctOfBase: 15 });
     expect(foulingEffects(5, cat)).toMatchObject({ manDR: -3, mMod: -2, navDR: -1, repairPctOfBase: 25 });
-    expect(foulingEffects(9, cat)).toMatchObject({ level: 5 });
+    expect(foulingEffects(9, cat)).toMatchObject({ niveau: 5 });
   });
 
   it('Test hebdomadaire raté → +1 niveau (plafonné à 5) ; réussi → inchangé', () => {
@@ -127,7 +127,7 @@ describe('Orientation — Repères & Changement de cap (MDG 13 l.307-331)', () =
 
   it('Changement de cap : 1-3 sans conséquence ; 4-6 +10 % ; 7-9 +25 % ; 10-11 90° ; 12 demi-tour ; côté 1-5 tribord', () => {
     const rangees = rangeesDuChangementDeCap(cat);
-    expect([2, 5, 8, 10, 12].map((de) => findTableEntry(rangees, de)).map((r) => [r.outcome, r.delayPct])).toEqual([
+    expect([2, 5, 8, 10, 12].map((de) => findTableEntry(rangees, de)).map((r) => [r.issue, r.delayPct])).toEqual([
       ['aucun', undefined], ['retard', 10], ['retard', 25], ['quart-de-tour', undefined], ['demi-tour', undefined],
     ]);
     expect([1, 5, 6, 10].map((de) => coteDeLaDerive(de, cat))).toEqual(['tribord', 'tribord', 'babord', 'babord']);

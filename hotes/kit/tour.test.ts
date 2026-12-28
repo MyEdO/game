@@ -386,7 +386,7 @@ describe('les variantes du jet de combat', () => {
   describe('le Test d’équipage avant le dé', () => {
     const reserves = (chance: string) => [puce('reserve/fortune', 'Chance', chance)];
     const rangee = (qui: string, poste: string, seuil: string): Jet => ({ ...avant, id: `rangee/${qui}`, qui, combattant: qui, poste: { nom: poste }, libelle: 'Voile', cible: seuil, reserves: reserves('1') });
-    const virage = axe('manoeuvreDuNavire', 'virage', 'Virage', [['Tribord 45°', 1], ['Cap tenu', 0]]);
+    const virage = axe('cascade', 'virage', 'Virage', [['Tribord 45°', 1], ['Cap tenu', 0]]);
     const corps = [
       ligne('fait', 'la cogue'), ligne('sorte', 'Test d’équipage'), { ...avant, poste: { nom: 'Timonier' }, reserves: reserves('2') },
       puce('modificateur/man', 'Man de la cogue', '−1 DR'), ligne('rangees', 'Chacun lance son jet'), rangee('greta', 'Capitaine', '≤ 44'), rangee('aldric', 'Navigateur', '≤ 52'),
@@ -414,7 +414,7 @@ describe('les variantes du jet de combat', () => {
     });
 
     it('pose un choix en cartes, son détail au survol, la retenue armée', () => {
-      const chanson = axe('chansonDeMarin', 'chanson', 'Chanson', [['Naviguons', 'naviguons'], ['Jacques Bret', 'jacquesBret']]);
+      const chanson = axe('cascade', 'chanson', 'Chanson', [['Naviguons', 'naviguons'], ['Jacques Bret', 'jacquesBret']]);
       chanson.valeurs[0].detail = '+10 aux Tests individuels';
       const page = fenetre({ ...zones, 'fenetre.corps': [ligne('sujet', 'La Sterne'), ligne('sorte', 'Test simple'), avant], 'fenetre.reglages': [chanson] });
       const cartes = [1, 2].map((k) => page.querySelector(`[data-place="fenetre/reglage-carte-${k}"] [data-primitive="carte"]`)!);

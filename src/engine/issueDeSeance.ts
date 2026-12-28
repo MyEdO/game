@@ -38,7 +38,7 @@ export function issuesOffertes(c: Combatant, jet: Omit<EtatTestCtx, 'menace'> & 
     return op.issues.map((issue) => ({ issue, de, avantLeJet: op.moment === 'avantLeJet', ...dr }));
   });
   const dOffice = passifsPosesSur(c).some((op) => op.op === 'reussiteDOffice' && !op.prochainTest && (!op.skills || op.skills.some((id) => id === jet.skill))
-    && (!op.contre || op.contre.some((id) => id === jet.competenceAdverse)) && (!op.quand || evalCondition(op.quand, contexteDuTesteur(c, jet, cat), cat)));
+    && (!op.contre || op.contre.some((id) => id === jet.competenceAdverse)) && (!op.when || evalCondition(op.when, contexteDuTesteur(c, jet, cat), cat)));
   return dOffice ? [...deSeance, { issue: 'reussite', de: null, avantLeJet: false }] : deSeance;
 }
 

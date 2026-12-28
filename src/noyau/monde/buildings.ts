@@ -4,7 +4,7 @@
  * bâtiment.
  *
  * C'est le SEAM unique : la palette de l'éditeur, les ornements du rendu et la dérivation des toitures
- * (`toitureEffective`, `noyau/sceneEdit.ts`) passent par les accesseurs ci-dessous, jamais par le
+ * (`toitureEffective`, `noyau/sceneEdit/toitures.ts`) passent par les accesseurs ci-dessous, jamais par le
  * tableau brut. La façade vit dans `src/noyau/monde` — patron `noyau/monde/terrain/index.ts` (#1690, même
  * domicile) : une façade de DONNÉE lue par l'état obligerait sinon l'état à importer le rendu, alors
  * que le rendu dépend de l'état et jamais l'inverse (AGENTS.md règle 3, mur
@@ -18,7 +18,7 @@
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 
 type BuildingDef = EntreeDuDataset<'buildings'>;
@@ -36,7 +36,7 @@ export function buildingsMeta(cat: Catalogue = catalogueDuProcessus()): Readonly
 }
 
 /** COUVERTURE de référence d'un TYPE de bâtiment (`buildings.json › roofMaterial`) : une forge est
- *  couverte d'ardoise par son type. Rendue à `toitureEffective` (`noyau/sceneEdit.ts`), qui l'insère
+ *  couverte d'ardoise par son type. Rendue à `toitureEffective` (`noyau/sceneEdit/toitures.ts`), qui l'insère
  *  entre la surcharge du corps et la toiture de la scène. Corps SANS type, ou type inconnu du dataset
  *  (un id hors dataset est refusé au parse) : `undefined` — l'étage suivant tranche. Une référence NEUVE : la
  *  masse qui la reçoit ne partage pas l'objet du dataset (#2097). */

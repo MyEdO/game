@@ -12,7 +12,8 @@ import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { francTireur } from '../engine/gages';
 import { estHommeDeMain, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
-import { giveTrappingLabel, prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items';
+import { giveTrappingLabel } from '../engine/items/don';
+import { prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items/inventaire';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
@@ -52,7 +53,8 @@ import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { activitesNettes, evenementDuJet } from './verdictsDInterlude';
+import { activitesNettes } from './verdictsDInterlude/cloture';
+import { evenementDuJet } from './verdictsDInterlude/tirage';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
 import { cargaisonCouverte, contenanceAFlot, lotsIllicites } from './carriers';
 import type { MondeEnLecture, TrajetEnLecture } from '../engine/factions';
@@ -242,7 +244,7 @@ export function resoudreLePrix(s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix
   const fret: FretDuPrix[] = [];
   for (const o of prix.objets ?? []) {
     if ('objet' in o) objets.set(o.objet.id, (objets.get(o.objet.id) ?? 0) + o.count);
-    else fret.push({ cargo: o.fret.id, enc: o.enc });
+    else fret.push({ cargo: o.cargo.id, enc: o.enc });
   }
   return { montant, objets: [...objets].map(([objet, nombre]) => ({ objet, nombre })), fret, payeur: prix.payeur, cotisation };
 }

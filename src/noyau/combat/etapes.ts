@@ -2,7 +2,8 @@ import { nomDe } from '../../engine/nom';
 import { chainStep } from '../enchainerEtape';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { CascadeStep, CascadeRoll, RituelEnCours } from '../pendings';
+import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
+import type { RituelEnCours } from '../pendings/incantation';
 import type { Combatant, Weapon, EffectSource, LigneDeSource } from '../../engine/types';
 import { entiteDAction, evDuGeste, journaliser, prolonger } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -25,7 +26,8 @@ import { garanti } from '../../lib/garanti';
 import { progresDeRecharge } from '../progresEtendu';
 import { touchActors, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { reloadProgressOf } from '../../engine/weaponLoad';
-import { mannedPosteWeapon, acheverLaRecharge, setReloadProgress } from '../../engine/items';
+import { mannedPosteWeapon } from '../../engine/items/postes';
+import { acheverLaRecharge, setReloadProgress } from '../../engine/items/munitions';
 import { entreeDeZone, zonesEnJeu } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
 import { dissipateSpell, isFromSpell } from '../../engine/dispel';
@@ -60,7 +62,8 @@ import { effectiveSize } from '../../engine/size';
 import { moveEnv } from '../monde/combatGeometry';
 import { applyZoneCrossings } from '../combatPlacement';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { adjacentAuMeneur, changerLesZones } from '../combatEffects';
+import { adjacentAuMeneur } from '../effets/environnement';
+import { changerLesZones } from '../effets/echeances';
 import { aiDriven, withActingSeat } from '../netOwnership';
 import { siegeDe } from '../sieges';
 import { jouerLesFinsDEffet } from './triggeredTest';
@@ -295,7 +298,7 @@ export function jetNaturelDeFocalisation(
 export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
   const sort = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
   const { domaine, canal } = step.meta ?? {};
-  return { ...sort, ...(domaine ? { domainId: { id: String(domaine) } as SpellData['domainId'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
+  return { ...sort, ...(domaine ? { domain: { id: String(domaine) } as SpellData['domain'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
 }
 
 /** Le Critique et la Maladresse du Round de Focalisation jeté `step`, dé choisi compris. LDB 46 l.136, l.140 ; LDB 17 l.68 */

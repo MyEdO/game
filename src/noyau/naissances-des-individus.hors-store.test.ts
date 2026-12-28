@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import { horsBataille } from './coupHorsBataille.testkit';
 import { laBeteHorsRencontre, ficheDeLaBete, refusDesFigurants, refusDuFigurant } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -29,7 +29,7 @@ import { desFixes, setDesFixes } from '../engine/fixedDie';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import type { Effect, FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -138,9 +138,9 @@ describe('la bête acquise', () => {
 describe('un figurant né sans dé', () => {
   const catalogue = catalogueDuProcessus();
   it('dont la fiche demande un dé est refusé à l’auteur, qui apprend quoi fixer', () => {
-    expect(refusDesFigurants([{ effets: [{ op: 'navireHostile', equipage: { id: 'homme-du-guet', nombre: 3 } }] }], catalogue)).toEqual([expect.stringMatching(/^Équipage hostile → « .+ » laisse un tirage libre \(.*Discrétion.*\) : fixe-le/)]);
+    expect(refusDesFigurants([{ effets: [{ op: 'navireHostile', crew: { id: 'homme-du-guet', count: 3 } }] }], catalogue)).toEqual([expect.stringMatching(/^Équipage hostile → « .+ » laisse un tirage libre \(.*Discrétion.*\) : fixe-le/)]);
     expect(refusDesFigurants({ type: 'startPursuit', foes: [{ id: 'humain' }, { id: 'homme-du-guet' }] }, catalogue)).toHaveLength(1);
-    expect(refusDesFigurants({ op: 'navireHostile', equipage: { id: 'loup', nombre: 3 } }, catalogue)).toEqual([]);
+    expect(refusDesFigurants({ op: 'navireHostile', crew: { id: 'loup', count: 3 } }, catalogue)).toEqual([]);
   });
 
   it('la validation d’une campagne le refuse, à la poursuite d’une scène comme au vendeur d’un billet', () => {
@@ -150,7 +150,7 @@ describe('un figurant né sans dé', () => {
     const carte: WorldMap = {
       id: 'm', label: 'Carte', places: [{ id: a, label: 'A', pos: { x: 0, y: 0 }, scene: { id: scene.id } }, { id: b, label: 'B', pos: { x: 9, y: 0 }, scene: { id: scene.id } }],
       routes: [{ id: 'r', a: { id: a }, b: { id: b }, km: 100, modes: ['diligence'], billets: { diligence: {
-        prix: { exterieur: 48, interieur: 96 }, depuis: { id: a }, maison: 'test', marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, prix: { exterieur: 36, interieur: 72 } }] },
+        price: { exterieur: 48, interieur: 96 }, depuis: { id: a }, maison: 'test', marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, price: { exterieur: 36, interieur: 72 } }] },
       } } }],
     };
     const narratif = { ...emptyNarratif(), presetsPnj: [{ id: 'vendeur', base: { id: 'homme-du-guet' }, profil: {} }] } as never;

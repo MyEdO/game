@@ -28,6 +28,7 @@ import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
+import { etapeDActivite } from './interlude/activite';
 import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
@@ -40,6 +41,7 @@ import { zoneNonPosee } from './targetingHolder';
 import { savoirsDuLieu } from './worldMap';
 import { shipOfCrew } from './monde/shipPostes';
 import { estVoieTerrestre, voieEnVigueur } from '../engine/coque';
+import { incantationEnCours } from './etapeDIncantation';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
@@ -77,13 +79,18 @@ export const porteurDuJet = (s: PartieLue, { porteur }: Pick<JetDeTest, 'porteur
   (porteur === null ? null : porteurParId(s, porteur) ?? ficheDuPnjDeScene(s, porteur, accueilDuGroupe(s)) ?? adversaireDeLaPartie(s, porteur) ?? null);
 
 /** L'Activité d'interlude que le héros `heroId` jette : celle du porteur de son jet d'Activité ou du Flow qu'il porte. */
-const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
-  [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
+const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined => {
+  const jetee = etapeDActivite(s)?.activite;
+  if (jetee?.heroId === heroId) return jetee.activityId;
+  const porteur = s.pendingCascade?.participants[s.pendingCascade.cursor]?.meta?.testDeScene?.porteur;
+  return porteur?.heroId === heroId ? porteur.activite : undefined;
+};
 
 /** Les sources de Désavantage que les ennemis de `c` posent sur son incantation en cours : celui qu'elle vise, et ceux qui le
  *  voient (`incantationAdverse`), hors ceux qui y `renoncent`. DPG 34 l.237, l.349 */
 export function inversionsDeLIncantation(s: PartieLue, c: Combatant, teste: TestDesigne, cat: Catalogue, renoncent: readonly string[] = []): LigneDeSource[] {
-  const { pendingCast: pc, battle, scene } = s;
+  const { battle, scene } = s;
+  const pc = incantationEnCours(s);
   const spell = pc?.casterId === c.id ? entreeDe('spells', pc.spellId, cat) : undefined;
   if (!pc || !spell || castInfoIsPrayer(spell) || teste.skill?.id !== castInfo(spell).skill.id) return [];
   const voit = (e: Combatant) => !!scene && !!e.pos && !!c.pos && cibleDegagee(scene, pointDeVueDe(e, e.pos), c, makeLosMemo(scene, voileDuLieu(s, e), cat).clear, cat);
@@ -93,21 +100,16 @@ export function inversionsDeLIncantation(s: PartieLue, c: Combatant, teste: Test
   }));
 }
 
-/** Le cadre du jet `jet` de `c` : le sien, l'Activité dont le Test de scène ouvert est celui à défaut. LDB 10 l.306 */
-const cadreDuJet = (s: EtatDeJeu, jet: Pick<JetDeTest, 'cadre'>, c: Combatant): CadreDuTest => ({
-  ...(s.pendingTest?.actorId === c.id && s.pendingTest.porteur?.activiteDuTest ? { activite: s.pendingTest.porteur.activiteDuTest } : {}), ...jet.cadre,
-});
-
 /** Ce que la partie `s` dit du porteur `c` du jet neuf `jet` ; entre deux aventures tant qu'un intermède est ouvert ;
  *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. LDB 10 l.1085 */
 export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre' | 'contexte'>): PartieDuPorteur {
   const cat = catalogueDu(s);
   const activite = activiteJetee(s, c.id);
-  const cadre = cadreDuJet(s, jet, c);
+  const { cadre } = jet;
   const chef = s.battle && drDuChefDeGuerreEnVue(s.battle, s.scene, voileDuLieu(s, c), c, jet.teste, cat);
   return {
     monture: sourcesDeMonture(s.battle?.combatants, c, cat), incantationAdverse: inversionsDeLIncantation(s, c, jet.teste, cat), whenHolds: conditionsTenues(s, cadre),
-    milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre.activite), ...(chef ? { aLaReussite: [chef] } : {}),
+    milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre?.activite), ...(chef ? { aLaReussite: [chef] } : {}),
     requete: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...requeteDuTesteur(s, c.id, jet.contexte) },
   };
 }

@@ -1,6 +1,6 @@
 import { tableOuverte, type DeDeTable } from '../../../engine/tables';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
-import type * as critiquesDeStructure from '../defs/structure-criticals';
+import type * as critiquesDeStructure from '../defs/combat/structure-criticals';
 import { deDeTirageDe } from '../rangees';
 import { collectionDuCatalogue, type Catalogue } from './catalogue';
 

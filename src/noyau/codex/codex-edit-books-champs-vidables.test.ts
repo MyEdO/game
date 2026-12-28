@@ -10,10 +10,10 @@ const FILE = 'books.json';
 const entrees = [
   {
     id: 'livre-de-la-suite', type: 'books', label: 'Livre de la suite', abbr: 'LS',
-    language: 'VF', folder: 'Bibliothèque de test', desc: 'Présentation du livre.',
+    langue: 'VF', folder: 'Bibliothèque de test', desc: 'Présentation du livre.',
     dir: 'Livre de test', pdf: null, coeur: '5e', teneur: 'mixte', niveauDeSection: 3,
   },
-  { id: 'annexe-de-la-suite', type: 'books', label: 'Annexe de la suite', abbr: 'AS', language: null, folder: null },
+  { id: 'annexe-de-la-suite', type: 'books', label: 'Annexe de la suite', abbr: 'AS', langue: null, folder: null },
 ] satisfies NonNullable<LivreDeTest['books.json']>;
 const CAT = catalogueDeTest({ 'books.json': entrees });
 /** MÊME régime que l'atelier du Codex (`AtelierDEntree`) — le banc lit le formulaire que l'écran construit. */

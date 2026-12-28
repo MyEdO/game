@@ -16,7 +16,7 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { HABITUE, TAVERN_ROUND_KIND, type TavernOpponent } from './tavernFlow';
-import type { BatchParticipant, CascadeStep } from './pendings';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 
 /** L'entrée du compte `compte`. */
 const C = (compte: CompteDeFlux): EntreeDuJournal => ({ sorte: 'compte', compte });
@@ -45,8 +45,8 @@ const catalogue = catalogueDeTaverne({}, [
     id: 'cotes-fixture', type: 'tavernGames', label: 'Côtés (fixture)', source, mode: 'oppose', skill: { id: 'savoir', spec: 'guerre' },
     scoreUnit: 'pièces prises', scoreUnitSingular: 'pièce prise',
     sides: [
-      { id: 'defenseurs', label: 'Défenseurs (fixture)', pieces: 20, div: 1, mult: 1 },
-      { id: 'assaillants', label: 'Assaillants (fixture)', pieces: 30, div: 2, mult: 1 },
+      { id: 'defenseurs', label: 'Défenseurs (fixture)', pieces: 20, div: 1, facteur: 1 },
+      { id: 'assaillants', label: 'Assaillants (fixture)', pieces: 30, div: 2, facteur: 1 },
     ],
   },
   {

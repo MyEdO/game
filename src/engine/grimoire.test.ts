@@ -22,7 +22,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { applyOps } from './ops';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { makeRNG, rollDice, type DiceSpec } from './dice';
-import { contexteDeNaissanceDObjet, itemFromGive } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { itemFromGive } from './items/don';
 import type { TrappingData } from '../data';
 import { resoudreLeChoixDOp } from './opAChoix';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -100,14 +101,14 @@ describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.309 ; LRCC 23 l.105) — MyE
 });
 
 describe('coûts de mémorisation (Talents LDB 10)', () => {
-  it('un passif `remiseEnPx` à `sorts` rabat le prix, arrondi au supérieur ; sans `sorts`, le prix reste (HEPG 19 l.23)', () => {
+  it('un passif `remiseEnPx` à `spells` rabat le prix, arrondi au supérieur ; sans `spells`, le prix reste (HEPG 19 l.23)', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'bruits', 'choc'] });
-    const prix = (op: { sorts: true } | { talents: ['affable'] }, pct = 50) => {
+    const prix = (op: { spells: true } | { talents: ['affable'] }, pct = 50) => {
       const h = structuredClone(c);
       h.activeEffects = [{ label: 'remise', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'remiseEnPx', pct, ...op }] }];
       return spellCost(h, sp('flechette'), CAT);
     };
-    expect([spellCost(c, sp('flechette'), CAT), prix({ sorts: true }), prix({ sorts: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
+    expect([spellCost(c, sp('flechette'), CAT), prix({ spells: true }), prix({ spells: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
   });
   it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.715), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
@@ -132,7 +133,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
 
   it('Arcanes — bande INCLUSIVE : à exactement BInt connus, le suivant reste à 100 PX', () => {
     const c = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] }); // Int 42 → BInt 4
-    const arcanes = sorts.filter((s) => s.commun || s.domainId?.id === 'feu');
+    const arcanes = sorts.filter((s) => s.commun || s.domain?.id === 'feu');
     c.spells = arcanes.slice(0, 4).map((s) => s.id); // « Jusqu'à BInt ×1 » plein
     expect(spellCost(c, arcanes[4], CAT)).toBe(100);
     c.spells = arcanes.slice(0, 5).map((s) => s.id); // 5 connus → « Jusqu'à BInt ×2 » = 200
@@ -234,7 +235,7 @@ describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)
     return catalogueDeTest({
       ...livre, regles: { ...CAT.composition.regles, 'grimoire-rituel-pourcent': pourcent },
       'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles', id: 'grimoire-rituel-pourcent', label: 'Rituels', ref: 'VDM 12 l.645-653', group: 'Magie', kind: 'param', default: 10, min: 0, max: 100 }],
-      'domains.json': livre['domains.json']!.map((d) => (d.id === 'feu' ? { ...d, wind: 'Aqshy' } : d)),
+      'domains.json': livre['domains.json']!.map((d) => (d.id === 'feu' ? { ...d, ventDeMagie: 'Aqshy' } : d)),
       'spells.json': [...livre['spells.json']!, RITUEL],
       'trappings.json': [...(livre['trappings.json'] ?? []), MAINS_NUES_DE_TEST],
     } as never);
@@ -254,7 +255,7 @@ describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)
     ecrireLesGrimoires(c, cat);
     const ecrits = c.items![0].sortsEcrits!;
     expect(new Set(ecrits).size).toBe(4);
-    expect(ecrits.every((id) => id === SORT_LISTE_PAR_LE_FEU || entreeDe('spells', id, cat)!.domainId?.id === 'feu')).toBe(true);
+    expect(ecrits.every((id) => id === SORT_LISTE_PAR_LE_FEU || entreeDe('spells', id, cat)!.domain?.id === 'feu')).toBe(true);
     ecrireLesGrimoires(c, cat);
     expect(c.items![0].sortsEcrits).toEqual(ecrits);
     const apprenti = hero({ items: [livreVierge()] });

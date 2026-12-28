@@ -10,7 +10,7 @@ import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { jeuBranche } from '../../noyau/branchement';
 import { humanizeRefus } from '../../noyau/codex/refus';
-import { runFlow } from '../../noyau/combatEffects';
+import { runFlow } from '../../noyau/effets/effets';
 import { compagnieParId } from '../../noyau/compagnies';
 import { engage } from '../../noyau/creation/engagement.testkit';
 import { lancementDuProjet } from '../../noyau/lancementDeScenario';

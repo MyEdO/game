@@ -2,16 +2,12 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { poserLApparence, transmettreLObjet, equiperLObjet, rangerLObjet, garnirLaPanoplie } from './partyFlow';
-import {
-  itemFromTrappingById,
-  recomputeLoadout,
-  totalEncumbrance,
-  avecObjet,
-  activeLoadout,
-  formeResolue,
-  choisirApparenceDObjet,
-  weaponItem,
-} from '../engine/items';
+import { itemFromTrappingById, weaponItem } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { totalEncumbrance } from '../engine/items/charge';
+import { avecObjet } from '../engine/items/reception';
+import { activeLoadout } from '../engine/items/lots';
+import { formeResolue, choisirApparenceDObjet } from '../engine/items/apparence';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { effectiveArmourAt } from '../engine/characteristics';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -106,7 +102,7 @@ describe('poserLApparence — apparence d’un objet', () => {
     poserLApparence(get, set, uid, 'hache_naine');
     expect(get().party[0].items![0].apparence).toBe('hache_naine');
     poserLApparence(get, set, uid, 'hache');
-    expect(get().party[0].items![0]).not.toHaveProperty('apparence');
+    expect(get().party[0].items![0]).not.toHaveProperty('appearance');
   });
 
   it('admet une variante et la propage à l’arme active', () => {
@@ -128,8 +124,8 @@ describe('poserLApparence — apparence d’un objet', () => {
     const { get, set } = makeHarness([hero], [], cat);
     poserLApparence(get, set, uid, 'hache_naine');
     poserLApparence(get, set, uid, 'epee');
-    expect(get().party[0].items![0]).not.toHaveProperty('apparence');
-    expect(activeWeapon(get().party[0], uid)).not.toHaveProperty('apparence');
+    expect(get().party[0].items![0]).not.toHaveProperty('appearance');
+    expect(activeWeapon(get().party[0], uid)).not.toHaveProperty('appearance');
     expect(formeResolue(activeWeapon(get().party[0], uid)!, cat)).toBe('epee');
   });
 

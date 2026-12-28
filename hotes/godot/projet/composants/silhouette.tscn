@@ -21,7 +21,7 @@ alignment = 1
 [node name="Zone" type="Node" parent="Corps/Haut/Tete"]
 script = ExtResource("2_zone")
 source = "valeurs"
-ids = PackedStringArray("jetRegler@attaque#localisation/\"tete\"")
+ids = PackedStringArray("jetRegler@cascade#localisation/\"tete\"")
 
 [node name="Milieu" type="HBoxContainer" parent="Corps"]
 theme_type_variation = &"Membres"
@@ -32,21 +32,21 @@ alignment = 1
 [node name="Zone" type="Node" parent="Corps/Milieu/BrasD"]
 script = ExtResource("2_zone")
 source = "valeurs"
-ids = PackedStringArray("jetRegler@attaque#localisation/\"brasD\"")
+ids = PackedStringArray("jetRegler@cascade#localisation/\"brasD\"")
 
 [node name="Tronc" type="HBoxContainer" parent="Corps/Milieu"]
 
 [node name="Zone" type="Node" parent="Corps/Milieu/Tronc"]
 script = ExtResource("2_zone")
 source = "valeurs"
-ids = PackedStringArray("jetRegler@attaque#localisation/\"corps\"")
+ids = PackedStringArray("jetRegler@cascade#localisation/\"corps\"")
 
 [node name="BrasG" type="HBoxContainer" parent="Corps/Milieu"]
 
 [node name="Zone" type="Node" parent="Corps/Milieu/BrasG"]
 script = ExtResource("2_zone")
 source = "valeurs"
-ids = PackedStringArray("jetRegler@attaque#localisation/\"brasG\"")
+ids = PackedStringArray("jetRegler@cascade#localisation/\"brasG\"")
 
 [node name="Bas" type="HBoxContainer" parent="Corps"]
 theme_type_variation = &"Membres"
@@ -57,14 +57,14 @@ alignment = 1
 [node name="Zone" type="Node" parent="Corps/Bas/JambeD"]
 script = ExtResource("2_zone")
 source = "valeurs"
-ids = PackedStringArray("jetRegler@attaque#localisation/\"jambeD\"")
+ids = PackedStringArray("jetRegler@cascade#localisation/\"jambeD\"")
 
 [node name="JambeG" type="HBoxContainer" parent="Corps/Bas"]
 
 [node name="Zone" type="Node" parent="Corps/Bas/JambeG"]
 script = ExtResource("2_zone")
 source = "valeurs"
-ids = PackedStringArray("jetRegler@attaque#localisation/\"jambeG\"")
+ids = PackedStringArray("jetRegler@cascade#localisation/\"jambeG\"")
 
 [node name="Cote" type="VBoxContainer" parent="."]
 alignment = 1
@@ -80,4 +80,4 @@ champ = "libelle"
 [node name="Zone" type="Node" parent="Cote/Hasard"]
 script = ExtResource("2_zone")
 source = "valeurs"
-ids = PackedStringArray("jetRegler@attaque#localisation/null")
+ids = PackedStringArray("jetRegler@cascade#localisation/null")

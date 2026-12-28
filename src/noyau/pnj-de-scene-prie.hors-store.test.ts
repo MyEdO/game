@@ -7,7 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -28,6 +28,8 @@ import { t } from '../i18n';
 import { entreeDeRefus } from '../engine/journal';
 import { texteRedige } from '../hote/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation, idDeLIncantation } from './incantation.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -35,7 +37,7 @@ poserLaPrierePnj();
 
 /** Une créature de fixture du bestiaire, Prière 75, dont le profil imprime la seule Bénédiction de fixture. */
 const CREATURE: EntreeVivante<CreatureData> = {
-  id: idDeFixture('creature', 'pretresse-de-fixture'), type: 'creatures', label: 'Prêtresse de fixture', title: null, folder: null, appearance: { species: 'humains-reiklander' }, char: profilDeStatbloc(), traits: [], optionals: [],
+  id: idDeFixture('creature', 'pretresse-de-fixture'), type: 'creatures', label: 'Prêtresse de fixture', titre: null, folder: null, appearance: { species: 'humains-reiklander' }, char: profilDeStatbloc(), traits: [], optionals: [],
   skills: [{ id: 'priere', value: 75 }], talents: [{ id: 'beni' }, { id: 'invocation' }], trappings: [],
   spells: [idDeFixture('spell', BENEDICTION.id)], source: { book: 'livre-de-base', page: 1 }, followsCharacterRules: true,
 };
@@ -48,7 +50,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** La prêtresse de la créature de fixture. */
 const PRETRESSE = { id: 'pretresse', kind: 'personnage', creature: { id: CREATURE.id }, pos: { x: 3, y: 3 } } as SceneEntity;
 
-const LARMES = { type: 'castSpell', casterId: 'soeur', sort: { id: PRIERE.id }, targetId: 'soldat-de-test' } as const;
+const LARMES = { type: 'castSpell', casterId: 'soeur', spell: { id: PRIERE.id }, targetId: 'soldat-de-test' } as const;
 
 function scene(): Scene {
   const sc = testScene();
@@ -56,7 +58,7 @@ function scene(): Scene {
 }
 
 function monte(net: Partial<NetState> = {}): void {
-  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], scene: scene(), battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
+  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], scene: scene(), battle: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
 }
 
 const s = (): Jeu => banc.getState();
@@ -72,7 +74,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     imposerLesD100(44);
     prier();
     expect(critiques()).toBe(CRITIQUES - 1);
-    expect(s().pendingCast).toBeNull();
+    expect(incantationEnCours(s())).toBeNull();
     expect(s().pendingCascade).toBeNull();
     expect(s().pnjsHeberges).toEqual([]);
   });
@@ -91,7 +93,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     prier();
     expect(critiques()).toBe(CRITIQUES);
     expect(s().journal.map((l) => texteRedige(l)).join('\n')).toContain(COLERE.avertissement);
-    expect(s().pendingCast).toBeNull();
+    expect(incantationEnCours(s())).toBeNull();
     expect(s().pendingCascade).toBeNull();
     expect(s().pnjsHeberges).toEqual([]);
   });
@@ -101,7 +103,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     applyEffects(banc.getState, banc.setState, [{ ...LARMES, targetId: 'absent' }]);
     expect(s().journal[s().journal.length - 1]).toEqual(entreeDeRefus({ motif: 'cibleAbsente', id: 'absent' }));
     expect(critiques()).toBe(CRITIQUES);
-    expect(s().pendingCast).toBeNull();
+    expect(incantationEnCours(s())).toBeNull();
     expect(s().pnjsHeberges).toEqual([]);
   });
 
@@ -127,19 +129,19 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
   it('seul le siège MJ lance et valide le Test de la prêtresse ; sauvegardée pendant l’incantation, la partie relue la reprend (#5350)', () => {
     monte(AVEC_MJ);
     prier();
-    expect(s().pendingCast?.casterId).toBe('soeur');
-    expect(s().pendingCast?.result).toBeNull();
-    expect(intentAllowedFor(s(), 0, 'jetLancer', ['incantation'])).toBe(true);
-    expect(intentAllowedFor(s(), 1, 'jetLancer', ['incantation'])).toBe(false);
+    expect(incantationEnCours(s())?.casterId).toBe('soeur');
+    expect(incantationEnCours(s())?.result).toBeNull();
+    expect(intentAllowedFor(s(), 0, 'jetLancer', ['cascade', idDeLIncantation(s())])).toBe(true);
+    expect(intentAllowedFor(s(), 1, 'jetLancer', ['cascade', idDeLIncantation(s())])).toBe(false);
     expect(refusDeSauvegarde(s())).toBeNull();
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null);
     if (typeof lue === 'string') throw new Error(lue);
     banc.setState(chargerLaSave(lue).etat);
-    expect(s().pendingCast?.casterId).toBe('soeur');
+    expect(incantationEnCours(s())?.casterId).toBe('soeur');
     expect(heberge()?.id).toBe('soeur');
     imposerLesD100(44);
-    s().jetLancer('incantation');
-    s().jetValider('incantation');
+    jeterLIncantation(s());
+    s().jetValider('cascade');
     expect(critiques()).toBe(CRITIQUES - 1);
     expect(s().pnjsHeberges).toEqual([]);
     expect(refusDeSauvegarde(s())).toBeNull();
@@ -149,9 +151,9 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     monte(AVEC_MJ);
     prier();
     imposerLesD100(99, 3, 99);
-    s().jetLancer('incantation');
-    s().jetValider('incantation');
-    expect(s().pendingCast).toBeNull();
+    jeterLIncantation(s());
+    s().jetValider('cascade');
+    expect(incantationEnCours(s())).toBeNull();
     // La table de la Colère, puis le Test de Résistance qu'elle ouvre : deux étapes de la prêtresse après le jet.
     expect(s().pendingCascade?.participants.filter((st) => st.actorId === 'soeur' && !st.committed).map((st) => st.kind)).toEqual(['tableDIncantationImparfaite']);
     expect(heberge()?.id).toBe('soeur');
@@ -169,8 +171,8 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
   it('renoncer à la Prière libère la prêtresse', () => {
     monte(AVEC_MJ);
     prier();
-    s().jetAnnuler('incantation');
-    expect(s().pendingCast).toBeNull();
+    s().jetAnnuler('cascade');
+    expect(incantationEnCours(s())).toBeNull();
     expect(s().pnjsHeberges).toEqual([]);
     expect(critiques()).toBe(CRITIQUES);
   });
@@ -179,9 +181,9 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
 describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', () => {
   it('+2 DR : la Cible de plus va au second héros blessé, du camp de la cible principale (LDB 41 l.21-27)', () => {
     const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => ({ ...h, wounds: { ...h.wounds, current: 1 } }));
-    banc.setState({ party: [soldat, chasseur], scene: { ...scene(), entities: [...scene().entities, PRETRESSE] }, battle: null, pendingCast: null, pendingCascade: null, journal: [], net: initialNet() });
+    banc.setState({ party: [soldat, chasseur], scene: { ...scene(), entities: [...scene().entities, PRETRESSE] }, battle: null, pendingCascade: null, journal: [], net: initialNet() });
     imposerLesD100(5);
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, sort: { id: BENEDICTION.id }, targetId: soldat.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, spell: { id: BENEDICTION.id }, targetId: soldat.id }]);
     expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => texteRedige(l)).join(' | ')).toEqual([2, 2]);
     expect(s().pnjsHeberges).toEqual([]);
   });
@@ -195,12 +197,12 @@ describe('Le Miracle de fixture par la Partie, en coop sans MJ', () => {
     const net: NetState = { ...initialNet(), mode: 'local' };
     const partie = creerPartie({
       ...etatInitialDuJeu(), screen: 'campaign', party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], scene: scene(), net,
-      dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices: [{ id: 'prier', label: 'Implorer la sœur', flow }] }] }, nodeId: 'n1', session: 1 },
+      dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'prier', label: 'Implorer la sœur', flow }] }] }, nodeId: 'n1', session: 1 },
     }, ENTREES);
     imposerLesD100(44);
     partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', 'prier'] });
     const fin = partie.etat();
-    expect(fin.pendingCast).toBeNull();
+    expect(incantationEnCours(fin)).toBeNull();
     expect(fin.pendingCascade).toBeNull();
     expect(fin.pnjsHeberges).toEqual([]);
     expect(fin.party[0].traumas).toHaveLength(CRITIQUES - 1);
@@ -211,8 +213,8 @@ describe('validation d’auteur de l’effet Incanter par un personnage de la sc
   /** Les fautes de la scène dont un dialogue fait prier `sort` à l'entité `entite`. */
   const fautes = (entite: SceneEntity, sort: string = PRIERE.id): string[] => {
     const sc = testScene();
-    const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, casterId: entite.id, sort: { id: sort } } };
-    const avec: Scene = { ...sc, entities: [...sc.entities, entite], dialogues: [{ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices: [{ id: 'prier', label: 'Implorer', flow }] }] }] };
+    const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, casterId: entite.id, spell: { id: sort } } };
+    const avec: Scene = { ...sc, entities: [...sc.entities, entite], dialogues: [{ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'prier', label: 'Implorer', flow }] }] }] };
     return validateScene([avec]).filter((w) => w.level === 'error' && /Incanter/.test(w.message)).map((w) => w.message);
   };
 

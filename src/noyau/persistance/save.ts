@@ -18,7 +18,7 @@ import { CONDITIONS_DE_REDDITION } from '../../engine/siegeDUnePlace';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import { biensDeLaRumeur, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
-import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
+import { etatInitialDuJeu, initialNet, type EtatDeJeu, type Objective } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { avecLesZonesPosees } from '../monde/zones';
 import { pruneSeatAssignments } from '../monde/seating';
@@ -26,7 +26,7 @@ import { rencontreEngagee } from '../monde/combatants';
 import { servantsALeurPiece } from '../monde/shipPostes';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
-import { competencesDeLAtelier, refusDeLEntrepriseDeDepart } from '../entreprises';
+import { competencesDeLAtelier, refusDeLEntrepriseDeDepart, type SuiteDEntreprise } from '../entreprises';
 import { designeLaCompagnie, herosPlaces } from '../compagnies';
 import { integriteDuLieuSchema } from '../../data/schemas/grammaire/integrite';
 import { geoleSchema, graviteSchema } from '../../data/schemas/grammaire/justice';
@@ -47,7 +47,8 @@ import {
   type PlaceService,
 } from '../worldMap';
 import { APPROCHES } from '../approches';
-import { allureRefusee, type OrdreDeCampagne, type RencontreDuTour } from '../tourDeCampagne';
+import { allureRefusee } from '../tourDeCampagne/ordres';
+import { type OrdreDeCampagne, type RencontreDuTour } from '../tourDeCampagne/etat';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
@@ -72,15 +73,11 @@ import {
 import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
 import { gouvernementSchema } from '../../data/schemas/grammaire/gouvernement';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
-import {
-  coeurSchema,
-  essaiDArmureSchema,
-  etatPoseAuLieuSchema,
-  sizeCategorySchema,
-  statutSchema,
-  meteoImposeeSchema,
-  meteoMarineSchema,
-} from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema, etatPoseAuLieuSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { essaiDArmureSchema } from '../../data/schemas/grammaire/valeurs/armure';
+import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
+import { statutSchema } from '../../data/schemas/grammaire/valeurs/recolte';
+import { meteoImposeeSchema, meteoMarineSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique/tests';
 import { expertConnuSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { marqueDeLaSorte } from '../../engine/croissances';
@@ -683,8 +680,8 @@ const entrepriseSchema = z.strictObject({
   })).min(1).optional(),
   modDeGain: z.strictObject({ mod: z.int(), rangee: z.string().min(1) }).optional(),
   suites: z.array(z.union([
-    z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), quand: z.literal('interludeSuivant'), duTireur: z.literal(true).optional() }),
-    z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), quand: z.literal('chaqueInterlude') }),
+    z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), moment: z.literal('interludeSuivant'), duTireur: z.literal(true).optional() } satisfies ChampsDe<Extract<SuiteDEntreprise, { moment: 'interludeSuivant' }>>),
+    z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), moment: z.literal('chaqueInterlude') } satisfies ChampsDe<Extract<SuiteDEntreprise, { moment: 'chaqueInterlude' }>>),
     z.strictObject({ rangee: z.string().min(1), apres: z.string().min(1) }),
   ])).min(1).optional(),
   competence: refOuSpec('skill').optional(),
@@ -1039,7 +1036,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;
   if (![...data.objectives, ...data.objectifsSoldes].every((o) => parserSousCatalogue(tirageDuGenerateurSchema.optional(), o.tirage, cat).success)
     || !services.every((sv) => parserSousCatalogue(tirageDEtablissementSchema.optional(), sv.tirage, cat).success)) return true;
-  const mandatSchema = z.strictObject({ cible: z.string(), lieu: z.string(), piste: z.literal(true).optional(), refus: z.literal(true).optional() }).optional();
+  const mandatSchema = z.strictObject({ target: z.string(), lieu: z.string(), piste: z.literal(true).optional(), refus: z.literal(true).optional() } satisfies ChampsDe<NonNullable<Objective['mandat']>>).optional();
   if (!data.objectives.every((o) => mandatSchema.safeParse(o.mandat).success)) return true;
   const participantSchema = z.int().min(0).max(data.participantsDeCampagne.length);
   const parParticipant = <V extends z.ZodType>(valeur: V) => z.record(z.string(), valeur).refine((r) => Object.keys(r).every((id) => participantSchema.safeParse(Number(id)).success));

@@ -17,7 +17,8 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, valeurDeLObjet } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { valeurDeLObjet } from '../engine/items/inventaire';
 import { poserLesDes } from '../engine/desDesTests.testkit';
 import { skillCharacteristicById } from '../engine/character';
 import { garanti } from '../lib/garanti';
@@ -28,7 +29,10 @@ import { compagnieParId, placeDuHeros } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { ordreDeLIA, rapportDeLaRencontre, refusDOrdonner, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
+import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
+import { refusDOrdonner } from './tourDeCampagne/ordres';
+import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
 import {
   BATAILLE_DE_FIXTURE,
   COMBAT_DE_ROUTE,
@@ -44,7 +48,7 @@ import {
   sceneDu,
 } from './tourDeCampagne.testkit';
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { WorldMap } from './worldMap';

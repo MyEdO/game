@@ -31,7 +31,8 @@ import {
   TEST_DES_CAUCHEMARS,
   perteSansCritique,
 } from './conditions';
-import type { GameOp, OpsCtx } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { type Applique } from './faits';
 import {
   activeSymptoms,
@@ -74,7 +75,7 @@ import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './jo
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté, que le remède de la journée `jour` de `c`
  *  remplace (`Combatant.guerisonDuJour`). LDB 18 l.296 ; MSRC 04 l.279 */
 export function testDeRecuperation(c: Combatant, jour: number): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
-  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: (c.guerisonDuJour?.jour === jour ? c.guerisonDuJour.difficulte : undefined) ?? 'accessible' };
+  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: (c.guerisonDuJour?.jour === jour ? c.guerisonDuJour.difficulty : undefined) ?? 'accessible' };
 }
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
@@ -128,7 +129,7 @@ export function vivreLesMaladiesDeLaFiche(
       label: t('step.sujetPrecision', { sujet: refLabel('symptoms', { id: fin.symptome }, undefined, cat), precision: refLabel(CATEGORY_BY_SOURCE_KIND[fin.source.kind], { id: fin.source.id }, undefined, cat) }),
       test: idsDuNoeud(noeud, cat),
       difficulty: noeud.test.difficulty,
-      meta: { source: fin.source, symptomId: fin.symptome },
+      meta: { source: fin.source, symptom: fin.symptome },
     });
   }
   return log;

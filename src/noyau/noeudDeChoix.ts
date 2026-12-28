@@ -12,9 +12,9 @@ import type { Flow as CoreFlow } from '../engine/flowCore';
 import { formatMoney, toBrass } from '../engine/money';
 import { deployerLesOptions } from '../engine/optionsDuChoix';
 import type { Combatant } from '../engine/types';
-import { libelleDuCout } from './codex/humanize';
+import { libelleDuCout } from './codex/mots/flux';
 import { metaDuPrix, refusDuPrix, resoudreLePrix, type MetaDuPrix, type PrixResolu } from './bourseFlow';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 export type NoeudDeChoix = Extract<Flow, { kind: 'choix' }>;
 export type OptionDuNoeud = NoeudDeChoix['options'][number];
@@ -50,8 +50,8 @@ const prixDit = ({ montant, objets }: PrixResolu, cat: Catalogue): string[] => [
  *  (`refusDuPrix`, le décideur payant un prix `heros`). MyEdO/game#5468 */
 export const optionsOuvertes = (s: Parameters<typeof resoudreLePrix>[0] & Parameters<typeof refusDuPrix>[0], noeud: NoeudDeChoix, decideurId: string | undefined, ouverte: (o: OptionDuNoeud) => boolean): OptionOuverte[] =>
   noeud.options.filter(ouverte).flatMap((option) => {
-    if (!option.prix) return [{ option }];
-    const prix = resoudreLePrix(s, option.prix, decideurId);
+    if (!option.price) return [{ option }];
+    const prix = resoudreLePrix(s, option.price, decideurId);
     return refusDuPrix(s, prix) ? [] : [{ option, prix }];
   });
 

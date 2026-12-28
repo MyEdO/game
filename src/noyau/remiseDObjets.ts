@@ -1,7 +1,11 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import { inventaireDesDotations, contexteDeNaissanceDObjet, sePorteAReception, recevoirLObjet, recomputeLoadout, type DotationResolue } from '../engine/items';
+import { inventaireDesDotations, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
+import { sePorteAReception } from '../engine/items/port';
+import { recevoirLObjet } from '../engine/items/reception';
+import { type DotationResolue } from '../engine/items/dotations';
 import { ecrireLesGrimoires } from '../engine/grimoire';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';

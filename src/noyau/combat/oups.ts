@@ -1,11 +1,13 @@
 import { nomDe } from '../../engine/nom';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { CascadeStep, ReactionDeBouclier, PendingCasseDArme, QueueDuCoup } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
+import type { ReactionDeBouclier } from '../pendings/test';
+import type { PendingCasseDArme, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { brasDeLaMain } from '../../engine/localisations';
-import { ev, evDuGeste, journaliser, prolonger } from '../combatLog';
+import { evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait, faitDObjet } from '../../engine/faits';
 import type { Applique, FaitDObjet, IssueDObjet } from '../../engine/faits';
@@ -20,7 +22,7 @@ import { D10_AU_MOINS, seuilAtteint } from '../../engine/traits/dispatch';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import type { EffectOp } from '../../engine/flowCore';
 import { applyOps } from '../../engine/ops';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { reverseRoll } from '../../engine/tests';
 import { effectiveChar, bonus, forceDuPorteur } from '../../engine/characteristics';
 import { entreeDuCodex } from '../../data/schemas/catalogue/libelles';
@@ -32,8 +34,13 @@ import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf, tireSesMunitions } from '../../engine/relations';
 import { loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
-import { loadedAmmo, porteeDeTir, garderLeCoup, unloadWeapon, consumeAmmo, detruireLArmeTenue, endommagerLArmeTenue, objetTenu } from '../../engine/items';
-import type { TrappingResolver, JetPourToucher } from '../../engine/items';
+import { loadedAmmo, porteeDeTir, garderLeCoup, unloadWeapon } from '../../engine/items/munitions';
+import { consumeAmmo } from '../../engine/items/inventaire';
+import { detruireLArmeTenue } from '../../engine/items/lacher';
+import { endommagerLArmeTenue } from '../../engine/items/usure';
+import { objetTenu } from '../../engine/items/gabarit';
+import type { TrappingResolver } from '../../data/schemas/trappings.types';
+import type { JetPourToucher } from '../../engine/items/armure';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './porteBouclier';
 import { isOutOfAction, COND, sansReactionAuxEtats, poserLEtat, perteSansCritique } from '../../engine/conditions';
@@ -66,7 +73,7 @@ import { lieuTire, TABLE_DE_LA_JAMBE, tableDeLocalisation } from '../tablesDeLoc
 import type { Scene } from '../monde/scene';
 import { echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { bornesDeLaScene } from '../monde/espaceDeLaScene';
-import { corpsQuiRecule, mouvementDonne, mountOf, desengagerLeCouple, actionDeLaMonturePrise, prendreLesPertes } from '../mount';
+import { corpsQuiRecule, mountOf, desengagerLeCouple, actionDeLaMonturePrise, prendreLesPertes } from '../mount';
 import { distanceDeCombat, trajetDuSouffle } from '../monde/lineOfSight';
 import { posteDeLaBataille, bordQuiSepare } from '../monde/shipPostes';
 import { jouerLesVictimes } from '../problemeDeVehicule';
@@ -75,7 +82,8 @@ import { pushAway, sensDepuis, pointDeCase } from '../monde/path';
 import { bus, EVT } from '../bus';
 import { moveEnv } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { revealPurpose, MAIN_RENDUE } from '../combatEffects';
+import { revealPurpose } from '../effets/journal';
+import { MAIN_RENDUE } from '../effets/marche';
 import { fireTurnStartTriggers, ouvrirLesReperages, resolveActGates } from './turnHooks';
 import { effrayerDuBruit } from './entreeDansLAura';
 import { pushStep } from '../cascade';
@@ -165,9 +173,9 @@ export function publierLaTransition(set: SetFn, suite:
 /**
  * OUVRE LE TOUR de rang `turn`, point UNIQUE des deux ouvertures (`ouvrirLeRound`, `advanceTurn`) : les postures du tour
  * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.767-773), ses effets de
- * début de tour (`fireTurnStartTriggers`), son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
- * (`ouvrirLesReperages`, VDM 12 l.556) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se replie
- * dans le budget du tour posé. Rend `false` quand le combat s'achève à l'ouverture.
+ * début de tour (`fireTurnStartTriggers`) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se
+ * replie dans le budget du tour posé ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
+ * (`ouvrirLesReperages`, VDM 12 l.556) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
  */
 export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   const ouvert = get().battle;
@@ -187,16 +195,14 @@ export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     const monture = mountOf(battle, actif);
     if (monture) monture.aCouru = undefined;
     fireTurnStartTriggers(get, set, actif);
-    const gate = resolveActGates(get, set, actif);
-    ouvrirLesReperages(get, set, actif);
     const courant = get().battle;
     if (!courant || courant.over) return false;
-    courant.log = prolonger(get(), courant.log, gate.lines.map((line) => ev('detail', line, actif.id)));
     ({ movementUsed = 0, acted = false, reserveTenue } = prendreLesPertes(get(), courant, actif));
     if (actionDeLaMonturePrise(actif)) acted = true; // AA 09 l.27
-    if (gate.loseMovement && movementUsed === 0) ({ movementUsed } = mouvementDonne(get().scene, courant, actif, get().catalogue));
   }
   publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour });
+  if (actif) resolveActGates(get, set, actif);
+  if (actif) ouvrirLesReperages(get, set, actif);
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
   if (actif) fuiteDeLaMontureNonDressee(get, set, actif);
@@ -345,7 +351,7 @@ function desDeLaMaladresse(s: Jeu, c: Combatant, weapon: Weapon, m: Maladresse, 
   const lots: TouchesAuHasard[] = [];
   if (exploseAuHasard(weapon, r, cat)) lots.push(touchesDeLExplosionDe(c, weapon, r, exposes));
   const salve = r.kind === 'misfire' ? salveDeLOups(s, c, weapon, des, cat) : null;
-  if (salve && salve.entry.location !== 'brasPrincipal') lots.push({ grappe: 'salve', coups: salve.hits, cibles: salve.touches });
+  if (salve && salve.entry.localisation !== 'brasPrincipal') lots.push({ grappe: 'salve', coups: salve.hits, cibles: salve.touches });
   for (const { cle, cible, tableId } of lots.flatMap((lot) => jetsDesTouches(lot, cat)))
     suite.push({ cle, libelle: tr('step.localisationDe', { name: nomDe(cible) }), lecture: { kind: 'table', tableId } });
   if (salve?.entry.strayFire) {
@@ -543,7 +549,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       // AA 10 l.264, l.270-277
       if (salve) {
         log.push({ ...entreeDeDonnee({ category: 'artilleryMisfire', id: salve.id }, { nature: 'prose' }), rattache: true });
-        if (salve.entry.location !== 'brasPrincipal') auHasard({ grappe: 'salve', coups: salve.hits, cibles: salve.touches }, degats);
+        if (salve.entry.localisation !== 'brasPrincipal') auHasard({ grappe: 'salve', coups: salve.hits, cibles: salve.touches }, degats);
         else for (let coup = 1; coup <= salve.hits; coup++) {
           for (const s of salve.touches) log.push(...toucherDeLOups(c, weapon, s, brasDeLaMain('main'), degats, jetDeLOups(r, null), catalogue, perdre));
         }

@@ -5,7 +5,7 @@ import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { applyAttackResult } from '../combat/enchainement';
+import { applyAttackResult } from '../combat/toucheDuCoup';
 import { checkBattleOver } from '../combat/finDeCombat';
 import { resolveAttack } from '../combat/resolution';
 import { draineCascade } from '../../noyau/cascade.testkit';
@@ -31,6 +31,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { draineEtapes } from '../cascade.testkit';
+import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -130,9 +131,9 @@ function tirerSur(gunner: string, cible: string): void {
   donnerUnTourNeuf(banc, gunner);
   if (banc.getState().battle!.selectedAttack !== 'poste') banc.getState().armerLAttaque('poste');
   cliquerSurLeCombattant(banc.getState, cible, { confirm: true });
-  banc.getState().jetLancer('attaque');
-  banc.getState().jetImposerLeResultat('attaque', 6);
-  banc.getState().jetValider('attaque');
+  lancerLAttaque(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', 6, idDeLAttaque(banc.getState()));
+  banc.getState().jetValider('cascade');
   draineCascade(banc.getState);
 }
 
@@ -153,7 +154,7 @@ function aLaBaliste(scene: Scene): Scene {
   return {
     ...scene,
     entities: scene.entities.map((e) => (e.id === BARGE
-      ? { ...e, postes: e.postes!.map((p) => ({ ...p, engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 10 }, selectedAmmo: { id: 'carreau-de-baliste' } })) }
+      ? { ...e, postes: e.postes!.map((p) => ({ ...p, engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 10 }, selectedAmmo: { id: 'carreau-de-baliste' } })) }
       : e)),
   };
 }

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { applyOps, cleDeDe, demandesDeDes, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import { cleDeDe, demandesDeDes } from './faitsDOp';
+import type { OpsCtx } from './ops/contexte';
 import { hasCondition } from './conditions';
 import type { Combatant } from './types';
 import { CHUTE_DE_TEST } from './chute.testkit';

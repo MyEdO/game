@@ -148,11 +148,11 @@ func _frapper(combat: Node, plateau: Plateau, pont: PontDuDome, actif: String) -
 	var effets: Effets = plateau.get_node("Effets")
 	var departs: Array[String] = []
 	effets.depart.connect(func(de: String, _vers: Vector3) -> void: departs.append(de))
-	combat.call("_jouer", {type = "jetLancer", args = ["attaque"]})
-	if not await _attendre(func() -> bool: return combat.get("_vue").projection.fenetre.fermes.has("jetLancer@attaque"),
+	combat.call("_jouer", {type = "jetLancer", args = ["cascade", combat.get("_vue").projection.fenetre.etape.id]})
+	if not await _attendre(func() -> bool: return combat.get("_vue").projection.fenetre.fermes.has("jetLancer@cascade"),
 			ATTENTE_DE_LA_CHARGE_MS, "le jet d'attaque lancé"):
 		return
-	combat.call("_jouer", {type = "jetValider", args = ["attaque"]})
+	combat.call("_jouer", {type = "jetValider", args = ["cascade"]})
 	if await _attendre(func() -> bool: return not departs.is_empty(), ATTENTE_DE_LA_CHARGE_MS, "le départ du coup"):
 		var coups: Array = pont.reponses["jouer"].effets.filter(func(e: Dictionary) -> bool: return e.quoi == Noyau.Effet.COUP)
 		_verifier(departs == [actif] and coups.size() == 1 and coups[0].de == actif and coups[0].vers == CIBLE,
@@ -162,7 +162,7 @@ func _frapper(combat: Node, plateau: Plateau, pont: PontDuDome, actif: String) -
 
 func _jet_d_attaque(reponse: Dictionary) -> bool:
 	var fenetre: Variant = reponse.get("vue", {}).get("projection", {}).get("fenetre")
-	return fenetre != null and fenetre.gestes.any(func(g: Dictionary) -> bool: return g.get("verbe") == "jetLancer" and g.get("flux") == "attaque")
+	return fenetre != null and fenetre.get("etape", {}).get("genre") == "jetDAttaque"
 
 
 func _attendre(tenu: Callable, delai_ms: int, quoi: String) -> bool:

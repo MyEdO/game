@@ -68,7 +68,7 @@ describe('la carte de Huatl', () => {
       party: data.party.map((h) => ({ ...h, items: h.items!.map((i) => (i.money ? { ...i, money: { ...i.money, gold: 100 } } : i)) })),
     }));
     try {
-      const prix = (id: string) => Number(x.partie.etat().worldMap!.places.find((p) => p.id === QUARTIER)!.services![0]!.offres!.find((o) => o.id === id)!.prix!.montant.brass);
+      const prix = (id: string) => Number(x.partie.etat().worldMap!.places.find((p) => p.id === QUARTIER)!.services![0]!.offres!.find((o) => o.id === id)!.price!.montant.brass);
       expect(vente(x)).toEqual(['racheter-le-brouillon']);
       expect(prix('racheter-le-brouillon')).toBeGreaterThan(prix('acheter-la-carte'));
     } finally { x.partie.fermer(); }

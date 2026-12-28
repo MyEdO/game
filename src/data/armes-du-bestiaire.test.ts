@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
-import { apparencesCandidates, estUneVraieArme, peutEtreTenu } from '../engine/items';
+import { apparencesCandidates } from '../engine/items/apparence';
+import { estUneVraieArme, peutEtreTenu } from '../engine/items/armesDuPorteur';
 import { uidDeLArmeDuTrait, weaponFromTrait } from '../engine/creatureEquip';
 import { spawnEnemy } from '../noyau/monde/spawn';
 import { armesDuCombattant } from '../noyau/equipementDessine';

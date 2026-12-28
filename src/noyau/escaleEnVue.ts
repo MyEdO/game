@@ -10,7 +10,7 @@ import { encEmbarquable, nomDuNavire, postesRecrutables, recruesSansSurcharge, s
 import type { CampaignVessel, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables, type MaterielARemplacer } from './portFlow';
-import { ameliorationsAuChantier, devisDeChantier } from './seaVoyageFlow';
+import { ameliorationsAuChantier, devisDeChantier } from './voyageEnMer/chantier';
 
 /** Ce que le joueur compose à quai avant de le jouer : les recrues d'un rôle, les vivres, les tonneaux et le carburant à embarquer. */
 export interface CompositionAQuai { embauche?: { role: string; recrues: number }; vivres?: QuantitesDeVivres; tonneaux?: number; carburants?: QuantitesDeCarburant }
@@ -53,7 +53,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, { embauche, .
   const chantier = devisDeChantier(vessel, refus, s.party, porteurs, cat);
   const places = postesRecrutables(s, cat);
   const solde = weeklyCrewWageBrass(vessel.crew, cat);
-  const ajoutee = embauche ? weeklyCrewWageBrass([{ roleId: embauche.role, count: embauche.recrues }], cat) : 0;
+  const ajoutee = embauche ? weeklyCrewWageBrass([{ role: embauche.role, count: embauche.recrues }], cat) : 0;
   return {
     nom: nomDuNavire(vessel, cat),
     cale: surchargeDuNavireDeCampagne(s, cat),
@@ -70,8 +70,8 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, { embauche, .
       places, sansSurcharge: recruesSansSurcharge(s, cat), solde: fromBrass(solde),
       embauche: { ajoutee: fromBrass(ajoutee), total: fromBrass(solde + ajoutee) },
       roles: rolesRecrutables(cat).map(({ id, label }) => ({
-        id, nom: label, inscrits: (vessel.crew ?? []).filter((c) => c.roleId === id).reduce((n, c) => n + c.count, 0),
-        prix: fromBrass(weeklyCrewWageBrass([{ roleId: id, count: 1 }], cat)),
+        id, nom: label, inscrits: (vessel.crew ?? []).filter((c) => c.role === id).reduce((n, c) => n + c.count, 0),
+        prix: fromBrass(weeklyCrewWageBrass([{ role: id, count: 1 }], cat)),
         embaucher: refusDEmbauche(id, refus, cat) ?? (places ? null : { motif: 'equipageComplet' as const }),
         debarquer: refusDeDebarquement(vessel, id, refus),
       })),

@@ -6,20 +6,21 @@ import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
-import { codexLookupById, type CodexRow } from './registry';
+import { codexLookupById } from './registry';
+import type { CodexRow } from './fiche';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
-const gabarit = (id: string, plus: object) => ({ id, type: 'creatureTemplates', label: id, source: SOURCE, caracteristiques: {}, ...plus });
+const gabarit = (id: string, plus: object) => ({ id, type: 'creatureTemplates', label: id, source: SOURCE, characteristics: {}, ...plus });
 
 poserLeDataset('creatureTemplates', (livre) => [...livre,
   gabarit('complet-de-test', {
-    caracteristiques: { force: 10, agilite: -5 }, caracteristiquesFixees: { intelligence: 0 }, moitie: { caracteristiques: ['capacite-de-tir'], traits: ['vol'] },
-    mouvement: -1, competences: [{ plus: 20, emplacements: [{ id: 'calme' }] }, { plus: 5, emplacements: [{ id: 'esquive' }] }],
+    characteristics: { force: 10, agilite: -5 }, caracteristiquesFixees: { intelligence: 0 }, moitie: { characteristics: ['capacite-de-tir'], traits: ['vol'] },
+    movement: -1, skills: [{ plus: 20, emplacements: [{ id: 'calme' }] }, { plus: 5, emplacements: [{ id: 'esquive' }] }],
     talents: [{ id: 'coup-puissant', times: 2 }], ajouteTraits: [{ id: 'armure', value: 3 }], retireTraits: ['fabrique'],
-    sorts: { mineure: 3, domaine: 2, parDomaine: [{ domaine: { id: 'necromancie' }, nombre: 1 }] }, dotations: [{ id: 'dague' }],
+    spells: { mineure: 3, domain: 2, parDomaine: [{ domain: { id: 'necromancie' }, count: 1 }] }, dotations: [{ id: 'dague' }],
     options: [
       { id: 'arc', dotations: [{ id: 'arc' }] },
-      { id: 'tireur', competences: [{ plus: 10, emplacements: [{ id: 'projectiles', spec: 'arc' }] }], requiert: 'arc', pour: ['gobelin'] },
+      { id: 'tireur', skills: [{ plus: 10, emplacements: [{ id: 'projectiles', spec: 'arc' }] }], requiert: 'arc', pour: ['gobelin'] },
       { id: 'cuirasse', ajouteTraits: [{ id: 'armure', value: 5, matiere: 'chaos' }] },
     ],
     exclut: ['troll'], exclusif: 'groupe-de-test', requiert: 'voisin-de-test',
@@ -28,7 +29,7 @@ poserLeDataset('creatureTemplates', (livre) => [...livre,
 ] as never);
 poserLeDataset('vehicles', (livre) => [...livre, {
   ...livre.find((v) => v.id === 'barge-fluviale')!, id: 'navire-de-test', label: 'navire-de-test',
-  propulsions: [{ propulsion: { id: 'voile' }, m: 7, crew: 12 }], manoeuvre: -1, ship: { crew: 20, lengthM: 40, capacity: 650, traits: [{ id: 'renforce', value: 2 }] },
+  propulsions: [{ propulsion: { id: 'voile' }, m: 7, crew: 12 }], manoeuvre: -1, ship: { crew: 20, longueurM: 40, capacity: 650, traits: [{ id: 'renforce', value: 2 }] },
 }] as never);
 
 const fiche = (categorie: string, id: string) => codexLookupById(categorie, id, BIBLIOTHEQUE, composer(BIBLIOTHEQUE, { regles: {}, coeur: '4e' }))!;

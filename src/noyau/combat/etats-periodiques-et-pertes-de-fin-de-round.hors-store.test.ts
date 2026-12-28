@@ -12,7 +12,7 @@ import { poserLEtat } from '../../engine/conditions';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
 import { fireConditionEffects } from '../triggeredEffects';
-import { advanceTurn } from './enchainement';
+import { advanceTurn } from './passageDuTour';
 import { etatDeTourNeuf } from './tour';
 import { firedAttackBlock } from './environnement';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';

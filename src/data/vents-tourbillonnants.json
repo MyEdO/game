@@ -13,7 +13,7 @@
       "max": 1,
       "mod": -30,
       "label": "Vents très faibles",
-      "effets": [
+      "effects": [
         {
           "trait": {
             "id": "harmonise-a-la-magie"
@@ -41,7 +41,7 @@
       "max": 3,
       "mod": -10,
       "label": "Vents faibles",
-      "effets": [
+      "effects": [
         {
           "trait": {
             "id": "harmonise-a-la-magie"
@@ -76,7 +76,7 @@
       "max": 9,
       "mod": 10,
       "label": "Vents forts",
-      "effets": [
+      "effects": [
         {
           "trait": {
             "id": "harmonise-a-la-magie"
@@ -97,7 +97,7 @@
       "max": 10,
       "mod": 30,
       "label": "Vents très forts",
-      "effets": [
+      "effects": [
         {
           "trait": {
             "id": "harmonise-a-la-magie"

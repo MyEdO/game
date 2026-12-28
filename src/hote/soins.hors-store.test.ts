@@ -9,7 +9,7 @@ import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { creditBourse } from '../noyau/bourseFlow';
 import { heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { ouvrirLeMedecin } from '../noyau/medicFlow';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import type { Choix, Element } from './elements';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
@@ -29,7 +29,7 @@ function chevet(praticien?: MedicNpc) {
   const etat = banc.getState();
   return { patient: etat.party[0], zones: zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []) };
 }
-const actes = (reglages: Element[]) => (reglages.find((g) => g.id === 'jetRegler@soins#mode') as Choix).valeurs;
+const actes = (reglages: Element[]) => (reglages.find((g) => g.id === 'fenetreChoisir@infirmerie#acte') as Choix).valeurs;
 
 it('chez un praticien : son Test, la plaie du patient et ce qui l’attend, chaque acte tarifé, le compte de l’acte choisi', () => {
   const { patient, zones } = chevet(DOCTEUR);

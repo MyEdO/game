@@ -31,7 +31,7 @@ import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import type { Bouton, Choix, Jeu, PanneauDeLHote } from './elements';
 import { fenetreADessiner } from './gestes';
 import { DES_FIXES_DEFAULT, setDesFixes } from '../engine/fixedDie';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { PROJECTION_SANS_BORNE, projeter } from './projection';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { brouillonDeLaPartie, gestesOfferts } from '../noyau/creation/vueDeLaCreation';

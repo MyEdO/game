@@ -3,7 +3,7 @@
  * « magick », « poudre-noire »), jamais une annotation de statbloc recopiée. Les statblocs imprimés
  * annotent parfois la valeur d'une Compétence par le bonus de DR qu'une autre source lui apporte
  * (ZI 04 l.209 « Pistage 60 (+4 DR grâce à Pisteur) ») : ce bonus vit dans le Trait/Talent porté par
- * l'entrée (`passive: skillDRBonus`, `src/engine/ops.ts`), et l'ingérer en `spec` fabriquerait une
+ * l'entrée (`passive: skillDRBonus`, `src/engine/ops/passifs.ts`), et l'ingérer en `spec` fabriquerait une
  * fausse spécialisation — affichée telle quelle, et jamais retrouvée par une recherche `spec`
  * (`testValue`, `src/engine/skills.ts`).
  *

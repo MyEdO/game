@@ -4,7 +4,7 @@
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
 import {
@@ -38,8 +38,8 @@ const CAT = catalogueDeTest({
   'etats.json': collectionDuCatalogue('etats', catalogueDuBanc())
     .filter(({ id }) => id === 'brise' || id === 'en-flammes'),
   'spells.json': [{
-    id: SORT_DE_ZONE, type: 'spells', label: 'Zone de test', family: 'arcane', ecole: 'Arcanes',
-    subType: null, domainId: { id: 'bete' }, cn: null, range: null, target: null, duration: null,
+    id: SORT_DE_ZONE, type: 'spells', label: 'Zone de test', famille: 'arcane', ecole: 'Arcanes',
+    subType: null, domain: { id: 'bete' }, cn: null, range: null, target: null, duration: null,
     desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
   }],
 });
@@ -154,9 +154,9 @@ describe('immunité au Domaine du sort qui pose une zone', () => {
     const ops: GameOp[] = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
     const zone: BattleZone = {
       label: 'Zone de test', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 1 }, source: { kind: 'sort', id: SORT_DE_ZONE },
-      domainId: { id: 'bete' }, onCross: surLOccupant(...ops), perRound: surLOccupant(...ops),
+      domain: { id: 'bete' }, onCross: surLOccupant(...ops), perRound: surLOccupant(...ops),
     };
-    const zoneDuFeu: BattleZone = { ...zone, domainId: { id: 'feu' } };
+    const zoneDuFeu: BattleZone = { ...zone, domain: { id: 'feu' } };
     const protege = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
     traverserLesZones([zone], protege, zone.tiles, () => undefined, rng, CAT);
     passerUnRoundDansLesZones([zone], [protege], rng, CAT);

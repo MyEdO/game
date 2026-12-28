@@ -10,14 +10,16 @@ import type { AttackResult } from '../../engine/combat';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { hasCondition } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { drFixe } from '../../engine/tests.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
-import { applyAttackResult, applyCast } from './enchainement';
+import { applyAttackResult } from './toucheDuCoup';
+import { applyCast } from './resolutionDuSort';
 import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { sortDeTest } from '../sortDeTest.testkit';
@@ -31,7 +33,7 @@ const objet = (id: string, champs: Pick<Objet, 'passive' | 'recharge' | 'specsSo
 const effects: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } };
 const PROJECTILE = sortDeTest('trait-hostile', { missile: true, damage: 8 }) as SpellData;
 const HOSTILE = sortDeTest('sort-hostile', { effects }) as SpellData;
-const PRIERE = sortDeTest('priere-hostile', { effects, family: 'beni' }) as SpellData;
+const PRIERE = sortDeTest('priere-hostile', { effects, famille: 'beni' }) as SpellData;
 const catalogue = catalogueAvec({
   'groups.json': [{ id: 'grenouilles-742', type: 'groups', label: 'Grenouilles' }],
   'trappings.json': [

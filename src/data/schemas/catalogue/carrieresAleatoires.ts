@@ -1,7 +1,7 @@
 import { deDeLaTableTiree, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
-import { tableDeCarrieres as tableAvecPortion } from '../defs/carrieres-aleatoires';
+import { tableDeCarrieres as tableAvecPortion } from '../defs/personnages/carrieres-aleatoires';
 import {
   coeurDeLaPartie, coeurDeLEntree, collectionDuCatalogue, entreeDe, entreeDeLEdition, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset,
 } from './catalogue';

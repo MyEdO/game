@@ -7,7 +7,7 @@
  * Module feuille : la cascade (`combatAuto.ts`) y prend ses réglages d'étape sans rien importer d'autre.
  */
 import type { RaisonDuRefus } from '../engine/journal';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { GesteDuJeu } from './modalArbiter';
 import { VERBE_DE_REGLAGE, declarationDuReglageNomme, type EffetDuChoix, type FluxRegle, type ReglageDuJet } from './reglagesDuJet';
 import { declarationDuChoixNomme } from './choixDesFenetres';

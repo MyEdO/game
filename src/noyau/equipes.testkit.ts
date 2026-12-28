@@ -6,7 +6,8 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { avecLaPosition } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
-import { premierTour, type ReglageDuTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
+import { type ReglageDuTour } from './tourDeCampagne/etat';
 
 /** Ouvre le tour de campagne sous `reglage`, ses levées de faction ôtées et ses rencontres résumées. */
 export function ouvrirLeTour(banc: Banc, reglage: ReglageDuTour): void {

@@ -1,7 +1,7 @@
 /** CRB 038 l.192+218+276+284+298. Le membre inutilisable compte une seule fois.
  * Les pertes permanentes précèdent les indisponibilités temporaires dans le décompte. */
 import type { Combatant, HitLocation, Trauma } from './types';
-import type { PassiveMod } from './ops';
+import type { PassiveMod } from './ops/passifs';
 import { prosthesisCancels } from './bras';
 import { passifsRecus } from './suspension';
 

@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { t } from '../i18n';
@@ -13,7 +14,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteRedige } from '../hote/journal.testkit';
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] } as const;
-const attaques = { op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } } as const;
+const attaques = { op: 'attaquesSubies', assaillant: { statblock: rats }, count: { dice: { n: 1, sides: 10 } } } as const;
 const { gameOp: gameOpSchema } = mecaniqueDe(REGIMES_DE_SCENE);
 
 describe('op `attaquesSubies`', () => {
@@ -22,9 +23,9 @@ describe('op `attaquesSubies`', () => {
   });
 
   it('la grammaire refuse une op sans `nombre`, ou un `nombre` en chaîne (« 1d10 ») au lieu d’un Tirage', () => {
-    const { nombre: _n, ...sansNombre } = attaques;
+    const { count: _n, ...sansNombre } = attaques;
     expect(parserSousCatalogue(gameOpSchema, sansNombre, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { ...attaques, nombre: '1d10' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { ...attaques, count: '1d10' }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('est inerte dans `applyOps`', () => {

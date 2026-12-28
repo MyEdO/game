@@ -18,7 +18,7 @@ import { emptyScene } from '../monde/scene';
 import { placeCombatant } from '../monde/spawn';
 import { mountUp } from '../mount';
 import { franchirLeRound, lancerLeRoundDu } from '../ouvertureDuTour.testkit';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
 import { apresLaMarche, finirLaMarche } from './etrier';
 

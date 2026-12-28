@@ -13,7 +13,7 @@ import { devisMarchandeDuLieu } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { MERCHANT_BARGAIN_KIND, prixDuMarchandage } from './merchantFlow';
 import { porteurParId } from './monde/combatants';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { devisMarchandeAuPort } from './portFlow';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
 import { lieuDuGroupe } from './worldMap';
@@ -48,16 +48,16 @@ function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undef
   if (!route || !ici || typeof vehicule !== 'string') return;
   const billet = billetDAuteur(route, vehicule, ici.id);
   if (!billet) return;
-  const tarif = { prix: billet.prix, paliers: billet.marchandage?.paliers };
+  const tarif = { price: billet.price, paliers: billet.marchandage?.paliers };
   const classes = vehicleTravel(vehicule, cat)?.classes ?? [];
-  return Object.keys(tarif.prix).map((id) => {
+  return Object.keys(tarif.price).map((id) => {
     const prix = (drNet: number) => fromBrass(prixParPassager(tarif, id, { won: true, drNet, negotiator }));
     const de = fromBrass(prixParPassager(tarif, id));
     return {
       classe: classes.find((c) => c.id === id)?.label ?? id,
       de,
       ...(issue ? { vers: fromBrass(prixParPassager(tarif, id, issue)) } : {}),
-      paliers: issue ? [] : (tarif.paliers ?? []).filter((p) => p.prix[id] !== undefined).map(({ seuil }) => ({ seuil, prix: prix(seuil) })),
+      paliers: issue ? [] : (tarif.paliers ?? []).filter((p) => p.price[id] !== undefined).map(({ seuil }) => ({ seuil, prix: prix(seuil) })),
     };
   });
 }

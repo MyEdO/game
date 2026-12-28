@@ -13,7 +13,10 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { acquerirTalent } from '../../engine/careerSlots';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, loadoutCreate, loadoutSetSlot, recomputeLoadout } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { loadoutCreate, loadoutSetSlot } from '../../engine/items/lots';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import type { Scene } from '../../noyau/monde/scene';
 import type { CustomStatblock } from '../../engine/statblock';

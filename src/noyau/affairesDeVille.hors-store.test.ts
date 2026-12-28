@@ -175,7 +175,7 @@ describe('une ville sans joueur se gouverne', () => {
       return fermer(o, () => {
         tour(o);
         const p = etat(o).worldMap!.places.find((x) => x.id === A)!;
-        return [p.guet!.complet, auLieu(o, A, 'guet') + (etat(o).postesDesLieux[A]?.manquants?.guet?.[0]?.nombre ?? 0)];
+        return [p.guet!.complet, auLieu(o, A, 'guet') + (etat(o).postesDesLieux[A]?.manquants?.guet?.[0]?.count ?? 0)];
       });
     };
     expect(guetDe(8, 2)).toEqual([8, 8]);

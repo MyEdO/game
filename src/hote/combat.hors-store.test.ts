@@ -158,7 +158,7 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
   poserLeDataset('traits', (livre) => [...livre,
     { id: ARME, type: 'traits', label: 'Arme de la fixture', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true }]);
   poserLeDataset('creatures', (livre) => [...livre, {
-    id: 'creature-de-la-fixture-arene', type: 'creatures', label: 'Créature de la fixture', source, title: null, folder: null,
+    id: 'creature-de-la-fixture-arene', type: 'creatures', label: 'Créature de la fixture', source, titre: null, folder: null,
     char: { M: 4, ...CHAR, B: 12 }, traits: [{ id: ARME, value: 7 }], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE },
   }]);
   poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
@@ -173,8 +173,8 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
   }]);
   poserLeDataset('careers', (livre) => [...livre, { id: CARRIERE, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, source }]);
   poserLeDataset('careerLevels', (livre) => [...livre, {
-    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source, career: { id: CARRIERE }, level: 1,
-    skills: [], talents: [], characteristics: [], status: { tier: 'bronze', standing: 1 }, trappings: [],
+    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source, carriere: { id: CARRIERE }, niveau: 1,
+    skills: [], talents: [], characteristics: [], statut: { tier: 'bronze', standing: 1 }, trappings: [],
   }]);
 
   /** Un adversaire de chaque porteur : créature, statbloc, PNJ de carrière, PNJ façon PJ. */
@@ -336,11 +336,11 @@ describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, �
 
   it('en cadence auto, chaque graine mène à sa victoire en son nombre de pas', () => {
     expect([1, 3, 7, 11, 19].map((g) => jouer(g, 'auto'))).toEqual([
-      { issue: 'victoire', pas: 17, vidages: [1, 69, 1] },
-      { issue: 'victoire', pas: 21, vidages: [1, 81, 1] },
-      { issue: 'victoire', pas: 13, vidages: [1, 51, 1] },
-      { issue: 'victoire', pas: 13, vidages: [1, 51, 1] },
-      { issue: 'victoire', pas: 25, vidages: [1, 113, 1] },
+      { issue: 'victoire', pas: 17, vidages: [1, 54, 1] },
+      { issue: 'victoire', pas: 21, vidages: [1, 63, 1] },
+      { issue: 'victoire', pas: 13, vidages: [1, 39, 1] },
+      { issue: 'victoire', pas: 13, vidages: [1, 39, 1] },
+      { issue: 'victoire', pas: 25, vidages: [1, 86, 1] },
     ]);
   });
 
@@ -370,7 +370,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
   }]);
   poserLeDataset('creatures', (livre) => [...livre, {
-    id: CREATURE, type: 'creatures', label: 'Créature de la fixture', source, title: null, folder: null,
+    id: CREATURE, type: 'creatures', label: 'Créature de la fixture', source, titre: null, folder: null,
     char: { M: 4, ...CHAR, B: 20 }, traits: [{ id: ARME, value: 9 }], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE },
   }]);
   /** Un allié faible, en statbloc d'auteur, du camp du groupe : il voit pour lui. */

@@ -8,7 +8,8 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { resolveFormula, applyOps } from '../../engine/ops';
+import { resolveFormula } from '../../engine/formule';
+import { applyOps } from '../../engine/ops';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { evalCondition } from '../../engine/flowCore';
 import { runPureFlowLines } from './flowEval';

@@ -5,7 +5,7 @@ import { brasPresents } from './localisationDuCoup';
 import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import {
   critTableKeyFor, critiqueDoc,
@@ -28,10 +28,11 @@ import {
   type SequelleNeuve,
 } from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
-import type * as criticalsDef from '../data/schemas/defs/criticals';
+import type * as criticalsDef from '../data/schemas/defs/combat/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { auPlus } from './formule';
-import { type Formula, type GameOp } from './ops';
+import type { Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, type CoqueEnVoie } from './coque';
 import { etatAZeroTenu, tableDeLaCoque } from './shipBuild';
@@ -68,7 +69,7 @@ function situerAmputation(flow: Flow, enjeu: CatalogStake, location: HitLocation
       ...n,
       effet: {
         ...n.effet,
-        ops: n.effet.ops.map((op) => op.op === 'amputer' ? { ...op, loc: location } : op),
+        ops: n.effet.ops.map((op) => op.op === 'amputer' ? { ...op, localisation: location } : op),
       },
     };
   });
@@ -164,7 +165,7 @@ interface RegimeCritique {
 }
 
 /**
- * CE QUE COÛTE UN JEU DE PLUS — sa valeur au schéma (`jeu`, `schemas/defs/criticals.ts`) et une DÉCLARATION ici, totale
+ * CE QUE COÛTE UN JEU DE PLUS — sa valeur au schéma (`jeu`, `schemas/defs/combat/criticals.ts`) et une DÉCLARATION ici, totale
  * sur les jeux : la séquence de résolution, le lookup, la lecture des id subis et l'exposition Codex sont pilotés par la
  * DONNÉE (les documents-tables de `criticals.json`).
  */
@@ -495,8 +496,8 @@ export function opsIllusoires(ops: readonly GameOp[], sauf: readonly { id: strin
     if (o.op === 'wounds' || o.op === 'contractDisease' || o.op === 'handGate') return [];
     if (o.op === 'condition') {
       if (sauf.some((e) => e.id === o.id.id)) return [];
-      const { id, value, valuePerSL, durationRounds } = o;
-      return [{ op: 'condition', id, ...(value === undefined ? {} : { value }), ...(valuePerSL ? { valuePerSL } : {}), ...dureeDuSort(durationRounds, rounds), carried: true, sansSuite: true }];
+      const { id, value, valueParDR, durationRounds } = o;
+      return [{ op: 'condition', id, ...(value === undefined ? {} : { value }), ...(valueParDR ? { valueParDR } : {}), ...dureeDuSort(durationRounds, rounds), carried: true, sansSuite: true }];
     }
     if (o.op === 'amputer') return [{ ...o, passagere: true }];
     if (!('durationRounds' in o || 'durationHours' in o || 'durationMinutes' in o || 'durationDays' in o || 'durationWeeks' in o)) return [o];

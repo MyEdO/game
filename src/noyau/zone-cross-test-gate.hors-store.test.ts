@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
 import { hasCondition, COND, stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -30,7 +30,7 @@ const CROSS_TEST_ZONE: BattleZone = {
   source: { kind: 'sort', id: 'foret-d-epines' },
   onCross: traverseeGardee({
     characteristic: 'agilite', difficulty: 'difficile', label: "Forêt d'épines",
-    gate: { kind: 'not', of: { kind: 'has', who: 'target', what: 'talent', ref: { id: 'magie-des-arcanes', spec: 'vie' } } },
+    when: { kind: 'not', of: { kind: 'has', who: 'target', what: 'talent', ref: { id: 'magie-des-arcanes', spec: 'vie' } } },
   },
   { op: 'condition', id: { id: 'hemorragique' } },
   { op: 'condition', id: { id: 'empetre' }, escapeStrength: { charOf: 'force-mentale' } }),

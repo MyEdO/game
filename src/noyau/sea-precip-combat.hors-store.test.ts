@@ -2,22 +2,17 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { previewAttack } from './combat/apercu';
-import { crewRoleTestMods } from '../engine/crewMorale';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { findCrewRoleById } from '../data';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { Combatant, ModLine, Weapon } from '../engine/types';
 import type { TravelPlan } from './travelFlow';
-import { propulsionsDuNavire } from '../engine/shipBuild';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { rangeeDuRole } from './equipageEnCombat.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /** MDG 13 l.185-200 · LDB 62 l.180 */
 const PISTOLET = { label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] } as unknown as Weapon;
@@ -87,7 +82,6 @@ describe('Précipitations Très abondantes au combat ouvert pendant un voyage en
   it('Test d’équipage de combat : la cible porte la ligne', () => {
     const { H } = ouvreLeCombat();
     tireur(H, PISTOLET, 'poudre-noire');
-    const role = findCrewRoleById('artilleur')!;
-    expect(meteo(crewRoleTestMods(H, role, NAVIGATION))).toEqual([-30]);
+    expect(meteo(rangeeDuRole(banc.getState, H, 'artilleur').mods ?? [])).toEqual([-30]);
   });
 });

@@ -13,10 +13,11 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import type { Combatant, Weapon } from '../engine/types';
 import { hasCondition } from '../engine/conditions';
-import { applyLeafOps, ctxRepris, porterOpsCtx } from './combatEffects';
+import { applyLeafOps, ctxRepris, porterOpsCtx } from './effets/ops';
 import { applyOps } from '../engine/ops';
 import { corruptionGain } from '../engine/corruption';
 import { jetDe } from '../engine/journal.testkit';
@@ -29,7 +30,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7);
 const get = () => banc.getState();
 const arme = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
 const combattant = (id: string): Combatant => get().battle!.combatants.find((c) => c.id === id)!;
-const EXPOSITION = { op: 'corruptionExposure', level: 'mineure', nature: 'physique' } as const;
+/** Ce que dit le journal du combat. */
+const auCombat = () => get().battle!.log.map((e) => e.entree);
+const EXPOSITION = { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' } as const;
 
 /** Un héros du groupe et un ennemi en combat. */
 function setup(): { H: Combatant; E: Combatant } {
@@ -51,7 +54,7 @@ function frapper(evenement: 'onHit' | 'onCrit', attaquant: Combatant, victime: C
   });
 }
 
-const PENDING_MINEURE = { level: 'mineure', nature: 'physique', menace: 'corruption' } as const;
+const PENDING_MINEURE = { niveau: 'mineure', nature: 'physique', menace: 'corruption' } as const;
 
 describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
   it('héros tenu par un humain, blessé par un pistolet à malepierre : la modale de Corruption s’ouvre chez lui, le gain suit la table', () => {
@@ -86,16 +89,18 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     expect(corruptionsDues(get()).slice(1)).toEqual([expect.objectContaining({ heroId: H.id, ...PENDING_MINEURE })]);
   });
 
-  it('PNJ personnage sans siège : le Test se joue sans modale, sa ligne de dé au journal, le gain suit la table', () => {
+  it('PNJ personnage sans siège : le Test se joue sans modale, sa ligne de dé puis son gain au journal du combat, le gain suit la table', () => {
     const { H, E } = setup();
     Object.assign(combattant(E.id), { followsCharacterRules: true, corruption: 0 });
-    banc.setState({ journal: [] });
     frapper('onHit', H, combattant(E.id), arme('pistolet-a-malepierre'));
     expect(corruptionDue(get())).toBeNull();
-    const trace = get().journal.find((e) => jetDe({ skill: 'resistance' }, { nom: E.label }).asymmetricMatch(e));
-    expect(trace, JSON.stringify(get().journal)).toBeTruthy();
-    const echec = trace!.sorte === 'jet' && !trace!.reussi;
-    expect(combattant(E.id).corruption ?? 0).toBe(echec ? 1 : 0);
+    const dits = auCombat();
+    const rang = dits.findIndex((e) => jetDe({ skill: 'resistance' }, { nom: E.label }).asymmetricMatch(e));
+    const trace = dits[rang];
+    expect(trace, JSON.stringify(dits)).toBeTruthy();
+    const gain = trace.sorte === 'jet' && !trace.reussi ? 1 : 0;
+    expect(combattant(E.id).corruption ?? 0).toBe(gain);
+    expect(dits.slice(rang + 1)).toEqual(gain ? [expect.objectContaining({ fait: expect.objectContaining({ genre: 'corruption', cible: E.id, valeur: gain }) })] : []);
   });
 
   it('ennemi personnage tenu par le siège MJ : la modale s’ouvre chez lui', () => {
@@ -143,11 +148,10 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
   it('PNJ personnage sans siège blessé par un canon ratling : le Test sans pilote est Accessible (+20)', () => {
     const { H, E } = setup();
     Object.assign(combattant(E.id), { followsCharacterRules: true, corruption: 0 });
-    banc.setState({ journal: [] });
     frapper('onHit', H, combattant(E.id), arme('canon-ratling'));
     expect(corruptionDue(get())).toBeNull();
-    expect(get().journal, JSON.stringify(get().journal)).toContainEqual(expect.objectContaining({
-      sorte: 'jet', camp: expect.objectContaining({ nom: E.label, sujet: { teste: { skill: expect.objectContaining({ id: 'resistance' }) }, difficulte: 'accessible' } }),
+    expect(auCombat()).toContainEqual(expect.objectContaining({
+      sorte: 'jet', camp: expect.objectContaining({ nom: E.label, sujet: expect.objectContaining({ teste: { skill: expect.objectContaining({ id: 'resistance' }) }, difficulte: 'accessible' }) }),
     }));
   });
 
@@ -155,12 +159,12 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
     const { H, E } = setup();
     frapper('onHit', E, H, arme('lance-maleflamme'));
     expect(hasCondition(combattant(H.id), 'en-flammes')).toBe(true);
-    expect(corruptionDue(get())).toMatchObject({ heroId: H.id, level: 'moderee', nature: 'physique', test: { difficulty: 'intermediaire' } });
+    expect(corruptionDue(get())).toMatchObject({ heroId: H.id, niveau: 'moderee', nature: 'physique', test: { difficulty: 'intermediaire' } });
   });
 
   it('spirituelle, la Difficulté imposée remplace celle du Test de Calme', () => {
     const { H } = setup();
-    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', difficulty: 'accessible' }] }, { auteurId: null, idNeuf: idsDeTest });
+    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'spirituelle', difficulty: 'accessible' }] }, { auteurId: null, idNeuf: idsDeTest });
     expect(corruptionDue(get())).toMatchObject({ nature: 'spirituelle', test: { skill: { id: 'calme' }, difficulty: 'accessible' } });
   });
 });

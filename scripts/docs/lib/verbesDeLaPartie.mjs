@@ -24,7 +24,7 @@ const SOURCE_REGLAGES = 'src/noyau/reglagesDuJet.ts'
 const INTERFACE_REGLAGES = 'ReglagesDuJet'
 const SOURCE_CHOIX = 'src/noyau/choixDesFenetres.ts'
 const INTERFACE_CHOIX = 'ChoixDesFenetres'
-const SOURCE_LEXIQUE = 'src/noyau/fabriquesDuNoyau.ts'
+const SOURCE_LEXIQUE = 'src/noyau/lexique.ts'
 const LEXIQUE = 'MotDuLexique'
 const SOURCE_IDS = 'src/data/schemas/_ids.generated.ts'
 const INDEX_DES_IDS = 'IdsParEspace'
@@ -409,7 +409,7 @@ function interfaceDe(session, racine, source, nom) {
 /** Les chaînes littérales du type `type`, lui-même ou membres de son union. */
 const chainesDuType = (type) => (type.isUnionType() ? type.getTypes() : [type]).filter((t) => t.flags & TypeFlags.StringLiteral).map((t) => t.value)
 
-/** Les mots de `MotDuLexique` (src/noyau/fabriquesDuNoyau.ts), et les ids de chaque espace de `IdsParEspace`
+/** Les mots de `MotDuLexique` (src/noyau/lexique.ts), et les ids de chaque espace de `IdsParEspace`
  *  (src/data/schemas/_ids.generated.ts), lus par le vérificateur. */
 function lexiqueLu(session, racine) {
   const { checker } = session
@@ -517,7 +517,7 @@ export function unNomUnTypeDesigne(verbes) {
 }
 
 /** Les mots de l'id `s`, coupé à chaque tiret et avant chaque majuscule, en minuscules (`Mots<S>`,
- *  src/noyau/fabriquesDuNoyau.ts). */
+ *  src/noyau/lexique.ts). */
 const motsDe = (s) => s.split('-').flatMap((p) => p.split(/(?=[A-Z])/)).filter(Boolean).map((m) => m.toLowerCase())
 
 /** Les littéraux des paramètres des verbes `verbes` en mots du lexique (`.claude/rules/verbes-du-noyau.md`) : chaque

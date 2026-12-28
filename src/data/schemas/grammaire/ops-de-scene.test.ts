@@ -1,5 +1,5 @@
 /**
- * #5663 — une op de NAVIRE (`estNomDOpDuNavire`, `engine/faitsDOp.ts`) n'est exprimable que là où `appliquerAuNavire`
+ * #5663 — une op de NAVIRE (`estNomDOpDuNavire`, `engine/famillesDOps.ts`) n'est exprimable que là où `appliquerAuNavire`
  * (`noyau/navireOps.ts`) la joue : une feuille de scène à `on: 'navire'`, ses rangées en ligne de `rollTable` et ses
  * `delayed`, récursivement. L'op `attaquesSubies` n'est exprimable que seule dans une feuille de scène à cible unique.
  * Les deux classes sont ouvertes par `REGIMES_DE_SCENE` ; tout autre conteneur les refuse au parse. Un témoin par
@@ -10,8 +10,8 @@ import type { z } from 'zod';
 import { executeesDe, flowSchema, mecaniqueDe, OP_DEFS, passifsDe, triggeredEffectSchema } from './mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
-import { rangee, schema as tablesSchema } from '../defs/tables';
-import { schema as lieuxServicesSchema } from '../defs/lieux-services';
+import { rangee, schema as tablesSchema } from '../defs/regles/tables';
+import { schema as lieuxServicesSchema } from '../defs/lieux/lieux-services';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
@@ -35,7 +35,7 @@ const parse = (schema: Schema, valeur: unknown): boolean => fautes(schema, valeu
 /** Une op de navire, et une op que tout conteneur admet (le témoin qu'il est bien formé hors de l'op restreinte). */
 const NAVIRE = { op: 'equipage', delta: 1 };
 const JOUEE = { op: 'heal', amount: 1 };
-const ATTAQUES = { op: 'attaquesSubies', assaillant: { statblock: { type: 'statblock', label: 'Rats', char: { 'capacite-de-combat': 35 } } }, nombre: { dice: { n: 1, sides: 10 } } };
+const ATTAQUES = { op: 'attaquesSubies', assaillant: { statblock: { type: 'statblock', label: 'Rats', char: { 'capacite-de-combat': 35 } } }, count: { dice: { n: 1, sides: 10 } } };
 
 const feuille = (ops: readonly unknown[], on?: unknown) => ({ type: 'ops', ops, ...(on === undefined ? {} : { on }) });
 const effet = (ops: readonly unknown[], on?: unknown) => ({ kind: 'effet', effet: feuille(ops, on) });

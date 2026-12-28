@@ -410,7 +410,7 @@
                     "sides": 10
                   }
                 },
-                "perSL": {
+                "parDR": {
                   "every": 1,
                   "amount": 1
                 },
@@ -521,7 +521,7 @@
                       "id": "sonne"
                     },
                     "value": 0,
-                    "valuePerSL": {
+                    "valueParDR": {
                       "every": 2,
                       "amount": 1
                     }
@@ -609,7 +609,7 @@
                         "id": "sonne"
                       },
                       "value": 1,
-                      "valuePerSL": {
+                      "valueParDR": {
                         "every": 1,
                         "amount": 1,
                         "apresLePremier": true
@@ -793,7 +793,7 @@
         },
         "activation": "action",
         "coutEnAvantage": 0,
-        "mouvement": "entier",
+        "movement": "entier",
         "delaiHeures": 12,
         "ouverte": {
           "kind": "engaged",
@@ -906,7 +906,7 @@
                     },
                     "ignoreTB": true,
                     "ignoreAP": true,
-                    "degats": true
+                    "enDegats": true
                   }
                 ]
               }
@@ -1006,7 +1006,7 @@
                         },
                         "ignoreTB": true,
                         "ignoreAP": true,
-                        "degats": true
+                        "enDegats": true
                       }
                     ]
                   }
@@ -1189,7 +1189,7 @@
                 "id": {
                   "id": "sonne"
                 },
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -1421,10 +1421,10 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "haine"
                 },
-                "cible": {
+                "target": {
                   "id": "adversaires-engages"
                 }
               }
@@ -1465,7 +1465,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "frenesie"
                 }
               }
@@ -1547,7 +1547,7 @@
               "ops": [
                 {
                   "op": "beginPsych",
-                  "type": {
+                  "psychType": {
                     "id": "frenesie"
                   }
                 }
@@ -1743,7 +1743,7 @@
     "kind": "technique",
     "activation": "free",
     "coutEnAvantage": 0,
-    "mouvement": "entier",
+    "movement": "entier",
     "ciblage": "soi",
     "effects": [
       {
@@ -1779,7 +1779,7 @@
     "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
-    "mouvement": "entier",
+    "movement": "entier",
     "ciblage": "soi",
     "effects": [
       {
@@ -1821,7 +1821,7 @@
     "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
-    "mouvement": "entier",
+    "movement": "entier",
     "ciblage": "soi",
     "effects": [
       {
@@ -1890,7 +1890,7 @@
     "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
-    "mouvement": "entier",
+    "movement": "entier",
     "ciblage": "soi",
     "effects": [
       {
@@ -1990,7 +1990,7 @@
     "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
-    "mouvement": "entier",
+    "movement": "entier",
     "ciblage": "soi",
     "effects": [
       {
@@ -2092,7 +2092,7 @@
     "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
-    "mouvement": "entier",
+    "movement": "entier",
     "ciblage": "surLaRoute",
     "effects": [
       {
@@ -2258,7 +2258,7 @@
     "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
-    "mouvement": "entier",
+    "movement": "entier",
     "ciblage": "surLaRoute",
     "effects": [
       {
@@ -2324,7 +2324,7 @@
                           "attackerSkill": {
                             "id": "conduite-d-attelage"
                           },
-                          "attackerBonusSL": "choc"
+                          "drBonusDeLAttaquant": "choc"
                         }
                       },
                       "reussite": {
@@ -2646,10 +2646,10 @@
                         "of": {
                           "minimum": 0,
                           "of": {
-                            "sl": "auteur"
+                            "dr": "auteur"
                           }
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   ]
@@ -2663,7 +2663,7 @@
                   {
                     "minimum": 0,
                     "of": {
-                      "sl": "auteur"
+                      "dr": "auteur"
                     }
                   }
                 ]
@@ -2694,10 +2694,10 @@
               "kind": "si",
               "condition": {
                 "kind": "regle",
-                "regle": {
+                "rule": {
                   "id": "chaudiere-manquee"
                 },
-                "valeur": "augmenter"
+                "value": "augmenter"
               },
               "alors": {
                 "kind": "effet",
@@ -2720,9 +2720,9 @@
                             "of": {
                               "times": {
                                 "of": {
-                                  "sl": "auteur"
+                                  "dr": "auteur"
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           }
@@ -2757,13 +2757,13 @@
                                   "of": {
                                     "times": {
                                       "of": {
-                                        "sl": "auteur"
+                                        "dr": "auteur"
                                       },
-                                      "factor": -1
+                                      "facteur": -1
                                     }
                                   }
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
@@ -2829,7 +2829,7 @@
                 "amount": {
                   "indiceOf": true
                 },
-                "perSL": {
+                "parDR": {
                   "every": 1,
                   "amount": 1
                 },
@@ -2913,7 +2913,7 @@
                 "of": {
                   "reserve": "marge"
                 },
-                "factor": -1
+                "facteur": -1
               }
             }
           },
@@ -2943,10 +2943,10 @@
                         "of": {
                           "minimum": 0,
                           "of": {
-                            "sl": "auteur"
+                            "dr": "auteur"
                           }
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   ]
@@ -2976,18 +2976,18 @@
                                     {
                                       "minimum": 0,
                                       "of": {
-                                        "sl": "auteur"
+                                        "dr": "auteur"
                                       }
                                     }
                                   ]
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
                         }
                       },
-                      "factor": -1
+                      "facteur": -1
                     }
                   }
                 ]
@@ -3011,7 +3011,7 @@
                           "of": {
                             "tire": "ajuste"
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     }
@@ -3023,10 +3023,10 @@
               "kind": "si",
               "condition": {
                 "kind": "regle",
-                "regle": {
+                "rule": {
                   "id": "chaudiere-manquee"
                 },
-                "valeur": "augmenter"
+                "value": "augmenter"
               },
               "alors": {
                 "kind": "effet",
@@ -3051,15 +3051,15 @@
                                 "of": {
                                   "times": {
                                     "of": {
-                                      "sl": "auteur"
+                                      "dr": "auteur"
                                     },
-                                    "factor": -1
+                                    "facteur": -1
                                   }
                                 }
                               }
                             ]
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     }
@@ -3093,19 +3093,19 @@
                                       "of": {
                                         "times": {
                                           "of": {
-                                            "sl": "auteur"
+                                            "dr": "auteur"
                                           },
-                                          "factor": -1
+                                          "facteur": -1
                                         }
                                       }
                                     },
-                                    "factor": -1
+                                    "facteur": -1
                                   }
                                 }
                               ]
                             }
                           },
-                          "factor": -1
+                          "facteur": -1
                         }
                       }
                     }
@@ -3176,7 +3176,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -3190,14 +3190,14 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 1
+            "drRequis": 1
           },
           "reussite": {
             "kind": "pourChaque",
-            "qui": {
+            "who": {
               "auChoix": {
-                "nombre": 1,
-                "portee": {
+                "count": 1,
+                "range": {
                   "sum": [
                     {
                       "bonusOf": "force"
@@ -3206,7 +3206,7 @@
                       "bonusOf": "force-mentale"
                     },
                     {
-                      "sl": true
+                      "dr": true
                     }
                   ]
                 },
@@ -3224,7 +3224,7 @@
                     "weapon": "held",
                     "when": "immediate",
                     "surLeJetDeLAuteur": true,
-                    "qualites": [
+                    "qualities": [
                       "perforante"
                     ]
                   }
@@ -3313,7 +3313,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -3327,7 +3327,7 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 1
+            "drRequis": 1
           },
           "reussite": {
             "kind": "si",
@@ -3361,7 +3361,7 @@
                                 "bonusOf": "force-mentale"
                               },
                               {
-                                "sl": "auteur"
+                                "dr": "auteur"
                               }
                             ]
                           }
@@ -3405,7 +3405,7 @@
                                         "bonusOf": "force-mentale"
                                       },
                                       {
-                                        "sl": "auteur"
+                                        "dr": "auteur"
                                       },
                                       -1
                                     ]
@@ -3450,7 +3450,7 @@
                                                 "bonusOf": "force-mentale"
                                               },
                                               {
-                                                "sl": "auteur"
+                                                "dr": "auteur"
                                               },
                                               -2
                                             ]
@@ -3495,7 +3495,7 @@
                                                         "bonusOf": "force-mentale"
                                                       },
                                                       {
-                                                        "sl": "auteur"
+                                                        "dr": "auteur"
                                                       },
                                                       -3
                                                     ]
@@ -3540,7 +3540,7 @@
                                                                 "bonusOf": "force-mentale"
                                                               },
                                                               {
-                                                                "sl": "auteur"
+                                                                "dr": "auteur"
                                                               },
                                                               -4
                                                             ]
@@ -3571,7 +3571,7 @@
                                                                 "bonusOf": "force-mentale"
                                                               },
                                                               {
-                                                                "sl": "auteur"
+                                                                "dr": "auteur"
                                                               },
                                                               -5
                                                             ]
@@ -3601,7 +3601,7 @@
                                                           "bonusOf": "force-mentale"
                                                         },
                                                         {
-                                                          "sl": "auteur"
+                                                          "dr": "auteur"
                                                         },
                                                         -4
                                                       ]
@@ -3632,7 +3632,7 @@
                                                   "bonusOf": "force-mentale"
                                                 },
                                                 {
-                                                  "sl": "auteur"
+                                                  "dr": "auteur"
                                                 },
                                                 -3
                                               ]
@@ -3663,7 +3663,7 @@
                                           "bonusOf": "force-mentale"
                                         },
                                         {
-                                          "sl": "auteur"
+                                          "dr": "auteur"
                                         },
                                         -2
                                       ]
@@ -3694,7 +3694,7 @@
                                   "bonusOf": "force-mentale"
                                 },
                                 {
-                                  "sl": "auteur"
+                                  "dr": "auteur"
                                 },
                                 -1
                               ]
@@ -3725,7 +3725,7 @@
                           "bonusOf": "force-mentale"
                         },
                         {
-                          "sl": "auteur"
+                          "dr": "auteur"
                         }
                       ]
                     }
@@ -3848,7 +3848,7 @@
               "ops": [
                 {
                   "op": "freeReroll",
-                  "domaines": [
+                  "domains": [
                     "haute-magie"
                   ],
                   "max": {
@@ -3906,7 +3906,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -3920,7 +3920,7 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 1
+            "drRequis": 1
           },
           "reussite": {
             "kind": "effet",
@@ -3942,8 +3942,8 @@
                   "severiteDesCritiques": {
                     "times": {
                       "of": 10,
-                      "factor": {
-                        "sl": "auteur"
+                      "facteur": {
+                        "dr": "auteur"
                       }
                     }
                   }
@@ -4032,7 +4032,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -4046,7 +4046,7 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 1
+            "drRequis": 1
           },
           "reussite": {
             "kind": "effet",
@@ -4062,7 +4062,7 @@
                         "bonusOf": "initiative"
                       },
                       {
-                        "sl": "auteur"
+                        "dr": "auteur"
                       }
                     ]
                   },
@@ -4156,7 +4156,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -4170,7 +4170,7 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 2
+            "drRequis": 2
           },
           "reussite": {
             "kind": "effet",
@@ -4187,7 +4187,7 @@
                     }
                   ],
                   "amount": 1,
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "amount": 1,
                     "de": "auteur"
@@ -4198,7 +4198,7 @@
                         "bonusOf": "agilite"
                       },
                       {
-                        "sl": "auteur"
+                        "dr": "auteur"
                       }
                     ]
                   }
@@ -4287,7 +4287,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -4301,14 +4301,14 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 2
+            "drRequis": 2
           },
           "reussite": {
             "kind": "sequence",
             "etapes": [
               {
                 "kind": "pourChaque",
-                "qui": "engages",
+                "who": "engages",
                 "faire": {
                   "kind": "test",
                   "test": {
@@ -4345,15 +4345,15 @@
                     {
                       "op": "teleport",
                       "terrain": true,
-                      "meters": {
+                      "metres": {
                         "minimum": 5,
                         "of": {
                           "times": {
                             "of": {
-                              "mouvement": true
+                              "movement": true
                             },
-                            "factor": {
-                              "sl": "auteur"
+                            "facteur": {
+                              "dr": "auteur"
                             }
                           }
                         }
@@ -4444,7 +4444,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -4458,27 +4458,27 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 3
+            "drRequis": 3
           },
           "reussite": {
             "kind": "pourChaque",
-            "qui": {
+            "who": {
               "auChoix": {
-                "nombre": {
+                "count": {
                   "sum": [
                     1,
                     {
-                      "sl": true
+                      "dr": true
                     }
                   ]
                 },
-                "portee": {
+                "range": {
                   "sum": [
                     {
                       "bonusOf": "force-mentale"
                     },
                     {
-                      "sl": true
+                      "dr": true
                     }
                   ]
                 }
@@ -4508,7 +4508,7 @@
                         "sum": [
                           10,
                           {
-                            "sl": "auteur"
+                            "dr": "auteur"
                           }
                         ]
                       },
@@ -4608,7 +4608,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -4622,11 +4622,11 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 3
+            "drRequis": 3
           },
           "reussite": {
             "kind": "pourChaque",
-            "qui": "engages",
+            "who": "engages",
             "aPortee": true,
             "faire": {
               "kind": "si",
@@ -4781,7 +4781,7 @@
             "difficulty": "intermediaire",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "compare",
                   "subject": {
                     "who": "caster",
@@ -4795,7 +4795,7 @@
                 "difficulty": "tresDifficile"
               }
             ],
-            "requireSL": 4
+            "drRequis": 4
           },
           "reussite": {
             "kind": "test",
@@ -4947,7 +4947,7 @@
                     "etapes": [
                       {
                         "kind": "pourChaque",
-                        "qui": "engages",
+                        "who": "engages",
                         "aPortee": true,
                         "faire": {
                           "kind": "effet",
@@ -4957,7 +4957,7 @@
                             "ops": [
                               {
                                 "op": "beginPsych",
-                                "type": {
+                                "psychType": {
                                   "id": "terreur"
                                 },
                                 "indice": 1
@@ -5012,8 +5012,8 @@
                       "characteristic": "capacite-de-combat",
                       "jeteur": "auteur",
                       "difficulty": "intermediaire",
-                      "requireSL": 4,
-                      "bonusSL": [
+                      "drRequis": 4,
+                      "drAjoutes": [
                         {
                           "when": {
                             "kind": "has",
@@ -5033,7 +5033,7 @@
                       "etapes": [
                         {
                           "kind": "pourChaque",
-                          "qui": "engages",
+                          "who": "engages",
                           "aPortee": true,
                           "faire": {
                             "kind": "effet",
@@ -5043,7 +5043,7 @@
                               "ops": [
                                 {
                                   "op": "beginPsych",
-                                  "type": {
+                                  "psychType": {
                                     "id": "terreur"
                                   },
                                   "indice": 1
@@ -5245,8 +5245,8 @@
                       "characteristic": "capacite-de-combat",
                       "jeteur": "auteur",
                       "difficulty": "intermediaire",
-                      "requireSL": 1,
-                      "bonusSL": [
+                      "drRequis": 1,
+                      "drAjoutes": [
                         {
                           "when": {
                             "kind": "has",
@@ -5598,8 +5598,8 @@
                       "characteristic": "capacite-de-combat",
                       "jeteur": "auteur",
                       "difficulty": "intermediaire",
-                      "requireSL": 1,
-                      "bonusSL": [
+                      "drRequis": 1,
+                      "drAjoutes": [
                         {
                           "when": {
                             "kind": "has",
@@ -5821,8 +5821,8 @@
                       "characteristic": "capacite-de-combat",
                       "jeteur": "auteur",
                       "difficulty": "intermediaire",
-                      "requireSL": 3,
-                      "bonusSL": [
+                      "drRequis": 3,
+                      "drAjoutes": [
                         {
                           "when": {
                             "kind": "has",
@@ -5983,9 +5983,9 @@
                     "etapes": [
                       {
                         "kind": "pourChaque",
-                        "qui": {
+                        "who": {
                           "auChoix": {
-                            "nombre": 1,
+                            "count": 1,
                             "engages": true
                           }
                         },
@@ -6070,8 +6070,8 @@
                       "characteristic": "capacite-de-combat",
                       "jeteur": "auteur",
                       "difficulty": "intermediaire",
-                      "requireSL": 1,
-                      "bonusSL": [
+                      "drRequis": 1,
+                      "drAjoutes": [
                         {
                           "when": {
                             "kind": "has",
@@ -6091,9 +6091,9 @@
                       "etapes": [
                         {
                           "kind": "pourChaque",
-                          "qui": {
+                          "who": {
                             "auChoix": {
-                              "nombre": 1,
+                              "count": 1,
                               "engages": true
                             }
                           },
@@ -6202,7 +6202,7 @@
             }
           }
         },
-        "mouvement": "entier",
+        "movement": "entier",
         "effects": [
           {
             "trigger": "onHit",
@@ -6239,9 +6239,9 @@
                       },
                       {
                         "kind": "pourChaque",
-                        "qui": {
+                        "who": {
                           "auChoix": {
-                            "nombre": 1,
+                            "count": 1,
                             "enVue": true
                           }
                         },
@@ -6469,8 +6469,8 @@
                       "characteristic": "capacite-de-combat",
                       "jeteur": "auteur",
                       "difficulty": "intermediaire",
-                      "requireSL": 2,
-                      "bonusSL": [
+                      "drRequis": 2,
+                      "drAjoutes": [
                         {
                           "when": {
                             "kind": "has",
@@ -6734,8 +6734,8 @@
                       "characteristic": "capacite-de-combat",
                       "jeteur": "auteur",
                       "difficulty": "intermediaire",
-                      "requireSL": 2,
-                      "bonusSL": [
+                      "drRequis": 2,
+                      "drAjoutes": [
                         {
                           "when": {
                             "kind": "has",
@@ -7001,8 +7001,8 @@
                       "characteristic": "capacite-de-combat",
                       "jeteur": "auteur",
                       "difficulty": "intermediaire",
-                      "requireSL": 2,
-                      "bonusSL": [
+                      "drRequis": 2,
+                      "drAjoutes": [
                         {
                           "when": {
                             "kind": "has",

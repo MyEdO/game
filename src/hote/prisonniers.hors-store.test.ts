@@ -25,7 +25,7 @@ function seigneur(): PartieAuGroupe {
 }
 const LOTS = (s: Jeu): Jeu['postesDesLieux'] => ({ ...s.postesDesLieux, [A]: { prisonniers: [
   { id: 'konrad', faction: { id: LIGUE }, depuis: s.gameTime - 3 * 1440, hommes: garnison(1), chef: { lieu: D as never, poste: 'garnison', nom: 'Konrad' } },
-  { id: 'rang', faction: { id: LIGUE }, depuis: s.gameTime, hommes: { garnison: [{ id: SOLDAT, nombre: 24 }] } },
+  { id: 'rang', faction: { id: LIGUE }, depuis: s.gameTime, hommes: { garnison: [{ id: SOLDAT, count: 24 }] } },
 ] } });
 const lenaPrise = (s: Jeu): Partial<Jeu> => ({
   party: s.party.filter((h) => h.id !== 'lena'),

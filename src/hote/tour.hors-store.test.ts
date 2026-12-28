@@ -43,15 +43,16 @@ import { heros } from '../noyau/herosDeRencontre.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testkit';
 import { bus, EVT } from '../noyau/bus';
 import { jeuBranche } from '../noyau/branchement';
-import { runFlow } from '../noyau/combatEffects';
+import { runFlow } from '../noyau/effets/effets';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { initialNet } from '../noyau/etat';
 import { preferenceDef } from '../noyau/preferences';
 import { t } from '../i18n';
-import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre, type ReglageDuTour } from '../noyau/tourDeCampagne';
+import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre } from '../noyau/tourDeCampagne/rencontre';
+import { type ReglageDuTour } from '../noyau/tourDeCampagne/etat';
 import { sceneAuteurDuRegistre } from '../noyau';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { toBrass } from '../engine/money';
 import { flowFromEffects } from '../noyau/monde/flow';
 import { totalDesBourses } from '../noyau/bourseFlow';
@@ -573,7 +574,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     }
   });
 
-  /** MUTATIONS (`rendreLaRencontre`, `noyau/tourDeCampagne.ts`) : `flags: rapport.flags`, puis les `flags` des compagnies
+  /** MUTATIONS (`rendreLaRencontre`, `noyau/tourDeCampagne/rendu.ts`) : `flags: rapport.flags`, puis les `flags` des compagnies
    *  rendues, non écrits — rouges. */
   it('un drapeau posé pendant la rencontre du groupe revient à la partie, celui d’un Garde à sa compagnie (#7122)', () => {
     const { o, gardes } = partieDuGroupe();
@@ -705,7 +706,7 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
       const { battle, scene } = derivee.partie.etat();
       const { victoryCondition: vc } = battle!;
       if (vc?.type !== 'reachZone') throw new Error('la percée pose une arrivée');
-      expect(vc.arrivees.map((a) => a.nombre)).toEqual([2]);
+      expect(vc.arrivees.map((a) => a.count)).toEqual([2]);
       expect(scene!.startMessage?.texte).toBe(`Percée de fixture. ${vc.arrivees[0].camp === 'groupe' ? 'Vous passez.' : 'Vous barrez.'}`);
       const { issue, bilan, pas } = jouerLeCombat(derivee, [derivee.lancement]);
       expect(issue).not.toBe('impasse');

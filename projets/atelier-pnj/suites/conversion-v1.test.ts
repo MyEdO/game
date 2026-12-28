@@ -105,7 +105,7 @@ describe('convertisseur v1', () => {
     expect(lu.pnj[0].entite.statblock!.traits).toEqual([{ id: 'armure', value: renfort.armure }, ...(renfort.traits ?? []).map((id) => ({ id }))]);
     expect(lu.pnj[0].entite.statblock!.talents).toEqual([{ id: talent }, ...(renfort.talents ?? []).map((id) => ({ id }))]);
     expect(lu.pnj[0]).toMatchObject({
-      entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true, bourse: { money: { gold: 1, silver: 2, brass: 3 } } }, objetsLibres: [{ text: 'Objet de test' }] },
+      entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true, bourse: { money: { gold: 1, silver: 2, brass: 3 } } }, objetsLibres: [{ texte: 'Objet de test' }] },
       notes: PNJ_V1.notes,
     });
     expect(lu.rencontres.map((r) => [r.nom, membresDe(r).map((m) => [m.entite.label, campDe(m)])])).toEqual([[PNJ_V1.renc, [[PNJ_V1.nom, 'ennemi']]]]);
@@ -176,7 +176,7 @@ describe('convertisseur v1', () => {
     const possession = ids('trappings')[0];
     const lu = converti([{ ...NU, origin: espece, it: [{ i: possession, nb: 3 }, { t: 'Objet de test', nb: 2 }] }, { ...NU, nom: 'Autre', origin: 'espece-hors-du-catalogue' }]);
     expect(lu.pnj.map((x) => x.entite.appearance?.species)).toEqual([espece, undefined]);
-    expect(lu.pnj[0].entite).toMatchObject({ inventaire: { [possession]: { porte: true, nombre: 3 } }, objetsLibres: [{ text: 'Objet de test', count: { fixed: 2 } }] });
+    expect(lu.pnj[0].entite).toMatchObject({ inventaire: { [possession]: { porte: true, count: 3 } }, objetsLibres: [{ texte: 'Objet de test', count: { fixed: 2 } }] });
     expect(lu.pnj[0].bourseDansLEncadre).toBeUndefined();
     expect(lu.refus).toEqual(['Autre : espèce « Espece hors du catalogue » hors du catalogue, perdue']);
   });

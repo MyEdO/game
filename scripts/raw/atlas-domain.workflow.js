@@ -21,7 +21,7 @@ const MAXLOOPS = 3
 // (#1825). Chaque defaut de forme LEVE en le NOMMANT : un perimetre devine ferait survoler des
 // livres entiers, et un lot devine relacherait des agents sur des domaines que personne n'a demandes.
 if (typeof args === 'undefined' || args === null || typeof args !== 'object' || Array.isArray(args)) {
-  throw new Error('atlas-domain: `args` absent ou non-objet — le lanceur doit passer le perimetre rendu par `node scripts/raw/workflow-args.mjs <coeur> <drapeau> --domaines a,b` : { coeur, domaines: [{ cle, titre }], lot: [cle], livres: [{ ab, dir, coeur, language }], reprise? }')
+  throw new Error('atlas-domain: `args` absent ou non-objet — le lanceur doit passer le perimetre rendu par `node scripts/raw/workflow-args.mjs <coeur> <drapeau> --domaines a,b` : { coeur, domaines: [{ cle, titre }], lot: [cle], livres: [{ ab, dir, coeur, langue }], reprise? }')
 }
 const COEUR = args.coeur
 if (typeof COEUR !== 'string' || !COEUR) {
@@ -32,7 +32,7 @@ if (!BOOKS.length) {
   throw new Error('atlas-domain: `args.livres` absent ou vide — aucun livre a parcourir pour le coeur « ' + COEUR + ' »')
 }
 for (const b of BOOKS) {
-  const manque = ['ab', 'dir', 'language'].filter((k) => !b || typeof b[k] !== 'string' || !b[k])
+  const manque = ['ab', 'dir', 'langue'].filter((k) => !b || typeof b[k] !== 'string' || !b[k])
   if (manque.length) {
     throw new Error('atlas-domain: une entree de `args.livres` sans ' + manque.map((k) => '`' + k + '`').join(', ') + ' : ' + JSON.stringify(b))
   }
@@ -93,7 +93,7 @@ const dirOf = (ab) => (BOOKS.find((b) => b.ab === ab) || {}).dir
 const GRAMMAIRE_REFS = 'GRAMMAIRE DES REFS — « <ABBR> <NN> l.<X> » (ou « l.<X>-<Y> ») designe, dans le dossier du livre <ABBR>, le FICHIER .md dont le nom commence par « <NN> - », a sa LIGNE <X> (numerotation des lignes DE CE FICHIER, la premiere ligne etant 1 ; jusqu a la ligne <Y> incluse).'
   + '\n' + '<NN> est ce PREFIXE DE NOM DE FICHIER, ecrit tel que le fichier le porte (zeros de tete compris) : ce n est JAMAIS un numero de PAGE, ni du livre imprime, ni d un PDF.'
   + '\n' + 'La source a ouvrir, et la seule, est ce dossier de fichiers .md : ni PDF, ni sortie brute d extracteur, ni aucune autre copie du meme livre.'
-const MAPPING_LIVRES = BOOKS.map((b) => '- ' + b.ab + ' = ' + b.dir + ' (langue : ' + b.language + ')').join('\n') + '\n' + GRAMMAIRE_REFS
+const MAPPING_LIVRES = BOOKS.map((b) => '- ' + b.ab + ' = ' + b.dir + ' (langue : ' + b.langue + ')').join('\n') + '\n' + GRAMMAIRE_REFS
 // LECTURE SEULE (#1873) — un agent d extraction qui REPARE le fichier source qu il cite ensuite
 // fabrique sa propre preuve : la fiche devient exacte parce que la source a bouge. Deux verrous, une
 // definition chacun : le TYPE d agent (outils sans ecriture, `.claude/agents/`), ECRIT a chaque site
@@ -134,7 +134,7 @@ const rendre = async (etiquette, lancer) => {
   if (!rendu) SANS_RENDU.push(etiquette + ' — ' + cause)
   return rendu
 }
-const LANGUES = [...new Set(BOOKS.map((b) => b.language))].join(', ')
+const LANGUES = [...new Set(BOOKS.map((b) => b.langue))].join(', ')
 // #1816 — fiche `user-doctrine-edition-5e-coeur-remplace-ldb-raw-sauf-errata`.
 const LANGUE_FICHE = 'LANGUE DE LA FICHE : la SYNTHESE que tu rediges est en FRANCAIS parfaitement accentue.'
 // Deux clauses, parce que deux gestes : REPERER du texte (inventorier, juger) et le TRANSCRIRE
@@ -197,11 +197,11 @@ function taxoPrompt(dom, inventory) {
 }
 
 function surveyPrompt(dom, b, TOPICS) {
-  return 'Extracteur de REGLES du coeur « ' + COEUR + ' », domaine "' + dom.title + '". Livre : ' + b.ab + ' (langue : ' + b.language + '), dossier "' + b.dir + '".'
+  return 'Extracteur de REGLES du coeur « ' + COEUR + ' », domaine "' + dom.title + '". Livre : ' + b.ab + ' (langue : ' + b.langue + '), dossier "' + b.dir + '".'
     + '\n' + 'Repere TOUS les passages-regles du domaine dans CE livre (Glob "' + b.dir + '/*.md", lis 00 - Index.md + chapitres pertinents EN ENTIER ; ne te limite pas, sois exhaustif ; survole seulement l intrigue de scenario).'
     + '\n' + 'TOPICS (tag le plus proche ; sinon topicId="autre" + suggestion dans gist) :'
     + '\n' + TOPICS.map((t) => '- ' + t.id + ' : ' + t.t).join('\n')
-    + '\n' + 'Pour chaque passage REELLEMENT lu : { topicId, ref ("' + b.ab + ' <NN> l.<debut>-<fin>", lignes reelles), gist (1 phrase, en francais) }. Les termes de jeu cites restent dans la langue du livre (' + b.language + '), jamais traduits. N invente rien ; si rien, hits:[]. Renvoie { hits }.'
+    + '\n' + 'Pour chaque passage REELLEMENT lu : { topicId, ref ("' + b.ab + ' <NN> l.<debut>-<fin>", lignes reelles), gist (1 phrase, en francais) }. Les termes de jeu cites restent dans la langue du livre (' + b.langue + '), jamais traduits. N invente rien ; si rien, hits:[]. Renvoie { hits }.'
     + '\n' + GRAMMAIRE_REFS
     + '\n' + LECTURE_SEULE
 }

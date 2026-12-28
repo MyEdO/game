@@ -4,14 +4,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { FLOWS } from './rollFlowSpecs';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // #1097 — l'Esquive de Désengagement (LDB 15 l.43) lit les lignes d'Esquive du contexte : monté −20 (LDB 14 l.184).
 describe('Désengagement : Esquive du cavalier', () => {
-  function ouvrir(monte: boolean) {
+  /** La cible de l'Esquive jetée au Désengagement, le héros `monte` ou à pied. */
+  function esquiver(monte: boolean): number {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
@@ -27,22 +28,25 @@ describe('Désengagement : Esquive du cavalier', () => {
     if (monte) H.mountId = 'monture-sonde';
     donnerUnTourNeuf(banc, H.id);
     banc.getState().rompreLEngagement();
-    expect(banc.getState().pendingDisengage?.phase).toBe('choix');
+    prendreLaVoie(banc.getState, 'esquive');
+    const { id } = etape();
+    banc.getState().jetLancer('cascade', id);
+    return etape().target!;
   }
-  const cible = () => banc.getState().pendingDisengage!.def!.target;
+  const etape = () => etapeTenue(banc.getState(), 'esquiveDuDesengagement')!;
 
-  it('jetLancer@desengagement : le cavalier esquive à −20 de son homologue à pied', () => {
-    ouvrir(false); banc.getState().jetLancer('desengagement'); const pied = cible();
-    ouvrir(true); banc.getState().jetLancer('desengagement'); const monte = cible();
-    expect(monte).toBe(pied - 20);
+  it('le cavalier esquive à −20 de son homologue à pied', () => {
+    const pied = esquiver(false);
+    expect(esquiver(true)).toBe(pied - 20);
   });
 
-  it('relance par Chance (spec disengage) : même −20', () => {
-    ouvrir(true); banc.getState().jetLancer('desengagement'); const premier = cible();
-    const mover = banc.getState().battle!.combatants.find((c) => c.id === banc.getState().pendingDisengage!.moverId)!;
+  it('relance par Chance : même −20', () => {
+    const premier = esquiver(true);
+    const { id, actorId } = etape();
+    const mover = banc.getState().battle!.combatants.find((c) => c.id === actorId)!;
     mover.fortune = 1;
-    FLOWS.desengagement.relancer(banc.getState, banc.setState);
+    banc.getState().jetRelancer('cascade', id);
     expect(mover.fortune).toBe(0);
-    expect(cible()).toBe(premier);
+    expect(etape().target).toBe(premier);
   });
 });

@@ -4,15 +4,11 @@
  */
 import { z } from 'zod';
 import { nommerChamps, variante } from './meta';
-import {
-  charKeySchema,
-  enumNomme,
-  environnementDeSceneSchema,
-  formulaSchema,
-  formuleSansTirageSchema,
-  periodeDuPremierEviteSchema,
-  regainDeCaracteristiqueSchema,
-} from './valeurs';
+import { charKeySchema } from './valeurs/profil';
+import { enumNomme, environnementDeSceneSchema } from './valeurs/enums';
+import { formulaSchema, formuleSansTirageSchema } from './valeurs/formules';
+import { periodeDuPremierEviteSchema } from './valeurs/durees';
+import { regainDeCaracteristiqueSchema } from './valeurs/des';
 import { ref } from './ref';
 
 const champsDuModDAttribut = { op: z.literal('attrMod'), mod: formuleSansTirageSchema };
@@ -59,8 +55,8 @@ export const premierEviteSchema = z.discriminatedUnion('quoi', [
   }), metaDuPremierEvite)),
   /** Le Test qu'un Trait Psychologique impose, réussi d'office. RM 48 l.153 */
   variante('Test de Psychologie', nommerChamps(z.strictObject({
-    ...champsDuPremierEvite, quoi: z.literal('testDePsy'), psych: ref('psychology'),
-  }), { ...metaDuPremierEvite, psych: { label: 'Trait psychologique résisté' } })),
+    ...champsDuPremierEvite, quoi: z.literal('testDePsy'), psychType: ref('psychology'),
+  }), { ...metaDuPremierEvite, psychType: { label: 'Trait psychologique résisté' } })),
 ]);
 /** Les Activités que le porteur prend de plus à chaque interlude. DPG 34 l.243 */
 export const modDesActivitesSchema = variante('Activités', nommerChamps(z.strictObject({ ...champsDuModDAttribut, attr: z.literal('activites') }), metaDuModDAttribut));
@@ -69,7 +65,7 @@ export const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autres
 
 /** Une perte de Caractéristique, définitive sauf `regain` (`Combatant.caracteristiquesPerdues`). MSRC 16 l.94-103 ; LRCC 23 l.303 */
 export const perteDeCaracteristiqueSchema = nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema, regain: regainDeCaracteristiqueSchema.optional() }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, regain: { label: 'ce qu’elle regagne' } });
-export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', competence: 'une Compétence' });
+export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', skill: 'une Compétence' });
 export const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
 /** Passif de trait, mutation, talent, État ou d'effet posé : un nombre déjà résolu, qui n'abaisse pas le Mouvement sous
  *  `plancher`. DPG 21 l.109 */
@@ -80,7 +76,7 @@ export const champsDuMilieu = { environments: z.array(environnementDeSceneSchema
 export const META_DU_MILIEU = { environments: { label: 'environnements', hint: 'Absents : partout' } };
 
 /** L'échéance qu'une op pose en donnée : ses Rounds, ou la fin du prochain Tour de son auteur ; aucune, celle de son
- *  porteur (`dureeDeclaree`, `engine/ops.ts`). CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
+ *  porteur (`dureeDeclaree`, `engine/ops/contexte.ts`). CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
 export const CHAMPS_D_ECHEANCE = { durationRounds: formulaSchema.optional(), jusquALaFinDuProchainTour: z.literal(true).optional() };
 export const META_D_ECHEANCE = {
   durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },

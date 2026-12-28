@@ -70,7 +70,7 @@ describe('le commerce sous le catalogue reçu', () => {
     const scene = emptyScene('echoppe-de-la-suite', 4, 4);
     scene.entities.push({
       id: 'vendeur', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 },
-      merchant: { archetype: { id: 'armurier' } },
+      merchant: { merchantArchetype: { id: 'armurier' } },
     });
     const banc = ouvrirLeBanc({ catalogue: village });
     const ambiant = ouvrirLeBanc({ catalogue: cite });

@@ -14,8 +14,8 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { file as fichierAmbiance } from '../data/schemas/defs/ambiance';
-import type { Projectile, VisuelDEffet, VisuelDeTrainee } from '../data/schemas/defs/rendus';
+import { file as fichierAmbiance } from '../data/schemas/defs/scene/ambiance';
+import type { Projectile, VisuelDEffet, VisuelDeTrainee } from '../data/schemas/defs/scene/rendus';
 import type { ActionId } from '../data/index';
 import { sonDEffet, sonsDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import type { TrappingData } from '../data/schemas/trappings.types';
@@ -141,7 +141,7 @@ export type Effet =
  * @contrat Effets
  */
 export interface TraineeRendue {
-  /** la traînée que l'hôte dessine le long des cases du déplacement (`VisuelDeTrainee`, `src/data/schemas/defs/rendus.ts`). */
+  /** la traînée que l'hôte dessine le long des cases du déplacement (`VisuelDeTrainee`, `src/data/schemas/defs/scene/rendus.ts`). */
   visuel: VisuelDeTrainee | null;
   /** le son qu'il joue au départ du déplacement. */
   son: SonDEffet | null;
@@ -154,7 +154,7 @@ export interface TraineeRendue {
  * @contrat Effets
  */
 export interface PhaseRendue {
-  /** le visuel que l'hôte dessine à son point (`VisuelDEffet` : `src/data/schemas/defs/effets.ts`). */
+  /** le visuel que l'hôte dessine à son point (`VisuelDEffet` : `src/data/schemas/defs/scene/rendus.ts`). */
   visuel: VisuelDEffet | null;
   /** le son qu'il y joue. */
   son: SonDEffet | null;
@@ -307,7 +307,7 @@ function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
 export function renduDuSort(id: string, lanceur: Combatant | undefined, cat: Catalogue, lance?: string): { rendu: RenduDef; couleur: string } {
   const sort = entreeDe('spells', id, cat);
   if (sort && castInfoIsPrayer(sort)) return renduDeLaPriere(cat);
-  const domaine = lance ?? (sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : sort?.domainId?.id);
+  const domaine = lance ?? (sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : sort?.domain?.id);
   return renduDuDomaine(entreeDe('domains', domaine, cat), cat);
 }
 
@@ -414,7 +414,7 @@ export interface ZoneQuiDure {
 function renduDeLaZoneQuiDure(z: BattleZone, cat: Catalogue): { rendu: RenduDef; couleur: string } | null {
   if (z.rendu) return renduDeLaZone({ rendu: z.rendu.id }, undefined, cat);
   if (z.source?.kind !== 'sort') return null;
-  return z.domainId ? renduDuDomaine(entreeDe('domains', z.domainId.id, cat), cat) : renduDuSort(z.source.id, undefined, cat);
+  return z.domain ? renduDuDomaine(entreeDe('domains', z.domain.id, cat), cat) : renduDuSort(z.source.id, undefined, cat);
 }
 
 /** La case des cases `cases` la plus proche de leur barycentre. */

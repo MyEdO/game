@@ -2,7 +2,7 @@
  * PRÉPARER LE DÉPART (MyEdO/game#5602) : la fenêtre où le groupe lit, avant une route qui passe une nuit dehors, ce que son
  * trajet demande et ce qu'il en porte (`previsionsDeTrajet`), qui y tient quel poste, l'argent qu'il garde pour la route,
  * et d'où il achète ce qui manque aux étals de son lieu (`emplettesDesPreparatifs`), puis part. Elle se lit et se joue
- * comme les compagnies de l'IA s'équipent (`tourDeCampagne.ts`).
+ * comme les compagnies de l'IA s'équipent (`tourDeCampagne/`).
  */
 import { activitesDeVoyage, refusCandidatActivite, type ActivityDef } from '../engine/activities';
 import { catalogEntryOf } from '../engine/articles';
@@ -22,7 +22,7 @@ import { emplettesDesPreparatifs, faireLesEmplettes, type EmpletteALEtal } from 
 import { conditionCtxDe, cotisationDeLaCompagnie, trajetEnLecture, bourseDeLaCotisation } from './bourseFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres, type CorpsDesChoix } from './choixDesFenetres';
-import { voiesDuTestDeFlux } from './combatEffects';
+import { voiesDuTestDeFlux } from './effets/testDuFlux';
 import { avecLaCompagnie, avecLaPosition, compagnieParId, type VoyageursDuTrajet } from './compagnies';
 import { transmettreLObjet } from './partyFlow';
 import { besoinsDuConvoi, cargaisonDe, donsDeLaCargaison } from './convoi';
@@ -58,7 +58,10 @@ import {
 import { refuserGeste } from './refusVisible';
 import { testeurDOffice } from './rollSeam';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { cheminVers, joursDuTour, refusDOrdonner, routesDepuis, type OrdreDeCampagne } from './tourDeCampagne';
+import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
+import { joursDuTour } from './tourDeCampagne/reglage';
+import { refusDOrdonner } from './tourDeCampagne/ordres';
+import { type OrdreDeCampagne } from './tourDeCampagne/etat';
 import { devisDeTrajet, refusDeDepart, type OptionsDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';

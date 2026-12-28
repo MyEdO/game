@@ -5,7 +5,7 @@ import { isConsumable, dureeDeLUsage, bakeConsumableFlow, consumableOps } from '
 import { type Flow } from './flowCore';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { valeurAuxDes } from './formule';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -16,7 +16,7 @@ const user = (over: Partial<Combatant> = {}): Combatant =>
     wounds: blessuresDeBase(20, 5), conditions: [], activeEffects: [], ...over,
   })) as unknown as Combatant;
 
-const doFlow = (ops: import('./ops').GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', ops } });
+const doFlow = (ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', ops } });
 
 const source = { book: 'livre-de-base', page: 307 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -66,9 +66,9 @@ describe('consommables — effet en FLOW (#50 : migration GameOp[] → Flow)', (
       return formule === undefined ? undefined : valeurAuxDes(formule, user(), () => naturel, cat);
     };
     expect(duree({ minutes: { dice: { n: 2, sides: 10 } } }, 13)).toBe(13);
-    expect(duree({ minutes: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } } }, 7)).toBe(70);
-    expect(duree({ hours: 3 })).toBe(180);
-    expect(duree({ days: 1 })).toBe(24 * 60);
+    expect(duree({ minutes: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: 10 } } }, 7)).toBe(70);
+    expect(duree({ heures: 3 })).toBe(180);
+    expect(duree({ jours: 1 })).toBe(24 * 60);
     expect(duree(undefined)).toBeUndefined();
     expect(duree({ minutes: -5 }), 'tirée sous zéro, elle échoit aussitôt, jamais absente (#6723)').toBe(0);
   });

@@ -17,6 +17,8 @@ import { emptyScene, type Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 /** Un sort de ligne de fixture, à Portée et Cible données, qui inflige 5 Blessures à chaque cible. */
 const sortDeLigne = (nom: string, range: SpellData['range'], target: SpellData['target']): EntreeVivante<SpellData> => sortDeTest(nom, {
@@ -24,9 +26,9 @@ const sortDeLigne = (nom: string, range: SpellData['range'], target: SpellData['
 });
 
 /** Longueur de 8 m, sous Portée « Vous ». */
-const VOUS = sortDeLigne('ligne-vous', { kind: 'self' }, { kind: 'area', span: 'ligne-longueur', meters: 8, largeur: 1 });
+const VOUS = sortDeLigne('ligne-vous', { kind: 'self' }, { kind: 'area', span: 'ligne-longueur', metres: 8, largeurM: 1 });
 /** Largeur de 2 m, longueur = Portée de 8 m. */
-const PORTEE = sortDeLigne('ligne-portee', { kind: 'distance', value: 8, unit: 'm' }, { kind: 'area', span: 'ligne-largeur', meters: 2 });
+const PORTEE = sortDeLigne('ligne-portee', { kind: 'distance', value: 8, unite: 'm' }, { kind: 'area', span: 'ligne-largeur', metres: 2 });
 
 poserLesSorts(VOUS, PORTEE);
 
@@ -53,9 +55,9 @@ function ouvrir(sort: EntreeVivante<SpellData>, size?: Combatant['size'], deplac
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: composerLeJeu({ regles: { 'magie-vdm-incantation': false } }) });
   banc.setState({ mode: 'battle', scene: { ...emptyScene('banc-ligne', 20, 20), ...(deplacement && { deplacement }) }, battle, party: [lanceur] });
   banc.getState().incanterLeSort(lanceur.id, sort.id);
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetImposerLeResultat('incantation', 7);
-  banc.getState().jetRegler('incantation', 'carte', 'zone');
+  jeterLIncantation(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', 7, idDeLIncantation(banc.getState()));
+  banc.getState().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(banc.getState()));
   return banc;
 }
 
@@ -65,9 +67,9 @@ const blesses = (banc: Banc): string[] =>
 describe('ZdE en ligne : la visée donne la direction, la pose touche la ligne', () => {
   it.each([['Portée « Vous »', VOUS], ['Portée en mètres', PORTEE]])('%s : la ligne part du lanceur vers la visée', (_nom, sort) => {
     const banc = ouvrir(sort);
-    expect(banc.getState().pendingCast?.zone?.placing).toBe(true);
+    expect(incantationEnCours(banc.getState())?.zone?.placing).toBe(true);
     banc.getState().cliquerLaCaseDuCombat({ x: 4, y: 5 });
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(blesses(banc)).toEqual(['proche', 'bout']);
   });
 
@@ -81,6 +83,6 @@ describe('ZdE en ligne : la visée donne la direction, la pose touche la ligne',
   it('une visée au-delà de la longueur est refusée, la pose reste ouverte', () => {
     const banc = ouvrir(VOUS);
     banc.getState().cliquerLaCaseDuCombat({ x: 8, y: 5 });
-    expect([banc.getState().pendingCast?.zone?.placing, blesses(banc)]).toEqual([true, []]);
+    expect([incantationEnCours(banc.getState())?.zone?.placing, blesses(banc)]).toEqual([true, []]);
   });
 });

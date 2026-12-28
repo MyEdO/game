@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { startCascade, stepInteraction } from './cascade';
+import { startCascade } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { tableStep, displayStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { deDeLaTableTiree } from '../engine/tables';

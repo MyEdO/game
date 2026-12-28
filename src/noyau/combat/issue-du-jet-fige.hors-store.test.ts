@@ -16,6 +16,7 @@ import { MELEE, reluDans } from '../combatDeTest.testkit';
 import { startGrapple } from './incantation';
 import { emptyScene } from '../monde/scene';
 import { PASSE } from '../laissezPasser.testkit';
+import { etapeTenue, prendreLaVoie } from '../rompreLeContact.testkit';
 
 const ELAN = 'elan-de-fixture';
 const CAT = catalogueAvec({
@@ -73,13 +74,14 @@ describe('Désengagement : le jet de l’adversaire', () => {
   it.each([[5, 95, 1], [95, 5, 0]])('tombe au choix de l’Esquive, à %i contre %i ; son issue se joue à la clôture', (adverse, esquive, attendues) => {
     const { e } = duel();
     g().rompreLEngagement();
-    expect(g().pendingDisengage, 'au menu, aucun dé').toMatchObject({ phase: 'choix', atk: null, def: null });
     imposerLesD100(adverse, esquive);
-    g().jetLancer('desengagement');
+    prendreLaVoie(g, 'esquive');
+    const { id } = etapeTenue(g(), 'esquiveDuDesengagement')!;
+    g().jetLancer('cascade', id);
     vi.restoreAllMocks();
-    expect(g().pendingDisengage).toMatchObject({ phase: 'esquive', atk: { roll: adverse }, def: { roll: esquive } });
+    expect(etapeTenue(g(), 'esquiveDuDesengagement')).toMatchObject({ meta: { opposed: { aT: { roll: adverse } } }, result: { roll: esquive } });
     expect(issues(e), 'avant la clôture').toBe(0);
-    g().jetValider('desengagement');
+    g().jetValider('cascade');
     expect(issues(e)).toBe(attendues);
   });
 });

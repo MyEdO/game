@@ -8,7 +8,7 @@ import { isFromSpell, lancerDe } from '../engine/dispel';
 import { clearEngagementOf } from '../engine/engagement';
 import { entreeDeFait, entreeEnPresence, type Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { campOf } from '../engine/relations';
 import { TIME_COST } from '../engine/timeCost';
 import type { ActiveEffect, Combatant } from '../engine/types';

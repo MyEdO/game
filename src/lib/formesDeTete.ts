@@ -1,7 +1,7 @@
 /** Les formes de la tête (#4413) : les shape keys propres à un élément de tête, qui ne sont pas des silhouettes de la
  *  base, lues par le schéma d'un preset et d'une mutation, par le manifeste d'un élément 3D (`formesDeTete`), par
  *  l'évaluateur et par la construction (`noms_formes_de_tete.py`) ; leur libellé vit sur `formeDeTeteSchema`
- *  (`src/data/schemas/grammaire/valeurs.ts`). */
+ *  (`src/data/schemas/grammaire/valeurs/objets.ts`). */
 export const VISAGE_INVERSE = 'visage_inverse';
 export const NEZ_FORT = 'nez_fort';
 export const ARCADES_MARQUEES = 'arcades_marquees';

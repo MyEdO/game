@@ -7,25 +7,15 @@
 import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
 import type { SizeCategory } from './size';
 import type { TraitInstance, TraitList, TraitsDesignes } from './statEntry';
-import {
-  appliquerProfilDuTrait,
-  armeNaturelleAccordee,
-  buildWeapon,
-  cleDInstanceDeTrait,
-  deciderApparencesDesArmes,
-  estUneVraieArme,
-  isUnarmed,
-  mainsNuesSiDesarme,
-  gabaritDObjet,
-  peutEtreTenu,
-  uidDArme,
-  unarmedWeapon,
-  weaponFromItem,
-  wornArmourPoints,
-  type GabaritDObjet,
-  type ProfilDArmePorte,
-  type TrappingResolver,
-} from './items';
+import { appliquerProfilDuTrait, type ProfilDArmePorte } from './items/profilEffectif';
+import { armeNaturelleAccordee, unarmedWeapon } from './items/mainsNues';
+import { buildWeapon, isUnarmed } from './items/arme';
+import { cleDInstanceDeTrait, estUneVraieArme, mainsNuesSiDesarme, peutEtreTenu, uidDArme } from './items/armesDuPorteur';
+import { deciderApparencesDesArmes } from './items/apparence';
+import { gabaritDObjet, type GabaritDObjet } from './items/gabarit';
+import { weaponFromItem } from './items/lots';
+import { wornArmourPoints } from './items/armure';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { estUnTraitDArmure } from './armourBypass';
 import { itemCapability } from './capabilities';
 import { LOCALISATIONS_DE_COUP } from './localisations';

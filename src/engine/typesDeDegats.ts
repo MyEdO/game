@@ -26,8 +26,8 @@ export const sourceDuCoup = (arme: Weapon | undefined, attaquant: Combatant | un
 export function typesDuSort(sortId: string | undefined, domaine: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
   const sort = entreeDe('spells', sortId, cat);
   if (!sort) return [];
-  const duDomaine = domaine ?? sort.domainId?.id;
-  return [...(cat['damage-types.json'] ?? []).filter((t) => duDomaine != null && t.domaine?.id === duDomaine).map((t) => t.id), ...typesDesFlux([sort.effects], cat)];
+  const duDomaine = domaine ?? sort.domain?.id;
+  return [...(cat['damage-types.json'] ?? []).filter((t) => duDomaine != null && t.domain?.id === duDomaine).map((t) => t.id), ...typesDesFlux([sort.effects], cat)];
 }
 
 /** L'un de ces Types est-il de feu (`damage-types.json`, `deFeu`) ? LDB 85 l.298 ; CRB 115 l.202 */

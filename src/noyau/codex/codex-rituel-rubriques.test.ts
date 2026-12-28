@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { spells } from '../../data/index';
 import { CODEX } from './registry';
-import type { CodexItem } from './registry';
+import type { CodexItem } from './fiche';
 
 const RITUELS = spells.filter((s) => s.isRitual);
 const items = new Map<string, CodexItem>(CODEX.find((c) => c.key === 'spells')!.items.map((i) => [i.id, i]));

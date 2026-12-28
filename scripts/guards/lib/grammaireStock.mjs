@@ -23,12 +23,8 @@
 // Le contrat est BIDIRECTIONNEL : un site hors stock = rouge (dérive neuve) ; une entrée sans site
 // = rouge (entrée périmée). Ce stock ne fait que DÉCROÎTRE.
 //
-// Lots : concept Compétence → `L2 #1463`, Talent/Objet/Créature/Véhicule →
-// `L3 #1463`.
+// Lot : Talent/Objet/Créature/Véhicule → `L3 #1463`.
 
-/** Graphie historique de référence à une COMPÉTENCE (`skill`/`skillId` + `spec`) — meurt quand le
- *  site adopte `specRef('skill')`. */
-const L2 = 'L2 #1463';
 /** Référence à une entité NOMMÉE autrement (Talent, Trait, Objet, Créature, Véhicule) — meurt quand
  *  le site adopte `ref(type)`/`specRef(type)`. */
 const L3 = 'L3 #1463';
@@ -38,17 +34,15 @@ const DATE = '2026-08-25';
 const e = (raison, lot) => ({ raison, lot, date: DATE });
 
 export const GRAMMAIRE_STOCK = {
-  // ── Graphies historiques de COMPÉTENCE (`skill`, `skillId`) ──────────────────────────────────
   // AUCUNE entrée pour les graphies portées par `src/data/schemas/grammaire/` : ce module n'est scanné
   // que pour `.extend` (`PERIMETRE_FABRIQUES`, `sansRedeclaration`), ses littéraux ÉTANT le canon. La
   // liste nominative de ces graphies et son cardinal sont tenus par le test « les graphies de la
   // grammaire sont hors stock par construction » (`src/data/grammaire-guard.test.ts`), et la perte de
   // couverture qu'un déplacement vers la grammaire produit est déclarée en `GARDE.angleMort`.
-  'src/data/schemas/defs-scenes/effets.ts:startPursuitSchema|alias|skill': e('Effet `startPursuit` désignant la Compétence de course par `skill`.', L2),
 
   // ── Graphies historiques de RÉFÉRENCE à une autre entité (`ref`, `talentId`, `trappingId`) ────
-  'src/data/schemas/defs/reglesOptionnelles.ts:doc|alias|ref': e('Règle optionnelle désignant l’entité concernée par une enveloppe `ref`.', L3),
-  'src/data/schemas/defs/river-perils.ts:doc.perils|alias|ref': e('Péril fluvial désignant son entité (créature/structure) par une enveloppe `ref`.', L3),
+  'src/data/schemas/defs/regles/reglesOptionnelles.ts:doc|alias|ref': e('Règle optionnelle désignant l’entité concernée par une enveloppe `ref`.', L3),
+  'src/data/schemas/defs/voyage/river-perils.ts:doc.perils|alias|ref': e('Péril fluvial désignant son entité (créature/structure) par une enveloppe `ref`.', L3),
   'src/data/schemas/defs-scenes/effets.ts:givePossessionSchema|alias|ref': e('Effet `givePossession` désignant la possession par une enveloppe `ref`.', L3),
   'src/data/schemas/defs-scenes/worldmap.ts:portProfileSchema|alias|ref': e('Profil de port désignant son entité par une enveloppe `ref`.', L3),
 };

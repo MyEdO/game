@@ -44,8 +44,8 @@ function catalogueDeLEchoppe(): Catalogue {
   const regle: Regle = {
     id: 'remedes-du-commerce', type: 'regles', label: 'Remèdes de l’échoppe', desc: 'Remèdes de fixture.', source: CRB,
     groupesDeSymptomes: [
-      { id: LEGER, prix: { gold: 0, silver: 2, brass: 0 }, difficulte: 'accessible' },
-      { id: LOURD, prix: { gold: 0, silver: 3, brass: 0 }, difficulte: 'complexe' },
+      { id: LEGER, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
+      { id: LOURD, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
     ],
   };
   return catalogueDeTest({
@@ -68,7 +68,7 @@ function ouvrirLEchoppe() {
   const scene = emptyScene('place-de-l-echoppe', 5, 5);
   scene.entities.push({
     id: 'herboriste', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 },
-    merchant: { archetype: { id: 'armurier' }, settlement: 'village', rayon: [REMEDE], buyMarkup: 1 },
+    merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'village', rayon: [REMEDE], buyMarkup: 1 },
   });
   banc.setState({ screen: 'campaign', scene, party: [withBourseMoney(combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [] }), fromBrass(600), idsDeTest)] });
   banc.getState().ouvrirLeMarchand('herboriste');

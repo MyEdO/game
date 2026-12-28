@@ -22,7 +22,7 @@ import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/ca
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { Coeur } from './modeleDeProgression';
 import { garanti } from '../lib/garanti';
-import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import type { ProfilDeVoyage, SaisonDeMeteo, Season } from './travelStages';
 import type { DiceSpec } from './dice';
 
@@ -68,7 +68,7 @@ export type RangeeDEtape = Omit<RangeeDeTable, 'ops'> & { ops?: RangeeDeTable['o
 export const tablesDEtapeDeFixture = (die: NonNullable<DocumentDeTable['die']>, rangees: (categorie: (typeof CATEGORIES)[number]) => RangeeDEtape[]): DocumentDeTable[] =>
   CATEGORIES.map((categorie, i) => ({
     type: 'tables', kind: 'tiree', id: TABLES_D_ETAPE[i], label: `Rencontres ${categorie}`, source, die, nature: 'rencontre', categorie,
-    enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: rangees(categorie).map((rangee) => ({ ops: [], ...rangee })),
+    stake: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: rangees(categorie).map((rangee) => ({ ops: [], ...rangee })),
   }));
 /** Les documents `tables` de `tables.json`, leurs tables d'Étape de fixture remplacées par celles au dé `die` et aux rangées
  *  `rangees` (`tablesDEtapeDeFixture`). */
@@ -106,18 +106,18 @@ export interface TableDuJourDeFixture { id: IdsParEspace['tables.json']; lieu?: 
 export function avecLesTablesDuJour(cat: Catalogue, tables: readonly TableDuJourDeFixture[], coeur: Coeur): Catalogue {
   const poses: DocumentDeTable[] = tables.map(({ id, lieu, rangee }) => ({
     type: 'tables', kind: 'tiree', id, label: id, source: { book: 'livre-de-base', page: 263 }, die: { n: 1, sides: 10 }, nature: 'rencontre',
-    enjeu: { key: { dataset: 'voyage', kind: 'route-peripetie-table' } }, ...(lieu ? { lieu: { id: lieu } } : {}), entries: [{ ops: [], ...rangee, min: 1, max: 10 }],
+    stake: { key: { dataset: 'voyage', kind: 'route-peripetie-table' } }, ...(lieu ? { lieu: { id: lieu } } : {}), entries: [{ ops: [], ...rangee, min: 1, max: 10 }],
   }));
   const { regles, ...fond } = livreDe(cat);
   return composer({ ...fond, 'tables.json': [...(fond['tables.json'] ?? []).filter((d) => !tables.some((t) => t.id === d.id)), ...poses] }, { regles: regles ?? {}, coeur });
 }
 
 type Modificateur = ProfilDeVoyage['modificateurs'][number];
-const lent: Modificateur['quand'] = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
-const ajoutDuGroupeLent: Modificateur = { quand: lent, effet: { ajoute: { rule: 'voyage-etapes-groupe-lent' } } };
-const moitie: Modificateur = { quand: { kind: 'all', of: [{ kind: 'groupeEnSelle' }, { kind: 'mouvementDuGroupe', op: '>=', value: 6 }] }, effet: { divise: 2 } };
-const unEnSelle: Modificateur = { quand: { kind: 'groupeEnSelle' }, effet: { ajoute: 1 } };
-const moitieEnSelle: Modificateur = { quand: { kind: 'groupeEnSelle' }, effet: { divise: 2 } };
+const lent: Modificateur['when'] = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
+const ajoutDuGroupeLent: Modificateur = { when: lent, effet: { ajoute: { rule: 'voyage-etapes-groupe-lent' } } };
+const moitie: Modificateur = { when: { kind: 'all', of: [{ kind: 'groupeEnSelle' }, { kind: 'mouvementDuGroupe', op: '>=', value: 6 }] }, effet: { divise: 2 } };
+const unEnSelle: Modificateur = { when: { kind: 'groupeEnSelle' }, effet: { ajoute: 1 } };
+const moitieEnSelle: Modificateur = { when: { kind: 'groupeEnSelle' }, effet: { divise: 2 } };
 /** Le Test au départ de la Compétence `skill` à la Difficulté `difficulty` : une Étape de moins à sa réussite, rien à son
  *  échec. */
 const orientation = (difficulty: 'intermediaire' | 'difficile', skill = 'orientation'): NonNullable<ProfilDeVoyage['orientation']> => ({
@@ -131,8 +131,8 @@ export const LIVRE_DES_PROFILS = {
   'profils-de-voyage.json': [
     { type: 'profils-de-voyage', id: EMPIRE, label: 'Empire', source, parDefaut: true, modificateurs: [ajoutDuGroupeLent, moitie], saisons, decalageDeLatitude: true, ...COMMUN },
     { type: 'profils-de-voyage', id: JUNGLE, label: 'Jungle', source, saisons, modificateurs: [
-      { quand: lent, effet: { ajoute: 1 } },
-      { quand: { kind: 'mouvementDuGroupe', op: '>=', value: 6 }, effet: { ajoute: -1 } },
+      { when: lent, effet: { ajoute: 1 } },
+      { when: { kind: 'mouvementDuGroupe', op: '>=', value: 6 }, effet: { ajoute: -1 } },
     ], ...COMMUN },
     { type: 'profils-de-voyage', id: AJOUT_D_ABORD, label: 'Ajout d’abord', source, saisons, modificateurs: [unEnSelle, moitieEnSelle], ...COMMUN },
     { type: 'profils-de-voyage', id: MOITIE_D_ABORD, label: 'Moitié d’abord', source, saisons, modificateurs: [moitieEnSelle, unEnSelle], ...COMMUN },
@@ -155,8 +155,8 @@ const saisonDeFixture = (id: string, debut: SaisonDeMeteo['debut'], entries: Ran
 export const LIVRE_DES_DEUX_SAISONS = {
   profil: { type: 'profils-de-voyage', id: DEUX_SAISONS, label: 'Deux saisons', source, saisons: [SAISON_SECHE, SAISON_INONDEE], modificateurs: [], ...COMMUN },
   saisons: [
-    saisonDeFixture(SAISON_SECHE, { month: 4, day: 17 }, [{ min: 1, max: null, weather: { id: 'sec' } }]),
-    saisonDeFixture(SAISON_INONDEE, { month: 10, day: 17 }, [{ min: 1, max: null, weather: { id: 'pluie' } }]),
+    saisonDeFixture(SAISON_SECHE, { mois: 4, jour: 17 }, [{ min: 1, max: null, weather: { id: 'sec' } }]),
+    saisonDeFixture(SAISON_INONDEE, { mois: 10, jour: 17 }, [{ min: 1, max: null, weather: { id: 'pluie' } }]),
   ],
 } as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; saisons: readonly SaisonDeMeteo[] };
 
@@ -166,10 +166,10 @@ export const LIVRE_DES_DEUX_SAISONS = {
  *  tombe dans la saison de la veille (`periodeALaDate`) : Mitterfruhl reste au printemps, et l'époque (Hexenstag,
  *  minute 0) y tombe. */
 export const CALENDRIER_DE_FIXTURE = {
-  printemps: { debut: { month: 11, day: 20 }, froide: true },
-  ete: { debut: { month: 2, day: 1 } },
-  automne: { debut: { month: 5, day: 5 } },
-  hiver: { debut: { month: 8, day: 12 }, froide: true },
+  printemps: { debut: { mois: 11, jour: 20 }, froide: true },
+  ete: { debut: { mois: 2, jour: 1 } },
+  automne: { debut: { mois: 5, jour: 5 } },
+  hiver: { debut: { mois: 8, jour: 12 }, froide: true },
 } as const satisfies Record<Season, { debut: SaisonDeMeteo['debut']; froide?: true }>;
 
 /** Les quatre saisons du calendrier de fixture (`CALENDRIER_DE_FIXTURE`), chacune tirant `entries` au dé `die`. */
@@ -182,14 +182,14 @@ export const saisonsDuCalendrierDeFixture = (entries: RangeesDeSaison, die?: Dic
 /** Les douze mois d'un calendrier de fixture, de 30 jours chacun, sous lesquels se jugent les débuts de
  *  `CALENDRIER_DE_FIXTURE` (`jourDuCalendrierSchema`). */
 export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = Array.from({ length: 12 }, (_, i) => ({
-  id: `mois-${i}`, type: 'calendarMonths', label: `Mois ${i}`, days: 30, source,
+  id: `mois-${i}`, type: 'calendarMonths', label: `Mois ${i}`, jours: 30, source,
 }));
 
 /** Le catalogue `cat`, les saisons de sa météo remplacées par celles du calendrier de fixture, qui tirent le Beau temps :
  *  la saison d'une date se lit au calendrier de la fixture. */
 export const avecLeCalendrierDeFixture = (cat: Catalogue): Catalogue => {
   const { regles, ...documents } = livreDe(cat);
-  return composer({ ...documents, 'weather.json': { ...cat['weather.json'], seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) } }, { regles: regles ?? {} });
+  return composer({ ...documents, 'weather.json': { ...cat['weather.json'], saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) } }, { regles: regles ?? {} });
 };
 
 /** Le profil à la carte : le Test d'Orientation ou de Savoir du lieu au départ, Intermédiaire, Accessible quand le groupe
@@ -198,7 +198,7 @@ export const LIVRE_DE_LA_CARTE = {
   profil: {
     type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, saisons, modificateurs: [],
     orientation: {
-      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duTrajet: true }], difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
+      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duTrajet: true }], difficulty: 'intermediaire', difficultyBy: [{ when: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
       reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
       echec: { kind: 'sequence', etapes: [] },
     },

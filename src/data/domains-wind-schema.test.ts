@@ -1,5 +1,5 @@
 /**
- * Le champ `windModifiers` (`schemas/defs/domains.ts`) est conçu sur les HUIT rubriques de Vent des
+ * Le champ `windModifiers` (`schemas/defs/magie/domains.ts`) est conçu sur les HUIT rubriques de Vent des
  * Vents de Magie, pas sur la seule Hysh : les sept autres Vents sont curés par leurs lots respectifs
  * et doivent entrer TELS QUELS, sans nouvelle forme de schéma. Ce module le prouve trois fois :
  *  1. les sept rubriques restantes PARSENT contre le schéma réel, leur prose adressée comme au catalogue ;
@@ -9,7 +9,7 @@
  * Fixtures SYNTHÉTIQUES contre le VRAI corpus, patron déjà établi par `secondary-ref-integrity.test.ts`.
  */
 import { describe, it, expect } from 'vitest';
-import { schema } from './schemas/defs/domains';
+import { schema } from './schemas/defs/magie/domains';
 import { findDomainById } from './index';
 import { auditFolio } from '../../scripts/guards/lib/folioIntegrity.mjs';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';

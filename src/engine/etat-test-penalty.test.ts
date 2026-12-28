@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { combatTestPenalty, combatTestPenaltyParts, COND, conditionGating, conditionSeverity, isOutOfAction, testStatePenalty, poserLEtat } from './conditions';
 import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers, GRAPPLE_TEST_CTX } from './combat';
 import { montantDe, type Combatant } from './types';
-import { incomingAttackLines } from './ops';
+import { incomingAttackLines } from './ops/passifs';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
@@ -31,7 +31,7 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
     id, type: 'etats', label: 'Gel du témoin', source, marqueCouleur: '#7799cc',
     nonCumulable: true,
     passive: [{ op: 'testMod', amount: -17, movementOnly: true }],
-    severity: 42,
+    gravite: 42,
   } satisfies NonNullable<LivreDeTest['etats.json']>[number];
   const competence = {
     id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', source,

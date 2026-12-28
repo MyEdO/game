@@ -8,7 +8,7 @@ paths:
   - "hotes/godot/etalons/**"
   - "hotes/godot/etalons.mjs"
   - "hotes/godot/recettes/ecran.ts"
-  - "src/hote/ecran.ts"
+  - "src/hote/ecran/**"
   - "src/hote/elements.ts"
 ---
 

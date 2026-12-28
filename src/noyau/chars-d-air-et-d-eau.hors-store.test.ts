@@ -20,10 +20,10 @@ import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { buildScene } from './mapSpec';
 import type { SceneEntity } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { capEnCombat } from './planDeNavire';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { aCoule } from './seaVoyageFlow';
+import { aCoule } from './voyageEnMer/coque';
 import { refusDeDepart } from './travelFlow';
 import type { MapRoute, WorldMap } from './worldMap';
 

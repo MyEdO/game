@@ -1,5 +1,5 @@
 /**
- * CADENCE de VOYAGE — couche PARTAGÉE terre (`travelFlow`) ⇄ mer (`seaVoyageFlow`) ⇄ fluvial (`riverVoyageFlow`) :
+ * CADENCE de VOYAGE — couche PARTAGÉE terre (`travelFlow`) ⇄ mer (`voyageEnMer/`) ⇄ fluvial (`riverVoyageFlow`) :
  * ordres permanents fixés au départ, où ils ont un effet (`cadenceAUnEffet`), la porte d'un jet ouvert hors du
  * pilote du jour (`KINDS_SOUS_ORDRES`), la brique d'entrée du PROCÈS-VERBAL du jour et son seul écrivain
  * (`noterAuProcesVerbal`, `TravelPlan.procesVerbal`). Elle ne possède NI la boucle de jours NI la résolution des
@@ -21,7 +21,7 @@ import { garanti } from '../lib/garanti';
 import { crewTestSuccess } from '../engine/crewMorale';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { GenreDeCascade } from './tablesPosees';
 
 /** COMMANDÉE : le pilote du jour joue tout jet d'office (sa ligne au journal) ; seul ce qui ouvre arrête le jour.
@@ -51,7 +51,7 @@ export const CADENCES_AU_CHOIX: readonly VoyageCadence[] = (Object.keys(CADENCES
  * du pilote du jour (`rollSeam.surfaceDesTenus`, son seul lecteur) — LISTE FERMÉE (par `voyage.kind`, en kebab
  * français préfixé de sa route). Le pilote du jour (`cascade.jouerLaJournee`), lui, ne la lit pas : sous ordres, il
  * joue tout jet de la journée, terre, fleuve ou mer, hors l'étape `meta.horsOrdres`, et seul ce qui ouvre (une interruption,
- * un combat, une scène) l'arrête. En mer, seuls les jours de pure routine (`seaVoyageFlow.seaDayAllRoutine`) se jouent sous ordres.
+ * un combat, une scène) l'arrête. En mer, seuls les jours de pure routine (`voyageEnMer/meteo.seaDayAllRoutine`) se jouent sous ordres.
  * Mer : MDG 13 l.111, MDG 13 l.203-225, 14 l.206-234. Fleuve : MSRC 16 l.5-13.
  * L'Exposition y entre par le `kind` PROPRE à sa route (`merExposition`, `fleuveExposition`) : un ordre
  * de traversée ne commande ni la nuit de camp (`exposition-nocturne`) ni un Effet de scène (`waterExposure`).
@@ -84,7 +84,7 @@ export function cadenceAUnEffet(s: Pick<Jeu, 'net'>): boolean {
 /**
  * La traversée se résout-elle SOUS ORDRES ? — SOURCE UNIQUE de « commandée là où la cadence a un effet », lue par
  * la porte d'un jet (`rollSeam.surfaceDesTenus`, via `resoluSousOrdres`), par le pilote du jour de chaque route
- * (`travelFlow`, `riverVoyageFlow.resolveRiverDay`, `seaVoyageFlow`) et par la vue du trajet (`voyageEnVue`). Un
+ * (`travelFlow`, `riverVoyageFlow.resolveRiverDay`, `voyageEnMer/`) et par la vue du trajet (`voyageEnVue`). Un
  * plan sans `orders` se joue jour par jour.
  */
 export function traverseeCommandee(s: EtatDeTraversee): boolean {

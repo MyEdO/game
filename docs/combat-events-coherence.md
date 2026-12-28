@@ -59,7 +59,7 @@ Les branches conditionnelles de ce flux composent `Condition`. Ses feuilles méc
 variantes et les champs de ces mêmes schémas. Le catalogue est généré dans
 `docs/vocabulaire-mecanique.md`.
 
-**Ciblage à dé.** Un rayon à dé (`on.radiusMeters`) et une cible au hasard (`on.auHasard`) ouvrent leur dé à la porte de la
+**Ciblage à dé.** Un rayon à dé (`on.radiusM`) et une cible au hasard (`on.auHasard`) ouvrent leur dé à la porte de la
 cascade, au porteur de l'effet (étape `ciblesDeLEffet`, `ouvrirLeDeDuCiblage`) : l'effet se joue une fois, à la chute du
 dernier. Le schéma refuse ce ciblage à `onRoundEnd`, aux `DECLENCHEURS_SANS_STORE` et à une attaque gratuite.
 
@@ -103,7 +103,7 @@ que son appelant lui passe et que `notifySlain` consomme), Destin tranché ; il 
 source du gain y voyage par `SuiteDeCorruption`, du Test de seuil (étape
 `seuilDeCorruption`), puis de `renierLaMutation`, à l'étape de table (`PendingMutationStep`). Pour ces deux événements et `onDeath`, `TriggerCtx.cause`
 porte le sort lancé (`EffectSource.lancer`) qui les cause.
-Les `declenches` d'un Sort (`src/data/schemas/defs/spells.ts`) n'ont pas de porteur : `fireTriggers` les réunit par
+Les `declenches` d'un Sort (`src/data/schemas/defs/magie/spells.ts`) n'ont pas de porteur : `fireTriggers` les réunit par
 `declenchesDesSorts` (`src/noyau/triggeredEffects.ts`), pour le sort qui cause l'événement et pour ceux à qui un pion d'État
 du combattant est dû (`sortsDesEtatsDe`, `src/engine/actorView.ts`), chacun une fois par lanceur, au DR de son lancer, le
 lanceur pour référent et auteur. La Condition `parCeSort` dit lequel des deux liens joue : sans `etat`, la cause de
@@ -125,7 +125,7 @@ de combat, cible `on`). Sites : `onCharged` → `subirLaCharge`, appelé par `de
 d'une Charge de l'IA comme du joueur (recette `charge` : `subirLaCharge` sans déplacement) ;
 `onHit` → la suite du coup PRINCIPAL (`gratuitesALaTouche`, héros et IA). Les effets de manœuvre et de
 Domaine (`applyTriggeredEffects` hors bus) ne portent aucun `grantFreeAttack` : leur grammaire le refuse
-(`src/data/schemas/defs/maneuvers.ts`, `src/data/schemas/defs/domains.ts`).
+(`src/data/schemas/defs/creatures/maneuvers.ts`, `src/data/schemas/defs/magie/domains.ts`).
 Un **Trait/État** de créature qui riposte `onCharged`/`onHit` fonctionne comme un talent, sans chemin
 spécifique.
 
@@ -203,10 +203,10 @@ Modèle de mort (RAW LDB 18, `engine/conditions.ts`) :
 - Passage Inconscient seulement quand `roundsAtZero > BE`, compteur avancé **1×/round** dans `tickDeath`,
   dans les deux modes de `combat-aa-blessures` (#1595 c.6219559935) ; jamais pour un objet inanimé (`isInanimate`).
 - Mort finalisée seulement si **Inconscient + 0 PB + `criticalWounds > BE`** (`inDeathCondition`),
-  vérifiée au franchissement de round (`resolveRoundBoundary`, `noyau/combat/enchainement.ts`).
+  vérifiée au franchissement de round (`resolveRoundBoundary`, `noyau/combat/passageDuTour.ts`).
 
-Côté IA (`noyau/monde/ai.ts`, `noyau/combat/enchainement.ts`) :
-- Le filtre `heroes` (plusieurs sites de `combat/enchainement.ts`) n'exclut que `!isOutOfAction` → un héros à
+Côté IA (`noyau/monde/ai.ts`, `noyau/combat/decisionDuTour.ts`, `noyau/combat/tourDeLIA.ts`) :
+- Le filtre `heroes` (`combat/tourDeLIA.ts`) n'exclut que `!isOutOfAction` → un héros à
   0 PB **conscient y reste** une cible valide.
 - L'IA cible par **menace composite** (`targetThreat`, `noyau/monde/ai.ts` : atteignabilité × fragilité ×
   danger — PAS un tri simple par PB). La fragilité (`1 + (PBmax−PBcourant)/PBmax`) double le score

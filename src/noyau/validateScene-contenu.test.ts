@@ -297,7 +297,7 @@ describe('le SCHÉMA de scène se joue sur une scène VIVANTE (#877, #1897)', ()
     const spells = collectionDuCatalogue('spells', CAT);
     const avecSort = catalogueDeTest({
       ...livreDe(CAT),
-      'spells.json': [...spells, { ...spells.find((sp) => sp.family === 'mineure')!, id: 'sort-fantome' }],
+      'spells.json': [...spells, { ...spells.find((sp) => sp.famille === 'mineure')!, id: 'sort-fantome' }],
     });
     expect(erreurs(s, avecSort)).toEqual([]);
     expect(erreurs(s, CAT)).toHaveLength(1);
@@ -326,7 +326,7 @@ describe('une réf que le SCHÉMA d’un effet prouve se dit UNE fois — aucun 
     const s = scene();
     s.triggers.push({
       id: 't-sort', rect: { x: 0, y: 0, w: 1, h: 1 },
-      flow: flowFromEffects([{ type: 'castSpell', casterId: 'start', sort: { id: 'sort-mort' }, mode: 'jet' }]),
+      flow: flowFromEffects([{ type: 'castSpell', casterId: 'start', spell: { id: 'sort-mort' }, mode: 'jet' }]),
     });
     const fautes = validateScene([s], undefined, undefined, CAT).filter((w) => w.message.includes('sort-mort'));
     expect(fautes.map((w) => w.message)).toHaveLength(1);

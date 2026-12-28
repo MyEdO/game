@@ -17,11 +17,12 @@ import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { computeLeapReach, computeMoveReach } from './combat/deplacement';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { cheminsDuGroupe } from './monde/exploreNav';
 import type { Pt } from './monde/path';
 import { emptyScene, type Scene } from './monde/scene';
 import { mountUp } from './mount';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
 const BOND = 'bond-de-fixture';
@@ -32,7 +33,7 @@ const LIVRE = {
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [{ id: 'saut', type: 'regles', label: 'Saut de fixture', desc: '', source: sourceDuCoeur('4e'),
     tests: [test('avec-elan', 'accessible'), test('sans-elan', 'intermediaire')],
     variants: [{ ...QUAND_5E, tests: [test('avec-elan', 'intermediaire', OU), test('sans-elan', 'intermediaire', OU)],
-      sautAuMouvement: { perSL: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5 } }] } as { id: string },
+      sautAuMouvement: { parDR: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5 } }] } as { id: string },
   { id: 'viser', type: 'regles', label: 'Viser de fixture', desc: '', source: sourceDuCoeur('4e'), variants: [{ ...QUAND_5E, perdueATout: true }] } as { id: string }]),
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'actions', [{ id: 'saut', type: 'actions', label: 'Saut de fixture', icon: 'ressource/mouvement', surface: 'situation', gate: ['gouffre-a-sauter', 'saut-possible'],
     run: 'armerLIntention', intent: 'portee-saut', coutAction: 'action', rule: { id: 'saut', type: 'regle' }, source: sourceDuCoeur('4e'), rendu: null, variants: [{ ...QUAND_5E, coutDuCavalier: 'gratuit' }] } as { id: string }]),
@@ -88,10 +89,10 @@ function sauter(c: Champ, x: number): void {
 }
 /** Le Test ouvert, jeté au DR `dr`, et sa suite. */
 function jeter(c: Champ, dr: number): void {
-  const { target } = c.banc.getState().pendingTest!;
-  c.banc.getState().jetLancer('test');
-  c.banc.getState().jetImposerLeResultat('test', (Math.floor(target! / 10) - dr) * 10);
-  c.banc.getState().jetValider('test');
+  const { target } = testOuvert(c.banc.getState())!;
+  c.banc.getState().jetLancer('cascade', idDuTest(c.banc.getState()));
+  c.banc.getState().jetImposerLeResultat('cascade', (Math.floor(target! / 10) - dr) * 10, idDuTest(c.banc.getState()));
+  c.banc.getState().jetValider('cascade');
   draineCascade(() => c.banc.getState());
 }
 const refus = (c: Champ) => c.banc.getState().refus?.raison;
@@ -104,7 +105,7 @@ describe('5e, à pied : le Mouvement en mètres à la réussite, les DR au-delà
     sauter(c, BORD + cases);
     expect(c.ici('h').pos).toMatchObject({ x: BORD + cases, y: 3, z: 1 });
     expect(c.b()).toMatchObject({ acted: true, movementUsed: cases, moveSnapshot: null });
-    expect(c.banc.getState().pendingTest).toMatchObject({ actorId: 'h', difficulty: 'intermediaire', requireSL: dr });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ actorId: 'h', difficulty: 'intermediaire', requireSL: dr });
   });
 
   it('gouffre de 6 cases, 14 m : au-delà du triple du Mouvement, rien n’est offert', () => {
@@ -128,13 +129,13 @@ describe('5e, à pied : le Mouvement en mètres à la réussite, les DR au-delà
   it.each([[3, 'complexe'], [4, 'intermediaire'], [5, 'accessible']] as const)('M %i : Difficulté %s (CRB 032 l.23)', (movement, difficulty) => {
     const c = auBord('5e', 1, { movement });
     sauter(c, BORD + 2);
-    expect(c.banc.getState().pendingTest).toMatchObject({ difficulty });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ difficulty });
   });
 
   it('Bond double le Mouvement du saut : 6 m sans DR exigé (CRB 115 l.37)', () => {
     const c = auBord('5e', 2, { traits: [{ id: BOND }] });
     sauter(c, BORD + 3);
-    expect(c.banc.getState().pendingTest).toMatchObject({ requireSL: 0, difficulty: 'accessible' });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ requireSL: 0, difficulty: 'accessible' });
   });
 
   it('l’Action prise : le saut est offert, refusé, et le clic ne le joue pas', () => {
@@ -211,7 +212,7 @@ describe('4e, à pied (LDB 15 l.76)', () => {
     c.banc.setState({ battle: { ...c.b(), acted: false } });
     sauter(c, BORD + 2);
     expect(c.ici('h').pos!.x).toBe(BORD + 2);
-    expect(c.banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(c.banc.getState())).toBeNull();
     expect(c.b()).toMatchObject({ acted: false, movementUsed: 2, movedPreAction: true });
     c.banc.getState().annulerLeDeplacement();
     expect(c.ici('h').pos!.x).toBe(BORD);
@@ -224,7 +225,7 @@ describe('4e, à pied (LDB 15 l.76)', () => {
     if (elan) c.banc.getState().cliquerLaCase({ x: BORD, y: 3, z: 1 }, undefined, { confirm: true });
     expect(c.ici('h').pos, 'témoin').toMatchObject({ x: BORD, y: 3 });
     sauter(c, BORD + 2);
-    expect(c.banc.getState().pendingTest).toMatchObject({ difficulty, requireSL: 0 });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ difficulty, requireSL: 0 });
     expect(c.b()).toMatchObject({ acted: true, movementUsed: elan + 2 });
   });
 
@@ -239,7 +240,7 @@ describe('en selle, au Mouvement de la monture (LDB 14 l.179 ; CRB 036 l.239)', 
     const arrivee = BORD + (coeur === '5e' ? 4 : 2);
     sauter(c, arrivee);
     expect([c.ici('h').pos!.x, c.ici('cheval').pos!.x]).toEqual([arrivee, arrivee]);
-    expect(c.banc.getState().pendingTest).toMatchObject({ actorId: 'h', sujet: { skill: { id: 'chevaucher' } }, requireSL: 0 });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ actorId: 'h', sujet: { skill: { id: 'chevaucher' } }, requireSL: 0 });
     expect(c.b()).toMatchObject({ acted, moveSnapshot: null });
     const avant = [c.ici('h').wounds.current, c.ici('cheval').wounds.current];
     jeter(c, -2);
@@ -274,7 +275,7 @@ describe('en exploration', () => {
     const arrivee = { ...depart, x: BORD + largeur + 1 };
     expect(banc.getState().sauter([depart, arrivee], 1)).toBe(false);
     expect(banc.getState().partyPos).toMatchObject(arrivee);
-    expect(banc.getState().pendingTest).toMatchObject({ requireSL, difficulty: 'intermediaire' });
+    expect(testOuvert(banc.getState())).toMatchObject({ requireSL, difficulty: 'intermediaire' });
   });
 
   it('4e : la même marche franchit sans Test au tiers du Mouvement, et M 4 ne franchit rien', () => {

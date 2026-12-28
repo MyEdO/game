@@ -533,8 +533,8 @@ describe('synchroniserPrincipal — matrice', () => {
     }
   })
 
-  test('attribut merge=imports : la fusion en texte vaut', async () => {
-    const m = monde({ '.gitattributes': '*.ts merge=imports\n', 'm.ts': 'a\nb\nc\nd\ne\n' })
+  for (const pilote of ['imports', 'cles']) test(`attribut merge=${pilote} : la fusion en texte vaut`, async () => {
+    const m = monde({ '.gitattributes': `*.ts merge=${pilote}\n`, 'm.ts': 'a\nb\nc\nd\ne\n' })
     const U = committer(m.amont, { 'm.ts': 'a\nb\nc\nd\namont\n' })
     ecrireTravail(m.principal, 'm.ts', 'local\nb\nc\nd\ne\n')
     assert.equal((await sync(m.principal)).etat, 'avance')

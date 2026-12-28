@@ -3,7 +3,7 @@
  * Miracle/Rituel : même document `spells.json`).
  *
  * Part FACTUELLE, DÉRIVÉE à chaque génération :
- *  - la FORME d'une entrée : les champs propres du def zod `src/data/schemas/defs/spells.ts`
+ *  - la FORME d'une entrée : les champs propres du def zod `src/data/schemas/defs/magie/spells.ts`
  *    (nom, optionalité, libellé et aide d'édition tels que la donnée les DÉCLARE) ;
  *  - les formes de `range`/`target`/`duration` : membres des `z.discriminatedUnion('kind', …)` du
  *    MÊME def, lus par `readZodUnionMembers` (socle `scripts/docs/lib/jsdocUnion.mjs`) ;
@@ -26,9 +26,9 @@ import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
   const OUTIL = 'build-sort'
-  const DEF = 'src/data/schemas/defs/spells.ts'
+  const DEF = 'src/data/schemas/defs/magie/spells.ts'
   const VALEURS = 'src/data/schemas/grammaire/sort.ts'
-  const DUREES = 'src/data/schemas/grammaire/valeurs.ts'
+  const DUREES = 'src/data/schemas/grammaire/valeurs/plages.ts'
   const JSON_SORTS = 'src/data/spells.json'
   const SPEC = 'src/engine/spellspec.ts'
   const RANGE = 'src/engine/spellRange.ts'
@@ -171,7 +171,7 @@ function rendu() {
     return [...m.entries()].sort((a, b) => b[1] - a[1])
   }
   const RITUELS = SORTS.filter((s) => s.isRitual === true).length
-  const FAMILLES = compte((s) => s.family)
+  const FAMILLES = compte((s) => s.famille)
   const PAR_PORTEE = new Map(compte((s) => s.range?.kind))
   const PAR_CIBLE = new Map(compte((s) => s.target?.kind))
   const PAR_DUREE = new Map(compte((s) => s.duration?.kind))
@@ -264,7 +264,7 @@ Fichier **généré** (\`npm run docs:sorts\`) : chaque sort avec son état ✅ 
 d'entrée pour repérer un sort à curer, ou vérifier qu'un ajout a bien basculé.
 
 **État du catalogue au moment de cette génération** : ${SORTS.length} entrées, dont ${RITUELS} Rituels (\`isRitual\`), ${AVEC_EFFETS} portant un \`effects\`.
-Répartition par \`family\` : ${FAMILLES.map(([k, n]) => `\`${k}\` ${n}`).join(' · ')}.
+Répartition par \`famille\` : ${FAMILLES.map(([k, n]) => `\`${k}\` ${n}`).join(' · ')}.
 
 ## 1. La forme d'une entrée
 
@@ -301,7 +301,7 @@ ${tableFormes(CIBLE, PAR_CIBLE)}
 
 ${tableFormes(DUREE, PAR_DUREE)}
 
-\`value\`/\`n\`/\`meters\` sont des \`Formula\` (\`src/engine/ops.ts\`) : littéral \`number\`,
+\`value\`/\`n\`/\`meters\` sont des \`Formula\` (\`src/engine/ops/formules.ts\`) : littéral \`number\`,
 \`{charOf}\` (« (Force Mentale) ») ou \`{bonusOf}\` (« (Bonus de FM) »). L'affichage est dérivé
 par \`src/engine/spellRangeFormat.ts\`. Pour un sort neuf : écrire directement la forme structurée.
 
@@ -318,7 +318,7 @@ traits/mutations/talents/consommables. **Ne jamais réinventer un widget de list
 
 Cas particuliers, mesurés sur la donnée :
 
-- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`bypass\`,
+- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damageParDR\`, \`bypass\`,
   \`ignoreBE\`, lus par \`missileDamage\`/\`isMagicMissile\` (\`src/engine/magic.ts\`) et résolus comme
   une attaque. ${MISSILES} entrées aujourd'hui.
 - **Souffle** — \`breathAttack\`, délégué à l'attaque de zone du Trait Souffle, pas un \`GameOp\`.
@@ -372,7 +372,7 @@ typées — une valeur mal formée casse la compilation avant le runtime.
     out,
     path: 'docs/ajouter-un-sort.md',
     staleMsg:
-      'docs:sort — docs/ajouter-un-sort.md est PÉRIMÉ (diverge de src/data/schemas/defs/spells.ts, de src/data/spells.json, de src/engine/spellspec.ts, des gardes, ou du script).',
+      'docs:sort — docs/ajouter-un-sort.md est PÉRIMÉ (diverge de src/data/schemas/defs/magie/spells.ts, de src/data/spells.json, de src/engine/spellspec.ts, des gardes, ou du script).',
     rerunMsg: '  → relancer `npm run docs:sort` (dérivé jamais commité, #2203).',
     okMsg: 'docs:sort — OK (docs/ajouter-un-sort.md à jour)',
     writeMsg: `docs/ajouter-un-sort.md — ${SORTS.length} sorts (${RITUELS} rituels), ${CHAMPS.length} champs, ${GARDES_MESUREES.length} gardes.`,

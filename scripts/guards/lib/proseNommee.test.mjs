@@ -15,7 +15,7 @@ test('un rapport structural homonyme ne devient pas un schéma Zod', () => {
 
 test('un catalogue externe est dérivé, un barrel externe ne borne pas son réexport local', () => {
   const local = { rel: 'src/data/schemas/defs-scenes/fixture-local-prose.ts', text: `import {z} from 'zod'; export const sceneLocale=z.object({nouveau:z.string()});` };
-  const externe = { rel: 'src/data/schemas/grammaire/fixture-barrel-prose.ts', text: `export {sceneLocale as sceneRenommee} from '../defs-scenes/fixture-local-prose'; export {sourceRefSchema as sourceRenommee} from './valeurs';` };
+  const externe = { rel: 'src/data/schemas/grammaire/fixture-barrel-prose.ts', text: `export {sceneLocale as sceneRenommee} from '../defs-scenes/fixture-local-prose'; export {sourceRefSchema as sourceRenommee} from './valeurs/source';` };
   const r = classificationsProseLocale(ROOT, [local, fichier(`import {z} from 'zod'; import {sceneRenommee as locale,sourceRenommee as catalogue} from '../grammaire/fixture-barrel-prose'; export const schema=z.object({locale,catalogue});`)], { sourcesAdditionnelles: [externe] });
   assert.ok(r.importsSchemas.some(i => i.module === externe.rel && i.nom === 'sourceRenommee'), JSON.stringify(r.importsSchemas));
   assert.ok(!r.importsSchemas.some(i => i.module === externe.rel && i.nom === 'sceneRenommee'), JSON.stringify(r.importsSchemas));
@@ -190,7 +190,7 @@ test('le tuple optionnel raffiné garde les seules sorties ouvertes', () => {
 });
 
 test('les catchalls par alias local ou import restent déclarables, les univers fermés restent fermés', () => {
-  const r = analyser(`import {couleurHexSchema as couleur} from '../grammaire/valeurs';
+  const r = analyser(`import {couleurHexSchema as couleur} from '../grammaire/valeurs/apparence';
     const ouverte=z.string(); const schema=z.object({}).catchall(ouverte.optional());
     const importee=z.object({}).catchall(couleur); const fermee=z.object({}).catchall(z.enum(['a','b']));`);
   assert.deepEqual(r.champs.map(c => [c.champ,c.sorte]), [['*','chaine'],['*','chaine']]);

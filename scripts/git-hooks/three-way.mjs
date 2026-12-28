@@ -1,6 +1,6 @@
 // Fusion 3-voies d'un texte, déléguée à `git merge-file -p` par l'hôte des commandes git des portes
 // (`fusionDeTextes`, `fusionDiff3`, `scripts/guards/lib/gitPorte.mjs`). Consommée par les pilotes de fusion
-// `merge-stocks.mjs` et `merge-imports.mjs`.
+// `merge-stocks.mjs`, `merge-imports.mjs` et `merge-cles.mjs`.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

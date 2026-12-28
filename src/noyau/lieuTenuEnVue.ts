@@ -94,7 +94,7 @@ function mouvement(s: Partie, lieu: IdDeLieu, auLieu: readonly TroupeEnVue[], en
     const a: Affectation = { profil: homme.id, nombre, de, vers };
     return geste('affecterDesHommes', [s.compagnieDuGroupe, a], refusDAffecter(s, s.compagnieDuGroupe, a));
   };
-  const cout = (n: number) => soldeDuJour({ effectif: { [homme.poste]: [{ id: homme.id, nombre: n }] } }, s.catalogue);
+  const cout = (n: number) => soldeDuJour({ effectif: { [homme.poste]: [{ id: homme.id, count: n }] } }, s.catalogue);
   return {
     troupe, hommes: nombre, max, restent: Math.max(0, (aLui?.nombre ?? 0) - nombre), sansRang: !auRang,
     solde: regle('cout-de-la-guerre', s.catalogue) ? { total: cout(nombre), parHomme: cout(1) } : null,
@@ -134,7 +134,7 @@ function travaux(s: Partie, place: MapPlace, siennes: readonly TroupeEnVue[], { 
       const facteur = x.mecontente && facteurDeLaJauge(jaugeDuCatalogue(x.mecontente.jauge.id, s.catalogue), x.mecontente.facteur.id);
       return {
         id: x.id, nom: x.label, ouvrage: x.ouvrage, icone: x.icon, faites: x.faites, journees: x.journees, reste: x.reste, parJour: x.parJour ?? null, puissance: x.puissance,
-        mecontente: x.mecontente && facteur ? { jauge: refLabel('jauges', x.mecontente.jauge, undefined, s.catalogue), effet: facteur.effect } : null,
+        mecontente: x.mecontente && facteur ? { jauge: refLabel('jauges', x.mecontente.jauge, undefined, s.catalogue), effet: facteur.effet } : null,
         choisi: x === choisi, affecter: affecter(x, x === choisi ? cible : x.auTravail + 1),
       };
     }),
@@ -202,7 +202,7 @@ const enMoyenne = (effet: EffetSigne) => totalSigne(effet, (de) => totalDuDe(de,
  *  qui refusent de servir, ou le feront sous un seuil. EERC 108 l.5-39 */
 function humeur(s: Partie, place: MapPlace, jauge: Jauge) {
   const { score, notes = [] } = etatDeLaJauge(s.postesDesLieux[place.id]?.jauges, jauge);
-  const enVue = ({ id, label, effect }: FacteurDeJauge) => ({ id, nom: label, effet: effect });
+  const enVue = ({ id, label, effet: effect }: FacteurDeJauge) => ({ id, nom: label, effet: effect });
   const indemnite = jauge.circonstances?.find((c) => c.fait === 'indemnise')?.facteur.id;
   const paliers = jauge.paliers ?? [];
   const refusent = (p: typeof paliers[number]) => passifsDuPalier(p).flatMap((op) => (op.op === 'refusDeServir' ? op.postes : [])).filter((poste) => place.effectif?.[poste] !== undefined);

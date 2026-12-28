@@ -9,11 +9,13 @@ import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { pratiquer } from '../../../src/noyau/interlude.testkit';
 import { bourseOf } from '../../../src/engine/bourse';
 import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Gravite } from '../../../src/data/schemas/grammaire/justice';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
 import { leGroupeEnSceneALaTour, rechargerAvec, type Ouverte } from './skeggi.testkit';
+import { idDuTest, testOuvert } from '../../../src/noyau/testDeScene.testkit';
+import { testEtendu } from '../../../src/noyau/testEtendu.testkit';
 
 const JOUR = 24 * 60;
 let x: Ouverte;
@@ -21,12 +23,15 @@ afterEach(() => x.partie.fermer());
 const s = () => x.partie.etat();
 const jouerUnTour = () => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
 const captif = () => s().detenus.filter(estDetention).find((d) => d.compagnie === s().compagnieDuGroupe);
-const jetOuvert = () => (s().pendingTest ? 'test' as const : s().pendingExtendedTest ? 'testEtendu' as const : null);
+const jetOuvert = (): ['cascade' | 'cascadeEnBande', string] | null => {
+  const etendu = testEtendu(s());
+  return testOuvert(s()) ? ['cascade', idDuTest(s())] : etendu && ['cascadeEnBande', etendu.actorId];
+};
 /** Joue les Tests ouverts, aux dés posés. */
 const jeter = () => {
   for (let f = jetOuvert(); f; f = jetOuvert()) {
-    x.partie.envoyer({ type: 'jetLancer', args: [f] });
-    x.partie.envoyer({ type: 'jetValider', args: [f] });
+    x.partie.envoyer({ type: 'jetLancer', args: f });
+    x.partie.envoyer({ type: 'jetValider', args: ['cascade'] });
   }
 };
 const jouer = (effets: Parameters<typeof flowFromEffects>[0]) => {
@@ -42,13 +47,13 @@ function pris(gravite: Gravite, fois = 0): string {
   poserLesDes({ 'corps-a-corps': 99 });
   const [{ id }] = s().party;
   for (let n = 0; n < fois; n++) surLui({ op: 'delit', gravite: 'mineur' }, { op: 'delitSolde', issue: 'coupable' });
-  surLui({ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 });
+  surLui({ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, value: 1 });
   if (s().pendingCascade) lesDesA(5, 14, () => draineCascade(x.partie.etat, 50, poseSansEffet));
   return id;
 }
 /** Une semaine d'interlude du captif, où il pratique `activite`. */
 function semaine(id: string, activite: string): void {
-  jouer([{ type: 'interlude', weeks: 1 }]);
+  jouer([{ type: 'interlude', semaines: 1 }]);
   draineCascade(x.partie.etat, 50, poseSansEffet);
   if (s().interlude!.phase === 'achats') x.partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
   pratiquer(x.partie.etat, id, activite);
@@ -108,7 +113,7 @@ describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
 
   it('au Keðja Nes, il ne sert encore personne', () => {
     const id = pris('odieux');
-    jouer([{ type: 'interlude', weeks: 1 }]);
+    jouer([{ type: 'interlude', semaines: 1 }]);
     draineCascade(x.partie.etat, 50, poseSansEffet);
     expect(['servir-le-sterk', 'evasion'].map((a) => refusDuChoix(s(), 'interlude', 'activite', a, id)?.motif ?? null)).toEqual(['accesReserve', null]);
   }, 60_000);

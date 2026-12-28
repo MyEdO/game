@@ -15,7 +15,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { fireTurnStartTriggers } from './combat/turnHooks';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { castZoneSpell } from './combat/incantation';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { runCombatHooks } from './combatHooks';
@@ -32,6 +32,8 @@ import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { gainCorruption } from './corruptionFlow';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { corruptionDue, corruptionsDues, draineJusquALaCorruption } from './corruptionDue.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const DR = 7;
 const BFM = 4;
@@ -46,7 +48,7 @@ const PAR_CE_SORT = { kind: 'parCeSort' };
 const sousLEtat = (id: string) => ({ kind: 'parCeSort', etat: { id } });
 const PETITE = { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '>=', value: 2 };
 const sort = (nom: string, champs: object): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
+  cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
 } as Partial<SpellData>);
 
 const FEU = sort('feu-aux-horreurs', {
@@ -62,18 +64,18 @@ const ESPRIT = sort('feu-de-l-esprit', {
 const EXPLOSE = sort('sang-qui-explose', {
   duration: { kind: 'rounds', value: 1 },
   effects: ops('target', { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: ops('target', { op: 'wounds', amount: 10, ignoreTB: true, ignoreAP: true }) }] }),
-  declenches: [{ trigger: 'onDeath', on: { near: 'soi', radiusMeters: 2 }, flow: si(PAR_CE_SORT, ops('target', {
-    op: 'wounds', amount: { sum: [1, { bonusOf: 'force-mentale' }] }, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: false, ignoreAP: false,
+  declenches: [{ trigger: 'onDeath', on: { near: 'soi', radiusM: 2 }, flow: si(PAR_CE_SORT, ops('target', {
+    op: 'wounds', amount: { sum: [1, { bonusOf: 'force-mentale' }] }, parDR: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: false, ignoreAP: false,
   })) }],
 });
 const TANT_QUE = sort('tant-que-son-etat-tient', {
-  duration: { kind: 'special', text: 'Spéciale' },
+  duration: { kind: 'special', texte: 'Spéciale' },
   effects: ops('target', etat('empetre'), { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
     { trigger: 'onRoundEnd', on: 'soi', flow: si({ kind: 'not', of: sousLEtat('empetre') }, ops('target', { op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' })) },
   ] }),
 });
 const MUR = sort('mur-projectile', { missile: true, duration: { kind: 'rounds', value: 5 }, effects: ops('caster', {
-  op: 'zone', shape: 'wall', lengthMeters: 4, onCross: surLOccupant({ op: 'wounds', amount: 10, ignoreTB: false, ignoreAP: false }),
+  op: 'zone', shape: 'wall', longueurM: 4, onCross: surLOccupant({ op: 'wounds', amount: 10, ignoreTB: false, ignoreAP: false }),
 }) });
 const SORTS = [FEU, ESPRIT, EXPLOSE, TANT_QUE, MUR];
 
@@ -102,13 +104,13 @@ function ouvrirLeCombat(cible: Partial<Combatant> = {}, composition: Parameters<
 function armer({ getState: jeu }: Banc, s: EntreeVivante<SpellData>): void {
   jeu().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', JET);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: DR });
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', JET, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: DR });
 }
 function lancer(banc: Banc, s: EntreeVivante<SpellData>): void {
   armer(banc, s);
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
 }
 const vivant = (banc: Banc, id: string) => actorIn(banc.getState(), id)!;
 const horreurs = (banc: Banc) => banc.getState().battle!.combatants.filter((c) => c.id.startsWith('summon-'));
@@ -216,7 +218,7 @@ describe('Une Mutation à la suite du Sort', () => {
     vivant(banc, 'lanceur').species = 'humains-reiklander';
     armer(banc, ESPRIT);
     gainCorruption(banc.getState, banc.setState, vivant(banc, 'lanceur'), 1);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     draineJusquALaCorruption(banc.getState);
     expect(corruptionsDues(banc.getState()).map((p) => p?.heroId)).toEqual(['cible', 'lanceur']);
     banc.getState().jetLancer('cascadeEnBande', 'cible');
@@ -294,8 +296,8 @@ describe('Ce que le lancer laisse', () => {
   it('le mur frappe chaque traversant à la Localisation du Test d’Incantation inversé', () => {
     const banc = ouvrirLeCombat({ wounds: blessuresDeBase(200) });
     castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id, null);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', JET);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', JET, idDeLIncantation(banc.getState()));
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     draineCascade(banc.getState);
     const [mur] = banc.getState().battle!.zones!;

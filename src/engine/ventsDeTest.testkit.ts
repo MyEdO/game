@@ -11,16 +11,16 @@ type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
-const domaine = (id: string, wind: string): Domaine => ({ id, type: 'domains', label: `Domaine ${wind}`, wind, desc: 'Domaine de test.', source: SOURCE });
+const domaine = (id: string, wind: string): Domaine => ({ id, type: 'domains', label: `Domaine ${wind}`, ventDeMagie: wind, desc: 'Domaine de test.', source: SOURCE });
 
 /** Un Sort d'Arcane de NI 2 qui inflige 1 Blessure à sa cible, du Domaine `domaineId` ; sans Domaine, commun. */
 const sort = (id: string, domaineId?: string): Sort => ({
-  id, type: 'spells', label: `Sort ${id}`, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
-  range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
+  id, type: 'spells', label: `Sort ${id}`, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
+  range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } },
   // `as never` : un id de Domaine de fixture n'est pas au registre des ids générés (`_ids.generated.ts`).
-  ...(domaineId ? { domainId: { id: domaineId } as never } : { commun: true }),
+  ...(domaineId ? { domain: { id: domaineId } as never } : { commun: true }),
 });
 
 export const DOMAINE_A = domaine('domaine-a-de-test', 'Vent A');
@@ -40,9 +40,9 @@ export const CONTRECOUP_DE_SORCELLERIE = { gatedByRule: { id: 'magie-sorcellerie
 export const CONTRECOUP_DE_DHAR = {
   toutSortCanalise: true, pasDeSurincantation: 1,
   chiffres: [
-    { quand: { valeur: 88 }, zone: { rayon: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', level: 'majeure', nature: 'physique' }], imparfaite: 'majeure' },
-    { quand: { contient: 8 }, zone: { rayon: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], imparfaite: 'mineure' },
-    { quand: { double: true }, ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] },
+    { resultat: { value: 88 }, zone: { radiusM: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', niveau: 'majeure', nature: 'physique' }], imparfaite: 'majeure' },
+    { resultat: { contient: 8 }, zone: { radiusM: { charOf: 'force-mentale' }, onlyGroups: ['vivant'] }, ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }], imparfaite: 'mineure' },
+    { resultat: { double: true }, ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] },
   ],
 } satisfies Domaine['contrecoup'];
 

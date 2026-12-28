@@ -40,7 +40,7 @@ describe('ce que chaque Domaine sait créer', () => {
   });
 
   it('empreint le familier du Vent de son Domaine, et d’aucun sans Vent parmi les huit (VDM 13 l.386, l.471-485)', () => {
-    const empreints = domaines.flatMap((d) => (d.empreinte ? [[d.id, d.wind, entreeDe('talents', d.empreinte.id, cat)!.label]] : []));
+    const empreints = domaines.flatMap((d) => (d.empreinte ? [[d.id, d.ventDeMagie, entreeDe('talents', d.empreinte.id, cat)!.label]] : []));
     expect(empreints.map(([id, vent]) => [id, vent]).sort()).toEqual(Object.entries(COLLEGES).sort());
     for (const [id, vent, label] of empreints) expect(label, id).toMatch(new RegExp(`^Empreint (de |d')${vent}$`));
   });

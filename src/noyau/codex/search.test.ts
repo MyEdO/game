@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import type { CodexItem, CodexFacet } from './registry';
+import type { CodexItem } from './fiche';
+import type { CodexFacet } from './registry';
 import { codexMatch, filterItems, facetValues, facetRows } from './search';
 
 describe('Codex — facettes', () => {

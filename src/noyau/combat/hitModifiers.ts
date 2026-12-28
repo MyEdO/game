@@ -46,7 +46,8 @@ import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { sauvegardesDeCoque } from '../../engine/navalTraits';
-import { amortiDuPremierCoup, consommerLAmorti, resolveFormula, vientDeMagie } from '../../engine/ops';
+import { amortiDuPremierCoup, consommerLAmorti, vientDeMagie } from '../../engine/ops/passifs';
+import { resolveFormula } from '../../engine/formule';
 import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,
@@ -74,7 +75,8 @@ import { passifsDesObjetsPortes } from '../../engine/passifsDObjet';
 import { pouvoirDeLObjet } from '../../engine/consumables';
 import { estCharge } from '../../engine/recharge';
 import { porteurDeCritique } from '../../engine/critical';
-import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
+import { isUnarmed } from '../../engine/items/arme';
+import { paIgnoresParLaTouche } from '../../engine/items/armure';
 import { mitigationDuCoup, woundsFromHit } from '../../engine/woundsCalc';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { sourceDuCoup, typesDeLArme } from '../../engine/typesDeDegats';
@@ -89,8 +91,8 @@ import { nomDe } from '../../engine/nom';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { pushDie } from '../rollSeam';
-import { revealPurpose } from '../combatEffects';
-import type { SauvegardeSuite } from '../pendings';
+import { revealPurpose } from '../effets/journal';
+import type { SauvegardeSuite } from '../pendings/coup';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { critiqueASubir } from './effetsDuCoup';
 import { reveiller, uneAttaqueLeReveille } from './reveil';
@@ -112,7 +114,7 @@ export function martyrGuardOf(etat: Jeu, target: Combatant, cat: Catalogue): { p
  *  vivant dont le rayon contient la CIBLE et PAS l'attaquant (« provenant de l'extérieur » /
  *  « s'ils entrent dans la Zone d'Effet »). SITE UNIQUE de cette géométrie — les deux lectures
  *  (présence, charge de l'aura) en dérivent. */
-function aurasCouvrant<T extends { radiusMeters: number }>(
+function aurasCouvrant<T extends { radiusM: number }>(
   combatants: Combatant[],
   attacker: Combatant,
   target: Combatant,
@@ -125,7 +127,7 @@ function aurasCouvrant<T extends { radiusMeters: number }>(
     for (const e of effetsAgissants(w)) {
       const aura = lire(e);
       if (!aura) continue;
-      const r = porteeEnCases(aura.radiusMeters, echelleDe(scene));
+      const r = porteeEnCases(aura.radiusM, echelleDe(scene));
       const couverts = combatantsWithinRadius(scene, w.pos, w.altitude, r, [target, attacker], undefined, (_centre, c) => distanceDeCombat(scene, w, c));
       if (couverts.includes(target) && !couverts.includes(attacker)) out.push(aura);
     }

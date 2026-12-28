@@ -16,17 +16,21 @@ import { collectionDuCatalogue, offertASonEdition } from '../data/schemas/catalo
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
+import { cibleDe } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { refusDuChoix } from './choixDeFenetre';
 import { avecLaPosition } from './compagnies';
-import { clore, outiller, ouvrageDe, participant, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, outiller, ouvrageDe, participant, pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite } from './interlude.testkit';
 import { buildAdvancementView } from './monde/advancement';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { jouerLOpDIntermede } from './opsDIntermede';
-import { NOUVEAU_CHANTIER, activiteDuVerbe, devisDeDepot, refusDuChangementDeCarriere } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
+import { activiteDuVerbe } from './verdictsDInterlude/accueil';
+import { devisDeDepot } from './verdictsDInterlude/banque';
+import { refusDuChangementDeCarriere } from './verdictsDInterlude/carriere';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = sourceDuCoeur('5e');
@@ -37,7 +41,7 @@ const APOTHICAIRE = { id: 'metier', spec: 'apothicaire' } as const;
 const OUVRAGES: NonNullable<NonNullable<Talent['combat']>['concoction']> = { metiers: [APOTHICAIRE], groupes: ['herbes-et-potions'] };
 const talent = (id: string, champs: Partial<Talent>): Talent => ({ id, type: 'talents', label: id, source, max: 1, test: null, ...champs });
 const objet = (id: string, subType: string | null) => ({
-  id, type: 'trappings', label: id, desc: 'Objet de test.', categorie: 'trapping', subType: subType && { id: subType }, enc: 0, availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [],
+  id, type: 'trappings', label: id, desc: 'Objet de test.', categorie: 'trapping', subType: subType && { id: subType }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [],
   price: { gold: 0, silver: 4, brass: 0 }, source,
 });
 const CAT = catalogueAvec({
@@ -54,7 +58,7 @@ const CAT = catalogueAvec({
   ],
   'careers.json': [ORDINAIRE, AFFILIEE, MENDIANTE, COURTISANE].map((id) => ({ id, type: 'careers', label: id, desc: 'Carrière de test.', class: { id: id === COURTISANE ? 'courtisans' : 'citadins' }, source, ...(id === MENDIANTE ? { mendicite: true } : {}) })),
   'careerLevels.json': [ORDINAIRE, AFFILIEE, MENDIANTE, COURTISANE].flatMap((career) => [1, 2].map((level) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, career: { id: career }, level, status: { tier: 'or', standing: level }, source, characteristics: [], trappings: [],
+    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, carriere: { id: career }, niveau: level, statut: { tier: 'or', standing: level }, source, characteristics: [], trappings: [],
     skills: [{ id: 'charme' }], ...(level === 1 ? { gain: { id: 'charme' } } : {}), talents: career === AFFILIEE && level === 2 ? [{ id: AFFILIE }] : [],
   }))),
   'trappings.json': [objet(REMEDE, 'herbes-et-potions'), objet(OUTIL, null)],
@@ -88,8 +92,8 @@ const REVENUS = garanti(activiteDuVerbe({ progression: '5e' }, 'income', CAT), '
 const ARTISANAT = garanti(collectionDuCatalogue('activities', CAT).find((d) => fabriqueDuCatalogue(d) && offertASonEdition(d, '5e', CAT)), 'artisanat', 'Activité').id;
 /** Le Test en cours, posé réussi ou raté de `sl` DR, puis validé. */
 function poser(banc: Banc, reussi: boolean, sl = 0): void {
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: reussi ? 10 : 95, success: verdictFixe(reussi), sl: drFixe(sl) } }));
-  banc.actions.jetValider('activite');
+  banc.setState((s) => issueDActivite(s, { roll: reussi ? 10 : 95, success: verdictFixe(reussi), sl: drFixe(sl) }));
+  banc.actions.jetValider('cascade');
   draineCascade(banc.getState);
 }
 beforeEach(() => resetSceneRegistry());
@@ -98,7 +102,7 @@ describe('les Revenus', () => {
   const revenus = (talents: Parameters<typeof ouvert>[0], reussi: boolean, c: Composee = {}, career = ORDINAIRE) => {
     const banc = ouvert(talents, { career });
     pratiquer(banc.getState, LUI, REVENUS, c);
-    const { teste, difficulty } = banc.getState().pendingActivity!;
+    const { teste, difficulty } = activiteOuverte(banc.getState())!;
     poser(banc, reussi);
     return { gain: participant(banc, LUI).revenueBrass / COURONNE, teste: 'skill' in teste ? teste.skill?.id : undefined, difficulty };
   };
@@ -121,7 +125,7 @@ describe('les Revenus', () => {
       jouerLOpDIntermede(banc.getState, banc.setState, op, [LUI]);
       const depot = devisDeDepot(banc.getState(), LUI, 'investir', 100).refus;
       pratiquer(banc.getState, LUI, REVENUS, c);
-      if (!banc.getState().pendingActivity) return { depot, gain: null };
+      if (!activiteOuverte(banc.getState())) return { depot, gain: null };
       poser(banc, true);
       return { depot, gain: participant(banc, LUI).revenueBrass / COURONNE };
     };
@@ -143,7 +147,7 @@ describe('les Revenus', () => {
     const sources = (talents: string[], career: string) => {
       const banc = ouvert(talents, { career });
       pratiquer(banc.getState, LUI, REVENUS);
-      return banc.getState().pendingActivity!.ligne.sources?.filter((s) => s.cause === `talents/${MENDIANT}`).length ?? 0;
+      return cibleDe(activiteOuverte(banc.getState())!).sources.filter((s) => s.cause === `talents/${MENDIANT}`).length;
     };
     expect([sources([MENDIANT], MENDIANTE), sources([MENDIANT], ORDINAIRE), sources([], MENDIANTE)]).toEqual([1, 0, 0]);
   });
@@ -171,7 +175,7 @@ describe('l’ouvrage mené à la hâte', () => {
     pratiquer(banc.getState, LUI, ARTISANAT);
     poser(banc, true, 1);
     pratiquer(banc.getState, LUI, ARTISANAT);
-    expect([ouvrageDe(lui(banc))?.objet?.concoction, banc.getState().pendingActivity]).toEqual([HATE, null]);
+    expect([ouvrageDe(lui(banc))?.objet?.concoction, activiteOuverte(banc.getState())]).toEqual([HATE, null]);
   });
   it('une fois par séance, et du seul groupe qu’il vise', () => {
     const banc = ouvert([HATE]);
@@ -194,7 +198,7 @@ describe('l’ouvrage mené à la hâte', () => {
     outil.cible = remede.cible = 50;
     const seance = (chantier: string) => {
       pratiquer(banc.getState, LUI, ARTISANAT, { chantier });
-      const ouverte = banc.getState().pendingActivity !== null;
+      const ouverte = activiteOuverte(banc.getState()) !== null;
       if (ouverte) poser(banc, true, 1);
       return [ouverte, participant(banc, LUI).left];
     };

@@ -26,8 +26,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 const dlg: Dialogue = {
   id: 'd-surface', start: { id: 'n1' },
   nodes: [
-    { id: 'n1', desc: '…', choices: [{ id: 'oui', label: 'Oui', next: { id: 'n2' } }, { id: 'non', label: 'Non', next: { id: 'n2' } }] },
-    { id: 'n2', desc: 'Suite', choices: [] },
+    { id: 'n1', desc: '…', choix: [{ id: 'oui', label: 'Oui', next: { id: 'n2' } }, { id: 'non', label: 'Non', next: { id: 'n2' } }] },
+    { id: 'n2', desc: 'Suite', choix: [] },
   ],
 } as Dialogue;
 
@@ -36,7 +36,7 @@ function temoin(over: Partial<Jeu> = {}) {
   banc.setState({
     screen: 'campaign', mode: 'exploration', battle: null, scene: null, flags: {}, journal: [],
     party: [combattantDeTest({ id: 'h', kind: 'heros' })], dialogueHistory: [], merchant: null, tavernGames: null,
-    document: null, pendingLoot: null, pendingTest: null, pendingLogQueue: [], pendingOrders: [],
+    document: null, pendingLoot: null, pendingCascade: null, pendingLogQueue: [], pendingOrders: [],
     worldMapOpen: false, port: null, landMarket: null,
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },
     ...over,

@@ -23,7 +23,7 @@ import type { Compagnie, Jeu } from './etat';
 import { prixDeLEngagement } from './franches';
 import { lieuEnVue } from './lieuEnVue';
 import { semaineDesEpees } from './soldeDesTroupes';
-import { ordreDeLIA } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
 import { A, B, CONQUERANTS, D, E, jouerLesOps, ordonnerAuSiege, poserSous, REGLES } from './tourDeCampagne.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

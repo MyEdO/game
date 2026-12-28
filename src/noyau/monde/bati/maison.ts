@@ -33,7 +33,7 @@ function ossatureApparente({ box, rod }: AtelierDeBati, { floors, story, style }
   const posees = ajouts.flatMap((o) => {
     const [large, bas, haut] = o.type === 'fenetre' ? [o.w / 2 + 0.2, o.y - o.h / 2 - 0.2, o.y + o.h / 2 + 0.15]
       : o.type === 'porteDeFacade' ? [encombrementDePorte(o).demi, 0, encombrementDePorte(o).haut]
-      : o.type === 'portail' ? [o.largeur / 2 + 0.21, 0, o.hauteur + 0.21]
+      : o.type === 'portail' ? [o.largeurM / 2 + 0.21, 0, o.hauteurM + 0.21]
       : o.type === 'enseignePeinte' ? [o.w / 2 + 0.1, o.y, o.y + o.h] : [0, 0, 0];
     return large ? [{ g: longueur / 2 - o.x - large, d: longueur / 2 - o.x + large, bas, haut, fenetre: o.type === 'fenetre' }] : [];
   });
@@ -103,10 +103,10 @@ export function panDeBois(atelier: AtelierDeBati, maison: MaisonMarchande, longu
   const reserves: Plan[] = [];
   for (const ajout of ajouts) {
     if (tranche && 'y' in ajout && (ajout.y < bas || ajout.y >= h)) continue;
-    if (ajout.type === 'portail' && ajout.hauteur + 0.21 <= pied) continue;
+    if (ajout.type === 'portail' && ajout.hauteurM + 0.21 <= pied) continue;
     if (ajout.type === 'porteDeFacade' && encombrementDePorte(ajout).haut <= pied) continue;
     if (soubassementM !== undefined && ajout.type === 'enseignePeinte' && ajout.y + ajout.h <= pied) continue;
-    const demi = ajout.type === 'portail' ? ajout.largeur / 2 + 0.21 : ajout.type === 'porteDeFacade' ? encombrementDePorte(ajout).demi
+    const demi = ajout.type === 'portail' ? ajout.largeurM / 2 + 0.21 : ajout.type === 'porteDeFacade' ? encombrementDePorte(ajout).demi
       : ajout.type === 'enseignePeinte' ? ajout.w / 2 + 0.095 : 0;
     if (demi) reserves.push([longueur / 2 - ajout.x - demi, longueur / 2 - ajout.x + demi]);
   }
@@ -306,7 +306,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         const demi = Math.min(0.47, span * 0.18);
         for (let f = 0; f < floors && span > 1.52; f++) {
           // Réserve du seuil de rue, des vantaux de chargement et des deux poteaux de streetFront.
-          if (f === 0 && (devanture || seuils.some((p) => Math.abs(milieu - p.x) < p.largeur / 2 + demi + 0.5)
+          if (f === 0 && (devanture || seuils.some((p) => Math.abs(milieu - p.x) < p.largeurM / 2 + demi + 0.5)
             || (!portes.length && Math.abs(milieu) < demi + 1))) continue;
           if (store && !small && !seuils.length && len >= 4.2) {
             if (f <= 1 && Math.abs(milieu) < 1.55 + demi) continue;

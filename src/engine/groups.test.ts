@@ -4,7 +4,7 @@ import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserL
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import { poserLEtat, retirerLEtat } from './conditions';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
-import { schema as groupsSchema } from '../data/schemas/defs/groups';
+import { schema as groupsSchema } from '../data/schemas/defs/creatures/groups';
 import { ciblePsy } from './psych/ciblage';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -45,7 +45,7 @@ const espece = (id: string, grantGroups: string[]): NonNullable<LivreDeTest['spe
 });
 
 const creature = (id: string, champs: Partial<Pick<CreatureData, 'grantGroups' | 'genre'>> = {}): CreatureData => ({
-  id, type: 'creatures', label: id, source, title: null, folder: null, char: { B: 10 },
+  id, type: 'creatures', label: id, source, titre: null, folder: null, char: { B: 10 },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, ...champs,
 });
 
@@ -86,10 +86,10 @@ const sous = (livre: LivreDeTest = {}): Catalogue => catalogueDeTest({
   ],
   'etats.json': [{ id: 'etat-a-groupe', type: 'etats', label: 'État à Groupe', marqueCouleur: '#6a6a90', source, grantGroups: groupes('groupe-de-l-etat') }],
   'psychology.json': [
-    { id: 'phobie', type: 'psychology', label: 'Phobie', cibles: ['groupe', 'individu'], source, marqueCouleur: '#9070b0', rendu: null, targetCauses: { kind: 'peur', indice: 1 } },
-    { id: 'haine', type: 'psychology', label: 'Haine', cibles: ['groupe', 'individu'], source, marqueCouleur: '#a02020', rendu: null },
+    { id: 'phobie', type: 'psychology', label: 'Phobie', targets: ['groupe', 'individu'], source, marqueCouleur: '#9070b0', rendu: null, targetCauses: { kind: 'peur', indice: 1 } },
+    { id: 'haine', type: 'psychology', label: 'Haine', targets: ['groupe', 'individu'], source, marqueCouleur: '#a02020', rendu: null },
   ],
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles', blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, vehicleEnc: TAILLES, footprintSide: TAILLES },
+  'sizes.json': { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles', blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, vehicleEnc: TAILLES, footprintSide: TAILLES },
   ...livre,
 });
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };

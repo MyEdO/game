@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { aUnePasseDuLanceur, spellFlowFor, type Condition } from './flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
-const feuille = (on: 'target' | 'caster', text: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'narrative', text }] } });
+const feuille = (on: 'target' | 'caster', text: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'narrative', texte: text }] } });
 const VIDE: Flow = { kind: 'sequence', etapes: [] };
 const choix = (yes: Flow, no: Flow): Flow => ({ kind: 'choix', invite: 'Choisir', options: [{ id: 'oui', label: 'Oui', flow: yes }, { id: 'non', label: 'Non', flow: no }] });
 const test = (success: Flow, fail: Flow): Flow => ({ kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' }, reussite: success, echec: fail });

@@ -6,7 +6,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { resolveRoundBoundary } from './combat/enchainement';
+import { resolveRoundBoundary } from './combat/passageDuTour';
 import { zoneSousLeCurseur } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -16,6 +16,8 @@ import { zoneCovers } from './monde/zones';
 import type { Pt } from './monde/path';
 import { composerLeJeu } from '../hote/catalogue';
 import { sourceDeLaGraine } from './rollSeam';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const foret = findSpellById('foret-d-epines')!;
 const feu = findSpellById('grands-feux-d-u-zhul')!;
@@ -80,37 +82,37 @@ function ouvrir(sort: Pick<EntreeVivante<SpellData>, 'id'>, { dissipation = fals
 
 function incanterAvec(banc: Banc, de: number): void {
   const jeu = banc.getState;
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', de);
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', de, idDeLIncantation(jeu()));
 }
 
 function poserLePoint(jeu: Banc['getState'], pt: Pt): void {
-  jeu().jetRegler('incantation', 'carte', 'zone');
-  expect(jeu().pendingCast?.zone?.placing).toBe(true);
+  jeu().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.zone?.placing).toBe(true);
   jeu().cliquerLaCaseDuCombat(pt);
 }
 
 describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.747)', () => {
   it('les Grands feux exigent un ennemi et persistent dans la ZdE autour de sa case', () => {
     const { banc, jeu, allie, lanceur, ennemi, neutre, zones } = ouvrir(cible);
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(zoneSousLeCurseur(jeu, centre)).toBeNull();
     jeu().cliquerLaCaseDuCombat(centre);
     jeu().cliquerLeCombattant(lanceur.id);
     jeu().cliquerLeCombattant(allie.id);
     jeu().cliquerLeCombattant(neutre.id);
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
 
     jeu().cliquerLeCombattant(ennemi.id);
-    expect(jeu().pendingCast).toMatchObject({ targetId: ennemi.id, missile: true });
+    expect(incantationEnCours(jeu())).toMatchObject({ targetId: ennemi.id, missile: true });
     incanterAvec(banc, 7);
-    expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true });
     expect(fenetreDIncantation(jeu())?.pose).toBeNull();
-    jeu().jetRegler('incantation', 'surincantationZone', 1);
-    expect(jeu().pendingCast?.overcast?.zone).toBe(1);
-    jeu().jetValider('incantation');
+    jeu().jetRegler('cascade', 'surincantationZone', 1, idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.overcast?.zone).toBe(1);
+    jeu().jetValider('cascade');
 
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(zones()).toHaveLength(1);
     expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: cible.id }, duration: { scale: 'rounds', left: 4 } });
     expect(zones()[0].tiles).toHaveLength(25);
@@ -122,12 +124,12 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
   it('la ZdE utilise le point validé, le rayon surincanté et l’étage malgré l’occupant en bordure', () => {
     const { banc, jeu, zones } = ouvrir(point);
     incanterAvec(banc, 7);
-    expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
-    jeu().jetRegler('incantation', 'surincantationZone', 1);
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true });
+    jeu().jetRegler('cascade', 'surincantationZone', 1, idDeLIncantation(jeu()));
     expect(zones()).toEqual([]);
     poserLePoint(jeu, centre);
 
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(zones()).toHaveLength(1);
     expect(zones()[0].tiles).toHaveLength(25);
     expect(zoneCovers(zones()[0], { pos: { ...centre, x: 4 } })).toBe(true);
@@ -142,7 +144,7 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     incanterAvec(banc, 7);
     poserLePoint(jeu, dansLeVide);
 
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(zones()).toHaveLength(1);
     expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: point.id }, duration: { scale: 'rounds', left: 2 } });
     expect(zones()[0].tiles).toHaveLength(9);
@@ -164,11 +166,11 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     const { banc, jeu, lanceur, zones } = ouvrir(soi);
     incanterAvec(banc, 7);
     expect(fenetreDIncantation(jeu())).toMatchObject({ pose: null, zone: { aPoser: false } });
-    jeu().jetRegler('incantation', 'carte', 'zone');
-    expect(jeu().pendingCast?.zone?.placing).toBeFalsy();
-    jeu().jetValider('incantation');
+    jeu().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.zone?.placing).toBeFalsy();
+    jeu().jetValider('cascade');
 
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(zones()).toHaveLength(1);
     expect(zoneCovers(zones()[0], { pos: lanceur.pos! })).toBe(true);
     expect(zoneCovers(zones()[0], { pos: { ...lanceur.pos!, z: 0 } })).toBe(false);
@@ -182,28 +184,28 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     banc.setState({ party: [lanceur] });
     jeu().incanterLeSort(lanceur.id, point.id);
     incanterAvec(banc, 7);
-    expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
-    jeu().jetValider('incantation');
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true });
+    jeu().jetValider('cascade');
 
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(jeu().battle).toBeNull();
-    expect(jeu().journal).toContainEqual({ sorte: 'sansObjet', nom: point.label, raison: { motif: 'zoneSansPlace' } });
+    expect(jeu().journal).toContainEqual(expect.objectContaining({ sorte: 'sansObjet', nom: point.label, raison: { motif: 'zoneSansPlace' } }));
   });
 
   it('un jet d’Incantation raté clôt le lancement sans rendre de pose', () => {
     const { banc, jeu, zones } = ouvrir(point);
     incanterAvec(banc, 97);
-    expect(jeu().pendingCast?.result).toMatchObject({ cast: false, isFumble: false });
-    jeu().jetValider('incantation');
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: false, isFumble: false });
+    jeu().jetValider('cascade');
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(zones()).toEqual([]);
   });
 
   it('une Dissipation réussie clôt le lancement avant toute pose', () => {
     const { banc, jeu, ennemi, zones } = ouvrir(point, { dissipation: true });
     incanterAvec(banc, 67);
-    expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
-    jeu().jetValider('incantation');
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true });
+    jeu().jetValider('cascade');
     const courante = () => { const p = jeu().pendingCascade!; return p.participants[p.cursor]; };
     expect(courante(), 'l’incantation cède la main : l’ennemi du MJ déclare').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: ennemi.id });
     jeu().jetRegler('cascade', 'choix', 'solo', courante().id);
@@ -211,10 +213,10 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     jeu().jetLancer('cascadeEnBande', ennemi.id);
     jeu().jetImposerLeResultat('cascadeEnBande', 7, ennemi.id);
     jeu().jetValider('cascade');
-    expect(jeu().pendingCast?.result).toMatchObject({ cast: false, dispelled: true });
-    jeu().jetValider('incantation');
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: false, dispelled: true });
+    jeu().jetValider('cascade');
 
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
     expect(zones()).toEqual([]);
   });
 });

@@ -3,7 +3,7 @@ import type { Flow } from '../../engine/flowCore';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { expectedSpellOutput } from '../monde/aiSpellValue';
-import { humanizeFlow } from './humanize';
+import { humanizeFlow } from './mots/flux';
 
 /** Ce que disent et valent les formes de Flow réservées à un Sort. #6231 ; LDB 49 l.72 ; PDTC 27 l.303 ; ADE2 02 l.808 */
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
@@ -18,8 +18,8 @@ describe('le Codex des formes réservées à un Sort', () => {
 
   it('l’opposition dit les DR de l’attaquant et le but', () => {
     const jet = (plus: object) => lu({ kind: 'test', test: { characteristic: 'force-mentale', opposed: { attacker: 'force-mentale', ...plus } }, reussite: sonner, echec: sonner });
-    expect(jet({ attackerSL: 2, drCible: 6 })).toContain(' (DR ajoutés à l’attaquant : 2)');
-    expect(jet({ attackerSL: 2, drCible: 6 })).toContain(', étendu à 6 DR');
+    expect(jet({ drDeLAttaquant: 2, drCible: 6 })).toContain(' (DR ajoutés à l’attaquant : 2)');
+    expect(jet({ drDeLAttaquant: 2, drCible: 6 })).toContain(', étendu à 6 DR');
     expect(jet({})).not.toMatch(/ajoutés|étendu/);
   });
 

@@ -3,7 +3,7 @@
  *  chevauchement à chaque niveau de zoom, les villes et la capitale en cartouche. MyEdO/game#5628, MyEdO/game#5651,
  *  MyEdO/game#5652 */
 import { afterAll, describe, expect, it } from 'vitest';
-import { planDeLaCarte } from '../../../src/hote/ecran';
+import { planDeLaCarte } from '../../../src/hote/ecran/carte';
 import { marqueAuNiveau } from '../../../src/hote/projection';
 import { fautesDuPlan } from '../../../src/noyau/carteEnVue.testkit';
 import { ouvrir, projeterLaPartie } from '../partie';

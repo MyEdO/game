@@ -23,7 +23,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { ecrireActeur } from './monde/combatants';
 import { CONSCIENCE_PROFESSIONNELLE, contratDe, gagesHebdo, semaineCourante } from '../engine/gages';
-import { valeurDeLEquipement } from '../engine/items';
+import { valeurDeLEquipement } from '../engine/items/inventaire';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf, setBourseBrass } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
@@ -34,7 +34,7 @@ import { faitsDe } from '../engine/faits';
 import { testScene } from '../scenes/test-fixture';
 import { buildScene } from './mapSpec';
 import type { EntreesDuBanc } from './banc.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import {
@@ -501,7 +501,7 @@ describe('le navire paie son équipage par la même primitive', () => {
     const banc = ouvrirLeBanc({ cadence: 'auto', etat: { gameTime: 0, lastUpkeepDay: 0 } });
     banc.getState().recruterLeHeros(engage('b1'));
     enrichir(banc, 'b1');
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
     const payes: Money[] = [];
     const ns = bourseFlow as unknown as Record<string, unknown>;
     const vrai = bourseFlow.payerLesGages;

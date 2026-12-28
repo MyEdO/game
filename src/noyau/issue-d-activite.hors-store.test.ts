@@ -1,6 +1,6 @@
 /**
- * L'ISSUE D'UNE ACTIVITÉ AUX BANDES AUTOMATIQUES (LDB 12 l.25-28) : l'issue canonique du flux `activite`
- * (`FLOWS.activite.outcomeOf`) d'un Test simple ouvert par l'interlude, le dé posé par l'option des dés fixés
+ * L'ISSUE D'UNE ACTIVITÉ AUX BANDES AUTOMATIQUES (LDB 12 l.25-28) : l'issue canonique de son étape
+ * (`FLOWS.cascade.outcomeOf`) d'un Test simple ouvert par l'interlude, le dé posé par l'option des dés fixés
  * (`jetImposerLeResultat`). La cible est bornée à 01-99 par la ligne du jet ; seules les bandes départagent le dé.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -14,7 +14,8 @@ import { CHAR_KEYS } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { testScene } from '../scenes/test-fixture';
 import { FLOWS } from './rollFlowSpecs';
-import { pratiquer } from './interlude.testkit';
+import { etapeDActivite } from './interlude/activite';
+import { pratiquer, idDeLActivite } from './interlude.testkit';
 
 /** Le Test de Revenus d'un héros dont chaque Caractéristique vaut `valeur`, sans Augmentation de Compétence, Exténué de
  *  `extenue`, jeté puis fixé à `de`. */
@@ -23,7 +24,7 @@ function revenusAuDe(valeur: number, extenue: number, de: number) {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1, manualChars: tableTotale(CHAR_KEYS, () => valeur) });
   h.skills = h.skills.map((k) => ({ ...k, advances: 0 }));
   if (extenue) poserLEtat(h, 'extenue', extenue, catalogueDuProcessus());
-  banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, journal: [] });
+  banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
   banc.getState().lancerLaScene(testScene());
   banc.getState().ouvrirLInterlude(3);
   draineCascade(banc.getState);
@@ -31,9 +32,9 @@ function revenusAuDe(valeur: number, extenue: number, de: number) {
   itl.perHero[h.id] = { ...itl.perHero[h.id], modificateurs: undefined, left: 3 };
   banc.setState({ interlude: { ...itl } });
   pratiquer(banc.getState, h.id, 'revenus');
-  banc.getState().jetLancer('activite');
-  banc.getState().jetImposerLeResultat('activite', de);
-  return FLOWS.activite.outcomeOf(banc.getState);
+  banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', de, idDeLActivite(banc.getState()));
+  return FLOWS.cascade.outcomeOf(banc.getState, etapeDActivite(banc.getState())!.etape.id);
 }
 
 describe('flux `activite` : l’issue d’un Test simple suit les bandes automatiques (LDB 12 l.25-28)', () => {

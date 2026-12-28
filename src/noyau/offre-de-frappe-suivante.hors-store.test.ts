@@ -1,7 +1,7 @@
 /**
  * L'OFFRE DE FRAPPE SUIVANTE (#5636) : un enchaînement ouvert par un coup (balayage `pendingCleave`, LDB 14 l.9,
  * LDB 85 l.362) est UNE étape `attaque` de l'attaquant, poussée derrière ce que le coup a poussé, dans la fenêtre
- * d'insertion de son hôte (`cascade.sortirDeLHote`) ; la frappe suivante pose son slot sur elle.
+ * d'insertion de son hôte (`cascade.passerLEtapeCourante`) ; la frappe suivante pose son slot sur elle.
  */
 import { jouerLaFrappe } from './cascade.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -17,11 +17,14 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { hoteOrphelin } from './slotsDeJet';
 import { coupFerme, champAttendSaFenetre } from './targetingHolder';
 import { pushDisplay } from './rollSeam';
 import { openAttackCascade } from './combat/attaque';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
+import { attaqueOrpheline } from './etapeDAttaque';
+import { incantationOrpheline } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +50,7 @@ function monte(gmSeat: number | undefined): Combatant {
   const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
+  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
     net: { ...g().net, mode: 'local', mySeat: 0, gmSeat, ownership: {} } });
   return h;
 }
@@ -58,17 +61,17 @@ function frappePrimaire(): string[] {
   const desabonner = banc.subscribe((s) => {
     const pc = s.pendingCascade;
     const st = pc?.participants[pc.cursor];
-    if (hoteOrphelin(s, st)) fautes.push(st!.id);
+    if (attaqueOrpheline(s, st) || incantationOrpheline(s, st)) fautes.push(st!.id);
   });
   openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
-  banc.setState({ pendingAttack: { passe: PASSE, ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
-  g().jetValider('attaque');
+  reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
+  g().jetValider('cascade');
   jouerLaFrappe(g, 12);
   desabonner();
   return fautes;
 }
 
-const offres = (s: Jeu) => (s.pendingCascade?.participants ?? []).filter((st) => st.jet === 'attaque' && !st.committed && st.actorId === 'h');
+const offres = (s: Jeu) => (s.pendingCascade?.participants ?? []).filter((st) => st.kind === 'jetDAttaque' && !st.committed && st.actorId === 'h');
 
 describe('#5636 — l’offre de frappe suivante est une étape de la séquence de combat', () => {
   it('Assaut féroce rouvre le balayage dans le même coup : une seule offre, au curseur, derrière l’hôte validé', () => {
@@ -80,7 +83,7 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     const seq = s.pendingCascade!;
     expect(offres(s), 'une seule offre').toHaveLength(1);
     expect(seq.participants[seq.cursor].id, 'le curseur est sur l’offre').toBe(offres(s)[0].id);
-    expect(seq.participants[0], 'l’hôte primaire est validé').toMatchObject({ jet: 'attaque', committed: true });
+    expect(seq.participants[0], 'l’hôte primaire est validé').toMatchObject({ kind: 'jetDAttaque', committed: true });
     g().jetValider('cascade');
     expect(g().pendingCascade?.participants[g().pendingCascade!.cursor]?.id, 'un « Suivant » ne franchit pas l’offre tant que le balayage tient la main').toBe(offres(s)[0].id);
   });
@@ -89,16 +92,15 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     monte(1);
     expect(frappePrimaire(), 'aucun état publié n’a un hôte orphelin au curseur').toEqual([]);
     const seq = g().pendingCascade!;
-    const jets = seq.participants.map((st) => `${st.jet ?? st.kind}${st.committed ? '[C]' : ''}`);
-    const defense = seq.participants.findIndex((st) => st.jet === 'defense');
-    const offre = seq.participants.findIndex((st) => st.jet === 'attaque' && !st.committed);
+    const jets = seq.participants.map((st) => `${st.kind}${st.committed ? '[C]' : ''}`);
+    const defense = seq.participants.findIndex((st) => st.kind === 'jetDeDefense');
+    const offre = seq.participants.findIndex((st) => st.kind === 'jetDAttaque' && !st.committed);
     expect(defense, `la gratuite ouvre la défense de l’ennemi tenu par le MJ — ${jets.join(', ')}`).toBeGreaterThan(0);
     expect(offre, `l’offre suit la défense de la gratuite — ${jets.join(', ')}`).toBeGreaterThan(defense);
     expect(offre, 'l’offre est la dernière étape').toBe(seq.participants.length - 1);
     expect(seq.cursor, 'le curseur est sur la défense').toBe(defense);
     expect(coupFerme(g()), 'la défense de la gratuite tient le coup ouvert').toBe(false);
-    g().jetLancer('defense');
-    g().jetValider('defense');
+    jouerLaDefense(g);
     const apres = g();
     expect(offres(apres), 'la défense jouée, toujours une seule offre').toHaveLength(1);
     expect(apres.pendingCascade!.participants[apres.pendingCascade!.cursor].id, 'le curseur rejoint l’offre').toBe(offres(apres)[0].id);
@@ -114,14 +116,14 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     const b = g().battle!;
     for (const c of b.combatants) if (c.id === 'e2' || c.id === 'e3') c.dead = true;
     banc.setState({ battle: { ...b } });
-    g().jetLancer('defense');
+    g().jetLancer('cascade', idDeLaDefense(g()));
     const fautes: string[] = [];
     const desabonner = banc.subscribe((s) => {
       const pc = s.pendingCascade;
       const st = pc?.participants[pc.cursor];
-      if (hoteOrphelin(s, st)) fautes.push(st!.id);
+      if (attaqueOrpheline(s, st) || incantationOrpheline(s, st)) fautes.push(st!.id);
     });
-    g().jetValider('defense');
+    g().jetValider('cascade');
     desabonner();
     expect(g().pendingCleave, 'le balayage est fermé').toBeNull();
     expect(fautes, 'aucun état publié n’a un hôte orphelin au curseur').toEqual([]);
@@ -139,7 +141,7 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     expect(champAttendSaFenetre(g()), 'la carte n’attend aucune fenêtre').toBe(false);
     const cible = g().battle!.combatants.find((c) => c.kind === 'ennemi' && !g().pendingCleave!.hitIds.includes(c.id))!;
     g().frapperEnBalayage(cible.id);
-    expect(g().pendingAttack, 'la frappe suivante est posée sur l’offre').toMatchObject({ targetId: cible.id, cleave: true });
+    expect(attaqueEnCours(g()), 'la frappe suivante est posée sur l’offre').toMatchObject({ targetId: cible.id, cleave: true });
   });
 
   it('renoncer ferme l’enchaînement avec son offre : validée au curseur, dans le même état', () => {

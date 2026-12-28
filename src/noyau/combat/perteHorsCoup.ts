@@ -6,7 +6,7 @@
  * son porteur rattrape.
  * LDB 18 l.17 ; LDB 43 l.107 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109 ; EER 014 l.68
  */
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { garanti } from '../../lib/garanti';
 import {
   dissiperLesPrieres,
@@ -14,7 +14,9 @@ import {
 } from '../../engine/dispel';
 import { ouvrirAuSlotLibre, pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
-import { crochetDuProjectile, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from './enchainement';
+import { crochetDuProjectile } from './sortSurCible';
+import { perdreDesBlessures, subirUneBlessureCritique } from './critiquesDuCoup';
+import { porterUneTouche } from './toucheSansJet';
 import { instantaneAvantLeCoup } from './critique';
 import { leverLeSort } from './etapes';
 import { etapeDeDissipation } from './incantation';
@@ -22,7 +24,8 @@ import { forcerLaRemontee } from '../plongee';
 import { coupDeLaPerte } from './effetsDuCoup';
 import { prendreFeu } from '../incendieDeCoque';
 import { ouvrirLUsure } from '../usureDArmure';
-import { rattraperLaChute, revealPurpose } from '../combatEffects';
+import { rattraperLaChute } from '../effets/chute';
+import { revealPurpose } from '../effets/journal';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { martyrGuardOf } from './hitModifiers';
 import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';

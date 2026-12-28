@@ -9,14 +9,14 @@ import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { corruptionThreshold, limitesDeMutation } from '../engine/corruption';
 import { neAuxFaces } from './naissances.testkit';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
@@ -42,7 +42,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, corruptionsDues, poserLeDeDeCorruption, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
 
@@ -220,7 +220,7 @@ describe('#4860 — `onVictory` écrit `party`', () => {
 
   it('(7) Exposition `corruptionExposure` sans héros désigné : sa fenêtre se résout dans le groupe', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, onVictory: [
-      { type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: '' },
+      { type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: '' },
     ] as Effect[] });
     checkBattleOver(g, banc.setState);
     expect(corruptionDue(g())?.heroId).toBe(H[0].id);
@@ -232,7 +232,7 @@ describe('#4860 — `onVictory` écrit `party`', () => {
 
   it('(Z) Exposition ratée sous une Zone `noCorruption` : la protection se lit à la case de terrain, le groupe ne gagne rien', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, zoneSansCorruption: true, onVictory: [
-      { type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: '' },
+      { type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: '' },
     ] as Effect[] });
     checkBattleOver(g, banc.setState);
     expect(corruptionDue(g())?.heroId).toBe(H[0].id);
@@ -359,7 +359,7 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
     draineCascade(g);
     expect(duGroupe(H[0].id).damned, 'chemin : la mutation d’office damne H0 au groupe').toBe(true);
     expect(deTerrain(H[0].id).damned, 'chemin : la copie de terrain ne le sait pas').toBeFalsy();
-    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: '' }] as Effect[]);
+    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: '' }] as Effect[]);
     expect(corruptionDue(g())?.heroId).toBe(H[1].id);
     banc.setState({ pendingCascade: null, suspendedCascades: [] });
     g().fenetreFermer('victoire');
@@ -391,7 +391,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
 
   /** La fin de rencontre jusqu'au Test de seuil raté de la bête, le report fait. */
   const jusquAuSeuilRate = (location: Possession['location'], resilience: number, auxLimites = false) => {
-    rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, onVictory: [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: '' }] as Effect[], bete: (maitre) => naitre(maitre, location, resilience, auxLimites) });
+    rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, onVictory: [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: '' }] as Effect[], bete: (maitre) => naitre(maitre, location, resilience, auxLimites) });
     expect(!!inBattleId(g().battle, 'pos-a'), 'chemin : la bête engagée est dans la file').toBe(location.kind === 'avec-son-proprietaire');
     checkBattleOver(g, banc.setState);
     jouerLaBande(false);

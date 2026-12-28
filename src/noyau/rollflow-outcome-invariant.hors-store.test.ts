@@ -7,23 +7,20 @@ import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { evaluateTest, cibleDuTest, clampTarget } from '../engine/tests';
-import type { RollBreakdown } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
 import { seedBattleRng } from './battleRng';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, fluxAccepte, type FlowKey } from './flowVerbs';
-import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const sort: SpellData = {
   id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', ecole: 'sort', subType: null,
-  family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 },
+  famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 },
 };
 const role: CrewRoleData = {
   id: idDeFixture('crewRole', 'role-fixture-resilience'), type: 'crew-roles', label: 'Rôle de test', desc: '',
@@ -79,12 +76,8 @@ const arena = (extra: Combatant[] = []) => ({ combatants: [hero(), foe(), ...ext
 /** Langue (Magick) d'un lanceur : Intelligence 35 + 10. */
 const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 } as const;
 
-/** Jets propres PERDANT / GAGNANT réutilisés partout (verdict `evaluateTest`, LDB 12 l.25-28). */
+/** Le jet propre PERDANT (verdict `evaluateTest`, LDB 12 l.25-28). */
 const LOSE = { roll: 95, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false };
-const WIN = { roll: 8, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
-
-/** Détail d'attaquant/défenseur (attaque/défense/piétinement). */
-const atkDetail = (win: boolean): RollBreakdown => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: win ? 20 : 88, success: verdictFixe(win), sl: drFixe(win ? 2 : -4) });
 
 const fortuneOfA = (): number | undefined => {
   const s = banc.getState();
@@ -108,97 +101,16 @@ type Fix = {
   plancherOppose?: number;
 };
 
-const posteDEquipage = (win: boolean) => ({
-  id: 'A', roleId: role.id, essential: true, navigation: { id: 'voile' }, interactive: true,
-  result: win ? WIN : LOSE,
-});
-
-const areneDEquipage = () => ({
-  combatants: [hero({ skills: [{ id: 'voile', characteristic: 'agilite', advances: 5 }] }), foe()], log: [],
-});
-
 /**
  * Fixtures par flux (préfixe de `FLOW_VERBS`). `make(win)` pose une arène fraîche (A = 1 Chance) + le
  * pending avec un jet PERDANT (win=false) ou GAGNANT (win=true). L'`outcome` du flux DOIT lire le champ
  * qui bascule ci-dessous. Les flux absents sont documentés dans `SKIP` (fixture trop lourde/hors-jet).
  */
 const FIXTURES: Partial<Record<FlowKey, Fix>> = {
-  // ── Attaque / défense / piétinement (issue = `attackerDetail.success` / `def.success`) ──
-  attaque: { make: (win) => ({
-    battle: arena(), scene: testScene(), // resolveAttack (re-résolution) lit la scène (LdV/couvert) sans garde
-    pendingAttack: { attackerId: 'A', targetId: 'B', location: null, result: { hit: win, attackerRoll: win ? 20 : 88, netSL: win ? 2 : -4, critical: false, advantageTo: win ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: issueDuCoupDeTest(win), attackerDetail: atkDetail(win) } },
-  }) },
-  defense: { plancherOppose: 2, make: (win) => ({
-    battle: { combatants: [hero({ pos: { x: 1, y: 0 } }), foe({ pos: { x: 0, y: 0 } })], log: [] },
-    pendingDefense: {
-      attackerId: 'B', defenderId: 'A', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-      location: null, atk: { roll: 30, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, mode: 'esquive',
-      def: win ? WIN : LOSE,
-      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, issue: issueDuCoupDeTest(!win), attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: verdictFixe(true), sl: drFixe(1) }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: verdictFixe(win), sl: drFixe(win ? 3 : -5) } },
-      suite: { mode: 'machine', coup: {} },
-    },
-  }) },
-  // ── Incantation / Focalisation (jet propre / DR) ──
-  // Le lanceur porte la Compétence d'incantation, à la cible 45 de son jet posé (LDB 46 l.22-24).
-  incantation: {
-    make: (win) => ({
-      battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: drFixe(win ? 3 : -4), isCritical: false, isFumble: false } },
-    }),
-    // DR sous le NI (`LDB 46 l.22-24`) : le TEST est réussi (8 ≤ 45), le
-    // sort n'est pas lancé (`cast: false`). L'issue canonique doit rester celle du TEST.
-    composite: () => ({
-      battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
-    }),
-  },
-  // ── Opposés BINAIRES (issue = jet de l'ACTEUR, foe figé) ──
-  desengagement: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDisengage: { moverId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
-  // ── Fuir (flux MULTI HÉTÉROGÈNE : slot `backstab` du frappeur 'B' — déjà résolu, il fait perdre des
-  //    PB donc le Test `fuite` est dû — + slot `touche` du fuyard 'A', celui que la Chance influence) ──
-  fuite: { pid: 'A', make: (win) => ({
-    battle: arena(),
-    pendingDisengage: { moverId: 'A', foeId: 'B', fuir: { participants: [
-      { id: 'B', kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: atkDetail(true) } },
-      { id: 'A', kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: win ? WIN : LOSE },
-    ] } },
-  }) },
-  // ── Tests numériques « jet propre » (soin/activité/test) ──
-  soins: { make: (win) => ({ battle: arena(), pendingHeal: { healerId: 'A', mode: 'first-aid', test: 'guerison', fourniture: null, skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
-  chirurgie: { make: (win) => ({ battle: arena(), pendingSurgery: { healerId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
-  test: {
-    make: (win) => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 0, roll: win ? 8 : 95, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }),
-    // Seuil de DR EXIGÉ manqué (`requireSL`, `meetsRequiredSL`) : le d100 est réussi (8 ≤ 40), l'issue
-    // métier ne l'est pas. L'issue canonique doit rester celle du d100 (`LDB 12 l.11`).
-    composite: () => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 3, roll: 8, sl: drFixe(1), success: verdictFixe(false) } }),
-  },
-  activite: { make: (win) => ({ battle: arena(), pendingActivity: { teste: TESTE_DE_TEST, heroId: 'A', kind: 'catalog', label: 'x', skillLabel: 'x', skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, mod: 0, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
-  chansonDeMarin: { make: (win) => ({ battle: arena(), pendingShanty: { singerId: 'A', shantyId: 'x', result: win ? WIN : LOSE } }) },
   // ── MULTI (participant/round/étape « A ») ──
-  opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
-    battle: arena(),
-    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
-    pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: 'A', interactive: true, result: { oppose: win ? WIN : LOSE, resisted: win, margin: win ? 0 : 2 } }] },
-  }) },
   cascade: { pid: 'st1', make: (win) => ({
     battle: arena(),
     pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }], { purpose: 'combat' }),
-  }) },
-  testEtendu: { pid: 'r1', make: (win) => ({
-    battle: arena(),
-    pendingExtendedTest: { actorId: 'A', label: 'x', skillLabel: 'x', characteristic: 'force', target: 40, drCible: 5, total: 0, rounds: [{ id: 'r1', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }] },
-  }) },
-  enfoncerLaPorte: { pid: 'A', make: (win) => ({
-    battle: arena(),
-    pendingForceDoor: { label: 'Porte', doorBE: 2, doorB: 6, participants: [{ id: 'A', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), damage: win ? 4 : 0 } }] },
-  }) },
-  manoeuvreDuNavire: { pid: 'A', make: (win) => ({
-    battle: areneDEquipage(),
-    pendingShipManeuver: { shipId: 'navire', turnSteps: 0, moraleScore: 0, participants: [posteDEquipage(win)] },
-  }) },
-  tirDeBatterie: { pid: 'A', make: (win) => ({
-    battle: areneDEquipage(),
-    pendingShipBattery: { shipId: 'navire', targetId: 'autre', side: 'babord', moraleScore: 0, participants: [posteDEquipage(win)] },
   }) },
   // Rangée de BANDE d'une étape OPPOSÉE (`meta.opposed`) : `success` est la branche de `resolveOpposed`, l'issue le
   // jet propre. La composée : le dé 8 SOUS la cible, l'opposition perdue au DR. LDB 12 l.13, l.160 ; LDB 17 l.23
@@ -220,9 +132,30 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   }) },
 };
 
+/** L'étape d'incantation, au flux `cascade` : le lanceur porte la Compétence d'incantation, à la cible 45 de son jet posé (LDB 46 l.22-24). */
+const INCANTATION: Fix = {
+  pid: 'incantation-etape',
+  make: (win) => ({
+    battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
+    ...incantationPosee({ casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: drFixe(win ? 3 : -4), isCritical: false, isFumble: false } }),
+  }),
+  // DR sous le NI (`LDB 46 l.22-24`) : le TEST est réussi (8 ≤ 45), le
+  // sort n'est pas lancé (`cast: false`). L'issue canonique doit rester celle du TEST.
+  composite: () => ({
+    battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
+    ...incantationPosee({ casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } }),
+  }),
+};
+
+/** Les cas joués : la fixture de chaque flux, et l'étape d'incantation, dont l'issue de métier s'écarte du d100. */
+const CAS: readonly { nom: string; flux: FlowKey; fx: Fix }[] = [
+  ...(Object.keys(FLOW_VERBS) as FlowKey[]).flatMap((flux) => { const fx = FIXTURES[flux]; return fx ? [{ nom: flux, flux, fx }] : []; }),
+  { nom: 'cascade, étape d’incantation', flux: 'cascade', fx: INCANTATION },
+];
+
 /** Flux NON couverts par une fixture minimale — justifiés (leur `outcome` est trivial + partagé). */
 const SKIP: Partial<Record<FlowKey, string>> = {
-  etalLot: 'Lot de dés d’étal (#1426) — le flux n’a NI Chance NI Résilience (`verbs: [setForcedRoll]`) : il n’y a pas d’issue à gater. Un dé d’étal ne réussit ni n’échoue, il tombe ; son `outcome` est scellé neutre sur sa valeur, et `failed` n’a aucun consommateur.',
+  lotDeDes: 'Lot de dés du monde (#1426) — le flux n’a NI Chance NI Résilience (`verbs: [setForcedRoll]`) : il n’y a pas d’issue à gater. Un dé du lot ne réussit ni n’échoue, il tombe ; son `outcome` est scellé neutre sur sa valeur, et `failed` n’a aucun consommateur.',
   cascadeTirage: 'Dé d’étape de cascade (table, dé nu) — le flux n’a NI Chance NI Résilience (`verbs: [roll, setForcedRoll]`) : un dé de table tombe sans réussir ni échouer, son `outcome` est scellé neutre sur sa valeur.',
 };
 
@@ -231,8 +164,8 @@ beforeEach(() => {
 });
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
-  // Les 9 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'opposition', 'desengagement', 'fuite', 'cascadeEnBande'];
+  // Les flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
+  const REQUIRED: readonly FlowKey[] = ['cascade', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);
@@ -246,26 +179,21 @@ describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉEL
   /** La relance de Chance (`jetRelancer`) sur le flux `flux`, la rangée `pid` posée sur un flux multi. */
   const relancer = (flux: string, pid?: string): void =>
     (banc.getState().jetRelancer as (flux: string, pid?: string) => void)(flux, pid);
-  for (const prefix of Object.keys(FLOW_VERBS) as FlowKey[]) {
-    const fx = FIXTURES[prefix];
-    if (!fx) {
-      it.skip(`${prefix} — non piloté (${SKIP[prefix] ?? 'à couvrir'})`, () => {});
-      continue;
-    }
-    it(`${prefix} : reroll DISPONIBLE sur un perdant, NO-OP sur un gagnant`, () => {
+  for (const { nom, flux, fx } of CAS) {
+    it(`${nom} : reroll DISPONIBLE sur un perdant, NO-OP sur un gagnant`, () => {
       // (a) PERDANT → outcome.won=false → failed=true → la Chance se dépense.
       seedBattleRng(9);
       banc.setState({ battle: null } as never);
       banc.setState(fx.make(false) as never);
-      relancer(prefix, fx.pid);
-      expect(fortuneOfA(), `${prefix} perdant : la relance de Chance doit être DISPONIBLE (1 Point dépensé)`).toBe(0);
+      relancer(flux, fx.pid);
+      expect(fortuneOfA(), `${nom} perdant : la relance de Chance doit être DISPONIBLE (1 Point dépensé)`).toBe(0);
 
       // (b) GAGNANT → outcome.won=true → failed=false → aucune relance possible (no-op).
       seedBattleRng(9);
       banc.setState({ battle: null } as never);
       banc.setState(fx.make(true) as never);
-      relancer(prefix, fx.pid);
-      expect(fortuneOfA(), `${prefix} gagnant : la relance de Chance doit être un NO-OP (Point conservé)`).toBe(1);
+      relancer(flux, fx.pid);
+      expect(fortuneOfA(), `${nom} gagnant : la relance de Chance doit être un NO-OP (Point conservé)`).toBe(1);
     });
   }
 });
@@ -288,10 +216,8 @@ describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉEL
  * Un Test OPPOSÉ n'y fait pas exception : la perte de l'opposition est `perdu` (`RollInfluenceView.lost`), jamais `won`.
  */
 describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu’elle porte', () => {
-  for (const prefix of Object.keys(FLOW_VERBS) as FlowKey[]) {
-    const fx = FIXTURES[prefix];
-    if (!fx) continue;
-    it(`${prefix} : outcome.won == evaluateTest(roll, cible), issues nominales${fx.composite ? ' + composée' : ''}`, () => {
+  for (const { nom: cas, flux, fx } of CAS) {
+    it(`${cas} : outcome.won == evaluateTest(roll, cible), issues nominales${fx.composite ? ' + composée' : ''}`, () => {
       const divergences: string[] = [];
       // Les deux issues nominales, PLUS — quand le flux en a une — l'issue COMPOSÉE (d100 réussi,
       // métier défavorable) : c'est le seul état où le verdict peut s'écarter du dé, donc le seul qui
@@ -305,13 +231,13 @@ describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu�
         seedBattleRng(9);
         banc.setState({ battle: null } as never);
         banc.setState(state as never);
-        const o = FLOWS[prefix as keyof typeof FLOWS].outcomeOf(banc.getState, fx.pid);
-        expect(o, `${prefix} : l’issue canonique doit être lisible sur un pending ouvert`).not.toBeNull();
+        const o = FLOWS[flux].outcomeOf(banc.getState, fx.pid);
+        expect(o, `${cas} : l’issue canonique doit être lisible sur un pending ouvert`).not.toBeNull();
         const propre = evaluateTest(o!.roll, cibleDuTest(o!.target)).success;
         if (o!.won !== propre) divergences.push(`${nom} : won=${o!.won} roll=${o!.roll} cible=${o!.target}`);
       }
       expect(divergences,
-        `${prefix} : le verdict du seam contredit ses propres chiffres. La ligne de la modale ne peut `
+        `${cas} : le verdict du seam contredit ses propres chiffres. La ligne de la modale ne peut `
         + 'alors être à la fois vraie et alignée sur la fenêtre d’influence (bouton rendu, verbe inerte). '
         + 'Corriger l’issue.',
       ).toEqual([]);
@@ -332,10 +258,8 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
     const dizaines = (entier: number) => Math.floor(entier / 10);
     const drDuDe = (de: number, cible: number) => rapide ? dizaines(de) : dizaines(cible) - dizaines(de);
 
-    for (const flux of Object.keys(FLOW_VERBS).filter((f) => fluxAccepte(f, 'forcerLaReussite'))) {
-      it(`${flux} : le DR suit le dé choisi`, () => {
-        const fx = FIXTURES[flux];
-        if (!fx) throw new Error(`Fixture de Résilience requise pour ${flux}`);
+    for (const { nom, flux, fx } of CAS.flatMap(({ flux, ...cas }) => (fluxAccepte(flux, 'forcerLaReussite') ? [{ ...cas, flux }] : []))) {
+      it(`${nom} : le DR suit le dé choisi`, () => {
         const { pid } = fx;
         const h = FLOWS[flux];
         const get = banc.getState;
@@ -413,14 +337,6 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       banc.getState().jetValider('cascade');
       expect(banc.getState().party[0].focus?.dr, 'le DR appliqué est celui du dé choisi').toBe(drDuDe(22, 40));
       expect(banc.getState().pendingCascade?.participants.filter((e) => e.kind === 'tableDIncantationImparfaite'), 'une Imparfaite Mineure est due').toMatchObject([{ incantationImparfaite: { severity: 'mineure' } }]);
-    });
-
-    it('activité simple : le DR du dé par défaut est acquis avant toute saisie', () => {
-      banc.setState(FIXTURES.activite!.make(false) as never);
-      banc.getState().jetForcerLaReussite('activite');
-      expect(banc.getState().pendingActivity).toMatchObject({
-        forcee: true, success: verdictFixe(true), target: 40, roll: rapide ? 40 : 1, sl: drFixe(4),
-      });
     });
   },
 );

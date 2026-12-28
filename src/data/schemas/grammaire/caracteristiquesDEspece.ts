@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refOuSpec, unionDeFormes } from './ref';
-import { charKeySchema } from './valeurs';
+import { charKeySchema } from './valeurs/profil';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Une Caractéristique tirée : ses d10 et sa part fixe (`VariationDeCaracteristique`, `engine/statblock.ts`). ADE3 68 l.14-31 */

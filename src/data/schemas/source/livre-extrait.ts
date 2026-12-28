@@ -12,7 +12,7 @@ export interface EntreeDeLivre {
   dir?: string | null;
   /** Nom du PDF officiel sous `Source/` — résolu par `scripts/raw/_lib.mjs#pdfDe`. */
   pdf?: string | null;
-  language?: string | null;
+  langue?: string | null;
   /** Corps de règles dont ce livre est le CŒUR (`4e`, `5e`) — absent (ou vidé à l'atelier) d'un supplément. */
   coeur?: string | null;
   /** Teneur des chapitres non couverts par une fiche d'Atlas — absente = livre de RÈGLES. */

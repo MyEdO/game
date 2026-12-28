@@ -14,7 +14,7 @@ import { idDe } from '../data/schemas/grammaire/ref';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { parseProject } from './worldMap';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -23,8 +23,9 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { etatInitialDuJeu } from './etat';
 import { emitCombatEvent } from './combatEvents';
 import { applyZoneCrossings } from './combatPlacement';
-import { loadoutCreate, loadoutSetSlot, recomputeLoadout } from '../engine/items';
-import type { GameOp } from '../engine/ops';
+import { loadoutCreate, loadoutSetSlot } from '../engine/items/lots';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
@@ -32,6 +33,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { donneeDe } from '../engine/journal.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -100,7 +102,7 @@ describe('campaignData — câblage giveTrapping campagne-d’abord par le chemi
 
 describe('#4257 — références d’objet de campagne jouées par les GameOps', () => {
   const don: GameOp = { op: 'giveTrapping', objet: { id: LAME_CAMPAGNE } };
-  const invocation: GameOp = { op: 'grantWeapon', label: 'Lame invoquée', damage: 3, form: { id: LAME_CAMPAGNE } };
+  const invocation: GameOp = { op: 'grantWeapon', label: 'Lame invoquée', damage: 3, objet: { id: LAME_CAMPAGNE } };
   const jouer = (ops: GameOp[]) => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a', ops }]);
   const objetRecu = () => banc.getState().party[0].items?.find((it) => it.trappingId === LAME_CAMPAGNE);
   const attendreLame = () => expect(objetRecu()).toMatchObject({ label: 'Lame maudite', kind: 'melee' });
@@ -145,7 +147,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
       entree: 'la reprise après un dé',
       donner: (op: DonPrive) => {
         jouer([
-          { op: 'zone', shape: 'disc', radiusMeters: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
+          { op: 'zone', shape: 'disc', radiusM: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
           op,
         ]);
         expect(objetPriveRecu()).toBeUndefined();
@@ -162,7 +164,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const op = jugerSousCatalogue<DonPrive>(a, () => ({
       op: 'giveTrapping',
       objet: { id: idDe('trapping').parse(objet) },
-      apparence: { id: idDe('apparence').parse(variante) },
+      appearance: { id: idDe('apparence').parse(variante) },
     }));
 
     const ambiant = ouvrirLeBanc({ catalogue: CAT });
@@ -179,7 +181,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const journal = capterLesEntrees(banc);
     ouvrirLeBanc({ catalogue: CAT });
     const effet = jugerSousCatalogue(a, () => giveTrappingSchema.parse({
-      type: 'giveTrapping', heroId: 'a', objet: { id: objet }, apparence: { id: variante }, price: { silver: 3 },
+      type: 'giveTrapping', heroId: 'a', objet: { id: objet }, appearance: { id: variante }, price: { silver: 3 },
     }));
     const donner = () => applyEffects(banc.getState, banc.setState, [effet]);
     const porteur = () => banc.getState().party[0];
@@ -188,7 +190,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
 
     banc.recomposer(a);
     verifierLesCatalogues(a);
-    expect(entreeDe('apparences', variante, a)?.forme?.id).toBe(racine);
+    expect(entreeDe('apparences', variante, a)?.shape?.id).toBe(racine);
     donner();
     const premiers = objetsRecus();
     expect(premiers).toMatchObject([objetAttendu]);
@@ -200,7 +202,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     banc.recomposer(b);
     verifierLesCatalogues(b);
     expect(racineEtrangere).not.toBe(racine);
-    expect(entreeDe('apparences', variante, b)?.forme?.id).toBe(racineEtrangere);
+    expect(entreeDe('apparences', variante, b)?.shape?.id).toBe(racineEtrangere);
     expect(() => donner()).toThrow(refus);
     expect(porteur()).toEqual(apresLeDon);
     expect(journal).toHaveLength(nombreDEntrees);
@@ -247,7 +249,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
   it('reconstruit le résolveur de la feuille après un dé ouvert à la porte', () => {
     loadCampaign();
     jouer([
-      { op: 'zone', shape: 'disc', radiusMeters: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
+      { op: 'zone', shape: 'disc', radiusM: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
       don,
     ]);
     expect(objetRecu()).toBeUndefined();
@@ -367,17 +369,17 @@ describe('#2967 — flux des objets portés de campagne', () => {
     expect(fluxSauve?.kind).toBe('test');
     const enjeuSauve = fluxSauve?.kind === 'test' ? fluxSauve.test.stake : undefined;
     banc.getState().utiliserLObjet(usage.uid);
-    expect(banc.getState().pendingTest?.actorId).toBe('a');
+    expect(testOuvert(banc.getState())?.actorId).toBe('a');
     const cascade = banc.getState().pendingCascade;
     const enjeuDuJet = cascade?.participants[cascade.cursor]?.stake;
     expect(enjeuDuJet).toEqual({ authored: 'Obtenir la Lame maudite après avoir bu la dose.' });
     expect(enjeuDuJet).not.toBe(enjeuSauve);
     expect(trouver(dose.id)).toBeUndefined();
     expect(trouver(LAME_CAMPAGNE)).toBeUndefined();
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 11);
-    expect(banc.getState().pendingTest).toMatchObject({ roll: 11, success: true });
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 11, idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ roll: 11, success: true });
+    banc.getState().jetValider('cascade');
     expect(trouver(LAME_CAMPAGNE)).toMatchObject({ label: 'Lame maudite', kind: 'melee' });
   });
 

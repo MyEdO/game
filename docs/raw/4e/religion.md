@@ -1000,13 +1000,13 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Péché à l'acte accompli | `src/noyau/triggeredEffects.ts` | `jouerLAgression()`, `jouerLePort()`, `jouerLActivite()`, `jouerLAugmentation()` |
 | Talent Prière (+1 DR / acquisition) | `src/engine/magic.ts` | `castTestTalentDR(c, 'Prière')` |
 | Table Colère des dieux (d100 + +10/Péché) | `src/engine/miscast.ts` | `rollMiscast('colere', sinPoints, domainId, pose, cat)` |
-| Expiation Péché (−1 après jet Colère) | `src/noyau/combat/enchainement.ts` | `finishMiscast()` |
-| Colère au dé de tout Test de Prière (Maladresse + Péché) | `src/noyau/combat/enchainement.ts`, `src/noyau/triggeredEffects.ts` | `jouerLaColereDuTest()`, lue par `jouerLIssueDuTest()` et par l'incantation |
+| Expiation Péché (−1 après jet Colère) | `src/noyau/combat/contrecoupDuSort.ts` | `finishMiscast()` |
+| Colère au dé de tout Test de Prière (Maladresse + Péché) | `src/noyau/combat/contrecoupDuSort.ts`, `src/noyau/triggeredEffects.ts` | `jouerLaColereDuTest()`, lue par `jouerLIssueDuTest()` et par l'incantation |
 | Actes de pénitence, une fois par semaine | `src/engine/magic.ts`, `src/engine/actesReconnus.ts` | `penitencesDe()`, `acteDejaPaye()` |
 | Offre d'absolution, Pénitence achevée par l'acte | `src/noyau/triggeredEffects.ts` | `sourceDesPenitences()`, `prendreLActe()` |
 | Ce que lève une Pénitence | `src/engine/conditions.ts` | `effetsAPenitence()`, `acheverUnePenitence()`, op `penitenceAchevee` |
 | Tests envers les fidèles (136–140, 146–150) | `src/engine/magic.ts` | `groupesDesFideles()`, `difficulteEnversLesFideles()` |
-| Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combat/enchainement.ts` | `ciblesDejaPriees()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |
+| Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combat/resolutionDuSort.ts` | `ciblesDejaPriees()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |
 | sinPoints persisté | `src/data/types` → `Combatant.sinPoints` | — |
 | Dissipation (Miracles NON dissipables) | `src/engine/magic.ts` | `isDispellableSpell()` : `castInfoIsPrayer` → `false` |
 

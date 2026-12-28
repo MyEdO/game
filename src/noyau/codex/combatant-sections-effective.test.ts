@@ -15,11 +15,11 @@ const competence: SkillInstance = { id: 'levage-de-test', characteristic: 'force
 const PALIERS = { 'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'] };
 const source = { book: 'livre-de-base', page: 1 } as const;
 
-function catalogue(family: 'mineure' | 'beni') {
+function catalogue(famille: 'mineure' | 'beni') {
   return catalogueDeTest({
     ...PALIERS,
     'spells.json': sorts.map(({ id, label }) => ({
-      id, label, type: 'spells', family, ecole: family === 'mineure' ? 'Magie mineure' : 'Béni',
+      id, label, type: 'spells', famille, ecole: famille === 'mineure' ? 'Magie mineure' : 'Béni',
       subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source,
     })),
     'skills.json': [{

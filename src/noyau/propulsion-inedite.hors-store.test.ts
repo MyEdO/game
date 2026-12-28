@@ -17,7 +17,7 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { avecLaPosition } from './compagnies';
 import { baseHoursPerDay, refusDeDepart } from './travelFlow';
-import { mDeCroisiere, refusDAppareiller } from './seaVoyageFlow';
+import { mDeCroisiere, refusDAppareiller } from './voyageEnMer/croisiere';
 import { propulsionEnJeu } from './shipCrew';
 import { shipManeuverParams } from './shipManeuver';
 import { voyageEnVue } from './voyageEnVue';
@@ -40,8 +40,8 @@ const CAT = (() => {
   return catalogueDeTest({
     ...base,
     'propulsions.json': [...base['propulsions.json']!,
-      { id: CERF_VOLANT, type: 'propulsions', label: 'Cerf-volant', source: SOURCE, competence: { id: 'escalade' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'] },
-      { id: PEDALES, type: 'propulsions', label: 'Pédales', source: SOURCE, competence: { id: 'athletisme' }, colonne: 'avirons', localisations: ['avirons'] },
+      { id: CERF_VOLANT, type: 'propulsions', label: 'Cerf-volant', source: SOURCE, skill: { id: 'escalade' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'] },
+      { id: PEDALES, type: 'propulsions', label: 'Pédales', source: SOURCE, skill: { id: 'athletisme' }, colonne: 'avirons', localisations: ['avirons'] },
     ],
     'voies-de-deplacement.json': [...base['voies-de-deplacement.json']!,
       { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', metresParPoint: 2, tableDeCoque: { id: 'navire' }, decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
@@ -50,12 +50,12 @@ const CAT = (() => {
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NACELLE), voies: [{ voie: { id: CANAL }, m: 7 }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: CERF_VOLANT }, m: 5, crew: 2 }, { propulsion: { id: PEDALES }, m: 4, crew: 1 }],
     }, {
       ...vehiculeDuLivreDeTest(PIROGUE), voies: [{ voie: { id: RIVIERE } }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: CERF_VOLANT }, m: 5, crew: 2 }, { propulsion: { id: PEDALES }, m: 4, crew: 1 }],
     }],
   } as never);

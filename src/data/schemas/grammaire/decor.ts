@@ -15,7 +15,8 @@ import { listeCle } from './collection-cle';
 import { ref } from './ref';
 import { exigerLesProvenances } from './document';
 import { provenanceDeValeurSchema } from './route';
-import { cell2Schema, idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema, pointDuPlanSchema } from './valeurs';
+import { cell2Schema, pointDuPlanSchema } from './valeurs/plan';
+import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from './valeurs/motifs';
 import { structureDuDomaine } from './interne/domaine';
 import { contourSeCroise } from '../../../geometry/contour';
 

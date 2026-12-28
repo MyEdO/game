@@ -20,7 +20,8 @@ import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { ecrireLaVie } from '../../../src/noyau/viesDesChefs';
 import { garanti } from '../../../src/lib/garanti';
-import { ordresDuSiege, refusDOrdonner } from '../../../src/noyau/tourDeCampagne';
+import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne/sieges';
+import { refusDOrdonner } from '../../../src/noyau/tourDeCampagne/ordres';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
@@ -106,11 +107,11 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const o = ouvrirLaCampagne(1, [BANDE]);
     parties.push(o);
     const s = o.partie.etat();
-    expect(toDate(s.gameTime)).toMatchObject({ year: 2512, day: 6, mois: { id: 'pflugzeit' } });
+    expect(toDate(s.gameTime)).toMatchObject({ annee: 2512, jour: 6, mois: { id: 'pflugzeit' } });
     expect([s.screen, s.worldMap!.depart?.id, s.tourDeCampagne?.numero]).toEqual(['campaign', 'bourg', 1]);
     expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)).toMatchObject({ faction: BANDE, position: { lieu: 'bourg' } });
     expect(Object.fromEntries(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map((c) => [c.position!.lieu, c.faction]))).toEqual(GARDES);
-    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ year: 2512, intercalaire: { id: 'mittherbst' } });
+    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ annee: 2512, intercalaire: { id: 'mittherbst' } });
   }, 60_000);
 
   it('le tour où tombe Mittherbst lève son drapeau', () => {

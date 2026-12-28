@@ -10,7 +10,7 @@
  * Moteur PUR (aucun import de couche supérieure, règle 3) + data-driven : les tables de bataille vivent dans
  * `mass-battle.json`. Les activités de préparation et les scènes cinématiques sont des `ActivityDef`
  * (contextes 'bataille'/'bataille-round') dans `activities.json` — mécanique unifiée avec les Activités
- * d'interlude/voyage (bandes d'issue `outcomes` + `battle`). Aucune valeur inventée (règle 1).
+ * d'interlude/voyage (bandes d'issue `issues` + `battle`). Aucune valeur inventée (règle 1).
  */
 import type { Equipe } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -237,7 +237,7 @@ export function scenesSansRencontre(ids: readonly string[], rencontres: MassBatt
   // Lue par l'id d'une Activité, une chaîne : la table des rencontres s'élargit à ses clés.
   const designees: Partial<Record<string, { id: string }>> = rencontres ?? {};
   const vues = new Set(ids);
-  for (const id of vues) for (const issue of entreeDe('activities', id, cat)?.outcomes ?? []) for (const imposee of issue.chains ?? []) vues.add(imposee);
+  for (const id of vues) for (const issue of entreeDe('activities', id, cat)?.issues ?? []) for (const imposee of issue.chains ?? []) vues.add(imposee);
   return [...vues].filter((id) => {
     const scene = entreeDe('activities', id, cat);
     return scene !== undefined && estUneSceneDeCombat(scene) && !designees[id];

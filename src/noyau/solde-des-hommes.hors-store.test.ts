@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -21,7 +21,8 @@ import { toucherLaRancon } from './captifs';
 import { jouerPourLIA } from './cascade';
 import { reglageDuChoixDeFenetre, refusDuChoixNomme } from './choixDeFenetre';
 import { isFreePayChoice } from '../engine/crewMorale';
-import { livrerLeButin, solderLesObjectifs } from './combatEffects';
+import { livrerLeButin } from './effets/butin';
+import { solderLesObjectifs } from './effets/effets';
 import { rejoindreLaCompagnie } from './compagnieRejointe';
 import { effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
@@ -49,7 +50,7 @@ import { REGLAGE } from './tourDeCampagne.testkit';
 
 const { composition } = catalogueDuProcessus();
 const [MARCHAND] = DECLARES['merchants.json'];
-const ETAL = { ...DECLARES, 'merchants.json': [{ ...MARCHAND, category: { categories: ['trapping', 'melee'] }, curated: [ARTICLE, 'dague'] }] };
+const ETAL = { ...DECLARES, 'merchants.json': [{ ...MARCHAND, categorie: { categories: ['trapping', 'melee'] }, curated: [ARTICLE, 'dague'] }] };
 const SOUS_LA_REGLE = catalogueAvec(ETAL as never, { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': true } });
 const SANS_LA_REGLE = catalogueAvec(ETAL as never);
 const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 1, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
@@ -272,7 +273,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
   it('ni la paie de l’équipage, ni le chantier naval', () => {
     const offre = (lu: BancDuPlan) => {
       const { getState: g, setState } = lu.banc;
-      const cogue = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: lieuDeTest('bourg'), fouling: { level: 2, lastTestDay: 0 } };
+      const cogue = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: lieuDeTest('bourg'), fouling: { niveau: 2, lastTestDay: 0 } };
       setState({ vessel: cogue, pendingCouncil: { phase: 'choix', wageBrass: 240, today: joursParSemaine(g().catalogue) } } as never);
       const payants = choixDePaieOuverts(g()).filter((id) => !isFreePayChoice(id, g().catalogue)).length;
       setState({ pendingCouncil: null });
@@ -280,7 +281,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
       const amelioration = (refus(lu) as { motif?: string } | null)?.motif;
       setState({ pendingCascade: null });
       g().carenerLeNavire();
-      return [payants > 0, amelioration, g().vessel!.fouling!.level];
+      return [payants > 0, amelioration, g().vessel!.fouling!.niveau];
     };
     expect(offre(sansLeSou())).toEqual([false, 'bourseInsuffisante', 2]);
     expect(offre(sansLeSou(SANS_LA_REGLE))).toEqual([true, undefined, 0]);
@@ -290,7 +291,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
 describe('ce que touche la bande', () => {
   const contrat = (lu: BancDuPlan) => {
     const { getState: g, setState } = lu.banc;
-    setState({ objectives: [{ id: 'livraison', titre: 'La livraison', text: 'Livrer.', montantAuSolde: 600, porteur: { compagnie: g().compagnieDuGroupe } }] });
+    setState({ objectives: [{ id: 'livraison', titre: 'La livraison', texte: 'Livrer.', montantAuSolde: 600, porteur: { compagnie: g().compagnieDuGroupe } }] });
     solderLesObjectifs(g, setState, g().objectives);
   };
   const rancon = ({ banc: { getState: g, setState } }: BancDuPlan) => toucherLaRancon(g, setState, { lieu: g().compagnies[0].position!.lieu, gardien: g().compagnieDuGroupe }, 600);
@@ -401,7 +402,7 @@ describe('ce que possède qui s’équipe seul', () => {
   const PLAN_D_ARCHER = catalogueAvec({
     ...ETAL,
     'plans-de-carriere.json': DECLARES['plans-de-carriere.json'].map((p) => ({ ...p, equipement: { 1: [{ id: 'dague' }, { id: 'arc' }, { id: 'fleche' }] } })),
-    'merchants.json': [{ ...MARCHAND, category: { categories: ['trapping', 'melee', 'distance', 'ammunition'] }, curated: [ARTICLE, 'dague', 'arc', 'fleche'] }],
+    'merchants.json': [{ ...MARCHAND, categorie: { categories: ['trapping', 'melee', 'distance', 'ammunition'] }, curated: [ARTICLE, 'dague', 'arc', 'fleche'] }],
   } as never, SOUS_LA_REGLE.composition);
   /** `id` sans arme ni armure, ses panoplies vides. */
   const denuder = (lu: BancDuPlan, id: string) => lu.banc.setState((s) => ecrireActeur(s, [id], (h) => ({

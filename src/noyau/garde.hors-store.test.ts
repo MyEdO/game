@@ -78,7 +78,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   });
 
   it('la milice défend l’été, reste au lieu pris, et n’est pas en armes aux moissons', () => {
-    const o = partie({ [D]: { milice: [{ id: SOLDAT, nombre: 30 }] } });
+    const o = partie({ [D]: { milice: [{ id: SOLDAT, count: 30 }] } });
     try {
       const s = o.partie.etat();
       const jours = Array.from({ length: 400 }, (_, j) => s.gameTime + j * MINUTES_PER_DAY);
@@ -275,7 +275,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   });
 
   it('le tenant affecte ses hommes d’un poste et d’un quartier à l’autre ; la présence du Guet les suit', () => {
-    const o = partie({ [A]: guet(4, garnison(10)), [B]: guet(4, { milice: [{ id: SOLDAT, nombre: 6 }] }), [D]: garnison(5) }, { party: [heros('meneur', 40, [])], guets: { [A]: veille(4), [B]: veille(4) } });
+    const o = partie({ [A]: guet(4, garnison(10)), [B]: guet(4, { milice: [{ id: SOLDAT, count: 6 }] }), [D]: garnison(5) }, { party: [heros('meneur', 40, [])], guets: { [A]: veille(4), [B]: veille(4) } });
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       const presence = (lieu: string) => presenceDuGuet(o.partie.etat().worldMap!.places.find((p) => p.id === lieu));

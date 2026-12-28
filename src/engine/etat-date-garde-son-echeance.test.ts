@@ -8,7 +8,8 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { echoirPionsLies, poserLEtat, raisonRefusDetermination, retirerLEtat, stacks, tickDurations, type DureeDeLaPose } from './conditions';
 import { faitsDe, type Applique } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from './types';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', () => catalogueDuJeu5e()]];

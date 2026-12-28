@@ -36,6 +36,7 @@ import { campagneDeTest, contenu as contenuDeTest } from '../../../src/scenes/fi
 import { herosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { resetCadence } from '../../../src/engine/cadence';
+import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
 
 type Appel = ReturnType<typeof table>['appel'];
 
@@ -282,9 +283,9 @@ describe('le pont rejoint un salon', () => {
       armerLeCarreau(banc, testScene(), () => herosDeScenario(idsDeTest, 'sorcier'));
       lancerLeCarreau(banc, 95);
       try {
-        expect(get().pendingCast!.result).toMatchObject({ roll: 30, target: 75, sl: 4 });
+        expect(incantationEnCours(get())!.result).toMatchObject({ roll: 30, target: 75, sl: 4 });
         const avant = instantane();
-        get().jetValider('incantation');
+        get().jetValider('cascade');
         const declaration = courante();
         expect(declaration).toMatchObject({ kind: 'declaration-de-contre-sort', actorId: repondantDuContreSort });
         const declarer: [string, unknown[]][] = [['jetRegler', ['cascade', 'choix', 'solo', declaration.id]], ['jetValider', ['cascade']]];
@@ -308,15 +309,15 @@ describe('le pont rejoint un salon', () => {
     suiteDe(appel('nouvelles'));
     await recevoir(ws, trames.avant);
     const avant = suiteDe(appel('nouvelles'));
-    expect(avant.vue.projection.jets.find((j) => j.flux === 'incantation')?.lignes[0])
+    expect(avant.vue.projection.jets.find((j) => j.flux === 'cascade')?.lignes[0])
       .toMatchObject({ etat: 'masque', cible: null, jet: null });
     expect(avant.vue.zones['fenetre.corps'].find((e) => e.id === 'jet'))
       .toMatchObject({ resultat: t('ecran.jet.cache'), cible: null, dr: null, verdict: null, detail: null });
     expect(avant.vue.zones['fenetre.corps'].map((e) => e.id)).not.toContain('surincantation');
     const fenetre = avant.vue.projection.fenetre!;
-    expect(fenetre.gestes.filter((g) => g.flux === 'incantation'), 'du jet masqué, seule la validation, qui cède la main').toEqual([{ verbe: 'jetValider', flux: 'incantation' }]);
-    expect(Object.keys(fenetre.fermes).every((id) => !id.includes('@incantation'))).toBe(true);
-    expect(avant.vue.zones['fenetre.reglages'].some((e) => e.id.includes('@incantation'))).toBe(false);
+    expect(fenetre.gestes.filter((g) => g.flux === 'cascade'), 'du jet masqué, seule la validation, qui cède la main').toEqual([{ verbe: 'jetValider', flux: 'cascade' }]);
+    expect(Object.keys(fenetre.fermes).every((id) => !/^jet.*@cascade/.test(id))).toBe(true);
+    expect(avant.vue.zones['fenetre.reglages'].some((e) => e.id.includes('@cascade'))).toBe(false);
     expect(JSON.stringify(avant)).not.toMatch(/"≤ 75"|"d100":30|"resultat":"30"|"DR \+4"|"1 pas sur 1"/);
 
     for (const [i, [type, args]] of trames.declarer.entries()) {

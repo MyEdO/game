@@ -118,7 +118,7 @@ export const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF:
 
 /** Sort à Dégâts hors Projectile : 3 Blessures, BE et PA ignorées. */
 export const SORT_A_DEGATS = {
-  id: 'sort-a-degats-test', label: 'Sort à Dégâts', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
+  id: 'sort-a-degats-test', label: 'Sort à Dégâts', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
   source: { book: 'LDB', page: 0 },
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', ignoreTB: true, ignoreAP: true, amount: 3 }] } }] },
 } as never;

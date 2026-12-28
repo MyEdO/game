@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { OPTIONAL_RULES, brancherLeCatalogue, rule, ruleDef, resetRule, type OptionalRule } from './policy';
 import { books, ouvertParSaRegle, findCareerById } from '../data';
-import { ecartsDeLaRegle, schema } from '../data/schemas/defs/reglesOptionnelles';
+import { ecartsDeLaRegle, schema } from '../data/schemas/defs/regles/reglesOptionnelles';
 import { ref } from '../data/schemas/grammaire/ref';
 import { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

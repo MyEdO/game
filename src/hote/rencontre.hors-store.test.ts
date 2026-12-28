@@ -13,7 +13,7 @@ import { choisirSansJoueur, jouerLaRencontre, rencontreParReprise, type EcouteDe
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { groupeAuSeuilDeCorruption, heros, poserLHorreurDeTest, HORREUR_DE_TEST } from '../noyau/herosDeRencontre.testkit';
 import { chebyshev } from '../engine/grid';
 import { REPORT_DE_COMBATTANT } from '../engine/persistence';

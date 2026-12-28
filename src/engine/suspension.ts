@@ -17,9 +17,9 @@
  */
 import { effectRef, type Combatant, type ActiveEffect, type CharKey, type ConditionInstance } from './types';
 import type { Duration } from './duration';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from './ops/passifs';
 import type { CodexTarget } from './ruleRefs';
-import type { PassiveMod } from './ops';
 
 /** Deux identités Codex désignent-elles la MÊME entité ? (comparaison par ids STABLES). */
 export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefined): boolean {
@@ -157,7 +157,7 @@ type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes
 export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
   [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];
 
-const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualites;
+const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualities;
 
 /** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.453 */
 export const armureOtee = (c: PorteurDePassifsPoses): boolean =>

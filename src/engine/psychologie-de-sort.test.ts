@@ -6,7 +6,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { endOfRound } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { afflictionsDe, effectivePsychTraits, fearSourceFor, psychImmuneToFrom, sourceCombattant } from './psychology';
 import type { Combatant } from './types';
 
@@ -18,8 +19,8 @@ const lancer = (c: Combatant, ops: GameOp[], rounds = 2, caster?: Combatant) =>
 const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h', kind: 'heros', ...over });
 const horreur = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'e', kind: 'ennemi', ...over });
 const inspire = (h: Combatant, e: Combatant) => fearSourceFor(h, sourceCombattant(e), undefined, cat);
-const PEUR: GameOp = { op: 'immunitePsy', psych: ['peur'] };
-const TERREUR: GameOp = { op: 'immunitePsy', psych: ['terreur'] };
+const PEUR: GameOp = { op: 'immunitePsy', psychTypes: ['peur'] };
+const TERREUR: GameOp = { op: 'immunitePsy', psychTypes: ['terreur'] };
 
 describe('`immunitePsy` posée par un Sort', () => {
   it('éteint Peur 2 le temps du Sort, qui revient à l’échéance', () => {
@@ -53,7 +54,7 @@ describe('`immunitePsy` posée par un Sort', () => {
     const h = heros({ psychTraits: [{ type: 'animosite', cible }] as never, psychState: [{ type: 'animosite', cible, active: true }] as never });
     const types = () => [effectivePsychTraits(h, cat).map((p) => p.type), afflictionsDe(h, cat).map((p) => p.type)];
     expect(types()).toEqual([['animosite'], ['animosite']]);
-    lancer(h, [{ op: 'immunitePsy', psych: ['animosite'] }], 1);
+    lancer(h, [{ op: 'immunitePsy', psychTypes: ['animosite'] }], 1);
     expect(types()).toEqual([[], []]);
     endOfRound(h, idsDeTest);
     expect(types()).toEqual([['animosite'], ['animosite']]);
@@ -70,7 +71,7 @@ describe('`peurInspiree` posée par un Sort', () => {
 });
 
 describe('`beginPsych` causé par le lanceur', () => {
-  const POSE: GameOp = { op: 'beginPsych', type: { id: 'peur' }, indice: 2, source: 'caster' };
+  const POSE: GameOp = { op: 'beginPsych', psychType: { id: 'peur' }, indice: 2, source: 'caster' };
   it('part au crochet avec sa source, le lanceur : VDM 10 l.556', () => {
     const c = horreur(), recues: unknown[] = [];
     applyOps(c, [POSE], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat, source: SORT, onFrayeur: (_cible, frayeur, auteurId) => { recues.push([frayeur, auteurId]); return []; } });

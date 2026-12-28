@@ -6,7 +6,7 @@ import { draineCascade } from './cascade.testkit';
 import { combatReduit } from './combatDeTest.testkit';
 import { approachFearTrigger } from './combat/tourPilote';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
-import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { openRoundStartPsych } from './combat/psychologie';
 import { resolveFreeAttacks } from './combat/gratuites';
 import { retenuParLaPeur } from './combat/deplacement';

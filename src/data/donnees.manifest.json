@@ -8,81 +8,81 @@
       "label": "Personnage — fiche & progression",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "characteristics.json"
           ],
           "desc": "Caractéristiques (CC, CT, F… + méta)"
         },
         {
-          "files": [
+          "fichiers": [
             "skills.json"
           ],
           "desc": "Compétences (+ `specs` de spécialisation)"
         },
         {
-          "files": [
+          "fichiers": [
             "talents.json",
             "talents-aleatoires.json"
           ],
           "desc": "Talents · Tableau des Talents aléatoires (d100)"
         },
         {
-          "files": [
+          "fichiers": [
             "traits.json"
           ],
           "desc": "Traits (créature ET joueur ; `capabilities`/`passive`/`effects`)"
         },
         {
-          "files": [
+          "fichiers": [
             "careers.json",
             "carrieres-aleatoires.json"
           ],
           "desc": "Carrières · Tableau des Classes et Carrières aléatoires (d100)"
         },
         {
-          "files": [
+          "fichiers": [
             "careerLevels.json"
           ],
           "desc": "Les 4 niveaux de chaque carrière (compétences/talents/possessions gagnés)"
         },
         {
-          "files": [
+          "fichiers": [
             "plans-de-carriere.json"
           ],
           "desc": "Plans de carrière d'archétype (valeur maison) : les Talents, Compétences et Caractéristiques visés, chacun à partir d'un niveau ; le plan par défaut d'une carrière porte son id"
         },
         {
-          "files": [
+          "fichiers": [
             "sortesDAmbition.json"
           ],
           "desc": "Sortes d'Ambition : qui la porte, et sous chaque édition la place qu'elle prend et ce qu'elle rapporte ; une Ambition de campagne en désigne une par `ref('sorteDAmbition')`"
         },
         {
-          "files": [
+          "fichiers": [
             "motivations.json"
           ],
           "desc": "Motivations d'un héros : ses actes reconnus (un événement, ou l'issue d'un Test visé) lui rendent la Détermination que chiffre la règle `motivation` ; désignées par `ref('motivation')` depuis le prétiré et la Condition `motivation`"
         },
         {
-          "files": [
+          "fichiers": [
             "creatureTemplates.json"
           ],
           "desc": "Gabarits de créature (CRB 113, Tribes and Tribulations) : Caractéristiques, Compétences, Talents, Traits retirés, dotations et quotas de sorts qu'un gabarit ajoute à une créature au spawn"
         },
         {
-          "files": [
+          "fichiers": [
             "options-de-creation.json"
           ],
           "desc": "Options de création (`when` pour qui, `rangees` au choix et leurs `ops`, `aLaCreation`, `reserves`, `augmentations` par rangée vécue, `acces` au jet, `enJeu` contre un Point de Destin)"
         },
         {
-          "files": [
+          "fichiers": [
             "classes.json"
           ],
           "desc": "Classes (regroupements de carrières)"
         },
         {
-          "files": [
+          "fichiers": [
             "species.json",
             "especes-aleatoires.json",
             "mutation-nature.json",
@@ -91,44 +91,44 @@
           "desc": "Espèces jouables + variantes régionales · Tableau des Races aléatoires (d100) · Tableau corps ou esprit de la mutation, par race (d100) · Création du livre de base 5e par espèce du CRB"
         },
         {
-          "files": [
+          "fichiers": [
             "groups.json"
           ],
           "desc": "Groupes de races/familles (clé des `specs` de compétence/talent)"
         },
         {
-          "files": [
+          "fichiers": [
             "advancementCosts.json"
           ],
           "desc": "Coût d'XP par palier (caractéristique/compétence)"
         },
         {
-          "files": [
+          "fichiers": [
             "pregens.json"
           ],
           "desc": "Prétirés officiels : fiches imprimées figées des livres de campagne"
         },
         {
-          "files": [
+          "fichiers": [
             "races.json"
           ],
           "desc": "Document de chaque race : noms, dés d'âge et de taille, tableaux de couleur des yeux et des cheveux"
         },
         {
-          "files": [
+          "fichiers": [
             "details.json"
           ],
           "desc": "Textes d'aide des détails physiques"
         },
         {
-          "files": [
+          "fichiers": [
             "eyes.json",
             "hairs.json"
           ],
           "desc": "Dé du tableau de couleur des yeux / des cheveux, commun aux races"
         },
         {
-          "files": [
+          "fichiers": [
             "axes.json"
           ],
           "desc": "Axes de forces/faiblesses (#409, mécanique MAISON) — socle de base + exemples de scénario, `derivation` en ids de `skills.json`/`talents.json` ; moteur `src/engine/axes.ts`"
@@ -139,49 +139,49 @@
       "label": "Magie & religion",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "spells.json"
           ],
           "desc": "Sorts, bénédictions, miracles (`effects`)"
         },
         {
-          "files": [
+          "fichiers": [
             "domains.json"
           ],
           "desc": "Domaines de magie (Vents)"
         },
         {
-          "files": [
+          "fichiers": [
             "gods.json"
           ],
           "desc": "Dieux (bénédictions/miracles rattachés)"
         },
         {
-          "files": [
+          "fichiers": [
             "miscast.json"
           ],
           "desc": "Tables d'Incident magique — 5 documents : Imparfaites Mineures/Majeures (LDB), leurs révisions VDM, Colère des dieux"
         },
         {
-          "files": [
+          "fichiers": [
             "breath-types.json"
           ],
           "desc": "Types de Souffle (feu, froid, corrosif…)"
         },
         {
-          "files": [
+          "fichiers": [
             "vents-tourbillonnants.json"
           ],
           "desc": "Table d10 de force des Vents (option `vents-tourbillonnants`, LDB 46 l.179-190)"
         },
         {
-          "files": [
+          "fichiers": [
             "arcane-phenomena.json"
           ],
           "desc": "Magie ENVIRONNEMENTALE (VDM 14, folios 189-199) : paliers de Saturation, Effets de Saturation par Vent, phénomènes arcaniques (lignes de force, pierres gardiennes, Grand Vortex, nexus, appuis arcaniques, Tempête de Magie, Corruption), tables de Corruption chaotique/nécromantique et de Flux magique — option `magie-vdm-environnementale`"
         },
         {
-          "files": [
+          "fichiers": [
             "surincantation.json"
           ],
           "desc": "Tableaux de Surincantation (VDM 02 l.207-215, folio 23 ; CRB 070 l.81-91, folio 236) : palier de DR dépensés sur une colonne → Cible additionnelle, Dégât en plus, Portée/ZdE/Durée multipliées. Lus par `src/engine/overcast.ts` ; la règle « Surincantation » de `regles.json` nomme la table en vigueur"
@@ -192,166 +192,166 @@
       "label": "Combat & résolution",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "actions.json"
           ],
           "desc": "Registre des ACTIONS de combat (id stable → libellé, icône, coût, règle Codex, surface, gate/candidates/run)"
         },
         {
-          "files": [
+          "fichiers": [
             "qualities.json"
           ],
           "desc": "Atouts/défauts d'arme & armure (`belier`, `siege`… = la QUALITÉ, pas l'arme)"
         },
         {
-          "files": [
+          "fichiers": [
             "qualityTypes.json",
             "qualitySubtypes.json"
           ],
           "desc": "atout/defaut · arme/armure/objet/particularite"
         },
         {
-          "files": [
+          "fichiers": [
             "artefacts.json"
           ],
           "desc": "Genres d'artefact magique (`cout`, `semaines`, `unites` : ce que demande leur création) ; désignés par `ref('artefact')` depuis les capacités magiques de `qualities.json`"
         },
         {
-          "files": [
+          "fichiers": [
             "astres.json"
           ],
           "desc": "Astres (`deNuit`) d'où un objet magique tire sa puissance ; désignés par `ref('astre')` et la source de spécialisations `astres`"
         },
         {
-          "files": [
+          "fichiers": [
             "weaponGroups.json"
           ],
           "desc": "Groupes d'armes (Base, Escrime, Parade…)"
         },
         {
-          "files": [
+          "fichiers": [
             "maneuvers.json"
           ],
           "desc": "Manœuvres (attaques spéciales : morsure, souffle…)"
         },
         {
-          "files": [
+          "fichiers": [
             "doctrines.json"
           ],
           "desc": "Doctrines tactiques de l’IA de combat (MAISON) : poids complets du cœur discrétionnaire et seuil de repli, désignées par `ref('doctrine')` (`Combatant.aiDoctrine`)"
         },
         {
-          "files": [
+          "fichiers": [
             "dispersion.json"
           ],
           "desc": "Diagramme de Dispersion (d10)"
         },
         {
-          "files": [
+          "fichiers": [
             "tableau-capricieux.json"
           ],
           "desc": "Table Capricieux (d10)"
         },
         {
-          "files": [
+          "fichiers": [
             "reaction-au-statut.json"
           ],
           "desc": "Réaction au Statut (d10)"
         },
         {
-          "files": [
+          "fichiers": [
             "criticals.json"
           ],
           "desc": "Blessures critiques par localisation — 8 documents-tables, un par jeu × Localisation (base · variante *Aux Armes*)"
         },
         {
-          "files": [
+          "fichiers": [
             "localisation.json"
           ],
           "desc": "Tables de localisation d100 d'un personnage, par forme du corps (`shapes`)"
         },
         {
-          "files": [
+          "fichiers": [
             "methodes-d-intrigue.json"
           ],
           "desc": "Méthodes d'intrigue (`complexites`, `adhesions`, `tactiques`, `leviers` au d100, `actes` et leurs `issues` au DR, `complications` au d100, `demasque`) ; jouées par `src/engine/intrigues.ts`"
         },
         {
-          "files": [
+          "fichiers": [
             "generateurs.json"
           ],
           "desc": "Générateurs composés (`etapes` : des tables tirées dans l'ordre, chacune pouvant lire une étape antérieure ; `sortie` : un PNJ ou une affaire) ; désignés par `ref('generateur')` depuis le tirage qu'un PNJ de scène garde"
         },
         {
-          "files": [
+          "fichiers": [
             "tables.json"
           ],
           "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 13) par Domaine du Chaos ; tables de rencontre de voyage (`nature: 'rencontre'` : EDOC 08, Péripéties du LDB 51, CRB 076, Lustria 83)"
         },
         {
-          "files": [
+          "fichiers": [
             "grapple.json"
           ],
           "desc": "Lutte / empoignade"
         },
         {
-          "files": [
+          "fichiers": [
             "regles.json"
           ],
           "desc": "Procédures / options de jeu (Sombre Pacte, modes d'attaque/défense, Empoignade, Focalisation étendue, Ragot au marché…) dont la prose est ADRESSÉE au passage du livre (`descRef`, #1887), jamais recopiée ni paraphrasée — routées en tooltip `CodexRef` (catégorie Codex `regles`)"
         },
         {
-          "files": [
+          "fichiers": [
             "reglesOptionnelles.json"
           ],
           "desc": "Registre des RÈGLES OPTIONNELLES (« règles maison ») : id STABLE (clé de surcharge, de persistance et de `variants[].when.rule`), libellé/aide/groupe d'affichage, forme du contrôle auto-rendu (`flag`/`param`/`mode`), défaut et bornes, action de jeu attachée — lu par `src/engine/policy.ts` (`rule(id)`), rendu par le panneau in-game"
         },
         {
-          "files": [
+          "fichiers": [
             "damage-types.json"
           ],
           "desc": "Types de dégâts (poison, feu, électrique)"
         },
         {
-          "files": [
+          "fichiers": [
             "sizes.json",
             "encumbranceTiers.json"
           ],
           "desc": "Barèmes par Taille (modif. au tir · Enc à bord · côté d'empreinte) · paliers d'Encombrement"
         },
         {
-          "files": [
+          "fichiers": [
             "etats.json"
           ],
           "desc": "États / Conditions (À terre, Aveuglé…)"
         },
         {
-          "files": [
+          "fichiers": [
             "psychology.json"
           ],
           "desc": "États psychologiques (Peur, Terreur, Frénésie…)"
         },
         {
-          "files": [
+          "fichiers": [
             "structures.json",
             "structure-criticals.json"
           ],
           "desc": "Structures/portes (cibles de siège) · leurs critiques"
         },
         {
-          "files": [
+          "fichiers": [
             "artillery-misfire.json"
           ],
           "desc": "Incidents de Tir d'Artillerie par Salve (AA 10 l.270-277) — arme d'équipe à Atout Salve qui subit un Incident de tir"
         },
         {
-          "files": [
+          "fichiers": [
             "siege-engines.json"
           ],
           "desc": "Engins de siège et machines de guerre (AA et ADE II). Fiches partagées par les postes servis et les dotations. Le Compendium édite les profils dans les Engins de siège et les ouvre depuis la liste de bataille de masse"
         },
         {
-          "files": [
+          "fichiers": [
             "mass-battle.json"
           ],
           "desc": "Bataille de masse : estimations et modificateurs de Puissance, structures et aléas. `warMachines` donne les ids des engins concernés dans l'ordre d'ADE II"
@@ -362,40 +362,40 @@
       "label": "Santé — blessures, maladies, corruption",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "traumas.json"
           ],
           "desc": "Traumatismes / séquelles (`ops`)"
         },
         {
-          "files": [
+          "fichiers": [
             "maladies.json",
             "symptoms.json"
           ],
           "desc": "Maladies · leurs symptômes"
         },
         {
-          "files": [
+          "fichiers": [
             "mutations.json",
             "mutationTables.json"
           ],
           "desc": "Mutations du Chaos · tables d100 de mutation"
         },
         {
-          "files": [
+          "fichiers": [
             "water-exposure.json"
           ],
           "desc": "Exposition à l'eau (noyade, maladies)"
         },
         {
-          "files": [
+          "fichiers": [
             "obsessions.json",
             "drunkenness.json"
           ],
           "desc": "Obsessions (table) · ivresse (table)"
         },
         {
-          "files": [
+          "fichiers": [
             "stakes.json"
           ],
           "desc": "Enjeu d'un jet de cascade (#1117, #1681), discriminé par `cascade` (nuit, voyage, modale, combat) et lu à son `id` — gabarit à trous et sa forme (`verbatim`/`descripteur`), foyer de règle (entité porteuse) ou catégorie de l'entrée jouée, lu par `resolveStake` et construit par `stakeRef` (`src/data/index.ts`)"
@@ -406,25 +406,25 @@
       "label": "Objets & équipement",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "trappings.json"
           ],
           "desc": "**Équipement PORTÉ** : armes, armures, objets tenus/portés. **ATTENTION — PAS** les machines de guerre."
         },
         {
-          "files": [
+          "fichiers": [
             "etats-d-objet.json"
           ],
           "desc": "États d'un vivre ou d'un objet (`repas` : ce qu'il ajoute à qui le mange ; `sansMaladie` : il ne rend plus malade ; `passager` : il cesse avec sa cause ; `empeche` : les états qu'il refuse) ; désignés par `ref('etatDObjet')` depuis l'op `poserLEtatDeLObjet`"
         },
         {
-          "files": [
+          "fichiers": [
             "disponibilite.json"
           ],
           "desc": "Tables numériques de « Faire son marché » (LDB 59) : `dispoPct` (% de Disponibilité par taille de colonie) + `barterRatios` (RATIOS DE TROC) — consommées par `src/engine/disponibilite.ts` (`dispoPct`/`barterRatios`)"
         },
         {
-          "files": [
+          "fichiers": [
             "recolte.json"
           ],
           "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue, seuil de valeur par dangerosité (maison) — lus par `src/engine/harvest.ts` et `src/noyau/recolteDeLaCreature.ts`"
@@ -435,7 +435,7 @@
       "label": "Bestiaire",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "creatures.json"
           ],
           "desc": "Bestiaire / PNJ (statblocs : `char`, `traits`, `skills`, `spells`, `trappings`…)"
@@ -446,91 +446,91 @@
       "label": "Monde, voyage terrestre & temps",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "locations.json"
           ],
           "desc": "Lieux / régions (hiérarchie `parent`)"
         },
         {
-          "files": [
+          "fichiers": [
             "factions.json"
           ],
           "desc": "Factions du monde (`relations` : ce qu'une faction pense d'une autre, lues dans un seul sens) ; désignées par `ref('faction')` depuis la carte d'un projet, les ops du monde et les Conditions de campagne"
         },
         {
-          "files": [
+          "fichiers": [
             "jauges.json"
           ],
           "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs, `cadence` de recalcul, `paliers` aux effets passifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
         },
         {
-          "files": [
+          "fichiers": [
             "contacts.json"
           ],
           "desc": "Sortes de Contact d'un héros (`statut` : son Statut, donc ce que coûte de l'établir ; `profil` : son profil du Bestiaire ; `evenementDInterlude` : la table de son évolution ; `recel` : ce qu'un receleur écoule par mois, par service) ; désignées par `ref('contact')` depuis l'op `etablirUnContact`, les Conditions `contact` et `soutien` et les niveaux d'un établissement"
         },
         {
-          "files": [
+          "fichiers": [
             "croissances.json"
           ],
           "desc": "Croissances d'un lieu (`paliers` : la Taille ou la Richesse que prend le lieu dont le prérequis est vrai ; `partoutSous` : la règle optionnelle sous laquelle elle vaut pour toute agglomération) ; désignées par `ref('croissance')` depuis les lieux de la carte et la Condition `croissance`"
         },
         {
-          "files": [
+          "fichiers": [
             "affaires-de-ville.json"
           ],
           "desc": "Affaires d'une ville (`quand` : ce qui en fait naître une au lieu ; `issues` : ce que son gouvernement tranche, chacune à ses thèmes, son coût et ses effets ; `sinon` : ce qui vaut sans décision) ; toute ville gouvernée (`MapPlace.gouvernement`) y puise"
         },
         {
-          "files": [
+          "fichiers": [
             "accords.json"
           ],
           "desc": "Accords entre factions, ou d'une faction et d'une compagnie de joueur (`cran` : ce qu'elles sont l'une pour l'autre tant qu'il court ; `rupture` : où sa trahison les fait tomber ; `entente` : ce qu'il demande ; `redevable`, `mariage`, `fief` : ce qu'il coûte et ouvre) ; désignés par `ref('accord')` depuis l'état de la partie"
         },
         {
-          "files": [
+          "fichiers": [
             "milieux.json"
           ],
           "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient ; `motif` : le motif de zone qui le dessine) ; désignés par `ref('milieu')` depuis les herbes, les potions, les régions de la carte et son décor"
         },
         {
-          "files": [
+          "fichiers": [
             "terrains-d-election.json"
           ],
           "desc": "Terrains d'élection (`milieux` : les milieux que chacun couvre ; `auChoix` : proposé d'office au choix) ; la spécialisation du Talent « Bon marcheur » et du Trait « Démarche assurée » (`specsSource`), et le `terrain` d'un modificateur de Test"
         },
         {
-          "files": [
+          "fichiers": [
             "propulsions.json"
           ],
           "desc": "Ce qui meut un véhicule (`competence` de ses Tests de Navigation, prise au `vent`, `colonne` et `localisations` des coups, `forcerLeRythme`, `periodeDeTravail`, le `machiniste` d’une machine, `passageLibre` hors des routes) ; désigné par `ref('propulsion')` depuis `vehicles.json`, `ship-construction.json` et l'Amélioration qui l'apporte (`naval-traits.json › apporte`)"
         },
         {
-          "files": [
+          "fichiers": [
             "voies-de-deplacement.json"
           ],
           "desc": "Ce qui porte un trajet et une coque (`procedure` du voyage, `tableDeCoque`, `decor` du paysage) ; désigné par `ref('voieDeDeplacement')` depuis `vehicles.json › voies` et les routes de la carte (`MapRoute.voie`)"
         },
         {
-          "files": [
+          "fichiers": [
             "profils-de-voyage.json"
           ],
           "desc": "Profils du voyage par Étapes (`modificateurs` : les modificateurs du nombre d'Étapes, sur une Condition du groupe en route ; `parDefaut` : le profil d'une route sans profil déclaré) ; désignés par `ref('profilDeVoyage')` depuis les régions de la carte"
         },
         {
-          "files": [
+          "fichiers": [
             "lisieres.json"
           ],
           "desc": "Lisières : le décor du dehors (`bords`, `bandes` de décors de `props.json`) qu'une scène sème autour de sa zone jouable ; désignées par `ref('lisiere')` depuis la scène"
         },
         {
-          "files": [
+          "fichiers": [
             "weather.json"
           ],
           "desc": "Saisons / météo terrestre"
         },
         {
-          "files": [
+          "fichiers": [
             "calendarMonths.json",
             "calendarWeekdays.json",
             "calendarIntercalary.json",
@@ -539,71 +539,71 @@
           "desc": "Calendrier impérial"
         },
         {
-          "files": [
+          "fichiers": [
             "stars.json",
             "astrology.json"
           ],
           "desc": "Signes astraux · Demeures astrologiques"
         },
         {
-          "files": [
+          "fichiers": [
             "montures.json",
             "incidents-monture.json"
           ],
           "desc": "Montures · incidents de monture"
         },
         {
-          "files": [
+          "fichiers": [
             "vehicles.json"
           ],
           "desc": "Véhicules (diligence, barge, **navires** — porte des réfs de `naval-traits` par id)"
         },
         {
-          "files": [
+          "fichiers": [
             "problemes-vehicule.json",
             "driving-mishap.json"
           ],
           "desc": "Pannes de véhicule · maladresse de conduite"
         },
         {
-          "files": [
+          "fichiers": [
             "cargoes.json",
             "cargaisons-aleatoires.json"
           ],
           "desc": "Catalogue des cargaisons, maritime (MDG 15) et terrestre/fluviale (MSRC 13) · Tableau des cargaisons (d100), un document par voie et saison"
         },
         {
-          "files": [
+          "fichiers": [
             "land-cargo.json"
           ],
           "desc": "Règles du commerce terrestre (MSRC 13)"
         },
         {
-          "files": [
+          "fichiers": [
             "contrebande.json"
           ],
           "desc": "Règles de la contrebande (Salzenmund 69 et 71) : natures d’illicite et leur Difficulté, recherche d’une cargaison ou d’un acheteur, statuts tirés, Marchandage, rumeurs"
         },
         {
-          "files": [
+          "fichiers": [
             "reseau-routier.json"
           ],
           "desc": "Réseau routier impérial (EDOC 3 & 6) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage de route et de fleuve (tarif par jambe ou au mètre, espacement), droit d'entrée des villes et effectifs de patrouille — une route désigne ses péages (`MapRoute.peage`), un lieu son octroi (`MapPlace.octroi`), lus par `src/noyau/peages.ts`"
         },
         {
-          "files": [
+          "fichiers": [
             "tavernGames.json"
           ],
           "desc": "Jeux de taverne"
         },
         {
-          "files": [
+          "fichiers": [
             "merchants.json"
           ],
           "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes, véhicules et engins de siège vendus, dérivés de `creatures`/`vehicles`/`siege-engines` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
         },
         {
-          "files": [
+          "fichiers": [
             "merchantFamilies.json"
           ],
           "desc": "Familles du stock marchand affichées dans l’étal Godot, dans l’ordre du registre et selon la règle de classement `match` (unité, bouclier, catégorie, repli)."
@@ -614,37 +614,37 @@
       "label": "Naval & fluvial (*Mer des Griffes* · *Mort sur le Reik*)",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "naval-traits.json"
           ],
           "desc": "**ATTENTION — Tableau mixte** (`kind`: trait/amelioration) des Traits & Améliorations de navire — le **Bélier de proue** (`ram`) ICI"
         },
         {
-          "files": [
+          "fichiers": [
             "naval-ports.json"
           ],
           "desc": "Index des ports de la Mer des Griffes (MDG 15 l.441-506) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
         },
         {
-          "files": [
+          "fichiers": [
             "lieux-services.json"
           ],
           "desc": "Vocabulaire des SERVICES de lieu EXTENSIBLES (#343 — auberge/temple/forgeron/guilde…) au-delà du port/marché, consommé PAR RÉFÉRENCE (`MapPlace.services[].kind`) et résolu par `placeServices` — id/label/icône de routage du hub de lieu, app-owned"
         },
         {
-          "files": [
+          "fichiers": [
             "naval-progression.json"
           ],
           "desc": "Progression navale (modes/vitesse)"
         },
         {
-          "files": [
+          "fichiers": [
             "ship-construction.json"
           ],
           "desc": "Construction de navire"
         },
         {
-          "files": [
+          "fichiers": [
             "localisations-de-coque.json",
             "tables-de-coque.json",
             "critiques-de-coque.json"
@@ -652,7 +652,7 @@
           "desc": "Les coups sur une coque : ses localisations (`frappeEquipage`) ; ses tables (`tirage` de la localisation, `parDefaut`, `critiqueAZero`, `comparaisonDesTailles`, `drDuDefenseurImmobile`, `shrapnelHit`, `tablesDeChute`), citées par `voies-de-deplacement.json` et `vehicles.json › tableDeCoque` ; ses Critiques, un document par localisation et par table"
         },
         {
-          "files": [
+          "fichiers": [
             "crew-roles.json",
             "crew-morale.json",
             "crew-test-types.json",
@@ -661,7 +661,7 @@
           "desc": "Rôles d'équipage · paies et constats du bord qui déplacent la jauge du Moral · types de Test d'équipage · stations à bord"
         },
         {
-          "files": [
+          "fichiers": [
             "sea-navigation.json",
             "sea-perils.json",
             "sea-events.json",
@@ -671,20 +671,20 @@
           "desc": "Navigation · périls · événements · météo · règles du commerce maritimes"
         },
         {
-          "files": [
+          "fichiers": [
             "sea-shanties.json"
           ],
           "desc": "Chants de marins (`crewOps`)"
         },
         {
-          "files": [
+          "fichiers": [
             "river-navigation.json",
             "river-perils.json"
           ],
           "desc": "Navigation · périls fluviaux"
         },
         {
-          "files": [
+          "fichiers": [
             "air-navigation.json"
           ],
           "desc": "Navigation aérienne"
@@ -696,19 +696,19 @@
       "note": "Le **bloc `narratif`** d'un paquet de campagne schema 3 (`NarratifBlock`, `src/data/schemas/defs-scenes/narratif.ts`, #765) est EMBARQUÉ dans le JSON du projet, jamais dans `src/data` global : ses `narratif.objets` réutilisent le schéma `TrappingData` global (`src/data/index.ts`), et ses `presetsPnj.base` RÉFÉRENCENT une créature globale par id (`findCreatureById`) — jamais une copie.",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "activities.json"
           ],
           "desc": "Activités d'interlude / entre-aventures"
         },
         {
-          "files": [
+          "fichiers": [
             "sites.json"
           ],
           "desc": "Tables de sites à fouiller (Lustria 84) : leurs rangées tirées au dé et les fouilles (des Activités) que chacune offre"
         },
         {
-          "files": [
+          "fichiers": [
             "oups.json"
           ],
           "desc": "« Oups ! » (fourchettes)"
@@ -719,91 +719,91 @@
       "label": "Rendu / apparence / décor (NON-règles)",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "raceAppearance.json"
           ],
           "desc": "Apparence par race (gabarit, palette, tenue, traits, yeux)"
         },
         {
-          "files": [
+          "fichiers": [
             "planDeBestiaire.json"
           ],
           "desc": "LE plan de bestiaire — par espèce d'apparence, la base humanoïde à une race de rendu (`race`), un corps dessiné de la garde-robe (`corps`, sa ligne `kind: corps` de `garde-robe.json`) ou, omise, son motif (`omis`), et l'échelle d'art (`echelle`) ; il fait le domaine des espèces d'apparence"
         },
         {
-          "files": [
+          "fichiers": [
             "structureAppearance.json"
           ],
           "desc": "Apparence de structure (murs, portes)"
         },
         {
-          "files": [
+          "fichiers": [
             "props.json"
           ],
           "desc": "Props de décor (leurs matières vivent dans `materials.json`)"
         },
         {
-          "files": [
+          "fichiers": [
             "materials.json"
           ],
           "desc": "LES matières du monde — un document, le domaine (`prop` décor volumique · `roof` toiture · `relief` · `couleur` nuancier de la palette des personnages) porté par l'entrée"
         },
         {
-          "files": [
+          "fichiers": [
             "apparences.json"
           ],
           "desc": "LES apparences d'objet — une entrée sans `forme` est une forme (cible de `shape`/`formChoices` de `trappings.json`), une entrée avec `forme` en est une variante, avec ses étiquettes de naissance"
         },
         {
-          "files": [
+          "fichiers": [
             "gabarits.json"
           ],
           "desc": "LES carrures — facteurs (longueur, épaisseur, jambes, bras, tête) du squelette humain de référence ; une race (`raceAppearance.json`) ou une créature en nomme une, résolue par `src/noyau/apparence/gabarit.ts`"
         },
         {
-          "files": [
+          "fichiers": [
             "garde-robe.json"
           ],
           "desc": "LA garde-robe des éléments 3D, clés des éléments portés sur le corps — un document, le `kind` (`tete` · `coiffure` · `tenue` · `emplacement` · `piece` · `ensemble` · `embleme`) porté par l'entrée ; l'id d'une tête est celui de sa race de rendu (`raceAppearance.json`) ; un ensemble habille UN objet, UNE apparence ou UNE tenue de la liste ordonnée de ses pièces ; un emblème est un dessin SVG posé au montage sur les surfaces `blason` d'un élément"
         },
         {
-          "files": [
+          "fichiers": [
             "presets-de-personnage.json"
           ],
           "desc": "LES presets de personnage entier — par entrée, la provenance (`source` : folio de l'illustration, `note` : image et décisions d'adaptation), les sept axes (race de rendu, gabarit, sexe, corpulence, puis la tête, la coiffure et la tenue de la garde-robe), `pieces` (les pièces ajoutées à l'ensemble de la tenue), `objets` (les objets portés hors des mains), `prises` (l'objet tenu par chaque main) et `apparencesObjets` (l'apparence d'un objet porté ou tenu) ; rien n'est porté deux fois ; des ids du jeu seulement, l'hôte résout l'élément 3D"
         },
         {
-          "files": [
+          "fichiers": [
             "terrains.json"
           ],
           "desc": "LES terrains de la grille — un document où la RÈGLE (`walkable`, `priority`, `opaque`, `built`) et le RENDU (`swatch`, `stops`, `detail`, `overlayProps`, `solidHeightM`) vivent dans la MÊME entrée ; lu par la façade `src/noyau/monde/terrain`"
         },
         {
-          "files": [
+          "fichiers": [
             "semences-de-scene.json"
           ],
           "desc": "LES semences d'une scène NEUVE (#1716) — ambiance, mètres par case, éclairage, sol de départ, matières de relief et toiture par défaut ; objet unique lu par `emptyScene` (`src/noyau/monde/scene.ts`, dérivées `DEFAULT_RELIEF_DEFAULTS`/`DEFAULT_ROOF_DEFAULTS`/`DEFAULT_TERRAIN`). Les MIGRATIONS de projet ne la lisent PAS : elles reposent la valeur gelée de leur lot"
         },
         {
-          "files": [
+          "fichiers": [
             "defauts-de-compilation.json"
           ],
-          "desc": "LES défauts du COMPILATEUR de scène (#1716) — ce que `buildScene` pose quand une section d'un `MapSpec` laisse le terrain implicite : sol du chemin de ronde et masse d'une `cells` d'enceinte (`src/noyau/mapSpec.ts`), tuile de pont d'une scène de bord (`buildBoardingScene`, `src/noyau/seaVoyageFlow.ts`). Objet unique, distinct des SEMENCES (créer une scène) — compiler une déclaration déjà écrite"
+          "desc": "LES défauts du COMPILATEUR de scène (#1716) — ce que `buildScene` pose quand une section d'un `MapSpec` laisse le terrain implicite : sol du chemin de ronde et masse d'une `cells` d'enceinte (`src/noyau/mapSpec.ts`), tuile de pont d'une scène de bord (`buildBoardingScene`, `src/noyau/voyageEnMer/abordage.ts`). Objet unique, distinct des SEMENCES (créer une scène) — compiler une déclaration déjà écrite"
         },
         {
-          "files": [
+          "fichiers": [
             "buildings.json"
           ],
           "desc": "LES types de bâtiment — empreinte offerte à la pose, couverture par défaut des nappes de toit, ornements d'identité posés en billboard ; lu par la façade `src/noyau/monde/buildings.ts`"
         },
         {
-          "files": [
+          "fichiers": [
             "modeles-de-batiment.json"
           ],
           "desc": "LES modèles de bâtiment — par entrée, la provenance (`source`, `note` : image, page du PDF, valeur d'adaptation), le palier de moyens, l'architecture régionale, la fonction (un type de `buildings.json`), les `valeurs` de maison qu'un modèle copie dans une emprise, ses `declinaisons` (variantes locales, chacune avec son propre `exemplaire` au besoin) et son `exemplaire` (géométrie type tracée à la main, lue par le seul banc d'essai `src/scenes/villes/banc.ts`) ; le rendu ne le lit jamais"
         },
         {
-          "files": [
+          "fichiers": [
             "ambiance.json",
             "lightLevels.json",
             "lightTones.json"
@@ -811,7 +811,7 @@
           "desc": "Ambiance lumineuse (`iso`/`pov`) · niveaux de lumière · TONS de lumière (#1245 : apparence d'une source ponctuelle — couleur, part d'intensité, vacillement ; référencés par `tone`, défaut `flamme`)"
         },
         {
-          "files": [
+          "fichiers": [
             "rendus.json"
           ],
           "desc": "LES rendus visuels et sonores d'un coup ou d'une incantation (#3771) — couleur, visuel et son de chaque phase (départ, impact, manque, parade), trajet du projectile ; référencés par `rendu` (Groupe d'arme, objet, forme d'arme, Domaine), résolus par `effetsDeLAppel` (`src/noyau/effetsDeLAppel.ts`)"
@@ -822,26 +822,26 @@
       "label": "Méta",
       "entrees": [
         {
-          "files": [
+          "fichiers": [
             "books.json"
           ],
           "desc": "**Registre des livres sources** — le champ `abr` est l'abréviation CANONIQUE (voir §B)"
         },
         {
-          "files": [
+          "fichiers": [
             "primitives.manifest.json",
             "systemes.manifest.json"
           ],
           "desc": "Manifestes TOOLING (#298, vocabulaire app-interne, pas RAW) — sources de `docs/systemes.md` (`npm run docs:systemes`, `scripts/docs/build-systemes.mjs`)"
         },
         {
-          "files": [
+          "fichiers": [
             "raw.manifest.json"
           ],
           "desc": "Manifeste éditorial du champ Implémente de l'Atlas RAW (généré par `scripts/raw/build-implemente.mjs`, #487) : par topic, ticket de dette ou raison de blocage — la SEULE surface écrite à la main du champ"
         },
         {
-          "files": [
+          "fichiers": [
             "donnees.manifest.json"
           ],
           "desc": "Manifeste éditorial de cet atlas (#903, rangement par rubrique, description, règle d'or, pièges d'homonymes) — source de `docs/donnees.md` (`npm run docs:donnees`, `scripts/docs/build-donnees.mjs`)"
@@ -856,27 +856,27 @@
         "mot": "Bélier",
         "entrees": [
           {
-            "file": "qualities.json",
+            "fichier": "qualities.json",
             "desc": "Qualité d'arme brise-porte (ADE II) — lue par `capabilities.ram` (dégâts aux portes)"
           },
           {
-            "file": "siege-engines.json",
+            "fichier": "siege-engines.json",
             "desc": "Bélier de siège d'ADE II (`belier-ade2`, Équipe 6, Siège). La bataille de masse cite cet id"
           },
           {
-            "file": "naval-traits.json",
+            "fichier": "naval-traits.json",
             "desc": "Amélioration « Bélier de proue » (`ram{ic,ap}`, MDG) — lue par `belierRam`, collision navale"
           },
           {
-            "file": "spells.json",
+            "fichier": "spells.json",
             "desc": "Sort « Bélier »"
           },
           {
-            "file": "vehicles.json",
+            "fichier": "vehicles.json",
             "desc": "**Référence** par id au trait naval (pas une redéfinition)"
           },
           {
-            "file": "creatures.json",
+            "fichier": "creatures.json",
             "desc": "Réfs de qualité/manœuvre sur des créatures"
           }
         ],
@@ -886,11 +886,11 @@
         "mot": "Baliste",
         "entrees": [
           {
-            "file": "siege-engines.json",
+            "fichier": "siege-engines.json",
             "desc": "Aux Armes (`baliste`, 30 CO, +12, Arme d’équipe 2)"
           },
           {
-            "file": "siege-engines.json",
+            "fichier": "siege-engines.json",
             "desc": "Archives de l’Empire II (`baliste-ade2`, 75 CO, +14, Équipe 4)"
           }
         ],

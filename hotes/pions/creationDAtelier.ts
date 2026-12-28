@@ -1,6 +1,6 @@
 /** La création pas à pas d'un personnage dans l'atelier, un outil sans partie : la création hors du groupe d'une partie jetable, montrée par la page de gestion des jeux et
  *  fermée avec elle. MyEdO/game#7427 */
-import { zonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import type { Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';

@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { withBourseMoney } from '../../src/engine/bourse';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../../src/engine/items';
+import { itemFromTrappingById } from '../../src/engine/items/gabarit';
 import { fromBrass } from '../../src/engine/money';
 import { comptoirEnScene, REGARD_NEUF, type RegardAuComptoir } from '../../src/hote/comptoirEnScene';
 import type { Appel } from '../../src/hote/elements';

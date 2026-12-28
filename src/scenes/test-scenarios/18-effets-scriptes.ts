@@ -61,7 +61,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: '« Je soigne qui peut payer — pas plus, pas moins. Bander une plaie, ça se facture. »',
-          choices: [
+          choix: [
             {
               id: 'ouvrir-infirmaire-soins',
               label: 'Ouvrir son infirmaire (soins payants).',
@@ -85,7 +85,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
         {
           id: 'annonce',
           desc: '« L’atelier a brûlé cette nuit — il n’en reste rien. Tout ce pour quoi vous travailliez... c’est fini. »',
-          choices: [
+          choix: [
             {
               id: 'encaisser-nouvelle',
               label: 'Encaisser la nouvelle.',
@@ -104,7 +104,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
       flow: flowFromEffects([
         { type: 'journal', desc: 'Une planche vermoulue cède sous votre pied — vous plongez dans la cave à provisions !' },
         { type: 'fall', target: 'groupe', metres: 3, to: { x: 9, y: 6 } },
-        { type: 'inflictTrauma', trauma: { id: 'dechirure-jambe-mineure' }, location: 'jambeD' },
+        { type: 'inflictTrauma', trauma: { id: 'dechirure-jambe-mineure' }, localisation: 'jambeD' },
       ]),
     },
   ],

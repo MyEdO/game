@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { offTerrainMoveCap, offTerrainTestDRLines, requiredTerrains } from './ops';
+import { offTerrainMoveCap, offTerrainTestDRLines, requiredTerrains } from './ops/passifs';
 import { castTestTalentDR } from './magic';
 import { refLabel } from '../data/index';
 import { effectiveMovement } from './encumbrance';

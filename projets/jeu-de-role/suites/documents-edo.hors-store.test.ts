@@ -68,9 +68,9 @@ function documentsJoues(flow: Flow | undefined): string[] {
 function cheminsVersLesDocuments(dlg: Dialogue): Map<string, { chapitre: string; reponse: string }> {
   const racine = dlg.nodes.find((n) => n.id === dlg.start.id)!;
   const chemins = new Map<string, { chapitre: string; reponse: string }>();
-  racine.choices.forEach((c) => {
+  racine.choix.forEach((c) => {
     const noeud = dlg.nodes.find((n) => n.id === c.next?.id);
-    noeud?.choices.forEach((r) => documentsJoues(r.flow).forEach((id) => chemins.set(id, { chapitre: c.id, reponse: r.id })));
+    noeud?.choix.forEach((r) => documentsJoues(r.flow).forEach((id) => chemins.set(id, { chapitre: c.id, reponse: r.id })));
   });
   return chemins;
 }
@@ -97,7 +97,7 @@ describe('documents-edo — la liasse sert le registre du paquet EDO', () => {
 
   it('chaque nœud tient aux touches 1..9', () => {
     const dlg = ouvrirLaLiasse();
-    for (const n of dlg.nodes) expect(n.choices.length, n.id).toBeLessThanOrEqual(9);
+    for (const n of dlg.nodes) expect(n.choix.length, n.id).toBeLessThanOrEqual(9);
   });
 
   it.each(DOCUMENTS_EDO)('%s : offert, ouvert au titre et à la prose du paquet, retour à la liasse', (id) => {
@@ -117,7 +117,7 @@ describe('documents-edo — la liasse sert le registre du paquet EDO', () => {
   });
 
   it('chaque réponse de lecture cite son titre entre UNE paire de guillemets, même un titre qui porte les siens', () => {
-    const lectures = ouvrirLaLiasse().nodes.flatMap((n) => n.choices.map((c) => String(c.label))).filter((l) => l.startsWith('Lire '));
+    const lectures = ouvrirLaLiasse().nodes.flatMap((n) => n.choix.map((c) => String(c.label))).filter((l) => l.startsWith('Lire '));
     expect(lectures).toHaveLength(DOCUMENTS_EDO.length);
     for (const l of lectures) expect(l).toMatch(/^Lire «[^«»]*»\.$/);
     expect(lectures).toContain('Lire « Tout se passe bien ».');
@@ -133,9 +133,9 @@ describe('documents-edo — la liasse sert le registre du paquet EDO', () => {
     ]);
     const ch8 = dlg.nodes.find((n) => n.id === 'ch8')!;
     const racine = dlg.nodes.find((n) => n.id === dlg.start.id)!;
-    const versCh8 = racine.choices.find((c) => c.next?.id === 'ch8')!.id;
+    const versCh8 = racine.choix.find((c) => c.next?.id === 'ch8')!.id;
     for (const stade of indice.stades) {
-      const reponse = ch8.choices.find((c) => {
+      const reponse = ch8.choix.find((c) => {
         let revele = false;
         if (c.flow) walkFlow(c.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'revealClue' && n.effet.stade === stade.id) revele = true; });
         return revele;

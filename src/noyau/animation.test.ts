@@ -10,7 +10,7 @@ const FORME_MUETTE = 'animation-temoin-sans-maniement';
 
 const apparences: NonNullable<LivreDeTest['apparences.json']> = [
   { type: 'apparences', id: RACINE, label: 'Forme témoin', maniement: 'hampe' },
-  { type: 'apparences', id: VARIANTE, label: 'Variante témoin', forme: { id: RACINE } },
+  { type: 'apparences', id: VARIANTE, label: 'Variante témoin', shape: { id: RACINE } },
   { type: 'apparences', id: FORME_MUETTE, label: 'Forme sans maniement' },
 ];
 

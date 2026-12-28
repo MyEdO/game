@@ -10,7 +10,7 @@ import { engage } from './creation/engagement.testkit';
 import type { EtatDeJeu } from './etat';
 import { chefDeBande, compterLaBataille, lieutenantsDe, rangerLesBandes, rangsDeLaBande } from './lieutenants';
 import { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
-import { interludeCatalog } from './interludeFlow';
+import { interludeCatalog } from './interlude/catalogue';
 import { ecrireActeur } from './monde/combatants';
 import { crediterLesPx } from './partyFlow';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';

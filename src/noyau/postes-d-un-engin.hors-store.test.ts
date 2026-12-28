@@ -30,6 +30,8 @@ import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -37,7 +39,7 @@ const RESSORT = 'ressort-de-test';
 const MUNITION = 'balles-et-poudre-pierrier';
 
 /** L'incident de fixture : une Blessure à chacun autour de l’engin. */
-const INCIDENT = [{ trigger: 'onHorsSurete', on: { near: 'soi', radiusMeters: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } } }];
+const INCIDENT = [{ trigger: 'onHorsSurete', on: { near: 'soi', radiusM: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } } }];
 poserLeDataset('jauges', (l) => [...l.map((j) => (j.id === VAPEUR ? { ...j, effects: INCIDENT } : j)),
   { id: RESSORT, type: 'jauges', label: 'Ressort', porteur: 'vehicule', base: 3, surete: { min: 0, max: 6 }, facteurs: [], source: SOURCE },
 ] as never);
@@ -46,7 +48,7 @@ poserLeDataset('siegeEngines', (l) => {
   const piece = (id: string, qualities: object[]) => ({ ...pierrier, id, label: id, range: 60, qualities });
   return [...l, piece('canon-de-test', [{ id: 'recharge', value: 4 }]), piece('salve-de-test', [{ id: 'recharge', value: 4 }, { id: 'salve', value: 3 }])] as never;
 });
-const ligne = (id: string, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
+const ligne = (id: string, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
 poserLeDataset('stations', (l) => [...l, ...['banc-de-test', 'toit-de-test'].map((id) => ({ id, type: 'stations', label: id, desc: 'Fixture.', source: SOURCE })),
   { id: 'vanne-de-test', type: 'stations', label: 'Vanne', desc: 'Fixture.', source: SOURCE, passive: [{ op: 'grantTrait', trait: { id: 'vanne-de-test' } }] }] as never);
 poserLeDataset('traits', (l) => [...l, { id: 'vanne-de-test', type: 'traits', label: 'Vanne', grantsManeuvers: [{ id: 'depenser-de-test' }], source: SOURCE }] as never);
@@ -59,7 +61,7 @@ poserLeDataset('vehicles', (l) => {
   const engin = (id: string, reserve: string, plus: object) => ({ ...charrette, id, label: id, reserve: { id: reserve }, hull: { char: { endurance: 25, B: 60 }, bodyShape: 'vehicule' }, ...plus });
   return [...l,
     engin('blinde-de-test', VAPEUR, {
-      bords: [{ id: 'dedans', places: 5, ferme: true }, { id: 'dessus', places: 2 }],
+      bords: [{ id: 'dedans', places: 5, closed: true }, { id: 'dessus', places: 2 }],
       stations: [{ ...ligne('chaudiere', 1, 'dedans'), unParRound: true }, ligne('tir', 2, 'dedans'), ligne('banc-de-test', 5, 'dedans'), ligne('vanne-de-test', 1, 'dedans'), ligne('trappe', 1, 'dessus'), ligne('toit-de-test', 5, 'dessus')],
     }),
     engin('manege-de-test', RESSORT, { stations: [{ station: { id: 'tir' } }] }),
@@ -83,7 +85,7 @@ const homme = (id: string, x: number, y: number, station?: string, plus: object 
 }) as unknown as SceneEntity;
 interface Piece { engin?: string; prix?: number; en?: string; station?: string | null; unParRound?: true }
 const arme = ({ engin = 'canon-de-test', prix, en = VAPEUR, station = 'tir', unParRound }: Piece) =>
-  ({ engin: { id: engin }, loaded: true, ammo: { [MUNITION]: 9 }, ...(prix ? { cout: { en: { id: en }, points: prix } } : {}), ...(station ? { station: { id: station } } : {}), ...(unParRound ? { unParRound } : {}) });
+  ({ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 9 }, ...(prix ? { cout: { en: { id: en }, points: prix } } : {}), ...(station ? { station: { id: station } } : {}), ...(unParRound ? { unParRound } : {}) });
 interface Mise { heros?: (string | undefined)[]; pieces?: Piece[]; type?: string; camp?: 'allie' | 'ennemi'; gens?: SceneEntity[]; adversaire?: [number, number] }
 /** Le combat, l'engin en (5, 10) et ses gens à bord ; chaque héros à sa station, l'adversaire dehors. */
 function lancer(n: number, { heros = [undefined], pieces = [{ prix: 4 }], type = 'blinde-de-test', camp = 'allie', gens = [], adversaire = [16, 10] }: Mise = {}): void {
@@ -111,7 +113,7 @@ function tirer(cible = 'adversaire', de = 35, b: Banc = banc): void {
   lesDesA(5, de, () => {
     if (b.getState().battle!.selectedAttack !== 'poste') b.getState().armerLAttaque('poste');
     for (let i = 0; i < 2; i++) cliquerSurLeCombattant(b.getState, cible);
-    if (b.getState().pendingAttack) { b.getState().jetLancer('attaque'); b.getState().jetValider('attaque'); }
+    if (attaqueEnCours(b.getState())) { lancerLAttaque(b.getState()); b.getState().jetValider('cascade'); }
     finir(b); });
 }
 const offreDuTir = () => availableAttacks(g().scene, lu(g().battle!.order[g().battle!.turn]), g().battle!, cat()).find((a) => a.id === 'poste');

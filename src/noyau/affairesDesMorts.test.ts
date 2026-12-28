@@ -3,11 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { prisesSurLesMorts, repartirLeButin } from './affairesDesMorts';
-import type { LootGear } from './pendings';
+import type { LootGear } from './pendings/butin';
 import type { Preparatif } from './preparatifs';
 
 const catalogue = catalogueDuProcessus();

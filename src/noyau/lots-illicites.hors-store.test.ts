@@ -10,9 +10,9 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { toBrass } from '../engine/money';
 import type { CargoLot } from '../engine/cargo';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { conditionCtxDe, resoudreLePrix } from './bourseFlow';
 import { avecLaPosition } from './compagnies';
 import { persistCarriersCargo } from './carriers';
@@ -30,7 +30,7 @@ const TRACT = lot('tract', 'laine-terre', { nature: 'subversive', enc: 5 });
 /** La carte du tour sans ses tenants de fixture, le sel interdit au marché de B. */
 const carteAuSelInterdit = (): WorldMap => {
   const c = carte();
-  const market = { produits: [], trafic: [{ statut: { id: 'interdite-courante' }, cargaisons: [{ cargaison: { id: 'sel' }, nature: { id: 'interdite' } }] }] };
+  const market = { produits: [], trafic: [{ statut: { id: 'interdite-courante' }, cargaisons: [{ cargo: { id: 'sel' }, nature: { id: 'interdite' } }] }] };
   return { ...c, places: c.places.map(({ tenant: _tenant, ...p }) => (p.id === B ? { ...p, market } : p)) } as never; // ids littéraux du catalogue
 };
 
@@ -82,7 +82,7 @@ describe('la Condition `lotsIllicites`', () => {
 describe('l’op du monde `lotsIllicites`', () => {
   it('saisit les lots illicites de chaque porteur et le dit porteur par porteur', () => {
     const banc = monter({ charrette: [LAINE, SEL, VIN], cale: [TRACT, LAINE], ici: B });
-    expect(jouer(banc, { op: 'lotsIllicites', sort: 'saisis' })).toMatchObject([
+    expect(jouer(banc, { op: 'lotsIllicites', devenir: 'saisis' })).toMatchObject([
       { genre: 'chargement', cible: 'g1', contenu: 'cargaison', valeur: -10, total: 20, objet: { id: 'sel' }, porteur: { id: CHARRETTE } },
       { genre: 'chargement', cible: 'g1', contenu: 'cargaison', valeur: -10, total: 10, objet: { id: 'vin-eau-de-vie' }, porteur: { id: CHARRETTE } },
       { genre: 'chargement', contenu: 'cargaison', valeur: -5, total: 10, objet: { id: 'laine-terre' } },
@@ -92,7 +92,7 @@ describe('l’op du monde `lotsIllicites`', () => {
 
   it('met chacun en règle pour la nature dont il répond là, sans toucher aux licites', () => {
     const banc = monter({ charrette: [LAINE, SEL, VIN], cale: [TRACT], ici: B });
-    const op = { op: 'lotsIllicites', sort: 'enRegle' } as const;
+    const op = { op: 'lotsIllicites', devenir: 'enRegle' } as const;
     const faits = jouer(banc, op);
     expect(faits).toMatchObject([{ genre: 'effet', cible: 'g1', op, valeur: 1 }, { genre: 'effet', op, valeur: 1 }]);
     expect(faits.map((f) => f.cible)).toHaveLength(new Set(faits.map((f) => f.cible)).size);
@@ -103,7 +103,7 @@ describe('l’op du monde `lotsIllicites`', () => {
   it('sans lot illicite, ne change ni ne dit rien, en route comprise', () => {
     const banc = monter({ charrette: [LAINE], ici: null });
     const avant = porte(banc);
-    expect([jouer(banc, { op: 'lotsIllicites', sort: 'saisis' }), porte(banc)]).toEqual([[], avant]);
+    expect([jouer(banc, { op: 'lotsIllicites', devenir: 'saisis' }), porte(banc)]).toEqual([[], avant]);
   });
 });
 

@@ -19,7 +19,7 @@ export const BLESSURES_DU_BANC = (() => {
 /** Le barème que tout porteur lit : les Blessures de sa Taille, et des mesures neutres. Tout catalogue de fixture le porte
  *  (`catalogueDeTest`), sauf à déclarer le sien. */
 export const TAILLES_DU_BANC = {
-  id: 'sizes', type: 'sizes', label: 'Tailles de test', source: { book: 'livre-de-test' }, valeur: {},
+  id: 'sizes', type: 'sizes', label: 'Tailles de test', source: { book: 'livre-de-test' }, value: {},
   provenanceDeLaValeur: { maison: 'fixture' },
   blessures: BLESSURES_DU_BANC, cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
   compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, vehicleEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
@@ -33,7 +33,7 @@ export const TAILLES_DOSEES = {
 /** Un barème des Tailles de fixture dont les Dégâts de Taille suivent l'écart, et le Bonus de Force au cœur 5e.
  *  LDB 85 l.360-362 ; CRB 115 l.218-226 */
 export const TAILLES_DU_COUP = {
-  id: 'sizes', type: 'sizes', label: 'Dégâts de test', source: { book: 'livre-de-test' }, valeur: {},
+  id: 'sizes', type: 'sizes', label: 'Dégâts de test', source: { book: 'livre-de-test' }, value: {},
   provenanceDeLaValeur: { maison: 'fixture' },
   blessures: BLESSURES_DU_BANC, cranCRB: TAILLES_DOSEES.cranCRB, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, vehicleEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
   degatsDeTaille: { parEcart: [{ ecart: 1, atouts: ['devastatrice'] }, { ecart: 2, atouts: ['devastatrice', 'percutante'] }], frappeMortelle: 1 },

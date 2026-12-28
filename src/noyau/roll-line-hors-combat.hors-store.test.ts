@@ -1,8 +1,9 @@
+import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { testeurDOffice } from './rollSeam';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { beginShipwreck } from './shipwreck';
@@ -54,7 +55,7 @@ function fresh(party: Combatant[]) {
   seedBattleRng(1);
   banc.setState({
     party, battle: null, mode: 'exploration', pendingCascade: null, journal: [],
-    scene: scene as never, worldMap: null, vessel: null, medic: null, pendingHeal: null,
+    scene: scene as never, worldMap: null, vessel: null, medic: null,
   } as never);
 }
 
@@ -85,7 +86,7 @@ describe('Naufrage — Natation montée par `rollStep` (#1153 L3)', () => {
 
 describe('Nuit — contagion / cauchemars / entretien différé montés par `rollStep` (#1153 L3)', () => {
   const restPending = (party: Combatant[]): PendingRest => ({
-    places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup',
+    places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup',
     perHero: Object.fromEntries(party.map((h) => [h.id, { lodging: 'chambre-1', food: 'repas' }])),
   } as never);
 
@@ -226,7 +227,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
  */
 describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 volet A)', () => {
   const restPending = (party: Combatant[], lodging: string): PendingRest => ({
-    places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup',
+    places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup',
     perHero: Object.fromEntries(party.map((h) => [h.id, { lodging, food: 'repas' }])),
   } as never);
 
@@ -325,7 +326,7 @@ describe('Infirmerie / Activité — cibles montées par `rollLine` (#1153 L3)',
     const blesse = hero({ id: 'al', label: 'Blessé', wounds: blessuresDeBase(12, 4) });
     fresh([doc, blesse]);
     get().ouvrirLeMedecin('al');
-    const ph = get().pendingHeal!;
+    const ph = soinTenu(get())!;
     // Aucun soutien possible (le patient n'a pas Guérison) → la cible est celle du soigneur seul.
     expect(ph.target).toBe(clampTarget(cibleDuTest(testValue(doc, { skill: { id: 'guerison' } }) + modificateurDeDifficulte(ph.difficulty, '4e'))).target);
     expect(ph.skillValue).toBe(testValue(doc, { skill: { id: 'guerison' } }));
@@ -338,14 +339,12 @@ describe('Infirmerie / Activité — cibles montées par `rollLine` (#1153 L3)',
       traumas: [{ label: 'Épaule luxée (bras perdu)', location: 'brasD', drCible: 6, ops: [{ op: 'maxWeaponHands', hands: 1 }] }],
     } as never);
     fresh([doc, patient]);
-    set({ pendingSurgery: null } as never);
     get().ouvrirLeMedecin('p');
-    get().jetLancer('soins'); // ARME la rééducation du brouillon et pose sa 1re passe
-    const sg = get().medic!.surgery!;
-    expect(sg.difficulty).toBe('accessible');
-    const ps = get().pendingSurgery!;
+    lancerLeSoin(banc);
+    const ps = soinTenu(get())!;
+    expect(ps.difficulty).toBe('accessible');
     // La cible ne vaut PLUS la compétence nue : elle porte la Difficulté de l'opération engagée.
-    expect(ps.target).toBe(clampTarget(cibleDuTest(sg.skill + modificateurDeDifficulte('accessible', '4e'))).target);
+    expect(ps.target).toBe(clampTarget(cibleDuTest(ps.skillValue + modificateurDeDifficulte('accessible', '4e'))).target);
   });
 
   it('Activité d’interlude : `travelActivitySpec` pose la cible ÉCRÊTÉE que le jet subira', () => {

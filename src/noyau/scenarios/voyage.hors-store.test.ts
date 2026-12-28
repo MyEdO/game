@@ -3,7 +3,7 @@ import { describe, it, beforeEach, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { distributeCredit } from '../../noyau/bourseFlow';
-import { interludeCatalog } from '../../noyau/interludeFlow';
+import { interludeCatalog } from '../interlude/catalogue';
 import { draineCascade, naitreDOffice, type PoseDe } from '../../noyau/cascade.testkit';
 import { AUTHOR_PERIL_KIND } from '../../noyau/authorPerils';
 import { poserLeGroupe } from '../../noyau/marcheDuGroupe';

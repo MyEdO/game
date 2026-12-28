@@ -57,13 +57,13 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
 // Savoir) — le scénario complet de désignation se joue dessus.
 const C1: (EmplacementsDuNiveau & Pick<NiveauDeCarriere, 'characteristics'>)[] = [
   {
-    level: 1,
+    niveau: 1,
     skills: [{ id: 'charme' }, { id: 'savoir', choix: true }],
     talents: [{ id: 'sens-aiguise', choix: true }, { id: 'baratiner' }],
     characteristics: ['force', 'endurance', 'sociabilite'],
   },
   {
-    level: 2,
+    niveau: 2,
     skills: [{ id: 'ragot' }, { id: 'savoir', choix: true }],
     talents: [{ id: 'sens-aiguise', choix: true }, { id: 'sociable' }],
     characteristics: ['agilite'],
@@ -179,7 +179,7 @@ describe('désignation d\'un emplacement de Groupe d\'arme par specId (données 
   it('Gladiateur N2 « Corps à corps (Fléau ou À deux mains) » : désigne par specId réel, affichage via specLabel', () => {
     const levels = levelsForCareer('gladiateur', cat);
     const sSlots = skillSlots(levels, 2, cat);
-    const slot = sSlots.find((s) => s.level === 2 && s.options[0]?.optionId === 'corps-a-corps' && s.options[0]?.specOptions)!;
+    const slot = sSlots.find((s) => s.niveau === 2 && s.options[0]?.optionId === 'corps-a-corps' && s.options[0]?.specOptions)!;
     expect(slot).toBeTruthy();
     expect(slot.options[0].specOptions).toEqual(['fleau', 'deux-mains']); // specs = ids de Groupe d'arme, pas des libellés FR
     const h = hero({ career: 'gladiateur', careerLevel: 2 });
@@ -346,8 +346,8 @@ describe('prisParLesAutres — pool libre d\'un joker (LDB 05 l.535)', () => {
 describe('portée de l\'exclusion : les emplacements du MÊME niveau (LDB 05 l.535 ; LDB 08 l.140)', () => {
   it('au Niveau 2, un joker désigne une spécialisation tenue au Niveau 1 ; au même niveau, il ne peut pas', () => {
     const soldat = skillSlots(levelsForCareer('soldat', cat), 2, cat);
-    const joker2 = soldat.find((s) => s.level === 2 && s.needsChoice && s.options[0].optionId === 'corps-a-corps')!;
-    expect(soldat.some((s) => s.level === 1 && !s.needsChoice && s.options[0].optionId === 'corps-a-corps' && s.options[0].spec === 'base')).toBe(true);
+    const joker2 = soldat.find((s) => s.niveau === 2 && s.needsChoice && s.options[0].optionId === 'corps-a-corps')!;
+    expect(soldat.some((s) => s.niveau === 1 && !s.needsChoice && s.options[0].optionId === 'corps-a-corps' && s.options[0].spec === 'base')).toBe(true);
     expect(designateSlot(hero({ career: 'soldat', careerSlotChoices: {} }), 'soldat', joker2, 'corps-a-corps', 'base', soldat, cat)).toEqual({ ok: true });
 
     const glad = skillSlots(levelsForCareer('gladiateur', cat), 1, cat);
@@ -365,7 +365,7 @@ describe('emplacements de carrière — la clé résume l’emplacement en ids (
 });
 
 describe('un emplacement « (Toutes) » couvre chaque spécialisation de son pool sans désignation (CRB 018 l.107)', () => {
-  const NIVEAU: EmplacementsDuNiveau[] = [{ level: 1, skills: [{ id: 'savoir', choix: 'toutes' }], talents: [{ id: 'sens-aiguise', choix: 'toutes' }] }];
+  const NIVEAU: EmplacementsDuNiveau[] = [{ niveau: 1, skills: [{ id: 'savoir', choix: 'toutes' }], talents: [{ id: 'sens-aiguise', choix: 'toutes' }] }];
   const [savoir] = skillSlots(NIVEAU, 1, cat);
   const [sens] = talentSlots(NIVEAU, 1, cat);
   it('ni la Compétence ni le Talent n’attendent de désignation', () => {
@@ -401,7 +401,7 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
     ],
   });
   const joker = (kind: 'skill' | 'talent', optionId: string, specOptions?: string[]) =>
-    ({ key: 'k', level: 1, kind, entry: optionId, needsChoice: true, options: [{ label: optionId, optionId, wildcard: true, ...(specOptions ? { specOptions } : {}) }] });
+    ({ key: 'k', niveau: 1, kind, entry: optionId, needsChoice: true, options: [{ label: optionId, optionId, wildcard: true, ...(specOptions ? { specOptions } : {}) }] });
 
   it.each([
     ['joker fermé, spécialisation du pool', joker('skill', 'cs-fermee'), 'cs-fermee', 'cs-neuve', true],
@@ -432,7 +432,7 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
 describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 1 de la carrière (LDB 07 l.82 ; CRB 018 l.65)', () => {
   const career = { id: idDeFixture('career', 'cs-carriere-de-gain') };
   const competence = (id: string) => ({ id: idDeFixture('skill', id) });
-  const niveau = (level: number, skills: NiveauDeCarriere['skills'], gain?: NiveauDeCarriere['gain']): NiveauDeCarriere => ({ ...careerLevels[0], characteristics: [], career, level, skills, gain });
+  const niveau = (level: number, skills: NiveauDeCarriere['skills'], gain?: NiveauDeCarriere['gain']): NiveauDeCarriere => ({ ...careerLevels[0], characteristics: [], carriere: career, niveau: level, skills, gain });
   const sousLesNiveaux = (niveaux: NiveauDeCarriere[]) =>
     catalogueDeTest({ ...livre, 'careerLevels.json': [...careerLevels, ...niveaux] });
 

@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type Scene } from './monde/scene';
-import { addProjectScene, deleteProjectScene, duplicateProjectScene, renommeSceneDuProjet, switchProjectScene, type ProjectScenes } from './sceneEdit';
+import { addProjectScene, deleteProjectScene, duplicateProjectScene, switchProjectScene, type ProjectScenes } from './sceneEdit/projet';
+import { renommeSceneDuProjet } from './sceneEdit/racine';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { documentDeProjet } from './worldMap';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';

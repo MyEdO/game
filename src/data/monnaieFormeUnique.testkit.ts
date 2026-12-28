@@ -7,12 +7,16 @@ const inc = (c: Compte, k: string) => { c[k] = (c[k] ?? 0) + 1; };
 /** Les 3 dénominations de `Money` + la graphie HISTORIQUE `bronze`, que la sonde doit voir à ZÉRO. */
 const DENOMINATIONS = ['gold', 'silver', 'brass', 'bronze'];
 
-/** `price` = la colonne Prix TELLE QUE LE LIVRE L'IMPRIME (`priceToMoney`, `src/engine/money.ts`) : un montant, la marque « ND », ou rien. */
-export const CLASSES_DE_PRICE = ['object', 'null', "'ND'", 'number'];
+/** `price` : la colonne Prix du livre (`priceToMoney`, `src/engine/money.ts` : un montant, la marque « ND » ou rien), ou le prix à payer d'un choix, d'un trajet ou d'un Sort. */
+export const CLASSES_DE_PRICE = ['object', 'null', "'ND'", 'number', 'array'];
 export const SIGNATURES_DE_PRICE = [
   'brass,gold,silver', // la colonne Prix chiffrée
   'automne,ete,hiver,printemps', // barème SAISONNIER d'une cargaison
   'dice', // prix TIRÉ
+  'brass', // une valeur de monnaie en sous, fixe ou tirée
+  'montant,payeur', 'montant,objets,payeur', 'objets,payeur', 'montant,payeur,potDeVin', // ce qu'un choix fait payer (`prixDuChoixSchema`)
+  'exterieur,interieur', 'a-bord', // le billet d'un trajet, par classe de voyage
+  'etapes,kind', // les suites qu'un choix impose, en Flow
 ];
 
 /** Marche TOUT nœud objet des documents, en donnant à `visiter` ses clés. */

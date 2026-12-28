@@ -18,7 +18,7 @@ import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const pnj = (talents: TalentInstance[], traits: TraitInstance[] = [], id = 'pnj'): Combatant =>
   combattantDeTest({ id, talents, traits, porteurDeFiche: { ref: 'humain' } });
-const famille = (id: string) => sortDeTest(id).family;
+const famille = (id: string) => sortDeTest(id).famille;
 const chaosSpellsOf = (id: string): readonly string[] => dieuDeTest(id).chaosSpells ?? [];
 const MINEURE: TalentInstance = { talentId: TALENT_MINEUR, times: 1 };
 
@@ -56,7 +56,7 @@ describe('les quotas que le livre chiffre se remplissent, tirés à la graine du
     for (const id of sorts) {
       const sp = sortDeTest(id);
       const sortDArcane = sp.commun === true;
-      expect(sortDArcane || (sp.family === 'chaos' && !autresDieux.includes(id))).toBe(true);
+      expect(sortDArcane || (sp.famille === 'chaos' && !autresDieux.includes(id))).toBe(true);
     }
   });
 

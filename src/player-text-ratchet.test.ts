@@ -120,14 +120,14 @@ export function compteCasts(source: string): number {
 /** Hors recensement du cliquet 2 (`as CascadeStep`) : ces fichiers NOMMENT ce motif (sondes de mutation,
  *  JSDoc du verrou) au lieu de l'employer — les compter ferait mentir un stock dont la cible est 0.
  *
- *  Cette liste exempte un fichier de PRODUCTION (`pendings.ts`, qui décrit le murage au JSDoc de
+ *  Cette liste exempte un fichier de PRODUCTION (`pendings/etape.ts`, qui décrit le murage au JSDoc de
  *  `CascadeStepBase`). C'est précisément ce qu'aucun AUTRE cliquet ne peut se permettre : une exemption de
  *  production est un angle mort, et un angle mort ne s'hérite pas. D'où le passage EXPLICITE à `recense`
  *  pour les cinq cliquets, et la disparition du paramètre par DÉFAUT qui la propageait en silence. */
 const HORS_CASCADE_STEP = new Set([
   'src/player-text-ratchet.test.ts',
   'src/noyau/built-brand-lint.test.ts',
-  'src/noyau/pendings.ts',
+  'src/noyau/pendings/etape.ts',
 ]);
 
 /** Hors recensement du cliquet 3 (`dataLabel('…')`) : CE fichier seul, dont les sondes écrivent la prose
@@ -320,8 +320,8 @@ describe('#1318 E7 T4/T5 — le minteur `fixtureText` est muré aux HARNAIS (cib
   });
 
   it('T4/T5 n’héritent d’AUCUNE exemption d’un autre cliquet : un fichier de PROD exempté ailleurs est vu', () => {
-    expect(HORS_CASCADE_STEP.has('src/noyau/pendings.ts'), 'ce fichier de production est hors du cliquet 2…').toBe(true);
-    expect(HORS_FIXTURE.has('src/noyau/pendings.ts'), '…et doit rester SOUS T4/T5, sans quoi la serrure a un angle mort de production').toBe(false);
+    expect(HORS_CASCADE_STEP.has('src/noyau/pendings/etape.ts'), 'ce fichier de production est hors du cliquet 2…').toBe(true);
+    expect(HORS_FIXTURE.has('src/noyau/pendings/etape.ts'), '…et doit rester SOUS T4/T5, sans quoi la serrure a un angle mort de production').toBe(false);
     expect([...HORS_FIXTURE]).toEqual(['src/player-text-ratchet.test.ts']);
   });
 

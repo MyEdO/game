@@ -20,7 +20,8 @@ import {
 import { survivreParLeDestin } from '../../engine/fortune';
 import { applyHealWounds } from '../../engine/healing';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { applyOps, type OpsCtx } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { carryOverState, entreeEnRencontre } from '../../engine/persistence';
 import { cureCriticalWounds, removeSurgicalTrauma } from '../../engine/trauma';
 import type { Combatant } from '../../engine/types';

@@ -19,10 +19,12 @@
 import type { Applique } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
+import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { Get, Set as SetState } from './flowTypes';
 import { porteurParId } from './monde/combatants';
-import type { CascadeStep, CascadeStepMeta, BatchParticipant } from './pendings';
+import type { CascadeStep, BatchParticipant } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { bandRowOfStep, bandCommonMeta, bandStep, makeBandFactory } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 
@@ -31,9 +33,9 @@ const COMBAT_END_KINDS: ReadonlySet<string> = new Set(['maladieDeFinDeCombat', '
 
 /** Discriminants d'ENTRÉE DE RÈGLE d'une étape de fin de combat, lus dans son `meta` : l'entrée
  *  (`entry` — Infection post-critique vs Contagion vs suites d'opération), la maladie visée et le
- *  Degré d'exposition à la Corruption (`level`, seul discriminant d'une étape de Corruption, qui ne
+ *  Degré d'exposition à la Corruption (`niveau`, seul discriminant d'une étape de Corruption, qui ne
  *  porte pas d'`entry`). */
-const ENTRY_KEYS = ['entry', 'disease', 'level'] as const;
+const ENTRY_KEYS = ['entry', 'disease', 'niveau'] as const;
 
 /** Fragments d'entrée de règle d'une étape, dans l'ordre de `ENTRY_KEYS`, puis ce que la source ajoute à un échec
  *  (`CorruptionDue.surEchec`), que l'enjeu de la bande chiffre ; vides à leur place. */
@@ -118,7 +120,7 @@ export function bandesReunies(tenue: CascadeStep, neuve: CascadeStep): BuiltCasc
  * calque de `bandeDeNuit`. Une étape sans rangées RENONCE (fail-closed) : un jet de bilan de combat
  * ne s'applique qu'en bande.
  *
- * Aucune `applique` d'étape : les lignes partent au journal PAR RANGÉE (`denouerLaRangee`, `row.outcome` les rend
+ * Aucune `applique` d'étape : les lignes partent PAR RANGÉE au journal du combat qui se joue, sinon à celui de la partie (`denouerLaRangee`, `row.outcome` les rend
  * dans la fenêtre), jamais en bloc d'étape — deux porteurs ne partagent pas une issue.
  */
 export function bandeDeFinDeCombat(
@@ -129,7 +131,9 @@ export function bandeDeFinDeCombat(
     for (const row of step.participants) {
       const hero = porteurParId(get(), row.id);
       if (!hero || !row.result) { row.outcome = []; continue; }
-      for (const l of denouerLaRangee(row, rowFn(get, set, step, row, hero, combatEndRowMeta(step, row)))) get().ecrireAuJournal(l.entree);
+      const entrees = denouerLaRangee(row, rowFn(get, set, step, row, hero, combatEndRowMeta(step, row))).map((l) => l.entree);
+      if (get().battle?.over) get().ecrireAuJournal(entrees, hero.id);
+      else journaliser(get, set, entrees, 'information', { actorId: hero.id });
     }
     set(touchActors(get()));
     return {};

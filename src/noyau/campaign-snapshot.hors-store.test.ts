@@ -23,7 +23,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { campagneDuJeu } from './campagneLivree';
 import { poserLaCampagne } from './campagne.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { positionDuGroupe } from './compagnies';

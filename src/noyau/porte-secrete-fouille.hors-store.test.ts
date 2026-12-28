@@ -10,6 +10,7 @@ import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 /**
  * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 08 l.404`,
@@ -63,15 +64,15 @@ const FOUILLE = { sorte: 'geste', acteur: null, geste: { verbe: 'fouiller' } };
 /** Durée de la fouille : la maison `fouille-piece-minutes` (LDB 12 l.200). */
 const DUREE = 10;
 const resoudre = (success: boolean) => {
-  banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: success ? 1 : 99, success: verdictFixe(success), sl: drFixe(success ? 3 : -3) } });
-  banc.getState().jetValider('test');
+  banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: success ? 1 : 99, success: verdictFixe(success), sl: drFixe(success ? 3 : -3) }) });
+  banc.getState().jetValider('cascade');
 };
 
 describe('Fouiller la pièce — le second déclencheur de la découverte', () => {
   it('une porte à découvrir → Test de Perception à SA difficulté, Soutien ; réussite → porte en jeu', () => {
     explorer(plan([A]), { x: 1, y: 2 });
     fouiller();
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.sujet?.skill?.id).toBe('perception');
     expect(pt.difficulty).toBe('complexe');
     expect(pt.label).toBe(t('eff.porteSecreteTest'));
@@ -90,7 +91,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     const avant = banc.getState().gameTime;
     const entrees = capterLesEntrees(banc);
     fouiller();
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(banc.getState().gameTime).toBe(avant + DUREE);
     expect(entrees, 'le geste du groupe, seul').toEqual([FOUILLE]);
   });
@@ -100,22 +101,22 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     const avant = banc.getState().gameTime;
     fouiller();
     expect(banc.getState().gameTime, 'l’horloge ne court pas sous les Tests (#2689)').toBe(avant);
-    const difficultes = [banc.getState().pendingTest!.difficulty];
+    const difficultes = [testOuvert(banc.getState())!.difficulty];
     resoudre(false);
-    difficultes.push(banc.getState().pendingTest!.difficulty);
+    difficultes.push(testOuvert(banc.getState())!.difficulty);
     resoudre(false);
     expect(difficultes.sort()).toEqual(['complexe', 'difficile']);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(banc.getState().gameTime).toBe(avant + DUREE);
   });
 
   it('porte déjà tentée à l’approche → Fouiller ne la reprend pas', () => {
     explorer(plan([A]), { x: 3, y: 2 });
     poserLeGroupe(banc.getState, banc.setState, { x: 4, y: 2 }); // zone d'approche de A
-    expect(banc.getState().pendingTest?.difficulty).toBe('complexe');
+    expect(testOuvert(banc.getState())?.difficulty).toBe('complexe');
     resoudre(false);
     fouiller();
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('face découvrable hors de la pièce → aucun Test ; le même geste du groupe, seul, même temps (C13)', () => {
@@ -123,7 +124,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     const avant = banc.getState().gameTime;
     const entrees = capterLesEntrees(banc);
     fouiller();
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg(C))).toBe(false);
     expect(entrees).toEqual([FOUILLE]);
     expect(banc.getState().gameTime).toBe(avant + DUREE);
@@ -149,7 +150,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     explorer(plan([A]), { x: 8, y: 2 });
     const avant = banc.getState().gameTime;
     fouiller();
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'horsPiece' });
     expect(banc.getState().gameTime).toBe(avant);
   });
@@ -158,7 +159,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     explorer(plan([A]), { x: 1, y: 2 });
     banc.setState({ dialogue: { entityId: 'x', nodeId: 'n' } as never });
     fouiller();
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'dialogueEnCours' });
   });
 });
@@ -172,7 +173,7 @@ describe('Fouiller la pièce — combat : refus nommé', () => {
     banc.setState({ scene: plan([A]), partyPos: { x: 1, y: 2 }, refus: null });
     fouiller();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'fouilleHorsExploration' });
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg(A))).toBe(false);
   });
 });

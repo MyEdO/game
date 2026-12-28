@@ -15,7 +15,8 @@ import {
   finishMelee,
   resolveMeleePassive,
   freeAttackWeapon,
-  resolveBackstabAttack,
+  composeAttack,
+  compositionDuCoupDansLeDos,
   rederivePassiveAttack,
   frozenDifficulty,
   REDERIVATIONS,
@@ -96,7 +97,7 @@ it.each(['melee', 'distance'] as const)('localise un coup défendu (%s) sur la t
   const documents = livreDe(cat);
   const toutALaTete = catalogueDeTest({
     ...documents,
-    'localisation.json': { ...documents['localisation.json']!, shapes: { humanoide: [{ min: 1, max: 100, loc: 'tete' }] } },
+    'localisation.json': { ...documents['localisation.json']!, shapes: { humanoide: [{ min: 1, max: 100, localisation: 'tete' }] } },
   });
   const jouer = (sous: typeof cat) => (genre === 'melee'
     ? resolveMelee(mk({ id: 'a' }), mk({ id: 'c' }), sword, desDe(desEnSuite([24, 96], { boucle: true })), { defense: 'parade' }, sous)
@@ -553,7 +554,9 @@ describe('COUP DANS LE DOS : le +20 est NOMMÉ à sa cause (#1153 L4, #1218)', (
     ['cible À TERRE', mk({ id: 'c', conditions: [{ id: 'a-terre', value: 1 }] as never })],
   ] as const) {
     it(`${nom} : la Difficulté porte le dos tourné, et la ligne s'explique`, () => {
-      const d = resolveBackstabAttack(mk({ id: 'f', weapons: [sword] }), cible, d100(makeRNG(3)), cat).attackerDetail!;
+      const frappeur = mk({ id: 'f', weapons: [sword] });
+      const jete = { ...evaluateTest(33, cibleDuTest(70)), base: 50 };
+      const d = rederivePassiveAttack(frappeur, cible, sword, jete, 'melee', { catalogue: cat }, undefined, false, composeAttack(compositionDuCoupDansLeDos(frappeur, cat), cat)).attackerDetail!;
       expect(inexplique(d)).toBe(0);
       expect(ligneDe(d.difficultyParts, refDeRegle('fuite'))?.value).toBe(20);
       expect(d.difficulty, 'le +20 composé tombe sur Accessible').toBe('accessible');

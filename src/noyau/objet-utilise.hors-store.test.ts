@@ -6,16 +6,20 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { COND, hasCondition } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult, applyMiscast } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const OUTIL = 'talisman-de-test';
 const outil = {
@@ -69,16 +73,15 @@ const attaquer = (res = RATE) => { applyAttackResult(banc.getState, banc.setStat
 const encaisser = (res = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res, { suite: { passe: PASSE } }); };
 const user = () => banc.getState().utiliserLObjet('o');
 const tables = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.kind === 'tableDIncantationImparfaite' ? [e.table!.tableId] : []));
-const tests = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.target != null || e.jet === 'test' ? [e.kind] : []));
-const fermer = () => banc.setState({ pendingCascade: null, suspendedCascades: [], pendingTest: null });
+const tests = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.target != null ? [e.kind] : []));
+const fermer = () => banc.setState({ pendingCascade: null, suspendedCascades: [] });
 const etape = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
 /** Joue le Test ouvert au dé `de`. */
 const jouerA = (de: number) => {
-  const flux = banc.getState().pendingTest ? 'test' : 'cascade';
-  const id = flux === 'cascade' ? etape().id : undefined;
-  banc.getState().jetLancer(flux, id);
-  banc.getState().jetImposerLeResultat(flux, de, id);
-  banc.getState().jetValider(flux);
+  const { id } = etape();
+  banc.getState().jetLancer('cascade', id);
+  banc.getState().jetImposerLeResultat('cascade', de, id);
+  banc.getState().jetValider('cascade');
 };
 
 const A_PEINE = 'magie-a-peine-liee';
@@ -150,14 +153,14 @@ describe('un pouvoir à recharge qui se dépense hors du sac', () => {
   it('les Blessures contre des DR : le Test attend derrière l’incantation, qui va à son terme', () => {
     enScene(lanceur());
     banc.getState().incanterLeSort('h', SORT, 'h');
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 81);
-    banc.getState().jetRegler('incantation', 'blessuresContreDR', 3);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 81, idDeLIncantation(banc.getState()));
+    banc.getState().jetRegler('cascade', 'blessuresContreDR', 3, idDeLIncantation(banc.getState()));
     expect(enAttente()).toEqual(['incantation', 'testDeclenche']);
-    expect(banc.getState().pendingCast!.result!.cast).toBe(true);
-    banc.getState().jetValider('incantation');
+    expect(incantationEnCours(banc.getState())!.result!.cast).toBe(true);
+    banc.getState().jetValider('cascade');
     jouerA(96);
-    expect([banc.getState().pendingCast, hasCondition(acteur('h'), COND.extenue)]).toEqual([null, true]);
+    expect([incantationEnCours(banc.getState()), hasCondition(acteur('h'), COND.extenue)]).toEqual([null, true]);
   });
 });
 

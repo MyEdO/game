@@ -4,6 +4,7 @@
  * la Faveur et la préparation de bataille de SON héros, est refusé sur celles du héros d'un autre siège, et ne
  * décide pas des jeux de taverne, ni chez l'hôte ni dans son propre store.
  */
+import { activiteOuverte } from '../../noyau/interlude.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, vi } from 'vitest';
 import { FakeTransport } from './transport.testkit';
@@ -42,7 +43,7 @@ function table() {
     graine: 7, desFixes: false,
     etat: {
       party: [hote, invite], net: NET_DE_L_HOTE(invite.id),
-      favors: [hote, invite].map((h) => ({ id: `faveur-${h.id}`, heroId: h.id, level: 'mineure' as const, sens: 'due' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 })),
+      favors: [hote, invite].map((h) => ({ id: `faveur-${h.id}`, heroId: h.id, niveau: 'mineure' as const, sens: 'due' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 })),
     },
   });
   banc.actions.ouvrirLInterlude(1);
@@ -104,12 +105,12 @@ describe('Interlude en coop : l’invité est refusé sur le héros d’un autre
   it('Entraînement, Faveur, préparation de bataille du héros de l’hôte : rien ne bouge, le refus se dit', () => {
     const { banc, guest, hote, refusRecus } = table();
     banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
-    const avant = JSON.stringify([banc.getState().interlude, banc.getState().favors, banc.getState().pendingActivity, banc.getState().pendingCascade]);
+    const avant = JSON.stringify([banc.getState().interlude, banc.getState().favors, activiteOuverte(banc.getState()), banc.getState().pendingCascade]);
     const journal = banc.getState().journal.length;
     for (const args of entrainement(hote.id)) guest.sendIntent('fenetreChoisir', args);
     guest.sendIntent('solderLaFaveur', [hote.id, `faveur-${hote.id}`]);
     guest.sendIntent('menerLActionDeBataille', [hote.id, prepaDe(hote)]);
-    expect(JSON.stringify([banc.getState().interlude, banc.getState().favors, banc.getState().pendingActivity, banc.getState().pendingCascade])).toBe(avant);
+    expect(JSON.stringify([banc.getState().interlude, banc.getState().favors, activiteOuverte(banc.getState()), banc.getState().pendingCascade])).toBe(avant);
     expect(banc.getState().journal.slice(journal)).toEqual([]);
     expect(refusRecus).toEqual(Array(5).fill(t('refus.jetFerme.horsSiege')));
   });

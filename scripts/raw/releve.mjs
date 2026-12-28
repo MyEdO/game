@@ -66,7 +66,7 @@ export function livreDuReleve(bookId, lecteur = LECTEUR_DU_DISQUE) {
   const chapitres = chapitresDuLecteur(bookId, lecteur)
   return preparerLivre({
     book: bookId,
-    langue: livre.language,
+    langue: livre.langue,
     chapitres,
     titres: titresCitesPar(bookId, REGISTRE_LIVRES),
     indexMd: chapitres.find((c) => titreDuFichier(c.fichier) === TITRE_DE_L_INDEX)?.texte ?? null,

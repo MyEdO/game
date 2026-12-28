@@ -34,6 +34,9 @@
 *.mts merge=imports
 *.mjs merge=imports
 
+# cles : scripts/git-hooks/merge-cles.mjs, les listes de mots fusionnées par clé, leurs imports comme ci-dessus.
+src/i18n/messages/fr/*.ts merge=cles
+
 # stocks : scripts/git-hooks/merge-stocks.mjs, par groupe de site (`FORMATS`,
 # scripts/guards/lib/stockDeSites.mjs) ; un fichier sans collection de sites retombe sur la 3-voies.
 scripts/guards/lib/*Stock.mjs merge=stocks

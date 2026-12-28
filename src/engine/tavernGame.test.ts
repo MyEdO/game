@@ -13,7 +13,7 @@ const catalogue = catalogueDeTest({
   'tavernGames.json': [
     { id: 'dominos', type: 'tavernGames', label: 'Dominos', mode: 'oppose', skill: { id: 'pari' }, tieBreak: 'units-lowest', source: sourceNadj },
     { id: 'flechettes', type: 'tavernGames', label: 'Fléchettes', mode: 'oppose', source: sourceNadj },
-    { id: 'bras-de-fer', type: 'tavernGames', label: 'Bras de fer', mode: 'etendu', characteristic: 'force', target: 10, drBonus: 'force', source: sourceNadj },
+    { id: 'bras-de-fer', type: 'tavernGames', label: 'Bras de fer', mode: 'etendu', characteristic: 'force', drCible: 10, drBonus: 'force', source: sourceNadj },
     { id: 'boules', type: 'tavernGames', label: 'Boules', mode: 'oppose', drCap: 6, tieBreak: 'nul', source: sourceNadj },
     { id: 'al-zahr', type: 'tavernGames', label: 'Al-Zahr', source: sourceNadj },
   ],
@@ -51,10 +51,10 @@ describe('Jeux de taverne (NADJ 16)', () => {
   it('mode ÉTENDU (Bras de fer, l.34) : le DR de chaque manche s’AJOUTE AVEC SON SIGNE, le TOTAL est planché (LDB 12 l.174)', () => {
     const bras = findTavernGameById('bras-de-fer', catalogue)!;
     expect(bras.mode).toBe('etendu');
-    expect(bras.target).toBe(10);
+    expect(bras.drCible).toBe(10);
     const manches = [4, 3, -3, 2]; // DR de manche POSÉS : aucun dé, l'arithmétique seule est en cause
     let total = 0;
-    for (const sl of manches) total = extendedTestStep(total, { success: sl >= 0, sl, isDouble: false }, bras.target!, getTestPolicy()).total;
+    for (const sl of manches) total = extendedTestStep(total, { success: sl >= 0, sl, isDouble: false }, bras.drCible!, getTestPolicy()).total;
     expect(total, 'le Test étendu : 4+3−3+2').toBe(6);
     expect(manches.reduce((n, sl) => n + Math.max(0, sl), 0)).toBe(9);
     expect(extendedTestStep(2, { success: false, sl: -9, isDouble: false }, 10, getTestPolicy())).toEqual({ total: 0, done: false, repart: true, echoue: false, sl: -9 });
@@ -95,23 +95,23 @@ describe('Jeux de taverne (NADJ 16)', () => {
     const a = catalogueDeTest({
       ...livreDe(catalogue),
       'tavernGames.json': [
-        { id, type: 'tavernGames', label: 'Jeton clair', mode: 'etendu', target: 10, source: sourceNadj },
+        { id, type: 'tavernGames', label: 'Jeton clair', mode: 'etendu', drCible: 10, source: sourceNadj },
       ],
     });
     const b = catalogueDeTest({
       ...livreDe(catalogueRapide),
       'tavernGames.json': [
-        { id, type: 'tavernGames', label: 'Jeton sombre', mode: 'etendu', target: 12, characteristic: 'force', source: sourceNadj },
+        { id, type: 'tavernGames', label: 'Jeton sombre', mode: 'etendu', drCible: 12, characteristic: 'force', source: sourceNadj },
       ],
     });
 
     expect(tavernFastRegime(a)).toBe(false);
     expect(tavernFastRegime(b)).toBe(true);
     const complet = findTavernGameById(id, a);
-    expect(complet).toMatchObject({ id, label: 'Jeton clair', mode: 'etendu', target: 10 });
+    expect(complet).toMatchObject({ id, label: 'Jeton clair', mode: 'etendu', drCible: 10 });
     const rapide = findTavernGameById(id, b);
     expect(rapide).toMatchObject({ id, label: 'Jeton sombre', mode: 'oppose', skill: { id: 'pari' } });
-    expect(rapide).not.toHaveProperty('target');
+    expect(rapide).not.toHaveProperty('drCible');
     expect(rapide).not.toHaveProperty('characteristic');
     expect(findTavernGameById(id, a)).toBe(complet);
   });

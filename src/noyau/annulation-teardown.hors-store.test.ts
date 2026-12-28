@@ -5,26 +5,15 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { Jeu } from './etat';
+import { cascadeDuTest } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const cascade = { purpose: 'combat', cursor: 0, participants: [] } as unknown as Jeu['pendingCascade'];
-
-describe('cancel par défaut : la cascade se ferme avec le flux qu’elle héberge, jamais avec un autre', () => {
-  it('flux NON hébergé (Chanson de marin) : son pending se ferme, la cascade ouverte à côté reste', () => {
-    banc.setState({ pendingShanty: { singerId: 'h1', shantyId: 'x', result: null } as unknown as Jeu['pendingShanty'], pendingCascade: cascade });
-    banc.getState().jetAnnuler('chansonDeMarin');
-    expect(banc.getState().pendingShanty).toBeNull();
-    expect(banc.getState().pendingCascade).toBe(cascade);
-  });
-
-  it('flux hébergé (Test) : son pending et sa cascade-hôte se ferment ensemble', () => {
-    const hote = { purpose: 'test', cursor: 0, seq: 1, participants: [{ id: 'test-jet', kind: 'jetDeTestDeScene', jet: 'test', actorId: 'h1' }] } as unknown as Jeu['pendingCascade'];
-    banc.setState({ pendingTest: { actorId: 'h1', cancellable: true } as unknown as Jeu['pendingTest'], pendingCascade: hote });
-    banc.getState().jetAnnuler('test');
-    expect(banc.getState().pendingTest).toBeNull();
+describe('annuler ferme la cascade', () => {
+  it('Test de scène annulable : sa cascade se ferme', () => {
+    banc.setState({ pendingCascade: cascadeDuTest({ actorId: 'h1', target: 40, annulable: {} }) });
+    banc.getState().jetAnnuler('cascade');
     expect(banc.getState().pendingCascade).toBeNull();
   });
 });

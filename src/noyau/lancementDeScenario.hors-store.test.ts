@@ -41,7 +41,7 @@ describe('menu des scénarios de test → lancerScenario', () => {
     expect(sc.interludeWeeks).toBe(3);
     lancer(sc.id);
     const s = banc.getState();
-    expect(s.interlude?.weeks).toBe(3);
+    expect(s.interlude?.semaines).toBe(3);
     expect(s.screen).toBe('interlude');
     expect(s.massBattle?.round).toBe(1);
     expect(s.party.map((h) => h.id)).toEqual(sc.construire(idsDeTest, CAT).party.map((h) => h.id));

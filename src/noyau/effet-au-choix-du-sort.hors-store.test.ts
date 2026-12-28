@@ -7,28 +7,30 @@ import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const SORT = 'sort-a-effet-au-choix-de-test';
 const INVOQUE = 'invoque-du-sort-a-effet-au-choix-de-test';
 const INVITE = 'Sonner les cibles de la zone (sinon : invoquer)';
-const REGLAGE = 'jetRegler@incantation#effetAuChoix';
+const REGLAGE = 'jetRegler@cascade#effetAuChoix';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 type Creature = NonNullable<LivreDeTest['creatures.json']>[number];
 
 const sort: Sort = {
-  id: SORT, type: 'spells', label: 'Sort à effet au choix de test', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
-  cn: 6, range: { kind: 'self' }, target: { kind: 'area', span: 'diameter', meters: { times: { of: { bonusOf: 'force-mentale' }, factor: 2 } } }, duration: { kind: 'rounds', value: 3 },
+  id: SORT, type: 'spells', label: 'Sort à effet au choix de test', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+  cn: 6, range: { kind: 'self' }, target: { kind: 'area', span: 'diameter', metres: { times: { of: { bonusOf: 'force-mentale' }, facteur: 2 } } }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE,
   effects: { kind: 'choix', invite: INVITE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } } }, { id: 'non', label: 'Non', flow: {
       kind: 'effet',
-      effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: idDeFixture('creature', INVOQUE) }, count: 0, countPerSL: { every: 1, amount: 1 }, camp: 'adverse' }] },
+      effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: idDeFixture('creature', INVOQUE) }, count: 0, countParDR: { every: 1, amount: 1 }, camp: 'adverse' }] },
     } }] },
 };
 
 const invoque: Creature = {
-  id: INVOQUE, type: 'creatures', label: 'Invoqué de test', source: SOURCE, title: null, folder: null,
+  id: INVOQUE, type: 'creatures', label: 'Invoqué de test', source: SOURCE, titre: null, folder: null,
   char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
 };
 
@@ -59,13 +61,13 @@ const reglage = (banc: Banc) => fenetreADessiner(banc.getState())?.gestes.find((
 function lancer(banc: Banc, lanceurId: string, option?: string): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort(lanceurId, SORT);
-  if (option !== undefined) jeu().jetRegler('incantation', 'effetAuChoix', option);
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
+  if (option !== undefined) jeu().jetRegler('cascade', 'effetAuChoix', option, idDeLIncantation(jeu()));
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: 7 });
   expect(reglage(banc)?.ouvert).toBe(false);
-  jeu().jetValider('incantation');
-  expect(jeu().pendingCast).toBeNull();
+  jeu().jetValider('cascade');
+  expect(incantationEnCours(jeu())).toBeNull();
 }
 
 const invoques = (banc: Banc) => banc.getState().battle!.combatants.filter((c) => c.summon?.spellId === SORT);

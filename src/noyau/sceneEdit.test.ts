@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 import {
   emptyScene,
   tileAt,
@@ -13,8 +13,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { HORS_PROJET } from './monde/idsDEntites';
 import { METRES_PER_LEVEL } from './monde/relief';
+import { addArchitectureBody } from './sceneEdit/architecture';
 import {
-  addArchitectureBody,
   bodyFootCells,
   ROOF_GABLE_SPAN_MAX_M,
   deriveArchitectureMasses,
@@ -22,20 +22,14 @@ import {
   gableSpanMaxTiles,
   localCrossSpans,
   maxCrossSpan,
-  dupliquerLEntite,
-  editEntity,
-  TypeNonNomme,
-  moveEntityTo,
-  normaliseAssises,
-  putLayer,
-  resizeGrid,
   rectCoverOf,
   ridgeAxisOf,
-  poserUneTroupe,
   poseToitureDeCorps,
-  seatOccupant,
   toitureEffective,
-} from './sceneEdit';
+} from './sceneEdit/toitures';
+import { dupliquerLEntite, poserUneTroupe } from './sceneEdit/copies';
+import { editEntity, TypeNonNomme, moveEntityTo, normaliseAssises, seatOccupant } from './sceneEdit/entites';
+import { putLayer, resizeGrid } from './sceneEdit/terrain';
 import { validateScene } from './validateScene';
 import { estAbsent, terrainAbsent } from './monde/terrain';
 import { perimeterWallSegs } from './sceneEdit.testkit';
@@ -127,7 +121,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
   it('au-delà de la portée de pignon, la nappe s’abat en CROUPE — elle ne se découpe pas', () => {
     const [masse] = massesOf(profond);
     expect(spanOf(masse)).toBeGreaterThan(gableSpanMaxTiles(profond));
-    expect(masse.profile).toBe('hip');
+    expect(masse.profilDuToit).toBe('hip');
     expect(masse.ridge).toBe(ridgeAxisOf(cellsOf(masse.footprint)));
   });
 
@@ -135,7 +129,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
     const etroit = corpsScene(24, [{ x: 2, y: 2, w: 3, h: 16 }]);
     const [masse] = massesOf(etroit);
     expect(spanOf(masse)).toBeLessThanOrEqual(gableSpanMaxTiles(etroit));
-    expect(masse.profile).toBe('gable');
+    expect(masse.profilDuToit).toBe('gable');
     expect(masse.ridge).toBe('y'); // le faîtage court sur les 16 cases, pas sur les 3
   });
 
@@ -158,7 +152,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
     const grosses = corpsScene(24, [{ x: 2, y: 2, w: 3, h: 16 }]);
     grosses.metresPerTile = 4;
     expect(gableSpanMaxTiles(grosses)).toBe(2); // 8 m ⇒ 2 cases de 4 m
-    expect(massesOf(grosses)[0].profile).toBe('hip'); // 3 cases de portée = 12 m
+    expect(massesOf(grosses)[0].profilDuToit).toBe('hip'); // 3 cases de portée = 12 m
     const enorme = corpsScene(24, [{ x: 2, y: 2, w: 14, h: 18 }]);
     enorme.metresPerTile = 20; // case plus large que la portée : une case de pignon, jamais zéro
     expect(gableSpanMaxTiles(enorme)).toBe(1);
@@ -172,8 +166,8 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
 
   it('les masses AUTHORÉES traversent intactes, et leur emprise n’est jamais re-dérivée', () => {
     const authoree: BuildingMass = {
-      id: 'grande-nef', z: 0, footprint: [{ x: 2, y: 2, w: 14, h: 9 }], levels: 1,
-      profile: 'hip', ridge: 'x', pitchDeg: 22, material: { id: 'chaume' },
+      id: 'grande-nef', z: 0, footprint: [{ x: 2, y: 2, w: 14, h: 9 }], niveaux: 1,
+      profilDuToit: 'hip', ridge: 'x', pitchDeg: 22, material: { id: 'chaume' },
     };
     const scene = corpsScene(24, [{ x: 2, y: 2, w: 14, h: 18 }], { masses: [authoree] });
     const masses = massesOf(scene);
@@ -188,13 +182,13 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
 
   it('profil, pente et matériau restent l’intention de l’auteur — un pignon DEMANDÉ tient la grande portée', () => {
     const scene = corpsScene(24, [{ x: 2, y: 2, w: 14, h: 18 }], {
-      roofDefaults: { profile: 'gable', pitchDeg: 32, material: { id: 'chaume' } },
+      roofDefaults: { profilDuToit: 'gable', pitchDeg: 32, material: { id: 'chaume' } },
     });
     const masses = massesOf(scene);
     expect(masses).toHaveLength(1);
     for (const mass of masses) {
       expect(spanOf(mass)).toBeGreaterThan(gableSpanMaxTiles(scene)); // la portée dirait « croupe »…
-      expect(mass.profile).toBe('gable'); // … l'auteur dit « pignon », et il tranche
+      expect(mass.profilDuToit).toBe('gable'); // … l'auteur dit « pignon », et il tranche
       expect(mass.pitchDeg).toBe(32);
       expect(mass.material).toEqual({ id: 'chaume' });
     }
@@ -202,16 +196,16 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
 
   it('une croupe DEMANDÉE s’applique aussi sous la portée de pignon', () => {
     const scene = corpsScene(24, [{ x: 2, y: 2, w: 3, h: 16 }], {
-      roofDefaults: { profile: 'hip', pitchDeg: 40, material: { id: 'toit-ardoise' } },
+      roofDefaults: { profilDuToit: 'hip', pitchDeg: 40, material: { id: 'toit-ardoise' } },
     });
     const [masse] = massesOf(scene);
     expect(spanOf(masse)).toBeLessThanOrEqual(gableSpanMaxTiles(scene));
-    expect(masse.profile).toBe('hip');
+    expect(masse.profilDuToit).toBe('hip');
   });
 
   it('un appentis dérivé recopie le côté d’égout DÉCLARÉ par l’auteur', () => {
     const scene = corpsScene(24, [{ x: 2, y: 2, w: 14, h: 18 }], {
-      roofDefaults: { profile: 'shed', pitchDeg: 20, material: { id: 'toit-ardoise' }, eaveSide: 'S' },
+      roofDefaults: { profilDuToit: 'shed', pitchDeg: 20, material: { id: 'toit-ardoise' }, eaveSide: 'S' },
     });
     for (const mass of massesOf(scene)) expect(mass.eaveSide).toBe('S');
   });
@@ -333,7 +327,7 @@ describe('deriveArchitectureMasses — borne de comble (#947)', () => {
 
   it('une pente POSÉE par l’auteur ne s’adapte JAMAIS, même là où elle monte en pyramide', () => {
     const scene = corpsScene(32, [{ x: 2, y: 2, w: 20, h: 26 }], {
-      roofDefaults: { profile: 'hip', pitchDeg: 45, material: { id: 'toit-ardoise' } },
+      roofDefaults: { profilDuToit: 'hip', pitchDeg: 45, material: { id: 'toit-ardoise' } },
     });
     const [masse] = massesOf(scene);
     expect(masse.pitchDeg).toBe(45);
@@ -344,7 +338,7 @@ describe('deriveArchitectureMasses — borne de comble (#947)', () => {
     const emprise = [{ x: 2, y: 2, w: 20, h: 26 }];
     const defaut = massesOf(corpsScene(32, emprise))[0];
     const haut = massesOf(corpsScene(32, emprise, {
-      roofDefaults: { profile: 'hip', riseMaxStoreys: 2 },
+      roofDefaults: { profilDuToit: 'hip', riseMaxStoreys: 2 },
     }))[0];
     expect(haut.pitchDeg).toBeGreaterThan(defaut.pitchDeg);
     expect(monteeM(haut)).toBeGreaterThan(borneM);
@@ -491,7 +485,7 @@ describe('deriveArchitectureMasses — une colonne OUVERTE au sommet adopte la n
   it('le bâti se coiffe d’un SEUL tenant, à la hauteur de son étage — aucune masse au rez dans le volume', () => {
     for (const mass of massesOf(maison(METRES_PER_LEVEL))) {
       expect(mass.z).toBe(1);
-      expect(mass.levels).toBe(2);
+      expect(mass.niveaux).toBe(2);
     }
   });
 
@@ -586,7 +580,7 @@ describe('deriveArchitectureMasses — la colonne ouverte est adoptée au DÉBOU
     expect([...stairFlightCells(scene, 0, 1, CAT)]).toEqual(['3,2']);
     const tremie = porteuse(scene, '3,2');
     expect(tremie?.z).toBe(1);
-    expect(tremie?.levels).toBe(2);
+    expect(tremie?.niveaux).toBe(2);
     expect(tremie?.id).toBe(porteuse(scene, '4,2')?.id); // la nappe du corps, celle du débouché
     expect(porteuse(scene, '2,2')?.z).toBe(2); // la tour garde SA hauteur, sans avoir rien adopté
   });
@@ -603,7 +597,7 @@ describe('deriveArchitectureMasses — la colonne ouverte est adoptée au DÉBOU
     );
     const puits = porteuse(scene, '3,3');
     expect(puits?.z).toBe(2);
-    expect(puits?.levels).toBe(3);
+    expect(puits?.niveaux).toBe(3);
     expect(puits?.id).toBe(porteuse(scene, '4,3')?.id);
   });
 
@@ -617,7 +611,7 @@ describe('deriveArchitectureMasses — la colonne ouverte est adoptée au DÉBOU
       [{ x: 1, y: 1, w: 6, h: 4 }],
     );
     expect(porteuse(scene, '5,2')?.z).toBe(0);
-    expect(porteuse(scene, '5,2')?.levels).toBe(1);
+    expect(porteuse(scene, '5,2')?.niveaux).toBe(1);
     expect(porteuse(scene, '2,2')?.z).toBe(1);
   });
 });
@@ -657,7 +651,7 @@ describe('deriveArchitectureMasses — les trémies d’une volée sont TOITÉES
     for (const key of tremies) {
       expect(porte(key), key).toBeDefined();
       expect(porte(key)!.z, key).toBe(1);
-      expect(porte(key)!.levels, key).toBe(2);
+      expect(porte(key)!.niveaux, key).toBe(2);
     }
   });
 
@@ -870,11 +864,11 @@ it('la copie dupliquée entre dans les rencontres du modèle à son camp, comme 
 });
 
 describe('écritures mécaniques d’entité — privées au module, le seam est la seule porte (#2724)', () => {
-  it('`patchEntity` et `patchEntityCombat` ne se nomment pas hors de `sceneEdit.ts`', () => {
+  it('`patchEntity` et `patchEntityCombat` ne se nomment pas hors de `sceneEdit/entites.ts`', () => {
     // @ts-expect-error TS2339
-    type Patch = (typeof import('./sceneEdit'))['patchEntity'];
+    type Patch = (typeof import('./sceneEdit/entites'))['patchEntity'];
     // @ts-expect-error TS2339
-    type PatchCombat = (typeof import('./sceneEdit'))['patchEntityCombat'];
+    type PatchCombat = (typeof import('./sceneEdit/entites'))['patchEntityCombat'];
     const mecaniques: [Patch | undefined, PatchCombat | undefined] = [undefined, undefined];
     expect(mecaniques).toEqual([undefined, undefined]);
   });

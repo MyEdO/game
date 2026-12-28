@@ -6,7 +6,8 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { isOutOfAction } from '../../engine/conditions';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
-import type { OpsCtx, PassiveMod } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
+import type { PassiveMod } from '../../engine/ops/passifs';
 import { effectiveSize, SIZE_ORDER } from '../../engine/size';
 import { passifsRecus } from '../../engine/suspension';
 import { passivePartLine } from '../../engine/trauma';
@@ -15,7 +16,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import type { Combatant } from '../../engine/types';
 import { sonParvient } from '../../engine/voix';
 import type { PlayerText } from '../../i18n/playerText';
-import { drainPendingLog } from '../combatEffects';
+import { drainPendingLog } from '../effets/journal';
 import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -67,7 +68,7 @@ function alertesDe(c: Combatant, mods: readonly PassiveMod[], cat: Catalogue): A
     const gravures = donnees.flatMap((m) => m.gravure ?? []);
     const phrase = message && donnees.length >= message.phrase ? gravures.find((g) => g.phrase)?.phrase : undefined;
     return {
-      objet: dataLabel(passivePartLine(donnees[0], 0, cat).label), bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(donnees.some(({ op }) => op.op === 'sentinelle' && op.nombre) ? { nombre: 1 } : {}), ...(donnees[0].de === undefined ? {} : { porteur: donnees[0].de }), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
+      objet: dataLabel(passivePartLine(donnees[0], 0, cat).label), bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(donnees.some(({ op }) => op.op === 'sentinelle' && op.denombre) ? { nombre: 1 } : {}), ...(donnees[0].de === undefined ? {} : { porteur: donnees[0].de }), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
       graveurs: message && donnees.length >= message.graveur ? [...new Set(gravures.map((g) => g.par))] : [],
     };
   });

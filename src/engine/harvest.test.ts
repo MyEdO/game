@@ -20,7 +20,7 @@ function catalogueDeRecolte(harvest: HarvestProfile, size: SizeCategory) {
   return catalogueDeTest({
     'creatures.json': [{
       id: ID_DE_CREATURE, type: 'creatures', label: 'Créature du banc', source: SOURCE,
-      title: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills: [],
+      titre: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills: [],
       talents: [{ id: ID_DE_TALENT }], trappings: [], spells: [], appearance: { species: 'humain' }, harvest: { ...harvest, uses: '' },
     }],
     'talents.json': [{

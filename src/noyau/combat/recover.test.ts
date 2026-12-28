@@ -20,10 +20,10 @@ const catalogue = catalogueDeTest({
   'etats.json': [
     { ...etat, id: 'sonne', label: 'Sonné' },
     { ...etat, id: 'en-flammes', label: 'En flammes', recover: {
-      skill: { id: 'athletisme' }, enjeu: 'Éteindre les flammes.', form: 'descripteur',
+      skill: { id: 'athletisme' }, stake: 'Éteindre les flammes.', form: 'descripteur',
     } },
     { ...etat, id: 'empetre', label: 'Empêtré', recover: {
-      characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur',
+      characteristic: 'force', opposedBy: 'source', stake: 'Se libérer.', form: 'descripteur',
     } },
   ],
 });
@@ -95,7 +95,7 @@ it('lit la récupération et son opposition dans le catalogue privé du même ac
     'etats.json': [{
       ...entrave, recover: {
         skill: { id: 'athletisme' }, difficulty: 'facile', opposedBy: 'source', opposedDifficulty: 'difficile',
-        enjeu: 'Se libérer de l’entrave.', form: 'descripteur',
+        stake: 'Se libérer de l’entrave.', form: 'descripteur',
       },
     }],
   });
@@ -152,7 +152,7 @@ describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.3
       {
         ...etat, id, label: 'Sorti',
         aLaSortie: [{ op: 'condition', id: { id: suite }, value: 1 }, { op: 'removeCondition', id: { id: emportee }, all: true }],
-        recover: { skill: { id: 'athletisme' }, enjeu: 'Test de test.', form: 'descripteur', ensuite: [{ op: 'condition', id: { id: suivant }, value: 1, valuePerSL: { every: 1, amount: 1 } }] },
+        recover: { skill: { id: 'athletisme' }, stake: 'Test de test.', form: 'descripteur', ensuite: [{ op: 'condition', id: { id: suivant }, value: 1, valueParDR: { every: 1, amount: 1 } }] },
       },
       { ...etat, id: suite, label: 'Trace' }, { ...etat, id: emportee, label: 'Emporté' }, { ...etat, id: suivant, label: 'Suivant' },
     ],

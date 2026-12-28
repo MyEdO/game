@@ -6,16 +6,16 @@ import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc } from './banc.testkit';
-import { cascadeDeTest } from './cascade.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
-import { cleDeFixture } from './noyau.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
 const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellData> => ({
-  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 0,
-  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' },
+  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0,
+  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' },
   target: { kind: 'count', n: 1 },
   duration: { kind: 'instant' },
   desc: '',
@@ -44,15 +44,14 @@ describe('le NI opposé, dans la fenêtre comme dans les jets en vue', () => {
     banc.setState({
       catalogue,
       party: [mage],
-      pendingCascade: cascadeDeTest([{ id: 'incantation-du-banc', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: mage.id }]),
-      pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, ...lecture, missile: false, result: null },
+      ...incantationPosee({ casterId: mage.id, targetId: mage.id, spellId: sort.id, ...lecture, missile: false, result: null }),
     });
-    const affiche = () => [fenetreDIncantation(banc.getState())!.ligne!.label, jetsEnVue(banc.getState()).find((jet) => jet.flux === 'incantation')?.lignes[0]];
+    const affiche = () => [fenetreDIncantation(banc.getState())!.ligne!.label, jetsEnVue(banc.getState()).find((jet) => jet.flux === 'cascade')?.lignes[0]];
     expect(fenetreDIncantation(banc.getState())!.ni).toBe(ni);
     expect(affiche()).toMatchObject([`Incantation / NI ${ni}`, { test: `Incantation / NI ${ni}` }]);
-    banc.getState().jetLancer('incantation');
+    jeterLIncantation(banc.getState());
     mage.focus = undefined;
-    expect(banc.getState().pendingCast?.result?.niRequired).toBe(ni);
+    expect(incantationEnCours(banc.getState())?.result?.niRequired).toBe(ni);
     expect(affiche(), 'jeté : le NI figé au résultat').toMatchObject([`Incantation / NI ${ni}`, { test: `Incantation / NI ${ni}` }]);
   });
 });
@@ -66,19 +65,18 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
     banc.setState({
       catalogue,
       party: [mage],
-      pendingCascade: cascadeDeTest([{ id: 'incantation-du-banc', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: mage.id }]),
-      pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, support: { uid: 'grimoire-du-banc', grimoire: true }, missile: false, result: null },
+      ...incantationPosee({ casterId: mage.id, targetId: mage.id, spellId: sort.id, support: { uid: 'grimoire-du-banc', grimoire: true }, missile: false, result: null }),
     });
     expect(fenetreDIncantation(banc.getState())).toMatchObject({
       sort: sort.label, ni: 14, ligne: { label: 'Incantation / NI 14' },
     });
-    expect(jetsEnVue(banc.getState()).find((jet) => jet.flux === 'incantation')?.lignes[0]).toMatchObject({
+    expect(jetsEnVue(banc.getState()).find((jet) => jet.flux === 'cascade')?.lignes[0]).toMatchObject({
       test: 'Incantation / NI 14', reference: { genre: 'competence', id: 'langue', spec: 'magick' },
     });
   });
 
   it('une Prière propre au catalogue n’offre le ton que sous sa règle de composition', () => {
-    const priere = epreuve('priere-propre-au-catalogue-fenetre', { family: 'beni' });
+    const priere = epreuve('priere-propre-au-catalogue-fenetre', { famille: 'beni' });
     const catalogueDeLaPriere = (regles: LivreDeTest['regles'] = {}) => catalogueDeTest({
       ...LIVRE_D_INCANTATION,
       regles,
@@ -93,7 +91,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
     banc.setState({
       catalogue: catalogueDeLaPriere(),
       party: [pretre],
-      pendingCast: { casterId: pretre.id, targetId: pretre.id, spellId: priere.id, missile: false, result: null },
+      ...incantationPosee({ casterId: pretre.id, targetId: pretre.id, spellId: priere.id, missile: false, result: null }),
     });
     expect(fenetreDIncantation(banc.getState())).toMatchObject({ priere: true, ton: null });
     banc.setState({ catalogue: catalogueDeLaPriere({ 'priere-conviction': true }) });
@@ -101,7 +99,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
   });
 
   it('la ligne d’incantation reçoit le bonus d’environnement du domaine composé', () => {
-    const sort = epreuve('sort-de-vie-du-banc', { domainId: { id: 'vie' } });
+    const sort = epreuve('sort-de-vie-du-banc', { domain: { id: 'vie' } });
     const banc = ouvrirLeBanc();
     const mage = combattantDeTest({ id: 'mage-de-la-vie-du-banc' });
     banc.setState({
@@ -109,7 +107,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
       catalogue: catalogueDeTest({ ...LIVRE_D_INCANTATION, 'spells.json': [sort] }),
       party: [mage],
       scene: { ...testScene(), environment: 'rural' },
-      pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, missile: false, result: null },
+      ...incantationPosee({ casterId: mage.id, targetId: mage.id, spellId: sort.id, missile: false, result: null }),
     });
     expect(fenetreDIncantation(banc.getState())?.ligne).toMatchObject({ base: 30, target: 30 });
     const catalogue = catalogueDeTest({

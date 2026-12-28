@@ -4,13 +4,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { openRoundStartPsych } from './combat/psychologie';
-import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { psychDRAdjust } from '../engine/combat';
 import { cibleEnVue, ciblesDePulsion, psychBranchOps, sousPeur } from '../engine/psychology';
 import { groupesDe } from '../engine/groups';
-import { itemFromTrappingById, loadoutCreate, loadoutSetSlot, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { loadoutCreate, loadoutSetSlot } from '../engine/items/lots';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -21,7 +23,7 @@ import { actorIn } from './monde/combatants';
 import { sourcesPsyEnVue } from './monde/porteurs';
 import { fireTriggers } from './triggeredEffects';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { EntreeDuJournal } from '../engine/journal';
 import { voileDuLieu } from './meteoDuLieu';
 
@@ -54,7 +56,7 @@ function setup(heros = 1, ennemis = 1, groups?: string[]) {
   banc.getState().ensemencerLeTirage(7);
   const party = Array.from({ length: heros }, (_, i) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i + 1}`, seed: i + 1 }));
   banc.setState({ party });
-  g().lancerLaScene({ ...testScene(), groups });
+  g().lancerLaScene({ ...testScene(), groupes: groups });
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
   banc.abandonner();
@@ -325,7 +327,7 @@ describe('Objet porté en combat : présence et re-test de la Haine (#3045)', ()
 
   it('le Round reconnaît l’arme tenue, ignore le set inactif et maintient la Haine tant que l’arme reste visible', () => {
     const { H: [h], E: [e] } = setup();
-    const sceau = objetDeCampagne({ id: 'lame-assermentee', label: 'Lame assermentée', groups: [groupe] }, CAT);
+    const sceau = objetDeCampagne({ id: 'lame-assermentee', label: 'Lame assermentée', groupes: [groupe] }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const porteur = lu(e);
     const arme = itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!;
@@ -385,7 +387,7 @@ describe('Effrayé par un objet : nom conservé au Test de fin du Round (#3045)'
         label: 'Sceau de la vigie',
         categorie: 'trapping',
         subType: { id: 'vetements-et-accessoires' },
-        groups: [groupe],
+        groupes: [groupe],
       }, CAT);
       const narratif = { ...emptyNarratif(), objets: [sceau] };
       const objet = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };

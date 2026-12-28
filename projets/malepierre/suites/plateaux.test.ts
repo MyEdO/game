@@ -151,7 +151,7 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
     const effets = (quartier.triggers.find((t) => t.id === 'fil')!.flow as { etapes: { effet: Effect }[] }).etapes.map((e) => e.effet);
     const objectif = effets.find((e) => e.type === 'setObjective')!;
     expect(objectif.vers?.lieu, 'le premier pas se fait au camp').toEqual({ id: lieu.id });
-    const recruteur = gens(camp).find((e) => e.id === objectif.vers!.qui)!;
+    const recruteur = gens(camp).find((e) => e.id === objectif.vers!.who)!;
     expect(recruteur.etablissement).toEqual({ id: porte.id });
     expect(effets[effets.length - 1]).toEqual({ type: 'transition', scene: { id: camp.id }, entry: 'arrivee' });
     const arrivee = camp.entryPoints!.arrivee!;

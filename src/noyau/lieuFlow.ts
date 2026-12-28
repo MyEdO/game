@@ -70,7 +70,8 @@ import { exigeLInterlude } from '../data/schemas/grammaire/mecanique/conditions'
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
 import { acheterLaRumeur, cederLaRumeur, payerDUneFaveur } from './passageDesRumeurs';
-import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
+import { OCCUPER_LE_TOUR } from './tourDeCampagne/reglage';
+import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { fromBrass, type Money } from '../engine/money';
@@ -98,7 +99,8 @@ import {
   type IssueDuNegoce,
   type PrixAu,
 } from './negoceDeCargaison';
-import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Combatant } from '../engine/types';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -110,7 +112,7 @@ import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
-import type { OpDeDeplacement } from '../engine/ops';
+import type { OpDeDeplacement } from '../engine/famillesDOps';
 import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
@@ -540,7 +542,7 @@ const identiteDuMeta = (meta: CascadeStepMeta | undefined): IdentiteDeLaPrise =>
 /** Le montant que le Marchandage de la prise `prise` module, en sous de cuivre : le prix de l'achat, ou la somme des
  *  `money` positifs du Flow de la vente. PUR. */
 function montantDuNegoce({ offre, flow }: Pick<PriseDOffre, 'offre' | 'flow'>): number {
-  if (offre.negoce === 'achat') return Number(offre.prix?.montant.brass ?? 0);
+  if (offre.negoce === 'achat') return Number(offre.price?.montant.brass ?? 0);
   let brass = 0;
   walkFlow(flow, (n) => {
     if (n.kind === 'effet' && n.effet.type === 'ops') for (const op of n.effet.ops) if (op.op === 'money' && typeof op.montant.brass === 'number' && op.montant.brass > 0) brass += op.montant.brass;

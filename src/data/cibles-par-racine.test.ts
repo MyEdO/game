@@ -2,12 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { CIBLES_PAR_RACINE, genreDeCible, type RacineDeCatalogue } from '../noyau/combatEffects';
+import { CIBLES_PAR_RACINE, genreDeCible, type RacineDeCatalogue } from '../noyau/effets/cibles';
 import type { EffectOp } from '../engine/flowCore';
 
 /**
  * CLIQUET de donnée (#1874 C0) : toute feuille `ops` d'une racine de CATALOGUE (`src/data`) porte un `on`
- * de la table de SA racine (`CIBLES_PAR_RACINE`, `noyau/combatEffects.ts`), ou n'en porte pas (défaut =
+ * de la table de SA racine (`CIBLES_PAR_RACINE`, `noyau/effets/cibles.ts`), ou n'en porte pas (défaut =
  * première entrée). Pendant catalogue de `EFFECT_HANDLERS.ops.refs` → `validateScene` pour la scène.
  *
  * La racine se lit au CHAMP de donnée qui porte la feuille — jamais à une liste d'ids. Une feuille qu'aucun
@@ -23,21 +23,21 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|persistance|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?(\.preparations\[\d+\])?\.consumable[.[]/ },
   { racine: 'consommable', champ: /^\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'miscast.json' },
-  { racine: 'consommable', champ: /^\.lecture\.effets[.[]/, fichier: 'trappings.json' },
+  { racine: 'consommable', champ: /^\.lecture\.effects[.[]/, fichier: 'trappings.json' },
   { racine: 'consommable', champ: /^\.repas[.[]/, fichier: 'etats-d-objet.json' },
-  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(sort\.)?target\.structures|ritual\.sacrifice)[.[]/, fichier: 'spells.json' },
+  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(valeursDuSort\.)?target\.structures|ritual\.sacrifice)[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.(faveurDuPacte|pression))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.passive\[\d+\]\.flow[.[]/, fichier: 'qualities.json' },
   { racine: 'declenche', champ: /^\.selonLObjet\[\d+\]\.capabilities\.projection\.effects[.[]/, fichier: 'qualities.json' },
   { racine: 'declenche', champ: /^\.aLEcheance[.[]/, fichier: 'etats.json' },
-  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effets|testDesDegats)[.[]/, fichier: 'breath-types.json' },
+  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effects|testDesDegats)[.[]/, fichier: 'breath-types.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(gueuleDeBois|entries\[\d+\]\.ops\[\d+\]\.flow)[.[]/, fichier: 'drunkenness.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.entries\[\d+\]\.ops\[\d+\]\.(flow|perRound)[.[]/, fichier: 'miscast.json' },
   { racine: 'declenche', champ: /^\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'tables.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.degatsDeChute\.auDelaDuBE\.test[.[]/, fichier: 'regles.json' },
   { racine: 'declenche', champ: /^\.(integrite\.(eboulement|effondrement)\.flow|tenebres\.course)[.[]/, fichier: 'regles.json' },
-  { racine: 'declenche', champ: /^\.entries\[\d+\]\.mount\.siForcee\.prix[.[]/, fichier: 'incidents-monture.json' },
+  { racine: 'declenche', champ: /^\.entries\[\d+\]\.mount\.siForcee\.price[.[]/, fichier: 'incidents-monture.json' },
   { racine: 'declenche', champ: /^\.surmenage\.(temporaire|definitif|marque)[.[]/, fichier: 'domains.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.surincantation\[\d+\]\.options\[\d+\]\.attribut\[\d+\]\.flow[.[]/, fichier: 'spells.json' },
   { racine: 'declenche', champ: /^\.surincantation\[\d+\]\.options\[\d+\]\.attribut\[\d+\]\.flow[.[]/, fichier: 'domains.json' },
@@ -48,7 +48,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consequenceDeRangee', champ: /^\.orientation[.[]/, fichier: 'profils-de-voyage.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(conditions|temperatures)\[\d+\]\.(consequence|epreuve)[.[]/, fichier: 'weather.json' },
   { racine: 'consequenceDeRangee', champ: /^\.complications\[\d+\]\.consequence[.[]/, fichier: 'methodes-d-intrigue.json' },
-  { racine: 'consequenceDeRangee', champ: /^\.outcomes\[\d+\]\.consequence[.[]/, fichier: 'activities.json' },
+  { racine: 'consequenceDeRangee', champ: /^\.issues\[\d+\]\.consequence[.[]/, fichier: 'activities.json' },
   { racine: 'consequenceDeRangee', champ: /^\.hazards\.entries\[\d+\]\.(finDeRound|troupe)[.[]/, fichier: 'mass-battle.json' },
   { racine: 'offre', champ: /^((\.variants\[\d+\])?\.flow|\.ouvrage(\.options\[\d+\]\.valeurs\[\d+\])?\.acheve)[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^\.offres\[\d+\]\.flow[.[]/, fichier: 'lieux-services.json' },

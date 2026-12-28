@@ -1,0 +1,99 @@
+import type { Combatant, ItemInstance, Main } from '../types';
+import { valeurSansTirage } from '../formule';
+import { passifsPosesSur } from '../suspension';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { bandesDe } from '../../data/schemas/catalogue/objets';
+import type { TrappingData } from '../../data/schemas/trappings.types';
+import { bouclierSangle } from '../qualities/dispatch';
+import { garanti } from '../../lib/garanti';
+import { cocherLaDotation } from '../casesDeCarriere';
+import { defaultContainerFor } from './rangement';
+import { armuresSousLesRegles, recomputeLoadout, setCompatibleAvecSangle, objetDeSlot } from './armesDuPorteur';
+import { activeLoadout, casesDeMain, deuxMainsUtilisables, loadoutSetSlot } from './lots';
+import { mainsDuPorteur, setADeuxMains, isOffHandEligible } from './maniement';
+
+/** Auto-rangement (#204) : à l'ACQUISITION d'un objet, pose `it.inside` sur son contenant par défaut
+ *  (`defaultContainerFor`) s'il y en a un — sinon `it` reste porté/en vrac. JAMAIS pour un objet ÉQUIPÉ
+ *  explicitement par l'appelant (le port choisi prime). SOURCE UNIQUE : à appeler juste après avoir
+ *  poussé `it` dans `c.items`, avant `recomputeLoadout`. */
+export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
+  if (it.equipped) return;
+  const uid = defaultContainerFor(c, it, cat);
+  if (uid) it.inside = uid;
+}
+
+/**
+ * SOURCE UNIQUE du « donner un objet à un combattant » : `it` rejoint son inventaire PERSONNEL, rangé
+ * (`autoStowNewItem`), ses armures sous les règles en vigueur (`armuresSousLesRegles`), son équipement actif
+ * re-dérivé, et la case de carrière d'une dotation du niveau suivant cochée (`cocherLesDotationsRecues`). Mute `c` ; l'appelant crée l'instance UNE fois
+ * (`itemFromTrappingById`, `itemFromGive`). Rend l'objet où `it` se trouve : lui-même, ou l'armure d'une pièce qui l'a
+ * fondu. CRB 018 l.25 ; #4208
+ */
+export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ItemInstance {
+  c.items = [...(c.items ?? []), it];
+  autoStowNewItem(c, it, cat);
+  c.items = armuresSousLesRegles(c.items, cat);
+  recomputeLoadout(c, cat);
+  cocherLesDotationsRecues(c, [it], cat);
+  const recu = c.items.find((i) => i.uid === it.uid) ?? c.items.find((i) => i.trappingId === armureQuiAFondu(c, it.trappingId, cat)?.id);
+  return garanti(recu, it.uid, 'objet reçu');
+}
+
+/** La plus grande armure d'une pièce que possède `c` et qui peut absorber la pièce `id` (`bandesDe`). #4208 */
+const armureQuiAFondu = (c: Pick<Combatant, 'items'>, id: string | undefined, cat: Catalogue): TrappingData | undefined =>
+  (id ? bandesDe(id, cat) : []).filter((b) => c.items?.some((i) => i.trappingId === b.id)).pop();
+
+/** Coche la dotation de carrière de chaque objet de `recus` (`cocherLaDotation`), lu dans la plus grande armure d'une
+ *  pièce possédée qui peut l'absorber (`bandesDe`), celle où la fonte l'a rangé. CRB 018 l.25 ; #4208 */
+export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): void {
+  for (const it of recus) cocherLaDotation(c, armureQuiAFondu(c, it.trappingId, cat)?.id ?? it.trappingId, cat);
+}
+
+/** La main libre du set actif de `c` qui peut tenir `it`, la principale d'abord ; `undefined` sans set ni main libre.
+ *  CRB 021 l.195 ; LDB 10 l.306 ; LDB 14 l.138 */
+export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Main | undefined {
+  const lo = activeLoadout(c);
+  if (!lo) return undefined;
+  const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
+  const cases = casesDeMain(c, cat);
+  if (!uneMain && !deuxMainsUtilisables(c, cat)) return undefined;
+  const main = cases.main && !lo.main && (uneMain || !lo.secondaire) ? 'main'
+    : cases.secondaire && uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat, bouclierSangle(c, cat)) ? 'secondaire' : undefined;
+  return main && setCompatibleAvecSangle(c, lo, cat, { main, objet: it }) ? main : undefined;
+}
+
+/** `c` reçoit `it` (`recevoirLObjet`) et le prend dans sa main libre qui peut le tenir (`mainLibrePour`), sinon le garde
+ *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
+export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
+  recevoirLObjet(c, it, cat);
+  tenirEnMainLibre(c, it.uid, cat);
+}
+
+/** `c` prend l'objet `uid` de son inventaire dans sa main libre qui peut le tenir (`mainLibrePour`), sinon l'y garde.
+ *  CRB 036 l.80 */
+export function tenirEnMainLibre(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): void {
+  const it = objetDeSlot(c, uid, cat);
+  if (it) prendreEnMain(c, it, mainLibrePour(c, it, cat), cat);
+}
+
+/** `c` prend dans sa main `libre` l'objet `it` de ses possessions, sorti de son contenant ; sans set ni main, il l'a sous la main, hors de
+ *  tout contenant. LDB 47 l.146 */
+export function prendreEnMain(c: Combatant, it: ItemInstance, libre: Main | undefined, cat: Catalogue): void {
+  const lo = activeLoadout(c);
+  if (!lo || !libre) return;
+  loadoutSetSlot(c, lo.id, libre, it.uid, cat);
+  recomputeLoadout(c, cat);
+}
+
+/** À combien de mètres la main de `c` atteint un objet d'Encombrement `enc`, 0 sans op `prendreEnMain` de `sol`. DSLF 018 l.23 */
+export const allongeDeLaPrise = (c: Combatant, enc: number, cat: Catalogue): number =>
+  Math.max(0, ...passifsPosesSur(c).flatMap((o) => (o.op === 'prendreEnMain' && o.de === 'sol' && enc <= valeurSansTirage(o.encMax!, c, cat) ? [valeurSansTirage(o.rangeM!, c, cat)] : [])));
+
+/** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur
+ *  (`ecrireActeur`, #2312). */
+export function avecObjet(hero: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const clone: Combatant = structuredClone(hero);
+  recevoirLObjet(clone, structuredClone(it), cat);
+  return clone;
+}

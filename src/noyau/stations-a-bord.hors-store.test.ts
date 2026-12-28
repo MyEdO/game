@@ -19,10 +19,10 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { heroDuDuel, donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { actionGate, offresDeLActif } from './actionRegistry';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { reculPerturbant, displaceSmaller } from './combatPlacement';
 import { attackEnv } from './combat/environnement';
-import { crochetDePoussee } from './combat/enchainement';
+import { crochetDePoussee } from './combat/poussee';
 import { resolveMovement } from './combat/deplacement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { buildScene } from './mapSpec';
@@ -33,6 +33,7 @@ import { refusDeCharge, refusDeCourse } from './refusDuTour';
 import { resolveShipUnits } from './shipCrew';
 import { validateScene } from './validateScene';
 import type { SceneEntity } from './monde/scene';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const TRAITS = ['conduite', 'tir', 'guet', 'banc'] as const;
@@ -42,7 +43,7 @@ const manoeuvre = (id: string) => ({
 });
 const donne = (id: string) => ({ op: 'grantTrait', trait: { id: `${id}-de-test` } });
 const station = (id: string, plus: object) => ({ id: `${id}-de-test`, type: 'stations', label: `Station ${id}`, desc: 'Fixture.', source: SOURCE, ...plus });
-const A_BORD = (...stations: [string, number?][]) => stations.map(([id, nombre]) => ({ station: { id: `${id}-de-test` }, ...(nombre ? { nombre } : {}) }));
+const A_BORD = (...stations: [string, number?][]) => stations.map(([id, nombre]) => ({ station: { id: `${id}-de-test` }, ...(nombre ? { count: nombre } : {}) }));
 const CHAR = 'char-de-test';
 const FOURGON = 'fourgon-de-test';
 const [NEF, NEF_A_PONTS] = ['nef-de-test', 'nef-a-ponts-de-test'];
@@ -216,7 +217,7 @@ describe('à bord d’un véhicule sans ponts, on partage sa case', () => {
   it('un recul, une poussée ou un plus grand ne l’en sort pas', () => {
     expect(reculPerturbant(g(), { ...lu('adversaire'), pos: { x: 7, y: 5 } }, lu('q'), 2, cat())).toBeNull();
     const { onPoussee } = crochetDePoussee(banc.getState, banc.setState);
-    expect(onPoussee({ op: 'push', meters: 4 } as never, 4, lu('q'), { caster: { ...lu('adversaire'), pos: { x: 7, y: 5 } } } as never)).toMatchObject({ parcourus: 0 });
+    expect(onPoussee({ op: 'push', metres: 4 } as never, 4, lu('q'), { caster: { ...lu('adversaire'), pos: { x: 7, y: 5 } } } as never)).toMatchObject({ parcourus: 0 });
     const geant = combattantDeTest({ id: 'geant', kind: 'ennemi', size: 'monstrueuse', footprint: 3, pos: { x: 4, y: 4 } });
     tous().push(geant);
     displaceSmaller(banc.getState, banc.setState, geant);
@@ -270,7 +271,7 @@ describe('la case partagée d’un véhicule adverse', () => {
     cliquerSurLeCombattant(banc.getState, 'p', { confirm: true });
     expect(g().pendingMountTarget?.ids).toEqual(['p', 'q', 'r', 'char']);
     g().fenetreChoisir('cibleDeMonture', 'cible', 'r');
-    expect([g().pendingMountTarget, g().pendingAttack?.targetId]).toEqual([null, 'r']);
+    expect([g().pendingMountTarget, attaqueEnCours(g())?.targetId]).toEqual([null, 'r']);
   });
 });
 

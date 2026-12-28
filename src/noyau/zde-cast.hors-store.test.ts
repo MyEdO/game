@@ -17,10 +17,12 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { currentTargetingMode } from './targetingModes';
 import { jouerLeClicDeCase } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 /** Une ZdE de (Bonus de FM) mètres de diamètre à (FM) mètres de portée, NI 4, qui inflige 5 Blessures. LDB 47 l.28 */
 const BOULE = sortDeTest('boule-de-zone', {
-  cn: 4, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } },
+  cn: 4, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] } },
 });
 poserLesSorts(BOULE);
@@ -38,15 +40,15 @@ function wiz() {
 describe('parsing ZdE / portée (engine/magic)', () => {
   const caster = blessuresSurLeProfil({ characteristics: { 'force-mentale': 42, initiative: 30, sociabilite: 30, 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, agilite: 0, dexterite: 0, intelligence: 0 }, skills: [], talents: [], conditions: [], wounds: blessuresDeBase(1), advantage: elanFixe(0), movement: 4, weapons: [], armour: {} }) as never as Combatant;
   it('aire { diamètre (Bonus de FM) } → diamètre BFM, rayon en cases ⌊d/2/2⌋', () => {
-    expect(zdeDiameterMeters({ target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } } }, caster, 0)).toBe(4);
+    expect(zdeDiameterMeters({ target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } } }, caster, 0)).toBe(4);
     const forme = (target: Parameters<typeof formeDeLaZdE>[0]['target']) => formeDeLaZdE({ target }, caster, { zone: 0, range: 0 }, 2);
-    expect(forme({ kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } })).toEqual({ kind: 'disque', rayon: 1 });
-    expect(forme({ kind: 'special', text: 'ZdE (Spécial)' })).toBeNull(); // mur/lieu : non chiffrable
+    expect(forme({ kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } })).toEqual({ kind: 'disque', rayon: 1 });
+    expect(forme({ kind: 'special', texte: 'ZdE (Spécial)' })).toBeNull(); // mur/lieu : non chiffrable
     expect(forme({ kind: 'count', n: 1 })).toBeNull(); // cible dénombrée : pas une ZdE
   });
   it('portée : distance littérale / (Caractéristique) / self / touch', () => {
-    expect(spellRangeTiles({ range: { kind: 'distance', value: 6, unit: 'm' } }, caster, 2)).toBe(3);
-    expect(spellRangeTiles({ range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' } }, caster, 2)).toBe(21); // 42 m → 21 cases
+    expect(spellRangeTiles({ range: { kind: 'distance', value: 6, unite: 'm' } }, caster, 2)).toBe(3);
+    expect(spellRangeTiles({ range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' } }, caster, 2)).toBe(21); // 42 m → 21 cases
     expect(spellRangeTiles({ range: { kind: 'self' } }, caster, 2)).toBe(0);
     expect(spellRangeTiles({ range: { kind: 'touch' } }, caster, 2)).toBe(1);
     expect(spellRangeTiles({ range: null }, caster, 2)).toBeNull();
@@ -56,7 +58,7 @@ describe('parsing ZdE / portée (engine/magic)', () => {
 describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
   beforeEach(() => {
     banc = ouvrirLeBanc();
-    banc.setState({ battle: null, party: [], journal: [], pendingCast: null, refus: null });
+    banc.setState({ battle: null, party: [], journal: [], pendingCascade: null, refus: null });
     banc.getState().ensemencerLeTirage(17);
   });
 
@@ -83,14 +85,14 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
   it('tout clic (case ou token) OUVRE la modale sans centre ; la pose touche tous ceux du rayon FINAL', () => {
     const { w, e1, e2, e3 } = setupBattle();
     banc.getState().cliquerLaCase({ x: 9, y: 9 }); // n'importe quelle case : la modale s'ouvre
-    const pc = banc.getState().pendingCast!;
+    const pc = incantationEnCours(banc.getState())!;
     expect(pc.zone).toMatchObject({ center: null });
     expect(formeDuLancer(banc.getState(), pc, BOULE, w)).toEqual({ kind: 'disque', rayon: 1 });
     expect(pc.targetId).toBe(w.id); // ancre lanceur — aucun effet ne lui est appliqué
-    banc.setState({ pendingCast: { ...pc, result: okCast(4) as never } });
-    banc.getState().jetRegler('incantation', 'carte', 'zone');
+    reglerLIncantation(banc.setState, { result: okCast(4) as never });
+    banc.getState().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(banc.getState()));
     banc.getState().cliquerLaCase({ x: 6, y: 6 }); // pose → application immédiate
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     const hp = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds;
     expect(hp('e1').current).toBeLessThan(hp('e1').max); // dans le rayon
     expect(hp('e2').current).toBeLessThan(hp('e2').max);
@@ -103,13 +105,12 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     const { w } = setupBattle();
     const ni = BOULE.cn ?? 0;
     banc.getState().cliquerLaCase({ x: 9, y: 9 });
-    let pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: okCast(ni + 2) as never } }); // surplus 2 → 1 allocation
-    banc.getState().jetRegler('incantation', 'surincantationZone', 1);
-    pc = banc.getState().pendingCast!;
+    reglerLIncantation(banc.setState, { result: okCast(ni + 2) as never }); // surplus 2 → 1 allocation
+    banc.getState().jetRegler('cascade', 'surincantationZone', 1, idDeLIncantation(banc.getState()));
+    const pc = incantationEnCours(banc.getState())!;
     expect(pc.overcast?.zone).toBe(1);
     expect(formeDuLancer(banc.getState(), pc, BOULE, w)).toEqual({ kind: 'disque', rayon: 2 }); // Ø 4 m ×2 = 8 m → 2 cases
-    banc.getState().jetRegler('incantation', 'carte', 'zone');
+    banc.getState().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(banc.getState()));
     banc.getState().cliquerLaCase({ x: 10, y: 10 }); // e3 (12,12) à 2 cases du centre
     const hp = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds;
     expect(hp('e3').current).toBeLessThan(hp('e3').max);
@@ -121,14 +122,13 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     const { w } = setupBattle();
     w.characteristics['force-mentale'] = 8; // portée (FM) mètres → 4 cases
     banc.getState().cliquerLaCase({ x: 9, y: 9 });
-    const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: okCast(4) as never } });
-    banc.getState().jetRegler('incantation', 'carte', 'zone');
+    reglerLIncantation(banc.setState, { result: okCast(4) as never });
+    banc.getState().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(banc.getState()));
     banc.getState().cliquerLaCase({ x: 12, y: 12 }); // 10 cases > 4 → refus
     expect(banc.getState().refus?.raison).toEqual({ motif: 'zoneHorsDePortee', sort: { id: 'boule-de-zone' }, portee: 4 });
-    expect(banc.getState().pendingCast?.zone?.placing).toBe(true); // toujours en pose
+    expect(incantationEnCours(banc.getState())?.zone?.placing).toBe(true); // toujours en pose
     banc.getState().cliquerLaCase({ x: 4, y: 4 }); // dans la portée, PERSONNE dans le rayon
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     // La zone vide se résout par `applyCast`, sans cible (LDB 47 l.28).
     expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'zoneSansCible' } }));
     expect(banc.getState().battle!.acted).toBe(true);
@@ -139,14 +139,13 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     const { w } = setupBattle();
     w.characteristics['force-mentale'] = 8; // portée (FM) mètres → 4 cases ; un pas de Portée → 16 m → 8 cases
     banc.getState().cliquerLaCase({ x: 9, y: 9 });
-    const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: okCast((BOULE.cn ?? 0) + 2) as never } });
-    banc.getState().jetRegler('incantation', 'surincantationPortee', 1);
-    banc.getState().jetRegler('incantation', 'carte', 'zone');
+    reglerLIncantation(banc.setState, { result: okCast((BOULE.cn ?? 0) + 2) as never });
+    banc.getState().jetRegler('cascade', 'surincantationPortee', 1, idDeLIncantation(banc.getState()));
+    banc.getState().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(banc.getState()));
     banc.getState().cliquerLaCase({ x: 11, y: 11 }); // 9 cases > 8 → refus
-    expect(banc.getState().pendingCast?.zone?.placing).toBe(true);
+    expect(incantationEnCours(banc.getState())?.zone?.placing).toBe(true);
     banc.getState().cliquerLaCase({ x: 10, y: 10 }); // 8 cases : au-delà de la portée de base, dans la portée effective
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
   // LDB 47 l.27. Le clic passe par la porte du champ (`jouerLeClicDeCase`), celle du clic-sol et du curseur.
@@ -158,7 +157,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     expect(mode.id).toBe('incantation');
     expect(mode.affordance!(banc.getState, w, e3), 'invalide = le survol n’affiche rien').toMatchObject({ kind: 'invalid' });
     expect(jouerLeClicDeCase(banc.getState, e3.pos!, true), 'le clic de la cible se joue').toBe(true);
-    expect(banc.getState().pendingCast, 'une zone ne s’ouvre PAS sur une cible hors d’atteinte').toBeNull();
+    expect(incantationEnCours(banc.getState()), 'une zone ne s’ouvre PAS sur une cible hors d’atteinte').toBeNull();
     expect(banc.getState().refus?.raison, 'le refus se dit au point du geste').toBeTruthy();
   });
 });

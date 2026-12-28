@@ -7,7 +7,9 @@ import { passifsDe } from './mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from './meta';
 import { champAdapteDe, META_ADAPTE_DE, META_PROSE, proseAdressable, refineAdapteDe } from './prose';
 import { ref } from './ref';
-import { enumNomme, plageOuverteSchema, sourceRefSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { plageOuverteSchema } from './valeurs/plages';
+import { sourceRefSchema } from './valeurs/source';
 
 /** MDG 14 l.188-189, l.192, l.199-200 */
 const passifsDuRoleSchema = structureDuDomaine(nommerChamps(z.strictObject({ role: ref('crewRole'), passive: passifsDe() }), {
@@ -35,11 +37,11 @@ export type ConduiteDeChef = z.output<typeof conduiteDeChefSchema>;
 export const effetsDuPaysSchema = structureDuDomaine(nommerChamps(z.strictObject({
   richesse: z.number().int().min(0),
   habitants: z.number().int().min(0).max(100),
-  prix: z.number().int().min(0),
+  price: z.number().int().min(0),
 }), {
   richesse: { label: 'Richesse perdue', hint: 'En indices ; elle garde au moins 1' },
   habitants: { label: 'Habitants restés', hint: 'En pour cent : ils paient l’impôt et donnent des recrues, les autres se réfugient ailleurs' },
-  prix: { label: 'Hausse des prix d’achat', hint: 'En pour cent' },
+  price: { label: 'Hausse des prix d’achat', hint: 'En pour cent' },
 }), { raison: 'ce que la guerre fait d’un lieu : seul le palier d’une jauge de pays le dit', ticket: 7713 });
 export type EffetsDuPays = z.output<typeof effetsDuPaysSchema>;
 

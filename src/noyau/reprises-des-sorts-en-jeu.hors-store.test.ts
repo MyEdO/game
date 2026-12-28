@@ -17,7 +17,9 @@ import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { CastResult } from '../engine/magic';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { cibleDuTest, jeterLeDe } from '../engine/tests';
 import { drFixe } from '../engine/tests.testkit';
 import { plaieDAmputation } from '../engine/trauma';
@@ -31,12 +33,12 @@ import { codexLookupById } from './codex/registry';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { jouerLEscaladeDesTraumas } from './combat/roundHooks';
 import { runCombatFlow } from './combat/triggeredTest';
-import { applyAttackResult, applyCast } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { collectRoundEndPsych } from './combat/psychologie';
 import { crochetDeLaFrayeur } from './combat/crochets';
 import { defenseEnv } from './combat/environnement';
 import { jouerLeSortLance } from './combat/imparfaite';
-import { openCastOpposition } from './combat/incantation';
 import { poserLeRecul } from './combat/coup';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { prisesDuRound, type BattleZone } from './monde/zones';
@@ -47,15 +49,19 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import type { PendingBase } from './rollFlowFactory';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
 const zone = (id: string, op: object, target: object = {}) => sortDeTest(id, {
-  family: 'arcane', range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 6, anchor: 'caster', ...target }, effects: surLaCible(op),
+  famille: 'arcane', range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 6, anchor: 'caster', ...target }, effects: surLaCible(op),
 } as unknown as Partial<SpellData>) as SpellData;
 const BLESSE = { op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true };
 const [ZONE, ZONE_SANS_LUI, ZONE_MORTELLE] = [zone('zone-a', BLESSE), zone('zone-b', BLESSE, { excludesCaster: true }), zone('zone-d', { op: 'kill' }, { excludesCaster: true })];
-const durable = (id: string, unit: string) => sortDeTest(id, { family: 'arcane', duration: { kind: 'clock', value: 1, unit }, effects: surLaCible({ op: 'charMod', characteristic: 'force', mod: 10 }) } as unknown as Partial<SpellData>) as SpellData;
+const durable = (id: string, unite: string) => sortDeTest(id, { famille: 'arcane', duration: { kind: 'clock', value: 1, unite }, effects: surLaCible({ op: 'charMod', characteristic: 'force', mod: 10 }) } as unknown as Partial<SpellData>) as SpellData;
 const [UN_MOIS, UNE_HEURE] = [durable('un-mois', 'months'), durable('une-heure', 'hours')];
 poserLesSorts(OPPOSE, ZONE, ZONE_SANS_LUI, ZONE_MORTELLE, UN_MOIS, UNE_HEURE);
 
@@ -85,18 +91,18 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
 
   it('la défense connaît l’attaquant : la cible du Sort seule vaut le bonus (LDB 43 l.204)', () => {
     const nus = [somme('h1', e1), somme('h1', e2)];
-    poser('h1', { op: 'testMod', amount: 10, quand: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
+    poser('h1', { op: 'testMod', amount: 10, when: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
     expect([somme('h1', e1) - nus[0], somme('h1', e2) - nus[1]]).toEqual([10, 0]);
   });
 
   it('l’opposition à un Sort connaît son lanceur', () => {
     const cible = (lanceur: string) => {
-      banc.setState({ pendingCastOpposition: null });
-      openCastOpposition(banc.getState, banc.setState, { casterId: lanceur, targetId: 'h1', spellId: OPPOSE.id, missile: false, result: null }, [lu('h1')]);
-      return s().pendingCastOpposition!.participants[0].ligne.target;
+      banc.setState({ pendingCascade: null });
+      validerLeSortOppose(banc, lanceur, 'h1', { cast: true, roll: 30, target: 70, sl: drFixe(3), isCritical: false, isFumble: false }, OPPOSE.id);
+      return rangeeOpposee(s(), 'h1').target;
     };
     const nus = [cible(e1), cible(e2)];
-    poser('h1', { op: 'testMod', amount: 10, quand: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
+    poser('h1', { op: 'testMod', amount: 10, when: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });
     expect([cible(e1) - nus[0], cible(e2) - nus[1]]).toEqual([10, 0]);
   });
 
@@ -157,7 +163,7 @@ describe('ce que le Round rend et ce qu’il fait tester', () => {
   it('la Peur qu’un Sort cause de son lanceur se teste à la fin du Round, son DR gardé pour le suivant, et se tait sous la stase (VDM 10 l.556)', () => {
     const dues = () => collectRoundEndPsych(banc.getState, lu('h1'), s().battle!.round).map((d) => [d.kind, d.sourceId, d.indice, d.prevDR]);
     expect(dues()).toEqual([]);
-    poser('h1', { op: 'beginPsych', type: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
+    poser('h1', { op: 'beginPsych', psychType: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
     expect(dues()).toEqual([['peur', e1, 9, 0]]);
     poserBattleRng(deDeLaPartie(desEnSuite([20], { boucle: true })));
     finirLeRound();
@@ -203,11 +209,11 @@ describe('sous le temps suspendu (ADE3 47 l.57)', () => {
 describe('l’attaque du joueur', () => {
   const RELANCE_D_ATTAQUE = { op: 'freeReroll', cadence: 'round', attaque: true, surEchecSeulement: true };
   const attaquer = (...faces: number[]) => {
-    banc.setState({ pendingAttack: { attackerId: 'h1', targetId: e1, location: null, result: null } });
+    banc.setState({ ...attaquePosee({ attackerId: 'h1', targetId: e1, location: null, result: null }) });
     des(...faces);
-    s().jetLancer('attaque');
+    lancerLAttaque(s());
   };
-  const relance = () => fermeturesDuFlux(s(), 'attaque').relancer;
+  const relance = () => fermeturesDuFlux(s(), 'cascade', idDeLAttaque(s())).relancer;
 
   it('la relance d’attaque s’offre sur le coup manqué, et sur lui seul', () => {
     attaquer(99, 1);
@@ -216,12 +222,12 @@ describe('l’attaque du joueur', () => {
     poser('h1', RELANCE_D_ATTAQUE);
     attaquer(99, 1);
     expect(relance()).toBeNull();
-    s().jetRelancer('attaque');
+    s().jetRelancer('cascade', idDeLAttaque(s()));
     expect(relance()).not.toBeNull();
     enCombat();
     poser('h1', RELANCE_D_ATTAQUE);
     attaquer(1, 99);
-    expect([s().pendingAttack!.result!.hit, relance()]).toEqual([true, 'jetReussi']);
+    expect([attaqueEnCours(s())!.result!.hit, relance()]).toEqual([true, 'jetReussi']);
   });
 
   const montres = () => { const j = fenetreDAttaque(s())!.jet!; return 'd' in j ? [j.d.roll, j.d.deEcarte] : null; };
@@ -239,22 +245,22 @@ describe('l’attaque du joueur', () => {
 
   it('un bonus au choix joué sur une attaque annulée reste à son porteur (PDTC 27 l.363)', () => {
     poser('h1', { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', usage: 'auChoix' });
-    banc.setState({ pendingAttack: { attackerId: 'h1', targetId: e1, location: null, result: null } });
-    s().jetJouerLeModificateur('attaque');
-    expect((s().pendingAttack as PendingBase).modificateurJoue).toBeDefined();
-    s().jetAnnuler('attaque');
-    expect([s().pendingAttack, lu('h1').activeEffects?.length]).toEqual([null, 1]);
+    banc.setState({ ...attaquePosee({ attackerId: 'h1', targetId: e1, location: null, result: null }) });
+    s().jetJouerLeModificateur('cascade', idDeLAttaque(s()));
+    expect((attaqueEnCours(s()) as PendingBase).modificateurJoue).toBeDefined();
+    s().jetAnnuler('cascade');
+    expect([attaqueEnCours(s()), lu('h1').activeEffects?.length]).toEqual([null, 1]);
   });
 
   it('l’Empoignade ne rate plus, la fenêtre l’annonce, une autre attaque ne le dit pas (VDM 09 l.362)', () => {
     poser('h1', { op: 'issueDuTest', attaque: 'empoignade', plancher: 0 });
     const issues = () => { const j = fenetreDAttaque(s())!.jet!; return ('pending' in j ? j.pending.sources ?? [] : []).filter((x) => x.sens === 'issue').length; };
-    const ouvrir = (grapple: boolean) => banc.setState({ pendingAttack: { attackerId: 'h1', targetId: e1, location: null, result: null, ...(grapple ? { grapple } : {}) } });
+    const ouvrir = (grapple: boolean) => banc.setState({ ...attaquePosee({ attackerId: 'h1', targetId: e1, location: null, result: null, ...(grapple ? { grapple } : {}) }) });
     ouvrir(false);
     expect(issues()).toBe(0);
     ouvrir(true);
     expect(issues()).toBe(1);
-    const dr = (grapple: boolean) => { ouvrir(grapple); des(99, 99); s().jetLancer('attaque'); return s().pendingAttack!.result!.attackerDetail!.sl; };
+    const dr = (grapple: boolean) => { ouvrir(grapple); des(99, 99); lancerLAttaque(s()); return attaqueEnCours(s())!.result!.attackerDetail!.sl; };
     expect(dr(false)).toBeLessThan(0);
     expect(dr(true)).toBe(0);
   });
@@ -335,8 +341,8 @@ describe('un Sort de Zone joué hors combat atteint ceux que la Zone couvre (LDB
   it('incanté, il touche chaque membre du groupe ; `excludesCaster` épargne le lanceur', () => {
     for (const [f, attendu] of [[ZONE, [3, 3, 3]], [ZONE_SANS_LUI, [0, 3, 3]]] as const) {
       enScene('h1', 'h2', 'h3');
-      banc.setState({ pendingCast: { casterId: 'h1', targetId: 'h1', spellId: f.id, missile: false, result: REUSSI } });
-      s().jetValider('incantation');
+      banc.setState({ ...incantationPosee({ casterId: 'h1', targetId: 'h1', spellId: f.id, missile: false, result: REUSSI }) });
+      s().jetValider('cascade');
       draineCascade(banc.getState, 10);
       expect(perdues(), f.id).toEqual(attendu);
     }
