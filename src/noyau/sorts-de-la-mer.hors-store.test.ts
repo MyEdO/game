@@ -337,7 +337,7 @@ describe('la mer de Mathlann', () => {
   it('Poumons marins à +4 DR : l’air noie la cible, sinon l’eau lui est respirable (HEPG 46 l.229)', () => {
     const suffoque = (options: string[]) => {
       const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.pion('a', 'ennemi', 7), joue.loin()]);
-      joue.lancer(b, 'poumons-marins', { sur: ['a'], options });
+      joue.lancer(b, 'poumons-marins', { sur: ['a'], prises });
       return suffocationAuRound(joue.lu(b, 'a'), cat(b));
     };
     expect([suffoque([]), suffoque(['dr-4']), suffoque(['noyade-a-l-air'])]).toEqual([false, false, true]);
@@ -352,7 +352,7 @@ describe('la mer de Mathlann', () => {
   it('Armure de Mathlann à +6 DR : l’équipage est protégé des tirs seuls (HEPG 46 l.155)', () => {
     const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), nef('barge-fluviale'), joue.pion('marin', 'heros', 9), joue.pion('nageur', 'heros', 15), joue.loin()]);
     const pa = (id: string, type: 'melee' | 'distance') => effectiveArmourAt(joue.lu(b, id), 'corps', cat(b), { type });
-    joue.lancer(b, 'armure-de-mathlann', { sur: ['nef'], options: ['dr-6'] });
+    joue.lancer(b, 'armure-de-mathlann', { sur: ['nef'], prises: ['dr-6'] });
     b.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants] } }));
     expect([pa('marin', 'distance'), pa('marin', 'melee'), pa('nageur', 'distance')]).toEqual([2, 0, 0]);
   });
@@ -383,7 +383,7 @@ describe('la mer de Mathlann', () => {
   it.each([[undefined, 'pnj', false], ['dr-5', 'heros', false], ['dr-8', 'pnj', true]] as const)('Appel des mers, option %s : le wyrm vient au Round suivant, du camp « %s », et demeure : %s (HEPG 46 l.167, l.173)', (option, camp, demeure) => {
     const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.loin()]);
     const wyrm = () => b.getState().battle!.combatants.find((c) => c.creatureId === 'wyrm-des-mers');
-    joue.lancer(b, 'appel-des-mers', { options: option ? [option] : [] });
+    joue.lancer(b, 'appel-des-mers', { prises: option ? [option] : [] });
     expect(wyrm()).toBeUndefined();
     joue.finDuRound(b);
     if (!wyrm()) joue.finDuRound(b);

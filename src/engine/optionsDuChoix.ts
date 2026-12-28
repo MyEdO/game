@@ -21,8 +21,8 @@ import { groupeAPoudre } from './weaponGroup';
 
 /** Une entrée proposée. */
 export interface Entree { id: string; label: string }
-/** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 07 l.382, l.442 */
-export type EntreesDuMonde = (source: Extract<SourceDOptions, { de: 'objetsPerdus' | 'personnesConnues' }>) => readonly Entree[];
+/** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 07 l.382, l.442 ; HEPG 42 l.231 */
+export type EntreesDuMonde = (source: Extract<SourceDOptions, { de: 'objetsPerdus' | 'personnesConnues' | 'lieuxAuPhenomene' }>) => readonly Entree[];
 
 /** Les ids des Défauts de l'arme que `cible` enchanterait. LDB 48 l.134 */
 function defautsPortes(cible: Combatant | undefined, cat: Catalogue): ReadonlySet<string> {
@@ -65,7 +65,7 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
       const talent = garanti(entreeDe('talents', source.talent.id, cat), source.talent.id, 'Talent à spécialisations');
       return poolDeSpecs(talent, cat).map((id) => ({ id, label: specLabel('talents', talent.id, id, cat) }));
     }
-    case 'objetsPerdus': case 'personnesConnues': return duMonde(source);
+    case 'objetsPerdus': case 'personnesConnues': case 'lieuxAuPhenomene': return duMonde(source);
     case 'vents': return collectionDuCatalogue('domains', cat).filter((d) => d.windModifiers);
   }
 }

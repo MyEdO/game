@@ -58,6 +58,8 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
+  /** L'obscurité magique à percer, où il ne voit rien (`tenebresAPercer`). VDM 04 l.434 */
+  tenebres?: readonly PartDeZone[];
   /** Le voile de sa vue (`voileDuLieu`), aucun absent. */
   voile?: VoileDeVue;
 }
@@ -313,7 +315,7 @@ export function combatantLights(c: {
  */
 export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer | null, cat: Catalogue, scene: Scene | null = null): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
-  if (light.tenebres?.has(`${c.x},${c.y},${z}`)) return spectateur?.seesInDark ? 'plein' : 'noir';
+  if (light.tenebres?.has(`${c.x},${c.y},${z}`)) return spectateur?.seesInDark && !(spectateur.tenebres && casesContiennent(spectateur.tenebres, { ...c, z }, scene, cat)) ? 'plein' : 'noir';
   if (light.sourceLit?.has(`${c.x},${c.y},${z}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat) || spectateur?.seesInDark) return 'plein';
   if (spectateur && distanceDeVue(scene, spectateur.pos, c, cat) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
   return light.ambient > 0 ? 'penombre' : 'noir';
@@ -443,16 +445,17 @@ export function* solEnVue(
     }
   }
   const percees = sources.filter((s) => s.perceLesTenebres);
-  const noires = tenebres.filter((t) => (t.z ?? 0) === auSol(t).z).flatMap((t) => {
+  const noircies = (parts: readonly PartDeZone[]) => parts.filter((t) => (t.z ?? 0) === auSol(t).z).flatMap((t) => {
     const trous = percees.filter((s) => memeNiveau(scene, { ...s.pos, z: s.z }, t, cat)).map((s) => contourDeLaPart({ ...s.pos, forme: { kind: 'disque', rayon: s.radiusTiles } }));
     return perceDe(contourDeLaPart(t), trous);
   });
+  const noires = noircies(tenebres);
   const eclaires = new Map<number, Sommet[][]>();
   for (const v of viewers) {
     const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
     const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
     const voit = (p: Required<Pt>) => losClear(scene, { ...v.pos, z: v.z }, p, v.voile, cat);
-    for (const part of tour({ x, y }, () => rayon, voit)) for (const contour of perceDe(part, v.seesInDark ? [] : noires)) yield { contour };
+    for (const part of tour({ x, y }, () => rayon, voit)) for (const contour of perceDe(part, v.seesInDark ? noircies(v.tenebres ?? []) : noires)) yield { contour };
     const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
     if (!auLoin.length) continue;
     if (!eclaires.has(extension)) {

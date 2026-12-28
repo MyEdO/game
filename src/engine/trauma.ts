@@ -1381,8 +1381,9 @@ export const passifsHorsDesEtats = (c: Combatant, cat: Catalogue): PassiveMod[] 
 export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] =>
   passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : []));
 
-/** `c` prend-il l'apparence `forme` (op `inapercu`) : ordinaire aux sens magiques, ou sans tache visible ? LDB 47 l.342 ; EDOC 13 l.288 */
-export const semble = (c: Combatant, forme: 'ordinaire' | 'sansTache', cat: Catalogue): boolean => opsDuPorteur(c, 'inapercu', cat).some((o) => o.forme === forme);
+/** `c` prend-il l'apparence `forme` (op `inapercu`) : ordinaire aux sens magiques, sans tache visible, ou sans rien livrer de ses
+ *  pensées à qui le contraint ? LDB 47 l.342 ; EDOC 13 l.288 ; HEPG 37 l.71 */
+export const semble = (c: Combatant, forme: 'ordinaire' | 'sansTache' | 'secret', cat: Catalogue): boolean => opsDuPorteur(c, 'inapercu', cat).some((o) => o.forme === forme);
 
 /** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 06 l.391 ; VDM 04 l.316 */
 export const altitudeDe = (c: Combatant, cat: Catalogue): number => Math.max(0, ...opsDuPorteur(c, 'altitude', cat).map((o) => o.m ?? 0));

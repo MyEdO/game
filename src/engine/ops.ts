@@ -1489,8 +1489,8 @@ export interface OpsCtx {
    *  referme sa porte, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. LDB 47 l.107, l.267 */
   onPorteDuDecor?: (op: Extract<GameOp, { op: 'porteDuDecor' }>, cible: Combatant, nombre: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/incantation.crochetDeZoneDeplacee`) : fait choisir à `cible` la case où vont les zones de son
-   *  Sort, celui de la source du contexte. Sans crochet (moteur pur), l'op reste inerte. LDB 48 l.100 ; LRCC 23 l.269 */
-  onZoneDeplacee?: (cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+   *  Sort, celui de la source du contexte, ou les fait entendre à `entendueAM` sur place. Sans crochet (moteur pur), l'op reste inerte. LDB 48 l.100 ; LRCC 23 l.269 ; CRB 070 l.365 */
+  onZoneDeplacee?: (cible: Combatant, ctx: OpsCtx, entendueAM?: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/retraitDuJeu.crochetDuRetraitDuJeu`) : sort `cible` de la rencontre, que l'effet déjà posé
    *  y ramène. Sans crochet (moteur pur), seul l'effet se pose. VDM 09 l.383 */
   onRetraitDuJeu?: (cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -1691,7 +1691,7 @@ export const chuteDe = (metres: number): Flow => ({ kind: 'effet', effet: { type
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`), geste (`gesteOffert`) ou manœuvre (`manoeuvreOfferte`) offerts au porteur. Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 10 l.518 */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'objetUid' | 'surDissipation' | 'effects' | 'roundsDepuisLaPose' | 'casesDeZone' | 'gesteOffert' | 'retireDuJeu' | 'manoeuvreOfferte' | 'gardeDesCommandements' | 'effectId' | 'passive' | 'spell' | 'sourceSpellId' | 'tantQueEtat'> & { label?: string }, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'objetUid' | 'surDissipation' | 'effects' | 'roundsDepuisLaPose' | 'casesDeZone' | 'gesteOffert' | 'retireDuJeu' | 'manoeuvreOfferte' | 'gardeDesCommandements' | 'effectId' | 'corruptionContenue' | 'passive' | 'spell' | 'sourceSpellId' | 'tantQueEtat'> & { label?: string }, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   const { effectId } = porte;
   target.activeEffects.push({
@@ -2898,6 +2898,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const duree = durationFromCtx(ctx);
           target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, corruptionEase: o.easeSteps });
           appliquer({ op: 'corruptionExposure', easeSteps: o.easeSteps }, duree);
+          break;
+        }
+        if (o.contenue) {
+          poserUnPorteur(target, { corruptionContenue: { cibles: ctx.ciblesDuSort ?? [], difficulty: garanti(o.difficulty, 'corruptionExposure', 'contenue') } }, ctx, durationFromCtx(ctx));
+          appliquer(o, durationFromCtx(ctx));
           break;
         }
         if (o.parade) {
@@ -4322,7 +4327,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'deplacerLaZone':
-        lines.push(...(ctx.onZoneDeplacee?.(target, ctx) ?? []));
+        lines.push(...(ctx.onZoneDeplacee?.(target, ctx, o.entendueAM) ?? []));
         break;
       case 'meteoImposee': {
         const minutes = minutesDHorloge({ durationMinutes: o.minutes, durationHours: o.heures, durationDays: o.jours }, sujets, ctx) ?? 0;
@@ -4617,6 +4622,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'vent':
       case 'inapercu':
       case 'percer':
+      case 'porteeDeVoix':
       case 'visionLointaine':
       case 'sensDeLaMagie':
       case 'regardDepuis':
@@ -4625,7 +4631,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'peurInspiree':
       case 'traverserLesObstacles':
       case 'tempsSuspendu': {
-        const duree = durationFromCtx(ctx);
+        const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : durationFromCtx(ctx);
+        const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o;
         if (o.op === 'inapercu' && (o.cibleObjet || o.objet !== undefined)) {
           for (const objet of uidsRetenus(o).flatMap((uid) => target.items?.find((i) => i.uid === uid) ?? [])) {
             poserUnPorteur(target, { passive: [{ op: o.op, forme: o.forme, objet: objet.uid }] }, ctx, duree);
@@ -4635,11 +4642,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
-          label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(o)], ...(source ? { source } : {}),
+          label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(posee)], ...(source ? { source } : {}),
           ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}),
           ...(o.op === 'tempsSuspendu' && ctx.now !== undefined ? { suspenduJusqua: ctx.now } : {}),
         });
-        appliquer(o, duree);
+        appliquer(posee, duree);
         break;
       }
       case 'tantQue': {

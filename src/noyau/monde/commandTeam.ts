@@ -20,6 +20,7 @@ import { rule } from '../../engine/policy';
 import { sansVoix, sonParvient } from '../../engine/voix';
 import { distanceEntre } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
+import { opsDuPorteur } from '../../engine/trauma';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
 import { maxBy } from '../../engine/pick';
@@ -42,9 +43,12 @@ export function voiceCommandRangeM(): number {
   return rule('combat-portee-voix-m') as number;
 }
 
-/** La voix de `a` parvient-elle à `b` : à portée, et qu'aucune aura n'étouffe (`sonParvient`) ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
+/** La voix de `a` parvient-elle à `b` : à portée, que l'op `porteeDeVoix` multiplie, et qu'aucune aura n'étouffe (`sonParvient`), sauf
+ *  sous cette op ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). HEPG 37 l.115 */
 export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
-  return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() && sonParvient(a, b);
+  if (!a.pos || !b.pos) return false;
+  const portees = opsDuPorteur(a, 'porteeDeVoix', catalogueDuProcessus());
+  return distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() * Math.max(1, ...portees.map((o) => o.facteur)) && (portees.length > 0 || sonParvient(a, b));
 }
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la

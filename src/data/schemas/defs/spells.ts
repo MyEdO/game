@@ -360,10 +360,6 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
           }
         }
-        // LDB 47 l.15 ; #4202.
-        if (!opsRetenues(e.effects, (n) => n.op === 'zone' && n.durationRounds !== undefined).next().done) {
-          ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « zone » d’un sort : « durationRounds » interdit, la zone dure le temps du sort.' });
-        }
         // LDB 47 l.340
         for (const porteur of [{ effects: e.effects, chemin: [] }, ...options]) {
           if (!(v as { missile?: boolean }).missile && !opsRetenues(porteur.effects, (n) => n.op === 'chain').next().done) {

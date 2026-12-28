@@ -6,6 +6,7 @@ import { groupesDe, groupMatch } from './groups';
 import type { OpPassive } from './ops';
 import { campOf } from './relations';
 import { effetsAgissants } from './suspension';
+import { hasTrait } from './traits/dispatch';
 import { opsDuPorteur } from './trauma';
 import { effectiveTalents } from './talentsPossedes';
 import type { ActiveEffect, Combatant } from './types';
@@ -27,13 +28,17 @@ const ops = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): E
   ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : [])),
 ];
 
-/** `c` est-il d'un de ces `groupes`, absents : quel qu'il soit ? */
-const desGroupes = (groupes: readonly string[] | undefined, c: Combatant, cat: Catalogue): boolean =>
-  !groupes || groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat));
+/** `c` est-il d'un de ces `groupes` ou porte-t-il un de ces `traits`, absents : quel qu'il soit ? */
+const desGroupes = (groupes: readonly string[] | undefined, c: Combatant, cat: Catalogue, traits?: readonly string[]): boolean =>
+  (!groupes && !traits) || !!groupes?.some((g) => groupMatch(g, groupesDe(c, cat), cat)) || !!traits?.some((id) => hasTrait(c.traits, id, cat));
+
+/** L'op `inapercu` trompe-t-elle `observateur` (ses `groupes`, et ceux qu'elle excepte) ? */
+const trompe = (o: Cache, observateur: Combatant, cat: Catalogue): boolean =>
+  desGroupes(o.groupes, observateur, cat) && !((o.saufGroupes || o.saufTraits) && desGroupes(o.saufGroupes, observateur, cat, o.saufTraits));
 
 /** L'op `percer` vaut-elle pour `cible` (ses `groupes`) ? */
 const vautPour = (o: Extract<OpPassive, { op: 'percer' }>, cible: Combatant, cat: Catalogue): boolean =>
-  desGroupes(o.groupes, cible, cat);
+  desGroupes(o.groupes, cible, cat, o.traits);
 
 /** Ce qu'un effet de `cible` cache d'elle : ses ops `inapercu`, sous un `tantQue` comprises, hors celles qui cachent un de ses objets. */
 const cachesDeLEffet = (e: ActiveEffect) =>
@@ -44,6 +49,12 @@ const fardsDeLEffet = (e: ActiveEffect): Inapercu[] => (e.passive ?? []).flatMap
 
 /** La marque que garde l'observateur d'avoir repéré `cible` sous un `cache` qu'aucun effet ne porte : un Trait, une aura, une zone. */
 const marqueDeReperage = (cible: Combatant, cache: Cache): string => `inapercu-repere:${cible.id}:${cache.forme}`;
+
+/** L'effet qui garde chez l'observateur la marque `effectId` jusqu'à la fin de la rencontre. */
+const marqueDObservateur = (effectId: string, cat: Catalogue): ActiveEffect => {
+  const source = { kind: 'regle', id: 'adversaire-invisible' } as const;
+  return { effectId, label: garanti(entreeDe('regles', source.id, cat), source.id, 'règle').label, source, bonus: 0, duration: { scale: 'permanent' }, finDeRencontre: true };
+};
 
 /** Les caches de `cible` qu'aucun de ses effets ne porte : ceux d'un Trait, d'une aura ou d'une zone. */
 function cachesSansEffet(cible: Combatant, cat: Catalogue): Cache[] {
@@ -58,6 +69,22 @@ export type VapeursPercees = 'naturelles' | 'toutes';
 export function vapeursPercees(c: Combatant, cat: Catalogue): VapeursPercees | null {
   const quoi = ops(c, 'percer', cat).flatMap((o) => (o.test ? [] : o.quoi));
   return quoi.includes('vapeurMagique') ? 'toutes' : quoi.includes('fumee') ? 'naturelles' : null;
+}
+
+/** Le Test au prix duquel `c` perce l'obscurité magique (op `percer`), absent sans lui. VDM 04 l.434 */
+export const testDesTenebres = (c: Combatant, cat: Catalogue): TestDeReperage | undefined =>
+  ops(c, 'percer', cat).find((o) => o.test && o.quoi.includes('tenebres'))?.test;
+
+/** La marque que garde `c` d'avoir percé les ténèbres posées par le lancer de `casterId`. */
+const marqueDesTenebres = (casterId: string): string => `tenebres-percees:${casterId}`;
+
+/** `c`, qui ne perce l'obscurité magique qu'au prix d'un Test, l'a-t-il encore à réussir contre celle de `casterId` ? VDM 04 l.434 */
+export const tenebresAPercer = (c: Combatant, casterId: string | undefined, cat: Catalogue): boolean =>
+  !!testDesTenebres(c, cat) && !(c.activeEffects ?? []).some((e) => e.effectId === marqueDesTenebres(casterId ?? ''));
+
+/** `c` a percé les ténèbres de `casterId`, jusqu'à la fin de la rencontre. VDM 04 l.434 */
+export function percerLesTenebres(c: Combatant, casterId: string, cat: Catalogue): void {
+  (c.activeEffects ??= []).push(marqueDObservateur(marqueDesTenebres(casterId), cat));
 }
 
 /** Ce qui cache `cible`, ou farde l'apparence de l'adversaire qu'il voit (`fardsDeLEffet`), et que `observateur` peut encore percer par un Test : un de ses effets (`ActiveEffect.repereePar`), ou ce
@@ -81,13 +108,11 @@ export function reperagesOuverts(observateur: Combatant, cible: Combatant, cat: 
 /** `observateur` a repéré `cible` : chaque effet qui la cache le retient (`repereePar`), et lui-même, jusqu'à la fin de la rencontre,
  *  ce qu'elle tient d'ailleurs (`marqueDeReperage`). VDM 12 l.556 */
 export function reperer(observateur: Combatant, cible: Combatant, cat: Catalogue): void {
-  const source = { kind: 'regle', id: 'adversaire-invisible' } as const;
   for (const { effet } of reperagesOuverts(observateur, cible, cat)) {
     if (effet) effet.repereePar = [...(effet.repereePar ?? []), observateur.id];
     else {
       const marques = new Set(cachesSansEffet(cible, cat).map((o) => marqueDeReperage(cible, o)));
-      observateur.activeEffects = [...(observateur.activeEffects ?? []).filter((e) => !marques.has(e.effectId ?? '')), ...[...marques].map((effectId): ActiveEffect => (
-        { effectId, label: garanti(entreeDe('regles', source.id, cat), source.id, 'règle').label, source, bonus: 0, duration: { scale: 'permanent' }, finDeRencontre: true }))];
+      observateur.activeEffects = [...(observateur.activeEffects ?? []).filter((e) => !marques.has(e.effectId ?? '')), ...[...marques].map((effectId) => marqueDObservateur(effectId, cat))];
     }
   }
 }
@@ -104,7 +129,7 @@ export function apercoit(
   observateur: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), comme: 'corps' | 'adversaire' | 'net' = 'corps',
 ): boolean {
   if (observateur.id === cible.id || campOf(observateur) === campOf(cible)) return true;
-  const caches = ops(cible, 'inapercu', cat).filter(cacheLeCorps).filter((o) => (comme !== 'corps' || o.forme !== 'leurre') && desGroupes(o.groupes, observateur, cat));
+  const caches = ops(cible, 'inapercu', cat).filter(cacheLeCorps).filter((o) => (comme !== 'corps' || o.forme !== 'leurre') && trompe(o, observateur, cat));
   if (!caches.length || ops(cible, 'revele', cat).length) return true;
   const percants = ops(observateur, 'percer', cat).filter((o) => !o.test && vautPour(o, cible, cat));
   const reperes = new Set(effetsAgissants(cible).flatMap((e) => (e.repereePar?.includes(observateur.id)

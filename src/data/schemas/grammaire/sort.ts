@@ -238,6 +238,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   opsDifferees: 'admis',
   zones: 'admis',
   opsDuNavire: 'admis', critiquesDeCoque: 'admis',
+  opsDuGroupe: 'admis',
   opsDuWalkerDeCombat: 'admis',
   opsDeConduite: 'admis',
   poussees: 'admis',

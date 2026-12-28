@@ -37,7 +37,7 @@ import { distanceDeContact, auContact, distanceAuSol } from '../monde/footprint'
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import { retreatAdvantageCost, keptAdvantageOnDisengage } from '../../engine/combatFeatures/dispatch';
 import { runMultiplier } from '../../engine/traits/dispatch';
-import { yeuxDe, eclairagePourLePorteur } from '../visionState';
+import { yeuxDe, eclairagePourLePorteur, zonesVues } from '../visionState';
 import { flowPorteUneOp } from '../../engine/flowCore';
 import { ouiOuNon } from '../noeudDeChoix';
 import { applyOps } from '../../engine/ops';
@@ -54,7 +54,7 @@ import { unarmedWeapon } from '../../engine/items';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { isOutOfAction, peutPrendrePourCible, COND, isActionLocked, poserLEtat } from '../../engine/conditions';
 import type { EtatTestCtx } from '../../engine/conditions';
-import { zoneTraversee, zonesEnJeu, milieuDeLaZone } from '../monde/zones';
+import { casesContiennent, casesCouvrent, zoneTraversee, zonesEnJeu, milieuDeLaZone } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { opsDuPorteur, passiveMods } from '../../engine/trauma';
@@ -134,7 +134,7 @@ export function castSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, to
   const { scene, battle } = get();
   if (!scene || !from.pos) return false;
   const cat = catalogueDu(get());
-  return yeuxDe({ battle }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
+  return !zonesVues(get(), from, true).some((z) => casesContiennent(z.tiles, to, scene, cat)) && yeuxDe({ battle }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
 }
 
 /** Rien de `cible` n'est-il dans la Ligne de Vue du corps de `from` (`pointVise`) ? */
@@ -144,12 +144,16 @@ function cibleMasquee(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combat
   return !cibleDegagee(scene, pointDeVueDe(from, from.pos), cible, makeLosMemo(scene, voileDuLieu(get(), from), cat).clear, cat);
 }
 
+/** `cible` est-elle dans une zone où les Sorts de `from` visent sans Ligne de Vue (`zonesVues`) ? HEPG 45 l.155 */
+const viseParUneZone = (s: JeuAvecCatalogue, from: Combatant, cible: Combatant): boolean =>
+  zonesVues(s, from, true).some((z) => casesCouvrent(z.tiles, cible, s.scene, catalogueDu(s)));
+
 /** `castSightBlocked` vers le point que `from` vise sur `cible`, par tous ses yeux (`yeuxDe`), bord fermé compris (`bordQuiSepare`), l'arme
  *  `arme` en main, ou vers une pièce que sa rune cache à ses ennemis (`pieceInvisible`). LDB 46 l.121 ; DPG 34 l.425 */
 export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combatant, arme?: string): boolean {
   const { battle } = get(), cat = catalogueDu(get());
   if (battle && motifDeSeparation(battle.combatants, from, cible, cat, arme)) return true;
-  return (campOf(cible) !== campOf(from) && pieceInvisible(cible, cat)) || yeuxDe(get(), from, cat).every((x) => cibleMasquee(get, x, cible));
+  return (campOf(cible) !== campOf(from) && pieceInvisible(cible, cat)) || (!viseParUneZone(get(), from, cible) && yeuxDe(get(), from, cat).every((x) => cibleMasquee(get, x, cible)));
 }
 
 /** Ce que `lanceur` ne voit pas de `cible`, sa Ligne de Vue mise à part : il ne l'aperçoit pas (`apercoit`), ou sa case est au
@@ -157,7 +161,7 @@ export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Combata
 export function sortSansVoirSaCible(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant): boolean {
   const cat = catalogueDu(s);
   return yeuxDe(s, lanceur, cat).every((x) => !apercoit(x, cible, cat)
-    || (!!s.battle && !!s.scene && lanceur.id !== cible.id && !!x.pos && !!cible.pos && eclairagePourLePorteur(s, x, pointDeVueDe(x, x.pos), cible.pos, cat) === 'noir'));
+    || (!!s.battle && !!s.scene && !viseParUneZone(s, lanceur, cible) && lanceur.id !== cible.id && !!x.pos && !!cible.pos && eclairagePourLePorteur(s, x, pointDeVueDe(x, x.pos), cible.pos, cat) === 'noir'));
 }
 
 /** Raisons pour lesquelles `resolveMovement` refuse une case. `course-non-armee` et `frenesie-eloigne`

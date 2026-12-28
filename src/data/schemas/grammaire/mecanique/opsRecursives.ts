@@ -606,6 +606,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     durationHours: formuleSansTirageSchema.optional(),
     /** Qui est à couvert total de son milieu n'en subit rien au Round. VDM 10 l.280 */
     abri: enumNomme({ couvertureTotale: 'la couverture totale' }).optional(),
+    /** Ses portes valent celle qui renforce la leur (`structures.renforcee`). HEPG 45 l.217 */
+    portes: enumNomme({ renforcees: 'renforcées' }).optional(),
     /** Les zones de vapeur qu'elle touche se dissipent. ISS 12 l.27 */
     chasse: enumNomme({ vapeurs: 'les vapeurs' }).optional(),
     /** Combien de zones le lancer pose, une à une. LDB 47 l.160 */
@@ -618,6 +620,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     perRound: liens.flow().optional(),
     duLanceur: liens.flowDuWalker().optional(),
     quiLaVoit: liens.flow().optional(),
+    /** Joué chaque Round sur qui se tient à `entendueAM` mètres au plus de son milieu. CRB 070 l.365 */
+    quiLEntend: liens.flow().optional(),
+    entendueAM: z.number().positive().optional(),
     expulse: z.literal(true).optional(),
     barriere: marquerProduit(nommerChamps(z.strictObject({
       si: z.lazy(() => conditionSurLaVue('Barrière de zone')).optional(),
@@ -688,10 +693,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, false, true))
     .refine((v) => v.franchit === undefined || v.onCross !== undefined, { path: ['franchit'], message: '« franchit » dit le sens de « onCross » : l’écrire.' })
     .refine((v) => v.franchitAuDelaDe === undefined || v.onCross !== undefined, { path: ['franchitAuDelaDe'], message: '« franchitAuDelaDe » dit de quel pas « onCross » prend : l’écrire.' })
+    .refine((v) => (v.quiLEntend === undefined) === (v.entendueAM === undefined), { path: ['entendueAM'], message: '« quiLEntend » se joue à la distance « entendueAM » : écrire les deux.' })
     .refine((v) => v.passiveDesPris === undefined || (v.onCross != null && flowHasTest(v.onCross as Flow)), { path: ['passiveDesPris'], message: '« passiveDesPris » pèse sur qui rate le Test de « onCross » : l’écrire.' })
     .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' })
     .refine((v) => v.shape === 'wall' || (v.hauteurM === undefined && v.largeurM === undefined && !v.dansLAxe), { path: ['shape'], message: '« hauteurM », « largeurM » et « dansLAxe » mesurent un mur : écrire « shape: wall ».' })
-    .refine((v) => !v.qui || v.sol?.hauteurM === undefined, { path: ['sol', 'hauteurM'], message: 'un sol réservé à ceux que la zone concerne n’a pas d’élévation : retirer « hauteurM » ou « qui ».' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, hauteurM: { label: "hauteur du mur" }, largeurM: { label: "largeur du mur en mètres", hint: "Vide : un mètre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dansLAxe: { label: "dans l’axe du lanceur", hint: "Vide : en travers" }, structure: { label: "vaut la structure" }, permanentSi: { label: "sans échéance si" }, durationHours: { label: "durée en heures", hint: "Vide : celle du sort", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, abri: { label: "on s’en protège par" }, chasse: { label: "dissipe" }, nombre: { label: "nombre de zones", hint: "Vide : une", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, blocksLoS: { label: "bloquer la vue" }, vapeur: { label: "vapeur", hint: "Un regard peut la percer" }, onCross: { label: "à la traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, franchitAuDelaDe: { label: "si l’on y passe de plus de", hint: "Vide : quelle que soit l’allure" }, perRound: { label: "par Round" }, duLanceur: { label: "par Round, au nom du lanceur" }, quiLaVoit: { label: "par Round, sur qui la voit" }, expulse: { label: "projeter hors de la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, noCorruption: { label: "sans Corruption" }, cielAlentour: { label: "temps qu’il fait alentour" }, jumelle: { label: "jumelle devant le lanceur", hint: "Qui entre dans l’une ressort par l’autre" }, lumiere: { label: "lumière", hint: "Une source à son centre, ou des ténèbres qu’aucune lumière ne perce" }, passive: { label: "tant qu’on y est" }, sol: { label: "change le sol" }, passiveDesPris: { label: "tant qu’on y est, Test d’entrée raté" }, vueMaxM: { label: "vue au plus (m)", hint: "À travers elle, on ne voit pas plus loin", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, tourbillon: { label: "tourbillon", hint: "Il aspire les navires vers son centre", texte: { regime: "technique" } }, vortex: { label: "vortex", hint: "La zone se déplace et le sort touche ce qu’elle balaie" } }), 'declarationsDOpsRecursives', 'zone'),
+    .refine((v) => !v.qui || v.sol?.hauteurM === undefined, { path: ['sol', 'hauteurM'], message: 'un sol réservé à ceux que la zone concerne n’a pas d’élévation : retirer « hauteurM » ou « qui ».' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, hauteurM: { label: "hauteur du mur" }, largeurM: { label: "largeur du mur en mètres", hint: "Vide : un mètre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dansLAxe: { label: "dans l’axe du lanceur", hint: "Vide : en travers" }, structure: { label: "vaut la structure" }, permanentSi: { label: "sans échéance si" }, durationHours: { label: "durée en heures", hint: "Vide : celle du sort", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, abri: { label: "on s’en protège par" }, portes: { label: "ses portes sont" }, chasse: { label: "dissipe" }, nombre: { label: "nombre de zones", hint: "Vide : une", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, blocksLoS: { label: "bloquer la vue" }, vapeur: { label: "vapeur", hint: "Un regard peut la percer" }, onCross: { label: "à la traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, franchitAuDelaDe: { label: "si l’on y passe de plus de", hint: "Vide : quelle que soit l’allure" }, perRound: { label: "par Round" }, duLanceur: { label: "par Round, au nom du lanceur" }, quiLaVoit: { label: "par Round, sur qui la voit" }, quiLEntend: { label: "par Round, sur qui l’entend" }, entendueAM: { label: "entendue à (m)" }, expulse: { label: "projeter hors de la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, noCorruption: { label: "sans Corruption" }, cielAlentour: { label: "temps qu’il fait alentour" }, jumelle: { label: "jumelle devant le lanceur", hint: "Qui entre dans l’une ressort par l’autre" }, lumiere: { label: "lumière", hint: "Une source à son centre, ou des ténèbres qu’aucune lumière ne perce" }, passive: { label: "tant qu’on y est" }, sol: { label: "change le sol" }, passiveDesPris: { label: "tant qu’on y est, Test d’entrée raté" }, vueMaxM: { label: "vue au plus (m)", hint: "À travers elle, on ne voit pas plus loin", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, tourbillon: { label: "tourbillon", hint: "Il aspire les navires vers son centre", texte: { regime: "technique" } }, vortex: { label: "vortex", hint: "La zone se déplace et le sort touche ce qu’elle balaie" } }), 'declarationsDOpsRecursives', 'zone'),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
    *  jusqu'à ce que `leverLEffetDurable` le lève, un Sort compris si `sansEcheance`, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
@@ -837,6 +843,9 @@ export const extendedTestSchema = nommerChamps(z.strictObject({
   reussite: executeesDe(z.lazy((): z.ZodType<GameOpAuteur> => gameOpSchema)).optional(),
 }).refine((e) => !e.flag || !e.reussite, { path: ['reussite'], message: 'le drapeau est au groupe, `reussite` au porteur : l’un ou l’autre' }).superRefine(nommerCeQueTesteLeJet), { reussite: { label: 'à la réussite' }, ...metaDuDRAjoute, type: { label: "type"  }, ...metaDesChamps(jetSchema, { exigees: true }), ...metaDesChamps(decisionDuTestSchema, { exigees: true }), label: { label: "libellé" , texte: { regime: "designation"} }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), flag: { label: "drapeau" , texte: { regime: "technique"} }, stake: { label: "enjeu" } });
 
+/** Les régimes d'une op différée : sa durée y est celle de la source (`refusSansDuree`). MSRC 04 l.211 */
+const REGIMES_D_UNE_DIFFEREE = { ...REGIMES_DES_HEROS_VISES, [DUREE_DE_LA_SOURCE]: 'admis' } as const satisfies Regimes;
+const REGIMES_D_UNE_DIFFEREE_DU_NAVIRE = { ...REGIMES_D_UNE_DIFFEREE, opsDuNavire: 'admis', critiquesDeCoque: 'admis', meteos: 'admis' } as const satisfies Regimes;
 /** Les listes qu'une feuille à `on: 'navire'` joue EN PLACE (`opsJoueesEnPlace`, `engine/faitsDOp.ts`) : les rangées en
  *  ligne d'un `rollTable` et les ops d'un `delayed`. Une famille au régime `opsDuNavire` les ouvre aux ops de navire, et
  *  la rangée au `delayed` qu'une table du navire programme (`differeesDeRangeeInertes`, refusé ailleurs par
@@ -849,14 +858,14 @@ export const OPS_AU_REGIME_DU_NAVIRE = {
   jauge: opJaugeDe(),
   ...listesDuNavire({
     rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe(REGIMES_D_UNE_RANGEE_DU_NAVIRE).gameOp),
-    differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis', critiquesDeCoque: 'admis', meteos: 'admis', [DUREE_DE_LA_SOURCE]: 'admis' }).gameOp),
+    differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe(REGIMES_D_UNE_DIFFEREE_DU_NAVIRE).gameOp),
   }),
 };
 /** Les effets qu'une op au dialecte du Péché pose (`effetsDeclenches`) sont à ce dialecte. LDB 40 l.85 */
 const EFFETS_POSES_AU_PECHE = effetsDeclenchesDe(z.lazy((): z.ZodType<EffetDeclencheAuPeche> => mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, formule: 'peche' }).triggeredEffect));
 
 /** Les ops dont les listes jouées en place suivent le régime de leur conteneur : celles du navire, les rangées en ligne d'un
- *  `rollTable` pour les `CLASSES_DES_RANGEES` qu'il admet, les effets posés au dialecte du Péché, et la `jauge` d'un effet
+ *  `rollTable` pour les `CLASSES_DES_RANGEES` qu'il admet, les ops d'un `delayed` pour celles du walker (`applyLeafOps`), les effets posés au dialecte du Péché, et la `jauge` d'un effet
  *  sous `quantites`. */
 function opsAuRegimeDuConteneur(regimes: Regimes): Readonly<Record<string, z.ZodType>> {
   const navire = regimes.opsDuNavire === 'admis';
@@ -865,6 +874,7 @@ function opsAuRegimeDuConteneur(regimes: Regimes): Readonly<Record<string, z.Zod
   return {
     ...(navire ? OPS_AU_REGIME_DU_NAVIRE : {}),
     ...(admises.length ? { rollTable: rollTableDe(z.lazy((): z.ZodType => mecaniqueDe(rangee).gameOp)) } : {}),
+    ...(regimes.opsDuWalkerDeCombat === 'admis' ? { delayed: delayedDe(z.lazy((): z.ZodType => mecaniqueDe({ ...(navire ? REGIMES_D_UNE_DIFFEREE_DU_NAVIRE : REGIMES_D_UNE_DIFFEREE), opsDuWalkerDeCombat: 'admis' }).gameOp)) } : {}),
     ...(regimes[QUANTITES] === 'admis' ? { jauge: JAUGE_DE_L_EFFET } : {}),
     ...(regimes.formule === 'peche' ? { effetsDeclenches: EFFETS_POSES_AU_PECHE } : {}),
   };
@@ -1102,8 +1112,8 @@ export const FERMEE = mecaniqueDe({});
 const DES_HEROS_VISES = mecaniqueDe(REGIMES_DES_HEROS_VISES);
 /** La famille des ops d'un jet à seuils (op `rollThreshold`) : le document de sa source juge leur durée (`portesSansDuree`). AU2 24 l.90 */
 const A_LA_DUREE_DE_LA_SOURCE = mecaniqueDe({ [DUREE_DE_LA_SOURCE]: 'admis' });
-/** La famille des ops d'une op différée : sa durée y est celle de la source (`refusSansDuree`). MSRC 04 l.211 */
-const DIFFEREES = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, [DUREE_DE_LA_SOURCE]: 'admis' });
+/** La famille des ops d'une op différée (`REGIMES_D_UNE_DIFFEREE`). */
+const DIFFEREES = mecaniqueDe(REGIMES_D_UNE_DIFFEREE);
 /** La famille des effets déclenchés d'un effet actif (op `effetsDeclenches`). DSLF 022 l.48 ; PDTC 27 l.63 */
 const D_UN_EFFET_ACTIF = mecaniqueDe({ 'condition.cibleEnVue': 'admis', opsDesHerosVises: 'admis', ...REGIMES_DES_EFFETS_DECLENCHES });
 /** La famille de la feuille de scène `ops` et des Flows que `runFlow` joue (`REGIMES_DE_SCENE`). #5663 */

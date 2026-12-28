@@ -16,7 +16,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'corrompre-une-pierre-gardienne', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'creer-une-pierre-de-pouvoir', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'creer-une-propriete-de-pierre-gardienne', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'glamour', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'graver-une-pierre-d-ogham', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'invocation-de-demon', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'les-faux-croisees', occurrence: 1 },
@@ -24,5 +23,4 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'lien-spirituel-superieur', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lier-un-esprit-a-une-pierre-de-pouvoir', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lier-une-bete-monstrueuse', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'oeil-invisible', occurrence: 1 },
 ];

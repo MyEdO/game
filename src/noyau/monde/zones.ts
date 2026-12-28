@@ -22,7 +22,7 @@ import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
 import { METRES_PER_LEVEL } from './relief';
 import type { Cordes, Voile } from './regard';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
-import { chebyshev, porteeEnCases } from '../../engine/grid';
+import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureCombatant, structureFaceCells } from '../../engine/structures';
 import { altitudeDe } from '../../engine/trauma';
 import { garanti } from '../../lib/garanti';
@@ -37,7 +37,7 @@ import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeur
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
 import { tickRound, type Duration } from '../../engine/duration';
-import { isDescriptiveZone, poserLesSols, type Scene, type SceneDeLaPartie, type SolPose, type ZoneArea, type SceneEffectZone } from './scene';
+import { isDescriptiveZone, poserLesSols, structureAt, type Scene, type SceneDeLaPartie, type SolPose, type ZoneArea, type SceneEffectZone } from './scene';
 import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { isOutOfAction } from '../../engine/conditions';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
@@ -86,6 +86,8 @@ export interface BattleZone {
    *  joué sur chaque occupant à chaque fin de Round (cf. `op:'zone'`). LDB 48 l.286, l.749 ; VDM 10 l.278 */
   onCross?: Flow;
   franchit?: OpDeZone['franchit'];
+  /** Ses portes valent celle qui les renforce (`portesDesZones`). HEPG 45 l.217 */
+  portes?: OpDeZone['portes'];
   /** L'allure au-delà de laquelle `onCross` prend (`franchieAuDela`). VDM 06 l.329-340 */
   franchitAuDelaDe?: OpDeZone['franchitAuDelaDe'];
   perRound?: Flow;
@@ -93,6 +95,9 @@ export interface BattleZone {
    *  EDOC 13 l.321-325 */
   duLanceur?: Flow;
   quiLaVoit?: Flow;
+  /** Joué au franchissement du Round sur qui se tient à `entendueAM` mètres au plus de son milieu. CRB 070 l.365 */
+  quiLEntend?: Flow;
+  entendueAM?: number;
   /** Ce que son bord arrête : qui veut entrer, et qui veut sortir sous `deuxSens` (`casesBarrees`) ; sous `test`, le Test
    *  franchit (`barriereFranchie`). LDB 48 l.387-393, l.558 */
   barriere?: OpDeZone['barriere'];
@@ -472,9 +477,28 @@ export function sansLesVapeursChassees(zones: BattleZone[]): BattleZone[] {
   return restent.length === zones.length ? zones : restent;
 }
 
+/** `combatants` où chaque porte de `scene` vaut la sienne, ou celle qui la renforce dans une zone aux portes renforcées, ses
+ *  Blessures perdues gardées ; `combatants` même quand rien ne change. HEPG 45 l.217 */
+function portesDesZones(combatants: Combatant[], zones: readonly BattleZone[], scene: Scene | null, cat: Catalogue): Combatant[] {
+  const renforcees = zones.filter((z) => z.portes);
+  let change = false;
+  const portes = combatants.map((c) => {
+    const e = c.structureEdge, posee = scene && e && entreeDe('structures', structureAt(scene, e.x, e.y, e.side, e.z)?.structure, cat);
+    if (posee?.kind !== 'porte' || c.wounds.current <= 0) return c;
+    const tenue = structureFaceCells(c).some((f) => renforcees.some((z) => z.tiles.some((t) => t.x === f.x && t.y === f.y && (t.z ?? 0) === (e!.z ?? 0))));
+    const voulue = (tenue && entreeDe('structures', posee.renforcee?.id, cat)) || posee;
+    if (voulue.id === c.creatureId) return c;
+    change = true;
+    const neuve = structureCombatant(voulue, c.id, cat);
+    return { ...neuve, ...(c.pos ? { pos: c.pos } : {}), structureEdge: e, wounds: { ...neuve.wounds, current: Math.max(1, neuve.wounds.max - (c.wounds.max - c.wounds.current)) } };
+  });
+  return change ? portes : combatants;
+}
+
 /** `combatants` avec la Structure de chaque zone de `zones` qui en vaut une, sous l'id de sa zone et à son milieu, et sans celle
- *  d'une zone finie ; `combatants` même quand rien ne change. VDM 04 l.363 ; VDM 06 l.335 */
-export function structuresDesZones(combatants: Combatant[], zones: readonly BattleZone[], cat: Catalogue): Combatant[] {
+ *  d'une zone finie, les portes de `scene` accordées (`portesDesZones`) ; `combatants` même quand rien ne change. VDM 04 l.363 ; VDM 06 l.335 */
+export function structuresDesZones(presents: Combatant[], zones: readonly BattleZone[], scene: Scene | null, cat: Catalogue): Combatant[] {
+  const combatants = portesDesZones(presents, zones, scene, cat);
   const neuves = zones.flatMap((z) => {
     const pos = milieuDeLaZone(z);
     if (!z.structure || z.id === undefined || !pos || combatants.some((c) => c.id === z.id)) return [];
@@ -621,13 +645,13 @@ export function casesBarrees(zones: readonly BattleZone[] | undefined, mover: Co
   });
 }
 
-/** Le premier pas de `trajet` (départ compris) qui franchit le bord de `z` dans le sens `sens` (les deux sans lui) : l'indice du
+/** Le premier pas de `trajet` (départ compris) qui franchit le bord de `z` dans le sens `sens` (les deux sans lui, ou « bord ») : l'indice du
  *  point d'arrivée, `undefined` si aucun ; un segment qui coupe la zone sans s'y arrêter y entre et en sort. */
 export function bordFranchi(z: Pick<BattleZone, 'tiles'>, corps: CorpsDeZone, trajet: readonly PiedPose[], sens: OpDeZone['franchit'], scene: Scene | null, cat: Catalogue): number | undefined {
   const dedans = trajet.map((pos) => zoneCovers(z, { ...corps, pos }, scene, cat));
   const i = trajet.findIndex((p, n) => {
     if (!n) return false;
-    if (dedans[n - 1] !== dedans[n]) return sens === undefined || (sens === 'entree') === dedans[n];
+    if (dedans[n - 1] !== dedans[n]) return sens === undefined || sens === 'bord' || (sens === 'entree') === dedans[n];
     return !dedans[n] && zoneTraversee(z, corps, [trajet[n - 1], p], scene, cat);
   });
   return i < 0 ? undefined : i;
@@ -794,15 +818,15 @@ export function milieuDeLaZone(z: Pick<BattleZone, 'tiles' | 'altitude'>): PoseD
 }
 
 /** Franchissement de Round : ce que la zone `z` fait à son lanceur (`duLanceur`), à chaque combattant qui s'y trouve
- *  (`perRound`) et à chacun de ceux qui en voient le milieu (`quiLaVoit`, `voit`), hors de qui en est à couvert total (`abri`, `aCouvert`). PUR.
+ *  (`perRound`) et à chacun de ceux qui en voient le milieu (`quiLaVoit`, `voit`) ou l'entendent (`quiLEntend`), hors de qui en est à couvert total (`abri`, `aCouvert`). PUR.
  *  VDM 10 l.280 ; LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 ; EDOC 13 l.321-325 ; VDM 08 l.374 ; VDM 09 l.303 */
 export function prisesDuRound(
   z: BattleZone, combatants: Combatant[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus(),
   voit: (c: Combatant, p: PoseDeZone['centre']) => boolean = () => false, aCouvert: (c: Combatant, p: PiedPose) => boolean = () => false,
 ): PriseDeZone[] {
-  const { perRound, duLanceur, quiLaVoit } = z;
+  const { perRound, duLanceur, quiLaVoit, quiLEntend, entendueAM = 0 } = z;
   const caster = poseurDeLaZone(z, combatants);
-  const milieu = duLanceur || quiLaVoit || z.abri ? milieuDeLaZone(z) : undefined;
+  const milieu = duLanceur || quiLaVoit || quiLEntend || z.abri ? milieuDeLaZone(z) : undefined;
   const prises = (flow: Flow, vises: Combatant[], plus: Partial<PriseDeZone['ctx']> = {}): PriseDeZone[] =>
     vises.map((cible) => ({ zone: z, cible, caster, flow, ctx: { ...ctxDuPoseur(z, cible, vises, cat), ...plus } }));
   const concernes = (dedans: (c: Combatant) => boolean): Combatant[] => combatants.filter((c) =>
@@ -813,6 +837,7 @@ export function prisesDuRound(
     }) : []),
     ...(perRound ? prises(perRound, concernes((c) => zoneCovers(z, c, scene, cat) && !(z.abri && milieu && aCouvert(c, milieu)))) : []),
     ...(quiLaVoit && milieu ? prises(quiLaVoit, concernes((c) => !isStructure(c) && voit(c, milieu))) : []),
+    ...(quiLEntend && milieu ? prises(quiLEntend, concernes((c) => !isStructure(c) && !!c.pos && distanceEntre(echelleDe(scene), c.pos, milieu) <= porteeEnCases(entendueAM, echelleDe(scene)))) : []),
   ];
 }
 

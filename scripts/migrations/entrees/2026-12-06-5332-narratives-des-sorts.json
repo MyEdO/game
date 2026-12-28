@@ -5467,33 +5467,35 @@
           "on": "target",
           "ops": [
             {
-              "op": "narrative",
-              "text": "Après avoir communié pendant 1 minute"
-            },
-            {
-              "op": "reveler",
-              "quoi": "lieux",
-              "nature": "naturels",
-              "radiusMeters": {
-                "times": {
-                  "of": {
-                    "bonusOf": "initiative"
+              "op": "delayed",
+              "afterMinutes": 1,
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "lieux",
+                  "nature": "naturels",
+                  "radiusMeters": {
+                    "times": {
+                      "of": {
+                        "bonusOf": "initiative"
+                      },
+                      "factor": 1000
+                    }
                   },
-                  "factor": 1000
-                }
-              },
-              "perSL": {
-                "every": 2,
-                "formule": {
-                  "times": {
-                    "of": {
-                      "bonusOf": "initiative"
+                  "perSL": {
+                    "every": 2,
+                    "formule": {
+                      "times": {
+                        "of": {
+                          "bonusOf": "initiative"
+                        },
+                        "factor": 1000
+                      }
                     },
-                    "factor": 1000
+                    "de": "option"
                   }
-                },
-                "de": "option"
-              }
+                }
+              ]
             }
           ]
         }
@@ -14402,17 +14404,14 @@
               "op": "percer",
               "quoi": [
                 "invisible",
-                "illusion"
+                "illusion",
+                "tenebres"
               ],
               "test": {
                 "characteristic": "force-mentale",
                 "difficulty": "intermediaire",
                 "contre": "lanceur"
               }
-            },
-            {
-              "op": "narrative",
-              "text": "ainsi qu'à travers l'obscurité magique en réussissant un Test opposé de **Force Mentale** contre le lanceur du Sort."
             }
           ]
         }
@@ -14744,8 +14743,9 @@
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Orbe de Hysh : Si l'objet a une Influence malveillante (**WFJDR**, page 236), l'orbe l'emprisonne et les Tests de Corruption engendrés par son exposition sont Accessible (+20)."
+                  "op": "corruptionExposure",
+                  "contenue": true,
+                  "difficulty": "accessible"
                 }
               ]
             }
@@ -14803,10 +14803,6 @@
               "radiusMeters": {
                 "charOf": "initiative"
               }
-            },
-            {
-              "op": "narrative",
-              "text": "Une mutation cachée sous des vêtements peut toujours passer inaperçue."
             }
           ]
         }
@@ -17715,8 +17711,15 @@
                   ]
                 },
                 {
-                  "op": "narrative",
-                  "text": "Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance."
+                  "op": "testMod",
+                  "amount": 2,
+                  "unite": "dr",
+                  "skills": [
+                    {
+                      "id": "perception"
+                    }
+                  ],
+                  "contexte": "objetsEloignes"
                 }
               ]
             }
@@ -23952,10 +23955,6 @@
                   "radiusMeters": {
                     "charOf": "initiative"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "et leurs excréments."
                 }
               ]
             }

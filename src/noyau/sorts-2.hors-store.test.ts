@@ -145,6 +145,8 @@ describe('Azyr, le Domaine des Cieux', () => {
     scene(combat, { ambiance } as never);
     lancer(combat, 'lentille-celeste');
     expect(drDesEffets(combat.qui('l'), { skill: 'orientation' }, CAT).map((x) => x.dr)).toEqual(dr);
+    const loin = (contexte?: 'objetsEloignes') => drDesEffets(combat.qui('l'), { skill: 'perception', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    expect([loin('objetsEloignes'), loin()]).toEqual([[2], []]);
   });
 
   it('Lueur stellaire : l’invisible proche se voit, pas celui du dehors, et elle éclaire avec le lanceur (VDM 07 l.353)', () => {

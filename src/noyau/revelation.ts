@@ -22,7 +22,7 @@ import { garanti } from '../lib/garanti';
 import { EMPTY_FLOW, evalCondition, opsRetenues, reecrireFlow, type EffectTrigger } from '../engine/flowCore';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { domainesPratiques } from '../engine/grimoire';
-import { ficheDObjetPorte, itemFromTrappingById, itemLabel, objetsVisables, objetTenu, revelerLObjet } from '../engine/items';
+import { ficheDObjetPorte, itemFromTrappingById, itemLabel, objetsVisables, objetTenu, revelerLObjet, sePorteAReception } from '../engine/items';
 import type { EntreeDuJournal, FaitRevele, IntentionRevelee, LieuRevele, MaleficeRevele, MortRevelee, ObjetRevele } from '../engine/journal';
 import { effectiveMovement } from '../engine/encumbrance';
 import { nomDe } from '../engine/nom';
@@ -92,6 +92,9 @@ const leveesDuSort = (spellId: string, cat: Catalogue): EffectTrigger[] => {
   return [...new Set([...declenches].map((n) => n.trigger as EffectTrigger))];
 };
 
+/** `c` porte-t-il une tenue ou une armure, sous laquelle une mutation échappe au regard ? VDM 04 l.533 */
+const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && sePorteAReception(i));
+
 /** Les maléfices que porte `c`, chacun avec ce qu'il lui reste et ce qui le lève. RM 48 l.51 */
 const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsActifs([c], [], cat).filter(({ spellId }) => estUnMalefice(spellId, cat)).map(({ spellId }) => {
   const duree = c.activeEffects?.find((e) => lancerDe(e)?.spellId === spellId)?.duration;
@@ -128,7 +131,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
     case 'competences': return { quoi: champ, nom, competences: (c.skills ?? []).map((x) => ({ id: x.id, ...(x.spec === undefined ? {} : { spec: x.spec }), valeur: testValue(c, { skill: x }, undefined, cat) })) };
     case 'talents': return { quoi: champ, nom, talents: effectiveTalents(c, cat).map((x) => ({ id: x.talentId, ...(x.spec === undefined ? {} : { spec: x.spec }), rang: x.times })) };
     case 'traits': return { quoi: champ, nom, ids: [...new Set(traitsPortes(c, cat).map((x) => x.id))].slice(0, nombre) };
-    case 'mutations': return { quoi: champ, nom, ids: (auRegard ? (c.mutations ?? []).filter((m) => m.kind === 'physique' && !semble(c, 'sansTache', cat)) : mutationsComptees(c)).map((m) => m.id) };
+    case 'mutations': return { quoi: champ, nom, ids: (auRegard ? (c.mutations ?? []).filter((m) => m.kind === 'physique' && !semble(c, 'sansTache', cat) && !(entreeDe('mutations', m.id, cat)?.sousLaTenue && enTenue(c))) : mutationsComptees(c)).map((m) => m.id) };
     case 'sorts': return { quoi: champ, nom, ids: sorts().map((x) => x.spellId) };
     case 'sorcier': return { quoi: champ, nom, oui: !muet && domainesPratiques(c, cat).length > 0 };
     case 'specialisation': {
@@ -357,6 +360,9 @@ export function eclairerLesPassages(get: Get, set: Set): void {
   }
 }
 
+/** Les champs qui disent les pensées d'une personne, tus sous une apparence `secret`. HEPG 37 l.71 */
+const PENSEES: ReadonlySet<ChampDUnePersonne> = new Set(['motivation', 'intention', 'ambitions']);
+
 /** Le crochet d'`applyOps` qui JOUE l'op `reveler` (`OpsCtx.onRevelation`). */
 export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, 'onRevelation'>> {
   return {
@@ -367,8 +373,9 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
       const dire = (revele: FaitRevele): EntreeDuJournal => ({ sorte: 'revelation', revele, ...auSiege });
       const s: EtatLu = get(), nombre = op.nombre === undefined ? undefined : Number(op.nombre);
       if (nombre === 0) return [];
+      const tait = op.connu === undefined && semble(cible, 'secret', s.catalogue);
       switch (op.quoi) {
-        case 'personne': return (op.champs ?? []).map((champ) => dire(faitDeLaPersonne(s, lanceur, cible, champ, { nombre, sensMagique: op.sensMagique, vents: op.vents })));
+        case 'personne': return (op.champs ?? []).map((champ) => dire(tait && PENSEES.has(champ) ? { quoi: 'parole', nom: nomDe(cible), muette: true } : faitDeLaPersonne(s, lanceur, cible, champ, { nombre, sensMagique: op.sensMagique, vents: op.vents })));
         case 'objet': {
           const uids = [op.objet ?? ctx.objet ?? []].flat();
           if (op.champs) {
@@ -410,7 +417,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
           const nature = garanti(op.nature, op.op, 'nature des lieux');
           return [dire({ quoi: 'lieux', nature, lieux: lieuxAutour(s, quantite, nature), km: Math.round(quantite / 100) / 10 })];
         }
-        case 'parole': return [dire(faireParler(get, set, lanceur, cible, op.connu))];
+        case 'parole': return [dire(tait ? { quoi: 'parole', nom: nomDe(cible), muette: true } : faireParler(get, set, lanceur, cible, op.connu))];
         case 'passages': return [dire({ quoi: 'passages', nombre: revelerLesPassages(get, set, cible, quantite), metres: quantite })];
       }
     },

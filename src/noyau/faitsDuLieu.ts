@@ -15,7 +15,10 @@ import { echelleDe } from '../geometry/grid';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
-import { magieDuLieu } from './magieDuLieu';
+import {
+  magieDuLieu,
+  lieuxAuPhenomene,
+} from './magieDuLieu';
 import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -68,6 +71,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
     entreesDuMonde: (lanceur) => (source) => {
       const s = get();
       if (source.de === 'objetsPerdus') return objetsPerdus(s);
+      if (source.de === 'lieuxAuPhenomene') return lieuxAuPhenomene(s, source.phenomenes);
       const place = source.recherches && lanceur ? placeDuHeros(s, lanceur.id) : undefined;
       const proies = place ? chassesDe(s, compagnieDeLaPlace(s, place)) : [];
       return [...proies.filter(({ vise }) => !vise.cible.dead).map(({ vise }) => ({ id: vise.cible.id, label: nomDe(vise.cible) })), ...personnesRencontrees(s, source, lanceur)];
