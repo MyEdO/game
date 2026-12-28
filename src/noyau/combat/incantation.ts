@@ -831,7 +831,7 @@ export function openCastOpposition(get: Get, set: SetFn, pc: PendingCast, target
 
 /** Le Test que la cible oppose au Sort (`SpellData.opposed`) : la Compétence déclarée, sinon la Caractéristique. */
 function testDOppositionDeSort(spellId: string, opposed: NonNullable<SpellData['opposed']>): TestDesigne {
-  return opposed.skill ? { skill: opposed.skill } : { characteristic: garanti(opposed.characteristic, spellId, 'opposition de sort') };
+  return opposed.skill ? { skill: structuredClone(opposed.skill) } : { characteristic: garanti(opposed.characteristic, spellId, 'opposition de sort') }; // #2097
 }
 
 /** Une option prise tourne-t-elle vers autrui un Sort qui ne vise que son lanceur ? Ses cibles se désignent alors toutes après

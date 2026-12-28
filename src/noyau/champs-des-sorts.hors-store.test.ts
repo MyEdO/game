@@ -169,12 +169,13 @@ describe.each(COEURS)('cible sans défense (`sansDefense`), cœur %s : CRB 036 l
     const cat = banc.getState().catalogue;
     expect(['a', 'b'].map((id) => [isHelplessTarget(relu(banc, id), cat), cannotDefend(relu(banc, id), cat)])).toEqual([[true, true], [false, false]]);
   });
-  it('pour l’IA, à terre et sans défense vaut une cible à frapper ; à terre seul, une cible neutralisée', () => {
-    const banc = combat(coeur, [pion('mage', 'heros', 0), pion('a', 'ennemi', 4), pion('b', 'ennemi', 5)]);
+  it('pour l’IA, à terre, à 0 Blessure ou tenu sans défense, il se frappe ; Brisé ou Inconscient, il est neutralisé', () => {
+    const banc = combat(coeur, [pion('mage', 'heros', 0), ...['a', 'b', 'c', 'd', 'e'].map((id, i) => pion(id, 'ennemi', 4 + i))]);
     const cat = banc.getState().catalogue;
-    for (const id of ['a', 'b']) poserLEtat(relu(banc, id), 'a-terre', 1, cat);
+    for (const [id, etat] of [['a', 'a-terre'], ['b', 'a-terre'], ['d', 'brise'], ['e', 'inconscient']]) poserLEtat(relu(banc, id), etat, 1, cat, { auteur: null });
+    relu(banc, 'c').wounds.current = 0;
     lancer(banc, 'a', COCON);
-    expect(['a', 'b'].map((id) => isNeutralized(relu(banc, id), cat))).toEqual([false, true]);
+    expect(['a', 'b', 'c', 'd', 'e'].map((id) => isNeutralized(relu(banc, id), cat))).toEqual([false, false, false, true, true]);
   });
 });
 

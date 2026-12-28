@@ -9,8 +9,9 @@ import { groupeVitrineDeScenario, idDuHerosDeScenario } from '../scenes/test-sce
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { runEnemyAI } from './combat/enchainement';
 import { applyOps } from '../engine/ops';
-import { itemFromTrappingById, loadoutSetSlot } from '../engine/items';
+import { itemFromTrappingById, lacherLaTenue, loadoutSetSlot, recomputeLoadout } from '../engine/items';
 import { draineEtapes } from './cascade.testkit';
+import { crochetDuSol } from './objetsAuSol';
 
 const CAT = catalogueDuBanc();
 
@@ -99,5 +100,35 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     loadoutSetSlot(porteur, porteur.loadouts!.find((lo) => lo.id !== porteur.activeLoadoutId)!.id, 'main', arbalete.uid, CAT);
     runEnemyAI(banc.getState, banc.setState, decharge);
     expect(weaponsOf(decharge)).toContain('distance');
+  });
+
+  /** Le Chasseur, la fronde de son set de tir changée pour les objets `sets`, un set chacun, le premier en main. */
+  const auxSets = (...sets: string[]): { id: string; tenue: () => (string | undefined)[] } => {
+    const id = setup();
+    const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    ael.items = sets.map((ref) => ({ ...itemFromTrappingById(ref, idsDeTest, undefined, undefined, CAT)!, uid: ref }));
+    ael.loadouts = sets.map((ref) => ({ id: ref, main: ref }));
+    ael.activeLoadoutId = sets[0];
+    recomputeLoadout(ael, CAT);
+    return { id, tenue: () => banc.getState().battle!.combatants.find((c) => c.id === id)!.weapons.map((w) => w.uid) };
+  };
+
+  it('sa hache de lancer lâchée sur une Maladresse, il prend l’arme de mêlée de son autre set plutôt que ses poings (CRB 036 l.80)', () => {
+    const { id, tenue } = auxSets('hache-de-lancer', 'arme-simple');
+    const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    lacherLaTenue(ael, ael.weapons[0], idsDeTest, crochetDuSol(banc.getState, banc.setState).onLacher, [], CAT);
+    expect(tenue(), 'prémisse : la main vide').not.toContain('hache-de-lancer');
+    runEnemyAI(banc.getState, banc.setState, id);
+    expect(tenue()).toContain('arme-simple');
+  });
+
+  it('de deux sets de mêlée, il prend le meilleur, et garde celui en main à valeur égale', () => {
+    const faible = auxSets('dague', 'arme-simple');
+    runEnemyAI(banc.getState, banc.setState, faible.id);
+    expect(faible.tenue()).toContain('arme-simple');
+    banc = ouvrirLeBanc();
+    const egale = auxSets('arme-simple', 'dague');
+    runEnemyAI(banc.getState, banc.setState, egale.id);
+    expect(egale.tenue()).toContain('arme-simple');
   });
 });

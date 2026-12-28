@@ -1262,7 +1262,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342
-  if (c.diseases?.length && modSurvives(c, 'maladie', cat)) {
+  if (modSurvives(c, 'maladie', cat)) {
     out.push(...diseasePassiveOps(c, cat));
   }
   const faim = { kind: 'faim' as const, src: refDeRegle('faim-et-soif') };

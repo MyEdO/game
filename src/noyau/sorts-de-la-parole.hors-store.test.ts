@@ -33,6 +33,8 @@ import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests
 import { condCtx } from './bourseFlow';
 import { evalCondition } from '../engine/flowCore';
 import { applyCast } from './combat/enchainement';
+import { buildAiInput } from './combat/vueIA';
+import { chooseEnemyAction } from './monde/ai';
 import { applySurprise } from './combat/protection';
 import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
@@ -369,6 +371,28 @@ describe('tenir un être en son pouvoir', () => {
     tourDe(b, 'traitre');
     b.getState().cliquerLeCombattant(cible, { confirm: true });
     expect(refus(b)).toBe(motif);
+  });
+
+  describe('Traître de Tarn, que l’IA mène', () => {
+    const MURAILLE = { label: 'feu', tiles: Array.from({ length: 11 }, (_, y) => ({ x: 7, y })), duration: { scale: 'permanent' }, perRound: BLESSE };
+    /** Ce que l'IA décide pour le traître du mage adverse, devant `proie`, des zones posées. */
+    const decision = (proie: Combatant, zones: object[] = []) => {
+      const b = ouvrir('4e', [pion('mage', 'ennemi', 20), pion('traitre', 'heros', 9, { ...ARME, characteristics: { 'capacite-de-combat': 60, force: 40, endurance: 30, 'force-mentale': 30 } as never }), proie]);
+      lancer(b, 'traitre-de-tarn', { sur: ['traitre'] });
+      tourDe(b, 'traitre');
+      b.setState((s) => ({ battle: { ...s.battle!, zones: zones as never } }));
+      return chooseEnemyAction(buildAiInput(lu(b, 'traitre'), b.getState));
+    };
+
+    it.each([['moyenne', true], ['enorme', false]] as const)('il frappe un ancien allié de Taille %s : %s (VDM 08 l.548)', (size, frappe) => {
+      const d = decision(pion('proie', 'heros', 8, { size }));
+      expect(d.kind === 'melee' && d.targetId === 'proie').toBe(frappe);
+    });
+
+    it.each([[false, true], [true, false]])('une zone qui blesse entre eux : %s, il la passe : %s (VDM 08 l.548)', (feu, passe) => {
+      const d = decision(pion('proie', 'heros', 5), feu ? [MURAILLE] : []);
+      expect(d.kind === 'deplacement' && d.to.x < 8).toBe(passe);
+    });
   });
 
   it('Lien du pacte : la première attaque contre l’autre lié est refusée et avertit, la seconde passe (RM 48 l.373)', () => {

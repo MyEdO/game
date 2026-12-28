@@ -51,8 +51,7 @@ import {
   applyZeroWounds,
   isOutOfAction,
   stacks,
-  cransPassifs,
-  drDesEffets,
+  lignesDuTesteur,
   refusDeDetermination,
 } from '../../engine/conditions';
 import { determinationDe, valeurDeLaReserve, varierLaReserve } from '../../engine/talentEffects';
@@ -550,15 +549,13 @@ const dansSonContexte = (ft: FlowTest, echec: Flow): FlowTest => {
   return !ft.contexte && ops.some((op) => op.op === 'push') ? { ...ft, contexte: 'tenirSaPlace' } : ft;
 };
 
-/** Les crans de Difficulté des passifs de `c` (`cransPassifs`), les DR de ses effets actifs (`drDesEffets`), ses lignes de
- *  jeteur (`lignesDuJeteur`), et son Avantage à un Test de combat non opposé (`elanDuTestDeCombat`), à son Test `ft` jeté sans
- *  ligne : leur part à la cible et au DR.
- *  ADE II 04 l.160 ; CRB 024 l.58-63 ; LDB 14 l.215 */
-export function apportsAuJetBrut(c: Combatant, ft: FlowTest & Pick<SujetContextualise, 'adversaire'>, difficulty: Difficulty, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { value: number; dr: number } {
-  const crans = cransPassifs(c, { skill: ft.skill?.id, characteristic: ft.characteristic, sense: ft.sense, contexte: ft.contexte }, difficulty, cat);
+/** Les lignes de jeteur de `c` (`lignesDuJeteur`) et son Avantage à un Test de combat non opposé (`elanDuTestDeCombat`), à son
+ *  Test `ft` jeté sans ligne, hors de ce que tout Test lit de lui (`lignesDuTesteur`) : leur part à la cible et au DR.
+ *  CRB 024 l.58-63 ; LDB 14 l.215 */
+export function apportsAuJetBrut(c: Combatant, ft: FlowTest, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { value: number; dr: number } {
   const { surLaCible, surLeDR } = lignesDuJeteur(ft, c, cc, cat, battle);
-  const lignes = [...crans.filter((l): l is ModLine => !estLigneDeDR(l)), ...(ft.opposed ? [] : elanDuTestDeCombat(c, ft, cat)), ...surLaCible];
-  return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR([...crans.filter(estLigneDeDR), ...drDesEffets(c, { ...contexteDesEtats(c, ft, ft.sense, cat), skill: ft.skill?.id }, cat), ...surLeDR]) };
+  const lignes = [...(ft.opposed ? [] : elanDuTestDeCombat(c, ft, cat)), ...surLaCible];
+  return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR(surLeDR) };
 }
 /** Les Conditions des lignes « Tests » de Talent (`conditionsTenues`), exigées de qui monte une ligne déclenchée. CRB 021 l.340 */
 type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
@@ -1388,9 +1385,10 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const touches = [c, cible, ...(ctx.caster ? [ctx.caster] : [])].map((x) => x.id); // MyEdO/game#7689
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
   const teste = designeGaranti(ft, label);
-  const apports = apportsAuJetBrut(c, face, difficulty, cc, cat, ctx.get().battle);
+  const apports = apportsAuJetBrut(c, face, cc, cat, ctx.get().battle);
+  const duTesteur = lignesDuTesteur(c, face, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(decision.sujet) };
-  const cibleDuJet = cibleDuTest(base, difficulty, penalty + apports.value, getTestPolicy(cat), apports.dr + sommeDesModificateursDR(contreLePorteur.surLeDR));
+  const cibleDuJet = cibleDuTest(base, difficulty, penalty + apports.value + duTesteur.mods.reduce((n, l) => n + l.value, 0), getTestPolicy(cat), apports.dr + sommeDesModificateursDR([...duTesteur.modsDR, ...contreLePorteur.surLeDR]));
   const t = deImpose === undefined ? jeterLeTest(jet, cibleDuJet, battleRng(), undefined, getTestPolicy(cat), cat) : jeterLeDe(jet, deImpose, cibleDuJet, undefined, getTestPolicy(cat), cat);
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   if (opp && aT && attacker) {

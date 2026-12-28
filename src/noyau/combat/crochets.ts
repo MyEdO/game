@@ -31,7 +31,7 @@ import { casterTalents, domaineDeLaFamille, domaineDuLancement } from '../../eng
 import { effectiveChar } from '../../engine/characteristics';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { idDeLaStructure, isInanimate, isStructure, structureFaceCells } from '../../engine/structures';
-import { inBattleId, porteurParId, corpsEntraines, estSuspendu } from '../monde/combatants';
+import { inBattleId, porteurParId, corpsEntraines } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { idDEtiquetteDeSort } from '../../lib/entityId';
 import { touchActors } from '../combatOrParty';
@@ -42,7 +42,7 @@ import { lacherLeBouclierDuBinome } from '../objetsAuSol';
 import { isOutOfAction, isActionLocked, removeActiveEffects } from '../../engine/conditions';
 import { souffleDuType } from '../../engine/creatureAttacks';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
-import { zoneTraversee, zoneCovers, zoneEpuisee } from '../monde/zones';
+import { portesMagiquesPour, zoneTraversee, zoneCovers, zoneEpuisee } from '../monde/zones';
 import type { Teleportation } from '../monde/zones';
 import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment } from '../batimentDeplace';
 import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, sansLeDecor } from '../monde/decorVise';
@@ -70,7 +70,7 @@ import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/gr
 import { harmOfOps, FRIENDLY_FIRE_AVERSION, bestAttackEV } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
 import { moveEnv, combatantsWithinRadius, arriveeOccupee, barrieresContre, seChevauchent } from '../monde/combatGeometry';
-import { caseLibreAutourDe, degageDeSonChemin, displaceSmaller, applyZoneCrossings, emettreLeDeplacement } from '../combatPlacement';
+import { caseLibreAutourDe, displaceSmaller, occupantsDeLArrivee, placeDArrivee, applyZoneCrossings, emettreLeDeplacement } from '../combatPlacement';
 import { revealPurpose, changerLesZones, estLaFinDeLaPeur } from '../combatEffects';
 import { aiDriven } from '../netOwnership';
 import { jouerLaRepartition, runCombatFlow, routeTriggeredTest } from './triggeredTest';
@@ -543,16 +543,16 @@ function faireArriver(get: Get, set: SetFn, t: Teleportation, pt: Pt): void {
   if (!battle || !scene || !c) return;
   const geom = mountOf(battle, c) ?? c;
   const couple = corpsEntraines(battle, c);
-  const occupes = battle.combatants.filter((o) => o.pos && !couple.includes(o) && !estSuspendu(o) && !isOutOfAction(o, cat) && seChevauchent(scene, { ...geom, pos: positionPosee(scene, pt, cat) }, o, cat));
   const depart = c.pos && { ...c.pos };
   if (depart && tileKey(pt.x, pt.y, pt.z) !== tileKey(depart.x, depart.y, depart.z)) for (const f of adversairesEngages({ active: c, battle }, cat)) desengagerLeCouple(battle, c, f);
   const { surLOccupant, surLesEngages } = t.op;
-  const la = !surLOccupant && occupes.some((o) => !degageDeSonChemin(geom, o, cat)) ? caseLibreAutourDe(scene, battle, geom, pt, cat) ?? pt : pt;
+  const occupes = surLOccupant && occupantsDeLArrivee(scene, battle, c, pt, cat);
+  const la = occupes ? pt : placeDArrivee(scene, battle, c, pt, cat);
   placerLeCouple(battle, scene, c, la, cat);
   if (!surLOccupant) displaceSmaller(get, set, geom); // LDB 85 l.373-374
   if (depart) get().orienterSelonLeChemin(c.id, [depart, la]);
   for (const corps of couple) bus.emit(EVT.ANIM_MOVE, { id: corps.id, path: [{ ...la }] });
-  if (surLOccupant) for (const o of occupes) {
+  if (occupes) for (const o of occupes) {
     ouvrirLaDispersion(set, {
       depuis: la, vers: { ...garanti(o.pos, o.id, 'case de l’occupant') }, unite: 'm', distance: DISTANCE_DE_DISPERSION, distancePosee: Math.max(surLOccupant.recul, sceneMetresPerTile(scene)),
       chute: { genre: 'eruption', occupantId: o.id, teleportation: t },
@@ -568,9 +568,8 @@ export function franchirLesPortes(get: Get, set: SetFn, c: Combatant, chemin: re
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !c.pos || isOutOfAction(c, cat)) return;
   const zones = battle.zones ?? [];
-  const entree = zones.find((z) => z.porte && !z.porte.dedans.includes(c.id) && zoneTraversee(z, c, chemin, scene, cat));
-  const sortie = entree && zones.find((z) => z.id === entree.porte!.sortie);
-  if (sortie?.porte) faireArriver(get, set, { id: c.id, op: { op: 'teleport', meters: 0 }, label: sortie.label, ...(sortie.source ? { source: sortie.source } : {}) }, sortie.porte.centre);
+  const franchie = portesMagiquesPour(zones, c).find(({ entree, dedans }) => !dedans && zoneTraversee(entree, c, chemin, scene, cat));
+  if (franchie) faireArriver(get, set, { id: c.id, op: { op: 'teleport', meters: 0 }, label: franchie.sortie.label, ...(franchie.sortie.source ? { source: franchie.sortie.source } : {}) }, franchie.arrivee);
   battle.zones = zones.map((z) => (z.porte ? { ...z, porte: { ...z.porte, dedans: [...z.porte.dedans.filter((id) => id !== c.id), ...(zoneCovers(z, c, scene, cat) ? [c.id] : [])] } } : z));
 }
 

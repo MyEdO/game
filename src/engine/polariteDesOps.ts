@@ -16,6 +16,7 @@ import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type Nom
 import {
   opsContreUnAdversaire,
   spellFlowFor,
+  spellEffectOps,
   spellOps,
   type Flow,
   EMPTY_FLOW,
@@ -77,7 +78,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   percer: 'benefique', porteeDeVoix: 'benefique', regardDepuis: 'benefique', parerLesTirs: 'benefique', multiplieLesBlessures: 'benefique', heal: 'benefique', retirerLIvresse: 'benefique', grantNaturalWeapon: 'benefique',
   lifeSteal: 'benefique', removeCondition: 'benefique', healCaster: 'benefique', gainAdvantage: 'benefique', gainFocus: 'benefique', topUpAdvantage: 'benefique', consacrerLeCorps: 'benefique',
   ranimer: 'benefique', preventInfection: 'benefique', convalescenceAbregee: 'benefique', guerisonDuJour: 'benefique', aideMedicale: 'benefique', nourrir: 'benefique', noBreath: 'benefique',
-  noHunger: 'benefique', subsisterAvecPeu: 'benefique', nourriParLeFourrage: 'benefique', competenceALaPlace: 'benefique', nourrirLesSiens: 'benefique', grantTrait: 'benefique',
+  noHunger: 'benefique', subsisterAvecPeu: 'benefique', nourriParLeFourrage: 'benefique', competenceALaPlace: 'benefique', nourrirLesSiens: 'benefique',
   endPsych: 'benefique', removePsychTrait: 'benefique', domeWard: 'benefique', issueDeSeance: 'benefique', reserveDeChance: 'benefique', statutDouble: 'benefique', reussiteDOffice: 'benefique',
   disponibilite: 'benefique', statutAuxTests: 'benefique', piecesMaintenues: 'benefique', deplacerLaZone: 'benefique', fermerLeGesteOffert: 'benefique',
   premierCoupAmorti: 'benefique', multiplieLesSorts: 'benefique', imparfaiteMineureIgnoree: 'benefique', dissipeParForceMentale: 'benefique', dissipationSansPortee: 'benefique',
@@ -91,11 +92,11 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   empriseDeLOccupant: 'hostile', sortDeLOccupant: 'hostile', revele: 'hostile', fall: 'hostile', push: 'hostile', armourPierce: 'hostile', condition: 'hostile', objetPerdu: 'hostile',
   kill: 'hostile', damageWornGear: 'hostile', loseTurn: 'hostile', suffocate: 'hostile', deuxJets: 'hostile', psychDevient: 'hostile', reserveFermee: 'hostile', relanceImposee: 'hostile',
   restriction: 'hostile', allegeance: 'hostile', tourImpose: 'hostile', detourneDeLAuteur: 'hostile', regainDeFortune: 'hostile', fortuneCorruptrice: 'hostile', oublierLeSort: 'hostile',
-  suppressTalents: 'hostile', deityBan: 'hostile', prayerForAction: 'hostile', frappeEnDernier: 'hostile', exposeDisease: 'hostile', contractDisease: 'hostile', retirerDuJeu: 'hostile',
+  suppressTalents: 'hostile', deityBan: 'hostile', prayerForAction: 'hostile', frappeEnDernier: 'hostile', exposeDisease: 'hostile', contractDisease: 'hostile', grantSymptom: 'hostile', retirerDuJeu: 'hostile',
   aLAutreEnSelle: 'hostile', augmentationsPerdues: 'hostile', difficulteEnversLesFideles: 'hostile', perdreUnAcquis: 'hostile', retraitDiffere: 'hostile',
   plafondDActivites: 'neutre', disarm: 'neutre', handGate: 'neutre', ignoreAnimosity: 'neutre', tenirEnSelle: 'neutre', ralentirLaCharge: 'neutre', removeShipPoste: 'neutre', attackKeyword: 'neutre',
   crewTestMod: 'neutre', endTransform: 'neutre', statusMod: 'neutre', attrMod: 'neutre', critOnRoll: 'neutre', tempsSuspendu: 'neutre', teamCommander: 'neutre', weaponDamageMod: 'neutre',
-  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', grantSymptom: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre',
+  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre',
   sbBonus: 'neutre', moveScale: 'neutre', maxWeaponHands: 'neutre', moveMod: 'neutre', light: 'neutre', altitude: 'neutre', visionNocturne: 'neutre', visionLointaine: 'neutre',
   traverserLesObstacles: 'neutre', ralentitLAssaut: 'neutre', invisibleJusquAuTir: 'neutre', testInterdit: 'neutre', demasquerLeFaux: 'neutre', chatieLesProfanateurs: 'neutre', chain: 'neutre',
   teleport: 'neutre', rollMutation: 'neutre', money: 'neutre', rabaisDIntermede: 'neutre', revelerLeDefaut: 'neutre', taillerLObjet: 'neutre', confisquer: 'neutre', ecouler: 'neutre',
@@ -115,6 +116,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   gainResource: (op, cat) => signe(montantSigne(op, cat)),
   corruption: (op, cat) => signe(-montantSigne(op, cat)),
   indiceMod: (op, cat) => signe(montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0)),
+  grantTrait: (op, cat) => (traitNuisible(op.trait.id, cat) ? 'hostile' : 'benefique'),
   skillMod: (op) => signe(op.mod),
   deitySkillMod: (op) => signe(op.mod),
   diseaseTestMod: (op) => signe(op.amount),
@@ -145,6 +147,14 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   tantQue: (op, cat) => (op.passive.some((o) => opIsHostileControl(o, cat)) ? 'hostile'
     : op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat)) ? 'benefique' : 'neutre'),
 };
+
+/** Le Trait `id` ne vaut-il à son porteur que du mal : parmi ce que ses passifs et ses effets déclenchés lui font, rien n'est un
+ *  bienfait et quelque chose est hostile ? VDM 09 l.280 */
+function traitNuisible(id: string, cat: Catalogue): boolean {
+  const trait = entreeDe('traits', id, cat);
+  const siennes = [...trait?.passive ?? [], ...(trait?.effects ?? []).flatMap((e) => (e.on === 'soi' ? spellEffectOps(e.flow) : []))];
+  return siennes.some((op) => opIsHostileControl(op, cat)) && !siennes.some((op) => opIsBeneficial(op, cat));
+}
 
 function polariteDe(op: GameOp, cat: Catalogue): Polarite {
   if (!estOpDuCombattant(op)) return 'neutre';
@@ -214,7 +224,7 @@ function effetParRelation(flow: SpellData['effects']): boolean {
   return couvertes.has('allie') && couvertes.has('adversaire');
 }
 
-/** Le sort tel que le vit qui se tient dans sa zone : sa lumière, ses passifs, ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit et l'arrêt d'une
+/** Le sort tel que le vit qui se tient dans sa zone : sa lumière, ses passifs, ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit, son tourbillon et l'arrêt d'une
  *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`qui`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 ; VDM 08 l.374 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
   const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : []));
@@ -231,6 +241,7 @@ function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
   const clarte: Flow[] = typeof o.lumiere === 'object' ? [{ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: surLui([{ op: 'light', radiusM: o.lumiere.radiusMeters }])[0] }] : [];
   const etapes: Flow[] = [
     ...clarte, ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []), ...(o.quiLaVoit ? [o.quiLaVoit] : []), ...(o.quiLEntend ? [o.quiLEntend] : []),
+    ...(o.tourbillon ? surLui([{ op: 'perilDeMer', tourbillon: o.tourbillon }]) : []),
     ...(arret ? [si ? { kind: 'si' as const, condition: si, alors: arret } : arret] : []),
   ];
   if (!etapes.length) return [];

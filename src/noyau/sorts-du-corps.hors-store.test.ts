@@ -2,6 +2,7 @@
  * CORPS, SELLE, PLAIES, COUPS ET GESTES QUI LÈVENT, joués : chaque Sort fait ce que son livre annonce. AA 06 ; ADE2 02 ; CRB 067 ; CRB 074 ; LDB 43 ; LDB 48 ; VDM 06 ; VDM 07 ; VDM 08 ; VDM 10 ;
  * VDM 11 ; PDTC 27 ; LRCC 23 ; MDG 11 ; EDOC 13 ; ADE3 56 ; ADE3 64
  */
+import { testValue } from '../engine/skills';
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
@@ -597,6 +598,10 @@ describe('Excrétions incontrôlables (AU2 24 l.90)', () => {
   };
   it('donne 1d10 moins le Bonus de Force Mentale symptômes, dans l’ordre du livre', () => {
     expect([4, 6, 10].map((de) => souffrir(de).symptomes)).toEqual([[], ['convulsions', 'touxEternuements'], ['convulsions', 'touxEternuements', 'fievre', 'intoxication', 'nausee']]);
+  });
+  it('ses symptômes pèsent sur la cible comme ceux d’une maladie (LDB 20 l.12-14)', () => {
+    const cc = (de: number) => { const { b } = souffrir(de); return testValue(lu(b, 'cible'), { characteristic: 'capacite-de-combat' }, undefined, cat(b)); };
+    expect(cc(6) - cc(4)).toBe(-10);
   });
   it('à son terme, les États de ces symptômes s’en vont, les autres restent', () => {
     const { b } = souffrir(10);

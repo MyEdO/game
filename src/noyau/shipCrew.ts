@@ -78,7 +78,7 @@ import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuil
 import { autonomieDeLaCale } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
-import { peutTenter, testValue } from '../engine/skills';
+import { peutTenter } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import {
@@ -531,11 +531,6 @@ const SHANTY_LABEL = (label: string): string => t('crew.shantyLabel', { label })
 
 /** MDG 09 l.36. */
 export const TEST_DE_CHANSON = { skill: { id: 'divertissement', spec: 'chant' } } as const;
-
-/** Valeur du Test de Chanson de marin — MDG 09 l.34-36. */
-export function valeurDeChanson(singer: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(singer, TEST_DE_CHANSON, undefined, cat);
-}
 
 /** Durée en minutes de l'effet d'une Chanson de marin au DR `sl` — MDG 09 l.38. */
 export function dureeDeChanson(sl: number): number {

@@ -18,10 +18,9 @@ import { battleRng } from '../battleRng';
 import { pushStep } from '../cascade';
 import { ev, prolonger } from '../combatLog';
 import {
-  isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
+  cibleDuTesteur, isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
 import { cleDuTeste, contexteDesEtats, rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
-import { getTestPolicy } from '../../engine/testPolicy';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
@@ -47,7 +46,7 @@ import {
 } from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { applyOps, incomingTestLines } from '../../engine/ops';
-import { auDRRequis, cibleDuTest } from '../../engine/tests';
+import { auDRRequis } from '../../engine/tests';
 import { chancesDuJet, conditionsTenues } from '../soldeDuJet';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
 import { materialiserLaBarre } from '../dispositionConsole';
@@ -347,7 +346,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   ];
   const chance = ({ test, difficulty }: (typeof voies)[number]) => {
     const teste = designeGaranti(test, c.id);
-    return chancesDuJet(etat, { porteur: c.id, teste }, cibleDuTest(testValue(c, teste, undefined, cat), difficulty, 0, getTestPolicy(cat)));
+    return chancesDuJet(etat, { porteur: c.id, teste }, cibleDuTesteur(c, teste, difficulty, cat));
   };
   const voie = voies.reduce<(typeof voies)[number] | undefined>((m, v) => (m && chance(m) >= chance(v) ? m : v), undefined);
   if (!voie) return undefined;

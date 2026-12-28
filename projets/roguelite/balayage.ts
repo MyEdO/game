@@ -56,9 +56,14 @@ const ROLES_DU_GROUPE: readonly Role[] = ['front', 'tireur', 'soigneur', 'lanceu
 /** Chaque rencontre de chaque destination, et son lieu. */
 const RENCONTRES = DESTINATIONS.flatMap((d) => [...d.meutes, ...d.elites, d.boss].map((ennemis) => ({ ennemis, lieu: d })));
 
-/** Le groupe complet attendu à la destination `d`, la `i`-ième carrière de chaque rôle que le relais du palier ouvre. */
-function groupeAttendu(d: Destination, i: number): Combatant[] {
+/** Le groupe que `composer` tire de la `i`-ième partie neuve, refermée aussitôt. */
+function groupeDUnePartie(i: number, composer: (e: PartieDuRoguelite) => Combatant[]): Combatant[] {
   const e = nouvellePartie(7000 + i * 10);
+  try { return composer(e); } finally { e.session.partie.fermer(); }
+}
+
+/** Le groupe complet attendu à la destination `d`, la `i`-ième carrière de chaque rôle que le relais du palier ouvre. */
+const groupeAttendu = (d: Destination, i: number): Combatant[] => groupeDUnePartie(i, (e) => {
   const { niveau, forge } = attendu(d.palier);
   poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
   const cibles: Partial<Record<IdEtablissement, number>> = { relais: Math.min(d.palier, 2), salle: niveau - 1, forge };
@@ -71,13 +76,13 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
     apprendreLaVoie(e, e.heros(id)!);
     return e.heros(id)!.c;
   });
-}
+});
 
 /** Balaie chaque rencontre sur `N` graines, la destination `destination` seule si elle est nommée, contre quatre
  *  recrues du roster complet, ou contre le groupe complet attendu au palier de la destination (`auPalier`). */
 function balayer(N: number, destination: string | undefined, auPalier: boolean): void {
   for (const d of DESTINATIONS.filter((x) => !destination || x.id === destination)) {
-    const groupes = Array.from({ length: N }, (_, i) => (auPalier ? groupeAttendu(d, i) : ((e) => [0, 1, 2, 3].map((k) => recrue(e, PROFILS[(i * 4 + k) % PROFILS.length]).c))(nouvellePartie(7000 + i * 10))));
+    const groupes = Array.from({ length: N }, (_, i) => (auPalier ? groupeAttendu(d, i) : groupeDUnePartie(i, (e) => [0, 1, 2, 3].map((k) => recrue(e, PROFILS[(i * 4 + k) % PROFILS.length]).c))));
     if (auPalier) console.log(`${d.id} : ${groupes.map((g) => g.map((c) => `${c.career}${c.careerLevel}`).join('+')).join(' · ')}`);
     for (const [genre, liste] of [['meute', d.meutes], ['élite', d.elites], ['maître', [d.boss]]] as const) {
       for (const ennemis of liste) {
@@ -141,18 +146,18 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
   console.log(`${N} combats par case, rencontres tournantes parmi ${RENCONTRES.length} ; case : tentatives (par combat) · réussis · avec effet\n`);
   console.log('| Voie | Niveau | Avec magie-vdm-incantation | Sans |\n|---|---|---|---|');
   const base = composerLeJeu(JEU_DU_ROGUELITE.composition);
+  const catalogues = [true, false].map((vdm) => ({ vdm, cat: composerLeJeu({ ...JEU_DU_ROGUELITE.composition, regles: { ...JEU_DU_ROGUELITE.composition.regles, 'magie-vdm-incantation': vdm } }) }));
   for (const { p, dieu, spec } of voies) {
     for (const { level: niveau } of levelsForCareer(p.id, base).filter((l) => l.level >= p.niveau)) {
-      const cases = [true, false].map((vdm) => {
-        const cat = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, regles: { ...JEU_DU_ROGUELITE.composition.regles, 'magie-vdm-incantation': vdm } });
+      const cases = catalogues.map(({ vdm, cat }) => {
         const par = new Map<string, Lancers>();
         for (let i = 0; i < N; i++) {
-          const e = nouvellePartie(7000 + i * 10);
-          poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
-          const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId, sourceDeLaGraine))];
+          const groupe = groupeDUnePartie(i, (e) => {
+            poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
+            return [lanceur(e, p, niveau, dieu, essais).c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, Math.min(niveau, ...levelsForCareer(c, base).slice(-1).map((l) => l.level)), e.etat.forgerUnId, sourceDeLaGraine))];
+          });
           const { ennemis, lieu } = RENCONTRES[i % RENCONTRES.length];
-          compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
+          compter(groupe[0].id, groupe, ennemis, 9000 + i, lieu, cat, par);
         }
         const cle = `${spec} ${vdm ? 'avec' : 'sans'}`;
         const cumul = parSort.get(cle) ?? new Map<string, Lancers>();

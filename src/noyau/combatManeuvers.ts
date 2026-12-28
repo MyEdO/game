@@ -122,7 +122,7 @@ import { entreeDOppositionFigee, idDansLaSequence, monoStep, openChoice, ouvrirL
 import type { BuiltCascadeStep } from './stepBrand';
 import { maxBy } from '../engine/pick';
 import { garanti } from '../lib/garanti';
-import { designeGaranti } from './ligneDeJet';
+import { designeGaranti, rollLine } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
@@ -1177,17 +1177,15 @@ function openManeuverDefenseCascade(
   const arme = creatureAttacks(traitsPortes(attacker, cat), cat).find((a) => a.def.id === def.id && !!def.subType);
   const test: TestDesigne = typeof def.stat === 'object' ? { skill: structuredClone(def.stat) } : attackTestOf(attacker, arme && freeAttackWeapon(arme, cat), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat });
   const steps: CascadeStep[] = heroes.map((h) => {
-    const base = maneuverDefenseValue(h, def.defense!, cat);
+    const teste = maneuverDefenseTest(h, def.defense!, cat);
     return {
       id: `maneuverDef-${h.id}`,
       kind: 'defenseDeManoeuvre',
       actorId: h.id,
       enDefense: true,
       rollLabel: maneuverDefenseLabel(h, def.defense!, cat),
-      teste: maneuverDefenseTest(h, def.defense!, cat),
-      base,
-      difficulty: 'intermediaire',
-      target: base, // cible = valeur nue ; l'issue vient de resolveOpposed(aT)
+      teste,
+      ...rollLine({ actor: h, test: teste, difficulty: 'intermediaire', valeur: maneuverDefenseValue(h, def.defense!, cat), valeurEtrangere: true }, cat),
       label: attackerLabel,
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {

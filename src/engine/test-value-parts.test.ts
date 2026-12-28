@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts } from './skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { volatileCharLines } from './characteristics';
-import { COND, passivePartLine, poserLEtat } from './conditions';
+import { activeCharTestDRParts, COND, drDesEffets, passivePartLine, poserLEtat } from './conditions';
 import { talentPassiveMods } from './talentEffects';
 import { etats, findMutationById, qualities, refLabel, skills, spells, talents, trappings, traits } from '../data';
 import type { Combatant, CharKey, SkillInstance } from './types';
@@ -351,5 +351,25 @@ describe('#1153 — `testValueParts` décompose EXHAUSTIVEMENT `testValue` (socl
     const parts = testValueParts(c, { skill: { id: 'marchandage' } });
     expect(parts.reduce((s, p) => s + p.value, 0)).toBe(-30); // l'écart ENTIER est nommé
     expect(55 + (-30)).toBe(testValue(c, { skill: { id: 'marchandage' } }));
+  });
+});
+
+describe('un DR que borne une Caractéristique (TOS 28 l.198 ; CRB 024 l.58-75)', () => {
+  const cat = catalogueDuProcessus();
+  const gene = (borne: Partial<NonNullable<Combatant['activeEffects']>[number]>): Combatant =>
+    hero({ activeEffects: [{ label: 'Gêne', bonus: 0, duration: { scale: 'rounds', left: 3 }, testModDR: -4, ...borne }] });
+  it('pèse sur chaque Test de cette Caractéristique, et sur lui seul, une fois', () => {
+    const c = gene({ testModChar: 'force-mentale' });
+    expect(drDesEffets(c, { skill: 'calme' }, cat).map((l) => l.dr)).toEqual([-4]);
+    expect(drDesEffets(c, { characteristic: 'force-mentale' }, cat).map((l) => l.dr)).toEqual([-4]);
+    expect(drDesEffets(c, { skill: 'charme' }, cat)).toEqual([]);
+    expect(activeCharTestDRParts(c, 'force-mentale', {}, cat)).toEqual([]);
+  });
+  it('borné au déplacement ou à une main, ne pèse que là', () => {
+    const enMarche = gene({ testModChar: 'agilite', testModMovementOnly: true });
+    expect([drDesEffets(enMarche, { skill: 'esquive', movement: true }, cat).length, drDesEffets(enMarche, { characteristic: 'agilite' }, cat).length]).toEqual([1, 0]);
+    const duBras = gene({ testModChar: 'capacite-de-combat', testModHand: 'main' });
+    expect(drDesEffets(duBras, { characteristic: 'capacite-de-combat' }, cat)).toEqual([]);
+    expect(activeCharTestDRParts(duBras, 'capacite-de-combat', { weaponHand: 'main' }, cat).map((l) => l.dr)).toEqual([-4]);
   });
 });

@@ -154,7 +154,7 @@ import { isFumble } from '../engine/oups';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { tablesPosees } from './tablesPosees';
 import { contexteDuJet, difficulteDeLArg, type JetDeTest } from '../engine/tests';
-import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
+import { contexteDesEtats, porteeDuSujet, rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
@@ -815,7 +815,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const teste = designeGaranti(ft, skillLabel);
-  const apports = apportsAuJetBrut(c, ft, difficulty, cc, cat, get().battle);
+  const apports = apportsAuJetBrut(c, ft, cc, cat, get().battle);
   return rollSansPilote(get, c, teste, base, difficulty, battleRng(), (res) => {
     // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
     const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
@@ -826,7 +826,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
       : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, faitsDuLieu(get)))];
   }, {
     modifier: combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + apports.value,
-    dr: apports.dr, ...contexteDuJet(ft), set, tue: ctx.issueTue,
+    dr: apports.dr, ...porteeDuSujet(ft), sense: ft.sense, ...contexteDuJet(ft), set, tue: ctx.issueTue,
   });
 }
 
