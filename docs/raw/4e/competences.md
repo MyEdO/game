@@ -1582,6 +1582,7 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 - **Deux fois le même symbole** : le second jet est perdu. (VDM 03 l.480)
 
 Table : effectTables/vdm-symboles-augure
+
 Table : effectTables/vdm-symboles-augure-inverses
 
 #### Prédire l'avenir › Qui peut l'apprendre
