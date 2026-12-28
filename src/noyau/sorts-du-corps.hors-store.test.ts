@@ -648,3 +648,12 @@ describe('Âme emprisonnée (VDM 09 l.268-270)', () => {
     expect(rompre('flechette')).toEqual({ morts: [], fantomes: 0 });
   });
 });
+
+describe('Torpeur soporifique (AU2 24 l.102)', () => {
+  it.each([[9, 5], [4, 0]])('le d10 à %i : %i États Exténué contre un Bonus de FM de 4', (de, n) => {
+    const combat = auCombat({ id: 'e', x: 5, plus: { fate: 0, characteristics: { 'force-mentale': 40, endurance: 30 } } as never });
+    incanter(combat, 'torpeur-soporifique', 'e');
+    lesDesA(de, de, () => { valider(combat.banc); draineCascade(combat.banc.getState, 40); });
+    expect([stacks(combat.qui('e'), 'extenue'), stacks(combat.qui('e'), 'a-terre')]).toEqual([n, n ? 1 : 0]);
+  });
+});

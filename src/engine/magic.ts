@@ -317,15 +317,19 @@ export function castInfo(spell: SpellLike): CastInfo {
   return castInfoIsPrayer(spell) ? { skill: { id: 'priere' }, requireNI: false, ...sort } : { ...incantationArcane(), ...sort };
 }
 
+/** Le sort est-il d'un Domaine du Chaos (`JetDeTest.chaosMagic`) ? ADE3 56 l.167 */
+export const duChaos = (spell: Pick<SpellLike, 'family'>, cat: Catalogue): Pick<JetDeTest, 'chaosMagic'> =>
+  (estMagieDuChaos(spell, undefined, cat) ? { chaosMagic: true } : {});
+
 /** Le Test de lancement de `spell` par `caster` : ce qu'il teste et, pour un Sort, son contexte et son Domaine
  *  (`domaineDuLancement`), hors Prière et rune. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
  *  LDB 40 l.13 ; HEPG 16 l.42 */
-export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
+export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
   const info = castInfo(spell);
   const teste = { skill: info.skill, characteristic: castingCharKey(caster, info, cat) };
   if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true };
   const domaine = domaineDuLancement(caster, spell, cat);
-  return { teste, contexte: 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}) };
+  return { teste, contexte: 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}), ...duChaos(spell, cat) };
 }
 
 /** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.119 ; HEPG 16 l.42 */
@@ -886,10 +890,10 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
  *  liés à ce Test (`niveauxAuDR`) et ses bonus `surReussite`. Le casting n'a pas de vue de combat : les
  *  `when` ne s'appliquent pas. Aucune au cœur où la porte des jets les compte dans la cible (`drDesEffetsDansLaCible`,
  *  `drDuPorteur`). LDB 10 l.19 ; MDG 16 l.17 ; MDG 09 l.236 ; CRB 024 l.61 */
-export function castTestTalentDR(c: Combatant, teste: TestDesigne, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string, contexte?: ContexteDeTest): LigneDeDR[] {
+export function castTestTalentDR(c: Combatant, teste: TestDesigne, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string, contexte?: ContexteDeTest, chaosMagic?: true): LigneDeDR[] {
   if (drDesEffetsDansLaCible(cat)) return [];
   const surReussite = part === 'reussite';
-  const bonus = [...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, contexte, surReussite }, cat) : []), ...charDRBonusOf(c, effectiveSkillCharKey(c, teste, undefined, cat), cat, surReussite)];
+  const bonus = [...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, chaosMagic, contexte, surReussite }, cat) : []), ...charDRBonusOf(c, effectiveSkillCharKey(c, teste, undefined, cat), cat, surReussite)];
   return surReussite ? [...niveauxAuDR(c, teste, () => false, cat), ...bonus] : [...bonus, ...offTerrainTestDRLines(c, cat)];
 }
 
@@ -1473,7 +1477,7 @@ export function lignesDuTestDeMagie(
       : { skill: kind === 'focalisation' ? { id: 'focalisation' } : kind === 'dissipation' ? incantationArcane().skill : spell ? castInfo(spell).skill : { id: 'langue' } };
     // Un Sort à plusieurs Vents se focalise au Vent de la Focalisation testée. HEPG 37 l.7
     const canal = kind === 'focalisation' && spell?.vents ? focusSkillFor(caster, spell, cat)?.spec : undefined;
-    return [...castTestTalentDR(caster, teste, part, cat, canal ?? spell?.domainId?.id, kind === 'focalisation' ? undefined : kind), ...(spell && estUneRune(spell) ? [] : circonstances)];
+    return [...castTestTalentDR(caster, teste, part, cat, canal ?? spell?.domainId?.id, kind === 'focalisation' ? undefined : kind, spell ? duChaos(spell, cat).chaosMagic : undefined), ...(spell && estUneRune(spell) ? [] : circonstances)];
   }
   if (spell && estUneRune(spell)) return [];
   const armure = spell ? armourCastDRPenalty(caster, spell.vents ? undefined : spell.domainId?.id, undefined, cat) : 0;

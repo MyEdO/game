@@ -109,8 +109,9 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'skillDRBonus': {
       if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
       const terrain = o.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', o.milieux, cat) }) : '';
+      const sorts = (o.domaine ? t('codex.op.bonusDeDRDeCompetence.domaine', { domaine: refLabel('domains', { id: o.domaine.id }, undefined, cat) }) : '') + (o.chaosMagic ? t('codex.op.bonusDeDRDeCompetence.chaos') : '');
       const l = refLabel('skills', o.skill, undefined, cat);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) + terrain + (o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '') };
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) + sorts + terrain + (o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '') };
     }
     case 'grantTrait': {
       const label = refLabel('traits', { id: o.trait.id }, undefined, cat);

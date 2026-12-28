@@ -1075,7 +1075,7 @@ export interface ActiveEffect {
   /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la
    *  pose (`campOf`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
    *  La dernière posée est en tête de `activeEffects`. `portage` : l'Encombrement que porte une bête emmenée (`encDePortage`). ADE3 34 l.29 */
-  allegeance?: { camp: import('./relations').Camp; conducteur?: string; prudent?: true; portage?: number };
+  allegeance?: { camp: import('./relations').Camp; conducteur?: string; prudent?: 'danger' | 'blessure'; portage?: number };
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;
@@ -1159,7 +1159,7 @@ export interface ActiveEffect {
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
    *  Lus par `skillDRBonusLines`/`charDRBonusOf` (engine/ops), `surReussite` sur un Test réussi ; `testBrut` par
    *  `drDesTestsBruts`. MDG 09 l.232, l.236 ; CRB 038 l.159 */
-  drBonus?: ({ skill?: RefDesignee; domaine?: string; milieux?: readonly string[]; contexte?: ContexteDeTest; bonus: number; surReussite?: true } | { characteristic: CharKey; bonus: number; testBrut?: true; surReussite?: true })[];
+  drBonus?: ({ skill?: RefDesignee; domaine?: string; chaosMagic?: true; milieux?: readonly string[]; contexte?: ContexteDeTest; bonus: number; surReussite?: true } | { characteristic: CharKey; bonus: number; testBrut?: true; surReussite?: true })[];
   /** Aucun point de Chance (`toute`), ou aucun aux Tests de cette Caractéristique, sa Compétence comprise (op
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';

@@ -2318,6 +2318,9 @@ export const issueDEmpoignadeSchema = enumNomme(LIBELLES_DES_ISSUES_D_EMPOIGNADE
 /** Le camp d'une créature invoquée, vu du lanceur ; absent, le sien. LDB 46 l.93 ; RM 48 l.443 */
 export const campDeLInvocationSchema = enumNomme({ lanceur: 'celui du lanceur', neutre: 'neutre', adverse: 'adverse' });
 
+/** Ce qu'un combattant conduit refuse de son conducteur : l'ordre très dangereux, ou celui qui le blesserait directement. VDM 08 l.548 ;
+ *  DSLF 022 l.13 */
+export const prudenceDuConduitSchema = enumNomme({ danger: 'un ordre très dangereux', blessure: 'un ordre qui le blesserait directement' });
 /** Qui joue le tour d'un combattant qu'un sort invoque ou range au camp du lanceur. LDB 48 l.68 ; PDTC 27 l.137 */
 export const conduiteDuCombattantSchema = enumNomme({ lanceur: 'par le lanceur', soi: 'de lui-même' });
 

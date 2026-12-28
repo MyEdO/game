@@ -89,9 +89,9 @@ export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel
 }
 
 /** Crans d'atténuation d'Influence corruptrice portés par le combattant (op `corruptionExposure`
- *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`). Σ des abris actifs. PUR. */
-export function corruptionEaseSteps(c: Combatant): number {
-  return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0);
+ *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`, ou passif d'une zone qui le couvre). Σ des abris actifs. PUR. VDM 05 l.269 */
+export function corruptionEaseSteps(c: Combatant, cat: Catalogue): number {
+  return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0) + opsDuPorteur(c, 'corruptionExposure', cat).reduce((s, op) => s + (op.easeSteps ?? 0), 0);
 }
 
 /** La parade que `c` peut tenter contre un gain de Corruption lié à `align` : la première de ses effets qui le vise et dont il

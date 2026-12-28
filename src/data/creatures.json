@@ -91632,7 +91632,7 @@
         "arg": "petite"
       },
       {
-        "id": "immunite-attaques-ordinaires"
+        "id": "indestructible"
       }
     ],
     "optionals": [],
@@ -91687,7 +91687,7 @@
             "arg": "petite"
           },
           {
-            "id": "immunite-attaques-ordinaires"
+            "id": "indestructible"
           }
         ],
         "skills": [

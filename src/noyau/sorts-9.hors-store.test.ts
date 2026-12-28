@@ -27,7 +27,8 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { castBlockedBy, type CastResult } from '../engine/magic';
+import { castBlockedBy, lignesDuTestDeMagie, testDuLancement, type CastResult } from '../engine/magic';
+import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { degatsReduits } from '../engine/mitigation';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { navalMoveMod, navalTestTypeDR } from '../engine/navalTraits';
@@ -240,6 +241,17 @@ describe('Magie naturelle', () => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 200 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': 1 } as never }), loin()]);
     lancer(b, 'garde-du-wyrd', { sur: ['e'], de: 90 });
     expect(['langue', 'focalisation'].map((id) => skillDRBonus(lu(b, 'e'), id === 'langue' ? { id, spec: 'magick' } : { id }, { domaine }, cat(b)))).toEqual([dr, dr]);
+  });
+  it.each([['4e', -2], ['5e', -2]] as const)('Garde du wyrd ôte 2 DR à qui lance ou focalise un Sort du Chaos sans Domaine, pas un autre Sort (ADE3 56 l.167, cœur %s)', (coeur, dr) => {
+    const b = ouvrir(coeur, [mage({ characteristics: { 'force-mentale': 200 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': 1 } as never }), loin()]);
+    const malus = (id: string) => {
+      const e = lu(b, 'e'), spell = entreeDe('spells', id, cat(b))! as never;
+      return drDuPorteur(e, { ...testDuLancement(e, spell, cat(b)), composeSonDR: undefined }, false, {}, cat(b)).toute.reduce((n, l) => n + l.dr, 0);
+    };
+    const avant = ['obsession', 'alerte'].map(malus);
+    lancer(b, 'garde-du-wyrd', { sur: ['e'], de: 90 });
+    expect(['obsession', 'alerte'].map((id, i) => malus(id) - avant[i])).toEqual([dr, 0]);
+    expect(['obsession', 'alerte'].map((id) => lignesDuTestDeMagie(lu(b, 'e'), 'focalisation', 'porteur', { spell: entreeDe('spells', id, cat(b)) as never, env: {} }, cat(b)).reduce((n, l) => n + l.dr, 0))).toEqual([coeur === '4e' ? dr : 0, 0]);
   });
   it('Malveillance attire parfois un esprit malveillant, hostile au groupe', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6)]);

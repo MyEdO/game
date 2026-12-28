@@ -35,7 +35,7 @@ import type { CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { skillDRBonusLines } from '../engine/ops';
+import { applyOps, skillDRBonusLines } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import { sansVoix } from '../engine/voix';
@@ -505,5 +505,44 @@ describe('Les miracles de Handrich (ADE3 34)', () => {
     expect(lu(b, 'mage').sinPoints ?? 0).toBe(0);
     for (const _coup of [1, 2]) evenement(b, 'mage', 'onAttackResolved', { victim: lu(b, 'e') });
     expect(lu(b, 'mage').sinPoints).toBe(1);
+  });
+});
+
+describe('la chair, la mort et la piste', () => {
+  it('Fléau de la chair : l’écrasé se dégage par l’Agilité Complexe, un essai par Round, et suffoque après une minute (PDTC 27 l.240)', () => {
+    const ecraser = () => {
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 18), pion('v', 'ennemi', 19, { characteristics: { agilite: 40, 'force-mentale': 40, endurance: 30, initiative: 40, force: 90 } as never }), loin()]);
+      lancer(b, 'fleau-de-la-chair', { sur: ['e'], test: 95 });
+      lesDesA(1, 99, () => { fireTriggers(b.getState, lu(b, 'e'), 'onRoundStart', { set: b.setState }); draineCascade(b.getState, 40); });
+      lesDesA(1, 99, () => { fireTriggers(b.getState, lu(b, 'e'), 'onTurnStart', { set: b.setState }); draineCascade(b.getState, 40); });
+      lu(b, 'e').activeEffects = [];
+      return b;
+    };
+    const etat = (b: Banc) => [stacks(lu(b, 'v'), 'empetre'), effetsDe(lu(b, 'v'), 'fleau-de-la-chair').some((e) => e.suffocates)];
+    const b = ecraser();
+    applyOps(lu(b, 'v'), [{ op: 'removeCondition', id: { id: 'empetre' }, all: true }], { catalogue: cat(b), idNeuf: b.getState().forgerUnId, auteurId: null });
+    expect(etat(b)).toEqual([1, false]);
+    for (let i = 0; i < 9; i++) finDuRound(b, 31); // Agilité 40 − 10
+    expect(etat(b)).toEqual([1, false]);
+    finDuRound(b, 31);
+    expect(etat(b)).toEqual([1, true]);
+    finDuRound(b, 30);
+    expect(etat(b)).toEqual([0, false]);
+  });
+  it.each([['foret', 35, false], ['cimetiere', 35, true], ['cimetiere', 30, false]] as const)('Vision de la mort, au milieu « %s », le Calme au dé %i : Brisé %s (ISS 14 l.45)', (milieu, test, brise) => {
+    const b = ouvrir('4e', [mage(), pion('a', 'heros', 6)], {}, false);
+    auSite(b, milieu);
+    lancer(b, 'vision-de-la-mort', { sur: ['a'], choix: 'oui', test });
+    expect(hasCondition(lu(b, 'a'), 'brise')).toBe(brise);
+  });
+  it('Passé de la piste se refuse en ville, et finit à la proie trouvée (ISS 11 l.61)', () => {
+    const ou = (milieu: string) => { const x = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), loin()], { ambiance: 'exterieur' }); auSite(x, milieu); return x; };
+    expect(['foret', 'prairie', 'ville'].map((x) => refus(ou(x), 'passe-de-la-piste'))).toEqual([undefined, undefined, 'conditionDeLancement']);
+    const b = ou('foret'), pistage = () => skillDRBonusLines(lu(b, 'mage'), { id: 'pistage' }, {}, cat(b)).length;
+    lancer(b, 'passe-de-la-piste', { test: 2 });
+    evenement(b, 'mage', 'onDeplacement');
+    expect(pistage()).toBe(1);
+    evenement(b, 'mage', 'onProieTrouvee');
+    expect(pistage()).toBe(0);
   });
 });

@@ -21496,7 +21496,18 @@
                   "etats": [
                     "surpris"
                   ]
-                }
+                },
+                "terrainsFermes": [
+                  "dalle",
+                  "granit-appareille",
+                  "grandes-dalles",
+                  "marbre",
+                  "mur",
+                  "pave",
+                  "pave-de-ville",
+                  "pierre",
+                  "roche"
+                ]
               }
             ]
           }
@@ -21566,7 +21577,18 @@
                       "etats": [
                         "a-terre"
                       ]
-                    }
+                    },
+                    "terrainsFermes": [
+                      "dalle",
+                      "granit-appareille",
+                      "grandes-dalles",
+                      "marbre",
+                      "mur",
+                      "pave",
+                      "pave-de-ville",
+                      "pierre",
+                      "roche"
+                    ]
                   }
                 ]
               }
@@ -21574,7 +21596,26 @@
           ]
         }
       }
-    ]
+    ],
+    "conditionDeLancement": {
+      "kind": "not",
+      "of": {
+        "kind": "terrain",
+        "who": "caster",
+        "est": [
+          "dalle",
+          "granit-appareille",
+          "grandes-dalles",
+          "marbre",
+          "mur",
+          "pave",
+          "pave-de-ville",
+          "pierre",
+          "roche"
+        ]
+      }
+    },
+    "maison": "Un mur debout arrête le trajet, ses fondations tenues pour de la pierre ; un sol pavé, dallé ou rocheux ne s’ouvre ni au départ ni à l’arrivée. Lecture révisable de LDB 48 l.725."
   },
   {
     "id": "ecorce",
@@ -22275,6 +22316,20 @@
               }
             }
           ]
+        },
+        "conditionDeLancement": {
+          "kind": "terrain",
+          "who": "caster",
+          "est": [
+            "bois",
+            "boue",
+            "herbe",
+            "route",
+            "sable",
+            "sol",
+            "terre",
+            "tourbe"
+          ]
         }
       },
       {
@@ -22398,21 +22453,49 @@
               }
             }
           ]
+        },
+        "conditionDeLancement": {
+          "kind": "terrain",
+          "who": "caster",
+          "est": [
+            "bois",
+            "boue",
+            "herbe",
+            "route",
+            "sable",
+            "sol",
+            "terre",
+            "tourbe"
+          ]
         }
       }
     ],
     "conditionDeLancement": {
-      "kind": "terrain",
-      "who": "caster",
-      "est": [
-        "bois",
-        "boue",
-        "herbe",
-        "route",
-        "sable",
-        "sol",
-        "terre",
-        "tourbe"
+      "kind": "all",
+      "of": [
+        {
+          "kind": "terrain",
+          "who": "caster",
+          "est": [
+            "bois",
+            "boue",
+            "herbe",
+            "route",
+            "sable",
+            "sol",
+            "terre",
+            "tourbe"
+          ]
+        },
+        {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "condition": "a-terre"
+          },
+          "op": "==",
+          "value": 0
+        }
       ]
     },
     "maison": "LDB 48 l.786 : ôter ses chaussures fait partie du lancement et ne coûte rien ; le contact avec la terre se lit au sol naturel de la case. Valeur maison révisable."
@@ -36631,7 +36714,7 @@
                 "camp": "lanceur",
                 "addTraits": [
                   {
-                    "id": "immunite-attaques-ordinaires"
+                    "id": "indestructible"
                   }
                 ]
               },
@@ -36731,6 +36814,30 @@
             "ops": [
               {
                 "op": "weatherWard"
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onDeplacement",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "abri-de-rhya"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -36779,7 +36886,8 @@
           }
         }
       ]
-    }
+    },
+    "maison": "Se déplacer, c’est quitter le camp. Lecture révisable (LDB 43 l.9)."
   },
   {
     "id": "caresse-de-rhya",
@@ -45434,7 +45542,8 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "L’effondrement partiel d’une structure touchée vaut les 20 Dégâts de la crevasse qui se referme. Valeur maison révisable (VDM 04 l.339)."
   },
   {
     "id": "distorsion-temporelle",
@@ -47024,15 +47133,21 @@
         "on": "caster",
         "ops": [
           {
-            "op": "corruptionExposure",
-            "easeSteps": 2
-          },
-          {
-            "op": "testMod",
-            "amount": 1,
-            "unite": "dr",
-            "contexte": "dissipation",
-            "siVise": true
+            "op": "zone",
+            "shape": "disc",
+            "passive": [
+              {
+                "op": "corruptionExposure",
+                "easeSteps": 2
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "dissipation",
+                "siVise": true
+              }
+            ]
           }
         ]
       }
@@ -47046,7 +47161,7 @@
     },
     "family": "arcane",
     "plusieursExemplaires": true,
-    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255)."
+    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255). S’abriter derrière le Bouclier, c’est se tenir dans sa Zone d’Effet, qui que l’on soit. Lecture révisable (VDM 05 l.269)."
   },
   {
     "id": "boussole-d-argent-de-puchta",
@@ -55844,7 +55959,7 @@
                 {
                   "op": "allegeance",
                   "conduite": "lanceur",
-                  "prudent": true
+                  "prudent": "danger"
                 },
                 {
                   "op": "effetsDeclenches",
@@ -56884,7 +56999,8 @@
       "id": "mort"
     },
     "family": "arcane",
-    "plusieursExemplaires": true
+    "plusieursExemplaires": true,
+    "indissipable": true
   },
   {
     "id": "destin-de-bjuna",
@@ -56961,19 +57077,145 @@
                   }
                 },
                 {
-                  "op": "wounds",
-                  "amount": {
-                    "sum": [
-                      6,
-                      {
-                        "surLaCible": {
-                          "bonusOf": "force"
-                        }
-                      }
-                    ]
+                  "op": "rollTable",
+                  "die": {
+                    "n": 1,
+                    "sides": 100
                   },
-                  "ignoreTB": false,
-                  "ignoreAP": true
+                  "entries": [
+                    {
+                      "min": 1,
+                      "max": 50,
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "sum": [
+                              6,
+                              {
+                                "surLaCible": {
+                                  "bonusOf": "force"
+                                }
+                              }
+                            ]
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": true,
+                          "localisation": "tete"
+                        }
+                      ]
+                    },
+                    {
+                      "min": 51,
+                      "max": 58,
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "sum": [
+                              6,
+                              {
+                                "surLaCible": {
+                                  "bonusOf": "force"
+                                }
+                              }
+                            ]
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": true,
+                          "localisation": "brasG"
+                        }
+                      ]
+                    },
+                    {
+                      "min": 59,
+                      "max": 69,
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "sum": [
+                              6,
+                              {
+                                "surLaCible": {
+                                  "bonusOf": "force"
+                                }
+                              }
+                            ]
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": true,
+                          "localisation": "brasD"
+                        }
+                      ]
+                    },
+                    {
+                      "min": 70,
+                      "max": 88,
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "sum": [
+                              6,
+                              {
+                                "surLaCible": {
+                                  "bonusOf": "force"
+                                }
+                              }
+                            ]
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": true,
+                          "localisation": "corps"
+                        }
+                      ]
+                    },
+                    {
+                      "min": 89,
+                      "max": 94,
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "sum": [
+                              6,
+                              {
+                                "surLaCible": {
+                                  "bonusOf": "force"
+                                }
+                              }
+                            ]
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": true,
+                          "localisation": "jambeG"
+                        }
+                      ]
+                    },
+                    {
+                      "min": 95,
+                      "max": 100,
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "sum": [
+                              6,
+                              {
+                                "surLaCible": {
+                                  "bonusOf": "force"
+                                }
+                              }
+                            ]
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": true,
+                          "localisation": "jambeD"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -57017,19 +57259,145 @@
                               }
                             },
                             {
-                              "op": "wounds",
-                              "amount": {
-                                "sum": [
-                                  6,
-                                  {
-                                    "surLaCible": {
-                                      "bonusOf": "force"
-                                    }
-                                  }
-                                ]
+                              "op": "rollTable",
+                              "die": {
+                                "n": 1,
+                                "sides": 100
                               },
-                              "ignoreTB": false,
-                              "ignoreAP": true
+                              "entries": [
+                                {
+                                  "min": 1,
+                                  "max": 50,
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": {
+                                        "sum": [
+                                          6,
+                                          {
+                                            "surLaCible": {
+                                              "bonusOf": "force"
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "ignoreTB": false,
+                                      "ignoreAP": true,
+                                      "localisation": "tete"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 51,
+                                  "max": 58,
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": {
+                                        "sum": [
+                                          6,
+                                          {
+                                            "surLaCible": {
+                                              "bonusOf": "force"
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "ignoreTB": false,
+                                      "ignoreAP": true,
+                                      "localisation": "brasG"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 59,
+                                  "max": 69,
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": {
+                                        "sum": [
+                                          6,
+                                          {
+                                            "surLaCible": {
+                                              "bonusOf": "force"
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "ignoreTB": false,
+                                      "ignoreAP": true,
+                                      "localisation": "brasD"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 70,
+                                  "max": 88,
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": {
+                                        "sum": [
+                                          6,
+                                          {
+                                            "surLaCible": {
+                                              "bonusOf": "force"
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "ignoreTB": false,
+                                      "ignoreAP": true,
+                                      "localisation": "corps"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 89,
+                                  "max": 94,
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": {
+                                        "sum": [
+                                          6,
+                                          {
+                                            "surLaCible": {
+                                              "bonusOf": "force"
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "ignoreTB": false,
+                                      "ignoreAP": true,
+                                      "localisation": "jambeG"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "min": 95,
+                                  "max": 100,
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": {
+                                        "sum": [
+                                          6,
+                                          {
+                                            "surLaCible": {
+                                              "bonusOf": "force"
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "ignoreTB": false,
+                                      "ignoreAP": true,
+                                      "localisation": "jambeD"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -57083,7 +57451,8 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Les 50 % d’« ailleurs » se partagent entre les autres Localisations au prorata de leur part du Tableau (LDB 13 l.137-145). Valeur maison révisable (VDM 09 l.338)."
   },
   {
     "id": "embrasser-son-destin",
@@ -57447,6 +57816,21 @@
           "alors": {
             "kind": "sequence",
             "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "sort": {
+                        "id": "contraindre-les-esprits"
+                      }
+                    }
+                  ]
+                }
+              },
               {
                 "kind": "test",
                 "test": {
@@ -62238,6 +62622,27 @@
                 ],
                 "radiusMeters": {
                   "charOf": "initiative"
+                },
+                "parmi": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "animaux"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "vegetal"
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -64303,6 +64708,14 @@
                 "skill": {
                   "id": "projectiles",
                   "spec": "poudre-noire"
+                },
+                "bonus": -2
+              },
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "projectiles",
+                  "spec": "ingenierie"
                 },
                 "bonus": -2
               },
@@ -70541,10 +70954,65 @@
                                                 "on": "target",
                                                 "ops": [
                                                   {
+                                                    "op": "effetsDeclenches",
+                                                    "sansEcheance": true,
+                                                    "effects": [
+                                                      {
+                                                        "trigger": "onRoundEnd",
+                                                        "on": "soi",
+                                                        "flow": {
+                                                          "kind": "test",
+                                                          "test": {
+                                                            "characteristic": "agilite",
+                                                            "difficulty": "complexe"
+                                                          },
+                                                          "reussite": {
+                                                            "kind": "effet",
+                                                            "effet": {
+                                                              "type": "ops",
+                                                              "on": "target",
+                                                              "ops": [
+                                                                {
+                                                                  "op": "leverLEffetDurable",
+                                                                  "sort": {
+                                                                    "id": "fleau-de-la-chair"
+                                                                  }
+                                                                }
+                                                              ]
+                                                            }
+                                                          },
+                                                          "echec": {
+                                                            "kind": "sequence",
+                                                            "etapes": []
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "trigger": "onRoundEnd",
+                                                        "on": "soi",
+                                                        "tousLes": 10,
+                                                        "flow": {
+                                                          "kind": "effet",
+                                                          "effet": {
+                                                            "type": "ops",
+                                                            "on": "target",
+                                                            "ops": [
+                                                              {
+                                                                "op": "suffocate"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
                                                     "op": "condition",
                                                     "id": {
                                                       "id": "empetre"
-                                                    }
+                                                    },
+                                                    "carried": true,
+                                                    "durationHours": 1
                                                   }
                                                 ]
                                               }
@@ -78015,6 +78483,28 @@
         {
           "kind": "environnement",
           "est": "sauvage"
+        },
+        {
+          "kind": "milieu",
+          "est": [
+            "prairie",
+            "prairie-temperee",
+            "foret",
+            "foret-temperee",
+            "foret-de-coniferes",
+            "foret-mixte",
+            "clairiere",
+            "marais",
+            "marais-tempere",
+            "montagne",
+            "colline",
+            "desert",
+            "toundra",
+            "regions-cotieres",
+            "riviere",
+            "lac",
+            "jungle"
+          ]
         }
       ]
     }
@@ -79116,7 +79606,30 @@
                     "id": "calme"
                   },
                   "difficulty": "intermediaire",
-                  "menace": "magie"
+                  "menace": "magie",
+                  "difficultyBy": [
+                    {
+                      "cond": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "phenomene",
+                            "est": [
+                              "corruption-necromantique",
+                              "empreint-de-shyish"
+                            ]
+                          },
+                          {
+                            "kind": "milieu",
+                            "est": [
+                              "cimetiere"
+                            ]
+                          }
+                        ]
+                      },
+                      "crans": -1
+                    }
+                  ]
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -79160,7 +79673,8 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Un cimetière, un lieu empreint de Shyish ou corrompu par la nécromancie durcit le Test d’un cran. Valeur maison révisable (ISS 14 l.45)."
   },
   {
     "id": "confort",
@@ -79861,27 +80375,27 @@
                   "id": "extenue"
                 },
                 "value": {
-                  "tire": "n",
-                  "de": {
-                    "sum": [
-                      {
+                  "sum": [
+                    {
+                      "tire": "n",
+                      "de": {
                         "dice": {
                           "n": 1,
                           "sides": 10
                         }
-                      },
-                      {
-                        "times": {
-                          "of": {
-                            "surLaCible": {
-                              "bonusOf": "force-mentale"
-                            }
-                          },
-                          "factor": -1
-                        }
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "times": {
+                        "of": {
+                          "surLaCible": {
+                            "bonusOf": "force-mentale"
+                          }
+                        },
+                        "factor": -1
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -79898,7 +80412,8 @@
             },
             "op": "<",
             "value": {
-              "tire": "n"
+              "tire": "n",
+              "factor": 0.5
             }
           },
           "alors": {
@@ -81561,7 +82076,8 @@
                 "ops": [
                   {
                     "op": "allegeance",
-                    "conduite": "lanceur"
+                    "conduite": "lanceur",
+                    "prudent": "blessure"
                   }
                 ]
               }
@@ -90526,6 +91042,23 @@
                   "domaine": {
                     "id": "ruse"
                   },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "chaosMagic": true,
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "focalisation"
+                  },
+                  "chaosMagic": true,
                   "bonus": -2
                 }
               ]

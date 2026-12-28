@@ -23,6 +23,8 @@ import { presencesRevelees } from './revelation';
 import { ventSurLaCoque } from './shipCrew';
 import { shipManeuverParams } from './shipManeuver';
 import { fireTriggers, jouerLAgression } from './triggeredEffects';
+import { emettreLeDeplacement } from './combatPlacement';
+import { isWeatherWarded } from '../engine/exposure';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
@@ -228,7 +230,7 @@ describe('les serviteurs divins', () => {
     lancer(b, id);
     const envoye = b.getState().battle!.combatants.find((c) => c.summon?.spellId === id)!;
     expect([envoye.creatureId, yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)]).toEqual([creature, [envoye.id]]);
-    expect(incomingDamageNullified(envoye, { types: [], magique: false, provenance: 'melee', attaquant: lu(b, 'e') }, cat(b))).toBe(true);
+    expect([false, true].map((magique) => incomingDamageNullified(envoye, { types: [], magique, provenance: 'melee', attaquant: lu(b, 'e') }, cat(b)))).toEqual([true, true]);
     for (let i = 0; i < 5; i++) finDuRound(b);
     expect(yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)).toEqual(['mage']);
   });
@@ -418,5 +420,35 @@ describe('Ulric et Verena', () => {
     lancer(b, 'verena-est-mon-temoin');
     const sur = (contexte: string) => issuesDuTest(lu(b, 'mage'), { teste: { skill: { id: 'charme' } }, contexte } as never, cat(b)).length;
     expect([sur('veracite'), sur('mensonge')]).toEqual([1, 0]);
+  });
+});
+
+describe('Morr et ses morts', () => {
+  const necromancie = (b: Banc, sur: string) => refus(b, 'reanimation', sur);
+  it.each([['mort-vivant', true], ['fabrique', true], ['bestial', false]])('Rites funéraires : l’ennemi « %s » détruit : %s, et son corps fermé à la Nécromancie (LDB 42 l.110)', (trait, detruit) => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6, traits(trait)), pion('nu', 'ennemi', 7, { dead: true }), pion('loin', 'ennemi', 29)]);
+    lancer(b, 'rites-funeraires', { sur: ['e'] });
+    expect(!!lu(b, 'e').dead).toBe(detruit);
+    lu(b, 'e').dead = true;
+    expect([necromancie(b, 'e'), necromancie(b, 'nu')]).toEqual(['corpsConsacre', undefined]);
+  });
+  it('Anéantir les morts-vivants : celui qu’il abat ne se relève plus par Nécromancie, le vivant n’en souffre pas (LDB 42 l.78)', () => {
+    const b = ouvrir('4e', [mage(), pion('mv', 'ennemi', 7, { ...traits('mort-vivant'), wounds: blessuresDeBase(12, 1) }), pion('debout', 'ennemi', 8, traits('mort-vivant')), pion('v', 'ennemi', 6), pion('loin', 'ennemi', 29)]);
+    lancer(b, 'aneantir-les-morts-vivants', { sur: ['mv', 'debout', 'v'] });
+    expect(['mv', 'debout', 'v'].map((x) => lu(b, x).corpsConsacre)).toEqual([['necromancie'], undefined, undefined]);
+    expect([lu(b, 'v').wounds.current, lu(b, 'debout').wounds.current < 60]).toEqual([60, true]);
+    for (const x of ['mv', 'debout']) lu(b, x).dead = true;
+    expect(['mv', 'debout'].map((x) => necromancie(b, x))).toEqual(['corpsConsacre', undefined]);
+  });
+});
+
+describe('l’abri que l’on quitte', () => {
+  it('Abri de Rhya protège des intempéries tant que l’on campe là, et finit au départ (LDB 43 l.9)', () => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)], { ambiance: 'exterieur' }, false);
+    lancer(b, 'abri-de-rhya', { sur: ['mage', 'h'] });
+    const abrites = () => ['mage', 'h'].map((x) => isWeatherWarded(lu(b, x), 'froid', cat(b)));
+    expect(abrites()).toEqual([true, true]);
+    emettreLeDeplacement(b.getState, b.setState, lu(b, 'mage'));
+    expect(abrites()).toEqual([false, false]);
   });
 });

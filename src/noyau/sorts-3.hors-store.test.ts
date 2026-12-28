@@ -25,6 +25,8 @@ import { discTiles, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
 import { mountMovement } from './mount';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { presencesRevelees } from './revelation';
 import { fireTriggers, type TriggerCtx } from './triggeredEffects';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
@@ -443,7 +445,7 @@ describe('La Magie du marais de Mòna', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('f', 'ennemi', 10, { groups: ['fimir'] as never })]);
     lancer(b, 'empreint-de-bruine', { sur: ['e', 'f'], de: RATE });
     expect(['e', 'f'].map((x) => stacks(lu(b, x), 'extenue'))).toEqual([1, 0]);
-    expect([...['poudre-noire', 'arc'].map((spec) => skillDRBonus(lu(b, 'e'), { id: 'projectiles', spec }, {}, cat(b))), dr(b, 'e', { characteristic: 'force-mentale', contexte: 'frenesie' }), dr(b, 'e', { characteristic: 'force-mentale' })]).toEqual([-2, 0, -2, 0]);
+    expect([...['poudre-noire', 'ingenierie', 'arc'].map((spec) => skillDRBonus(lu(b, 'e'), { id: 'projectiles', spec }, {}, cat(b))), dr(b, 'e', { characteristic: 'force-mentale', contexte: 'frenesie' }), dr(b, 'e', { characteristic: 'force-mentale' })]).toEqual([-2, -2, 0, -2, 0]);
   });
   it.each([[RATE, 1], [REUSSIT, 0]] as const)('Piqûres de moustiques, la Résistance au dé %i : 2 Dégâts de Projectile par Round au sang chaud seul (VDM 15 l.361)', (de, etats) => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('froid', 'ennemi', 10, traits('a-sang-froid')), pion('golem', 'ennemi', 8, traits('fabrique')), pion('plante', 'ennemi', 9, { groups: ['vegetal'] as never, pos: { x: 9, y: 6 } })]);
@@ -460,5 +462,40 @@ describe('La Magie du marais de Mòna', () => {
     lancer(b, 'tourner-en-rond', { sur: ['e'] });
     const orientation = (milieux?: string[]) => skillDRBonus(lu(b, 'e'), { id: 'orientation' }, milieux ? { milieux: () => milieux } : {}, cat(b));
     expect([orientation(), orientation(['foret']), orientation(['marais'])]).toEqual([0, 0, -3]);
+  });
+});
+
+describe('ce que le livre borne', () => {
+  it('Suivre le fumet : la mutation se sent chez la bête et la plante, pas chez l’homme, ni chez qui n’en a pas (VDM 11 l.434)', () => {
+    const mutations = [{ id: 'jambes-animales', kind: 'physique' }] as never, bete = { groups: ['bete'] as never };
+    const b = ouvrir('4e', [mage(), pion('loup', 'ennemi', 8, { ...bete, mutations }), pion('plante', 'ennemi', 9, { groups: ['vegetal'] as never, mutations }), pion('homme', 'ennemi', 10, { groups: ['humain'] as never, mutations }), pion('sain', 'ennemi', 11, bete)]);
+    lancer(b, 'suivre-le-fumet');
+    expect(presencesRevelees(b.getState()).map((p) => p.id).sort()).toEqual(['loup', 'plante']);
+  });
+  it('Sang bouillant : le mort de ce Sort explose à 2 mètres, pas au-delà ; un mort d’autre chose, non (VDM 10 l.518)', () => {
+    const explose = (parLeSort: boolean) => {
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6, { wounds: blessuresDeBase(60, 1) }), pion('pres', 'ennemi', 8), pion('hors', 'ennemi', 9), loin()]);
+      lancer(b, 'sang-bouillant', { sur: ['e'], de: RATE });
+      expect(stacks(lu(b, 'e'), 'aveugle')).toBe(2);
+      if (parLeSort) lesDesA(100, 100, () => ouvrirLeTour(b, 'e', 100)); else jouer(b, 'e', [{ op: 'kill' }]);
+      expect(!!lu(b, 'e').dead).toBe(true);
+      constaterLesMisesHorsDeCombat(b.getState, b.setState);
+      draineCascade(b.getState, 40);
+      return ['pres', 'hors'].map((x) => perdues(b, x) > 0);
+    };
+    expect([explose(true), explose(false)]).toEqual([[true, false], [false, false]]);
+  });
+  it('Bourbier d’abattement : le Calme Accessible à chaque fin de Round épuise qui y tient, et le Sort finit avec ses États Empêtré (VDM 15 l.315-317)', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), loin()]);
+    lancer(b, 'bourbier-d-abattement', { sur: ['e'], option: 2, dr: 2 });
+    expect(stacks(lu(b, 'e'), 'empetre')).toBe(2);
+    finDuRound(b, 60); // Calme 40 + 20
+    expect(stacks(lu(b, 'e'), 'extenue')).toBe(0);
+    finDuRound(b, 61);
+    const tenu = () => [stacks(lu(b, 'e'), 'extenue'), (lu(b, 'e').activeEffects ?? []).filter((e) => e.sourceSpellId === 'bourbier-d-abattement').length > 0];
+    expect(tenu()).toEqual([1, true]);
+    jouer(b, 'e', [{ op: 'removeCondition', id: { id: 'empetre' }, all: true }]);
+    finDuRound(b, 61);
+    expect(tenu()[1]).toBe(false);
   });
 });

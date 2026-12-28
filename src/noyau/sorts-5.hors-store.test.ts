@@ -278,6 +278,10 @@ describe('la Vie', () => {
     };
     expect([sur('herbe'), sur('pave')]).toEqual([[undefined, 14, 14], ['conditionDeLancement', 10, 10]]);
   });
+  it.each([['4e', 'conditionDeLancement'], ['5e', undefined]] as const)('Sang de la terre, À Terre, au cœur %s : %s (LDB 48 l.786 ; CRB 071 l.313)', (coeur, motif) => {
+    const depuis = (conditions: object[]) => refus(ouvrir(coeur, [mage({ conditions } as never), pion('e', 'ennemi', 20)], { layers: emptyScene('s', 30, 11).layers.map((l) => ({ ...l, tiles: l.tiles.map(() => 'herbe') })) } as never), 'sang-de-la-terre', 'mage');
+    expect([depuis([]), depuis([{ id: 'a-terre', value: 1 }])]).toEqual([undefined, motif]);
+  });
 });
 
 describe('la Magie de village et la Sorcellerie', () => {

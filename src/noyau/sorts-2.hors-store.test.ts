@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { absentDuMonde, COND, conditionGating, drDesEffets, issuesDuTest, jetteDeuxFois, stacks, tenuSansDefense } from '../engine/conditions';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { engage } from '../engine/engagement';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { echecsDExpositionPoses } from '../engine/exposure';
@@ -362,5 +363,29 @@ describe('Shyish, le Domaine de la Mort', () => {
     const { qui } = lancer(auCombat(), 'etreinte-d-iyrtu');
     const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne);
     expect([issues(true).length, issues(false).length]).toEqual([1, 0]);
+  });
+});
+
+describe('Shyish : délivrer et étouffer de rire', () => {
+  const esprit = (id: string, x: number) => E(id, x, { traits: [{ id: 'mort-vivant' }, { id: 'ethere' }], characteristics: { 'force-mentale': 1 } } as never);
+  it('Libération de la mort lève l’allégeance qu’impose Contraindre les esprits, de l’esprit visé seul (VDM 09 l.313)', () => {
+    const combat = auCombat(esprit('s', 3), esprit('t', 4), E('loin', 19));
+    combat.banc.setState((e) => ({ scene: { ...e.scene!, metresPerTile: 1 } }));
+    lancer(combat, 'contraindre-les-esprits', { choix: 'soumettre', en: { x: 3, y: 4 }, de: RATE });
+    const obeissent = () => ['s', 't'].map((id) => campOf(combat.qui(id)) === campOf(combat.qui('l')));
+    expect(obeissent()).toEqual([true, true]);
+    donnerUnTourNeuf(combat.banc, 'l');
+    lancer(combat, 'liberation-de-la-mort', { cible: 's', de: REUSSIT });
+    expect(obeissent()).toEqual([false, true]);
+  });
+  it.each([[30, 'tete'], [55, 'brasG'], [80, 'corps'], [98, 'jambeD']] as const)('Destin de Bjuna, le dé de Localisation à %i : 6 + Bonus de Force de la cible, %s (VDM 09 l.338)', (de, lieu) => {
+    const combat = auCombat(E('c', 3, { characteristics: { force: 50, endurance: 30, 'force-mentale': 1 }, wounds: { ...blessuresDeBase(60), current: 1 } } as never));
+    lancer(combat, 'destin-de-bjuna', { en: { x: 3, y: 4 }, de });
+    expect(combat.banc.getState().battle!.log.flatMap(({ entree }) => (entree.sorte === 'critique' ? entree.critique.localisation ?? [] : []))).toEqual([lieu]);
+  });
+  it('Destin de Bjuna : le Bonus d’Endurance réduit ces Dégâts, l’armure non (VDM 09 l.338)', () => {
+    const combat = auCombat(E('c', 3, { characteristics: { force: 50, endurance: 30, 'force-mentale': 1 }, traits: [{ id: 'armure', value: 4 }] } as never));
+    lancer(combat, 'destin-de-bjuna', { en: { x: 3, y: 4 }, de: RATE });
+    expect(combat.qui('c').wounds.max - combat.qui('c').wounds.current).toBe(6 + 5 - 3);
   });
 });
