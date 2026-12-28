@@ -14,11 +14,11 @@ export interface LigneDuCamp { id: string; nom: string; sousTitre: string; nombr
 /** Un camp : sa force dite, qui le dirige, les siens ou ce qu'il est `vide`, la liste où en choisir un de plus (HTML du kit), ses autres gestes et ce qu'ils ont fait. */
 export interface CampEnScene {
   cle: string; titre: string; force: string | null; quiDirige: readonly ValeurDeScene[];
-  lignes: readonly LigneDuCamp[]; vide: string; ajout: string; gestes: readonly GesteDeScene[]; dit: string | null;
+  lignes: readonly LigneDuCamp[]; vide: string; ajout: string; gestes: readonly GesteDeScene[];
 }
 /** Un réglage du combat ou ce qui s'en est mesuré : ses valeurs, ses gestes, ce qu'il en dit. */
 export interface ReglageDuCombat { nom: string; precision: string; modes?: readonly ValeurDeScene[]; gestes?: readonly GesteDeScene[] }
-interface Page { outils: readonly GesteDeScene[]; refus: string | null; dit: string | null }
+interface Page { outils: readonly GesteDeScene[]; refus: string | null }
 
 export type VueDeLaRencontre =
   | Page & { sorte: 'liste'; rencontres: readonly { nom: string; precision: string; attrs: string; camps: readonly [readonly string[], readonly string[]] }[]; vide: string; appel: GesteDeScene }
@@ -31,29 +31,29 @@ export type VueDeLaRencontre =
 export const RENCONTRE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
 
 const ligne = ({ id, nom, sousTitre, nombre, attrs, moins, plus, tenue }: LigneDuCamp, d: DessinsDeLHote): string =>
-  `<div class="gs-effectif">${membreDeScene({ id, nom, dits: [sousTitre], attrs, tenu: tenue }, d)}${
+  `<div class="gs-effectif">${membreDeScene({ id, nom, dits: sousTitre ? [sousTitre] : [], attrs, tenu: tenue }, d)}${
     moinsPlus(`<b class="chiffres">${nombre}</b>`, { dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') }, taille: 'petit', attrsMoins: moins, attrsPlus: plus })}</div>`;
 
 const camp = (c: CampEnScene, d: DessinsDeLHote): string => `<div class="gs-camp" data-camp="${esc(c.cle)}">${panneauDeScene({
   titre: c.titre, sousTitre: c.force, cle: c.cle,
   corps: `<div class="gs-dirige"><h3>Dirigés par</h3>${modesDeScene(c.quiDirige)}</div>${c.lignes.length ? c.lignes.map((l) => ligne(l, d)).join('') : `<p>${esc(c.vide)}</p>`}`,
-  pied: `<div class="gs-renfort">${c.ajout}${c.dit ? `<small>${esc(c.dit)}</small>` : ''}</div>${outilsDeScene(c.gestes)}`,
+  pied: `<div class="gs-renfort">${c.ajout}</div>${outilsDeScene(c.gestes)}`,
 }, d)}</div>`;
 
 const reglage = ({ nom, precision, modes, gestes = [] }: ReglageDuCombat): string =>
   reglageDeScene({ nom, precision, reglage: modes ? modesDeScene(modes) : outilsDeScene(gestes) });
 
 export function rencontreDeScene(v: VueDeLaRencontre, d: DessinsDeLHote): string {
-  const { outils, refus, dit } = v;
+  const { outils, refus } = v;
   switch (v.sorte) {
     case 'liste': return pageDeScene({
-      classe: 'gs-rencontres', titre: 'Rencontres', outils, refus, dit,
+      classe: 'gs-rencontres', titre: 'Rencontres', outils, refus, dit: null,
       corps: `${fondDeLEmpire(d)}<div class="gs-toutes">${v.rencontres.map(({ nom, precision, attrs, camps: [allies, adversaires] }) =>
         `<button type="button" class="gs-face-a-face" ${attrs}><span>${troupeDeScene(allies, d)}${troupeDeScene(adversaires, d, { versLaGauche: true })}</span><b>${esc(nom)}</b><small>${esc(precision)}</small></button>`).join('')
         || `<p>${esc(v.vide)}</p>`}</div><footer>${appelDeScene(v.appel)}</footer>`,
     });
     case 'ouverte': return pageDeScene({
-      classe: 'gs-rencontre', titre: v.nom, outils, refus, dit,
+      classe: 'gs-rencontre', titre: v.nom, outils, refus, dit: null,
       corps: `${camp(v.camps[0], d)}<div class="gs-terrain"><div class="gs-libre"></div><div class="gs-du-terrain"><p>${esc(v.terrain.nom)}</p>${v.terrain.aide ? `<small>${esc(v.terrain.aide)}</small>` : ''}${outilsDeScene(v.terrain.gestes)}</div></div>${camp(v.camps[1], d)}
         <footer>${v.reglages.map(reglage).join('')}${appelDeScene(v.appel)}</footer>`,
     });

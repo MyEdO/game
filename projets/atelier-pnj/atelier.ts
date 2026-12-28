@@ -11,6 +11,8 @@ import {
   type IssueDuCombat,
   type PertesDuCamp,
 } from '../../src/hote/combat';
+import { entite, ligne } from '../../src/hote/elements';
+import { ficheSansPartie } from '../../src/hote/ficheEnScene';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import {
   entreesDuJeu,
@@ -34,6 +36,8 @@ import {
   especesDuCorps,
   candidatsDuSlot,
   careerLabelFor,
+  displayLabelForSex,
+  sexeDuPorteur,
   charModLines,
   choixDeLaSpec,
   carriereActuelle,
@@ -50,7 +54,10 @@ import {
   facultatifsOfferts,
   findEffectTableById,
   findTableEntry,
+  fauteLisible,
   fautesDeLEntite,
+  HORS_DE_LA_FICHE_DE_HEROS,
+  refLabelSousCatalogue,
   isOutOfAction,
   brouillonALaDivinite,
   divinitesDeLaCarriere,
@@ -344,11 +351,11 @@ function selonSonImportance({ important: _i, ...ent }: SceneEntity, d: CreatorDr
   return !d.pnj || d.pnj.important ? { ...ent, important: true } : ent;
 }
 
-/** `ent` créé façon PJ (`heros`), l'espèce de son apparence laissée à sa fiche : la fiche du brouillon suivi `suivi` au
+/** `ent` créé façon PJ (`heros`), l'espèce de son apparence et ses options de profil (`HORS_DE_LA_FICHE_DE_HEROS`) laissées à sa fiche : la fiche du brouillon suivi `suivi` au
  *  parcours `carrieres`, dont la première carrière est celle du brouillon (`ficheALaDivinite`), et son importance
  *  (`selonSonImportance`). */
 export function faconPJ(ent: SceneEntity, suivi: BrouillonSuivi, carrieres: Parcours): SceneEntity {
-  const { appearance, ...reste } = sansCorps(ent);
+  const { appearance, ...reste } = HORS_DE_LA_FICHE_DE_HEROS.reduce((e, k) => auCombat(e, k, undefined), sansCorps(ent));
   const { species: _e, ...apparence } = appearance ?? {};
   return selonSonImportance({ ...reste, ...(Object.keys(apparence).length ? { appearance: apparence } : {}), heros: ficheALaDivinite(suivi.brouillon, carrieres, suivi.divinite) }, suivi.brouillon);
 }
@@ -484,6 +491,14 @@ export const portees = (ids: readonly string[]): Record<string, boolean> => tabl
 export function ficheDuPersonnage(ent: SceneEntity): { fiche: FicheDuPorteur } | { fautes: readonly Faute[] } {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   return c ? { fiche: ficheDuCombattant(c, () => undefined)! } : { fautes: fautesDeLEntite(ent, catalogue()) };
+}
+
+/** La fiche en scène de `ent`, ouverte à sa chose `objet`, et sous ses pages les `notes` que l'Atelier en garde ; ou ses fautes. */
+export function ficheDeSceneDe(ent: SceneEntity, notes: readonly string[], objet?: string): ReturnType<typeof ficheSansPartie> | { fautes: string[] } {
+  const c = ficheEditee(ent, NARRATIF, catalogue());
+  if (!c) return { fautes: fautesDuPersonnage(ent).map(fauteLisible) };
+  const { zones, scene } = ficheSansPartie(c, catalogue(), objet);
+  return { scene, zones: { ...zones, 'fiche.sections': [...zones['fiche.sections'], ...(notes.length ? [entite('section/notes', 'Notes', notes.map((x, i) => ligne(`note/${i}`, x)))] : [])] } };
 }
 
 /** Ce que montre le personnage `ent` hors d'une partie : l'apparence de sa fiche ; `undefined` s'il est refusé. */
@@ -779,14 +794,15 @@ export function physiqueEnUneLigne(d: Pick<CreatorDraft, 'age' | 'height' | 'yeu
 export function sousTitreDOffice(ent: SceneEntity): string {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   const f = c && ficheDuCombattant(c, () => undefined);
-  const carriere = (id: string) => careerLabelFor({ career: id, appearanceOverride: ent.appearance, creatureId: ent.creature?.id });
+  const porteur = { appearanceOverride: ent.appearance, creatureId: ent.creature?.id };
+  const carriere = (id: string) => careerLabelFor({ career: id, ...porteur });
   const etapes = Object.entries(parcoursDuPersonnage(ent));
   const actuelle = etapes[etapes.length - 1] as [string, number] | undefined;
   const niveau = actuelle && levelsForCareer(actuelle[0], catalogue()).find((l) => l.niveau === actuelle[1]);
   const profil = entreeDe('creatures', ent.creature?.id, catalogue())?.label;
   const tete = [
     f?.espece?.libelle ?? (profil && !replier(ent.label ?? profil).includes(replier(profil)) ? profil : undefined),
-    actuelle ? `${niveau?.label ?? carriere(actuelle[0])} (${carriere(actuelle[0])} ${actuelle[1]})` : f?.carriere?.libelle,
+    actuelle ? `${niveau ? displayLabelForSex(sexeDuPorteur(porteur, catalogue()), niveau.label, niveau.labelF) : carriere(actuelle[0])} (${carriere(actuelle[0])} ${actuelle[1]})` : f?.carriere?.libelle,
     ...etapes.slice(0, -1).map(([id]) => `ex-${carriere(id)}`),
   ].filter((x) => x).join(', ');
   return niveau ? `${tete} — ${libelleDuStatut(niveau.statut)}` : tete;
@@ -972,7 +988,7 @@ export function talentsDuPersonnage(ent: SceneEntity): TalentDuPersonnage[] {
     const ref = { id: x.talentId, ...(x.spec ? { spec: x.spec } : {}) };
     const deLAuteur = ecrits.some((t) => memeRef(t, ref));
     return {
-      ...ref, libelle: `${libelleDe('talents', x.talentId)}${x.spec ? ` (${x.spec})` : ''}`, rang: x.times,
+      ...ref, libelle: refLabelSousCatalogue('talents', ref, undefined, catalogue()), rang: x.times,
       max: talentMaxById(c, x.talentId, x.spec, catalogue()) ?? null, rangEditable: deLAuteur || imprimes.some((t) => memeRef(t, ref)), deLAuteur,
     };
   });
@@ -995,7 +1011,7 @@ export function auRangDuTalent(ent: SceneEntity, ref: { id: string; spec?: strin
 
 /** Les Talents de carrière de `ent` par carrière et Niveau atteint (`talentsDuParcours`) : chacun que ce Niveau offre et
  *  que sa fiche ne tient pas encore, et le maximum de chacun. MyEdO/game#5815 */
-export function talentsDeCarriereNonPris(ent: SceneEntity): { carriere: string; niveau: number; libelle: string; talents: { cle: string; libelle: string; max: number | null }[] }[] {
+export function talentsDeCarriereNonPris(ent: SceneEntity): { carriere: string; niveau: number; libelle: string; talents: { cle: string; libelle: string }[] }[] {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
   const tenus = new Set(c.talents.map((t) => refKey(t.talentId, t.spec)));
@@ -1006,7 +1022,7 @@ export function talentsDeCarriereNonPris(ent: SceneEntity): { carriere: string; 
       carriere, niveau, libelle: levels.find((l) => l.niveau === niveau)!.label,
       talents: offerts.filter((k) => !tenus.has(k)).map((k) => {
         const r = parseRefKey(k);
-        return { cle: k, libelle: `${libelleDe('talents', r.id)}${r.spec ? ` (${r.spec})` : ''}`, max: talentMaxById(c, r.id, r.spec, catalogue()) ?? null };
+        return { cle: k, libelle: refLabelSousCatalogue('talents', r, undefined, catalogue()) };
       }),
     }));
   });
@@ -1086,16 +1102,27 @@ export const avecLeTrait = (ent: SceneEntity, pose: TraitPose): SceneEntity => a
 
 /** Les Traits à proposer à `ent` en puces (LDB 76 l.11, l.35) : ceux dont son profil laisse le choix (`choixDeLArg`), à
  *  poser sans Précision, que l'auteur saisit ; ses Traits facultatifs, que son profil du bestiaire
- *  imprime, hors ceux que sa fiche porte à l'identique (`facultatifsOfferts`), puis les Traits standard (drapeau
- *  `standard`), chacun dont il ne porte pas l'id. MyEdO/game#5815 ; MyEdO/game#6006 */
-export function traitsAProposer(ent: SceneEntity): { aPreciser: Choix[]; facultatifs: { pose: TraitPose; libelle: string }[]; standard: Choix[] } {
+ *  imprime, hors ceux que sa fiche porte à l'identique (`facultatifsOfferts`). MyEdO/game#5815 ; MyEdO/game#6006 */
+export function traitsAProposer(ent: SceneEntity): { aPreciser: Choix[]; facultatifs: { pose: TraitPose; libelle: string }[] } {
   const c = ficheEditee(ent, NARRATIF, catalogue());
-  const portes = new Set((c?.traits ?? []).map((t) => t.id));
   const facultatifs = facultatifsOfferts(entreeDe('creatures', ent.creature?.id, catalogue())?.optionals ?? [], c?.traits ?? []).map((pose) => ({ pose, libelle: libelleDuTrait(pose) }));
-  const standard = entreesDe('traits').filter((t) => entreeDe('traits', t.id, catalogue())?.standard && !portes.has(t.id)).map(({ id, label }) => ({ id, label }));
   const poses = (id: string) => traitsDAuteur(ent).filter((t) => t.id === id).length;
   const aPreciser = (c?.traits ?? []).filter((t) => poses(t.id) < choixDeLArg(t.arg)).map((t) => ({ id: t.id, label: libelleDuTrait(t) }));
-  return { aPreciser, facultatifs, standard };
+  return { aPreciser, facultatifs };
+}
+
+/** `ent` où chaque Trait que son profil laisse au choix prend autant de précisions qu'il en laisse, de celles que son registre connaît,
+ *  toutes différentes, tirées sur la graine `graine`. */
+export function auxTraitsPrecises(ent: SceneEntity, graine: number): SceneEntity {
+  const rng = makeRNG(graine);
+  const restantes = (e: SceneEntity) => traitsAProposer(e).aPreciser.flatMap(({ id }) => {
+    const prises = (e.combat?.optionals ?? []).flatMap((o) => ('id' in o && o.id === id ? [o.arg] : []));
+    const libres = (specialisationsDe('traits', id) ?? []).filter((s) => !prises.includes(s.id));
+    return libres.length ? [{ id, libres }] : [];
+  });
+  let precise = ent;
+  for (let [a] = restantes(precise); a; [a] = restantes(precise)) precise = avecLeTrait(precise, { id: a.id, arg: a.libres[rng.int(0, a.libres.length - 1)].id });
+  return precise;
 }
 
 /** L'objet d'auteur `id` de `ent` changé par `changer` (`InventaireDAuteur`), retiré s'il rend `undefined`. */

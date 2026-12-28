@@ -95,7 +95,7 @@ const attrsDeLaPuce = (p: Puce, presse: boolean): string | undefined => (presse 
 /** Des puces ensemble : les chiffres en scores, un long mot sur sa ligne, le reste à la file. */
 function desPuces(ps: readonly Puce[], presse: boolean, regarde = ''): string {
   const scores = ps.filter(estScore), longues = ps.filter((p) => (p.valeur ?? '').length > LETTRES_DE_LA_PUCE), autres = ps.filter((p) => !scores.includes(p) && !longues.includes(p));
-  return scoresDeScene(scores.map((p) => ({ valeur: p.valeur!, nom: p.libelle, mal: p.ton === 'alerte', bulle: p.detail ?? undefined, attrs: attrsDeLaPuce(p, presse), tenue: p.id === regarde })), 5)
+  return scoresDeScene(scores.map((p) => ({ valeur: p.valeur!, nom: p.libelle, mal: p.ton === 'alerte', bulle: p.detail ?? undefined, attrs: attrsDeLaPuce(p, presse), tenue: p.id === regarde })), scores.length > 10 ? 6 : 5)
     + pucesDeScene(autres.map((p) => ({ nom: p.libelle, valeur: p.valeur, mal: p.ton === 'alerte' || p.ton === 'echec', attrs: attrsDeLaPuce(p, presse), apercu: apercuDe(p.apercu), tenue: p.id === regarde })))
     + longues.map((p) => ligneDeScene({ nom: p.libelle, precision: p.valeur })).join('');
 }

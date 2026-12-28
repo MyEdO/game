@@ -1,4 +1,4 @@
-/** Les dialogues de la suppression, de la troupe, des fichiers et de la fiche du Codex. MyEdO/game#5817, #7507 */
+/** Les dialogues de la suppression, de la troupe, des fichiers et de la fiche imprimée. MyEdO/game#5817, #7507 */
 import type { dialogue } from '../kit/dialogues';
 import { esc, plaque } from '../kit/kit';
 import { ligneDeListe } from '../kit/listes';
@@ -28,7 +28,7 @@ interface Troupe {
 
 export function dialogueDeTroupe(v: Troupe): Dialogue {
   return {
-    titre: 'Garder en troupe', fermer,
+    titre: 'En faire une troupe', fermer,
     corps: [
       champ('Nombre', 'data-a="troupeNombre" min="2" max="30"', { valeur: String(v.nombre), nature: 'nombre' }),
       `<div class="barre">${coche('Noms différents', 'data-a="troupeNoms"', v.nomsDifferents)}${coche('Profils variés', 'data-a="troupeVaries"', v.varies)}</div>`,
@@ -45,22 +45,24 @@ const gestes = (liste: readonly { nom: string; precision: string; a: string; ref
 export const dialogueDesFichiers = ({ vide, theme }: { vide: boolean; theme: ReglageDePage }): Dialogue => ({
   titre: 'Fichiers et thème', fermer,
   corps: gestes([
-    { nom: 'Importer un fichier', precision: 'Ajoute les personnages et les rencontres d’un export de l’atelier.', a: 'importerFichier' },
-    { nom: 'Exporter tout', precision: 'Tout est gardé dans ce navigateur seulement : un export le retrouve ailleurs.', a: 'exporterTout', ...(vide ? { refus: 'Rien à exporter.' } : {}) },
-    { nom: 'Convertir un export v1', precision: 'Un fichier de l’ancien atelier.', a: 'convertirFichier' },
+    { nom: 'Importer un fichier', precision: 'Un export de l’atelier, l’ancien compris.', a: 'importerFichier' },
+    { nom: 'Exporter tout', precision: 'Vos personnages ne sont gardés que dans ce navigateur : l’export les sauve ailleurs.', a: 'exporterTout', ...(vide ? { refus: 'Rien à exporter.' } : {}) },
   ]) + rubrique({ texte: esc(theme.nom) }) + segments(theme.valeurs.map(([k, n]) => [k, esc(n)] as const), theme.tenue, `data-a="${esc(theme.a)}"`),
 });
 
-/** Ce qui sort la fiche de l'atelier. */
-export const dialogueDeSortie = (): Dialogue => ({
+/** Ce qui sort la fiche de l'atelier : `papier` (HTML), telle qu'elle s'imprime, ses sorties, et ce qui s'y ajoute de ce qu'a le personnage. */
+export const dialogueDeSortie = (papier: string, o: {
+  apparence?: boolean; notes?: boolean; bourse: boolean; sortes: (readonly [string, string, boolean])[]; longueurs: readonly (readonly [string, string])[]; longueur: string;
+}): Dialogue => ({
   titre: 'Imprimer ou copier', fermer,
-  corps: gestes([
-    { nom: 'Imprimer', precision: 'Sa fiche seule, à la taille d’une page.', a: 'imprimer' },
-    { nom: 'Copier pour Word', precision: 'Avec sa mise en forme, pour Word ou Google Docs.', a: 'copierPourWord' },
-    { nom: 'Copier le texte', precision: 'Sans mise en forme.', a: 'copierTexte' },
-    { nom: 'Copier en Markdown', precision: 'Pour un wiki ou un carnet de notes.', a: 'copierMarkdown' },
+  corps: `<div class="sortie-de-la-fiche"><div class="papier">${papier}</div><div>${gestes([
+    { nom: 'Imprimer', precision: 'Sur papier ou en PDF.', a: 'imprimer' },
+    { nom: 'Copier', precision: 'À coller dans Word, un message, un carnet de notes.', a: 'copier' },
     { nom: 'Exporter pour Foundry', precision: 'Un fichier pour le système Warhammer de Foundry VTT.', a: 'exporterPourFoundry' },
-  ]),
+  ])}${rubrique({ texte: 'Y ajouter' })}<div class="barre">${o.apparence === undefined ? '' : coche('Apparence', 'data-a="apparenceDansLEncadre"', o.apparence)}${
+    o.notes === undefined ? '' : coche('Notes du MJ', 'data-a="notesDansLEncadre"', o.notes)}${coche('Bourse', 'data-a="bourseDansLEncadre"', o.bourse)}</div>${
+    o.sortes.length ? `${rubrique({ texte: 'Décrire' })}<div class="barre">${o.sortes.map(([k, n, oui]) => coche(n, `data-a="descriptionDe" data-k="${esc(k)}"`, oui)).join('')}</div>${
+      segments(o.longueurs.map(([k, n]) => [k, esc(n)] as const), o.longueur, 'data-a="longueur"')}` : ''}</div></div>`,
 });
 
 export const dialogueDImpression = (texte: string): Dialogue => ({ titre: 'Imprimer', fermer, corps: `<p>${esc(texte)}</p>` });
@@ -68,4 +70,3 @@ export const dialogueDImpression = (texte: string): Dialogue => ({ titre: 'Impri
 export const dialogueDeCopie = (texte: string): Dialogue => ({
   titre: 'Copier', fermer, corps: `<p>Copie refusée par ce navigateur : le texte est sélectionné ci-dessous, faites Ctrl+C.</p>${champ('', 'readonly aria-label="Le texte à copier"', { valeur: texte, nature: 'lignes' })}`,
 });
-export const dialogueDuCodex = (fiche: string): Dialogue => ({ titre: 'Fiche', fermer, corps: fiche || '<p class="message">Aucune fiche au Compendium.</p>' });

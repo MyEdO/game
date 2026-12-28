@@ -163,7 +163,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Armure', 'Traits', 'Talents']);
     expect(puces(s, 'talents').map((p) => p.libelle), 'le Trait Vision nocturne accorde le Talent homonyme (LDB 85 l.429)').toEqual(['Vision nocturne']);
     expect(armes(s).map((a) => [a.nom, ...(a.elements as Puce[]).map((p) => [p.libelle, p.valeur])]), 'une arme : la valeur de son Test, ses Dégâts résolus')
-      .toEqual([['Arme', ['Test', '35'], ['Dégâts +8 (8)', null]]]);
+      .toEqual([['Arme', ['Test', '35'], ['Dégâts +8', null]]]);
     expect(puces(s, 'armure').map((p) => [p.libelle, p.valeur])[0], 'les PA de chaque localisation qui en porte').toEqual(['Tête', '3']);
     const belliqueux = puces(s, 'traits').find((p) => p.libelle === 'Belliqueux');
     expect(belliqueux?.detail, 'un Trait se nomme ; sa description au survol').toBe(descDe(findTraitById('belliqueux')));

@@ -69,7 +69,7 @@ import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
 import { COMMANDES, TOUCHES_DU_LIEU, type MotsDesCommandes } from '../kit/commandes';
 import { dessinerLesElements, elementDe, joue, journalAuPied } from '../kit/elements';
 import { troupesDe } from '../kit/compagnieDeScene';
-import { premiereChose, type OngletDeFiche } from '../kit/ficheDeScene';
+import { choseDOffice, type OngletDeFiche } from '../kit/ficheDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque, type GesteEnRond } from '../kit/kit';
 import { OUVRIR_LE_MENU } from '../kit/ouverture';
@@ -459,7 +459,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const montrerLaFiche = (s: ReturnType<typeof etat>, ouverte: FicheOuverte, vue: ReturnType<typeof vueDeGestion>['zones']): void => {
       let zones = vue, { objet } = ouverte, ajouts = ficheEnScene(s, ouverte)!;
       if (!zones['fiche.objet'].length && !ajouts.arme) {
-        objet = premiereChose(zones, onglet) ?? (onglet === 'progression' ? undefined : premiereChose(zones, 'combat'));
+        objet = choseDOffice(zones, onglet);
         const fiche = { porteur: ouverte.porteur, objet };
         ajouts = ficheEnScene(s, fiche)!;
         if (!ajouts.arme) ({ zones } = vueDeGestion(table(), { fiche }, (_, jeu) => refusDuGeste(jeu)));

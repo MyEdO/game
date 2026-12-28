@@ -5,8 +5,8 @@ import type { TableDuLivre } from '../../src/hote/texteDuLivre';
 import { esc } from './kit';
 import { enLigne } from './pages';
 
-/** Les teintes du papier d'une fiche de PNJ, à l'écran, dans un dialogue, imprimée ou copiée. */
-export const PAPIER = { fond: '#f5f6f1', encre: '#181b16', bord: '#bec3b8', filet: '#55594f', bandeau: '#daddd5' };
+/** Les teintes du papier. */
+const PAPIER = { fond: '#f5f6f1', encre: '#181b16', bord: '#bec3b8', filet: '#55594f', bandeau: '#daddd5' };
 
 const STYLE = {
   box: `font-family:Georgia,serif;background:${PAPIER.fond};color:${PAPIER.encre};border:2px solid ${PAPIER.bord};padding:0;font-size:10.5pt;line-height:1.3`,

@@ -8,14 +8,15 @@ import { engage } from '../noyau/creation/engagement.testkit';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { REGLAGE } from '../noyau/tourDeCampagne.testkit';
-import { ficheDuPorteur, porteurEnVue } from '../noyau/index';
+import { emptyNarratif, ficheDuPorteur, ficheEditee, porteurEnVue } from '../noyau/index';
 import type { EtatDeJeu } from '../noyau/etat';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
 import { COND } from '../engine/conditions';
 import { t } from '../i18n';
 import { bandeEnScene, groupeEnScene } from './enScene';
-import { enCommun, ficheEnScene } from './ficheEnScene';
+import { termeDuCodex } from './ficheDePnj';
+import { enCommun, ficheEnScene, ficheSansPartie } from './ficheEnScene';
 
 const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 2, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
 
@@ -96,5 +97,23 @@ describe('ce qu’une troupe a en commun', () => {
     banc.setState((s) => ecrireActeur(s, ['h'], (h) => ({ ...h, conditions: [{ id: COND.inconscient, value: 1 }] })));
     const { prets, membres } = groupeEnScene(banc.getState());
     expect([prets, membres.length, membres[0].renvoi]).toEqual([7, 8, { jeu: { type: 'renvoyerLeHeros', args: ['a'] }, refus: null }]);
+  });
+});
+
+describe('un personnage qu’aucune partie ne porte', () => {
+  const cat = catalogueDuBanc();
+  const fiche = (id: string, objet?: string) => ficheSansPartie(ficheEditee({ id: 'x', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id } }, emptyNarratif(), cat)!, cat, objet);
+
+  it('une arme que seul son Trait donne s’ouvre au texte de ce Trait', () => {
+    const { scene } = fiche('villageois', 'arme/1');
+    expect([scene.arme!.nom, scene.textes.length > 0]).toEqual(['Mains nues', true]);
+    const { scene: sansObjet } = fiche('elementaire-de-mer', 'arme/0');
+    expect(sansObjet.textes).toEqual([{ nom: null, texte: termeDuCodex({ categorie: 'traits', id: 'arme' }, cat)!.texte }]);
+  });
+
+  it('ses réserves de Points toutes vides se taisent ; les Traits de ses armes et de son armure se rangent à part', () => {
+    const { zones, scene } = fiche('troll-hcvm');
+    expect(zones['fiche.porteur'][0].elements.filter((x) => x.id.startsWith('reserve/'))).toEqual([]);
+    expect([scene.dits.armes.length, scene.dits.armure.length]).toEqual([2, 1]);
   });
 });

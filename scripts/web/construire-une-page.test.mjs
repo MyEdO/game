@@ -191,7 +191,7 @@ test('le thème de l’Atelier porte l’encadré du PNJ et le papier', async ()
     await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Atelier', theme: 'atelier' })
     const css = readFileSync(join(sortie, 'pions.css'), 'utf8')
     assert.match(css, /@page paysage/)
-    assert.match(css, /\.fiche-de-pnj \{/)
+    assert.match(css, /\[data-primitive=.?encadreImprime.?\]/)
     assert.match(css, /\[data-theme-du-kit="clair"\]/)
     assert.ok(readFileSync(join(sortie, 'polices/alegreya-sc-latin-700-normal.woff2')).length)
   } finally {

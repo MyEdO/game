@@ -11,7 +11,7 @@ import {
 import { arbreDesPnj, cleDAide } from '../listes';
 import { projetDeLAtelier } from '../page';
 import { chargerLePnjEnCours } from '../mesPnj';
-import { cat, choisir, cles, galerie, garder, garderEnTroupe, gardes, GRAINE, montreLaFiche, page, presser } from './page.testkit';
+import { cat, choisir, cles, galerie, garder, garderEnTroupe, gardes, GRAINE, montreLaFiche, nomMontre, page, presser } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
 
@@ -153,7 +153,7 @@ describe('« Quel PNJ ? »', () => {
     const bete = profils.find((p) => !especesDuProfil(p.ent).length)!;
     const prendre = (id: string) => {
       choisir(racine, 'quelPnj', `profil|${id}`);
-      return { nom: racine.querySelector('.gs-sa-fiche .fiche [data-primitive="nom"]')!.textContent, sexe: enCours().entite.appearance?.sex };
+      return { nom: nomMontre(racine), sexe: enCours().entite.appearance?.sex };
     };
     const tire = prendre(anonyme.id);
     expect([tire.nom === anonyme.label, ['M', 'F'].includes(tire.sexe!)]).toEqual([false, true]);

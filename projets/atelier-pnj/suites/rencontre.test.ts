@@ -178,7 +178,7 @@ describe('la page Rencontres', () => {
     const racine = ouverte([], [duel(), rencontreComposee('Sans allié', [[PROFIL, 'ennemi']])], 'Duel');
     presser(racine, 'tirerUneBande');
     presser(racine, 'dangerDuTirage', 'facile');
-    expect(texte(racine, '.dialogues .corps')).toMatch(/Valeur visée : .+, soit 40 % de ce que valent vos alliés \(.+\)\./);
+    expect(texte(racine, '.dialogues .corps')).toContain('ajuste leur nombre à vos alliés');
     presser(racine, 'fermerDialogue');
     presser(racine, 'quitterLaRencontre');
     presser(racine, 'voirLaRencontre', 'Sans allié');
@@ -188,21 +188,20 @@ describe('la page Rencontres', () => {
     expect(lignes(racine, 'ennemi').length).toBeGreaterThan(1);
     presser(racine, 'tirerANouveau');
     expect(lignes(racine, 'ennemi')[0]).toEqual(['Profil de test', 1]);
-    expect(texte(racine, '[data-camp="ennemi"]')).toMatch(/Tirés : .+ visés/);
   });
 
   it('mesure un combat par tâche ; arrêtée puis relancée, une seule boucle ; un changement ou un autre lieu l’efface et l’arrête', () => {
     const racine = ouverte([], [duel()], 'Duel');
     presser(racine, 'mesurerLaRencontre');
-    expect([mesure(racine), vi.getTimerCount()]).toEqual([expect.stringContaining('Combat 1 sur 20'), 1]);
+    expect([mesure(racine), vi.getTimerCount()]).toEqual([expect.stringContaining('Essai 1 sur 20'), 1]);
     vi.runOnlyPendingTimers();
     vi.runOnlyPendingTimers();
-    expect(mesure(racine)).toMatch(/^Combat 3 sur 20 · .+Sur 2 combats/);
+    expect(mesure(racine)).toMatch(/^Essai 3 sur 20 · .+Sur 2 combats/);
     presser(racine, 'arreterLaMesure');
     presser(racine, 'mesurerLaRencontre');
     expect(vi.getTimerCount(), 'deux boucles').toBe(1);
     vi.runOnlyPendingTimers();
-    expect(mesure(racine)).toMatch(/^Combat 2 sur 20/);
+    expect(mesure(racine)).toMatch(/^Essai 2 sur 20/);
     presser(racine, 'arreterLaMesure');
     vi.runAllTimers();
     expect(mesure(racine)).toMatch(/Refaire l’essaiLire le récitSur 1 combat, /);
@@ -210,10 +209,10 @@ describe('la page Rencontres', () => {
     expect(mesure(racine)).toMatch(/^Est-ce équilibré/);
     presser(racine, 'mesurerLaRencontre');
     vi.runOnlyPendingTimers();
-    presser(racine, 'lieu', 'personnages');
+    presser(racine, 'quitterLaRencontre');
     vi.runOnlyPendingTimers();
     expect(vi.getTimerCount()).toBe(0);
-    presser(racine, 'lieu', 'rencontres');
+    presser(racine, 'voirLaRencontre', 'Duel');
     expect(mesure(racine)).toMatch(/^Est-ce équilibré/);
   }, 120_000);
 
@@ -348,26 +347,22 @@ describe('la page Rencontres', () => {
     expect([racine.querySelector<HTMLInputElement>('[data-a="nomDeLaRencontre"]')?.value, gardes().length]).toEqual(['Duel', 1]);
   });
 
-  it('« Ajouter à une rencontre », de la fiche gardée ou de la sélection, y pose sans quitter Personnages ; « Voir la rencontre » y mène', () => {
+  it('« Ajouter à une rencontre », de la fiche gardée ou de la sélection, y pose et l’ouvre', () => {
     const racine = page(ecrireLeDocument([{ entite: CARRIERE }, { entite: PROFIL }], []));
     expect(bouton(racine, 'dansUneRencontre'), 'un personnage neuf').toBeNull();
     ouvrir(racine);
     presser(racine, 'dansUneRencontre', 'fiche');
-    choisir(racine, 'nomDeLaNeuve', 'Embuscade');
     presser(racine, 'campDansLaRencontre', 'allie');
     presser(racine, 'poserDansLaRencontre');
-    expect(texteDe(dialogue(racine))).toContain('Carrière de test est dans « Embuscade ».');
-    presser(racine, 'fermerDialogue');
-    expect(racine.querySelector('.gs-un-personnage')).not.toBeNull();
+    expect([dialogue(racine), racine.querySelector<HTMLInputElement>('[data-a="nomDeLaRencontre"]')!.value, lignes(racine, 'allie')]).toEqual([null, 'Rencontre 1', [['Carrière de test', 1]]]);
+    presser(racine, 'quitterLaRencontre');
+    presser(racine, 'lieu', 'personnages');
     presser(racine, 'choisirPlusieurs');
     expect([bouton(racine, 'dansUneRencontre'), racine.querySelectorAll('.gs-gardes > footer button:not([aria-disabled="true"])').length], 'personne de choisi').toEqual([null, 0]);
     presser(racine, 'toutChoisir');
     presser(racine, 'dansUneRencontre', 'selection');
-    choisir(racine, 'nombreDansLaRencontre', '2');
     presser(racine, 'poserDansLaRencontre');
-    presser(racine, 'voirLaRencontre', 'Embuscade');
-    expect([dialogue(racine), racine.querySelector<HTMLInputElement>('[data-a="nomDeLaRencontre"]')!.value]).toEqual([null, 'Embuscade']);
-    expect([lignes(racine, 'ennemi').map(([, n]) => n), lignes(racine, 'allie')]).toEqual([[2, 2], [['Carrière de test', 1]]]);
+    expect([dialogue(racine), lignes(racine, 'ennemi').map(([, n]) => n), lignes(racine, 'allie')]).toEqual([null, [1, 1], [['Carrière de test', 1]]]);
   });
 
   it('Échap ferme son dialogue ; « Supprimer » confirmé n’ôte qu’elle', () => {

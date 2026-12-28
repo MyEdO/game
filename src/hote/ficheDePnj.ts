@@ -1,4 +1,4 @@
-/** Le contenu de l'encadré d'un PNJ et ses exports texte et Markdown, issus de la fiche du noyau. MyEdO/game#5236 */
+/** Le contenu de l'encadré d'un PNJ et son export en texte, issus de la fiche du noyau. MyEdO/game#5236 */
 import { t, type MsgKey } from '../i18n';
 import {
   codexLookupById,
@@ -58,7 +58,7 @@ const enTableau = (md: string): boolean => md.startsWith('|');
 
 /** L'aperçu d'une chose nommée `nom` dont le catalogue lit le terme `lu` : sa nature, ses faits puis le premier
  *  paragraphe de son texte (`rangeeDe`), ou, son tableau ne la nommant pas, ses valeurs ; sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
-export function apercuDuTerme(nom: string, lu: Terme | undefined): Apercu | undefined {
+function apercuDuTerme(nom: string, lu: Terme | undefined): Apercu | undefined {
   if (!lu) return undefined;
   const texte = lu.texte && rangeeDe(coupe(lu.texte, 'paragraphe'), nom);
   return {
@@ -203,7 +203,7 @@ const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: Fic
 ];
 
 /** La description de l'entrée `e` que l'auteur veut, à sa longueur, `undefined` sinon. */
-export const descriptionDe = (e: Entree, c: Complements, d: Descriptions): string | undefined => {
+const descriptionDe = (e: Entree, c: Complements, d: Descriptions): string | undefined => {
   const texte = e.sorteDeDescription && d.sortes.includes(e.sorteDeDescription) && e.renvoi ? c.lire(e.renvoi)?.texte : undefined;
   return texte ? coupe(texte, d.longueur) : undefined;
 };
@@ -241,27 +241,29 @@ function enTexte(liste: readonly Entree[], c: Complements, d: Descriptions): str
   }).join(' ; ');
 }
 
-/** La fiche `f` en texte brut, ou en Markdown si `markdown`, avec l'habillage `h` et les compléments `c`. */
-export function ficheEnTexte(f: FicheDuPorteur, markdown = false, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): string {
+/** La fiche `f` en texte brut, avec l'habillage `h` et les compléments `c`. */
+export function ficheEnTexte(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): string {
   const d = h.descriptions ?? DESCRIPTIONS_D_OFFICE;
-  const cols = colonnes(f);
-  const profil = markdown
-    ? [`| ${cols.map(([a]) => a).join(' | ')} |`, `|${cols.map(() => ':-:').join('|')}|`, `| ${cols.map(([, v]) => v).join(' | ')} |`]
-    : [cols.map(([a, v]) => `${a} ${v}`).join('  ')];
   return [
-    markdown ? `## ${f.nom}` : f.nom.toUpperCase(),
-    ...(h.sousTitre ? [markdown ? `*${h.sousTitre}*` : h.sousTitre] : []),
+    f.nom.toUpperCase(),
+    ...(h.sousTitre ? [h.sousTitre] : []),
     ...(h.apparence ? [h.apparence] : []),
-    ...(h.description ? [markdown ? `*${h.description}*` : h.description] : []),
+    ...(h.description ? [h.description] : []),
     '',
-    ...profil,
+    colonnes(f).map(([a, v]) => `${a} ${v}`).join('  '),
     '',
-    ...(!h.bourse ? [] : [`${markdown ? '**' : ''}${t('ecran.bourse')}${markdown ? '**' : ''} : ${formatMoney(f.bourse)}`]),
-    ...sections(f, c, d).map(({ bandeau, liste }) => `${markdown ? `**${bandeau}**` : bandeau} : ${enTexte(liste, c, d)}`),
-    ...(h.notes ? ['', `${markdown ? '**Notes**' : 'Notes'} : ${h.notes}`] : []),
+    ...(!h.bourse ? [] : [`${t('ecran.bourse')} : ${formatMoney(f.bourse)}`]),
+    ...sections(f, c, d).map(({ bandeau, liste }) => `${bandeau} : ${enTexte(liste, c, d)}`),
+    ...(h.notes ? ['', `Notes : ${h.notes}`] : []),
     ...(f.source ? ['', t('ecran.statbloc.source', { source: f.source.libelle })] : []),
   ].join('\n');
 }
+
+/** Les sortes de choses que `f` a, et que le livre décrit. */
+export const sortesDecrites = (f: FicheDuPorteur, c: Complements): SorteDeDescription[] => SORTES_DE_DESCRIPTIONS.map(([k]) => k).filter((k) => {
+  const avec = (sortes: SorteDeDescription[]) => ficheEnTexte(f, { descriptions: { sortes, longueur: 'phrase' } }, c);
+  return avec([k]) !== avec([]);
+});
 
 /** Une ligne d'une rubrique imprimée : son texte sous son libellé, en retrait, ou une table du livre. */
 type LigneImprimee = { libelle?: string; texte: string; retrait?: boolean } | { table: TableDuLivre };
@@ -275,7 +277,7 @@ export interface EncadreImprime {
 }
 
 /** Les entrées de chaque groupe restent réunies à la position de la première. */
-export function blocsDe(liste: readonly Entree[]) {
+function blocsDe(liste: readonly Entree[]) {
   const blocs: (Entree | Entree[])[] = [];
   for (const e of liste) {
     const groupe = e.groupe === undefined ? undefined : blocs.find((b): b is Entree[] => Array.isArray(b) && b[0].groupe === e.groupe);

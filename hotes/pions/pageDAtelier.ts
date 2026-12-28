@@ -1,9 +1,11 @@
 /** Le montage et le rafraîchissement de l'atelier des personnages. MyEdO/game#5236 */
 import { graineDEntropie } from '../../src/hote/entropie';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
+import type { FicheOuverte } from '../../src/hote/elements';
 import { ficheEnTexte } from '../../src/hote/ficheDePnj';
 import { reglerUnePreference } from '../../src/hote/preferences';
 import { enregistrerLeFichier, FICHIER_REFUSE } from '../kit/fichier';
+import { choseDOffice, type OngletDeFiche } from '../kit/ficheDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import type { VueDuPersonnage } from '../kit/personnageDeScene';
 import { poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression } from '../kit/pose';
@@ -13,8 +15,8 @@ import { ficheSurPapier } from './ficheDePnj';
 import { dialogueDesRencontres, type DialogueDesRencontres, type PageDesRencontres } from './rencontresDAtelier';
 import { monterLaSceneDesRencontres, type RencontreAPlacer } from './sceneDesRencontres';
 import {
-  avecLeMessage, dialogueDAtelier, ouvertEnScene, reglagesEnScene, tousEnScene, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
-  type EncadreDAtelier, type LieuDAtelier, type OngletDAtelier, type PersonnagesDAtelier, type SorteDeCreation,
+  avecLeMessage, dialogueDAtelier, membreEnScene, ouvertEnScene, reglagesEnScene, tousEnScene, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
+  type EncadreDAtelier, type FicheLue, type LieuDAtelier, type MembreRegarde, type OngletDAtelier, type PersonnagesDAtelier, type SorteDeCreation,
 } from './vueDAtelier';
 import {
   dessinsAuxFigures,
@@ -39,7 +41,7 @@ export type { FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from './f
 export type { BaseDuPersonnage, ListeDAtelier } from './saisieDAtelier';
 export type { BilanDeLaRencontre } from './rencontresDAtelier';
 export type { SaisieDAtelier, SourceDeListe } from './gestesDAtelier';
-export type { DonneesDuCatalogue, EncadreDAtelier, LieuDAtelier, OngletDAtelier } from './vueDAtelier';
+export type { DonneesDuCatalogue, EncadreDAtelier, FicheLue, LieuDAtelier, MembreRegarde, OngletDAtelier } from './vueDAtelier';
 
 /** A4 à 7 mm de marge. La v1 passe en paysage au-delà de 60 % de la hauteur utile. */
 const LARGEUR_UTILE = 196;
@@ -62,8 +64,7 @@ const SANS_SAISIE: SaisieDAtelier = { valeur: '', rang: 0, cochee: false, nombre
 /** Le projet fournit le document et ses commandes. Les transitions et la fréquence du rendu restent dans l'hôte. */
 export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
   /** Garde ce que lit le texte d'un fichier, et rend le lieu où il est entré. */
-  importer: (texte: string) => LieuDAtelier | undefined;
-  convertir: (texte: string) => Promise<LieuDAtelier | undefined>;
+  importer: (texte: string) => Promise<LieuDAtelier | undefined>;
   onglets: [Onglet, string][];
   donnees: () => DonneesDAtelier;
   saisie: (onglet: Onglet, reserves: ReadonlySet<string>) => OngletDAtelier;
@@ -71,7 +72,6 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
   /** Reprend ce qu'un autre onglet a gardé ; vrai s'il y en avait. */
   reprendre: () => boolean;
   message: (texte: string) => void;
-  consulter: (categorie: string, id: string) => ReturnType<Gestes['fiche']>;
   personnages: () => Omit<PersonnagesDAtelier, 'laissees'>;
   aSupprimer: (choisies: boolean) => string[];
   troupe: () => Extract<DialogueDAtelier, { sorte: 'troupe' }>['troupe'];
@@ -79,6 +79,8 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
   pageDesRencontres: {
     donnees: () => PageDesRencontres;
     dialogue: () => DialogueDesRencontres | undefined;
+    /** Le membre dont on regarde la fiche. */
+    regarde: () => MembreRegarde | undefined;
     saisir: Gestes['saisir'];
     /** Joue un combat de la mesure en cours ; vrai s'il en reste. */
     avancerLaMesure: () => boolean;
@@ -93,18 +95,19 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
   /** La fiche ouverte au format de Foundry VTT ; `undefined` si elle comporte des erreurs. */
   exporterPourFoundry: () => Promise<{ nom: string; contenu: string } | undefined>;
   fiches: (selection: boolean) => EncadreDAtelier[];
+  options: () => Extract<DialogueDAtelier, { sorte: 'sortie' }>['options'];
 }
 
 export function pageDAtelier(configurer: (tirerUneGraine: () => number) => ProjetDAtelier) {
   return (racine = racineDeLaPage(), tirerUneGraine = graineDEntropie) => monterLAtelier(racine, configurer(tirerUneGraine));
 }
 
-/** Un choix de fichier du disque, dont le geste `a` reçoit le contenu. */
-function champDeFichier(a: 'importer' | 'convertir'): HTMLInputElement {
+/** Le choix d'un fichier du disque à importer. */
+function champDeFichier(): HTMLInputElement {
   const champ = document.createElement('input');
   champ.type = 'file';
   champ.accept = '.json,application/json';
-  champ.dataset.a = a;
+  champ.dataset.a = 'importer';
   return champ;
 }
 
@@ -113,13 +116,15 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   let lieu: LieuDAtelier = 'personnages';
   let vueOuverte: Vue = 'fiche';
   let vueDessinee: VueDuPersonnage['sorte'] | undefined;
+  /** Où se tient la fiche montrée : le personnage dont elle est, sa page, la chose pressée. */
+  let regard: { de?: string; onglet: OngletDeFiche; objet?: string } = { onglet: 'combat' };
   const dessins = dessinsSansPartie();
-  let onglet: Onglet = projet.onglets[0][0];
+  let ongletDesReglages: Onglet = projet.onglets[0][0];
   let ficheOuverte: string | undefined;
   let rencontreOuverte: string | undefined;
+  let membreRegarde: string | undefined;
   // Un combat ou une création tient l'écran par-dessus la page.
   let couverte = false;
-  let optionsOuvertes = false;
   const reserves = new Set<string>();
   let dialogueOuvert: (() => DialogueDAtelier) | undefined;
   const { vue, scene, message, fichiers, combat, creation, impression, dialogues } = poserLesCouches(racine, {
@@ -129,13 +134,13 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   });
   message.id = 'toast';
   message.role = 'status';
-  fichiers.append(champDeFichier('importer'), champDeFichier('convertir'));
+  fichiers.append(champDeFichier());
   const poserLaVue = installerLaPage('empire');
   tenirLOuvrage(() => projet.exporter(true));
   const ouvrirLaCreation = creationDAtelier(creation, poserLaVue);
   const enScene = monterLaSceneDesRencontres(scene, { donnees: projet.pageDesRencontres.donnees, rencontre: projet.rencontre, apres: poserLaVue });
   /** La couche du lieu ouvert. */
-  const page = () => (lieu === 'rencontres' ? scene : vue);
+  const page = () => (lieu === 'rencontres' && vue.hidden ? scene : vue);
 
   /** Cache la couche des personnages, vidée (`cacher` de `sceneDesRencontres.ts`). */
   function quitterLesPersonnages(): void {
@@ -143,23 +148,41 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     vue.replaceChildren();
     vueDessinee = undefined;
   }
+  /** La fiche de `p` où la page la tient, et la chose qu'elle ouvre d'elle-même tant que rien n'y est pressé. */
+  function lireLaFiche({ id, lire }: { id: string; lire: (objet?: string) => FicheLue }): [FicheLue, typeof regard] {
+    if (regard.de !== id) regard = { de: id, onglet: 'combat' };
+    const lue = lire(regard.objet);
+    if ('fautes' in lue || lue.zones['fiche.objet'].length || lue.scene.arme) return [lue, regard];
+    const objet = choseDOffice(lue.zones, regard.onglet);
+    return [lire(objet), { ...regard, objet }];
+  }
+  /** Pose la vue `montree` à la couche des personnages, sous les figures des personnages `figures`. */
+  function poserUnPersonnage(montree: VueDuPersonnage, figures: Parameters<typeof dessinsAuxFigures>[0]): void {
+    vue.hidden = false;
+    poserLEcran(vue, monterLeGabarit('personnageDeScene', montree, dessinsAuxFigures(figures, dessins)), { forcer: true, apres: poserLaVue });
+  }
+  const figuresDe = (montres: readonly (Pick<MembreRegarde, 'id' | 'figure'> | undefined)[]) => montres.flatMap((p) => (p?.figure ? [{ ...p.figure, id: p.id }] : []));
   /** Pose la vue de l'état courant. Une valeur refusée se relit au document : les réglages et la rencontre ouverte se
    *  redessinent toujours. */
   function dessiner(): void {
     if (couverte) return;
     if (lieu === 'rencontres') {
-      quitterLesPersonnages();
       rencontreOuverte = projet.pageDesRencontres.donnees().ouverte?.nom;
+      const membre = projet.pageDesRencontres.regarde();
+      membreRegarde = membre?.id;
+      if (membre) {
+        enScene.cacher();
+        return poserUnPersonnage(membreEnScene(membre, ...lireLaFiche(membre)), figuresDe([membre]));
+      }
+      quitterLesPersonnages();
       return enScene.rendre();
     }
     enScene.fermer();
-    vue.hidden = false;
     const { fiche } = projet.donnees();
     const tous = { ...projet.personnages(), laissees: [...laissees.keys()] };
-    const montree = !fiche || vueOuverte === 'liste' ? tousEnScene(tous) : vueOuverte === 'fiche' ? ouvertEnScene(fiche, optionsOuvertes)
-      : reglagesEnScene(fiche, projet.onglets, projet.saisie(onglet, reserves), optionsOuvertes);
-    const figures = [...tous.lignes, tous.neuf, fiche].flatMap((p) => (p?.figure ? [{ ...p.figure, id: p.id }] : []));
-    poserLEcran(vue, monterLeGabarit('personnageDeScene', montree, dessinsAuxFigures(figures, dessins)), { forcer: true, apres: poserLaVue });
+    const montree = !fiche || vueOuverte === 'liste' ? tousEnScene(tous) : vueOuverte === 'fiche' ? ouvertEnScene(fiche, ...lireLaFiche(fiche))
+      : reglagesEnScene(fiche, projet.onglets, projet.saisie(ongletDesReglages, reserves));
+    poserUnPersonnage(montree, figuresDe([...tous.lignes, tous.neuf, fiche]));
     // La galerie revient où l'on ouvrait le personnage qu'on quitte.
     if (vueDessinee !== undefined && vueDessinee !== montree.sorte) vue.querySelector('.gs-galerie [aria-current]')?.scrollIntoView?.({ block: 'nearest' });
     vueDessinee = montree.sorte;
@@ -168,17 +191,17 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     const { fiche, message: dit } = projet.donnees();
     projet.memoriser();
     if (!fiche) vueOuverte = 'liste';
-    if (fiche?.id !== ficheOuverte) onglet = projet.onglets[0][0];
+    if (fiche?.id !== ficheOuverte) ongletDesReglages = projet.onglets[0][0];
     ficheOuverte = fiche?.id;
     dessiner();
     annoncer(dit);
   }
 
   /** L'étape de l'historique du navigateur où se tient la page : ce que « Retour » quitte. */
-  interface Etape { lieu: LieuDAtelier; vue?: Vue; rencontre?: string }
-  const etape = (): Etape => (lieu === 'rencontres' ? { lieu, rencontre: rencontreOuverte } : { lieu, vue: vueOuverte });
+  interface Etape { lieu: LieuDAtelier; vue?: Vue; rencontre?: string; membre?: string }
+  const etape = (): Etape => (lieu === 'rencontres' ? { lieu, rencontre: rencontreOuverte, membre: membreRegarde } : { lieu, vue: vueOuverte });
   let posee: Etape | undefined;
-  const memeEtape = (a: Etape, b: Etape) => a.lieu === b.lieu && a.vue === b.vue && a.rencontre === b.rencontre;
+  const memeEtape = (a: Etape, b: Etape) => a.lieu === b.lieu && a.vue === b.vue && a.rencontre === b.rencontre && a.membre === b.membre;
   function afficher(): void {
     montrer();
     const ici = etape();
@@ -199,8 +222,10 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     }
     lieu = voulue.lieu;
     vueOuverte = voulue.vue ?? vueOuverte;
-    if (lieu === 'rencontres')
+    if (lieu === 'rencontres') {
       projet.pageDesRencontres.saisir('voirLaRencontre', { ...SANS_SAISIE, k: projet.pageDesRencontres.donnees().liste.find((r) => r.nom === voulue.rencontre)?.nom });
+      if (voulue.membre !== undefined) projet.pageDesRencontres.saisir('ficheDeLaRencontre', { ...SANS_SAISIE, id: voulue.membre });
+    }
     montrer();
     posee = etape();
   });
@@ -277,14 +302,13 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     }, 400);
   }
 
-  function copierLesFiches(fiches: readonly FicheDAtelier[], format: 'texte' | 'markdown' | 'word', dire: (texte: string) => void): void {
-    const markdown = format === 'markdown';
-    const texte = fiches.map((f) => ficheEnTexte(f.fiche, markdown, f.habillage, f.complements)).join(markdown ? '\n\n---\n\n' : '\n\n');
-    if (format !== 'word') return copier(texte, markdown ? 'Copié en Markdown' : 'Copié', dire);
+  /** Copie les fiches : mises en forme où l'on colle de la mise en forme, en texte ailleurs. */
+  function copierLesFiches(fiches: readonly FicheDAtelier[], dire: (texte: string) => void): void {
+    const texte = fiches.map((f) => ficheEnTexte(f.fiche, f.habillage, f.complements)).join('\n\n');
     const html = fiches.map((f) => ficheSurPapier(f.fiche, f.habillage, f.complements)).join('');
     if (typeof ClipboardItem !== 'function' || !navigator.clipboard?.write) return copier(texte, 'Copié en texte : ce navigateur ne copie pas la mise en forme.', dire);
     navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([texte], { type: 'text/plain' }) })])
-      .then(() => dire('Copié pour Word / Docs'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.', dire));
+      .then(() => dire('Copié'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.', dire));
   }
 
   /** Les créations laissées en route : le brouillon où elles s'ouvraient, celui où elles en sont et leur panneau. */
@@ -400,6 +424,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       case 'lieu': lieu = saisie.k as LieuDAtelier; break;
       case 'cadenceDuCombat': if (saisie.k !== 'auto') reglerUnePreference(STOCKAGE_DE_LA_PAGE, 'combat-cadence', saisie.k); break;
       case 'voirLaRencontre': lieu = 'rencontres'; break;
+      case 'poserDansLaRencontre': if (!rencontres.dialogue()) lieu = 'rencontres'; break;
       case 'mesurerLaRencontre': case 'tirerLaBande': case 'tirerANouveau': mesurer(); break;
       case 'jouerLaRencontre': return jouerLaRencontre();
       case 'exporterLaRencontre': return telecharger(rencontres.exporter(), dire);
@@ -419,10 +444,10 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   }
   brancherImpression(() => fiches(false));
 
-  function sortie(choisies: boolean, format: 'texte' | 'markdown' | 'word' | 'imprimer'): void {
+  function sortie(choisies: boolean, format: 'copier' | 'imprimer'): void {
     const liste = fiches(choisies);
     if (!liste.length) return dire('Une fiche comporte des erreurs. Corrigez-la avant de copier ou d’imprimer.');
-    if (format !== 'imprimer') return copierLesFiches(liste, format, dire);
+    if (format === 'copier') return copierLesFiches(liste, dire);
     imprimer(liste, (texte) => {
       dialogueOuvert = () => ({ sorte: 'imprimer', texte });
       montrerLeDialogue();
@@ -441,14 +466,18 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
 
   brancherLesGestesDAtelier(racine, {
     fiche: projet.fiche, erreur: dire,
-    importer: (texte) => montrerLaLecture(projet.importer(texte)),
-    convertir: (texte) => void charger(projet.convertir(texte), montrerLaLecture),
-    consulter(categorie, id) {
-      dialogueOuvert = () => ({ sorte: 'fiche', fiche: projet.consulter(categorie, id) });
-      montrerLeDialogue();
-    },
+    importer: (texte) => void charger(projet.importer(texte), montrerLaLecture),
     dialogueOuvert: unDialogueEstOuvert,
-    options(ouvert) { optionsOuvertes = ouvert; },
+    regarder(jeu) {
+      if (!('fiche' in jeu) || !jeu.fiche) return;
+      regard = { ...regard, objet: (jeu.fiche as FicheOuverte).objet };
+      dessiner();
+    },
+    tourner(onglet) {
+      regard = { ...regard, onglet: onglet as OngletDeFiche, objet: undefined };
+      dessiner();
+    },
+    revenir() { if (membreRegarde !== undefined) menerLesRencontres('quitterLaFiche', SANS_SAISIE); },
     reserve(liste, ouvert) { if (ouvert) reserves.add(liste); else reserves.delete(liste); },
     saisir(action, saisie) {
       switch (action) {
@@ -465,17 +494,14 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
           dialogueOuvert = () => ({ sorte: 'fichiers', vide: !projet.donnees().personnages && !projet.donnees().rencontres, theme: reglageDuTheme() });
           return montrerLeDialogue();
         case 'sortirLaFiche':
-          dialogueOuvert = () => ({ sorte: 'sortie' });
+          dialogueOuvert = () => ({ sorte: 'sortie', encadre: projet.fiches(false)[0], options: projet.options() });
           return montrerLeDialogue();
         case 'creer': return creer(saisie.k as SorteDeCreation);
         case 'recreer': return creer(saisie.k as SorteDeCreation, true);
         case 'imprimer': return sortie(false, 'imprimer');
         case 'imprimerLaSelection': return sortie(true, 'imprimer');
-        case 'copierPourWordLaSelection': return sortie(true, 'word');
-        case 'copierTexteLaSelection': return sortie(true, 'texte');
-        case 'copierPourWord': return sortie(false, 'word');
-        case 'copierTexte': return sortie(false, 'texte');
-        case 'copierMarkdown': return sortie(false, 'markdown');
+        case 'copierLaSelection': return sortie(true, 'copier');
+        case 'copier': return sortie(false, 'copier');
         case 'supprimer': case 'supprimerLaSelection': {
           const cible = action === 'supprimer' ? 'fiche' : 'selection';
           dialogueOuvert = () => ({ sorte: 'supprimer', noms: projet.aSupprimer(cible === 'selection'), cible });
@@ -488,7 +514,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       vueOuverte = VUE_DU_GESTE[action] ?? vueOuverte;
       switch (action) {
         case 'lieu': lieu = saisie.k as LieuDAtelier; break;
-        case 'onglet': onglet = saisie.k as Onglet; break;
+        case 'onglet': ongletDesReglages = saisie.k as Onglet; break;
         case 'troupe': dialogueOuvert = () => ({ sorte: 'troupe', troupe: projet.troupe() }); return montrerLeDialogue();
         case 'garderLaTroupe': case 'confirmerSuppression': dialogueOuvert = undefined; break;
         case 'troupeNombre': case 'troupeNoms': case 'troupeVaries': return;

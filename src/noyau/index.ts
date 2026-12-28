@@ -266,6 +266,7 @@ export { parserSousCatalogue } from '../data/schemas/catalogue/references';
 export { fluxDeCreation } from '../engine/character';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+export { HORS_DE_LA_FICHE_DE_HEROS } from '../data/schemas/defs-scenes/scene';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
@@ -1105,7 +1106,7 @@ export {
   type DeDeTable,
   findTableEntry,
 } from '../engine/tables';
-export { charAbr, refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
+export { charAbr, displayLabelForSex, refLabel as refLabelSousCatalogue, sexeDuPorteur } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './lexique';
 export {

@@ -4,9 +4,22 @@
  *  « Annuler les changements » rend celle d'avant les réglages ; la sélection et ses gestes ; chaque geste de l'atelier à
  *  sa seule place. MyEdO/game#7507 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { personnageDuProfil, profilsDuBestiaire, valeurDuPersonnage } from '../atelier';
+import { personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { chargerLePnjEnCours, CLE_DU_PNJ_EN_COURS, CLE_DU_STOCKAGE, ecrireLeDocument, lireLeDocument, rencontreNeuve, type PnjGarde } from '../mesPnj';
-import { choisir, galerie as lignes, garder, gardes, garderEnTroupe, ouvrir, page, pageSansPersonnage, presser, recharger, ongletOuvert } from './page.testkit';
+import {
+  choisir,
+  cocher,
+  galerie as lignes,
+  garder,
+  gardes,
+  garderEnTroupe,
+  ouvrir,
+  page,
+  pageSansPersonnage,
+  presser,
+  recharger,
+  ongletOuvert,
+} from './page.testkit';
 
 const profils = profilsDuBestiaire();
 const HORS = `${profils[0].id}-hors-du-bestiaire`;
@@ -15,7 +28,7 @@ beforeEach(() => localStorage.clear());
 /** `n` personnages gardés, nommés « Tenu <rang> ». */
 const tenus = (n: number): PnjGarde[] => Array.from({ length: n }, (_, k) => ({ entite: { ...personnageDuProfil(profils[k].id, `tenu-${k}`), label: `Tenu ${k}` } }));
 const $ = (racine: HTMLElement, sel: string) => racine.querySelector<HTMLElement>(sel);
-const nomDeLaFiche = (racine: HTMLElement) => $(racine, '.gs-sa-fiche .fiche [data-primitive="nom"]')?.textContent;
+const nomDeLaFiche = (racine: HTMLElement) => $(racine, '.gs-fiche header h1')?.textContent;
 const champNom = (racine: HTMLElement) => $(racine, '[data-a="nom"]') as HTMLInputElement;
 /** Les gestes que porte `zone` : ses boutons et ses champs, la création par sa sorte, une liste à choisir par la sienne. */
 const gestes = (zone: Element) => new Set([
@@ -23,13 +36,10 @@ const gestes = (zone: Element) => new Set([
   ...[...zone.querySelectorAll<HTMLElement>('.liste-a-choisir')].map((l) => [.../data-(?:a|sorte)="([^"]*)"/g[Symbol.matchAll](l.dataset.attrs!)].map((x) => x[1]).join(' ')),
 ]);
 
-/** Ce que la fiche ouverte offre de montrer. */
-const OPTIONS = ['apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', 'descriptionDe', 'longueur'];
-
 describe('l’ouverture', () => {
   it('sans personnage : de quoi en créer un et une consigne, aucune fiche, rien au document', () => {
     const racine = pageSansPersonnage();
-    expect([$(racine, '.gs-sa-fiche .fiche'), lignes(racine).length, chargerLePnjEnCours().pnj, gardes()]).toEqual([null, 0, undefined, []]);
+    expect([$(racine, '.gs-fiche'), lignes(racine).length, chargerLePnjEnCours().pnj, gardes()]).toEqual([null, 0, undefined, []]);
     expect($(racine, '[data-attrs*="quelPnj"]')).not.toBeNull();
     expect($(racine, '.gs-galerie')!.textContent).toContain('navigateur');
     expect($(racine, '[data-a="modifier"], [data-a="garder"], [data-a="choisirPlusieurs"]')).toBeNull();
@@ -37,8 +47,7 @@ describe('l’ouverture', () => {
 
   it('des personnages gardés et rien d’ouvert au dernier passage : leurs lignes, aucune fiche', () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
-    expect([lignes(racine).length, $(racine, '[aria-current]'), $(racine, '.gs-sa-fiche .fiche')]).toEqual([2, null, null]);
-    expect(lignes(racine)[1].querySelector('em')!.textContent).toBe('Force ' + Math.round(valeurDuPersonnage(tenus(2)[1].entite)!).toLocaleString('fr-FR'));
+    expect([lignes(racine).length, $(racine, '[aria-current]'), $(racine, '.gs-fiche')]).toEqual([2, null, null]);
   });
 
   it('un PNJ en cours laissé sous l’id d’un gardé qui n’est pas lui prend un id libre : le gardé reste', () => {
@@ -85,9 +94,9 @@ describe('neuf, puis gardé', () => {
     ouvrir(racine, 1);
     choisir(racine, 'nom', 'Réglé');
     choisir(racine, 'notes', 'Note');
-    presser(racine, 'longueur', 'phrase');
+    cocher(racine, 'bourseDansLEncadre', true);
     expect($(racine, '#toast')!.textContent).toBe('');
-    expect(gardes().map((p) => [p.entite.label, p.notes, p.descriptions?.longueur])).toEqual([['Tenu 0', undefined, undefined], ['Réglé', 'Note', 'phrase']]);
+    expect(gardes().map((p) => [p.entite.label, p.notes, p.bourseDansLEncadre])).toEqual([['Tenu 0', undefined, undefined], ['Réglé', 'Note', true]]);
     racine = recharger();
     expect([nomDeLaFiche(racine), $(racine, '[data-a="garder"]')]).toEqual(['Réglé', null]);
     expect(lignes(racine).map((l) => l.getAttribute('aria-current'))).toEqual([null, 'true']);
@@ -98,7 +107,7 @@ describe('neuf, puis gardé', () => {
     ouvrir(racine);
     choisir(racine, 'nom', 'Admis');
     choisir(racine, 'profil', HORS);
-    expect(racine.querySelectorAll('.gs-sa-fiche .fiche .fautes li').length).toBeGreaterThan(0);
+    expect(racine.querySelectorAll('.gs-personnages .fautes li').length).toBeGreaterThan(0);
     expect($(racine, '#toast')!.textContent).toContain('Réglage non enregistré');
     expect(gardes()).toEqual([{ entite: { ...tenus(1)[0].entite, label: 'Admis' } }]);
     racine = recharger();
@@ -114,11 +123,11 @@ describe('neuf, puis gardé', () => {
     expect(annuler()).toBeNull();
     champNom(racine).value = 'Changé';
     champNom(racine).dispatchEvent(new Event('change', { bubbles: true }));
-    expect([!!annuler(), $(racine, '.gs-ses-reglages h1')!.textContent, gardes()[0].entite.label]).toEqual([true, 'Modifier Changé', 'Changé']);
+    expect([!!annuler(), $(racine, '.en-reglage h1')!.textContent, gardes()[0].entite.label]).toEqual([true, 'Changé', 'Changé']);
     presser(racine, 'onglet', 'origine');
     presser(racine, 'mode', 'heros');
     annuler()!.click();
-    expect([gardes(), nomDeLaFiche(racine), annuler()]).toEqual([avant, 'Tenu 0', null]);
+    expect([gardes(), $(racine, '.en-reglage h1')!.textContent, annuler()]).toEqual([avant, 'Tenu 0', null]);
   });
 
   it('un import laisse ouvert le personnage de même id : un réglage suivant le change seul', async () => {
@@ -162,7 +171,7 @@ describe('« Retour » du navigateur (MyEdO/game#7800)', () => {
     presser(racine, 'lieu', 'rencontres');
     expect(chezLesPersonnages()).toBe(false);
     await retour();
-    expect([chezLesPersonnages(), nomDeLaFiche(racine)]).toEqual([true, 'Tenu 0']);
+    expect([chezLesPersonnages(), lignes(racine).length]).toEqual([true, 2]);
     presser(racine, 'modifier');
     expect(ongletOuvert(racine)).toBe('identite');
     await retour();
@@ -186,7 +195,7 @@ describe('la liste et sa sélection', () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
     expect(lignes(racine).map((l) => l.querySelectorAll('.gs-pied svg.figurine').length)).toEqual([1, 1]);
     lignes(racine)[1].click();
-    expect([nomDeLaFiche(racine), racine.querySelectorAll('.gs-un-personnage > .gs-pied svg.figurine').length]).toEqual(['Tenu 1', 1]);
+    expect([nomDeLaFiche(racine), racine.querySelectorAll('.gs-fiche .gs-pied svg.figurine').length]).toEqual(['Tenu 1', 1]);
   });
 
   it('un choix se prend et se rend d’un clic', () => {
@@ -199,13 +208,9 @@ describe('la liste et sa sélection', () => {
     expect(choisis()).toEqual(['false', 'false']);
   });
 
-  it('se filtre et se trie à partir de huit personnages', () => {
-    const filtre = (n: number) => [...gestes(pageSansPersonnage(ecrireLeDocument(tenus(n), [])))].filter((a) => a === 'recherche' || a === 'tri');
-    expect([filtre(7), filtre(8)]).toEqual([[], ['recherche', 'tri']]);
-    const document_ = ecrireLeDocument(tenus(8).reverse(), []);
-    const racine = pageSansPersonnage(document_);
-    presser(racine, 'tri', 'nom');
-    expect(lignes(racine).map((l) => l.dataset.i)).toEqual(['7', '6', '5', '4', '3', '2', '1', '0']);
+  it('se filtre à partir de huit personnages', () => {
+    const filtre = (n: number) => !!$(pageSansPersonnage(ecrireLeDocument(tenus(n), [])), '[data-a="recherche"]');
+    expect([filtre(7), filtre(8)]).toEqual([false, true]);
   });
 
   it('la recherche passe les mots de liaison et l’ordre des mots (MyEdO/game#7800)', () => {
@@ -269,17 +274,17 @@ describe('chaque geste à sa seule place', () => {
       presser(racine, 'fermerDialogue');
       return portes;
     };
-    expect(new Set(zone('.gs-un-personnage'))).toEqual(new Set(['liste', 'lieu', 'modifier', 'unAutre', 'troupe', 'sortirLaFiche', 'garder', ...OPTIONS]));
+    expect(new Set(zone('.gs-fiche'))).toEqual(new Set(['liste', 'modifier', 'unAutre', 'troupe', 'sortirLaFiche', 'garder']));
     garder(racine);
-    const fiche = zone('.gs-un-personnage');
+    const fiche = zone('.gs-fiche');
     const sortie = dialogue('sortirLaFiche');
     presser(racine, 'liste');
     const [liste, fichiers] = [zone('.gs-tous'), dialogue('fichiersEtTheme')];
     expect(new Set(liste)).toEqual(new Set(['lieu', 'fichiersEtTheme', 'quelPnj', 'creer pnj', 'creer pj', 'partirDeRien', 'auHasard', 'choisirPlusieurs', 'ouvrir']));
-    expect(fichiers).toEqual(['importerFichier', 'exporterTout', 'convertirFichier', 'theme']);
-    expect(new Set(fiche)).toEqual(new Set(['liste', 'lieu', 'supprimer', 'modifier', 'troupe', 'sortirLaFiche', 'dansUneRencontre', ...OPTIONS]));
-    expect(sortie).toEqual(['imprimer', 'copierPourWord', 'copierTexte', 'copierMarkdown', 'exporterPourFoundry']);
-    const vus = [...liste, ...fichiers, ...fiche.filter((x) => x !== 'lieu'), ...sortie];
+    expect(fichiers).toEqual(['importerFichier', 'exporterTout', 'theme']);
+    expect(new Set(fiche)).toEqual(new Set(['liste', 'supprimer', 'modifier', 'troupe', 'sortirLaFiche', 'dansUneRencontre']));
+    expect(sortie).toEqual(['imprimer', 'copier', 'exporterPourFoundry', 'bourseDansLEncadre', 'descriptionDe', 'longueur']);
+    const vus = [...liste, ...fichiers, ...fiche, ...sortie];
     presser(racine, 'modifier');
     presser(racine, 'mode', 'heros');
     for (const k of ['identite', 'caracteristiques', 'talents', 'equipement', 'magie', 'origine']) {

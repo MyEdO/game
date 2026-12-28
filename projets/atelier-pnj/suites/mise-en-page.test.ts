@@ -16,18 +16,18 @@ describe('la mise en page de l’atelier', () => {
   it('chaque onglet de la saisie ne montre que ses blocs, l’onglet ouvert marqué', () => {
     const racine = page();
     presser(racine, 'modifier');
-    expect(blocs(racine), 'les réglages s’ouvrent sur Identité').toEqual(['Identité']);
+    expect(blocs(racine), 'les réglages s’ouvrent sur Identité').toEqual([]);
     presser(racine, 'onglet', 'origine');
     expect(blocs(racine)).toEqual(['Profil', 'Variation', 'Aides de création', 'Gabarits de créature']);
     presser(racine, 'onglet', 'caracteristiques');
-    expect([racine.querySelector('.gs-onglets [aria-pressed="true"]')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Compétences']]);
+    expect([racine.querySelector('.gs-onglets [aria-pressed="true"]')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Compétences']]);
     presser(racine, 'onglet', 'equipement');
-    expect(blocs(racine)).toEqual(['Possessions', 'Bourse']);
+    expect(blocs(racine)).toEqual(['Bourse']);
     presser(racine, 'mode', 'statbloc');
     presser(racine, 'onglet', 'talents');
     expect(blocs(racine)).toEqual(['Talents', 'Traits', 'Mutations']);
     presser(racine, 'onglet', 'magie');
-    expect(blocs(racine)).toEqual(['Magie et foi']);
+    expect(blocs(racine)).toEqual([]);
   });
 
   it('« Terminé » au premier clic, après une saisie que le clic fait quitter', () => {

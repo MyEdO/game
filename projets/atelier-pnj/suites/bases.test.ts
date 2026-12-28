@@ -5,8 +5,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { careersForSpecies, entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
 import { profilsDuBestiaire } from '../atelier';
-import { LONGUEURS, SORTES_DE_DESCRIPTIONS } from '../../../src/hote/ficheDePnj';
-import { cat, choisir, cles, page, presser } from './page.testkit';
+import { LONGUEURS, SANS_COMPLEMENT, sortesDecrites, termeDuCodex } from '../../../src/hote/ficheDePnj';
+import { cat, choisir, cles, ecrite, ficheDuNoyau, page, presser } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
 
@@ -59,7 +59,7 @@ describe('les bases du PNJ', () => {
       presser(racine, 'onglet', 'origine');
       if (quitter === 'autre') choisir(racine, 'carriere', cles(racine, 'carriere').pop()!);
       else presser(racine, 'mode', quitter);
-      expect(racine.querySelector('.gs-sa-fiche .fiche-de-pnj'), quitter).not.toBeNull();
+      expect(racine.querySelector('.gs-personnages .fautes'), quitter).toBeNull();
       expect(racine.querySelector('.message')!.textContent, quitter).toBe('');
     }
   });
@@ -90,7 +90,7 @@ describe('les bases du PNJ', () => {
     expect(vides).toEqual([]);
   });
 
-  it('l’onglet Identité porte les champs de l’identité, qu’Origine n’a pas ; ce que la fiche imprime se règle sous elle', () => {
+  it('l’onglet Identité porte les champs de l’identité, qu’Origine n’a pas ; ce qui s’imprime se règle à l’impression, de ce que le personnage a seulement', () => {
     const racine = page();
     presser(racine, 'onglet', 'origine');
     const champs = ['nom', 'tirerNom', 'sexe', 'sousTitre', 'apparence', 'tirerApparence', 'description', 'notes'];
@@ -98,9 +98,17 @@ describe('les bases du PNJ', () => {
     const peuple = () => [...racine.querySelectorAll<HTMLElement>('.gs-saisie .gs-corps .liste-a-choisir')].some((l) => l.dataset.attrs!.includes('data-a="peuple"'));
     expect([presents(), peuple()]).toEqual([[], false]);
     presser(racine, 'onglet', 'identite');
-    expect([blocs(racine), presents(), peuple()]).toEqual([['Identité'], champs, true]);
-    expect([...racine.querySelectorAll<HTMLElement>('.options-de-la-fiche [data-a]')].map((x) => [x.dataset.a, x.dataset.k].filter(Boolean).join(' '))).toEqual([
-      'apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', ...SORTES_DE_DESCRIPTIONS.map(([k]) => `descriptionDe ${k}`), ...LONGUEURS.map(([k]) => `longueur ${k}`),
-    ]);
+    expect([blocs(racine), presents(), peuple()]).toEqual([[], champs, true]);
+    const options = () => {
+      presser(racine, 'sortirLaFiche');
+      const lues = [...racine.querySelectorAll<HTMLElement>('.sortie-de-la-fiche :is(input, .segments button)[data-a]')].map((x) => [x.dataset.a, x.dataset.k].filter(Boolean).join(' '));
+      presser(racine, 'fermerDialogue');
+      return lues;
+    };
+    const decrites = [...sortesDecrites(ficheDuNoyau(ecrite(racine)), { ...SANS_COMPLEMENT, lire: (r) => termeDuCodex(r, cat) }).map((k) => `descriptionDe ${k}`), ...LONGUEURS.map(([k]) => `longueur ${k}`)];
+    expect(options()).toEqual(['bourseDansLEncadre', ...decrites]);
+    choisir(racine, 'apparence', 'Borgne');
+    choisir(racine, 'notes', 'Note de test');
+    expect(options()).toEqual(['apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', ...decrites]);
   });
 });

@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { bonusDe, entreeDe, fautesDeLEntite, ficheEditee, emptyNarratif, statblockDeLaCreature, type CharKey, type SceneEntity } from '../../../src/noyau';
 import { aidesDeCreation, caracteristiqueDeLaCompetence, personnageDuProfil, profilsDuBestiaire, type Statbloc } from '../atelier';
 import type { Aide } from '../aides';
-import { cat, choisir, cles, ecrite, ficheDuNoyau, montreLaFiche, page, POS, presser } from './page.testkit';
+import { cat, choisir, cles, ecrite, ficheDuNoyau, montreLaFiche, page, papier, POS, presser } from './page.testkit';
 import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 
 /** Le personnage `id` du profil `profil` au statbloc `statblock`, nommé de son libellé. */
@@ -77,8 +77,8 @@ describe('mode statbloc', () => {
     const source = ficheDuNoyau(personnageDuProfil(id, 'pnj-0')).source!.libelle;
     /** La fiche montrée par `racine`, sans son nom ni la ligne qui cite la source du profil. */
     const montree = (racine: HTMLElement): string => {
-      const fiche = racine.querySelector('.gs-sa-fiche .fiche-de-pnj')!.cloneNode(true) as Element;
-      fiche.querySelector('[data-primitive="nom"]')!.remove();
+      const [fiche] = papier(racine).children;
+      fiche.querySelector('h3')!.remove();
       for (const x of [...fiche.children]) if (x.textContent!.includes(source)) x.remove();
       return fiche.textContent!;
     };

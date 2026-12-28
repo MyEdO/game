@@ -307,7 +307,7 @@ export function lireLaMesure(m: Omit<MesureDeLaRencontre, 'joues'>): { danger: D
 }
 
 /** Le refus du nom `nom` pour une rencontre à côté de `autres` : vide, ou déjà pris ; `undefined` s'il convient. */
-export function refusDuNom(nom: string, autres: readonly RencontreGardee[]): string | undefined {
+function refusDuNom(nom: string, autres: readonly RencontreGardee[]): string | undefined {
   if (!nom) return 'Une rencontre porte un nom.';
   return autres.some((r) => r.nom === nom) ? `« ${nom} » est déjà le nom d’une autre rencontre.` : undefined;
 }

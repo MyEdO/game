@@ -7,7 +7,7 @@ import { careersForSpecies, entreeDe, especesOffertes, levelsForCareer, newDraft
 import { t } from '../../../src/i18n';
 import { entreesDuCodex, personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { faitsDuCodex } from '../listes';
-import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, garder, gardes, montreLaFiche, ouvrir, page, presser } from './page.testkit';
+import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, garder, gardes, montreLaFiche, ouvrir, page, pagesDeLaFiche, papier, presser } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
 
@@ -29,10 +29,11 @@ function saisir(racine: HTMLElement, a: string, k: string, valeur: string): void
   el.value = valeur;
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
-/** Le texte de l'étiquette de la ligne `libelle` de la section `section` de l'encadré. */
-const etiquetteDe = (racine: HTMLElement, section: string, libelle: string): string | null | undefined =>
-  [...racine.querySelectorAll(`.gs-sa-fiche .fiche [data-section="${section}"] [data-primitive="ligneDeListe"]`)]
-    .find((l) => (l.querySelector('.n > span') ?? l.querySelector('.n'))!.textContent === libelle)?.querySelector('[data-primitive="etiquette"]')?.textContent;
+/** Ce que la fiche écrit de la possession `libelle`. */
+const possessionMontree = (racine: HTMLElement, libelle: string): string | null | undefined =>
+  [...pagesDeLaFiche(racine).possessions.querySelectorAll('.gs-tuile')].find((l) => l.querySelector('b')!.textContent!.startsWith(libelle))?.textContent;
+/** La fiche imprimée porte la bourse. */
+const bourseImprimee = (racine: HTMLElement): string | undefined => [...papier(racine).querySelectorAll('p')].find((p) => p.textContent === t('ecran.bourse'))?.nextElementSibling?.textContent;
 
 describe('Possessions', () => {
   /** Une arme de mêlée du catalogue. */
@@ -77,7 +78,7 @@ describe('Possessions', () => {
     choisir(racine, 'ajouterPossession', objet.id);
     saisir(racine, 'qte', `id:${objet.id}`, '2');
     expect(ecrite(racine).inventaire).toEqual({ [objet.id]: { porte: true, count: 2 } });
-    expect(etiquetteDe(racine, 'possessions', objet.label)).toBe(t('ecran.fiche.nombre', { nombre: 2 }));
+    expect(possessionMontree(racine, objet.label)).toContain(t('ecran.fiche.nombre', { nombre: 2 }));
   });
 
   it('un objet libre, hors catalogue, se garde à son nombre et se rouvre avec le PNJ', () => {
@@ -93,7 +94,7 @@ describe('Possessions', () => {
     const ligne = racine.querySelector<HTMLElement>('tr.possession[data-k="texte:Lettre de test"]')!;
     expect(ligne.closest('table')!.dataset.categorie).toBe('Autres objets');
     expect(ligne.querySelector<HTMLInputElement>('[data-a="qte"]')!.value).toBe('2');
-    expect(etiquetteDe(racine, 'possessions', 'Lettre de test')).toBe(t('ecran.fiche.nombre', { nombre: 2 }));
+    expect(possessionMontree(racine, 'Lettre de test')).toContain(t('ecran.fiche.nombre', { nombre: 2 }));
     presser(racine, 'retirerPossession', 'texte:Lettre de test');
     expect(ecrite(racine).objetsLibres).toBeUndefined();
   });
@@ -102,20 +103,17 @@ describe('Possessions', () => {
 describe('Bourse', () => {
   const GRAINE_DE_LA_BOURSE = 7;
 
-  it('la somme saisie va à la Bourse de l’entité, et à la fiche « Bourse » coché sous elle ; « Tirer » y écrit celle que le noyau tire selon le Statut et la montre, fermé sans carrière', () => {
+  it('la somme saisie va à la Bourse de l’entité, et à la fiche ; « Tirer » y écrit celle que le noyau tire selon le Statut et l’imprime, fermé sans carrière', () => {
     const racine = page(undefined, () => GRAINE_DE_LA_BOURSE);
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'onglet', 'equipement');
     expect(racine.querySelector<HTMLButtonElement>('[data-a="tirerBourse"]')!.disabled).toBe(true);
     saisir(racine, 'bourse', 'gold', '1');
-    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="bourse"]')).toBeNull();
-    cocher(racine, 'bourseDansLEncadre', true);
-    expect([...racine.querySelectorAll('.gs-sa-fiche .fiche [data-section="bourse"] .monnaie')].map((p) => `${p.className}:${p.textContent}`)).toEqual(['monnaie or:1']);
+    expect(pagesDeLaFiche(racine).possessions.querySelector('.gs-avoirs b')!.textContent).toMatch(/^1\s*CO/);
     presser(racine, 'mode', 'carriere');
     presser(racine, 'onglet', 'equipement');
-    cocher(racine, 'bourseDansLEncadre', false);
     presser(racine, 'tirerBourse');
-    expect(racine.querySelector<HTMLInputElement>('[data-a="bourseDansLEncadre"]')!.checked).toBe(true);
+    expect(bourseImprimee(racine)).toBeDefined();
     const ent = ecrite(racine);
     const { inventaire: _i, ...sansBourse } = ent;
     const tiree = ficheDuNoyau({ ...sansBourse, id: `${ent.id}~${GRAINE_DE_LA_BOURSE}` } as SceneEntity).bourse;
@@ -124,13 +122,12 @@ describe('Bourse', () => {
     montreLaFiche(racine, ent);
   });
 
-  it('la bourse est hors de la fiche d’office ; « Bourse » coché l’y montre, et se garde à côté de l’entité', () => {
+  it('la bourse est hors de la fiche imprimée d’office ; « Bourse » coché l’y met, et se garde à côté de l’entité', () => {
     const racine = page();
-    presser(racine, 'onglet', 'equipement');
-    expect(racine.querySelector<HTMLInputElement>('[data-a="bourseDansLEncadre"]')!.checked).toBe(false);
-    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="bourse"]')).toBeNull();
+    expect(bourseImprimee(racine)).toBeUndefined();
     cocher(racine, 'bourseDansLEncadre', true);
-    expect(racine.querySelector('.gs-sa-fiche .fiche [data-section="bourse"]')).not.toBeNull();
+    presser(racine, 'fermerDialogue');
+    expect(bourseImprimee(racine)).toBeDefined();
     garder(racine);
     expect(gardes()[0].bourseDansLEncadre).toBe(true);
   });

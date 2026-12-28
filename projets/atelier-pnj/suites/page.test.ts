@@ -24,7 +24,7 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { lireLeSignalement } from '../../../src/hote/signalement';
 import { SIGNALER } from '../../../hotes/pions/signalement';
 import { t } from '../../../src/i18n';
-import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
+import { CLE_DU_STOCKAGE } from '../mesPnj';
 import {
   auNomDuNoyau,
   cat,
@@ -76,9 +76,10 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'profil', id);
     const fautes = fautesDeLEntite({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } }, cat);
     expect(fautes.length).toBeGreaterThan(0);
-    const fiche = racine.querySelector('.gs-sa-fiche .fiche')!;
+    presser(racine, 'terminer');
+    const fiche = racine.querySelector('.gs-fiche')!;
     expect([...fiche.querySelectorAll('.fautes li')].map(texteDe)).toEqual(fautes.map(fauteLisible));
-    expect(fiche.querySelector('[data-section]')).toBeNull();
+    expect(fiche.querySelector('.gs-lecture')).toBeNull();
     garder(racine);
     expect([localStorage.getItem(CLE_DU_STOCKAGE), racine.querySelector('.message[role="status"]')!.textContent]).toEqual([null, `pnj-0 n’est pas gardé : ${fautes.map(fauteLisible).join(' ; ')}`]);
     presser(racine, 'imprimer');
@@ -150,6 +151,17 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
       montreLaFiche(racine, ent);
       expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
     });
+
+  it('façon PJ, les options que le profil portait restent au profil : un Trait posé, une variation, un Talent', () => {
+    const racine = page();
+    choisir(racine, 'profil', profilDEspece);
+    presser(racine, 'varier');
+    choisir(racine, 'ajouterTrait', cles(racine, 'ajouterTrait')[0]);
+    choisir(racine, 'ajouterTalent', cles(racine, 'ajouterTalent')[0]);
+    expect(Object.keys(ecrite(racine).combat!).sort()).toEqual(['graineDuTirage', 'optionals', 'randomChars', 'talents']);
+    presser(racine, 'mode', 'heros');
+    expect([ecrite(racine).combat, racine.querySelector('.gs-personnages .fautes')]).toEqual([undefined, null]);
+  });
 
   it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous un nom neuf, à la place de la gardée', () => {
     const racine = page();
@@ -251,7 +263,7 @@ describe('Mes personnages', () => {
     expect(gardes()).toEqual(garde);
     presser(racine, 'supprimer');
     presser(racine, 'confirmerSuppression');
-    expect([gardes(), racine.querySelector('[role="dialog"]'), racine.querySelector('.gs-sa-fiche .fiche'), racine.querySelectorAll('.gs-galerie [data-a="ouvrir"]').length]).toEqual([[], null, null, 0]);
+    expect([gardes(), racine.querySelector('[role="dialog"]'), racine.querySelector('.gs-fiche'), racine.querySelectorAll('.gs-galerie [data-a="ouvrir"]').length]).toEqual([[], null, null, 0]);
   });
 
   it('écarte au chargement une entité fautive, et dit sa faute', () => {
@@ -275,7 +287,7 @@ describe('Mes personnages', () => {
     expect(racine.querySelectorAll('.gs-galerie [data-a="choisir"][aria-pressed="true"]'), 'la troupe est choisie dans la liste').toHaveLength(4);
   });
 
-  it('exporte la sélection, que l’import rend à l’identique, comme l’ouvrage d’un problème signalé ; refuse un document v1', async () => {
+  it('exporte la sélection, que l’import rend à l’identique, comme l’ouvrage d’un problème signalé', async () => {
     let exporte = '';
     const lienDeFichier = URL.createObjectURL;
     URL.createObjectURL = (b: Blob | MediaSource) => { void (b as Blob).text().then((t) => { exporte = t; }); return 'blob:'; };
@@ -304,8 +316,6 @@ describe('Mes personnages', () => {
     racine = page();
     await importer(ouvrage!.contenu);
     expect(gardes(), 'l’ouvrage d’un problème signalé').toEqual(avant);
-    await importer(JSON.stringify({ format: 'atelier-des-pnj', version: 1, pnj: [] }));
-    expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(REFUS_DE_LA_VERSION_1);
     URL.createObjectURL = lienDeFichier;
   });
 
@@ -313,24 +323,22 @@ describe('Mes personnages', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('refus'); } }, configurable: true });
     const racine = page();
     choisir(racine, 'profil', profils[0].id);
-    presser(racine, 'copierTexte');
+    presser(racine, 'copier');
     await expect.poll(() => racine.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Copier');
     const texte = racine.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')!;
     const f = ficheDuNoyau({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: profils[0].id } });
     expect([texte.value.split('\n')[0], texte.selectionEnd]).toEqual([f.nom.toUpperCase(), texte.value.length]);
   });
 
-  it('copie le texte et le Markdown de la fiche du noyau', async () => {
+  it('copie le texte de la fiche du noyau', async () => {
     const copies: string[] = [];
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => { copies.push(t); } }, configurable: true });
     const racine = page();
     choisir(racine, 'profil', profils[0].id);
-    presser(racine, 'copierTexte');
-    presser(racine, 'copierMarkdown');
-    await expect.poll(() => copies.length).toBe(2);
+    presser(racine, 'copier');
+    await expect.poll(() => copies.length).toBe(1);
     const f = ficheDuNoyau({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: profils[0].id } });
     expect(copies[0].split('\n')[0]).toBe(f.nom.toUpperCase());
-    expect(copies[1].split('\n')[0]).toBe(`## ${f.nom}`);
-    for (const c of copies) for (const x of f.caracteristiques) expect(c).toContain(`${x.valeur}`);
+    for (const x of f.caracteristiques) expect(copies[0]).toContain(`${x.valeur}`);
   });
 });

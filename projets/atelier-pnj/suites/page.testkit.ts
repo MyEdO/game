@@ -1,14 +1,13 @@
 /** Le pilotage de la page de l'atelier sous jsdom, partagé par ses suites : la page démarrée sur un stockage, ses gestes
  *  comme à la main, l'entité qu'elle garde, la preuve qu'elle montre la fiche que rend le noyau pour une entité, et une
  *  rencontre composée par la porte de l'édition. MyEdO/game#5705, MyEdO/game#6549 */
-import { texteDe } from '../../../src/lib/insecables.testkit';
+import { sansInsecables, texteDe } from '../../../src/lib/insecables.testkit';
 import { expect } from 'vitest';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { ListeDAtelier as Branche } from '../../../hotes/pions/pageDAtelier';
 import { jouerDansLEdition } from '../../../src/hote/editeur/gestes';
-import { bonusDEndurance, catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee, type Equipe } from '../atelier';
-import { piecesDArmure } from '../listes';
+import { catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee, type Equipe } from '../atelier';
 import { CLE_DU_STOCKAGE, chargerLePnjEnCours, garderLePnjEnCours, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
 import { demarrer } from '../page';
 
@@ -96,20 +95,26 @@ export function choisir(racine: HTMLElement, a: string, valeur: string, { rang =
   champ.dispatchEvent(new Event('input', { bubbles: true }));
   el.querySelector<HTMLElement>(`.deroulant button[data-k="${valeur}"]`)!.click();
 }
-/** Coche ou décoche la case `a`. */
-export function cocher(racine: HTMLElement, a: string, oui: boolean): void {
-  const el = trouver(racine, () => racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`));
+/** Coche ou décoche la case `a` (sa clé `k`), dans son dialogue s'il en a un. */
+export function cocher(racine: HTMLElement, a: string, oui: boolean, k?: string): void {
+  ouvrirSonDialogue(racine, a);
+  const el = trouver(racine, () => racine.querySelector<HTMLInputElement>(`[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`));
   el.checked = oui;
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 /** Le dialogue qui porte chaque geste de fichier ou de sortie, à ouvrir d'abord. */
 const DIALOGUE_DU_GESTE: Readonly<Record<string, string>> = {
-  importerFichier: 'fichiersEtTheme', convertirFichier: 'fichiersEtTheme', exporterTout: 'fichiersEtTheme', theme: 'fichiersEtTheme',
-  imprimer: 'sortirLaFiche', copierTexte: 'sortirLaFiche', copierMarkdown: 'sortirLaFiche', copierPourWord: 'sortirLaFiche', exporterPourFoundry: 'sortirLaFiche',
+  importerFichier: 'fichiersEtTheme', exporterTout: 'fichiersEtTheme', theme: 'fichiersEtTheme',
+  imprimer: 'sortirLaFiche', copier: 'sortirLaFiche', exporterPourFoundry: 'sortirLaFiche',
+  apparenceDansLEncadre: 'sortirLaFiche', notesDansLEncadre: 'sortirLaFiche', bourseDansLEncadre: 'sortirLaFiche', descriptionDe: 'sortirLaFiche', longueur: 'sortirLaFiche',
 };
+/** Ouvre le dialogue qui porte le geste `a`, si un autre ne l'est déjà. */
+function ouvrirSonDialogue(racine: HTMLElement, a: string): void {
+  if (a in DIALOGUE_DU_GESTE && !racine.querySelector('[role="dialog"]')) presser(racine, DIALOGUE_DU_GESTE[a]);
+}
 /** Presse le bouton `a` (sa clé `k`), dans son dialogue s'il en a un. */
 export function presser(racine: HTMLElement, a: string, k?: string): void {
-  if (a in DIALOGUE_DU_GESTE && !racine.querySelector('[role="dialog"]')) presser(racine, DIALOGUE_DU_GESTE[a]);
+  ouvrirSonDialogue(racine, a);
   trouver(racine, () => racine.querySelector<HTMLElement>(`:is(button, [role="button"])[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`)).click();
 }
 /** Garde le PNJ affiché en troupe de `nombre` par son dialogue (MyEdO/game#5817), « Noms différents » et « Profils variés »
@@ -179,46 +184,55 @@ export function ficheDuNoyau(ent: SceneEntity): FicheDuPorteur {
 /** `ent` au nom que le noyau lui donne (`nomDEntite`), que la page fixe en le gardant. MyEdO/game#5815 */
 export const auNomDuNoyau = (ent: SceneEntity): SceneEntity => ({ ...ent, label: ficheDuNoyau(ent).nom });
 
-const parNom = <T extends { libelle: string }>(liste: readonly T[]): T[] => [...liste].sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr'));
-/** Ce que chaque section de la fiche `f` de `ent` nomme, et la valeur chiffrée de ses entrées qui en ont une : l'armure
- *  par son Bonus d'Endurance, ses pièces portées et son Total (MyEdO/game#5817). */
-const attendu = (f: FicheDuPorteur, ent: SceneEntity): Record<string, { noms: string[]; valeurs?: string[] }> => ({
-  attaques: { noms: f.armes.map((a) => a.libelle) },
-  armure: {
-    noms: ['Bonus d’Endurance', ...piecesDArmure(f.possessions).map((a) => a.libelle), ...(f.armure.length ? ['Total'] : [])],
-    valeurs: [String(bonusDEndurance(ent)), ...piecesDArmure(f.possessions).map((a) => `+${a.pa}`)],
-  },
-  traits: { noms: f.traits.map((x) => x.libelle) },
-  mutations: { noms: f.mutations.map((x) => x.libelle) },
-  competences: { noms: parNom(f.competences).map((c) => c.libelle), valeurs: parNom(f.competences).map((c) => String(c.valeur)) },
-  talents: { noms: parNom(f.talents).map((x) => x.libelle) },
-  possessions: { noms: [...f.possessions.map((p) => p.libelle), ...f.mentions.map((m) => m.titre)] },
-});
+/** Le nom que la page donne au personnage ouvert, sur sa fiche comme sur ses réglages. */
+export const nomMontre = (racine: HTMLElement): string | null | undefined => racine.querySelector('.gs-personnages header h1')?.textContent;
 
-/** La page montre la fiche que rend le noyau pour `ent`, section par section. */
+/** Lit la fiche du personnage ouvert par `lire`, puis rend la page à l'onglet de ses réglages où elle était. */
+function surLaFiche<T>(racine: HTMLElement, lire: () => T): T {
+  const enReglages = !!racine.querySelector('.vue [data-a="terminer"]');
+  if (enReglages) presser(racine, 'terminer');
+  const lu = lire();
+  if (enReglages) presser(racine, 'modifier');
+  return lu;
+}
+/** La fiche telle que « Imprimer… » la montre, hors de la page. */
+export const papier = (racine: HTMLElement): Element => surLaFiche(racine, () => {
+  presser(racine, 'sortirLaFiche');
+  const montre = racine.querySelector('[role="dialog"] .papier')!.cloneNode(true) as Element;
+  presser(racine, 'fermerDialogue');
+  return montre;
+});
+/** Chaque page de la fiche du personnage ouvert, par son onglet. */
+export const pagesDeLaFiche = (racine: HTMLElement): Record<string, Element> => surLaFiche(racine, () => Object.fromEntries(
+  [...racine.querySelectorAll<HTMLElement>('[data-onglet-de-fiche]')].map((o) => o.dataset.ongletDeFiche!).map((o) => {
+    racine.querySelector<HTMLElement>(`[data-onglet-de-fiche="${o}"]`)!.click();
+    return [o, racine.querySelector('.gs-lecture')!.cloneNode(true) as Element];
+  }),
+));
+
+/** Les Traits que disent déjà les armes et l'armure du personnage. */
+const TRAITS_D_EQUIPEMENT = ['arme', 'a-distance', 'armure'];
+/** La page montre la fiche que rend le noyau pour `ent`, onglet par onglet. */
 export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   const f = ficheDuNoyau(ent);
-  const fiche = racine.querySelector('.gs-sa-fiche .fiche')!;
-  expect(fiche.querySelector('.fautes')).toBeNull();
-  expect(fiche.querySelector('[data-primitive="nom"]')!.textContent).toBe(f.nom);
-  expect([...fiche.querySelectorAll('.profil td')].map((td) => td.textContent))
-    .toEqual([f.mouvement, ...f.caracteristiques.map((x) => x.valeur), f.blessures[1]].map(String));
-  if (fiche.querySelector('[data-section="bourse"]')) {
-    expect([...fiche.querySelectorAll('[data-section="bourse"] .monnaie')].map((p) => `${p.className}:${p.textContent}`))
-      .toEqual(([['or', f.bourse.gold], ['argent', f.bourse.silver], ['cuivre', f.bourse.brass]] as const).filter(([, n]) => n > 0).map(([s, n]) => `monnaie ${s}:${n}`).concat(f.bourse.gold + f.bourse.silver + f.bourse.brass ? [] : ['monnaie cuivre:0']));
-  }
-  const sections = attendu(f, ent);
-  expect([...fiche.querySelectorAll('[data-section="attaques"] [data-primitive="ligneDeListe"]')].map((l) => texteDe(l)?.match(/Test (\d+)/)?.[1]), 'Test de chaque attaque').toEqual(f.armes.map((a) => String(a.valeur)));
-  const groupees = { sorts: f.sorts, prieres: f.prieres };
-  expect([...fiche.querySelectorAll<HTMLElement>('section[data-section]')].map((s) => s.dataset.section)).toEqual([...(f.chargeSurLAgilite || f.chargeSurLeMouvement ? ['charge'] : []), ...['attaques', 'armure', 'traits', 'mutations', 'competences', 'talents', 'sorts', 'prieres', 'possessions']
-    .filter((k) => (k in groupees ? groupees[k as keyof typeof groupees].length : sections[k].noms.length))]);
-  for (const [cle, liste] of Object.entries(groupees)) {
-    expect([...fiche.querySelectorAll(`[data-section="${cle}"] .groupe-de-termes [data-renvoi]`)].map(texteDe).sort(), cle).toEqual(liste.map((x) => x.libelle).sort());
-  }
-  for (const [cle, { noms, valeurs }] of Object.entries(sections)) {
-    const lignes = [...fiche.querySelectorAll(`[data-section="${cle}"] [data-primitive="ligneDeListe"]`)];
-    const nomDe = (l: Element) => texteDe(l.querySelector('.n > span') ?? l.querySelector('.n'));
-    expect(lignes.map(nomDe), cle).toEqual(noms);
-    if (valeurs) expect(lignes.slice(0, valeurs.length).map((l) => l.querySelector('[data-primitive="etiquette"]')?.textContent), cle).toEqual(valeurs);
-  }
+  const { combat, possessions, sorts } = pagesDeLaFiche(racine);
+  const de = (page: Element | undefined, sel: string) => [...page?.querySelectorAll(sel) ?? []];
+  const seul = (el: Element | null) => { const lu = el?.cloneNode(true) as Element | undefined; lu?.querySelectorAll('em, small').forEach((x) => x.remove()); return texteDe(lu ?? null)?.trim(); };
+  const noms = (liste: readonly { libelle: string }[]) => liste.map((x) => sansInsecables(x.libelle));
+  expect([nomMontre(racine), racine.querySelector('.gs-personnages .fautes')]).toEqual([f.nom, null]);
+  const scores = de(combat, '.gs-scores > *').map(seul), reserves = scores.splice(1 + f.caracteristiques.length);
+  expect(scores).toEqual([f.mouvement, ...f.caracteristiques.map((x) => x.valeur)].map(String));
+  expect(reserves.every((x) => x === '0') && reserves.length, 'des réserves de Points toutes vides').toBeFalsy();
+  expect(texteDe(combat.querySelector('.gs-mesure em'))).toBe(`${f.blessures[0]} sur ${f.blessures[1]}`);
+  expect(de(combat, '.gs-tuiles .gs-tuile').map((l) => [texteDe(l.querySelector('b')), seul(l.children[1])]), 'chaque attaque et son Test').toEqual(f.armes.map((a) => [sansInsecables(a.libelle), String(a.valeur)]));
+  expect(de(combat, '[data-id^="competence/"]').map((l) => `${texteDe(l.querySelector('span'))} ${texteDe(l.querySelector('b'))}`).sort()).toEqual(f.competences.map((c) => sansInsecables(`${c.libelle} ${c.valeur}`)).sort());
+  const qualites = de(combat, ':is([data-id^="talent/"], [data-id^="trait/"], [data-id^="mutation/"])').map(seul);
+  expect(new Set(qualites).size, 'chacun une fois').toBe(qualites.length);
+  const tus = noms([...f.talents, ...f.traits, ...f.mutations]).filter((n) => !qualites.includes(n));
+  const nus = !f.possessions.some((p) => p.etat?.sorte === 'portee');
+  expect(nus ? tus.filter((n) => n.startsWith('Armure')) : [], 'une armure naturelle que rien ne dit').toEqual([]);
+  expect(tus, 'un Talent, un Trait ou une mutation que la fiche tait').toEqual(noms(f.traits.filter((x) => TRAITS_D_EQUIPEMENT.includes(x.renvoi?.id ?? ''))).filter((n) => tus.includes(n)));
+  for (const n of [...noms(f.possessions), ...f.mentions.map((m) => sansInsecables(m.titre))]) expect(texteDe(possessions)).toContain(n);
+  expect(!!sorts).toBe(f.sorts.length + f.prieres.length > 0);
+  for (const n of noms([...f.sorts, ...f.prieres])) expect(texteDe(sorts)).toContain(n);
 }
