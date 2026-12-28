@@ -29,6 +29,7 @@ import type { Scene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
 import { envoyerLIntention, jouerLAppel } from './geste';
 import type { RaisonDuRefus } from '../engine/journal';
+import { lancerLAttaque } from '../noyau/attaque.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -89,7 +90,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     const { banc, h, e, arbalete } = combat();
     openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
     const avant = banc.getState();
-    banc.getState().jetLancer('attaque');
+    lancerLAttaque(banc.getState());
     const apres = banc.getState();
     expect([apres.refus?.raison, apres.journal, apres.battle!.log]).toEqual([{ motif: 'armesADistanceBannies', arme: dataLabel(arbalete.label) }, avant.journal, avant.battle!.log]);
   });
@@ -99,7 +100,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     const raison = { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) };
     const plan = attackPlan(banc.getState, h, e);
     openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
-    banc.getState().jetLancer('attaque');
+    lancerLAttaque(banc.getState());
     expect([plan, banc.getState().refus?.raison]).toEqual([{ kind: 'bloque', reason: raison }, raison]);
   });
 

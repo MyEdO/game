@@ -16,6 +16,7 @@ import { emptyScene } from './monde/scene';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { hoverTargeting, validTargets } from './targeting';
 import { currentTargetingMode } from './targetingModes';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const ETAT = { type: 'etats', marqueCouleur: '#885555', source: SOURCE } as const;
@@ -72,7 +73,7 @@ it('la Pulsion privée ouvre le réticule et l’aperçu du premier clic sur cet
     const reticule = hoverTargeting(get, actif, allie).kind;
     currentTargetingMode(get).commitCombatant!(get, banc.setState, actif, allie.id);
     const etat = get();
-    expect(etat.pendingAttack).toBeNull();
+    expect(attaqueEnCours(etat)).toBeNull();
     expect(etat.battle?.acted).toBe(false);
     return [reticule, etat.battle?.preview ?? null];
   });

@@ -54,7 +54,6 @@ const JET_OWNED = ENTRIES.filter(([, w]) => w.kind === 'mono' && !!w.jetOwner);
  * disparue sortirait de l'itération sans rien casser (leçon #1015).
  */
 const INVENTORY: Record<string, readonly RollVerb[]> = {
-  attaque:     ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'annuler', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
   incantation:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
 };
 
@@ -180,10 +179,6 @@ describe('#1005/#1015 — flux MONO : la dépense suit le PORTEUR du jet', () =>
     expect(intentAllowedFor(s, 1, ...geste('cascade', 'annuler')), 'le siège du testeur annule SON Test').toBe(true);
     expect(intentAllowedFor(s, 0, ...geste('cascade', 'annuler')), 'l’hôte ne ferme pas le Test d’un autre siège').toBe(false);
     expect(intentAllowedFor(s, 2, ...geste('cascade', 'annuler')), 'le MJ ne ferme pas le Test d’un héros joueur').toBe(false);
-    // Le même verdict vaut pour l'attaque (2ᵉ flux mono à porter `annuler`).
-    const a = state({ pending: 'pendingAttack', field: 'attackerId' }, H_GUEST);
-    expect(intentAllowedFor(a, 1, ...geste('attaque', 'annuler'))).toBe(true);
-    expect(intentAllowedFor(a, 0, ...geste('attaque', 'annuler'))).toBe(false);
   });
 
   it('SOLO (siège unique, aucune attribution) : le joueur garde ses propres dépenses', () => {
@@ -204,7 +199,7 @@ const REGLAGES_PORTES = Object.entries(REGLAGES_DU_JET).flatMap(([flux, reglages
 
 describe('#3368 — un réglage du jet (`jetRegler`) suit le PORTEUR du jet', () => {
   it('témoin : les réglages des flux mono, et le verbe atteignable par un invité', () => {
-    expect(REGLAGES_PORTES.length).toBeGreaterThan(25);
+    expect(REGLAGES_PORTES.length).toBeGreaterThan(15);
     expect(GUEST_INTENTS.has('jetRegler')).toBe(true);
   });
 

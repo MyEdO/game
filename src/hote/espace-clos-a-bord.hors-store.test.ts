@@ -13,7 +13,6 @@ import { seedBattleRng } from '../noyau/battleRng';
 import { openAttackCascade } from '../noyau/combat/attaque';
 import { ouvrirLaDefense, idDeLaDefense } from '../noyau/defenseReactive.testkit';
 import type { BattleState, Jeu } from '../noyau/etat';
-import type { FlowKey } from '../noyau/flowVerbs';
 import { PASSE } from '../noyau/laissezPasser.testkit';
 import { estUnEspaceClos } from '../noyau/monde/path';
 import { poserLesNavires } from '../noyau/planDeNavire';
@@ -40,9 +39,9 @@ function abord(cat: Catalogue, talents: Combatant['talents']) {
   return { banc, heros, adverse };
 }
 
-/** Les montants de la ligne « espace clos » du Test de `qui`, dans la fenêtre `flux` telle que l'hôte la projette. */
-function closEnVue(etat: Jeu, flux: FlowKey, qui: string): (number | undefined)[] {
-  const ligne = projeter(etat, 0, etat.journal.length, PROJECTION_SANS_BORNE).jets.find((j) => j.flux === flux)!.lignes.find((l) => l.qui === qui)!;
+/** Les montants de la ligne « espace clos » du Test de `qui`, dans la fenêtre de jet telle que l'hôte la projette. */
+function closEnVue(etat: Jeu, qui: string): (number | undefined)[] {
+  const ligne = projeter(etat, 0, etat.journal.length, PROJECTION_SANS_BORNE).jets.find((j) => j.flux === 'cascade')!.lignes.find((l) => l.qui === qui)!;
   expect(ligne, 'chemin : un Test à lancer').toMatchObject({ genre: 'test' });
   if (ligne.genre !== 'test') return [];
   const lignes: LigneDeModificateur[] = [...(ligne.mods ?? []), ...(ligne.composition?.difficultyParts ?? []), ...(ligne.modsDR ?? [])];
@@ -53,13 +52,13 @@ describe.each([['4e', catalogueDuBanc(), -20, [-20]], ['5e', catalogueDuJeu5e(),
   const attaquer = (talents: Combatant['talents']) => {
     const { banc, heros } = abord(cat, talents);
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null, weaponUid: heros.weapons[0].uid }, 'Attaque', 'action/attaquer');
-    return closEnVue(banc.getState(), 'attaque', 'h');
+    return closEnVue(banc.getState(), 'h');
   };
   const parer = (talents: Combatant['talents']) => {
     const { banc, heros, adverse } = abord(cat, talents);
     expect(ouvrirLaDefense(banc.getState, banc.setState, adverse, heros, adverse.weapons[0], { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
     banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
-    return closEnVue(banc.getState(), 'cascade', 'h');
+    return closEnVue(banc.getState(), 'h');
   };
 
   it('la fenêtre de l’attaque reçoit la ligne d’espace clos, sauf avec le Talent', () => {

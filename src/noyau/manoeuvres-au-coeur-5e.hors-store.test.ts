@@ -28,6 +28,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { etapeTenue } from './rompreLeContact.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 
 /** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.364 ; CRB 021 l.199 */
@@ -198,7 +200,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       setEngaged(vif(H), vif(E));
       vif(H).weapons = [MELEE];
       cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-      expect(banc.getState().pendingAttack?.targetId, 'prémisse : l’attaque de E').toBe(E.id);
+      expect(attaqueEnCours(banc.getState())?.targetId, 'prémisse : l’attaque de E').toBe(E.id);
     }
 
     it('feintée, la cible ne se défend qu’en Intuition, au jet comme à sa relance', () => {
@@ -206,16 +208,16 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       apprendre(vif(H), FEINTE);
       poserLElan(vif(H), 1);
       attaquer(H, E);
-      banc.getState().jetRegler('attaque', 'feinte', true);
+      banc.getState().jetRegler('cascade', 'feinte', true, idDeLAttaque(banc.getState()));
       imposerLesD100(96);
-      banc.getState().jetLancer('attaque');
+      lancerLAttaque(banc.getState());
       vi.restoreAllMocks();
-      expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'au jet').toBe(INTUITION.label);
-      const jet = banc.getState().pendingAttack?.result;
+      expect(attaqueEnCours(banc.getState())?.result?.defenderDetail?.label, 'au jet').toBe(INTUITION.label);
+      const jet = attaqueEnCours(banc.getState())?.result;
       vif(H).fortune = 1;
-      banc.getState().jetRelancer('attaque');
-      expect(banc.getState().pendingAttack?.result, 'prémisse : relancé').not.toBe(jet);
-      expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'à la relance').toBe(INTUITION.label);
+      banc.getState().jetRelancer('cascade', idDeLAttaque(banc.getState()));
+      expect(attaqueEnCours(banc.getState())?.result, 'prémisse : relancé').not.toBe(jet);
+      expect(attaqueEnCours(banc.getState())?.result?.defenderDetail?.label, 'à la relance').toBe(INTUITION.label);
     });
 
     it('feintée et battue en Intuition, la cible garde la Peur que son Intimidation a causée (LDB 09 l.287)', () => {
@@ -224,14 +226,14 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       poserLElan(vif(H), 1);
       applyOps(vif(H), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: DUEL_5E });
       attaquer(H, E);
-      banc.getState().jetRegler('attaque', 'feinte', true);
+      banc.getState().jetRegler('cascade', 'feinte', true, idDeLAttaque(banc.getState()));
       imposerLesD100(1, 99);
-      banc.getState().jetLancer('attaque');
+      lancerLAttaque(banc.getState());
       vi.restoreAllMocks();
-      const res = banc.getState().pendingAttack?.result;
+      const res = attaqueEnCours(banc.getState())?.result;
       expect([res?.hit, res?.defenderDetail?.competenceSubstituee?.id], 'prémisse : la défense en Intuition battue').toEqual([true, INTUITION.id]);
-      banc.getState().jetValider('attaque');
-      banc.jusquA((s) => !s.pendingAttack);
+      banc.getState().jetValider('cascade');
+      banc.jusquA((s) => !attaqueEnCours(s));
       expect((vif(H).psychState ?? []).map((p) => [p.sourceId, p.cause])).toEqual([[E.id, 'intimider']]);
     });
 
@@ -241,8 +243,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       poserLElan(vif(H), porteur);
       poserLElan(vif(E), cible);
       attaquer(H, E);
-      banc.getState().jetRegler('attaque', 'feinte', true);
-      expect(banc.getState().pendingAttack?.feinte).toBeUndefined();
+      banc.getState().jetRegler('cascade', 'feinte', true, idDeLAttaque(banc.getState()));
+      expect(attaqueEnCours(banc.getState())?.feinte).toBeUndefined();
     });
 
     it.each<[string, number, boolean]>([['moindre', 5, true], ['supérieure', 95, false]])('l’IA feinte quand l’Intuition de la cible est %s à sa meilleure défense', (_nom, initiative, feinte) => {

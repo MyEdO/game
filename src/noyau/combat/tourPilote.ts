@@ -42,7 +42,6 @@ import { runCombatFlow, simpleBatchTestStep } from './triggeredTest';
 import { frappeDArmeJouable, availableAttacks } from '../combatManeuvers';
 import type { AttackOption } from '../combatManeuvers';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
-import type { HostJet } from '../slotsDeJet';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { jouerPourLIA } from '../cascade';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
@@ -174,12 +173,12 @@ export function jouerLeGesteVoulu(get: Get, acteur: Combatant, geste: GesteDeLIA
   return jouerSousLePiloteIA(get, acteur, geste.jouer, geste.cibleId);
 }
 
-/** Les réglages `gestes` que la décision de l'IA pose sur l'étape-jet `jet` que son prochain geste ouvre à `acteur` :
- *  le jeu d'office les joue avant sa paire (`prendreLesReglagesDeLaDecision`). */
-export function poserLesReglages(get: Get, acteur: Combatant, jet: HostJet, gestes: readonly ArgumentsDuReglage[]): void {
+/** Les réglages `gestes` que la décision de l'IA pose sur l'étape d'attaque que son prochain geste ouvre à `acteur` :
+ *  le jeu d'office les joue avant son dé (`prendreLesReglagesDeLaDecision`). */
+export function poserLesReglages(get: Get, acteur: Combatant, gestes: readonly ArgumentsDuReglage[]): void {
   const tour = tourEnCoursDe(get().battle!, acteur.id);
   if (!tour) return;
-  if (gestes.length) tour.reglages = { [jet]: gestes };
+  if (gestes.length) tour.reglages = gestes;
   else delete tour.reglages;
 }
 

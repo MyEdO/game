@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { Combatant } from '../engine/types';
 import { customTrapping } from '../engine/items/don';
 import { armeDeTest, objetDeTest } from '../engine/objetsDeTest.testkit';
-import type { PendingAttack } from './pendings/attaque';
+import type { AttaqueDue } from './pendings/attaque';
 import { firedWeapon, weaponContextOf } from './combat/arme';
 import * as capabilities from '../engine/capabilities';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -61,7 +61,7 @@ describe('Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720, #476
 
   it('relance (Chance/Résilience) : le profil sans-corde choisi AVANT le jet survit à firedWeapon(p.harpoonRopeCut)', () => {
     const atk = mk({ weapons: [harpoon], items: [harpoonItem] });
-    const p = { weaponUid: 'hp', harpoonRopeCut: true } as PendingAttack;
+    const p = { weaponUid: 'hp', harpoonRopeCut: true } as AttaqueDue;
     const w = firedWeapon(findTrappingById, null, atk, target, p.weaponUid, undefined, p.harpoonRopeCut);
     expect(w.range).toBe(60);
     expect(w.qualities.some((q) => q.id === 'immobilisante')).toBe(false);

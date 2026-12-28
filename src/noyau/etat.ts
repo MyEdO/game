@@ -57,7 +57,7 @@ import type * as tavernFlow from './tavernFlow';
 import type { ChargeDeChoc } from './pendings/fuite';
 import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings/echeances';
 import type { PendingLoot } from './pendings/butin';
-import type { PendingAttack, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
+import type { AttaqueDue, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
 import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
 import type { PendingCast, PendingCastOpposition } from './pendings/incantation';
 import type { PendingDesignationHeros } from './pendings/testEtendu';
@@ -74,7 +74,6 @@ import type { Scene, SceneDeLaPartie, VictoryCondition } from './monde/scene';
 import type { RaisonDeLIssue } from './objectifDeBataille';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
-import type { HostJet } from './slotsDeJet';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
 import { initialFields } from './stateFields';
 import type { NarratifBlock, OuvertureBlock } from '../data/schemas/defs-scenes/narratif';
@@ -92,7 +91,7 @@ export const SCREENS = ['menu', 'party', 'creator', 'campaign', 'editor', 'test'
 export type Ecran = typeof SCREENS[number];
 
 /** Postures de tir PRÉ-ARMÉES d'un combattant (`BattleState.stances`) : les champs qu'elles
- *  pré-remplissent sur le `PendingAttack` de son prochain tir. `tirImmobile` — tir IMMOBILE
+ *  pré-remplissent sur le `AttaqueDue` de son prochain tir. `tirImmobile` — tir IMMOBILE
  *  (`LDB 14 l.70`) ; `dansLeTas` — « Tirer dans le tas » (`LDB 14 l.106`, `l.116`). */
 export interface ShootingStance {
   tirImmobile?: boolean;
@@ -104,7 +103,7 @@ export type ShootingStanceKey = keyof ShootingStance;
  *  (`frappePilotee`) et la Charge qu'elle conduit pas à pas (`chargeDeChoc`), qui portent en `reprise` le geste de l'IA qu'elles ont devancé dans un tour décidé ; « poursuivre »,
  *  la suite du tour sur son budget vivant (#5179). */
 export type GesteDeSuite =
-  | { kind: 'frappePilotee'; pa: PendingAttack; reprise?: GesteDeSuite }
+  | { kind: 'frappePilotee'; pa: AttaqueDue; reprise?: GesteDeSuite }
   | { kind: 'chargeDeChoc'; charge: ChargeDeChoc; reprise?: GesteDeSuite }
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
   | { kind: 'poursuivre' }
@@ -132,10 +131,10 @@ export interface TourEnCours {
   gestesJoues?: string[];
   /** Les re-décisions de ce tour (`redeciderLeTour`), bornées. */
   redecisions?: number;
-  /** Les réglages que la décision de l'IA pose, par étape-jet, sur celle que son geste ouvre à l'acteur du tour (arme,
-   *  deux armes, voie du Désengagement), joués avant sa paire par le jeu d'office (`cascade.jouerLHoteDOffice`) ou
+  /** Les réglages que la décision de l'IA pose sur l'étape d'attaque que son geste ouvre à l'acteur du tour (arme,
+   *  deux armes, feinte), joués avant son dé par le jeu d'office (`cascade.jouerLHoteDOffice`) ou
    *  l'Auto-combat (`combatAuto.autoResolveCascade`), puis consommés. */
-  reglages?: Partial<Record<HostJet, readonly ArgumentsDuReglage[]>>;
+  reglages?: readonly ArgumentsDuReglage[];
 }
 
 /** CLÉ d'un tour : CE combattant, à CE tour de CE Round — l'unité de `battle.tourEnCours`, que l'IA décide une fois. */
@@ -309,9 +308,9 @@ export interface BattleState {
    *  cadence laissée au MJ, LDB 13 l.106). Reset au tour. */
   loadoutSwapped?: boolean;
   /** POSTURES DE TIR PRÉ-ARMÉES, par id de combattant. La posture se choisit AVANT
-   *  qu'une cible existe (case de console) : la construction du `PendingAttack` la consomme
+   *  qu'une cible existe (case de console) : la construction du `AttaqueDue` la consomme
    *  (`openAttackCascade`), le tir et le changement de Tour la vident. Les champs sont ceux du
-   *  `PendingAttack` qu'elle pré-remplit — aucune sémantique parallèle. */
+   *  `AttaqueDue` qu'elle pré-remplit — aucune sémantique parallèle. */
   stances?: Record<string, ShootingStance>;
   log: JournalDeCombat;
   over: null | IssueDuGroupe;
@@ -1234,7 +1233,6 @@ export interface EtatDeJeu {
   /** Les Expositions à la Corruption de l'instant courant chez un maître et ses bêtes liées, une par porteur et par source
    *  (`crochetsDeCorruption`). ADE3 70 l.47 */
   expositionsDesLies: ExpositionDUnLie[];
-  pendingAttack: PendingAttack | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;

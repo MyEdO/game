@@ -39,6 +39,7 @@ import { jetSurfaced } from './sieges';
 import { applySummon } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
 const sort = (id: string, rounds: number, ...o: GameOp[]): SpellData =>
@@ -72,7 +73,7 @@ const lancer = (id: string, sur: string, de = 'h2'): void => {
 };
 const places = (p: Record<string, [number, number]>) => { for (const [id, [x, y]] of Object.entries(p)) lu(id).pos = { x, y }; };
 const refusDuClic = (cible: string): unknown => {
-  banc.setState({ refus: null, pendingAttack: null });
+  banc.setState({ refus: null, pendingCascade: null });
   s().cliquerLeCombattant(cible, { confirm: true });
   return s().refus?.raison;
 };
@@ -99,7 +100,7 @@ describe('l’attaque imposée (`attaquer`)', () => {
     lancer('rage-aveugle', 'h1', e1);
     donnerUnTourNeuf(banc, 'h1');
     expect(refusDuClic(e1)).toEqual({ motif: 'attaqueImposee', qui: nomDe(lu('h1')), cible: nomDe(lu('h2')), source: 'rage-aveugle' });
-    expect([refusDuClic('h2'), s().pendingAttack?.targetId]).toEqual([undefined, 'h2']);
+    expect([refusDuClic('h2'), attaqueEnCours(s())?.targetId]).toEqual([undefined, 'h2']);
   });
 
   it('parmi tous : l’IA frappe la même cible, son allié', () => {
@@ -109,7 +110,7 @@ describe('l’attaque imposée (`attaquer`)', () => {
     expect(cibleImposee(s(), () => voileDuLieu(s(), lu(e1)), lu(e1), CAT)?.id).toBe(e2);
     expect(chooseEnemyAction(buildAiInput(lu(e1), banc.getState))).toMatchObject({ kind: 'melee', targetId: e2 });
     maybeRunEnemyTurn(banc.getState, banc.setState);
-    banc.jusquA((x) => !!x.pendingAttack || !!defenseEnCours(x) || x.battle!.order[x.battle!.turn] !== e1 || x.battle!.acted, 60);
+    banc.jusquA((x) => !!attaqueEnCours(x) || !!defenseEnCours(x) || x.battle!.order[x.battle!.turn] !== e1 || x.battle!.acted, 60);
     expect(s().refus).toBeNull();
     expect(lu(e1).engagedWith).toContain(e2);
   });
@@ -293,7 +294,7 @@ describe('les refus nomment le sort', () => {
     places({ h1: [10, 10], [e1]: [11, 10] });
     const pistolet = { label: 'Pistolet', type: 'distance', range: 20, uid: 'pistolet', hand: 'secondaire', damage: { flat: 8 }, qualities: [{ id: 'pistolet' }], loaded: true };
     lu('h1').weapons = [{ ...MELEE, uid: 'epee', hand: 'main' }, pistolet] as never;
-    const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate', weapon: 'autreMain' } as never, { key: 'seconde', cap: 9, targetId: e1, apresLeCoup: { armeUid: 'epee', touche: true } } as never, {}); banc.setState({ pendingAttack: null, pendingCascade: null }); return lu('h1').freeAttacksThisRound?.seconde ?? 0; };
+    const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate', weapon: 'autreMain' } as never, { key: 'seconde', cap: 9, targetId: e1, apresLeCoup: { armeUid: 'epee', touche: true } } as never, {}); banc.setState({ pendingCascade: null }); return lu('h1').freeAttacksThisRound?.seconde ?? 0; };
     expect(prises()).toBe(1);
     expect(prises()).toBe(2);
     lancer('main-close', 'h1');

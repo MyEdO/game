@@ -37,6 +37,7 @@ import { ciblesDeLaMonture } from './mount';
 import { cibleImposee } from './refusDuTour';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -205,9 +206,9 @@ describe('Emprise sur les animaux en combat', () => {
       auTourDe(bete);
       const clic = (c: Combatant) => appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [vif(c).pos!, c.id, { confirm: true }]);
       expect(clic(H)).toBe('appliquee');
-      expect(banc.getState().pendingAttack).toBeNull();
+      expect(attaqueEnCours(banc.getState())).toBeNull();
       clic(A);
-      expect(banc.getState().pendingAttack).toMatchObject({ attackerId: bete.id, targetId: A.id });
+      expect(attaqueEnCours(banc.getState())).toMatchObject({ attackerId: bete.id, targetId: A.id });
     });
 
     it('joueur : la charge et la frappe portent le motif, le tir et la mêlée la même cause', () => {
@@ -219,7 +220,7 @@ describe('Emprise sur les animaux en combat', () => {
       vif(bete).pos = { x: 14, y: 10 };
       auTourDe(bete);
       banc.getState().cliquerLeCombattant(H.id, { confirm: true, intentionId: 'charge' });
-      expect([motif(), banc.getState().pendingAttack, vif(bete).pos]).toEqual(['detourneDeLaCible', null, { x: 14, y: 10 }]);
+      expect([motif(), attaqueEnCours(banc.getState()), vif(bete).pos]).toEqual(['detourneDeLaCible', null, { x: 14, y: 10 }]);
     });
 
     it('le jet d’attaque, l’attaque gratuite, la manœuvre, la zone, le balayage et la monture l’écartent tous', () => {

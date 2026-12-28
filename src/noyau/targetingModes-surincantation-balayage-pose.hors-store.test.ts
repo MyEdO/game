@@ -50,7 +50,7 @@ function combat() {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as never;
-  banc.setState({ battle, mode: 'battle', scene: arene(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null, refus: null });
+  banc.setState({ battle, mode: 'battle', scene: arene(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null, pendingSiegeAim: null, refus: null });
   return { hero, ally, e1, e2, e3 };
 }
 

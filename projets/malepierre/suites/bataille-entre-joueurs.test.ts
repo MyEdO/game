@@ -48,7 +48,6 @@ import { finishCombatEnd } from '../../../src/noyau/combat/finDeCombat';
 import { openAttackCascade } from '../../../src/noyau/combat/attaque';
 import { ev } from '../../../src/noyau/combatLog';
 import { fenetreDAttaque } from '../../../src/noyau/fenetreDAttaque';
-import type { PendingAttack } from '../../../src/noyau/pendings/attaque';
 import { t } from '../../../src/i18n';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { appelDuGeste } from '../../../src/hote/elements';
@@ -76,6 +75,9 @@ import { etapeTenue } from '../../../src/noyau/rompreLeContact.testkit';
 import { reniementAPoser, reniementDu } from '../../../src/noyau/corruptionDue.testkit';
 import { defenseEnCours } from '../../../src/noyau/combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from '../../../src/noyau/defenseReactive.testkit';
+import { attaqueEnCours } from '../../../src/noyau/combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from '../../../src/noyau/attaque.testkit';
+import type { AttaqueDue } from '../../../src/noyau/pendings/attaque';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -250,7 +252,7 @@ function jouer(d: PartieAuGroupe, sieges: readonly number[], fin: () => boolean,
     jouerLesGestesAttendus(d, [...recus.splice(0), d.partie.relever()], {}, (e) => {
       const fige = !!lu && pareils(lu, e);
       lu = e;
-      for (const [jet, qui] of [['attaque', e.pendingAttack?.attackerId], ['defense', defenseEnCours(e)?.defenderId], ['incantation', e.pendingCast?.casterId]] as const) if (qui) faits.add(`${siegeDe(e, qui)}/${jet}`);
+      for (const [jet, qui] of [['attaque', attaqueEnCours(e)?.attackerId], ['defense', defenseEnCours(e)?.defenderId], ['incantation', e.pendingCast?.casterId]] as const) if (qui) faits.add(`${siegeDe(e, qui)}/${jet}`);
       return fige || fin() ? true : null;
     });
     if (fin()) return [...menes].sort();
@@ -769,7 +771,7 @@ describe('la bataille entre deux joueurs', () => {
       },
     });
     const de = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-    const attaquer = (pa: object) => openAttackCascade(banc.getState, banc.setState, { attackerId: carl, targetId: cible, location: null, result: null, ...pa } as PendingAttack, 'Attaque', 'action/attaquer');
+    const attaquer = (pa: object) => openAttackCascade(banc.getState, banc.setState, { attackerId: carl, targetId: cible, location: null, result: null, ...pa } as AttaqueDue, 'Attaque', 'action/attaquer');
     return { banc, carl, cible, de, attaquer };
   }
 
@@ -814,8 +816,8 @@ describe('la bataille entre deux joueurs', () => {
     banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === id ? { ...c, ...plus } : c)) } });
   const frapper = (banc: BancDeCarl, de: string, sur: string, flat: number) => {
     changer(banc, de, { weapons: [{ label: 'masse', uid: 'masse', type: 'melee', hand: 'main', hands: 1, damage: { plusBF: false, flat }, qualities: [] }] as unknown as Combatant['weapons'] });
-    openAttackCascade(banc.getState, banc.setState, { attackerId: de, targetId: sur, location: 'corps', result: null, weaponUid: 'masse' } as PendingAttack, 'Attaque', 'action/attaquer');
-    withActingSeat(siegeDuCombattant(banc.getState(), de0(banc, de))!, () => { banc.getState().jetLancer('attaque'); banc.getState().jetImposerLeResultat('attaque', 21); banc.getState().jetValider('attaque'); });
+    openAttackCascade(banc.getState, banc.setState, { attackerId: de, targetId: sur, location: 'corps', result: null, weaponUid: 'masse' } as AttaqueDue, 'Attaque', 'action/attaquer');
+    withActingSeat(siegeDuCombattant(banc.getState(), de0(banc, de))!, () => { lancerLAttaque(banc.getState()); banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState())); banc.getState().jetValider('cascade'); });
     expect(defenseEnCours(banc.getState())?.defenderId).toBe(sur);
   };
   const incanter = (banc: BancDeCarl, de: string, sur: string, sort: string) => {
@@ -842,9 +844,9 @@ describe('la bataille entre deux joueurs', () => {
     banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === cible ? { ...c, pos: { x: 3, y: 5 } } : c)) } });
     FENETRES_DE_CARL['défense'](x);
     const des = (siege: number) => {
-      const { pendingAttack, pendingCascade, suspendedCascades, battle } = partieVueDuSiege(banc.getState(), siege);
+      const { pendingCascade, suspendedCascades, battle } = partieVueDuSiege(banc.getState(), siege);
       const chemins = (v: unknown, ici = ''): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, y]) => (/roll$/i.test(k) && y === 21 ? [`${ici}.${k}`] : chemins(y, `${ici}.${k}`))) : []);
-      return chemins({ pendingAttack, pendingCascade, suspendedCascades, battle: { ...battle, log: [] } });
+      return chemins({ pendingCascade, suspendedCascades, battle: { ...battle, log: [] } });
     };
     expect(des(ANNA)).toContain('.pendingCascade.participants.1.meta.defense.atk.roll');
     expect(des(CARL)).toEqual([]);
@@ -909,11 +911,11 @@ describe('la bataille entre deux joueurs', () => {
 
   it.each([['present', true], ['absent', false]] as const)('un tir immobile de la bande de Carl, %s, lui coûte son Mouvement (%s) : LDB 14 l.70', (presence, joueur) => {
     const { banc, carl, cible } = carlALAttaque(presence);
-    banc.setState({ pendingAttack: {
+    banc.setState({ ...attaquePosee({
       attackerId: carl, targetId: cible, location: null, tirImmobile: true, weaponUid: 'arc', defenseEnv: { parade: [], esquive: [] },
       result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
-    } } as never);
-    banc.getState().jetValider('attaque');
+    } as never) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.movementUsed > 0).toBe(joueur);
   }, 240_000);
 
@@ -941,11 +943,11 @@ describe('la bataille entre deux joueurs', () => {
   it('la Frénésie de Carl au camp adverse lui rend son Action après le coup : LDB 21 l.33', () => {
     const { banc, carl, cible, de } = carlALAttaque('present');
     banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === carl ? { ...c, psychState: [{ type: 'frenesie' }], talents: [...c.talents, { talentId: 'frenesie', times: 1 }] } : c)) } } as never);
-    banc.setState({ pendingAttack: {
+    banc.setState({ ...attaquePosee({
       attackerId: carl, targetId: cible, location: null, weaponUid: 'epee', defenseEnv: { parade: [], esquive: [] },
       result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
-    } } as never);
-    banc.getState().jetValider('attaque');
+    } as never) });
+    banc.getState().jetValider('cascade');
     expect(de(carl).freeAttacksThisTurn?.arme).toBe(1);
   }, 240_000);
 });

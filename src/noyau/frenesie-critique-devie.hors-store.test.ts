@@ -15,6 +15,8 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 // LDB 21 l.33 — la Frénésie avec un Coup Critique dévié au jet 1, puis le balayage (Frappe mortelle).
 const H = 'soldat-de-test';
@@ -64,9 +66,9 @@ function monte() {
 
   g().ensemencerLeTirage(seedDuCritique());
   openAttackCascade(g, banc.setState, { attackerId: H, targetId: gob.id, location: null, result: null }, 'Attaque', 'action/attaquer');
-  g().jetLancer('attaque');
-  expect(g().pendingAttack?.result?.critical, 'le jet 1 doit être un Coup Critique').toBe(true);
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  expect(attaqueEnCours(g())?.result?.critical, 'le jet 1 doit être un Coup Critique').toBe(true);
+  g().jetValider('cascade');
   defenseEchoue(gob.id);
 
   // L'étape critique : la Localisation, la sévérité tirée, puis « Dévier ».
@@ -89,10 +91,10 @@ describe('Frénésie + Coup Critique dévié + balayage (LDB 21 l.33)', () => {
     const { man } = monte();
     expect(g().pendingCleave?.restitution).toEqual({ prevActed: false });
     g().frapperEnBalayage(man.id);
-    g().jetLancer('attaque');
-    g().jetImposerLeResultat('attaque', 21); // LDB 13 l.183
-    expect(g().pendingAttack?.result?.critical, 'le 2ᵉ coup touche sans Coup Critique').toBe(false);
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetImposerLeResultat('cascade', 21, idDeLAttaque(g())); // LDB 13 l.183
+    expect(attaqueEnCours(g())?.result?.critical, 'le 2ᵉ coup touche sans Coup Critique').toBe(false);
+    g().jetValider('cascade');
     defenseEchoue(man.id);
     expect(g().pendingCleave ?? null).toBeNull();
     expect(g().battle!.acted).toBe(false);

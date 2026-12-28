@@ -52,6 +52,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 type OpDInvocation = Extract<GameOp, { op: 'summon' }>;
 const source = sourceDuCoeur('4e');
@@ -500,7 +501,7 @@ describe('une même lecture de l’adversaire qu’on peut prendre pour cible (V
     Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });
     lu('cible').pos = { x: 4, y: 1 };
     banc.setState({ pendingRoundStart: { round: 1 } } as never);
-    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); const ouvert = !!g().pendingAttack; banc.setState({ pendingAttack: null }); return ouvert; };
+    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); const ouvert = !!attaqueEnCours(g()); banc.setState({ pendingCascade: null }); return ouvert; };
     const libre = ouvre();
     lu('cible').traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
     expect([libre, ouvre()]).toEqual([true, false]);

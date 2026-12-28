@@ -568,7 +568,7 @@ const CLIC_DU_CHAMP: Route = {
  */
 const acteurDEtape = (s: Jeu, seat: number, pid: string | undefined): boolean => {
   const step = s.pendingCascade?.participants.find((p) => p.id === pid);
-  return !!step && seatInfluences(s, seat, step.actorId); // étape inconnue/fermée → personne
+  return !!step && !step.committed && seatInfluences(s, seat, step.actorId); // étape inconnue/fermée → personne
 };
 
 /**

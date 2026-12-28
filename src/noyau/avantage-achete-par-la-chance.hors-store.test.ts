@@ -33,6 +33,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { Jeu } from './index';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 /** Les puces de la Chance que l'écran de jet de la fenêtre de `etat` montre, chacune par la valeur qu'elle affiche. */
 const pucesDeLaChance = (etat: Jeu): unknown[] =>
@@ -181,11 +183,11 @@ describe('l’Advantage acheté sur une attaque (CRB 025 l.9 ; CRB 024 l.54 ; CR
     poserLElan(vif(H), elan);
     setEngaged(vif(H), vif(E));
     cliquerSurLeCombattant(b.getState, E.id, { confirm: true });
-    expect(b.getState().pendingAttack?.targetId, 'prémisse : l’attaque de E').toBe(E.id);
-    if (achete) b.getState().jetGagnerUnAvantage('attaque');
+    expect(attaqueEnCours(b.getState())?.targetId, 'prémisse : l’attaque de E').toBe(E.id);
+    if (achete) b.getState().jetGagnerUnAvantage('cascade', idDeLAttaque(b.getState()));
     imposerLesD100(72, 50);
-    b.getState().jetLancer('attaque');
-    const r = b.getState().pendingAttack!.result!;
+    lancerLAttaque(b.getState());
+    const r = attaqueEnCours(b.getState())!.result!;
     expect(r.defenderDetail, 'prémisse : E se défend dans le jet de H').toBeDefined();
     return { attaquant: r.attackerDetail!, des: [r.attackerRoll, r.defenderRoll], fortune: vif(H).fortune, puces: pucesDeLaChance(b.getState()) };
   }

@@ -31,6 +31,7 @@ import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { capEnCombat } from './planDeNavire';
 import { PASSE } from './laissezPasser.testkit';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -261,8 +262,8 @@ it('quatre personnes à quatre postes jouent un Round : chauffer, marcher, tirer
     lesDesA(5, 35, () => {
       if (g().battle!.selectedAttack !== 'poste') g().armerLAttaque('poste');
       for (let n = 0; n < 2; n++) cliquerSurLeCombattant(banc.getState, 'adversaire');
-      g().jetLancer('attaque');
-      g().jetValider('attaque');
+      lancerLAttaque(g());
+      g().jetValider('cascade');
       draineCascade(banc.getState);
     });
   };

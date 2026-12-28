@@ -89,6 +89,7 @@ import { humanizeRefus } from '../noyau/codex/refus';
 import { planEnMer } from '../noyau/aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { prendreLaVoie } from '../noyau/rompreLeContact.testkit';
+import { lancerLAttaque } from '../noyau/attaque.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -222,7 +223,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     const jet = () => zones(jouer())['fenetre.corps'].filter((e) => e.type === 'jet').find((e) => e.id === 'jet');
     const avant = jet();
     expect(avant).toMatchObject({ resultat: null, modificateurs: expect.arrayContaining([expect.objectContaining(brouillard)]) });
-    jouer().jetLancer('attaque');
+    lancerLAttaque(jouer());
     expect(jet()).toMatchObject({ cible: avant?.cible, resultat: expect.any(String), modificateurs: expect.arrayContaining([expect.objectContaining(brouillard)]) });
   });
 });
@@ -917,7 +918,7 @@ describe('les sources d’Avantage dans l’écran de jet (CRB 024 l.50-54)', ()
     const zones = () => zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);
     const jet = () => zones()['fenetre.corps'].filter((e) => e.type === 'jet').find((e) => e.id === 'jet');
     expect(jet()).toMatchObject({ resultat: null, modificateurs: expect.arrayContaining([expect.objectContaining(battue)]) });
-    jouer().jetLancer('attaque');
+    lancerLAttaque(jouer());
     expect(jet()).toMatchObject({ resultat: expect.any(String), modificateurs: expect.arrayContaining([expect.objectContaining(battue)]) });
   });
 });

@@ -1,7 +1,7 @@
 /**
  * LES FAITS DU COUP AU JET (#4574 lot 3, PR 2b), par le chemin produit (banc du noyau) : ce que la fenêtre d'attaque
  * prévoit (`fenetreDAttaque(s).issue.faits` : Localisation, Blessures plafonnées, armure de Taille, Avantage) est ce que
- * `jetValider('attaque')` applique, Avantage par combattant comme par camp (mode groupe), Porte-Bouclier compris ;
+ * la validation de l’attaque applique, Avantage par combattant comme par camp (mode groupe), Porte-Bouclier compris ;
  * l'après-coup ne se prévoit que si aucun dé non tiré ne le précède ; le gain d'Avantage d'un vainqueur sans variation
  * marque quand même son gain du Round.
  */
@@ -14,7 +14,7 @@ import { openAttackCascade } from './combat/attaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
-import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { setRule, resetRule } from '../engine/policy';
 import { advantageCampOf } from '../engine/advantagePool';
@@ -29,6 +29,7 @@ import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -71,8 +72,7 @@ function poserLAttaque(attaquant: Combatant, cible: Combatant, res: AttackResult
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle',
-    pendingAttack: { passe: PASSE, attackerId: attaquant.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
-    pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: attaquant.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
+    ...attaquePosee({ passe: PASSE, attackerId: attaquant.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] } }),
   });
 }
 
@@ -107,10 +107,10 @@ function annonces(faits: FaitApplique[], groupe: boolean): Omit<Releve, 'avantag
 }
 
 /** Prévoit, valide, et rend les faits prévus avec les écarts appliqués. */
-function preverPuisValider(groupe = false, flux: 'attaque' | 'cascade' = 'attaque'): { faits: FaitApplique[]; applique: ReturnType<typeof annonces> } {
-  const faits = (flux === 'attaque' ? fenetreDAttaque(g()) : fenetreDeDefense(g()))!.issue!.faits;
+function preverPuisValider(groupe = false, jet: 'attaque' | 'defense' = 'attaque'): { faits: FaitApplique[]; applique: ReturnType<typeof annonces> } {
+  const faits = (jet === 'attaque' ? fenetreDAttaque(g()) : fenetreDeDefense(g()))!.issue!.faits;
   const avant = releve();
-  g().jetValider(flux);
+  g().jetValider('cascade');
   const apres = releve();
   return { faits, applique: { avantage: groupe ? ecart(avant.reserves, apres.reserves) : ecart(avant.avantage, apres.avantage), blessures: ecart(avant.blessures, apres.blessures), armure: ecart(avant.armure, apres.armure) } };
 }
@@ -192,13 +192,13 @@ describe('la prévision de défense est ce que la validation applique', () => {
       turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
+    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
     openAttackCascade(g, banc.setState, { attackerId: 'e1', targetId: 'h1', location: null, result: null }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     g().jetLancer('cascade', idDeLaDefense(g()));
     const res = defenseEnCours(g())!.result!;
-    const { faits, applique } = preverPuisValider(false, 'cascade');
+    const { faits, applique } = preverPuisValider(false, 'defense');
     expect(faits.map((f) => [f.genre, f.cible]), `fixture : la touche de la Brute, gagnante (${res.advantageTo})`).toEqual([['localisation', 'h1'], ['blessures', 'h1'], ['avantage', 'e1'], ['avantage', 'h1']]);
     expect(applique).toEqual(annonces(faits, false));
   });
@@ -230,7 +230,7 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
       const faits = fenetreDAttaque(g())!.issue!.faits;
       expect(faits.filter((f) => f.genre !== 'avantage')).toEqual([{ genre: 'localisation', ...sur('h1', 'groupe'), valeur: 'corps' }]);
       const avant = releve();
-      g().jetValider('attaque');
+      g().jetValider('cascade');
       const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
       expect(etape.kind, 'fixture : la fenêtre de Blessure critique de Hardi').toBe('deviation');
       avanceEtapeCascade(g, () => 1, () => choix);
@@ -273,7 +273,7 @@ describe('Renversement au journal : les faits du vol, à la source du talent (LD
 
   it('l’attaquant prend les 3 Avantages de la cible : les deux faits du vol', () => {
     poserLAttaque(hardi(RENVERSEMENT), brute({ advantage: elanFixe(3) }), TOUCHE);
-    g().jetValider('attaque');
+    g().jetValider('cascade');
     expect(verse().filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage')).toMatchObject([
       { fait: { cible: 'h1', valeur: 3, total: 4 }, source: DU_TALENT },
       { fait: { cible: 'e1', valeur: -3, total: 0 }, source: DU_TALENT },
@@ -285,7 +285,7 @@ describe('Renversement au journal : les faits du vol, à la source du talent (LD
       ...TOUCHE, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur', parryWeapon: HACHE,
       defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never,
     });
-    g().jetValider('attaque');
+    g().jetValider('cascade');
     expect(verse().filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage')).toMatchObject([
       { fait: { cible: 'e1', valeur: 3, total: 5 }, source: DU_TALENT },
     ]);

@@ -50,7 +50,7 @@ function ouvreParadeAuBouclier(seed: number, foi?: { dieu: string; groupe: strin
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, advantagePools: { allies: RESERVE, adversaires: 0 },
   } as unknown as BattleState;
   S({
-    battle, mode: 'battle', scene: testScene(), party: [hero], pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), party: [hero], pendingCascade: null,
     suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...G().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
   expect(ouvrirLaDefense(G, S, cur('a1'), cur('d1'), SWORD, { passe: PASSE, enchainement: { mode: 'aucun' } })).toBe(true);

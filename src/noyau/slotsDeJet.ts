@@ -3,7 +3,6 @@
  * et les prédicats purs qui en lisent l'état (orphelin, sans corps, en attente).
  */
 import type { Jeu } from './etat';
-import { acteursEnJeu } from './monde/combatants';
 import type { CascadeStep } from './pendings/cascade';
 import type { PendingKey } from './stateFields';
 
@@ -21,7 +20,6 @@ export type HostJet = NonNullable<CascadeStep['jet']>;
  * gagne de cycle.
  */
 export const PENDING_BY_JET = {
-  attaque: 'pendingAttack',
   incantation: 'pendingCast',
 } as const satisfies Record<HostJet, PendingKey>;
 
@@ -61,19 +59,7 @@ export function hoteHorsDuCurseur(s: Pick<Jeu, 'pendingCascade' | 'suspendedCasc
  * Prédicat PUR (aucun runtime importé) et TOTAL sur les `HostJet`.
  */
 export function hoteOrphelin(s: Partial<Jeu>, step: CascadeStep | undefined): boolean {
-  return !!step && !step.committed && sansCorps(s, step) && !enchainementOuvert(s, step);
-}
-
-/**
- * OFFRE DE FRAPPE SUIVANTE (#5636) — l'étape `attaque` non validée de l'acteur dont l'enchaînement est ouvert
- * (`pendingCleave`, `pendingDualStrike`) : son corps est cet enchaînement, la fenêtre hors modale qui tient la
- * main jusqu'à ce que la frappe suivante pose son slot ou que l'enchaînement se ferme. Lu par `hoteOrphelin`
- * (le curseur s'y pose), `hoteEnAttente` (il s'y arrête), `targetingHolder.coupFerme` et le mint
- * (`rollSeam.hostStep`).
- */
-export function enchainementOuvert(s: Partial<Jeu>, step: Pick<CascadeStep, 'jet' | 'committed' | 'actorId'> | undefined): boolean {
-  if (step?.jet !== 'attaque' || step.committed || !step.actorId) return false;
-  return s.pendingCleave?.attackerId === step.actorId || s.pendingDualStrike?.attackerId === step.actorId;
+  return !!step && !step.committed && sansCorps(s, step);
 }
 
 /**
@@ -85,22 +71,15 @@ export function enchainementOuvert(s: Partial<Jeu>, step: Pick<CascadeStep, 'jet
  */
 export function sansCorps(s: Partial<Jeu>, step: CascadeStep | undefined): boolean {
   if (!step?.jet) return false;
-  if (s[PENDING_BY_JET[step.jet]] == null) return true;
-  const pool = acteursEnJeu(s);
-  const present = (id: string | undefined): boolean => !!id && pool.some((c) => c.id === id);
-  switch (step.jet) {
-    case 'attaque': return !present(s.pendingAttack?.attackerId) || !present(s.pendingAttack?.targetId);
-    default: return false; // cast / disengage : leur corps ne tient qu'au slot
-  }
+  return s[PENDING_BY_JET[step.jet]] == null;
 }
 
 /**
  * HÔTE EN ATTENTE (#1765) — « cette étape-jet attend que sa fenêtre rende sa donnée » : elle n'est pas validée
- * (`committed`) et sa donnée manque — le slot vit encore, ou l'offre de frappe suivante tient son enchaînement
- * ouvert (`enchainementOuvert`, #5636). Le curseur ne la franchit pas — ni par un « Suivant », ni par « Tout lancer » :
+ * (`committed`) et son slot vit encore. Le curseur ne la franchit pas — ni par un « Suivant », ni par « Tout lancer » :
  * c'est sa fenêtre qui la rend par la sortie d'hôte (`cascade.sortirDeLHote`). Prédicat PUR et TOTAL sur les `HostJet`, lu par `cascade.stepReady`.
  */
 export function hoteEnAttente(s: Partial<Jeu>, step: CascadeStep): boolean {
   if (!step.jet || step.committed) return false;
-  return s[PENDING_BY_JET[step.jet]] != null || enchainementOuvert(s, step);
+  return s[PENDING_BY_JET[step.jet]] != null;
 }

@@ -936,13 +936,10 @@ export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
   }
 }
 
-/** Dit, à l'appel, si la main a été rendue depuis ce relevé : une étape qui attend, ou la fenêtre d'un coup, s'est ouverte. */
+/** Dit, à l'appel, si la main a été rendue depuis ce relevé : une étape qui attend s'est ouverte. */
 function releverLaMain(get: Get): () => boolean {
-  const { pendingAttack: attaque } = get(), porteurs = comptePorteursDeSuite(get());
-  return () => {
-    const s = get();
-    return comptePorteursDeSuite(s) > porteurs || (!!s.pendingAttack && s.pendingAttack !== attaque);
-  };
+  const porteurs = comptePorteursDeSuite(get());
+  return () => comptePorteursDeSuite(get()) > porteurs;
 }
 
 /** Rejoue la CONTINUATION `after` d'un `test` (le reste du `sequence`), sous l'issue de ce Test s'il a été jeté (`oc.issue`), sur `c` EN COMBAT (peut ré-appender

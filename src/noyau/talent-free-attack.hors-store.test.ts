@@ -20,6 +20,8 @@ import { applySummon } from './summonFlow';
 import { campGain } from './combat/advantagePool';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,8 +52,8 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     const { H, E } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     poserLElan(H, 3); // de quoi payer l'attaque supplémentaire (coût Avantage)
-    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
-    banc.getState().jetValider('attaque');
+    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }) });
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.freeAttacksThisRound?.['assaut-feroce']).toBe(1); // le talent a tiré son attaque supplémentaire, 1× ce Round
   });
@@ -77,8 +79,8 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     poserLElan(H, 3);
-    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
-    banc.getState().jetValider('attaque');
+    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }) });
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.freeAttacksThisRound?.['assaut-feroce']).toBeUndefined();
   });
@@ -110,7 +112,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     expect(test.participants[test.cursor].kind).toBe('testDeclenche');
     driveTest();
     // 3) Succès → la frappe gratuite, imputée 1× contre ce chargeur, se jette dans la fenêtre du héros.
-    expect(banc.getState().pendingAttack).toMatchObject({ attackerId: H.id, targetId: E.id, result: null });
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ attackerId: H.id, targetId: E.id, result: null });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisRound?.['frappe-reactive']).toBe(1);
   });
 
@@ -124,10 +126,10 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     resolveFreeAttacks(banc.getState, banc.setState, H, 'onCharged', E);
     driveChoice('oui');
     driveTest();
-    expect(banc.getState().pendingAttack?.attackerId, 'la fenêtre de la riposte').toBe(H.id);
+    expect(attaqueEnCours(banc.getState())?.attackerId, 'la fenêtre de la riposte').toBe(H.id);
     jouerLaFrappe(banc.getState, 12);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect([banc.getState().pendingAttack, banc.getState().battle!.acted, h.freeAttacksThisTurn?.['arme'], h.freeAttacksThisRound?.['frappe-reactive']]).toEqual([null, prise, undefined, 1]);
+    expect([attaqueEnCours(banc.getState()), banc.getState().battle!.acted, h.freeAttacksThisTurn?.['arme'], h.freeAttacksThisRound?.['frappe-reactive']]).toEqual([null, prise, undefined, 1]);
   });
 
   it('Frappe réactive : « Renoncer » → aucune riposte (décision opt-in respectée)', () => {

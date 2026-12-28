@@ -3,7 +3,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { OpsCtxGele } from '../../engine/ops';
-import type { PendingAttack } from './attaque';
+import type { AttaqueDue } from './attaque';
 import type { FreeAttackFreeze } from './gels';
 import type { Suite } from './cloture';
 
@@ -18,7 +18,7 @@ export interface ChargeDeChoc {
   portee: number;
   budget: number;
   passees: string[];
-  offre: Pick<PendingAttack, 'freeManeuverId' | 'weaponUid' | 'coutPaye'> & { reach?: number; forceMelee?: boolean };
+  offre: Pick<AttaqueDue, 'freeManeuverId' | 'weaponUid' | 'coutPaye'> & { reach?: number; forceMelee?: boolean };
   riposteDe?: string;
   /** Ce qui admet son renversement. LDB 40 l.25-31 */
   passe?: LaissezPasser;

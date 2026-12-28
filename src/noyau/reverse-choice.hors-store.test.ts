@@ -13,6 +13,8 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, defensePosee } from './defenseReactive.testkit';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * `test`/`attack`/`defense` (LDB 23 l.209 : Corps à corps OU Projectiles).
  */
 beforeEach(() => {
-  banc.setState({ pendingCascade: null, pendingAttack: null, battle: null, party: [] });
+  banc.setState({ pendingCascade: null, battle: null, party: [] });
 });
 
 describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `skill` = tout Test)', () => {
@@ -95,63 +97,63 @@ const HERO = (over: Partial<Combatant>): Combatant =>
     ...over,
   })) as unknown as Combatant;
 
-describe('flux `attaque` (LDB 23 l.209 — Corps à corps/Projectiles, jusqu’ici NON couvert #558)', () => {
+describe('étape d’attaque (LDB 23 l.209 — Corps à corps/Projectiles, jusqu’ici NON couvert #558)', () => {
   function setup() {
     const attacker = HERO({ id: 'A', label: 'Att' });
     applyOps(attacker, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, label: 'Entraînement au Combat' });
     const target = HERO({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 }, activeEffects: [] });
     banc.setState({
       battle: { combatants: [attacker, target], log: [] } as never,
-      pendingAttack: {
+      ...attaquePosee({
         attackerId: 'A', targetId: 'B', location: null,
         result: {
           hit: false, attackerRoll: 82, netSL: -4, critical: false, advantageTo: 'defenseur',
           defenderDefeated: false, issue: MANQUE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 82, success: false, sl: -4 },
         } as never,
-      },
+      }),
     });
   }
 
   it('jet raté + jeton `corps-a-corps` applicable : `reverseAvailable` OFFRE le verbe', () => {
     setup();
-    expect(FLOWS.attaque.reverseAvailable(banc.getState)).toBe(true);
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, idDeLAttaque(banc.getState()))).toBe(true);
   });
 
-  it('PREUVE échoue sans la couture — sans appeler `jetInverser@attaque`, l’attaque reste ratée et le jeton intact (aucun automatisme)', () => {
+  it('PREUVE échoue sans la couture — sans appeler `jetInverser`, l’attaque reste ratée et le jeton intact (aucun automatisme)', () => {
     setup();
-    expect(banc.getState().pendingAttack!.result!.hit).toBe(false);
-    expect(banc.getState().pendingAttack!.result!.attackerDetail!.success).toBe(false);
+    expect(attaqueEnCours(banc.getState())!.result!.hit).toBe(false);
+    expect(attaqueEnCours(banc.getState())!.result!.attackerDetail!.success).toBe(false);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'A')!.activeEffects).toHaveLength(1);
   });
 
-  it('accepter (`jetInverser@attaque`) : permute le dé attaquant, consomme le jeton, transforme le raté en touche', () => {
+  it('accepter (`jetInverser`) : permute le dé attaquant, consomme le jeton, transforme le raté en touche', () => {
     setup();
-    banc.getState().jetInverser('attaque');
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetInverser('cascade', idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.attackerDetail!.roll).toBe(reverseRoll(82));
     expect(res.attackerDetail!.success).toBe(true);
     expect(res.hit).toBe(true);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'A')!.activeEffects).toHaveLength(0);
   });
 
-  it('sans jeton (compétence non couverte) : non disponible, `jetInverser@attaque` no-op', () => {
+  it('sans jeton (compétence non couverte) : non disponible, `jetInverser` no-op', () => {
     const attacker = HERO({ id: 'A', label: 'Att' }); // aucun jeton
     const target = HERO({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 }, activeEffects: [] });
     banc.setState({
       battle: { combatants: [attacker, target], log: [] } as never,
-      pendingAttack: {
+      ...attaquePosee({
         attackerId: 'A', targetId: 'B', location: null,
         result: {
           hit: false, attackerRoll: 82, netSL: -4, critical: false, advantageTo: 'defenseur',
           defenderDefeated: false, issue: MANQUE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 82, success: false, sl: -4 },
         } as never,
-      },
+      }),
     });
-    expect(FLOWS.attaque.reverseAvailable(banc.getState)).toBe(false);
-    banc.getState().jetInverser('attaque');
-    expect(banc.getState().pendingAttack!.result!.attackerDetail!.roll).toBe(82);
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, idDeLAttaque(banc.getState()))).toBe(false);
+    banc.getState().jetInverser('cascade', idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.result!.attackerDetail!.roll).toBe(82);
   });
 });
 

@@ -21,6 +21,7 @@ import { seedBattleRng } from './battleRng';
 import { jeterLeD100 } from './battleRng.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [], hands: 2, hand: 'main' } as unknown as Weapon;
@@ -180,10 +181,10 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
       attendre('heros', ['S', 'N']);
       banc.setState({ pendingRoundStart: {} as never });
       banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-S');
-      expect(banc.getState().pendingAttack).toBeNull();
+      expect(attaqueEnCours(banc.getState())).toBeNull();
       expect(banc.getState().refus?.raison).toMatchObject({ motif: 'horsDuTirEnSelle' });
       banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-N');
-      expect(banc.getState().pendingAttack).toMatchObject({ targetId: 'cible-N', interrupt: true });
+      expect(attaqueEnCours(banc.getState())).toMatchObject({ targetId: 'cible-N', interrupt: true });
     });
   });
 });

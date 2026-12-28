@@ -28,6 +28,8 @@ import { mountUp } from './mount';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const ESTRADE: string = 'estrade-de-test', ACROBATE: string = 'acrobate-de-test';
@@ -63,8 +65,8 @@ function attaquer(banc: Banc, de: string, a: string, d100: number): AttackResult
   tourDe(banc, de);
   lesDesA(5, d100, () => {
     for (let i = 0; i < 2; i++) cliquerSurLeCombattant(banc.getState, a);
-    banc.getState().jetLancer('attaque');
-    res = banc.getState().pendingAttack?.result;
+    lancerLAttaque(banc.getState());
+    res = attaqueEnCours(banc.getState())?.result;
   });
   return res;
 }

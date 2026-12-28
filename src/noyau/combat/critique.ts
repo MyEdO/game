@@ -14,7 +14,7 @@ import type {
   IllusionDeCritique,
   RevealEntry,
 } from '../pendings/critique';
-import type { PendingAttack } from '../pendings/attaque';
+import type { AttaqueDue } from '../pendings/attaque';
 import type { SouffleAuPoint, Suite, Cloture } from '../pendings/cloture';
 import type { CascadeTableDecl, CascadeStep, PendingCascade } from '../pendings/cascade';
 import type { CritiqueDeStructureDu, SortJoue } from '../pendings/coup';
@@ -1001,7 +1001,7 @@ export function viseeDuCoup(battle: BattleState | null, cible: Combatant, res: P
  *  tir, ceux que l'aire de l'arme prend autour de chacun, ou de la case `center` d'un pilonnage, dont `cible` n'est que le
  *  repère. Lu par la porte d'infraction et la Conscience ; la résolution lit la même aire (`resolveWeaponArea`).
  *  LDB 40 l.29-31 ; LDB 14 l.106 ; LDB 62 l.254 ; AA 08 l.93 ; AA 10 l.169 */
-export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant, cible: Combatant, arme: Weapon, { dansLeTas, center, emplacement }: Pick<PendingAttack, 'dansLeTas' | 'center' | 'emplacement'> = {}): Combatant[] {
+export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant, cible: Combatant, arme: Weapon, { dansLeTas, center, emplacement }: Pick<AttaqueDue, 'dansLeTas' | 'center' | 'emplacement'> = {}): Combatant[] {
   const s = get();
   const { battle } = s;
   const cat = catalogueDu(s);
@@ -1022,7 +1022,7 @@ export const autresDuTourbillon = (battle: BattleState, attaquant: Combatant, vi
 
 /** Ceux que l'attaque déclarée `pa` peut atteindre (`atteintsDuCoup`), à l'arme qu'elle emploiera (`attackWeaponOf`), son
  *  tourbillon compris (`autresDuTourbillon`). */
-export function atteintsDeLAttaque(get: Get, pa: PendingAttack): Combatant[] {
+export function atteintsDeLAttaque(get: Get, pa: AttaqueDue): Combatant[] {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   const attaquant = inBattleId(battle, pa.attackerId);
   const cible = inBattleId(battle, pa.targetId);

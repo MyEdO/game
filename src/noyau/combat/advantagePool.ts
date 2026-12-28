@@ -9,7 +9,7 @@ import type { OpsCtx } from '../../engine/ops';
 import { rateSurLocalisationAbsente, type AttackResult } from '../../engine/combat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
-import type { PendingAttack } from '../pendings/attaque';
+import type { AttaqueDue } from '../pendings/attaque';
 import { entreeDeFait, sourceDuLot, type FaitApplique, type FaitDAvantage } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import type { Get } from '../flowTypes';
@@ -225,7 +225,7 @@ export function faitsDuRenversement(coup: AvantageDuCoup, porteurs: readonly Com
 }
 
 /** L'Avantage de l'attaquant du coup de `pa` est différé : Maniement de deux armes. LDB 10 l.767-773. */
-export const avantageDiffere = (pa: Pick<PendingAttack, 'dualMode' | 'dualSecond'>): boolean => !!pa.dualMode || !!pa.dualSecond;
+export const avantageDiffere = (pa: Pick<AttaqueDue, 'dualMode' | 'dualSecond'>): boolean => !!pa.dualMode || !!pa.dualSecond;
 
 /** Un dé reste-t-il à tirer avant l'après-coup du coup `res` : une Blessure critique au compte, le Critique de
  *  l'attaquant qui perd le Test opposé, le double défensif d'une Parade. LDB 13 l.183 ; LDB 14 l.3 ; LDB 62 l.278. */

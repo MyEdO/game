@@ -34,6 +34,8 @@ import { nomEnVue } from './visionDuGroupe';
 import { PASSE } from './laissezPasser.testkit';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -225,7 +227,7 @@ describe('la défense dans une Compétence sociale', () => {
         if (offertes().includes(reaction)) defendre(reaction, de); else defendre('esquive', 98);
         poursuivre(E);
       }
-      return { frappes, enVol: [defenseEnCours(g()), g().pendingAttack, g().pendingCascade].filter(Boolean), tientEncore: tientLeTour(bataille(), E.id) };
+      return { frappes, enVol: [defenseEnCours(g()), attaqueEnCours(g()), g().pendingCascade].filter(Boolean), tientEncore: tientLeTour(bataille(), E.id) };
     }
 
     it('à plusieurs attaques, l’attaque gratuite encore à prendre comprise', () => {
@@ -254,10 +256,10 @@ describe('la défense dans une Compétence sociale', () => {
       banc.setState({ battle: { ...bataille(), turn: bataille().order.indexOf(E.id), acted: false, action: null, movementUsed: 0 } });
       openAttackCascade(g, banc.setState, { attackerId: E.id, targetId: H.id, location: null, result: null }, 'Attaque', 'action/attaquer');
       jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(E)], 'gagne');
-      g().jetLancer('attaque');
-      expect([g().pendingAttack?.result ?? null, g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'detourneDeLaCible' })]);
-      g().jetAnnuler('attaque');
-      expect([g().pendingAttack, g().pendingCascade]).toEqual([null, null]);
+      lancerLAttaque(g());
+      expect([attaqueEnCours(g())?.result ?? null, g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'detourneDeLaCible' })]);
+      g().jetAnnuler('cascade');
+      expect([attaqueEnCours(g()), g().pendingCascade]).toEqual([null, null]);
       g().terminerLeTour();
       g().terminerLeTour();
       banc.jusquA((s) => !tientLeTour(s.battle, E.id));

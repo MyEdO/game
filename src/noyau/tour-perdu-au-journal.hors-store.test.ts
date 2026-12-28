@@ -22,6 +22,8 @@ import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engi
 import type { Combatant, Weapon } from '../engine/types';
 import type { CombatEvent } from './combatLog';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(7); });
@@ -81,9 +83,9 @@ describe('la pose d’un tour perdu parle', () => {
     banc.setState({ pendingRoundStart: { round: 2 } as never });
     g().fenetreChoisir('debutDuRound', 'viser', 'h');
     cliquerSurLeCombattant(banc.getState, 'e');
-    expect(g().pendingAttack?.interrupt, 'chemin : le tir d’interruption du joueur').toBe(true);
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    expect(attaqueEnCours(g())?.interrupt, 'chemin : le tir d’interruption du joueur').toBe(true);
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     expect(deLActeur(g().battle!.log, 'h')[0], 'joueur').toEqual(pose(joueur.h, TIR_RAPIDE, 'tir'));
   });
 

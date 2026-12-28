@@ -379,7 +379,8 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
 
 /** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
 const REGLAGE = (flux: 'attaque' | 'cascade' | 'defense' | 'incantation' | 'manoeuvreDuNavire' | 'tirDeBatterie') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
-const REGLAGE_D_ATTAQUE = REGLAGE('attaque');
+/** Les ids des réglages `reglages` d'une attaque, qu'une maquette (`attaque`) ou la partie (`cascade`) les pose. */
+const reglagesDAttaque = (...reglages: string[]) => reglages.flatMap((r) => [REGLAGE('attaque')(r), REGLAGE('cascade')(r)]);
 const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
 /** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, la cible d'un cavalier,
@@ -418,12 +419,12 @@ export const FENETRE_DE_COMBAT = {
         axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats', 'surincantationOption'].map(REGLAGE('incantation')) },
         ciblesDuSort: { zone: 'fenetre.corps', ids: ['cible/'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
-        figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
+        figure: { zone: 'fenetre.reglages', ids: reglagesDAttaque('localisation', 'localisationDuCritique', 'localisationAuPalier') },
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('cascade')('reaction')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('chanson')] },
         equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('manoeuvreDuNavire')('distance'), REGLAGE('tirDeBatterie')('munition')] },
-        reglages: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('arme'), REGLAGE_D_ATTAQUE('atoutOptionnel'), REGLAGE('cascade')('voie')] },
+        reglages: { zone: 'fenetre.reglages', ids: [...reglagesDAttaque('arme', 'atoutOptionnel'), REGLAGE('cascade')('voie')] },
         testeurs: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('participants')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade'), REGLAGE('cascade')('armeDeParade')] },
         reponse: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('porteBouclier'), REGLAGE('cascade')('porteBouclier'), REGLAGE_DE_DEFENSE('riposte'), REGLAGE('cascade')('riposte')] },
@@ -439,8 +440,8 @@ export const FENETRE_DE_COMBAT = {
         verdict: { zone: 'fenetre.corps', ids: ['verdict'] },
         issue: { zone: 'fenetre.corps', ids: ['issue'] },
         choix: { zone: 'fenetre.reglages', ids: CHOIX_EN_CARTES },
-        localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
-        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'tourbillon', 'manoeuvre', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
+        localisation: { zone: 'fenetre.reglages', ids: reglagesDAttaque('localisation', 'localisationDuCritique', 'localisationAuPalier') },
+        bascules: { zone: 'fenetre.reglages', ids: reglagesDAttaque('deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'tourbillon', 'manoeuvre', 'sansLaCorde') },
       },
     },
 

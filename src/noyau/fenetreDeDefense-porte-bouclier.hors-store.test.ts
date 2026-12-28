@@ -19,6 +19,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { lancerLAttaque } from './attaque.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc({ 'combat-aa-avantage-groupe': true })));
 let banc: Banc;
@@ -49,10 +50,10 @@ function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avanta
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     advantagePools: { allies: avantage, adversaires: 0 },
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
   openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
-  g().jetLancer('attaque');
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  g().jetValider('cascade');
   expect(defenseEnCours(g()), 'chemin : la Défense du héros s’ouvre').toBeTruthy();
   g().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(g()));
   g().jetRegler('cascade', 'armeDeParade', 'sh', idDeLaDefense(g()));

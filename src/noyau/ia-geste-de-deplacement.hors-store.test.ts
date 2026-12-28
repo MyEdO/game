@@ -27,6 +27,7 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { etapeTenue } from './rompreLeContact.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 /**
  * #5042 — le tour de l'IA se joue par les GESTES du joueur (`cliquerLaCase` sous le pilote IA). V1, le déplacement : la
@@ -361,14 +362,14 @@ describe('une seule règle de re-décision, bornée : le tour dont le geste reto
     poser([h, C('ennemi', 'e', 0, { pos: { x: 0, y: 0 } })], ['h', 'e'], testScene() as never);
     seedBattleRng(3);
     maybeRunEnemyTurn(g, banc.setState);
-    for (let i = 0; i < 300 && !g().pendingAttack; i++) if (!banc.jusquALaProchaine()) break;
-    expect(g().pendingAttack?.attackerId, 'témoin : la frappe de la Charge attend son jet').toBe('h');
+    for (let i = 0; i < 300 && !attaqueEnCours(g()); i++) if (!banc.jusquALaProchaine()) break;
+    expect(attaqueEnCours(g())?.attackerId, 'témoin : la frappe de la Charge attend son jet').toBe('h');
   }
   /** Le joueur reprend la main en manuel, ANNULE la frappe pilotée, puis rend l'Auto. */
   function annulerEnManuel(): void {
     setCadence('manuel'); g().reprendreLaCadence();
     banc.reprendreTout();
-    g().jetAnnuler('attaque');
+    g().jetAnnuler('cascade');
     setCadence('auto'); g().reprendreLaCadence();
   }
   const decisions = () => aiTurnLog().filter((r) => r.id === 'h').length;
@@ -382,9 +383,9 @@ describe('une seule règle de re-décision, bornée : le tour dont le geste reto
 
   it('au-delà de la borne, le tour finit sans se redécider encore', () => {
     charge();
-    for (let i = 0; i < 6 && g().pendingAttack; i++) {
+    for (let i = 0; i < 6 && attaqueEnCours(g()); i++) {
       annulerEnManuel();
-      for (let j = 0; j < 300 && !g().pendingAttack && g().battle!.turn === 0; j++) if (!banc.jusquALaProchaine()) break;
+      for (let j = 0; j < 300 && !attaqueEnCours(g()) && g().battle!.turn === 0; j++) if (!banc.jusquALaProchaine()) break;
     }
     jusquAuTourSuivant();
     expect([decisions() <= 4, g().battle!.turn], 'la décision et ses trois re-décisions au plus').toEqual([true, 1]);
@@ -418,9 +419,9 @@ describe('la cible d’attaque du joueur lit sa pulsion (`cibleDAttaque` : LDB 2
     const autre = C('heros', 'b', 9, { groups: ['nain'] } as never);
     poser([h, vise, autre, C('ennemi', 'e', 25)], ['h', 'a', 'b', 'e']);
     g().cliquerLaCase({ x: 9, y: 10 }, 'b', { confirm: true });
-    expect([g().pendingAttack, g().pendingCascade], 'l’allié hors de la pulsion n’est pas une cible').toEqual([null, null]);
+    expect([attaqueEnCours(g()), g().pendingCascade], 'l’allié hors de la pulsion n’est pas une cible').toEqual([null, null]);
     g().cliquerLaCase({ x: 11, y: 10 }, 'a', { confirm: true });
-    expect(g().pendingAttack?.targetId ?? defenseEnCours(g())?.defenderId, 'l’allié que vise la pulsion l’est').toBe('a');
+    expect(attaqueEnCours(g())?.targetId ?? defenseEnCours(g())?.defenderId, 'l’allié que vise la pulsion l’est').toBe('a');
   });
 });
 

@@ -36,6 +36,8 @@ import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -135,10 +137,10 @@ function frapper(flat: number, de: number): void {
   const h0 = lu('h0');
   h0.weapons = [{ label: 'Masse', uid: 'masse', type: 'melee', damage: { plusBF: false, flat }, qualities: [{ id: 'inoffensive' }] }] as never;
   lesDesA(5, de, () => {
-    for (let i = 0; i < 2 && !g().pendingAttack; i++) cliquerSurLeCombattant(banc.getState, 'char');
+    for (let i = 0; i < 2 && !attaqueEnCours(g()); i++) cliquerSurLeCombattant(banc.getState, 'char');
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'char');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
   });
 }
 /** Un coup d'exactement `blessures` après le Bonus d'Endurance, critique ou non (LDB 14 l.3 : un double) ; ses suites ouvertes. Rend

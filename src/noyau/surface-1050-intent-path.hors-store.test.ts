@@ -28,6 +28,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -184,9 +185,9 @@ describe('#1050 — Tir rapide (Talent) : l’invité arme sa visée et tire pen
     pause();
     expect(applyIntent(1, 'fenetreChoisir', ['debutDuRound', 'viser', 'h2'])).toBe('appliquee');
     expect(applyIntent(2, 'cliquerLaCase', [{ x: 3, y: 0 }, 'e1']), 'un tiers déclenchait le Tir rapide d’autrui').toBe('refusee');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(applyIntent(1, 'cliquerLaCase', [{ x: 3, y: 0 }, 'e1'])).toBe('appliquee');
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa?.attackerId).toBe('h2');
     expect(pa?.targetId).toBe('e1');
     expect(pa?.interrupt, 'le tir hors de l’ordre d’Initiative').toBe(true);
@@ -195,7 +196,7 @@ describe('#1050 — Tir rapide (Talent) : l’invité arme sa visée et tire pen
   it('declencherLeTirPreventif est la machinerie du clic (#3370) : hors allowlist, même pour le tireur', () => {
     pause();
     for (const seat of [0, 1, 2]) expect(applyIntent(seat, 'declencherLeTirPreventif', ['h2', 'e1']), `siège ${seat}`).toBe('hors-allowlist');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   it('hors pause de Round, le geste n’appartient à personne (la fenêtre n’existe pas)', () => {
@@ -209,7 +210,7 @@ describe('#1050 — Tir rapide (Talent) : l’invité arme sa visée et tire pen
     banc.getState().fenetreChoisir('debutDuRound', 'viser', 'h2');
     expect(banc.getState().preemptAiming).toBe('h2');
     cliquerSurLeCombattant(banc.getState, 'e1');
-    expect(banc.getState().pendingAttack?.interrupt).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.interrupt).toBe(true);
   });
 });
 

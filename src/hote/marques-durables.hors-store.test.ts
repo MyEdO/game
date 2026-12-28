@@ -22,6 +22,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { marquesEnVue } from './projection';
 import { texteDeLaMarque } from './journal';
 import { avanceEtapeCascade, draineEtapes } from '../noyau/cascade.testkit';
+import { lancerLAttaque } from '../noyau/attaque.testkit';
 
 const STUPIDE = 'stupide-de-la-fixture-5876';
 const ENGOURDI = 'engourdi-de-la-fixture-5876';
@@ -131,8 +132,8 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
     franchirLeRound(banc, [E.id, H.id]);
     seedBattleRng(1);
     g().declencherLeTirPreventif(H.id, E.id);
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     expect(entites(H.id)).toContainEqual([{ kind: 'talent', id: TIR_RAPIDE }, 'tour']);
   });
 

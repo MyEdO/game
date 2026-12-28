@@ -24,6 +24,8 @@ import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { GENRES_D_ETAPE } from './combat/initiativeDeCombat';
+import { garanti } from '../lib/garanti';
+import { etapeDAttaqueCourante } from './etapeDAttaque';
 
 /** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
 export function jouerLaMaladresse(get: () => Jeu, die?: number): void {
@@ -180,6 +182,11 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
     get().jetValider(cur.jet);
     return cur.kind;
   }
+  if (cur?.meta?.coup) {
+    if (!cur.meta.coup.result) get().jetLancer('cascade', cur.id);
+    get().jetValider('cascade');
+    return cur.kind;
+  }
   if (cur) {
     // ORDRE de `stepInteraction` (chaîne de PRIORITÉ), jamais un `else if` : une étape porte une table
     // ET un choix (la sévérité d'un Critique se tire DANS la fenêtre de Déviation) — le dé se lance
@@ -289,9 +296,9 @@ export function tirerLesLocalisations(get: () => Jeu, de?: number): void {
 
 /** Joue la frappe que la fenêtre d'attaque tient, ses d100 posés à `d100`. #1474 */
 export function jouerLaFrappe(get: () => Jeu, d100: number): void {
-  if (get().pendingAttack?.result !== null) throw new Error('[cascade de test] aucune frappe tenue à jeter');
-  lesDesA(5, d100, () => get().jetLancer('attaque'));
-  get().jetValider('attaque');
+  const etape = garanti(etapeDAttaqueCourante(get()), 'attaque', 'frappe tenue à jeter');
+  lesDesA(5, d100, () => get().jetLancer('cascade', etape.id));
+  get().jetValider('cascade');
 }
 
 /** Tire la sévérité d'une Blessure critique que sa fenêtre porte, son dé posé à `de` ou lancé ; rend l'étape, dont les

@@ -3,7 +3,7 @@
  * clic : l'aiguilleur `targetingModes.currentTargetingMode` (quel mode rendre/commiter) et la
  * possession réseau `netOwnership.intentAllowedFor` (quel siège a le droit de cliquer).
  *
- * Module VOLONTAIREMENT LÉGER (le type de l'état, et `slotsDeJet` qui n'importe aucun runtime) : `netOwnership`
+ * Module VOLONTAIREMENT LÉGER (le type de l'état, `slotsDeJet` et `etapeDAttaque`, deux feuilles) : `netOwnership`
  * est importé par `combat/`, et `targetingModes` se déclare module FEUILLE du moteur de combat —
  * router le clic en important l'aiguilleur depuis `netOwnership` créerait le cycle
  * `netOwnership → targetingModes → combat/ → netOwnership`. La dépendance va donc du LOURD vers
@@ -14,7 +14,8 @@
 import type { Jeu } from './etat';
 import type { HorsModalCoveredKey } from './modalArbiter';
 import type { CascadeStep } from './pendings/cascade';
-import { enchainementOuvert, sansCorps } from './slotsDeJet';
+import { enchainementOuvert } from './etapeDAttaque';
+import { sansCorps } from './slotsDeJet';
 
 type PendingCastEnCours = NonNullable<Jeu['pendingCast']>;
 
@@ -55,11 +56,11 @@ export type DetenteurDuCiblage =
   | { genre: 'designation' }
   | { genre: 'zone'; zone: ZoneEnPose };
 
-type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingAttack' | 'pendingCast' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade'>;
+type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingCast' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade'>;
 
 export function detenteurDuCiblage(s: EtatDuCiblage): DetenteurDuCiblage | null {
-  if (s.pendingCleave && !s.pendingAttack && coupFerme(s)) return { genre: 'pendingCleave' };
-  if (s.pendingDualStrike && !s.pendingAttack && coupFerme(s)) return { genre: 'pendingDualStrike' };
+  if (s.pendingCleave && coupFerme(s)) return { genre: 'pendingCleave' };
+  if (s.pendingDualStrike && coupFerme(s)) return { genre: 'pendingDualStrike' };
   if (s.pendingCast?.pickingTargets) return { genre: 'surincantation' };
   if (designationOuverte(s)) return { genre: 'designation' };
   const zone = zoneEnPose(s);
@@ -101,7 +102,7 @@ export function targetingHolder(s: EtatDuCiblage): TargetingHolder | undefined {
   return d.genre === 'zone' ? PORTEUR_PAR_ZONE[d.zone.source] : PORTEUR_PAR_GENRE[d.genre];
 }
 
-/** Le coup en cours est-il FERMÉ ? Le curseur est sur l'offre de frappe suivante sans frappe posée
+/** Le coup en cours est-il FERMÉ ? Le curseur est sur l'offre de frappe suivante
  *  (`enchainementOuvert`, #5636), quoi qu'il y ait derrière elle ; ou l'étape au curseur a rendu son corps
  *  (validée, ou slot vidé : `sansCorps`) et aucune étape après elle n'attend sa validation : une fenêtre qui
  *  suspend le coup (défense surfacée, Déviation, sauvegarde) le garde ouvert jusqu'à ce qu'elle soit
@@ -110,7 +111,7 @@ export function coupFerme(s: Partial<Jeu>): boolean {
   const seq = s.pendingCascade;
   if (!seq || seq.purpose !== 'combat') return true;
   const cur = seq.participants[seq.cursor];
-  if (enchainementOuvert(s, cur) && sansCorps(s, cur)) return true;
+  if (enchainementOuvert(s, cur)) return true;
   return (!cur || !!cur.committed || sansCorps(s, cur)) && seq.participants.slice(seq.cursor + 1).every((p) => p.committed);
 }
 

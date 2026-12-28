@@ -43,6 +43,7 @@ import { surLOccupant } from './monde/zones.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIGNE_D_ANIMOSITE, cascadeDuTest } from './testDeScene.testkit';
+import { attaquePosee } from './attaque.testkit';
 
 const EPEE = 'epee-de-la-fixture-6998';
 const DAGUE = 'dague-de-la-fixture-6998';
@@ -182,8 +183,8 @@ describe('la Charge dit son gain d’Avantage, et son annulation le rend (C4, C4
     declarerLaCharge(g, banc.setState, h, f, 1);
     const n = g().battle!.log.length;
     const chargeUndo = { pos: { h: { x: 2, y: 4 }, f: { x: 5, y: 4 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false };
-    banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'f', location: null, result: null, fromCharge: true, chargeUndo } as never });
-    g().jetAnnuler('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f', location: null, result: null, fromCharge: true, chargeUndo } as never) });
+    g().jetAnnuler('cascade');
     expect(g().battle!.log.slice(n)).toEqual([
       { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'h', camp: 'groupe', valeur: -1, total: 0, unite: 'avantage' }, nom: 'Hans' }, actorId: 'h' },
     ]);

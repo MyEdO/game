@@ -57,8 +57,8 @@ const attendu = (s: Suite): string => {
   return g[0].id;
 };
 
-/** La valeur que le bouton `b` d'un choix pose : son dernier argument. */
-const valeurDe = (b: Bouton): unknown => ('args' in b.jeu ? b.jeu.args[b.jeu.args.length - 1] : undefined);
+/** La valeur que le bouton `b` d'un réglage pose : son troisième argument. */
+const valeurDe = (b: Bouton): unknown => ('args' in b.jeu ? b.jeu.args[2] : undefined);
 
 const actifDe = (s: Suite) => s.vue.projection.combat!.actif!;
 
@@ -142,17 +142,17 @@ describe('un tour complet par le pont', () => {
     expect(suite.vue.disposition, 'la fenêtre d’attaque se dispose par sa clé et son jet').toBe('cascade/attaque');
     expect(suite.vue.projection.combat!.barre, 'pendant le jet, la fenêtre tient la main').toEqual({ forme: 'tenue', raison: { motif: 'mainTenue' } });
     expect(offresDe(suite), 'pendant le jet, la barre ne sert que la fin du tour, fermée de sa raison').toEqual(finDuTourFermee(t('refus.mainTenue')));
-    expect(suite.vue.zones['fenetre.reglages'].map((g) => g.id), 'la Localisation est une option du coup').toContain('jetRegler@attaque#localisation');
+    expect(suite.vue.zones['fenetre.reglages'].map((g) => g.id), 'la Localisation est une option du coup').toContain('jetRegler@cascade#localisation');
     expect([corpsDe(suite.vue, 'jet'), corpsDe(suite.vue, 'defense')].map((j) => j && 'combattant' in j && j.combattant), 'chaque camp du jet porte l’id de son combattant en vue')
       .toEqual([heros.id, cible]);
-    expect(suite.vue.zones['fenetre.gestes'].map((g) => g.id), 'le jet est un pas de la séquence').toContain('jetLancer@attaque');
+    expect(suite.vue.zones['fenetre.gestes'].map((g) => g.id), 'le jet est un pas de la séquence').toContain('jetLancer@cascade');
     expect(corpsDe(suite.vue, 'degats'), 'les Dégâts de l’arme, à part').toMatchObject({ type: 'puce', valeur: expect.stringMatching(/^\+\d+$/) });
     expect(corpsDe(suite.vue, 'cible'), 'la fenêtre nomme la cible').toMatchObject({ type: 'ligne', texte: expect.stringContaining(nomDeLaCible) });
     expect(corpsDe(suite.vue, 'jet'), 'le jet de l’attaquant, à lancer').toMatchObject({ type: 'jet', qui: heros.nom, combattant: heros.id, cible: expect.stringMatching(/\d+$/), resultat: null, verdict: null, detail: expect.stringMatching(/^base \d+/) });
-    expect(attendu(suite), 'avant le jet, le jet est attendu').toBe('jetLancer@attaque');
+    expect(attendu(suite), 'avant le jet, le jet est attendu').toBe('jetLancer@cascade');
 
     const localiser = () => {
-      const g = gesteDe(suite.vue, 'jetRegler@attaque#localisation');
+      const g = gesteDe(suite.vue, 'jetRegler@cascade#localisation');
       if (g.type !== 'choix' && g.type !== 'liste') throw new Error(`la Localisation : ${g.type}, pas un choix`);
       return g.valeurs;
     };
@@ -166,7 +166,7 @@ describe('un tour complet par le pont', () => {
     expect(corpsDe(suite.vue, 'jet'), 'le jet tombé dit son verdict').toMatchObject({ type: 'jet', verdict: expect.any(String) });
     const issue = corpsDe(suite.vue, 'issue');
     expect(issue, 'le jet tombé dit son issue').toMatchObject({ type: 'ligne' });
-    expect(attendu(suite), 'le jet tombé, la confirmation est attendue').toBe('jetValider@attaque');
+    expect(attendu(suite), 'le jet tombé, la confirmation est attendue').toBe('jetValider@cascade');
     const confirmee = presser(bouton(suite, attendu(suite)));
     suite = confirmee.suite;
     expect(suite.vue.projection.fenetre?.etape?.genre, 'confirmée, la fenêtre d’attaque se ferme').not.toBe('jetDAttaque');
@@ -224,11 +224,11 @@ describe('un tour complet par le pont', () => {
     expect(suite.vue.disposition, 'la Défense se dispose par sa clé et son jet').toBe('cascade/defense');
     const reaction = corpsDe(suite.vue, 'defense/jet');
     expect(reaction, 'avant le dé, la réaction dit son score à atteindre').toMatchObject({ type: 'jet', cible: expect.stringMatching(/\d+$/), resultat: null, detail: expect.stringMatching(/^base \d+/) });
-    expect(attendu(suite), 'avant le jet de Défense, le jet est attendu').toBe('jetLancer@defense');
+    expect(attendu(suite), 'avant le jet de Défense, le jet est attendu').toBe('jetLancer@cascade');
     const evenements = [...journal];
     ({ suite, journal } = presser(bouton(suite, attendu(suite))));
     evenements.push(...journal);
-    expect(attendu(suite), 'le jet de Défense tombé, sa confirmation est attendue').toBe('jetValider@defense');
+    expect(attendu(suite), 'le jet de Défense tombé, sa confirmation est attendue').toBe('jetValider@cascade');
     expect(corpsDe(suite.vue, 'defense/jet'), 'le dé tombé, la ligne avant le dé s’efface').toBeUndefined();
     expect(corpsDe(suite.vue, 'defense/issue'), 'le dé tombé, la Défense dit son issue').toMatchObject({ type: 'ligne', texte: expect.stringMatching(/\S/) });
     expect(suite.vue.zones['fenetre.corps'].find((e) => e.type === 'jet' && e.libelle === (reaction as Jet).libelle), 'le jet tombé vise le score annoncé avant le dé').toMatchObject({ cible: (reaction as Jet).cible });

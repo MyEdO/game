@@ -302,7 +302,7 @@ describe('#1262 — les portes d’APPEND', () => {
   });
 
   it('`pushHost` refuse aussi la fenêtre fantôme (le mint est le même des deux côtés)', () => {
-    expect(() => pushHost(banc.getState, banc.setState, { id: 'h', kind: cleDeFixture('k'), jet: 'attaque', actorId: 'H1' })).toThrow(/pendingAttack/);
+    expect(() => pushHost(banc.getState, banc.setState, { id: 'h', kind: cleDeFixture('k'), jet: 'incantation', actorId: 'H1' })).toThrow(/pendingCast/);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 

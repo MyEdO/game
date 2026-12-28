@@ -108,7 +108,6 @@ function nomDeLaPersonne(s: Jeu & Partial<CatalogueDeLaPartie>, p: Personne): Pl
 /** Les ids de chaque partie des attentes à deux parties : la liste fermée des Tests qu'un adversaire, une cible ou une
  *  source concerne, hors de l'étape de la séquence (`partiesDeLEtape`). */
 const PARTIES_DES_ATTENTES = {
-  pendingAttack: (p) => [p.attackerId, p.targetId],
   pendingCast: (p) => [p.casterId, p.targetId],
   pendingCastOpposition: (p, s) => [s.pendingCast?.casterId, ...p.participants.map((x) => x.id)],
   sequence: (p) => (p.definition === TAVERN_SEQUENCE ? [(p.chargeUtile as TavernPayload).challengerId, (p.chargeUtile as TavernPayload).opponentId] : []),
@@ -121,10 +120,10 @@ const CLES_DE_PARTIE = ['adversaire', 'cible', 'esquiveContreId', 'lanceurDuSort
 function partiesDeLEtape({ pendingCascade: p }: Pick<EtatDeJeu, 'pendingCascade'>): (string | undefined)[] {
   const step = p?.participants[p.cursor];
   if (!step) return [];
-  const { casterId, cibleDuSort, opposed, defense, defenseDeManoeuvre, intimidation, psychologieDeCombat, psychologieDeRencontre, soin } = { ...step.meta, ...step };
+  const { casterId, cibleDuSort, opposed, coup, defense, defenseDeManoeuvre, intimidation, psychologieDeCombat, psychologieDeRencontre, soin } = { ...step.meta, ...step };
   return [
     step.actorId, ...(step.participants ?? []).map((r) => r.id), ...CLES_DE_PARTIE.map((k) => step.meta?.[k]).filter((id) => typeof id === 'string'), casterId, cibleDuSort,
-    opposed?.attackerId, defense?.attackerId, defenseDeManoeuvre?.attackerId, intimidation?.mover, ...(intimidation?.cibles ?? []), psychologieDeCombat?.sourceId, psychologieDeRencontre?.sourceId, soin?.targetId,
+    opposed?.attackerId, coup?.attackerId, coup?.targetId, defense?.attackerId, defenseDeManoeuvre?.attackerId, intimidation?.mover, ...(intimidation?.cibles ?? []), psychologieDeCombat?.sourceId, psychologieDeRencontre?.sourceId, soin?.targetId,
   ];
 }
 

@@ -31,6 +31,7 @@ import { voyageShip } from './voyageEnMer/coque';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emporterHorsDuBord, prendreStation } from './stationABord';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const FEU = 'en-flammes-navire';
 const BRANDON = sortDeTest('brandon', {
@@ -289,9 +290,9 @@ describe('le coup qui enflamme (MDG 13 l.588 ; EER 014 l.68, l.95, l.99, l.105)'
     const b = coque().wounds.current;
     cliquerSurLeCombattant(banc.getState, 'coque', { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'coque');
-    g().jetLancer('attaque');
-    g().jetImposerLeResultat('attaque', jet);
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetImposerLeResultat('cascade', jet, idDeLAttaque(g()));
+    g().jetValider('cascade');
     draineCascade(banc.getState);
     return b - coque().wounds.current;
   }

@@ -25,6 +25,8 @@ import { t } from '../i18n';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque } from './attaque.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -87,27 +89,27 @@ describe('fenetreDAttaque — la modale d’attaque lue par la seule surface du 
       expect(avant.sousTitre.startsWith(`${H.label} — Attaque`), avant.sousTitre).toBe(true);
       expect(avant.arme, 'l’arme employée est nommée').toBeTruthy();
       expect(avant.degats, 'avant le jet, les Dégâts de l’arme sont dits').toEqual(expect.any(Number));
-      expect(avant.localisation).toMatchObject({ geste: { verbe: 'jetRegler', flux: 'attaque', reglage: 'localisation' }, choisie: null });
+      expect(avant.localisation).toMatchObject({ geste: { verbe: 'jetRegler', flux: 'cascade', reglage: 'localisation' }, choisie: null });
       expect(avant.localisation!.options.map((o) => o.valeur)).toEqual(expect.arrayContaining([null, ...LOCALISATIONS_DE_COUP]));
       expect(avant.localisation!.options).toHaveLength(LOCALISATIONS_DE_COUP.length + 1);
       expect(avant.jet && 'pending' in avant.jet ? avant.jet.pending.labelRef.category : null).toBe('skills');
       expect(avant.defense && 'pending' in avant.defense, 'la défense adverse n’est pas annoncée').toBe(true);
       expect(avant.influences).toMatchObject({ relancee: false, sombrePacte: true, inversion: null });
 
-      partie.envoyer({ type: 'jetRegler', args: ['attaque', 'localisation', 'tete'] });
+      partie.envoyer({ type: 'jetRegler', args: ['cascade', 'localisation', 'tete', idDeLAttaque(partie.etat())] });
       const visee = vue(partie);
       expect(visee.localisation!.choisie).toBe('tete');
       const cibleDe = (f: FenetreDAttaque) => (f.jet && 'pending' in f.jet ? f.jet.pending.target : null);
       expect(cibleDe(visee), 'viser une Localisation ne change pas la cible annoncée').not.toBe(cibleDe(avant));
-      partie.envoyer({ type: 'jetRegler', args: ['attaque', 'localisation', null] });
+      partie.envoyer({ type: 'jetRegler', args: ['cascade', 'localisation', null, idDeLAttaque(partie.etat())] });
       expect(vue(partie).localisation!.choisie).toBeNull();
 
-      partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 11] });
+      partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 11, idDeLAttaque(partie.etat())] });
       const apres = vue(partie);
       expect(apres.jete).toBe(true);
       expect(apres.jet && 'd' in apres.jet ? apres.jet.d?.roll : null).toBe(11);
-      const res = partie.etat().pendingAttack!.result!;
+      const res = attaqueEnCours(partie.etat())!.result!;
       expect(apres.opposition).toEqual({ gagnante: 0, drNet: res.netSL });
       expect(apres.issue).toMatchObject({ genre: 'degats' });
       expect(apres.issue!.coup.sorte).toBe('coup');
@@ -175,10 +177,10 @@ it.each<[string, Catalogue, boolean, { id: string; unite?: string; n?: number }]
   const partie = creerPartie({ ...etat, battle }, entrees);
   try {
     partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-    partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
-    partie.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 95] });
+    partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] });
+    partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 95, idDeLAttaque(partie.etat())] });
     const f = vue(partie);
-    expect(partie.etat().pendingAttack!.result!.defenderDetail?.mode, 'fixture : la défense de la cible').toBe(parade ? 'parade' : 'esquive');
+    expect(attaqueEnCours(partie.etat())!.result!.defenderDetail?.mode, 'fixture : la défense de la cible').toBe(parade ? 'parade' : 'esquive');
     expect(f.issue!.coup.issue).toEqual({ ...attendue, attaquant: expect.any(String), cible: expect.any(String) });
   } finally {
     partie.fermer();

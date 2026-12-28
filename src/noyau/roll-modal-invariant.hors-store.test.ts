@@ -47,6 +47,7 @@ import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -138,8 +139,8 @@ const DEFENDER_ROLL_SITES = new Set([
   'resolveAttack',        // repli non surfacé seulement (`defenseSurfaced` → undefined / defense:'none')
   'defenseAutoDuTir',     // repli non surfacé du tir, partagé par `resolveAttack` et `resolveDualSecond` (`defenseSurfaced` → undefined)
   'maybeOpenDefense',     // OUVRE la fenêtre (chemin instantané : IA, gratuites, balayage)
-  'openSurfacedDefense',  // OUVRE la fenêtre (chemin piloté : jetValider('attaque'))
-  'resolveDualSecond',    // repli non surfacé seulement (2ᵉ frappe, LDB 10 l.773 ; surfacé → `jetValider('attaque')` interpose, #998)
+  'openSurfacedDefense',  // OUVRE la fenêtre (chemin piloté : la validation de l'attaque)
+  'resolveDualSecond',    // repli non surfacé seulement (2ᵉ frappe, LDB 10 l.773 ; surfacé → la validation de l'attaque interpose, #998)
 ]);
 /** Les chemins d'attaque hors du geste d'attaque : tous passent par la couture du coup (#989, #1474). */
 const PORTEURS_DE_COUP = ['runCleaveChain', 'applyTalentFreeAttack', 'doAttack', 'jouerLeTirRapide'];
@@ -317,7 +318,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     expect(get().pendingCascade, 'ennemi IA → jamais de cascade').toBeNull();
   });
 
-  it('la Maladresse d’un ENNEMI conduit (MJ) REMONTE en cascade via jetValider@attaque (pas perdue — risque #2 du plan)', () => {
+  it('la Maladresse d’un ENNEMI conduit (MJ) REMONTE en cascade via jetValider (pas perdue — risque #2 du plan)', () => {
     const { H, E } = freshCombat();
     E.pos = { x: 10, y: 10 }; H.pos = { x: 11, y: 10 }; // adjacents (mêlée)
     E.weapons = [buildWeapon({ label: 'Épée', attackKind: 'arme', damage: { plusBF: true, flat: 4 }, uid: 'epee' })];
@@ -333,9 +334,9 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     expect(seed, 'une graine de Maladresse existe').toBeGreaterThan(0);
     seedBattleRng(seed);
     const r = resolveAttack(get, E, H, firedWeapon(findTrappingById, get().scene, E, H, undefined, get().battle?.combatants), jeterLeD100)!; // résultat de Maladresse RÉEL (pas fabriqué)
-    set({ pendingAttack: { passe: PASSE, attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, weaponUid: E.weapons[0].uid } });
-    get().jetValider('attaque');
-    // La défense du héros est SURFACÉE (#989) : `jetValider('attaque')` interpose SA fenêtre — le héros défend,
+    set({ ...attaquePosee({ passe: PASSE, attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, weaponUid: E.weapons[0].uid }) });
+    get().jetValider('cascade');
+    // La défense du héros est SURFACÉE (#989) : la validation de l'attaque interpose SA fenêtre — le héros défend,
     // PUIS l'application reprend et la Maladresse de l'ennemi conduit remonte au nom de l'ennemi.
     expect(defenseEnCours(get())?.defenderId, 'la défense du héros s’interpose').toBe(H.id);
     jouerLaDefense(get);

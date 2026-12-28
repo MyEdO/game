@@ -24,6 +24,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { poserLesSorts } from './sortDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const RIEN = enSequence();
 const CALME = { id: 'calme' };
@@ -121,11 +122,11 @@ describe('La frappe à la ronde (TOS 28 l.73)', () => {
     const jeu = banc.getState;
     const tus = () => (acteur('cible').activeEffects ?? []).filter((e) => e.suppressedSource).length;
     const frappes: [string, number][] = [];
-    for (let i = 0; i < 4 && jeu().pendingAttack; i++) {
+    for (let i = 0; i < 4 && attaqueEnCours(jeu()); i++) {
       jouerLaFrappe(jeu, 11);
       frappes.push([defenseEnCours(jeu())!.defenderId, tus()]);
       jouerLaDefense(jeu, 97);
-      for (let n = 0; n < 20 && jeu().pendingCascade && !jeu().pendingAttack; n++) avanceEtapeCascade(jeu);
+      for (let n = 0; n < 20 && jeu().pendingCascade && !attaqueEnCours(jeu()); n++) avanceEtapeCascade(jeu);
     }
     expect([frappes, tus()]).toEqual([[['ami', 1], ['autre', 1]], 0]);
     expect(['ami', 'autre', 'loin', 'cible'].map((id) => perdues(acteur(id)) > 0)).toEqual([true, true, false, false]);
@@ -228,8 +229,8 @@ describe('Le Test avant un acte hostile (TOS 28 l.13)', () => {
       incanterEnCombat(banc, CHARME);
       openAttackCascade(banc.getState, banc.setState, { attackerId: 'lanceur', targetId: 'cible', location: null, result: null, interrupt: true, tirImmobile: true, weaponUid: 'arc' }, 'Tir rapide', 'action/tirer');
       const vue = avanceEtapeCascade(banc.getState, () => de);
-      banc.jusquA((e) => !!e.pendingAttack, 5);
-      return [vue, !!banc.getState().pendingAttack];
+      banc.jusquA((e) => !!attaqueEnCours(e), 5);
+      return [vue, !!attaqueEnCours(banc.getState())];
     };
     expect([jouer(1), jouer(99)]).toEqual([['protection', true], ['protection', false]]);
   });

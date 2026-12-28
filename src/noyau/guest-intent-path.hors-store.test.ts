@@ -59,7 +59,7 @@ function setup(net: Record<string, unknown> = {}) {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', screen: 'campaign', scene: testScene(), party: [hero],
-    pendingCascade: null, pendingAttack: null,
+    pendingCascade: null, 
     net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { h2: 1 }, slots: [1, 0, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' }, ...net },
   });
   return { hero, enemy };
@@ -238,7 +238,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
  * possession suit le PORTEUR du jet (`jetOwner`), joué par `appliquerLIntentionDUnSiege`.
  */
 describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
-  const GESTES = ['jetAnnuler@incantation', 'jetLancer@attaque', 'jetLancer@incantation'];
+  const GESTES = ['jetAnnuler@incantation', 'jetLancer@incantation'];
   /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
   const geste = (cle: string) => {
     const [verbe, flux] = cle.split('@') as [string, keyof typeof FLOW_VERBS];

@@ -358,7 +358,15 @@ import {
 import { bestDefenseMode, feinteDeLIA, frappeDArmeJouable, appliquerLaManoeuvreSurCible, refusDeLaPiece } from '../combatManeuvers';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import { pushStep, sortirDeLHote, jouerLesFenetresDuPiloteIA, bornerLaSequenceOuverte, confierLaBorne, ouvrirAuSlotLibre } from '../cascade';
+import {
+  pushStep,
+  sortirDeLHote,
+  jouerLesFenetresDuPiloteIA,
+  bornerLaSequenceOuverte,
+  confierLaBorne,
+  ouvrirAuSlotLibre,
+  passerLEtapeCourante,
+} from '../cascade';
 import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import { confierALaFenetre, confierAuCoup, coupDeLaPerte, coupRetenu, livrerLesEffets, remplacerLaFenetre, retenirLesEffets, sousLeCoup } from './effetsDuCoup';
 import type { FenetreDuCoup } from './effetsDuCoup';
@@ -702,6 +710,8 @@ import { bombesALarguer, meilleurLargage, menerLaCoque, prendreSaPosture, tenirU
 import { secoursVoulu, arretVoulu, marcheVoulue } from './equipage';
 import { incantationLibreVoulue, etapeSansBarriere, eprouveUneBarriere } from './derouleDuTour';
 import { AI_TURN_LOG, describeAiAction } from './journalIA';
+import { attaqueEnCours, reglerLAttaque } from './attaqueEnCours';
+import { attaqueDeLEtape, etapeDAttaqueCourante } from '../etapeDAttaque';
 
 /** L'issue du Test de Conscience `step` : réussi, `auteur` tient ce qu'il a consenti ; raté, ses gestes se ferment
  *  (`fermerLesGestes`), son Flow d'échec se joue en combat, et le geste en préparation est abandonné : la zone d'un sort en
@@ -726,9 +736,10 @@ export function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { 
   }
   set(touchActors(get()));
   if (reussi) return;
-  const { pendingCast, pendingAttack, pendingSiegeAim } = get();
+  const { pendingCast, pendingSiegeAim } = get();
+  const attaque = attaqueEnCours(get());
   if (pendingCast?.zone && pendingCast.casterId === auteur.id) renoncerAuLancement(get, set);
-  if (pendingAttack && !pendingAttack.result && pendingAttack.attackerId === auteur.id) reprendreLeClic(get, auteur.id, () => get().jetAnnuler('attaque'));
+  if (attaque && !attaque.result && attaque.attackerId === auteur.id) reprendreLeClic(get, auteur.id, () => { if (etapeDAttaqueCourante(get())) get().jetAnnuler('cascade'); });
   if (pendingSiegeAim?.gunnerId === auteur.id) set({ pendingSiegeAim: null });
 }
 
@@ -2007,9 +2018,9 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
       return undefined;
     }
     case 'deuxArmes': {
-      const pa = garanti(get().pendingAttack, acteur.id, 'attaque des deux armes');
-      set({ pendingAttack: { ...pa, ...(passe ? { secondeMainEprouvee: true } : { dualMode: false }) } });
-      if (passe) reprendreLeClic(get, acteur.id, () => get().jetLancer('attaque'));
+      reglerLAttaque(get, set, passe ? { secondeMainEprouvee: true } : { dualMode: false });
+      // Une attaque qu'aucun humain ne tient a déjà joué son jet, d'office, à l'arrivée du curseur (`jouerLHoteDOffice`).
+      if (passe) reprendreLeClic(get, acteur.id, () => { const etape = etapeDAttaqueCourante(get()); if (etape) get().jetLancer('cascade', etape.id); });
       return undefined;
     }
     case 'serie': {
@@ -2076,7 +2087,7 @@ function coupNonParti(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
 
 /**
  * LA COUTURE D'UN COUP HORS DU GESTE D'ATTAQUE (#1474) : l'attaquant qu'un siège tient le jette dans sa fenêtre d'attaque
- * (`PendingAttack.suite`) ; sinon il tombe ici, le défenseur tenu l'oppose dans la sienne (`maybeOpenDefense`), le lanceur qui
+ * (`AttaqueDue.suite`) ; sinon il tombe ici, le défenseur tenu l'oppose dans la sienne (`maybeOpenDefense`), le lanceur qui
  * peut le faire relancer le voit (`ouvrirLaRelanceDuCoup`), puis il s'applique, au besoin à celui que le sort désigne (`victimeDuCoup`). Rend `MAIN_RENDUE` quand une fenêtre ou le coup tient
  * la main, `null` quand aucun jet n'est possible (`resolveAttack`) : l'appelant poursuit alors sans lui.
  */
@@ -2126,7 +2137,7 @@ export function doAttack(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
     if (controlsCombatant(get(), attacker)) refuserGeste(get, set, detourne);
     return undefined;
   }
-  // Coup PRINCIPAL : ses gratuites `onHit` (LDB 10 l.72) suivent la touche, comme celles du héros (`jetValider('attaque')`).
+  // Coup PRINCIPAL : ses gratuites `onHit` (LDB 10 l.72) suivent la touche, comme celles du héros (`combatSlice.resoudreLeCoup`).
   const suite: SuiteDeCoup = { passe, gratuitesALaTouche: true, ...(enchainement ? { enchainement } : {}) };
   const feinte = arme.type === 'melee' ? feinteDeLIA(get().battle, attacker, target, get().catalogue) : undefined; // CRB 021 l.262
   // Tir ennemi : annoncé dans le journal de COMBAT (battle.log → fil + tiroir) DÈS la décision (#12d).
@@ -2810,10 +2821,11 @@ export function denouerLeContrecoup(get: Get, set: SetFn, { contrecoup, resultat
   return fin;
 }
 
-/** Jet d'attaque (verbe `lancer` du flux `attaque`, `FLOWS.attaque.onRoll`). */
+/** Le jet de l'étape d'attaque courante (`jetDAttaque.fluxDAttaque`, `onRoll`). */
 export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
-  const { battle, pendingAttack: pa } = get();
-  if (!pa) return;
+  const { battle } = get();
+  const etape = garanti(etapeDAttaqueCourante(get()), 'attaque', 'étape de l’attaque à lancer');
+  const pa = garanti(attaqueDeLEtape(etape), etape.id, 'attaque à lancer');
   const attacker = porteurParId(get(), pa.attackerId);
   const target = porteurParId(get(), pa.targetId);
   if (!attacker || !target) return;
@@ -2822,7 +2834,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   const seconde = pa.dualMode && !pa.secondeMainEprouvee ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
   if (seconde?.uid && attackHandGate(attacker, seconde.uid)) return testerLaMain(get, set, attacker, 'secondaire', { mode: 'deuxArmes' });
   // L'arme réglée dans la fenêtre change ceux que le coup atteint. LDB 40 l.29-31
-  const passe = pa.suite?.passe ?? franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, pa).map(agressionDe), { verbe: 'jetLancer', args: ['attaque'] }, pa.cleave ? { enchaine: true } : {});
+  const passe = pa.suite?.passe ?? franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, pa).map(agressionDe), { verbe: 'jetLancer', args: ['cascade', etape.id] }, pa.cleave ? { enchaine: true } : {});
   if (!passe) return;
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
   surprendreParLInvisible(get, attacker, target);
@@ -2834,7 +2846,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   if (!jet) {
     target.activeEffects = avecSesAcquis(target).activeEffects;
     if (controlsCombatant(get(), attacker)) refuserGeste(get, set, refusDuJetNul(get, attacker, target, weapon, pa.tirImmobile));
-    sortirDeLHote(get, set, { pendingAttack: null }, () => { if (pa.suite) return poursuivreSansLeCoup(get, set, attacker, pa.suite); });
+    passerLEtapeCourante(get, set, () => { if (pa.suite) return poursuivreSansLeCoup(get, set, attacker, pa.suite); });
     return;
   }
   const impose = pa.deImpose === undefined ? undefined : tirImposeEnAttente(get());
@@ -2849,7 +2861,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
     journaliser(get, set, [...usees.map((e) => finDEffet(attacker, e)), ...sortie], 'information', { actorId: attacker.id });
   }
   const distanceTiles = weapon.type === 'distance' ? distanceDeLAttaque(get(), attacker, target, weapon, get().catalogue) : distanceDeCombat(get().scene, attacker, target, get().catalogue);
-  set({ pendingAttack: { ...pa, passe, ...jet, distanceTiles } });
+  reglerLAttaque(get, set, { passe, ...jet, distanceTiles });
 }
 
 /** Renoncer à l'incantation (verbe `annuler` du flux `incantation`, `FLOWS.incantation.onCancel`). */
@@ -4602,10 +4614,10 @@ function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Comba
   const avant = etatDuGeste(get, acteur);
   const offre = offreDuGeste(get, acteur, geste.weaponUid);
   const arme = offre?.weaponUid ? undefined : geste.weaponUid;
-  poserLesReglages(get, acteur, 'attaque', [
-    ...(arme ? [['attaque', 'arme', arme] satisfies ArgumentsDuReglage] : []),
-    ...(geste.deuxArmes ? [['attaque', 'deuxArmes', true] satisfies ArgumentsDuReglage] : []),
-    ...(feinteDeLIA(get().battle, acteur, cible, get().catalogue) ? [['attaque', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
+  poserLesReglages(get, acteur, [
+    ...(arme ? [['cascade', 'arme', arme] satisfies ArgumentsDuReglage] : []),
+    ...(geste.deuxArmes ? [['cascade', 'deuxArmes', true] satisfies ArgumentsDuReglage] : []),
+    ...(feinteDeLIA(get().battle, acteur, cible, get().catalogue) ? [['cascade', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
   ]);
   jouerSousLePiloteIA(get, acteur, () => jouerLOffre(get, offre, cible, geste.charge ? 'charge' : undefined), cible.id);
   // L'IA ne défait jamais son approche : elle est irrévocable dès le geste joué (`sealApproachMoves`, LDB 21 l.27).

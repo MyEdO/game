@@ -20,6 +20,8 @@ import type { Combatant, Weapon, Main } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { lancerLaDefense, validerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,24 +74,24 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
       const a = s.battle.combatants.find((x) => x.id === s.pendingDualStrike!.attackerId)!;
       const t = s.battle.combatants.find((x) => campOf(x) !== campOf(a) && vivant(x) && adj(a, x));
       if (t) g().frapperDeLaSecondeArme(t.id);
-      if (g().pendingDualStrike && !g().pendingAttack) g().fenetreFermer('secondeFrappe');
+      if (g().pendingDualStrike && !attaqueEnCours(g())) g().fenetreFermer('secondeFrappe');
       continue;
     }
     if (cible === 'pendingCleave') {
       const a = s.battle.combatants.find((x) => x.id === s.pendingCleave!.attackerId)!;
       const t = s.battle.combatants.find((x) => campOf(x) !== campOf(a) && !s.pendingCleave!.hitIds.includes(x.id) && vivant(x) && adj(a, x));
       if (t) g().frapperEnBalayage(t.id);
-      if (!g().pendingAttack) g().fenetreFermer('frappeMortelle');
+      if (!attaqueEnCours(g())) g().fenetreFermer('frappeMortelle');
       continue;
     }
-    if (cur?.jet === 'attaque' && s.pendingAttack) { if (!s.pendingAttack.result) g().jetLancer('attaque'); else g().jetValider('attaque'); continue; }
+    if (cur?.kind === 'jetDAttaque' && attaqueEnCours(s)) { if (!attaqueEnCours(s)!.result) lancerLAttaque(g()); else g().jetValider('cascade'); continue; }
     if (cur?.kind === 'jetDeMaladresse') { avanceEtapeCascade(g); continue; }
     if (c && !cur?.jet) { avanceEtapeCascade(g); banc.avancer(50); continue; }
     if (actif && (actif.kind === 'heros' || s.net.gmSeat != null) && !ouverts().length && s.battle.turn >= 0) {
       const t = !s.battle.acted && s.battle.combatants.find((x) => campOf(x) !== campOf(actif) && vivant(x) && adj(actif, x));
       if (t) {
         openAttackCascade(g, banc.setState, { attackerId: actif.id, targetId: t.id, location: null, result: null }, 'Attaque', 'action/attaquer');
-        if (actif.id === 'h1' || actif.id === 'e3') g().jetRegler('attaque', 'deuxArmes', true);
+        if (attaqueEnCours(g()) && (actif.id === 'h1' || actif.id === 'e3')) g().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(g()));
         continue;
       }
       g().terminerLeTour(); banc.avancer(100); continue;

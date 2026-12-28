@@ -81,6 +81,7 @@ import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor,
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { PendingBase } from './rollFlowFactory';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET, slotHote } from './slotsDeJet';
+import { attaqueOrpheline, enchainementOuvert } from './etapeDAttaque';
 import { modaleActive } from './modalArbiter';
 import { recapDe, type RecapLine } from './recapLine';
 import { inBattleId, porteurParId } from './monde/combatants';
@@ -135,7 +136,7 @@ import { MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
 import { rendreALEquipage } from './effets/equipage';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
-import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
+import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, jouerLeJetDeLEtape, TOUT_RESOUDRE } from './combatAuto';
 import { declarationDuReglageNomme, estFluxRegle } from './reglagesDuJet';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
@@ -502,13 +503,13 @@ export function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result
 }
 
 /** Type d'INTERACTION d'une étape, inféré de ses champs (zéro migration des étapes-jet existantes) :
- *  un Test (`target`), un TIRAGE SUR TABLE non résolu (`table` sans `result`, #942 L2), un DÉ NU non
+ *  un Test (`target`, ou l'attaque déclarée `meta.coup`), un TIRAGE SUR TABLE non résolu (`table` sans `result`, #942 L2), un DÉ NU non
  *  résolu (`de` sans `result`, #1508 — même dé, même pose, lecture nue), un batch multi
  *  (`participants` — seam de jet #275 Décision 4 cran 1, UNE rangée par contributeur), une SAISIE
  *  NUMÉRIQUE bornée (`quantity`, #1279 Sf), un choix du joueur (`options`), ou un pur affichage
  *  (aucun des six). */
 export function stepInteraction(step: CascadeStep): 'jet' | 'table' | 'de' | 'batch' | 'quantite' | 'choix' | 'affichage' {
-  if (step.target != null) return 'jet';
+  if (step.target != null || step.meta?.coup) return 'jet';
   if (step.table != null && step.table.result == null) return 'table';
   if (step.de != null && step.de.result == null) return 'de';
   if (step.participants != null) return 'batch';
@@ -517,11 +518,12 @@ export function stepInteraction(step: CascadeStep): 'jet' | 'table' | 'de' | 'ba
   return 'affichage';
 }
 
-/** L'étape est-elle prête à être validée ? jet → lancée (`result`) ; table → tirée (`table.result`) ;
+/** L'étape est-elle prête à être validée ? jet → lancée (`result`, celui de l'attaque sous `meta.coup`) ; table → tirée (`table.result`) ;
  *  batch → TOUS les participants INTERACTIFS ont un `result` ; quantité → un nombre est posé
  *  (`amount` — le mint en pose un d'ouverture, cf. `rollSeam.quantityStep`) ; choix → tranchée
  *  (`chosen`) ; affichage → toujours, sauf une étape HÔTE dont la fenêtre n'a pas rendu sa donnée
- *  (`slotsDeJet.hoteEnAttente`, #1765) et une étape qui attend ce qu'un réglage engage (`aEngager`).
+ *  (`slotsDeJet.hoteEnAttente`, #1765), l'offre de frappe suivante d'un enchaînement ouvert (`enchainementOuvert`, #5636) et une
+ *  étape qui attend ce qu'un réglage engage (`aEngager`).
  *
  *  CONTRAT d'une rangée TÉMOIN (`interactive:false`) : elle NAÎT avec son `result` — c'est son
  *  PRODUCTEUR qui le roule à la construction (`coureurs.rangeeDeCourse`). Rien ne
@@ -532,13 +534,13 @@ export function stepInteraction(step: CascadeStep): 'jet' | 'table' | 'de' | 'ba
 export function stepReady(step: CascadeStep, s: Partial<Jeu>): boolean {
   if (step.committed) return true;
   switch (stepInteraction(step)) {
-    case 'jet': return !!step.result;
+    case 'jet': return !!(step.meta?.coup ? step.meta.coup.result : step.result);
     case 'table': return !!step.table!.result;
     case 'de': return !!step.de!.result;
     case 'batch': return step.participants!.every((p) => p.interactive === false || !!p.result);
     case 'quantite': return step.amount != null;
     case 'choix': return step.chosen != null;
-    case 'affichage': return !step.aEngager && !hoteEnAttente(s, step);
+    case 'affichage': return !step.aEngager && !hoteEnAttente(s, step) && !enchainementOuvert(s, step);
   }
 }
 
@@ -1267,6 +1269,18 @@ export function bornerLaSequenceOuverte(get: Get, set: Set, borne: Pick<BornesDu
  *  et les ANNOTER avant qu'elles n'entrent dans le tableau du pilote (#1508). */
 export function etapesDeLaFenetre(): readonly CascadeStep[] {
   return fenetreInsertion?.inseres ?? [];
+}
+
+/** L'étape qui attend, à jouer ou jetée, que rien n'a validée et que `retenue` désigne : dans la séquence ouverte, poussée par
+ *  l'étape en cours de validation, ou dans une séquence parquée. L'étape en cours de validation n'attend plus. */
+export function etapeEnAttente({ pendingCascade, suspendedCascades }: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>, retenue: (st: CascadeStep) => boolean): CascadeStep | null {
+  const validee = idDeLEtapeEnValidation();
+  const aJouer = [
+    ...(pendingCascade ? pendingCascade.participants.slice(pendingCascade.cursor) : []),
+    ...etapesDeLaFenetre(),
+    ...suspendedCascades.flatMap((pc) => pc.participants.slice(pc.cursor)),
+  ];
+  return aJouer.find((st) => !st.committed && st.id !== validee && retenue(st)) ?? null;
 }
 
 /** ANNOTE une étape collectée (son `meta` de continuation) — rend `false` si elle n'est pas dans la
@@ -2034,14 +2048,12 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: Su
 
 /**
  * L'ÉTAPE COURANTE SE PASSE SANS JET : comme la sortie d'hôte au curseur (`sortirDeLHote`), elle se marque validée
- * (`rendreLHoteAuCurseur`), ses étapes de `remplacement` se posent derrière elle dans la fenêtre d'insertion de son
- * commit (`avancerDepuis`), puis la séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend
- * (`reprendreLaPile`).
+ * (`rendreLHoteAuCurseur`) dans le même état que `libere`, sa `suite` se joue dans la fenêtre d'insertion de son commit
+ * (`avancerDepuis`), puis la séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend (`reprendreLaPile`).
  */
-export function passerLEtapeCourante(get: Get, set: Set, remplacement: readonly CascadeStep[] = []): void {
-  const { purpose } = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape passée');
-  rendreLHoteAuCurseur(set, {});
-  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, purpose)) : undefined));
+export function passerLEtapeCourante(get: Get, set: Set, suite?: SuiteDeLHote, libere: PatchDeFlux = {}): void {
+  rendreLHoteAuCurseur(set, libere);
+  clotureDeCascade(avancerDepuis(get, set, suite));
   reprendreLaPile(get, set);
 }
 
@@ -2054,19 +2066,24 @@ export function passerLeTestSansObjet(get: Get, set: Set): void {
  *  `passerLEtapeCourante`, ses étapes de remplacement derrière elle. */
 export function annulerLEtapeCourante(get: Get, set: Set): void {
   const p = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape annulée');
-  passerLEtapeCourante(get, set, garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable').remplacement);
+  const { remplacement } = garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable');
+  passerLEtapeCourante(get, set, remplacement?.length ? () => remplacement.forEach((st) => pushStep(set, st, p.purpose)) : undefined);
 }
 
-/** Les étapes `ids`, à jouer, tombent sans jet : sorties de la séquence ouverte, leur suite confiée à ce qui attend encore
- *  (`confierLaSuite`) ; l'étape courante se saute (`passerLEtapeCourante`). */
-export function laisserTomberLesEtapes(get: Get, set: Set, ids: readonly string[]): void {
+/** Les étapes `ids`, à jouer, tombent sans jet, dans le même état que `libere` : sorties de la séquence ouverte et du tableau d'une
+ *  application en cours (`retires`), leur suite confiée à ce qui attend encore (`confierLaSuite`) ; l'étape courante se saute
+ *  (`passerLEtapeCourante`). */
+export function laisserTomberLesEtapes(get: Get, set: Set, ids: readonly string[], libere: PatchDeFlux = {}): void {
   const p = get().pendingCascade;
   if (!p) return;
   const courante = p.participants[p.cursor];
   const tombees = p.participants.filter((st) => st !== courante && ids.includes(st.id));
-  if (tombees.length) set({ pendingCascade: { ...p, participants: p.participants.filter((st) => !tombees.includes(st)) } });
+  if (tombees.length) {
+    fenetrePour(p, p.purpose)?.retires.push(...tombees.map((st) => st.id));
+    set({ ...libere, pendingCascade: { ...p, participants: p.participants.filter((st) => !tombees.includes(st)) } });
+  }
   confierLaSuite(set, tombees.flatMap((st) => st.meta?.apresSuite ?? []));
-  if (courante && ids.includes(courante.id)) passerLEtapeCourante(get, set);
+  if (courante && ids.includes(courante.id)) passerLEtapeCourante(get, set, undefined, libere);
 }
 
 /**
@@ -2187,7 +2204,7 @@ function choixSansSiege(get: Get, st: CascadeStep | undefined): string | undefin
  *
  * DEV : la violation THROW (le producteur fautif se voit au premier passage) ; en PROD elle se
  * journalise et l'étape est FRANCHIE — une partie en cours ne se fige pas sur une fenêtre morte.
- * Prédicat PUR et TOTAL (tous les `HostJet`) : `slotsDeJet.hoteOrphelin`.
+ * Prédicats PURS : `slotsDeJet.hoteOrphelin` (tous les `HostJet`), `etapeDAttaque.attaqueOrpheline`.
  *
  * Joué à l'ARRIVÉE du curseur seulement (ouverture, avancée, reprise, et l'append qui tire le curseur
  * hors du bilan) : le curseur POSÉ sur l'étape dont la fenêtre vient de rendre sa donnée n'est pas un
@@ -2197,10 +2214,10 @@ function choixSansSiege(get: Get, st: CascadeStep | undefined): string | undefin
 function franchirLesHotesOrphelins(get: Get, p: PendingCascade): PendingCascade {
   let cursor = p.cursor;
   const s = get();
-  while (cursor < p.participants.length && hoteOrphelin(s, p.participants[cursor])) {
+  while (cursor < p.participants.length && (hoteOrphelin(s, p.participants[cursor]) || attaqueOrpheline(s, p.participants[cursor]))) {
     const st = p.participants[cursor];
-    const cause = `[cascade] hôte orphelin « ${st.id} » (jet:'${st.jet}') : sa donnée manque `
-      + `(slot \`${String(PENDING_BY_JET[st.jet!])}\`, acteurs, donnée d'étape) — la fenêtre n'aurait aucun corps à rendre.`;
+    const cause = `[cascade] hôte orphelin « ${st.id} » (${st.kind}) : sa donnée manque `
+      + '(slot, combattants, enchaînement) — la fenêtre n\'aurait aucun corps à rendre.';
     // DEUX messages, chacun vrai : en PROD l'étape est FRANCHIE (la partie ne se fige pas sur une
     // fenêtre morte) ; en DEV rien n'est franchi — on JETTE, au premier passage du producteur fautif.
     console.error(`${cause} Étape FRANCHIE.`); // le seam tourne DANS un `set` (`pushStep`) : la ligne va au journal technique, jamais au `battle.log` (ré-entrance)
@@ -2548,7 +2565,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
   for (let i = p.cursor; i < steps.length; i++) {
     const st = steps[i];
     // Le jet du coup se règle avant d'être lancé (sa réaction, son arme) : il attend son tour de main.
-    if (i > p.cursor && st.meta?.defense) {
+    if (i > p.cursor && (st.meta?.defense || st.meta?.coup)) {
       set({ pendingCascade: curseurPose(get, { ...fondu, participants: steps, seq }, i) });
       return null;
     }
@@ -2705,7 +2722,7 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   const p = porteurDe(st);
   const tirage = (tire: boolean) => !tire && surfaceDeLEtapeA(get, st, p) && (canFixDie(get(), p) || !influencesLocally(get(), p));
   switch (stepInteraction(st)) {
-    case 'jet': return !st.result && surfaceDeLEtapeA(get, st, p);
+    case 'jet': return !stepReady(st, get()) && surfaceDeLEtapeA(get, st, p);
     case 'batch': return st.participants!.some((r) => r.interactive !== false && !r.result);
     case 'table': return tirage(!!st.table!.result);
     case 'de': return tirage(!!st.de!.result);
@@ -2852,19 +2869,19 @@ function piloteImmediat(
 /**
  * L'ÉTAPE HÔTE QU'AUCUN HUMAIN NE TIENT, parquée dans le slot (#3892) : elle se joue par les MÊMES verbes qu'un
  * humain sur sa fenêtre (`combatAuto.jouerLaPaireDuJet`), sur ce slot — `sieges.tenuParUnHumain` : « leur étape se
- * résout d'office et se montre au bilan ». Les réglages que la décision de l'IA a posés pour elle se jouent d'abord
- * (`prendreLesReglagesDeLaDecision`, #5042). Une paire par manche (porte enfoncée), tant qu'elle fait bouger l'état (le
+ * résout d'office et se montre au bilan ». L'attaque et la défense se jouent sur l'étape elle-même, les réglages que la décision de
+ * l'IA a posés d'abord (`combatAuto.jouerLeJetDeLEtape`, #5042). Une paire par manche (porte enfoncée), tant qu'elle fait bouger l'état (le
  * slot de la cascade ou celui du jet) et que le curseur reste sur cette étape non validée ; rien ne bouge : l'étape
  * reste parquée. Borne : `SEQUENCE_HARD_MAX_ROUNDS` manches.
  */
 function jouerLHoteDOffice(get: Get, st: CascadeStep): void {
   const jet = st.jet;
-  if (!jet || st.committed || porteursDeLEtape(st).some((id) => tenuParUnHumain(get(), id))) return;
-  const slot = PENDING_BY_JET[jet];
-  for (const reglage of prendreLesReglagesDeLaDecision(get, jet, st.actorId)) get().jetRegler(...reglage);
+  if (!(jet || st.meta?.coup) || st.committed || porteursDeLEtape(st).some((id) => tenuParUnHumain(get(), id))) return;
+  const slot = jet && PENDING_BY_JET[jet];
   jouerTantQueCaBouge(() => {
     const avant = get();
-    jouerLaPaireDuJet(get, jet);
+    if (jet) jouerLaPaireDuJet(get, jet);
+    else jouerLeJetDeLEtape(get, st.id);
     const apres = get();
     if (apres.pendingCascade === avant.pendingCascade && (slot == null || apres[slot] === avant[slot])) return false;
     const p = apres.pendingCascade;

@@ -7,17 +7,14 @@ import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { evaluateTest, cibleDuTest, clampTarget } from '../engine/tests';
-import type { RollBreakdown } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
 import { seedBattleRng } from './battleRng';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, fluxAccepte, type FlowKey } from './flowVerbs';
-import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const sort: SpellData = {
@@ -82,9 +79,6 @@ const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intell
 const LOSE = { roll: 95, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false };
 const WIN = { roll: 8, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
 
-/** Détail d'attaquant/défenseur (attaque/défense/piétinement). */
-const atkDetail = (win: boolean): RollBreakdown => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: win ? 20 : 88, success: verdictFixe(win), sl: drFixe(win ? 2 : -4) });
-
 const fortuneOfA = (): number | undefined => {
   const s = banc.getState();
   return (s.battle?.combatants ?? s.party).find((c) => c.id === 'A')?.fortune;
@@ -122,11 +116,6 @@ const areneDEquipage = () => ({
  * qui bascule ci-dessous. Les flux absents sont documentés dans `SKIP` (fixture trop lourde/hors-jet).
  */
 const FIXTURES: Partial<Record<FlowKey, Fix>> = {
-  // ── Attaque (issue = `attackerDetail.success`) ──
-  attaque: { make: (win) => ({
-    battle: arena(), scene: testScene(), // resolveAttack (re-résolution) lit la scène (LdV/couvert) sans garde
-    pendingAttack: { attackerId: 'A', targetId: 'B', location: null, result: { hit: win, attackerRoll: win ? 20 : 88, netSL: win ? 2 : -4, critical: false, advantageTo: win ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: issueDuCoupDeTest(win), attackerDetail: atkDetail(win) } },
-  }) },
   // ── Incantation / Focalisation (jet propre / DR) ──
   // Le lanceur porte la Compétence d'incantation, à la cible 45 de son jet posé (LDB 46 l.22-24).
   incantation: {
@@ -191,7 +180,7 @@ beforeEach(() => {
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
   // Les flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['attaque', 'incantation', 'opposition', 'cascadeEnBande'];
+  const REQUIRED: readonly FlowKey[] = ['incantation', 'opposition', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);

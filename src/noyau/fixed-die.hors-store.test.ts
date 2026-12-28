@@ -28,6 +28,8 @@ import { entreeDeNarration } from '../engine/journal';
 import { dePoseDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 /** Les entrées du journal de combat (`journaliser` : combat ouvert → `battle.log`). */
@@ -54,23 +56,23 @@ function setupAttack(attackerOver: Partial<Combatant> = {}, targetOver: Partial<
   const target = C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 }, ...targetOver });
   banc.setState({
     battle: { combatants: [attacker, target], log: [], order: [attacker.id, target.id], turn: 0, round: 1 } as never,
-    pendingAttack: {
+    ...attaquePosee({
       attackerId: attacker.id, targetId: target.id, location: null,
       result: {
         hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: null,
         defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 88, success: false, sl: -4 },
       } as never,
-    },
+    }),
   });
 }
 
-const attackRoll = () => banc.getState().pendingAttack!.result!.attackerRoll;
+const attackRoll = () => attaqueEnCours(banc.getState())!.result!.attackerRoll;
 
 beforeEach(() => {
   resetDesFixes();
   banc.setState({
-    pendingAttack: null, pendingCast: null, battle: null,
+    pendingCascade: null, pendingCast: null, battle: null,
     net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
   });
 });
@@ -91,19 +93,19 @@ describe('option ON + héros piloté — le dé se saisit AVANT et APRÈS le jet
 
   it('APRÈS le jet : le dé saisi remplace le jet et l’issue se re-dérive AU NATUREL (33 = double → Critique)', () => {
     setupAttack();
-    banc.getState().jetImposerLeResultat('attaque', 33);
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 33, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.attackerRoll).toBe(33);
     expect(res.hit).toBe(true);
     expect(res.critical).toBe(true); // 33 = double réussi → Coup Critique, comme un vrai dé
     expect(res.attackerDetail!.sl).toBe(1); // dizaine(45) − dizaine(33)
-    expect(banc.getState().pendingAttack!.fixed).toBe(true);
+    expect(attaqueEnCours(banc.getState())!.fixed).toBe(true);
   });
 
   it('un dé fixé peut ÉCHOUER (≠ Résilience, qui garantit la réussite)', () => {
     setupAttack();
-    banc.getState().jetImposerLeResultat('attaque', 99);
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 99, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.attackerRoll).toBe(99);
     expect(res.hit).toBe(false);
     expect(res.attackerDetail!.success).toBe(false);
@@ -113,13 +115,13 @@ describe('option ON + héros piloté — le dé se saisit AVANT et APRÈS le jet
     setupAttack();
     const before = banc.getState().battle!.combatants.find((c) => c.id === 'A')!;
     const resil = before.resilience;
-    banc.getState().jetImposerLeResultat('attaque', 33);
+    banc.getState().jetImposerLeResultat('cascade', 33, idDeLAttaque(banc.getState()));
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'A')!.resilience).toBe(resil);
   });
 
   it('le journal de combat porte la mention « dé fixé »', () => {
     setupAttack();
-    banc.getState().jetImposerLeResultat('attaque', 33);
+    banc.getState().jetImposerLeResultat('cascade', 33, idDeLAttaque(banc.getState()));
     // La valeur JOURNALISÉE est celle RÉELLEMENT appliquée au jet, relue sur le slot après commit.
     expect(attackRoll()).toBe(33);
     expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Att'), attackRoll()!), deFixe: true });
@@ -159,9 +161,9 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
   it('le dé d’un siège émetteur s’applique chez celui qui exécute sans l’option, avec sa provenance et sa ligne', () => {
     setupAttack();
     expect(canFixDie(banc.getState(), 'A'), 'précondition : option OFF, aucune affordance locale').toBe(false);
-    banc.getState().jetImposerLeResultat('attaque', 33);
+    banc.getState().jetImposerLeResultat('cascade', 33, idDeLAttaque(banc.getState()));
     expect(attackRoll()).toBe(33);
-    expect(banc.getState().pendingAttack!.fixed).toBe(true);
+    expect(attaqueEnCours(banc.getState())!.fixed).toBe(true);
     expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Att'), 33), deFixe: true });
   });
 });
@@ -238,30 +240,30 @@ describe('Test OPPOSÉ — plancher de Résilience vs évaluation naturelle du d
     seedBattleRng(7);
     banc.setState({
       battle: { combatants: [C({ id: 'A', label: 'Att', resilience: 2 }), C({ id: 'B', label: 'Def', kind: 'ennemi', pos: { x: 1, y: 0 } })], log: [] } as never,
-      pendingAttack: {
+      ...attaquePosee({
         attackerId: 'A', targetId: 'B', location: null,
         result: {
           hit: false, attackerRoll: 88, netSL: -9, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 88, success: false, sl: -4 },
           defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 55, modifier: 0, target: 55, roll: 5, success: true, sl: 5 },
         } as never,
-      },
+      }),
     });
   }
 
   it('Résilience : « vous l’emportez avec au moins DR +1 » (LDB 17 l.68) — DR 6 contre un DR 5', () => {
     setupOpposed();
-    banc.getState().jetForcerLaReussite('attaque');
-    const r = banc.getState().pendingAttack!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+    const r = attaqueEnCours(banc.getState())!.result!;
     expect(r.attackerDetail!.sl).toBe(6);
     expect(r.hit).toBe(true);
   });
 
   it('dé CHOISI ensuite (11) : le plancher opposé TIENT et le double donne son Critique', () => {
     setupOpposed();
-    banc.getState().jetForcerLaReussite('attaque');
-    banc.getState().jetImposerLeResultat('attaque', 11);
-    const r = banc.getState().pendingAttack!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 11, idDeLAttaque(banc.getState()));
+    const r = attaqueEnCours(banc.getState())!.result!;
     expect(r.attackerRoll).toBe(11);
     expect(r.attackerDetail!.sl).toBe(6);
     expect(r.critical).toBe(true);
@@ -270,11 +272,11 @@ describe('Test OPPOSÉ — plancher de Résilience vs évaluation naturelle du d
   it('dé FIXÉ 11 (option, sans Résilience) : AUCUN plancher — le DR est celui du dé', () => {
     setupOpposed();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('attaque', 11);
-    const r = banc.getState().pendingAttack!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 11, idDeLAttaque(banc.getState()));
+    const r = attaqueEnCours(banc.getState())!.result!;
     expect(r.attackerRoll).toBe(11);
     expect(r.attackerDetail!.sl).toBe(evaluateTest(11, cibleDuTest(45)).sl);
-    expect(banc.getState().pendingAttack!.forcee).toBeFalsy();
+    expect(attaqueEnCours(banc.getState())!.forcee).toBeFalsy();
   });
 });
 
@@ -282,8 +284,8 @@ describe('coop — un siège TIERS ne fixe le dé de personne (sonde S4 promue)'
   it('la validation de possession accepte le PROPRIÉTAIRE et refuse le tiers', () => {
     setupAttack();
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, roomCode: 'R', ownership: { A: 1 } } as never });
-    expect(intentAllowedFor(banc.getState(), 1, 'jetImposerLeResultat', ['attaque', 33])).toBe(true);
-    expect(intentAllowedFor(banc.getState(), 2, 'jetImposerLeResultat', ['attaque', 33])).toBe(false);
+    expect(intentAllowedFor(banc.getState(), 1, 'jetImposerLeResultat', ['cascade', 33, idDeLAttaque(banc.getState())])).toBe(true);
+    expect(intentAllowedFor(banc.getState(), 2, 'jetImposerLeResultat', ['cascade', 33, idDeLAttaque(banc.getState())])).toBe(false);
   });
 });
 
@@ -292,7 +294,7 @@ describe('journal — la mention « dé fixé » suit le jet jusqu’à sa ligne
   it('la ligne d’issue produite par l’Appliquer porte la mention', () => {
     setupAttack();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('attaque', 33); // double ≤ cible → touche + Critique
+    banc.getState().jetImposerLeResultat('cascade', 33, idDeLAttaque(banc.getState())); // double ≤ cible → touche + Critique
     banc.setState({ journal: [] });
     // Le pending est ENCORE ouvert pendant que l'applicateur compose : c'est la fenêtre du marquage.
     banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !')));
@@ -309,8 +311,8 @@ describe('journal — la mention « dé fixé » suit le jet jusqu’à sa ligne
   it('pending REFERMÉ (hors modale) : plus aucune ligne n’est marquée', () => {
     setupAttack();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('attaque', 33);
-    banc.setState({ pendingAttack: null, journal: [] });
+    banc.getState().jetImposerLeResultat('cascade', 33, idDeLAttaque(banc.getState()));
+    banc.setState({ pendingCascade: null, journal: [] });
     banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('Le Gobelin se relève.')));
     expect(banc.getState().journal).toEqual([entreeDeNarration(fixtureText('Le Gobelin se relève.'))]);
   });

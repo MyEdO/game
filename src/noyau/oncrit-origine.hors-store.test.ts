@@ -31,7 +31,7 @@ const munitions = (c: Combatant | undefined): number => c?.conditions?.find((x) 
 
 describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique au seul Coup Critique (#1595 C6)', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingAttack: null, pendingCascade: null });
+    banc.setState({ battle: null, pendingCascade: null });
     banc.getState().ensemencerLeTirage(7);
   });
 

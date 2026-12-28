@@ -18,6 +18,8 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { nomDe } from '../engine/nom';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -182,7 +184,7 @@ describe('(d) Routage data-driven — seul un engin indirect expose le ciblage d
 });
 
 // (e) ROUTAGE LIVE — armer « Servir le mortier » OUVRE le placeur de case ; viser une CASE ouvre la modale de
-//     tir (pendingAttack siège, centre = case), dont la résolution DÉTONE sur le rayon (réutilise resolveWeaponArea).
+//     tir (attaque de siège, centre = case), dont la résolution DÉTONE sur le rayon (réutilise resolveWeaponArea).
 describe('(e) Routage live — placeur de case + pilonnage via la modale de tir existante', () => {
   it('armerLAttaque(poste) ouvre le placeur ; poserLePointDImpact pilonne la case → rayon blessé', () => {
     seedBattleRng(7);
@@ -197,7 +199,7 @@ describe('(e) Routage live — placeur de case + pilonnage via la modale de tir 
     applyShipPostes(all);
     banc.setState({
       battle: { combatants: all, order: all.map((c) => c.id), turn: all.findIndex((c) => c.id === 'gunner'), round: 1, acted: false, log: [], crewActed: {}, zones: [] } as never,
-      party: [gunner], facing: {}, scene: groundScene() as never, pendingSiegeAim: null, pendingAttack: null, pendingCascade: null,
+      party: [gunner], facing: {}, scene: groundScene() as never, pendingSiegeAim: null, pendingCascade: null,
     });
 
     // 1) ARMER « Servir le mortier » → placeur de CASE ouvert (rayon de l'Explosion).
@@ -206,9 +208,9 @@ describe('(e) Routage live — placeur de case + pilonnage via la modale de tir 
     expect(sa).toBeTruthy();
     expect(sa!.radius).toBeGreaterThan(0);
 
-    // 2) VISER une case VIDE entre les ennemis → modale de tir (pendingAttack siège, cible-repère = plus proche).
+    // 2) VISER une case VIDE entre les ennemis → modale de tir (attaque de siège, cible-repère = plus proche).
     banc.getState().poserLePointDImpact({ x: 10, y: 0 });
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa).toBeTruthy();
     expect(pa!.siege).toBe(true);
     expect(pa!.center).toEqual({ x: 10, y: 0 });
@@ -216,11 +218,11 @@ describe('(e) Routage live — placeur de case + pilonnage via la modale de tir 
 
     // 3) RÉSOLUTION : le jet de tir (normal) puis l'Appliquer DÉTONENT sur la case → rayon blessé, hors rayon indemne.
     const w1 = e1.wounds.current, w2 = e2.wounds.current, wf = far.wounds.current;
-    banc.getState().jetLancer('attaque');
-    const { netSL } = banc.getState().pendingAttack!.result!;
+    lancerLAttaque(banc.getState());
+    const { netSL } = attaqueEnCours(banc.getState())!.result!;
     expect(netSL, 'prémisse : un DR à transmettre').toBeGreaterThan(0);
     const espion = vi.spyOn(declencheurs, 'fireTriggers');
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     expect(new Set(espion.mock.calls.filter(([, , trigger]) => trigger === 'onHit').map(([, , , ctx]) => ctx.issue?.sl)), 'les effets de l’arme lisent le DR du tir').toEqual(new Set([netSL]));
     espion.mockRestore();
     expect(e1.wounds.current).toBeLessThan(w1);
@@ -240,14 +242,14 @@ describe('(e) Routage live — placeur de case + pilonnage via la modale de tir 
     banc.setState({
       mode: 'battle', journal: [],
       battle: { combatants: all, order: all.map((c) => c.id), turn: all.findIndex((c) => c.id === 'gunner'), round: 1, acted: false, log: [], crewActed: {}, zones: [] } as never,
-      party: [gunner], facing: {}, scene: groundScene() as never, pendingSiegeAim: { gunnerId: 'gunner', weaponUid: gunner.weapons.find((w) => w.uid === poste.item.uid)!.uid!, radius: 3, rangeTiles: null }, pendingAttack: null, pendingCascade: null,
+      party: [gunner], facing: {}, scene: groundScene() as never, pendingSiegeAim: { gunnerId: 'gunner', weaponUid: gunner.weapons.find((w) => w.uid === poste.item.uid)!.uid!, radius: 3, rangeTiles: null }, pendingCascade: null,
       net: { ...initialNet(), mode: 'hote', ownership: { [gunner.id]: 1 }, slots: [1, 0, 0, 0] },
     });
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [{ x: 10, y: 0 }], refus)).toBe('appliquee');
     expect(refus.mock.calls).toEqual([[{ motif: 'siegeSansCible', qui: nomDe(gunner) }]]);
     expect(banc.getState().journal).toEqual([]);
-    expect(banc.getState().pendingAttack).toBeNull(); // tir à vide → aucune modale ouverte
+    expect(attaqueEnCours(banc.getState())).toBeNull(); // tir à vide → aucune modale ouverte
     expect(far.wounds.current).toBe(far.wounds.max);
   });
 });

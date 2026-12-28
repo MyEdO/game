@@ -13,6 +13,7 @@ import { commitPlacedZone, runEnemyAI } from '../combat/enchainement';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancerLeRoundDu } from '../ouvertureDuTour.testkit';
 import { applyShipManeuver } from '../shipManeuver';
+import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 /** « Des bombes sur le champ », jusqu'au largage de chaque camp. DPG 27 l.109-117 ; DPG 29 l.52-58 */
 const [BOMBARDIER, PILOTE_ENNEMI, GYROCOPTERE] = [0, 1, 2].map((i) => `enemy-bombardier-${i}`);
@@ -55,9 +56,9 @@ describe('Scénario Des bombes sur le champ', () => {
     applyShipManeuver(banc.getState, banc.setState, GYROCOPTERE, { success: true, movement: 99, dr: 0 } as never, -1, 2 * (cible.y - lu(GYROCOPTERE).pos!.y));
     g().armerLAttaque(availableAttacks(g().scene, lu(PILOTE), g().battle!, g().catalogue).find((o) => o.weaponUid === lu(GYROCOPTERE).postes![0].item.uid)!.id);
     commitPlacedZone(banc.getState, banc.setState, cible);
-    g().jetLancer('attaque');
-    g().jetImposerLeResultat('attaque', 1);
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetImposerLeResultat('cascade', 1, idDeLAttaque(g()));
+    g().jetValider('cascade');
     draineCascade(g);
     expect([bombes(GYROCOPTERE), touches(PILLARDS)]).toEqual([3, 2]);
   });

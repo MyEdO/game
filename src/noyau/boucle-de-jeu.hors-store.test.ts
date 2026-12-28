@@ -13,7 +13,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { resetFields } from './stateFields';
 import { acheterAuPanier } from './marchand.testkit';
 import type { BattleState } from './etat';
-import { avanceEtapeCascade, draineCascade, cascadeDeTest, jouerLaMaladresse, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, jouerLaMaladresse, TESTE_DE_TEST } from './cascade.testkit';
 import { effetDArgentDuGroupe, flowFromEffects, testFlow } from './monde/flow';
 import { flowEffects, EMPTY_FLOW } from '../engine/flowCore';
 import { buildAdvancementView } from './monde/advancement';
@@ -83,6 +83,8 @@ import { PASSE } from './laissezPasser.testkit';
 import { cascadeDuTest, idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, defensePosee, monterLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -115,7 +117,7 @@ function reset() {
     journal: [],
     dialogue: null,
     battle: null,
-    pendingAttack: null,
+ 
     pendingCast: null,
     pendingRoundStart: null,
     pendingFateSave: null,
@@ -270,8 +272,8 @@ describe('Boucle de jeu (store)', () => {
   });
 
   // ── Phase A — le JET d'attaque est l'ÉTAPE 0 de la séquence ──
-  // L'attaque ouvre un pendingCascade purpose 'combat' dont l'étape 0 (`jet:'attaque'`) est rendue par
-  // CascadeModal via useAttackJetProps ; ses conséquences s'empilent DANS la même séquence (une fenêtre).
+  // L'attaque ouvre un pendingCascade purpose 'combat' dont l'étape 0 (`jetDAttaque`) porte le coup ;
+  // ses conséquences s'empilent DANS la même séquence (une fenêtre).
   function mkAttackSeq(res: AttackResult) {
     seedBattleRng(20260615);
     const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -293,26 +295,25 @@ describe('Boucle de jeu (store)', () => {
     };
     banc.setState({
       battle, mode: 'battle',
-      pendingAttack: { passe: PASSE, attackerId: 'h1', targetId: 'e1', location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
-      pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'h1' }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
+      ...attaquePosee({ passe: PASSE, attackerId: 'h1', targetId: 'e1', location: null, result: res, defenseEnv: { parade: [], esquive: [] } }),
     });
   }
 
   it('Attaque (jet = étape 0) : une touche simple clôt la séquence (jet seul → resume)', () => {
     mkAttackSeq({ hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST });
-    banc.getState().jetValider('attaque');
-    expect(banc.getState().pendingAttack).toBeNull();
+    banc.getState().jetValider('cascade');
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull(); // aucune conséquence empilée → séquence finalisée
   });
 
   it('Attaque (jet = étape 0) : un Coup Critique s’empile DANS la même séquence (pas de 2ᵉ fenêtre)', () => {
     mkAttackSeq({ hit: true, attackerRoll: 24, netSL: 4, location: 'corps', critLocation: 'corps', damage: 9, woundsLost: 4, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST });
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     const seq = banc.getState().pendingCascade;
     expect(seq?.purpose).toBe('combat');
-    expect(seq?.participants[0]?.jet).toBe('attaque');                          // le jet reste l'étape 0
+    expect(seq?.participants[0]?.kind).toBe('jetDAttaque');                          // le jet reste l'étape 0
     expect(seq?.participants.some((s) => s.kind === 'critique')).toBe(true);   // conséquence INLINE, même séquence
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   // ── Outil d'un Test hors combat : Pratique, Bâclé, Peu Fiable (LDB 60 l.22, l.50, l.58) ──
@@ -651,8 +652,8 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });
     const before = enemy.wounds.current;
     cliquerSurLeCombattant(banc.getState, enemy.id, { confirm: true }); // ouvre la modale d'attaque
-    banc.getState().jetLancer('attaque'); // lance le jet
-    banc.getState().jetValider('attaque'); // applique le résultat
+    lancerLAttaque(banc.getState()); // lance le jet
+    banc.getState().jetValider('cascade'); // applique le résultat
     st = banc.getState();
     const enemyAfter = st.battle!.combatants.find((c) => c.id === enemy.id)!;
     expect(enemyAfter.wounds.current).toBeLessThan(before);
@@ -711,7 +712,7 @@ describe('Boucle de jeu (store)', () => {
     const turn = st.battle!.order.indexOf(heroC.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, enemy.id, { confirm: true }); // ouvre la modale
-    banc.getState().jetLancer('attaque'); // le +1 Sonné s'applique AVANT le jet
+    lancerLAttaque(banc.getState()); // le +1 Sonné s'applique AVANT le jet
     st = banc.getState();
     const heroAfter = st.battle!.combatants.find((c) => c.id === heroC.id)!;
     expect(heroAfter.advantage).toBe(1);
@@ -821,7 +822,7 @@ describe('Boucle de jeu (store)', () => {
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    expect(banc.getState().pendingAttack).toBeNull(); // Action refusée (Sonné)
+    expect(attaqueEnCours(banc.getState())).toBeNull(); // Action refusée (Sonné)
     expect(computeMoveReach(banc.getState).size).toBeGreaterThan(0); // le déplacement reste permis (à demi-Mouvement)
   });
 
@@ -869,8 +870,8 @@ describe('Boucle de jeu (store)', () => {
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.engagedWith).toContain(E.id);
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.engagedWith).toContain(H.id);
@@ -901,7 +902,7 @@ describe('Boucle de jeu (store)', () => {
     const Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(Ha.advantage).toBe(1); // chargé de 2 cases (M4, seuil 2) → +1 (strict l.77)
     expect(mh(Ha.pos!, E.pos!)).toBe(1); // arrivé au contact
-    expect(st.pendingAttack?.fromCharge).toBe(true); // l'attaque doit suivre (l.75) — modale non annulable
+    expect(attaqueEnCours(st)?.fromCharge).toBe(true); // l'attaque doit suivre (l.75) — modale non annulable
   });
 
   it('Charge interdite si déjà Engagé (LDB 15 l.35)', () => {
@@ -922,10 +923,10 @@ describe('Boucle de jeu (store)', () => {
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // Engagé → pas de Charge (plan blocked)
     st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.advantage).toBe(0); // pas de charge
-    expect(st.pendingAttack).toBeNull();
+    expect(attaqueEnCours(st)).toBeNull();
   });
 
-  it('jetAnnuler@attaque après le JET d’une Charge est sans effet (charge engagée, LDB 15 l.35)', () => {
+  it('jetAnnuler après le JET d’une Charge est sans effet (charge engagée, LDB 15 l.35)', () => {
     // Avant le jet, une charge s'annule (misclic — cf. charge-undo.hors-store.test.ts) ; une fois le dé lancé
     // (`result` posé), elle est ENGAGÉE : plus d'annulation.
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
@@ -936,9 +937,9 @@ describe('Boucle de jeu (store)', () => {
     const st = banc.getState();
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    banc.setState({ pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: { hit: false } as never, fromCharge: true } });
-    banc.getState().jetAnnuler('attaque');
-    expect(banc.getState().pendingAttack).not.toBeNull(); // dé lancé → engagé
+    banc.setState({ ...attaquePosee({ attackerId: H.id, targetId: E.id, location: null, result: { hit: false } as never, fromCharge: true }) });
+    banc.getState().jetAnnuler('cascade');
+    expect(attaqueEnCours(banc.getState())).not.toBeNull(); // dé lancé → engagé
   });
 
   it('Combat monté — cliquer un couple ouvre le choix cavalier/monture puis cible l’id choisi (LDB 14 l.181)', () => {
@@ -967,12 +968,12 @@ describe('Boucle de jeu (store)', () => {
     st = banc.getState();
     // L'intention du clic voyage DANS le pending : le choix `cibleDeMonture.cible` relance le clic, l'intention est déjà dissoute.
     expect(st.pendingMountTarget).toEqual({ ids: [rider.id, mount.id], intentionId: 'charge' });
-    expect(st.pendingAttack).toBeNull();
+    expect(attaqueEnCours(st)).toBeNull();
     // Choisir la monture → modale fermée + attaque ciblée sur la monture.
     banc.getState().fenetreChoisir('cibleDeMonture', 'cible', mount.id);
     st = banc.getState();
     expect(st.pendingMountTarget).toBeNull();
-    expect(st.pendingAttack?.targetId).toBe(mount.id);
+    expect(attaqueEnCours(st)?.targetId).toBe(mount.id);
   });
 
   /** Un héros au contact de `n` Mutants, à son tour, l'Action `acted`. */
@@ -1101,8 +1102,8 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // doit ouvrir la modale (Chebyshev, pas Manhattan)
     st = banc.getState();
-    expect(st.pendingAttack).not.toBeNull(); // attaque en diagonale autorisée
-    expect(st.pendingAttack!.targetId).toBe(E.id);
+    expect(attaqueEnCours(st)).not.toBeNull(); // attaque en diagonale autorisée
+    expect(attaqueEnCours(st)!.targetId).toBe(E.id);
   });
 });
 
@@ -2272,11 +2273,11 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     const orderBefore = [...banc.getState().battle!.order];
     seedBattleRng(1);
     banc.getState().declencherLeTirPreventif(H.id, E.id);
-    expect(banc.getState().pendingAttack?.interrupt).toBe(true); // modale de tir ouverte, tireur non-actif
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    expect(attaqueEnCours(banc.getState())?.interrupt).toBe(true); // modale de tir ouverte, tireur non-actif
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     let st = banc.getState();
-    expect(st.pendingAttack).toBeNull();                 // tir résolu
+    expect(attaqueEnCours(st)).toBeNull();                 // tir résolu
     expect(st.pendingRoundStart).not.toBeNull();          // TOUJOURS à la pause de début de Round (aucun tour avancé)
     expect(st.battle!.order).toEqual(orderBefore);        // AUCUN réordonnancement (≠ Chance / arme Rapide)
     const h1 = st.battle!.combatants.find((c) => c.id === H.id)!;
@@ -2305,7 +2306,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     seedBattleRng(1);
     banc.getState().fenetreValider('debutDuRound'); // au sommet : runPreemptShots fait tirer l'IA hors de l'ordre
     const st = banc.getState();
-    expect(st.pendingAttack).toBeNull();       // l'IA résout son tir INLINE (aucune modale ouverte)
+    expect(attaqueEnCours(st)).toBeNull();       // l'IA résout son tir INLINE (aucune modale ouverte)
     expect(st.pendingRoundStart).toBeNull();   // le Round a démarré derrière l'interruption
     const e1 = st.battle!.combatants.find((c) => c.id === E.id)!;
     expect(e1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });      // a tiré → tour normal épuisé (Action + Mouvement)
@@ -2520,7 +2521,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 99, movedPreAction: false, acted: false, log: [], over: null,
     };
-    banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), pendingAttack: null });
+    banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), pendingCascade: null });
     return { H, E };
   }
 
@@ -2528,9 +2529,9 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const { H, E } = archer();
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // ouvre la modale d'attaque (chargé + munition OK)
-    expect(banc.getState().pendingAttack).not.toBeNull();
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect((h.items ?? []).find((i) => i.uid === 'am1')!.qty).toBe(1); // 2 → 1
     expect(chargeDe(h).loaded).toBe(false); // Recharge 1 → déchargé
@@ -2547,8 +2548,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       const b = banc.getState().battle!;
       banc.setState({ battle: { ...b, turn: 0, acted: false, action: null, log: [] } });
       cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-      banc.getState().jetLancer('attaque');
-      banc.getState().jetValider('attaque');
+      lancerLAttaque(banc.getState());
+      banc.getState().jetValider('cascade');
       return banc.getState().battle!.log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'possession' ? [e.entree] : []));
     };
     const carreau = garanti(H.items?.find((i) => i.uid === 'am1'), 'am1', 'carreau');
@@ -2564,7 +2565,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const { H, E } = archer();
     chargeDe(H).loaded = false;
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   it('rechargerLArme OUVRE l’étape de la recharge (Test de Projectiles, Action pas encore consommée)', () => {
@@ -2628,7 +2629,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const { H, E } = archer();
     garanti(H.items?.find((i) => i.uid === 'am1'), 'am1', 'carreau').qty = 0;
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   // La munition se fixe au CHARGEMENT et l'état de charge vit sur CHAQUE ARME : charger sélectionne une
@@ -2669,8 +2670,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(weaponLoaded(h, h.weapons.find((w) => w.uid === 'w-pist')!)).toBe(true);
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    expect(banc.getState().pendingAttack, 'le pistolet chargé TIRE').not.toBeNull();
-    banc.getState().jetAnnuler('attaque');
+    expect(attaqueEnCours(banc.getState()), 'le pistolet chargé TIRE').not.toBeNull();
+    banc.getState().jetAnnuler('cascade');
     // (4) Retour à l'ARBALÈTE : elle est restée déchargée, avec SA progression intacte.
     h = swap('arb');
     const arb2 = h.weapons.find((w) => w.uid === 'w-arb')!;
@@ -2777,8 +2778,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     chargeDe(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).ammoUid = 'am1';
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.items!.find((i) => i.uid === 'am2')!.qty).toBe(2); // 3 → 2 : le coup chargé est parti
     expect(h.items!.find((i) => i.uid === 'am1')!.qty).toBe(2); // l'autre pile n'a pas bougé
@@ -2792,8 +2793,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     chargeDe(H).ammoUid = 'am2';
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.items!.find((i) => i.uid === 'am1')!.qty).toBe(1); // capturée : 2 → 1
     expect(h.items!.find((i) => i.uid === 'am2')!.qty).toBe(3); // sélection courante : intacte
@@ -2813,8 +2814,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(chargeDe(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).loaded).toBe(true);
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetValider('attaque');
+    lancerLAttaque(banc.getState());
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.items!.find((i) => i.uid === 'fl2')!.qty).toBe(4);
     expect(h.items!.find((i) => i.uid === 'fl1')!.qty).toBe(5);
@@ -2831,7 +2832,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     chargeDe(H).loaded = true;
     chargeDe(H).ammoUid = 'fl1';
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // E à (4,0) → l'Arc (weapons[1]) doit s'employer, pas « hors de portée de mêlée »
-    expect(banc.getState().pendingAttack).not.toBeNull();
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
   });
 
   it('la recharge validée : cumul sous 0 → reloadProgress revient à 0 (Test étendu « recommence », LDB 12 l.174)', () => {
@@ -2858,8 +2859,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     banc.setState({ battle: { ...banc.getState().battle!, acted: false, action: null } });
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    banc.getState().jetLancer('attaque');
-    const pa = banc.getState().pendingAttack!;
+    lancerLAttaque(banc.getState());
+    const pa = attaqueEnCours(banc.getState())!;
     const d = pa.result!.attackerDetail!;
     const nomme = [...(d.mods ?? []), ...(d.difficultyParts ?? [])];
     expect(ligneDe(nomme, refDeRegle('viser'))?.value).toBe(20);
@@ -2867,7 +2868,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     // — ou l'inverse — casse cette égalité).
     const dv = d.difficultyCombined ?? (d.difficulty ? modificateurDeDifficulte(d.difficulty, '4e') : 0);
     expect(d.target - d.base).toBe(dv + (d.mods ?? []).reduce((s, m) => s + m.value, 0));
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBe(false);
   });
 

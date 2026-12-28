@@ -32,6 +32,8 @@ import { capEnCombat } from './planDeNavire';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { currentTargetingMode } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -63,13 +65,13 @@ function servir(engin: string, catalogue: Catalogue = catalogueDuBanc(), distanc
 describe('pointage du canon Tonnerre (DPG 27 l.133)', () => {
   it('le Test de Métier (Ingénierie) s’ouvre avant le tir ; raté de deux DR, le tir perd 20', () => {
     const { vif, arme, declarer } = servir('canon-tonnerre');
-    expect(declarer()).toBe(true);
+    declarer();
     expect(etapeDuGenre(banc.getState, 'pointage')).toMatchObject({ actorId: 'chef', target: 40, difficulty: 'intermediaire', stake: { key: { kind: 'pointage-test' } } });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(avanceEtapeCascade(banc.getState, () => 65)).toBe('pointage');
     expect(vif('chef').pointage).toEqual({ arme: arme().uid, mod: -20 });
-    banc.jusquA((st) => !!st.pendingAttack);
-    expect(banc.getState().pendingAttack, 'le tir part').toMatchObject({ attackerId: 'chef', targetId: 'cible' });
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    expect(attaqueEnCours(banc.getState()), 'le tir part').toMatchObject({ attackerId: 'chef', targetId: 'cible' });
     const lignes = attackModifiers(vif('chef'), vif('cible'), arme(), { kind: 'distance' } as never, banc.getState().catalogue).mods;
     expect(lignes).toContainEqual(expect.objectContaining({ value: -20, ref: { category: 'qualities', id: 'visee-mecanique' } }));
   });
@@ -79,15 +81,15 @@ describe('pointage du canon Tonnerre (DPG 27 l.133)', () => {
     declarer();
     expect(avanceEtapeCascade(banc.getState, () => 12)).toBe('pointage');
     expect(vif('chef').pointage).toBeUndefined();
-    banc.jusquA((st) => !!st.pendingAttack);
-    expect(banc.getState().pendingAttack).not.toBeNull();
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
   });
 
   it('le canon de campagne tire sans Test de pointage', () => {
     const { declarer } = servir('canon-de-campagne-nain');
     declarer();
     expect(etapeDuGenre(banc.getState, 'pointage')).toBeUndefined();
-    expect(banc.getState().pendingAttack).not.toBeNull();
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
   });
 });
 
@@ -145,12 +147,12 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
   });
 
   /** Le chef tire sur la cible, un 88 validé. */
-  function tirerRate(declarer: () => boolean) {
+  function tirerRate(declarer: () => void) {
     declarer();
-    banc.jusquA((st) => !!st.pendingAttack);
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetImposerLeResultat('attaque', 88);
-    banc.getState().jetValider('attaque');
+    banc.jusquA((st) => !!attaqueEnCours(st));
+    lancerLAttaque(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 88, idDeLAttaque(banc.getState()));
+    banc.getState().jetValider('cascade');
   }
 
   it('46-85, à la suite d’un tir : le coup resté en chambre ne coûte qu’une munition, tiré au Round suivant', () => {
@@ -257,9 +259,9 @@ describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
       const { vif, arme } = servir('mortier-nain', catalogueDuBanc({ 'incidents-de-tir-dpg': true }));
       banc.getState().armerLAttaque('poste');
       banc.getState().poserLePointDImpact({ x: 16, y: 5 });
-      banc.getState().jetLancer('attaque');
-      banc.getState().jetImposerLeResultat('attaque', de);
-      banc.getState().jetValider('attaque');
+      lancerLAttaque(banc.getState());
+      banc.getState().jetImposerLeResultat('cascade', de, idDeLAttaque(banc.getState()));
+      banc.getState().jetValider('cascade');
       const p = banc.getState().pendingCascade;
       return { boulets: vif('chef').mannedPoste!.ammo![0].qty, chargee: weaponLoaded(vif('chef'), arme()), agi: banc.getState().battle!.acted, maladresse: p?.participants[p.cursor].table?.tableId };
     };

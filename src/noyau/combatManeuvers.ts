@@ -620,7 +620,7 @@ export const MANEUVER_ICON: Record<AttackKind, IconId> = {
   pietinement: 'journal/charge', technique: 'drapeau/frenesie',
 };
 
-/** Manœuvres de mêlée résolues comme un COUP D'ARME (via `pendingAttack` + `freeManeuverId` →
+/** Manœuvres de mêlée résolues comme un COUP D'ARME (via `AttaqueDue.freeManeuverId` →
  *  `applyAttackResult` : localisation/critique/FX/défense). Les autres (zone) passent par l'étape `manoeuvre`
  *  (`resolveManeuver`). Classifieur partagé : `availableAttacks` (targeting melee/zone) + le survol. */
 export const MELEE_MANEUVER_KINDS: AttackKind[] = ['morsure', 'caudale', 'tentacules', 'pietinement', 'cornes'];
@@ -630,7 +630,7 @@ export const OFFRE_D_EMPOIGNADE_PAR_TENTACULE = 'grapple-tentacules';
 
 /** ATTAQUE activable par le héros actif — descripteur UNIFIÉ (arme tenue + attaques gratuites/zone),
  *  SOURCE UNIQUE de la liste d'attaques (hotbar) ET de la résolution (`cliquerLeCombattant`). `targeting`
- *  pilote la résolution : 'melee' → approche-puis-frappe (attackPlan + pendingAttack) ; 'zone' →
+ *  pilote la résolution : 'melee' → approche-puis-frappe (`attackPlan`, puis l'étape d'attaque) ; 'zone' →
  *  l'étape `manoeuvre` puis `resolveManeuver`. `cost.action` = coûte l'Action (Arme), sinon gratuite ;
  *  `cost.movement` = paie l'Action de Mouvement (`freeAttackCost`). `reach`/`forceMelee` = Allonge de
  *  l'attaque (gratuites de mêlée = 1 ; Arme absente → attackPlan lit l'arme tenue). `freeManeuverId`/`weaponUid`
@@ -1075,7 +1075,7 @@ export function resolveManeuver(
     if (!accordeDesFrappes) return rendreLaMain();
     lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def).filter((e) => flowHasFreeAttack(e.flow)), 'onHit', { ...contexte, frappes }));
     flushLog();
-    return !!get().pendingAttack || comptePorteursDeSuite(get()) > frappes.porteurs;
+    return comptePorteursDeSuite(get()) > frappes.porteurs;
   }
 
   // Cibles AFFECTÉES (`ciblesDeManoeuvre`, la géométrie partagée avec l'affichage) + émissions propres

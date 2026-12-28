@@ -1110,7 +1110,7 @@ export function applyTriggeredEffects(
         const flowCtx = contexte();
         const [freeAttack, label] = [{ key: frappes.key }, nomDeSource(flowCtx)];
         enfilerAuJournal(get, ctx.set, lines.splice(0), t.id);
-        if (get().pendingAttack || comptePorteursDeSuite(get()) > frappes.porteurs) confierLaSuite(ctx.set, [{ verbe: 'reprendreFlowDeCombat', flow: flowOffert(eff), cibleId: t.id, ctx: porterOpsCtx(flowCtx), label, freeAttack }]);
+        if (comptePorteursDeSuite(get()) > frappes.porteurs) confierLaSuite(ctx.set, [{ verbe: 'reprendreFlowDeCombat', flow: flowOffert(eff), cibleId: t.id, ctx: porterOpsCtx(flowCtx), label, freeAttack }]);
         else runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label, opsCtx: flowCtx, freeAttack }, flowOffert(eff));
         continue;
       }

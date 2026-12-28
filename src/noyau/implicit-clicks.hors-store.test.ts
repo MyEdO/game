@@ -17,6 +17,7 @@ import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combatReduit } from './combatDeTest.testkit';
 import { etapeTenue } from './rompreLeContact.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -196,11 +197,11 @@ describe('clic-ennemi implicite', () => {
     poserLElan(h, 0);
     cliquerSurLeCombattant(banc.getState, e.id);
     expect(banc.getState().battle!.preview).toMatchObject({ kind: 'attaque', targetId: e.id });
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     cliquerSurLeCombattant(banc.getState, e.id);
     const st = banc.getState();
-    expect(st.pendingAttack?.targetId).toBe(e.id);
-    expect(st.pendingAttack?.fromCharge).toBeUndefined();
+    expect(attaqueEnCours(st)?.targetId).toBe(e.id);
+    expect(attaqueEnCours(st)?.fromCharge).toBeUndefined();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.advantage).toBe(0);
   });
 
@@ -224,7 +225,7 @@ describe('clic-ennemi implicite', () => {
     const hh = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(hh.advantage).toBe(1);
     expect(chebyshev(hh.pos!, e.pos!)).toBe(1); // au contact
-    expect(st.pendingAttack?.fromCharge).toBe(true);
+    expect(attaqueEnCours(st)?.fromCharge).toBe(true);
   });
 
   it('au cœur 5e, l’aperçu de la Charge dit le Momentum qu’elle gagne (CRB 035 l.41)', () => {
@@ -253,7 +254,7 @@ describe('clic-ennemi implicite', () => {
     const st = banc.getState();
     expect(st.refus?.raison).toEqual(refusDeCharge(st.scene, st.battle!, st.battle!.combatants.find((c) => c.id === H.id)!));
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(pos0);
-    expect(st.pendingAttack).toBeNull();
+    expect(attaqueEnCours(st)).toBeNull();
     expect(st.battle!.movementUsed).toBe(1);
   });
 
@@ -266,7 +267,7 @@ describe('clic-ennemi implicite', () => {
     cliquerSurLeCombattant(banc.getState, e.id);
     const st = banc.getState();
     expect(st.battle!.preview ?? null).toBeNull();
-    expect(st.pendingAttack).toBeNull();
+    expect(attaqueEnCours(st)).toBeNull();
     void H;
   });
 
@@ -275,7 +276,7 @@ describe('clic-ennemi implicite', () => {
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     const e = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
     cliquerSurLeCombattant(banc.getState, e.id);
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     void H;
   });
 });

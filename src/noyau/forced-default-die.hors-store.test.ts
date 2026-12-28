@@ -10,6 +10,8 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, defensePosee } from './defenseReactive.testkit';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +44,7 @@ const C = (over: Partial<Combatant>): Combatant =>
 const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 } as const;
 
 beforeEach(() => {
-  banc.setState({ pendingAttack: null, pendingCast: null, battle: null });
+  banc.setState({ pendingCascade: null, pendingCast: null, battle: null });
 });
 
 /** Attaque ratée sur un DOUBLE malheureux (88 vs 45) — le pire cas mesuré. */
@@ -50,22 +52,22 @@ function setupAttack() {
   seedBattleRng(7);
   banc.setState({
     battle: { combatants: [C({ id: 'A', label: 'Att', resilience: 2 }), C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } })], log: [] } as never,
-    pendingAttack: {
+    ...attaquePosee({
       attackerId: 'A', targetId: 'B', location: null,
       result: {
         hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: null,
         defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 88, success: false, sl: -4 },
       } as never,
-    },
+    }),
   });
 }
 
 describe('attaque — le dé par défaut est le MEILLEUR, pas le dé raté', () => {
   it('un 88 raté ne survit PAS à la Résilience : dé = bestForcedRoll(45), DR maximal', () => {
     setupAttack();
-    banc.getState().jetForcerLaReussite('attaque');
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     const die = bestForcedRoll(45);
     expect(res.attackerRoll).toBe(die);
     expect(res.attackerDetail!.sl).toBe(Math.max(evaluateTest(die, cibleDuTest(45)).sl, 1));
@@ -74,8 +76,8 @@ describe('attaque — le dé par défaut est le MEILLEUR, pas le dé raté', () 
 
   it('aucun Coup Critique FABRIQUÉ par le double du dé raté (88 → isDouble hérité)', () => {
     setupAttack();
-    banc.getState().jetForcerLaReussite('attaque');
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.attackerRoll).not.toBe(88);
     expect(res.critical).toBe(false); // 01 n'est pas un double — le Critique reste un CHOIX (dé 11)
   });

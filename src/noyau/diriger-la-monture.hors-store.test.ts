@@ -21,6 +21,8 @@ import { sourceDeLaGraine } from './rollSeam';
 import { testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const EPEE = { uid: 'ep', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const CENTRE = { x: 10, y: 10 };
@@ -179,8 +181,8 @@ describe('la monture dirigée au cœur 4e', () => {
     else premier.pos = { x: 22, y: 21 };
     for (let i = 0; i < 20; i++) {
       banc.reprendreLesEnAttente();
-      const { pendingAttack, pendingCascade, jetLancer, jetValider } = banc.getState();
-      if (pendingAttack) { jetLancer('attaque'); jetValider('attaque'); }
+      const { pendingCascade } = banc.getState();
+      if (attaqueEnCours(banc.getState())) { lancerLAttaque(banc.getState()); banc.getState().jetValider('cascade'); }
       else if (defenseEnCours(banc.getState())) jouerLaDefense(banc.getState);
       else if (pendingCascade) avanceEtapeCascade(banc.getState);
     }

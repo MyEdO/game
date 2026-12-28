@@ -24,6 +24,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { porteesDuTour } from './localIntent';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 /** Même combat témoin que `intention-portee.hors-store.test.ts` : un héros au tour ENTIER, ennemis parqués loin. */
 function setup() {
@@ -59,7 +60,7 @@ const refusAffiche = () => get().refus;
 let banc: Banc;
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  banc.setState({ battle: null, pendingAttack: null, pendingCascade: null, localIntent: null, refus: null });
+  banc.setState({ battle: null, pendingCascade: null, localIntent: null, refus: null });
 });
 
 describe('(a) le clic-SOL au-delà de la Marche exige la Course ARMÉE', () => {
@@ -126,7 +127,7 @@ describe('(c) le clic-ENNEMI frappe à PORTÉE, et ne s’approche que si la Cha
     const depart = { ...H.pos! };
     cliquerSurLeCombattant(get, E.id, { confirm: true });
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'le héros s’est approché tout seul').toEqual(depart);
-    expect(get().pendingAttack, 'une attaque s’est ouverte hors de portée').toBeNull();
+    expect(attaqueEnCours(get()), 'une attaque s’est ouverte hors de portée').toBeNull();
     expect(refusAffiche()?.raison, 'le refus est MUET').toEqual({ motif: 'approcheNonArmee', qui: nomDe(E) });
   });
 
@@ -144,7 +145,7 @@ describe('(c) le clic-ENNEMI frappe à PORTÉE, et ne s’approche que si la Cha
     const { H, E } = setup();
     E.pos = { x: H.pos!.x + 1, y: H.pos!.y };
     cliquerSurLeCombattant(get, E.id, { confirm: true });
-    expect(get().pendingAttack).toMatchObject({ attackerId: H.id, targetId: E.id });
+    expect(attaqueEnCours(get())).toMatchObject({ attackerId: H.id, targetId: E.id });
     expect(refusAffiche()).toBeNull();
   });
 });

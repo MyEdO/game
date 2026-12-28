@@ -20,6 +20,7 @@ import { buildNightCascade, sleepParty } from './restFlow';
 import { initialNet } from './etat';
 import type { CombatEvent } from './combatLog';
 import type { Combatant, Weapon } from '../engine/types';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const PRIVATION = 'voyage-privation-de-sommeil';
 const LIVRE = livreDe(catalogueDuBanc());
@@ -82,12 +83,10 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
     const h = { ...heros(), pos: { x: 2, y: 1 }, weapons: [epee] }, e = ennemi();
     poser(banc, [h, e], h.id);
-    banc.setState({ party: [h], pendingAttack: { attackerId: h.id, targetId: e.id, location: null, result: null } });
-    banc.getState().jetLancer('attaque');
-    banc.getState().jetImposerLeResultat('attaque', 21);
-    const b0 = banc.getState().battle!;
-    banc.setState({ battle: { ...b0, combatants: b0.combatants.map((c) => (c.id === e.id ? { ...c, dead: true } : c)) } });
-    checkBattleOver(banc.getState, banc.setState);
+    banc.setState({ party: [h], ...attaquePosee({ attackerId: h.id, targetId: e.id, location: null, result: null }) });
+    lancerLAttaque(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
+    finishCombatEnd(banc.getState, banc.setState, 'victoire');
     const b = banc.getState().battle!;
     expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({
       over: 'victoire', dernier: EV('information', { ...J({ flux: 'combat', moment: 'cloture', issue: 'victoire' }), deFixe: true }),

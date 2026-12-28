@@ -33,6 +33,7 @@ import { refusDeCharge, refusDeCourse } from './refusDuTour';
 import { resolveShipUnits } from './shipCrew';
 import { validateScene } from './validateScene';
 import type { SceneEntity } from './monde/scene';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const TRAITS = ['conduite', 'tir', 'guet', 'banc'] as const;
@@ -270,7 +271,7 @@ describe('la case partagée d’un véhicule adverse', () => {
     cliquerSurLeCombattant(banc.getState, 'p', { confirm: true });
     expect(g().pendingMountTarget?.ids).toEqual(['p', 'q', 'r', 'char']);
     g().fenetreChoisir('cibleDeMonture', 'cible', 'r');
-    expect([g().pendingMountTarget, g().pendingAttack?.targetId]).toEqual([null, 'r']);
+    expect([g().pendingMountTarget, attaqueEnCours(g())?.targetId]).toEqual([null, 'r']);
   });
 });
 

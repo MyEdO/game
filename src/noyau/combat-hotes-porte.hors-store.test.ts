@@ -26,6 +26,7 @@ import { entreeDeNarration } from '../engine/journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours, etapeDeLaDefense } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,13 +70,15 @@ function setup(enemyPos: { x: number; y: number }, enemyWeapons: Weapon[], net: 
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingAttack: null, pendingCast: null,
+    pendingCast: null,
     pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {}, ...net },
   } as never);
   return { enemy, hero };
 }
 
+const etapeDAttaque = (): CascadeStep | undefined =>
+  banc.getState().pendingCascade?.participants.find((s) => s.kind === 'jetDAttaque');
 const etape = (jet: CascadeStep['jet']): CascadeStep | undefined =>
   banc.getState().pendingCascade?.participants.find((s) => s.jet === jet);
 
@@ -112,18 +115,18 @@ describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au si�
   it('interposition du chemin PILOTÉ (`openSurfacedDefense`) : l’attaque qu’aucun humain ne tient, jouée d’office (#3892), interpose la Défense du héros — étape au défenseur', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
     openAttackCascade(banc.getState, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    expect(etape('attaque')!.committed, 'l’attaque a été lancée et validée par ses verbes').toBe(true);
+    expect(etapeDAttaque()!.committed, 'l’attaque a été lancée et validée par ses verbes').toBe(true);
     expect(defenseEnCours(banc.getState())).not.toBeNull();
     expect(etapeDeLaDefense(banc.getState())!.actorId).toBe(hero.id);
   });
 });
 
-describe('#1262 lot 5a — ATTAQUE : l’étape hôte suit son `pendingAttack`', () => {
-  it('l’étape `attack-jet` est mintée sur le pending posé, et porte l’ATTAQUANT', () => {
+describe('#1262 lot 5a — ATTAQUE : l’étape porte son coup', () => {
+  it('l’étape `attack-jet` porte le coup et l’ATTAQUANT', () => {
     const { hero, enemy } = setup({ x: 1, y: 0 }, [sword]);
     openAttackCascade(banc.getState, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    expect(banc.getState().pendingAttack).not.toBeNull();
-    const st = etape('attaque')!;
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
+    const st = etapeDAttaque()!;
     expect(st.id).toBe('attack-jet-0'); // id DÉRIVÉ du compteur de la séquence d'accueil (#1852)
     expect(st.kind).toBe('jetDAttaque');
     expect(st.actorId).toBe(hero.id);

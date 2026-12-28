@@ -38,6 +38,7 @@ import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { composerLeJeu } from './catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { naitreDOffice } from '../noyau/cascade.testkit';
+import { idDeLAttaque } from '../noyau/attaque.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -282,16 +283,16 @@ describe('un verbe de jet que son flux ferme ne se dessine pas, et dit pourquoi 
     const partie = creerPartie({ ...garde, ...patch }, ENTREES);
     try {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-      expect(geste(partie, 'jetLancer@attaque')).toEqual({ ouvert: true, raison: null });
-      expect(geste(partie, 'jetRegler@attaque#localisation')).toEqual({ ouvert: true, raison: null });
-      expect(geste(partie, 'jetImposerLeResultat@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
-      expect(geste(partie, 'jetValider@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
-      partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      expect(geste(partie, 'jetLancer@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
-      expect(geste(partie, 'jetAnnuler@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
-      expect(geste(partie, 'jetRegler@attaque#localisation').ouvert, 'la Localisation se vise avant le jet').toBe(false);
-      expect(geste(partie, 'jetImposerLeResultat@attaque')).toEqual({ ouvert: true, raison: null });
-      expect(geste(partie, 'jetValider@attaque')).toEqual({ ouvert: true, raison: null });
+      expect(geste(partie, 'jetLancer@cascade')).toEqual({ ouvert: true, raison: null });
+      expect(geste(partie, 'jetRegler@cascade#localisation')).toEqual({ ouvert: true, raison: null });
+      expect(geste(partie, 'jetImposerLeResultat@cascade')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
+      expect(geste(partie, 'jetValider@cascade')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
+      partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] });
+      expect(geste(partie, 'jetLancer@cascade')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
+      expect(geste(partie, 'jetAnnuler@cascade')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
+      expect(geste(partie, 'jetRegler@cascade#localisation').ouvert, 'la Localisation se vise avant le jet').toBe(false);
+      expect(geste(partie, 'jetImposerLeResultat@cascade')).toEqual({ ouvert: true, raison: null });
+      expect(geste(partie, 'jetValider@cascade')).toEqual({ ouvert: true, raison: null });
     } finally {
       partie.fermer();
     }

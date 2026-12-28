@@ -29,6 +29,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { fuirSousLeCoup, prendreLaVoie } from './rompreLeContact.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -297,20 +298,20 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
 });
 
 describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensuite', () => {
-  it('la GARDE du mint hôte mord sur `attack` : sans son pending, aucune fenêtre n’est montée', () => {
+  it('la GARDE du mint hôte mord sur l’incantation : sans son pending, aucune fenêtre n’est montée', () => {
     // L'ordre « pending puis mint » n'est pas une convention d'écriture : c'est ce que la garde
     // EXIGE. Figé ici sans dépendre du nombre de suites que l'inversion ferait rougir.
-    banc.setState({ pendingAttack: null } as never);
-    expect(() => hostStep(banc.getState, { id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'x' }))
-      .toThrowError(/pendingAttack/);
-    banc.setState({ pendingAttack: { attackerId: 'a', targetId: 'b', location: null, result: null } } as never);
-    const st = hostStep(banc.getState, { id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'a' });
+    banc.setState({ pendingCascade: null } as never);
+    expect(() => hostStep(banc.getState, { id: 'cast-jet', kind: 'incantation', jet: 'incantation', actorId: 'x' }))
+      .toThrowError(/pendingCast/);
+    banc.setState({ pendingCast: { casterId: 'a' } } as never);
+    const st = hostStep(banc.getState, { id: 'cast-jet', kind: 'incantation', jet: 'incantation', actorId: 'a' });
     expect(st, 'le pending posé, le mint rend l’étape').toBeTruthy();
-    expect(st!.jet).toBe('attaque');
-    banc.setState({ pendingAttack: null } as never);
+    expect(st!.jet).toBe('incantation');
+    banc.setState({ pendingCast: null } as never);
   });
 
-  it('PIÉTINEMENT : la gratuite canonique pose `pendingAttack` AVANT l’étape hôte, qui va au siège du piétineur', () => {
+  it('PIÉTINEMENT : l’étape de la gratuite canonique porte son coup et va au siège du piétineur', () => {
     // Le piétineur est tenu par l'HÔTE (c'est lui qui déclenche l'action) ; un SECOND héros appartient
     // au siège invité — la table de possession est donc réelle, et « la fenêtre est à son porteur » se
     // mesure : le siège 1 ne la tient PAS.
@@ -328,8 +329,8 @@ describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensui
     banc.getState().armerLAttaque('pietinement');
     cliquerSurLeCombattant(banc.getState, cible.id, { confirm: true });
 
-    expect(banc.getState().pendingAttack?.freeManeuverId, 'la donnée que la fenêtre rend').toBe('pietinement');
-    const st = steps().find((s) => s.jet === 'attaque')!;
+    expect(attaqueEnCours(banc.getState())?.freeManeuverId, 'la donnée que la fenêtre rend').toBe('pietinement');
+    const st = steps().find((s) => s.kind === 'jetDAttaque')!;
     expect(st.kind).toBe('jetDAttaque');
     expect(st.actorId).toBe(hero.id);
     expect(modalOwnerOf(banc.getState()), 'la fenêtre est celle du piétineur').toBe(hero.id);

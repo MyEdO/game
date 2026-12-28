@@ -31,6 +31,7 @@ import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { tablesPosees } from './tablesPosees';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 interface Champ { banc: Banc; h: Combatant; a: Combatant; b: Combatant }
 interface Cas { nom: string; kind: string; heros?: Partial<Combatant>; jouer: (c: Champ) => void }
@@ -149,7 +150,7 @@ describe('Une clôture qui ouvre un jet d’attaque garde la main : la suivante 
     const avant = minutes();
     const frappe = { frappeurId: 'h', cibles: ['a'], cle: 'fixture', label: 'Fixture', flow: FRAPPE_OFFERTE };
     jouerLesClotures(banc.getState, banc.setState, [{ verbe: 'poursuivreLesFrappes', file: { fin: [], frappes: [frappe] } }, { verbe: 'avancerHorloge', minutes: 5 }]);
-    expect({ attaque: !!banc.getState().pendingAttack, ecoulees: minutes() - avant }).toEqual({ attaque: true, ecoulees: 0 });
+    expect({ attaque: !!attaqueEnCours(banc.getState()), ecoulees: minutes() - avant }).toEqual({ attaque: true, ecoulees: 0 });
     for (let i = 0; i < 20 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState);
     expect(minutes() - avant).toBe(5);
   });

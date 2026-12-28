@@ -30,6 +30,7 @@ import { isStructure } from '../../engine/structures';
 import { chebyshev } from '../../engine/grid';
 import { ligneDe } from '../../engine/modLine.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
 
 /**
  * #4105 : deux combattants qu'une arête pleine sépare ne sont pas au contact. LDB 13 l.94 ; LDB 13 l.114.
@@ -82,7 +83,7 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'groupe')).toBe(0);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack).toBeFalsy();
+    expect(attaqueEnCours(banc.getState())).toBeFalsy();
     expect(H.engagedWith ?? []).not.toContain(E.id);
     expect(E.engagedWith ?? []).not.toContain(H.id);
   });

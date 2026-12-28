@@ -30,6 +30,8 @@ import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -111,7 +113,7 @@ function tirer(cible = 'adversaire', de = 35, b: Banc = banc): void {
   lesDesA(5, de, () => {
     if (b.getState().battle!.selectedAttack !== 'poste') b.getState().armerLAttaque('poste');
     for (let i = 0; i < 2; i++) cliquerSurLeCombattant(b.getState, cible);
-    if (b.getState().pendingAttack) { b.getState().jetLancer('attaque'); b.getState().jetValider('attaque'); }
+    if (attaqueEnCours(b.getState())) { lancerLAttaque(b.getState()); b.getState().jetValider('cascade'); }
     finir(b); });
 }
 const offreDuTir = () => availableAttacks(g().scene, lu(g().battle!.order[g().battle!.turn]), g().battle!, cat()).find((a) => a.id === 'poste');

@@ -69,7 +69,7 @@ function deroule(main: boolean, pilote = main): Issue {
     }
     if (pilote && s.pendingCascade && s.pendingCascade.participants[s.pendingCascade.cursor]?.kind !== 'jetDeDefense') {
       const c = s.pendingCascade; const cur = c.participants[c.cursor];
-      if (cur?.jet !== 'attaque') avanceEtapeCascade(g);
+      if (cur?.kind !== 'jetDAttaque') avanceEtapeCascade(g);
       banc.avancer(50);
       if (g().pendingCascade !== c) continue;
     }

@@ -143,6 +143,7 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
+import type { AttaqueDue } from './pendings/attaque';
 
 export type HoverTargeting =
   | { kind: 'none' }
@@ -757,13 +758,13 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const coutPaye = avantagePaye || mouvementPaye ? { advantage: avantagePaye, movement: mouvementPaye, visee } : undefined;
   // === Approche-puis-frappe : DEUX beats explicites ===
   let apresDeplacement: readonly string[] | undefined;
-  let pa: Jeu['pendingAttack'];
+  let pa: AttaqueDue;
   if (plan.kind === 'charge') {
     if (ouvrirLaChargeDeChoc(get, set, active, target, plan.path, { ...option, coutPaye })) return; // AA 09 l.86
     // Charge (LDB 15 l.35-37) : se ruer au contact (portée de Course) puis attaquer — manœuvre
     // PLEINE (consomme tout le Mouvement). Combat monté : empreinte/Course de la MONTURE.
     // Undo PRÉ-JET (retour playtest) : capture l'état d'AVANT la charge pour pouvoir Annuler un misclic
-    // tant qu'aucun dé n'est lancé et que la cible n'a pas répondu (`jetAnnuler('attaque')`) — positions, orientation,
+    // tant qu'aucun dé n'est lancé et que la cible n'a pas répondu (`jetAnnuler('cascade')`) — positions, orientation,
     // Mouvement, Avantage, chargé.
     const chargeUndo = {
       pos: Object.fromEntries(battle.combatants.filter((c) => c.pos).map((c) => [c.id, { ...c.pos! }])),

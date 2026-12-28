@@ -3,7 +3,7 @@ import { nomDe } from '../../engine/nom';
 import type { Jeu, BattleState } from '../etat';
 import type { Get } from '../flowTypes';
 import type { GardeDeSeverite } from '../pendings/critique';
-import type { PendingAttack } from '../pendings/attaque';
+import type { AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
 import { manieSansAugmentation, viseLaCible, canFireWhileEngaged, freeAttackWeapon, armeALaBandeDuTir, rangeBandId, paireTenue } from '../../engine/combat';
@@ -67,6 +67,7 @@ import { appliquerAtoutOptionnel } from '../../engine/atoutsOptionnels';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { armeDeLaManoeuvre, manoeuvresAccordees } from '../../engine/manoeuvreDuCoup';
 import type { firedAttackBlock } from './environnement';
+import { attaqueEnCours } from './attaqueEnCours';
 
  // alias : `t` est un identifiant local très fréquent ici (cibles/jets)
 
@@ -147,16 +148,16 @@ export function surprendreParLInvisible(get: Get, attacker: Combatant, target: C
 }
 
 /**
- * Arme RÉELLEMENT employée par une attaque PILOTÉE (`PendingAttack`) — SOURCE UNIQUE (#1026) consommée
- * par l'application (`jetValider('attaque')`) ET par la modale d'attaque : deux résolutions séparées peuvent
+ * Arme RÉELLEMENT employée par une attaque PILOTÉE (`AttaqueDue`) — SOURCE UNIQUE (#1026) consommée
+ * par l'application (`combatSlice.resoudreLeCoup`) ET par la modale d'attaque : deux résolutions séparées peuvent
  * rendre des armes de type/portée différents pour le MÊME `pa`, donc deux verdicts d'interposition
  * (`surfacedDefensePending`) opposés — l'écran annoncerait le résultat puis la fenêtre l'invaliderait.
  *
  * Arme d'une gratuite : `armeDeLaGratuite`. LDB 85 l.387 ; LDB 85 l.405
  */
-export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState | null, attacker: Combatant, target: Combatant, pa: PendingAttack, cat: Catalogue = catalogueDuProcessus()): Weapon {
+export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState | null, attacker: Combatant, target: Combatant, pa: AttaqueEnCours, cat: Catalogue = catalogueDuProcessus()): Weapon {
   // L'attaque NATURELLE prime : son arme est SYNTHÉTISÉE (aucune arme tenue ne la porte), donc le
-  // repli par uid ne peut pas la rendre. Le JET la reçoit d'ici (`jetLancer('attaque')`, `FLOWS.attaque.resolve`).
+  // repli par uid ne peut pas la rendre. Le JET la reçoit d'ici (`jetDAttaque.fluxDAttaque`).
   const freeNatural = pa.freeManeuverId ? armeDeLaGratuite(attacker, pa.freeManeuverId, pa.weaponUid, cat) : null;
   // Sinon l'arme FIGÉE au jet (#1153) : `Combatant.weapons` ne porte que le loadout ACTIF, un uid seul
   // peut donc être introuvable et rendre la main à l'auto-choix. `firedWeapon` : pending pas encore
@@ -170,10 +171,11 @@ export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene |
   return pa.manoeuvre ? armeDeLaManoeuvre(enMain, garanti(entreeDe('maneuvers', pa.manoeuvre, cat), pa.manoeuvre, 'manœuvre déclarée')) : enMain;
 }
 
-/** L'attaque en attente (`pendingAttack`) qu'un combattant porte à l'arme tenue sur son Action, `undefined` pour une gratuite,
+/** L'attaque en cours (`attaqueEnCours`) qu'un combattant porte à l'arme tenue sur son Action, `undefined` pour une gratuite,
  *  un balayage, une 2ᵉ frappe ou une interruption. */
 function attaqueDeLAction(s: Jeu & Partial<CatalogueDeLaPartie>): { attaquant: Combatant; cible: Combatant; arme: Weapon; cat: Catalogue } | undefined {
-  const { pendingAttack: pa, battle } = s;
+  const { battle } = s;
+  const pa = attaqueEnCours(s);
   const attaquant = pa && battle ? inBattleId(battle, pa.attackerId) : undefined;
   const cible = pa && battle ? inBattleId(battle, pa.targetId) : undefined;
   if (!pa || !battle || !attaquant || !cible || pa.freeManeuverId || pa.cleave || pa.dualSecond || pa.interrupt || pa.suite) return undefined;
@@ -181,7 +183,7 @@ function attaqueDeLAction(s: Jeu & Partial<CatalogueDeLaPartie>): { attaquant: C
   return { attaquant, cible, arme: attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat), cat };
 }
 
-/** Le prix en Points de Chance du tourbillon que la Melee Attack en attente (`pendingAttack`) offre à son attaquant,
+/** Le prix en Points de Chance du tourbillon que la Melee Attack en cours (`attaqueEnCours`) offre à son attaquant,
  *  `undefined` hors de son Action, sans la capacité ou sans la Chance qu'il coûte. DPG 21 l.203 */
 export function tourbillonOffert(s: Jeu & Partial<CatalogueDeLaPartie>): number | undefined {
   const coup = attaqueDeLAction(s);
@@ -222,7 +224,7 @@ export function firedWeapon(
   weaponUid: string | undefined = undefined,
   combatants: Combatant[] | undefined = undefined,
   harpoonRopeCut: boolean | undefined = undefined,
-  atoutChoisi: PendingAttack['atoutChoisi'] = undefined,
+  atoutChoisi: AttaqueDue['atoutChoisi'] = undefined,
   cat: Catalogue = catalogueDuProcessus(),
   versUneCase = false,
 ): Weapon {
@@ -239,7 +241,7 @@ export function firedWeapon(
   // Règles d'arme CONTEXTUELLES de Groupe (LDB 62) repliées sur le profil : Lance de cavalerie hors Charge
   // → improvisée (l.59) ; Fléau sans la Spécialisation → Dangereuse + aucun Atout (l.146-147). Liées ICI —
   // funnel UNIQUE attaquant ⊕ arme ⊕ contexte — donc la MÊME arme transformée sert la touche/les Dégâts
-  // (`resolveAttack` → `applyHit`) ET la Maladresse sur un RATÉ : `jetValider('attaque')` et l'IA RE-DÉRIVENT l'arme
+  // (`resolveAttack` → `applyHit`) ET la Maladresse sur un RATÉ : `combatSlice.resoudreLeCoup` et l'IA RE-DÉRIVENT l'arme
   // par `firedWeapon`, si bien que `dangerousNine` voit la Dangereuse du Fléau sans compétence.
   const employee = effectiveWeapon(w, weaponContextOf(attacker, w, target, { harpoonRopeCut, sansEquipe: !!combatants && tireSansEquipe(scene, attacker, w, combatants, cat) }, cat), cat);
   if (versUneCase || employee.type !== 'distance') return employee;

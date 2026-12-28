@@ -38,6 +38,8 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[] = [sword], pv = 40): Combatant =>
@@ -57,7 +59,7 @@ function poser(banc: Banc, seed: number, combattants: Combatant[]): void {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: combattants.filter((c) => c.kind === 'heros'),
-    pendingAttack: null, pendingCascade: null, suspendedCascades: [],
+    pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
 }
@@ -211,10 +213,10 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     banc.reprendreTout();
     expect([suite(), parquee()], 'chemin : la frappe est parquée').toEqual(['frappePilotee', true]);
     jouerLaSequence();
-    tantQue(() => !g().pendingAttack);
-    expect(g().pendingAttack?.attackerId, 'la frappe de SA charge s’ouvre au joueur, qui tient son jet').toBe('h');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    tantQue(() => !attaqueEnCours(g()));
+    expect(attaqueEnCours(g())?.attackerId, 'la frappe de SA charge s’ouvre au joueur, qui tient son jet').toBe('h');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     jouerLaSequence();
     expect([attaques('h', 'e'), b().acted], 'le joueur a frappé à la main : son Action est dépensée').toEqual([1, true]);
     remettreLAutoCombat();
@@ -235,7 +237,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     expect([suite(), parquee(), attaques('h', 'e')], 'chemin : la fenêtre est close, la frappe attend son échéance').toEqual(['frappePilotee', false, 0]);
     passerEnManuel();
     banc.reprendreTout();
-    expect([suite(), g().pendingAttack?.attackerId, attaques('h', 'e')], 'la frappe de SA charge s’ouvre au joueur, rien frappé').toEqual([undefined, 'h', 0]);
+    expect([suite(), attaqueEnCours(g())?.attackerId, attaques('h', 'e')], 'la frappe de SA charge s’ouvre au joueur, rien frappé').toEqual([undefined, 'h', 0]);
     remettreLAutoCombat();
     tantQue(auPremierTour);
     expect(attaques('h', 'e'), 'une frappe').toBe(1);
@@ -252,8 +254,6 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     tantQue(() => !!defenseEnCours(g()));
     passerEnManuel();
     cliquerSurLeCombattant(g, 'e', { confirm: true });
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
     jouerLaSequence();
     expect([suite(), attaques('h', 'e')], 'chemin : la frappe de la charge est la suite du geste, le clic n’en ouvre pas une autre').toEqual(['frappePilotee', 0]);
     remettreLAutoCombat();
@@ -577,11 +577,11 @@ function chargeManuelle(seed: number, o: { reactive?: boolean; autres?: Combatan
 }
 const qui = (id: string): Combatant => b().combatants.find((c) => c.id === id)!;
 const cliquerLaCharge = () => cliquerSurLeCombattant(g, 'e', { confirm: true, intentionId: 'charge' });
-const frappeOuverte = () => (g().pendingAttack ? { de: g().pendingAttack!.attackerId, fromCharge: !!g().pendingAttack!.fromCharge, annulable: !!g().pendingAttack!.chargeUndo } : null);
+const frappeOuverte = () => (attaqueEnCours(g()) ? { de: attaqueEnCours(g())!.attackerId, fromCharge: !!attaqueEnCours(g())!.fromCharge, annulable: !!attaqueEnCours(g())!.chargeUndo } : null);
 /** Le joueur lance et applique la frappe ouverte, puis joue la séquence jusqu'à sa clôture. */
 function frapper(): void {
-  g().jetLancer('attaque');
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  g().jetValider('cascade');
   jouerLaSequence();
 }
 
@@ -616,12 +616,12 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     chargeManuelle(4);
     banc.setState({ net: { ...g().net, gmSeat: 0 } } as never);
     cliquerLaCharge();
-    for (let i = 0; i < 5 && !g().pendingAttack; i++) avanceEtapeCascade(g, undefined, () => 'oui');
+    for (let i = 0; i < 5 && !attaqueEnCours(g()); i++) avanceEtapeCascade(g, undefined, () => 'oui');
     expect(frappeOuverte(), 'la fenêtre de la riposte').toMatchObject({ de: 'e' });
     banc.reprendreTout();
     expect([frappeOuverte()?.de, parquee()], 'la frappe du chargeur est parquée, la riposte tient sa fenêtre').toEqual(['e', true]);
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     jouerLaSequence();
     expect(attaques('e', 'h'), 'la riposte a frappé une fois').toBe(1);
     banc.reprendreTout();
@@ -654,7 +654,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     banc.reprendreTout();
     expect(frappeOuverte(), 'aucune réaction : la frappe s’ouvre annulable').toEqual({ de: 'h', fromCharge: true, annulable: true });
     expect(fenetreDAttaque(g())?.annulation, 'la fenêtre offre l’Annuler').toBeNull();
-    g().jetAnnuler('attaque');
+    g().jetAnnuler('cascade');
     expect([qui('h').pos, qui('h').chargedThisTurn, frappeOuverte(), g().pendingCascade], 'Annuler rend la case de départ et ferme la séquence').toEqual([{ x: 4, y: 0 }, false, null, null]);
     cliquerLaCharge();
     banc.reprendreTout();
@@ -668,7 +668,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     banc.reprendreTout();
     const depuis = { ...qui('h').pos! };
     expect(fenetreDAttaque(g())?.annulation, 'la fenêtre ferme l’Annuler avec la raison du geste').toEqual({ motif: 'chargeEngagee' });
-    g().jetAnnuler('attaque');
+    g().jetAnnuler('cascade');
     expect([frappeOuverte()?.annulable, qui('h').pos, qui('h').chargedThisTurn], 'la cible a répondu : Annuler est refusé, la Charge reste').toEqual([false, depuis, true]);
   });
 

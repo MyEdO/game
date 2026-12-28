@@ -32,7 +32,6 @@ export type PendingKey = { [K in keyof EtatDeJeu]-?: K extends `pending${string}
  *  (clé fantôme ou `init` mal typé = compile rouge). */
 const STATE_FIELDS = {
   expositionsDesLies: { init: [], resetOn: ['combatStart'] },
-  pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingZoneADeplacer: { init: null, resetOn: ['scene', 'combatStart'] },
   actorAim: { init: null, resetOn: ['combatStart'] },

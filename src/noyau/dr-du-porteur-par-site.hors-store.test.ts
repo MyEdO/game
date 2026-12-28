@@ -36,6 +36,9 @@ import { tableTotale } from '../lib/tableTotale';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import type { Jeu } from './etat';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, lancerLAttaque, idDeLAttaque } from './attaque.testkit';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -63,21 +66,20 @@ function enCombat(h: Combatant, e: Combatant, cat: Catalogue): Banc {
 }
 afterEach(() => { vi.restoreAllMocks(); });
 
-type Flux = 'attaque' | 'cascade';
 type Lu = { roll: number; sl: number; success: boolean };
-/** Un jet de combat du héros : son flux, la Compétence de son Test, son ouverture et son issue rangée. */
-const SITES: Record<string, { flux: Flux; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
+/** Un jet de combat du héros : son étape, la Compétence de son Test, son ouverture et son issue rangée. */
+const SITES: Record<string, { idDuJet: (s: Jeu) => string; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
   attaque: {
-    flux: 'attaque', skill: 'corps-a-corps',
+    idDuJet: idDeLAttaque, skill: 'corps-a-corps',
     ouvrir: (over, cat) => {
       const banc = enCombat(heros(over), ennemi({ weapons: [], conditions: [{ id: 'surpris', value: 1 }] }), cat);
-      banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'e', location: null, result: null } as never });
+      banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null } as never) });
       return banc;
     },
-    lu: (b) => b.getState().pendingAttack!.result!.attackerDetail!,
+    lu: (b) => attaqueEnCours(b.getState())!.result!.attackerDetail!,
   },
   ...tableTotale(['parade', 'esquive'] as const, (mode) => ({
-    flux: 'cascade' as const, skill: mode === 'parade' ? 'corps-a-corps' : 'esquive',
+    idDuJet: idDeLaDefense, skill: mode === 'parade' ? 'corps-a-corps' : 'esquive',
     ouvrir: (over: Partial<Combatant>, cat: Catalogue) => {
       const [h, e] = [heros(over), ennemi()];
       const banc = enCombat(h, e, cat);
@@ -93,16 +95,15 @@ const issue = ({ roll, sl, success }: Lu): Lu => ({ roll, sl, success });
 /** Les issues du dé 1 : jeté, forcé, choisi deux fois sur ce jet forcé, puis fixé deux fois sur un jet de 98. Le 5e force
  *  avant de jeter. LDB 17 l.68 ; CRB 025 l.32 */
 function auMeilleurDe(site: string, over: Partial<Combatant>, coeur: Coeur): Lu[] {
-  const { flux, ouvrir, lu } = SITES[site];
-  const cible = (banc: Banc): [Flux, string?] => (flux === 'cascade' ? [flux, idDeLaDefense(banc.getState())] : [flux]);
+  const { idDuJet, ouvrir, lu } = SITES[site];
   const jet = (de: number, forcer: boolean): Banc => {
     const banc = ouvrir(over, JEU[coeur]);
     imposerLesD100(de);
-    if (!forcer || coeur === '4e') banc.getState().jetLancer(...cible(banc));
-    if (forcer) banc.getState().jetForcerLaReussite(...cible(banc));
+    if (!forcer || coeur === '4e') banc.getState().jetLancer('cascade', idDuJet(banc.getState()));
+    if (forcer) banc.getState().jetForcerLaReussite('cascade', idDuJet(banc.getState()));
     return banc;
   };
-  const choisir = (banc: Banc): Lu => { banc.getState().jetImposerLeResultat(flux, 1, cible(banc)[1]); return issue(lu(banc)); };
+  const choisir = (banc: Banc): Lu => { banc.getState().jetImposerLeResultat('cascade', 1, idDuJet(banc.getState())); return issue(lu(banc)); };
   const [force, rate] = [jet(98, true), jet(98, false)];
   expect(lu(rate).success, 'prémisse : le dé posé rate').toBe(false);
   return [issue(lu(jet(1, false))), issue(lu(force)), choisir(force), choisir(force), choisir(rate), choisir(rate)];
@@ -203,8 +204,8 @@ describe('les estimations lisent toute la modulation du jet au cœur 5e (CRB 024
     const touches = Array.from({ length: 100 }, (_, i) => {
       const banc = SITES.attaque.ouvrir(over, cat);
       imposerLesD100(i + 1);
-      banc.getState().jetLancer('attaque');
-      return banc.getState().pendingAttack!.result!.attackerDetail!.success;
+      lancerLAttaque(banc.getState());
+      return attaqueEnCours(banc.getState())!.result!.attackerDetail!.success;
     }).filter(Boolean).length;
     const { battle } = SITES.attaque.ouvrir(over, cat).getState();
     const [h, e] = battle!.combatants;

@@ -336,7 +336,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const [ouvrante] = pc?.participants ?? [];
-  const seNomme = (e: typeof etape): boolean => !!(e?.jet || e?.reveal || e?.meta?.defense);
+  const seNomme = (e: typeof etape): boolean => !!(e?.jet || e?.reveal || e?.meta?.defense || e?.meta?.coup);
   const propre = !!fenetre.etape && (seNomme(etape) || seNomme(ouvrante));
   const titre = propre ? fenetre.etape! : fenetre.titre;
   // Un Marchandage dit son lot ; son étape redit son titre.
@@ -355,7 +355,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     const net = places(corps).get('drNet');
     const zone = places(corps).get('zone');
     return rendre([
-      ...(testeur.resultat === null && etape?.jet === 'attaque' ? [ligne('sorte', t(`ecran.sorte.${repond ? 'oppose' : 'simple'}`))] : []),
+      ...(testeur.resultat === null && etape?.meta?.coup ? [ligne('sorte', t(`ecran.sorte.${repond ? 'oppose' : 'simple'}`))] : []),
       ...corps.filter((e) => e !== net).map((e) => (e.type === 'jet' ? jetSous(e, e.id, masquees.has(e === testeur ? 'attaquant' : 'defenseur')) : e === zone ? { ...e, id: 'modificateur/zone' } : e)),
       ...opposition(p.jets.find((j) => j.oppose), 0, testeur.ton === 'reussite'),
       ...consequences(etat, p),

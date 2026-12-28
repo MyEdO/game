@@ -43,6 +43,7 @@ import { ouvrirDialogue } from './dialogue';
 import { pnjsAReveler } from './revelation';
 import { yeuxDe } from './visionState';
 import { purgeClockEffects } from './upkeep';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const INDICES = ['un', 'deux'].map((id) => ({ id, titre: `Indice ${id}`, stades: [{ id: 's', prose: 'Texte.' }] }));
 const dialogue = (id: string, ...choices: object[]) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', text: 'Texte.', speaker: { nom: id }, choices }] });
@@ -309,7 +310,7 @@ describe('tenir un être en son pouvoir', () => {
     const verdict = () => { b.setState({ refus: null }); b.getState().cliquerLeCombattant('h', { confirm: true }); return b.getState().refus?.raison; };
     expect(detourneDe(lu(b, 'h'), lu(b, 'mage'), b.getState().battle!.combatants)).toBe(true);
     expect(verdict()).toMatchObject({ motif: 'detourneDeLaCible', averti: true });
-    expect([verdict(), !!b.getState().pendingAttack || !!b.getState().pendingCascade]).toEqual([undefined, true]);
+    expect([verdict(), !!attaqueEnCours(b.getState()) || !!b.getState().pendingCascade]).toEqual([undefined, true]);
     expect(detourneDe(lu(b, 'h'), lu(b, 'mage'), b.getState().battle!.combatants)).toBe(true);
   });
 });

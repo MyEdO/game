@@ -32,6 +32,7 @@ import { sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const COEURS = ['4e', '5e'] as const satisfies readonly Coeur[];
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
@@ -161,9 +162,9 @@ describe('Ce qui gâche la visée (LDB 14 l.61 ; CRB 036 l.175)', () => {
       c.ici('h').weapons = [EPEE];
       cliquerSurLeCombattant(c.banc.getState, 'e', { confirm: true, intentionId: 'charge' });
       c.banc.reprendreLesEnAttente();
-      expect(c.banc.getState().pendingAttack?.fromCharge, 'témoin : il charge').toBe(true);
+      expect(attaqueEnCours(c.banc.getState())?.fromCharge, 'témoin : il charge').toBe(true);
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
-      c.banc.getState().jetAnnuler('attaque');
+      c.banc.getState().jetAnnuler('cascade');
       expect(c.ici('h').pos!.x, 'témoin : il est revenu').toBe(5);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
     }

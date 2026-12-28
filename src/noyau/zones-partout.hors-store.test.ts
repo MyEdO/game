@@ -36,6 +36,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { perceivedTiles } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const AGILITE = { characteristic: 'agilite', difficulty: 'intermediaire' } as const satisfies FlowTest;
 const BLESSE = surLOccupant({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
@@ -145,8 +146,8 @@ describe('une Charge arrêtée au bord d’une barrière', () => {
   it('hors d’Allonge, elle ne frappe pas, l’Action est prise et le journal le dit ; passée, elle frappe', () => {
     const arrete = charger(1), passe = charger(95);
     const dit = (banc: Banc) => banc.getState().battle!.log.some(({ entree }) => entree.sorte === 'refus' && entree.raison.motif === 'meleeOutOfRange');
-    expect([qui(arrete, 'e').pos, !!arrete.getState().pendingAttack, arrete.getState().battle!.acted, dit(arrete)]).toEqual([{ x: 4, y: 5 }, false, true, true]);
-    expect([qui(passe, 'e').pos, !!passe.getState().pendingAttack, dit(passe)]).toEqual([{ x: 8, y: 5 }, true, false]);
+    expect([qui(arrete, 'e').pos, !!attaqueEnCours(arrete.getState()), arrete.getState().battle!.acted, dit(arrete)]).toEqual([{ x: 4, y: 5 }, false, true, true]);
+    expect([qui(passe, 'e').pos, !!attaqueEnCours(passe.getState()), dit(passe)]).toEqual([{ x: 8, y: 5 }, true, false]);
   });
 });
 

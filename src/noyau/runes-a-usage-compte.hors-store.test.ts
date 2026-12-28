@@ -33,6 +33,8 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { utiliserLObjetPorte } from './triggeredEffects';
 import { purgeAdventureEffects } from './upkeep';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const SORT = sortDeTest('sort-dissipe-par-resistance', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -269,16 +271,16 @@ describe('runes d’ingénierie à usage compté (DPG 34 l.383, l.437)', () => {
       return banc;
     };
     const banc = ouvrir();
-    banc.getState().jetRegler('attaque', 'imposerLeDe', true);
-    banc.getState().jetRegler('attaque', 'localisation', 'tete');
+    banc.getState().jetRegler('cascade', 'imposerLeDe', true, idDeLAttaque(banc.getState()));
+    banc.getState().jetRegler('cascade', 'localisation', 'tete', idDeLAttaque(banc.getState()));
     const fenetre = fenetreDAttaque(banc.getState())!;
     expect(fenetre.imposerLeDe).toMatchObject({ active: true });
     expect(fenetre.localisation!.options.find((o) => o.valeur === 'tete')!.libelle).toBe('Tête');
     poserBattleRng(deDeLaPartie(deFixe(97)));
-    banc.getState().jetLancer('attaque');
-    expect(banc.getState().pendingAttack!.result).toMatchObject({ hit: true, attackerRoll: 1, critical: true, location: 'tete', critLocation: 'tete' });
+    lancerLAttaque(banc.getState());
+    expect(attaqueEnCours(banc.getState())!.result).toMatchObject({ hit: true, attackerRoll: 1, critical: true, location: 'tete', critLocation: 'tete' });
     const apres = ouvrir();
-    expect(ditParLeGeste(apres, () => apres.actions.jetRegler('attaque', 'imposerLeDe', true)).refus).toMatchObject({ motif: 'jetFerme', fermeture: 'nonOffert' });
+    expect(ditParLeGeste(apres, () => apres.actions.jetRegler('cascade', 'imposerLeDe', true, idDeLAttaque(apres.getState()))).refus).toMatchObject({ motif: 'jetFerme', fermeture: 'nonOffert' });
     expect(fenetreDAttaque(apres.getState())!.imposerLeDe).toBeNull();
   });
 

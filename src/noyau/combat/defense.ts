@@ -2,7 +2,7 @@ import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { nomDe } from '../../engine/nom';
 import type { Jeu, BattleState, ShootingStanceKey } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { AttaqueJetee, PendingAttack } from '../pendings/attaque';
+import type { AttaqueJetee, AttaqueDue } from '../pendings/attaque';
 import type { PendingBladeTrap } from '../pendings/incident';
 import type { DefenseDue } from '../pendings/defense';
 import type { CascadeStep } from '../pendings/cascade';
@@ -59,17 +59,17 @@ import type { resolveAttack } from './resolution';
 import { crowdEligible, engagesDuTirDansLaMelee, attackWeaponOf } from './arme';
 import { ligneDeDefense } from './apercu';
 import { defenseSubOf, etapeDeLaDefense, parryWeaponOf, testeDeLaDefense } from './oppositionDuCoup';
-import { reposerLaCourante } from '../cascade';
+import { etapeEnAttente, reposerLaCourante } from '../cascade';
 
 /**
- * UN COUP EST-IL EN COURS ? (#1852) — l'attaque en attente, ou la défense qu'une étape joue, lues par la couture des
+ * UN COUP EST-IL EN COURS ? (#1852) — l'attaque ou la défense qu'une étape joue (`etapeEnAttente`), lue par la couture des
  * coups (`porterLeCoup`), par le geste du balayage et par les FILES de frappes (`resolveFreeAttacks`,
  * `poursuivreLesFrappes`, l'après-coup). LDB 85 l.41-43 : une attaque gratuite est un Test d'attaque COMPLET, donc résolue
  * entièrement — fenêtres de l'attaquant et du défenseur comprises — avant que la suivante soit déclarée. Une file qui
  * le lit s'ARRÊTE sans rien consommer : sa frappe est reprise à la fermeture.
  */
-export function coupEnCours(s: Pick<Jeu, 'pendingAttack' | 'pendingCascade' | 'suspendedCascades'>): boolean {
-  return s.pendingAttack != null || etapeDeLaDefense(s) != null;
+export function coupEnCours(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): boolean {
+  return etapeEnAttente(s, (st) => !!(st.meta?.coup || st.meta?.defense)) != null;
 }
 
 /** L'étape de choix Piéger ou Critique d'une parade Piège-lame, avec ses lignes de portée et d'issue : le flux de la mêlée
@@ -289,7 +289,7 @@ export function maybeOpenDefense(
  * L'ARME employée se résout par `attackWeaponOf` (#1026) chez TOUS les appelants : une arme lue
  * autrement ferait diverger ce prédicat de la fenêtre réellement ouverte.
  */
-export function surfacedDefensePending(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, pa: PendingAttack): boolean {
+export function surfacedDefensePending(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, pa: AttaqueDue): boolean {
   if (pa.defended || !pa.result?.attackerDetail || pa.result.defenderDetail) return false;
   if (pa.siege || pa.sansOpposition || pa.dansLeTas) return false;
   if (weapon.type === 'distance') return modesDeDefenseDus(s, attacker, target, weapon, pa.distanceTiles).length > 0;
@@ -300,7 +300,7 @@ export function surfacedDefensePending(s: JeuAvecCatalogue, attacker: Combatant,
 }
 
 /**
- * INTERPOSITION de la défense sur le chemin d'attaque PILOTÉE (`jetValider('attaque')`) : le jet d'attaquant est
+ * INTERPOSITION de la défense sur le chemin d'attaque PILOTÉE (`combatSlice.resoudreLeCoup`) : le jet d'attaquant est
  * FIGÉ et FINAL (Chance/Pacte/Résilience déjà joués), le défenseur joue MAINTENANT sa défense dans
  * SA fenêtre. Gardes = `surfacedDefensePending` (source unique, partagée avec l'affichage). `pa` voyage sur la
  * défense due : l'étape le rend à la résolution du coup (`combatSlice.resoudreLeCoup`) avec le
@@ -377,11 +377,11 @@ export const STANCE_BLOCK: Record<ShootingStanceKey, typeof intoCrowdStanceBlock
 };
 
 /** Verse les POSTURES PRÉ-ARMÉES de l'attaquant (`battle.stances`, spec HUD §1a G5) dans le
- *  `PendingAttack` en construction. Un champ DÉJÀ porté par l'appelant prime — le Tir rapide
+ *  `AttaqueDue` en construction. Un champ DÉJÀ porté par l'appelant prime — le Tir rapide
  *  d'interruption arme son `tirImmobile` d'office (`combatSlice`), la posture ne le contredit pas.
  *  Chaque posture est ÉVALUÉE SUR CE COUP (arme réelle `attackWeaponOf` + cible réelle) : une attaque
  *  de MÊLÉE ne porte jamais `tirImmobile`/`dansLeTas` — le champ y mentirait, et rien ne le lirait. */
-export function withArmedStance(get: Get, pa: PendingAttack): PendingAttack {
+export function withArmedStance(get: Get, pa: AttaqueDue): AttaqueDue {
   const { battle, campaignNarratif, scene, catalogue: cat } = get();
   const attacker = battle ? inBattleId(battle, pa.attackerId) : null;
   const target = battle ? inBattleId(battle, pa.targetId) : null;

@@ -25,6 +25,8 @@ import { isVehicle } from '../../engine/coque';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
+import { lancerLAttaque } from '../attaque.testkit';
 
 /**
  * #4090 : deux combattants que sépare un sol plein ne sont pas au contact. LDB 13 l.114 ; LDB 15 l.12 ; LDB 14 l.67.
@@ -118,12 +120,12 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     poser(H, { x: 7, y: 10, z: 0 });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack?.fromCharge).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.fromCharge).toBe(true);
     expect(H.pos).toEqual(positionPosee(banc.getState().scene, H.pos!));
     expect(plafondDe(banc.getState().scene!, H.pos!), 'arrivé sous le pont').toBe(heightAt(banc.getState().scene!, H.pos!.x, H.pos!.y, 1));
     expect(distanceDeContact(banc.getState().scene, H, D)).toBe(Infinity);
     expect(attackPlan(banc.getState, D, H).kind).toBe('bloque');
-    banc.getState().jetLancer('attaque');
+    lancerLAttaque(banc.getState());
     banc.reprendreLesEnAttente();
     expect(D.engagedWith ?? []).not.toContain(H.id);
     expect(H.engagedWith ?? []).not.toContain(D.id);
@@ -135,7 +137,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     poser(H, { x: 5, y: 11, z: 0 });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack).toBeFalsy();
+    expect(attaqueEnCours(banc.getState())).toBeFalsy();
     expect(H.engagedWith ?? []).not.toContain(E.id);
     expect(E.engagedWith ?? []).not.toContain(H.id);
   });

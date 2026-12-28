@@ -31,6 +31,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { draineEtapes } from '../cascade.testkit';
+import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -130,9 +131,9 @@ function tirerSur(gunner: string, cible: string): void {
   donnerUnTourNeuf(banc, gunner);
   if (banc.getState().battle!.selectedAttack !== 'poste') banc.getState().armerLAttaque('poste');
   cliquerSurLeCombattant(banc.getState, cible, { confirm: true });
-  banc.getState().jetLancer('attaque');
-  banc.getState().jetImposerLeResultat('attaque', 6);
-  banc.getState().jetValider('attaque');
+  lancerLAttaque(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', 6, idDeLAttaque(banc.getState()));
+  banc.getState().jetValider('cascade');
   draineCascade(banc.getState);
 }
 

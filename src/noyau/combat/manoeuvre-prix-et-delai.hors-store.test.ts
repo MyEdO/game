@@ -28,6 +28,7 @@ import { footprintN } from '../monde/footprint';
 import { mountMovement } from '../mount';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant } from '../ouvertureDuTour.testkit';
+import { attaqueEnCours } from './attaqueEnCours';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const effets = (on: string, op: object) => [{ trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } }];
@@ -111,13 +112,13 @@ describe('une manœuvre qui prend tout le Mouvement', () => {
     donner(H[0], 'trait-ruade-de-test');
     E[0].pos = { x: 13, y: 10 };
     frapper('ruade-de-test', E[0]);
-    expect([g().pendingAttack ?? null, g().battle!.movementUsed, reluDans(g, H[0]).pos]).toEqual([null, 0, { x: 10, y: 10 }]);
+    expect([attaqueEnCours(g()) ?? null, g().battle!.movementUsed, reluDans(g, H[0]).pos]).toEqual([null, 0, { x: 10, y: 10 }]);
     reluDans(g, E[0]).pos = { x: 11, y: 10 };
     donnerUnTourNeuf(banc, H[0].id, { movementUsed: 1, selectedAttack: undefined });
     expect(fermeture(H[0], 'ruade-de-test')).toEqual(DEPENSE);
     banc.setState({ battle: { ...g().battle!, movementUsed: 0 } });
     frapper('ruade-de-test', E[0]);
-    expect([g().pendingAttack?.targetId, g().battle!.movementUsed]).toEqual([E[0].id, plein(H[0])]);
+    expect([attaqueEnCours(g())?.targetId, g().battle!.movementUsed]).toEqual([E[0].id, plein(H[0])]);
   });
 
   it.each([['en zone', 'jet-de-test'], ['alentour', 'flot-de-test']])('%s : l’étape validée prend le Mouvement et l’Action', (_nom, id) => {

@@ -24,6 +24,7 @@ import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { hoverTargeting } from '../targeting';
 import { PASSE } from '../laissezPasser.testkit';
+import { lancerLAttaque } from '../attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -165,8 +166,8 @@ describe('un Don ouvert par une blessure du Round', () => {
     g().armerLAttaque('arme');
     lesDesA(5, 10, () => {
       cliquerSurLeCombattant(g, E.id, { confirm: true });
-      g().jetLancer('attaque');
-      g().jetValider('attaque');
+      lancerLAttaque(g());
+      g().jetValider('cascade');
     });
   }
   it('se ferme sans blessure, s’ouvre après elle, ne s’essaie qu’une fois, et paie au meurtre', () => {

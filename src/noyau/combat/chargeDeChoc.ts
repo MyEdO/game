@@ -41,7 +41,7 @@ import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { jouerLAgression } from '../triggeredEffects';
 import type { CascadeStep } from '../pendings/cascade';
 import type { ChargeDeChoc } from '../pendings/fuite';
-import type { PendingAttack } from '../pendings/attaque';
+import type { AttaqueDue } from '../pendings/attaque';
 import { pushChoice } from '../rollSeam';
 import { tenuParUnHumain } from '../sieges';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -65,7 +65,7 @@ const renversables = (battle: BattleState, chargeur: Combatant, monture: Combata
 /** Ouvre la Charge de `chargeur` sur `cible` par `chemin` quand sa monture y renverse quelqu'un (`premierHeurt`) : le joueur renverse ou
  *  écarte, l'IA renverse. Rend `false` quand la Charge ne renverse personne. AA 09 l.86 ; LDB 85 l.373-374 */
 export function ouvrirLaChargeDeChoc(
-  get: Get, set: Set, chargeur: Combatant, cible: Combatant, chemin: readonly Pt[], option: Pick<AttackOption, 'freeManeuverId' | 'weaponUid' | 'reach' | 'forceMelee'> & Pick<PendingAttack, 'coutPaye'>,
+  get: Get, set: Set, chargeur: Combatant, cible: Combatant, chemin: readonly Pt[], option: Pick<AttackOption, 'freeManeuverId' | 'weaponUid' | 'reach' | 'forceMelee'> & Pick<AttaqueDue, 'coutPaye'>,
 ): boolean {
   const { battle, scene, catalogue: cat } = get();
   const monture = battle && mountOf(battle, chargeur);

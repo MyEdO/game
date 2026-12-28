@@ -152,6 +152,7 @@ import { mancheOpposeeDeTaverneEnVue } from './tavernFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { fenetreDIncantation } from './fenetreDIncantation';
+import { attaqueDeLEtape } from './etapeDAttaque';
 
 export interface DeDuTest {
   d100: number;
@@ -1006,33 +1007,6 @@ function rangees<P extends { id: string; result?: unknown; refus?: unknown }>(pa
  * `null` : son pending est fermé.
  */
 const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue) => JetLuEnVue | null> = {
-  attaque: (s, cat) => {
-    const pa = s.pendingAttack;
-    if (!pa) return null;
-    const attaquant = actorIn(s, pa.attackerId);
-    const cible = actorIn(s, pa.targetId);
-    const arme = s.battle && attaquant && cible
-      ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat)
-      : pa.weapon;
-    const referenceAttaque = referenceDeLAttaque(attaquant, arme, cat);
-    if (pa.result) {
-      const mode = pa.result.defenderDetail?.mode;
-      const test = cible && mode ? defenseTestOf(cible, mode, pa.result.parryWeapon, pa.result.defenderDetail?.competenceSubstituee, cat) : undefined;
-      return lireCoup('attaque', pa.attackerId, pa.result.opposant ?? pa.targetId, pa.result, referenceAttaque, referenceDuSujet(test), fenetreDAttaque(s)?.issue?.faits, cat);
-    }
-    const annonce = fenetreDAttaque(s);
-    if (!annonce?.jet || !('pending' in annonce.jet)) return null;
-    const attaque = annonce.jet.pending;
-    const lignes = [ligne(pa.attackerId, attaque.label, null, attaque, {
-      id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources,
-      composition: compositionDuJet(attaque),
-    }, cat)];
-    const defense = annonce.defense;
-    if (defense && 'pending' in defense) lignes.push(ligne(defense.pending.opposant ?? pa.targetId, defense.pending.label, null, null, {
-      id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, sources: defense.pending.sources, composition: compositionDuJet({ ...defense.pending, base: null }),
-    }, cat));
-    return vue('attaque', lignes, null, undefined, defense ? 'oppose' : 'simple');
-  },
   incantation: (s, cat) => {
     const pc = s.pendingCast;
     if (!pc) return null;
@@ -1210,6 +1184,35 @@ function etapeAnnoncee(s: Jeu, step: CascadeStep, cat: Catalogue): CascadeStep {
   return { ...step, mods: step.mods!.filter((m) => m !== vents), ...cibleMesuree(clampTarget(cible, getTestPolicy(cat), cat)) };
 }
 
+/** Le jet que joue l'étape d'attaque `step`, annoncé puis tombé (`lireCoup`), en face de la défense attendue. */
+function lireLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cat: Catalogue): JetLuEnVue | null {
+  const pa = garanti(attaqueDeLEtape(step), step.id, 'attaque de l’étape');
+  const attaquant = actorIn(s, pa.attackerId);
+  const cible = actorIn(s, pa.targetId);
+  const arme = s.battle && attaquant && cible
+    ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat)
+    : pa.weapon;
+  const referenceAttaque = referenceDeLAttaque(attaquant, arme, cat);
+  if (pa.result) {
+    const mode = pa.result.defenderDetail?.mode;
+    const test = cible && mode ? defenseTestOf(cible, mode, pa.result.parryWeapon, pa.result.defenderDetail?.competenceSubstituee, cat) : undefined;
+    const lu = lireCoup('cascade', pa.attackerId, pa.result.opposant ?? pa.targetId, pa.result, referenceAttaque, referenceDuSujet(test), fenetreDAttaque(s)?.issue?.faits, cat);
+    return lu && { ...lu, lignes: lu.lignes.map((l) => (l.genre === 'test' && l.id === 'attaquant' ? { ...l, slot: step.id } : l)) };
+  }
+  const annonce = fenetreDAttaque(s);
+  if (!annonce?.jet || !('pending' in annonce.jet)) return null;
+  const attaque = annonce.jet.pending;
+  const lignes: LigneLue[] = [{ slot: step.id, ...ligne(pa.attackerId, attaque.label, null, attaque, {
+    id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources,
+    composition: compositionDuJet(attaque),
+  }, cat) }];
+  const defense = annonce.defense;
+  if (defense && 'pending' in defense) lignes.push(ligne(defense.pending.opposant ?? pa.targetId, defense.pending.label, null, null, {
+    id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, sources: defense.pending.sources, composition: compositionDuJet({ ...defense.pending, base: null }),
+  }, cat));
+  return vue('cascade', lignes, null, undefined, defense ? 'oppose' : 'simple');
+}
+
 /** Le duel que joue l'étape `step` d'une défense : l'attaque figée, son dé masqué tant que la réponse est due, et le jet du
  *  défenseur, annoncé puis tombé (`lireCoup`). MyEdO/game#990 */
 function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cat: Catalogue): JetLuEnVue | null {
@@ -1237,6 +1240,7 @@ function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
 /** Étape de cascade non hôte, courante puis au bilan. */
 function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, courante: boolean, cat: Catalogue): JetLuEnVue[] {
   if (step.meta?.defense) return [lireLaDefense(s, step, cat)].flatMap((v) => v ?? []);
+  if (step.meta?.coup) return [lireLAttaque(s, step, cat)].flatMap((v) => v ?? []);
   if (step.participants) {
     if (step.meta?.opposed) return step.participants.filter((p) => p.refus == null).map((p) => opposeDEtape(s, step,
       ligneDeBande(s, step, { ...p, result: jetPropre(jete(p.result), true, p.forcee, cat) }, cat), jete(p.result), p.base, cat));
@@ -1286,7 +1290,7 @@ export function consequencesDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step
 function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue): JetLuEnVue[] {
   const p = s.pendingCascade;
   if (!p) return [];
-  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet && !st.meta?.defense).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
+  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet && !st.meta?.defense && !st.meta?.coup).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
     ...j, lignes: j.lignes.map((l) => (l.genre === 'test' && st.label && st.label !== l.test ? { ...l, objet: st.label } : l)),
   })));
   const cur = p.participants[p.cursor];

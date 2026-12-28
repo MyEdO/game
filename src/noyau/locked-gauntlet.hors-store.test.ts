@@ -22,6 +22,7 @@ import type { BladeTrapFreeze } from './pendings/gels';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -157,9 +158,9 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
     const { H, E, arme } = gate();
     openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, 'Attaque', 'action/attaquer');
     expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');
-    banc.jusquA((st) => !!st.pendingAttack);
+    banc.jusquA((st) => !!attaqueEnCours(st));
     expect(tient(H(), arme)).toBe(true);
-    expect(banc.getState().pendingAttack?.weaponUid).toBe(arme);
+    expect(attaqueEnCours(banc.getState())?.weaponUid).toBe(arme);
     expect(malusCC(H(), 'main')).toBe(-20);
   });
 

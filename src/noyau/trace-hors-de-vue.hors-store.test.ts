@@ -42,6 +42,7 @@ import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
+import { lancerLAttaque } from './attaque.testkit';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -222,7 +223,7 @@ describe('fenetreDAttaque.attente — l’attente de la Défense nomme sa cible 
     s.banc.setState({ net: { ...s.banc.getState().net, gmSeat: 0 }, battle: { ...b, turn: b.order.indexOf(frappeur.id), movementUsed: 0, movedPreAction: false, acted: false } });
     expect(combattantEnVue(s.banc.getState() as unknown as Jeu, cible), 'la cible garde sa vue').toBe(enVue);
     openAttackCascade(s.banc.getState, s.banc.setState, { attackerId: frappeur.id, targetId: cible.id, location: null, result: null, weaponUid: arme.uid }, 'Attaque', 'action/attaquer');
-    s.banc.getState().jetLancer('attaque');
+    lancerLAttaque(s.banc.getState());
     return { attente: fenetreDAttaque(s.banc.getState() as unknown as Jeu)!.attente, nom: cible.label };
   }
 

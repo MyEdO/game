@@ -9,6 +9,8 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, defensePosee } from './defenseReactive.testkit';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,27 +39,27 @@ function setupForcedAttack() {
   const target = C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } });
   banc.setState({
     battle: { combatants: [attacker, target], log: [] } as never,
-    pendingAttack: {
+    ...attaquePosee({
       attackerId: 'A', targetId: 'B', location: null,
       result: {
         hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: 'defenseur',
         defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 88, success: false, sl: -4 },
       } as never,
-    },
+    }),
   });
-  banc.getState().jetForcerLaReussite('attaque');
+  banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
 }
 
 beforeEach(() => {
-  banc.setState({ pendingAttack: null, battle: null });
+  banc.setState({ pendingCascade: null, battle: null });
 });
 
-describe('jetImposerLeResultat@attaque — choisir la valeur du dé d’un succès forcé (RAW LDB 17 l.68)', () => {
+describe('jetImposerLeResultat — choisir la valeur du dé d’un succès forcé (RAW LDB 17 l.68)', () => {
   it('choisir un double ≤ cible (44) → Coup Critique (l’exemple Salundra)', () => {
     setupForcedAttack();
-    banc.getState().jetImposerLeResultat('attaque', 44);
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 44, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.hit).toBe(true);
     expect(res.attackerRoll).toBe(44);
     expect(res.critical).toBe(true);
@@ -65,8 +67,8 @@ describe('jetImposerLeResultat@attaque — choisir la valeur du dé d’un succ�
 
   it('choisir 01 → réussite simple au DR maximal, pas de Critique', () => {
     setupForcedAttack();
-    banc.getState().jetImposerLeResultat('attaque', 1);
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 1, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.hit).toBe(true);
     expect(res.attackerRoll).toBe(1);
     expect(res.critical).toBe(false);
@@ -75,15 +77,15 @@ describe('jetImposerLeResultat@attaque — choisir la valeur du dé d’un succ�
 
   it('valeur > cible refusée (le choix doit rester une réussite)', () => {
     setupForcedAttack();
-    const avant = banc.getState().pendingAttack!.result!.attackerRoll; // dé PAR DÉFAUT (#941 : le MEILLEUR)
-    banc.getState().jetImposerLeResultat('attaque', 77);
-    expect(banc.getState().pendingAttack!.result!.attackerRoll).toBe(avant); // inchangé
+    const avant = attaqueEnCours(banc.getState())!.result!.attackerRoll; // dé PAR DÉFAUT (#941 : le MEILLEUR)
+    banc.getState().jetImposerLeResultat('cascade', 77, idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.result!.attackerRoll).toBe(avant); // inchangé
   });
 
   it('ne dépense PAS de Résilience supplémentaire (même Test)', () => {
     setupForcedAttack();
     const before = banc.getState().battle!.combatants.find((c) => c.id === 'A')!.resilience;
-    banc.getState().jetImposerLeResultat('attaque', 44);
+    banc.getState().jetImposerLeResultat('cascade', 44, idDeLAttaque(banc.getState()));
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'A')!.resilience).toBe(before);
   });
 
@@ -94,17 +96,17 @@ describe('jetImposerLeResultat@attaque — choisir la valeur du dé d’un succ�
     seedBattleRng(7);
     banc.setState({
       battle: { combatants: [C({ id: 'A', resilience: 2 }), C({ id: 'B', kind: 'ennemi' })], log: [] } as never,
-      pendingAttack: {
+      ...attaquePosee({
         attackerId: 'A', targetId: 'B', location: null,
         result: { hit: true, attackerRoll: 22, netSL: 2, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 22, success: true, sl: 2 } } as never,
-      },
+      }),
     });
-    banc.getState().jetImposerLeResultat('attaque', 44);
-    const res = banc.getState().pendingAttack!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 44, idDeLAttaque(banc.getState()));
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.attackerRoll).toBe(44);
     expect(res.attackerDetail!.success).toBe(true); // 44 ≤ 45 : réussite RÉELLE du dé, pas forcée
     expect(res.attackerDetail!.sl).toBe(0); // dizaine(45) − dizaine(44) : aucun plancher de Résilience
-    expect(banc.getState().pendingAttack!.forcee).toBeFalsy();
+    expect(attaqueEnCours(banc.getState())!.forcee).toBeFalsy();
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'A')!.resilience).toBe(2);
   });
 });

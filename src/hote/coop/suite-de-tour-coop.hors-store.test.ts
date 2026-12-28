@@ -29,6 +29,7 @@ import { nomDe } from '../../engine/nom';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { humanizeRefus } from '../../noyau/codex/refus';
 import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
+import { attaqueEnCours } from '../../noyau/combat/attaqueEnCours';
 
 afterEach(resetCadence);
 
@@ -304,7 +305,7 @@ describe('#3059 — coop : seul l’hôte rejoue la frappe pilotée d’un invit
       combatants: [h, e], order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingAttack: null, pendingCascade: null, suspendedCascades: [], net: { ...NET('hote', 0), ownership: { h: 1 } } } as never);
+    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null, suspendedCascades: [], net: { ...NET('hote', 0), ownership: { h: 1 } } } as never);
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [{ x: 0, y: 0 }, 'e', { confirm: true, intentionId: 'charge' }]), 'chemin : l’intent est appliqué chez l’hôte').toBe('appliquee');
     banc.reprendreTout();
     const tour = banc.getState().battle!.tourEnCours;
@@ -313,7 +314,7 @@ describe('#3059 — coop : seul l’hôte rejoue la frappe pilotée d’un invit
     banc.setState({ ...chezLInvite, pendingCascade: null, suspendedCascades: [] } as never);
     banc.getState().reprendreLaCadence();
     banc.reprendreTout();
-    expect([banc.getState().net.mode, banc.getState().pendingAttack], 'l’invité n’ouvre aucune frappe de lui-même').toEqual(['invite', null]);
+    expect([banc.getState().net.mode, attaqueEnCours(banc.getState())], 'l’invité n’ouvre aucune frappe de lui-même').toEqual(['invite', null]);
   });
 });
 
@@ -399,7 +400,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
     const refusAttaque = t('refus.frenzyMustAttack', { qui: nomDe(h), cible: nomDe(proche) });
     const pourLAuteur = [refusCourse, refusCourse, refusAttaque];
     verifier(pourLAuteur, []);
-    expect(get().pendingAttack).toBeNull();
+    expect(attaqueEnCours(get())).toBeNull();
 
     banc.setState({ net: { ...get().net, ownership: { [h.id]: 2 } } });
     host.broadcastSnapshot();
@@ -408,7 +409,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
     tiers.cliquer(loin.pos!, loin.id, { confirm: true });
     const refusPossession = t('refus.jetFerme.horsSiege');
     verifier(pourLAuteur, [refusPossession]);
-    expect(get().pendingAttack).toBeNull();
+    expect(attaqueEnCours(get())).toBeNull();
 
     banc.setState({ net: { ...get().net, ownership: { [h.id]: 0 } } });
     get().cliquerLaCase(loin.pos!, loin.id, { confirm: true });

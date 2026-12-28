@@ -13,6 +13,8 @@ import { MELEE, poser } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, hand: 'main', uid: 'arc', qualities: [] };
 const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
@@ -29,7 +31,7 @@ function frapper(kind: 'heros' | 'ennemi', weapons: Weapon[]) {
   poser(banc, [frappeur, defenseur], frappeur.id);
   imposerLesD100(20, 40);
   openAttackCascade(banc.getState, banc.setState, { attackerId: frappeur.id, targetId: defenseur.id, location: null, result: null, weaponUid: 'lame' }, 'Attaque', 'action/attaquer');
-  banc.getState().jetLancer('attaque');
+  if (camp === 'heros') lancerLAttaque(banc.getState());
   return banc;
 }
 
@@ -37,13 +39,13 @@ describe('arme de parade par défaut', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('un défenseur conduit par la machine, l’arc en première arme, pare de son épée', () => {
-    const res = frapper('ennemi', [ARC, EPEE]).getState().pendingAttack!.result!;
+    const res = attaqueEnCours(frapper('ennemi', [ARC, EPEE]).getState())!.result!;
     expect(res.defenderDetail?.mode, 'prémisse : il pare').toBe('parade');
     expect(res.parryWeapon?.uid).toBe('epee');
   });
 
   it('sans arme de mêlée, il pare à Mains nues', () => {
-    const res = frapper('ennemi', [ARC]).getState().pendingAttack!.result!;
+    const res = attaqueEnCours(frapper('ennemi', [ARC]).getState())!.result!;
     expect(res.defenderDetail?.mode, 'prémisse : il pare').toBe('parade');
     expect(isUnarmed(res.parryWeapon!)).toBe(true);
   });
@@ -56,7 +58,6 @@ describe('arme de parade par défaut', () => {
 
   it('la fenêtre de défense offre les seules armes de mêlée, la première choisie', () => {
     const banc = frapper('heros', [ARC, EPEE, DAGUE]);
-    banc.getState().jetValider('attaque');
     banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
     const { armeDeParade, parade } = fenetreDeDefense(banc.getState())!;
     expect(armeDeParade?.options.map((o) => o.valeur)).toEqual(['epee', 'dague']);
@@ -66,7 +67,6 @@ describe('arme de parade par défaut', () => {
 
   it('la Maladresse d’une Esquive porte sur l’arme principale tenue, fût-elle à distance (LDB 14 l.13)', () => {
     const banc = frapper('heros', [ARC, EPEE]);
-    banc.getState().jetValider('attaque');
     banc.getState().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(banc.getState()));
     imposerLesD100(99);
     jouerLaDefense(banc.getState);

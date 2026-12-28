@@ -1460,6 +1460,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combat/enchainement.ts tirerDeLaVolee',
       'src/noyau/combatSlice.ts applyBatteryVolley',
       'src/noyau/combatSlice.ts resoudreLeCoup',
+      'src/noyau/rompreLeContact.ts porterLeCoupDansLeDos',
     ]);
   });
 
