@@ -328,8 +328,8 @@ it.each([
       expect(cycle(o).commandes.length).toBeGreaterThan(0);
     }
   } finally {
-    cadence.set(avant);
     o.partie.fermer();
+    cadence.set(avant);
   }
 }, 60_000);
 

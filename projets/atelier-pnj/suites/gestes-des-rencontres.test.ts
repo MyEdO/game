@@ -3,7 +3,7 @@
  *  gardé le porte. MyEdO/game#7507, MyEdO/game#6553 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SaisieDAtelier } from '../../../hotes/pions/pageDAtelier';
-import { dialogueDesRencontres, rencontresDAtelier } from '../../../hotes/pions/rencontresDAtelier';
+import { dialogueDesRencontres, rencontresEnScene } from '../../../hotes/pions/rencontresDAtelier';
 import { areneDuCombat } from '../../../src/hote/combat';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { editer, emptyNarratif, ficheEditee } from '../../../src/noyau';
@@ -31,6 +31,8 @@ function ouvrir() {
     ajouter: (sorte: 'ennemi' | 'allie', valeur: string) => jouer('ajouterALaRencontre', { valeur, sorte }),
     message: () => projet.donnees().message,
     liste: () => page.donnees().liste.map((l) => l.nom),
+    /** Combien de personnages montre chaque camp de chaque rencontre. */
+    effectifs: () => page.donnees().liste.map(({ nom, terrain, camps }) => [nom, camps.ennemi.length, camps.allie.length, terrain]),
   };
 }
 type Page = ReturnType<typeof ouvrir>;
@@ -47,24 +49,31 @@ function peuplee(p: Page = ouvrir()): Page {
 beforeEach(() => stockageWeb('localStorage')!.clear());
 
 describe('les rencontres du document', () => {
-  it('« Nouvelle » numérote et ouvre ; quitter, revoir ; tout revient au rechargement', () => {
+  /** Deux rencontres d'un loup chacune, la seconde ouverte. */
+  function deux(): Page {
     const p = ouvrir();
-    p.jouer('nouvelleRencontre');
-    p.jouer('nouvelleRencontre');
+    for (let n = 0; n < 2; n++) {
+      p.jouer('nouvelleRencontre');
+      p.ajouter('ennemi', LOUP);
+    }
+    return p;
+  }
+
+  it('« Nouvelle » numérote et ouvre ; quitter, revoir ; tout revient au rechargement, sauf celle où rien n’est venu', () => {
+    const p = deux();
     expect([p.liste(), p.ouverte().nom, p.ouverte().terrain]).toEqual([['Rencontre 1', 'Rencontre 2'], 'Rencontre 2', 'Terrain vide']);
     p.jouer('quitterLaRencontre');
     expect(p.page.donnees().ouverte).toBeUndefined();
     p.jouer('voirLaRencontre', { k: 'Rencontre 1' });
     p.ajouter('ennemi', LOUP);
+    p.jouer('nouvelleRencontre');
+    p.jouer('quitterLaRencontre');
     const recharge = ouvrir();
-    expect(recharge.page.donnees()).toEqual({ liste: [
-      { nom: 'Rencontre 1', adversaires: 1, allies: 0, terrain: 'Terrain vide', ouverte: false }, { nom: 'Rencontre 2', adversaires: 0, allies: 0, terrain: 'Terrain vide', ouverte: false }] });
+    expect([recharge.effectifs(), recharge.page.donnees().ouverte]).toEqual([[['Rencontre 1', 2, 0, 'Terrain vide'], ['Rencontre 2', 1, 0, 'Terrain vide']], undefined]);
   });
 
   it('un nom neuf se garde, sa rencontre reste ouverte ; vide ou pris, il se refuse et le dit', () => {
-    const p = ouvrir();
-    p.jouer('nouvelleRencontre');
-    p.jouer('nouvelleRencontre');
+    const p = deux();
     p.jouer('nomDeLaRencontre', { valeur: ' Le pont ' });
     expect([p.ouverte().nom, rencontresGardees().map((r) => r.nom)]).toEqual(['Le pont', ['Rencontre 1', 'Le pont']]);
     p.jouer('nomDeLaRencontre', { valeur: 'Rencontre 1' });
@@ -74,9 +83,7 @@ describe('les rencontres du document', () => {
   });
 
   it('supprimer se confirme, et n’ôte qu’elle', () => {
-    const p = ouvrir();
-    p.jouer('nouvelleRencontre');
-    p.jouer('nouvelleRencontre');
+    const p = deux();
     p.jouer('supprimerLaRencontre');
     expect([p.page.dialogue(), p.liste().length]).toEqual([{ sorte: 'supprimer', nom: 'Rencontre 2' }, 2]);
     p.jouer('oublierLaRencontre');
@@ -97,6 +104,7 @@ describe('les camps', () => {
   it('un gardé, un profil et un Niveau de carrière entrent un à un, sans toucher au personnage affiché ni aux autres rencontres', () => {
     const p = ouvrir();
     p.jouer('nouvelleRencontre');
+    p.ajouter('ennemi', LOUP);
     p.personnage('quelPnj', '2|garde');
     p.personnage('garder');
     p.jouer('nouvelleRencontre');
@@ -110,9 +118,9 @@ describe('les camps', () => {
     expect(affiche()).toEqual([avant, '']);
     expect(p.lignes('allie')).toEqual([[mes.entrees![0].nom, 1]]);
     expect(p.camp('ennemi').lignes.map((l) => l.nombre)).toEqual([1, 1, 1]);
-    expect(p.camp('ennemi').lignes[0]).toMatchObject({ nom: 'Loup', sousTitre: 'Bestiaire' });
+    expect(p.camp('ennemi').lignes[0]).toMatchObject({ nom: 'Loup', sousTitre: '' });
     expect(p.camp('ennemi').lignes[1].sousTitre).toMatch(/Soldate? 1/);
-    expect(p.page.donnees().liste[0]).toMatchObject({ nom: 'Rencontre 1', adversaires: 0, allies: 0 });
+    expect(p.effectifs()[0]).toEqual(['Rencontre 1', 1, 0, 'Terrain vide']);
   });
 
   it('plus et moins règlent le nombre, moins à un retire la ligne ; la fiche fait passer en face', () => {
@@ -123,10 +131,10 @@ describe('les camps', () => {
     p.jouer('moinsDUn', { id: id() });
     expect(p.lignes('ennemi')).toEqual([['Loup', 2]]);
     p.jouer('ficheDeLaRencontre', { id: id() });
-    expect(p.page.dialogue()).toMatchObject({ sorte: 'fiche', nom: 'Loup', nombre: 2, camp: 'ennemi', fiche: { fiche: { nom: 'Loup' } } });
+    expect(p.page.regarde()).toMatchObject({ nom: 'Loup', nombre: 2, enFace: 'allie' });
     p.jouer('passerEnFace', { id: id(), k: 'allie' });
-    expect([p.lignes('ennemi'), p.lignes('allie')[0], p.page.dialogue()]).toEqual([[], ['Loup', 2], undefined]);
-    expect(p.ouverte().refus).toBe('Ajoutez au moins un personnage aux adversaires pour lancer la rencontre.');
+    expect([p.lignes('ennemi'), p.lignes('allie')[0], p.page.regarde()]).toEqual([[], ['Loup', 2], undefined]);
+    expect(p.ouverte().refus).toBe('Ajoutez un adversaire pour jouer.');
     p.jouer('moinsDUn', { id: p.camp('allie').lignes[1].id });
     expect(p.lignes('allie')).toEqual([['Loup', 2]]);
   });
@@ -146,29 +154,27 @@ describe('les camps', () => {
 });
 
 describe('tirer au hasard', () => {
-  it('le lieu et le danger choisis restent proposés ; la bande se dit, valeur tirée et visée', () => {
+  it('le lieu et le danger choisis restent proposés au tirage suivant', () => {
     const p = peuplee();
     p.jouer('tirerUneBande');
     p.jouer('lieuDuTirage', { valeur: 'foret' });
     p.jouer('dangerDuTirage', { k: 'mortelle' });
-    const d = p.page.dialogue()!;
-    expect(d).toMatchObject({ sorte: 'tirage', lieu: 'foret', danger: 'mortelle', allies: p.camp('allie').valeur });
+    expect(p.page.dialogue()).toMatchObject({ sorte: 'tirage', lieu: 'foret', danger: 'mortelle', ajuste: true });
     p.jouer('tirerLaBande');
-    expect(p.ouverte().tirage).toMatch(/^Tirés : .+, valeur .+\. Danger demandé : mortelle\.$/);
+    expect(p.ouverte().tiree).toBe(true);
     expect(p.lignes('ennemi')[0]).toEqual(['Loup', 1]);
     expect(p.lignes('ennemi').length).toBeGreaterThan(1);
     p.jouer('tirerUneBande');
     expect(p.page.dialogue()).toMatchObject({ lieu: 'foret', danger: 'mortelle' });
   });
 
-  it('sans allié, vise quatre personnages neufs, la valeur dite avant le tirage', () => {
+  it('sans allié, aucun combat d’essai ne corrige la bande', () => {
     const p = ouvrir();
     p.jouer('nouvelleRencontre');
     p.jouer('tirerUneBande');
-    const d = p.page.dialogue()!;
-    expect('allies' in d && d.allies).toBeUndefined();
+    expect(p.page.dialogue()).toMatchObject({ ajuste: false });
     p.jouer('tirerLaBande');
-    expect(p.ouverte().tirage).toContain(`pour ${'vise' in d ? d.vise : '?'} visés`);
+    expect(p.lignes('ennemi').length).toBeGreaterThan(0);
     expect([p.ouverte().mesure, p.page.avancerLaMesure()]).toEqual([undefined, false]);
   });
 
@@ -177,30 +183,25 @@ describe('tirer au hasard', () => {
     p.jouer('dangerDuTirage', { k: 'facile' });
     p.jouer('tirerUneBande');
     p.jouer('tirerLaBande');
-    expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 0, bande: 1 });
+    expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 0 });
     p.page.avancerLaMesure();
-    expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 1, bande: 1, lecture: { phrase: expect.stringMatching(/^Sur 1 combat/) } });
+    expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 1, lecture: { phrase: expect.stringMatching(/^Sur 1 combat/) } });
     p.jouer('plusDUn', { id: p.camp('ennemi').lignes[0].id });
     expect([p.ouverte().mesure, p.page.avancerLaMesure()]).toEqual([undefined, false]);
   });
 
   it('à nouveau remplace la bande et laisse les pions du MJ ; sans pion intact, il ne se propose plus', () => {
     const p = peuplee();
-    const chiffre = (t: string) => Number(t.replace(/\s/g, ''));
-    const duMj = chiffre(p.camp('ennemi').valeur);
-    const tiree = () => chiffre(/, valeur (.+?)\./.exec(p.ouverte().tirage!)![1]);
-    // Chaque valeur s'affiche arrondie : leur somme s'écarte d'une unité au plus de celle du camp.
-    const ecart = () => Math.abs(chiffre(p.camp('ennemi').valeur) - duMj - tiree());
     p.jouer('tirerUneBande');
     p.jouer('lieuDuTirage', { valeur: 'souterrain' });
     p.jouer('tirerLaBande');
-    const [mien] = p.camp('ennemi').lignes.map((l) => l.id);
-    expect(ecart()).toBeLessThanOrEqual(1);
+    const valeur = () => Number(p.camp('ennemi').valeur.replace(/\s/g, ''));
+    const [mien, premiere] = [p.camp('ennemi').lignes[0].id, valeur()];
     p.jouer('tirerANouveau');
-    expect(ecart()).toBeLessThanOrEqual(1);
-    expect([p.camp('ennemi').lignes[0].id, p.lignes('ennemi')[0]]).toEqual([mien, ['Loup', 1]]);
+    expect([p.camp('ennemi').lignes[0].id, p.lignes('ennemi')[0], p.lignes('ennemi').length > 1]).toEqual([mien, ['Loup', 1], true]);
+    expect(valeur(), 'la seconde bande s’est ajoutée à la première').toBeLessThan(1.5 * premiere);
     while (p.camp('ennemi').lignes.length > 1) p.jouer('moinsDUn', { id: p.camp('ennemi').lignes[1].id });
-    expect(p.ouverte().tirage).toBeUndefined();
+    expect(p.ouverte().tiree).toBe(false);
   });
 });
 
@@ -209,11 +210,47 @@ describe('mesurer et jouer', () => {
     const p = peuplee();
     expect(p.page.avancerLaMesure()).toBe(false);
     p.jouer('mesurerLaRencontre');
-    expect(p.ouverte().mesure).toEqual({ enCours: true, joues: 0, combats: 20, lecture: undefined });
+    expect(p.ouverte().mesure).toEqual({ enCours: true, joues: 0, lecture: undefined });
     expect([p.page.avancerLaMesure(), p.page.avancerLaMesure()]).toEqual([true, true]);
     expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 2, lecture: { phrase: expect.stringMatching(/^Sur 2 combats/) } });
     p.jouer('arreterLaMesure');
     expect([p.page.avancerLaMesure(), p.ouverte().mesure]).toMatchObject([false, { enCours: false, joues: 2 }]);
+  });
+
+  it('chaque combat mesuré garde son journal : ses coups avec leurs dés, les homonymes numérotés ; un seul ou tous s’exportent', () => {
+    const p = peuplee();
+    p.jouer('plusDUn', { id: p.camp('ennemi').lignes[0].id });
+    p.jouer('mesurerLaRencontre');
+    expect(p.ouverte().journaux).toBe(0);
+    p.page.avancerLaMesure();
+    p.page.avancerLaMesure();
+    p.jouer('arreterLaMesure');
+    expect(p.ouverte().journaux).toBe(2);
+    p.jouer('lireLesCombats');
+    p.jouer('combatALire', { valeur: '1' });
+    const d = p.page.dialogue();
+    if (d?.sorte !== 'journaux') throw new Error('le dialogue des journaux n’est pas ouvert');
+    expect([d.rang, d.combats.length, d.combats[1].startsWith('Combat 2 : ')]).toEqual([1, 2, true]);
+    expect(d.lu.fin[1].combattants.map((x) => x.split(' : ')[0])).toEqual(['Loup 1', 'Loup 2']);
+    const jets = d.lu.lignes.flatMap((l) => l.details).filter((x) => / pour \d+ \(base \d+/.test(x));
+    expect(jets.some((x) => /^Loup [12], .* : \d+ pour \d+ \(base \d+.*\), DR [+−]\d+, arme : /.test(x))).toBe(true);
+    const sansNumero = d.lu.lignes.map((l) => l.texte).filter((x) => /\bLoup(?! [12]\b)/.test(x) && !/ vs |^Combat /.test(x));
+    expect(sansNumero, 'un Loup que l’événement désigne reste sans numéro').toEqual([]);
+    const [un, tous] = [p.page.exporterLesJournaux(1), p.page.exporterLesJournaux()];
+    expect([un.nom, tous.nom, un.contenu.split('\n', 2)]).toEqual(['Rencontre 1 - combat 2', 'Rencontre 1 - journaux', ['Rencontre 1, Terrain vide, combat 2', d.lu.issue]]);
+    expect([tous.contenu.includes(un.contenu), tous.contenu.includes('Sur 2 combats')]).toEqual([true, true]);
+    for (const l of d.lu.lignes) expect(un.contenu).toContain(l.texte);
+  });
+
+  it('un combat quitté garde aussi son journal, celui de la mesure lui cédant la place', () => {
+    const p = peuplee();
+    const { quitter } = p.page.jouer();
+    quitter([]);
+    p.jouer('lireLesCombats');
+    expect([p.ouverte().journaux, p.page.dialogue()]).toMatchObject([1, { sorte: 'journaux', combats: ['Combat joué : Combat quitté avant sa fin'] }]);
+    p.jouer('fermerDialogue');
+    p.jouer('mesurerLaRencontre');
+    expect(p.ouverte().journaux).toBe(0);
   });
 
   it('menée au bout, elle s’arrête à vingt combats', () => {
@@ -228,7 +265,7 @@ describe('mesurer et jouer', () => {
     ['un nombre réglé', (p) => p.jouer('plusDUn', { id: p.camp('ennemi').lignes[0].id })],
     ['un ajout', (p) => p.ajouter('ennemi', LOUP)],
     ['un terrain', (p) => p.jouer('terrainVide')],
-    ['un autre lieu de l’atelier', (p) => p.jouer('lieu')],
+    ['un autre lieu de l’atelier', (p) => { p.jouer('lieu'); p.jouer('voirLaRencontre', { k: 'Rencontre 1' }); }],
     ['la quitter', (p) => { p.jouer('quitterLaRencontre'); p.jouer('voirLaRencontre', { k: 'Rencontre 1' }); }],
     ['la jouer', (p) => { p.page.jouer().partie.partie.fermer(); }],
     ['un pion posé sur le plateau', (p) => {
@@ -242,7 +279,7 @@ describe('mesurer et jouer', () => {
     const { fin } = p.page.jouer();
     p.jouer('mesurerLaRencontre');
     const debout = { ...ficheEditee(personnageDuProfil('loup', 'loup'), emptyNarratif(), catalogue())!, kind: 'heros', label: 'Croc', wounds: { current: 3, max: 9 }, conditions: [] };
-    fin({ issue: 'victoire', combattants: [debout] } as unknown as Parameters<typeof fin>[0]);
+    fin({ issue: 'victoire', combattants: [debout], faits: [] } as unknown as Parameters<typeof fin>[0]);
     expect([p.ouverte().bilan, p.ouverte().mesure]).toEqual([{ issue: 'Le camp allié l’emporte', camps: [{ titre: 'Alliés debout', survivants: [{ nom: 'Croc', etat: '3/9 Blessures' }] }, { titre: 'Adversaires debout', survivants: [] }] }, expect.anything()]);
     geste(p);
     expect([p.ouverte().bilan, p.ouverte().mesure]).toEqual([undefined, undefined]);
@@ -261,34 +298,28 @@ describe('mesurer et jouer', () => {
   });
 });
 
-describe('« Dans une rencontre »', () => {
-  it('dans une neuve nommée ici, puis dans une de la liste, au camp et au nombre dits', () => {
+describe('« Ajouter à une rencontre »', () => {
+  it('dans une neuve, puis dans une de la liste, au camp choisi ; la rencontre s’ouvre', () => {
     const p = ouvrir();
     p.personnage('quelPnj', '2|garde');
     p.personnage('garder');
     const nom = p.projet.donnees().fiche!.nom;
     p.jouer('dansUneRencontre', { k: 'fiche' });
-    expect(p.page.dialogue()).toMatchObject({ sorte: 'dans', qui: [nom], vers: '', nom: 'Rencontre 1', camp: 'ennemi', nombre: 1 });
-    p.jouer('nomDeLaNeuve', { valeur: '' });
-    p.jouer('poserDansLaRencontre');
-    expect([p.page.dialogue(), p.liste()]).toMatchObject([{ refus: 'Une rencontre porte un nom.' }, []]);
-    p.jouer('nomDeLaNeuve', { valeur: 'Embuscade du pont' });
+    expect(p.page.dialogue()).toMatchObject({ sorte: 'dans', qui: [nom], vers: '', camp: 'ennemi' });
     p.jouer('campDansLaRencontre', { k: 'allie' });
     p.jouer('poserDansLaRencontre');
-    expect(p.page.dialogue()).toEqual({ sorte: 'pose', nom: 'Embuscade du pont', refus: [], dit: `${nom} est dans « Embuscade du pont ».` });
-    p.jouer('fermerDialogue');
+    expect([p.page.dialogue(), p.ouverte().nom, p.lignes('allie')]).toEqual([undefined, 'Rencontre 1', [[nom, 1]]]);
+    p.jouer('quitterLaRencontre');
     p.jouer('dansUneRencontre', { k: 'fiche' });
-    p.jouer('nombreDansLaRencontre', { valeur: '3' });
+    expect(p.page.dialogue()).toMatchObject({ rencontres: ['Rencontre 1'], vers: 'Rencontre 1' });
     p.jouer('poserDansLaRencontre');
-    expect(p.page.dialogue()).toMatchObject({ dit: `${nom} est dans « Embuscade du pont », 3 fois.` });
-    p.jouer('voirLaRencontre', { k: 'Embuscade du pont' });
-    expect([p.page.dialogue(), p.lignes('allie'), p.lignes('ennemi').map(([, n]) => n)]).toEqual([undefined, [[nom, 1]], [3]]);
+    expect([p.page.dialogue(), p.lignes('allie'), p.lignes('ennemi')]).toEqual([undefined, [[nom, 1]], [[`${nom} 2`, 1]]]);
   });
 });
 
 it('chaque état se dessine, et chaque dialogue', () => {
   const p = peuplee();
-  expect(rencontresDAtelier(p.page.donnees()).droite.corps.html).toContain('Rencontre 1');
+  expect(rencontresEnScene(p.page.donnees(), { choisi: null, defait: { annuler: false, retablir: false }, refus: null })).toMatchObject({ sorte: 'ouverte', nom: { valeur: 'Rencontre 1' } });
   for (const a of ['tirerUneBande', 'changerDeTerrain', 'supprimerLaRencontre', 'dansUneRencontre']) {
     p.jouer(a, { k: 'fiche' });
     expect(dialogueDesRencontres(p.page.dialogue()!).titre, a).toBeTruthy();

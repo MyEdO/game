@@ -6,7 +6,7 @@ import { type Seance, commencee, etat, refusDuGeste, table } from './seance';
 import type { FicheOuverte } from '../../../src/hote/elements';
 import { vueDeGestion } from '../partieDeGestion';
 import { enCommun, ficheEnScene } from '../../../src/hote/ficheEnScene';
-import { premiereChose } from '../../kit/ficheDeScene';
+import { choseDOffice } from '../../kit/ficheDeScene';
 import { joue } from '../../kit/elements';
 import { COMMANDES } from '../../kit/commandes';
 import type { VueDeLaSemaine } from '../../kit/semaineDeScene';
@@ -17,7 +17,7 @@ export const alleger = (m: NonNullable<DepartEnScene['aAlleger']>) => ({ nom: t(
 export const montrerLaFiche = (seance: Seance, s: ReturnType<typeof etat>, ouverte: FicheOuverte, vue: ReturnType<typeof vueDeGestion>['zones']): void => {
   let zones = vue, { objet } = ouverte, ajouts = ficheEnScene(s, ouverte)!;
   if (!zones['fiche.objet'].length && !ajouts.arme) {
-    objet = premiereChose(zones, seance.onglet) ?? (seance.onglet === 'progression' ? undefined : premiereChose(zones, 'combat'));
+    objet = choseDOffice(zones, seance.onglet);
     const fiche = { porteur: ouverte.porteur, objet };
     ajouts = ficheEnScene(s, fiche)!;
     if (!ajouts.arme) ({ zones } = vueDeGestion(table(seance), { fiche }, (_, jeu) => refusDuGeste(seance, jeu)));

@@ -363,7 +363,7 @@ describe('l’hôte compose la création depuis ses données', () => {
 
     const augmentation = corps(d, 'chars').find((e): e is Choix => e.id.startsWith('augmentation/'))!;
     expect(parId<Ligne>(augmentation.page, 'note').texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d)!.label, draftLevel(d)!.labelF));
-    expect(parId<Ligne>(de<Choix>(d, 'chars', 'destin').page, 'note').texte).toBe(`${race} : ${sp.fate.fate} et ${sp.fate.resilience}`);
+    expect(parId<Ligne>(de<Choix>(d, 'chars', 'destin').page, 'note').texte).toBe(`${race} : Destin ${sp.fate.fate} et Résilience ${sp.fate.resilience} au départ`);
 
     const relance = de<Bouton>(d, 'chars', 'tirage');
     expect(relance.libelle).toBe('Relancer les dix 2d10 (sans PX)');

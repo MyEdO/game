@@ -68,8 +68,6 @@ export const CADRES = {
   'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
-  /* l'atelier, sous sa `barre-d-outils` : la liste ou les réglages, la chose ouverte */
-  'atelier-gauche': [12, 92, 492, 616], 'atelier-droite': [520, 92, 748, 616],
 } satisfies Record<string, Rect>;
 /** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
  *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
@@ -364,19 +362,16 @@ export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth 
  *  référence et ancrages » ; `placeDe` de `rendu.js`) ; un autre écran garde ses cadres groupés au centre. Une pièce à
  *  `data-etire` garde son haut et prend la hauteur, et la largeur sauf à `hauteur`, que la vue gagne sur 1280 × 720 ;
  *  `--gain-de-hauteur` la dit aux places de son intérieur (`PARTS_DU_GAIN`). Sous 900 px de large, les
- *  cadres s'empilent. La scène d'un écran entier (`ecran`, `entier`) tient d'un bloc au centre de la vue, à toute taille.
- *  Un outil (`data-echelle="reelle"`) garde l'échelle 1 : ses cadres étendus prennent ou rendent ce que la vue a de plus
- *  ou de moins que 1280 × 720. */
+ *  cadres s'empilent. La scène d'un écran entier (`ecran`, `entier`) tient d'un bloc au centre de la vue, à toute taille. */
 export function ajusterLaScene(hauteur: number): void {
   const k = echelleDeLaScene(hauteur);
   const scenes = [...document.querySelectorAll<HTMLElement>('.scene-fixe')];
-  scenes.forEach((s) => ajuster(s, aTailleReelle(s) ? 1 : k));
+  scenes.forEach((s) => ajuster(s, k));
   scenes.forEach(serrerLesTitres);
   // Le décor des lieux s'arrête au haut du socle (`--bas`, en pixels de l'écran).
   document.documentElement.style.setProperty('--bas', `${window.innerWidth < 900 ? 0 : Math.round((720 - CADRES.socle[1]) * k)}px`);
   // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit, à la leur sans elle (`--echelle`).
-  const vue = scenes.find((s) => !s.closest('[hidden]'));
-  document.documentElement.style.setProperty('--echelle', String(!vue || aTailleReelle(vue) ? 1 : k));
+  document.documentElement.style.setProperty('--echelle', String(scenes.some((s) => !s.closest('[hidden]')) ? k : 1));
 }
 
 /** Le corps sous lequel le nom d'un cartouche ne se serre plus, en pixels. */
@@ -391,9 +386,6 @@ export function serrerLesTitres(racine: ParentNode): void {
   }
   if (document.fonts?.status === 'loading') void document.fonts.ready.then(() => serrerLesTitres(racine));
 }
-
-/** La scène `s` d'un outil, qui garde la taille réelle de son texte : la vue entière fait son cadre. */
-const aTailleReelle = (s: HTMLElement): boolean => !!s.closest('[data-echelle="reelle"]');
 
 function ajuster(s: HTMLElement, k: number): void {
   if (s.classList.contains('entiere')) {

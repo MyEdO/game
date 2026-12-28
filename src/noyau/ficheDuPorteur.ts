@@ -59,7 +59,7 @@ import {
   type Weapon,
   type IssueDeDefaut,
 } from '../engine/types';
-import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
+import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur, malusDAgiliteDEncombrement } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import { estNavire, isVehicle } from '../engine/coque';
 import { CARACTERISTIQUE_D_OBJET } from '../engine/inanimate';
@@ -224,6 +224,8 @@ export interface FicheDuPorteur {
   /** Son Mouvement avant sa charge et ses États (`mouvementSansCharge`), et ce que sa charge en ôte (`chargeSurLeMouvement`). */
   mouvementSansCharge: number;
   chargeSurLeMouvement: number;
+  /** Ce que sa charge ôte à son Agilité (`malusDAgiliteDEncombrement`). */
+  chargeSurLAgilite: number;
   caracteristiques: CaracteristiqueDeLaFiche[];
   armes: ArmeDeLaFiche[];
   /** D'une coque (`isVehicle`), ses pièces d'artillerie (`Combatant.postes`), comptées ensemble quand elles se nomment et tirent pareil. EW 17 l.32 */
@@ -508,6 +510,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     mouvement: effectiveMovement(c, cat),
     mouvementSansCharge: mouvementSansCharge(c, cat),
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
+    chargeSurLAgilite: malusDAgiliteDEncombrement(c, cat),
     caracteristiques: CHAR_KEYS.filter((cle) => !isVehicle(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
       return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
         // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).

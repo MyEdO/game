@@ -7,10 +7,10 @@ import { entreeDe, levelsForCareer, libelleDuStatut, refKey } from '../../../src
 import {
   accrocheDuProfil,
   auRangDuTalent,
+  auxTraitsPrecises,
   avecLeTrait,
   especesDuProfil,
   libelleDe,
-  ouvrirLaRencontre,
   personnageDuProfil,
   sortsDuPersonnage,
   specialisationLibre,
@@ -19,7 +19,23 @@ import {
   type SceneEntity,
   catalogue,
 } from '../atelier';
-import { choisir, cles, cocher, ecrite, ficheDuNoyau, garder, gardes, page, presser, rencontreComposee, recharger } from './page.testkit';
+import { ouvrirLaRencontre } from '../combatDeRencontre';
+import {
+  choisir,
+  cles,
+  cocher,
+  ecrite,
+  ficheDuNoyau,
+  galerie,
+  garder,
+  gardes,
+  nomMontre,
+  page,
+  papier,
+  presser,
+  rencontreComposee,
+  recharger,
+} from './page.testkit';
 import { AUCUN_PROFIL } from '../listes';
 import { poserLeDataset } from '../../../src/data/datasetDeTest.testkit';
 import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue } from '../../../src/data/schemas/catalogue/catalogueDeTest.testkit';
@@ -40,6 +56,8 @@ const profilACompetences = 'profil-a-competences';
 const profilAFacultatifs = 'profil-a-facultatifs';
 /** Un profil qui laisse la Précision d'un Trait au choix. */
 const profilAuChoix = 'profil-au-choix';
+/** Un profil qui laisse deux Précisions d'un Trait au choix. */
+const profilADeuxChoix = 'profil-a-deux-choix';
 /** Un profil qui imprime un Talent. */
 const profilATalent = 'profil-a-talent';
 /** Un profil qui porte une description. */
@@ -72,13 +90,12 @@ poserLeDataset('creatures', (livre) => [...livre,
   { ...profilDeFixture(profilACompetences), skills: [{ id: 'charme', value: 40 }] },
   { ...profilDeFixture(profilAFacultatifs), optionals: [{ id: 'armure', value: 2 }] },
   { ...profilDeFixture(profilAuChoix), traits: [{ id: 'prejuge', arg: 'un au choix' }] },
+  { ...profilDeFixture(profilADeuxChoix), traits: [{ id: 'animosite', arg: 'deux au choix' }] },
   { ...profilDeFixture(profilATalent), talents: [{ id: 'affable' }] },
   { ...profilDeFixture(profilDecrit), desc: `Une *accroche* de fixture${', qui se prolonge'.repeat(20)}.\n\nUn second paragraphe.` },
   profilDeFixture(profilDeRace, RACE),
 ]);
 
-/** Le nom que montre l'encadré. */
-const nomMontre = (racine: HTMLElement) => racine.querySelector('.atelier-droite .fiche [data-primitive="nom"]')!.textContent;
 /** Le champ de la saisie de geste `a` et de clé `k`, sous l'onglet `onglet`. */
 function champ(racine: HTMLElement, onglet: string, a: string, k: string): HTMLInputElement {
   presser(racine, 'onglet', onglet);
@@ -103,10 +120,9 @@ describe('Identité', () => {
     garder(racine);
     const [garde] = gardes();
     expect(garde.entite.label).toBe(nom);
-    presser(racine, 'terminer');
-    expect(racine.querySelector('.mes-personnages [aria-current="true"]')!.textContent).toContain(nom);
+    expect(galerie(racine).find((b) => b.getAttribute('aria-current') === 'true')!.textContent).toContain(nom);
     const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
-    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, false);
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
     try {
       expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([nom, nom]);
     } finally {
@@ -132,13 +148,13 @@ describe('Identité', () => {
     presser(racine, 'tirerApparence');
     const apparence = racine.querySelector<HTMLInputElement>('[data-a="apparence"]')!.value;
     expect(apparence).toMatch(/ans, \d+ cm, yeux .+, cheveux .+/);
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')!.textContent).toBe(apparence);
+    expect(papier(racine).textContent).toContain(apparence);
     choisir(racine, 'apparence', 'Borgne, 40 ans');
     choisir(racine, 'description', 'Accroche de test');
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')!.textContent).toBe('Borgne, 40 ans');
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="description"]')!.textContent).toBe('Accroche de test');
+    expect(papier(racine).textContent).toMatch(/Borgne, 40 ans.*Accroche de test/);
     cocher(racine, 'apparenceDansLEncadre', false);
-    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')).toBeNull();
+    presser(racine, 'fermerDialogue');
+    expect(papier(racine).textContent).not.toContain('Borgne');
     garder(racine);
     expect(gardes()[0]).toMatchObject({ apparence: 'Borgne, 40 ans', description: 'Accroche de test' });
   });
@@ -229,33 +245,36 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     expect(ent.combat?.talents).toEqual([max > 1 ? { id, times: max } : { id }]);
   });
 
-  it('une puce Facultatif ou Standard pose le Trait en option (`combat.optionals`), sa Précision et son Indice saisis, retirable', () => {
+  it('une puce Facultatif pose le Trait en option (`combat.optionals`), son Indice saisi, retirable', () => {
     const racine = page();
     choisir(racine, 'profil', profilAFacultatifs);
     presser(racine, 'onglet', 'talents');
     presser(racine, 'traitFacultatif');
     const [pose] = ecrite(racine).combat!.optionals!;
     expect(ficheDuNoyau(ecrite(racine)).traits.length).toBeGreaterThan(0);
-    const standard = [...racine.querySelectorAll<HTMLElement>('[data-a="traitStandard"]')].find((b) => entreeDe('traits', b.dataset.k!, catalogue())?.indice)!;
-    const id = standard.dataset.k!;
-    standard.click();
-    expect(ecrite(racine).combat!.optionals).toEqual([pose, { id }]);
-    saisir([...racine.querySelectorAll<HTMLInputElement>('[data-a="champDuTrait"][data-champ="value"]')].pop()!, '3');
-    expect(ecrite(racine).combat!.optionals![1]).toEqual({ id, value: 3 });
-    racine.querySelectorAll<HTMLElement>('[data-a="retirerTrait"]')[0].click();
-    expect(ecrite(racine).combat!.optionals).toEqual([{ id, value: 3 }]);
+    saisir(racine.querySelector<HTMLInputElement>('[data-a="champDuTrait"][data-champ="value"]')!, '3');
+    expect(ecrite(racine).combat!.optionals).toEqual([{ ...pose, value: 3 }]);
+    presser(racine, 'retirerTrait');
+    expect(ecrite(racine).combat?.optionals).toBeUndefined();
   });
 
   it('un Trait que le profil laisse au choix se propose « À préciser » ; précisé, il le remplace à la fiche (MyEdO/game#7800)', () => {
     const racine = page();
     choisir(racine, 'profil', profilAuChoix);
     const [{ id }] = traitsAProposer(ecrite(racine)).aPreciser;
-    presser(racine, 'traitStandard', id);
+    presser(racine, 'traitAPreciser', id);
     const [cible] = specialisationsDe('traits', id)!;
     choisir(racine, 'champDuTrait', cible.id);
     const tenus = ficheDuNoyau(ecrite(racine)).traits.filter((x) => x.renvoi?.id === id).map((x) => x.libelle);
     expect(tenus).toEqual([expect.stringContaining(cible.label)]);
     expect(traitsAProposer(ecrite(racine)).aPreciser).toEqual([]);
+  });
+
+  it('un tirage au hasard précise chaque Trait laissé au choix, autant de fois que le profil le dit, sans redite', () => {
+    const ent = auxTraitsPrecises(personnageDuProfil(profilADeuxChoix), 1);
+    const args = ent.combat!.optionals!.map((o) => ('arg' in o ? o.arg : undefined));
+    expect([args.length, new Set(args).size, traitsAProposer(ent).aPreciser]).toEqual([2, 2, []]);
+    expect(ficheDuNoyau(ent).traits.map((x) => x.libelle).filter((l) => l.includes('au choix'))).toEqual([]);
   });
 
   it('une Augm. sous 0 revient à 0 et le dit ; un Talent du profil mis à 0 dit qu’il y reste (MyEdO/game#7800)', () => {
@@ -351,7 +370,7 @@ describe('Comme un PJ', () => {
 });
 
 describe('Profil, identité et sources des Modif.', () => {
-  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.atelier-droite .fiche [data-primitive="sousTitre"]')?.textContent;
+  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.gs-personnages header p')?.textContent?.split(' · Valeur ')[0];
 
   it('« Aucun » ouvre un statbloc vide, hors du bestiaire, qui se rend en fiche', () => {
     const racine = page();
@@ -391,19 +410,6 @@ describe('Profil, identité et sources des Modif.', () => {
     expect(sousTitreMontre(racine)).toBe('Sous-titre de test');
     garder(racine);
     expect(gardes()[0].sousTitre).toBe('Sous-titre de test');
-  });
-
-  it('le récapitulatif d’un PNJ de carrière donne chaque Niveau de sa carrière jusqu’à celui atteint', () => {
-    const racine = page();
-    choisir(racine, 'profil', profilDEspece);
-    presser(racine, 'mode', 'carriere');
-    choisir(racine, 'espece', ESPECE);
-    choisir(racine, 'carriere', carriere);
-    choisir(racine, 'niveau', '2');
-    const niveaux = levelsForCareer(carriere, catalogue());
-    const titres = [...racine.querySelectorAll('.recapitulatif .niveau > .rub')].map((x) => x.textContent!);
-    expect(titres).toHaveLength(2);
-    niveaux.slice(0, 2).forEach((n, k) => expect(titres[k]).toContain(n.label));
   });
 
   it('« Varier au hasard » refait le tirage du profil, que la grille montre ; « Revenir au profil du livre » le défait', () => {

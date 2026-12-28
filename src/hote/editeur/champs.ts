@@ -34,10 +34,6 @@ export function formulaireDuPorteur<S extends SorteDePorteur>(s: SessionDEdition
 /** Pourquoi rien ne se colle dans la session `s` : la case pointée n'est pas sur la couche éditée ; `null` si elle l'est. */
 export const refusHorsCouche = (s: SessionDEdition): string | null => (s.pointee?.z !== s.z ? t('ecran.editeur.coller.horsCouche') : null);
 
-/** Dupliquer l'entité sélectionnée de la session `s`, refusé de `sansChoix` sans elle. */
-export const dupliquer = (s: SessionDEdition, sansChoix: string): Bouton =>
-  boutonDEdition('dupliquer', t('ecran.editeur.dupliquer'), { geste: 'dupliquer' }, false, entiteDeLaSelection(sceneEditee(s), s.sel) ? null : sansChoix);
-
 /** Copier l'entité sélectionnée de la session `s`, la coller sur la case pointée, la dupliquer. */
 export function presse(s: SessionDEdition): Bouton[] {
   const choisie = entiteDeLaSelection(sceneEditee(s), s.sel) ? null : t('ecran.editeur.presse.aucune');
@@ -45,6 +41,6 @@ export function presse(s: SessionDEdition): Bouton[] {
   return [
     boutonDEdition('copier', t('ecran.editeur.copier'), { geste: 'copier' }, false, choisie),
     boutonDEdition('coller', t('ecran.editeur.coller'), { geste: 'coller' }, false, coller),
-    dupliquer(s, t('ecran.editeur.presse.aucune')),
+    boutonDEdition('dupliquer', t('ecran.editeur.dupliquer'), { geste: 'dupliquer' }, false, choisie),
   ];
 }

@@ -82,7 +82,7 @@ export interface Ecartes { pnj: readonly unknown[]; rencontres: readonly unknown
 export interface Lecture { pnj: PnjGarde[]; rencontres: RencontreGardee[]; ecartes: Ecartes; refus: string[] }
 
 /** Le refus d'un export de l'atelier d'origine. */
-export const REFUS_DE_LA_VERSION_1 = 'export de l’ancien atelier : passez-le d’abord par Convertir un export v1';
+export const REFUS_DE_LA_VERSION_1 = 'Ce fichier vient de l’ancien atelier : importez-le par « Fichiers et thème ».';
 
 /** Ce que l'atelier dit du brouillon de `ent` qui ne se reprend pas, pour la raison `raison`, sans son point final,
  *  `null` s'il est illisible. MyEdO/game#7427 */

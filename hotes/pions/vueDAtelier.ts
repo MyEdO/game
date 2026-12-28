@@ -1,36 +1,31 @@
-/** La vue de l'atelier au gabarit du kit, ses deux corps assemblés de primitives. Le projet fournit les valeurs,
- *  l'hôte choisit les blocs et leur ordre. MyEdO/game#5236, #5817, #7507 */
+/** Les personnages de l'atelier en vue du gabarit `personnageDeScene`, leur saisie et leur fiche assemblées de primitives. Le projet
+ *  fournit les valeurs, l'hôte choisit les blocs et leur ordre. MyEdO/game#5236, #5817, #7507, #7945 */
 import * as catalogue from './catalogueDAtelier';
 import * as dialogues from './dialoguesDAtelier';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
-import type { GesteDeLAtelier, VueDeLAtelier } from '../kit/atelier';
-import { menuDeGestes } from '../kit/ecran';
 import { esc, plaque } from '../kit/kit';
-import { filet, ligneDeListe } from '../kit/listes';
-import { caseACocher, champ, segments, type ReglageDePage } from '../kit/saisies';
-import { glose, rubrique } from '../kit/textes';
-import { ficheDuCatalogue, ficheEnHtml, type FicheDuCatalogue } from './ficheDePnj';
+import type { VueDeLaFiche } from '../kit/ficheDeScene';
+import type { VueDuPersonnage } from '../kit/personnageDeScene';
+import type { GesteDeScene } from '../kit/piecesDeScene';
+import { champ, type ReglageDePage } from '../kit/saisies';
+import { ficheSurPapier } from './ficheDePnj';
+import type { FigureDAtelier } from './page';
 import { entreeDuSignalement } from './signalement';
 import {
-  baseDeCreation, bloc, choix, choixDuDieu, COCHE, entreesDuStatbloc, fautesDeSaisie, identiteDeCreation,
-  optionsDeLaFiche, profilDeCreation, variation, type BaseDuPersonnage, type ListeDAtelier,
+  baseDeCreation, choix, choixDuDieu, entreesDuStatbloc, fautesDeSaisie, identiteDeCreation,
+  profilDeCreation, variation, type BaseDuPersonnage, type ListeDAtelier,
 } from './saisieDAtelier';
 
-export type FicheDAtelier = {
-  fiche: Parameters<typeof ficheEnHtml>[0];
-  habillage: Parameters<typeof ficheEnHtml>[1];
-  complements: Parameters<typeof ficheEnHtml>[2];
-};
+/** Ce qui s'imprime et se copie d'un personnage. */
+export type FicheDAtelier = Record<'fiche', Parameters<typeof ficheSurPapier>[0]> & { habillage: Parameters<typeof ficheSurPapier>[1]; complements: Parameters<typeof ficheSurPapier>[2] };
 export type EncadreDAtelier = FicheDAtelier | { fautes: string[] };
-export type OptionsDAtelier = Parameters<typeof optionsDeLaFiche>[0];
 export type DonneesDuCatalogue<K extends keyof typeof catalogue> = Parameters<(typeof catalogue)[K]>;
 type Statbloc = Parameters<typeof entreesDuStatbloc>[0];
 type Identite = Omit<Parameters<typeof identiteDeCreation>[0], 'peuple'> & { peuple?: DonneesDuCatalogue<'peuple'> };
 type Magie = Omit<DonneesDuCatalogue<'magie'>[0], 'champDuDieu'> & { dieu?: Parameters<typeof choixDuDieu>[0] };
 
 export type OngletDAtelier =
-  | { onglet: 'origine'; modes: [string, string, string][]; mode: string; aReprendre: boolean; profil: BaseDuPersonnage;
-      recapitulatif: (FicheDuCatalogue | undefined)[]; variation?: Parameters<typeof variation>; aides?: DonneesDuCatalogue<'aides'>; gabarits?: DonneesDuCatalogue<'gabarits'> }
+  | { onglet: 'origine'; modes: [string, string, string][]; mode: string; aReprendre: boolean; profil: BaseDuPersonnage; variation?: Parameters<typeof variation>; aides?: DonneesDuCatalogue<'aides'>; gabarits?: DonneesDuCatalogue<'gabarits'> }
   | { onglet: 'identite'; identite: Identite }
   | { onglet: 'caracteristiques'; grille?: DonneesDuCatalogue<'grille'> } & ({ statbloc: Statbloc } | { competences: DonneesDuCatalogue<'competences'> })
   | { onglet: 'talents'; carriere?: DonneesDuCatalogue<'talentsDeCarriere'>;
@@ -43,10 +38,8 @@ export type DialogueDAtelier =
   | { sorte: 'supprimer'; noms: readonly string[]; cible: 'selection' | 'fiche' }
   | { sorte: 'troupe'; troupe: Parameters<typeof dialogues.dialogueDeTroupe>[0] }
   | { sorte: 'imprimer' | 'copier'; texte: string }
-  | { sorte: 'fiche'; fiche?: FicheDuCatalogue };
-
-export const encadreDAtelier = (f: EncadreDAtelier) => 'fautes' in f
-  ? fautesDeSaisie(f.fautes) : ficheEnHtml(f.fiche, f.habillage, f.complements);
+  | { sorte: 'fichiers'; vide: boolean; theme: ReglageDePage }
+  | { sorte: 'sortie'; encadre: EncadreDAtelier; options: Parameters<typeof dialogues.dialogueDeSortie>[1] };
 
 /** Le dialogue `d`, et sous son corps `message`, ce que l'atelier vient de dire. */
 export const avecLeMessage = (d: dialogues.Dialogue, message: string): dialogues.Dialogue =>
@@ -57,7 +50,8 @@ export function dialogueDAtelier(d: DialogueDAtelier): dialogues.Dialogue {
     case 'troupe': return dialogues.dialogueDeTroupe(d.troupe);
     case 'imprimer': return dialogues.dialogueDImpression(d.texte);
     case 'copier': return dialogues.dialogueDeCopie(d.texte);
-    case 'fiche': return dialogues.dialogueDuCodex(d.fiche ? ficheDuCatalogue(d.fiche) : '');
+    case 'fichiers': return dialogues.dialogueDesFichiers(d);
+    case 'sortie': return dialogues.dialogueDeSortie('fautes' in d.encadre ? fautesDeSaisie(d.encadre.fautes) : ficheSurPapier(d.encadre.fiche, d.encadre.habillage, d.encadre.complements), d.options);
   }
 }
 
@@ -66,7 +60,6 @@ function saisieDAtelier(v: OngletDAtelier): string {
     case 'origine': return baseDeCreation(v.modes, v.mode, [
       v.aReprendre && plaque('Reprendre pas à pas', 'data-a="creer" data-k="reprise"', { titre: 'Rouvre les choix de sa création, étape par étape' }),
       profilDeCreation(v.profil), v.variation && variation(...v.variation),
-      catalogue.recapitulatif(v.recapitulatif.map((f) => f ? ficheDuCatalogue(f) : '')),
       v.aides && catalogue.aides(...v.aides), v.gabarits && catalogue.gabarits(...v.gabarits),
     ].filter(Boolean).join(''));
     case 'identite': return identiteDeCreation({
@@ -87,8 +80,8 @@ function saisieDAtelier(v: OngletDAtelier): string {
   }
 }
 
-const petite = { taille: 'petite' } as const;
-interface Personnage { nom: string; sousTitre: string; valeur: string }
+/** Ce que montre un personnage : son portrait et sa figurine, sous un id que lui seul porte sur la page ; `figure` absente d'une fiche fautive. */
+interface Personnage { id: string; nom: string; sousTitre: string; valeur: string; figure?: Omit<FigureDAtelier, 'id'> }
 /** Ce qu'une création pas à pas crée : un PNJ, un Personnage Joueur, ou le personnage affiché, repris. */
 export type SorteDeCreation = 'pnj' | 'pj' | 'reprise';
 export interface PersonnagesDAtelier {
@@ -102,127 +95,115 @@ export interface PersonnagesDAtelier {
   lignes: readonly (Personnage & { rang: number; notes?: string; ouvert: boolean; choisi: boolean })[];
   /** Le nombre de choisis, absent hors de la sélection. */
   choisis?: number;
-  filtre?: { recherche: string; tris: readonly (readonly [string, string])[]; tri: string };
+  /** Ce que cherche leur filtre, absent tant qu'ils sont peu. */
+  recherche?: string;
 }
-
-/** Les gestes de la création pas à pas de `nom` : l'ouvrir ; laissée en route, la reprendre ou recommencer. */
-const pasAPas = (sorte: SorteDeCreation, nom: string, titre: string, laissee: boolean) => (laissee
-  ? plaque(`Reprendre le ${nom} en cours`, `data-a="creer" data-k="${sorte}"`, { ...petite, armee: true, titre: 'Rouvre sa création où vous l’avez laissée' })
-    + plaque(`Autre ${nom} pas à pas`, `data-a="recreer" data-k="${sorte}"`, { ...petite, titre })
-  : plaque(`${nom} pas à pas`, `data-a="creer" data-k="${sorte}"`, { ...petite, titre }));
-
-const nouveauPersonnage = ({ offre, laissees }: PersonnagesDAtelier) => bloc('Nouveau personnage', [
-  choix('', 'data-a="quelPnj" data-codex="pnj"', offre, undefined, 'Un garde, un prêtre, un gobelin…'),
-  `<div class="barre">${plaque('Au hasard', 'data-a="auHasard"', { ...petite, titre: 'Tire l’espèce, la carrière, le Niveau et le nom' })}${
-    pasAPas('pnj', 'PNJ', 'Espèce, carrière, caractéristiques… une étape après l’autre', laissees.includes('pnj'))}${
-    pasAPas('pj', 'PJ', 'Comme à la table, avec Destin et Résilience', laissees.includes('pj'))}${
-    plaque('Partir de rien', 'data-a="partirDeRien"', { ...petite, titre: 'Une fiche vierge, à remplir à la main' })}</div>`,
-]);
-
-/** Les lignes de Mes personnages : chacune ouvre le sien, ou le choisit pendant la sélection. Le geste cible le rang dans
- *  le document, y compris après filtrage et tri. */
-function lignesDesPersonnages({ total, neuf, lignes, choisis }: PersonnagesDAtelier): string {
-  const ligne = (p: Personnage, ouvert: boolean, attrs: string, sousTitre = p.sousTitre) => ligneDeListe({
-    nom: esc(p.nom), precision: esc(sousTitre), fin: p.valeur && `<em class="chiffres" data-bulle="Valeur">${p.valeur}</em>`, choisie: ouvert, attrs,
-  });
-  const ouvrir = (ouvert: boolean) => `role="button" tabindex="0" data-a="ouvrir"${ouvert ? ' aria-current="true"' : ''}`;
-  if (choisis !== undefined) return lignes.map((p) => caseACocher(ligne(p, false, ''), `data-a="choisir" data-i="${p.rang}" aria-label="${esc(p.nom)}"`, { cochee: p.choisi, coche: COCHE })).join('');
-  const corps = [
-    neuf ? ligne(neuf, true, ouvrir(true), ['pas encore gardé', neuf.sousTitre].filter(Boolean).join(' · ')) : '',
-    ...lignes.map((p) => ligne(p, p.ouvert, `${ouvrir(p.ouvert)} data-i="${p.rang}"${p.notes ? ` data-bulle="${esc(coupeAuMot(p.notes, 80))}"` : ''}`)),
-  ].join('');
-  if (!total) return `${corps}${glose({ texte: 'Aucun personnage gardé. Cherchez-en un ci-dessus ou tirez-le au hasard, puis « Garder » : tout reste dans ce navigateur.', variante: 'vide' })}`;
-  return corps || glose({ texte: 'Aucun personnage ne répond à cette recherche.', variante: 'vide' });
-}
-
-function selection({ choisis: n = 0, lignes }: PersonnagesDAtelier): string {
-  const fermee = { ...petite, fermee: !n };
-  return `<div class="barre">${lignes.every((l) => l.choisi) ? plaque('Tout laisser', 'data-a="aucunChoisir"', petite) : plaque('Tout choisir', 'data-a="toutChoisir"', petite)
-    }<span class="compte-de-la-selection">${n} choisi${n > 1 ? 's' : ''}</span></div><div class="barre">${
-    plaque('Dans une rencontre', 'data-a="dansUneRencontre" data-k="selection"', fermee)}${plaque('Imprimer', 'data-a="imprimerLaSelection"', fermee)}${plaque('Exporter', 'data-a="exporterLaSelection"', { ...fermee, titre: 'Un fichier à rouvrir par « Importer un fichier »' })}${
-    n ? menuDeGestes('Autres gestes sur les choisis', plaque('Copier le texte', 'data-a="copierTexteLaSelection"') + plaque('Copier pour Word', 'data-a="copierPourWordLaSelection"') + plaque('Supprimer', 'data-a="supprimerLaSelection"')) : ''}</div>`;
-}
-
-/** La colonne de Personnages : d'où un personnage naît, et ceux qu'on garde. */
-function personnagesDAtelier(v: PersonnagesDAtelier): string {
-  const enSelection = v.choisis !== undefined;
-  const fin = !v.total ? '' : enSelection ? plaque('Fini', 'data-a="finirDeChoisir"', petite)
-    : plaque('Choisir', 'data-a="choisirPlusieurs"', { ...petite, titre: 'Pour en imprimer, exporter ou supprimer plusieurs' });
-  const filtre = v.filtre ? `<div class="barre">${champ('', 'data-a="recherche" aria-label="Filtrer mes personnages"', { valeur: v.filtre.recherche, attente: 'Nom, carrière, note…' })}${
-    segments(v.filtre.tris.map(([k, t]) => [k, esc(t)] as const), v.filtre.tri, 'data-a="tri"')}</div>` : '';
-  return `${nouveauPersonnage(v)}<section class="bloc">${filet()}${rubrique({ texte: `Mes personnages (${v.total})`, fin })}${filtre}${
-    enSelection ? selection(v) : ''}<div class="mes-personnages">${lignesDesPersonnages(v)}</div></section>`;
-}
-
 /** Le personnage ouvert : `neuve`, il n'est pas gardé ; `modifiee`, il a changé depuis l'ouverture de ses réglages. */
-interface FicheOuverte { id: string; nom: string; neuve: boolean; duHasard: boolean; modifiee: boolean; encadre: EncadreDAtelier; options: Omit<OptionsDAtelier, 'ouvertes'> }
+interface FicheOuverte extends Personnage { neuve: boolean; duHasard: boolean; modifiee: boolean; lire: (objet?: string) => FicheLue }
 export interface DonneesDAtelier { personnages: number; rencontres: number; message: string; fiche?: FicheOuverte }
 export type LieuDAtelier = 'personnages' | 'rencontres';
 
-/** Ce que montre la gauche de Personnages : la liste, ou les réglages du personnage ouvert, sur un de leurs onglets ;
- *  `ficheMontree` : sur une seule colonne, la fiche prend la place de la liste. */
-type GaucheDAtelier =
-  | { personnages: PersonnagesDAtelier; ficheMontree: boolean }
-  | { onglets: readonly [OngletDAtelier['onglet'], string][]; saisie: OngletDAtelier };
+/** Les outils d'une page de l'atelier : l'autre lieu, ses fichiers et son thème, le signalement. */
+export function outilsDeLAtelier(autre: LieuDAtelier): GesteDeScene[] {
+  const aide = entreeDuSignalement();
+  return [
+    { nom: autre === 'rencontres' ? 'Rencontres' : 'Personnages', attrs: `data-a="lieu" data-k="${autre}"` },
+    { nom: 'Fichiers et thème', attrs: 'data-a="fichiersEtTheme"' },
+    { nom: aide.libelle, attrs: `data-geste="${esc(aide.id)}"` },
+  ];
+}
 
-function gaucheDAtelier(g: GaucheDAtelier, fiche?: FicheOuverte): VueDeLAtelier['gauche'] {
-  if ('personnages' in g) return { corps: { cle: 'personnages', html: personnagesDAtelier(g.personnages) } };
-  const { nom, modifiee, id } = fiche!;
+type Tous = Extract<VueDuPersonnage, { sorte: 'liste' }>;
+
+/** La création pas à pas de `sorte` : l'ouvrir ; laissée en route, la reprendre ou recommencer. */
+const pasAPas = (sorte: SorteDeCreation, [un, autre]: readonly [string, string], precision: string, laissee: boolean): Tous['naissances'][number][] => (laissee ? [
+  { nom: `Reprendre ${un} en cours`, precision: 'Sa création, là où vous l’avez laissée.', attrs: `data-a="creer" data-k="${sorte}"` },
+  { nom: `${autre}, étape par étape`, precision, attrs: `data-a="recreer" data-k="${sorte}"` },
+] : [{ nom: `${un[0].toUpperCase()}${un.slice(1)}, étape par étape`, precision, attrs: `data-a="creer" data-k="${sorte}"` }]);
+
+/** Ce qui se fait des choisis, fermé tant qu'aucun ne l'est. */
+function selection(n: number): NonNullable<Tous['choix']> {
+  const fermee = n ? null : 'Choisissez d’abord un personnage.';
   return {
-    tete: {
-      retour: { a: 'terminer', libelle: 'Terminé' }, titre: `Modifier ${nom}`,
-      geste: { a: 'annulerLesChangements', libelle: 'Annuler', fermee: !modifiee, titre: 'Annuler les changements : rend le personnage tel qu’à l’ouverture de ces réglages' },
-      onglets: g.onglets.map(([o, n]) => ({ id: o, nom: n, ouvert: o === g.saisie.onglet })),
-    },
-    corps: { cle: `${id} ${g.saisie.onglet}`, html: saisieDAtelier(g.saisie) },
+    dit: `${n} choisi${n > 1 ? 's' : ''}`,
+    gestes: ([['Imprimer', 'imprimerLaSelection'], ['Copier', 'copierLaSelection'], ['Exporter', 'exporterLaSelection'], ['Supprimer', 'supprimerLaSelection']] as const)
+      .map(([nom, a]) => ({ nom, attrs: `data-a="${a}"`, fermee })),
+    appel: { nom: 'Ajouter à une rencontre', attrs: 'data-a="dansUneRencontre" data-k="selection"', fermee },
   };
 }
 
-/** Les gestes de la fiche ouverte, gardée ou neuve. */
-function gestesDeLaFiche({ neuve, duHasard }: FicheOuverte): Pick<VueDeLAtelier['droite'], 'retour' | 'gestes' | 'menu'> {
-  const gestes: (GesteDeLAtelier | false)[] = [
-    neuve && { a: 'garder', libelle: 'Garder', armee: true, titre: 'L’ajoute à Mes personnages' },
-    duHasard && { a: 'unAutre', libelle: 'Un autre', titre: 'Retire au hasard ; un cadenas, dans Modifier, garde un trait' },
-    { a: 'modifier', libelle: 'Modifier', armee: !neuve },
-    !neuve && { a: 'dansUneRencontre', k: 'fiche', libelle: 'Dans une rencontre' },
+/** `p` debout, comme un membre d'une compagnie. */
+const enPied = ({ id, nom, sousTitre, figure }: Personnage) => ({ id, nom, qui: sousTitre, etats: figure ? [] : ['À corriger'] });
+/** Tous les personnages : d'où un neuf naît, et ceux qu'on garde. Le geste d'une ligne cible son rang dans le document, y compris après filtrage et
+ *  tri ; il ouvre le personnage, ou le choisit pendant la sélection. */
+export function tousEnScene({ offre, laissees, total, neuf, lignes, choisis, recherche }: PersonnagesDAtelier): VueDuPersonnage {
+  const enSelection = choisis !== undefined;
+  const montres = [
+    ...(neuf && !enSelection ? [{ ...enPied(neuf), etats: ['Pas encore gardé'], attrs: 'data-a="ouvrir"', courant: true }] : []),
+    ...lignes.map(({ rang, ouvert, choisi, notes, ...p }) => ({
+      ...enPied(p), attrs: `data-a="${enSelection ? 'choisir' : 'ouvrir'}" data-i="${rang}"`, courant: ouvert && !enSelection,
+      ...(enSelection ? { choisi } : {}), ...(notes ? { bulle: coupeAuMot(notes, 80) } : {}),
+    })),
   ];
-  const autres: (GesteDeLAtelier | false)[] = [
-    { a: 'imprimer', libelle: 'Imprimer' }, { a: 'copierTexte', libelle: 'Copier le texte' }, { a: 'copierMarkdown', libelle: 'Copier en Markdown' },
-    { a: 'copierPourWord', libelle: 'Copier pour Word' }, { a: 'troupe', libelle: 'Garder en troupe…', titre: 'Plusieurs exemplaires d’un coup, aux noms et profils variés' },
-    !neuve && { a: 'supprimer', libelle: 'Supprimer' },
-  ];
-  return { retour: { a: 'liste', libelle: 'Liste' }, gestes: gestes.filter((g) => g !== false), menu: { nom: 'Autres gestes', gestes: autres.filter((g) => g !== false) } };
-}
-
-function droiteDAtelier(g: GaucheDAtelier, fiche: FicheOuverte | undefined, optionsOuvertes: boolean): VueDeLAtelier['droite'] {
-  if (!fiche) return { corps: { cle: '', html: glose({ texte: 'Cherchez un PNJ, tirez-en un au hasard ou ouvrez un de vos personnages : sa fiche se lira ici.', variante: 'vide' }) } };
   return {
-    ...('personnages' in g ? gestesDeLaFiche(fiche) : {}),
-    corps: { cle: fiche.id, html: `<div class="fiche">${encadreDAtelier(fiche.encadre)}</div>${optionsDeLaFiche({ ...fiche.options, ouvertes: optionsOuvertes })}` },
-  };
-}
-
-/** Les cadres d'un lieu, sous la barre. */
-type CadresDAtelier = Pick<VueDeLAtelier, 'montre' | 'gauche' | 'droite'>;
-
-/** Ce que Personnages montre sous la barre de l'atelier. */
-export const cadresDesPersonnages = (fiche: FicheOuverte | undefined, g: GaucheDAtelier, optionsOuvertes: boolean): CadresDAtelier => ({
-  montre: 'ficheMontree' in g && g.ficheMontree ? 'droite' : 'gauche', gauche: gaucheDAtelier(g, fiche), droite: droiteDAtelier(g, fiche, optionsOuvertes),
-});
-
-/** La vue de l'atelier pour le gabarit du kit : sa barre, et les cadres du lieu ouvert. */
-export function vueDAtelier({ personnages, rencontres }: DonneesDAtelier, lieu: LieuDAtelier, cadres: CadresDAtelier, theme: ReglageDePage): VueDeLAtelier {
-  return {
-    titre: 'Atelier',
-    lieux: [
-      { id: 'personnages', nom: 'Personnages', compte: personnages, ouvert: lieu === 'personnages' },
-      { id: 'rencontres', nom: 'Rencontres', compte: rencontres, ouvert: lieu === 'rencontres' },
+    sorte: 'liste', outils: outilsDeLAtelier('rencontres'),
+    recherche: choix('', 'data-a="quelPnj" data-codex="pnj" aria-label="Chercher un personnage du jeu"', offre, undefined, 'Un garde, un prêtre, un gobelin…'),
+    naissances: [
+      ...pasAPas('pnj', ['un PNJ', 'Un autre PNJ'], 'Espèce, carrière, caractéristiques…', laissees.includes('pnj')),
+      ...pasAPas('pj', ['un personnage de joueur', 'Un autre personnage de joueur'], 'Comme à la table, avec Destin et Résilience.', laissees.includes('pj')),
+      { nom: 'Une fiche vierge', precision: 'Vous remplissez tout à la main.', attrs: 'data-a="partirDeRien"' },
     ],
-    fichiers: { nom: 'Fichiers et thème', reglage: theme, aide: entreeDuSignalement(), gestes: [
-      { a: 'importerFichier', libelle: 'Importer un fichier', titre: 'Ajoute les personnages et les rencontres d’un export de l’atelier' },
-      { a: 'exporterTout', libelle: 'Exporter tout', fermee: !personnages && !rencontres, titre: 'Tout est gardé dans ce navigateur seulement : un export le retrouve ailleurs' },
-      { a: 'convertirFichier', libelle: 'Convertir un export v1', titre: 'Un fichier de l’ancien atelier' },
-    ] },
-    ...cadres,
+    hasard: { nom: 'Au hasard', precision: 'Un personnage complet, tiré d’un coup.', attrs: 'data-a="auHasard"' },
+    titre: total ? `Mes personnages (${total})` : 'Mes personnages',
+    tete: !total ? [] : enSelection ? [
+      lignes.every((l) => l.choisi) ? { nom: 'Tout laisser', attrs: 'data-a="aucunChoisir"' } : { nom: 'Tout choisir', attrs: 'data-a="toutChoisir"' }, { nom: 'Fini', attrs: 'data-a="finirDeChoisir"' },
+    ] : [{ nom: 'Choisir plusieurs', attrs: 'data-a="choisirPlusieurs"' }],
+    filtre: recherche === undefined ? '' : champ('', 'data-a="recherche" aria-label="Filtrer mes personnages"', { valeur: recherche, attente: 'Nom, carrière, note…' }),
+    personnages: montres,
+    vide: !total ? 'Aucun personnage gardé. Cherchez-en un, ou tirez-le au hasard, puis « Garder » : tout reste dans ce navigateur.' : montres.length ? '' : 'Aucun personnage ne répond à cette recherche.',
+    ...(enSelection ? { choix: selection(choisis) } : {}),
   };
 }
+
+/** La fiche d'un personnage ouverte à une chose, ou les fautes qui l'empêchent de se lire. */
+export type FicheLue = Pick<VueDeLaFiche, 'zones' | 'scene'> | { fautes: readonly string[] };
+/** Où la page tient cette fiche : son onglet, la chose qu'elle ouvre à droite. */
+type Regard = Pick<VueDeLaFiche, 'onglet' | 'objet'>;
+type Fiche = Extract<VueDuPersonnage, { sorte: 'fiche' }>;
+const ficheEnVue = (lue: FicheLue, regard: Regard): Fiche['fiche'] =>
+  'fautes' in lue ? { fautes: fautesDeSaisie(lue.fautes) } : { ...lue, ...regard, deroule: '' };
+const sousLeNom = ({ sousTitre, valeur }: Pick<Personnage, 'sousTitre' | 'valeur'>) => [sousTitre, valeur && `Valeur ${valeur}`].filter(Boolean).join(' · ');
+
+/** Le personnage ouvert, gardé ou neuf : sa fiche, et ce qui se fait de lui. */
+export function ouvertEnScene(f: FicheOuverte, lue: FicheLue, regard: Regard): VueDuPersonnage {
+  return {
+    sorte: 'fiche', nom: f.nom, sous: sousLeNom(f), fiche: ficheEnVue(lue, regard),
+    outils: [
+      { nom: 'Personnages', attrs: 'data-a="liste"' }, { nom: 'Modifier', attrs: 'data-a="modifier"' },
+      ...(f.duHasard ? [{ nom: 'Tirer un autre', attrs: 'data-a="unAutre"' }] : []),
+      { nom: 'En troupe…', attrs: 'data-a="troupe"' }, { nom: 'Imprimer…', attrs: 'data-a="sortirLaFiche"' },
+      ...(f.neuve ? [] : [{ nom: 'Supprimer', attrs: 'data-a="supprimer"' }]),
+    ],
+    appel: f.neuve ? { nom: 'Garder ce personnage', attrs: 'data-a="garder"' } : { nom: 'Ajouter à une rencontre', attrs: 'data-a="dansUneRencontre" data-k="fiche"' },
+  };
+}
+
+/** Les réglages du personnage ouvert, sur un de leurs onglets, sous les fautes qui empêchent de lire sa fiche. */
+export function reglagesEnScene(f: FicheOuverte, onglets: readonly [OngletDAtelier['onglet'], string][], saisie: OngletDAtelier): VueDuPersonnage {
+  const lue = f.lire();
+  return {
+    sorte: 'reglages', id: f.id, nom: f.nom, sous: sousLeNom(f),
+    outils: [{ nom: 'Annuler les changements', attrs: 'data-a="annulerLesChangements"', fermee: f.modifiee ? null : 'Rien n’a changé.' }],
+    appel: { nom: 'Terminé', attrs: 'data-a="terminer"' },
+    onglets: onglets.map(([k, nom]) => ({ nom, tenue: k === saisie.onglet, attrs: `data-a="onglet" data-k="${k}"` })), cle: `${f.id} ${saisie.onglet}`,
+    html: ('fautes' in lue ? fautesDeSaisie(lue.fautes) : '') + saisieDAtelier(saisie),
+  };
+}
+
+/** Un membre d'une rencontre, dont on regarde la fiche ; `camp`, celui qu'il rejoint d'un geste. */
+export interface MembreRegarde extends Personnage { nombre: number; enFace: 'ennemi' | 'allie'; lire: (objet?: string) => FicheLue }
+export const membreEnScene = (m: MembreRegarde, lue: FicheLue, regard: Regard): VueDuPersonnage => ({
+  sorte: 'fiche', nom: `${m.nom}${m.nombre > 1 ? ` ×${m.nombre}` : ''}`, sous: sousLeNom(m), fiche: ficheEnVue(lue, regard),
+  outils: [{ nom: `Passer chez les ${m.enFace === 'allie' ? 'alliés' : 'adversaires'}`, attrs: `data-a="passerEnFace" data-k="${m.enFace}" data-id="${esc(m.id)}"` }],
+  appel: { nom: 'Revenir à la rencontre', attrs: 'data-a="quitterLaFiche"' },
+});

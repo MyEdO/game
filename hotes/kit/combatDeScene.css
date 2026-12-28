@@ -10,7 +10,7 @@
 .en-scene .combat-ecran #round { left: 16px !important; top: 12px !important; width: auto !important; height: 44px !important; background: none; box-shadow: none; }
 .en-scene .combat-ecran #round::before, .en-scene .combat-ecran #round .rub, .en-scene .combat-ecran #round > i { display: none; }
 .en-scene .combat-ecran #round > .fond { height: 100%; padding: 0; }
-.en-scene .combat-ecran #round .titre { min-width: 0; font-size: 26px !important; text-shadow: 0 1px 8px #000, 0 0 3px #000; }
+.en-scene .combat-ecran #round .titre { min-width: 0; font-size: 26px !important; text-shadow: 0 1px 8px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)); }
 .en-scene .combat-ecran #ordre { left: 118px !important; top: 12px !important; width: fit-content !important; max-width: calc(50% - 120px); height: auto !important; padding: 0; flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; gap: 8px; container-type: normal; }
 .en-scene .combat-ecran #ordre > .defile { flex: 0 1 auto; min-width: 0; width: auto; margin: 0; padding: 0; overflow: auto hidden; scrollbar-width: none; scroll-snap-type: x mandatory; }
 .en-scene .combat-ecran #ordre .rangs .rang { scroll-snap-align: start; }
@@ -21,16 +21,16 @@
 .en-scene .combat-ecran #ordre .rang .portrait { width: 38px; height: 44px; padding: 2px; }
 .en-scene .combat-ecran #ordre .rang.actif { flex-direction: row; gap: 8px; }
 .en-scene .combat-ecran #ordre .rang.actif .portrait { box-shadow: 0 0 0 2px var(--accent-ecrit); }
-.en-scene .combat-ecran #ordre .rang.actif .nom-propre { font-size: 20px !important; white-space: nowrap; text-shadow: 0 1px 8px #000, 0 0 3px #000; }
+.en-scene .combat-ecran #ordre .rang.actif .nom-propre { font-size: 20px !important; white-space: nowrap; text-shadow: 0 1px 8px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)); }
 .en-scene .combat-ecran #ordre .rangs .rang .jauge { width: 38px; margin: 0; }
 .en-scene .combat-ecran #ordre .rangs .rang .pv { display: none; }
 /* ses États sur le portrait : l'ordre du tour garde sa hauteur au-dessus de l'objectif */
 .en-scene .combat-ecran #ordre .rangs .rang { position: relative; }
 .en-scene .combat-ecran #ordre .rangs .rang .etats { position: absolute; left: 0; top: 0; height: 44px; width: 38px; margin: 0; gap: 0; flex-wrap: wrap; align-content: flex-end; }
-.en-scene .combat-ecran #ordre .rang .pv { color: var(--encre-vive); text-shadow: 0 1px 4px #000; }
+.en-scene .combat-ecran #ordre .rang .pv { color: var(--encre-vive); text-shadow: 0 1px 4px rgb(var(--gs-contour)); }
 
 /* ce que le combat demande : sa bande à lui, sous l'ordre du tour */
-.en-scene .combat-ecran #objectif { left: 0 !important; top: 84px !important; width: max-content !important; max-width: min(440px, 40%); height: auto !important; padding: 0 0 0 16px; background: none; font: 500 16px/21px Alegreya, serif; text-shadow: 0 1px 5px #000, 0 0 3px #000, 0 0 2px #000; color: var(--encre-vive); -webkit-text-stroke: 0; }
+.en-scene .combat-ecran #objectif { left: 0 !important; top: 84px !important; width: max-content !important; max-width: min(440px, 40%); height: auto !important; padding: 0 0 0 16px; background: none; font: 500 16px/21px Alegreya, serif; text-shadow: 0 1px 5px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)), 0 0 2px rgb(var(--gs-contour)); color: var(--encre-vive); -webkit-text-stroke: 0; }
 
 /* le nom d'un but au sol : à la taille d'une plaque, le champ agrandi */
 .en-scene .combat-ecran .nom-du-but { font-size: 14px; stroke-width: 3.5; }
@@ -38,7 +38,7 @@
 /* ce qui s'écrit sur les pions garde sa taille à tout recul ; les noms de ce qui les marque se lisent au survol ou à leur tour */
 .en-scene .combat-ecran .pion { --net: calc(1 / var(--k, 1) / var(--s, 1)); }
 .en-scene .combat-ecran .pion:not(:hover, .actif) > .marques-d-etat { visibility: hidden; }
-.en-scene .combat-ecran .marque-d-etat { font: 600 calc(14px * var(--net)) / 1.15 "Alegreya Sans", sans-serif; letter-spacing: 0; text-shadow: 0 0 calc(3px * var(--net)) #000, 0 1px calc(6px * var(--net)) #000; }
+.en-scene .combat-ecran .marque-d-etat { font: 600 calc(14px * var(--net)) / 1.15 "Alegreya Sans", sans-serif; letter-spacing: 0; text-shadow: 0 0 calc(3px * var(--net)) rgb(var(--gs-contour)), 0 1px calc(6px * var(--net)) rgb(var(--gs-contour)); }
 .en-scene .combat-ecran .flottant { font-size: calc(22px * var(--net)); }
 .en-scene .combat-ecran .flottant.critique { font-size: calc(30px * var(--net)); }
 .en-scene .combat-ecran .flottant.etat { font: 600 calc(17px * var(--net)) "Alegreya Sans", sans-serif; }
@@ -48,7 +48,7 @@
 .en-scene .zoom-du-combat .ronds-du-zoom { flex-direction: row; gap: 6px; }
 .en-scene .combat-ecran #journal { left: auto !important; right: 16px; top: 12px !important; width: 330px !important; height: auto !important; pointer-events: none; }
 .en-scene .combat-ecran #journal > .rub { height: 44px; margin: 0 172px 0 0; font-size: 0 !important; }
-.en-scene .combat-ecran #journal .defile { display: block; height: auto; margin: 26px 0 0; padding: 8px 14px; overflow: visible; clip-path: none; background: none; text-shadow: 0 1px 5px #000, 0 0 3px #000, 0 0 2px #000; }
+.en-scene .combat-ecran #journal .defile { display: block; height: auto; margin: 26px 0 0; padding: 8px 14px; overflow: visible; clip-path: none; background: none; text-shadow: 0 1px 5px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)), 0 0 2px rgb(var(--gs-contour)); }
 .en-scene .combat-ecran #journal p:nth-last-of-type(n + 3) { display: none; }
 .en-scene .combat-ecran #journal .defile:not(:has(p)) { display: none; }
 .en-scene .combat-ecran #journal p { font: 400 14px/19px var(--police-unie); text-align: right; color: var(--encre-vive); }

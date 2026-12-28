@@ -1370,7 +1370,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
  *  s'ouvre au volet (`volets`, `ouverture`), sinon la possession choisie en entité : son nom, au ton `reussite` quand elle est
  *  équipée ; son nombre, son argent, le contenant où elle est rangée, chaque Sort qu'un grimoire contient et le sommeil de sa magie en puces ; le bouton qui ouvre le Compendium sur
  *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
- *  de sa fiche au Compendium (`codexLookupById`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis chacun de ses gestes
+ *  de sa fiche au Compendium (`codexLookupById`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis, dans une partie, chacun de ses gestes
  *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter (et ce qui s'ôte avec elle), en ouvrir la visière, la tenir dans une main, l'utiliser, lancer le Sort qu'on y lit, y écrire un Sort, y verser une dose de poison, la nourrir chaque matin, libérer ce qu'elle retient, la ranger dans un
  *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, à plusieurs exemplaires autant à la fois que `combien` le dit, l'évaluer, la détecter. */
 export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, volets: ReadonlyMap<string, () => Entite>): Entite[] {
@@ -1383,11 +1383,11 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
   if (volet) return [volet()];
   const p = f.possessions.find((x) => x.uid === ouverte.objet);
   const g = p && gestesDeLObjet(etat, f.id, p.uid);
-  if (!p || !g) return [];
+  if (!p) return [];
   const cat = catalogueDu(etat);
   const simple = (id: 'porter' | 'liberer' | 'sortir' | 'poser' | 'evaluer' | 'detecter' | 'reparer' | 'ajuster', libelle = t(`ecran.objet.${id}`)): Bouton | null => {
-    const x = g[id];
-    return x && boutonDeGeste(id, libelle, x.geste, humanizeRefus(x.refus, cat));
+    const x = g?.[id];
+    return x ? boutonDeGeste(id, libelle, x.geste, humanizeRefus(x.refus, cat)) : null;
   };
   const heros = placeDuHeros(etat, f.id)?.heros;
   const objet = heros?.items?.find((i) => i.uid === p.uid);
@@ -1395,7 +1395,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
   const essai = heros && objet ? essaiPour(objet, heros, cat) ?? 'aEssayer' : 'bien';
   const combien = Math.min(ouverte.nombre ?? 1, p.nombre);
   const poser = simple('poser');
-  const seDefait = p.nombre > 1 && (!poser?.refus || (!!g.donner && !g.donner.refus));
+  const seDefait = p.nombre > 1 && (!poser?.refus || (!!g?.donner && !g.donner.refus));
   const elements: (Element | null)[] = [
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
@@ -1407,39 +1407,41 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
       r.defaut && ligne(`rune/${i}/defaut`, t('ecran.objet.defautDeRune', { rune: r.libelle, issue: t(`rune.defaut.${r.defaut}`) })),
     ]),
     ...boutonDuRenvoi(p),
-    g.emporte.length ? ligne('emporte', t('ecran.objet.emporte', { armures: listeEt(g.emporte.map((i) => itemLabel(i, cat))) })) : null,
-    essai === 'bien' ? null : ligne('mesures', t(`ecran.objet.mesures.${essai}`)),
-    ...(g.mecanisme ? [
-      ligne('mecanisme', t('ecran.objet.mecanisme')),
-      boutonDeGeste('mecanisme/reparer', t('ecran.objet.mecanisme.reparer'), g.mecanisme.reparer.geste, humanizeRefus(g.mecanisme.reparer.refus, cat)),
-      boutonDeGeste('mecanisme/forcer', t('ecran.objet.mecanisme.forcer'), g.mecanisme.forcer.geste, humanizeRefus(g.mecanisme.forcer.refus, cat)),
+    ...(g ? [
+      g.emporte.length ? ligne('emporte', t('ecran.objet.emporte', { armures: listeEt(g.emporte.map((i) => itemLabel(i, cat))) })) : null,
+      essai === 'bien' ? null : ligne('mesures', t(`ecran.objet.mesures.${essai}`)),
+      ...(g.mecanisme ? [
+        ligne('mecanisme', t('ecran.objet.mecanisme')),
+        boutonDeGeste('mecanisme/reparer', t('ecran.objet.mecanisme.reparer'), g.mecanisme.reparer.geste, humanizeRefus(g.mecanisme.reparer.refus, cat)),
+        boutonDeGeste('mecanisme/forcer', t('ecran.objet.mecanisme.forcer'), g.mecanisme.forcer.geste, humanizeRefus(g.mecanisme.forcer.refus, cat)),
+      ] : []),
+      ...[simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter'))].map((b) => b && { ...b, detail: g.porter?.porte ? null : prise }),
+      g.visiere && boutonDeGeste('visiere', t(g.visiere.ouverte ? 'ecran.objet.visiere.fermer' : 'ecran.objet.visiere.ouvrir'), g.visiere.geste, humanizeRefus(g.visiere.refus, cat)),
+      g.reveiller && listeDObjet('reveiller', t('ecran.objet.reveiller'), g.reveiller, cat),
+      ...(g.mains ? (['main', 'secondaire'] as const).map((m) => ({
+        ...boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue),
+        detail: g.mains!.main.tenue || g.mains!.secondaire.tenue || g.mains!.set !== heros?.activeLoadoutId ? null : prise,
+      })) : []),
+      g.utiliser && ('choix' in g.utiliser
+        ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)
+        : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
+      g.lire && listeDObjet('lire', t('ecran.objet.lire'), g.lire, cat),
+      g.ecrire && listeDObjet('ecrire', t('ecran.objet.ecrire'), g.ecrire, cat),
+      g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
+      g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
+      g.lier && listeDObjet('lier', t('ecran.objet.lier'), g.lier, cat),
+      g.nourrir && boutonDeGeste('nourrir', t('ecran.objet.nourrir'), g.nourrir.geste, humanizeRefus(g.nourrir.refus, cat), g.nourrir.nourri),
+      simple('liberer'),
+      simple('sortir'),
+      seDefait ? choix('combien', t('ecran.objet.combien'), nombresOfferts(p.nombre).map((n) =>
+        boutonDeFiche(`combien/${n}`, n === 1 ? t('ecran.objet.combien.un') : n === p.nombre ? t('ecran.objet.combien.tout') : String(n), { porteur: f.id, objet: p.uid, nombre: n }, n === combien))) : null,
+      g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat, (x) => surLesUnites(x, p, combien)),
+      poser && { ...poser, ...surLesUnites(g.poser.geste, p, combien) },
+      simple('evaluer'),
+      simple('detecter'),
+      simple('reparer'),
+      simple('ajuster'),
     ] : []),
-    ...[simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter'))].map((b) => b && { ...b, detail: g.porter?.porte ? null : prise }),
-    g.visiere && boutonDeGeste('visiere', t(g.visiere.ouverte ? 'ecran.objet.visiere.fermer' : 'ecran.objet.visiere.ouvrir'), g.visiere.geste, humanizeRefus(g.visiere.refus, cat)),
-    g.reveiller && listeDObjet('reveiller', t('ecran.objet.reveiller'), g.reveiller, cat),
-    ...(g.mains ? (['main', 'secondaire'] as const).map((m) => ({
-      ...boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue),
-      detail: g.mains!.main.tenue || g.mains!.secondaire.tenue || g.mains!.set !== heros?.activeLoadoutId ? null : prise,
-    })) : []),
-    g.utiliser && ('choix' in g.utiliser
-      ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)
-      : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
-    g.lire && listeDObjet('lire', t('ecran.objet.lire'), g.lire, cat),
-    g.ecrire && listeDObjet('ecrire', t('ecran.objet.ecrire'), g.ecrire, cat),
-    g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
-    g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
-    g.lier && listeDObjet('lier', t('ecran.objet.lier'), g.lier, cat),
-    g.nourrir && boutonDeGeste('nourrir', t('ecran.objet.nourrir'), g.nourrir.geste, humanizeRefus(g.nourrir.refus, cat), g.nourrir.nourri),
-    simple('liberer'),
-    simple('sortir'),
-    seDefait ? choix('combien', t('ecran.objet.combien'), nombresOfferts(p.nombre).map((n) =>
-      boutonDeFiche(`combien/${n}`, n === 1 ? t('ecran.objet.combien.un') : n === p.nombre ? t('ecran.objet.combien.tout') : String(n), { porteur: f.id, objet: p.uid, nombre: n }, n === combien))) : null,
-    g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat, (x) => surLesUnites(x, p, combien)),
-    poser && { ...poser, ...surLesUnites(g.poser.geste, p, combien) },
-    simple('evaluer'),
-    simple('detecter'),
-    simple('reparer'),
-    simple('ajuster'),
   ];
   const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id, bibliothequeDe(cat), cat) : undefined;
   return [{

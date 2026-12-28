@@ -217,6 +217,15 @@ function poserLePanneau({ liste, arbre, filtre }: Deroulee, panneau: HTMLElement
   panneau.style.top = `${(y - origine.top) / echelle}px`;
 }
 
+/** Ce qui défile, `defile`, a déplacé la liste déroulée `d` : son panneau suit son champ, comme au clavier du téléphone qui
+ *  s'ouvre et le ramène en vue ; elle se replie si son champ en est sorti. */
+function suivre(d: Deroulee, defile: Node): void {
+  const tete = d.liste.querySelector('.tete')!.getBoundingClientRect();
+  const cadre = defile instanceof Element && defile !== document.documentElement ? defile.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+  if (tete.bottom <= cadre.top || tete.top >= Math.min(cadre.bottom, innerHeight)) return replier(true);
+  poserLePanneau(d, d.liste.querySelector<HTMLElement>('.deroulant')!);
+}
+
 /** Déroule la liste `liste`, sous le filtre `filtre` ; sans filtre, ouverte sur le chemin de la choisie. */
 function derouler(liste: HTMLElement, filtre = ''): void {
   if (deroulee && deroulee.liste !== liste) replier(true);
@@ -311,7 +320,7 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
  *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes,
  *  les plus proches de la saisie d'abord (`aPlat`) ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
- *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle, ou la vue qui change, la replie. Le doigt ne survole rien. Sous 700 px,
+ *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle l'emmène avec son champ (`suivre`), la vue qui change la replie. Le doigt ne survole rien. Sous 700 px,
  *  une colonne à la fois, sans fiche. Installée de nouveau
  *  sans `fiche` (un écran de la page qui en montre), elle garde celle que la page a donnée. */
 export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElement, cle: string) => string } = {}): void {
@@ -369,7 +378,7 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
     if (deroulee && listeDe(ev.target) === deroulee.liste && listeDe(ev.relatedTarget) !== deroulee.liste) replier(true);
   });
   document.addEventListener('scroll', (ev) => {
-    if (deroulee && !deroulee.liste.contains(ev.target as Node)) replier(true);
+    if (deroulee && !deroulee.liste.contains(ev.target as Node)) suivre(deroulee, ev.target as Node);
   }, true);
   addEventListener('resize', () => replier(true));
 }

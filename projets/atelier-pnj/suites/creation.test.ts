@@ -9,7 +9,7 @@ import { apercuDuHeros, careersForSpecies, especesOffertes, newDraft, refusDuBro
 import { brouillonDuPJ, brouillonSuiviNeuf, divinitesOffertes, faconPJ, type BrouillonSuivi } from '../atelier';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, type PnjGarde } from '../mesPnj';
 import { projetDeLAtelier } from '../page';
-import { cat, choisir, garder, gardes, montreLaFiche, ouvrir, POS, presser } from './page.testkit';
+import { cat, choisir, galerie, garder, gardes, montreLaFiche, ouvrir, POS, presser } from './page.testkit';
 
 const COUPLES = especesOffertes(newDraft(0), cat).flatMap((sp) => careersForSpecies(sp, false, cat).map((c) => [sp.id, c.id] as const));
 /** La graine des brouillons tenus, qu'aucun tirage de la page ne rend. */
@@ -38,7 +38,7 @@ function atelier(pnj: readonly PnjGarde[] = []) {
   const cliquer = (cible: HTMLElement | null) => {
     expect(cible, 'élément rendu').toBeTruthy();
     cible!.click();
-    expect($('.refus')?.textContent ?? null, 'un refus s’affiche').toBeNull();
+    expect($(':is(.refus, .gs-refus)')?.textContent ?? null, 'un refus s’affiche').toBeNull();
   };
   /** La fenêtre d'un jet menée par sa plaque armée. */
   const mener = () => {
@@ -54,17 +54,17 @@ function atelier(pnj: readonly PnjGarde[] = []) {
     /** Le bouton `sorte` : à la liste, ou à l'onglet Origine des réglages pour une reprise. */
     creer: (sorte: string) => {
       const reprise = sorte === 'reprise';
-      $(`[data-a="${reprise ? 'modifier' : 'terminer'}"]`)?.click();
       if (reprise) presser(racine, 'onglet', 'origine');
+      else galerie(racine);
       cliquer($(`[data-a="creer"][data-k="${sorte}"]`));
     },
     achever: () => menerLaCreation(racine, cliquer, () => parties[parties.length - 1].partie.etat(), mener),
     /** Va à la page `page` par la frise. */
-    aLaPage: (page: string) => cliquer($(`[data-piece="etapes"] [data-id="${page}"]`)),
+    aLaPage: (page: string) => cliquer($(`.gs-etapes [data-id="${page}"]`)),
     abandonner: () => cliquer($('.creation [data-jeu=\'{"creation":null}\']')),
     dit: () => $('#toast')!.textContent,
-    /** L'atelier rendu, la création cachée et vide, le focus au bouton `sorte` qui l'a ouverte. */
-    revenu: (sorte: string) => expect([$('.vue.atelier')!.hidden, $('.creation')!.hidden, $('.creation .vue')!.innerHTML, (document.activeElement as HTMLElement).dataset.k]).toEqual([false, true, '', sorte]),
+    /** L'atelier rendu, la création cachée et vide, le focus au bouton `sorte` qui l'a ouverte ou, engagée, au personnage né d'elle. */
+    revenu: (sorte: string, engagee = false) => expect([$('.vue.atelier')!.hidden, $('.creation')!.hidden, $('.creation .gs-creation'), document.activeElement === $(engagee ? '[data-a="modifier"]' : `[data-a="creer"][data-k="${sorte}"]`)]).toEqual([false, true, null, true]),
   };
 }
 const stockage = () => JSON.stringify(Object.entries(localStorage).sort());
@@ -81,7 +81,7 @@ describe('créer pas à pas', () => {
     a.creer(sorte);
     expect([a.$('.vue.atelier')!.hidden, a.$('.creation')!.hidden]).toEqual([true, false]);
     a.achever();
-    a.revenu(sorte);
+    a.revenu(sorte, true);
     const p = enCours();
     const { heros, important, label } = p.entite;
     expect(a.dit()).toContain(label);
@@ -110,7 +110,7 @@ describe('créer pas à pas', () => {
       if (sorte === 'reprise') continue;
       a.creer(sorte);
       expect(a.parties[a.parties.length - 1].partie.etat().creation!.brouillon.speciesId, 'reprise où elle en était').toBeTruthy();
-      expect(a.$('[data-piece="etapes"] .en-cours')!.dataset.id, 'à son étape').toBe('career');
+      expect(a.$('.gs-etapes > .tenu')!.dataset.id, 'à son étape').toBe('career');
       a.abandonner();
       expect(a.dit()).toContain('Création fermée');
       a.cliquer(a.$(`[data-a="recreer"][data-k="${sorte}"]`));
@@ -158,7 +158,7 @@ describe('reprendre pas à pas', () => {
     a.aLaPage('presentation');
     expect(a.$('.creation')!.textContent, 'la création s’ouvre au nom de l’atelier').toContain('Nom de l’auteur');
     a.aLaPage('details');
-    const autre = a.$('.creation [data-jeu*=\'"geste":"sexe"\']:not(.armee)')!;
+    const autre = a.$('.creation [data-jeu*=\'"geste":"sexe"\'][aria-pressed="false"]')!;
     const [sexe] = JSON.parse(autre.dataset.jeu!).creation.args;
     expect(sexe).not.toBe(avant.brouillon!.apparence.sex);
     a.cliquer(autre);

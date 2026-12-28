@@ -77,6 +77,21 @@ export interface IssueDuCombat {
   combattants: Combatant[];
   /** Ce que les résultats relevés ont écrit au journal de la partie, celui du combat à part. MyEdO/game#7558 */
   journal: LigneDuJournal[];
+  /** Tout ce que les résultats relevés ont écrit, dans l'ordre, hors de la vue du groupe. MyEdO/game#7945 */
+  faits: FaitDuCombat[];
+}
+type CoupDArme = Extract<ChargeDAttaque, { coup: unknown }>;
+/** Une ligne écrite pendant le combat ; `coup`, l'attaque dont elle est l'entrée (`ChargeDAttaque.coup`), avec ses jets. */
+export interface FaitDuCombat { ligne: LigneDuJournal; coup?: CoupDArme }
+
+/** Les lignes que le résultat `r` écrit, chacune d'un coup d'arme avec son attaque : ils s'annoncent dans l'ordre où ils
+ *  s'écrivent. */
+function faitsDuResultat(r: ResultatDeLAppel): FaitDuCombat[] {
+  const coups = r.evenements.flatMap((e) => (e.type === 'emis' && e.evt === EVT.ANIM_ATTACK && 'coup' in (e.payload as ChargeDAttaque) ? [e.payload as CoupDArme] : []));
+  return r.journal.map((ligne) => {
+    const rang = ligne.de === 'combat' && ligne.evenement.entree.sorte === 'coup' ? coups.findIndex((c) => c.from === ligne.evenement.actorId) : -1;
+    return rang < 0 ? { ligne } : { ligne, coup: coups.splice(rang, 1)[0] };
+  });
 }
 
 /** Le coup d'une `ChargeDAttaque` : une arme touche (`AttackResult.hit`) ; un sort à projectile touche
@@ -212,35 +227,38 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
 }
 
 /** Le relevé d'un combat sur `o` : `relever` verse chaque résultat reçu au relevé des pas (`releveDesPas`) et retient
- *  les combattants de la bataille à ce relevé et ce qui s'écrit au journal de la partie ; `issue` rend l'`IssueDuCombat`
+ *  les combattants de la bataille à ce relevé et ce qui s'écrit (`faits`) ; `issue` rend l'`IssueDuCombat`
  *  de la rencontre arrêtée `rencontre`, ses pas relevés jusque-là, l'état de ces combattants cloné à l'issue, le groupe tel qu'il est parti en impasse. */
 export function releveDuCombat(o: PartieAuGroupe): {
   relever: (resultat: ResultatDeLAppel) => void;
   pas: Pas[];
+  faits: FaitDuCombat[];
   issue: { (rencontre: RencontreClose): IssueDuCombat & RencontreClose; (rencontre: IssueDeRencontre): IssueDuCombat };
 } {
   const groupe = structuredClone(o.partie.etat().party);
   const { relever, pas } = releveDesPas(o);
   let combattants: Combatant[] = [];
-  const journal: LigneDuJournal[] = [];
+  const faits: FaitDuCombat[] = [];
   let bilan: string[] = [];
   function issue(r: RencontreClose): IssueDuCombat & RencontreClose;
   function issue(r: IssueDeRencontre): IssueDuCombat;
   function issue(r: IssueDeRencontre): IssueDuCombat {
     const etat = structuredClone(combattants);
-    if (r.issue === 'impasse') return { issue: r.issue, bilan, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat, journal };
-    return { ...r, bilan, pas, combattants: etat, journal };
+    const journal = faits.flatMap(({ ligne }) => (ligne.de === 'journal' ? [ligne] : []));
+    if (r.issue === 'impasse') return { issue: r.issue, bilan, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat, journal, faits };
+    return { ...r, bilan, pas, combattants: etat, journal, faits };
   }
   return {
     relever: (res) => {
       relever(res);
-      journal.push(...res.journal.filter((l) => l.de === 'journal'));
+      faits.push(...faitsDuResultat(res));
       const etat = o.partie.etat();
       if (!etat.battle) return;
       combattants = etat.battle.combatants;
       bilan = bilanDeLIssue(etat);
     },
     pas,
+    faits,
     issue,
   };
 }
@@ -286,7 +304,7 @@ export interface BilanDesCombats { combats: number; victoires: number; defaites:
 
 /** Le bilan des combats `issues`, chaque combattant lu à son dernier relevé (`IssueDuCombat.combattants`) sous le
  *  catalogue `cat`. MyEdO/game#6546 */
-export function bilanDesCombats(issues: readonly IssueDuCombat[], cat?: Catalogue): BilanDesCombats {
+export function bilanDesCombats(issues: readonly Pick<IssueDuCombat, 'issue' | 'combattants'>[], cat?: Catalogue): BilanDesCombats {
   const bilan: BilanDesCombats = { combats: issues.length, victoires: 0, defaites: 0, impasses: 0, parCamp: {} };
   const compte = { victoire: 'victoires', defaite: 'defaites', fuite: 'defaites', impasse: 'impasses' } as const;
   for (const issue of issues) {

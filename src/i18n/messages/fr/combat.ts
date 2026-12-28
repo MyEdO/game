@@ -375,6 +375,7 @@ export const combat = {
   'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
   // ── Stats d'AFFICHAGE d'une arme (`engine/weaponStats.ts`, `ws.*`).
   'ws.degats': 'Dégâts {spec} ({total})',
+  'ws.degatsFixes': 'Dégâts {spec}',
   'ws.portee': 'Portée {m} m',
   'ws.allonge': 'Allonge {reach}',
   'ws.belier': 'contre une porte uniquement — sinon Arme improvisée ({dmg})',

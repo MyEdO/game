@@ -2362,6 +2362,12 @@ Tout objet pèse un nombre de **Points d'Encombrement** (abrégé **Enc**), en g
 
 La réduction de Mouvement et la Fatigue du voyage dues à l'Encombrement **se cumulent avec toutes les pénalités d'Armure**.
 
+### L'équipement de départ compte
+
+Aucune exception pour l'équipement qu'un personnage ou un PNJ reçoit à sa naissance ; le livre l'applique à un familier de combat :
+
+> « Ceci implique que le familier subit naturellement des pénalités puisque son équipement dépasse sa capacité d'Encombrement (qui est de 8, compte tenu de son Talent Costaud). » — `VDM 13 l.505`
+
 ### Surcharge et État Exténué
 
 Chaque fois qu'un Personnage gagne un État **Exténué** **en étant Surchargé**, **pour une raison autre que la Surcharge**, il gagne **+1 État supplémentaire**.

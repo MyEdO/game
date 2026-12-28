@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-/** L'encadré montre la valeur du PNJ que rend le noyau (`valeurDuCombattant`), en une ligne, sur ses quatre corps : profil
+/** La fiche montre sous le nom la valeur du PNJ que rend le noyau (`valeurDuCombattant`), sur ses quatre corps : profil
  *  du bestiaire, PNJ de carrière, façon PJ, statbloc. MyEdO/game#6552 */
+import { sansInsecables } from '../../../src/lib/insecables.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { careersForSpecies, entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
 import { profilsDuBestiaire, valeurDuPersonnage } from '../atelier';
@@ -16,23 +17,19 @@ const [premiere] = careersForSpecies(espece, false, cat);
 
 beforeEach(() => localStorage.clear());
 
-/** Les lignes de valeur de l'encadré, chacune en son libellé et sa valeur (`ligne`, `hotes/kit/textes.ts`). */
-const ligne = (racine: HTMLElement) => [...racine.querySelectorAll('.atelier-droite .fiche [data-section="valeur"] [data-primitive="ligne"]')]
-  .map((x) => [x.querySelector('.rub')?.textContent, x.querySelector('.valeur.nombre')?.textContent]);
-
-describe('la valeur dans l’encadré', () => {
+describe('la valeur sous le nom', () => {
   it.each([
     ['profil', () => {}],
     ['carriere', (racine: HTMLElement) => { choisir(racine, 'espece', espece.id); choisir(racine, 'carriere', premiere.id); presser(racine, 'ajouterCarriere'); }],
     ['heros', (racine: HTMLElement) => { choisir(racine, 'espece', espece.id); choisir(racine, 'carriere', premiere.id); }],
     ['statbloc', () => {}],
-  ] as const)('%s : une ligne, la valeur que rend le noyau', (mode, gestes) => {
+  ] as const)('%s : la valeur que rend le noyau', (mode, gestes) => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', mode);
     gestes(racine);
     const valeur = valeurDuPersonnage(ecrite(racine));
     expect(valeur).toBeGreaterThan(0);
-    expect(ligne(racine)).toEqual([['Valeur', String(Math.round(valeur!))]]);
+    expect(sansInsecables(racine.querySelector('.gs-personnages header p')!.textContent!)).toMatch(new RegExp(`Valeur ${sansInsecables(Math.round(valeur!).toLocaleString('fr-FR'))}$`));
   });
 });
