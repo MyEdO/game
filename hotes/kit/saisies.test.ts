@@ -115,11 +115,34 @@ describe('la liste à choisir', () => {
     expect(choix).toEqual(['garde']);
   });
 
+  it('le nom que la saisie dit en entier passe devant celui qu’elle ne fait que commencer', () => {
+    monter('', { arbre: { groupes: [
+      { nom: 'Trolls', entrees: [{ cle: 'troll', nom: 'Sorcière Troll' }] },
+      { nom: 'Chaos', entrees: [{ cle: 'chaos', nom: 'Sorcier du Chaos' }] },
+      { nom: 'Lettrés', entrees: [{ cle: 'sorcier', nom: 'Sorcier' }] },
+    ] } });
+    taper('sorcier');
+    expect(colonnes()).toEqual([['Sorcier', 'Sorcier du Chaos', 'Sorcière Troll']]);
+  });
+
   it('le plafond des résultats se prend après le classement', () => {
     const lointains = Array.from({ length: 700 }, (_, i) => ({ cle: `l${i}`, nom: `Vieux garde ${i}` }));
     monter('', { arbre: { groupes: [{ nom: 'Un', entrees: [...lointains, { cle: 'proche', nom: 'Garde' }] }] } });
     taper('garde');
     expect(colonnes()[0][0]).toBe('Garde');
+  });
+
+  it('une liste dont rien n’a de fiche n’en garde pas la place, et se choisit au premier toucher', () => {
+    installerLesListesAChoisir({ fiche: () => '' });
+    monter();
+    taper('arc');
+    expect(deroulant().querySelector('.fiche-de-liste')).toBeNull();
+    const survol = new MouseEvent('pointerover', { bubbles: true });
+    Object.defineProperty(survol, 'pointerType', { value: 'touch' });
+    const ligne = deroulant().querySelectorAll<HTMLElement>('.entree')[1];
+    ligne.dispatchEvent(survol);
+    ligne.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(choix).toEqual(['arc-court']);
   });
 
   it('au doigt : le premier toucher montre la fiche, le second ou « Choisir » choisit', () => {

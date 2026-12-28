@@ -1133,6 +1133,7 @@ export {
   recrueDeLaCarriere,
   tiragesDeTalentAFaire,
   withCareer,
+  withClasse,
   withSpecies,
   type CreatorDraft,
   type StepId,

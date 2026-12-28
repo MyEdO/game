@@ -125,6 +125,7 @@ export const crea = {
   'crea.vue.sortsDuTalent': '{liste} ({n} sort{s})',
   'crea.vue.prieresDuTalent': '{liste} ({n} prière{s})',
   'crea.vue.aucuneOption': 'Aucune',
+  'crea.vue.toutesLesClasses': 'Toutes',
   'crea.vue.tirerLOption': '{option} : tirer au {die} ({seuil} ou moins)',
   'crea.vue.tirerLaCarriereVecue': '{rangee} : carrière au {die} ({n} Augmentation{s})',
   'crea.vue.carriereVecue': '{rangee} : carrière ({n} Augmentation{s})',

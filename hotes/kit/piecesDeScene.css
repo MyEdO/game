@@ -263,10 +263,13 @@ button.gs-ligne:not(.tenu, [aria-disabled="true"]):is(:hover, :focus-visible) { 
 .gs-curseur .reglette:has(> :disabled) :is(u, i) { background: var(--gs-refuse); }
 .gs-chrome .gs-reglage { box-sizing: border-box; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(4 * var(--u)) calc(16 * var(--u)); min-height: max(40px, calc(56 * var(--u))); padding: calc(6 * var(--u)) calc(16 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); }
 .gs-chrome .gs-reglage > :is(b, button):first-child { flex: 1 1 min-content; min-width: 0; font: 500 max(16px, calc(21 * var(--u)))/1.2 Alegreya, serif; overflow-wrap: break-word; }
+.gs-precisions { display: grid; }
+.gs-precisions > small { grid-area: 1 / 1; }
+.gs-precisions > [aria-hidden] { visibility: hidden; }
 .gs-reglage > button:first-child::before { content: ""; position: absolute; inset: 0; }
 .gs-reglage > :is(.gs-modes, .gs-curseur) { position: relative; flex: none; max-width: 100%; }
 .gs-reglage > em { font: 700 max(14px, calc(19 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-or); text-align: right; }
-.gs-reglage > small { flex: 1 0 100%; }
+.gs-reglage > :is(small, .gs-precisions) { flex: 1 0 100%; }
 .gs-chrome .gs-reglage:not(.tenu):has(> button:first-child):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
 .gs-chrome .gs-reglage.tenu { border-color: var(--gs-or); background: var(--gs-choisi) border-box, rgba(var(--gs-fond), .95); box-shadow: 0 0 calc(18 * var(--u)) var(--gs-eclat); }
 /* la recherche */

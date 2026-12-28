@@ -372,6 +372,9 @@ describe('la page Rencontres', () => {
     presser(racine, 'dansUneRencontre', 'selection');
     presser(racine, 'poserDansLaRencontre');
     expect([dialogue(racine), lignes(racine, 'ennemi').map(([, n]) => n), lignes(racine, 'allie')]).toEqual([null, [1, 1], [['Carrière de test', 1]]]);
+    presser(racine, 'quitterLaRencontre');
+    presser(racine, 'lieu', 'personnages');
+    expect(bouton(racine, 'toutChoisir'), 'la sélection est rendue').toBeNull();
   });
 
   it('Échap ferme son dialogue ; « Supprimer » confirmé n’ôte qu’elle', () => {

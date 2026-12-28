@@ -116,7 +116,6 @@ import {
 
 export {
   CHAR_KEYS,
-  charAbr,
   fauteLisible,
   parseSceneDeProjet,
   ProjetRefuse,
@@ -478,12 +477,13 @@ export function ficheDuPersonnage(ent: SceneEntity): { fiche: FicheDuPorteur } |
   return c ? { fiche: ficheDuCombattant(c, () => undefined, catalogue())! } : { fautes: fautesDeLEntite(ent, catalogue()) };
 }
 
-/** La fiche en scène de `ent`, ouverte à sa chose `objet`, et sous ses pages les `notes` que l'Atelier en garde ; ou ses fautes. */
-export function ficheDeSceneDe(ent: SceneEntity, notes: readonly string[], objet?: string): ReturnType<typeof ficheSansPartie> | { fautes: string[] } {
+/** La fiche en scène de `ent`, ouverte à sa chose `objet`, et sous ses pages les `notes` que l'Atelier en garde, chacune
+ *  sous son titre ; ou ses fautes. */
+export function ficheDeSceneDe(ent: SceneEntity, notes: readonly { titre: string; texte: string }[], objet?: string): ReturnType<typeof ficheSansPartie> | { fautes: string[] } {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return { fautes: fautesDuPersonnage(ent).map(fauteLisible) };
   const { zones, scene } = ficheSansPartie(c, catalogue(), objet);
-  return { scene, zones: { ...zones, 'fiche.sections': [...zones['fiche.sections'], ...(notes.length ? [entite('section/notes', 'Notes', notes.map((x, i) => ligne(`note/${i}`, x)))] : [])] } };
+  return { scene, zones: { ...zones, 'fiche.sections': [...zones['fiche.sections'], ...(notes.length ? [entite('section/notes', 'Notes', notes.map((x, i) => entite(`note/${i}`, x.titre, [ligne(`note/${i}/texte`, x.texte)])))] : [])] } };
 }
 
 /** Ce que montre le personnage `ent` hors d'une partie : l'apparence de sa fiche ; `undefined` s'il est refusé. */

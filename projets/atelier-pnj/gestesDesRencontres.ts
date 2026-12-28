@@ -68,6 +68,8 @@ interface Document {
   /** Les camps que dirige le joueur ; l'ordinateur dirige les autres. */
   aLaMain: Record<Equipe, boolean>;
   message: string;
+  /** Les rangs choisis dans Mes personnages : l'ajout à une rencontre les rend. */
+  choisis?: Set<number>;
 }
 interface Portes {
   tirerUneGraine: () => number;
@@ -189,6 +191,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
     if (membresDe(r).length === membresDe(avant).length) return void (dialogue = { ...d, refus: refus.join('\n') });
     effacer(nom);
     garder(d.vers ? e.rencontres.map((x) => (x.nom === nom ? r : x)) : [...e.rencontres, r], refus);
+    e.choisis = undefined;
     ouvrir(nom);
   }
 

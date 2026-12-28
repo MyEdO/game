@@ -213,7 +213,7 @@ const GESTES_DU_BROUILLON = {
   variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
   tirerLaCarriere: (d: CreatorDraft, _cat: Catalogue) => d,
   tirerLaVariante: (d: CreatorDraft, _cat: Catalogue, _jetDeCarriere: number) => d,
-  classe: (d: CreatorDraft, _cat: Catalogue, id: string) => withClasse(d, id),
+  classe: (d: CreatorDraft, _cat: Catalogue, facultatif: string | null) => withClasse(d, facultatif),
   carriere: (d: CreatorDraft, _cat: Catalogue, id: string) => withCareer(d, id),
   dotationDuNiveauSuivant: (d: CreatorDraft, cat: Catalogue, rang: number) => withDotationDuNiveauSuivant(d, rang, cat),
   restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
@@ -499,6 +499,10 @@ const dansLOrdreDuJet = (options: OptionDeCreation[]): OptionDeCreation[] => {
   const min = (o: OptionDeCreation): number => (o.genre === 'nom' && o.plage ? o.plage.min : Infinity);
   return [...options].sort((a, b) => min(a) - min(b));
 };
+const dansLOrdreDesNoms = (options: OptionDeCreation[]): OptionDeCreation[] => {
+  const nom = (o: OptionDeCreation): string => (o.genre === 'nom' ? o.nom : '');
+  return [...options].sort((a, b) => nom(a).localeCompare(nom(b), 'fr'));
+};
 const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: RaisonDuRefus | null = null, renvoi: CibleDuCompendium | null = null): OptionDeCreation => ({ genre: 'nom', nom, geste: g, choisie, refus, renvoi });
 /** Le choix de l'utilisation du Talent `id` à `adresse` : chaque utilisation de `pool` par le geste `nom`, `choisie`
  *  marquée. LDB 10 l.17 */
@@ -651,15 +655,16 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
 }
 
 /** 2) La carrière (LDB 05 l.204-212) : le tirage et ses relances, le second lancer offert à chaque jet dont la carrière
- *  a une variante (AA 02 l.109-111 ; VDM 03 l.17-19), les carrières tirées, la classe puis la carrière, chacune à la plage
+ *  a une variante (AA 02 l.109-111 ; VDM 03 l.17-19), les carrières tirées, la classe ou toutes puis la carrière, chacune à la plage
  *  de sa rangée au dé de la table (LDB 05 l.214-299), les
  *  restrictions de race et les Côtiers (MDG 09 l.9), la carrière choisie en vue (`carriereEnVue`). */
 function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
   const offertes = carrieresOffertes(d, cat);
   const carriere = offertes.find((c) => c.id === d.careerId);
-  const classe = d.classeOuverte ?? carriere?.class.id;
-  const choixDeCarriere = contexte.choixComplets ? offertes : offertes.filter((c) => c.class.id === classe);
+  const classe = d.classeOuverte === undefined ? carriere?.class.id ?? null : d.classeOuverte;
+  const choixDeCarriere = contexte.choixComplets || classe === null ? offertes : offertes.filter((c) => c.class.id === classe);
   const sp = draftSpecies(d, cat);
+  const enOrdre = contexte.choixComplets || classe !== null ? dansLOrdreDuJet : dansLOrdreDesNoms;
   const tirees = sp ? [...new Set(d.careerRolls.flatMap((r) => offreDuJet(sp, r, cat)))] : [];
   const quotaDeDotations = gainDeCarriere(d, cat).dotations ?? 0;
   const table = sp && !d.admis?.carrieres ? tableDeCarrieres(sp.refCareer, d.coastalSwap, cat) : null;
@@ -684,9 +689,11 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
           choix('tirees', null, tirees.map((id) => ({ ...nomme(libelleDeCarriere(d, id, cat), geste('carriere', id), id === d.careerId, null, renvoyable('careers', id, libelleDeCarriere(d, id, cat), cat).renvoi), ...plage(id) }))),
         ]
       : [gesteDe('tirage', geste('tirerLaCarriere'), { genre: 'tirage', de, gain: procedureDe(d).carriere.premier })]),
-    choix('classe', null, collectionDuCatalogue('classes', cat).filter((cl) => offertes.some((c) => c.class.id === cl.id))
-      .map((cl) => nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('classe', cl.id), cl.id === classe))),
-    ...(contexte.choixComplets || classe ? [choix('carriere', null, dansLOrdreDuJet(choixDeCarriere.map((c) => ({ ...nomme(libelleDeCarriere(d, c.id, cat), geste('carriere', c.id), c.id === d.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi), ...plage(c.id) }))))] : []),
+    choix('classe', null, [
+      nomme(t('crea.vue.toutesLesClasses'), geste('classe', null), classe === null),
+      ...collectionDuCatalogue('classes', cat).filter((cl) => offertes.some((c) => c.class.id === cl.id)).map((cl) => nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('classe', cl.id), cl.id === classe)),
+    ]),
+    choix('carriere', null, enOrdre(choixDeCarriere.map((c) => ({ ...nomme(libelleDeCarriere(d, c.id, cat), geste('carriere', c.id), c.id === d.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi), ...plage(c.id) })))),
     gesteDe('restrictions', geste('restrictions', !d.ignoreRestrictions), null, null, d.ignoreRestrictions),
     ...(coastalSwapAvailable(d, cat) ? [gesteDe('cotiers', geste('cotiers', !d.coastalSwap), null, d.careerRolls.length ? { motif: 'cotiersAvantLeJet' } : null, d.coastalSwap)] : []),
     ...(carriere ? [valeur('carriereChoisie', { genre: 'carriere', id: carriere.id, nom: libelleDeCarriere(d, carriere.id, cat), carriere: carriereEnVue(d, cat), renvoi: renvoyable('careers', carriere.id, carriere.label, cat).renvoi }, carriere.desc ?? null)] : []),

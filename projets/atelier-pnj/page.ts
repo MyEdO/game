@@ -517,7 +517,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** La fiche en scène de `p` à sa chose `objet`, et ce que l'Atelier garde de lui. */
   const ficheEnSceneDe = ({ entite, description, apparence, notes }: PnjGarde, objet?: string): FicheLue =>
-    ficheDeSceneDe(entite, [description, apparence, notes].flatMap((x) => x || []), objet);
+    ficheDeSceneDe(entite, [['Apparence', apparence], ['Description', description], ['Notes, pour vous seul', notes]].flatMap(([titre, texte]) => (titre && texte ? [{ titre, texte }] : [])), objet);
 
   /** Le cadenas du champ `cle` d'un personnage venu du hasard : figé, « Un autre » ne le tire pas (MyEdO/game#5817). */
   const verrou = (cle: Cadenas) => e.cadenas && { cle, titre: TITRES_DES_CADENAS[cle], fige: e.cadenas.has(cle) };

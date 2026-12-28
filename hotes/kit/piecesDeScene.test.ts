@@ -8,6 +8,7 @@ import {
   outilDeScene,
   piedDeScene,
   pucesDeScene,
+  reglageDeScene,
   rondDeScene,
   scoresDeScene,
   tuileDeScene,
@@ -63,5 +64,10 @@ describe('les pièces d’un écran en scène (MyEdO/game#7875)', () => {
     expect([...lire(scoresDeScene([{ nom: 'Charge', valeur: '3/9' }, { nom: 'CC', valeur: '70', attrs: '' }], 2)).children].map((e) => [e.tagName, e.textContent])).toEqual([['SPAN', '3/9Charge'], ['BUTTON', '70CC']]);
     const tuile = lire(tuileDeScene({ nom: 'Griffes', precision: 'Rapide', scores: [{ valeur: '+6', nom: 'Dégâts' }], attrs: 'data-jeu="y"', tenue: true }));
     expect([tuile.getAttribute('aria-pressed'), [...tuile.children].map((e) => e.textContent)]).toEqual(['true', ['GriffesRapide', '+6Dégâts']]);
+  });
+
+  it('un réglage tient la place de tout ce qu’il peut dire, et n’en dit qu’un', () => {
+    const tuile = lire(reglageDeScene({ nom: 'Cadence', reglage: '', precision: 'Chaque jet attend.', autres: ['Les jets se lancent seuls.'] }));
+    expect([...tuile.querySelectorAll('small')].map((x) => [x.textContent, x.getAttribute('aria-hidden')])).toEqual([['Chaque jet attend.', null], ['Les jets se lancent seuls.', 'true']]);
   });
 });

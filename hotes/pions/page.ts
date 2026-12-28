@@ -103,7 +103,8 @@ export function choisirLeTheme(cle: string): void {
 
 /** Le sens des abréviations du livre que l'interface affiche, en bulle au survol. */
 const GLOSSAIRE: Record<string, string> = {
-  BF: 'Bonus de Force', BE: 'Bonus d’Endurance', PA: 'Points d’Armure', PB: 'Points de Blessures', DR: 'Degrés de Réussite',
+  BF: 'Bonus de Force', BE: 'Bonus d’Endurance', PA: 'Points d’Armure', PB: 'Points de Blessures',
+  'DR net': 'Les Degrés de Réussite d’un camp moins ceux de l’autre : ce qui les sépare', DR: 'Degrés de Réussite : plus il y en a, mieux c’est réussi ; sous zéro, c’est raté',
   CC: 'Capacité de Combat', CT: 'Capacité de Tir', Ag: 'Agilité', Dex: 'Dextérité', Int: 'Intelligence', FM: 'Force Mentale',
   Soc: 'Sociabilité', PX: 'Points d’Expérience', CO: 'Couronnes d’or', 'Enc.': 'Encombrement',
 };
