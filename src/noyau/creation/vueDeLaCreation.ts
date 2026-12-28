@@ -164,7 +164,7 @@ import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics'
 import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
 import { blessuresDeTaille, tailleCourante, type BlessuresDUneTaille } from '../../engine/size';
 import { basesDesReserves } from '../../engine/talentEffects';
-import { gainDeStatut, type Money, type Status } from '../../engine/money';
+import { enPieces, gainDeStatut, type Money, type Status } from '../../engine/money';
 import { gabaritDObjet } from '../../engine/items/gabarit';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
@@ -347,7 +347,7 @@ type JetDeCreation =
   | { tirage: 'espece'; de: DiceSpec; jet: number; especes: Nomme[] }
   | { tirage: 'carriere'; de: DiceSpec; jets: { jet: number; second: number | null }[] }
   | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; gain: Gain; tables: TableDesVariantes[] }
-  | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status };
+  | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status; fixe: Money };
 
 /** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
  *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 03 l.63 */
@@ -1105,12 +1105,13 @@ export const tirerLePlan = (porteur: string, jets: readonly JetDeSource[]): Gest
 const nomDeLaSource = (d: CreatorDraft, source: ReturnType<typeof dotationsParSource>[number]['source'], cat: Catalogue): PlayerText | null =>
   (source === 'classe' ? classeDeLaCarriere(d, cat) : nomDuNiveau(d, cat, source === 'niveau' ? 1 : 2));
 
-/** 5) Les possessions (LDB 05 l.542-583) : le tirage des dés qui manquent (`ilManqueUnDe`), sinon la bourse tombée, ses dés
- *  et le Statut qui les donne (`gainDeStatut`, LDB 05 l.576-578), puis chaque emplacement de dotation à trancher, les dotations de chaque source
+/** 5) Les possessions (LDB 05 l.542-583) : le tirage des dés qui manquent (`ilManqueUnDe`), sinon la bourse tombée, ses dés,
+ *  le Statut qui les donne et ses pièces fixes (LDB 05 l.576-578 ; CRB 016 l.15-21), puis chaque emplacement de dotation à trancher, les dotations de chaque source
  *  (`dotationsParSource`) et le bagage du héros (`bagageDuBrouillon`). LDB 05 l.552 ; CRB 016 l.9-11 */
 function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const bourse = draftLevel(d, undefined, cat) ? draftWealth(d, undefined, cat) : null;
   const statut = draftStatus(d, undefined, cat);
+  const { de, unite } = gainDeStatut(statut.tier, statut.standing);
   const parSource = dotationsParSource(d, cat);
   const dotations = parSource.flatMap(({ source, refs }) => {
     const nom = nomDeLaSource(d, source, cat);
@@ -1120,7 +1121,7 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
     })) }] : [];
   });
   return [
-    ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de: gainDeStatut(statut.tier, statut.standing).de, statut })] : []),
+    ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d).richesse[statut.tier]) })] : []),
     ...(draftLevel(d, undefined, cat)
       ? [
           ...emplacementsDeDotation(parSource.flatMap((s) => s.refs)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
