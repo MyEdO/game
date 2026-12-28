@@ -9,7 +9,7 @@ import {
 import { t } from '../../src/i18n';
 import { depuisBase64 } from '../../src/lib/base64';
 import type { Stockage } from '../../src/lib/stockage';
-import { choisirUnFichier, enregistrerLeFichier } from '../kit/fichier';
+import { choisirUnFichier, enregistrerLeFichier, FICHIER_REFUSE } from '../kit/fichier';
 
 type Sauvegarde = NonNullable<ReturnType<typeof lireLaSauvegarde>>;
 
@@ -23,7 +23,7 @@ export interface GardeDeLaPartie extends Pick<InstantDeLaPartie, 'refus' | 'aJou
   garder(slot: SaveSlot): string | null;
   charger(slot: AnySlot): void;
   effacer(slot: AnySlot): void;
-  enregistrer(slot: AnySlot): void;
+  enregistrer(slot: AnySlot, refuser: (raison: string) => void): void;
   ouvrir(refuser: (raison: string) => void): void;
 }
 
@@ -36,9 +36,9 @@ export function gardeDeLaPartie(stockage: Stockage, jeu: JeuQuiRelitSesSauvegard
     garder: (slot) => (ecrireLaSauvegarde(stockage, jeu, slot, sauver()) ? null : t('saveload.error.save')),
     charger: (slot) => reprendre(lue(slot)),
     effacer: (slot) => retirerLaSauvegarde(stockage, jeu, slot),
-    enregistrer: (slot) => {
+    enregistrer: (slot, refuser) => {
       const { nom, texte } = fichierDeLaSauvegarde(lue(slot));
-      enregistrerLeFichier(nom, new Blob([texte], { type: 'application/json' }));
+      void enregistrerLeFichier(nom, new Blob([texte], { type: 'application/json' })).then((fait) => { if (!fait) refuser(FICHIER_REFUSE); });
     },
     ouvrir: (refuser) => choisirUnFichier('.json', (contenu) => {
       if (!contenu) return;

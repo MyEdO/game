@@ -3,7 +3,7 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { ficheEnTexte } from '../../src/hote/ficheDePnj';
 import { dessinDeLIcone } from '../../src/hote/icones';
-import { enregistrerLeFichier } from '../kit/fichier';
+import { enregistrerLeFichier, FICHIER_REFUSE } from '../kit/fichier';
 import { monterLeGabarit } from '../kit/gabarits';
 import { poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression } from '../kit/pose';
 import { creationDAtelier, type CreationAMener } from './creationDAtelier';
@@ -213,7 +213,9 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   }
 
   const FORMATS = { json: 'application/json', txt: 'text/plain;charset=utf-8' } as const;
-  const telecharger = (nom: string, contenu: string, format: keyof typeof FORMATS = 'json'): void => enregistrerLeFichier(`${nom}.${format}`, new Blob([contenu], { type: FORMATS[format] }));
+  const telecharger = ({ nom, contenu }: { nom: string; contenu: string }, dire: (texte: string) => void, format: keyof typeof FORMATS = 'json', reussite = 'Fichier téléchargé'): void => {
+    void enregistrerLeFichier(`${nom}.${format}`, new Blob([contenu], { type: FORMATS[format] })).then((fait) => dire(fait ? reussite : FICHIER_REFUSE));
+  };
 
   let selection: readonly FicheDAtelier[] | undefined;
   function preparer(fiches: readonly FicheDAtelier[]): void {
@@ -414,16 +416,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       case 'placerSurLePlateau':
         rencontres.saisir('arreterLaMesure', saisie);
         return placerSurLePlateau(saisie.k!);
-      case 'exporterLaRencontre': {
-        const { nom, contenu } = rencontres.exporter();
-        telecharger(nom, contenu);
-        return dire('Fichier téléchargé');
-      }
-      case 'exporterLesJournaux': {
-        const { nom, contenu } = rencontres.exporterLesJournaux(Number.isNaN(saisie.i) ? undefined : saisie.i);
-        telecharger(nom, contenu, 'txt');
-        return dire('Fichier téléchargé');
-      }
+      case 'exporterLaRencontre': return telecharger(rencontres.exporter(), dire);
+      case 'exporterLesJournaux': return telecharger(rencontres.exporterLesJournaux(Number.isNaN(saisie.i) ? undefined : saisie.i), dire, 'txt');
     }
     afficher();
     if (action === 'nouvelleRencontre') {
@@ -472,16 +466,11 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     reserve(liste, ouvert) { if (ouvert) reserves.add(liste); else reserves.delete(liste); },
     saisir(action, saisie) {
       switch (action) {
-        case 'exporterTout': case 'exporterLaSelection': {
-          const fichier = projet.exporter(action === 'exporterTout');
-          telecharger(fichier.nom, fichier.contenu);
-          return dire('Fichier téléchargé');
-        }
+        case 'exporterTout': case 'exporterLaSelection': return telecharger(projet.exporter(action === 'exporterTout'), dire);
         case 'exporterPourFoundry': {
           const fichier = projet.exporterPourFoundry();
           if (!fichier) return dire('La fiche comporte des erreurs. Corrigez-la avant de l’exporter.');
-          telecharger(fichier.nom, fichier.contenu);
-          return dire('Fichier téléchargé : dans Foundry, créez un acteur PNJ, puis clic droit et Importer les données.');
+          return telecharger(fichier, dire, 'json', 'Fichier téléchargé : dans Foundry, créez un acteur PNJ, puis clic droit et Importer les données.');
         }
         case CHOISIR_LE_THEME:
           choisirLeTheme(saisie.k!);

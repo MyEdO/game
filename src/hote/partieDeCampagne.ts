@@ -7,7 +7,7 @@ import { t } from '../i18n';
 import { enListe } from '../lib/enListe';
 import {
   lieuDuGroupe,
-  paquetDuJeu,
+  campagneEnPartie,
   snapshotSave,
   type BuiltinCampaign,
   type Coeur,
@@ -82,9 +82,7 @@ const sansPersistance = (): void => {};
  *  calendrier) (`ouvrirAuGroupe`, héros persistés par `persisterLeHeros`, jetons numérotés à partir de `premierJeton`).
  *  MyEdO/game#7230 ; MyEdO/game#5215 */
 export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: JeuOuvert<L>, entrees: EntreesDeLEntete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, ouverture?: OuvertureDuJeu, humaines?: readonly string[]): PartieAuGroupe {
-  const { id, scenes, worldMap, narratif } = paquetDuJeu(campagne);
-  const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif, projet: { id } };
-  return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { campaignDoc, worldMap, screen: 'campaign', ...(ouverture ? { gameTime: ouverture.date } : {}) }, humaines);
+  return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { ...campagneEnPartie(campagne), screen: 'campaign', ...(ouverture ? { gameTime: ouverture.date } : {}) }, humaines);
 }
 
 /** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`. */
