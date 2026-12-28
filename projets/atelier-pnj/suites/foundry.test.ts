@@ -82,8 +82,8 @@ it('« Exporter pour Foundry » télécharge l’acteur de la fiche ouverte', as
     const racine = page();
     choisir(racine, 'profil', 'troll');
     presser(racine, 'exporterPourFoundry');
+    await expect.poll(() => racine.querySelector('#toast')!.textContent).toContain('Fichier téléchargé');
     const acteur = JSON.parse(await fichier!) as ActeurFoundry;
-    expect(racine.querySelector('#toast')!.textContent).toContain('Fichier téléchargé');
     expect([acteur.name, acteur.type]).toEqual([ficheDuNoyau(ecrite(racine)).nom, 'npc']);
   } finally {
     URL.createObjectURL = creer;

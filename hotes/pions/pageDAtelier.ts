@@ -62,7 +62,7 @@ const SANS_SAISIE: SaisieDAtelier = { valeur: '', rang: 0, cochee: false, nombre
 export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
   /** Garde ce que lit le texte d'un fichier, et rend le lieu où il est entré. */
   importer: (texte: string) => LieuDAtelier | undefined;
-  convertir: (texte: string) => LieuDAtelier | undefined;
+  convertir: (texte: string) => Promise<LieuDAtelier | undefined>;
   onglets: [Onglet, string][];
   donnees: () => DonneesDAtelier;
   saisie: (onglet: Onglet, reserves: ReadonlySet<string>) => OngletDAtelier;
@@ -90,7 +90,7 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
   creation: (sorte: SorteDeCreation) => Pick<CreationAMener, 'partie' | 'brouillon'> & { garder: (rendu: CreationAMener['brouillon']) => void };
   exporter: (tout: boolean) => { nom: string; contenu: string };
   /** La fiche ouverte au format de Foundry VTT ; `undefined` si elle comporte des erreurs. */
-  exporterPourFoundry: () => { nom: string; contenu: string } | undefined;
+  exporterPourFoundry: () => Promise<{ nom: string; contenu: string } | undefined>;
   fiches: (selection: boolean) => EncadreDAtelier[];
 }
 
@@ -305,6 +305,10 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     annoncer(texte);
   }
 
+  /** Joue `suite` sur ce qu'un geste rend une fois son module chargé ; un module qui ne se charge pas se dit. */
+  const charger = <T>(rendu: Promise<T>, suite: (rendu: T) => void): Promise<void> =>
+    rendu.then(suite, (err: Error) => dire(`Ce geste ne se charge pas : ${err.message}`));
+
   /** Le geste `a` de la vue, clé `k`, reprend le focus. */
   function rendreLeFocus(a: string, k?: string): void {
     vue.querySelector<HTMLElement>(`[data-a="${a}"]${k === undefined ? '' : `[data-k="${k}"]`}`)?.focus({ preventScroll: true });
@@ -456,7 +460,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   brancherLesGestesDAtelier(racine, {
     fiche: projet.fiche, erreur: dire,
     importer: (texte) => montrerLaLecture(projet.importer(texte)),
-    convertir: (texte) => montrerLaLecture(projet.convertir(texte)),
+    convertir: (texte) => void charger(projet.convertir(texte), montrerLaLecture),
     consulter(categorie, id) {
       dialogueOuvert = () => ({ sorte: 'fiche', fiche: projet.consulter(categorie, id) });
       montrerLeDialogue();
@@ -467,11 +471,10 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     saisir(action, saisie) {
       switch (action) {
         case 'exporterTout': case 'exporterLaSelection': return telecharger(projet.exporter(action === 'exporterTout'), dire);
-        case 'exporterPourFoundry': {
-          const fichier = projet.exporterPourFoundry();
+        case 'exporterPourFoundry': return void charger(projet.exporterPourFoundry(), (fichier) => {
           if (!fichier) return dire('La fiche comporte des erreurs. Corrigez-la avant de l’exporter.');
-          return telecharger(fichier, dire, 'json', 'Fichier téléchargé : dans Foundry, créez un acteur PNJ, puis clic droit et Importer les données.');
-        }
+          telecharger(fichier, dire, 'json', 'Fichier téléchargé : dans Foundry, créez un acteur PNJ, puis clic droit et Importer les données.');
+        });
         case CHOISIR_LE_THEME:
           choisirLeTheme(saisie.k!);
           return dessiner();
