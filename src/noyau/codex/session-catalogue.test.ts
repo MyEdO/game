@@ -9,5 +9,5 @@ it.each(['race-du-quai', 'race-du-relais'])('la création d’une espèce amorce
   const brouillon = compendium(especes, { geste: 'creer' });
 
   expect(brouillon.refus).toBeNull();
-  expect(brouillon.atelier?.entree.refChar).toBe(id);
+  expect(brouillon.atelier?.entree.refChar).toEqual({ id });
 });

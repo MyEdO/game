@@ -106,7 +106,10 @@
       {
         "id": "choix-du-mj",
         "min": 96,
-        "max": 100
+        "max": 100,
+        "sousTable": {
+          "id": "edoc-phys-toute"
+        }
       }
     ],
     "source": {
@@ -1073,7 +1076,10 @@
       {
         "id": "tete-bestiale",
         "min": 7,
-        "max": 10
+        "max": 10,
+        "sousTable": {
+          "id": "edoc-tete-bestiale-toute"
+        }
       },
       {
         "id": "extremites-armees",
@@ -1399,7 +1405,10 @@
       {
         "id": "tete-bestiale",
         "min": 10,
-        "max": 15
+        "max": 15,
+        "sousTable": {
+          "id": "edoc-tete-bestiale-khorne"
+        }
       },
       {
         "id": "extremites-armees",
@@ -1650,7 +1659,10 @@
       {
         "id": "tete-bestiale",
         "min": 5,
-        "max": 7
+        "max": 7,
+        "sousTable": {
+          "id": "edoc-tete-bestiale-nurgle"
+        }
       },
       {
         "id": "extremites-armees",
@@ -1891,7 +1903,10 @@
       {
         "id": "tete-bestiale",
         "min": 8,
-        "max": 10
+        "max": 10,
+        "sousTable": {
+          "id": "edoc-tete-bestiale-slaanesh"
+        }
       },
       {
         "id": "extremites-armees",
@@ -2147,7 +2162,10 @@
       {
         "id": "tete-bestiale",
         "min": 13,
-        "max": 13
+        "max": 13,
+        "sousTable": {
+          "id": "edoc-tete-bestiale-tzeentch"
+        }
       },
       {
         "id": "extremites-armees",

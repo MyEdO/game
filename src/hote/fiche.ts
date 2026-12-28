@@ -534,7 +534,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
   const cat = catalogueDu(etat);
   const { carriere } = f;
   const porteur = porteurParId(etat, f.id);
-  const naissance = f.espece?.renvoi && entreeDe('creatures', entreeDe('species', f.espece.renvoi.id, cat)?.refChar, cat)?.label;
+  const naissance = f.espece?.renvoi && entreeDe('creatures', entreeDe('species', f.espece.renvoi.id, cat)?.refChar.id, cat)?.label;
   const espece = naissance && [f.nom, carriere?.libelle].some((x) => x === naissance) ? null : f.espece;
   return {
     type: 'entite', id: f.id, ton: 'neutre', nom: f.nom,

@@ -29,7 +29,7 @@ const adapter = <N extends Niveau>(n: N, l: Ligne): N => ({
 
 /** Le Niveau `n` tel que l'adapte l'espèce du porteur `p`. */
 export function niveauAdapte<N extends Niveau>(n: N, p: PorteurDEchange, cat: Catalogue): N {
-  const blocs = entreeDe('races', entreeDe('species', p.species, cat)?.refChar, cat)?.adaptations ?? [];
+  const blocs = entreeDe('races', entreeDe('species', p.species, cat)?.refChar.id, cat)?.adaptations ?? [];
   return blocs
     .filter((b) => ouvertParSaRegle(b, cat) && b.species.some((id) => id === p.species))
     .flatMap((b) => b.lignes.filter((l) => l.niveaux.some((id) => id === n.id)))

@@ -416,7 +416,7 @@ function rendu() {
   ].join("\n")
   out += `## §E-ter — L'espace de clés « race »\n\n`
   out += `Une race est une entité à document : son id est celui de son document de \`races.json\` (type \`race\` de\n`
-  out += `\`TYPES\`, \`src/data/schemas/grammaire/ref.ts\`), validé par \`idDe('race')\`. \`species.refChar\` le porte côté\n`
+  out += `\`TYPES\`, \`src/data/schemas/grammaire/ref.ts\`), validé par \`idDe('race')\`. \`species.refChar\` le désigne (\`{ id }\`) côté\n`
   out += `données de personnage, et \`raceAppearance.json\` (keyé par le slug de son libellé) donne à chaque race sa race\n`
   out += `de rendu de même id. Garde : \`src/data/races-keyspaces.test.ts\`.\n\n`
 

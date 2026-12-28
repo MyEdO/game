@@ -87,8 +87,8 @@ describe('compendium', () => {
     };
     setDataset('carrieresAleatoires', [...datasetArray('carrieresAleatoires'), colonne]);
     const baseDEspece = {
-      type: 'species' as const, refChar: 'humain' as const,
-      refCareer: jugerSousCatalogue(catalogueDuProcessus(), () => idDe('carrieresAleatoires', 'colonne').parse(colonne.id)),
+      type: 'species' as const, refChar: { id: 'humain' as const },
+      refCareer: { id: jugerSousCatalogue(catalogueDuProcessus(), () => idDe('carrieresAleatoires', 'colonne').parse(colonne.id)) },
       movement: 3, fate: { fate: 1, resilience: 1, extra: 1 },
       baseChar: {
         'capacite-de-combat': 20, 'capacite-de-tir': 20, force: 20, endurance: 20, initiative: 20,

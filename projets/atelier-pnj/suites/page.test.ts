@@ -49,7 +49,7 @@ const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'apparence désigne une espèce du catalogue ouverte à des carrières, et cette espèce. */
 const [profilDEspece, especeDuProfil] = profils.flatMap((p) => {
   const cle = entreeDe('creatures', p.id, cat)?.appearance?.species;
-  const sp = especesOffertes(newDraft(0), cat).find((s) => s.id === cle || s.refChar === cle);
+  const sp = especesOffertes(newDraft(0), cat).find((s) => s.id === cle || s.refChar.id === cle);
   return sp && careersForSpecies(sp, false, cat).length > 1 ? [[p.id, sp] as const] : [];
 })[0];
 const [premiere, suivante] = careersForSpecies(especeDuProfil, false, cat);

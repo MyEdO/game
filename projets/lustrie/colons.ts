@@ -56,7 +56,7 @@ function candidat(partie: Pick<Partie, 'leverLeBrouillon'>, cat: Catalogue, grai
   const origines = rangeesDuTirageDEspece(depart, cat).flatMap(({ min, max, ids }) => {
     const espece = especes.find((sp) => sp.id === ids[0]);
     if (!espece) return [];
-    const colonne = espece.refCareer === 'norse' ? 'norse' : espece.refChar;
+    const colonne = espece.refCareer?.id === 'norse' ? 'norse' : espece.refChar.id;
     const offertes = carrieresOffertes(withSpecies(depart, espece.id), cat);
     const carrieres = RELAIS[poste].flatMap(({ id, poids, complement }) => {
       const faces = Object.entries(poids).find(([cle]) => cle === colonne)?.[1];

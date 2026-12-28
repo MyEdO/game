@@ -110,7 +110,7 @@ const soldat = (graine = 7) => withCareer(humain(graine), 'soldat');
 /** Le dé de la Table des races du brouillon `d`, écrit. */
 const deDEspece = (d: CreatorDraft) => formatDice(randomSpeciesTable(especesOffertes(d)).die);
 /** Le dé de la Table de carrières aléatoires du brouillon `d`, écrit. */
-const deDeCarriere = (d: CreatorDraft) => formatDice(tableDeCarrieres(draftSpecies(d)!.refCareer, d.coastalSwap).die);
+const deDeCarriere = (d: CreatorDraft) => formatDice(tableDeCarrieres(draftSpecies(d)!.refCareer?.id, d.coastalSwap).die);
 
 describe('l’hôte compose la création depuis ses données', () => {
   it('un tirage dit son dé et ses PX, son jet tombé le résultat, et la page son gain signé', () => {
@@ -352,7 +352,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(parId<Ligne>(de<Puce>(d, 'chars', 'carac/force').page, 'texte').texte).toBe(entreeDe('characteristics', 'force', cat)!.desc);
     expect(parId<Ligne>(de<Choix>(withCharMode(d, 'repartition'), 'chars', 'carac/force').page, 'texte').texte).toBe(entreeDe('characteristics', 'force', cat)!.desc);
 
-    const race = dataLabel(documentDeRace(sp.refChar, cat).groupe);
+    const race = dataLabel(documentDeRace(sp.refChar.id, cat).groupe);
     expect(race, 'le nom de la race, sans celui de la lignée').not.toBe(dataLabel(sp.label));
     const m = de<Puce>(d, 'chars', 'carac/mouvement');
     expect([m.libelle, m.valeur]).toEqual(['M', String(sp.movement)]);
@@ -432,7 +432,7 @@ describe('l’hôte compose la création depuis ses données', () => {
 
   it('un trait du physique tiré ouvre le dé de sa table et son jet ; avant le tirage, aucun (LDB 05 l.701-768)', () => {
     const d = avecLePhysique(soldat());
-    const race = draftSpecies(d)!.refChar;
+    const race = draftSpecies(d)!.refChar.id;
     const jets = d.jetsDuPhysique!;
     const deDe = (id: string) => de<Puce>(d, 'details', id).page!.elements.find((e): e is Puce => e.id === 'de');
     expect([deDe('age')?.libelle, deDe('age')?.valeur]).toEqual([formatDice(deDAge(race, catalogueDuProcessus())), String(jets.age)]);

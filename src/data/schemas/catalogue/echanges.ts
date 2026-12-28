@@ -18,7 +18,7 @@ export type DotationAuChoix = Extract<TrappingRef, { pick: 1 }> & { parDefaut?: 
 type Competence = EntreeDuDataset<'careerLevels'>['skills'][number];
 
 const echangesDe = (p: PorteurDEchange, cat: Catalogue): readonly EchangeDeDotation[] => {
-  const echanges = entreeDe('races', entreeDe('species', p.species, cat)?.refChar, cat)?.echanges;
+  const echanges = entreeDe('races', entreeDe('species', p.species, cat)?.refChar.id, cat)?.echanges;
   return echanges && ouvertParSaRegle(echanges, cat) ? echanges.lignes : [];
 };
 

@@ -31,11 +31,11 @@ const doc = document(
     /** Variante régionale/sous-espèce — absente pour l'espèce nominale. */
     variant: z.string().optional(),
     /** LDB 04 l.93 ; LDB 05 l.701-768. Espèce hors de la création : son espèce du plan de bestiaire. ADE3 68 */
-    refChar: z.union([idDe('race'), idDe('planDeBestiaire')], {
+    refChar: ref(z.union([idDe('race'), idDe('planDeBestiaire')], {
       error: (iss) => `apparence « ${String(iss.input)} » inconnue : ni race (races.json), ni espèce du plan de bestiaire (planDeBestiaire.json).`,
-    }),
+    })),
     /** LDB 05 l.214 */
-    refCareer: idDe('carrieresAleatoires', 'colonne').optional(),
+    refCareer: ref('carrieresAleatoires', undefined, 'colonne').optional(),
     /** ADE3 68 l.5 */
     horsDeLaCreation: z.literal(true).optional(),
     /** ADE3 68 l.41 ; VDM 13 l.424 */
@@ -123,16 +123,15 @@ const doc = document(
   {
     exiges: ['source'],
     variantes: ['refCareer'],
-    espace: { discriminant: 'refChar' },
     /** LDB 05 l.214 ; ADE3 68 */
     affinerEntree: (entree) => affinerAvecCatalogues(entree, (lire) => {
       const races = lire.catalogue('race');
       return (e, ctx) => {
-        const estUneRace = [...races.ids()].includes(String(e.refChar));
+        const estUneRace = estObjet(e.refChar) && [...races.ids()].includes(String(e.refChar.id));
         if (estUneRace === (e.mutationsDeLaRace !== undefined)) ctx.addIssue({ code: 'custom', path: ['mutationsDeLaRace'], message: 'Une espèce mute selon sa race ; une espèce sans race, et elle seule, nomme celle dont elle suit le tableau.' });
         if ((e.horsDeLaCreation === true) !== (e.naissance !== undefined)) ctx.addIssue({ code: 'custom', path: ['naissance'], message: 'Une espèce hors de la création, et elle seule, fixe ses quotas de naissance.' });
         if (e.horsDeLaCreation) return;
-        if (typeof e.refCareer !== 'string') ctx.addIssue({ code: 'custom', path: ['refCareer'], message: 'Une espèce offerte à la création nomme sa colonne du Tableau des Carrières.' });
+        if (e.refCareer === undefined) ctx.addIssue({ code: 'custom', path: ['refCareer'], message: 'Une espèce offerte à la création nomme sa colonne du Tableau des Carrières.' });
         if (!estUneRace) ctx.addIssue({ code: 'custom', path: ['refChar'], message: 'Une espèce offerte à la création nomme sa race.' });
         if (estObjet(e.baseChar) && Object.values(e.baseChar).some(estObjet)) ctx.addIssue({ code: 'custom', path: ['baseChar'], message: 'Une espèce offerte à la création porte des bases en nombres.' });
       };

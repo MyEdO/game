@@ -15,7 +15,7 @@ const profils = profilsDuBestiaire();
 /** Un profil du bestiaire d'individu anonyme d'une espèce ouverte à des carrières. */
 const profilDEspece = profils.find((p) => {
   const cle = entreeDe('creatures', p.id, cat)?.appearance?.species;
-  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar === cle);
+  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar.id === cle);
   return sp && careersForSpecies(sp, false, cat).length;
 })!.id;
 /** Le Talent de lanceur du catalogue de la famille d'incantation `kind`. */

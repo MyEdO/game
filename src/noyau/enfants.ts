@@ -29,7 +29,7 @@ const mereMorte = (s: Jeu, id: string): boolean => !!parent(s, id)?.dead;
 /** La race du corps de `c`, celle de son espèce (`refChar`), sinon celle de sa fiche. */
 function raceDuCorps(c: Combatant, cat: Catalogue): string | undefined {
   const espece = c.species ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.species;
-  return entreeDe('species', espece, cat)?.refChar ?? espece;
+  return entreeDe('species', espece, cat)?.refChar.id ?? espece;
 }
 
 /** L'effet du consentement que porte `c`. */

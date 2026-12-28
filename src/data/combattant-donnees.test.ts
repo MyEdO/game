@@ -23,7 +23,7 @@ describe('le dessin des créatures livrées', () => {
     const creatures = collectionDuCatalogue('creatures', cat);
     const fautives = creatures.flatMap((creature) => {
       const c = creatureToCombatant(creature, creature.id, sourceDeLaGraine);
-      if (entreeDe('planDeBestiaire', entreeDe('species', c.species, cat)?.refChar ?? c.species, cat)?.omis !== undefined) return [];
+      if (entreeDe('planDeBestiaire', entreeDe('species', c.species, cat)?.refChar.id ?? c.species, cat)?.omis !== undefined) return [];
       const portee = porteeDuCombattant(c, cat);
       const facons = [portee !== null, formeDuCombattant(c, cat)?.corps !== undefined].filter(Boolean).length;
       if (facons !== 1) return [`${creature.id} (${c.species ?? 'sans espèce'}) : ${facons} façons`];
@@ -39,7 +39,7 @@ describe('le dessin des créatures livrées', () => {
     const fautives = especes.flatMap((espece) => {
       const palette = porteeDuCombattant(combattantDeTest({ kind: 'heros', species: espece.id }), cat)?.palette ?? {};
       const manque = (['peau', 'cheveux', 'yeux'] as const).filter((slot) => palette[slot] === undefined);
-      return manque.length ? [`${espece.id} (${espece.refChar}) : ${manque.join(', ')}`] : [];
+      return manque.length ? [`${espece.id} (${espece.refChar.id}) : ${manque.join(', ')}`] : [];
     });
     expect(fautives, `${fautives.length} sur ${especes.length} espèces jouables`).toEqual([]);
   });

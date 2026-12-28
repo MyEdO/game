@@ -267,7 +267,7 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
 describe('la donnée', () => {
   it('chaque Motivation a de quoi être reconnue, et chaque prétiré une Motivation du catalogue', () => {
     for (const m of collectionDuCatalogue('motivations', cat)) expect(m.reconnue.length, m.id).toBeGreaterThan(0);
-    for (const p of collectionDuCatalogue('pregens', cat)) expect(entreeDe('motivations', p.motivation, cat), p.id).toBeDefined();
+    for (const p of collectionDuCatalogue('pregens', cat)) expect(entreeDe('motivations', p.motivation.id, cat), p.id).toBeDefined();
   });
 
   it('la Condition `motivation` lit celle de chaque membre', () => {

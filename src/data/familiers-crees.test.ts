@@ -53,9 +53,9 @@ describe.each(['4e', '5e'] as const)('les carrières des familiers créés, cœu
     const siennes: Record<string, string[]> = {};
     for (const e of [undefined, ...collectionDuCatalogue('species', sous)]) for (const ignorer of [false, true]) {
       const offertes = careersForSpecies(e, ignorer, sous).map((c) => c.id);
-      if (e && e.refChar in CARRIERES) expect(offertes, e.id).toEqual([CARRIERES[e.refChar as keyof typeof CARRIERES]]);
+      if (e && e.refChar.id in CARRIERES) expect(offertes, e.id).toEqual([CARRIERES[e.refChar.id as keyof typeof CARRIERES]]);
       else expect(offertes.filter((id) => id === COMBAT || id === SORTS), e?.id).toEqual([]);
-      if (e && e.refChar in CARRIERES) siennes[e.refChar] = offertes;
+      if (e && e.refChar.id in CARRIERES) siennes[e.refChar.id] = offertes;
     }
     expect(Object.keys(siennes).sort()).toEqual(Object.keys(CARRIERES).sort());
   });
@@ -63,7 +63,7 @@ describe.each(['4e', '5e'] as const)('les carrières des familiers créés, cœu
 
 /** Le familier de l'espèce `espece` au Niveau `niveau`, tout ce que ses interdits lui laissent acquis. */
 function comble(refChar: keyof typeof CARRIERES, niveau: number) {
-  const espece = collectionDuCatalogue('species', cat).find((e) => e.refChar === refChar)!;
+  const espece = collectionDuCatalogue('species', cat).find((e) => e.refChar.id === refChar)!;
   const carriere = CARRIERES[refChar];
   const niveaux = levelsForCareer(carriere, cat);
   const permis = (quoi: 'skills' | 'talents', cle: string) => {

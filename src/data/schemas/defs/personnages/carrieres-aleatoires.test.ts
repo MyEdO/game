@@ -8,7 +8,7 @@ import speciesJson from '../../../species.json';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 
 type Rangee = { id: string; min: number; max: number };
-type Colonne = { id: string; die?: { n: number; sides: number }; kind: string; colonne?: string; carriere?: string; tableauDuLdb?: boolean; entries: Rangee[]; variants?: { when: { coeur: string }; source: { book: string; page: number }; entries: Rangee[] }[] };
+type Colonne = { id: string; die?: { n: number; sides: number }; kind: string; colonne?: { id: string }; carriere?: string; tableauDuLdb?: boolean; entries: Rangee[]; variants?: { when: { coeur: string }; source: { book: string; page: number }; entries: Rangee[] }[] };
 const clone = () => structuredClone(carrieresAleatoiresJson) as unknown as Colonne[];
 const doc = (docs: Colonne[], id: string) => docs.find((d) => d.id === id)!;
 const FICHIER = 'carrieres-aleatoires.json';
@@ -98,19 +98,19 @@ describe('carrieres-aleatoires.json — colonnes, portions et couverture du dé'
 
   it('REFUSE une portion dont `colonne` désigne une autre portion', () => {
     const docs = clone();
-    doc(docs, 'cotiers-humain').colonne = 'cotiers-nain';
+    doc(docs, 'cotiers-humain').colonne = { id: 'cotiers-nain' };
     expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/« cotiers-nain » est hors de la sous-liste « colonne »/);
   });
 
   it('REFUSE une espèce dont `refCareer` désigne une portion', () => {
     const especes = structuredClone(speciesJson);
-    especes[0].refCareer = 'cotiers-humain';
+    especes[0].refCareer = { id: 'cotiers-humain' };
     expect(validateDataset('species.json', especes, catalogueDuProcessus())).toMatch(/« cotiers-humain » est hors de la sous-liste « colonne »/);
   });
 
   it('REFUSE une espèce dont `refCareer` désigne une variante', () => {
     const especes = structuredClone(speciesJson);
-    especes[0].refCareer = 'variantes-soldat';
+    especes[0].refCareer = { id: 'variantes-soldat' };
     expect(validateDataset('species.json', especes, catalogueDuProcessus())).toMatch(/« variantes-soldat » est hors de la sous-liste « colonne »/);
   });
 

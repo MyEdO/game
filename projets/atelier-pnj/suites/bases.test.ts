@@ -13,7 +13,7 @@ beforeEach(() => localStorage.clear());
 /** Un profil du bestiaire d'une espèce ouverte à des carrières. */
 const profilDEspece = profilsDuBestiaire().find((p) => {
   const cle = entreeDe('creatures', p.id, cat)?.appearance?.species;
-  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar === cle);
+  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar.id === cle);
   return sp && careersForSpecies(sp, false, cat).length;
 })!.id;
 

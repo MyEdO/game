@@ -40,10 +40,10 @@ function jeuxDeRacesAtteignables(especes: Especes, regles: Regles, ctx: z.Refine
   for (const { refChar, gatedByRule, horsDeLaCreation } of especes) {
     if (horsDeLaCreation) continue;
     if (gatedByRule === undefined) {
-      racesSansCondition.add(refChar);
+      racesSansCondition.add(refChar.id);
     } else {
       const races = racesParRegle.get(gatedByRule.id) ?? new Set<string>();
-      races.add(refChar);
+      races.add(refChar.id);
       racesParRegle.set(gatedByRule.id, races);
     }
   }
@@ -70,13 +70,10 @@ function jeuxDeRacesAtteignables(especes: Especes, regles: Regles, ctx: z.Refine
 }
 
 const verifierLesJeuxDeRaces = raffinementDeCatalogue((lire) => {
-  const { idsDeLaSousListe } = lire.catalogue('species');
-  const races = lire.catalogue('race');
   const cat = lire.catalogueLu('species', 'regleOptionnelle');
   return (v, ctx) => {
-    const racesParEspece = new Map<string, string>();
-    for (const race of races.ids())
-      for (const id of idsDeLaSousListe(race)) racesParEspece.set(id, race);
+    const especes = cat()['species.json'];
+    const racesParEspece = new Map<string, string>(especes.map((e) => [e.id, e.refChar.id]));
 
     const premiers = new Map<string, string>();
     for (const [i, d] of (v as Document[]).entries()) {
@@ -93,7 +90,7 @@ const verifierLesJeuxDeRaces = raffinementDeCatalogue((lire) => {
       if (premier === undefined) premiers.set(cle, d.id);
       else ctx.addIssue({ code: 'custom', path: [i, 'entries'], message: `${file} › ${d.id} : le jeu de races « ${cle} » est déjà celui du document « ${premier} » : un seul document par jeu de races.` });
     }
-    for (const jeu of jeuxDeRacesAtteignables(cat()['species.json'], cat()['reglesOptionnelles.json'], ctx))
+    for (const jeu of jeuxDeRacesAtteignables(especes, cat()['reglesOptionnelles.json'], ctx))
       if (!premiers.has(jeu)) ctx.addIssue({ code: 'custom', message: `${file} : aucun document pour le jeu de races « ${jeu} ».` });
   };
 });

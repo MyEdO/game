@@ -35,7 +35,7 @@ const profilDe = (g: (typeof gabarits)[number]): string => g.seulement?.[0]
   })!.id) ?? (pratique(libre.id, g) ? libre : profilsDuBestiaire().find((p) => pratique(p.id, g) && !g.exclut?.some((x) => x === p.id)
     && !fautesDeLEntite(personnageDuProfil(p.id, 'pnj-0'), cat).length)!).id;
 /** Le gabarit qu'un gabarit de type de Troll offre après lui (TT 10 l.111), et ce type. */
-const [requis, requerant] = gabarits.flatMap((g) => (g.requiert ? [[g.requiert, g.id] as const] : []))[0];
+const [requis, requerant] = gabarits.flatMap((g) => (g.requiert ? [[g.requiert.id, g.id] as const] : []))[0];
 
 /** La page sur le profil `profil`, les gabarits `ids` appliqués par sa liste, dans l'ordre. */
 function avecLeGabarit(profil: string, ...ids: string[]): HTMLElement {
@@ -68,7 +68,7 @@ describe('gabarits de créature à l’atelier', () => {
 
   it.each(gabarits.map((g) => [g.id]))('%s s’applique à la première option de chaque choix, la dotation à la première qui la tranche, sans faute, et la fiche est celle du noyau', (id) => {
     const def = gabarits.find((g) => g.id === id)!;
-    const ids = [...def.requiert ? [def.requiert] : [], id];
+    const ids = [...def.requiert ? [def.requiert.id] : [], id];
     const racine = avecLeGabarit(profilDe(def), ...ids);
     const ent = ecrite(racine);
     expect(ent.combat?.gabarits?.map((g) => g.id)).toEqual(ids);
@@ -110,7 +110,7 @@ describe('gabarits de créature à l’atelier', () => {
   it('une option prise s’écrit au gabarit, et celle qu’elle requiert manquant, l’entité est en faute (TT 03 l.425)', () => {
     const racine = avecLeGabarit(profilDe(aOptions), aOptions.id);
     const requerante = aOptions.options!.find((o) => o.requiert)!;
-    const premiere = aOptions.options!.find((o) => o.id === requerante.requiert)!;
+    const premiere = aOptions.options!.find((o) => o.id === requerante.requiert!.id)!;
     const rang = (id: string) => [...racine.querySelectorAll<HTMLElement>('.liste-a-choisir')].filter((l) => l.dataset.attrs!.includes('data-a="choixDuGabarit"'))
       .findIndex((l) => l.dataset.attrs!.includes(`data-cle="options:${id}"`));
     choisir(racine, 'choixDuGabarit', 'avec', { rang: rang(premiere.id) });

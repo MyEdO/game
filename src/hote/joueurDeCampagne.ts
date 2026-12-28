@@ -254,7 +254,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   /** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
   const nomDeLEspece = (id: string) => {
     const sp = garanti(entreeDe('species', id, etat().catalogue), id, 'espèce d’un personnage');
-    const { individu } = garanti(entreeDe('races', sp.refChar, etat().catalogue), sp.refChar, 'race d’une espèce');
+    const { individu } = garanti(entreeDe('races', sp.refChar.id, etat().catalogue), sp.refChar.id, 'race d’une espèce');
     return sp.variant ? `${individu} (${sp.variant})` : individu;
   };
   /** Met à la tête du groupe le héros du brouillon `d`, à la place de qui s'y tenait. */
