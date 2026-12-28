@@ -33,14 +33,25 @@ export function choisirUnFichier(accepte: string, rendre: (contenu: string, type
   champ.click();
 }
 
-/** Enregistre `contenu` sur le disque du joueur, sous le nom `nom`. */
-export function enregistrerLeFichier(nom: string, contenu: Blob): void {
+/** Ce qu'une page hébergée par claude.ai reçoit de son hôte, qui y bloque tout téléchargement direct. */
+interface Hebergeur { use(capacite: 'downloads'): Promise<{ save(fichier: { filename: string; data: Blob }): Promise<unknown> } | null> }
+
+/** La page est hébergée par claude.ai, d'où un visiteur n'emporte rien que par le presse-papiers. */
+export const pageHebergee = (): boolean => 'claude' in window;
+
+/** Ce que dit une page dont l'hôte n'a pas laissé enregistrer un fichier. */
+export const FICHIER_REFUSE = 'Aucun fichier n’a été enregistré : cette page ne le permet pas, ou vous l’avez refusé.';
+
+/** Enregistre `contenu` sur le disque du joueur, sous le nom `nom` ; rend `false` quand la page n'a rien enregistré. */
+export function enregistrerLeFichier(nom: string, contenu: Blob): Promise<boolean> {
+  if (pageHebergee()) return (window as unknown as { claude: Hebergeur }).claude.use('downloads').then((d) => (d ? d.save({ filename: nom, data: contenu }).then(() => true) : false)).catch(() => false);
   const lien = document.createElement('a');
   const url = URL.createObjectURL(contenu);
   lien.href = url;
   lien.download = nom;
   lien.click();
   setTimeout(() => URL.revokeObjectURL?.(url), 0);
+  return Promise.resolve(true);
 }
 
 const IMAGES = ['image/png', 'image/jpeg', 'image/webp'];

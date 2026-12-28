@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { choisirUnFichier, choisirUnePlanche, estUnePlanche } from './fichier';
+import { choisirUnFichier, choisirUnePlanche, enregistrerLeFichier, estUnePlanche } from './fichier';
 
 const champ = () => document.querySelector<HTMLInputElement>('input[data-fichier]')!;
 function choisir(type: string) {
@@ -52,4 +52,16 @@ it('la planche vient du décodage, jamais de la seule extension du fichier', asy
   choisirUnePlanche(rendu);
   choisir('image/png');
   await vi.waitFor(() => expect(rendu).toHaveBeenNthCalledWith(2, null));
+});
+
+it('une page hébergée ne dit enregistré que le fichier que son hôte a pris', async () => {
+  const lien = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  const sous = (use: () => Promise<unknown>) => { vi.stubGlobal('claude', { use }); return enregistrerLeFichier('partie.json', new Blob(['{}'])); };
+  const pris: string[] = [];
+  expect(await sous(async () => null), 'un visiteur').toBe(false);
+  expect(await sous(async () => ({ save: () => Promise.reject(new Error('refusé')) })), 'un refus').toBe(false);
+  expect(await sous(async () => ({ save: async ({ filename }: { filename: string }) => { pris.push(filename); } }))).toBe(true);
+  expect([pris, lien.mock.calls.length]).toEqual([['partie.json'], 0]);
+  lien.mockRestore();
+  vi.unstubAllGlobals();
 });
