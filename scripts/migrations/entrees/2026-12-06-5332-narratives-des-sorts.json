@@ -10500,6 +10500,31 @@
         "invite": "Sans peur : quel ennemi ?",
         "options": [
           {
+            "id": "individu",
+            "label": "Individu",
+            "parmi": {
+              "de": "personnesConnues"
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "sans-peur",
+                      "choix": true
+                    },
+                    "envers": "personneChoisie",
+                    "enPlus": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
             "id": "ennemi",
             "label": "Ennemi",
             "parmi": {
@@ -10521,10 +10546,6 @@
                       "choix": true
                     },
                     "enPlus": 1
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Dévotion de la Vierge Guerrière : un individu en particulier"
                   }
                 ]
               }
@@ -20042,6 +20063,114 @@
                   }
                 ]
               }
+            },
+            "quand": {
+              "kind": "eclairage",
+              "who": "target",
+              "est": [
+                "penombre"
+              ]
+            }
+          },
+          {
+            "id": "pose",
+            "label": "Un objet posé",
+            "parmi": {
+              "de": "objetsPoses"
+            },
+            "quand": {
+              "kind": "eclairage",
+              "who": "target",
+              "objet": "$arg",
+              "est": [
+                "penombre"
+              ]
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "inapercu",
+                    "forme": "invisible",
+                    "objet": "$arg"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "sansEcheance": true,
+                    "effects": [
+                      {
+                        "trigger": "onDeplacement",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "eclairage",
+                              "who": "target",
+                              "objet": "$arg",
+                              "est": [
+                                "penombre"
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "substance-de-l-ombre"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "eclairage",
+                              "who": "target",
+                              "objet": "$arg",
+                              "est": [
+                                "penombre"
+                              ]
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "substance-de-l-ombre"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           },
           {
@@ -20132,7 +20261,18 @@
                   }
                 ]
               }
+            },
+            "quand": {
+              "kind": "eclairage",
+              "who": "target",
+              "est": [
+                "penombre"
+              ]
             }
+          },
+          {
+            "id": "rien",
+            "label": "Rien"
           }
         ]
       }

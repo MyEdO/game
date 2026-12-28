@@ -216,14 +216,14 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
 }
 
 /** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : les ops de navire
- *  qu'il y joue sont `shipCritical`, d'un nombre fixe, sur toute coque, et, sur le navire de campagne, `jauge`, `provisions` et le
- *  `perilDeMer` qu'il apaise ; les autres règlent son voyage. HEPG 46 l.123 ; MDG 10 l.242, l.284 ; MDG 02 l.213 */
+ *  qu'il y joue sont `shipCritical`, d'un nombre fixe, sur toute coque, et, sur le navire de campagne, `jauge`, `provisions`, le
+ *  `perilDeMer` qu'il apaise et le `navireMod` qui le garde `intact` ; les autres règlent son voyage. HEPG 46 l.123 ; MDG 10 l.242, l.284 ; MDG 02 l.213 ; ISS 14 l.19 */
 function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet) || noeud.effet.on !== 'navire') return;
     noeud.effet.ops.forEach((o, i) => {
-      if (o.op === 'shipCritical' ? typeof o.count === 'number' : o.op === 'perilDeMer' ? !!o.apaise : o.op === 'jauge' || o.op === 'provisions' || !estOpABord(o)) return;
-      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, une « jauge », des « provisions », un « perilDeMer » apaisé, ou « shipCritical » d’un nombre fixe.' });
+      if (o.op === 'shipCritical' ? typeof o.count === 'number' : o.op === 'perilDeMer' ? !!o.apaise : o.op === 'navireMod' ? !!o.intact : o.op === 'jauge' || o.op === 'provisions' || !estOpABord(o)) return;
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, une « jauge », des « provisions », un « perilDeMer » apaisé, un « navireMod » intact, ou « shipCritical » d’un nombre fixe.' });
     });
   });
 }
@@ -239,6 +239,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.durationHours': 'admis',
   'grantPsychTrait.durationWeeks': 'admis',
   'grantTalent.talent': 'specOuChoixFacultatifs',
+  'grantTalent.envers': 'admis',
   'grantTrait.choix': 'admis',
   opsDifferees: 'admis',
   zones: 'admis',

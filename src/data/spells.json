@@ -35374,6 +35374,31 @@
       "invite": "Sans peur : quel ennemi ?",
       "options": [
         {
+          "id": "individu",
+          "label": "Individu",
+          "parmi": {
+            "de": "personnesConnues"
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "sans-peur",
+                    "choix": true
+                  },
+                  "envers": "personneChoisie",
+                  "enPlus": 1
+                }
+              ]
+            }
+          }
+        },
+        {
           "id": "ennemi",
           "label": "Ennemi",
           "parmi": {
@@ -35395,10 +35420,6 @@
                     "choix": true
                   },
                   "enPlus": 1
-                },
-                {
-                  "op": "narrative",
-                  "text": "Dévotion de la Vierge Guerrière : un individu en particulier"
                 }
               ]
             }
@@ -55486,6 +55507,114 @@
                 }
               ]
             }
+          },
+          "quand": {
+            "kind": "eclairage",
+            "who": "target",
+            "est": [
+              "penombre"
+            ]
+          }
+        },
+        {
+          "id": "pose",
+          "label": "Un objet posé",
+          "parmi": {
+            "de": "objetsPoses"
+          },
+          "quand": {
+            "kind": "eclairage",
+            "who": "target",
+            "objet": "$arg",
+            "est": [
+              "penombre"
+            ]
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "inapercu",
+                  "forme": "invisible",
+                  "objet": "$arg"
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "sansEcheance": true,
+                  "effects": [
+                    {
+                      "trigger": "onDeplacement",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "eclairage",
+                            "who": "target",
+                            "objet": "$arg",
+                            "est": [
+                              "penombre"
+                            ]
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "substance-de-l-ombre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onRoundEnd",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "eclairage",
+                            "who": "target",
+                            "objet": "$arg",
+                            "est": [
+                              "penombre"
+                            ]
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "substance-de-l-ombre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           }
         },
         {
@@ -55576,7 +55705,18 @@
                 }
               ]
             }
+          },
+          "quand": {
+            "kind": "eclairage",
+            "who": "target",
+            "est": [
+              "penombre"
+            ]
           }
+        },
+        {
+          "id": "rien",
+          "label": "Rien"
         }
       ]
     },
@@ -55589,10 +55729,20 @@
     },
     "family": "arcane",
     "conditionDeLancement": {
-      "kind": "eclairage",
-      "who": "target",
-      "est": [
-        "penombre"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "eclairage",
+          "who": "target",
+          "est": [
+            "penombre"
+          ]
+        },
+        {
+          "kind": "relation",
+          "who": "target",
+          "is": "soi"
+        }
       ]
     }
   },
@@ -78634,6 +78784,28 @@
           }
         },
         {
+          "id": "navire",
+          "label": "Le bateau",
+          "parmi": {
+            "de": "navireDuGroupe",
+            "empriseMax": 3
+          },
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "navire",
+              "ops": [
+                {
+                  "op": "navireMod",
+                  "intact": true,
+                  "jusqua": "duree"
+                }
+              ]
+            }
+          }
+        },
+        {
           "id": "objet",
           "label": "Un objet",
           "flow": {
@@ -78672,7 +78844,7 @@
       "dans": "possessions",
       "sol": true
     },
-    "maison": "L’objet préservé échappe au temps qu’il fait : la pluie diluvienne ne gâte pas sa poudre (EDOC 08 l.82). Valeur maison révisable (#6255)."
+    "maison": "L’objet préservé échappe au temps qu’il fait : la pluie diluvienne ne gâte pas sa poudre (EDOC 08 l.82). « Un grand bateau fluvial » se lit à l’emprise de la grande barge (25 m). Le bateau préservé ne perd ni coque ni voiles aux périls du voyage, abordage de la rive compris. Valeurs maison révisables (#6255)."
   },
   {
     "id": "suspendre-la-mort",

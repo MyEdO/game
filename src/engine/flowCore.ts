@@ -66,7 +66,7 @@ import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
 import { presenceDuGuet } from './effectifs';
-import { cibleDeRef } from './psych/ciblage';
+import { cibleDeRef, ciblePsy } from './psych/ciblage';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { drLu, estAuDR, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
@@ -372,6 +372,8 @@ export interface FaitsDuLieu {
   /** L'éclairage de sa case, quel que soit le regard, et l'id de son terrain (`terrains.json`) : aucun sans scène ni case. */
   readonly eclairage: Extract<Condition, { kind: 'eclairage' }>['est'][number] | undefined;
   readonly terrain: string | undefined;
+  /** L'éclairage de chaque case du décor `id` de la scène, ou de l'objet au sol qu'il montre ; aucun s'il n'y est pas. VDM 08 l.530-534 */
+  readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
   /** Le navire de campagne calcule l'Humeur de Manann. MDG 10 l.284 */
@@ -816,6 +818,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'enEspaceClos': return !!faitLu(ctx, cond.kind, 'enEspaceClos');
     case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!faitLu(ctx, cond.kind, 'engaged');
     case 'eclairage': {
+      if (cond.objet !== undefined) {
+        const eclairages = faitLu(ctx, cond.kind, 'eclairagesDuDecor', cond.who)?.(cond.objet) ?? [];
+        return eclairages.length > 0 && eclairages.every((e) => cond.est.includes(e));
+      }
       const eclairage = faitLu(ctx, cond.kind, 'eclairage', cond.who);
       return eclairage !== undefined && cond.est.includes(eclairage);
     }
@@ -1255,8 +1261,10 @@ function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster' | 'navi
   return out;
 }
 
-/** Les ops d'un sort au navire (feuilles `on: navire`). MDG 10 l.284 ; HEPG 46 l.123 */
-export const opsDuSortAuNavire = (flow: Flow | undefined): GameOp[] => opsDuSort(flow, 'navire', false);
+/** Les ops d'un sort au navire (feuilles `on: navire`), hors celles d'une option à source (`parmi`), que l'absence de navire ferme seule.
+ *  MDG 10 l.284 ; HEPG 46 l.123 ; ISS 14 l.19 */
+export const opsDuSortAuNavire = (flow: Flow | undefined): GameOp[] =>
+  opsDuSort(flow && reecrireFlow(flow, (n) => (n.kind === 'choix' ? { ...n, options: n.options.filter((o) => !o.parmi) } : n)), 'navire', false);
 
 /** TOUTES les ops EffectOp d'un Flow de sort (target + caster + navire) — pour qualifier la mécanisation d'un
  *  sort (`spellSupport`) sans privilégier une cible : un effet de lanceur (invocation, zone, vol de
@@ -1725,7 +1733,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   }
   if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
   if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: idDeLieuSchema.parse(arg) } } };
+  if (op.op === 'rollTable' && op.table && op.rangee === ARG_TEMPLATE) return arg === undefined ? op : { ...op, rangee: arg };
   if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
+  if (op.op === 'effetsDeclenches' && arg !== undefined) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
     return { ...don, objet: { id: arg } };
@@ -1738,7 +1748,10 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     if (arg === undefined) return null;
     return { ...op, ...(op.skills ? { skills: remplir(op.skills.map((r) => r.id)).map((id) => ({ id })) } : {}), ...(op.domains ? { domains: remplir(op.domains) } : {}) };
   }
-  if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) return { ...op, talent: { id: op.talent.id, spec: arg } };
+  if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) {
+    const { envers, ...octroi } = op;
+    return { ...octroi, talent: { id: op.talent.id, spec: envers ? ciblePsy.individu(arg) : arg } };
+  }
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : { ...op, amount: valeur };
   }
@@ -1755,10 +1768,10 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, ou l'interlocuteur que désigne `ARG_TEMPLATE` ? LDB 43 l.200 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 08 l.534 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
-  walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE); });
+  walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
   return attend;
 }
 
@@ -1771,20 +1784,21 @@ export const attendUnArgument = (op: GameOp): boolean =>
       : op.op === 'giveTrapping' ? op.aChoisir === true
         : op.op === 'grantTalent' && op.talent.choix === true);
 
-/** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option, celle d'une répartition. */
+/** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option sans source, celle d'une répartition. */
 const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
-  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
+  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => (o.parmi ? [] : o.quand ?? [])) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
 
 /** Une Condition du nœud `n` attend-elle l'argument d'une option (`attendSonArgument`) ? */
 export const conditionAttendUnArgument = <E>(n: Flow<E>): boolean => conditionsDuNoeud(n).some(attendSonArgument);
 
 /** La Condition `c`, son argument (`attendSonArgument`) rempli par `arg`. Immuable. */
-function conditionRemplie(c: Condition, arg: string): Condition {
+export function conditionRemplie(c: Condition, arg: string): Condition {
   switch (c.kind) {
     case 'all': case 'any': return { ...c, of: c.of.map((x) => conditionRemplie(x, arg)) };
     case 'not': return { ...c, of: conditionRemplie(c.of, arg) };
     case 'has': return c.what === 'talent' && c.ref.choix === true ? { ...c, ref: { id: c.ref.id, spec: arg } } : c;
     case 'interlocuteur': return c.cibleDuSort === ARG_TEMPLATE ? { ...c, cibleDuSort: arg } : c;
+    case 'eclairage': return c.objet === ARG_TEMPLATE ? { ...c, objet: arg } : c;
     default: return c;
   }
 }

@@ -735,7 +735,7 @@ const NOMMES = [
   // `marcheDuPort` (`grammaire/mecanique/`, #1652 lot 9) : les colonnes de l'Index qu'une escale bascule.
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
-  'carenage|evenementDeBord',
+  'carenage|evenementDeBord|duree',
   // `sourceDeLaPosePsy` : ce qui cause la Peur ou la Terreur qu'un effet inspire. VDM 10 l.556
   'caster',
   // `departDuFeuSchema` (#7421) : ce qu'il faut à une partie de la coque pour prendre feu. EER 014 l.68, l.105

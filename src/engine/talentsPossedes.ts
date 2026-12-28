@@ -1,7 +1,7 @@
 import { collecteDeLaFiche } from './fichesFigees';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeTalent } from './psych/ciblage';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Disease } from './disease';
 import { usagesDeSeancePris } from './usagesDeSeance';
@@ -255,7 +255,7 @@ export function niveauxAuDR(c: Combatant, q: SujetDeLaLigneTests, whenHolds: Jug
       .map((m) => (m.donne ? 1 : parNiveau)));
     if (drDuNiveau === 0) return [];
     const niveaux = t.times + (acquis(t) && octroyeParUneAura(t) ? 1 : 0);
-    return [{ label: refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat), dr: niveaux * drDuNiveau, famille: 'jet', ref: { category: 'talents', id: t.talentId } }];
+    return [{ label: libelleDeTalent({ id: t.talentId, spec: t.spec }, undefined, cat), dr: niveaux * drDuNiveau, famille: 'jet', ref: { category: 'talents', id: t.talentId } }];
   });
 }
 

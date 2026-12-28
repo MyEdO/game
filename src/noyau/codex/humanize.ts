@@ -22,6 +22,7 @@ import { acquisDesigne, libelleDAcquis } from '../../engine/acquisPerdus';
 import { avecSigne } from '../../lib/avecSigne';
 import { estContinue, sceneMetresPerTile, type Echelle } from '../../geometry/grid';
 import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
+import { rangeeChoisie } from '../../engine/faitsDOp';
 import type { Condition, EffectOp, NoeudDeRepartition, PartySelector } from '../../engine/flowCore';
 import type { CastingNumberMod, CastingNumberScope } from '../../engine/castingNumber';
 import type { PhenomenonScope } from '../../data/arcanePhenomena';
@@ -625,7 +626,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       : (c.hostiles ? 'codex.c.cibleEnVue.hostile' : 'codex.c.cibleEnVue'));
     case 'regarde': return t(c.qui ? (neg ? `codex.c.regarde.${c.qui}.${c.vers}.non` : `codex.c.regarde.${c.qui}.${c.vers}`) : neg ? `codex.c.regarde.${c.vers}.non` : `codex.c.regarde.${c.vers}`) + (c.feuMaxM ? t('codex.c.regarde.feuMaxM', { n: c.feuMaxM }) : '') + (c.auContact ? t('codex.c.regarde.auContact') : '');
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
-    case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: who(c.who), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
+    case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: c.objet === undefined ? who(c.who) : t('codex.c.eclairage.objet'), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
     case 'terrain': return t(neg ? 'codex.c.terrain.non' : 'codex.c.terrain', { qui: who(c.who), est: c.est.map((id) => refLabel('terrains', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
     case 'calculDHumeur': return t(neg ? 'codex.c.calculDHumeur.non' : 'codex.c.calculDHumeur');
@@ -1520,7 +1521,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'parChance': return t('codex.op.parChance', { chance: o.chance, ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') })
       + (o.sinon ? t('codex.op.parChance.sinon', { ops: o.sinon.map((op) => humanizeOp(op, cat)).join(' ; ') }) : '');
     case 'rollThreshold': return t('codex.op.seuilDeJet', { faces: o.sides });
-    case 'rollTable': return t('codex.op.jetSurTable', {
+    case 'rollTable': if (o.table && o.rangee !== undefined) {
+      const choisie = rangeeChoisie(o, cat);
+      return choisie ? choisie.ops.filter((op) => op.op !== 'leverLEffetDurable').map((op) => humanizeOp(op, cat)).join(' ; ') : t('codex.op.rangeeChoisie', { table: findEffectTableById(o.table.id, cat).label }) + (o.inverse ? t('codex.op.rangeeChoisie.inverse') : '');
+    }
+      return t('codex.op.jetSurTable', {
       table: o.table ? t('codex.op.jetSurTable.table', { table: findEffectTableById(o.table.id, cat).label }) : t('codex.op.jetSurTable.uneTable'),
       de: formatDice(o.table ? effectTableDie(o.table.id, cat) : o.die),
       negatifs: (o.mod ? ` + ${nombreOuPeche(o.mod)}` : '') + (o.drAjoute ? t(`codex.op.jetSurTable.${o.drAjoute}`) : ''),
@@ -1954,9 +1959,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       axes: [
         ...(o.m !== undefined ? [t('eff.modificateurDuNavireM', { m: avecSigne(o.m) })] : []),
         ...(o.manDR !== undefined ? [t('eff.modificateurDuNavireManoeuvre', { dr: avecSigne(o.manDR) })] : []),
+        ...(o.intact ? [t('eff.modificateurDuNavireIntact')] : []),
         ...(o.evite ? [t('eff.modificateurDuNavireEvite', { perils: o.evite.map((id) => findSeaHazard(id, cat)?.label ?? id).join(', ') })] : []),
       ].join(', '),
-      duree: o.jusqua === 'carenage' ? t('eff.jusquAuCarenage') : o.jusqua === 'evenementDeBord' ? t('eff.jusquAuProchainEvenement') : t('codex.op.pendantJours', { n: humanizeFormula(o.jusqua.jours, cat), s: plural(o.jusqua.jours, '', 's') }),
+      duree: o.jusqua === 'carenage' ? t('eff.jusquAuCarenage') : o.jusqua === 'evenementDeBord' ? t('eff.jusquAuProchainEvenement') : o.jusqua === 'duree' ? t('eff.pendantLaDureeDuSort') : t('codex.op.pendantJours', { n: humanizeFormula(o.jusqua.jours, cat), s: plural(o.jusqua.jours, '', 's') }),
     });
     case 'meteoImposee': return t(o.jours !== undefined ? 'codex.op.meteoImposee' : o.heures === undefined ? 'codex.op.meteoImposee.ciel.minutes' : 'codex.op.meteoImposee.ciel', {
       meteo: [

@@ -13,6 +13,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
 import { datasetArray } from '../data/overrides';
+import { ciblePsy } from './psych/ciblage';
 import { fearSourceFor, isPsychImmune, parsePsychTraits, psychImmuneToFrom, sansPeurVs, sourceCombattant } from './psychology';
 import { effectiveSkillCharKey } from './skills';
 import { talentFearIndice, frenesieMaitrisee } from './combatFeatures/dispatch';
@@ -152,6 +153,11 @@ describe('Fearless (Enemy) (CRB 021 l.258 ; lecture A43 de #6165)', () => {
       psychImmuneToFrom(brave(), ennemi('nain'), 'peur', CRB),
     ]).toEqual([true, false, false, true]);
     expect(sansPeurVs(brave('skaven'), ennemi('skaven'), CRB)).toBe(false);
+  });
+  it('l’ennemi peut être un individu : lui seul, aux deux cœurs (AA 06 l.495)', () => {
+    const contre = (id: string) => sourceCombattant(combattantDeTest({ id, kind: 'ennemi', wounds: blessuresDeBase(10), groups: ['skaven'] }));
+    const lui = brave(ciblePsy.individu('chef'));
+    expect(['chef', 'autre'].map((id) => [psychImmuneToFrom(lui, contre(id), 'peur', CRB), sansPeurVs(lui, contre(id), LDB)])).toEqual([[true, true], [false, false]]);
   });
   it('témoin 4e : aucune immunité, le Test allégé (LDB 10 l.1051)', () => {
     expect([psychImmuneToFrom(brave('skaven'), ennemi('skaven'), 'peur', LDB), sansPeurVs(brave('skaven'), ennemi('skaven'), LDB)]).toEqual([false, true]);

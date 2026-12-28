@@ -188,7 +188,7 @@ import {
   evenementsDeBord, deDesEvenementsDeBord, evenementsDePort, deDesEvenementsDePort, modDeLEvenementDePort,
   HEURES_AVANT_L_EVENEMENT_DE_PORT, JOURS_ENTRE_EVENEMENTS_DE_BORD, paliersDeVoyageRapide, deDuVoyageRapide, modDuVoyageRapide,
   scoreDHumeur, seaBoardEventById, cargoOverload,
-  modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
+  modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, navireIntact, sommeDesModificateurs,
   type SeaEventDef,
 } from '../engine/seaVoyage';
 import { figerLeCielDuJour, meteosDuJourDeMer } from './meteoDuLieu';
@@ -768,8 +768,10 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
 /** Inflige `amount` Dégâts à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
  *  `vessel.wounds` (#296) — UNE écriture, jamais un `damageHull` orphelin de sa persistance (c'était le
  *  double chemin : certains sites persistaient au coup par coup, d'autres seulement en fin de jour, la
- *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). */
+ *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). Aucun à un navire que
+ *  rien ne casse (`navireIntact`), hors une réparation qui cède (`sansDeduction`). ISS 14 l.19 */
 export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: LotDeCoque): EntreeDuJournal[] {
+  if (!lot.sansDeduction && estLeNavireDeCampagne(hull, get().vessel) && navireIntact(get().vessel?.modificateurs, get().gameTime)) return [];
   const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
   persistHullWounds(get, set);
   return j;
@@ -2623,14 +2625,14 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 
 /** MDG 13 l.288-294 ; MDG 14 l.13/92-96 */
 function affalerConsequence(get: Get, set: Set, step: CascadeStep): { applique: Applique } | undefined {
-  if (!step.result || step.result.success) return;
+  if (!step.result || step.result.success || navireIntact(get().vessel?.modificateurs, get().gameTime)) return;
   return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation] }) };
 }
 
 /** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 13 l.727 */
 function rompreEnMer(get: Get, set: Set, step: CascadeStep): Applique {
   const coque = get().travelPlan?.vehicle;
-  const applique = coque && step.result && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
+  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
   noteSeaLine(get, set, applique);
   return applique;
 }

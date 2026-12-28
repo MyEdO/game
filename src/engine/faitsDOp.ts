@@ -486,10 +486,22 @@ const seRelance = (relance: { rangees: readonly string[] }, rangee: string | und
 export const DECISION_DE_RELANCE = { garder: 1, relancer: 2 } as const;
 const DE_DE_DECISION: DiceSpec = { n: 1, sides: 1 };
 
-type RangeeDeTirage = { id?: string; label?: string; min: number; max: number; ops: GameOp[] };
+export type RangeeDeTirage = { id?: string; label?: string; min: number; max: number; ops: GameOp[] };
 
 /** Les rangées d'une op `rollTable` : en ligne (`entries`) ou de la table de `tables.json` (`table`). */
 const rangeesDeLaTable = (o: OpDeTirage, cat: Catalogue): RangeeDeTirage[] => (o.table ? findEffectTableById(o.table.id, cat).entries : o.entries);
+
+/** L'op `o` d'une rangée au signe contraire : l'effet qu'elle pose remplace le sien, ses modificateurs de Test inversés. VDM 03 l.485 */
+const auSigneContraire = (o: GameOp): GameOp[] => (o.op === 'effetDurable' && o.passive
+  ? [{ op: 'leverLEffetDurable', effet: o.effet }, { ...o, passive: o.passive.map((p) => (p.op === 'testMod' && typeof p.amount === 'number' ? { ...p, amount: -p.amount } : p)) }]
+  : [o]);
+
+/** La rangée que l'op `rollTable` joue sans dé (`rangee`). VDM 03 l.485, l.491 */
+export function rangeeChoisie(o: OpDeTirage, cat: Catalogue): RangeeDeTirage | undefined {
+  if (!o.table || o.rangee === undefined) return undefined;
+  const rangee = rangeesDeLaTable(o, cat).find((r) => r.id === o.rangee);
+  return rangee && o.inverse ? { ...rangee, ops: rangee.ops.flatMap(auSigneContraire) } : rangee;
+}
 
 /** Le dé d'une op `rollTable`. */
 export const deDuTirage = (o: OpDeTirage, cat: Catalogue): DiceSpec => (o.table ? effectTableDie(o.table.id, cat) : deDeTirageDe(o));
@@ -508,6 +520,11 @@ type DeDuTirage = { champ: string; mod: number; decision?: RangeeDeTirage } & ({
 export function* desDuTirage(o: OpDeTirage, ctx: ContexteDuTirage, lire: (champ: string) => number | undefined, objets: readonly ItemInstance[] = []): Generator<DeDuTirage> {
   const cat = catalogueDu(ctx);
   const rangees = rangeesDeLaTable(o, cat);
+  if (o.table && o.rangee !== undefined) {
+    const rangee = garanti(rangeeChoisie(o, cat), o.rangee, 'rangée choisie');
+    yield { champ: 'choisie', mod: 0, rolled: rangee.min, rangee };
+    return;
+  }
   const diviseur = diviseurDeTirage(o);
   const refusee = (r: RangeeDeTirage): boolean => rangeeRefusee(r.ops, objets, cat);
   const relancable = rangees.some((r) => !refusee(r));
@@ -804,10 +821,10 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const cat = catalogueDu(ctx);
     const { objets, ...vu } = enJeuApres(avant, target, ctx);
     return [...desDuTirage(o, ctx, (champ) => ctx.des?.get(cleDeDe(rang, champ)), objets)].flatMap(({ champ, mod, rolled, rangee, decision }): DeDeclare[] => {
-      const de = { champ, ...demandeDuTirage(o, mod, decision, cat) };
-      if (!rangee) return [de];
+      const de = o.table && o.rangee !== undefined ? [] : [{ champ, ...demandeDuTirage(o, mod, decision, cat) }];
+      if (!rangee) return de;
       const dessous = { ...vu.ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true as const } : {}) };
-      return [de, ...demandesDeDes(rangee.ops, vu.target, dessous).map(({ cle, ...d }) => ({ champ: `${champ}${cle}`, ...d }))];
+      return [...de, ...demandesDeDes(rangee.ops, vu.target, dessous).map(({ cle, ...d }) => ({ champ: `${champ}${cle}`, ...d }))];
     });
   },
 };
