@@ -15,6 +15,8 @@ import { BORNES, projeter, rendreLaVue, rendreLesChoix } from './vue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { drFixe } from '../../src/engine/tests.testkit';
+import { incantationEnCours, reglerLIncantation } from '../../src/noyau/etapeDIncantation';
+import { jeterLIncantation } from '../../src/noyau/incantation.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -46,10 +48,10 @@ describe('Colérique à l’hôte texte (#4017)', () => {
       expect(chargerLaSave(sauver).etat.personnesVues[scene.id]?.[connue.id]).toBe(connue.label);
 
       banc.getState().incanterLeSort(lanceur.id, 'colerique', cible.id);
-      banc.getState().jetLancer('incantation');
-      const pc = banc.getState().pendingCast!;
-      banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } } });
-      banc.getState().jetValider('incantation');
+      jeterLIncantation(banc.getState());
+      const pc = incantationEnCours(banc.getState())!;
+      reglerLIncantation(banc.setState, { result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } });
+      banc.getState().jetValider('cascade');
 
       const etat = banc.getState();
       const invite = appliquerLInstantane(instantaneDeLaCoop(etat), etat).etat;

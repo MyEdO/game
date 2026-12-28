@@ -9,7 +9,8 @@ import { D10_AU_MOINS } from '../engine/traits/dispatch';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { runCascadeImmediate, stepInteraction, stepReady, startCascade } from './cascade';
+import { runCascadeImmediate, stepReady, startCascade } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { lectureDuTotal } from './jetsEnVue';
 import { dieStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
@@ -74,7 +75,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   }) as unknown as Combatant;
 
-  /** Étape de sauvegarde telle que la porte la fabrique (`combatFlow.pousserSauvegarde`) : 1d10, seuil
+  /** Étape de sauvegarde telle que la porte la fabrique (`pousserSauvegarde`) : 1d10, seuil
    *  déclaré, porteur nommé — NON résolue, c'est la fenêtre (ici le test) qui jette ou POSE le dé. */
   const sauvegardeStep = () => dieStep({
     id: 'sauvegarde-ilyanwe', kind: cleDeFixture('seuilSpy'), label: fixtureText('Sauvegarde'), icon: 'journal/critique',
@@ -104,7 +105,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
   const CONSEQUENCE = entreeDeConsequencePerdue({ libelle: fixtureText('Sauvegarde') }, 'cible');
 
   beforeEach(() => {
-    // L'applier de sauvegarde du combat vit dans `combatFlow` et RÉ-ENTRE dans le coup suspendu ; ce
+    // L'applier de sauvegarde du combat vit dans `combat/` et RÉ-ENTRE dans le coup suspendu ; ce
     // qu'on mesure ici est le ROUTAGE d'une conséquence de cascade.
     avecLesTables({ appliers: { seuilSpy: () => ({ applique: [CONSEQUENCE] }) } });
     banc.setState({

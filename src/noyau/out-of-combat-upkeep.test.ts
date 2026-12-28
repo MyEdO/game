@@ -5,7 +5,7 @@ import { hasCondition, poserLEtat, retirerLEtat, setConditionGainedHook, stacks 
 import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
 import { applyOps } from '../engine/ops';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -14,7 +14,7 @@ import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
@@ -23,11 +23,12 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { battleRng } from './battleRng';
 import { sourcesDEtats } from './triggeredEffects';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
+import { idDuTest, testOuvert as testDeSceneOuvert } from './testDeScene.testkit';
 
 function espionneEffets(c: Combatant, effets: unknown[]): { lectures: number } {
   const sonde = { lectures: 0 };
@@ -83,7 +84,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   });
 
   it('Empoisonné : le Test prend la difficulté du poison et DR 1 retire deux pions avant de donner Exténué (LDB 16 l.70-78)', () => {
-    const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulte: 'difficile' }, { rang: 2, difficulte: 'difficile' }] }] });
+    const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulty: 'difficile' }, { rang: 2, difficulty: 'difficile' }] }] });
     const banc = decor([c]);
     avancer(banc);
     expect(porteur(banc, c).wounds.current).toBe(6);
@@ -121,7 +122,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   it.each([['échoué : il meurt', 98, true], ['réussi : il vit', 5, false]] as const)(
     'Inconscient et Empoisonné au cœur 4e : au bout de son Bonus d’Endurance en Rounds, un Test de Résistance à la Difficulté du poison, %s (LDB 16 l.74)', (_issue, de, meurt) => {
       const c = mk({ endurance: 35, conditions: [{ id: 'inconscient', value: 1 }] });
-      poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null, pose: { difficulte: 'accessible' } });
+      poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null, pose: { difficulty: 'accessible' } });
       const banc = decor([c]);
       const testsDuRound = () => draineEtapes(banc.getState, 1, () => 98).length;
       avancer(banc);
@@ -160,16 +161,16 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     const prerolled = resolveCritique('ldb', h, 'brasG', { forcedRoll: 77 });
     expect(prerolled.critique.rangee.id).toBe('epaule-luxee');
     applyCriticalToTarget(h, 'brasG', 0, [], banc.setState, { get, prerolled, suppressReveal: true });
-    get().jetLancer('test');
-    get().jetImposerLeResultat('test', 1);
-    expect(get().pendingTest?.success).toBe(true);
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetImposerLeResultat('cascade', 1, idDuTest(get()));
+    expect(testDeSceneOuvert(get())?.success).toBe(true);
+    get().jetValider('cascade');
 
     const debut = get().gameTime;
     avancer(banc, 480);
 
     expect(get().gameTime).toBe(debut + 480 * TIME_COST.combatRound);
-    expect(get().pendingTest).toBeNull();
+    expect(testDeSceneOuvert(get())).toBeNull();
     expect(get().pendingCascade).toBeNull();
     expect(porteur(banc, c).conditions).toContainEqual(expect.objectContaining({ id: 'sonne', value: 1, unlockBy: 'medicalAid' }));
     expect(sourcesDEtats(porteur(banc, c), get().catalogue).some((s) => s.key === 'cond:sonne'), 'le Sonné verrouillé n’offre aucun effet de fin de Round : son porteur ne retient pas les Rounds (MyEdO/game#7043)').toBe(false);

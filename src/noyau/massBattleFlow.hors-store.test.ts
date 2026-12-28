@@ -1,7 +1,8 @@
+import { lancerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
@@ -27,7 +28,7 @@ import { campOf } from '../engine/relations';
 import { poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refusDeSoins } from './medicFlow';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
@@ -35,10 +36,10 @@ import { brancherLeCatalogue } from '../engine/policy';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_EMPREINTES } from './monde/sceneRulesCatalogue.testkit';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, activiteOuverte, issueDActivite } from './interlude.testkit';
 import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { entreeDeDonnee, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -47,13 +48,13 @@ import { avanceEtapeCascade, retenirLesParticipants } from './cascade.testkit';
 import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
 import * as activites from '../engine/activities';
 import { secondReadOf } from './cascade';
-import type { CascadeRoll, CascadeStep } from './pendings';
+import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
 import { redigerLEntree } from '../hote/journal';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 
 type Activite = Extract<NonNullable<LivreDeTest['activities.json']>[number], { flow?: undefined }>;
-type Bande = NonNullable<Activite['outcomes']>[number];
+type Bande = NonNullable<Activite['issues']>[number];
 type EffetDeBataille = NonNullable<Bande['battle']>[number];
 
 const source = { book: 'archives-de-l-empire-2', page: 83 };
@@ -64,8 +65,8 @@ const testDe = (id: string, spec?: string) => ({
   difficulty: 'intermediaire' as const,
 });
 const effet = (
-  target: EffetDeBataille['target'], amount: number, side?: EffetDeBataille['side'], scale: EffetDeBataille['scale'] = 'fixed',
-): EffetDeBataille => ({ target, scale, amount, side });
+  target: EffetDeBataille['target'], amount: number, side?: EffetDeBataille['side'], scale: EffetDeBataille['echelle'] = 'fixed',
+): EffetDeBataille => ({ target, echelle: scale, amount, side });
 const reussite = (...battle: EffetDeBataille[]): Bande => ({ on: 'reussite', battle });
 const selonLePalier = (ordinaire: EffetDeBataille, stupefiant: EffetDeBataille): Bande[] => [
   { ...reussite(stupefiant), palier: 'stupefiant' },
@@ -86,6 +87,7 @@ const competenceDeBataille = (id: string, characteristic: CharKey) => ({
   id, characteristic, label: id, acces: 'base' as const, type: 'skills' as const, source,
 });
 const catalogueDeBataille = catalogueDeTest({
+  'actions.json': livreDe(catalogueDuBanc())['actions.json']!.filter((a) => a.id === 'soins'),
   ...LIVRE_DES_EMPREINTES,
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_COMPETENCES,
@@ -136,69 +138,69 @@ const catalogueDeBataille = catalogueDeTest({
   'activities.json': [
     preparation('inspire', 'Discours inspirant', {
       tests: [testDe('commandement')], difficultyFrom: { gap: 'armyMight', roundTo: 10 },
-      outcomes: [reussite(effet('firstRoundBonus', 10))],
+      issues: [reussite(effet('firstRoundBonus', 10))],
     }),
     preparation('planification', 'Planification', {
       tests: [testDe('savoir', 'guerre')], assisted: true, grantsFlag: 'planned', testModFrom: 'planningBonus',
-      outcomes: selonLePalier(effet('allyTestMod', 10), effet('allyTestMod', 20)),
+      issues: selonLePalier(effet('allyTestMod', 10), effet('allyTestMod', 20)),
     }),
     preparation('infiltration', 'Infiltration', {
       tests: [testDe('discretion'), testDe('perception')], combined: true, requires: ['planned'],
-      outcomes: [reussite(effet('planningBonus', 20))],
+      issues: [reussite(effet('planningBonus', 20))],
     }),
     preparation('rassembler-des-forces', 'Rassembler des forces', {
       tests: [testDe('commandement'), testDe('charme'), testDe('intimidation')],
-      outcomes: [
+      issues: [
         ...selonLePalier(effet('startMight', 5, 'allie'), effet('startMight', 10, 'allie')),
         { on: 'echec', palier: 'stupefiant', battle: [effet('startMight', -10, 'allie')] },
       ],
     }),
     preparation('reperage', 'Repérage', {
       tests: [testDe('chevaucher'), testDe('perception')], combined: true, grantsFlag: 'scouted',
-      outcomes: [reussite(effet('planningBonus', 10))],
+      issues: [reussite(effet('planningBonus', 10))],
     }),
     preparation('sabotage', 'Sabotage', {
       tests: [testDe('discretion'), testDe('divertissement')], requires: ['scouted'],
-      outcomes: selonLePalier(effet('startMight', -5, 'ennemi'), effet('startMight', -10, 'ennemi')),
+      issues: selonLePalier(effet('startMight', -5, 'ennemi'), effet('startMight', -10, 'ennemi')),
     }),
     scene('motivation', 'Motivation', 'test', {
       tests: [testDe('commandement'), testDe('intimidation'), testDe('charme')],
-      outcomes: [reussite(effet('might', 1, 'allie', 'perDR'))],
+      issues: [reussite(effet('might', 1, 'allie', 'perDR'))],
     }),
-    scene('pluie-de-fleches', 'Pluie de flèches', 'combat', { rounds: 2, outcomes: [combatDeRound] }),
+    scene('pluie-de-fleches', 'Pluie de flèches', 'combat', { rounds: 2, issues: [combatDeRound] }),
     scene('tenez-votre-position', 'Tenez votre position', 'hold', {
       rounds: 5, tests: [testDe('corps-a-corps'), testDe('athletisme')],
       hold: { breakpoint: 10, maxRounds: 5, enemyBonusPerHold: 10 },
-      outcomes: [reussite(effet('might', -2, 'ennemi'))],
+      issues: [reussite(effet('might', -2, 'ennemi'))],
     }),
     scene('compte-a-rebours', 'Compte à rebours', 'test', {
       rounds: 3, tests: [testDe('corps-a-corps'), testDe('athletisme')],
-      outcomes: [reussite(effet('might', -10)), { on: 'echec', chains: [sceneId('motivation')] }],
+      issues: [reussite(effet('might', -10)), { on: 'echec', chains: [sceneId('motivation')] }],
     }),
     scene('percee', 'Percée', 'combat', {
-      rounds: 3, outcomes: [
+      rounds: 3, issues: [
         { ...reussite(effet('might', 10, 'allie')), when: 'combatWon' },
         { on: 'echec', when: 'combatLost', chains: [sceneId('charge')] },
       ],
     }),
     scene('ligne-de-mire', 'Ligne de mire', 'test', {
       tests: [testDe('corps-a-corps'), testDe('projectiles')], generalDownOn: 'success',
-      outcomes: [
+      issues: [
         reussite(effet('might', -5, 'ennemi')),
         { ...reussite(effet('might', -5, 'ennemi')), when: 'generalDown' },
       ],
     }),
     scene('survol', 'Survol', 'test', {
       tests: [testDe('chevaucher')], generalDownOn: 'stupefying',
-      outcomes: [
+      issues: [
         reussite(effet('might', -5, 'ennemi')),
         { ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' },
         { on: 'echec', palier: 'stupefiant', chains: [sceneId('charge')] },
       ],
     }),
-    scene('charge', 'Charge', 'combat', { rounds: 2, outcomes: [combatDeRound] }),
+    scene('charge', 'Charge', 'combat', { rounds: 2, issues: [combatDeRound] }),
     scene('duel', 'Duel', 'combat', {
-      outcomes: [
+      issues: [
         { ...reussite(effet('might', -20, 'ennemi')), when: 'noIntervention' },
         { ...reussite(effet('might', -10, 'ennemi')), when: 'intervention', chains: [sceneId('charge')] },
         { on: 'echec', when: 'combatLost', battle: [effet('might', -20, 'allie')] },
@@ -263,7 +265,7 @@ function start(
   const perHero = Object.fromEntries(party.map((h) => [h.id, { left, revenueBrass: 0 }]));
   banc.setState({
     party, battle: null,
-    interlude: left > 0 ? { weeks: 3, phase: 'activities', perHero } as any : null,
+    interlude: left > 0 ? { semaines: 3, phase: 'activities', perHero } as any : null,
   });
   banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, situations: [['motivation', 'ligne-de-mire', 'compte-a-rebours']], ...spec });
 }
@@ -381,7 +383,7 @@ describe('amorcerLaBataille / état', () => {
     expect(etape()).toMatchObject({
       kind: 'bataille-preparation', meta: { activite: 'inspire' }, stake: { key: { kind: 'bataille-preparation', entryId: 'inspire' } },
     });
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
   });
 });
 
@@ -726,7 +728,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
         ...livre['activities.json']!,
         scene(id, 'Survol du banc', 'test', {
           tests: [{ characteristic: 'initiative', difficulty: 'intermediaire' }], generalDownOn: 'stupefying',
-          outcomes: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
+          issues: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
         }),
       ],
     });
@@ -765,7 +767,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     const livre = livreDe(origine);
     const catalogue = catalogueDeTest({ ...livre, 'activities.json': [
       ...livre['activities.json']!,
-      { ...survol, id: idSurvol, outcomes: survol.outcomes!.map((bande) => bande.chains
+      { ...survol, id: idSurvol, issues: survol.issues!.map((bande) => bande.chains
         ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
       { ...charge, id: idCharge, label: nomCharge },
     ] });
@@ -1372,10 +1374,9 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     banc.setState({ party: [blesser({ ...blesse, soinRencontreUtilise: true }), aguerri(soigneur, 'guerison', 60)] });
     choquer();
     banc.getState().ouvrirLeMedecin(blesse.id);
-    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'blessures', healerId: soigneur.id, targetId: blesse.id });
+    expect(soinTenu(banc.getState())).toMatchObject({ mode: 'blessures', healerId: soigneur.id, targetId: blesse.id });
     seedBattleRng(1234);
-    banc.getState().jetLancer('soins');
-    banc.getState().jetValider('soins');
+    lancerLeSoin(banc); validerLeSoin(banc);
     expect(blessuresDe(blesse.id)).toBeGreaterThan(1);
     banc.getState().fenetreFermer('infirmerie');
     banc.setState({ party: banc.getState().party.map((h) => (h.id === blesse.id ? blesser(h) : h)) });
@@ -1441,15 +1442,14 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     expect(mbState().scouted).toBe(true);
 
     pratiquer(banc.getState, hero, 'exercice-au-camp');
-    const pa = banc.getState().pendingActivity!;
-    banc.setState({ pendingActivity: { ...pa, roll: 50, success: verdictFixe(true), sl: drFixe(1) } });
-    banc.getState().jetValider('activite');
+    banc.setState((s) => issueDActivite(s, { roll: 50, success: verdictFixe(true), sl: drFixe(1) }));
+    banc.getState().jetValider('cascade');
     expect(leftOf(hero)).toBe(0);
 
     prep('sabotage');
     expect(etape()).toBeNull();
     pratiquer(banc.getState, hero, 'exercice-au-camp');
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     expect(derniereLigne()).toEqual({ motif: 'noActivityLeft', qui: banc.getState().party[0].label });
   });
 
@@ -1740,7 +1740,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
   it('chaque héros vivant joue sa fin de Round, puis la troupe alliée passe son Test, dont l’échec joue le sien (l.315-316)', () => {
     poser({
       finDeRound: perte('groupe', 2),
-      troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, valeur: 35, echec: perte('groupe', 1) },
+      troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, value: 35, echec: perte('groupe', 1) },
     });
     choquer();
     expect(blessures()).toEqual([0, 0]);
@@ -1755,7 +1755,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
   });
 
   it('la troupe qui réussit son Test ne fait rien subir (l.316)', () => {
-    poser({ troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, valeur: 35, echec: perte('groupe', 1) } });
+    poser({ troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, value: 35, echec: perte('groupe', 1) } });
     choquer();
     jeter(10);
     expect(blessures()).toEqual([0, 0]);
@@ -1763,7 +1763,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
 
   it('tenter une Scène, c’est se déplacer : chacun de ses participants, et lui seul, le subit (l.314, l.320)', () => {
     poser({
-      occupants: [{ si: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte('target', 2) }] }] }],
+      occupants: [{ when: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte('target', 2) }] }] }],
     });
     engager('motivation', 'chasseur-du-banc');
     jeterAuDR(-1);

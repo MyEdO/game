@@ -2,8 +2,8 @@ import { REGLES_DE_MAGIE, REGLES_DES_FLUX, TABLES_DE_SURINCANTATION, type LivreD
 import localisation from '../data/localisation.json';
 import skills from '../data/skills.json';
 import { datasetDe } from '../data/schemas/datasets';
-import type * as localisationDef from '../data/schemas/defs/localisation';
-import type * as skillsDef from '../data/schemas/defs/skills';
+import type * as localisationDef from '../data/schemas/defs/combat/localisation';
+import type * as skillsDef from '../data/schemas/defs/personnages/skills';
 
 export const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
   {
@@ -39,7 +39,7 @@ export const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.j
 /** La ligne d'Avantage que lit la valeur d'incantation (`advantageModLine`). LDB 14 l.215 ; LDB 46 l.125 */
 const REGLE_D_AVANTAGE: NonNullable<LivreDeTest['regles.json']> = [{
   id: 'avantage', type: 'regles', label: 'Avantage', desc: '', source: { book: 'livre-de-base', page: 164 },
-  rangees: [{ id: 'par-point', label: 'Avantage', valeur: 10, famille: 'jet' }],
+  rangees: [{ id: 'par-point', label: 'Avantage', value: 10, famille: 'jet' }],
 }];
 
 export const LIVRE_D_INCANTATION = {

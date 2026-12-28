@@ -9,7 +9,7 @@ import { describe, it, expect, expectTypeOf } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
-import { listerDossier } from '../../../../scripts/guards/lib/lister.mjs';
+import { listerArbre } from '../../../../scripts/guards/lib/lister.mjs';
 import { paquetsDuCommun } from '../../../../scripts/guards/lib/paquetsDuCommun.mjs';
 import { estModule } from '../../../../scripts/guards/lib/importGraph.mjs';
 import { z } from 'zod';
@@ -30,19 +30,21 @@ import {
   type DocumentHandle,
 } from './document';
 import { libelleDeValeur, metaDesChamps, valeursDe, nommerNoeud } from './meta';
-import { descRefSchema, enumNomme, sourceRefSchema } from './valeurs';
+import { descRefSchema } from './valeurs/prose';
+import { enumNomme } from './valeurs/enums';
+import { sourceRefSchema } from './valeurs/source';
 import { proseAdressable, versDisque } from './prose';
 import { PROSE_INLINE_TOLEREE } from './prose-inline';
 import type { DescRef as DescRefParseur } from '../source/decoupe';
 import { ref, refs, specRef, refOuSpec, pick, tirageSurTable, idDe, type Id } from './ref';
 import { estSpecialisable, refusDeSpec } from '../catalogue/ids';
 import { entreeOuverte } from '../catalogue/marqueurs';
-import { flowTestSchema } from './mecanique';
+import { flowTestSchema } from './mecanique/tests';
 import { byId, skills, talents, traits, type SkillData, type TypeResolu } from '../../index';
 import { avancement, talentDEspece } from './avancement';
 import { SANS_LIVRE_DEFINITIF } from './sans-livre';
 import { SCHEMA_DEFS } from '../_registry.generated';
-import { entreePartielle as creaturePartielle } from '../defs/creatures';
+import { entreePartielle as creaturePartielle } from '../defs/creatures/creatures';
 import type { IdsParEspace } from '../_ids.generated';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
@@ -550,7 +552,7 @@ describe('document() — emballage du DATASET par famille (#1467 L1b)', () => {
 describe('defs/ — forme de FICHIER et EXPOSITION déclarée (#1472 sous-lot A)', () => {
   it('tout script de `defs/` se termine par une newline', () => {
     const dossier = new URL('../defs/', import.meta.url);
-    const fautifs = listerDossier(fileURLToPath(dossier))
+    const fautifs = listerArbre(fileURLToPath(dossier))
       .filter(estModule)
       .filter((f) => !readFileSync(new URL(f, dossier), 'utf8').endsWith('\n'));
     expect(fautifs).toEqual([]);
@@ -758,7 +760,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'skills.json · desc',
     'skills.json · source',
     // #1688 : `taille` est une valeur MAISON (le RAW `AA 10 l.98` la laisse à déterminer) — toute entrée
-    // en porte une, donc toute entrée doit dire sa raison (`affinerEntree`, `defs/structures.ts`).
+    // en porte une, donc toute entrée doit dire sa raison (`affinerEntree`, `defs/combat/structures.ts`).
     'structures.json · maison',
     'structures.json · source',
     'symptoms.json · desc',
@@ -1506,7 +1508,7 @@ describe('prose adressée — forme et verrous (#1389 Lot A, épique #1388)', ()
 
 /**
  * ENUM NOMMÉ (#1694) — le libellé FR d'une VALEUR vit SUR LE NŒUD, à sa déclaration (`enumNomme`,
- * `grammaire/valeurs.ts`), et se lit par `valeursDe`/`libelleDeValeur` (`grammaire/meta.ts`). Couverture
+ * `grammaire/valeurs/enums.ts`), et se lit par `valeursDe`/`libelleDeValeur` (`grammaire/meta.ts`). Couverture
  * et ORDRE sont vrais PAR CONSTRUCTION : les options SONT les clés de la table de libellés — il n'y a
  * plus rien à vérifier au montage d'un document. Ce qui se vérifie ici : la lecture À TRAVERS les
  * enveloppes, et le REFUS explicite des deux opérations qui perdraient les libellés en silence.

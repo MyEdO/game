@@ -55,7 +55,7 @@ function entreprise(s: Etat, ref: RefDeLieu) {
 function marquesEnVue(s: Etat, bati: PlaceService, niveau: number) {
   const cat = catalogueDu(s);
   const mj = estLeMJ(s);
-  const vues = new Map<string, { nom: string; conscience?: string; compte?: number; reste?: number; borne?: NonNullable<MarqueDeSorte['duree']>['borne']; absents?: true }>();
+  const vues = new Map<string, { nom: string; conscience?: string; compte?: number; reste?: number; borne?: NonNullable<MarqueDeSorte['duration']>['borne']; absents?: true }>();
   for (const { id, compte, reste, conscience, attente } of (bati.marques ?? []).filter((m) => !m.origine || amenagementSert(bati, m, niveau))) {
     const declaree = garanti(marqueDeLaSorte(bati.kind.id, id, cat), id, 'marque de la sorte');
     if (attente && !declaree.poste) continue;
@@ -63,7 +63,7 @@ function marquesEnVue(s: Etat, bati: PlaceService, niveau: number) {
     const cle = [id, sue, attente].join('/');
     const vue = vues.get(cle);
     vues.set(cle, {
-      nom: declaree.label, compte: vue ? (vue.compte ?? 1) + (compte ?? 1) : compte, reste, borne: declaree.duree?.borne,
+      nom: declaree.label, compte: vue ? (vue.compte ?? 1) + (compte ?? 1) : compte, reste, borne: declaree.duration?.borne,
       ...(sue === undefined ? {} : { conscience: refLabel('effectTableRows', { id: sue }, undefined, cat) }), ...(attente ? { absents: true } : {}),
     });
   }

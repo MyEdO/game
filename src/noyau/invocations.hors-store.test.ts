@@ -18,7 +18,9 @@ import { areGrappling } from '../engine/grapple';
 import { drFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { clausesDOption, cransDOption } from '../engine/overcast';
 import { nomDe } from '../engine/nom';
 import type { Combatant, Weapon } from '../engine/types';
@@ -29,18 +31,14 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Applique } from '../engine/faits';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import {
-  applyCast,
-  buildAiInput,
-  previewAttack,
-  refusDeLApercu,
-  castTargetBlock,
-  checkBattleOver,
-  ciblesDuBalayage,
-  cleaveTargets,
-  leverLeSort,
-  sortsDissipables,
-} from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
+import { buildAiInput } from './combat/vueIA';
+import { previewAttack } from './combat/apercu';
+import { refusDeLApercu } from './combat/resolution';
+import { castTargetBlock, sortsDissipables } from './combat/incantation';
+import { checkBattleOver } from './combat/finDeCombat';
+import { ciblesDuBalayage, cleaveTargets } from './combat/attaque';
+import { leverLeSort } from './combat/etapes';
 import { ATTACK_MODE } from './targetingModes';
 import { runCombatHooks } from './combatHooks';
 import { combatantClickActs, touchActors } from './combatOrParty';
@@ -51,10 +49,12 @@ import { opValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { discTiles } from './monde/zones';
 import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 type OpDInvocation = Extract<GameOp, { op: 'summon' }>;
 const source = sourceDuCoeur('4e');
@@ -71,21 +71,21 @@ const { cibleObjet: _, ...modele } = findSpellById('alerte')!;
 const sort = (id: string, on: 'caster' | 'target', op: GameOp, champs: object = {}): SpellData =>
   ({ ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, effects: { kind: 'effet', effet: { type: 'ops', on, ops: [op] } } as Flow, ...champs }) as never;
 const SORT_DE_ZONE = sort('zone-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 3 }, {
-  target: { kind: 'area', span: 'diameter', meters: 6 }, range: { kind: 'distance', value: 60, unit: 'm' },
+  target: { kind: 'area', span: 'diameter', metres: 6 }, range: { kind: 'distance', value: 60, unite: 'm' },
 });
-const SORT_DE_PRISE = sort('prise-du-banc', 'target', { op: 'summon', creature: { id: VER }, count: 1, empoigne: true, caracteristiques: { force: 50 } }, {
-  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
+const SORT_DE_PRISE = sort('prise-du-banc', 'target', { op: 'summon', creature: { id: VER }, count: 1, empoigne: true, characteristics: { force: 50 } }, {
+  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unite: 'm' },
 });
 /** Un Sort qui pose à la fois un effet sur sa cible, une zone et une invocation. */
 const SORT_COMPLET = sort('complet-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 1 }, {
-  target: { kind: 'area', span: 'radius', meters: 2 }, range: { kind: 'distance', value: 60, unit: 'm' },
+  target: { kind: 'area', span: 'radius', metres: 2 }, range: { kind: 'distance', value: 60, unite: 'm' },
   effects: { kind: 'sequence', etapes: [
     { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1 }, { op: 'zone', shape: 'disc' }] } },
     { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'testMod', amount: -10 }] } },
   ] },
 });
 const CAT = catalogueAvec({
-  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE, SORT_COMPLET, { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unit: 'hours' } }],
+  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE, SORT_COMPLET, { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unite: 'hours' } }],
   'traits.json': [
     trait('indestructible-du-banc', { passive: [{ op: 'mitigateIncoming', mode: 'nullify' }] }),
     trait('hors-d-atteinte-du-banc', { capabilities: { inattaquable: true } }),
@@ -120,20 +120,20 @@ const incantation = (sl = 0): CastResult => ({ cast: true, roll: 44, target: 60,
 
 describe('le profil que la créature tient du lanceur (VDM 04 l.481 ; VDM 08 l.447 ; VDM 10 l.314)', () => {
   it('sa Capacité de Combat est la Force Mentale du lanceur, sa Force celle que l’op chiffre, le reste celui du bestiaire', () => {
-    const [c] = invoquer({ caracteristiques: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
+    const [c] = invoquer({ characteristics: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
     expect([effectiveChar(c, 'capacite-de-combat', CAT), effectiveChar(c, 'force', CAT), effectiveChar(c, 'agilite', CAT)]).toEqual([47, 50, 30]);
   });
 
   it('son Mouvement est celui du lanceur', () => {
-    expect(effectiveMovement(invoquer({ mouvement: true })[0], CAT)).toBe(effectiveMovement(lu('lanceur'), CAT));
+    expect(effectiveMovement(invoquer({ movement: true })[0], CAT)).toBe(effectiveMovement(lu('lanceur'), CAT));
     expect(effectiveMovement(lu('lanceur'), CAT)).toBe(6);
   });
 });
 
 describe('le nombre et l’Indice par DR', () => {
   const OP: OpDInvocation = {
-    op: 'summon', creature: { id: CREATURE }, count: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] },
-    countPerSL: { every: 2, amount: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, de: 'option' },
+    op: 'summon', creature: { id: CREATURE }, count: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] },
+    countParDR: { every: 2, amount: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] }, de: 'option' },
   };
 
   it('BFM + DR, et BFM + DR de plus par palier payé à l’option (LDB 50 l.94)', () => {
@@ -148,23 +148,23 @@ describe('le nombre et l’Indice par DR', () => {
     expect(cransDOption({ ...SORT_DE_ZONE, effects }, 5, CAT)).toEqual([2, 4]);
     const valeur = (op: OpDInvocation) => opValue(op, lu('lanceur'), lu('lanceur'), { refEnemy: lu('cible'), horizon: 3, catalogue: CAT });
     const doublee = { every: 1, amount: { bonusOf: 'force-mentale' } } as const;
-    expect(valeur({ ...OP, count: 1, countPerSL: doublee })).toBeGreaterThan(valeur({ ...OP, count: 1, countPerSL: { every: 1, amount: 1 } }));
+    expect(valeur({ ...OP, count: 1, countParDR: doublee })).toBeGreaterThan(valeur({ ...OP, count: 1, countParDR: { every: 1, amount: 1 } }));
   });
 
   it('l’ajout s’arrête à son plafond (VDM 10 l.398)', () => {
-    expect(invoquer({ countPerSL: { every: 1, amount: 1, max: 5 } }, { issue: issueDeMarge(9) })).toHaveLength(6);
+    expect(invoquer({ countParDR: { every: 1, amount: 1, max: 5 } }, { issue: issueDeMarge(9) })).toHaveLength(6);
   });
 
   it('l’Indice d’un Trait ajouté monte au DR, jusqu’au plafond (VDM 08 l.374)', () => {
     const indice = (sl: number) => {
       const avant = invoques().length;
-      return invoquer({ addTraits: [{ id: 'crainte-du-banc' as never, value: 1, indicePerSL: { every: 2, amount: 1, max: 3 } }] }, { issue: issueDeMarge(sl) })[avant].traits?.find((t) => t.id === 'crainte-du-banc')?.value;
+      return invoquer({ addTraits: [{ id: 'crainte-du-banc' as never, value: 1, indiceParDR: { every: 2, amount: 1, max: 3 } }] }, { issue: issueDeMarge(sl) })[avant].traits?.find((t) => t.id === 'crainte-du-banc')?.value;
     };
     expect([0, 4, 12].map(indice)).toEqual([1, 3, 4]);
   });
 
   it('la phrase de l’op dit l’échelle, son plafond, le profil et la prise', () => {
-    const dite = humanizeOp({ ...OP, countPerSL: { every: 1, amount: 1, max: 5 }, caracteristiques: { force: 50 }, mouvement: true, empoigne: true }, CAT);
+    const dite = humanizeOp({ ...OP, countParDR: { every: 1, amount: 1, max: 5 }, characteristics: { force: 50 }, movement: true, empoigne: true }, CAT);
     expect(dite).toContain('(+1 par DR, 5 au plus)');
     expect(dite).toContain('Force : 50');
     expect(dite).toContain('Mouvement du lanceur');
@@ -252,7 +252,7 @@ describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.160 ; LRCC 23 l.69)', (
     lancerTout('lanceur', 'cible');
     expect(tenu()).toEqual([1, 1, 1]);
     const lignes: Applique = [];
-    crochetsDeBlessure(g, banc.setState).onDissiper(lu('cible'), { op: 'dissiper', sorts: 'tous' }, lignes, undefined);
+    crochetsDeBlessure(g, banc.setState).onDissiper(lu('cible'), { op: 'dissiper', spells: 'tous' }, lignes, undefined);
     expect(tenu()).toEqual([0, 0, 0]);
     expect(lignes.some((l) => l.sorte === 'zone' && l.issue === 'dissipee')).toBe(true);
   });
@@ -302,7 +302,7 @@ describe('l’invocation hors combat (LDB 46 l.93, l.160)', () => {
 });
 
 describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)', () => {
-  const HEURE = { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unit: 'hours' } } as never as SpellData;
+  const HEURE = { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unite: 'hours' } } as never as SpellData;
   const posees = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
   const finDe = () => g().journal.filter((e) => JSON.stringify(e).includes('"finDInvocation"')).length + (g().battle?.log.filter((l) => JSON.stringify(l).includes('"finDInvocation"')).length ?? 0);
   /** Le mage hors combat, une brute de scène, membre de la seule rencontre. */
@@ -503,7 +503,7 @@ describe('une même lecture de l’adversaire qu’on peut prendre pour cible (V
     Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });
     lu('cible').pos = { x: 4, y: 1 };
     banc.setState({ pendingRoundStart: { round: 1 } } as never);
-    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); const ouvert = !!g().pendingAttack; banc.setState({ pendingAttack: null }); return ouvert; };
+    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); const ouvert = !!attaqueEnCours(g()); banc.setState({ pendingCascade: null }); return ouvert; };
     const libre = ouvre();
     lu('cible').traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
     expect([libre, ouvre()]).toEqual([true, false]);
@@ -518,7 +518,7 @@ describe('une même lecture de l’adversaire qu’on peut prendre pour cible (V
 
 describe('l’IA lit les Conditions du lieu d’un Sort qui tue (CRB 071 l.139)', () => {
   const tueSous = (est: string): SpellData => ({
-    ...sort(`mort-sous-${est}`, 'target', { op: 'kill' }), target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
+    ...sort(`mort-sous-${est}`, 'target', { op: 'kill' }), target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unite: 'm' },
     effects: { kind: 'si', condition: { kind: 'eclairage', who: 'target', est: [est] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } } } as never,
   });
   it('la décision évalue le Sort au lieu de la partie : il ne vaut que sous l’éclairage qu’il nomme', () => {
@@ -532,7 +532,7 @@ describe('l’IA lit les Conditions du lieu d’un Sort qui tue (CRB 071 l.139)'
 describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 46 l.119)', () => {
   it('le meilleur bonus et la pire pénalité portent seuls', () => {
     for (const [id, amount] of [['zone-du-banc', 1], ['prise-du-banc', 2], ['zone-du-banc', -1], ['prise-du-banc', -3]] as const)
-      applyOps(lu('lanceur'), [{ op: 'tantQue', si: { kind: 'eclairage', who: 'target', est: ['plein', 'penombre', 'noir'] }, passive: [{ op: 'testMod', amount, unite: 'dr' }] }] as GameOp[], {
+      applyOps(lu('lanceur'), [{ op: 'tantQue', when: { kind: 'eclairage', who: 'target', est: ['plein', 'penombre', 'noir'] }, passive: [{ op: 'testMod', amount, unite: 'dr' }] }] as GameOp[], {
         idNeuf: g().forgerUnId, auteurId: null, label: id, source: { kind: 'sort', id }, sourceSpellId: id, defaultDurationRounds: 3, catalogue: CAT,
       });
     banc.setState(touchActors(g()));

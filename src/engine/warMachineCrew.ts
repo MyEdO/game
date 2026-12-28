@@ -12,7 +12,7 @@ import type { Combatant, ShipPoste, Weapon } from './types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { hasWeaponGroupSkill } from './combat';
 import { crewedFireWeapon } from './crewedWeapon';
-import { mannedPosteWeapon } from './items';
+import { mannedPosteWeapon } from './items/postes';
 import { crewedTeamIndice, qualityIndice, type QualityCarrier } from './qualities/dispatch';
 import { exposedCrew } from './shipCritical';
 

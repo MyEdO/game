@@ -265,7 +265,7 @@ describe('couches émettrices du monde — aucune matière ni aucun terrain nomm
   it('le scan couvre les producteurs du noyau et la géométrie du monde (sanity)', () => {
     const chemins = fichiers().map((f) => f.rel);
     expect(chemins, 'la dérivation des masses de toiture et le schéma de scène sont scannés').toEqual(
-      expect.arrayContaining([`${NOYAU}/sceneEdit.ts`, `${NOYAU}/monde/scene.ts`]),
+      expect.arrayContaining([`${NOYAU}/sceneEdit/toitures.ts`, `${NOYAU}/monde/scene.ts`]),
     );
     expect(chemins, 'les faces de sol et les triangles du volume sont scannés').toEqual(
       expect.arrayContaining([`${BUILDERS_DU_NOYAU}/floors.ts`, `${BUILDERS_DU_NOYAU}/worldTris.ts`]),

@@ -43,8 +43,8 @@ export const DETTE_OPS = Object.freeze({
   site: (o) => `${o.op} | ${o.motif}`,
   nombre: () => 1,
   cible: (_cle, o) => (o.motif === MOTIF_NON_TYPEE
-    ? 'Typer le payload de l’op dans `OP_DEFS` et la retirer d’`OPS_NON_TYPEES` (src/data/schemas/grammaire/mecanique.ts).'
-    : 'Emboîter la référence du payload (`skill: {id, spec}`, `OP_DEFS`, src/data/schemas/grammaire/mecanique.ts).'),
+    ? 'Typer le payload de l’op dans `OP_DEFS` et la retirer d’`OPS_NON_TYPEES` (src/data/schemas/grammaire/mecanique/regimes.ts).'
+    : 'Emboîter la référence du payload (`skill: {id, spec}`, `OP_DEFS`, src/data/schemas/grammaire/mecanique/opsRecursives.ts).'),
 })
 
 const cibleDeFeuille = () =>
@@ -86,6 +86,16 @@ function etend(ne, disparu) {
   return [...d].every(([k, t]) => n.get(k) === t) && [...n].every(([k, t]) => d.has(k) || t === 'optional')
 }
 
+/** L'empreinte `ne` est celle de `disparu`, un champ au plus RENOMMÉ au même type. PURE. */
+function unChampRenomme(ne, disparu) {
+  const [n, d] = [champsDEmpreinte(ne), champsDEmpreinte(disparu)]
+  const [enPlus, enMoins] = [[...n].filter(([k, t]) => d.get(k) !== t), [...d].filter(([k, t]) => n.get(k) !== t)]
+  return n.size > 1 && enPlus.length <= 1 && enPlus.length === enMoins.length && enPlus.every(([, t], i) => t === enMoins[i][1])
+}
+
+/** Deux clés du même parent, que seul le nom de leur dernier champ sépare. PURE. */
+const freres = (a, b) => a.slice(0, a.lastIndexOf('.')) === b.slice(0, b.lastIndexOf('.'))
+
 /** Un nom de branche NON discriminée dans une clé de site (`nomDeBranche`, `structuresLocales.mts`). */
 const BRANCHE_NON_DISCRIMINEE = /\|\{[^}]*\}/g
 /** `ref` privée, tour à tour, de chacun de ses noms de branche non discriminée. PURE. */
@@ -100,8 +110,8 @@ function uneBrancheRenommee(a, b) {
 /**
  * Les RENOMMAGES d'un site de structure entre `base` et `tete` (entrées mesurées, avec leur `empreinte`) : la clé
  * (`cleDeSite`) de chaque site NÉ apparié à un site DISPARU du même document (`fichier`), (i) d'empreinte identique, sinon (ii) dont la
- * clé ne diffère que par le nom d'UNE branche non discriminée et dont l'empreinte ÉTEND la sienne. Chaque disparu
- * s'apparie une fois. PURE.
+ * clé ne diffère que par le nom d'UNE branche non discriminée et dont l'empreinte ÉTEND la sienne, sinon (iii) du même
+ * parent (`freres`), un de ses champs renommé avec lui (`unChampRenomme`). Chaque disparu s'apparie une fois. PURE.
  */
 export function renommagesDeStructure(base, tete) {
   const [avant, apres] = [new Set(base.map(cleDeSite)), new Set(tete.map(cleDeSite))]
@@ -109,7 +119,8 @@ export function renommagesDeStructure(base, tete) {
   const nes = tete.filter((e) => !avant.has(cleDeSite(e)))
   const pris = new Set()
   const apparies = new Set()
-  const regles = [(n, d) => n.empreinte === d.empreinte, (n, d) => uneBrancheRenommee(n.ref, d.ref) && etend(n.empreinte, d.empreinte)]
+  const regles = [(n, d) => n.empreinte === d.empreinte, (n, d) => uneBrancheRenommee(n.ref, d.ref) && etend(n.empreinte, d.empreinte),
+    (n, d) => freres(n.ref, d.ref) && unChampRenomme(n.empreinte, d.empreinte)]
   for (const regle of regles) {
     for (const n of nes) {
       if (apparies.has(cleDeSite(n))) continue

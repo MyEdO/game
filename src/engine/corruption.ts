@@ -36,16 +36,16 @@ import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from '.
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
 import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
-import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
+import type { TableDeCibles } from '../data/schemas/grammaire/valeurs/enums';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
+import { mutationKindSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { effetsAgissants } from './suspension';
 import { possesses } from './skills';
 import { traitsPortes } from './talentsPossedes';
 import type { CeQueTeste } from './tests';
 import { groupesDe } from './groups';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique';
+import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 
@@ -146,12 +146,29 @@ export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuPro
   return !(regle?.motifExclusionDeCorruption && regle.exclusDeCorruption?.some((id) => id === c.creatureId));
 }
 
+const gainsDeCorruption = (level: ExposureLevel, cat: Catalogue) =>
+  garanti(entreeDe('regles', 'influences-corruptrices', cat)?.gains, 'influences-corruptrices', 'gains de Corruption')[level];
+
 /** Points de Corruption gagnés à l'issue d'un Test d'Exposition, lus à `gains` de la règle : le premier palier qui couvre
  *  le DR d'une réussite, aucun au-delà ; `surEchec`, ceux que la source ajoute à un échec. LDB 19 l.35, l.48, l.58 ;
  *  CRB 043 l.26, l.33, l.40 ; Salzenmund 24 l.28 */
 export function corruptionGain(level: ExposureLevel, success: boolean, dr: number, cat: Catalogue, surEchec = 0): number {
-  const gain = garanti(entreeDe('regles', 'influences-corruptrices', cat)?.gains, 'influences-corruptrices', 'gains de Corruption')[level];
+  const gain = gainsDeCorruption(level, cat);
   return success ? gain.reussite.find((palier) => dr <= palier.drMax)?.points ?? 0 : gain.echec + surEchec;
+}
+
+/** Une issue du Test d'Exposition : ratée, ou réussie du DR `de` au DR `a` (sans borne, au-delà), et ses Points. */
+export interface IssueDExposition { reussi: boolean; de: number; a?: number; points: number }
+
+/** Les issues du Test d'Exposition de niveau `level`, la pire d'abord (`corruptionGain`). LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
+export function issuesDExposition(level: ExposureLevel, cat: Catalogue, surEchec = 0): IssueDExposition[] {
+  const paliers = gainsDeCorruption(level, cat).reussite;
+  const de = (k: number) => (k ? paliers[k - 1].drMax + 1 : 0);
+  return [
+    { reussi: false, de: 0, points: corruptionGain(level, false, 0, cat, surEchec) },
+    ...paliers.map(({ drMax, points }, k) => ({ reussi: true, de: de(k), a: drMax, points })),
+    { reussi: true, de: de(paliers.length), points: 0 },
+  ];
 }
 
 /** Seuil de Corruption de `c`, Talents compris. SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`).
@@ -288,7 +305,7 @@ export function attachMutation(
  *  Talent). Sert la mutation TEMPORISÉE de l'op `rollMutation` (Allure démoniaque « pour toute la durée du
  *  Sort », EDOC 13 l.276) ; le chemin CORRUPTION (corruptionFlow → `attacherLaMutation`, sans effet
  *  actif porteur) reste PERMANENT, jamais détaché. Armes, PA et Blessures dérivés se rapprochent chez l'appelant
- *  (`rapprocherDesMutations`, `engine/items.ts`), comme à l'attache. Mute `c`. */
+ *  (`rapprocherDesMutations`, `engine/items/usure.ts`), comme à l'attache. Mute `c`. */
 export function detachMutation(c: Combatant, m: Mutation): void {
   const list = c.mutations ?? [];
   let i = -1;
@@ -303,7 +320,7 @@ export function detachMutation(c: Combatant, m: Mutation): void {
   const deLaMutation = (src: EffectSource | undefined): boolean => src?.kind === 'mutation' && src.id === attachee.id;
   for (const op of attachee.passive ?? []) {
     if (op.op === 'grantTrait') {
-      for (let n = op.cible?.pick ?? 1; n > 0; n--) {
+      for (let n = op.target?.pick ?? 1; n > 0; n--) {
         const k = dernierIndex(c.traits ?? [], (t) => t.id === op.trait.id && deLaMutation(t.src));
         if (k >= 0) removeGrantedTrait(c, c.traits![k]);
       }
@@ -319,7 +336,7 @@ export function detachMutation(c: Combatant, m: Mutation): void {
 
 /** Détache les mutations portées par les ActiveEffect EXPIRÉS (op `rollMutation` temporisée) — MIROIR de
  *  `dropExpiredGrantedTraits`, appelé aux MÊMES coutures d'expiration (fin de Round / horloge / dissipation).
- *  L'appelant s'y rapproche (`rapprocherDesMutations`, `engine/items.ts`). */
+ *  L'appelant s'y rapproche (`rapprocherDesMutations`, `engine/items/usure.ts`). */
 export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMutation?: Mutation }[]): void {
   for (const e of expired) if (e.grantedMutation) detachMutation(c, e.grantedMutation);
 }
@@ -334,7 +351,7 @@ export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMuta
 function paDeLaMutation(m: Mutation, loc: HitLocation): { deviables: number; horsDeviation: number } {
   const pa = { deviables: 0, horsDeviation: 0 };
   for (const op of m.passive ?? []) {
-    if (op.op !== 'ap' || (op.loc != null && op.loc !== loc) || typeof op.amount !== 'number') continue;
+    if (op.op !== 'ap' || (op.localisation != null && op.localisation !== loc) || typeof op.amount !== 'number') continue;
     pa[op.noDeviation === true ? 'horsDeviation' : 'deviables'] += op.amount;
   }
   const usure = m.usure?.[loc] ?? 0;

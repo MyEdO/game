@@ -149,6 +149,9 @@ export function reposerLesRondsDuZoom(pile: Element, ronds: string): void {
 /** Le texte `s` échappé pour le HTML. */
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** `texte`, son initiale en majuscule. */
+export const majuscule = (texte: string): string => texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
+
 /** Ce qu'un aperçu montre (`Apercu` des éléments de la vue) ; ou, à la place du texte, une `planche` que l'interface
  *  compose elle-même (HTML déjà échappé), sur bois sombre ; ou un `corps` déjà composé (HTML déjà échappé), sur parchemin. */
 export interface Apercu extends ApercuDeLaVue { planche?: string; corps?: string }

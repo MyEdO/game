@@ -1,7 +1,7 @@
 /**
  * PISTER UNE BANDE AU TOUR DE CAMPAGNE (`ReglageDuTour.pistage`, MyEdO/game#7875) : l'ordre qui suit une proie là où son propre ordre la
  * mène. Qui se suit, le meilleur pisteur, et son Test, à l'écran de son joueur ou à l'insu de tous pour l'IA, opposé à la Discrétion
- * d'une proie avertie. La marche est au tour (`noyau/tourDeCampagne.ts`). DSLF 118 l.66
+ * d'une proie avertie. La marche est au tour (`noyau/tourDeCampagne/`). DSLF 118 l.66
  */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -14,6 +14,7 @@ import { membreAuTest, peutTenter, refusPersonneNePeutTenter, testValue } from '
 import { cibleDe, type TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { lieuxAPortee } from './camps';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
@@ -28,15 +29,15 @@ type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 const REGLE = 'suivre-une-bande';
 
 /** La compagnie `c` peut-elle pister la compagnie `x` : d'un autre joueur, en vue, ou dont le dernier lieu connu est celui où `c` se
- *  tient ; jamais sans `ReglageDuTour.pistage` et `vue`. PUR. MyEdO/game#7875 */
+ *  tient ou à portée de son camp (`lieuxAPortee`) ; jamais sans `ReglageDuTour.pistage` et `vue`. PUR. MyEdO/game#7875 */
 export function seSuit(s: EnJeu, c: Compagnie): (x: Compagnie) => boolean {
   if (!s.reglageDuTour?.pistage || !s.reglageDuTour.vue || !c.position) return () => false;
   const regard = regardDe(s, c);
-  const ici = c.position.lieu;
+  const connus = new Set([c.position.lieu, ...lieuxAPortee(s, c).map((p) => p.id)]);
   return (x) => {
     if (x.garde || x.candidats || x.cachee || montreSesMembres(s, c, x)) return false;
     const vu = regard(x);
-    return vu.vue || vu.souvenir?.lieu === ici;
+    return vu.vue || (vu.souvenir !== undefined && connus.has(vu.souvenir.lieu));
   };
 }
 

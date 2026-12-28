@@ -39,14 +39,18 @@ import { pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { jouerPourLIA, purposeDeLaCascadeEnCours, pushStep } from './cascade';
 import { journaliser } from './combatLog';
-import { denouerLeCoupRetenu, etapeDeConscience } from './combatFlow';
+import { denouerLeCoupRetenu } from './combat/porterLeCoup';
+import { etapeDeConscience } from './combat/protection';
 import { chainStep } from './enchainerEtape';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { aiDriven, withActingSeat } from './netOwnership';
 import { auteurDeLActe } from './mount';
-import type { CascadeStep, CascadeStepMeta, CoupRetenu, GesteRetenu, SortDuCoup } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { CoupRetenu, SortDuCoup } from './pendings/gels';
+import type { GesteRetenu } from './pendings/cloture';
 import { refuserGeste } from './refusVisible';
 import { choiceStep, idDansLaSequence, openSequence, ouvrirLEtape, surfaceDeLEtape } from './rollSeam';
 import { siegeDe, tenuParUnHumain } from './sieges';
@@ -238,7 +242,7 @@ export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], sp
     ...(toucheApresSaPose(spell.effects) ? [] : cibles).filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe),
     ...ops.flatMap((o) => {
       if (o.op !== 'grantWeapon') return [];
-      if (!('chooseForm' in o && o.chooseForm)) return [portDe([{ trappingId: o.form?.id, subType: o.subType?.id }])];
+      if (!('chooseForm' in o && o.chooseForm)) return [portDe([{ trappingId: o.objet?.id, subType: o.subType?.id }])];
       const formes = conjureFormOptions(lanceur, cat, o.formesDe);
       if (forme !== 'aChoisir') return [portDeLaForme(garanti(formes.find((f) => f.weapon === forme), spell.id, 'forme de l’arme invoquée'))];
       const ports = formes.map(portDeLaForme);
@@ -263,7 +267,7 @@ export function rejouer(get: Get, set: SetFn, acteurId: string, { verbe, args }:
     auRejeu = false;
   }
   const s = get();
-  if (!s.battle && !s.pendingCascade && !s.pendingActivity) retirerLesConsentements(get, set, acteurId);
+  if (!s.battle && !s.pendingCascade) retirerLesConsentements(get, set, acteurId);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

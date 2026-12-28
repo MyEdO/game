@@ -14,12 +14,14 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { mountUp } from './mount';
 import { applyZoneCrossings } from './combatPlacement';
-import { attackPlan, previewAttack, firedWeapon, resolveAttack } from './combatFlow';
+import { attackPlan, resolveAttack } from './combat/resolution';
+import { previewAttack } from './combat/apercu';
+import { firedWeapon } from './combat/arme';
 import { distanceDeContact } from './monde/footprint';
 import { testScene } from '../scenes/test-fixture';
 import { jeterLeD100 } from './battleRng.testkit';
 import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { BattleZone } from './monde/zones';
 import { sourceDeLaGraine } from './rollSeam';
 

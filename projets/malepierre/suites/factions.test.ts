@@ -6,7 +6,7 @@ import {
   apercuDeLEngagement, candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave,
   MINUTES_PER_DAY, newDraft, porteeDuCombattant, priestCult, withSpecies, type Catalogue, type Combatant, type Id, type RecrueDuProfil, type SaveGame,
 } from '../../../src/noyau';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { attitudeDuScore } from '../../../src/engine/entente';
@@ -65,6 +65,15 @@ describe('les relations et les troupes des huit bandes', () => {
     const francs = engagees.slice(7);
     expect(francs.length).toBeGreaterThan(0);
     expect(francs.filter((r) => !('fiche' in r) || !francTireur({ creatureId: r.fiche.ref }, CATALOGUE))).toEqual([]);
+  });
+
+  it.each(BANDES)('« %s » : chaque membre et chaque recrue porte un nom propre, à lui seul dans sa bande', (id) => {
+    const s = ouvrirLaCampagne(1, [id]).partie.etat();
+    const bandes = s.compagnies.filter((c) => c.faction).map((c) => effectifDeLaCompagnie(s, c.id)).filter((b) => b.length > 0);
+    expect(bandes.length).toBeGreaterThanOrEqual(BANDES.length);
+    for (const noms of bandes.map((b) => b.map((h) => h.label))) expect(new Set(noms).size, noms.join(', ')).toBe(noms.length);
+    const especes = new Set(collectionDuCatalogue('creatures', s.catalogue).filter((c) => c.embauche).map((c) => c.label));
+    expect(bandes.flat().map((h) => h.label).filter((nom) => especes.has(nom))).toEqual([]);
   });
 
   it.each(['soeurs-de-sigmar', 'repurgateurs'] as const)('« %s » : chaque recrue vouée à un dieu l’est à Sigmar, à toute graine', (id) => {
@@ -223,7 +232,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
   }, 60_000);
 
   it('les camps neutres lui vendent et la logent, l’hospice du Havre la soigne, et un recruteur dont elle n’admet aucune recrue la renvoie, la raison dite', () => {
-    const SERVICES = { bourg: ['auberge', 'forge', 'comptoir'], 'coupe-gorges': ['taverne', 'receleur'], brigandsburg: ['etals'], havre: ['etals', 'herboristerie'] };
+    const SERVICES = { bourg: ['forge', 'comptoir'], 'coupe-gorges': ['taverne', 'receleur'], brigandsburg: ['etals'], havre: ['etals', 'herboristerie'] };
     const REFUSES: Partial<Record<Bande, readonly string[]>> = { 'clan-eshin': ['coupe-gorges'], 'peaux-vertes': ['bourg'] };
     const o = rouvrir(menee);
     jouerLesOps(o, { op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true });
@@ -233,7 +242,9 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
       expect(refus.map((r) => r.filter((x) => x !== null)), `${lieu} : aucune offre refusée`).toEqual(services.map(() => []));
       expect(refus.map((r) => r.length > 0), `${lieu} : au moins une offre`).toEqual(services.map(() => true));
       if (lieu === 'bourg' || lieu === 'coupe-gorges') {
-        expect(refusDesOffres(o, 'recruteur'), lieu).toEqual([REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null]);
+        const [lesGens, ...questions] = refusDesOffres(o, 'recruteur');
+        expect(lesGens, lieu).toBe(REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null);
+        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit`).toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin'] : []);
       }
       if (lieu !== 'havre') auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     }

@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,7 @@ import { projetSchema } from './schemas/defs-scenes/projet';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
-const GRAMMAIRE = resolve(__dirname, 'schemas/grammaire/mecanique.ts');
+const GRAMMAIRE = resolve(__dirname, 'schemas/grammaire/mecanique');
 const PROJET = 'sonde-prose-projet.json';
 const CATALOGUE = 'sonde-prose-catalogue.json';
 
@@ -22,8 +22,8 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
     };
     const journal = { type: 'journal', desc: 'Journal.' };
     const objectif = { type: 'setObjective', id: 'objectif-sonde', titre: 'Objectif.', desc: 'Objectif.' };
-    const faveur = { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Faveur.' };
-    const narration = { op: 'narrative', text: 'Narration.' };
+    const faveur = { type: 'grantFavor', niveau: 'mineure', owedTo: 'Créancier', desc: 'Faveur.' };
+    const narration = { op: 'narrative', texte: 'Narration.' };
     const sansSuite = { kind: 'sequence', etapes: [] };
     const choix = { kind: 'choix', invite: 'Poursuivre ?', options: [{ id: 'oui', label: 'Oui', flow: {
         kind: 'sequence',
@@ -61,9 +61,9 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
         dialogues: [{
           id: 'dialogue-sonde', start: { id: 'depart' },
           nodes: [
-            { id: 'depart', desc: 'Réplique.', choices: [{ id: 'reponse', label: 'Répondre', next: { id: 'fin' } }] },
-            { id: 'fin', desc: 'Réplique adaptée.', adapteDe, choices: [] },
-            { id: 'adresse', descRef, choices: [] },
+            { id: 'depart', desc: 'Réplique.', choix: [{ id: 'reponse', label: 'Répondre', next: { id: 'fin' } }] },
+            { id: 'fin', desc: 'Réplique adaptée.', adapteDe, choix: [] },
+            { id: 'adresse', descRef, choix: [] },
           ],
         }],
       }],
@@ -83,7 +83,7 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
       const grammaire = join(dossier, 'src/data/schemas/grammaire');
       mkdirSync(grammaire, { recursive: true });
       mkdirSync(join(dossier, 'src/scenes'), { recursive: true });
-      copyFileSync(GRAMMAIRE, join(grammaire, 'mecanique.ts'));
+      cpSync(GRAMMAIRE, join(grammaire, 'mecanique'), { recursive: true });
       const [scene] = projet.scenes;
       writeFileSync(join(dossier, 'src/scenes', PROJET), JSON.stringify({
         ...projet,

@@ -28,6 +28,7 @@ import type { PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { COND, purgerLesEtats } from '../engine/conditions';
 import { tenantDe } from '../engine/factions';
 import { buildScene } from '../noyau/mapSpec';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
@@ -42,15 +43,16 @@ import { heros } from '../noyau/herosDeRencontre.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testkit';
 import { bus, EVT } from '../noyau/bus';
 import { jeuBranche } from '../noyau/branchement';
-import { runFlow } from '../noyau/combatEffects';
+import { runFlow } from '../noyau/effets/effets';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { initialNet } from '../noyau/etat';
 import { preferenceDef } from '../noyau/preferences';
 import { t } from '../i18n';
-import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre, type ReglageDuTour } from '../noyau/tourDeCampagne';
+import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre } from '../noyau/tourDeCampagne/rencontre';
+import { type ReglageDuTour } from '../noyau/tourDeCampagne/etat';
 import { sceneAuteurDuRegistre } from '../noyau';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { toBrass } from '../engine/money';
 import { flowFromEffects } from '../noyau/monde/flow';
 import { totalDesBourses } from '../noyau/bourseFlow';
@@ -61,6 +63,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import { coeurDeLaPartie, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { A, B, COMBAT_DE_ROUTE, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, REGLAGE, poserSous } from '../noyau/tourDeCampagne.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
+import { reniementAPoser } from '../noyau/corruptionDue.testkit';
 
 /** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse` ; `cote` cases de
  *  côté. */
@@ -128,7 +131,9 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       expect(issue, `issue ${issue}`).not.toBe('impasse');
       expect(pas.length, 'le combat se rejoue pas à pas').toBeGreaterThan(0);
       const apres = reserves([g1, l1]);
-      expect(apres, 'les réserves du monde sont celles du rapport').toEqual(rapport.compagnies.map((c) => c.reserve));
+      const rentrees = structuredClone(rapport.compagnies.map((c) => c.reserve));
+      for (const { heros: h } of rentrees.flat()) if (!h.dead) purgerLesEtats(h, (x) => x.id === COND.brise, o.partie.etat().catalogue);
+      expect(apres, 'les réserves du monde sont celles du rapport, rentrées cachées de tout ennemi (CRB 042 l.69)').toEqual(rentrees);
       const blessures = (r: typeof apres) => r.flat().map((m) => [m.heros.id, m.heros.wounds.current, !!m.heros.dead]);
       expect(blessures(apres), 'morts et Blessures reviennent au monde').not.toEqual(blessures(avant));
       const [engagesAvant, engagesApres] = [avant.flat().map((m) => m.heros), apres.flat().map((m) => m.heros)];
@@ -360,6 +365,7 @@ describe('l’affaire qui attend l’hôte (MyEdO/game#7230)', () => {
       const [tete] = o.partie.etat().tourDeCampagne!.rencontres;
       expect(affaireEnAttente(o.partie.etat()), 'au repos').toBe(tete);
       expect(affaireEnAttente({ ...o.partie.etat(), partyWiped: true }), 'le groupe péri, la fenêtre de la défaite tient la main').toBeUndefined();
+      expect(affaireEnAttente({ ...o.partie.etat(), ...reniementAPoser('x') }), 'une mutation à renier tient la main : le monde refuserait le rapport').toBeUndefined();
       expect(affaireEnAttente({ ...o.partie.etat(), screen: 'menu' }), 'la défaite lue, la partie est au menu').toBeUndefined();
       recruter();
       expect(deDeLaRecrue(o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
@@ -482,14 +488,14 @@ const JEU_DU_GROUPE: JeuOuvert<Livre> = {
 };
 
 /** La partie de la rencontre du groupe, lancée en A : le groupe engagé, le
- *  meneur, et sa réserve, la recrue, ralliés à la ligue ; les Gardes de la guilde, cinq teneurs de l'IA, en A ; l'écran
- *  du lieu ouvert. */
-function partieDuGroupe() {
+ *  meneur, et sa réserve, la recrue, ralliés à la ligue ; les Gardes de la guilde, `teneurs` teneurs de l'IA, en A, sous la graine
+ *  `graine` ; l'écran du lieu ouvert. */
+function partieDuGroupe(teneurs = 5, graine: number = ENTREES.graine) {
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-  const o = ouvrirLeLancement(ENTREES, JEU_DU_GROUPE, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
+  const o = ouvrirLeLancement({ ...ENTREES, graine }, JEU_DU_GROUPE, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
   o.partie.etat().recruterLeHeros(engage('recrue'), o.partie.etat().compagnieDuGroupe);
   o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'changerDeFaction', faction: { id: LIGUE } } as GameOp] } } });
-  const gardes = poser(o, 'Gardes', 'g', A, GUILDE, 'teneurs');
+  const gardes = poser(o, 'Gardes', 'g', A, GUILDE, 'teneurs', teneurs);
   o.partie.etat().ouvrirLeLieu();
   return { o, gardes };
 }
@@ -502,7 +508,7 @@ function resoudreJusquAuCamp(o: PartieAuGroupe) {
 
 describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) »)', () => {
   it('le groupe, réserve comprise, rencontre une compagnie de l’IA : la partie dérivée garde sa position et le groupe engagé ; ses Blessures reviennent au groupe engagé et à sa réserve, la scène du monde ne bouge pas (test 8)', () => {
-    const { o, gardes } = partieDuGroupe();
+    const { o, gardes } = partieDuGroupe(1, 4);
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       expect([o.partie.etat().party.map((h) => h.id), compagnieParId(o.partie.etat(), groupe)!.reserve.map((m) => m.heros.id)], 'le meneur engagé, la recrue en réserve').toEqual([['meneur'], ['recrue']]);
@@ -568,7 +574,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     }
   });
 
-  /** MUTATIONS (`rendreLaRencontre`, `noyau/tourDeCampagne.ts`) : `flags: rapport.flags`, puis les `flags` des compagnies
+  /** MUTATIONS (`rendreLaRencontre`, `noyau/tourDeCampagne/rendu.ts`) : `flags: rapport.flags`, puis les `flags` des compagnies
    *  rendues, non écrits — rouges. */
   it('un drapeau posé pendant la rencontre du groupe revient à la partie, celui d’un Garde à sa compagnie (#7122)', () => {
     const { o, gardes } = partieDuGroupe();
@@ -618,7 +624,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
   });
 
   it('une monture du groupe engagé fait l’aller-retour par la partie dérivée : présente, son État et ses Blessures rendus au monde (test 9)', () => {
-    const { o } = partieDuGroupe();
+    const { o } = partieDuGroupe(1);
     try {
       const uid = o.partie.etat().ajouterLaPossession({ ownerId: 'meneur', nature: 'bete', ref: { id: BETE_DE_FIXTURE }, label: 'Bai', location: { kind: 'avec-son-proprietaire' }, items: [], blessures: 3 });
       resoudreJusquAuCamp(o);
@@ -700,7 +706,7 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
       const { battle, scene } = derivee.partie.etat();
       const { victoryCondition: vc } = battle!;
       if (vc?.type !== 'reachZone') throw new Error('la percée pose une arrivée');
-      expect(vc.arrivees.map((a) => a.nombre)).toEqual([2]);
+      expect(vc.arrivees.map((a) => a.count)).toEqual([2]);
       expect(scene!.startMessage?.texte).toBe(`Percée de fixture. ${vc.arrivees[0].camp === 'groupe' ? 'Vous passez.' : 'Vous barrez.'}`);
       const { issue, bilan, pas } = jouerLeCombat(derivee, [derivee.lancement]);
       expect(issue).not.toBe('impasse');

@@ -7,9 +7,10 @@
  */
 import { asTest, buildBand, choiceStep, dieStep, gardeDeDeuxJets, jouerLaSequence, pousseSi, type BandPorteur, type DieStepSpec } from '../rollSeam';
 import { confierLaBorne, franchirLeTirageDOuverture } from '../cascade';
-import { comptePorteursDeSuite } from '../combatEffects';
+import { comptePorteursDeSuite } from '../effets/suites';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { BatchParticipant, CascadeStepMeta, PendingCascade } from '../pendings';
+import type { BatchParticipant, PendingCascade } from '../pendings/cascade';
+import type { CascadeStepMeta } from '../pendings/etape';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';

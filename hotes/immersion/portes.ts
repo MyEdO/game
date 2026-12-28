@@ -21,7 +21,7 @@ const DUREE_S = 0.6;
 const dureeDe = (p: PorteDuBati) => (p.leveeM ? 2 : DUREE_S);
 
 /** La teinte dont la rouille couvre les ferrures d'une porte délabrée. */
-const ROUILLE = new Color(0x8a5a40);
+const ROUILLE = new Color(0x5f4a3d);
 
 /** Un seul modèle par matière, exprimé en fractions de largeur et de hauteur depuis le gond, profondeur en mètres. */
 function menuiserie() {

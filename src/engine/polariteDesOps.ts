@@ -1,7 +1,7 @@
 /**
  * POLARITÉ DES OPS ET DES SORTS, data-driven (jamais un nom) : une op est-elle de Dégâts, bénéfique ou hostile, et un sort
  * est-il hostile (`spellIsOffensive`), et par ce qu'il joue sur sa cible (`sortAttaqueSaCible`). Lue par l'IA (`noyau/monde/aiSpellValue`, `noyau/monde/ai`), le
- * ciblage du joueur (`noyau/targetingModes`) et le Destin avant les Dégâts d'un sort (`noyau/combatFlow`). CRB 025 l.25 ;
+ * ciblage du joueur (`noyau/targetingModes`) et le Destin avant les Dégâts d'un sort (`noyau/combat/`). CRB 025 l.25 ;
  * #6035 ; #6166
  */
 import { ELAN_NUL } from './elan';
@@ -11,8 +11,9 @@ import { tableTotale } from '../lib/tableTotale';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
-import { formulaExpectation, type Formula, type GameOp } from './ops';
-import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './faitsDOp';
+import { formulaExpectation, type Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './famillesDOps';
 import {
   opsContreUnAdversaire,
   spellFlowFor,
@@ -40,11 +41,11 @@ export const GENERIC_DUMMY = memoParIdentite((cat: Catalogue): Combatant => {
   return { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
 });
 
-/** Montant d'une op à quantité de base et quantité par DR (`perSL`) : son signe est celui de la quantité posée, une
+/** Montant d'une op à quantité de base et quantité par DR (`parDR`) : son signe est celui de la quantité posée, une
  *  Formule à son espérance sur la cible neutre. */
-function montantSigne(op: { amount: Formula; perSL?: { amount: number } }, cat: Catalogue): number {
+function montantSigne(op: { amount: Formula; parDR?: { amount: number } }, cat: Catalogue): number {
   const cible = GENERIC_DUMMY(cat);
-  return formulaExpectation(op.amount, cible, cat, cible) + (op.perSL?.amount ?? 0);
+  return formulaExpectation(op.amount, cible, cat, cible) + (op.parDR?.amount ?? 0);
 }
 
 /** L'issue que donne `o` sert-elle son porteur : une réussite plus haute, l'échec empirât-il avec elle. DSLF 019 l.53 */
@@ -53,7 +54,7 @@ const issueFavorable = (o: Extract<GameOp, { op: 'issueDuTest' }>): boolean => o
 /** Une op `augmentWeapon` ôte-t-elle à l'arme ses Atouts, ou aggrave-t-elle ses Défauts ? VDM 05 l.326, l.411 */
 const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o.removeType === 'atout' || o.empirerLesDefauts === true;
 
-/** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`faitsDOp`), que rien ne joue sur lui en combat. */
+/** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`famillesDOps`), que rien ne joue sur lui en combat. */
 export type NomDOpDuCombattant = Exclude<GameOp['op'], NomDOpDuNavire | NomDOpDuGroupe | NomDOpDesHerosVises>;
 export const estOpDuCombattant = (o: GameOp): o is Extract<GameOp, { op: NomDOpDuCombattant }> => !estNomDOpDuNavire(o.op) && !estNomDOpDuMonde(o.op);
 
@@ -114,7 +115,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   skillDRBonus: (op, cat) => signe(montantSigne({ amount: op.bonus }, cat)),
   gainResource: (op, cat) => signe(montantSigne(op, cat)),
   corruption: (op, cat) => signe(-montantSigne(op, cat)),
-  indiceMod: (op, cat) => signe(montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0)),
+  indiceMod: (op, cat) => signe(montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.value?.parPoint ?? 0)),
   skillMod: (op) => signe(op.mod),
   deitySkillMod: (op) => signe(op.mod),
   diseaseTestMod: (op) => signe(op.amount),
@@ -127,10 +128,10 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   castPenalty: (op) => (op.blocked || op.maxZeroDR || op.doublesImparfaits !== undefined || op.doublesRates !== undefined ? 'hostile' : signe(op.mod ?? 0)),
   augmentWeapon: (op) => (degradeLArme(op) ? 'hostile' : 'benefique'),
   issueDuTest: (op) => (issueFavorable(op) ? 'benefique' : 'hostile'),
-  echecDExposition: (op) => (op.retire ? 'benefique' : 'hostile'),
+  echecDExposition: (op) => (op.remove ? 'benefique' : 'hostile'),
   paliersDeCharge: (op) => (op.aucun ? 'benefique' : 'hostile'),
   gainMultiplie: (op) => (op.soin ? 'benefique' : 'hostile'),
-  dissiper: (op) => (op.sorts === 'hostiles' ? 'benefique' : 'hostile'),
+  dissiper: (op) => (op.spells === 'hostiles' ? 'benefique' : 'hostile'),
   suspendreLObjet: (op) => (op.origine ? 'benefique' : 'hostile'),
   fouleComptee: (op) => (!op.isole && !op.brutAuxImparfaites ? 'benefique' : 'neutre'),
   freeReroll: (op) => (op.contreLui ? 'hostile' : 'benefique'),
@@ -138,10 +139,10 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   agrandirLeDecor: 'neutre', bruit: 'neutre', fuiteDeCargaison: 'neutre', partagerLesTraitsPsy: 'neutre', phenomene: 'neutre', plafondDeVol: 'neutre', poserLEtatDeLObjet: 'neutre', prendreEnMain: 'neutre',
   transformerLObjet: 'neutre', porteDuDecor: 'neutre', poserLEtatDuLieu: 'neutre', meteoImposee: 'neutre', gardeDesCommandements: 'hostile',
   vent: (op) => (op.favorable ? 'benefique' : op.force !== undefined ? 'hostile' : 'neutre'),
-  confereDesQualites: (op, cat) => (toutes(op.qualites, 'atout', cat) ? 'benefique' : 'neutre'),
-  poserDesQualites: (op, cat) => (op.auChoix === 'atout' || toutes(op.qualites, 'atout', cat) ? 'benefique'
-    : op.auChoix === 'defaut' || toutes(op.qualites, 'defaut', cat) ? 'hostile' : 'neutre'),
-  beginPsych: (op, cat) => (['terreur', 'etendu'].includes(psychResolution(op.type.id, cat).mode ?? 'simple') ? 'hostile' : 'neutre'),
+  confereDesQualites: (op, cat) => (toutes(op.qualities, 'atout', cat) ? 'benefique' : 'neutre'),
+  poserDesQualites: (op, cat) => (op.auChoix === 'atout' || toutes(op.qualities, 'atout', cat) ? 'benefique'
+    : op.auChoix === 'defaut' || toutes(op.qualities, 'defaut', cat) ? 'hostile' : 'neutre'),
+  beginPsych: (op, cat) => (['terreur', 'etendu'].includes(psychResolution(op.psychType.id, cat).mode ?? 'simple') ? 'hostile' : 'neutre'),
   tantQue: (op, cat) => (op.passive.some((o) => opIsHostileControl(o, cat)) ? 'hostile'
     : op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat)) ? 'benefique' : 'neutre'),
 };
@@ -215,7 +216,7 @@ function effetParRelation(flow: SpellData['effects']): boolean {
 }
 
 /** Le sort tel que le vit qui se tient dans sa zone : sa lumière, ses passifs, ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit et l'arrêt d'une
- *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`qui`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 ; VDM 08 l.374 */
+ *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`who`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 ; VDM 08 l.374 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
   const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : []));
   return vecues.length && spell.effects ? { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...vecues] } } : spell;
@@ -225,14 +226,14 @@ export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): 
 function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
   const surLui = (ops: readonly GameOp[]): Flow[] => (ops.length ? [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [...ops] } }] : []);
   const retenu = o.barriere?.deuxSens ? surLui([{ op: 'restriction', gating: { movement: 'none' } }])[0] : undefined;
-  const { si, test } = o.barriere ?? {};
+  const { when: si, test } = o.barriere ?? {};
   const arret: Flow | undefined = retenu && test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: retenu } : retenu;
   // Au lanceur, la clarté compte dans l'abri de sa zone (`abriDeLaZone`).
-  const clarte: Flow[] = typeof o.lumiere === 'object' ? [{ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: surLui([{ op: 'light', radiusM: o.lumiere.radiusMeters }])[0] }] : [];
+  const clarte: Flow[] = typeof o.lumiere === 'object' ? [{ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: surLui([{ op: 'light', radiusM: o.lumiere.radiusM }])[0] }] : [];
   const etapes: Flow[] = [
     ...clarte, ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []), ...(o.quiLaVoit ? [o.quiLaVoit] : []),
     ...(arret ? [si ? { kind: 'si' as const, condition: si, alors: arret } : arret] : []),
   ];
   if (!etapes.length) return [];
-  return o.qui ? [{ kind: 'si', condition: o.qui, alors: { kind: 'sequence', etapes } }] : etapes;
+  return o.who ? [{ kind: 'si', condition: o.who, alors: { kind: 'sequence', etapes } }] : etapes;
 }

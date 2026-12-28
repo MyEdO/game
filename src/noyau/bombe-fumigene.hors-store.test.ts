@@ -5,14 +5,18 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import { voileDuLieu } from './meteoDuLieu';
 import { losClear } from './monde/lineOfSight';
 import { bus, EVT, type ChargeDeZone } from './bus';
 import { resolveRanged, type AttackResult } from '../engine/combat';
-import { itemFromTrappingById, weaponFromItem, weaponWithAmmo, damageString } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
+import { weaponWithAmmo } from '../engine/items/munitions';
+import { damageString } from '../engine/items/arme';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { deMin, desDe } from '../engine/dice.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -53,7 +57,7 @@ const catalogue = catalogueAvec({
     objet(FUMEE, 'distance', 'lancer', {
       range: { bf: 3 }, damage: { aucun: true }, capabilities: { detruitAuLancer: true },
       onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
-        { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, durationRounds: { dice: { n: 1, sides: 10 } }, rendu: { id: 'souffle-de-fumee' } },
+        { op: 'zone', shape: 'disc', radiusM: 2, blocksLoS: true, durationRounds: { dice: { n: 1, sides: 10 } }, rendu: { id: 'souffle-de-fumee' } },
       ] } } }],
     }),
     objet(EXPLOSIF, 'distance', 'explosifs', {
@@ -207,7 +211,7 @@ describe('zone posée par un effet « à la mort » (onSlain)', () => {
       effects: [{
         trigger: 'onSlain', on: 'soi',
         flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [
-          { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, durationRounds: 3 },
+          { op: 'zone', shape: 'disc', radiusM: 2, blocksLoS: true, durationRounds: 3 },
         ] } },
       }],
     };

@@ -3,7 +3,8 @@
  * ville et une enseigne par lieu où une Activité se mène, le lieu choisi à droite, l'Activité prise en entier et son envoi
  * au pied, le groupe au socle. Chaînes HTML que dessine `lieu.css`.
  */
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Element, Entite, Jauge, LieuDuGeste, Puce } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';

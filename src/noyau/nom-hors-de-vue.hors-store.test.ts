@@ -10,7 +10,7 @@ import { battleRng } from './battleRng';
 import { coupApplique, resolveMelee } from '../engine/combat';
 import { redigerLEntree } from '../hote/journal';
 import { texteRedige } from '../hote/journal.testkit';
-import { declarerLaCharge } from './combatFlow';
+import { declarerLaCharge } from './combat/gratuites';
 import { lancerLeScenario } from './lancementDeScenario';
 import { combattantEnVue } from './visionDuGroupe';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';

@@ -43,7 +43,7 @@ export function armeAuPalier(arme: Weapon, dr: number, cat: Catalogue): Weapon {
   const { paliers: _comptes, ...manoeuvre } = arme.manoeuvre;
   return paliersAtteints(arme, dr).reduce<Weapon>((w, p) => {
     if (!p.atout) return w;
-    if (!hasQuality(w, p.atout.id as QualityId, cat)) return armeSousLaConsequence(w, { qualites: [p.atout] });
-    return armeSousLaConsequence(w, { ...(p.atoutSiDejaPorte ? { qualites: [p.atoutSiDejaPorte] } : {}), ...(p.degatsSiDejaPorte ? { damageBonus: p.degatsSiDejaPorte } : {}) });
+    if (!hasQuality(w, p.atout.id as QualityId, cat)) return armeSousLaConsequence(w, { qualities: [p.atout] });
+    return armeSousLaConsequence(w, { ...(p.atoutSiDejaPorte ? { qualities: [p.atoutSiDejaPorte] } : {}), ...(p.degatsSiDejaPorte ? { damageBonus: p.degatsSiDejaPorte } : {}) });
   }, { ...arme, manoeuvre });
 }

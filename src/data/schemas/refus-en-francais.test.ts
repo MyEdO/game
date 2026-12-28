@@ -59,7 +59,7 @@ describe('les refus de schéma parlent français (#1588)', () => {
 
     // Plancher anti-faux-vert : un porteur TÉMOIN dans `schemas/**` et un hors, que le périmètre doit voir.
     expect(porteurs, 'périmètre sans ses témoins = faux vert : la garde ne mesurerait rien')
-      .toEqual(expect.arrayContaining(['src/data/schemas/defs/props.ts', 'src/noyau/persistance/bibliotheque.ts']));
+      .toEqual(expect.arrayContaining(['src/data/schemas/defs/scene/props.ts', 'src/noyau/persistance/bibliotheque.ts']));
 
     // Cache PARTAGÉ : toutes les marches sont du MÊME régime (`typesEffaces`), et se recouvrent presque
     // toutes — sans partage, chaque module de la grammaire est relu et re-résolu à chaque porteur.

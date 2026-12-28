@@ -13,13 +13,16 @@ import { readCorpus, type CorpusFile } from '../../../../scripts/guards/lib/sour
 import { z } from 'zod';
 import { classeDeProduit, empreinteDeNoeud } from './produits';
 import { ref, refOuSpec, refTypee, pick } from './ref';
-import { descRefSchemaDe, idDIconeSchema, parSaison, profilChiffreSchema, formulaSchema, variantOf, variantWhenSchema } from './valeurs';
+import { descRefSchemaDe } from './valeurs/prose';
+import { idDIconeSchema } from './valeurs/enums';
+import { parSaison } from './valeurs/meteo';
+import { profilChiffreSchema } from './valeurs/profil';
+import { formulaSchema } from './valeurs/formules';
+import { variantOf, variantWhenSchema } from './valeurs/variantes';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../catalogue/references';
-import {
-  mecaniqueDe,
-  noeudTest,
-} from './mecanique';
+import { mecaniqueDe } from './mecanique/opsRecursives';
+import { noeudTest } from './mecanique/tests';
 import { proseAdressable, proseNommee } from './prose';
 import { descendre } from './descente';
 import { nommerChamps, nommerNoeud } from './meta';

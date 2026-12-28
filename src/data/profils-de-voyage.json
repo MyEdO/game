@@ -11,7 +11,7 @@
     "parDefaut": true,
     "modificateurs": [
       {
-        "quand": {
+        "when": {
           "kind": "mouvementDuGroupe",
           "op": "<=",
           "value": 3
@@ -23,7 +23,7 @@
         }
       },
       {
-        "quand": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -58,7 +58,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "hasItem",
               "objet": {
                 "id": "carte"
@@ -142,7 +142,7 @@
     "halte": "halte-jungle",
     "modificateurs": [
       {
-        "quand": {
+        "when": {
           "kind": "mouvementDuGroupe",
           "op": "<=",
           "value": 3
@@ -152,7 +152,7 @@
         }
       },
       {
-        "quand": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -376,7 +376,7 @@
     },
     "modificateurs": [
       {
-        "quand": {
+        "when": {
           "kind": "mouvementDuGroupe",
           "op": "<=",
           "value": 3
@@ -388,7 +388,7 @@
         }
       },
       {
-        "quand": {
+        "when": {
           "kind": "all",
           "of": [
             {
@@ -423,7 +423,7 @@
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
-            "cond": {
+            "when": {
               "kind": "hasItem",
               "objet": {
                 "id": "carte"

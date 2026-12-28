@@ -4,13 +4,14 @@
  */
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { MODELES_DE_PROGRESSION, POSTES_DE_RECOMPENSE } from '../engine/modeleDeProgression';
-import { mecaniqueDe, REGIMES_DU_MONDE } from '../data/schemas/grammaire/mecanique';
+import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { REGIMES_DU_MONDE } from '../data/schemas/grammaire/mecanique/regimes';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import type { Formula } from '../engine/ops';
+import type { Formula } from '../engine/ops/formules';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
@@ -23,7 +24,7 @@ const xp = (id: string) => banc.getState().party.find((h) => h.id === id)!.xp;
 describe('op `px` sur le groupe', () => {
   it('chaque héros vivant reçoit le montant de la formule, un mort rien ; son fait au journal', () => {
     banc.setState({ party: [heros('a'), heros('b', { xp: 40 }), heros('m', { dead: true })], journal: [] });
-    applyEffects(banc.getState, banc.setState, [pxDuGroupe({ times: { of: 3, factor: 10 } })]);
+    applyEffects(banc.getState, banc.setState, [pxDuGroupe({ times: { of: 3, facteur: 10 } })]);
     expect([xp('a'), xp('b'), xp('m')]).toEqual([30, 70, 0]);
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'px')).toEqual([
       expect.objectContaining({ genre: 'px', cible: 'a', valeur: 30 }),
@@ -40,7 +41,7 @@ describe('op `px` sur le groupe', () => {
 
   it('la valeur choisie d’un poste à fourchette', () => {
     banc.setState({ party: [heros('c', { progression: '5e' })], journal: [] });
-    applyEffects(banc.getState, banc.setState, [pxDuGroupe({ bareme: 'objectifPrincipal', valeur: 60 })]);
+    applyEffects(banc.getState, banc.setState, [pxDuGroupe({ bareme: 'objectifPrincipal', value: 60 })]);
     expect(xp('c')).toBe(60);
   });
 });
@@ -57,11 +58,11 @@ describe('barème de récompense', () => {
   it('le schéma refuse un poste inconnu, une valeur hors fourchette, une valeur sur un poste fixe', () => {
     expect({
       fixe: px({ bareme: 'survie' }),
-      fourchette: px({ bareme: 'bonus', valeur: 25 }),
+      fourchette: px({ bareme: 'bonus', value: 25 }),
       inconnu: px({ bareme: 'heroisme' }),
-      horsFourchette: px({ bareme: 'bonus', valeur: 51 }),
+      horsFourchette: px({ bareme: 'bonus', value: 51 }),
       sansValeur: px({ bareme: 'objectifMineur' }),
-      valeurSurFixe: px({ bareme: 'seance/bonne', valeur: 100 }),
+      valeurSurFixe: px({ bareme: 'seance/bonne', value: 100 }),
     }).toEqual({ fixe: true, fourchette: true, inconnu: false, horsFourchette: false, sansValeur: false, valeurSurFixe: false });
   });
 });

@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { inBattleId } from './monde/combatants';
 import {
@@ -29,7 +30,10 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { SpellData } from '../data';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
+import { fenetreADessiner } from '../hote/gestes';
+import { projeter } from '../hote/projection';
 import { drFixe } from '../engine/tests.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
@@ -109,6 +113,13 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     expect(retraits(banc).map((r) => r.fait), 'un retrait par fuyard').toEqual(ids.map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'fuite', valeur: -1 })));
     draineCascade(banc.getState);
     expect(banc.getState().battle!.over).toBe('victoire');
+  });
+
+  it('le Test dit d’avance ce que coûte son échec (MyEdO/game#7875)', () => {
+    const banc = rencontre();
+    abattre(banc, mutants(banc)[0]!);
+    const s = banc.getState(), p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre = fenetreADessiner(s)!;
+    expect(JSON.stringify(zonesDeLEcran(s, p, fenetre, null, null, [])['fenetre.corps'])).toContain('la bande prend la fuite et perd le combat');
   });
 
   it('Test réussi : la bande reste', () => {

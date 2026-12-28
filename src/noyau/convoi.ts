@@ -7,7 +7,8 @@ import { hasSkillAdvance } from '../engine/skills';
 import { activitiesFor, type ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { encDeLObjet } from '../engine/qualities/dispatch';
-import { encombrementPorte, maxEncumbrance, totalEncumbrance, valeurDeLObjet } from '../engine/items';
+import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
+import { valeurDeLObjet } from '../engine/items/inventaire';
 import { cargoTotalEnc, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -21,6 +22,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { objectifsEnCours } from './partyFlow';
 import type { DonDeSac } from './partageDesSacs';
+import { donsDesTropCharges } from './repartitionDeLaCharge';
 import { effectifNominal, nombreDInscrits } from './shipCrew';
 
 /** Une livraison : `nombre` unités de l'objet `objet` à porter au lieu `vers`. */
@@ -36,7 +38,7 @@ export function livraisonDe(quand: ConditionCondCtx | undefined): Livraison | un
 
 /** Les livraisons en cours de la compagnie `id`. PUR. */
 export const livraisonsDe = (s: Jeu, id: IdDeCompagnie): Livraison[] =>
-  objectifsEnCours(s, porteurDeLaCompagnie(s, id)).flatMap(({ objectif }) => livraisonDe(objectif.quand) ?? []);
+  objectifsEnCours(s, porteurDeLaCompagnie(s, id)).flatMap(({ objectif }) => livraisonDe(objectif.when) ?? []);
 
 /** Les objets de `h` que demandent les `livraisons`. */
 export const ballotsDe = (h: Combatant, livraisons: readonly Livraison[]): ItemInstance[] =>
@@ -131,22 +133,9 @@ export function placeDansLesSacs(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDe
   return membresDebout(s, id).reduce((n, h) => n + Math.max(0, maxEncumbrance(h, cat) - totalEncumbrance(h, cat)), 0);
 }
 
-/** Les dons qui répartissent la cargaison de la compagnie `id` : chaque ballot d'un membre trop chargé à qui garde le plus
- *  de place et le porte sans dépasser la sienne. PUR. LDB 61 l.5 */
+/** Les dons qui répartissent la cargaison de la compagnie `id` : les ballots des membres trop chargés à qui a de la place
+ *  (`donsDesTropCharges`). PUR. LDB 61 l.5 */
 export function donsDeLaCargaison(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): DonDeSac[] {
   const livraisons = livraisonsDe(s, id);
-  const cat = catalogueDu(s);
-  const membres = membresDebout(s, id);
-  const place = new Map(membres.map((h) => [h.id, maxEncumbrance(h, cat) - totalEncumbrance(h, cat)]));
-  const dons: DonDeSac[] = [];
-  for (const h of membres) {
-    for (const it of ballotsDe(h, livraisons)) {
-      const enc = encombrementPorte(it, h, cat);
-      const [vers, libre] = [...place].filter(([x]) => x !== h.id).reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0]);
-      if (place.get(h.id)! >= 0 || libre < enc) continue;
-      dons.push({ uid: it.uid, vers });
-      place.set(h.id, place.get(h.id)! + enc).set(vers, libre - enc);
-    }
-  }
-  return dons;
+  return donsDesTropCharges(membresDebout(s, id), catalogueDu(s), (h) => ballotsDe(h, livraisons));
 }

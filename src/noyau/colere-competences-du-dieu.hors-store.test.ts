@@ -119,7 +119,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     expect(valeurs(heros(soldat.id), skills)).toEqual(avant.map((v) => v - 10));
   });
 
-  /** MUTATION : retirer le `case 'deitySkillMod'` d'`opSansObjet` (`engine/ops.ts`) — `applyOps` tait la rangée. */
+  /** MUTATION : retirer le `case 'deitySkillMod'` d'`opSansObjet` (`engine/ops/sansObjet.ts`) — `applyOps` tait la rangée. */
   it('sans divinité : la rangée tirée par la Prière est sans effet, et le journal le dit', () => {
     const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
     expect(priestCult(soldat)).toBeUndefined();

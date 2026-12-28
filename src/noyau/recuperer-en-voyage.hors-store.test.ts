@@ -12,7 +12,7 @@ import { poserLEtat, retirerLEtat } from '../engine/conditions';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { entreeDeSansObjet } from '../engine/journal';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';

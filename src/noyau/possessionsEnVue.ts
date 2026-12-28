@@ -9,8 +9,8 @@ import { scoreDuMoral } from '../engine/crewMorale';
 import { rigDuNavire } from '../engine/shipBuild';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
 import { sequellesDeLaBete } from '../engine/travelTables';
-import { itemLabel } from '../engine/items';
-import { humanizeFormula } from './codex/humanize';
+import { itemLabel } from '../engine/items/don';
+import { humanizeFormula } from './codex/mots/nombres';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { degatsSubis } from '../engine/repair';
@@ -142,9 +142,9 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     sequelles: p?.nature === 'bete' ? sequellesDeLaBete(p, cat).map((i) => ({ libelle: i.label, desc: i.desc })) : [],
     degatsSubis: piece && degatsSubis(piece),
     ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
-    equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
+    equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.role, cat)?.label, nombre: r.count })),
     espacesOccupes: v && espacesDEquipageOccupes(s, v, cat), vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
-    salissures: v?.fouling?.level ?? 0, avaries: v?.criticals?.length ?? 0,
+    salissures: v?.fouling?.niveau ?? 0, avaries: v?.criticals?.length ?? 0,
     lots, objets: (p?.items ?? []).map((i) => itemLabel(i, cat)),
     embarques: !prive ? [] : s.possessions.filter((x) => !x.destroyed && x.location.kind === 'embarquee' && x.location.hostUid === uid)
       .map((x) => ({ nom: possessionLabel(x, cat), enc: possessionTotalEnc(x, s.possessions, cat), ...ouvert(x),

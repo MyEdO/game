@@ -14,9 +14,10 @@ import type { Jeu } from './etat';
 import { introductionDuScenario, nombreDArrivees, type CampDeLaRencontre } from './objectifDeBataille';
 import { tientDebout } from './monde/combatGeometry';
 import type { Pt } from './monde/path';
-import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 import { isDescriptiveZone, rectJouable, startOf, type EncounterDef, type Scene, type SceneEffectZone, type VictoryCondition } from './monde/scene';
-import { clesDeLaRencontre, plateauDeLaRencontre, type RencontreDuTour } from './tourDeCampagne';
+import { clesDeLaRencontre, plateauDeLaRencontre } from './tourDeCampagne/rencontre';
+import { type RencontreDuTour } from './tourDeCampagne/etat';
 
 /** Où en est le lieu d'une rencontre : tenu par la faction, la compagnie ou le héros d'un camp (`tenu`), par aucun des
  *  deux (`libre`), ou sur une route (`chemin`). */
@@ -91,13 +92,13 @@ const PROFONDEUR_DU_BORD = 2;
 /** Les bords des deux camps de la rencontre `enc` sur le plateau `scene`, dans l'ordre de `RencontreDuTour.camps` : au
  *  rectangle jouable (`rectJouable`), le côté où chacun se déploie, le groupe à `heroStart` (`startOf`), l'adverse à son
  *  point d'entrée, sur le plus long axe qui les sépare. */
-export function bordsDuDeploiement(scene: Scene, enc: EncounterDef): [RectDeCases, RectDeCases] {
+export function bordsDuDeploiement(scene: Scene, enc: EncounterDef, profondeur = PROFONDEUR_DU_BORD): [RectDeCases, RectDeCases] {
   const groupe = garanti(startOf(scene), scene.id, 'départ du groupe');
   const adverse = garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], enc.id, 'ancre de l’adversaire');
   const zone = rectJouable(scene);
   const enLargeur = Math.abs(adverse.x - groupe.x) >= Math.abs(adverse.y - groupe.y);
-  const bas = { ...zone, ...(enLargeur ? { w: PROFONDEUR_DU_BORD } : { h: PROFONDEUR_DU_BORD }) };
-  const haut = { ...bas, ...(enLargeur ? { x: zone.x + zone.w - PROFONDEUR_DU_BORD } : { y: zone.y + zone.h - PROFONDEUR_DU_BORD }) };
+  const bas = { ...zone, ...(enLargeur ? { w: profondeur } : { h: profondeur }) };
+  const haut = { ...bas, ...(enLargeur ? { x: zone.x + zone.w - profondeur } : { y: zone.y + zone.h - profondeur }) };
   return (enLargeur ? groupe.x <= adverse.x : groupe.y <= adverse.y) ? [bas, haut] : [haut, bas];
 }
 
@@ -184,10 +185,10 @@ function objectifDuScenario({ scenario: { fin }, defenseur, lieux }: ScenarioTir
   if (!fin) return enc.victoryCondition;
   if (fin.genre === 'lieux') return { type: 'tenirLesZones', zones: lieux.map(({ id }) => id), auRound: fin.auRound, egalite: CAMPS[defenseur] };
   const bords = bordsDuDeploiement(scene, enc);
-  if (fin.genre === 'rapporter') return { type: 'reachZone', arrivees: ([0, 1] as const).map((camp) => ({ camp: CAMPS[camp], rect: bords[camp], nombre: 1, avecLObjet: true })) };
+  if (fin.genre === 'rapporter') return { type: 'reachZone', arrivees: ([0, 1] as const).map((camp) => ({ camp: CAMPS[camp], rect: bords[camp], count: 1, avecLObjet: true })) };
   return {
     type: 'reachZone',
-    arrivees: ([0, 1] as const).filter((camp) => fin.pour === 'tous' || camp !== defenseur).map((camp) => ({ camp: CAMPS[camp], rect: bords[1 - camp], nombre: fin.nombre })),
+    arrivees: ([0, 1] as const).filter((camp) => fin.pour === 'tous' || camp !== defenseur).map((camp) => ({ camp: CAMPS[camp], rect: bords[1 - camp], count: fin.nombre })),
   };
 }
 

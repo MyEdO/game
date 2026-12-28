@@ -19,14 +19,14 @@ import { refusAQuai } from './portFlow';
 import { fromBrass } from '../engine/money';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';
-import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
+import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
 const MONTANT = 1_000_000;
 const HORS_DE_PORTEE: PrixSansTirage = { montant: { brass: MONTANT }, payeur: 'groupe' };
 
 /** L'offre `id` qui ouvre l'écran `ecran` de son établissement, au prix `prix` s'il est donné. */
 const offre = (id: string, ecran: 'repos' | 'rumeurs' | 'boutique', prix?: PrixSansTirage): Offre =>
-  ({ id, label: id, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran } }, temps: { minutes: 0 }, ...(prix ? { prix } : {}) });
+  ({ id, label: id, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran } }, temps: { minutes: 0 }, ...(prix ? { price: prix } : {}) });
 
 /** Un bourg à auberge, échoppe et port, dont chaque offre d'auberge et d'échoppe est au prix `prix` s'il est donné. */
 const bourg = (prix?: PrixSansTirage): WorldMap => ({

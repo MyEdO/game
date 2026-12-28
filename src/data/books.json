@@ -6,7 +6,7 @@
     "abbr": "LDB",
     "dir": "Source/Warhammer v4 - Livre de base version corrigee",
     "pdf": "Warhammer v4 - Livre de base version corrigee.pdf",
-    "language": "VF",
+    "langue": "VF",
     "coeur": "4e",
     "niveauDeSection": 3,
     "titresCites": [
@@ -24,7 +24,7 @@
     "abbr": "CRB",
     "dir": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook",
     "pdf": "WFRP5_Core_Rulebook_06_10_26.pdf",
-    "language": "VO",
+    "langue": "VO",
     "coeur": "5e",
     "niveauDeSection": 3,
     "folder": "Livre de Règle"
@@ -36,7 +36,7 @@
     "abbr": "AA",
     "dir": "Source/WH - V4 - Aux Armes",
     "pdf": "WH - V4 - Aux Armes.pdf",
-    "language": "VF",
+    "langue": "VF",
     "titresCites": [
       "Up in Arms"
     ],
@@ -49,7 +49,7 @@
     "abbr": "VDM",
     "dir": "Source/Warhammer v4 - Les Vents de Magie",
     "pdf": "les Vents de Magie.pdf",
-    "language": "VF",
+    "langue": "VF",
     "titresCites": [
       "Winds of Magic"
     ],
@@ -62,7 +62,7 @@
     "abbr": "ISS",
     "dir": "Source/Warhammer v4 - Les indispensables sorts de Sullasara",
     "pdf": "Warhammer v4 - Les indispensables sorts de Sullasara.pdf",
-    "language": "VF",
+    "langue": "VF",
     "niveauDeSection": 4,
     "folder": "Livre de Règle"
   },
@@ -73,7 +73,7 @@
     "abbr": "ADE I",
     "dir": "Source/Warhammer v4 - Les archives de l'Empire volume 1",
     "pdf": "Warhammer v4 - Les archives de l'Empire volume 1.pdf",
-    "language": "VF",
+    "langue": "VF",
     "titresCites": [
       "Archives of the Empire 1",
       "Archives of the Empire vol 1",
@@ -89,7 +89,7 @@
     "abbr": "ADE II",
     "dir": "Source/Warhammer v4 - Les archives de l'Empire volume 2",
     "pdf": "Warhammer v4 - Les archives de l'Empire volume 2.pdf",
-    "language": "VF",
+    "langue": "VF",
     "titresCites": [
       "Archives of the Empire Vol. II"
     ],
@@ -103,7 +103,7 @@
     "abbr": "ADE3",
     "dir": "Source/Archives of the Empire - Volume III",
     "pdf": "Archives of the Empire - Volume III.pdf",
-    "language": "VO",
+    "langue": "VO",
     "titresCites": [
       "Archives of the Empire Vol. III"
     ],
@@ -116,7 +116,7 @@
     "abbr": "MCLB",
     "dir": "Source/Warhammer v4 - Middenheim la cite du Loup Blanc",
     "pdf": "Warhammer v4 - Middenheim la cite du Loup Blanc.pdf",
-    "language": "VF",
+    "langue": "VF",
     "niveauDeSection": 3,
     "titresCites": [
       "Middenheim",
@@ -132,7 +132,7 @@
     "abbr": "ACE",
     "dir": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire",
     "pdf": "Warhammer v4 - Aldorf la Couronne de l'Empire.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "mixte",
     "niveauDeSection": 3,
     "titresCites": [
@@ -150,7 +150,7 @@
     "abbr": "ZI",
     "dir": "Source/WH - V4 - Le zoo imperial",
     "pdf": "WH - V4 - Le zoo imperial.pdf",
-    "language": "VF",
+    "langue": "VF",
     "niveauDeSection": 3,
     "titresCites": [
       "Imperial Zoo"
@@ -165,7 +165,7 @@
     "abbr": "BDR",
     "dir": "Source/Warhammer v4 - Batiments du Reikland",
     "pdf": "Warhammer v4 - Batiments du Reikland.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "mixte",
     "titresCites": [
       "Buildings of the Reikland"
@@ -179,7 +179,7 @@
     "abbr": "MDR",
     "dir": "Source/Warhammer v4 - Monuments du Reikland",
     "pdf": "Warhammer v4 - Monuments du Reikland.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "mixte",
     "folder": "Cadre de campagne"
   },
@@ -190,7 +190,7 @@
     "abbr": "MDG",
     "dir": "Source/WH - V4 - La Mer de Griffe",
     "pdf": "WH - V4 - La Mer de Griffe.pdf",
-    "language": "VF",
+    "langue": "VF",
     "niveauDeSection": 3,
     "titresCites": [
       "Sea of Claws"
@@ -204,7 +204,7 @@
     "abbr": "Lustria",
     "dir": "Source/Lustria",
     "pdf": "Lustria.pdf",
-    "language": "VO",
+    "langue": "VO",
     "titresCites": [
       "Lustria"
     ],
@@ -217,7 +217,7 @@
     "abbr": "Salzenmund",
     "dir": "Source/Salzenmund - City Of Salt & Silver",
     "pdf": "Salzenmund - City Of Salt & Silver.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "mixte",
     "folder": "Cadre de campagne"
   },
@@ -228,7 +228,7 @@
     "abbr": "RM",
     "dir": "Source/Reikland Miscellanea",
     "pdf": "Reikland Miscellanea.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "mixte",
     "folder": "Cadre de campagne"
   },
@@ -239,7 +239,7 @@
     "abbr": "TT",
     "dir": "Source/Tribes and Tribulations",
     "pdf": "Tribes and Tribulations.pdf",
-    "language": "VO",
+    "langue": "VO",
     "titresCites": [
       "Tribes and Tribulations"
     ],
@@ -252,7 +252,7 @@
     "abbr": "DSLF",
     "dir": "Source/Deft Steps Light Fingers",
     "pdf": "Deft Steps Light Fingers.pdf",
-    "language": "VO",
+    "langue": "VO",
     "titresCites": [
       "Deft Steps Light Fingers"
     ],
@@ -265,7 +265,7 @@
     "abbr": "HEPG",
     "dir": "Source/High Elf Player's Guide",
     "pdf": "High Elf Player's Guide.pdf",
-    "language": "VO",
+    "langue": "VO",
     "titresCites": [
       "High Elf Player's Guide",
       "High Elf Players' Guide",
@@ -280,7 +280,7 @@
     "abbr": "DPG",
     "dir": "Source/Dwarf Player's Guide",
     "pdf": "Dwarf Player's Guide.pdf",
-    "language": "VO",
+    "langue": "VO",
     "titresCites": [
       "Dwarf Player's Guide"
     ],
@@ -293,7 +293,7 @@
     "abbr": "SYL",
     "dir": "Source/Sylvania - The Cursed County",
     "pdf": "Sylvania - The Cursed County.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "mixte",
     "folder": "Cadre de campagne"
   },
@@ -304,7 +304,7 @@
     "abbr": "TOS",
     "dir": "Source/Temple of Spite",
     "pdf": "Temple of Spite.pdf",
-    "language": "VO",
+    "langue": "VO",
     "folder": "Cadre de campagne"
   },
   {
@@ -314,7 +314,7 @@
     "abbr": "LSS",
     "dir": "Source/Lords of Stone and Steel",
     "pdf": "Lords of Stone and Steel.pdf",
-    "language": "VO",
+    "langue": "VO",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne"
   },
@@ -325,7 +325,7 @@
     "abbr": "TAV",
     "dir": "Source/Taverns of the Old World",
     "pdf": "Taverns of the Old World.pdf",
-    "language": "VO",
+    "langue": "VO",
     "folder": "Cadre de campagne"
   },
   {
@@ -335,7 +335,7 @@
     "abbr": "SWC",
     "dir": "Source/Sea Wardens of Cothique",
     "pdf": "Sea Wardens of Cothique.pdf",
-    "language": "VO",
+    "langue": "VO",
     "titresCites": [
       "Sea Wardens of Cothique"
     ],
@@ -348,7 +348,7 @@
     "abbr": "GMB",
     "dir": "Source/GM Screen Booklet",
     "pdf": "GM Screen Booklet.pdf",
-    "language": "VO",
+    "langue": "VO",
     "folder": "Cadre de campagne"
   },
   {
@@ -358,7 +358,7 @@
     "abbr": "GMI",
     "dir": "Source/GM Screen Individual Pages",
     "pdf": "GM Screen Individual Pages.pdf",
-    "language": "VO",
+    "langue": "VO",
     "folder": "Cadre de campagne",
     "sansFolio": true
   },
@@ -369,7 +369,7 @@
     "abbr": "HOW",
     "dir": "Source/Hirelings of the Old World",
     "pdf": "Hirelings of the Old World.pdf",
-    "language": "VO",
+    "langue": "VO",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne"
   },
@@ -380,7 +380,7 @@
     "abbr": "CCF",
     "dir": "Source/The Corsairs of Captain Flariel",
     "pdf": "The Corsairs of Captain Flariel.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "mixte",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne"
@@ -392,7 +392,7 @@
     "abbr": "TNP",
     "dir": "Source/The Night Parade",
     "pdf": "The Night Parade.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "mixte",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne"
@@ -404,7 +404,7 @@
     "abbr": "WBM",
     "dir": "Source/The Warband of Bayl of Many Eyes",
     "pdf": "The Warband of Bayl of Many Eyes.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "mixte",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne"
@@ -416,7 +416,7 @@
     "abbr": "EDOC",
     "dir": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon",
     "pdf": "Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon.pdf",
-    "language": "VF",
+    "langue": "VF",
     "niveauDeSection": 3,
     "titresCites": [
       "Enemy in Shadows Companion"
@@ -431,7 +431,7 @@
     "abbr": "MSRC",
     "dir": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon",
     "pdf": "Warhammer v4 - 2.0 Mort sur le Reik Compagnon.pdf",
-    "language": "VF",
+    "langue": "VF",
     "niveauDeSection": 3,
     "titresCites": [
       "Death on the Reik Companion",
@@ -447,7 +447,7 @@
     "abbr": "PDTC",
     "dir": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon",
     "pdf": "Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon.pdf",
-    "language": "VF",
+    "langue": "VF",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne",
     "desc": "**Le Compagnon du Pouvoir derrière le Trône**\n\nTroisième partie de la campagne de **L'Ennemi intérieur**\n\n*Au moment convenu, nous émergerons de nos repaires secrets et nous mettrons à genoux les villes et cités de l’Empire. Le Chaos envahira cette terre, et nous, les Serviteurs élus, nous nous couvrirons de gloire devant SES yeux. Gloire à Tzeentch, Changeur de Voies ! Njawrr’thakh Lzimbarr Tzeentch !*\n\n**Le Compagnon du Pouvoir derrière le Trône** est le troisième d’une série de cinq volumes accompagnant la campagne de **L’Ennemi Intérieur**. Il regorge d’informations supplémentaires, non seulement pour enrichir **Le Pouvoir derrière le Trône**, mais également toute partie de **WFJDR** se déroulant dans l’Empire.\n\nVous y découvrirez également un Guide du Spectre de Jade, l’un des cultes de Slaanesh le plus important en taille de l’Empire, réservé au Meneur de Jeu, une galerie de nouveaux PNJ majeurs pour ajouter encore quelques intrigues à la campagne, une étude du culte d’Ulric, ainsi que deux aventures classiques."
@@ -459,7 +459,7 @@
     "abbr": "PDTP",
     "dir": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Pretires",
     "pdf": "WH4_FR_ENI_PDT_Compagnon_PT.pdf",
-    "language": "VF",
+    "langue": "VF",
     "folder": "Cadre de campagne"
   },
   {
@@ -469,7 +469,7 @@
     "abbr": "LRCC",
     "dir": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon",
     "pdf": "Warhammer v4 - 4.0 Le Rat Cornu Compagnon.pdf",
-    "language": "VF",
+    "langue": "VF",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne",
     "desc": "**Le Compagnon du Rat Cornu**\n\nQuatrième partie de la campagne de **L'Ennemi intérieur**\n\n*« Mes compagnons, nous avons semé un chaos glorieux mais pour instaurer l’Ère du Changement, nous devons agir ensemble sous les ordres d’un Champion dans l’Ombre. »*\n\n**Le compagnon du Rat Cornu** est le quatrième d’une série de cinq volumes compagnons de la campagne de **L’Ennemi Intérieur**. Il offre du matériel nécessaire, non seulement pour améliorer Le Rat Cornu, mais également indispensable à toute partie de **Warhammer Fantasy** utilisant les redoutables skavens comme ennemis.\n\nLe Compagnon du Rat Cornu comprend :\n\n-   Plus d’informations et de légendes sur les skavens, leur histoire et leur société, sans oublier le dieu terrifiant qu’ils révèrent.\n    \n-   Une importante sélection de nouveaux sorts, armes, divers engins et autres objets pour équiper vos PNJ skavens.\n    \n-   De nouvelles rencontres dans la cité de Middenheim et les Montagnes du Milieu, prêtes à intégrer dans la campagne Le Rat Cornu, ou toute autre se focalisant sur les skavens.\n    \n-   Un guide du Croc Jaune pour le Meneur de Jeu, un culte trompeur qui vénère les skavens tout en essayant de les dominer.\n    \n-   Une nouvelle carrière, le Brise-Fer, parfaite pour un nain robuste désireux d’affronter ces répugnants hommes-rats dans les tunnels souterrains du Vieux Monde.\n    \n-   Deux aventures classiques, spécialement révisées pour la 4ème édition de Warhammer Fantasy : Horreur dans les ténèbres, un terrible affrontement dans les couloirs sinueux d’une mine, et Un peu d’aide de mes (nouveaux) amis, un cas de kidnapping dépassant le plus petit en taille, mais aussi le plus grand détective de tout Middenheim.\n    \n-   Le Retour du Seigneur des Tombes : le nécromancien égotiste, favori de tous, revient pour harceler les Personnages tout au long des événements du Rat Cornu. Est-ce que tout le monde en veut vraiment à votre peau, ou est-ce juste de la paranoïa ?"
@@ -481,7 +481,7 @@
     "abbr": "EERC",
     "dir": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon",
     "pdf": "Warhammer v4 - 5.0 L'Empire en Ruine Compagnon.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "mixte",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne"
@@ -493,7 +493,7 @@
     "abbr": "BI",
     "dir": "Source/Warhammer v4 - Boite d'Initiation Personnages",
     "pdf": "Warhammer v4 - Boite d'Initiation Personnages.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "titresCites": [
       "A Guide to Ubersreik",
@@ -509,7 +509,7 @@
     "abbr": "AU1",
     "dir": "Source/Warhammer v4 - Aventures a Ubersreik",
     "pdf": "Warhammer v4 - Aventures a Ubersreik.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "niveauDeSection": 4,
     "folder": "Scénario",
@@ -522,7 +522,7 @@
     "abbr": "AU2",
     "dir": "Source/Warhammer v4 - Aventures a Ubersreik II",
     "pdf": "Warhammer v4 - Aventures a Ubersreik II.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "folder": "Scénario",
     "desc": "D'autres aventures sombres et périlleuses dans le duché d’Ubersreik !\n\n*Ubersreik est une cité en ébullition, déchirée par des loyautés adverses. Même ceux qui soutiennent la férule d’Altdorf savent que cette situation ne peut durer. Alors que parviennent de Middenheim, Altdorf, et au-delà, des rumeurs d’événements propres à faire trembler l’Empire, l’éventualité d’une consolidation de pouvoir s’affirme à Ubersreik. Au milieu de marchands querelleurs, de nobles nantis, d’espions cruels et de voyous incontestés, un petit groupe d’aventuriers et de mercenaires se sont faits un nom. Ils ont été arrêtés, incorporés, applaudis comme des sauveurs, vilipendés comme des traîtres et traités d’imbéciles. Mais s’ils peuvent aussi se montrer impitoyables, ils pourraient bien être les seuls capables de renverser la machination qui déterminera le destin d’Ubersreik.* \n\n**Aventures à Ubersreik  II** propose cinq nouvelles aventures, accompagnées d’informations développant les événements de la cité d’Ubersreik, le cadre proposé dans la Boîte d’Initiation de Warhammer Fantasy Le Jeu de Rôle, selon les faits nouveaux que vos personnages ont vécus (ou provoqués !) durant la campagne de l’Ennemi Intérieur. Un guide du duché de Roche noire, le foyer des Jungfreud, jadis si puissants, que l’Empereur a si cruellement dépouillé de leur noble droit à diriger Ubersreik, accompagne les aventures. Apprenez-en plus sur cette famille, ses alliés et ses ennemis, ses complots et plans, à point pour être découverts par les joueurs."
@@ -534,7 +534,7 @@
     "abbr": "AU3",
     "dir": "Source/Ubersreik Adventures III",
     "pdf": "Ubersreik Adventures III.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "scenario",
     "folder": "Scénario"
   },
@@ -545,7 +545,7 @@
     "abbr": "EW",
     "dir": "Source/The Emperor's Wrath",
     "pdf": "The Emperor's Wrath.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "mixte",
     "niveauDeSection": 3,
     "folder": "Scénario"
@@ -557,7 +557,7 @@
     "abbr": "FOH",
     "dir": "Source/Forest of Hate",
     "pdf": "Forest of Hate.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "mixte",
     "niveauDeSection": 3,
     "folder": "Scénario"
@@ -569,7 +569,7 @@
     "abbr": "FOB",
     "dir": "Source/Feast of Blood",
     "pdf": "Feast of Blood.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "scenario",
     "niveauDeSection": 3,
     "folder": "Scénario"
@@ -581,7 +581,7 @@
     "abbr": "SHP",
     "dir": "Source/Skarok and a Hard Place",
     "pdf": "Skarok and a Hard Place.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "scenario",
     "niveauDeSection": 3,
     "folder": "Scénario"
@@ -593,7 +593,7 @@
     "abbr": "SKC",
     "dir": "Source/Skeleton Crew",
     "pdf": "Skeleton Crew.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "scenario",
     "folder": "Scénario"
   },
@@ -604,7 +604,7 @@
     "abbr": "SOM",
     "dir": "Source/Spirit of Mondstille",
     "pdf": "Spirit of Mondstille.pdf",
-    "language": "VO",
+    "langue": "VO",
     "teneur": "scenario",
     "niveauDeSection": 3,
     "folder": "Scénario"
@@ -616,7 +616,7 @@
     "abbr": "NDS",
     "dir": "Source/Warhammer v4 - Nuit de Sang",
     "pdf": "Warhammer v4 - Nuit de Sang.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "niveauDeSection": 4,
     "folder": "Scénario"
@@ -628,7 +628,7 @@
     "abbr": "CQF",
     "dir": "Source/Warhammer v4 - Ce qui frappe",
     "pdf": "Warhammer v4 - Ce qui frappe.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "niveauDeSection": 4,
     "folder": "Scénario"
@@ -640,7 +640,7 @@
     "abbr": "CSTF",
     "dir": "Source/Warhammer v4 - Ce sont tes funerailles",
     "pdf": "Warhammer v4 - Ce sont tes funerailles.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "folder": "Scénario"
   },
@@ -651,7 +651,7 @@
     "abbr": "EDSH",
     "dir": "Source/Warhammer v4 - L'enfer deferle sur Hallt",
     "pdf": "Warhammer v4 - L'enfer deferle sur Hallt.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "folder": "Scénario"
   },
@@ -662,7 +662,7 @@
     "abbr": "NADJ",
     "dir": "Source/Warhammer v4 - Nuits agitees & dures journees",
     "pdf": "Warhammer v4 - Nuits agitees & dures journees.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "mixte",
     "niveauDeSection": 3,
     "titresCites": [
@@ -678,7 +678,7 @@
     "abbr": "EDO",
     "dir": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre",
     "pdf": "Warhammer v4 - 1.0 L'ennemi dans l'Ombre.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "titresCites": [
       "Enemy in Shadows"
@@ -693,7 +693,7 @@
     "abbr": "MSR",
     "dir": "Source/Warhammer v4 - 2.0 Mort sur le Reik",
     "pdf": "Warhammer v4 - 2.0 Mort sur le Reik.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "niveauDeSection": 3,
     "titresCites": [
@@ -709,7 +709,7 @@
     "abbr": "PDT",
     "dir": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone",
     "pdf": "Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "niveauDeSection": 3,
     "folder": "Scénario",
@@ -722,7 +722,7 @@
     "abbr": "LRC",
     "dir": "Source/Warhammer v4 - 4.0 Le Rat Cornu",
     "pdf": "Warhammer v4 - 4.0 Le Rat Cornu.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "niveauDeSection": 3,
     "folder": "Scénario",
@@ -735,7 +735,7 @@
     "abbr": "EER",
     "dir": "Source/Warhammer v4 - 5.0 L'Empire en Ruine",
     "pdf": "Warhammer v4 - 5.0 L'Empire en Ruine.pdf",
-    "language": "VF",
+    "langue": "VF",
     "teneur": "scenario",
     "titresCites": [
       "Empire in Ruins"
@@ -747,7 +747,7 @@
     "type": "books",
     "label": "Habitants & Créatures du Vieux-Monde",
     "abbr": "HCVM",
-    "language": "VF",
+    "langue": "VF",
     "folder": "Contenu fan"
   },
   {
@@ -755,7 +755,7 @@
     "type": "books",
     "label": "Bestiaire non officiel",
     "abbr": "BNO",
-    "language": "VF",
+    "langue": "VF",
     "folder": "Contenu fan"
   },
   {
@@ -763,7 +763,7 @@
     "type": "books",
     "label": "Peuples du bestiaire",
     "abbr": "PDB",
-    "language": "VF",
+    "langue": "VF",
     "folder": "Contenu fan",
     "sansFolio": true
   }

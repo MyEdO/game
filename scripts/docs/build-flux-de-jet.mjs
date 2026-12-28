@@ -4,9 +4,8 @@
  *
  * Part FACTUELLE, DÉRIVÉE à chaque génération :
  *  - le CYCLE : les membres de `VERBES_DE_JET`, d'où `RollVerb` se dérive (`src/noyau/flowVerbs.ts`) ;
- *  - le REGISTRE : chaque entrée de `FLOW_VERBS` (kind, verbes, porteur du jet ou `pidIsActor`,
- *    actions de résolution), confrontée à `FLOWS` (`src/noyau/rollFlowSpecs.ts`) et au
- *    registre des modales (`src/noyau/modalArbiter.ts`) ;
+ *  - le REGISTRE : chaque entrée de `FLOW_VERBS` (verbes et `pidIsActor`,
+ *    actions de résolution), confrontée à `FLOWS` (`src/noyau/rollFlowSpecs.ts`) ;
  *  - les FABRIQUES et LENTILLES partagées à réutiliser, avec leur site réel ;
  *  - les ATOMES obligatoires, lus dans la garde anti-dérive elle-même ;
  *  - les GARDES : chemin ancré + intitulé de leur `describe(...)`.
@@ -28,7 +27,6 @@ function rendu() {
   const VERBS = 'src/noyau/flowVerbs.ts'
   const SPECS = 'src/noyau/rollFlowSpecs.ts'
   const FACTORY = 'src/noyau/rollFlowFactory.ts'
-  const ARBITER = 'src/noyau/modalArbiter.ts'
   const DRIFT = 'src/rollflow-no-drift.test.ts'
 
   function abandon(msg) {
@@ -40,7 +38,7 @@ function rendu() {
     return p
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
-  for (const p of [VERBS, SPECS, FACTORY, ARBITER, DRIFT]) ancre(p, 'source du générateur')
+  for (const p of [VERBS, SPECS, FACTORY, DRIFT]) ancre(p, 'source du générateur')
 
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -98,49 +96,16 @@ function rendu() {
     }
     return {
       cle: p.name.getText(V_SF).replace(/^['"]|['"]$/g, ''),
-      kind: lire(/kind:\s*'(\w+)'/),
       verbes: liste('verbs'),
-      porteur: (() => {
-        const pend = lire(/pending:\s*'(\w+)'/)
-        const champ = lire(/field:\s*'(\w+)'/)
-        return pend && champ ? `\`${pend}.${champ}\`` : null
-      })(),
       pidIsActor: lire(/pidIsActor:\s*(\w+)/),
       l: ligne(V_SF, p.getStart(V_SF)),
     }
   })
-  if (FLUX.length < 10) abandon(`moins de 10 flux lus dans \`FLOW_VERBS\` (${VERBS}) — le registre a dérivé`)
+  if (!FLUX.length) abandon(`aucun flux lu dans \`FLOW_VERBS\` (${VERBS}) — le registre a dérivé`)
 
   const CLES_FLOWS = new Set(objetExporte(S_SF, 'FLOWS', SPECS).properties.filter((p) => p.name).map((p) => p.name.getText(S_SF).replace(/^['"]|['"]$/g, '')))
   const manquants = FLUX.filter((f) => !CLES_FLOWS.has(f.cle)).map((f) => f.cle)
   if (manquants.length) abandon(`flux sans handler dans \`FLOWS\` : ${manquants.join(', ')} — la garde d'exhaustivité a-t-elle sauté ?`)
-
-  // ── Registre des MODALES : quelles clés y sont déclarées, et sous quelle politique de Cadence ─────
-
-  const { sf: A_SF } = loadSource(ARBITER)
-  const MODAL_KEYS = (() => {
-    let arr
-    A_SF.forEachChild((n) => {
-      if (!ts.isVariableStatement(n)) return
-      for (const d of n.declarationList.declarations) {
-        if (!ts.isIdentifier(d.name) || d.name.text !== 'MODAL_DEFS') continue
-        let e = d.initializer
-        while (e && (ts.isAsExpression(e) || ts.isSatisfiesExpression?.(e) || ts.isParenthesizedExpression(e))) e = e.expression
-        if (e && ts.isArrayLiteralExpression(e)) arr = e
-      }
-    })
-    if (!arr) abandon(`\`MODAL_DEFS\` n'est plus un tableau littéral dans ${ARBITER}`)
-    const m = new Map()
-    for (const el of arr.elements) {
-      if (!ts.isObjectLiteralExpression(el)) continue
-      const src = el.getText(A_SF)
-      const cle = src.match(/key:\s*'([^']+)'/)?.[1]
-      if (!cle) continue
-      m.set(cle, src.match(/mode:\s*'(\w+)'/)?.[1] ?? null)
-    }
-    if (!m.size) abandon(`aucune modale lisible dans \`MODAL_DEFS\` (${ARBITER})`)
-    return m
-  })()
 
   // ── Fabriques et LENTILLES partagées : leur site réel ─────────────────────────────────────────────
 
@@ -167,9 +132,6 @@ function rendu() {
     ['makeRollFlow', FACTORY],
     ['testOutcome', SPECS],
     ['cleanRollOutcome', SPECS],
-    ['flatRollLens', SPECS],
-    ['resultRollLens', SPECS],
-    ['opposedBinaryFlow', SPECS],
     ['creerVerbesDeJet', SPECS],
   ].map(([nom, chemin]) => site(chemin, nom))
 
@@ -196,7 +158,6 @@ function rendu() {
     'src/noyau/rollFlowWiring.test.ts',
     DRIFT,
     'src/noyau/maneuver-defense-cascade.hors-store.test.ts',
-    'src/noyau/jet-owner-vs-spec.test.ts',
     'src/roll-action-label-guard.test.ts',
     'hotes/godot/pont/cascade.hors-store.test.ts',
   ].map((p) => ancre(p, 'garde citée par le doc — corriger la liste plutôt que la laisser mentir'))
@@ -204,18 +165,13 @@ function rendu() {
 
   // ── Rendu ────────────────────────────────────────────────────────────────────────────────────────
 
-  const MONO = FLUX.filter((f) => f.kind === 'mono')
-  const MULTI = FLUX.filter((f) => f.kind === 'multi')
-  const SANS_MODALE = FLUX.filter((f) => !MODAL_KEYS.has(f.cle)).map((f) => f.cle)
-
   const out = `# Ajouter un flux de jet (« une situation = une modale »)
 
 > ⚠️ Fichier GÉNÉRÉ par \`node scripts/docs/build-flux-de-jet.mjs\` (\`npm run docs:flux-de-jet\`) — NE PAS ÉDITER À LA MAIN.
 
 **Périmètre mesuré / angles morts** — sont DÉRIVÉS à chaque génération : les ${CYCLE.verbes.length} membres de
 \`VERBES_DE_JET\` (\`${VERBS}:${CYCLE.l}\`), les ${FLUX.length} entrées de \`FLOW_VERBS\` avec leur ligne,
-leur type, leurs verbes et leur porteur de jet, la confrontation au
-registre des modales (\`${ARBITER}\`, ${MODAL_KEYS.size} clés déclarées), les ${PARTAGES.length}
+leurs verbes et l'appartenance de leurs rangées, les ${PARTAGES.length}
 fabriques/lentilles partagées et les ${ATOMES.length} atomes obligatoires (lus dans la garde
 anti-dérive, jamais recopiés), et les ${GARDES_MESUREES.length} gardes avec l'intitulé de leur
 \`describe(...)\`. **Angles morts** : ce doc dit COMMENT poser un jet, pas d'où partent les jets
@@ -240,8 +196,7 @@ le geste, lui, est le verbe de jet \`jetValider(flux)\`, jugé sur la fenêtre c
 
 ## 1. Le registre des flux — \`FLOW_VERBS\`
 
-\`FLOW_VERBS\` (\`${VERBS}\`) est la **SOURCE UNIQUE** du câblage : elle porte, par flux, son type et
-le sous-ensemble de verbes qu'il accepte. Un geste de jet est UN verbe du noyau par verbe du cycle,
+\`FLOW_VERBS\` (\`${VERBS}\`) est la **SOURCE UNIQUE** du câblage : elle porte, par flux, le sous-ensemble de verbes qu'il accepte. Un geste de jet est UN verbe du noyau par verbe du cycle,
 \`jet<Verbe>(flux, …)\` (\`NOM_DU_VERBE_DE_JET\`, type \`VerbesDeJet\`, qu'\`ActionsDuNoyau\` étend) : le type
 de son premier argument se DÉRIVE de la table (\`FluxDuVerbe\`) — ajouter ou retirer un verbe d'un flux est
 **bidirectionnel** : un appel qui l'oublie casse \`tsc\`, une frontière (JSON d'un hôte, intention d'un siège) se
@@ -249,27 +204,19 @@ le voit refuser, et le dit (\`creerVerbesDeJet\`).
 \`FLOWS\` (\`${SPECS}\`) y associe le handler, clé pour clé, avec exhaustivité garantie
 (${CLES_FLOWS.size} entrées).
 
-### Flux MONO (${MONO.length})
+Un flux déclare \`pidIsActor\` (à qui appartient la rangée \`pid\` que vise un geste de jet).
 
-Un flux mono déclare son **porteur du jet** (\`jetOwner\`) : l'acteur dont les verbes DÉPENSENT les
-ressources. C'est obligatoire — aucun repli silencieux sur le propriétaire de la fenêtre.
+${tableauMarkdown(['Flux', 'Déclaré', '`pidIsActor`', 'Verbes'], FLUX.map((f) => [`\`${f.cle}\``, `\`${VERBS}:${f.l}\``, `${f.pidIsActor ?? '—'}`, `${f.verbes.map((v) => `\`${v}\``).join(', ')}`]))}
 
-${tableauMarkdown(['Flux', 'Déclaré', 'Porteur du jet', 'Verbes', 'Modale (`auto`)'], MONO.map((f) => [`\`${f.cle}\``, `\`${VERBS}:${f.l}\``, `${f.porteur ?? '—'}`, `${f.verbes.map((v) => `\`${v}\``).join(', ')}`, `${MODAL_KEYS.has(f.cle) ? `\`${MODAL_KEYS.get(f.cle) ?? '?'}\`` : '—'}`]))}
-
-### Flux MULTI (${MULTI.length})
-
-Un flux multi déclare \`pidIsActor\` (à qui appartient la rangée \`pid\` que vise un geste de jet).
-
-${tableauMarkdown(['Flux', 'Déclaré', '`pidIsActor`', 'Verbes', 'Modale (`auto`)'], MULTI.map((f) => [`\`${f.cle}\``, `\`${VERBS}:${f.l}\``, `${f.pidIsActor ?? '—'}`, `${f.verbes.map((v) => `\`${v}\``).join(', ')}`, `${MODAL_KEYS.has(f.cle) ? `\`${MODAL_KEYS.get(f.cle) ?? '?'}\`` : '—'}`]))}
-
-${SANS_MODALE.length ? `Flux sans clé du même nom dans \`MODAL_DEFS\` : ${SANS_MODALE.map((k) => `\`${k}\``).join(', ')}. Cette comparaison de clés ne dit pas quelle fenêtre héberge un flux.` : 'Tous les flux ont une clé du même nom dans `MODAL_DEFS`.'}
+Tous attendent dans la séquence ouverte (\`pendingCascade\`), rendue par la seule modale \`cascade\` : la séquence elle-même, ou le
+jet que porte son étape courante (\`RollFlowSpec.attente\`, \`${FACTORY}\`). Une fenêtre de jet à part ne compile pas.
 
 ## 2. Réutiliser le flux de la situation
 
 Commencer par la fenêtre et la cascade qui portent la situation. Un Test s'ouvre de deux façons, selon qui le jette :
 
 - **Le groupe choisit qui tente** : un nœud \`test\` de Flow en donnée, joué par \`runFlow\`
-  (\`src/noyau/combatEffects.ts\`), qui ouvre le Test de scène (\`openSkillTest\`) : candidats du groupe, Soutien,
+  (\`src/noyau/effets/testDuFlux.ts\`), qui ouvre le Test de scène (\`openSkillTest\`) : candidats du groupe, Soutien,
   meilleur proposé, participants réglés par le réglage \`test.participants\`, voie d'un Test « de X ou de Y » par le
   réglage \`test.voie\`. Une étape de cascade qui doit le jouer appelle
   \`runFlow\` depuis son applier (patron : l'applier \`etapeOrientation\` de \`src/noyau/travelPostes.ts\`).
@@ -280,15 +227,15 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
 1. **L'étape mono à porteur fixé** se construit par \`monoStep\` (\`${site('src/noyau/rollSeam.ts', 'monoStep').site}\`), qui monte
    la ligne par \`rollStep\` ou reçoit celle de \`rollLine\` (\`src/noyau/ligneDeJet.ts\`). \`stake\` déclare l'enjeu,
    \`annulable\` rend l'étape annulable, \`meta.source\` porte l'entité du geste que lit le journal (#5876) et
-   \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combatFlow.ts', 'etapeDeFrenesie').site}\`) et l'étape
-   \`liberation\` du verbe \`seRemettre\` (\`${site('src/noyau/combatSlice.ts', 'seRemettre').site}\`).
-2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings.ts', 'OpposedFreeze').site}\`),
+   \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combat/etapes.ts', 'etapeDeFrenesie').site}\`) et l'étape
+   \`liberation\` du verbe \`seRemettre\` (\`${site('src/noyau/combat/gestes/tour.ts', 'seRemettre').site}\`).
+2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings/gels.ts', 'OpposedFreeze').site}\`),
    \`defenderMustWin\` compris quand le jeteur doit l'emporter. \`oppositionDeLEtape\` (\`${site('src/noyau/cascade.ts', 'oppositionDeLEtape').site}\`) la
    résout contre le jet de l'étape par \`resoudreOppositionDeCascade\` (\`${site('src/noyau/cascade.ts', 'resoudreOppositionDeCascade').site}\`). Modèle :
    l'étape \`liberation\` de \`seRemettre\`.
 3. **Un Test « de X ou de Y »** est une étape de groupe : \`monoStep\` avec \`groupe\` et \`test\` à plusieurs voies
    (\`VoieDuTest\`, \`${site('src/engine/skills.ts', 'VoieDuTest').site}\`). Les joueurs en règlent la voie par le réglage \`cascade.voie\`
-   (\`REGLAGES_DU_JET\`, \`${site('src/noyau/reglagesDuJet.ts', 'REGLAGES_DU_JET').site}\`). Précédent : \`reparateurDuGroupe\` (\`${site('src/noyau/seaVoyageFlow.ts', 'reparateurDuGroupe').site}\`).
+   (\`REGLAGES_DU_JET\`, \`${site('src/noyau/reglagesDuJet.ts', 'REGLAGES_DU_JET').site}\`). Précédent : \`reparateurDuGroupe\` (\`${site('src/noyau/voyageEnMer/reparationDuGroupe.ts', 'reparateurDuGroupe').site}\`).
 4. **Un choix avant le Test** est une étape \`choiceStep\` (\`${site('src/noyau/rollSeam.ts', 'choiceStep').site}\`). Précédent :
    \`etapeDeConclusion\` (\`${site('src/noyau/negoceDeCargaison.ts', 'etapeDeConclusion').site}\`).
 5. **Le geste ouvre l'étape** par \`ouvrirLEtape\` (\`${site('src/noyau/rollSeam.ts', 'ouvrirLEtape').site}\`), qui tranche seule la surface d'après
@@ -297,16 +244,16 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
    \`pushMono\`, \`pushChoice\` et \`pushBand\` (\`${site('src/noyau/rollSeam.ts', 'pushBand').site}\`) posent le but \`combat\` en dur : ils
    servent seulement à ajouter une étape à une cascade de combat en cours.
 6. **La conséquence** est un applier keyé par le genre de l'étape : le genre se déclare à \`GENRES_D_ETAPE\`
-   (\`${site('src/noyau/combatFlow.ts', 'GENRES_D_ETAPE').site}\`) et son corps à \`TABLES.appliers\` (\`${site('src/noyau/combatFlow.ts', 'TABLES').site}\`) du module ; la cascade
+   (\`${site('src/noyau/combat/registre.ts', 'GENRES_D_ETAPE').site}\`) et son corps à \`TABLES.appliers\` (\`${site('src/noyau/combat/registre.ts', 'TABLES').site}\`) du module ; la cascade
    l'appelle par genre (\`applierDe\`, \`${site('src/noyau/cascade.ts', 'applierDe').site}\`). Modèle : \`appliquerLaFrenesie\`
-   (\`${site('src/noyau/combatFlow.ts', 'appliquerLaFrenesie').site}\`).
+   (\`${site('src/noyau/combat/etapes.ts', 'appliquerLaFrenesie').site}\`).
 7. **Un réglage de l'étape** (la voie, les participants, l'issue…) se déclare à plat sous \`REGLAGES_DU_JET.cascade\`,
    une clé par concept, avec sa phase, sa portée et son offre, et se joue par le seul verbe
    \`jetRegler('cascade', reglage, valeur)\`.
 8. \`cascade\` porte le jet mono et la validation de l'étape. Les flux \`cascadeEnBande\` et
    \`cascadeTirage\` portent les gestes des rangées et des tirages, respectivement. Ils se valident eux aussi
-   par \`jetValider('cascade')\`. Si l'étape héberge déjà un flux dédié, sa clôture passe par
-   \`sortirDeLHote\` pour libérer le pending et jouer la suite.
+   par \`jetValider('cascade')\`. Une étape qui joue une attaque, une défense ou une incantation porte sa charge
+   (\`CascadeStepMeta.coup\`, \`defense\`, \`incantation\`, lue par \`chargeDeLEtape\`) : \`cascade\` sert alors le cycle de ce jet.
 
 Un flux dédié neuf est refusé (\`.claude/rules/contrat-hote.md\`, fiche \`user-doctrine-un-hote-jamais-duplique\`) ; modifier un flux \`pending…\` existant le
 migre sur la cascade (#6639).
@@ -325,8 +272,8 @@ jet du flux tombe d'abord puis il est forcé ; aucune modale ne compose ce geste
 
 Un Test opposé résout l'opposition entre les deux jets. Vérifier au Source quelles influences sont ouvertes,
 puis laisser le flux exposer les côtés surfaçables. Dans un flux à opposant préjeté, conserver son jet figé
-et réévaluer l'opposition après chaque influence sur le jet actif : \`opposedBinaryFlow\` pour le flux
-dédié, \`opposedCascadeRoll\` et \`drDuJetDeCascade\` (\`src/noyau/cascade.ts\`) pour la cascade.
+et réévaluer l'opposition après chaque influence sur le jet actif : \`opposedCascadeRoll\` et
+\`drDuJetDeCascade\` (\`src/noyau/cascade.ts\`).
 
 ## 4. Projection et gestes des hôtes
 
@@ -382,7 +329,7 @@ registre et les handlers divergent.
       'docs:flux-de-jet — docs/ajouter-un-flux-de-jet.md est PÉRIMÉ (diverge de src/noyau/flowVerbs.ts, rollFlowSpecs.ts, rollFlowFactory.ts, modalArbiter.ts, de la garde anti-dérive, ou du script).',
     rerunMsg: '  → relancer `npm run docs:flux-de-jet` (dérivé jamais commité, #2203).',
     okMsg: 'docs:flux-de-jet — OK (docs/ajouter-un-flux-de-jet.md à jour)',
-    writeMsg: `docs/ajouter-un-flux-de-jet.md — ${FLUX.length} flux (${MONO.length} mono, ${MULTI.length} multi), ${PARTAGES.length} primitives partagées, ${ATOMES.length} atomes, ${GARDES_MESUREES.length} gardes.`,
+    writeMsg: `docs/ajouter-un-flux-de-jet.md — ${FLUX.length} flux, ${PARTAGES.length} primitives partagées, ${ATOMES.length} atomes, ${GARDES_MESUREES.length} gardes.`,
   }
 }
 

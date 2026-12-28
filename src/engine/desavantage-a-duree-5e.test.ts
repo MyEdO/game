@@ -41,7 +41,7 @@ describe('Désavantage temporaire au cœur 5e', () => {
     const jeton = { ...desavantage, movementOnly: true } as const;
     const de = { dice: { n: 1, sides: 10 } };
     opsAuxDes(h, [
-      { ...jeton, durationRounds: { minimum: 1, of: { sum: [de, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } } },
+      { ...jeton, durationRounds: { minimum: 1, of: { sum: [de, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } } },
       { ...jeton, durationRounds: de },
     ], contexte, deFixe(5));
     expect(solde(h, { skill: { id: 'discretion' } })).toBe(0);

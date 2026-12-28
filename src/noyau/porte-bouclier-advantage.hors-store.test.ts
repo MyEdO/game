@@ -1,10 +1,11 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';

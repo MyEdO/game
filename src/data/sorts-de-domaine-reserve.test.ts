@@ -14,7 +14,7 @@ describe('sorts des Domaines réservés', () => {
     const enEcart = collectionDuCatalogue('creatures', cat).filter((c) => {
       const groupes = groupsFor({ creature: c, speciesId: c.appearance?.species }, cat);
       const reserves = c.spells.flatMap((id) => {
-        const domaine = entreeDe('domains', entreeDe('spells', id, cat)?.domainId?.id, cat);
+        const domaine = entreeDe('domains', entreeDe('spells', id, cat)?.domain?.id, cat);
         return domaine?.onlyGroups ? [domaine] : [];
       });
       const horsGroupe = reserves.some((d) => !domaineOuvertAuxGroupes(d.id, groupes, cat));

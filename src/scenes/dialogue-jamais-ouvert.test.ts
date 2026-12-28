@@ -2,7 +2,7 @@
  * GARDE ABSOLUE (#1869) — tout dialogue d'une scène a un OUVREUR dans cette scène.
  *
  * Un dialogue s'ouvre par la capacité « parler » d'une entité (`dialogueId`, `noyau/interactionsDExploration.ts`) ou par un
- * effet dont le handler déclare `ouvreDialogue` (`combatEffects.ts`) ; le runtime le cherche dans la
+ * effet dont le handler déclare `ouvreDialogue` (`effets/`) ; le runtime le cherche dans la
  * scène COURANTE. Un dialogue qu'aucun ouvreur ne cite est injouable : `validateScene` en avertit
  * l'éditeur, et aucun contenu n'en porte (chaque projet le prouve sur ses paquets dans sa suite).
  *
@@ -34,7 +34,7 @@ describe('#1869 — un dialogue sans ouvreur est injouable', () => {
   });
 
   // COUVERTURE du détecteur, sur un projet jouet : sans elle, le vert ci-dessus ne dirait rien.
-  const dialogue = (id: string) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [] }] });
+  const dialogue = (id: string) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [] }] });
   const projet = (over: Partial<Scene>): Scene[] => [{ ...emptyScene('jouet'), dialogues: [dialogue('d')], ...over }];
 
   it('un dialogue que rien n’ouvre sort en AVERTISSEMENT, nommé', () => {
@@ -48,7 +48,7 @@ describe('#1869 — un dialogue sans ouvreur est injouable', () => {
   });
 
   it('un effet « Ouvrir un dialogue », même au fond d’un AUTRE dialogue, l’ouvre', () => {
-    const accueil = { id: 'a', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [{ id: 'suite', label: 'Suite', flow: flowFromEffects([{ type: 'startDialogue', dialogue: { id: 'd' } }]) }] }] };
+    const accueil = { id: 'a', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [{ id: 'suite', label: 'Suite', flow: flowFromEffects([{ type: 'startDialogue', dialogue: { id: 'd' } }]) }] }] };
     const entities: Scene['entities'] = [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, dialogueId: { id: 'a' } }];
     expect(jamaisOuverts(validateScene(projet({ entities, dialogues: [accueil, dialogue('d')] })))).toEqual([]);
   });

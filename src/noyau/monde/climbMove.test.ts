@@ -77,14 +77,14 @@ describe('planClimb', () => {
       const resultats = [cat, sansAppui, cat].map((catalogue) => {
         const plan = planClimb(scene, to, from, false, {}, catalogue);
         if (plan?.kind !== 'test') throw new Error('attendu Test');
-        return { kind: plan.kind, enjeu: plan.flow.test.stake, escalade: plan.escalade };
+        return { kind: plan.kind, stake: plan.flow.test.stake, escalade: plan.escalade };
       });
       const avecChute = {
-        kind: 'test', enjeu: { key: { dataset: 'combat', kind: 'escalade-test' }, values: { metres: 4 } },
+        kind: 'test', stake: { key: { dataset: 'combat', kind: 'escalade-test' }, values: { metres: 4 } },
         escalade: { arrivee: from, chute: { type: 'fall', target: 'groupe', metres: 4, to: { ...from, z: 0 } } },
       };
       const sansChute = {
-        kind: 'test', enjeu: { key: { dataset: 'combat', kind: 'escalade-test-sans-chute' } },
+        kind: 'test', stake: { key: { dataset: 'combat', kind: 'escalade-test-sans-chute' } },
         escalade: { arrivee: from },
       };
       expect(resultats).toEqual([avecChute, sansChute, avecChute]);

@@ -5,7 +5,8 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { issueDuJetDIncantation, type SpellLike } from '../engine/magic';
 import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
@@ -13,10 +14,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyMiscast, libelleDuLancement } from './combatFlow';
+import { applyMiscast } from './combat/contrecoupDuSort';
+import { libelleDuLancement } from './combat/apercu';
 import { ventsAnnonces, windsMagicModOf } from './combatOrParty';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const objet = (id: string, champs: object) => ({
@@ -92,7 +96,7 @@ describe('ignorer une Incantation Imparfaite Mineure', () => {
 describe('ignorer les Vents défavorables', () => {
   const effet = { label: 'Vents', bonus: 0, duration: { scale: 'rounds', left: 3 }, effectId: EFFET, source: { kind: 'objet', id: 'des-vents' } } as unknown as ActiveEffect;
   const vents = (mod: number) => ({ roll: 1, mod, connusDe: ['groupe' as const, 'hostile' as const] });
-  const SORTILEGE = { ...SORT_COMMUN, family: 'arcane' } as SpellLike;
+  const SORTILEGE = { ...SORT_COMMUN, famille: 'arcane' } as SpellLike;
   const mods = (c: Combatant, sort = SORTILEGE) => [-30, 10].map((m) => windsMagicModOf(vents(m), c, sort));
 
   it('l’usage pose l’effet et décharge l’objet', () => {
@@ -115,7 +119,7 @@ describe('ignorer les Vents défavorables', () => {
     expect(mods(c)).toEqual([-30, 10]);
   });
   it('une Prière n’est ni gênée ni portée par les Vents (LDB 46 l.181)', () => {
-    expect(mods(lanceur('interdit'), { ...SORTILEGE, family: 'invocation' })).toEqual([0, 0]);
+    expect(mods(lanceur('interdit'), { ...SORTILEGE, famille: 'invocation' })).toEqual([0, 0]);
   });
 });
 
@@ -126,7 +130,7 @@ describe('le NI que réduit un bâton (VDM 12 l.48)', () => {
     const lignes = () => [fenetreDIncantation(banc.getState())!.ligne!.label, jetsEnVue(banc.getState())[0].lignes[0]];
     banc.getState().incanterLeSort('l', SORT, 'l');
     expect(lignes()).toMatchObject([dite, { genre: 'test', test: dite }]);
-    banc.getState().jetLancer('incantation');
+    jeterLIncantation(banc.getState());
     expect(lignes()).toMatchObject([dite, { genre: 'test', test: dite }]);
   });
 });
@@ -135,17 +139,17 @@ describe('perdre des Blessures contre des DR', () => {
   /** Le Sort de NI 4 au dé `de` contre 90 : 81 rend DR 1, 61 rend DR 3. */
   const incanter = (de: number) => {
     banc.getState().incanterLeSort('l', SORT, 'l');
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', de);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', de, idDeLIncantation(banc.getState()));
   };
   const offre = () => fenetreDIncantation(banc.getState())!.blessures?.options.map((o) => o.valeur) ?? null;
-  const jet = () => banc.getState().pendingCast!.result!;
+  const jet = () => incantationEnCours(banc.getState())!.result!;
 
   it('le Sort échoué sous son NI passe, au prix de trois Blessures, une fois par 24 heures', () => {
     lanceur('interdit');
     incanter(81);
     expect([jet().sl, jet().cast, offre()]).toEqual([1, false, [1, 2, 3]]);
-    banc.getState().jetRegler('incantation', 'blessuresContreDR', 3);
+    banc.getState().jetRegler('cascade', 'blessuresContreDR', 3, idDeLIncantation(banc.getState()));
     expect([jet().sl, jet().cast, heros().wounds.current, offre()]).toEqual([4, true, 9, null]);
     expect(heros().items![0].usagesDePouvoir).toBeDefined();
   });
@@ -153,16 +157,16 @@ describe('perdre des Blessures contre des DR', () => {
     lanceur('interdit', 'main', 2);
     incanter(81);
     expect(offre()).toEqual([1, 2]);
-    banc.getState().jetRegler('incantation', 'blessuresContreDR', 3);
+    banc.getState().jetRegler('cascade', 'blessuresContreDR', 3, idDeLIncantation(banc.getState()));
     expect([jet().sl, heros().wounds.current]).toEqual([1, 2]);
   });
   it('aucune offre sur un Sort lancé, un Test raté, ni en main secondaire', () => {
     lanceur('interdit');
     incanter(41);
     expect([jet().cast, offre()]).toEqual([true, null]);
-    banc.getState().jetImposerLeResultat('incantation', 95);
+    banc.getState().jetImposerLeResultat('cascade', 95, idDeLIncantation(banc.getState()));
     expect([jet().cast, offre()]).toEqual([false, null]);
-    banc.setState({ pendingCast: null, pendingCascade: null });
+    banc.setState({ pendingCascade: null });
     lanceur('interdit', 'secondaire');
     incanter(81);
     expect(offre()).toBeNull();
@@ -170,8 +174,8 @@ describe('perdre des Blessures contre des DR', () => {
   it('aucune offre sur un Sort dissipé, dont la fenêtre ne dit rien (LDB 46 l.156)', () => {
     lanceur('interdit');
     incanter(81);
-    const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, dispelled: true } } });
+    const pc = incantationEnCours(banc.getState())!;
+    reglerLIncantation(banc.setState, { result: { ...pc.result!, dispelled: true } });
     expect([offre(), fenetreDIncantation(banc.getState())!.issue]).toEqual([null, null]);
   });
   it('au 5e, un Test raté se rattrape aussi : ses DR décident de sa réussite (CRB 024 l.39)', () => {
@@ -180,7 +184,7 @@ describe('perdre des Blessures contre des DR', () => {
     incanter(91);
     expect([issueDuJetDIncantation(SORT_COMMUN, jet(), undefined, banc.getState().catalogue).id, offre()]).toEqual(['echec', [1, 2, 3]]);
     const { sl } = jet();
-    banc.getState().jetRegler('incantation', 'blessuresContreDR', 3);
+    banc.getState().jetRegler('cascade', 'blessuresContreDR', 3, idDeLIncantation(banc.getState()));
     expect([jet().sl - sl, issueDuJetDIncantation(SORT_COMMUN, jet(), undefined, banc.getState().catalogue).id, heros().wounds.current]).toEqual([3, 'sousLeNi', 9]);
   });
 
@@ -188,10 +192,12 @@ describe('perdre des Blessures contre des DR', () => {
     const moteur = (de: number, blessures = 12) => {
       banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
       lanceur('interdit', 'main', blessures);
-      banc.getState().incanterLeSort('l', SORT, 'l');
+      let dernier: ReturnType<typeof jet> | undefined;
+      banc.subscribe((e) => { dernier = incantationEnCours(e)?.result ?? dernier; });
       imposerLesD100(de);
-      banc.jusquA((e) => !!e.pendingCast?.result);
-      return [jet().sl, jet().cast, heros().wounds.current];
+      banc.getState().incanterLeSort('l', SORT, 'l');
+      banc.jusquA((e) => !incantationEnCours(e));
+      return [dernier?.sl, dernier?.cast, heros().wounds.current];
     };
     it('perd le moins de Blessures qui font passer son Sort', () => expect(moteur(61)).toEqual([4, true, 11]));
     it('n’en perd aucune quand elles n’y suffisent pas, ou qu’il y tomberait', () => {

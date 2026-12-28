@@ -28,7 +28,7 @@ Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent
 `sources/heros/heros.js`, son mur dans `sources/heros/heros.css` ; la tête de l'identité, le profil en bande et la
 niche de la figure sont au kit (`hotes/kit/pieces.css`) ; le groupe est au bandeau du kit
 (`bandeauDesHeros`, `hotes/kit/bandeau.ts`), que la fiche pose depuis `groupe.heros` (`herosDuGroupe`,
-`src/hote/ecran.ts`) ; le filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`,
+`src/hote/ecran/ensemble.ts`) ; le filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`,
 `hotes/kit/pieces.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 
@@ -189,7 +189,7 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   solde, et offre « Rompre la Faveur » (`rompreLaFaveur(heroId, favorId)`), sa conséquence dite au-dessus de la
   plaque (LDB 23 l.141-151 ; `src/noyau/favorFlow.ts` ; règle maison `faveur-rumeur-se-repand`). Le solde se joue à
   l'interlude (`solderLaFaveur`, `activitesDuHeros`, `src/noyau/interludeEnVue.ts`), pas sur la fiche.
-- À valider : « Panoplies » à l'écran comme au code (le noyau dit encore « set d’armes », `src/i18n/messages/fr.ts`
+- À valider : « Panoplies » à l'écran comme au code (le noyau dit encore « set d’armes », `src/i18n/messages/fr/`
   `refus.loadoutLast`, que le refus de la maquette ne recopie plus) ; figure générique pour les deux héros ; noms,
   objets et prix d'exemple ; l'échoppe (troc, réparation) revient à la famille `commerce`.
 

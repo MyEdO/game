@@ -9,7 +9,8 @@ import { effectiveArmourAt } from './characteristics';
 import { finishMelee, ligneDeLocalisationVisee } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDuTest, evaluateTest } from './tests';
 import type { Combatant, Weapon } from './types';
 

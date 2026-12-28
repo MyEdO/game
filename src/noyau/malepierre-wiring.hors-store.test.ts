@@ -8,15 +8,18 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castNearCorruption } from './combatFlow';
+import { castNearCorruption } from './combat/finDeCombat';
 import { FLOWS } from './rollFlowSpecs';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { withCastTestDRMods } from '../engine/magic';
 import { findSpellById } from '../data/index';
+import { corruptionDue } from './corruptionDue.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,12 +43,12 @@ beforeEach(() => {
   banc.getState().ensemencerLeTirage(11);
 });
 
-describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer@incantation`/`jetValider(\'incantation\')`)', () => {
+describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer@cascade`/`jetValider(\'incantation\')`)', () => {
   function rollWithMalepierre(w: Combatant) {
     banc.setState({ party: [w] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
-    banc.getState().jetLancer('incantation');
-    return banc.getState().pendingCast!.result!;
+    jeterLIncantation(banc.getState());
+    return incantationEnCours(banc.getState())!.result!;
   }
 
   it('OFF (Livre de base) : le doublement reste ACTIF — règle INCONDITIONNELLE (`LDB 46 l.173`) — mais la réserve ne bouge JAMAIS (la finitude est un apport VDM seul)', () => {
@@ -54,7 +57,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     w.items = [carried];
     const res = rollWithMalepierre(w);
     expect(res.malepierreConsumed).toBeGreaterThan(0);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     const item = after.items!.find((i) => i.uid === carried.uid)!;
     expect(item.niReserve).toBeUndefined(); // jamais entamée sous le Livre de base seul
@@ -67,13 +70,13 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     w.items = [carried];
     banc.setState({ party: [w] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
-    banc.getState().jetLancer('incantation');
-    const pc = banc.getState().pendingCast!;
+    jeterLIncantation(banc.getState());
+    const pc = incantationEnCours(banc.getState())!;
     const consumed = pc.result!.malepierreConsumed;
     expect(consumed).toBeGreaterThan(0);
     // Réserve INTACTE avant confirm — l'écriture est déférée au site de résolution (`consumeMalepierre`).
     expect(w.items!.find((i) => i.uid === carried.uid)!.niReserve).toBeUndefined();
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     const item = after.items!.find((i) => i.uid === carried.uid)!;
     expect(item.niReserve).toBe(20 - consumed!);
@@ -87,13 +90,13 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     w.items = [carried];
     banc.setState({ party: [w] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
-    banc.getState().jetLancer('incantation');
-    const consumedBefore = banc.getState().pendingCast!.result!.malepierreConsumed;
+    jeterLIncantation(banc.getState());
+    const consumedBefore = incantationEnCours(banc.getState())!.result!.malepierreConsumed;
     expect(consumedBefore).toBeGreaterThan(0);
-    FLOWS.incantation.ajouterUnDR(banc.getState, banc.setState); // Chance « +1 DR » (LDB 17 l.24)
-    const consumedAfterBonus = banc.getState().pendingCast!.result!.malepierreConsumed;
+    FLOWS.cascade.ajouterUnDR(banc.getState, banc.setState, idDeLIncantation(banc.getState())); // Chance « +1 DR » (LDB 17 l.24)
+    const consumedAfterBonus = incantationEnCours(banc.getState())!.result!.malepierreConsumed;
     expect(consumedAfterBonus).toBe(consumedBefore); // REPORTÉ (`rederiveCastSL`), jamais perdu ni redoublé
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     const item = after.items!.find((i) => i.uid === carried.uid)!;
     expect(item.niReserve).toBe(20 - consumedBefore!); // décrémenté UNE seule fois, du montant D'ORIGINE
@@ -108,7 +111,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     w.items = [epuisee, intacte];
     const res = rollWithMalepierre(w);
     expect(res.malepierreConsumed).toBeGreaterThan(0); // la SECONDE pierre est trouvée, pas ignorée en bloc
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     expect(after.items!.find((i) => i.uid === epuisee.uid)!.niReserve).toBe(0); // inchangée
     expect(after.items!.find((i) => i.uid === intacte.uid)!.niReserve).toBeLessThan(20); // la SECONDE a été entamée
@@ -137,13 +140,13 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     w.items = [itemFromTrappingById('malepierre-brute', idsDeTest)!];
     banc.setState({ party: [w], journal: [] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetValider('cascade');
     // « être en contact » (LDB 19 l.51) — pas « à proximité » (l.40, mineure) ; Test de Résistance ou de Calme (LDB 19 l.29).
-    expect(banc.getState().pendingCorruption).toMatchObject({ heroId: w.id, level: 'moderee', nature: 'physique', natureFixee: true, menace: 'corruption' });
+    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: w.id, niveau: 'moderee', nature: 'physique', menace: 'corruption' });
   });
 
-  it('dé CHOISI (Résilience `jetImposerLeResultat@incantation`) : le doublement porte sur le NOUVEAU DR, une seule consommation (pas le montant du jet d’origine, périmé)', () => {
+  it('dé CHOISI (Résilience `jetImposerLeResultat@cascade`) : le doublement porte sur le NOUVEAU DR, une seule consommation (pas le montant du jet d’origine, périmé)', () => {
     reglerLaPartie(RULE, true);
     const w = sorcier();
     w.resilience = 1; // requis pour ouvrir la Résilience (LDB 17 l.68)
@@ -151,18 +154,18 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     w.items = [carried];
     banc.setState({ party: [w] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
-    banc.getState().jetForcerLaReussite('incantation'); // au lieu du jet, ouvre `forcee` (LDB 17 l.68) — requis avant `jetImposerLeResultat('incantation')`
-    const before = banc.getState().pendingCast!.result!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState())); // au lieu du jet, ouvre `forcee` (LDB 17 l.68) — requis avant `jetImposerLeResultat('incantation')`
+    const before = incantationEnCours(banc.getState())!.result!;
     expect(before.malepierreConsumed).toBeGreaterThan(0);
-    banc.getState().jetImposerLeResultat('incantation', 1);
-    const after = banc.getState().pendingCast!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 1, idDeLIncantation(banc.getState()));
+    const after = incantationEnCours(banc.getState())!.result!;
     const tr0 = evaluateTest(1, cibleDuTest(before.target));
     // Attendu calculé par la SOURCE UNIQUE des modificateurs (`withCastTestDRMods`), jamais par une copie
     // de sa formule : une pile qui divergerait ici ne serait pas vue.
     const sl0 = withCastTestDRMods(w, 'incantation', tr0, { spell: findSpellById(spellId)!, env: {} }).sl;
     expect(after.malepierreConsumed).toBe(sl0); // doublement PLEIN du dé CHOISI, pas le `before.malepierreConsumed` reporté
     expect(after.sl).toBe(sl0 * 2); // le DR final reflète le doublement du NOUVEAU jet
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const heroAfter = banc.getState().party.find((h) => h.id === w.id)!;
     const item = heroAfter.items!.find((i) => i.uid === carried.uid)!;
     expect(item.niReserve).toBe(20 - after.malepierreConsumed!); // UNE seule consommation, du bon montant

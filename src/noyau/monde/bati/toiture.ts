@@ -4,10 +4,14 @@
  * émissions sont de rôle `masse`. La souche, ses solins et sa fumée sont émis ensemble après le choix du foyer.
  */
 import { dansLeContour, pointDEcartNul, seCoupent } from '../../../geometry/contour';
+import { hash32 } from '../../../lib/hash';
 import type { OpDAngle, PlanDeCoupe } from './angles';
 import { atelierDeBati, patine, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import type { Comble } from './comble';
 import type { lotDe, Plan } from './lot';
+import type { Delabrement } from './fenetresEnRuine';
+import { lucarneEnRuine, solinEnRuine, soucheEcroulee, tuyauEnRuine } from './toitEnRuine';
+import { coifferDeBardeaux } from './tuilesBranlantes';
 
 type Lignes = ReturnType<Comble['lignes']>;
 type MaisonLue = ReturnType<typeof lotDe>['maison'];
@@ -36,11 +40,12 @@ export interface LotDeToiture {
   comble: Pick<Comble, 'hauteur'>;
   type: string;
   seed: number;
+  delabrement?: MaisonLue['delabrement'];
 }
 
 export interface Toiture {
-  crest(x: number, z: number, a: number, lignes: Lignes, color: number, couverture?: Couverture): Lignes;
-  flue(emprise: string, x: number, z: number, a: number, X: number, Z: number, h: number, rise: number, toit: Pick<Comble, 'hauteur' | 'lignes'>, seed: number, type: string, rive?: boolean): Souche;
+  crest(x: number, z: number, a: number, lignes: Lignes, color: number, couverture?: Couverture, ruine?: { degre: Delabrement; hauteur: Comble['hauteur'] }): Lignes;
+  flue(emprise: string, x: number, z: number, a: number, X: number, Z: number, h: number, rise: number, toit: Pick<Comble, 'hauteur' | 'lignes'>, seed: number, type: string, rive?: boolean, delabrement?: MaisonLue['delabrement']): Souche;
   finishRoof(lot: LotDeToiture): OpDAngle[];
   souches: Souche[];
 }
@@ -119,7 +124,7 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
   const timber = 0x5d402c, lead = 0x67696b, sides = [-1, 1];
   const stacks: Souche[] = [];
 
-  function flue(emprise: string, x: number, z: number, a: number, X: number, Z: number, h: number, rise: number, toit: Pick<Comble, 'hauteur' | 'lignes'>, seed: number, type: string, riverside = false) {
+  function flue(emprise: string, x: number, z: number, a: number, X: number, Z: number, h: number, rise: number, toit: Pick<Comble, 'hauteur' | 'lignes'>, seed: number, type: string, riverside = false, delabrement?: MaisonLue['delabrement']) {
     const skin = toit.hauteur, lignes = toit.lignes();
     // la demi-portée du pan sous la souche, à sa pente : `rise / pente`
     const e = 1e-4, y0 = skin(X, Z);
@@ -162,6 +167,15 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
       let fumee: PointDeBati;
       const lip = pots || smith ? 0.16 : 0.39 + 0.042 * (seed % 4);
       const collars: Frette[] = [];
+      if (delabrement) {
+        const tuyau = tuyauEnRuine(local, this, finish, tint, delabrement, seed);
+        if (tuyau) return { pieces: local.pieces, fumee: pt(...tuyau) };
+        const bas = max(low + 0.4, high - (delabrement === 'forte' ? 0.8 : 0.45));
+        box(X, (low + bas) / 2, Z, w, bas - low, d, finish, tint, 1.63);
+        soucheEcroulee(local, { x: X, z: Z, w, d, bas, haut: high }, finish, tint, seed);
+        solinEnRuine(local, this, seed);
+        return { pieces: local.pieces, fumee: pt(X, high + 0.022, Z) };
+      }
       box(X, (low + high - lip) * 0.5, Z, w, high - low - lip, d, finish, tint, 1.63);
       if (strong && (riverside || kind === 1 || kind === 4)) box(X, high - lip - 0.082, Z, w + 0.108, 0.15, d + 0.108, finish, tint, 1.53);
       if (!pots && !smith) {
@@ -291,7 +305,7 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
     }
   }
 
-  function crest(x: number, z: number, a: number, lignes: Lignes, color: number, couverture?: Couverture): Lignes {
+  function crest(x: number, z: number, a: number, lignes: Lignes, color: number, couverture?: Couverture, ruine?: { degre: Delabrement; hauteur: Comble['hauteur'] }): Lignes {
     const faitages: Lignes = [];
     for (const l of lignes) {
       if (l.sorte === 'noue' || l.sorte === 'pliFaible') continue;
@@ -301,9 +315,14 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
         continue;
       }
       faitages.push(l);
-      const { ox, oz, angle, l0, r0 } = repereDuFaitage(x, z, a, l);
+      const { ox, oz, angle, n, l0, r0 } = repereDuFaitage(x, z, a, l);
       if (r0 - l0 <= 0.65) continue;
       base(ox, oz, angle);
+      if (ruine) {
+        const m: Plan = [(l.a[0] + l.b[0]) / 2, (l.a[2] + l.b[2]) / 2], pentes = sides.map((s) => (l.a[1] - ruine.hauteur(m[0] + s * 0.01 * n[0], m[1] + s * 0.01 * n[1])) / 0.01);
+        coifferDeBardeaux(atelier, l0 - 0.09, r0 + 0.09, l.a[1], pentes, color, ruine.degre, hash32('faitage', Math.round(20 * ox), Math.round(20 * oz)));
+        continue;
+      }
       if (couverture) faitieres(l0 - 0.094, r0 + 0.094, l.a[1], color, couverture);
       else box(0, l.a[1], (l0 + r0) / 2, 0.222, 0.174, r0 - l0 + 0.188, 'roof', color);
     }
@@ -311,7 +330,7 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
     return faitages;
   }
 
-  function finishRoof({ emprise, x, z, a, h, ring, color, faitages, coiffes, comble, type, seed, sansFenetres, lucarnes }: LotDeToiture) {
+  function finishRoof({ emprise, x, z, a, h, ring, color, faitages, coiffes, comble, type, seed, sansFenetres, lucarnes, delabrement }: LotDeToiture) {
     const percements: OpDAngle[] = [];
     const rich = ['villas', 'marchand', 'place'].includes(type);
     for (const faitage of faitages) {
@@ -426,7 +445,8 @@ export function roofscape(atelier: AtelierDeBati): Toiture {
         box(0, bas - 0.039, -0.076, 2 * R - 0.12, 0.082, 0.341, 'oak', tablette);
         box(0, bas - 0.093, -0.153, largeur + 0.213, 0.048, 0.109, 'ash', chene);
         box(0, Y + 0.066, 0.173, R * 2 + 0.238, 0.169, 0.368, 'ash', timber);
-        panel('lattice', seed % 3 ? 0xffc475 : 0x483a31, 0, bas, 0.0965, largeur, haut - bas);
+        const vitree = !delabrement || lucarneEnRuine(atelier, { demi: R, rive, avance, egout: y, faite: top, fond: back, fondDeRive: rampe ? back : (top - (pignon * rive) / R - Y) / slope, rampe, largeur, bas, haut }, delabrement, hash32(emprise, Math.round(100 * mid), i));
+        if (vitree) panel('lattice', seed % 3 ? 0xffc475 : 0x483a31, 0, bas, 0.0965, largeur, haut - bas);
         box(0, Y + height * 0.5, 0.164, 0.081, height, 0.133, 'ash', timber);
         box(0, Y + height * 0.69, 0.164, 2 * R - 0.31, 0.065, 0.136, 'ash', timber);
       }

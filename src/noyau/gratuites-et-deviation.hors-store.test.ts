@@ -7,7 +7,7 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { aiCreatureFreeAttacks } from './combatFlow';
+import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -15,6 +15,8 @@ import { avanceEtapeCascade, type ChoisitCle, tirerLesLocalisations } from './ca
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -54,7 +56,7 @@ const etapesDeDeviation = () => (banc.getState().pendingCascade?.participants ??
 /** Le héros joue chaque fenêtre COMME LE JOUEUR : sa défense (Lancer → Appliquer), sinon l'étape de la séquence. */
 function jouerJusquAuBout(cle: 'devier' | 'subir'): void {
   for (let i = 0; i < 200 && banc.getState().pendingCascade; i++) {
-    if (banc.getState().pendingDefense) { banc.getState().jetLancer('defense'); banc.getState().jetValider('defense'); } else avanceEtapeCascade(banc.getState, undefined, voie(cle));
+    if (defenseEnCours(banc.getState())) jouerLaDefense(banc.getState); else avanceEtapeCascade(banc.getState, undefined, voie(cle));
   }
 }
 

@@ -3,7 +3,9 @@ import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
-import { applyAttackResult, runEnemyAI, applyCast } from '../../noyau/combatFlow';
+import { applyAttackResult } from '../combat/toucheDuCoup';
+import { runEnemyAI } from '../combat/tourDeLIA';
+import { applyCast } from '../combat/resolutionDuSort';
 import { findSpellById } from '../../data';
 import type { CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../../noyau/battleRng';
@@ -11,7 +13,7 @@ import { draineEtLit } from '../../noyau/cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { texteRedige } from '../../hote/journal.testkit';
-import { MAIN_RENDUE } from '../../noyau/combatEffects';
+import { MAIN_RENDUE } from '../effets/marche';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
@@ -64,7 +66,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     expect(aura.ward, 'le Trait octroyé voyage avec l’aura').toEqual({ id: 'protection', value: 6 });
     // La ligne « Cible » du sort donne un DIAMÈTRE de (Bonus de FM) mètres : le rayon en vaut la moitié.
     const bfm = Math.floor(sorciere.characteristics['force-mentale'] / 10);
-    expect(aura.radiusMeters, 'rayon = diamètre / 2').toBe(bfm / 2);
+    expect(aura.radiusM, 'rayon = diamètre / 2').toBe(bfm / 2);
   });
 
   it('le TIREUR agit d’abord en TIRANT (sinon la condition « de l’extérieur » ne se produit jamais)', () => {

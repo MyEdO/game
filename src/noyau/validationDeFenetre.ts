@@ -21,10 +21,12 @@ import {
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import { fermetureDuQuorum, jouerOuMarquer } from './sortieDeFenetre';
+import { acteDeLInfirmerie } from './acteDeSoin';
 import { noteDAubergeCouverte } from './restFlow';
 import { semaineAReprendre } from './choixDeFenetre';
 import { activitesDuNavireEnResolution } from './seaActivities';
-import { interludeDrawPending, obligationDeRevenus } from './verdictsDInterlude';
+import { interludeDrawPending } from './verdictsDInterlude/etat';
+import { obligationDeRevenus } from './verdictsDInterlude/revenus';
 import { fermetureDuRoundSuivant } from './massBattleFlow';
 
 /** Le verbe qui valide une fenêtre (`ActionsDuNoyau.fenetreValider`). */
@@ -40,7 +42,7 @@ type JeuAValider = Jeu & Partial<CatalogueDeLaPartie>;
  *  bourses du groupe ne couvrent pas (LDB 66), les Événements de la période encore à tirer (LDB 22 l.5), les Revenus qu'un
  *  héros doit et peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), l'échoppe ou la modale ouverte par-dessus
  *  l'interlude (`modalHolds`), une échoppe sans achat à répartir, la semaine en mer dont
- *  un choix n'est plus ouvert (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
+ *  un choix n'est plus ouvert (`semaineAReprendre`), une infirmerie où aucun acte ne s'offre (`acteDeLInfirmerie`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
 export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s: JeuAValider) => FermetureDuJet | null } = {
   repos: (s) => (noteDAubergeCouverte(s, catalogueDu(s)) ? null : 'noteNonCouverte'),
   interlude: (s) => {
@@ -53,6 +55,7 @@ export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s
     if (activitesDuNavireEnResolution(s.pendingSeaActivities)) return 'actionEngagee';
     return semaineAReprendre(s) ? 'choixAReprendre' : null;
   },
+  infirmerie: (s) => (acteDeLInfirmerie(s) ? null : 'nonOffert'),
   batailleDeMasse: fermetureDuRoundSuivant,
 };
 

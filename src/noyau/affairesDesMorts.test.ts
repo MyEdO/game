@@ -1,10 +1,13 @@
-/** Ce que les vivants d'une compagnie prennent à leurs morts (`prisesSurLesMorts`). MyEdO/game#7616 */
+/** Ce que les vivants d'une compagnie prennent à leurs morts (`prisesSurLesMorts`, MyEdO/game#7616), et ce que le vainqueur se partage du
+ *  butin (`repartirLeButin`, MyEdO/game#7875). */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { prisesSurLesMorts } from './affairesDesMorts';
+import { fixtureText } from '../i18n/fixtureText';
+import { prisesSurLesMorts, repartirLeButin } from './affairesDesMorts';
+import type { LootGear } from './pendings/butin';
 import type { Preparatif } from './preparatifs';
 
 const catalogue = catalogueDuProcessus();
@@ -56,5 +59,36 @@ describe('prisesSurLesMorts', () => {
   it('tous morts, ou sans mort, rien ne bouge', () => {
     expect(prises([mort(casque('bon', 2))])).toEqual([]);
     expect(prises([membre('a', [casque('bon', 2)]), membre('b', [])])).toEqual([]);
+  });
+});
+
+describe('repartirLeButin', () => {
+  const depouille = (uid: string, label: string, reste: Partial<ItemInstance> = {}): LootGear =>
+    ({ uid, label: fixtureText(label), magic: false, transfert: { porteur: 'vaincu', lot: [objet(`o-${uid}`, { label: fixtureText(label), ...reste })] } }) as LootGear;
+  const don = (uid: string, label: string): LootGear => ({ uid, label: fixtureText(label), magic: false, effect: { type: 'giveTrapping', custom: label } }) as LootGear;
+  /** Un membre de charge maximale `max` (LDB 61 l.5), qui porte déjà `porte`. */
+  const porteur = (id: string, max: number, porte = 0): Combatant =>
+    membre(id, porte ? [objet(`sac-${id}`, { enc: porte })] : [], { characteristics: { force: 10 * (max - 3), endurance: 30 } } as Partial<Combatant>);
+  const repartir = (lignes: readonly LootGear[], receveurs: readonly Combatant[]) => repartirLeButin({ catalogue, campaignNarratif: null }, lignes, receveurs);
+
+  it('ce qui sert à l’un lui va, plutôt qu’à qui a le plus de place', () => {
+    const casquee = porteur('casquee', 9), nue = porteur('nue', 6);
+    recomputeLoadout(Object.assign(casquee, { items: [casque('sien', 2, { equipped: true })] }), catalogue);
+    expect(repartir([depouille('l', 'Calotte', { kind: 'armor', pa: 1, locs: ['tete'] })], [casquee, nue])).toEqual({ l: 'nue' });
+  });
+  it('les objets pareils vont ensemble à qui a le plus de place, le lot suivant à qui en a alors le plus', () => {
+    const lignes = [depouille('c1', 'Corde', { enc: 1 }), depouille('p', 'Pelle', { enc: 1 }), depouille('c2', 'Corde', { enc: 1 }), depouille('c3', 'Corde', { enc: 1 })];
+    expect(repartir(lignes, [porteur('a', 7), porteur('b', 6)])).toEqual({ c1: 'a', c2: 'a', c3: 'a', p: 'b' });
+  });
+  it('un lot que nul ne porte entier se partage, sans que personne passe sa charge maximale, et le reste demeure sur place', () => {
+    const lignes = ['c1', 'c2', 'c3', 'c4'].map((uid) => depouille(uid, 'Coffre', { enc: 2 }));
+    const donnes = repartir(lignes, [porteur('a', 6, 2), porteur('b', 6, 4)]);
+    expect([Object.values(donnes).filter((h) => h === 'a').length, Object.values(donnes).filter((h) => h === 'b').length, Object.keys(donnes).length]).toEqual([2, 1, 3]);
+  });
+  it('un don va toujours à quelqu’un ; sans receveur, rien ne se donne', () => {
+    const plein = porteur('plein', 6, 9), lourd = porteur('lourd', 6, 12);
+    expect(repartir([don('d', 'Relique')], [lourd, plein])).toEqual({ d: expect.any(String) });
+    expect(repartir([depouille('x', 'Enclume', { enc: 5 })], [lourd, plein])).toEqual({});
+    expect(repartir([don('d', 'Relique')], [])).toEqual({});
   });
 });

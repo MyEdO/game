@@ -39,7 +39,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** La Fièvre de fixture : une maladie dont la fin de Durée se joue par un Test. */
 const FIEVRE = {
   id: 'fievre-de-fixture', type: 'maladies', label: 'Fièvre de fixture', desc: '', contractDifficulty: 'facile',
-  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: 'persistant', difficulty: 'facile' }], source: SOURCE,
+  incubation: { dice: { n: 1, sides: 10 }, unite: 'days' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [{ symptom: 'persistant', difficulty: 'facile' }], source: SOURCE,
 } as const;
 /** La Plaie de fixture : un État qui fait perdre 1 Blessure à chaque fin de Round. */
 const PLAIE = {
@@ -64,7 +64,7 @@ const s = () => banc.getState();
 
 /** Le groupe du soldat entre dans la scène de la sœur. */
 function monte(net: Partial<NetState> = {}): void {
-  banc.setState({ party: [groupeDeScenario(idsDeTest, 'soldat')[0]], battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
+  banc.setState({ party: [groupeDeScenario(idsDeTest, 'soldat')[0]], battle: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
   s().lancerLaScene(sceneDeLaSoeur());
 }
 const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur', null)!;

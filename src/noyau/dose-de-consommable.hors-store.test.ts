@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { poserLEtat } from '../engine/conditions';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { resolveCritique } from '../engine/critical';
@@ -18,7 +18,7 @@ import { lancerDuTableau } from '../engine/critical.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
 
 /** Un banc dont le Vétéran porte deux doses du produit `trappingId` (uids `dose-1`, `dose-2`), sa fiche ajustée par
  *  `fiche`. */

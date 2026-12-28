@@ -22,6 +22,11 @@ outputs:
       changé que la suite lit ; vide hors d'un diff d'un seul projet, et la tranche joue alors la suite entière
       (fail-closed).
     value: ${{ steps.sautees.outputs.zone }}
+  ecartes:
+    description: >-
+      Essais longs que la suite ne joue pas (scripts/gates/sauteesDuPush.mjs, `essaisEcartes`, #5041), séparés d'une
+      espace — ceux dont le push ne touche pas le sujet ; vide, la tranche joue la suite entière (fail-closed).
+    value: ${{ steps.sautees.outputs.ecartes }}
 
 runs:
   using: composite

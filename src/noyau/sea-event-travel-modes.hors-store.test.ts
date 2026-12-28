@@ -97,7 +97,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
   it('le billet de la barge débite le groupe et laisse son propre navire à quai', () => {
     const banc = monterLeTrajet({
       id: 'fleuve', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 16, modes: ['barge-fluviale'], voie: { id: 'fluvial' },
-      billets: { 'barge-fluviale': { prix: { pont: 13 }, depuis: { id: lieuDeTest('A') }, maison: 'Billet du banc' } },
+      billets: { 'barge-fluviale': { price: { pont: 13 }, depuis: { id: lieuDeTest('A') }, maison: 'Billet du banc' } },
     }, 3);
     const get = banc.getState;
     banc.setState({

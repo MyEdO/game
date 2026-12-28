@@ -20,7 +20,7 @@ import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { devisDAchatDeCargaison, venteAttendue } from './landMarketFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { marcheDuLieu, placeById } from './worldMap';
 
 /** Ce que coûte d'aller d'un lieu à un autre, en sous de cuivre : ses passages et ses péages au devis du joueur. */

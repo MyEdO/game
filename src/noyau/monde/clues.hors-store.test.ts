@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { carnetEnVue } from '../campagne';
 import { estNouveauPour } from './clues';
 import { affichés, narratif, hero, fixtureScene } from './clues.fixture';
-import { applyEffects } from '../combatEffects';
+import { applyEffects } from '../effets/effets';
 import { withActingSeat } from '../netOwnership';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { entreeDePiste } from '../../engine/journal';
@@ -40,7 +40,7 @@ describe('clues — câblage noyau (#670)', () => {
     expect(banc.getState().document).toBeNull();
   });
 
-  /** MUTATION : `refute` et `before` permutés dans l'issue de `revealClue` (`noyau/combatEffects.ts`) — rouge. */
+  /** MUTATION : `refute` et `before` permutés dans l'issue de `revealClue` (`noyau/effets/`) — rouge. */
   it('révéler, préciser, écarter puis révéler l’indice : chaque geste désigne la piste et son issue, une entrée chacun', () => {
     banc.setState({ party: [hero()] });
     banc.getState().chargerLeProjet({ scenes: [fixtureScene('scene-a')], entryId: 'scene-a', narratif, projet: null });

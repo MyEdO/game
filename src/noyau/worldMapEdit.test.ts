@@ -117,24 +117,24 @@ describe('suppressions', () => {
 
   it('supprimer une route coupe la suite des billets qui la couvrent', () => {
     const m = carte([lieu('a', 10), lieu('b', 50), lieu('c', 90), lieu('d', 70, 20)], [
-      route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { prix: {}, suite: ['bc', 'cd'] } } }),
+      route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { price: {}, suite: ['bc', 'cd'] } } }),
       route('bc', 'b', 'c', { modes: ['diligence'] }),
-      route('cd', 'c', 'd', { modes: ['diligence'], billets: { diligence: { prix: {}, depuis: { id: lieuDeTest('c') }, suite: ['bc'] } } }),
+      route('cd', 'c', 'd', { modes: ['diligence'], billets: { diligence: { price: {}, depuis: { id: lieuDeTest('c') }, suite: ['bc'] } } }),
     ]);
     const apres = supprimerRoute(m, 'cd');
     expect(apres.routes.map((r) => r.id)).toEqual(['ab', 'bc']);
     expect(apres.routes[0].billets?.diligence?.suite).toEqual(['bc']);
     const sansBc = supprimerRoute(m, 'bc');
-    expect(sansBc.routes.find((r) => r.id === 'ab')!.billets!.diligence).toEqual({ prix: {} });
-    expect(sansBc.routes.find((r) => r.id === 'cd')!.billets!.diligence).toEqual({ prix: {}, depuis: { id: 'c' } });
+    expect(sansBc.routes.find((r) => r.id === 'ab')!.billets!.diligence).toEqual({ price: {} });
+    expect(sansBc.routes.find((r) => r.id === 'cd')!.billets!.diligence).toEqual({ price: {}, depuis: { id: 'c' } });
   });
 
   it('supprimer un lieu coupe aussi la suite des billets qui couvraient ses routes', () => {
     const m = carte([lieu('a', 10), lieu('b', 50), lieu('c', 90)], [
-      route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { prix: {}, suite: ['bc'] } } }),
+      route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { price: {}, suite: ['bc'] } } }),
       route('bc', 'b', 'c', { modes: ['diligence'] }),
     ]);
-    expect(supprimerLieu(m, 'c').routes).toEqual([route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { prix: {} } } })]);
+    expect(supprimerLieu(m, 'c').routes).toEqual([route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { price: {} } } })]);
   });
 });
 
@@ -160,7 +160,7 @@ describe('patchs et modes', () => {
   });
 
   it('retirer un mode qui porte un billet est refusé : la carte reste inchangée', () => {
-    const billets = { diligence: { prix: {} } } as unknown as MapRoute['billets'];
+    const billets = { diligence: { price: {} } } as unknown as MapRoute['billets'];
     const m = carte([lieu('a', 10), lieu('b', 80)], [route('r', 'a', 'b', { modes: ['diligence', 'pied'], billets })]);
     expect(basculerMode(m, 'r', 'diligence')).toBe(m);
     expect(majRoute(m, 'r', { modes: ['pied'] })).toBe(m);
@@ -203,12 +203,12 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
   const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
   /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %), sans chambre. ACE 04 l.247 */
   const ASILE: CouchageDAuberge[] = [
-    { id: 'commune', prix: { brass: 5 }, risque: { maladie: { id: 'verole-urticante' }, pourcent: 5 }, source: ACE },
-    { id: 'repas', prix: { brass: 3 }, risque: { maladie: { id: 'courante-galopante' }, pourcent: 5 }, source: ACE },
+    { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pct: 5 }, source: ACE },
+    { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pct: 5 }, source: ACE },
   ];
   const avec = (...services: PlaceService[]): MapPlace => ({ ...lieu('a', 10), services });
   const auberge: PlaceService = { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } };
-  const asile: PlaceService = { id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { quality: 'pietre', couchages: ASILE } };
+  const asile: PlaceService = { id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { qualiteDuRepos: 'pietre', couchages: ASILE } };
   const couchagesDe = (patch: ReturnType<typeof couchageAjoute>, id: string) => patch?.services?.find((sv) => sv.id === id)?.rest?.couchages?.map((o) => o.id);
 
   it('retirer le repas d’une auberge qui vend les couchages du livre lui laisse les trois autres, à leur source', () => {
@@ -219,7 +219,7 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
 
   it('l’asile vend en plus une chambre du livre, sans prix ni risque propres, ses couchages déclarées et sa qualité gardées', () => {
     const patch = couchageAjoute(avec(asile, auberge), 'asile', 'chambre', CAT);
-    expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'registre-du-bourg', page: 12 } }] });
+    expect(patch?.services?.[0].rest).toEqual({ qualiteDuRepos: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'registre-du-bourg', page: 12 } }] });
     expect(patch?.services?.[1], 'l’autre établissement inchangé').toBe(auberge);
   });
 
@@ -253,7 +253,7 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
 
 describe('couchages d’auberge d’une scène (#5149)', () => {
   const scene = (rest?: Scene['rest'], restZones?: Scene['restZones']): Scene => ({ ...emptyScene('s', 4, 4, CAT), ...(rest ? { rest } : {}), ...(restZones ? { restZones } : {}) });
-  const NOTE_NULLE: CouchageDAuberge = { id: 'chambre', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } };
+  const NOTE_NULLE: CouchageDAuberge = { id: 'chambre', price: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } };
 
   it('une scène sans auberge, ni en entier ni en zone, ne vend rien', () => {
     expect([couchagesDeLaScene(scene(), CAT), couchagesDeLaScene(scene({ camp: true, couchages: [NOTE_NULLE] }), CAT)]).toEqual([undefined, undefined]);

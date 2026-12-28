@@ -33,7 +33,7 @@ function dormantDePierre(a: AtelierDeBati, x: number, largeur: number, hauteur: 
 
 /** warehouses.js — huisserie et potence, au repère du côté. */
 export function poserPortail(a: AtelierDeBati, portail: Portail, egout: number) {
-  const { x, largeur, hauteur, treuil, teinte, modele } = portail;
+  const { x, largeurM: largeur, hauteurM: hauteur, treuil, teinte, modele } = portail;
   const { box, rod, hoop, cyl } = a;
   const debut = a.pieces.length;
   if (modele === 'panneaux' || modele === 'ferree') dormantDePierre(a, x, largeur, hauteur, modele);

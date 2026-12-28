@@ -24,7 +24,7 @@
           "crew": 1
         }
       ],
-      "lengthM": {
+      "longueurM": {
         "min": 1,
         "max": 10
       },
@@ -58,7 +58,7 @@
           "crew": 2
         }
       ],
-      "lengthM": {
+      "longueurM": {
         "min": 11,
         "max": 15
       },
@@ -92,7 +92,7 @@
           "crew": 12
         }
       ],
-      "lengthM": {
+      "longueurM": {
         "min": 16,
         "max": 20
       },
@@ -126,7 +126,7 @@
           "crew": 20
         }
       ],
-      "lengthM": {
+      "longueurM": {
         "min": 21,
         "max": 35
       },
@@ -160,7 +160,7 @@
           "crew": 30
         }
       ],
-      "lengthM": {
+      "longueurM": {
         "min": 36,
         "max": 50
       },
@@ -187,7 +187,7 @@
           "crew": 30
         }
       ],
-      "lengthM": {
+      "longueurM": {
         "min": 51,
         "max": 80
       },
@@ -214,7 +214,7 @@
           "crew": 80
         }
       ],
-      "lengthM": {
+      "longueurM": {
         "min": 81,
         "max": null
       },

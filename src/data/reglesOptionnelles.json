@@ -104,7 +104,7 @@
   {
     "id": "test-metier-int",
     "type": "reglesOptionnelles",
-    "label": "Métier (Savoir) : Int au lieu de Dex",
+    "label": "Métier (Savoir) à l’Intelligence",
     "ref": "LDB 09 l.358",
     "source": {
       "book": "livre-de-base",
@@ -285,7 +285,7 @@
   {
     "id": "combat-aa-blessures",
     "type": "reglesOptionnelles",
-    "label": "Blessures & Critiques (Aux Armes)",
+    "label": "Blessures et Critiques (Aux Armes)",
     "ref": "AA 07 l.1-185",
     "source": {
       "book": "aux-armes",
@@ -313,7 +313,7 @@
         "ref": "CRB 038 / AA 06 l.556 / AA 07",
         "hint": "Par défaut, le CRB régit les Blessures, les Critiques et la mort. Choisir Aux Armes remplace ces règles par celles du supplément.",
         "libelles": {
-          "ldb": "CRB (5e)",
+          "ldb": "Livre de base",
           "aa": "Aux Armes"
         }
       }
@@ -352,7 +352,7 @@
   {
     "id": "armement-nain-dpg",
     "type": "reglesOptionnelles",
-    "label": "Profils des armes naines (Dwarf Player’s Guide)",
+    "label": "Profils des armes naines (manuel du joueur nain)",
     "ref": "DPG 25 l.11",
     "source": {
       "book": "guide-des-nains",
@@ -362,7 +362,7 @@
     "kind": "flag",
     "default": true,
     "reprojetteEquipement": true,
-    "hint": "Applique aux armes naines les profils du Dwarf Player’s Guide, qui remplacent ceux des Archives de l’Empire I. Désactivé, utilise ceux des Archives de l’Empire I. Activé par défaut, comme le demande le livre."
+    "hint": "Applique aux armes naines les profils du manuel du joueur nain, qui remplacent ceux des Archives de l’Empire I. Désactivée, utilise ceux des Archives de l’Empire I. Activée par défaut, comme le demande le livre."
   },
   {
     "id": "incidents-de-tir-dpg",
@@ -432,12 +432,12 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "La cible d’un coup de corps à corps porté par une croisée ouverte est sous ce couvert, quel que soit le mur de la croisée. Défaut Très Difficile (–30), la couverture totale (LDB 14 l.86). Le tir par une croisée n’en dépend pas."
+    "hint": "La cible d’un coup de corps à corps porté par une croisée ouverte est sous ce couvert, quel que soit le mur de la croisée. Défaut Très Difficile (–30), la couverture totale. Le tir par une croisée n’en dépend pas."
   },
   {
     "id": "escalade-chute-sur-echec",
     "type": "reglesOptionnelles",
-    "label": "Chute sur un échec d’Escalade (maison)",
+    "label": "Chute sur un échec d’Escalade",
     "ref": "LDB 15 l.53-57, l.80-84",
     "maison": "Arbitrage utilisateur du 22 novembre 2026 (#4188) : « chute à −4 DR ou moins ou sur une Maladresse, depuis le dernier appui ».",
     "group": "Combat",
@@ -512,7 +512,7 @@
       "tous": "Tous",
       "off": "Personne"
     },
-    "hint": "La cible sort du combat sans Blessure critique. Avec le Livre de base, cela arrive si elle subit plus de Dégâts qu’il ne lui reste de Points de Blessure (LDB 18 l.46). Avec Aux Armes, cela arrive dès qu’elle atteint 0 Point de Blessure (AA 07 l.65). « Figurants » (défaut) épargne les personnages importants dans le premier cas, ceux qui ont le Talent Chanceux dans le second (AA 07 l.67). « Tous » applique la Mort Subite à tous les personnages sauf les héros. « Personne » conserve les Blessures critiques pour tous. Les héros, les Structures et les coques ne subissent jamais la Mort Subite.",
+    "hint": "La cible sort du combat sans Blessure critique. Avec le Livre de base, cela arrive si elle subit plus de Dégâts qu’il ne lui reste de Points de Blessure. Avec Aux Armes, cela arrive dès qu’elle atteint 0 Point de Blessure. « Figurants », le choix par défaut, épargne les personnages importants dans le premier cas, ceux qui ont le Talent Chanceux dans le second. « Tous » applique la Mort Subite à tous les personnages sauf les héros. « Personne » conserve les Blessures critiques pour tous. Les héros, les Structures et les coques ne subissent jamais la Mort Subite.",
     "variants": [
       {
         "when": {
@@ -543,7 +543,7 @@
   {
     "id": "groupe-evanoui-se-reveille",
     "type": "reglesOptionnelles",
-    "label": "Le groupe évanoui se réveille (maison)",
+    "label": "Le groupe évanoui se réveille",
     "ref": "LDB 16 l.117 / CRB 042 l.135",
     "maison": "« In most cases, you wake up after a few hours of sleep » (CRB 042 l.135) : aucun livre ne dit perdu un groupe dont plus personne ne tient debout. Par défaut, il l’est hors d’un combat comme au combat, l’exploration demandant un héros debout ; un jeu qui mène le temps sans exploration active cette règle (MyEdO/game#7160).",
     "group": "Combat",
@@ -579,13 +579,13 @@
   {
     "id": "structure-soin-magique",
     "type": "reglesOptionnelles",
-    "label": "Sorts et Miracles de soin sur une Structure (maison)",
+    "label": "Sorts et Miracles de soin sur une Structure",
     "ref": "AA 10 l.134",
     "maison": "AA 10 l.134 laisse ouverte l’application de certains Sorts ou Miracles aux Structures. Par défaut, les soins magiques ne réparent pas les Structures.",
     "group": "Combat",
     "kind": "flag",
     "default": false,
-    "hint": "Activez cette option pour qu’un Sort ou un Miracle de soin rende à une Structure des Points de Blessure comme à un Personnage. Par défaut, ces soins ne rendent aucun Point de Blessure à une Structure. La Compétence Guérison n’a jamais d’effet sur une Structure (AA 10 l.134)."
+    "hint": "Activez cette option pour qu’un Sort ou un Miracle de soin rende à une Structure des Points de Blessure comme à un Personnage. Par défaut, ces soins ne rendent aucun Point de Blessure à une Structure. La Compétence Guérison n’a jamais d’effet sur une Structure."
   },
   {
     "id": "combat-longueur-arme",
@@ -669,7 +669,7 @@
     "default": 10,
     "min": 1,
     "max": 60,
-    "hint": "Durée en secondes d’un Round (LDB 13 l.13), utilisée pour décompter le temps passé sans respirer. Si un personnage se prépare, il peut retenir son souffle dix secondes par point de Bonus d’Endurance (LDB 18 l.346)."
+    "hint": "Durée d’un Round en secondes, qui décompte le temps passé sans respirer. Un personnage qui s’y prépare retient son souffle dix secondes par point de Bonus d’Endurance."
   },
   {
     "id": "combat-portee-voix-m",
@@ -683,18 +683,18 @@
     "min": 2,
     "max": 200,
     "step": 2,
-    "hint": "Distance en MÈTRES à laquelle un ordre crié porte : « aider une équipe qui utilise une arme possédant le Défaut Arme d’équipe à portée de voix » (AA 13 l.35) — le canon ne chiffre jamais cette portée. Défaut 50 m (≈ 25 cases à 2 m/case)."
+    "hint": "Distance en mètres à laquelle un ordre crié porte : une arme d’équipe demande d’être « à portée de voix », sans que le livre chiffre cette portée. Par défaut : 50 m, soit environ 25 cases."
   },
   {
     "id": "combat-cadavre-recent",
     "type": "reglesOptionnelles",
-    "label": "Cadavre récent (maison)",
+    "label": "Cadavre récent",
     "ref": "LDB 85 l.17",
     "maison": "Le livre ne dit pas quand un cadavre est récent (Affamé, LDB 85 l.17). Par défaut, est récent un combattant mort pendant la rencontre en cours : celui qui finit son tour à son contact tombe dessus, une fois par cadavre (#5576).",
     "group": "Combat",
     "kind": "flag",
     "default": true,
-    "hint": "Un combattant mort pendant la rencontre en cours est un cadavre récent : la créature qui finit son tour à son contact « tombe sur un cadavre récent » (Affamé, LDB 85 l.17), une seule fois par cadavre, et jamais pour sa propre victime. Désactivez cette règle pour qu’aucun cadavre ne soit récent."
+    "hint": "Un combattant mort pendant la rencontre en cours est un cadavre récent : la créature affamée qui finit son tour à son contact « tombe sur un cadavre récent », une seule fois par cadavre, et jamais pour sa propre victime. Désactivez cette règle pour qu’aucun cadavre ne soit récent."
   },
   {
     "id": "eclairage-seuil-de-vue",
@@ -722,7 +722,7 @@
     "min": 0,
     "max": 1,
     "step": 0.05,
-    "hint": "Éclairement ambiant (0 à 1) à partir duquel une case est en pleine lumière sans source. Sous ce seuil, la cible est dans la pénombre (LDB 14 l.75 ; CRB 036 l.160)."
+    "hint": "Éclairement ambiant (0 à 1) à partir duquel une case est en pleine lumière sans source. Sous ce seuil, la cible est dans la pénombre."
   },
   {
     "id": "espace-clos-seuil",
@@ -831,12 +831,12 @@
     "min": 1,
     "max": 20,
     "step": 1,
-    "hint": "Distance en mètres à laquelle le groupe tente un Test de Perception s’il voit la face découvrable de la porte (LDB 09 l.399). Le nombre de cases dépend de l’échelle de la scène."
+    "hint": "Distance en mètres à laquelle le groupe tente un Test de Perception s’il voit la face découvrable de la porte. Le nombre de cases dépend de l’échelle de la scène."
   },
   {
     "id": "fouille-piece-minutes",
     "type": "reglesOptionnelles",
-    "label": "Fouiller la pièce — durée",
+    "label": "Fouiller la pièce (minutes)",
     "ref": "LDB 12 l.200",
     "maison": "LDB 12 l.200 fait fouiller une pièce par un Test de Perception sans chiffrer la durée de la fouille : durée maison, défaut 10 minutes, une fois par geste quel que soit le nombre de Tests.",
     "group": "Tests",
@@ -845,7 +845,7 @@
     "min": 1,
     "max": 120,
     "step": 1,
-    "hint": "Minutes ajoutées à l’horloge de campagne pour chaque fouille d’une pièce, quelle qu’en soit l’issue (LDB 12 l.200)."
+    "hint": "Minutes ajoutées à l’horloge de campagne pour chaque fouille d’une pièce, quelle qu’en soit l’issue."
   },
   {
     "id": "social-reaction-au-statut",
@@ -865,7 +865,7 @@
   {
     "id": "social-opinions-extremes-avis-par-defaut",
     "type": "reglesOptionnelles",
-    "label": "Opinions extrêmes — avis par défaut",
+    "label": "Opinions extrêmes : avis par défaut",
     "ref": "LDB 08 l.46/50",
     "maison": "Le signe dépend de l’avis renseigné pour l’interlocuteur (décision du 20 novembre 2026). Si aucun avis ni réglage de remplacement n’est défini, le modificateur habituel s’applique.",
     "group": "Social",
@@ -1080,7 +1080,7 @@
     "group": "Création",
     "kind": "flag",
     "default": true,
-    "hint": "Étape optionnelle ADE II : un signe astral (1d100, +25 PX si le tirage est gardé) qui modifie les attributs de départ ou octroie un Talent, plus l’ascendant et les demeures célestes (flavor). Désactiver retire l’étape du créateur."
+    "hint": "Étape de plus à la création : un signe astral (1d100, +25 PX si le tirage est gardé) modifie les attributs de départ ou donne un Talent, avec l’ascendant et les demeures célestes. Désactivée, cette étape disparaît."
   },
   {
     "id": "creation-taille-au-de-en-plus",
@@ -1121,7 +1121,7 @@
     "kind": "flag",
     "default": false,
     "coeur": "4e",
-    "hint": "Le créateur suit la procédure du livre de base 5e : espèces et listes du CRB, Augmentations de +5, cases de carrière. Le héros créé progresse selon le barème 5e, même si la règle est désactivée ensuite. Désactivé par défaut."
+    "hint": "La création suit le livre de base de la 5e édition : ses espèces et ses listes, des Augmentations de +5, des cases de carrière. Le héros créé progresse selon la 5e, même si la règle est désactivée ensuite. Désactivée par défaut."
   },
   {
     "id": "creation-plancher-des-caracteristiques",
@@ -1241,7 +1241,7 @@
     "default": 1,
     "min": 0,
     "max": 30,
-    "hint": "Après une Évaluation ratée à DR négatif, le nombre de jours avant une nouvelle tentative sur le même objet (1 = le lendemain). Un échec à DR 0 permet toujours un nouvel essai (LDB 12 l.94)."
+    "hint": "Après une Évaluation ratée à DR négatif, le nombre de jours avant une nouvelle tentative sur le même objet (1 = le lendemain). Un échec à DR 0 permet toujours un nouvel essai."
   },
   {
     "id": "marche-tenir-comptes",
@@ -1255,7 +1255,7 @@
     "group": "Marché",
     "kind": "flag",
     "default": false,
-    "hint": "Un objet dont le prix ne dépasse pas votre niveau de Statut s’achète sans décompter les pièces (LDB 59 l.9-11). Bronze compte en sous, Argent en pistoles et Or en couronnes. Au-delà de ce seuil, un seul achat par jour est possible, avec un Test de Marchandage. Par défaut, chaque pièce est comptée."
+    "hint": "Un objet dont le prix ne dépasse pas votre niveau de Statut s’achète sans décompter les pièces. Bronze compte en sous, Argent en pistoles et Or en couronnes. Au-delà de ce seuil, un seul achat par jour est possible, avec un Test de Marchandage. Par défaut, chaque pièce est comptée."
   },
   {
     "id": "marche-guildes",
@@ -1392,6 +1392,17 @@
     "kind": "flag",
     "default": false,
     "hint": "Un homme de main garde sa bourse : sa solde et sa demi-part de chaque gain. Il ne paie aucune dépense commune, répare et achète lui-même son équipement, et ne reçoit pas celui que la bande gagne. Désactivé, sa bourse sert à tous."
+  },
+  {
+    "id": "commande-au-comptoir",
+    "type": "reglesOptionnelles",
+    "label": "Commandes chez le forgeron du camp",
+    "ref": "LDB 23 l.178-184 ; CRB 048 l.78-84",
+    "maison": "Arbitrage utilisateur du 26 décembre 2026 (MyEdO/game#7875) : « Mmm, si c'est épuisé, ca peut etre donc sur commande non ? » Le livre fait trouver l’artisan par « Consulter un expert » : le forgeron du camp est cet artisan, déjà connu. L’Activité de la semaine se solde à l’interlude qui suit la commande, l’objet arrive au suivant, valeur maison révisable.",
+    "group": "Marché",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un marchand fabrique les armes, armures et munitions qu’il ne tient pas ou n’a plus. Le héros qui commande paie tout de suite et y passe son Activité de l’interlude suivant, sans consulter d’expert. L’objet lui est remis à l’interlude d’après."
   },
   {
     "id": "cout-de-la-guerre",
@@ -1745,7 +1756,7 @@
   {
     "id": "avancement-reconnu-en-jeu",
     "type": "reglesOptionnelles",
-    "label": "Niveaux de Carrière reconnus en jeu (maison)",
+    "label": "Niveaux de Carrière reconnus en jeu",
     "ref": "CRB 018 l.21-27 / CRB 048 l.45",
     "maison": "CRB 048 l.45 fait payer le Niveau d’une Activité passée à fréquenter les bonnes personnes et à impressionner ses supérieurs ; ces moments se jouent. Arbitrage utilisateur du 25 décembre 2026 (MyEdO/game#7827) : « D ailleurs l evolution de ta carrière doit pour moi se débloquer en avançant. Car un niveau de carrière correspond a ce que tu fais  réellement en jeu ».",
     "group": "Avancement",
@@ -1756,7 +1767,7 @@
   {
     "id": "interlude-assister-coute-un-creneau",
     "type": "reglesOptionnelles",
-    "label": "Assister une Entreprise coûte un créneau (maison)",
+    "label": "Assister une Entreprise coûte un créneau",
     "ref": "LDB 12 l.189 / ADE II 8 l.81",
     "maison": "LDB 23 l.5 et ADE II 8 l.65 bornent à trois les Activités auxquelles un Personnage participe ; ADE II 8 l.81 fait de celui qui aide au Test un participant de l’Activité, qui en dépense une comme le meneur.",
     "group": "Activités",
@@ -1767,7 +1778,7 @@
   {
     "id": "auberge-recueillir-informations-minutes",
     "type": "reglesOptionnelles",
-    "label": "Recueillir des informations à l’auberge — durée",
+    "label": "Se renseigner à l’auberge (minutes)",
     "ref": "EDOC 8 l.151-153",
     "maison": "EDOC 8 l.151-153 fixe le Test à Ragot Intermédiaire. En voyage, l’activité se déroule dans une Étape. Le livre n’indique aucune durée hors voyage.",
     "group": "Activités",
@@ -1776,7 +1787,7 @@
     "min": 30,
     "max": 480,
     "step": 30,
-    "hint": "Temps passé à papoter et poser des questions dans une auberge (Ragot Intermédiaire, EDOC 8 l.151), en MINUTES — avance l’horloge de campagne quelle que soit l’issue."
+    "hint": "Temps passé, en minutes, à papoter et poser des questions dans une auberge, quelle que soit l’issue du Test de Ragot."
   },
   {
     "id": "faveur-rumeur-se-repand",
@@ -1792,7 +1803,7 @@
   {
     "id": "ingredients-a-proximite",
     "type": "reglesOptionnelles",
-    "label": "Ingrédients à proximité (maison)",
+    "label": "Ingrédients à proximité",
     "ref": "VDM 02 l.800",
     "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve là où se tient le groupe : ceux que déclare sa région, sinon ceux que dessine la carte.",
     "group": "Activités",
@@ -1812,7 +1823,7 @@
     "group": "Activités",
     "kind": "flag",
     "default": false,
-    "hint": "Activez cette option pour que toute agglomération qui ne déclare aucune croissance grandisse comme une colonie : sa Taille et sa Richesse montent avec ses structures de colonie. Par défaut, seule une agglomération qui déclare la croissance « Colonie » en est une (Lustria 86 l.5)."
+    "hint": "Activez cette option pour que toute agglomération qui ne déclare aucune croissance grandisse comme une colonie : sa Taille et sa Richesse montent avec ses structures de colonie. Par défaut, seule une agglomération qui déclare la croissance « Colonie » en est une."
   },
   {
     "id": "ordre-de-vacance",
@@ -1855,7 +1866,7 @@
   {
     "id": "nouveau-monde-prix",
     "type": "reglesOptionnelles",
-    "label": "Prix du Nouveau Monde (maison)",
+    "label": "Prix du Nouveau Monde",
     "ref": "Lustria 88 l.9",
     "maison": "Lustria 88 l.9 dit que les commodités du Vieux Monde se trouvent en Lustrie « for Characters willing to pay an inflated price », sans chiffrer la majoration : valeur maison révisable, +50 % proposés à qui l’active, désactivée par défaut.",
     "group": "Marché",
@@ -1883,7 +1894,7 @@
   {
     "id": "ragot-selon-la-taille",
     "type": "reglesOptionnelles",
-    "label": "Ragot selon la taille du lieu (maison)",
+    "label": "Ragot selon la taille du lieu",
     "ref": "LDB 23 l.118",
     "maison": "LDB 23 l.118 dit que la Difficulté du Test de Ragot qui localise l’expert « peut varier en fonction de la taille du village », sans barème (Lustria 88 l.9 : « may be higher ») : valeur maison révisable, −10 pour la Taille 1, +0 pour la Taille 2, +10 pour la Taille 3, +20 pour la Taille 4.",
     "group": "Activités",
@@ -1914,7 +1925,7 @@
     "group": "Avancement",
     "kind": "flag",
     "default": false,
-    "hint": "Activez cette option pour sauter un ou plusieurs Niveaux vers un Niveau supérieur de la même Carrière. Si vous avez achevé votre Niveau actuel, l’option vous permet aussi d’entrer au même Niveau dans une autre Carrière de la même Classe. Par défaut, vous pouvez monter d’un seul Niveau après avoir achevé le Niveau actuel, redescendre ou entrer au premier Niveau d’une autre Carrière (LDB 07 l.137-148)."
+    "hint": "Activez cette option pour sauter un ou plusieurs Niveaux vers un Niveau supérieur de la même Carrière. Si vous avez achevé votre Niveau actuel, l’option vous permet aussi d’entrer au même Niveau dans une autre Carrière de la même Classe. Par défaut, vous pouvez monter d’un seul Niveau après avoir achevé le Niveau actuel, redescendre ou entrer au premier Niveau d’une autre Carrière."
   },
   {
     "id": "progression-mentor",
@@ -1928,7 +1939,7 @@
     "group": "Avancement",
     "kind": "flag",
     "default": false,
-    "hint": "Lorsque cette option est activée, un mentor doit être disponible pour acheter une Augmentation de Caractéristique ou de Compétence hors Carrière (LDB 07 l.89). Le prix reste doublé. L’option est désactivée par défaut."
+    "hint": "Lorsque cette option est activée, un mentor doit être disponible pour acheter une Augmentation de Caractéristique ou de Compétence hors Carrière. Le prix reste doublé. L’option est désactivée par défaut."
   },
   {
     "id": "ascension-vers-le-pouvoir",
@@ -1939,7 +1950,7 @@
     "group": "Avancement",
     "kind": "flag",
     "default": true,
-    "hint": "Activée, le porteur d’une carrière d’ascension, comme le Guerrier de Tzeentch, ne monte à un niveau supérieur de sa carrière qu’après une offrande à son niveau courant : une recrue entrée dans sa compagnie, ou un lieu que sa compagnie prend (MSRC 17 l.303). Désactivée, le MJ le dispense d’offrande."
+    "hint": "Activée, le porteur d’une carrière d’ascension, comme le Guerrier de Tzeentch, ne monte à un niveau supérieur de sa carrière qu’après une offrande à son niveau courant : une recrue entrée dans sa compagnie, ou un lieu que sa compagnie prend. Désactivée, aucune offrande n’est demandée."
   },
   {
     "id": "vieillissement-au-nouvel-an",
@@ -1961,7 +1972,7 @@
     "group": "Avancement",
     "kind": "flag",
     "default": true,
-    "hint": "Activée, un hors-la-loi ne devient Chef de bande qu’à la tête d’une bande, et Roi des bandits qu’à la tête d’un fief pourvu d’un repaire (DSLF 099 l.43 ; DSLF 100 l.5). Désactivée, l’expérience y suffit."
+    "hint": "Activée, un hors-la-loi ne devient Chef de bande qu’à la tête d’une bande, et Roi des bandits qu’à la tête d’un fief pourvu d’un repaire. Désactivée, l’expérience y suffit."
   },
   {
     "id": "vents-tourbillonnants",
@@ -2000,7 +2011,7 @@
     "group": "Prières",
     "kind": "flag",
     "default": false,
-    "hint": "LDB 40 l.42 : les Tests de Prière entonnés discrètement ou sans conviction (murmurés) subissent une Difficulté plus élevée (un cran plus difficile). Le priant choisit alors, à l’incantation, entre prier à voix haute (normal) ou discrètement (plus dur). Désactivé par défaut."
+    "hint": "Une Prière murmurée, discrète ou sans conviction, est plus difficile d’un cran. Le priant choisit alors, à l’incantation, entre prier à voix haute et prier discrètement. Désactivée par défaut."
   },
   {
     "id": "priere-petites",
@@ -2014,7 +2025,7 @@
     "group": "Prières",
     "kind": "flag",
     "default": false,
-    "hint": "Dans les sites sacrés qui offrent la possibilité de prier, un personnage non Béni peut être entendu (LDB 25 l.22-24). Un jet secret de 1d100 exauce la prière sur 01. La Compétence Prière augmente cette chance. L’option est désactivée par défaut."
+    "hint": "Dans les sites sacrés qui offrent la possibilité de prier, un personnage non Béni peut être entendu. Un jet secret de 1d100 exauce la prière sur 01. La Compétence Prière augmente cette chance. L’option est désactivée par défaut."
   },
   {
     "id": "priere-petites-bonus-par-avance",
@@ -2046,7 +2057,7 @@
   {
     "id": "magie-tenue-du-vent",
     "type": "reglesOptionnelles",
-    "label": "Tenue appropriée au Vent (maison)",
+    "label": "Tenue appropriée au Vent",
     "ref": "LDB 46 l.150",
     "maison": "Le livre laisse au MJ de dire si la tenue convient au Vent (LDB 46 l.150). Est vêtu de façon appropriée qui porte une robe de sorcier liée au Domaine de ce Vent (VDM 12 l.25). Les Domaines sans Vent et la Magie mineure n’en demandent aucune. Le malus ne se cumule pas avec celui de la robe d’un Domaine non pratiqué (VDM 12 l.23), dont la cause est la même. Désactivée par défaut : les Sorciers débutants et la plupart des lanceurs du bestiaire n’ont pas de robe. Valeur maison révisable.",
     "group": "Magie",
@@ -2068,7 +2079,7 @@
     "kind": "flag",
     "default": false,
     "coeur": "4e",
-    "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine (LDB 49) : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. L’option est désactivée par défaut."
+    "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. Désactivée par défaut."
   },
   {
     "id": "sorts-du-chaos",
@@ -2098,7 +2109,7 @@
     "kind": "flag",
     "default": false,
     "coeur": "4e",
-    "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
+    "hint": "Les règles d’incantation des Vents de Magie remplacent celles du Livre de base. Les Dégâts d’un Projectile magique valent ceux du Sort plus le Bonus de Force Mentale du lanceur, sans le DR du Test. Sur une Incantation Critique, « Puissance totale » ajoute le chiffre des dizaines du lancer au DR, pour obtenir une Surincantation. Les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie, et la Surincantation suit son propre tableau, par palier de DR. Près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure, ou Majeure si une Mineure était déjà due. La Focalisation amasse une réserve d’énergie d’un Vent : chaque DR y réduit de 1 le Niveau d’Incantation d’un Sort de ce Vent. Dépenser son Action à autre chose interrompt cette réserve. Le Sorcier du Chaos ignore les armures du Chaos qui repoussent les Vents. Désactivée par défaut."
   },
   {
     "id": "magie-tt-petite-waaagh",
@@ -2126,7 +2137,7 @@
     "min": 0,
     "max": 100,
     "step": 5,
-    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que quatre Sorts d’un même Domaine (VDM 12 l.645-653, VDM 02 l.23)."
+    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que quatre Sorts d’un même Domaine."
   },
   {
     "id": "magie-vdm-environnementale",
@@ -2145,7 +2156,7 @@
   {
     "id": "magie-skaven-sorts-ordinaires",
     "type": "reglesOptionnelles",
-    "label": "Lanceurs skavens : sorts ordinaires (maison)",
+    "label": "Lanceurs skavens : sorts ordinaires",
     "ref": "LRCC 23 l.15, l.37",
     "maison": "LRCC 23 l.15 et l.37 laissent au MJ l’accès des lanceurs skavens aux Sorts d’Arcane communs et à la Magie mineure ordinaire. Par défaut, ils choisissent dans leurs propres listes (LRCC 23 l.15).",
     "group": "Magie",
@@ -2156,7 +2167,7 @@
   {
     "id": "resistance-a-la-magie-dissipe",
     "type": "reglesOptionnelles",
-    "label": "Dissiper par la Résistance à la Magie (maison)",
+    "label": "Dissiper par la Résistance à la Magie",
     "ref": "DPG 21 l.139 / DPG 34 l.219",
     "maison": "Le Guide des nains parle de Tests de Force Mentale pour user de sa Résistance à la Magie (DPG 21 l.139, DPG 34 l.219), mais ni lui ni le Livre de base (LDB 10) ne disent comment. Par défaut, qui a ce Talent tente le Contre-sort par un Test de Force Mentale au lieu de Langue (Magick), dans la portée et au rythme du livre (LDB 46 l.156), sans dissiper un Sort déjà persistant (MyEdO/game#7464).",
     "group": "Magie",
@@ -2206,7 +2217,7 @@
     "group": "Psychologie",
     "kind": "flag",
     "default": false,
-    "hint": "Règles facultatives ADE II (Annexe I) pour gagner de nouveaux Traits psychologiques en cours de partie : Phobie du noir (États Brisé de Terreur cumulés ≥ Bonus de FM → Phobie), Animosité & Haine (dépenser le Destin pour survivre → Test de Calme ; échec → Animosité, doublon → Haine), Trauma (Ambition rendue impossible → Test de Calme ; échec → Trauma). La Cible d’une Animosité se lit sur le tueur (sa Race ou ses sous-groupes, sinon l’individu), celle d’une Phobie sur les causes des Terreurs (la plus récente ou la plus fréquente) ; le joueur la choisit quand plusieurs s’offrent. Désactivé par défaut."
+    "hint": "De nouveaux Traits psychologiques se gagnent en jouant. Phobie : quand les États Brisé dus à la Terreur atteignent le Bonus de Force Mentale. Animosité ou Haine : après avoir dépensé un point de Destin pour survivre, sur un Test de Calme raté, un doublon donnant la Haine. Trauma : quand une Ambition devient impossible, sur un Test de Calme raté. L’Animosité vise le tueur, son peuple ou son groupe ; la Phobie, la cause de ses Terreurs. Le joueur choisit quand plusieurs s’offrent. Désactivée par défaut."
   },
   {
     "id": "mort-heroique",
@@ -2275,7 +2286,7 @@
   {
     "id": "caractere-des-compagnons",
     "type": "reglesOptionnelles",
-    "label": "Compagnons à caractère (maison)",
+    "label": "Compagnons à caractère",
     "ref": "GMB 36 l.154-209 ; GMI 01 l.38-64",
     "maison": "GMB 36 l.154-156 offre ces tables à qui veut un personnage ou un groupe plus vivants, sans dire quand on les tire. Un compagnon qu’on engage arrive avec son trait, sa manie et un lien avec un autre engagé, jamais avec le héros d’un joueur (MyEdO/game#7915).",
     "group": "Création",
@@ -2339,7 +2350,7 @@
             "onlyGroups": [
               "elfe"
             ],
-            "gate": {
+            "when": {
               "kind": "has",
               "who": "target",
               "what": "skill",
@@ -2475,7 +2486,7 @@
     "min": 1,
     "max": 60,
     "step": 1,
-    "hint": "Durée pendant laquelle le SYMPTÔME dépensé est ignoré après la dépense (LDB 20 l.170) — l’État qu’il portait (Inconscient d’une Fièvre Grave) revient à l’échéance ; les autres symptômes de la maladie ne sont pas touchés."
+    "hint": "Durée en minutes pendant laquelle un symptôme est ignoré après la dépense d’un point de Détermination. L’État qu’il portait, comme l’Inconscience d’une Fièvre grave, revient ensuite ; les autres symptômes de la maladie ne changent pas."
   },
   {
     "id": "voyage-etapes",
@@ -2734,13 +2745,13 @@
   {
     "id": "voyage-heure-de-depart",
     "type": "reglesOptionnelles",
-    "label": "Porte d’heure de départ (terre & fleuve)",
+    "label": "Heure de départ, à terre et sur le fleuve",
     "ref": "LDB 51 l.195",
     "maison": "LDB 51 l.195 prévoit 6 h de voyage par jour sans fixer d’heure de départ. Par défaut, ce réglage limite les départs terrestres et fluviaux aux heures du jour. En mer, la navigation nocturne suit la règle « Voguer de nuit (équipage & installations) » (MDG 15 l.76).",
     "group": "Voyage",
     "kind": "flag",
     "default": true,
-    "hint": "Un voyage à pied, en selle ou sur le fleuve ne peut s’ébranler que de l’aube au crépuscule. Tenter de partir de nuit propose d’attendre l’aube (nuit jouée) ou d’annuler. La mer est exemptée (voguer de nuit = équipage + installations, MDG 15 l.76). Désactiver autorise un départ à toute heure."
+    "hint": "Un voyage à pied, en selle ou sur le fleuve ne commence que de l’aube au crépuscule. Partir de nuit propose d’attendre l’aube ou d’annuler. La mer n’est pas concernée. Désactivée, un départ est possible à toute heure."
   },
   {
     "id": "voyage-privation-de-sommeil",
@@ -2767,13 +2778,13 @@
   {
     "id": "mer-voguer-de-nuit",
     "type": "reglesOptionnelles",
-    "label": "Voguer de nuit (équipage & installations)",
+    "label": "Voguer de nuit",
     "ref": "MDG 15 l.76",
     "maison": "MDG 15 l.76 exige « un équipage suffisant et des installations adéquates ». Ce réglage considère par défaut que le navire de campagne remplit ces conditions (MDG 14 l.39).",
     "group": "Voyage",
     "kind": "flag",
     "default": true,
-    "hint": "Le navire de campagne peut naviguer de nuit (équipage suffisant, installations adéquates) : distance de jour pleine. Désactiver = pas de navigation nocturne → distance quotidienne divisée par deux (MDG 15 l.76)."
+    "hint": "Le navire de campagne, avec assez d’équipage et les installations voulues, peut naviguer de nuit et couvre sa pleine distance. Désactivée, la distance quotidienne est divisée par deux."
   },
   {
     "id": "voyage-attraper-froid",
@@ -2801,7 +2812,7 @@
     "group": "Voyage",
     "kind": "flag",
     "default": false,
-    "hint": "L’eau est réputée abondante au Reikland (rivières, puits, auberges) → aucune Soif par défaut. Activer pour un contexte À SEC (siège, désert, souterrain prolongé) : chaque jour sans eau impose un Test de Résistance (de plus en plus dur) — 1ᵉʳ échec −10 Int/FM/Soc, puis −10 le reste + 1d10 Blessures (LDB 18 l.340). En mer, la Soif suit automatiquement les tonneaux du navire, sans cette règle."
+    "hint": "L’eau abonde au Reikland : personne n’a Soif par défaut. Activez cette règle pour un lieu à sec, comme un siège, un désert ou un long souterrain : chaque jour sans eau impose un Test de Résistance de plus en plus dur. Le premier échec retire 10 à l’Intelligence, à la Force Mentale et à la Sociabilité ; les suivants retirent 10 au reste et infligent 1d10 Blessures. En mer, la Soif suit les tonneaux du navire, sans cette règle."
   },
   {
     "id": "campement-difficulte",
@@ -2821,7 +2832,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque nuit de camp du groupe, et à chaque aube d’une compagnie au monde, chacun des campeurs qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure un abri et une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier, CRB 030 l.25) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "hint": "À chaque nuit de camp, chacun des campeurs qui peut tenter et que rien n’abrite encore fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien. Un succès procure un abri et une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
   },
   {
     "id": "fourrage-outils",
@@ -2943,7 +2954,7 @@
     "default": 2,
     "min": 0,
     "max": 8,
-    "hint": "LDB 18 l.328 ne chiffre que la CADENCE (Test toutes les 4h en environnement difficile) ; l’application « une nuit ~8h dehors = N Tests » est maison. Une nuit abritée en environnement extrême retombe sur ce même nombre."
+    "hint": "Le livre demande un Test toutes les quatre heures en environnement difficile. Cette règle dit combien de Tests vaut une nuit dehors, d’environ huit heures. Une nuit abritée en environnement extrême en demande autant."
   },
   {
     "id": "exposition-tests-nuit-extreme",
@@ -2956,7 +2967,7 @@
     "default": 4,
     "min": 0,
     "max": 12,
-    "hint": "LDB 18 l.328 ne chiffre que la CADENCE (Test toutes les 2h en environnement extrême, ex. tempête) ; l’application « une nuit ~8h dehors = N Tests » est maison."
+    "hint": "Le livre demande un Test toutes les deux heures en environnement extrême, comme une tempête. Cette règle dit combien de Tests vaut une nuit dehors, d’environ huit heures."
   },
   {
     "id": "exposition-tente-annule",
@@ -2967,7 +2978,7 @@
     "group": "Voyage",
     "kind": "flag",
     "default": true,
-    "hint": "LDB 74 l.62 ne prête à la Tente AUCUN effet sur l’Exposition (seul le Sac de couchage a un bonus chiffré, +20 au Test de Froid, LDB 74 l.60) : cette annulation est une convenance maison. Désactiver : une Tente n’abrite plus personne, et seul le Test de Survie en extérieur du camp abrite de l’Exposition (LDB 09 l.554)."
+    "hint": "Une Tente abrite ses occupants de l’Exposition, ce que le livre ne dit pas. Désactivée, une Tente n’abrite plus personne, et seul le Test de Survie en extérieur du camp abrite de l’Exposition."
   },
   {
     "id": "exposition-dissipation-heures",
@@ -2981,7 +2992,7 @@
     "min": 1,
     "max": 168,
     "step": 1,
-    "hint": "Le canon ne fixe aucune durée à ces pénalités (−10 aux caractéristiques) : convention maison de dissipation après N heures au chaud/au frais."
+    "hint": "Nombre d’heures passées au chaud, ou au frais, au bout desquelles les pénalités de l’Exposition (−10 aux Caractéristiques) se dissipent. Le livre ne fixe aucune durée."
   },
   {
     "id": "exposition-sans-manteau",
@@ -2996,7 +3007,7 @@
     "max": 30,
     "modificateur": "malus",
     "step": 5,
-    "hint": "LDB 65 l.44 dit seulement « des pénalités » sans les chiffrer : valeur maison retirée au Test de Résistance contre le froid sans Manteau/Cape porté(e)."
+    "hint": "Malus au Test de Résistance contre le froid de qui ne porte ni Manteau ni Cape. Le livre parle de « pénalités » sans les chiffrer."
   },
   {
     "id": "boulet-traverse-une-file",
@@ -3020,7 +3031,7 @@
     "default": 2,
     "min": 1,
     "max": 6,
-    "hint": "« [le bélier/la baliste sont] dotés de roues pour se déplacer sur le champ de bataille » (ADE II 8 l.256/258) sans chiffrer de vitesse : plafond MAISON (en cases) d’une poussée d’équipage — mouvement SIMPLE, aucun Test."
+    "hint": "Nombre de cases que l’équipage d’un bélier ou d’une baliste sur roues peut lui faire franchir d’une poussée, sans Test. Le livre ne chiffre pas cette vitesse."
   },
   {
     "id": "fenetre-suspension",
@@ -3039,12 +3050,12 @@
       "descente-facile": "Descente facile",
       "libre": "Libre"
     },
-    "hint": "« à moins qu’il ne souhaite se suspendre d’abord, ce qui réduira la hauteur de chute à 2 mètres » (EDO 01 l.231). En combat, « Descente facile » fait payer en Mouvement à demi-vitesse la hauteur que la suspension vous épargne (LDB 15 l.55 et l.57). Avec « Libre », la suspension ne coûte rien de plus que le pas."
+    "hint": "« à moins qu’il ne souhaite se suspendre d’abord, ce qui réduira la hauteur de chute à 2 mètres ». En combat, « Descente facile » fait payer en Mouvement à demi-vitesse la hauteur que la suspension vous épargne. Avec « Libre », la suspension ne coûte rien de plus que le pas."
   },
   {
     "id": "recharge-aidant-depense-son-action",
     "type": "reglesOptionnelles",
-    "label": "Aider à recharger coûte l’Action (maison)",
+    "label": "Aider à recharger coûte l’Action",
     "ref": "LDB 13 l.106 / MDG 12 l.464",
     "maison": "LDB 13 l.106 laisse au MJ ce qui coûte l’Action ; MDG 12 l.464 laisse un membre de l’équipage soutenir la recharge d’une Arme d’équipe sans en dire le coût. Tous ceux qui participent au jet en portent les conséquences (arbitrage du 2026-12-09, ticket #6561).",
     "group": "Combat",
@@ -3056,7 +3067,7 @@
   {
     "id": "chute-tombant-non-debout",
     "type": "reglesOptionnelles",
-    "label": "Chute volontaire du groupe avec un compagnon qui n’est pas debout",
+    "label": "Sauter avec un compagnon à terre",
     "ref": "EDO 01 l.231",
     "maison": "EDO 01 l.231 fait suivre le sauteur par « tout Personnage souhaitant le suivre » et LDB 15 l.82 laisse à chacun le choix de tenter son Test. Pour un compagnon vivant qui n’est pas debout, le saut est refusé par défaut. L’autre réglage laisse ce compagnon tomber de toute la hauteur, sans Test. Décision du 4 octobre 2026.",
     "group": "Tests",
@@ -3070,7 +3081,7 @@
       "refus": "Refus",
       "chute-pleine": "Chute pleine"
     },
-    "hint": "Hors combat, le groupe entier suit la chute volontaire (EDO 01 l.231) et chaque membre choisit de tenter ou non un Test d’Athlétisme (LDB 15 l.82). Si un compagnon vivant n’est pas debout, « Refus » empêche le groupe de sauter et « Chute pleine » laisse ce compagnon tomber avec le groupe, de toute la hauteur et sans Test."
+    "hint": "Hors combat, le groupe entier suit la chute volontaire et chaque membre choisit de tenter ou non un Test d’Athlétisme. Si un compagnon vivant n’est pas debout, « Refus » empêche le groupe de sauter et « Chute pleine » laisse ce compagnon tomber avec le groupe, de toute la hauteur et sans Test."
   },
   {
     "id": "mer-naufrage-natation",
@@ -3089,7 +3100,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "Quand le navire de campagne coule (Blessures à 0, MDG 13 l.674), chaque héros à bord tente un Test de Natation (LDB 09 l.372) pour rejoindre la côte ; échec = noyade (LDB 18 l.344). La Difficulté d’un naufrage en pleine mer n’est pas chiffrée : ancrage le plus proche = la noyade du Tourbillon (Natation Complexe –10, MDG 13 l.522). Défaut Complexe."
+    "hint": "Quand le navire de campagne coule, chaque héros à bord tente un Test de Natation pour rejoindre la côte ; un échec le noie. Le livre ne chiffre pas la Difficulté d’un naufrage en pleine mer. Par défaut : Complexe (−10), celle du Tourbillon."
   },
   {
     "id": "mer-salissures-difficulte",
@@ -3108,7 +3119,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "Chaque semaine en mer, le navire fait un Test de Résistance (MDG 13 l.148) sur son Endurance (MDG 12 l.60) ; chaque échec ajoute un niveau de Salissures. La source ne chiffre pas la Difficulté de ce Test : défaut Intermédiaire (+0)."
+    "hint": "Chaque semaine en mer, le navire fait un Test de Résistance ; chaque échec ajoute un niveau de Salissures. Le livre ne chiffre pas la Difficulté de ce Test. Par défaut : Intermédiaire (+0)."
   },
   {
     "id": "mer-reparation-temporaire-difficulte",
@@ -3127,7 +3138,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "Après une réparation temporaire, le navire teste son Endurance chaque jour de voyage et à chaque Test de Manœuvre (MDG 13 l.651) ; chaque échec inflige 1d10–4 Dégâts. La Mer de Griffe ne chiffre pas la Difficulté de ce Test : défaut Accessible (+20), comme au fleuve (MSRC 7 l.117)."
+    "hint": "Après une réparation temporaire, le navire teste son Endurance chaque jour de voyage et à chaque Test de Manœuvre ; chaque échec inflige 1d10–4 Dégâts. Le livre ne chiffre pas la Difficulté de ce Test. Par défaut : Accessible (+20), comme au fleuve."
   },
   {
     "id": "mer-reparation-temporaire-reparation-difficulte",
@@ -3143,7 +3154,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "« Le Test de Métier (Constructeur de navires) ou de Métier (Charpentier) pour cela va de Complexe (–10) à Très Difficile (–30) en fonction des conditions de travail » (MDG 13 l.649). Le Test d’équipage d’Entretien du soir, qui le remplace (MDG 14 l.120), se joue à cette Difficulté : défaut Complexe (–10)."
+    "hint": "« Le Test de Métier (Constructeur de navires) ou de Métier (Charpentier) pour cela va de Complexe (–10) à Très Difficile (–30) en fonction des conditions de travail ». Le Test d’équipage d’Entretien du soir, qui le remplace, se joue à cette Difficulté : défaut Complexe (–10)."
   },
   {
     "id": "fleuve-reparation-temporaire-reparation-difficulte",
@@ -3159,7 +3170,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "« Les Tests de Métier (Construction de bateaux) ou Métier (Charpentier) nécessaires pour y arriver vont de Complexe (–10) à Très Difficile (–30), selon les circonstances » (MSRC 7 l.115). Le calfatage d’une coque percée et la réparation du gréement en route se jouent à cette Difficulté : défaut Complexe (–10)."
+    "hint": "« Les Tests de Métier (Construction de bateaux) ou Métier (Charpentier) nécessaires pour y arriver vont de Complexe (–10) à Très Difficile (–30), selon les circonstances ». Le calfatage d’une coque percée et la réparation du gréement en route se jouent à cette Difficulté : défaut Complexe (–10)."
   },
   {
     "id": "fleuve-reparation-temporaire-navigation",
@@ -3170,7 +3181,7 @@
     "group": "Voyage",
     "kind": "flag",
     "default": true,
-    "hint": "Après une réparation temporaire, chaque Test de Navigation du barreur est suivi d’un Test d’Endurance Accessible (+20) du bateau (MSRC 7 l.117). Si cette option est désactivée, le Test du jour et le Test lié aux nouveaux Dégâts, si sa règle est active, restent possibles."
+    "hint": "Après une réparation temporaire, chaque Test de Navigation du barreur est suivi d’un Test d’Endurance Accessible (+20) du bateau. Si cette option est désactivée, le Test du jour et le Test lié aux nouveaux Dégâts, si sa règle est active, restent possibles."
   },
   {
     "id": "fleuve-reparation-temporaire-degats",
@@ -3181,12 +3192,12 @@
     "group": "Voyage",
     "kind": "flag",
     "default": true,
-    "hint": "Après une réparation temporaire, chaque incident qui inflige des Dégâts à la coque (collision, obstacle, échouage) est suivi d’un Test d’Endurance Accessible (+20) du bateau (MSRC 7 l.117). Si cette option est désactivée, le Test du jour et le Test lié à la Navigation, si sa règle est active, restent possibles."
+    "hint": "Après une réparation temporaire, chaque incident qui inflige des Dégâts à la coque (collision, obstacle, échouage) est suivi d’un Test d’Endurance Accessible (+20) du bateau. Si cette option est désactivée, le Test du jour et le Test lié à la Navigation, si sa règle est active, restent possibles."
   },
   {
     "id": "vol-terrestre-fuite-pct",
     "type": "reglesOptionnelles",
-    "label": "Vol terrestre — perte de cargaison en cas de FUITE (%)",
+    "label": "Vol terrestre : cargaison perdue en fuyant (%)",
     "ref": "LDB 51",
     "maison": "LDB 51 décrit la péripétie « Voleurs ! » sans préciser la part de cargaison perdue. Cette part varie selon l’issue du combat (décision du 11 juillet 2026).",
     "group": "Voyage",
@@ -3200,7 +3211,7 @@
   {
     "id": "vol-terrestre-defaite-pct",
     "type": "reglesOptionnelles",
-    "label": "Vol terrestre — perte de cargaison en cas de DÉFAITE (%)",
+    "label": "Vol terrestre : cargaison perdue en cas de défaite (%)",
     "ref": "LDB 51",
     "maison": "LDB 51 décrit la péripétie « Voleurs ! » sans préciser la part de cargaison perdue. La victoire protège toute la cargaison (décision du 11 juillet 2026).",
     "group": "Voyage",
@@ -3214,7 +3225,7 @@
   {
     "id": "pirate-pillage-pct",
     "type": "reglesOptionnelles",
-    "label": "Cogue pirate — pillage de la cale en cas de soumission (%)",
+    "label": "Cogue pirate : cargaison prise si l’on se soumet (%)",
     "ref": "MDG 15 l.148",
     "maison": "MDG 15 l.148 décrit l’extorsion de la Cogue pirate (« prendre ce qu’ils veulent ») sans chiffrer la part pillée (décision du 11 juillet 2026).",
     "group": "Voyage",
@@ -3223,12 +3234,12 @@
     "min": 0,
     "max": 100,
     "step": 5,
-    "hint": "Part de la cargaison de la cale, en pourcentage d’Encombrement, que prend la Cogue pirate si vous vous soumettez (MDG 15). Par défaut : 100 %."
+    "hint": "Part de la cargaison de la cale, en pourcentage d’Encombrement, que prend la Cogue pirate si vous vous soumettez. Par défaut : 100 %."
   },
   {
     "id": "abordage-taille-de-vague",
     "type": "reglesOptionnelles",
-    "label": "Abordage — nombre d’assaillants qui montent à bord",
+    "label": "Abordage : assaillants par vague",
     "ref": "MDG 15 l.142/148",
     "maison": "MDG 15 l.142/148 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord : nombre maison (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
     "group": "Voyage",
@@ -3237,12 +3248,12 @@
     "min": 1,
     "max": 12,
     "step": 1,
-    "hint": "Nombre maximal de marins par vague d’abordage. Le navire hostile engage tout son équipage : 25 personnes pour la Cogue, 45 pour le Langskip, chef compris (MDG 14/15). Le chef accompagne la première vague. Chaque fois que le pont est dégagé, une nouvelle vague allant jusqu’à ce nombre de marins monte, tant qu’il en reste."
+    "hint": "Nombre maximal de marins par vague d’abordage. Le navire hostile engage tout son équipage : 25 personnes pour la Cogue, 45 pour le Langskip, chef compris. Le chef accompagne la première vague. Chaque fois que le pont est dégagé, une nouvelle vague allant jusqu’à ce nombre de marins monte, tant qu’il en reste."
   },
   {
     "id": "cible-vulnerable-pct",
     "type": "reglesOptionnelles",
-    "label": "Navire hostile — seuil de cible vulnérable (% de notre effectif)",
+    "label": "Navire hostile : seuil d’attaque (% de notre effectif)",
     "ref": "MDG 15 l.142/148",
     "maison": "MDG 15 l.142/148 : le navire hostile n’attaque que s’il juge sa cible vulnérable, sans chiffrer ce jugement : comparaison maison de l’effectif et des grands canons (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
     "group": "Voyage",
@@ -3264,7 +3275,7 @@
     "default": 1,
     "min": 1,
     "max": 6,
-    "hint": "Par défaut, un Test d’Endurance par jour de survitesse applique les Dégâts les plus élevés de la bande de survitesse en cas d’échec. Augmentez le nombre de Tests pour accentuer le risque des bandes les plus sévères (M+7 et plus). Voir « Ça va lâcher, capitaine ! » (MDG 13 l.121-142)."
+    "hint": "Par défaut, un Test d’Endurance par jour de survitesse applique les Dégâts les plus élevés de la bande de survitesse en cas d’échec. Augmentez le nombre de Tests pour accentuer le risque des bandes les plus sévères (M+7 et plus). Voir « Ça va lâcher, capitaine ! »."
   },
   {
     "id": "objet-laid-penalise",
@@ -3360,7 +3371,7 @@
     "default": 6,
     "min": 1,
     "max": 12,
-    "hint": "« une seule personne peut aisément prendre soin de six animaux dans de mauvaises conditions » (AA 09 l.15). Chaque jour, un héros qui a au moins une Augmentation en Soin aux animaux s’occupe d’autant de bêtes du groupe, les siennes d’abord. Chaque bête que personne ne soigne fait un Test de Résistance Intermédiaire (+0) ; un Échec lui donne un État Exténué."
+    "hint": "« une seule personne peut aisément prendre soin de six animaux dans de mauvaises conditions ». Chaque jour, un héros qui a au moins une Augmentation en Soin aux animaux s’occupe d’autant de bêtes du groupe, les siennes d’abord. Chaque bête que personne ne soigne fait un Test de Résistance Intermédiaire (+0) ; un Échec lui donne un État Exténué."
   },
   {
     "id": "animaux-par-soigneur-a-l-ecurie",
@@ -3376,7 +3387,7 @@
     "default": 12,
     "min": 1,
     "max": 24,
-    "hint": "« ou de douze si elle dispose d’une écurie bien approvisionnée » (AA 09 l.15). Un soigneur s’occupe d’autant de bêtes là où sa compagnie a une Entreprise à écurie, et chaque palefrenier présent y soigne autant de bêtes de la compagnie, sans Test ni paiement."
+    "hint": "« ou de douze si elle dispose d’une écurie bien approvisionnée ». Un soigneur s’occupe d’autant de bêtes là où sa compagnie a une Entreprise à écurie, et chaque palefrenier présent y soigne autant de bêtes de la compagnie, sans Test ni paiement."
   },
   {
     "id": "entretien-des-animaux-laborieux",
@@ -3397,7 +3408,7 @@
       "accessible": "Accessible (+20)",
       "intermediaire": "Intermédiaire (+0)"
     },
-    "hint": "Activée, cette option impose chaque jour un Test de Soin aux animaux à la Difficulté choisie à chaque héros qui s’occupe d’au moins une bête. En cas d’Échec, ses bêtes sont négligées ce jour-là et font chacune le Test de Résistance de la bête négligée. « Non » : une Augmentation en Soin aux animaux suffit, sans Test (LDB 09 l.523)."
+    "hint": "Activée, cette option impose chaque jour un Test de Soin aux animaux à la Difficulté choisie à chaque héros qui s’occupe d’au moins une bête. En cas d’Échec, ses bêtes sont négligées ce jour-là et font chacune le Test de Résistance de la bête négligée. « Non » : une Augmentation en Soin aux animaux suffit, sans Test."
   },
   {
     "id": "entretien-des-animaux-suites",
@@ -3423,7 +3434,7 @@
     "max": 5,
     "modificateur": "bonus",
     "step": 1,
-    "hint": "Une Carte marine donne +2 DR au Test d’Orientation quotidien (MDG 15 l.290), en principe UNIQUEMENT entre les deux ports désignés à sa création. Faute d’un graphe de ports navigables (chantier de la carte du monde), la carte aide ici sur TOUTE route maritime — simplification maison, éditable (0 = la carte n’aide plus)."
+    "hint": "Une Carte marine donne ce bonus de DR au Test d’Orientation quotidien, sur toute route maritime. À 0, la carte n’aide plus."
   },
   {
     "id": "poursuite-complexe",
@@ -3673,7 +3684,7 @@
   {
     "id": "betes-d-ulthuan-swc",
     "type": "reglesOptionnelles",
-    "label": "Profils des bêtes d’Ulthuan (Sea Wardens of Cothique)",
+    "label": "Profils des bêtes d’Ulthuan (Cothique)",
     "ref": "SWC 06 l.13-37 ; SWC 03 l.849-857",
     "source": {
       "book": "sea-wardens-of-cothique",
@@ -3682,6 +3693,6 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
-    "hint": "Donne au Lion de Guerre de Chrace, au Grand Aigle et au Roc vifplume les profils de Sea Wardens of Cothique. Désactivé, garde ceux du Zoo impérial et de Lustria."
+    "hint": "Donne au Lion de Guerre de Chrace, au Grand Aigle et au Roc vifplume les profils du livre de Cothique. Désactivée, garde ceux du Zoo impérial et de Lustria."
   }
 ]

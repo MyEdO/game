@@ -1,3 +1,4 @@
+import { lotOuvert } from './cargaison.testkit';
 import { offresDuLot } from './etalLotFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
@@ -189,7 +190,7 @@ describe('#99 — génération au marché : la rumeur vise un AUTRE Lieu de la c
     ouvrirLeMarche(get, set);
     // #1426 : les dés de l'étal s'offrent d'abord en FENÊTRE DE LOT (un siège tient le monde) ; ce qui
     // SUIT l'étal — le Test de Ragot — n'ouvre qu'à la validation.
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     // #274 : le Test de Ragot est surfacé par la porte (`openRoll`, jet de héros, héros piloté-humain →
     // modale) — drainer comme un jet joueur normal.
     draineCascade(get);
@@ -233,8 +234,8 @@ describe('#3387 — la rumeur commerciale se joue en Ragot Complexe (MSRC 13 l.1
     launchAtA();
     seedBattleRng(7);
     ouvrirLeMarche(get, set);
-    get().jetValider('etalLot');
-    const st = get().pendingCascade!.participants[0];
+    get().jetValider('cascade');
+    const st = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(st.difficulty).toBe('complexe');
     expect(st.target).toBe(st.base! - 10);
   });
@@ -245,24 +246,24 @@ describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
     launchAtA();
     seedBattleRng(7);
     ouvrirLeMarche(get, set);
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     draineCascade(get);
     const etal = get().landMarket!;
     set({ landMarket: { ...etal, offers: etal.offers.slice(1) } });
     get().fenetreFermer('marcheDeTerre');
     expect(get().landMarket).toBeNull();
     ouvrirLeMarche(get, set);
-    expect(get().pendingEtalLot).toBeNull();
+    expect(lotOuvert(get())).toBeNull();
     expect(get().pendingCascade).toBeNull();
     expect(get().landMarket).toEqual({ ...etal, offers: etal.offers.slice(1) });
     get().fenetreFermer('marcheDeTerre');
     set({ etalsDuJour: get().etalsDuJour.map((e) => ({ ...e, jour: e.jour - 1 })) });
     ouvrirLeMarche(get, set);
-    expect(get().pendingEtalLot).not.toBeNull();
+    expect(lotOuvert(get())).not.toBeNull();
   });
 
-  const des = () => get().pendingEtalLot!.participants;
-  const poser = (id: string, face: number) => get().jetImposerLeResultat('etalLot', face, id);
+  const des = () => lotOuvert(get())!.participants;
+  const poser = (id: string, face: number) => get().jetImposerLeResultat('lotDeDes', face, id);
 
   it('un Emplacement « Commerce » cherche un second marchand au même seuil, un autre lieu un seul (l.28)', () => {
     launchAtA();
@@ -270,7 +271,7 @@ describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
     const seuls = des().filter((d) => d.id.startsWith('marchand')).map((d) => [d.id, d.spec]);
     expect(seuls).toEqual([['marchand', { n: 1, sides: 100 }], ['marchand-de-commerce', { n: 1, sides: 100 }]]);
     const { worldMap } = get();
-    set({ pendingEtalLot: null, worldMap: { ...worldMap!, places: worldMap!.places.map((p) => ({ ...p, market: { produits: ['vin-eau-de-vie'] } })) } });
+    set({ pendingCascade: null, worldMap: { ...worldMap!, places: worldMap!.places.map((p) => ({ ...p, market: { produits: ['vin-eau-de-vie'] } })) } });
     ouvrirLeMarche(get, set);
     expect(des().filter((d) => d.id.startsWith('marchand')).map((d) => d.id)).toEqual(['marchand']);
   });
@@ -280,18 +281,18 @@ describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
     ouvrirLeMarche(get, set);
     poser('marchand', 100);
     poser('marchand-de-commerce', 100);
-    get().jetValider('etalLot');
-    expect([get().pendingEtalLot, get().landMarket?.offers]).toEqual([null, []]);
+    get().jetValider('cascade');
+    expect([lotOuvert(get()), get().landMarket?.offers]).toEqual([null, []]);
 
     set({ landMarket: null, etalsDuJour: [], pendingCascade: null });
     seedBattleRng(7);
     ouvrirLeMarche(get, set);
-    set({ pendingEtalLot: { ...get().pendingEtalLot!, participants: des().filter((d) => d.id.startsWith('marchand')) } });
+    set((s) => ({ pendingCascade: { ...s.pendingCascade!, participants: s.pendingCascade!.participants.map((e) => ({ ...e, lot: { ...e.lot!, participants: des().filter((d) => d.id.startsWith('marchand')) } })) } }));
     poser('marchand', 1);
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     expect(get().landMarket).toBeNull();
     expect(des().map((d) => d.id)).toContain('quantite-vin-eau-de-vie');
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     expect(get().landMarket!.offers.map((o) => o.cargoId)).toContain('vin-eau-de-vie');
   });
 
@@ -300,7 +301,7 @@ describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
     seedBattleRng(7);
     ouvrirLeMarche(get, set);
     const dites = offresDuLot(get());
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     expect(dites).toEqual(get().landMarket!.offers);
   });
 });

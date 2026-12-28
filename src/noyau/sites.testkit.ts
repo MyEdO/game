@@ -11,7 +11,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { rangeesDesSites, type RangeeDeSite } from '../data/schemas/catalogue/sites';
-import { rangee } from '../data/schemas/defs/sites';
+import { rangee } from '../data/schemas/defs/lieux/sites';
 import type { ActivityDef } from '../engine/activities';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -43,6 +43,8 @@ export const FOUILLES = {
   dePiste: 'fouille-fixture-de-piste',
 } as const;
 
+/** La gravure de la rangée profanée. */
+export const GRAVURE = 'fouille-filon';
 export const OBJETS = { or: 'objet-fixture-or', stele: 'objet-fixture-stele', plaque: 'objet-fixture-plaque' };
 export const CONSEQUENCES = { or: 'regle-fixture-or', stele: 'regle-fixture-stele', plaque: 'regle-fixture-plaque' } as const;
 /** La règle des défenses et du butin que chaque fouille désigne. */
@@ -63,15 +65,15 @@ const ACTIVITES: ActivityDef[] = [
   activite(FOUILLES.poursuite, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.or] }, failExtenue: true } as Partial<ActivityDef>),
   activite(FOUILLES.expedition, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.plaque], expedition: true } } as Partial<ActivityDef>),
   activite(FOUILLES.assaut, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.stele], croissance: { id: 'colonie' } } } as Partial<ActivityDef>),
-  activite(FOUILLES.sansTest, { onSuccess: [donne(OBJETS.or), donne(OBJETS.stele), donne(OBJETS.plaque)] }),
-  activite(FOUILLES.aTest, { ...ENJEU, tests: [...PERCEPTION], jours: 1, onSuccess: [donne(OBJETS.or)], outcomes: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
-  activite(FOUILLES.aTestRepetable, { ...ENJEU, tests: [...PERCEPTION], jours: 1, onSuccess: [donne(OBJETS.or)] } as Partial<ActivityDef>),
-  activite(FOUILLES.dePiste, { ...ENJEU, tests: [...PERCEPTION], onSuccess: [{ op: 'money', montant: { brass: 12 } }] } as Partial<ActivityDef>),
+  activite(FOUILLES.sansTest, { reussite: [donne(OBJETS.or), donne(OBJETS.stele), donne(OBJETS.plaque)] }),
+  activite(FOUILLES.aTest, { ...ENJEU, tests: [...PERCEPTION], jours: 1, reussite: [donne(OBJETS.or)], issues: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
+  activite(FOUILLES.aTestRepetable, { ...ENJEU, tests: [...PERCEPTION], jours: 1, reussite: [donne(OBJETS.or)] } as Partial<ActivityDef>),
+  activite(FOUILLES.dePiste, { ...ENJEU, tests: [...PERCEPTION], reussite: [{ op: 'money', montant: { brass: 12 } }] } as Partial<ActivityDef>),
 ];
 
 const objet = (id: string, consequence: string) => ({
   id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, enc: 1, availability: null,
-  reach: null, loc: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE,
+  reach: null, localisation: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE,
   consequences: [consequence],
 });
 
@@ -99,7 +101,7 @@ export function poserLaTableDesSites(gardes = false): void {
   poserLeDataset('activities', (livre) => [...livre, ...ACTIVITES]);
   poserLeDataset('trappings', (livre) => [...livre, objet(OBJETS.or, CONSEQUENCES.or), objet(OBJETS.stele, CONSEQUENCES.stele), objet(OBJETS.plaque, CONSEQUENCES.plaque)] as typeof livre);
   poserLesRangees(() => [
-    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', descRef: ADRESSE, fouilles: [FOUILLES.sansTest, ...obstacles] },
+    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', gravure: GRAVURE, descRef: ADRESSE, fouilles: [FOUILLES.sansTest, ...obstacles] },
     { id: RANGEES.ensevelie, min: 26, max: 50, label: 'Ensevelie', descRef: ADRESSE, fouilles: [FOUILLES.aTest] },
     { id: RANGEES.piste, min: 51, max: 75, label: 'Piste', descRef: ADRESSE, fouilles: [FOUILLES.dePiste], surPiste: true },
     { id: RANGEES.vivante, min: 76, max: null, label: 'Vivante', descRef: ADRESSE, fouilles: [FOUILLES.defense, FOUILLES.aTestRepetable], repetable: true },

@@ -3,7 +3,7 @@ import type { Combatant, LigneDeDR, VehicleData } from './types';
 import type { CombatantEnVoie } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
+import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs/enums';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntryIndex, tableOuverte } from './tables';
@@ -102,17 +102,17 @@ export const SHIP_SIZE_ORDER: Record<ShipSize, number> = {
 
 /** MDG 12 l.120-131 */
 const standardLookup = memoParIdentite((cat: Catalogue) =>
-  tableOuverte(collectionDuCatalogue('shipHullSizes', cat).map(({ lengthM, size }) => ({ ...lengthM, size })))
+  tableOuverte(collectionDuCatalogue('shipHullSizes', cat).map(({ longueurM, size }) => ({ ...longueurM, size })))
     .sort((a, b) => a.min - b.min),
 );
 
 /** MDG 12 l.124-131 */
-export function shipSizeOfLength(lengthM: number, cat: Catalogue = catalogueDuProcessus()): ShipSize {
+export function shipSizeOfLength(longueurM: number, cat: Catalogue = catalogueDuProcessus()): ShipSize {
   const lookup = standardLookup(cat);
-  const i = findTableEntryIndex(lookup, lengthM);
+  const i = findTableEntryIndex(lookup, longueurM);
   if (i < 0) {
     throw new Error(
-      `shipSizeOfLength : la longueur ${lengthM} m ne tombe dans aucune bande de la colonne « Taille » (MDG 12 l.124-131) — le tableau couvre les longueurs ENTIÈRES à partir de 1 m, sans plafond.`,
+      `shipSizeOfLength : la longueur ${longueurM} m ne tombe dans aucune bande de la colonne « Taille » (MDG 12 l.124-131) — le tableau couvre les longueurs ENTIÈRES à partir de 1 m, sans plafond.`,
     );
   }
   return lookup[i].size;
@@ -129,6 +129,6 @@ export function postesDeLaFamille(
 
 /** MDG 12 l.120-131 */
 export function hullShipSize(hull: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): ShipSize | undefined {
-  const lengthM = profilNavalDe(hull, cat)?.lengthM;
-  return lengthM === undefined ? undefined : shipSizeOfLength(lengthM, cat);
+  const longueurM = profilNavalDe(hull, cat)?.longueurM;
+  return longueurM === undefined ? undefined : shipSizeOfLength(longueurM, cat);
 }

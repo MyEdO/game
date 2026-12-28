@@ -1,7 +1,7 @@
 /** Kit de TEST des dés d'une maladie : la porte les tire sur-le-champ. LDB 20 l.10-14 ; Lustria 79 l.111-126 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { DiseaseTime } from '../data/schemas/defs/maladies';
+import type { DiseaseTime } from '../data/schemas/defs/sante/maladies';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import { rollDice, type RNG } from './dice';
@@ -68,7 +68,7 @@ export const epreuvesAuxDes = (c: Combatant, rng: RNG, defer: UpkeepDeferTest, c
 };
 
 /** Un temps fixe de `n` jours. */
-export const enJours = (n: number): DiseaseTime => ({ dice: { n: 0, sides: 0, plus: n }, unit: 'days' });
+export const enJours = (n: number): DiseaseTime => ({ dice: { n: 0, sides: 0, plus: n }, unite: 'days' });
 
 /** La `persistance` d'un symptôme de fixture : l'Échec contracte `echec`, l'Échec Stupéfiant `stupefiant`, instantanées ;
  *  l'Échec Minime prolonge d'1d10 jours. LDB 20 l.200 */
@@ -79,7 +79,7 @@ export function persistanceDeTest(echec: Id<'maladie'>, stupefiant: Id<'maladie'
     kind: 'si' as const, condition: auDR(-6), alors: jouer({ op: 'contractDisease', disease: { id: stupefiant }, incubation: 'instant' }),
     sinon: {
       kind: 'si' as const, condition: auDR(-2), alors: jouer({ op: 'contractDisease', disease: { id: echec }, incubation: 'instant' }),
-      sinon: jouer({ op: 'contractDisease', duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, contraction: false }),
+      sinon: jouer({ op: 'contractDisease', duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, contraction: false }),
     },
   };
 }

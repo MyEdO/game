@@ -7,12 +7,14 @@ import { catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { imposerLesD100 } from '../noyau/battleRng.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from '../noyau/cascade.testkit';
 import { MELEE, poser } from '../noyau/combatDeTest.testkit';
-import { openAttackCascade } from '../noyau/combatFlow';
+import { openAttackCascade } from '../noyau/combat/attaque';
 import { t } from '../i18n';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
+import { attaqueEnCours } from '../noyau/combat/attaqueEnCours';
+import { lancerLAttaque } from '../noyau/attaque.testkit';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, uid: 'arc', qualities: [{ id: 'dangereuse' }] };
 
@@ -26,9 +28,9 @@ it('au 5e, la Maladresse d’un tir dévié dit le 91 du Test joué, pas le 19 d
   poser(banc, [A, B, C], A.id);
   openAttackCascade(getState, setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: ARC.uid, tirImmobile: true }, 'Attaque', 'action/attaquer');
   imposerLesD100(19);
-  getState().jetLancer('attaque');
-  expect(getState().pendingAttack, 'prémisse : un double raté').toMatchObject({ targetId: 'B', result: { attackerRoll: 91 } });
-  getState().jetValider('attaque');
+  lancerLAttaque(getState());
+  expect(attaqueEnCours(getState()), 'prémisse : un double raté').toMatchObject({ targetId: 'B', result: { attackerRoll: 91 } });
+  getState().jetValider('cascade');
   const courante = () => { const pc = getState().pendingCascade; return pc?.participants[pc.cursor]?.kind; };
   expect(getState().battle!.log, 'prémisse : dévié sur C').toContainEqual(expect.objectContaining({ kind: 'tir', targetId: 'C', entree: expect.objectContaining({ incidents: [{ id: 'tirDevieDansLaMelee' }] }) }));
   for (let k = 0; k < 10 && courante() && courante() !== 'jetDeMaladresse'; k++) avanceEtapeCascade(getState, poseSurDeNonTombe(1));

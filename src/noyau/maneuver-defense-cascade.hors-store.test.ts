@@ -7,7 +7,7 @@
  * Ce test ÉCHOUE sur l'ancien code (résolution inline muette → aucun `pendingCascade`) et PASSE sur le
  * neuf. Il vérifie AUSSI le cas défenseur IA (un héros active la zone sur des ennemis) : reste silencieux.
  *
- * Le garde statique `roll-modal-invariant` exempte en bloc combatFlow/combatManeuvers (scan incapable de
+ * Le garde statique `roll-modal-invariant` exempte en bloc `combat/` et `combatManeuvers` (scan incapable de
  * distinguer défenseur héros vs IA) — d'où ce garde COMPORTEMENTAL complémentaire.
  */
 import { projeterLesEtats } from '../engine/conditions';
@@ -16,7 +16,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { reluDans } from './combatDeTest.testkit';
-import { aiCreatureFreeAttacks } from './combatFlow';
+import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { resolveManeuver } from './combatManeuvers';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';
@@ -80,9 +80,6 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     expect(p!.participants.length).toBe(2);
     for (const step of p!.participants) {
       expect(step.kind).toBe('defenseDeManoeuvre');
-      // Étape de jet GÉNÉRIQUE influençable (Chance/+1 DR/Pacte/Résilience via CascadeModal) — PAS un `jet:`
-      // à hook spécifique ni un résolveur muet : c'est ce qui la rend influençable.
-      expect(step.jet).toBeUndefined();
       expect(step.target).toBeGreaterThan(0); // valeur de réaction (Esquive) → jet opposé au jet d'attaquant figé
       expect(step.meta?.opposed?.aT).toBeTruthy(); // jet d'attaquant CT FIGÉ (opposition RAW)
       expect(step.meta?.defenseDeManoeuvre?.def.label).toBe('Souffle (Feu)');

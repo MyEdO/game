@@ -4,18 +4,21 @@
  * objet utilisé, et la purge de l'aventure. VDM 13 l.501-510 ; VDM 02 l.511-533
  */
 import { describe, expect, it } from 'vitest';
+import { fixtureText } from '../i18n/fixtureText';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { effectiveMovement } from '../engine/encumbrance';
 import { pionsQuiBlessent, retirerLEtat } from '../engine/conditions';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, itemsEncumbrance, totalEncumbrance } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemsEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { castBlockedBy } from '../engine/magic';
 import { choixProposes, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { possessionLoadEnc, type Possession } from '../engine/possession';
 import { aidantsEligibles } from '../engine/skills';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -27,7 +30,7 @@ import { creditBourse, payerLePrix, refusDuPrix, resoudreLePrix } from './bourse
 import { ecrireLePorteur, laBeteEnJeu, porteurParId } from './monde/combatants';
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { choixDuMarchand, devisDeTroc, type DemandeDeTroc, type MerchantState } from './merchantFlow';
 import { refusDuRituel } from './rituelFlow';
 import { sourcesDEtats } from './triggeredEffects';
@@ -75,7 +78,7 @@ describe('l’Encombrement doublé (VDM 13 l.501-505)', () => {
   });
 
   it('né de sa fiche du Bestiaire, sans maître : 10 au départ, au Mouvement 3 ; ce que l’auteur lui ajoute pèse double', () => {
-    const [seul, charge] = [{}, { 'grande-hache': { nombre: 1 } }].map((inventaire) => spawnEnemy({ ref: COMBAT }, 'pnj', undefined, sourceDeLaGraine, { inventaire }, cat));
+    const [seul, charge] = [{}, { 'grande-hache': { count: 1 } }].map((inventaire) => spawnEnemy({ ref: COMBAT }, 'pnj', undefined, sourceDeLaGraine, { inventaire }, cat));
     expect([totalEncumbrance(seul, cat), effectiveMovement(seul, cat)]).toEqual([10, 3]);
     expect(totalEncumbrance(charge, cat) - totalEncumbrance(seul, cat)).toBe(2 * itemsEncumbrance([objet('grande-hache')], cat));
   });
@@ -242,7 +245,7 @@ describe('un familier devant un Rituel de familier (VDM 02 l.511-513)', () => {
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: [objet('baton-de-combat', 'du-maitre')] })) }));
     creditBourse(banc.getState, banc.setState, 'pos-7', { gold: 0, silver: 0, brass: 10 });
     const prix = () => resoudreLePrix(banc.getState(), { montant: { brass: 4 }, objets: [{ objet: { id: 'baton-de-combat' }, count: 2 }], payeur: 'heros' }, 'pos-7');
-    expect(payerLePrix(banc.getState, banc.setState, prix(), undefined)).toBeNull();
+    expect(payerLePrix(banc.getState, banc.setState, prix(), { libelle: fixtureText('essai') })).toBeNull();
     const maitre = banc.getState().party[0];
     expect([toBrass(bourseOf(maitre)), maitre.items!.some((i) => i.uid === 'du-maitre'), banc.getState().possessions[0].items.some((i) => i.uid === 'sien')]).toEqual([6, false, false]);
     expect(refusDuPrix(banc.getState(), prix())).toMatchObject({ motif: 'paiementEnObjetsRefuse', stock: 0 });

@@ -99,7 +99,7 @@ function plateforme(e: Emprise, scene: Scene, tour: TourelleDeToit, indice: numb
   const rayons = [RAYON_M, ...RAYONS_DE_REPLI_M].filter((rayon) =>
     rayon + SORTIE_DU_PALIER_M + ligneDeFoulee({ rayon }) <= 2 * libre);
   if (!rayons.length) return;
-  const contour = octogoneDeTourelle(e, scene, { ...tour, rayonM }).map(([x, y]) => ({ x, y }));
+  const contour = octogoneDeTourelle(e, scene, { ...tour, radiusM: rayonM }).map(([x, y]) => ({ x, y }));
   const x = (contour[0].x + contour[4].x) / 2, z = (contour[0].y + contour[4].y) / 2;
   return { x, z, contour, indice, story, libre, rayons };
 }

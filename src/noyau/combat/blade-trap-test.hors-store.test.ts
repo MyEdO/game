@@ -1,9 +1,9 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { parseQualityInstance } from '../../data/refFormatLivre';
-import { isUnarmed } from '../../engine/items';
+import { isUnarmed } from '../../engine/items/arme';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { proposerLePiegeALame } from '../combatFlow';
+import { proposerLePiegeALame } from './defense';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';
@@ -13,7 +13,7 @@ import { jete } from '../../engine/tests.testkit';
 import { skillBaseValue } from '../../engine/skills';
 
 import { testScene } from '../../scenes/test-fixture';
-import type { PendingBladeTrap } from '../pendings';
+import type { PendingBladeTrap } from '../pendings/incident';
 import type { Combatant, Weapon } from '../../engine/types';
 import { setCadence } from '../../engine/cadence';
 import { faitsDe } from '../../engine/faits';

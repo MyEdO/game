@@ -51,13 +51,16 @@ interface PlaieAPoser { x: number; y: number; z: number; w: number; h: number; g
 
 export function poseDesPlaies(atelier: AtelierDeBati) {
   const { face, panel, rod } = atelier;
+  /** Pose une face au nu d'un mur, ou à son revers si `dos`, symétrique par le milieu de la cloison. */
+  const surLaFace = (dos: boolean): typeof face => (mat, ton, pts, ...reste) => face(mat, ton, dos ? pts.map(([a, b, c]): PointDeBati => [a, b, -c]).reverse() : pts, ...reste);
   /** Creuse `contours` dans la peau du mur, sombre jusqu'au fond. */
   function creuser({ x, y, z, w, h }: PlaieAPoser, contours: readonly (readonly Coin[])[]) {
     for (const contour of contours) face(PLAIE, CREUX, contour.map(([u, v]): PointDeBati => [x + u, y + v, z + 0.01]));
     panel('worn', CREUX, x, y - h / 2 - 0.12, z + FOND_M, w + 0.24, h + 0.24, h / 1.4, w / 1.4);
   }
   /** Le bord rompu de l'enduit autour des `lobes` : sa tranche, et les écailles qui y tiennent encore. */
-  function trancheDEnduit({ x, y, z, teinte }: PlaieAPoser, lobes: readonly (readonly Coin[])[], de: De) {
+  function trancheDEnduit({ x, y, z, teinte }: PlaieAPoser, lobes: readonly (readonly Coin[])[], de: De, epaisseur = 0.05, dos = false) {
+    const poser = surLaFace(dos);
     atelier.sculpture(() => lobes.forEach((bord, k) => bord.forEach(([a, b], i) => {
       const [A, B] = bord[(i + 1) % bord.length], l = hypot(A - a, B - b), n = max(1, round(l / 0.09)), [nx, ny] = [(b - B) / l, (A - a) / l];
       const milieu: Coin = [(a + A) / 2 + 0.01 * nx, (b + B) / 2 + 0.01 * ny], vers = estDedans(bord, milieu) ? 1 : -1;
@@ -66,8 +69,8 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
         if (lobes.some((autre, j) => j !== k && estDedans(autre, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]))) continue;
         const f = de() < 0.72 ? 0.015 + 0.075 * de() * de() : 0.008, g = 0.2 + 0.6 * de(), pointe: Coin = [p[0] + (q[0] - p[0]) * g + vers * nx * f, p[1] + (q[1] - p[1]) * g + vers * ny * f];
         const ton = patine(CHAUX, 0.62 + 0.4 * de());
-        face('torchis', patine(teinte, 0.92), [[x + p[0], y + p[1], z + 0.002], [x + q[0], y + q[1], z + 0.002], [x + pointe[0], y + pointe[1], z - 0.004]], 0.04, 0.03);
-        for (const [c, d] of [[p, pointe], [pointe, q]]) face('mortar', ton, [[x + c[0], y + c[1], z], [x + d[0], y + d[1], z], [x + d[0], y + d[1], z - 0.05], [x + c[0], y + c[1], z - 0.05]], 0.04, 0.03);
+        poser('torchis', patine(teinte, 0.92), [[x + p[0], y + p[1], z + 0.002], [x + q[0], y + q[1], z + 0.002], [x + pointe[0], y + pointe[1], z - 0.004]], 0.04, 0.03);
+        for (const [c, d] of [[p, pointe], [pointe, q]]) poser('mortar', ton, [[x + c[0], y + c[1], z], [x + d[0], y + d[1], z], [x + d[0], y + d[1], z - epaisseur], [x + c[0], y + c[1], z - epaisseur]], 0.04, 0.03);
       }
     })));
   }
@@ -75,17 +78,27 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
     const sens = de() < 0.5 ? -1 : 1, pas: Coin = [0.24 * w * (0.6 + 0.4 * de()), 0.22 * h * sens * (0.5 + 0.5 * de())];
     return [lobe([-pas[0], -pas[1]], 0.27 * w, 0.29 * h, de), lobe([0, 0.04 * h], 0.22 * w, 0.25 * h, de), lobe(pas, 0.26 * w, 0.27 * h, de)];
   };
-  /** L'enduit tombé de son clayonnage : ses pieux, l'osier tressé, crevé par endroits. */
+  /** L'enduit tombé de son clayonnage. */
   function clayonnage(p: PlaieAPoser) {
-    const { x, y, z, w, h, graine } = p, de = seedStream(graine), lobes = lobesDe(p, de);
+    const { w, h, graine } = p, de = seedStream(graine), lobes = lobesDe(p, de);
     creuser(p, lobes);
-    const creve = de() < 0.6 ? lobe([w * 0.3 * (de() - 0.5), h * 0.3 * (de() - 0.5)], w * (0.1 + 0.13 * de()), h * (0.12 + 0.16 * de()), de) : undefined;
+    tresser(p, lobes, de() < 0.6 ? lobe([w * 0.3 * (de() - 0.5), h * 0.3 * (de() - 0.5)], w * (0.1 + 0.13 * de()), h * (0.12 + 0.16 * de()), de) : undefined, 0.08, de);
+    trancheDEnduit(p, lobes, de);
+  }
+  /** Une brèche de part en part d'une cloison de torchis épaisse de `ep`, dont le milieu est à zéro : l'enduit rompu sur ses deux faces, l'osier défoncé entre elles. Rend ce qu'elle ôte à la cloison, au repère de son centre. */
+  function brecheDEnduit(p: PlaieAPoser, ep: number): Coin[][] {
+    const { w, h, graine } = p, de = seedStream(graine), lobes = lobesDe(p, de);
+    tresser({ ...p, z: 0.07 }, lobes, lobe([w * 0.16 * (de() - 0.5), h * 0.16 * (de() - 0.5)], w * (0.2 + 0.12 * de()), h * (0.22 + 0.12 * de()), de), 0.22, de);
+    for (const dos of [false, true]) trancheDEnduit({ ...p, z: ep / 2 }, lobes, de, ep / 2, dos);
+    return lobes;
+  }
+  /** Les pieux et l'osier tressé que laissent voir les `lobes`, sauf où il est `creve` ; `casses`, la part des brins rompus. */
+  function tresser({ x, y, z, w, h }: PlaieAPoser, lobes: readonly (readonly Coin[])[], creve: readonly Coin[] | undefined, casses: number, de: De) {
     const jeu = PIEU_M * de();
     for (let u = -w / 2 + jeu; u < w / 2; u += PIEU_M) for (const [g, d] of etendues(lobes, 0, u))
       rod([x + u + 0.03 * (de() - 0.5), y + g - 0.05, z - 0.085], [x + u + 0.03 * (de() - 0.5), y + d + 0.05, z - 0.085], 0.05, 0.045, patine(PIEU, 0.75 + 0.45 * de()), 'oak');
     for (let k = 1, v = -h / 2 + BRIN_M; v < h / 2; v += BRIN_M, k++) {
-      // Un brin sur douze a cassé.
-      if (de() < 0.08) continue;
+      if (de() < casses) continue;
       const trou = creve && etendues([creve], 1, v)[0], ton = patine(OSIER, 0.6 + 0.6 * de()), biais = 0.02 * (de() - 0.5);
       for (const etendue of etendues(lobes, 1, v)) for (const [g, d] of trou ? horsDe(etendue, [trou[0] + 0.05 * (de() - 0.5), trou[1] + 0.05 * (de() - 0.5)]) : [etendue]) {
         const [G, D] = [g - 0.04, d + 0.04], m = max(1, round((D - G) / (PIEU_M / 3)));
@@ -99,7 +112,6 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
         });
       }
     }
-    trancheDEnduit(p, lobes, de);
   }
   /** L'enduit tombé de ses briques. */
   function briques(p: PlaieAPoser) {
@@ -109,7 +121,11 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
     trancheDEnduit(p, lobes, de);
   }
   /** Des planches manquantes sur `w` × `h`, le fil dans le sens `debout` : on voit l'ossature et le noir de la maison ; ce qu'il en reste pend ou se casse. */
-  function planches(p: PlaieAPoser, debout: boolean) {
+  function planches(p: PlaieAPoser, debout: boolean) { manquer(p, debout); }
+  /** Une brèche de part en part d'une cloison de planches épaisse de `ep`, dont le milieu est à zéro. Rend ce qu'elle ôte à la cloison, au repère de son centre. */
+  const brecheDePlanches = (p: PlaieAPoser, debout: boolean, ep: number) => manquer({ ...p, z: ep / 2 }, debout, ep);
+  /** Les planches qui manquent au mur, ou à une cloison épaisse d'`aJour`. */
+  function manquer(p: PlaieAPoser, debout: boolean, aJour?: number): Coin[][] {
     const { x, y, z, w, h, graine, teinte } = p, de = seedStream(graine), [long, large] = debout ? [h, w] : [w, h], n = max(1, round(large / 0.2)), pas = large / n;
     /** Le point à `l` le long du fil et `t` en travers. */
     const au = (l: number, t: number, e: number): PointDeBati => (debout ? [x + t, y + l, z + e] : [x + l, y + t, z + e]);
@@ -118,24 +134,27 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
       return { t, T: t + pas + 0.002, g: -bout(), d: bout(), bg: biais(), bd: biais() };
     });
     const plan = (l: number, t: number): Coin => (debout ? [t, l] : [l, t]);
-    creuser(p, lames.map(({ t, T, g, d, bg, bd }) => [plan(g - bg, t), plan(d - bd, t), plan(d + bd, T), plan(g + bg, T)]));
+    const contours = lames.map(({ t, T, g, d, bg, bd }) => [plan(g - bg, t), plan(d - bd, t), plan(d + bd, T), plan(g + bg, T)]), chant = aJour === undefined ? 0.03 : aJour / 2;
+    if (aJour === undefined) creuser(p, contours);
     const [G, D] = [min(...lames.map((l) => l.g)) - 0.1, max(...lames.map((l) => l.d)) + 0.1];
     // L'ossature, en travers du fil puis dans son sens.
-    for (let l = G + 0.25 + 0.3 * de(); l < D - 0.1; l += 0.62 + 0.2 * de()) rod(au(l, -large / 2 - 0.1, -0.075), au(l + 0.05 * (de() - 0.5), large / 2 + 0.1, -0.075), 0.1, 0.07, patine(PIEU, 0.55 + 0.3 * de()), 'oak');
-    if (large > 0.35) { const t = large * 0.5 * (de() - 0.5); rod(au(G, t, -0.15), au(D, t + 0.1 * (de() - 0.5), -0.15), 0.09, 0.07, patine(PIEU, 0.45), 'oak'); }
+    const os = aJour === undefined ? -0.075 : -z;
+    for (let l = G + 0.25 + 0.3 * de(); l < D - 0.1; l += 0.62 + 0.2 * de()) rod(au(l, -large / 2 - 0.1, os), au(l + 0.05 * (de() - 0.5), large / 2 + 0.1, os), 0.1, 0.07, patine(PIEU, 0.55 + 0.3 * de()), 'oak');
+    if (large > 0.35 && aJour === undefined) { const t = large * 0.5 * (de() - 0.5); rod(au(G, t, -0.15), au(D, t + 0.1 * (de() - 0.5), -0.15), 0.09, 0.07, patine(PIEU, 0.45), 'oak'); }
     lames.forEach(({ t, T, g, d, bg, bd }, i) => {
       const ton = patine(teinte, 0.75 + 0.4 * de());
-      atelier.sculpture(() => {
+      for (const dos of aJour === undefined ? [false] : [false, true]) atelier.sculpture(() => {
+        const poser = surLaFace(dos);
         // Le bois casse en éclats, un par veine, aucun de la longueur de l'autre.
         for (const [bout, biais, vers] of [[g, bg, 1], [d, bd, -1]]) for (let k = 0; k < 5; k++) {
           const [a, b] = [k / 5, (k + 1) / 5], l = bout + biais * (2 * a - 1), L = bout + biais * (2 * b - 1), e = min(0.32, 0.3 * (d - g)) * de() * de() + 0.015;
           const [c, f] = [t + pas * a, t + pas * b], pointe = (l + L) / 2 + vers * e, axe = c + (f - c) * (0.2 + 0.6 * de());
-          face('worn', ton, [au(l, c, 0.001), au(L, f, 0.001), au(pointe, axe, 0.004 * de())], 0.2, 0.04);
-          for (const [[m, o], [q, r]] of [[[l, c], [pointe, axe]], [[pointe, axe], [L, f]]]) face('worn', patine(ton, 1.25), [au(m, o, 0.001), au(q, r, 0.001), au(q, r, -0.03), au(m, o, -0.03)], 0.1, 0.03);
+          poser('worn', ton, [au(l, c, 0.001), au(L, f, 0.001), au(pointe, axe, 0.004 * de())], 0.2, 0.04);
+          for (const [[m, o], [q, r]] of [[[l, c], [pointe, axe]], [[pointe, axe], [L, f]]]) poser('worn', patine(ton, 1.25), [au(m, o, 0.001), au(q, r, 0.001), au(q, r, -chant), au(m, o, -chant)], 0.1, chant);
         }
         // Les chants des planches qui tiennent encore.
         for (const [bord, voisine] of [[t, lames[i - 1]], [T, lames[i + 1]]] as const) for (const [a, b] of voisine ? horsDe([g, d], [voisine.g, voisine.d]) : [[g, d]])
-          face('worn', patine(ton, 0.6), [au(a, bord, 0), au(b, bord, 0), au(b, bord, -0.03), au(a, bord, -0.03)], (b - a) / 1.4, 0.03);
+          poser('worn', patine(ton, 0.6), [au(a, bord, 0), au(b, bord, 0), au(b, bord, -chant), au(a, bord, -chant)], (b - a) / 1.4, chant);
       });
       if (de() < 0.35) {
         // La planche tient par un clou et pend.
@@ -143,19 +162,20 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
         rod([px, py, z + 0.04], [px + l * cos(a), py + l * sin(a), z + 0.1], pas * 0.85, 0.03, ton, 'worn');
       }
     });
+    return contours;
   }
-  /** Des planches de récupération clouées de guingois sur une plaie. */
-  function rapiecer({ x, y, z, w, h, graine }: PlaieAPoser) {
+  /** Des planches de récupération clouées de guingois sur une plaie, vers `vers`. */
+  function rapiecer({ x, y, z, w, h, graine }: PlaieAPoser, vers = 1) {
     const de = seedStream(hash32('rapiecer', graine)), n = 1 + round(2 * de());
     for (let i = 0; i < n; i++) {
-      const v = y + h * ((i + 0.3 + 0.4 * de()) / n - 0.5), l = (w / 2) * (0.75 + 0.45 * de()), biais = 0.3 * (de() - 0.5) * w, e = z + 0.03 + 0.036 * i;
-      clouer([x - l, v - biais, e], [x + l, v + biais, e], 0.14 + 0.09 * de(), patine(PLANCHE, 0.6 + 0.6 * de()));
+      const v = y + h * ((i + 0.3 + 0.4 * de()) / n - 0.5), l = (w / 2) * (0.75 + 0.45 * de()), biais = 0.3 * (de() - 0.5) * w, e = z + vers * (0.03 + 0.036 * i);
+      clouer([x - l, v - biais, e], [x + l, v + biais, e], 0.14 + 0.09 * de(), patine(PLANCHE, 0.6 + 0.6 * de()), vers);
     }
   }
   /** Une planche de `a` à `b`, large de `large`, un clou à chaque bout. */
-  function clouer(a: PointDeBati, b: PointDeBati, large: number, ton: number) {
+  function clouer(a: PointDeBati, b: PointDeBati, large: number, ton: number, vers = 1) {
     rod(a, b, large, 0.032, ton, 'worn');
-    for (const t of [0.07, 0.93]) atelier.box(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + 0.02, 0.022, 0.022, 0.02, 'iron', 0x3a3029);
+    for (const t of [0.07, 0.93]) atelier.box(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + 0.02 * vers, 0.022, 0.022, 0.02, 'iron', 0x3a3029);
   }
   /** Une fente qui court de haut en bas dans la peau du mur, large de deux doigts en son milieu, le noir du mur au fond. */
   function fissure({ x, y, z, w, h, graine }: Omit<PlaieAPoser, 'teinte'>) {
@@ -167,7 +187,7 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
       face('flat', CREUX, [[u - 0.06, v], [U - 0.06, V], [U + 0.06, V], [u + 0.06, v]].map(([a, b]): PointDeBati => [x + a, y + b, z - 0.075]));
     }
   }
-  return { clayonnage, briques, planches, rapiecer, clouer, fissure };
+  return { clayonnage, briques, planches, brecheDEnduit, brecheDePlanches, rapiecer, clouer, fissure };
 }
 
 /** Une place prise au mur : son milieu, sa demi-largeur, son bas et son haut (m). */

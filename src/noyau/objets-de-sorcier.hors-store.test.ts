@@ -10,7 +10,9 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ACTIVITE_NI_MODS } from '../engine/grimoire';
-import { contexteDeNaissanceDObjet, inventaireDesDotations, itemFromTrappingById, itemFromTrappingRef, recomputeLoadout } from '../engine/items';
+import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
+import { inventaireDesDotations, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items/gabarit';
 import { castingNumberOf, lignesDuTestDeMagie, niSansFocalisation, type CastTestKind } from '../engine/magic';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
@@ -24,6 +26,7 @@ import { gestesDeLObjet } from './gestesDeLObjet';
 import { niDuSortPour } from './fenetreDIncantation';
 import type { MerchantState } from './merchantFlow';
 import { sortDeTest } from './sortDeTest.testkit';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 type Domaine = NonNullable<LivreDeTest['domains.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -33,19 +36,19 @@ const ARCANES = 'magie-des-arcanes-de-la-robe';
 const ROBE = 'robe-temoin';
 const BATON = 'baton-temoin';
 const domaine = (id: string, reste: Partial<Domaine> = {}): Domaine => ({ id, type: 'domains', label: id, arcane: { id: 'feu' }, windModifiers: [], source, ...reste } as Domaine);
-const SORT_A = sortDeTest('sort-a-de-la-robe', { domainId: { id: A } as never });
-const SORT_SOMBRE = sortDeTest('sort-sombre-de-la-robe', { domainId: { id: SOMBRE } as never });
-const PRIERE = sortDeTest('priere-de-la-robe', { family: 'beni' });
+const SORT_A = sortDeTest('sort-a-de-la-robe', { domain: { id: A } as never });
+const SORT_SOMBRE = sortDeTest('sort-sombre-de-la-robe', { domain: { id: SOMBRE } as never });
+const PRIERE = sortDeTest('priere-de-la-robe', { famille: 'beni' });
 const sortANi = (nom: string, cn: number, reste: Parameters<typeof sortDeTest>[1]) => sortDeTest(nom, { cn, ...reste });
 const anatomie = (domains: readonly string[]) => ({ type: 'Type', domains, xp: 0, components: '', conditions: '', sacrifices: '', consequences: '' });
 const SORTS_A_NI = {
-  associe: sortANi('associe-au-baton', 3, { domainId: { id: A } as never }),
-  nul: sortANi('nul-au-baton', 0, { domainId: { id: A } as never }),
-  autre: sortANi('autre-que-le-baton', 3, { domainId: { id: B } as never }),
+  associe: sortANi('associe-au-baton', 3, { domain: { id: A } as never }),
+  nul: sortANi('nul-au-baton', 0, { domain: { id: A } as never }),
+  autre: sortANi('autre-que-le-baton', 3, { domain: { id: B } as never }),
   commun: sortANi('commun-au-baton', 3, { commun: true }),
-  rituel: sortANi('rituel-au-baton', 5, { domainId: { id: A } as never, isRitual: true, ritual: anatomie([A]) as never }),
+  rituel: sortANi('rituel-au-baton', 5, { domain: { id: A } as never, isRitual: true, ritual: anatomie([A]) as never }),
   rituelOuvert: sortANi('rituel-ouvert-au-baton', 5, { isRitual: true, ritual: anatomie([]) as never }),
-  mineure: sortANi('mineure-au-baton', 3, { family: 'mineure' }),
+  mineure: sortANi('mineure-au-baton', 3, { famille: 'mineure' }),
 };
 
 const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
@@ -64,7 +67,7 @@ const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
       id: BATON, type: 'trappings', label: 'Bâton témoin', accord: 'masculin', categorie: 'melee', subType: { id: 'armes-d-hast' }, qualities: [], hands: 2,
       reach: 'Longue', damage: { plusBF: true, flat: 4 }, availability: 'commune', price: { gold: 0, silver: 0, brass: 12 }, enc: 1, specsSource: 'arcaneDomains',
       passive: [{ op: 'castingNumberMod', modificateur: { delta: -1, min: 0, scope: { domains: ['$arg'], ...(coeur === '5e' ? {} : { commun: true }) }, source } }],
-      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [SOMBRE] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } } }],
+      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [SOMBRE] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } } } }],
       source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 },
     } as Objet],
   });
@@ -83,7 +86,7 @@ const dr = (c: Combatant, kind: CastTestKind, sort = SORT_A, cat = CAT) => (['to
   lignesDuTestDeMagie(c, kind, part, { spell: sort, env: {} }, cat).filter((l) => l.ref?.id === ROBE || l.ref?.id === BATON).map((l) => l.dr));
 
 describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
-  /** MUTATION : la garde du Domaine de `skillDRBonusLines` (`ops.ts`) retirée — le bonus de la robe étrangère reparaît, rouge. */
+  /** MUTATION : la garde du Domaine de `skillDRBonusLines` (`ops/passifs.ts`) retirée — le bonus de la robe étrangère reparaît, rouge. */
   it('la robe de son Domaine donne son bonus à la seule Focalisation', () => {
     const c = sorcier('s', [A], [robe(A)]);
     expect([dr(c, 'focalisation'), dr(c, 'incantation'), dr(c, 'dissipation')]).toEqual([[[], [2]], [[], []], [[], []]]);
@@ -128,12 +131,12 @@ describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
 
 describe('la tenue appropriée au Vent (LDB 46 l.150), règle optionnelle éteinte par défaut', () => {
   const [VENT_A, VENT_B] = ['vent-a-de-la-tenue', 'vent-b-de-la-tenue'];
-  const [SORT_VA, SORT_VB] = [VENT_A, VENT_B].map((id) => sortDeTest(`sort-${id}`, { domainId: { id } as never }));
+  const [SORT_VA, SORT_VB] = [VENT_A, VENT_B].map((id) => sortDeTest(`sort-${id}`, { domain: { id } as never }));
   const sousLaRegle = (cat: Catalogue, active?: boolean): Catalogue => {
     const livre = livreDe(cat);
     const c = catalogueDeTest({
       ...livre, coeur: cat.composition.coeur,
-      'domains.json': [...(livre['domains.json'] ?? []), domaine(VENT_A, { wind: 'Vent A' } as Partial<Domaine>), domaine(VENT_B, { wind: 'Vent B' } as Partial<Domaine>)],
+      'domains.json': [...(livre['domains.json'] ?? []), domaine(VENT_A, { ventDeMagie: 'Vent A' } as Partial<Domaine>), domaine(VENT_B, { ventDeMagie: 'Vent B' } as Partial<Domaine>)],
       'spells.json': [...(livre['spells.json'] ?? []), SORT_VA, SORT_VB] as never,
     });
     return active === undefined ? c : { ...c, composition: { ...c.composition, regles: { ...c.composition.regles, 'magie-tenue-du-vent': active } } };
@@ -243,9 +246,8 @@ describe('le bâton qui attire Dhar (VDM 12 l.50)', () => {
     const niveaux: string[] = [];
     for (let j = 0; j < jours; j++) {
       b.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
-      const { pendingCorruption, corruptionQueue } = b.getState();
-      niveaux.push(...[pendingCorruption, ...corruptionQueue].flatMap((p) => (p ? [`${p.heroId}:${p.level}`] : [])));
-      b.setState({ pendingCorruption: null, corruptionQueue: [], pendingCascade: null, suspendedCascades: [] } as never);
+      niveaux.push(...corruptionsDues(b.getState()).flatMap((p) => (p ? [`${p.heroId}:${p.niveau}`] : [])));
+      b.setState({ pendingCascade: null, suspendedCascades: [] } as never);
     }
     return niveaux;
   };
@@ -272,7 +274,7 @@ describe('le Domaine d’un objet de sorcier à sa naissance', () => {
     expect(nes).toEqual([A, A, A, A]);
   });
 
-  /** MUTATION : `sujetALaNaissance` retiré de `objetDuDestinataire` (`items.ts`) — rouge. */
+  /** MUTATION : `sujetALaNaissance` retiré de `objetDuDestinataire` (`items/naissance.ts`) — rouge. */
   it('achat : celui de qui reçoit la robe à la répartition', () => {
     const marchand: MerchantState = {
       entityId: 'vendeur', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [{ id: ROBE, qty: 1 }], buyMarkup: 1, resaleRate: 0.5,

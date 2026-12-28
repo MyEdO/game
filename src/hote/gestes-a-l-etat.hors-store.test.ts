@@ -33,12 +33,12 @@ import { dayIndex, joursParSemaine } from '../engine/clock';
 import { jaugeDuMoral, payChoices } from '../engine/crewMorale';
 import { facteurDeLaJauge } from '../engine/jauges';
 import { locationLabel, type Trauma } from '../engine/types';
-import { flowStakeRef } from '../data';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { composerLeJeu } from './catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { naitreDOffice } from '../noyau/cascade.testkit';
+import { idDeLAttaque } from '../noyau/attaque.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -165,7 +165,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
     });
   });
 
-  it('Infirmerie : une opération restaurée présente la même Blessure Critique, nommée avec sa Localisation', { timeout: 120_000 }, () => {
+  it('Infirmerie : une opération restaurée garde sa Blessure Critique ; à choisir, chacune est nommée avec sa Localisation', { timeout: 120_000 }, () => {
     const historique = auDebutDuRound((etat) => {
       const traumas: Trauma[] = [
         { uid: 'trauma-1', label: 'Bras broyé', location: 'brasG', needsSurgery: true },
@@ -174,8 +174,8 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       ];
       const patient = { ...etat.party[0], traumas };
       const surgery = {
-        kind: 'chirurgie', difficulty: 'intermediaire', healerName: fixtureText('Berta'), skill: 40, intBonus: 3,
-        traumaUid: 'trauma-2', drCible: 5, cumDR: 0, stake: flowStakeRef('chirurgie-test'),
+        kind: 'chirurgie', difficulty: 'intermediaire', healerId: patient.id, test: 'guerison', healerName: fixtureText('Berta'), skillValue: 40, intBonus: 3,
+        traumaUid: 'trauma-2', drCible: 5, cumDR: 0, last: { roll: 60, sl: -1 },
       } as const;
       return snapshotSave({
         ...etat, pendingRoundStart: null, battle: null, party: [patient, ...etat.party.slice(1)],
@@ -191,16 +191,23 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       const crane = plaies.find((p) => p.location === 'tete')!;
       expect(infirmerie.prochainId).toBe(historique.data.prochainId + 2);
       expect(infirmerie.medic!.surgery!.traumaUid).toBe(crane.uid);
-      const plaie = argumentDe(infirmerie, 'fenetreChoisir@infirmerie#plaie', 'valeur');
+      const gestes = (e: Jeu) => (cle: string) => fenetreADessiner(e)!.gestes.find((g) => g.cle === cle);
+      expect(lignes(argumentDe(infirmerie, 'fenetreChoisir@infirmerie#plaie', 'valeur')), 'l’opération commencée ne change plus de plaie').toEqual(['choix', []]);
+      expect(gestes(infirmerie)('fenetreChoisir@infirmerie#abandon')?.reglage, 'l’abandon clôt l’opération (`clot`) : un pas de la fenêtre').toBe(false);
+      const [opere, ...autres] = infirmerie.party;
+      const aOperer: Jeu = {
+        ...infirmerie, medic: { patientId: opere.id, acte: 'chirurgie', plaie: crane.uid },
+        party: [{ ...opere, skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] }, ...autres],
+      };
+      const plaie = argumentDe(aOperer, 'fenetreChoisir@infirmerie#plaie', 'valeur');
       expect(lignes(plaie)).toEqual(['choix', [
         [bras.uid, t('medic.plaie', { plaie: 'Bras broyé', localisation: locationLabel('brasG') })],
         [crane.uid, t('medic.plaie', { plaie: 'Crâne fendu', localisation: locationLabel('tete') })],
       ]]);
       expect(plaie.valeur, 'la plaie visée est la valeur courante').toBe(crane.uid);
-      const choix = (cle: string) => fenetreADessiner(infirmerie)!.gestes.find((g) => g.cle === cle);
+      const choix = gestes(aOperer);
       expect(choix('fenetreChoisir@infirmerie#patient')?.reglage, 'le patient se reprend (`reprenable`) : une option de la fenêtre').toBe(true);
       expect(choix('fenetreChoisir@infirmerie#plaie')?.reglage, 'la plaie se reprend (`reprenable`)').toBe(true);
-      expect(choix('fenetreChoisir@infirmerie#abandon')?.reglage, 'l’abandon clôt l’opération (`clot`) : un pas de la fenêtre').toBe(false);
     } finally {
       partie.fermer();
     }
@@ -276,16 +283,16 @@ describe('un verbe de jet que son flux ferme ne se dessine pas, et dit pourquoi 
     const partie = creerPartie({ ...garde, ...patch }, ENTREES);
     try {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-      expect(geste(partie, 'jetLancer@attaque')).toEqual({ ouvert: true, raison: null });
-      expect(geste(partie, 'jetRegler@attaque#localisation')).toEqual({ ouvert: true, raison: null });
-      expect(geste(partie, 'jetImposerLeResultat@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
-      expect(geste(partie, 'jetValider@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
-      partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      expect(geste(partie, 'jetLancer@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
-      expect(geste(partie, 'jetAnnuler@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
-      expect(geste(partie, 'jetRegler@attaque#localisation').ouvert, 'la Localisation se vise avant le jet').toBe(false);
-      expect(geste(partie, 'jetImposerLeResultat@attaque')).toEqual({ ouvert: true, raison: null });
-      expect(geste(partie, 'jetValider@attaque')).toEqual({ ouvert: true, raison: null });
+      expect(geste(partie, 'jetLancer@cascade')).toEqual({ ouvert: true, raison: null });
+      expect(geste(partie, 'jetRegler@cascade#localisation')).toEqual({ ouvert: true, raison: null });
+      expect(geste(partie, 'jetImposerLeResultat@cascade')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
+      expect(geste(partie, 'jetValider@cascade')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
+      partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] });
+      expect(geste(partie, 'jetLancer@cascade')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
+      expect(geste(partie, 'jetAnnuler@cascade')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
+      expect(geste(partie, 'jetRegler@cascade#localisation').ouvert, 'la Localisation se vise avant le jet').toBe(false);
+      expect(geste(partie, 'jetImposerLeResultat@cascade')).toEqual({ ouvert: true, raison: null });
+      expect(geste(partie, 'jetValider@cascade')).toEqual({ ouvert: true, raison: null });
     } finally {
       partie.fermer();
     }

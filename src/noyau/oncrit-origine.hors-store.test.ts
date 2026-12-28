@@ -8,9 +8,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import type { Combatant, Weapon } from '../engine/types';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import type { AttackResult } from '../engine/combat';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -30,7 +31,7 @@ const munitions = (c: Combatant | undefined): number => c?.conditions?.find((x) 
 
 describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique au seul Coup Critique (#1595 C6)', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingAttack: null, pendingCascade: null });
+    banc.setState({ battle: null, pendingCascade: null });
     banc.getState().ensemencerLeTirage(7);
   });
 

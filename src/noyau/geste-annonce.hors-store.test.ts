@@ -22,13 +22,19 @@ import { depense, reserve } from '../data/catalogueAvec.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poser } from './combatDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
-import { advanceTurn, applyAttackResult, declarerLaCharge, journaliserLEscalade, runEnemyAI, startDisengage } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { runEnemyAI } from './combat/tourDeLIA';
+import { declarerLaCharge } from './combat/gratuites';
+import { journaliserLEscalade } from './combat/tourPilote';
+import { startDisengage } from './rompreLeContact';
+import { esquiver } from './rompreLeContact.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { applyZoneCrossings } from './combatPlacement';
 import { conclureLaPrise } from './interactionsDExploration';
 import { beteDeTest } from './monde/beteDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { setGrapple } from '../engine/grapple';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { entiteDeLaLigne } from './combatLog';
@@ -36,9 +42,10 @@ import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import { surLOccupant } from './monde/zones.testkit';
-import type { PendingTest } from './pendings';
 import { PASSE } from './laissezPasser.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
+import { LIGNE_D_ANIMOSITE, cascadeDuTest } from './testDeScene.testkit';
+import { attaquePosee } from './attaque.testkit';
 
 const EPEE = 'epee-de-la-fixture-6998';
 const DAGUE = 'dague-de-la-fixture-6998';
@@ -72,12 +79,13 @@ const catalogue = catalogueDeTest({
   ],
   'skills.json': [{ id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', movement: true, source: SOURCE }],
   'stakes.json': [
+    ...['desengagement-choix', 'desengagement-esquive'].map((id) => ({ id, type: 'stakes', cascade: 'flux', label: id, template: 'Désengagement de fixture.', form: 'descripteur', source: SOURCE }) as const),
     { id: 'course-test', type: 'stakes', cascade: 'flux', label: 'Course', template: 'Course de fixture.', form: 'descripteur', rule: { id: 'course', type: 'regle' }, source: SOURCE },
     { id: 'critique-localisation', type: 'stakes', cascade: 'combat', label: 'Localisation', template: 'Localisation de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-severite', type: 'stakes', cascade: 'combat', label: 'Sévérité', template: 'Sévérité de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure', template: 'Critique de fixture.', form: 'descripteur', entryFromSource: true, source: SOURCE },
   ],
-  'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } },
+  'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: { humanoide: [{ min: 1, max: 100, localisation: 'corps' }] } },
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'criticals.json': [{
     id: 'criticals-ldb-corps', type: 'criticals', jeu: 'ldb', localisation: 'corps', label: 'Table de la fixture', source: SOURCE, die: { n: 1, sides: 100 },
@@ -177,8 +185,8 @@ describe('la Charge dit son gain d’Avantage, et son annulation le rend (C4, C4
     declarerLaCharge(g, banc.setState, h, f, 1);
     const n = g().battle!.log.length;
     const chargeUndo = { pos: { h: { x: 2, y: 4 }, f: { x: 5, y: 4 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false };
-    banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'f', location: null, result: null, fromCharge: true, chargeUndo } as never });
-    g().jetAnnuler('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f', location: null, result: null, fromCharge: true, chargeUndo } as never) });
+    g().jetAnnuler('cascade');
     expect(g().battle!.log.slice(n)).toEqual([
       { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'h', camp: 'groupe', valeur: -1, total: 0, unite: 'avantage' }, nom: 'Hans' }, actorId: 'h' },
     ]);
@@ -204,10 +212,9 @@ describe('agir en premier : le geste, puis la Chance dépensée (C5 ; LDB 17 l.2
 describe('la Détermination contre la Psychologie : le seul fait de sa dépense (C22 ; LDB 17 l.59)', () => {
   it('sur un Test ouvert grevé d’un malus psychologique, le journal dit la dépense sourcée par son action, rien d’autre', () => {
     const h = combattant({ id: 'h1', label: 'Hans', resolve: 2 });
-    banc.setState({ battle: null, party: [h], pendingTest: {
-      actorId: 'h1', label: 'Convaincre', skill: 'Charme', sujet: { skill: { id: 'charme' } }, skillValue: 25, target: 25, difficulty: 'intermediaire',
-      requireSL: 0, psychMod: -20, psychDetail: 'Animosité', roll: null, success: false, sl: 0,
-    } as unknown as PendingTest });
+    banc.setState({ battle: null, party: [h], pendingCascade: cascadeDuTest({
+      actorId: 'h1', sujet: { skill: { id: 'charme' } }, base: 45, mods: [LIGNE_D_ANIMOSITE], target: 25,
+    }) });
     const journal = capterLesEntrees(banc);
     g().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     expect(journal).toEqual([
@@ -280,19 +287,18 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     expect(g().battle!.log).toEqual([{ kind: 'deplacement', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'seDesengager', voie: 'plusPetits' } }, actorId: 'h' }]);
   });
 
-  const esquive = (issue: 'reussite' | 'echec') => {
+  const esquive = (issue: 'gagne' | 'perdu') => {
     const m = combattant({ id: 'm', label: 'Max', pos: { x: 4, y: 4 }, engagedWith: ['f'] });
     const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 5, y: 4 }, engagedWith: ['m'] });
     poser(banc, [m, f], 'm');
-    const jet = (success: boolean, sl: number) => ({ roll: success ? 10 : 90, target: 40, success: verdictFixe(success), sl: drFixe(sl), isDouble: false });
-    banc.setState({ pendingDisengage: { moverId: 'm', foeId: 'f', phase: 'esquive', atk: jet(true, 1), def: jet(issue === 'reussite', issue === 'reussite' ? 3 : -2), result: issue } as never });
-    const n = g().battle!.log.length;
-    g().jetValider('desengagement');
-    return { m, f, tranche: g().battle!.log.slice(n) };
+    startDisengage(g, banc.setState, m);
+    esquiver(g, banc.setState, issue);
+    const { log } = g().battle!;
+    return { m, f, tranche: log.slice(log.findIndex((e) => e.kind === 'fuite')) };
   };
 
   it('par l’Esquive réussie : le geste, puis le gain du désengagé', () => {
-    const { m, f, tranche } = esquive('reussite');
+    const { m, f, tranche } = esquive('gagne');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: true } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
       { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max' }, actorId: 'm' },
@@ -300,7 +306,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
   });
 
   it('par l’Esquive ratée : le geste, puis le gain de l’adversaire', () => {
-    const { m, f, tranche } = esquive('echec');
+    const { m, f, tranche } = esquive('perdu');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: false } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
       { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'hostile', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'f' },
@@ -375,29 +381,29 @@ describe('un déplacement forcé par une op se dit par le fait `effet` de l’op
     runCombatFlow({ get: g, set: banc.setState, target: f, caster: h, label: 'Poussée (fixture)' }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
     return () => [...g().battle!.log.slice(n).map((l) => l.entree), ...g().pendingLogQueue.map((q) => q.entree)];
   };
-  const POUSSEE: GameOp = { op: 'push', meters: 4, direction: 'E', impact: { degats: 3, personnages: true } };
+  const POUSSEE: GameOp = { op: 'push', metres: 4, direction: 'E', impact: { damage: 3, personnages: true } };
 
   it('arrêtée par un occupant à 1 m : l’op au mètre parcouru, puis les Blessures du choc', () => {
     const tranche = jouer(POUSSEE, [combattant({ id: 'o', label: 'Otto', kind: 'ennemi', pos: { x: 5, y: 4 } })]);
     expect(tranche()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', meters: 1 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', metres: 1 }, valeur: 1 }, nom: 'Fritz' },
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'f', camp: 'hostile', valeur: -1, mitigation: { pa: 'touches', be: 'deduit' } }, nom: 'Fritz' },
     ]);
   });
 
   it('sans obstacle : l’op aux 4 m parcourus', () => {
     expect(jouer(POUSSEE)()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', meters: 4 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', metres: 4 }, valeur: 1 }, nom: 'Fritz' },
     ]);
   });
 
   it('la téléportation au choix : l’op à sa distance, et l’atterrissage n’ajoute rien', () => {
-    const tranche = jouer({ op: 'teleport', meters: 4 });
+    const tranche = jouer({ op: 'teleport', metres: 4 });
     expect(g().battle!.action).toBe('teleportation');
     g().cliquerLaCase({ x: 6, y: 4 });
     expect(g().battle!.combatants.find((c) => c.id === 'f')!.pos).toEqual({ x: 6, y: 4 });
     expect(tranche()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'teleport', meters: 4 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'teleport', metres: 4 }, valeur: 1 }, nom: 'Fritz' },
     ]);
   });
 });

@@ -15,19 +15,19 @@ import { spendableAdvantage } from './combat/advantagePool';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { emptyScene } from './monde/scene';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc, mettreLeMJ } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { adversairesAIntimider, distraireFoes, resolveManeuver } from './combatManeuvers';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
-import { openCastOpposition } from './combatFlow';
-import type { PendingCast } from './pendings';
 import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
 import { voileDuLieu } from './meteoDuLieu';
+import { oppositionEnCours } from './oppositionAuSort.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
 const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Combatant =>
@@ -46,7 +46,7 @@ const ENDURER: Flow = { kind: 'test', test: { characteristic: 'endurance', diffi
 /** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.331). */
 const SORT_OPPOSE = 'sort-oppose-de-test';
 const SORT: NonNullable<LivreDeTest['spells.json']>[number] = {
-  id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+  id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
   cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 1 },
   desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 }, opposed: { characteristic: 'force-mentale' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: -10 }] } },
@@ -180,8 +180,10 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
     const { h, e, coqueEnnemie } = terrain();
     const livre = livreDe(banc.getState().catalogue);
     banc.recomposer(catalogueDeTest({ ...livre, 'spells.json': [...(livre['spells.json'] ?? []), SORT] }));
-    const pc: PendingCast = { casterId: h.id, targetId: e.id, spellId: SORT_OPPOSE, missile: false, result: { cast: true, roll: 30, target: 70, sl: drFixe(3), base: 70, isCritical: false, isFumble: false } };
-    openCastOpposition(banc.getState, banc.setState, pc, [coqueEnnemie, e]);
-    expect(banc.getState().pendingCastOpposition?.participants.map((p) => p.id)).toEqual([e.id]);
+    mettreLeMJ(banc);
+    const etat = { cast: true, roll: 30, target: 70, sl: drFixe(3), base: 70, isCritical: false, isFumble: false };
+    banc.setState({ ...incantationPosee({ casterId: h.id, targetId: e.id, extraTargetIds: [coqueEnnemie.id], spellId: SORT_OPPOSE, missile: false, counterspellRouted: true, result: etat }) });
+    banc.getState().jetValider('cascade');
+    expect(oppositionEnCours(banc.getState())?.participants?.map((r) => r.id)).toEqual([e.id]);
   });
 });

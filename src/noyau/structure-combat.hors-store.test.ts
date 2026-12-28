@@ -3,14 +3,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  applyAttackResult,
-  applyCriticalToTarget,
-  applyCast,
-  weaponContextOf,
-  resolveRoundBoundary,
-  STRUCTURE_CRIT_TABLE,
-} from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { resolveRoundBoundary } from './combat/passageDuTour';
+import { applyCriticalToTarget, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { weaponContextOf } from './combat/arme';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
 import { isOutOfAction, usesSuddenDeath, inDeathCondition, tickDeath, hasCondition } from '../engine/conditions';
@@ -24,7 +21,8 @@ import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structur
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure } from '../engine/structureCritical';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { occupied } from './monde/combatGeometry';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { structureIsDown, structureDownKey, wallBetween, type Scene } from './monde/scene';
@@ -40,6 +38,8 @@ import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
 import { drFixe, issue } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -101,7 +101,7 @@ const blessuresDe = (entrees: readonly EntreeDuJournal[], id: string): number[] 
 
 /** Les Blessures que la rangée `id` de la table des Critiques de Structure retire. */
 const blessuresDeLaRangee = (id: string): number =>
-  tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => r.id === id)?.wounds ?? 0;
+  tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => r.id === id)?.blessures ?? 0;
 
 /** Étapes de Critique de Structure empilées dans la cascade courante. */
 const etapesDeCritique = (): number =>
@@ -280,7 +280,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
       'structure-criticals.json': {
         ...doc,
         entries: doc.entries.map((row) => row.id === 'secouee'
-          ? { ...row, label: 'Impact du catalogue témoin', wounds: 4 }
+          ? { ...row, label: 'Impact du catalogue témoin', blessures: 4 }
           : row),
       },
     }));
@@ -479,20 +479,20 @@ describe('Structures de siège — le Critique dit les Blessures APPLIQUÉES, ra
   function critiqueDuneRangee(restantes: number, auMoins: number) {
     const { S, H } = start('porte');
     S!.wounds.current = restantes;
-    const rangee = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => (r.wounds ?? 0) >= auMoins)!;
+    const rangee = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => (r.blessures ?? 0) >= auMoins)!;
     return { S: S!, rangee, ...subirLeCritiqueDeStructure(banc, S!, rangee.min, { auteurId: H.id }) };
   }
 
   it('à 5 Blessures, le fait vaut les Blessures de la rangée', () => {
     const { S, entrees, rangee } = critiqueDuneRangee(5, 1);
-    expect(rangee.wounds, 'prémisse : la Structure a de quoi les perdre').toBeLessThanOrEqual(5);
-    expect(blessuresDe(entrees, S.id)).toEqual([-rangee.wounds!]);
-    expect(S.wounds.current).toBe(5 - rangee.wounds!);
+    expect(rangee.blessures, 'prémisse : la Structure a de quoi les perdre').toBeLessThanOrEqual(5);
+    expect(blessuresDe(entrees, S.id)).toEqual([-rangee.blessures!]);
+    expect(S.wounds.current).toBe(5 - rangee.blessures!);
   });
 
   it('à 1 Blessure, une rangée qui en retire davantage n’en dit qu’une', () => {
     const { S, entrees, rangee } = critiqueDuneRangee(1, 2);
-    expect(rangee.wounds).toBeGreaterThan(1);
+    expect(rangee.blessures).toBeGreaterThan(1);
     expect(blessuresDe(entrees, S.id)).toEqual([-1]);
     expect(S.wounds.current).toBe(0);
   });
@@ -521,7 +521,7 @@ describe('Structures de siège — CHEMIN DE CLIC joueur (overlay d’arête →
     while (!structureIsDown(banc.getState().scene!, seg) && guard++ < 400) {
       giveTurn();
       cliquerSurLeCombattant(banc.getState, S!.id, { confirm: true }); // = clic sur l'overlay d'arête de la structure
-      if (banc.getState().pendingAttack) { banc.getState().jetLancer('attaque'); banc.getState().jetValider('attaque'); }
+      if (attaqueEnCours(banc.getState())) { lancerLAttaque(banc.getState()); banc.getState().jetValider('cascade'); }
       draineCascade(banc.getState);
       const s = live(S!.id);
       if (s && s.wounds.current <= 0) aZeroEnJeu = true;

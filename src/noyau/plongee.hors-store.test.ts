@@ -27,8 +27,11 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { humanizeRefus } from './codex/refus';
-import { applyLeafOps } from './combatEffects';
-import { attackPlan, castTargetBlock, finalizeBattle, runEnemyAI } from './combatFlow';
+import { applyLeafOps } from './effets/ops';
+import { attackPlan } from './combat/resolution';
+import { castTargetBlock } from './combat/incantation';
+import { finalizeBattle } from './combat/finDeCombat';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -37,22 +40,24 @@ import { motifDeSeparation, poserLAltitude } from './monde/shipPostes';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { millesDeCroisiere, persistHullWounds } from './seaVoyageFlow';
+import { millesDeCroisiere } from './voyageEnMer/traversee';
+import { persistHullWounds } from './voyageEnMer/coque';
 import { propulsionEnJeu } from './shipCrew';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { sortDeTest } from './sortDeTest.testkit';
 import { placeAPrendre } from './stationABord';
 import { batteryBlock } from './targetingModes';
 import type { MapRoute, WorldMap } from './worldMap';
+import { manoeuvreEnCours } from './equipageEnCombat.testkit';
 
 const [NAUTILE, NEF, CANON, TORPILLE] = ['nautile-de-test', 'nef-de-test', 'canon-de-test', 'torpille-de-test'];
 const SURE = 90;
 const LIVRE = livreDe(avecLeCalendrierDeFixture(catalogueDuBanc(SANS_DEROUTE)));
 const navire = (id: string) => ({
   ...vehiculeDuLivreDeTest(id), manoeuvre: 0, hull: { char: { endurance: 40, B: 300 }, bodyShape: 'vehicule' as const },
-  ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 6, crew: 1 }],
+  ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 6, crew: 1 }],
 });
-const TRAIT = sortDeTest('trait-de-plongee', { missile: true, damage: 4, range: { kind: 'distance', value: 200, unit: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
+const TRAIT = sortDeTest('trait-de-plongee', { missile: true, damage: 4, range: { kind: 'distance', value: 200, unite: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
 const PIECE = garanti(LIVRE['siege-engines.json']!.find((e) => e.id === 'baliste'), 'baliste', 'pièce livrée');
 const CAT = catalogueDeTest({
   ...LIVRE,
@@ -399,7 +404,7 @@ describe('l’IA sous la surface', () => {
     combattre({ altitude: -SURE, adverse: { piece: CANON } });
     const avant = { ...lu('adverse').pos! };
     tour();
-    expect([lu('adverse').pos, get().pendingShipManeuver]).toEqual([avant, null]);
+    expect([lu('adverse').pos, manoeuvreEnCours(get())]).toEqual([avant, undefined]);
   });
 });
 

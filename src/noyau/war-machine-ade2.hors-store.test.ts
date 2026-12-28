@@ -1,10 +1,10 @@
 import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { firedAttackBlock } from './combatFlow';
+import { firedAttackBlock } from './combat/environnement';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
 import { fireTriggers } from './triggeredEffects';
-import { hydratePoste, mannedPosteWeapon } from '../engine/items';
+import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { seedBattleRng } from './battleRng';
@@ -70,7 +70,7 @@ const miniScene = () =>
 function mountBattle(combatants: Combatant[]) {
   seedBattleRng(7);
   banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never,
-    scene: miniScene() as never, party: [], facing: {}, pendingShipBattery: null });
+    scene: miniScene() as never, party: [], facing: {} });
   const get = () => banc.getState();
   const set: Parameters<typeof resolveWeaponArea>[1] = (p) => banc.setState(p as never);
   return { get, set };
@@ -94,7 +94,7 @@ describe('Canon à flammes nain — 2 + DR En flammes (ADE II 8 l.243)', () => {
     expect(w.damage).toEqual({ literal: 'Spéciaux' }); // « Spéciaux » (RAW) → aucune Blessure de base
   });
 
-  it('cible PRIMAIRE : DR 3 → 2 + 3 = 5 États En flammes (valuePerSL = +1/DR)', () => {
+  it('cible PRIMAIRE : DR 3 → 2 + 3 = 5 États En flammes (valueParDR = +1/DR)', () => {
     const atk = foe('tireur', 0); (atk as { kind: string }).kind = 'heros';
     const tgt = foe('cible', 5);
     mountBattle([atk, tgt]);

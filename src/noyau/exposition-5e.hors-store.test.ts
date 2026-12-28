@@ -21,7 +21,7 @@ import { draineEtapes, draineCascade } from './cascade.testkit';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rollBatchParticipant } from './cascade';
 import { exposureWaveBand, nextExposureWave } from './nightBands';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 

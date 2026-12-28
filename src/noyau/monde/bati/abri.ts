@@ -10,7 +10,7 @@ const POUTRE = 0x5d4a38, PLANCHE = 0x857361;
 /** Ce qu'un appentis monte contre le mur, et ce qu'il avance devant ses poteaux (m). */
 const PENTE_M = 0.55, EGOUT_M = 0.3;
 
-export function poserAbri(atelier: AtelierDeBati, { x, largeur, profondeur, hauteur, drap, sansToit, graine }: Abri) {
+export function poserAbri(atelier: AtelierDeBati, { x, largeurM: largeur, profondeur, hauteurM: hauteur, drap, sansToit, graine }: Abri) {
   const { rod } = atelier, de = seedStream(graine), loque = poseDesLoques(atelier), r = largeur / 2, vers = drap === 'gauche' ? -1 : 1;
   const bois = (a: PointDeBati, b: PointDeBati, w: number, d: number) => rod(a, b, w, d, patine(POUTRE, 0.7 + 0.45 * de()), 'oak');
   const tete = (s: number): PointDeBati => [x + s * r, hauteur - (s > 0 ? 0.07 : 0), profondeur];

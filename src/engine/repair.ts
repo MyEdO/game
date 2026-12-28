@@ -1,6 +1,7 @@
 import type { Combatant, HitLocation, ItemInstance } from './types';
 import { isImprovised } from './weaponDamage';
-import { essaiPour, objetAuProfilEffectif } from './items';
+import { essaiPour } from './items/charge';
+import { objetAuProfilEffectif } from './items/profilEffectif';
 import { itemCapability } from './capabilities';
 import { refKey } from './careerSlots';
 import { hasSkillAdvance } from './skills';
@@ -83,12 +84,12 @@ export function reprendreLObjet(it: ItemInstance, qualite: QualityRef | undefine
 
 /** Ce que demande à un héros la réparation de l'objet abîmé `item` (`isRepairable`), de l'armure à son Groupe
  *  (`weaponGroups.reparation`), de l'arme à sa règle, ou l'ajustement d'une armure au héros `pour` à qui elle va mal
- *  (`essaiPour`), par un Test étendu (`difficulte`) ou à ses heures (`reparation-dr-par-heure`) ; `undefined` : aucun héros ne le
+ *  (`essaiPour`), par un Test étendu (`difficulty`) ou à ses heures (`reparation-dr-par-heure`) ; `undefined` : aucun héros ne le
  *  travaille. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; CRB 031 l.17, l.21 */
 export function reparationParUnHeros(item: ItemInstance, cat: Catalogue, pour?: Pick<Combatant, 'id' | 'size'>) {
   if (item.destroyed || (pour ? item.kind !== 'armor' || essaiPour(item, pour, cat) !== 'mal' : !isRepairable(item, cat))) return undefined;
   const reparation = item.kind === 'armor' ? entreeDe('weaponGroups', item.subType, cat)?.reparation : entreeDe('regles', 'reparer-une-arme-par-le-metier', cat)?.reparation;
-  return reparation && (reparation.difficulte || regleActive('reparation-dr-par-heure', cat) !== undefined) ? reparation : undefined;
+  return reparation && (reparation.difficulty || regleActive('reparation-dr-par-heure', cat) !== undefined) ? reparation : undefined;
 }
 
 /** Les heures que prend à un héros, sans Test, l'ouvrage entier de l'objet `item` (`paARendre`). LDB 62 l.135 ; LDB 63 l.66 */

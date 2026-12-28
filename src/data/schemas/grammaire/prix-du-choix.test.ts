@@ -1,16 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { conditionSchema, prixDuChoixSchema, prixSchema } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
+import { prixDuChoixSchema, prixSchema } from './mecanique/valeursDOp';
 
 /** CONTRAT (MyEdO/game#5489) : seul le prix d'un nœud `choix` DÉFINIT une valeur liée (`{tire, de}`, `de` requis), tirée
  *  à la porte au départ du Flow ; le prix des autres porteurs reste sans tirage ; la Condition `money` ne lit qu'un
  *  montant. MDG 15 l.245-247 */
-const RANCON = { tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } };
+const RANCON = { tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: 240 } } };
 const prix = (brass: unknown) => ({ montant: { brass }, payeur: 'groupe' });
 const messages = (r: { error?: { issues: { message: string }[] } }): string[] => (r.error?.issues ?? []).map((i) => i.message);
 
 describe('le prix d’un `choix` définit sa valeur liée', () => {
   it('admet `{tire, de}`, à la racine ou niché, et le rend tel quel', () => {
-    for (const brass of [RANCON, { sum: [RANCON, { times: { of: { tailleDuNavire: true }, factor: 12 } }] }, 240]) {
+    for (const brass of [RANCON, { sum: [RANCON, { times: { of: { tailleDuNavire: true }, facteur: 12 } }] }, 240]) {
       expect(prixDuChoixSchema.parse(prix(brass))).toEqual(prix(brass));
     }
   });

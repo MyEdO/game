@@ -216,16 +216,23 @@ async function enseignePeinte(words: string): Promise<MeshStandardMaterial> {
   return new MeshStandardMaterial({ name: `enseigne-peinte:${words}`, map, alphaTest: 0.29, roughness: 0.58, side: DoubleSide });
 }
 
-/** Le grain de bruit de `patina` et de `lens` (`field`, `optics.js`), en coordonnées monde du prototype. */
+/** Le grain de `patina` et de `lens`, en coordonnées monde du prototype : un bruit de gradient, sans la maille carrée d'un bruit de valeur,
+ *  à l'étendue et à l'écart-type de celui de `field` (`optics.js`). */
 export const CHAMP = `
 float rand2(vec2 p) {
  vec3 a=fract(vec3(p.xyx)*.1031);
  a+=dot(a,a.yzx+33.33);
  return fract((a.x+a.y)*a.z);
 }
+vec2 pente2(vec2 p) {
+ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+ a+=dot(a,a.yzx+33.33);
+ return fract((a.xx+a.yz)*a.zy)*2.-1.;
+}
 float grain(vec2 p) {
- vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
- return mix(mix(rand2(i),rand2(i+vec2(1,0)),f.x),mix(rand2(i+vec2(0,1)),rand2(i+1.),f.x),f.y);
+ vec2 i=floor(p),f=fract(p),s=f*f*(3.-2.*f);
+ float bas=mix(dot(pente2(i),f),dot(pente2(i+vec2(1,0)),f-vec2(1,0)),s.x),haut=mix(dot(pente2(i+vec2(0,1)),f-vec2(0,1)),dot(pente2(i+1.),f-1.),s.x);
+ return clamp(.5+1.24*mix(bas,haut,s.y),0.,1.);
 }
 `;
 
@@ -255,7 +262,7 @@ const murEnRuine = (dessous = '') => `if(vUsure.z>.01) {
 const DELABREMENT: Readonly<Record<Patine, string>> = {
   bois: `if(vUsure.z>.01) {
          float ruine=vUsure.z,clair=dot(diffuseColor.rgb,vec3(.3,.55,.15)),lum=mix(.2,1.12*clair/(1.+2.6*clair),.4),debout=1.-abs(normalize(cross(dFdx(site),dFdy(site))+vec3(0.,1e-12,0.)).y);
-         vec2 fil=fibre*vec2(3.2,46.)+vec2(0.,2.2*grain(fibre*vec2(4.,5.)));
+         vec2 fil=fibre*vec2(3.2,46.)+vec2(0.,.75*grain(fibre*vec2(2.6,5.)));
          float serre=fwidth(fil.y),net=1.-smoothstep(.12,.5,serre);
          float veine=mix(.5,grain(fil),1.-smoothstep(.3,1.1,serre))*.55+mix(.5,grain(fil*vec2(2.3,2.7)+9.),net)*.45,plaques=grain(soil*1.1+site.y*.83)*.6+grain(soil*4.3+site.y*3.1)*.4;
          veine=smoothstep(.15,.85,veine);
@@ -269,16 +276,17 @@ const DELABREMENT: Readonly<Record<Patine, string>> = {
          diffuseColor.rgb*=mix(vec3(1.),vec3(.26,.23,.19),ruine*pourri);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.07,.026)*(.4+veine),.62*ruine*smoothstep(.56,.82,grain(soil*2.1+site.y*1.4+31.)*.7+.45*debout*(1.-smoothstep(0.,1.8,surLeSol))));
        }`,
-  pierre: murEnRuine(),
+  pierre: `diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.12,.86,.68),.62*vUsure.z);
+       ${murEnRuine()}`,
   enduit: `vec2 pan=vec2(dot(site,wallAxis),site.y);
-       float crasse=grain(pan*vec2(2.4,.8))*.36+grain(pan*vec2(8.,3.1))*.34+grain(pan*27.)*.3;
+       float crasse=grain(pan*vec2(2.4,.8))*.46+grain(pan*vec2(8.,3.1))*.34+grain(pan*31.)*.2;
        diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.06,1.,.88),.82*vUsure.z);
        float file=pan.x+.05*grain(pan*vec2(2.7,1.9))+.018*grain(pan*9.),ruissele=grain(vec2(file*3.1,pan.y*.21+7.))*.5+grain(vec2(file*11.,pan.y*.34))*.32+grain(vec2(file*31.,pan.y*.5))*.18;
        diffuseColor.rgb*=1.-vUsure.z*(.12+.42*smoothstep(.62,.3,crasse)+.5*smoothstep(.44,.8,ruissele)*vec3(.92,.98,1.05));
        // La peau de l'enduit s'écaille en plaques minces et se fendille.
-       float peau=grain(pan*4.6)*.46+grain(pan*12.)*.31+grain(pan*39.)*.23,levee=smoothstep(.5,.525,peau)*vUsure.z,fendille=grain(pan*vec2(2.3,1.5)+.22*grain(pan*9.)+.1*grain(pan*37.));
+       float peau=grain(pan*1.6)*.55+grain(pan*7.)*.28+grain(pan*41.)*.17,levee=smoothstep(.54,.57,peau)*vUsure.z,fendille=grain(pan*vec2(2.3,1.5)+.22*grain(pan*9.)+.1*grain(pan*37.));
        fendille=vUsure.z*smoothstep(.011,.002,abs(fendille-.5))*smoothstep(.5,.66,grain(pan*1.7+5.));
-       diffuseColor.rgb*=1.-.26*levee-.55*fendille;
+       diffuseColor.rgb*=1.-.2*levee-.55*fendille;
        creuse=-.007*levee-.007*fendille+.0035*grain(pan*31.)*vUsure.z;
        ${murEnRuine(SOUS_L_ENDUIT)}`,
   toile: `float lez=${MOTIF_DE_LOQUE_M.toFixed(1)}*vMapUv.x,bas=${MOTIF_DE_LOQUE_M.toFixed(1)}*vMapUv.y,brin=grain(vec2((lez+.006*sin(bas*40.+lez*9.))*150.,3.)),pixel=fwidth(lez)+fwidth(bas);
@@ -303,7 +311,7 @@ const DELABREMENT: Readonly<Record<Patine, string>> = {
 /** La normale penchée par la hauteur `creuse` (m), qui s'efface au loin (`perturbNormalArb` de three). */
 const RELIEF_DE_CREUSE = `{
          vec3 enX=dFdx(-vViewPosition),enY=dFdy(-vViewPosition),r1=cross(enY,normal),r2=cross(normal,enX);
-         float det=dot(enX,r1)*faceDirection,pres=1.-smoothstep(.003,.014,length(enX)+length(enY));
+         float det=dot(enX,r1)*faceDirection,pres=1.-smoothstep(.002,.009,length(enX)+length(enY));
          if(det!=0.) {
            vec2 pente=vec2(dFdx(creuse),dFdy(creuse));
            pente*=min(1.,.6/max(1e-5,length(pente/vec2(length(enX),length(enY)))));

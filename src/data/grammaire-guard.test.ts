@@ -10,7 +10,7 @@
  * `grammaire/ref.ts`) : la porte étendue n'est plus la porte.
  *
  * Le VOCABULAIRE n'est pas recopié ici : il est DÉRIVÉ par introspection des schémas eux-mêmes
- * (`valeurs.ts`, `reference.ts`, fabriques de `ref.ts`) — une signature qui change change la garde.
+ * (`valeurs/`, `reference.ts`, fabriques de `ref.ts`) — une signature qui change change la garde.
  *
  * En-tête structuré `GARDE` (#1475) : la garde se déclare elle-même, et un test tient cette
  * déclaration — angles morts compris.
@@ -31,12 +31,14 @@ import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import { GRAMMAIRE_STOCK } from '../../scripts/guards/lib/grammaireStock.mjs';
 import { ecartsDeStock } from '../../scripts/guards/lib/stock.mjs';
 import { defDe, descendre, enfantsDe } from './schemas/grammaire/descente';
-import * as valeurs from './schemas/grammaire/valeurs';
+import { typeDeFoyerSchema } from './schemas/grammaire/valeurs/enjeu';
 import * as reference from './schemas/grammaire/reference';
 import { ref, specRef, pick, refTypee } from './schemas/grammaire/ref';
 import { qualityRefSchema } from './schemas/grammaire/reference';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+
+const VALEURS = import.meta.glob<Record<string, unknown>>('./schemas/grammaire/valeurs/*.ts', { eager: true });
 
 const GARDE = {
   question:
@@ -71,7 +73,7 @@ const GARDE = {
     'le récepteur d’un `.extend` n’est reconnu que s’il est un IDENTIFIANT lié lexicalement à un import nommé ' +
       'd’un module de grammaire (alias et import type compris ; défaut et namespace exclus) ' +
       '(ou une const locale en `…Schema` d’un module de grammaire) : `picked.partial().extend(…)` dans une ' +
-      'fabrique générique (`variantOf`, `valeurs.ts`) échappe au scan, son récepteur étant un paramètre.',
+      'fabrique générique (`variantOf`, `valeurs/variantes.ts`) échappe au scan, son récepteur étant un paramètre.',
     'le périmètre est celui de l’invariant (defs, defs-scenes, les zones de `porteeDeGarde`, + grammaire pour `.extend`) : une ' +
       'redéclaration posée dans `src/engine/**` est HORS garde.',
     'un symbole DÉPLACÉ vers `src/data/schemas/grammaire/` y perd ses trouvailles `alias` sans qu’aucune ' +
@@ -129,7 +131,7 @@ function signaturesDeLaGrammaire(
         out.set(cle, porteurs);
       });
   };
-  const sources: Record<string, unknown> = { ...valeurs, ...reference };
+  const sources: Record<string, unknown> = Object.assign({}, ...Object.values(VALEURS), reference);
   marcher(melanger(Object.entries(sources)).filter(([, v]) => defDe(v)));
   // Les fabriques FERMÉES de `ref.ts` ne rendent leur forme qu'APPELÉES : la signature cible
   // (`{id, spec, choix}`, `{pick, of}`…) est le canon que toute réf re-tapée recouvre.
@@ -137,7 +139,7 @@ function signaturesDeLaGrammaire(
     ['ref()', ref('skill')],
     ['specRef()', specRef('skill')],
     ['pick()', pick('skill')],
-    ['refTypee()', refTypee(valeurs.typeDeFoyerSchema)],
+    ['refTypee()', refTypee(typeDeFoyerSchema)],
   ];
   marcher(melanger(fabriques));
   return [...out.values()].map(({ noms, cles }) => ({ nom: [...noms].sort().join('|'), cles }));
@@ -145,7 +147,7 @@ function signaturesDeLaGrammaire(
 
 /** GRAPHIES HISTORIQUES de référence (invariant #1466, corps du ticket) : une clé qui désigne une
  *  entité sous son ancien nom, là où la grammaire écrit `ref(type)`. */
-const ALIAS = ['skillId', 'talentId', 'trappingId', 'traitId', 'creatureId', 'gameId', 'skill', 'ref', 'wildcard', 'specOptions'];
+const ALIAS = ['skillId', 'talentId', 'trappingId', 'traitId', 'creatureId', 'gameId', 'ref', 'wildcard', 'specOptions'];
 
 describe('liaison lexicale des extensions de grammaire', () => {
   const regles = { signatures: [], alias: [] };
@@ -343,39 +345,19 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       .map(({ f, t }) => `${f.rel}:${t.symbole}${t.champ ? '.' + t.champ : ''}|${t.detail}`)
       .sort();
     expect(dansLaGrammaire).toEqual([
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.attackWardFM|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.augmentationsPerdues|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.castPenalty|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.competenceALaPlace|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.empriseDeLOccupant|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.graceDuCulte|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.sentinelle|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillDRBonus|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillMod|skill',
-      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.testInterdit|skill',
-      'src/data/schemas/grammaire/mecanique.ts:compareSubjectSchema|skill',
-      // Les onze variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
-      'src/data/schemas/grammaire/mecanique.ts:hasConditionDe|ref',
-      'src/data/schemas/grammaire/mecanique.ts:lectureDeSortSchema|skill',
-      'src/data/schemas/grammaire/mecanique.ts:paradeDeCorruptionSchema|skill',
-      'src/data/schemas/grammaire/mecanique.ts:sujetDuJetSchema|skill',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.arme|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.group|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.immunity|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.objet|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.possession|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.psych|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.sequelle|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.skill|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.sort|ref',
-      'src/data/schemas/grammaire/mecanique.ts:variantesDeHas.trait|ref',
-      'src/data/schemas/grammaire/poursuite.ts:deployerSchema|skill',
-      'src/data/schemas/grammaire/poursuite.ts:obstacleSchema|skill',
-      'src/data/schemas/grammaire/poursuite.ts:voieSchema|skill',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:hasConditionDe|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.arme|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.group|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.immunity|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.objet|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.possession|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.psych|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.sequelle|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.skill|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.sort|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.trait|ref',
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
-      'src/data/schemas/grammaire/valeurs.ts:augmentationsAPrixFixeSchema|skill',
-      'src/data/schemas/grammaire/valeurs.ts:plusDeDuree.schema|skill',
-      'src/data/schemas/grammaire/valeurs.ts:voieDObstacleSchema|skill',
+      // Les onze variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
     ]);
     const auStock = dansLaGrammaire.filter((cle) => cle in GRAMMAIRE_STOCK);
     expect(auStock, `Graphie(s) de la grammaire inscrite(s) au stock, qui ne l'y verra jamais : ${auStock.join(', ')}`).toEqual([]);

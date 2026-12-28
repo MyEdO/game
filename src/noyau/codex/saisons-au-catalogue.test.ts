@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { choixDuNoeud, inferFields, unionDuNoeud } from './editFields';
-import { prixSaisonnierSchema, saisonSchema } from '../../data/schemas/grammaire/valeurs';
+import { prixSaisonnierSchema } from '../../data/schemas/grammaire/valeurs/monnaie';
+import { saisonSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
 import { noeudDuChamp, noeudObjet, schemaForFile } from '../../data/schemas/validate';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,10 +19,10 @@ const catalogueSaisonnier = (noms: Record<keyof typeof NOMS_DE_TEST, string>) =>
     type: 'weather',
     label: 'Météo de la suite',
     maison: 'fixture de test',
-    seasons: saisonSchema.options.map((id) => ({
+    saisons: saisonSchema.options.map((id) => ({
       id,
       label: noms[id],
-      debut: { month: 1, day: 1 },
+      debut: { mois: 1, jour: 1 },
       provenanceDuDebut: { maison: 'fixture de test' },
       die: { n: 1, sides: 100 },
       entries: [{ min: 1, max: null, weather: { id: 'sec' as const } }],

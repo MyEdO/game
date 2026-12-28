@@ -20,11 +20,12 @@ import { setCadence } from '../engine/cadence';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const aLeTrait = (id: string) => ({ kind: 'has', who: 'target', what: 'trait', ref: { id } });
 const source = { book: 'tribes-and-tribulations', page: 88 };
-const exposition = (level: string) => [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'corruptionExposure', level }]) }];
+const exposition = (niveau: string) => [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'corruptionExposure', niveau, nature: 'physique' }]) }];
 const sage = {
   kind: 'si', condition: { kind: 'horsDeSonTerrain' },
   alors: { kind: 'si', condition: { kind: 'not', of: aLeTrait('stupide') }, alors: ops([{ op: 'grantTrait', trait: { id: 'stupide' } }]) },
@@ -33,8 +34,8 @@ const sage = {
 /** LDB 85 l.300 (Régénération), à la forme de sa donnée. */
 const regeneration = {
   kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
-  alors: ops([{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
-  sinon: ops([{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 8, ops: [{ op: 'heal', amount: 1 }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
+  alors: ops([{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
+  sinon: ops([{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 8, ops: [{ op: 'heal', amount: 1 }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
 };
 const TRAITS_DE_TEST = [
   { id: 'vomi-de-test', type: 'traits', label: 'Vomi', source, effects: exposition('moderee'), rendu: null },
@@ -78,11 +79,11 @@ describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à 
     const troll = combat(traits);
     const def = attaqueDeCle(troll.traits!, 'vomissement', CAT)!.def;
     appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: troll.id, targetId: 'h', def, indice: 9, issues: { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) } });
-    return get().pendingCorruption;
+    return corruptionDue(get());
   };
 
   it('la victime du Vomissement est exposée au niveau du Trait conféré', () => {
-    expect(vomir([{ id: 'vomissement', confere: [{ id: 'vomi-de-test' }] }, { id: 'souillure-de-test' }])).toMatchObject({ heroId: 'h', level: 'moderee' });
+    expect(vomir([{ id: 'vomissement', confere: [{ id: 'vomi-de-test' }] }, { id: 'souillure-de-test' }])).toMatchObject({ heroId: 'h', niveau: 'moderee' });
   });
 
   it('un Trait à touche du porteur que l’attaque ne confère pas ne tire pas', () => {

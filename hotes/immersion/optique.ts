@@ -131,7 +131,7 @@ const GRADE = `
    col=mix(vec3(lum),col,.95);
    col*=mix(vec3(.945,1.013,1.08),vec3(1.06,1.025,.965),smoothstep(.015,.42,lum));
    // Au fond d'une venelle, les creux se noient et ce qui brille ressort.
-   col*=mix(1.,clamp(pow(max(lum,.0005)/.085,.62),.12,1.7),min(1.,1.35*venelle))*mix(vec3(1.),vec3(1.06,.99,.88),venelle);
+   col*=mix(1.,clamp(pow(max(lum,.0005)/.0115,.7),.25,3.2),min(1.,1.35*venelle))*mix(vec3(1.),vec3(1.16,1.,.8),venelle);
    vec2 pos=uv-.5;
    col*=1.30*(1.-.49*dot(pos,pos));
    col=(col*(1.93*col+.32))/(col*(1.95*col+1.14)+.297);
@@ -157,6 +157,7 @@ export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCame
   const rt = new WebGLRenderTarget(1, 1, {
     type: rendu.extensions.has('EXT_color_buffer_float') ? HalfFloatType : UnsignedByteType,
     depthTexture: new DepthTexture(1, 1, UnsignedIntType),
+    samples: 4,
   });
   const passe = new Scene();
   const ecran = new OrthographicCamera(-1, 1, 1, -1, 0, 1);

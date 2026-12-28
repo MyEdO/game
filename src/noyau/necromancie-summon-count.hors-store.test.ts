@@ -10,7 +10,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
-import { castCommitZone } from './combatFlow';
+import { castCommitZone } from './combat/lancement';
 import { findSpellById } from '../data';
 import { evaluateCasting } from '../engine/magic';
 import { bonus, effectiveChar } from '../engine/characteristics';
@@ -18,6 +18,7 @@ import type { Combatant } from '../engine/types';
 import type { TestResult } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,7 +44,7 @@ function setup(foes: number): Combatant {
     layers: [{ z: 0, tiles: new Array(30 * 30).fill('herbe') }],
     entities: [], dialogues: [], triggers: [], encounters: [],
   } as never;
-  banc.setState({ battle, scene, party: [], journal: [], pendingCast: null, pendingCascade: null });
+  banc.setState({ battle, scene, party: [], journal: [], pendingCascade: null });
   return banc.getState().battle!.combatants.find((c) => c.id === 'necro')!;
 }
 
@@ -55,10 +56,10 @@ function castAndCount(spellId: string, sl: number, opts: { foes?: number; focuse
   const res = evaluateCasting(caster, spell, frozen(sl), undefined, {});
   if (!res.cast) return -1; // incantation non aboutie (DR < NI)
   banc.setState({
-    pendingCast: {
+    ...incantationPosee({
       casterId: 'necro', targetId: 'necro', spellId: spell.id, missile: false,
       result: res, zone: { center: null },
-    } as never,
+    } as never),
   });
   castCommitZone(banc.getState, banc.setState, { x: 8, y: 5 });
   return banc.getState().battle!.combatants.filter((c) => c.summon).length;

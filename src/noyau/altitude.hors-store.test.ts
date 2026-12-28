@@ -27,19 +27,15 @@ import { apportDeLaFoule } from './fouleDuDomaine';
 import { armeALaBandeDuTir } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { applyEffects } from './combatEffects';
-import {
-  applyCast,
-  attackPlan,
-  castTargetBlock,
-  castWardLine,
-  finalizeBattle,
-  inFiringBand,
-  overcastTargetCandidates,
-  placedZoneValidAt,
-  previewAttack,
-  runEnemyAI,
-} from './combatFlow';
+import { applyEffects } from './effets/effets';
+import { applyCast } from './combat/resolutionDuSort';
+import { runEnemyAI } from './combat/tourDeLIA';
+import { attackPlan } from './combat/resolution';
+import { castTargetBlock, overcastTargetCandidates, placedZoneValidAt } from './combat/incantation';
+import { castWardLine } from './combat/contexteDuSort';
+import { finalizeBattle } from './combat/finDeCombat';
+import { inFiringBand } from './combat/oups';
+import { previewAttack } from './combat/apercu';
 import { cibleDEcartDeTaille, ciblesDeManoeuvre, resolveManeuver } from './combatManeuvers';
 import { cliquerSurLeCombattant, exposeAuxVents } from './combatOrParty';
 import { faitDuGainDeCorruption } from './corruptionFlow';
@@ -72,14 +68,17 @@ import { stationsAPrendre } from './stationABord';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { batteryBlock } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
-const AIRE = { kind: 'area', span: 'diameter', meters: 12 } as SpellData['target'];
-const BOULE = sortDeTest('boule', { range: { kind: 'distance', value: 60, unit: 'm' }, target: AIRE, effects: BLESSE });
+const AIRE = { kind: 'area', span: 'diameter', metres: 12 } as SpellData['target'];
+const BOULE = sortDeTest('boule', { range: { kind: 'distance', value: 60, unite: 'm' }, target: AIRE, effects: BLESSE });
 const TOUCHER = sortDeTest('toucher', { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, effects: BLESSE });
-const TRAIT = sortDeTest('trait', { missile: true, damage: 12, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
+const TRAIT = sortDeTest('trait', { missile: true, damage: 12, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, effects: { kind: 'sequence', etapes: [] } });
 const CHAINE = sortDeTest('chaine', {
-  missile: TRAIT.missile, damage: TRAIT.damage, range: TRAIT.range, target: TRAIT.target, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'always' }, maxBounces: 3, hopMeters: 8 }] } } as never,
+  missile: TRAIT.missile, damage: TRAIT.damage, range: TRAIT.range, target: TRAIT.target, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'always' }, maxBounces: 3, hopM: 8 }] } } as never,
 });
 const BRULURE = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const NUAGE = sortDeTest('nuage', {
@@ -170,7 +169,7 @@ describe('la portée d’une cible en vol', () => {
     const ajout = (altitude?: number) => {
       const hero = lancer(altitude);
       const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
-      const tir = { distanceTiles: 15, rangeMeters: 20, metresPerTile: 2, ignorees: reglesIgnorees(hero, weapon, cat()), tireur: hero, cible: lu('p') };
+      const tir = { distanceTiles: 15, rangeM: 20, metresPerTile: 2, ignorees: reglesIgnorees(hero, weapon, cat()), tireur: hero, cible: lu('p') };
       return armeALaBandeDuTir(weapon, tir, cat()).degatsDeBande;
     };
     expect([ajout(), ajout(90)]).toEqual([undefined, -2]);
@@ -207,7 +206,7 @@ describe('le contact entre deux altitudes', () => {
     hero.pos = { x: 10, y: 5 };
     expect(attackPlan(banc.getState, hero, lu('p')), 'à portée de Charge').toMatchObject({ kind: 'bloque', reason: refus });
     cliquerSurLeCombattant(banc.getState, 'q', { confirm: true });
-    expect(g().pendingAttack).toBeNull();
+    expect(attaqueEnCours(g())).toBeNull();
     expect(humanizeRefus({ motif: 'enVol', qui: nomDe(lu('ballon')) }, cat())).toContain('en vol');
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(attackPlan(banc.getState, hero, lu('p')).kind, 'posé').toBe('charge');
@@ -376,13 +375,13 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
     const hero = lanceur(BOULE, 90, 20);
     aLui(hero.id);
     g().incanterLeSort(hero.id, BOULE.id);
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 7);
-    g().jetRegler('incantation', 'carte', 'zone');
-    expect(g().pendingCast?.zone?.placing).toBe(true);
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 7, idDeLIncantation(g()));
+    g().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(g()));
+    expect(incantationEnCours(g())?.zone?.placing).toBe(true);
     g().cliquerLaCaseDuCombat(centre);
     draineCascade(banc.getState);
-    expect(g().pendingCast).toBeNull();
+    expect(incantationEnCours(g())).toBeNull();
     expect(blesses()).toEqual(touches);
   });
 
@@ -398,7 +397,7 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
     g().incanterLeSort(hero.id, TOUCHER.id);
     cliquerSurLeCombattant(banc.getState, 'p', { confirm: true });
     expect(g().refus?.raison).toMatchObject({ motif: 'enVol' });
-    expect(g().pendingCast).toBeNull();
+    expect(incantationEnCours(g())).toBeNull();
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(refus(hero, 'p')).toBeNull();
     expect(enPlus()).toEqual(['ballon', 'p', 'q']);
@@ -480,8 +479,8 @@ describe('l’IA d’un sorcier au sol, face à un groupe en vol et un groupe au
       lu('adversaire').pos = { x: 7, y: 6 };
       lu('s').pos = { x: 8, y: 6 };
       runEnemyAI(banc.getState, banc.setState, 'adversaire');
-      while (!g().pendingCast && banc.reprendreLesEnAttente());
-      const visee = g().pendingCast?.targetId;
+      while (!incantationEnCours(g()) && banc.reprendreLesEnAttente());
+      const visee = incantationEnCours(g())?.targetId;
       jouer();
       return visee;
     };
@@ -496,9 +495,9 @@ describe('une zone qui dure garde l’altitude de sa pose', () => {
     hero.pos = { x: 14, y: 5 };
     aLui(hero.id);
     g().incanterLeSort(hero.id, NUAGE.id);
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 7);
-    g().jetRegler('incantation', 'carte', 'zone');
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 7, idDeLIncantation(g()));
+    g().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(g()));
     g().cliquerLaCaseDuCombat(pt);
     expect(g().battle!.zones).toHaveLength(1);
   };
@@ -528,7 +527,7 @@ describe('une aura vaut à l’altitude de son porteur', () => {
     hero.pos = { x: 30, y: 5 };
     const couverts = (porteur: string) => {
       for (const c of tous()) c.activeEffects = [];
-      lu(porteur).activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 8, mod: -20 }, arrowWard: { radiusMeters: 8 } }] as Combatant['activeEffects'];
+      lu(porteur).activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 8, mod: -20 }, arrowWard: { radiusM: 8 } }] as Combatant['activeEffects'];
       return ['p', 'q', 's'].map((id) => [!!castWardLine(g(), lu(id), TRAIT), wardedAgainst(tous(), hero, lu(id), { ...ARC, organicProjectile: true }, g().scene, cat())]);
     };
     const [oui, non] = [[true, true], [false, false]];
@@ -687,11 +686,11 @@ describe('ce qui se compte à une altitude', () => {
       return refus;
     };
     viser()();
-    expect(g().pendingAttack?.targetId).toBe('s');
+    expect(attaqueEnCours(g())?.targetId).toBe('s');
     const pilonner = viser();
     lu('s').pos = { x: 40, y: 12 };
     pilonner();
-    expect([g().pendingAttack, g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'siegeSansCible' })]);
+    expect([attaqueEnCours(g()), g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'siegeSansCible' })]);
   });
 
   it('le Feu ne compte que les flammes de son altitude (LDB 48 l.203)', () => {

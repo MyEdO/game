@@ -1,6 +1,6 @@
 import type { DeDeTable } from '../../../engine/tables';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
-import type * as tableauDesOups from '../defs/oups';
+import type * as tableauDesOups from '../defs/combat/oups';
 import { datasetDe } from '../datasets';
 import { deDeTirageDe, type RangeeDe } from '../rangees';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from './catalogue';

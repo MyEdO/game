@@ -1,7 +1,7 @@
 /** Les Critiques qu'un navire garde au registre (`Combatant.critEntriesSuffered`), par leur clé : la rangée, et ses marques. MDG 13 l.694-766 */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rangeesDeCritiqueDeCoque, type ShipCritEntry } from '../data/schemas/catalogue/shipCriticals';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from './types';
 import { garanti } from '../lib/garanti';
 

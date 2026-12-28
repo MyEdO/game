@@ -7,13 +7,17 @@
 import type { Camp } from '../engine/relations';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
-import { buildAiInput, castSpell, etapeDeDissipation, etapeDeFocalisation, jetNaturelDeFocalisation, previewCast, refusDuLancer } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
+import { castSpell, etapeDeDissipation, etapeDeFocalisation, refusDuLancer } from './combat/incantation';
+import { jetNaturelDeFocalisation } from './combat/etapes';
+import { previewCast } from './combat/apercu';
 import { imposerLesD100 } from './battleRng.testkit';
 import { refusDeFocalisation } from './actionRegistry';
 import { progresDeFocalisation, roundsDeFocalisationAttendus } from './progresEtendu';
 import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
-import type { CascadeStep, PendingCast } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { IncantationEnCours } from './pendings/incantation';
 import { jetsEnVue } from './jetsEnVue';
 import { fixtureText } from '../i18n/fixtureText';
 import { MELEE } from './combatDeTest.testkit';
@@ -30,13 +34,15 @@ import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_COMMUN } from '../engine/ven
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { COND, projeterLesEtats } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
 import { d100 } from '../engine/dice';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
-const PRIERE = { ...SORT_COMMUN, id: 'priere-du-contexte', label: 'Prière de test', family: 'beni' as const };
+const PRIERE = { ...SORT_COMMUN, id: 'priere-du-contexte', label: 'Prière de test', famille: 'beni' as const };
 const PROJECTILE = { ...SORT_COMMUN, id: 'projectile-du-contexte', label: 'Projectile de test', missile: true, damage: 4, effects: undefined };
 /** Un Rituel et une Prière sans NI chiffré. */
 const SANS_NI = { ...SORT_COMMUN, id: 'sans-ni-du-contexte', label: 'Rituel sans NI de test', cn: null };
@@ -46,7 +52,7 @@ const GRAND = { ...SORT_A, id: 'grand-sort-du-contexte', label: 'Grand sort de t
 /** Les fixtures, le Domaine A modifié par la mer, les flammes et le lieu (LDB 48 l.203, l.690), les Prières murmurées à Difficulté accrue. MDG 02 l.180-186 ; LDB 40 l.42 */
 const catalogueDuContexte = (fond: Catalogue, regles: Catalogue['composition']['regles'] = {}): Catalogue => {
   const livre = livreDe(catalogueDesVents(fond, { 'priere-conviction': true, ...regles }, PRIERE, PROJECTILE, GRAND, SANS_NI, PRIERE_SANS_NI));
-  return catalogueDeTest({ ...livre, coeur: fond.composition.coeur, 'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, seaModifier: { incantationStormDR: -1, focalisationDR: -1, critFumbleOnTens: true }, castBonus: { compte: { etat: 'en-flammes' }, rayon: { bonusOf: 'force-mentale' as const }, mod: 10 }, environmentBonus: { environments: ['rural'], mod: 5 } } : d) });
+  return catalogueDeTest({ ...livre, coeur: fond.composition.coeur, 'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, seaModifier: { incantationStormDR: -1, focalisationDR: -1, critFumbleOnTens: true }, castBonus: { compte: { etat: 'en-flammes' }, radiusM: { bonusOf: 'force-mentale' as const }, mod: 10 }, environmentBonus: { environments: ['rural'], mod: 5 } } : d) });
 };
 
 let banc: Banc;
@@ -80,7 +86,7 @@ function lanceur(over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
 function auCombat(w: Combatant, etat: { vents?: { connusDe: Camp[] }; enMer?: boolean } = {}) {
   const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 8, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
   const p = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE],
-    activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
+    activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusM: 4, mod: WARD } }] });
   const loin = combattantDeTest({ id: 'loin', label: 'Loin', kind: 'heros', pos: { x: 8, y: 15 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
   const order = [w.id, h.id, p.id, loin.id];
   const battle: BattleState = {
@@ -93,15 +99,15 @@ function auCombat(w: Combatant, etat: { vents?: { connusDe: Camp[] }; enMer?: bo
 }
 
 /** La ligne annoncée du jet `p` de `w` sur `h`, avant (`jete` faux) ou après le dé, puis la cible du jet tombé. */
-function apercuEtJet(w: Combatant, sort: { id: string }, p: Partial<PendingCast>) {
+function apercuEtJet(w: Combatant, sort: { id: string }, p: Partial<IncantationEnCours>) {
   const h = g().battle!.combatants.find((c) => c.id === 'h')!;
-  const pc: PendingCast = { casterId: w.id, targetId: h.id, spellId: sort.id, missile: false, result: null, ...p };
+  const pc: IncantationEnCours = { casterId: w.id, targetId: h.id, spellId: sort.id, missile: false, result: null, ...p };
   const spell = garanti(entreeDe('spells', sort.id, g().catalogue), sort.id, 'sort de fixture');
   const apercu = (jete: boolean) => previewCast(g(), pc, w, h, spell, jete ? { success: true } : null, g().catalogue);
   const avant = apercu(false), apres = apercu(true);
-  banc.setState({ pendingCast: pc });
-  g().jetLancer('incantation');
-  return { avant, apres, jet: garanti(g().pendingCast?.result, sort.id, 'jet').target };
+  banc.setState({ ...incantationPosee(pc) });
+  jeterLIncantation(g());
+  return { avant, apres, jet: garanti(incantationEnCours(g())?.result, sort.id, 'jet').target };
 }
 const somme = (l: { base: number; mods: readonly { value: number }[] }) => l.mods.reduce((n, m) => n + m.value, l.base);
 
@@ -118,7 +124,7 @@ describe('l’aperçu annonce la cible du jet (#6825)', () => {
   ] as const) {
     it(nom, () => {
       const { w } = auCombat(lanceur());
-      const { avant, jet } = apercuEtJet(w, sort, p as Partial<PendingCast>);
+      const { avant, jet } = apercuEtJet(w, sort, p as Partial<IncantationEnCours>);
       expect(jet).toBe(cible);
       expect(avant.target).toBe(jet);
     });
@@ -174,7 +180,7 @@ describe('la valeur testée est celle de tout Test (#6648)', () => {
 describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 48 l.203, l.690)', () => {
   /** `w` En flammes sous sa propre aura, au milieu rural : +10 du Domaine, +5 du lieu, aucune aura (aucune cible). */
   function auFeu(vents?: { connusDe: Camp[] }) {
-    const w = lanceur({ spells: [GRAND.id], activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
+    const w = lanceur({ spells: [GRAND.id], activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusM: 4, mod: WARD } }] });
     projeterLesEtats(w, [{ id: COND.enFlammes, value: 1 }]);
     auCombat(w, { vents });
     banc.setState({ scene: { ...g().scene!, environment: 'rural' } as never, enSceneDepuis: 0 });
@@ -358,7 +364,7 @@ describe('le DR d’un effet du lanceur entre une fois à chaque jet de magie (C
       auCombat(lanceur({ activeEffects }));
       imposerLesD100(23);
       const { avant } = apercuEtJet(g().battle!.combatants[0], SORT_A, {});
-      return { dr: g().pendingCast!.result!.sl, lignes: drDe(avant.modsDR) };
+      return { dr: incantationEnCours(g())!.result!.sl, lignes: drDe(avant.modsDR) };
     };
     expect(sl([])).toEqual({ dr: 1, lignes: [] });
     expect(sl([BENEDICTION])).toEqual({ dr: 3, lignes: [2] });
@@ -388,20 +394,20 @@ describe('une incantation réécrite se juge en mer comme son premier jet (MDG 0
     const { w } = auCombat(lanceur({ kind: 'heros', fortune: 1, resolve: 1, resilience: 1, talents: [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }] }), { enMer: true });
     imposerLesD100(de);
     apercuEtJet(w, SORT_A, {});
-    const premier = g().pendingCast!.result!;
+    const premier = incantationEnCours(g())!.result!;
     reecrire();
-    const second = g().pendingCast!.result!;
+    const second = incantationEnCours(g())!.result!;
     expect(second, 'prémisse : le jet est réécrit').not.toBe(premier);
     return [premier, second].map((r) => ({ critique: r.isCritical, maladresse: r.isFumble }));
   }
 
   it('« +1 DR » garde le Critique et la Maladresse d’un dé fini par 0', () => {
-    expect(reecrite(20, () => g().jetAjouterUnDR('incantation'))).toEqual([{ critique: true, maladresse: false }, { critique: true, maladresse: false }]);
-    expect(reecrite(90, () => g().jetAjouterUnDR('incantation'))).toEqual([{ critique: false, maladresse: true }, { critique: false, maladresse: true }]);
+    expect(reecrite(20, () => g().jetAjouterUnDR('cascade', idDeLIncantation(g())))).toEqual([{ critique: true, maladresse: false }, { critique: true, maladresse: false }]);
+    expect(reecrite(90, () => g().jetAjouterUnDR('cascade', idDeLIncantation(g())))).toEqual([{ critique: false, maladresse: true }, { critique: false, maladresse: true }]);
   });
 
   it('un dé choisi fini par 0 est Critique', () => {
-    expect(reecrite(23, () => g().jetImposerLeResultat('incantation', 20))[1]).toEqual({ critique: true, maladresse: false });
+    expect(reecrite(23, () => g().jetImposerLeResultat('cascade', 20, idDeLIncantation(g())))[1]).toEqual({ critique: true, maladresse: false });
   });
 });
 
@@ -414,7 +420,7 @@ describe('un Sort sans NI chiffré se refuse, une Prière jamais (LDB 46 l.24 ; 
     expect(refusDuLancer(g(), w, h, sort(SANS_NI.id))).toEqual(REFUS);
     expect(refusDeFocalisation(w, sort(SANS_NI.id), g().catalogue)).toEqual(REFUS);
     castSpell(g, banc.setState, w, h, SANS_NI.id, null);
-    expect(g().pendingCast).toBeNull();
+    expect(incantationEnCours(g())).toBeNull();
     expect(buildAiInput(w, g).spells.map((s) => s.id)).toEqual([SORT_COMMUN.id]);
   });
 
@@ -424,7 +430,7 @@ describe('un Sort sans NI chiffré se refuse, une Prière jamais (LDB 46 l.24 ; 
     expect(buildAiInput(w, g).spells.map((s) => s.id)).toEqual([PRIERE_SANS_NI.id]);
     imposerLesD100(23);
     apercuEtJet(w, PRIERE_SANS_NI, {});
-    expect(g().pendingCast!.result).toMatchObject({ cast: true });
+    expect(incantationEnCours(g())!.result).toMatchObject({ cast: true });
   });
 });
 
@@ -443,7 +449,7 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
       const { w, h } = auCombat(muet());
       expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
       castSpell(g, banc.setState, w, h, SORT_A.id, null);
-      expect(g().pendingCast).toBeNull();
+      expect(incantationEnCours(g())).toBeNull();
     });
 
     it('la Prière se prononce aussi, la Focalisation non (LDB 40 l.17 ; CRB 065 l.17)', () => {

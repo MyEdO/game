@@ -8,7 +8,7 @@ import {
 } from './schemas/catalogue/criticals';
 import { datasetDe } from './schemas/datasets';
 import type { DeDeTable } from '../engine/tables';
-import type * as critiquesDef from './schemas/defs/criticals';
+import type * as critiquesDef from './schemas/defs/combat/criticals';
 
 export { critTableKeyFor };
 export type { CritDoc, CritEntry, CritTableKey, JeuDeCritique };

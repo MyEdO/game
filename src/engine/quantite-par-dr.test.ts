@@ -4,7 +4,8 @@ import { humanizeOp } from '../noyau/codex/humanize';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { quantiteParDR } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveTalents } from './talentsPossedes';
 
 const LANCEUR = combattantDeTest({ id: 'l', characteristics: { 'force-mentale': 40 } });
@@ -17,7 +18,7 @@ describe('quantiteParDR', () => {
 });
 
 describe('narrative : base, par DR, au plus', () => {
-  const RECIT = { op: 'narrative', text: 'Des corbeaux', nombre: 2, perSL: { every: 2, formule: 3, de: 'option' } } as const satisfies GameOp;
+  const RECIT = { op: 'narrative', texte: 'Des corbeaux', count: 2, parDR: { every: 2, formule: 3, de: 'option' } } as const satisfies GameOp;
   const nombre = (op: GameOp, drDOption: number) => {
     const [entree] = applyOps(LANCEUR, [op], { idNeuf: idsDeTest, caster: LANCEUR, auteurId: 'l', drDOption });
     return 'nombre' in entree ? entree.nombre : undefined;
@@ -25,15 +26,15 @@ describe('narrative : base, par DR, au plus', () => {
   it('à +4 DR, 2 + 2 × 3', () => expect(nombre(RECIT, 4)).toBe(8));
   it('le plafond, une Formule, borne le total', () => expect(nombre({ ...RECIT, max: { bonusOf: 'force-mentale' } }, 4)).toBe(4));
   it('sans nombre ni échelle, aucun nombre ; sans base, l’échelle seule', () => {
-    expect(nombre({ op: 'narrative', text: 'Rien' }, 4)).toBeUndefined();
-    expect(nombre({ op: 'narrative', text: 'Des corbeaux', perSL: RECIT.perSL }, 2)).toBe(3);
+    expect(nombre({ op: 'narrative', texte: 'Rien' }, 4)).toBeUndefined();
+    expect(nombre({ op: 'narrative', texte: 'Des corbeaux', parDR: RECIT.parDR }, 2)).toBe(3);
   });
   it('se lit au Codex', () => expect(humanizeOp({ ...RECIT, max: 9 })).toBe('Des corbeaux : 2, +3 par 2 DR de Surincantation (au plus 9)'));
 });
 
 describe('grantTalent : des niveaux par DR', () => {
   const talent = { id: 'bon-marcheur', spec: 'regions-boisees' };
-  const PAR_DR = { op: 'grantTalent', talent, enPlus: 1, perSL: { every: 2, formule: 1, de: 'option' } } as const satisfies GameOp;
+  const PAR_DR = { op: 'grantTalent', talent, enPlus: 1, parDR: { every: 2, formule: 1, de: 'option' } } as const satisfies GameOp;
   const pose = (drDOption: number, possede = 1) => {
     const c = combattantDeTest({ id: 'c', talents: possede ? [{ talentId: talent.id, spec: talent.spec, times: possede }] : [] });
     const entrees = applyOps(c, [PAR_DR], { idNeuf: idsDeTest, caster: c, auteurId: 'c', drDOption, sourceSpellId: 'traversee-rapide', lancement: 'x', defaultDurationRounds: 3 });

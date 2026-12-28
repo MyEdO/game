@@ -15,7 +15,7 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { spawnEnemy } from './monde/spawn';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
@@ -23,6 +23,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { incantationEnCours } from './etapeDIncantation';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -82,7 +83,7 @@ describe('ZdE ennemie — télégraphe visuel actorAoe (pose pendant le télégr
     const peinte = (p: { x: number; y: number }) => aoe!.cases.some((c) => c.x === p.x && c.y === p.y);
     expect([peinte(h1.pos!), peinte(h2.pos!)]).toEqual([true, true]);
     // Avant le timer du télégraphe, la résolution reste inamorcée (pas de cast en cours).
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull();
 
     // Déclenche le setTimeout du télégraphe (TEMPO.aimTelegraph) → la callback nettoie actorAoe AVANT

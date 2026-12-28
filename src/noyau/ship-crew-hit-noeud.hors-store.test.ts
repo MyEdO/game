@@ -22,11 +22,13 @@ import { describe, it, expect } from 'vitest';
 import { applyCrewHit, lireCritiqueDeNavire, stationOuverte } from '../engine/shipCritical';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { spellOps } from '../engine/flowCore';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
-import { shipCrewHitSchema, flowSchema, noeudTest } from '../data/schemas/grammaire/mecanique';
+import { shipCrewHitSchema } from '../data/schemas/grammaire/mecanique/usages';
+import { flowSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { noeudTest } from '../data/schemas/grammaire/mecanique/tests';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -35,7 +37,7 @@ import { catalogueDuBanc } from './banc.testkit';
 const catalogue = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /** LE schéma du PORTEUR, celui que `shipCritEntrySchema` compose — jamais une recomposition locale :
- *  une option perdue dans `grammaire/mecanique.ts` doit rougir ICI. */
+ *  une option perdue dans `grammaire/mecanique/usages.ts` doit rougir ICI. */
 const schemaDuCoup = shipCrewHitSchema;
 
 /** Les porteurs de coup, LUS dans la donnée — jamais une liste d'ids écrite ici. */

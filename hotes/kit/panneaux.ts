@@ -1,6 +1,7 @@
 /** Les zones d'un écran en panneaux, l'un sous l'autre dans l'ordre de leur table : ce qui tient la main quand aucun
  *  autre gabarit ne le montre. MyEdO/game#5205, MyEdO/game#7160 */
-import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import { decisionDuGroupe } from './decision';
 import { dessinerLesElements, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';

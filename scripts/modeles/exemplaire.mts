@@ -12,7 +12,7 @@ import { parseArgs } from 'node:util';
 import { ecrireTexteAtomique } from '../guards/lib/ecritureJsonAtomique.mjs';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../src/data/schemas/catalogue/references';
-import { schema } from '../../src/data/schemas/defs/modeles-de-batiment';
+import { schema } from '../../src/data/schemas/defs/scene/modeles-de-batiment';
 import { serializeDataset } from '../../src/data/schemas/serialize';
 import { sceneMetresPerTile } from '../../src/geometry/grid';
 import { lireEmprises } from '../../src/noyau/monde/bati/tracerEmprise';

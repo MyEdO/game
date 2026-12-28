@@ -12,7 +12,7 @@ import { bus, EVT, type ChargeDeZone } from './bus';
 import { effetsDeLAppel, zonesQuiDurentEnVue, type Effet } from './effetsDeLAppel';
 import { caseEnVue } from './visionDuGroupe';
 import { resolveManeuver } from './combatManeuvers';
-import { castCommitZone } from './combatFlow';
+import { castCommitZone } from './combat/lancement';
 import { seedBattleRng } from './battleRng';
 import { findDomainById, findManeuverById, findSpellById, type SpellData } from '../data';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
@@ -26,11 +26,12 @@ import type { Jeu } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 /** Un Projectile magique à ZdE d'un Domaine : (Bonus d'Initiative) mètres de diamètre, (Initiative) mètres de portée. */
 const COMETE = sortDeTest('comete-de-fixture', {
-  domainId: { id: 'cieux' } as SpellData['domainId'], missile: true, damage: 12,
-  range: { kind: 'distance', value: { charOf: 'initiative' }, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'initiative' } },
+  domain: { id: 'cieux' } as SpellData['domain'], missile: true, damage: 12,
+  range: { kind: 'distance', value: { charOf: 'initiative' }, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'initiative' } },
 });
 poserLesSorts(COMETE);
 
@@ -97,11 +98,11 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     c.characteristics.initiative = 40; // ZdE de (Bonus d'Initiative) mètres de diamètre : une case autour du centre
     monterLeCombat([c, mk('loin', 'ennemi', 30, 30)]);
     const lance: CastResult = { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false };
-    banc.setState({ pendingCast: { casterId: 'lanceur', targetId: 'lanceur', spellId: COMETE.id, missile: true, result: lance, zone: { center: null, placing: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'lanceur', targetId: 'lanceur', spellId: COMETE.id, missile: true, result: lance, zone: { center: null, placing: true } } as never) });
     castCommitZone(banc.getState, banc.setState, { x: 9, y: 5 });
     expect(zones[0]).toMatchObject({ de: 'lanceur', centre: { x: 9, y: 5 }, sort: COMETE.id });
     expect(zones[0].tiles).toHaveLength(9);
-    const domaine = findDomainById(COMETE.domainId?.id)!;
+    const domaine = findDomainById(COMETE.domain?.id)!;
     expect(laZone()).toMatchObject({ couleur: domaine.couleur, trajet: { projectile: 'eclair' } });
   });
 
@@ -121,7 +122,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     T.pos = { x: 10, y: 10 };
     zones = [];
     const result: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false };
-    banc.setState({ pendingCast: { casterId: lanceur.id, targetId: lanceur.id, spellId: 'mur-de-feu', missile: false, result, zone: { center: null, placing: true } } } as never);
+    banc.setState({ ...incantationPosee({ casterId: lanceur.id, targetId: lanceur.id, spellId: 'mur-de-feu', missile: false, result, zone: { center: null, placing: true } }) } as never);
     castCommitZone(banc.getState, banc.setState, T.pos);
     expect(zones[0]).toMatchObject({ de: lanceur.id, centre: { x: 10, y: 10 }, sort: 'mur-de-feu' });
     expect(laZone()).toMatchObject({ couleur: '#ff5a2a', nappe: { visuel: 'nappe-de-flammes', son: { id: 'sort-feu' } } });
@@ -169,7 +170,7 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
       { label: 'Fumée', tiles: cases, duration: { scale: 'rounds', left: 2 }, rendu: { id: 'souffle-de-fumee' } },
     ]);
     const [feu, fumee, seconde] = vues();
-    expect(feu).toMatchObject({ cases, centre: { x: 5, y: 3 }, couleur: findDomainById(sort.domainId!.id)!.couleur, visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
+    expect(feu).toMatchObject({ cases, centre: { x: 5, y: 3 }, couleur: findDomainById(sort.domain!.id)!.couleur, visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
     expect(fumee).toMatchObject({ visuel: 'nuage', boucle: null });
     expect(seconde.cle, 'deux zones au même rendu et au même centre gardent chacune sa clé').not.toBe(fumee.cle);
     poser([{ label: 'Piège', tiles: cases, duration: { scale: 'rounds', left: 1 } }]);

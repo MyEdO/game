@@ -16,7 +16,8 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { withBourseMoney } from '../../engine/bourse';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene } from '../../noyau/monde/scene';
@@ -220,11 +221,11 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   // Source. MSRC 7 l.125
   // Barrage à 35 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au
   // Source. MSRC 7 l.128
-  grunburgAltdorf.riverPerils = [{ perilId: 'debris', chancePct: 55 }, { perilId: 'barrage', chancePct: 35 }];
+  grunburgAltdorf.riverPerils = [{ perilId: 'debris', chance: 55 }, { perilId: 'barrage', chance: 35 }];
   // Exposition hydrique de la descente (MSRC 16, l.5) : l'équipage boit l'eau du Reik non bouillie en
   // approchant d'Altdorf (grande ville en aval → tableau 1 « Source d'eau », −20, l.23-33). Chaque étape à
   // flot, un tirage pose le Test d'Exposition de la descente (`MapRoute.riverExposure`).
-  grunburgAltdorf.riverExposure = { source: 'aval-grande-ville-8km', mode: 'ingestion', chancePct: 60 };
+  grunburgAltdorf.riverExposure = { source: 'aval-grande-ville-8km', mode: 'ingestion', chance: 60 };
   routes.push(grunburgAltdorf);
 
   const carte = carteEcrite({

@@ -6,13 +6,15 @@ import {
   candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, lireSave, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,
 } from '../../../src/noyau';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { francTireur } from '../../../src/engine/gages';
 import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
+import { soinTenu } from '../../../src/noyau/soin.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
 import { ficheDeLArticle } from '../../../src/noyau/merchantFlow';
-import { coutDeLActivite, refusDeLActivite } from '../../../src/noyau/verdictsDInterlude';
+import { coutDeLActivite } from '../../../src/noyau/verdictsDInterlude/offre';
+import { refusDeLActivite } from '../../../src/noyau/verdictsDInterlude/apprentissage';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -56,7 +58,7 @@ const refusDit = (o: PartieDeLHote, r: Parameters<typeof humanizeRefus>[0]) => h
 /** La bourse des membres du groupe, en sous de cuivre. */
 const bourse = (o: PartieDeLHote) => toBrass(totalDesBourses(o.partie.etat().party));
 /** Les refus, dits au joueur, des offres de l'établissement `id` à l'écran du lieu ; `null` : l'offre se prend. */
-const refusDesOffres = (o: PartieDeLHote, id: string) => vue(o).services.find((s) => s.id === id)!.gestes.map((g) => g.refus && refusDit(o, g.refus));
+const refusDesOffres = (o: PartieDeLHote, id: string) => vue(o).services.find((s) => s.id === id)!.gestes.filter((g) => !g.jamais).map((g) => g.refus && refusDit(o, g.refus));
 /** Entre à l'échoppe `id`, les tirages de son étal joués. */
 const entrer = (o: PartieDeLHote, id: string) => {
   auSiege(o, 'prendreLOffre', [id, 'entrer']);
@@ -111,19 +113,20 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
         return o;
       };
       const reussi = (o: PartieDeLHote): boolean => {
-        auSiege(o, 'jetLancer', ['soins']);
-        return !!o.partie.etat().pendingHeal!.success;
+        auSiege(o, 'fenetreValider', ['infirmerie']);
+        auSiege(o, 'jetLancer', ['cascade', soinTenu(o.partie.etat())!.etape!.id]);
+        return !!soinTenu(o.partie.etat())!.success;
       };
       const tirages = Array.from({ length: 20 }, (_, n) => n).find((n) => reussi(soigner(n)))!;
       const o = soigner(tirages);
       expect(o.partie.etat().medic!.npc).toMatchObject({ id: soigneur, acts: ['blessures', 'hemorragique', 'traumatisme', 'chirurgie'].map((act) => ({ act })) });
-      const { targetId, mode } = o.partie.etat().pendingHeal!;
+      const { targetId, mode } = soinTenu(o.partie.etat())!;
       expect(mode).toBe('blessures');
       const pv = () => o.partie.etat().party.find((h) => h.id === targetId)!.wounds.current;
       const [avant, blesse] = [bourse(o), pv()];
       expect(reussi(o)).toBe(true);
+      auSiege(o, 'jetValider', ['cascade']);
       expect(avant - bourse(o), 'quatre pistoles').toBe(48);
-      auSiege(o, 'jetValider', ['soins']);
       expect(pv(), 'les Blessures soignées').toBeGreaterThan(blesse);
       auSiege(o, 'fenetreFermer', ['infirmerie']);
       auSiege(o, 'ouvrirLeLieu');
@@ -144,7 +147,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     jouerLesOps(o, [{ op: 'giveTrapping', objet: { id: 'justaucorps-de-cuir' } }] as GameOp[]);
     const cuir = () => o.partie.etat().party.flatMap((h) => h.items!).find((i) => i.trappingId === 'justaucorps-de-cuir')!;
     o.partie.etat().equiperLObjet(cuir().uid, true);
-    jouerLesOps(o, [{ op: 'damageArmour', material: 'cuir' }] as GameOp[]);
+    jouerLesOps(o, [{ op: 'damageArmour', matiere: 'cuir' }] as GameOp[]);
     expect(degatsSubis(cuir())).toBe(1);
     auSiege(o, 'ouvrirLeLieu');
     entrer(o, 'forge');
@@ -159,7 +162,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     ['baraquements', 'forge', ['base', 'cuir-souple']], ['quartier-nain', 'armurerie', ['base', 'cuir-souple', 'mailles', 'plate']],
     ['artisans', 'ateliers', ['outils-et-necessaires', 'possessions-diverses']], ['receleurs', 'empoisonneuse', ['drogues-et-poisons']],
     ['temple-de-morr', 'herboristerie', ['herbes-et-potions']], ['roc', 'herboristerie', ['herbes-et-potions']], ['temple-de-sigmar', 'herboristerie', ['herbes-et-potions']],
-    ['marche', 'luxe', ['vetements-et-accessoires', 'escrime', 'livres-et-documents']], ['marchands', 'magasin', ['possessions-diverses']], ['marchands', 'etals', ['vetements-et-accessoires']],
+    ['marche', 'luxe', ['vetements-et-accessoires', 'escrime', 'livres-et-documents']], ['marchands', 'magasin', ['poudre-noire-et-ingenierie']], ['marchands', 'etals', ['cuir-souple', 'possessions-diverses']],
   ] as const;
 
   it.each(ETALS)('« %s », « %s » : ouvert à la bande qui tient le quartier, il vend ce que promet la table ; fermé sinon', (lieu, id, familles) => {
@@ -213,7 +216,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     const deMetier = venus.filter((c) => !estFranc(c));
     expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(manquants);
     expect(venus.filter(estFranc).map((c) => fiche(c.id).creatureId)).toEqual(francs);
-    if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(4).fill('halflings'));
+    if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(manquants.length).fill('halflings'));
     expect(refusDesOffres(o, 'recruteur')).toEqual([refusDit(o, { motif: 'candidatsDejaLa' })]);
     const [recrue] = venus;
     expect(recrue!.refus).toBeNull();

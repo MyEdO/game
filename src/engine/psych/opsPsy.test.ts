@@ -6,12 +6,12 @@ import { describe, it, expect } from 'vitest';
 import { opPsy, traitOctroye } from './opsPsy';
 import { ciblePsy } from './ciblage';
 import { groups, psychologies } from '../../data';
-import { gameOpSchema } from '../../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../../data/schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
-const ciblee = psychologies.find((p) => p.cibles);
-const nonCiblee = psychologies.find((p) => !p.cibles && !p.becomes);
+const ciblee = psychologies.find((p) => p.targets);
+const nonCiblee = psychologies.find((p) => !p.targets && !p.becomes);
 const groupe = groups[0];
 
 describe('opPsy — références emboîtées', () => {
@@ -34,8 +34,8 @@ describe('opPsy — références emboîtées', () => {
   });
 
   it('le type et la Cible sont des `{ id }`, sans clé absente posée à `undefined`', () => {
-    expect(opPsy.octroi(ciblee!.id, ciblePsy.groupe(groupe.id))).toEqual({ op: 'grantPsychTrait', psychType: { id: ciblee!.id }, cible: { id: groupe.id } });
-    expect(Object.keys(opPsy.pose(nonCiblee!.id))).toEqual(['op', 'type']);
+    expect(opPsy.octroi(ciblee!.id, ciblePsy.groupe(groupe.id))).toEqual({ op: 'grantPsychTrait', psychType: { id: ciblee!.id }, target: { id: groupe.id } });
+    expect(Object.keys(opPsy.pose(nonCiblee!.id))).toEqual(['op', 'psychType']);
     expect(Object.keys(opPsy.retrait())).toEqual(['op']);
   });
 

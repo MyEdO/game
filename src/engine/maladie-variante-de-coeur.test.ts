@@ -37,17 +37,17 @@ const SYMPTOME = {
     passiveBySeverity: null, effects: null, onTick: null, aLaFin: null, visiblePassive: null, visibleLocations: null, capabilities: null,
   }],
 } as unknown as Symptome;
-const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' });
+const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'days' });
 const MALADIE = {
   id: 'maladie-partagee-de-fixture', type: 'maladies', label: 'Maladie de fixture', desc: 'Maladie de fixture.',
   source: sourceDuCoeur('4e'),
   contractDifficulty: 'accessible', incubation: jours(0), duration: jours(5),
-  symptoms: [{ symptomId: 'symptome-partage-de-fixture' }, { symptomId: 'symptome-du-ldb-de-fixture' }],
+  symptoms: [{ symptom: 'symptome-partage-de-fixture' }, { symptom: 'symptome-du-ldb-de-fixture' }],
   apresGuerison: 'immunite',
   variants: [{
     when: { coeur: '5e' }, source: sourceDuCoeur('5e'),
     contractDifficulty: 'accessible', aggravationInfection: null, testDeContraction: null, incubation: jours(0), duration: jours(2),
-    symptoms: [{ symptomId: 'symptome-partage-de-fixture' }], apresGuerison: null, infectionPassive: null,
+    symptoms: [{ symptom: 'symptome-partage-de-fixture' }], apresGuerison: null, infectionPassive: null,
     contaminatesWaterBarrel: null, dailyTest: null, mutation: null, dureeAuFrais: null, reExposition: null, neToucheQue: null,
     suite: null, endTestDifficulty: null,
   }],
@@ -65,8 +65,8 @@ describe('maladie et symptôme partagés à variante de cœur complète', () => 
   it('la contraction lit la Durée et les symptômes du cœur de la partie', () => {
     expect(malade('4e').dz.durationMinutes).toBe(5 * MINUTES_PER_DAY);
     expect(malade('5e').dz.durationMinutes).toBe(2 * MINUTES_PER_DAY);
-    expect(activeSymptoms(malade('4e').c).map((s) => s.inst.symptomId)).toEqual(['symptome-partage-de-fixture', 'symptome-du-ldb-de-fixture']);
-    expect(activeSymptoms(malade('5e').c).map((s) => s.inst.symptomId)).toEqual(['symptome-partage-de-fixture']);
+    expect(activeSymptoms(malade('4e').c).map((s) => s.inst.symptom)).toEqual(['symptome-partage-de-fixture', 'symptome-du-ldb-de-fixture']);
+    expect(activeSymptoms(malade('5e').c).map((s) => s.inst.symptom)).toEqual(['symptome-partage-de-fixture']);
   });
 
   it('les passifs du symptôme suivent sa variante de cœur', () => {
@@ -83,7 +83,7 @@ describe('maladie et symptôme partagés à variante de cœur complète', () => 
       const { c, cat } = malade(coeur);
       const tests: Parameters<UpkeepDeferTest>[0][] = [];
       tickDisease(c, MINUTES_PER_DAY, auxDes(aucunDe, cat), (s) => tests.push(s), undefined, cat);
-      return tests.filter((s) => s.meta?.symptomId === 'symptome-partage-de-fixture').map((s) => [s.kind, s.difficulty]);
+      return tests.filter((s) => s.meta?.symptom === 'symptome-partage-de-fixture').map((s) => [s.kind, s.difficulty]);
     };
     expect(testsDuJour('4e')).toEqual([['maladie-test-quotidien', 'accessible']]);
     expect(testsDuJour('5e')).toEqual([]);
@@ -105,7 +105,7 @@ it('le jour veillé raccourcit la Durée jusqu’au plancher de la règle du cœ
 /** Un symptôme partagé dont la variante 5e porte le Test quotidien, sur une maladie SANS variante : l'échec aggrave le
  *  symptôme dans la maladie du cycle, qu'il ne nomme pas. CRB 039 l.145-147 ; #7047 */
 describe('symptôme partagé dont l’échec aggrave sans nommer sa maladie', () => {
-  const echec = { op: 'aggravateSymptom', symptom: { id: 'toxine-de-fixture' }, severity: 'grave', otherwise: [{ op: 'kill' }] };
+  const echec = { op: 'aggravateSymptom', symptom: { id: 'toxine-de-fixture' }, gravite: 'grave', sinon: [{ op: 'kill' }] };
   const nulles = { passive: null, effects: null, aLaFin: null, visiblePassive: null, visibleLocations: null, capabilities: null };
   const inconscient = { grave: [{ op: 'condition', id: { id: 'inconscient' }, resolveWindow: 'none' }] };
   const TOXINE = {
@@ -126,22 +126,22 @@ describe('symptôme partagé dont l’échec aggrave sans nommer sa maladie', ()
   const SANS_VARIANTE = {
     id: 'maladie-sans-variante-de-fixture', type: 'maladies', label: 'Maladie sans variante', desc: 'Maladie de fixture.',
     source: sourceDuCoeur('4e'), contractDifficulty: 'accessible', incubation: jours(0), duration: jours(9),
-    symptoms: [{ symptomId: 'toxine-de-fixture' }, { symptomId: 'spasme-de-fixture' }],
+    symptoms: [{ symptom: 'toxine-de-fixture' }, { symptom: 'spasme-de-fixture' }],
   } as unknown as Maladie;
   /** Le porteur de la maladie sans variante, réduite au seul symptôme `symptome` (l'autre aggraverait aussi). */
   const porteur = (coeur: Coeur, symptome = 'toxine-de-fixture') => {
     const cat = catalogueAvec({ 'maladies.json': [SANS_VARIANTE], 'symptoms.json': [TOXINE, SPASME] }, { ...catalogueDuProcessus().composition, coeur });
     const dz = maladieAuxDes(SANS_VARIANTE.id, aucunDe, undefined, cat)!;
-    return { cat, c: combattantDeTest({ fate: 0, diseases: [{ ...dz, symptoms: dz.symptoms.filter((s) => s.symptomId === symptome) }] }) };
+    return { cat, c: combattantDeTest({ fate: 0, diseases: [{ ...dz, symptoms: dz.symptoms.filter((s) => s.symptom === symptome) }] }) };
   };
-  const severite = (c: ReturnType<typeof porteur>['c'], id: string) => c.diseases?.[0]?.symptoms.find((s) => s.symptomId === id)?.severity;
+  const severite = (c: ReturnType<typeof porteur>['c'], id: string) => c.diseases?.[0]?.symptoms.find((s) => s.symptom === id)?.gravite;
   const inconscients = (c: ReturnType<typeof porteur>['c'], cat: ReturnType<typeof porteur>['cat'], id: string) =>
     diseasePassiveOps(c, cat).filter((m) => m.src?.id === id).map((m) => m.op);
   /** Un jour de cycle : les Tests différés de la Toxine, ratés par la même route que l'applier de nuit. */
   const jourRate = ({ c, cat }: ReturnType<typeof porteur>) => {
     const { specs, defer } = porteEntretien();
     tickDisease(c, MINUTES_PER_DAY, auxDes(aucunDe, cat), defer, undefined, cat);
-    const tests = specs.filter((s) => s.meta?.symptomId === 'toxine-de-fixture');
+    const tests = specs.filter((s) => s.meta?.symptom === 'toxine-de-fixture');
     for (const s of tests) applique(c, s, { success: false }, aucunDe, cat);
     return tests.map((s) => [s.kind, s.difficulty]);
   };

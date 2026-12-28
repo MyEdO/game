@@ -5,7 +5,8 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { battleRng, poserBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { castCommitZone, runEnemyAI, tirerLaBordeeDeLIA } from './combatFlow';
+import { castCommitZone } from './combat/lancement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { fenetreDuJeu } from './combatAuto';
@@ -26,7 +27,9 @@ import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ensureDefaultLoadout, hydratePoste, itemFromTrappingById } from '../engine/items';
+import { ensureDefaultLoadout } from '../engine/items/armesDuPorteur';
+import { hydratePoste } from '../engine/items/postes';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { commandementsDe, culteDe } from '../engine/magic';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
@@ -37,6 +40,10 @@ import { selectionDuLieu } from './merchantFlow';
 import { emptyScene } from './monde/scene';
 import { fireTurnEndTriggers } from './combat/turnHooks';
 import { testScene } from '../scenes/test-fixture';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { incantationPosee } from './incantation.testkit';
+import { bordeeEnCours, bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -80,11 +87,7 @@ const frapper = (opts: object = {}) => g().cliquerLeCombattant('e', { confirm: t
 /** Mène l'attaque ouverte jusqu'à son application. */
 function resoudre(): void {
   banc.avancer(1);
-  for (let i = 0; i < 40 && (g().pendingCascade || g().pendingAttack); i++) {
-    const attaque = g().pendingAttack;
-    if (attaque) { if (!attaque.result) g().jetLancer('attaque'); g().jetValider('attaque'); } else avanceEtapeCascade(g, () => 30);
-    banc.avancer(1);
-  }
+  for (let i = 0; i < 40 && g().pendingCascade; i++) { avanceEtapeCascade(g, () => 30); banc.avancer(1); }
 }
 
 const allie = (p: Partial<Combatant> = {}) => combattant({ id: 'a', pos: { x: 3, y: 3 }, groups: ['elfe'], ...p } as never);
@@ -109,7 +112,7 @@ describe('s’en prendre à un sans-défense (LDB 29 l.41 ; LDB 40 l.29)', () =>
     bataille(pretre('ranald'), ennemi({ conditions: INCONSCIENT }));
     frapper();
     repondre('renoncer');
-    expect([g().pendingCascade, g().pendingAttack, vif().sinPoints ?? 0, vif().infractionsConsenties, g().battle!.acted]).toEqual([null, null, 0, undefined, false]);
+    expect([g().pendingCascade, attaqueEnCours(g()), vif().sinPoints ?? 0, vif().infractionsConsenties, g().battle!.acted]).toEqual([null, null, 0, undefined, false]);
   });
 
   it('il persiste : le Péché tombe à l’attaque résolue, une fois, même quand le coup l’achève', () => {
@@ -147,7 +150,7 @@ it('le clic d’attaque sur un allié que rien ne pousse à frapper dit pourquoi
   bataille(pretre('taal'), combattant({ id: 'e', pos: { x: 3, y: 2 } }));
   frapper();
   expect(g().refus?.raison).toEqual({ motif: 'cibleDeSonCamp', qui: 'e' });
-  expect([g().pendingAttack, porte(), g().battle!.acted]).toEqual([null, undefined, false]);
+  expect([attaqueEnCours(g()), porte(), g().battle!.acted]).toEqual([null, undefined, false]);
 });
 
 describe('s’en prendre à qui ne se défend pas', () => {
@@ -197,8 +200,8 @@ describe('le consentement', () => {
     repondre('persister');
     banc.avancer(2000);
     expect(vif().infractionsConsenties).toEqual(['gods/ranald/sans-defense@e']);
-    g().jetAnnuler('attaque');
-    expect([g().pendingAttack, vif().sinPoints ?? 0]).toEqual([null, 0]);
+    g().jetAnnuler('cascade');
+    expect([attaqueEnCours(g()), vif().sinPoints ?? 0]).toEqual([null, 0]);
     fireTurnEndTriggers(banc.getState, banc.setState, vif());
     expect(vif().infractionsConsenties).toBeUndefined();
   });
@@ -279,8 +282,8 @@ describe('l’allié et la zone', () => {
     melee(pretre('shallya', { spells: ['explosion'] } as never), ennemi({ pos: { x: 6, y: 5 }, conditions: SURPRIS }), allie({ pos: { x: 5, y: 5 } }));
     banc.setState({
       battle: { ...g().battle!, action: 'incantation', selectedSpellId: 'explosion' } as never,
-      pendingCast: { casterId: 'h', targetId: 'h', spellId: 'explosion', missile: false, zone: { center: null, placing: true },
-        result: { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false } } as never,
+      ...incantationPosee({ casterId: 'h', targetId: 'h', spellId: 'explosion', missile: false, zone: { center: null, placing: true },
+        result: { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false } } as never),
     });
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 5 });
     expect([infractions(), porte()?.meta?.consentements]).toEqual([1, ['gods/shallya/violence@e', 'gods/shallya/violence@a']]);
@@ -328,7 +331,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     frapper();
     expect([infractions(), consentis()]).toEqual([1, violence('a', 'n')]);
     repondre('renoncer');
-    expect([g().pendingAttack, vif().sinPoints ?? 0]).toEqual([null, 0]);
+    expect([attaqueEnCours(g()), vif().sinPoints ?? 0]).toEqual([null, 0]);
     frapper();
     repondre('persister');
     resoudre();
@@ -348,12 +351,12 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     melee(pretre('shallya', { weapons: armes, characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 } }), neutre());
     des(12);
     frapper();
-    expect([infractions(), !!g().pendingAttack]).toEqual([0, true]);
-    g().jetRegler('attaque', 'arme', 'bombe');
-    g().jetLancer('attaque');
-    expect([g().pendingAttack!.result, consentis()]).toEqual([null, violence('n')]);
+    expect([infractions(), !!attaqueEnCours(g())]).toEqual([0, true]);
+    g().jetRegler('cascade', 'arme', 'bombe', idDeLAttaque(g()));
+    lancerLAttaque(g());
+    expect([attaqueEnCours(g())!.result, consentis()]).toEqual([null, violence('n')]);
     repondre('persister');
-    expect(g().pendingAttack!.result).toBeTruthy();
+    expect(attaqueEnCours(g())!.result).toBeTruthy();
   });
 
   /** Le mortier que sert `h`, prêtre de Shallya, prêt à viser une case à dix cases de là. */
@@ -377,10 +380,10 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     g().poserLePointDImpact({ x: 10, y: 0 });
     expect([infractions(), consentis()]).toEqual([1, violence('a')]);
     repondre('renoncer');
-    expect([!!g().pendingSiegeAim, g().pendingAttack]).toEqual([true, null]);
+    expect([!!g().pendingSiegeAim, attaqueEnCours(g())]).toEqual([true, null]);
     g().poserLePointDImpact({ x: 10, y: 0 });
     repondre('persister');
-    expect([g().pendingSiegeAim, g().pendingAttack?.center]).toEqual([null, { x: 10, y: 0 }]);
+    expect([g().pendingSiegeAim, attaqueEnCours(g())?.center]).toEqual([null, { x: 10, y: 0 }]);
     resoudre();
     expect([vif('a').wounds.current < 60, vif().sinPoints]).toEqual([true, 2]);
   });
@@ -390,7 +393,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     melee(pretre('shallya', { spells: [sort] } as never), e, ...autres);
     banc.setState({
       battle: { ...g().battle!, action: 'incantation', selectedSpellId: sort } as never,
-      pendingCast: { casterId: 'h', targetId: 'h', spellId: sort, missile: false, result: { cast: true, roll: 19, target: 80, sl: drFixe(6), isCritical: false, isFumble: false }, ...pc } as never,
+      ...incantationPosee({ casterId: 'h', targetId: 'h', spellId: sort, missile: false, result: { cast: true, roll: 19, target: 80, sl: drFixe(6), isCritical: false, isFumble: false }, ...pc } as never),
     });
   }
 
@@ -407,8 +410,8 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   });
 
   it('la cible que la Surincantation ajoute passe la porte à la conclusion', () => {
-    incantation('flechette', { targetId: 'e', missile: true, overcast: { cibles: 1 }, extraTargetIds: ['n'] }, ennemi({ pos: { x: 5, y: 2 } }), neutre({ pos: { x: 6, y: 3 } }));
-    g().jetValider('incantation');
+    incantation('flechette', { targetId: 'e', missile: true, overcast: { targets: 1 }, extraTargetIds: ['n'] }, ennemi({ pos: { x: 5, y: 2 } }), neutre({ pos: { x: 6, y: 3 } }));
+    g().jetValider('cascade');
     expect([infractions(), consentis(), vif('e').wounds.current]).toEqual([1, violence('n'), 20]);
     repondre('persister');
     resoudre();
@@ -416,15 +419,15 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   });
 
   it.each([['renoncer', ['e', 'e'], 0], ['persister', ['e', 'e2', 'e'], 2]] as const)('la volée : chaque cible désignée passe la porte ; %s', (cle, tirs, peche) => {
-    const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never, { regles: SANS_DEROUTE });
+    const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, radiusM: 1.5 } } }] } as never, { regles: SANS_DEROUTE });
     banc = ouvrirLeBanc({ catalogue: cat });
     const volee = arme({ id: 'volee-fx' });
     melee(pretre('shallya', { weapons: volee, characteristics: TIREUR }), ennemi({ pos: { x: 6, y: 2 }, wounds: blessuresDeBase(90) }), ennemi({ id: 'e2', pos: { x: 6, y: 3 }, conditions: SURPRIS, wounds: blessuresDeBase(90) }));
     poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 3 : max === 100 ? 12 : min))));
     const partis = () => g().battle!.log.filter((l) => l.kind === 'tir').map((l) => l.targetId);
     frapper();
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     let vues = 0;
     draineEtapes(g, 60, undefined, (etape) => {
       if (etape.kind === 'infraction') { vues += 1; return cle; }
@@ -456,13 +459,13 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     const h = pretre('shallya', { pos: { x: 5, y: 5 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] } as never);
     melee(h, ennemi({ pos: { x: 9, y: 5 }, conditions }), navire);
     applyShipPostes(g().battle!.combatants, CAT);
-    banc.setState({ facing: { ship: 'N' }, pendingShipBattery: null });
+    banc.setState({ facing: { ship: 'N' } });
   }
 
   it('l’IA de coque ne lâche pas la bordée d’un servant que son dieu retient (MDG 14 l.128 ; LDB 40 l.25-31)', () => {
     const tirer = (conditions: Combatant['conditions']) => {
       batterie(conditions);
-      return [tirerLaBordeeDeLIA(banc.getState, banc.setState, vif('ship'), vif('ship'), 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
+      return [bordeeDeLIA(banc, vif('ship'), 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
     };
     expect([tirer([]), tirer(SURPRIS)]).toEqual([[true, false, 0], [false, true, 0]]);
   });
@@ -472,14 +475,13 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     const charge = () => vif('ship').postes![0].loaded ?? true;
     for (const cle of ['renoncer', 'persister'] as const) {
       g().ouvrirLaBordee('ship', 'e');
-      expect([infractions(), g().pendingShipBattery, charge()]).toEqual([1, null, true]);
+      expect([infractions(), bordeeEnCours(g()), charge()]).toEqual([1, undefined, true]);
       repondre(cle);
-      expect([!!g().pendingShipBattery, vif().sinPoints ?? 0]).toEqual([cle === 'persister', 0]);
+      expect([!!bordeeEnCours(g()), vif().sinPoints ?? 0]).toEqual([cle === 'persister', 0]);
     }
-    for (const { id, result } of g().pendingShipBattery!.participants) if (!result) g().jetLancer('tirDeBatterie', id);
-    g().jetValider('tirDeBatterie');
+    avanceEtapeCascade(banc.getState);
     resoudre();
-    expect([charge(), vif().sinPoints, vif().infractionsConsenties?.length ?? 0, g().pendingShipBattery, g().pendingCascade]).toEqual([false, 2, 0, null, null]);
+    expect([charge(), vif().sinPoints, vif().infractionsConsenties?.length ?? 0, g().pendingCascade]).toEqual([false, 2, 0, null]);
   });
 
   it('la bordée d’un servant de deux pièces : celle qu’il ne tient pas passe la porte avec son tir (LDB 40 l.25-31 ; DPG 29 l.40)', () => {
@@ -496,13 +498,13 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     batterie();
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h: 1 }, seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
     withActingSeat(1, () => g().ouvrirLaBordee('ship', 'e'));
-    expect([infractions(), g().pendingShipBattery, siegeDe(g(), modalOwnerOf(g())!)]).toEqual([1, null, 1]);
+    expect([infractions(), bordeeEnCours(g()), siegeDe(g(), modalOwnerOf(g())!)]).toEqual([1, undefined, 1]);
     withActingSeat(1, () => { g().jetRegler('cascade', 'choix', 'persister', porte()!.id); g().jetValider('cascade'); });
     const { ouvrirLaBordee } = g();
     let siege: number | undefined;
     banc.setState({ ouvrirLaBordee: (...args) => { siege = decidingSeat(g()); ouvrirLaBordee(...args); } });
     banc.avancer(1);
-    expect([g().pendingShipBattery?.shipId, siege]).toEqual(['ship', 1]);
+    expect([bordeeEnCours(g())?.meta?.hullId, siege]).toEqual(['ship', 1]);
   });
 });
 
@@ -585,8 +587,8 @@ describe('hors combat', () => {
   });
 
   const auNiveauDeForce = () => {
-    const carriere = CAT['careerLevels.json'].find((n) => n.level === 1 && n.characteristics?.some((c) => c === 'force') && n.characteristics.length > 1)!;
-    aLaFiche('stromfels', [], { career: carriere.career!.id, careerLevel: 1, xp: 1000, charAdvances: {} } as never);
+    const carriere = CAT['careerLevels.json'].find((n) => n.niveau === 1 && n.characteristics?.some((c) => c === 'force') && n.characteristics.length > 1)!;
+    aLaFiche('stromfels', [], { career: carriere.carriere!.id, careerLevel: 1, xp: 1000, charAdvances: {} } as never);
     return carriere.characteristics!.find((c) => c !== 'force')!;
   };
 

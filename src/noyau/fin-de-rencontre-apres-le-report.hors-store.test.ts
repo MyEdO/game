@@ -9,13 +9,14 @@ import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyCast, checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
+import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { corruptionThreshold, limitesDeMutation } from '../engine/corruption';
 import { neAuxFaces } from './naissances.testkit';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
@@ -41,8 +42,9 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { PASSE } from './laissezPasser.testkit';
+import { corruptionDue, corruptionsDues, poserLeDeDeCorruption, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -64,6 +66,9 @@ interface Fixture {
 }
 
 type Bete = Possession & { nature: 'bete' };
+
+/** Le Point de Corruption que la victoire donne à tout le groupe : le seuil des héros se franchit après le report. */
+const UN_POINT_A_TOUS = [{ type: 'ops', on: 'groupe', ops: [{ op: 'corruption', amount: 1 }] }] as Effect[];
 
 /** Combat réel sur la scène de test, siège humain (hôte, siège 0) tenant tous les héros ; ennemis tués. */
 function rencontre(f: Fixture): { H: Combatant[]; allie?: Combatant } {
@@ -112,8 +117,8 @@ function jouerLaBande(success: boolean): void {
 }
 
 function seuilRate(): void {
-  banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 40, sl: -3, success: false } } as never);
-  g().jetValider('corruption');
+  poserLeDeDeCorruption(banc, { roll: 99, target: 40, sl: -3, success: false });
+  g().jetValider('cascade');
 }
 
 const duGroupe = (id: string) => g().party.find((h) => h.id === id)!;
@@ -121,25 +126,23 @@ const deTerrain = (id: string) => g().battle!.combatants.find((c) => c.id === id
 
 describe('#4860 — les fenêtres de fin ouvertes après le report écrivent `party`', () => {
   it('(1) seuil raté, Résilience, « Je te renie ! » : la Résilience dépensée est celle du groupe, aucune mutation', () => {
-    const { H } = rencontre({ auSeuil: 1, resilience: 2, corrupteur: true });
+    const { H } = rencontre({ auSeuil: 1, resilience: 2, corrupteur: false, onVictory: UN_POINT_A_TOUS });
     checkBattleOver(g, banc.setState);
-    jouerLaBande(false);
     expect(g().battle!.over).toBe('victoire');
     seuilRate();
     const groupeAvant = g().party;
-    g().fenetreChoisir('renier', 'renier', true);
+    trancherLeReniement(g, true);
     expect(g().party, 'l’écriture en place ré-émet le groupe (`touchActors`)').not.toBe(groupeAvant);
     expect(duGroupe(H[0].id).resilience).toBe(1);
     expect(duGroupe(H[0].id).mutations ?? []).toHaveLength(0);
   });
 
   it('(2) seuil raté, mutation acceptée : la mutation et la Corruption débitée vont au groupe', () => {
-    const { H } = rencontre({ auSeuil: 1, resilience: 2, corrupteur: true });
+    const { H } = rencontre({ auSeuil: 1, resilience: 2, corrupteur: false, onVictory: UN_POINT_A_TOUS });
     checkBattleOver(g, banc.setState);
-    jouerLaBande(false);
     const avant = duGroupe(H[0].id).corruption ?? 0;
     seuilRate();
-    g().fenetreChoisir('renier', 'renier', false);
+    trancherLeReniement(g, false);
     draineCascade(g);
     expect(g().pendingCascade).toBeNull();
     expect(duGroupe(H[0].id).mutations ?? []).toHaveLength(1);
@@ -147,46 +150,43 @@ describe('#4860 — les fenêtres de fin ouvertes après le report écrivent `pa
   });
 
   it('(3) seuil raté sans Résilience : la mutation d’office va au groupe', () => {
-    const { H } = rencontre({ auSeuil: 1, resilience: 0, corrupteur: true });
+    const { H } = rencontre({ auSeuil: 1, resilience: 0, corrupteur: false, onVictory: UN_POINT_A_TOUS });
     checkBattleOver(g, banc.setState);
-    jouerLaBande(false);
     seuilRate();
     draineCascade(g);
     expect(duGroupe(H[0].id).mutations ?? []).toHaveLength(1);
   });
 
-  it('(4) deux héros au seuil, en file : les deux renoncements sont écrits au groupe', () => {
-    const { H } = rencontre({ auSeuil: 2, resilience: 2, corrupteur: true });
+  it('(4) deux héros au seuil, d’une fenêtre : les deux renoncements sont écrits au groupe', () => {
+    const { H } = rencontre({ auSeuil: 2, resilience: 2, corrupteur: false, onVictory: UN_POINT_A_TOUS });
     checkBattleOver(g, banc.setState);
-    jouerLaBande(false);
-    expect(g().corruptionQueue.map((q) => q.heroId)).toEqual([H[1].id]);
-    seuilRate(); g().fenetreChoisir('renier', 'renier', true);
-    seuilRate(); g().fenetreChoisir('renier', 'renier', true);
+    expect(corruptionsDues(g()).map((q) => q.heroId)).toEqual(H.map((h) => h.id));
+    seuilRate(); trancherLeReniement(g, true); trancherLeReniement(g, true);
     expect(H.map((h) => duGroupe(h.id).resilience)).toEqual([1, 1]);
   });
 
   it('(5) l’Exposition de fin n’est jetée qu’une fois, fenêtres d’après le report comprises', () => {
     rencontre({ auSeuil: 1, resilience: 2, corrupteur: true });
-    let bandes = 0;
-    const compter = () => { bandes += (g().pendingCascade?.participants ?? []).filter((s) => s.kind === 'corruptionDeFinDeCombat').length; };
+    const bandes = new Set<string>();
+    const compter = () => { for (const s of g().pendingCascade?.participants ?? []) if (s.kind === 'expositionALaCorruption') bandes.add(s.id); };
     checkBattleOver(g, banc.setState);
     compter();
     jouerLaBande(false);
     seuilRate();
-    g().fenetreChoisir('renier', 'renier', false);
+    trancherLeReniement(g, false);
     for (let n = 0; g().pendingCascade && n < 10; n++) {
       compter();
       avanceEtapeCascade(g);
     }
-    expect(bandes).toBe(1);
+    expect(bandes.size).toBe(1);
+    expect(g().battle!.over, 'chemin : le report fait').toBe('victoire');
   });
 
   it('(8) après la dernière fenêtre et la sortie de l’écran de victoire, le groupe garde les écritures ; `actorIn` rend sa copie', () => {
-    const { H } = rencontre({ auSeuil: 1, resilience: 2, corrupteur: true });
+    const { H } = rencontre({ auSeuil: 1, resilience: 2, corrupteur: false, onVictory: UN_POINT_A_TOUS });
     checkBattleOver(g, banc.setState);
-    jouerLaBande(false);
     seuilRate();
-    g().fenetreChoisir('renier', 'renier', true);
+    trancherLeReniement(g, true);
     expect(actorIn(g(), H[0].id)).toBe(duGroupe(H[0].id));
     g().fenetreFermer('victoire');
     expect(g().battle).toBeNull();
@@ -220,24 +220,24 @@ describe('#4860 — `onVictory` écrit `party`', () => {
 
   it('(7) Exposition `corruptionExposure` sans héros désigné : sa fenêtre se résout dans le groupe', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, onVictory: [
-      { type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: '' },
+      { type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: '' },
     ] as Effect[] });
     checkBattleOver(g, banc.setState);
-    expect(g().pendingCorruption?.heroId).toBe(H[0].id);
-    banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 40, sl: -3, success: false } } as never);
-    g().jetValider('corruption');
+    expect(corruptionDue(g())?.heroId).toBe(H[0].id);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 40, sl: -3, success: false });
+    g().jetValider('cascade');
     expect(duGroupe(H[0].id).corruption ?? 0).toBeGreaterThan(0);
     expect(deTerrain(H[0].id).corruption ?? 0).toBe(0);
   });
 
   it('(Z) Exposition ratée sous une Zone `noCorruption` : la protection se lit à la case de terrain, le groupe ne gagne rien', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, zoneSansCorruption: true, onVictory: [
-      { type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: '' },
+      { type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: '' },
     ] as Effect[] });
     checkBattleOver(g, banc.setState);
-    expect(g().pendingCorruption?.heroId).toBe(H[0].id);
-    banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 40, sl: -3, success: false } } as never);
-    g().jetValider('corruption');
+    expect(corruptionDue(g())?.heroId).toBe(H[0].id);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 40, sl: -3, success: false });
+    g().jetValider('cascade');
     expect(duGroupe(H[0].id).corruption ?? 0).toBe(0);
   });
 });
@@ -253,17 +253,16 @@ describe('#4860 — l’univers d’un acteur après le report', () => {
     });
   });
 
-  it('(N) un allié hors du groupe, tenu par un humain : ses fenêtres de seuil et de renoncement s’ouvrent et s’écrivent sur sa copie de terrain', () => {
+  it('(N) un allié hors du groupe, tenu par un humain : ses fenêtres de seuil et de renoncement s’ouvrent avec celles du groupe et s’écrivent sur sa copie de terrain', () => {
     const { H, allie } = rencontre({ auSeuil: 1, resilience: 2, corrupteur: true, allieHorsGroupe: true });
     checkBattleOver(g, banc.setState);
     jouerLaBande(false);
-    expect(g().corruptionQueue.map((q) => q.heroId)).toEqual([allie!.id]);
-    seuilRate(); g().fenetreChoisir('renier', 'renier', true);
+    expect(corruptionsDues(g()).map((q) => q.heroId)).toEqual([H[0].id, allie!.id]);
+    seuilRate(); trancherLeReniement(g, true);
+    expect(reniementDu(g())?.heroId).toBe(allie!.id);
+    trancherLeReniement(g, true);
+    draineCascade(g);
     expect(duGroupe(H[0].id).resilience).toBe(1);
-    expect(g().pendingCorruption?.heroId).toBe(allie!.id);
-    seuilRate();
-    expect(g().pendingRenounce?.heroId).toBe(allie!.id);
-    g().fenetreChoisir('renier', 'renier', true);
     expect(deTerrain(allie!.id).resilience).toBe(1);
   });
 });
@@ -349,21 +348,20 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
   });
 
   it('(E) une damnation d’après le report sort le damné de l’Exposition sans héros désigné ; l’écran de victoire fermé, il quitte le groupe (LDB 19 l.89)', () => {
-    const { H } = rencontre({ auSeuil: 2, resilience: 0, corrupteur: true });
+    const { H } = rencontre({ auSeuil: 2, resilience: 0, corrupteur: false, onVictory: UN_POINT_A_TOUS });
     H[0].characteristics.endurance = 1;
     H[0].characteristics['force-mentale'] = 1;
     H[0].corruption = corruptionThreshold(H[0]);
     H[1].corruption = 0;
     checkBattleOver(g, banc.setState);
-    jouerLaBande(false);
     expect(g().battle!.over).toBe('victoire');
     seuilRate();
     draineCascade(g);
     expect(duGroupe(H[0].id).damned, 'chemin : la mutation d’office damne H0 au groupe').toBe(true);
     expect(deTerrain(H[0].id).damned, 'chemin : la copie de terrain ne le sait pas').toBeFalsy();
-    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: '' }] as Effect[]);
-    expect(g().pendingCorruption?.heroId).toBe(H[1].id);
-    banc.setState({ pendingCorruption: null });
+    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: '' }] as Effect[]);
+    expect(corruptionDue(g())?.heroId).toBe(H[1].id);
+    banc.setState({ pendingCascade: null, suspendedCascades: [] });
     g().fenetreFermer('victoire');
     expect(g().party.map((h) => h.id)).toEqual(H.slice(1).map((h) => h.id));
   });
@@ -393,12 +391,12 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
 
   /** La fin de rencontre jusqu'au Test de seuil raté de la bête, le report fait. */
   const jusquAuSeuilRate = (location: Possession['location'], resilience: number, auxLimites = false) => {
-    rencontre({ auSeuil: 0, resilience: 0, corrupteur: true, bete: (maitre) => naitre(maitre, location, resilience, auxLimites) });
+    rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, onVictory: [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: '' }] as Effect[], bete: (maitre) => naitre(maitre, location, resilience, auxLimites) });
     expect(!!inBattleId(g().battle, 'pos-a'), 'chemin : la bête engagée est dans la file').toBe(location.kind === 'avec-son-proprietaire');
     checkBattleOver(g, banc.setState);
     jouerLaBande(false);
     expect(g().battle!.over).toBe('victoire');
-    expect(g().pendingCorruption).toMatchObject({ heroId: 'pos-a', kind: 'seuil' });
+    expect(corruptionDue(g())).toMatchObject({ heroId: 'pos-a', kind: 'seuil' });
     seuilRate();
   };
   /** Ferme l'écran de victoire, puis sauvegarde et recharge ; `verifier` à chaque pas. */
@@ -415,7 +413,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
     it('la mutation acceptée et la Corruption débitée restent', () => {
       jusquAuSeuilRate(location, 2);
       const avant = vue().corruption!;
-      g().fenetreChoisir('renier', 'renier', false);
+      trancherLeReniement(g, false);
       draineCascade(g);
       const { mutations, corruption } = vue();
       expect(mutations).toHaveLength(1);
@@ -425,7 +423,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
 
     it('« Je te renie ! » : la Résilience dépensée le reste, aucune mutation', () => {
       jusquAuSeuilRate(location, 2);
-      g().fenetreChoisir('renier', 'renier', true);
+      trancherLeReniement(g, true);
       draineCascade(g);
       jusquALaReprise(() => { expect(vue()).toMatchObject({ mutations: [], resilience: 1 }); expect(ecrit()).toEqual(vue()); });
     });

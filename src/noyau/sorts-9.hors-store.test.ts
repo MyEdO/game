@@ -5,7 +5,11 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn, applyCast, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, refusDIncanter } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
 import { combatConditionCtx } from './combat/flowEval';
 import { avecLaPosition } from './compagnies';
 import { emptyScene, type Scene } from './monde/scene';
@@ -197,7 +201,7 @@ describe('Magie naturelle', () => {
     const [zone] = b.getState().battle!.zones!;
     const vise = (id: string) => evalCondition(zone.qui as never, combatConditionCtx(lu(b, id), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b));
     expect([vise('gob'), vise('e'), zone.franchit]).toEqual([true, false, 'entree']);
-    expect([sort(b, 'pieu-funeste').target, sort(b, 'pieu-funeste').duration]).toEqual([{ kind: 'area', span: 'radius', meters: 100 }, { kind: 'clock', value: 1, unit: 'months' }]);
+    expect([sort(b, 'pieu-funeste').target, sort(b, 'pieu-funeste').duration]).toEqual([{ kind: 'area', span: 'radius', metres: 100 }, { kind: 'clock', value: 1, unite: 'months' }]);
   });
   it.each(COEURS)('Revigorer ôte le malus d’Exténué sans ôter l’État (%s)', (c) => {
     const b = ouvrir(c, [mage(), pion('h', 'heros', 6, { conditions: [{ id: 'extenue', value: 2 }] as never })]);

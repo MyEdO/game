@@ -18,10 +18,12 @@ import { intentAllowedFor, seatSlotsRemaining, siegesRequis } from './netOwnersh
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { initialNet } from './etat';
 import { t } from '../i18n';
-import { applyEffects, effectTargets, messageOpHorsDeSaCible, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
+import { applyEffects, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './effets/effets';
+import { effectTargets } from './effets/cibles';
+import { messageOpHorsDeSaCible } from './effets/feuille';
 import { corruptionTarget } from './corruptionFlow';
 import { refusPersonneNePeutTenter } from '../engine/skills';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { membreParId } from './compagnies';
 import { flowFromEffects, testFlow } from './monde/flow';
 import { lesDesA } from './battleRng.testkit';
@@ -31,20 +33,22 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { EffectOp } from '../engine/flowCore';
-import type { Formula, GameOp } from '../engine/ops';
+import type { Formula } from '../engine/ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { draineCascade, draineEtapes, naitreDOffice } from './cascade.testkit';
-import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude';
-import { applyOps } from '../engine/ops';
+import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude/tirage';
 import { COND, retirerLEtat } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
 import type { Combatant } from '../engine/types';
 import { participantsDuJet } from './rollSeam';
 import { capterLeJournal } from '../hote/journal.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */
@@ -228,12 +232,12 @@ const gagner = (banc: Banc, ...effets: Effect[]) => applyEffects(banc.getState, 
 const faitsDePx = (e: readonly EntreeDuJournal[]) => e.flatMap((x) => (x.sorte === 'fait' && x.fait.genre === 'px' ? [[x.fait.cible, x.fait.valeur, x.nom, x.source]] : []));
 /** L'Ambition `id` de la sorte `sorte` : une étape `<id>-faite`, au drapeau `id`, et `apres`. */
 const ambition = (id: string, sorte: Ambition['sorte']['id'], apres: Ambition['etapes'] = []): Ambition =>
-  ({ id, titre: id, desc: id, sorte: { id: sorte }, etapes: [{ id: `${id}-faite`, desc: id, quand: { kind: 'flag', expr: id } }, ...apres] });
+  ({ id, titre: id, desc: id, sorte: { id: sorte }, etapes: [{ id: `${id}-faite`, desc: id, when: { kind: 'flag', expr: id } }, ...apres] });
 /** Le banc `banc` au narratif de trois Ambitions : `affaire`, du groupe, et `dette`, personnelle, à court terme ;
  *  `voyage`, à long terme, dont la seconde étape ne se solde pas. */
 const avecDesAmbitions = (banc: Banc): void => banc.setState({ campaignNarratif: { ...emptyNarratif(), ambitions: [
   ambition('affaire', 'ambition-de-groupe-courte'), ambition('dette', 'ambition-courte'),
-  ambition('voyage', 'ambition-longue', [{ id: 'voyage-fini', desc: 'voyage', quand: { kind: 'flag', expr: 'jamais' } }]),
+  ambition('voyage', 'ambition-longue', [{ id: 'voyage-fini', desc: 'voyage', when: { kind: 'flag', expr: 'jamais' } }]),
 ] } });
 /** Pose l'Ambition `id` au héros `heroId`, ou au groupe, et solde sa première étape. */
 function accomplir(banc: Banc, id: string, heroId?: string): void {
@@ -302,8 +306,8 @@ describe('la moitié des PX du patron (lot C)', () => {
     const banc = lie();
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, flowFromEffects([pxA(20, { on: 'participants' })]), EMPTY_FLOW), 'Test', { heroId: 'a' });
     // LDB 12 l.189, l.199
-    expect(participantsDuJet(banc.getState().pendingTest!)).toEqual(['a', 'b', 'c']);
-    expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('test'); banc.getState().jetValider('test'); }))).toEqual({ a: 20, b: 10, c: 20, r: 0 });
+    expect(participantsDuJet(testOuvert(banc.getState())!)).toEqual(['a', 'b', 'c']);
+    expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('cascade', idDuTest(banc.getState())); banc.getState().jetValider('cascade'); }))).toEqual({ a: 20, b: 10, c: 20, r: 0 });
   });
 
   it('en combat : la part de l’Homme de main de la file survit au report', () => {
@@ -420,7 +424,7 @@ function victoireSurE(banc: Banc, coups: (E: Combatant) => void): Record<string,
   const ennemis = () => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
   const E = ennemis()[0]!;
   banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.kind === 'ennemi' && c.id !== E.id ? { ...c, dead: false } : c.id === E.id ? { ...c, dead: false, deces: undefined } : c)) } }) as never);
-  const quinze = flowFromEffects([pxA({ times: { of: 15, factor: { misHorsDeCombat: true, victime: E.id } } })]);
+  const quinze = flowFromEffects([pxA({ times: { of: 15, facteur: { misHorsDeCombat: true, victime: E.id } } })]);
   banc.setState((s) => ({ battle: { ...s.battle!, onVictory: quinze } }) as never);
   return gains(banc, () => {
     coups(ennemis()[0]!);

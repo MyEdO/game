@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { TOUTES_LES_OPS } from '../../data/schemas/grammaire/toutesLesOps.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { combatValue } from '../../engine/combat';
-import { appliquerProfilDuTrait } from '../../engine/items';
+import { appliquerProfilDuTrait } from '../../engine/items/profilEffectif';
 import type { FlowTest } from '../../engine/flowCore';
 import { TIME_COST } from '../../engine/timeCost';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -17,7 +17,9 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
-import { buildAiInput, constaterLesMisesHorsDeCombat, previewAttack } from '../combatFlow';
+import { buildAiInput } from './vueIA';
+import { constaterLesMisesHorsDeCombat } from './finDeCombat';
+import { previewAttack } from './apercu';
 import { chooseEnemyAction } from '../monde/ai';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { combatConditionCtx } from './flowEval';
@@ -64,7 +66,7 @@ it('le délai se dit en jours ou en Rounds, jamais les deux ni aucun', () => {
 it('la valeur imprimée d’une arme de Trait se lit à l’attaque, à l’aperçu comme à la valeur du jet', () => {
   H.characteristics = { ...H.characteristics, 'capacite-de-combat': 40 };
   const griffes: Weapon = { label: 'Griffes', type: 'melee', natural: true, damage: { plusBF: true, flat: 3 }, qualities: [], uid: 'griffes' };
-  const arme = appliquerProfilDuTrait(griffes, { damage: griffes.damage, ajustements: { valeur: 62 } }, g().catalogue);
+  const arme = appliquerProfilDuTrait(griffes, { damage: griffes.damage, ajustements: { value: 62 } }, g().catalogue);
   const sans = combatValue(H, 'melee', griffes, g().catalogue);
   expect([combatValue(H, 'melee', arme, g().catalogue), previewAttack(banc.getState, H, E, undefined, { weapon: arme }).base]).toEqual([62, 62]);
   expect(sans).not.toBe(62);

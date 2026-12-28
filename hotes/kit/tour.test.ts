@@ -386,7 +386,7 @@ describe('les variantes du jet de combat', () => {
   describe('le Test d’équipage avant le dé', () => {
     const reserves = (chance: string) => [puce('reserve/fortune', 'Chance', chance)];
     const rangee = (qui: string, poste: string, seuil: string): Jet => ({ ...avant, id: `rangee/${qui}`, qui, combattant: qui, poste: { nom: poste }, libelle: 'Voile', cible: seuil, reserves: reserves('1') });
-    const virage = axe('manoeuvreDuNavire', 'virage', 'Virage', [['Tribord 45°', 1], ['Cap tenu', 0]]);
+    const virage = axe('cascade', 'virage', 'Virage', [['Tribord 45°', 1], ['Cap tenu', 0]]);
     const corps = [
       ligne('fait', 'la cogue'), ligne('sorte', 'Test d’équipage'), { ...avant, poste: { nom: 'Timonier' }, reserves: reserves('2') },
       puce('modificateur/man', 'Man de la cogue', '−1 DR'), ligne('rangees', 'Chacun lance son jet'), rangee('greta', 'Capitaine', '≤ 44'), rangee('aldric', 'Navigateur', '≤ 52'),
@@ -414,7 +414,7 @@ describe('les variantes du jet de combat', () => {
     });
 
     it('pose un choix en cartes, son détail au survol, la retenue armée', () => {
-      const chanson = axe('chansonDeMarin', 'chanson', 'Chanson', [['Naviguons', 'naviguons'], ['Jacques Bret', 'jacquesBret']]);
+      const chanson = axe('cascade', 'chanson', 'Chanson', [['Naviguons', 'naviguons'], ['Jacques Bret', 'jacquesBret']]);
       chanson.valeurs[0].detail = '+10 aux Tests individuels';
       const page = fenetre({ ...zones, 'fenetre.corps': [ligne('sujet', 'La Sterne'), ligne('sorte', 'Test simple'), avant], 'fenetre.reglages': [chanson] });
       const cartes = [1, 2].map((k) => page.querySelector(`[data-place="fenetre/reglage-carte-${k}"] [data-primitive="carte"]`)!);
@@ -628,15 +628,15 @@ describe('la fenêtre place par place', () => {
     expect(ronds).toEqual([91, 11, 100, 2].map((n) => ({ type: 'jetImposerLeResultat', args: ['corruption', n] })));
   });
 
-  it('avant le dé, montre le testeur par la page de son jet, sa jauge en pas sur son seuil, la nature en cartes courtes et ses réserves au pied', () => {
+  it('avant le dé, montre le testeur par la page de son jet, sa jauge en pas sur son seuil, la réaction en cartes courtes et ses réserves au pied', () => {
     const berta = { ...mira([ligne('exposition', 'Exposition modérée'), jauge('corruption', 'Points de Corruption', [2, 6])]), id: 'heros/berta' };
-    const nature = choix('jetRegler@corruption#nature', 'Nature', [
-      { ...bouton('physique', 'Résistance', { type: 'jetRegler', args: ['corruption', 'nature', 'physique'] }, true), detail: '≤ 45' },
-      { ...bouton('spirituelle', 'Calme', { type: 'jetRegler', args: ['corruption', 'nature', 'spirituelle'] }), detail: '≤ 40' },
+    const reaction = choix('jetRegler@defense#reaction', 'Réaction', [
+      { ...bouton('esquive', 'Esquive', { type: 'jetRegler', args: ['defense', 'reaction', 'esquive'] }, true), detail: '≤ 45' },
+      { ...bouton('parade', 'Parade', { type: 'jetRegler', args: ['defense', 'reaction', 'parade'] }), detail: '≤ 40' },
     ]);
     const page = fenetre({
-      ...zones, 'fenetre.corps': [{ ...avant, page: berta, reserves: [puce('reserve/fortune', 'Chance', '2')] }, ligne('nature', 'Nature de la Corruption'), ligne('sorte', 'Test simple')],
-      'fenetre.reglages': [nature],
+      ...zones, 'fenetre.corps': [{ ...avant, page: berta, reserves: [puce('reserve/fortune', 'Chance', '2')] }, ligne('sorte', 'Test simple')],
+      'fenetre.reglages': [reaction],
     });
     const camp = page.querySelector('[data-place="fenetre/gauche"] .camp')!;
     expect(camp.querySelector('.sous-titre')?.textContent).toBe('Exposition modérée');
@@ -644,8 +644,8 @@ describe('la fenêtre place par place', () => {
     expect(camp.querySelectorAll('.points [data-primitive="rangDePas"] > *').length).toBe(6);
     expect(camp.querySelector('[data-primitive="d10"]')).toBeNull();
     const cartes = [...page.querySelectorAll('.carte.courte')];
-    expect(cartes.map((c) => [c.querySelector('.n')?.textContent, c.querySelector('.c')?.textContent, c.classList.contains('armee')])).toEqual([['Résistance', '≤ 45', true], ['Calme', '≤ 40', false]]);
-    expect(jeuDuClic(cartes[1] as HTMLElement)).toEqual({ type: 'jetRegler', args: ['corruption', 'nature', 'spirituelle'] });
+    expect(cartes.map((c) => [c.querySelector('.n')?.textContent, c.querySelector('.c')?.textContent, c.classList.contains('armee')])).toEqual([['Esquive', '≤ 45', true], ['Parade', '≤ 40', false]]);
+    expect(jeuDuClic(cartes[1] as HTMLElement)).toEqual({ type: 'jetRegler', args: ['defense', 'reaction', 'parade'] });
     expect(page.querySelector('.en-reserve [data-element="puce"][data-id="reserve/fortune"]')).not.toBeNull();
   });
 

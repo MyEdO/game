@@ -1,9 +1,10 @@
 /** Les planchers et les cloisons d'une maison délabrée : des planches parties, le jour qui passe d'une pièce à l'autre, et ce qu'on a cloué dessus. MyEdO/game#7949 */
 import earcut from 'earcut';
-import { aireOrientee, cordesDuContour, coupeSelonLEcart, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
+import { aireCommune, aireOrientee, cordesDuContour, coupeSelonLEcart, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
 import { hash32, seedStream } from '../../../lib/hash';
 import type { Point } from '../batiment/plan';
 import { patine, type AtelierDeBati, type PointDeBati, type UvDeBati } from './atelier';
+import { poseDesPlaies } from './delabrement';
 import { LINGES, poseDesLoques } from './loques';
 import type { MaisonMarchande } from './comble';
 
@@ -30,32 +31,31 @@ function habillerLeTrou(atelier: AtelierDeBati, { tour, long, large, graine }: {
   return { sort, de, planche };
 }
 
-/** Un trou pour tant de m² de cloison. */
-const AIRE_PAR_BRECHE = { legere: 12, forte: 3.6 };
-/** Le pan de cloison `u0`-`u1`, `y0`-`y1` d'une maison délabrée, épais de `ep`, percé de part en part : par le trou, les lattes, et la pièce voisine. */
+/** Une brèche pour tant de m² de cloison. */
+const AIRE_PAR_BRECHE = { legere: 14, forte: 5 };
+/** Le pan de cloison `u0`-`u1`, `y0`-`y1` d'une maison délabrée, épais de `ep`, défoncé de part en part : par la brèche, on voit la pièce voisine. */
 export function panEnRuine(atelier: AtelierDeBati, degre: Degre, graine: number, [u0, u1, y0, y1]: readonly [number, number, number, number], ep: number, mat: string, teinte: number) {
-  const de = seedStream(hash32('cloison', graine, Math.round(100 * u0), Math.round(100 * y0))), { face, rod } = atelier, breches: { centre: [number, number]; long: number; large: number; tour: [number, number][]; graine: number }[] = [];
+  const de = seedStream(hash32('cloison', graine, Math.round(100 * u0), Math.round(100 * y0))), { face } = atelier, breches: { x: number; y: number; w: number; h: number; graine: number }[] = [];
+  const { brecheDEnduit, brecheDePlanches, rapiecer } = poseDesPlaies(atelier), loque = poseDesLoques(atelier), planches = mat === 'worn', debout = u1 - u0 < y1 - y0;
   const n = floor(((u1 - u0) * (y1 - y0)) / AIRE_PAR_BRECHE[degre] + de());
   for (let essais = 0; breches.length < n && essais < 6 * n; essais++) {
-    const long = 0.35 + 0.6 * de(), large = 0.25 + 0.5 * de() ** 2, m = 0.12;
-    if (u1 - u0 < long + 2 * m || y1 - y0 < large + 2 * m) continue;
-    const centre: [number, number] = [u0 + m + long / 2 + (u1 - u0 - long - 2 * m) * de(), y0 + m + large / 2 + (y1 - y0 - large - 2 * m) * de()];
-    if (breches.some((b) => Math.abs(b.centre[0] - centre[0]) < (b.long + long) / 2 + 0.2 && Math.abs(b.centre[1] - centre[1]) < (b.large + large) / 2 + 0.2)) continue;
-    const coin = () => 0.62 + 0.38 * de(), tour = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([s, t]): [number, number] => [(s * long * coin()) / 2, (t * large * coin()) / 2]);
-    breches.push({ centre, long, large, tour, graine: hash32('breche', graine, essais, Math.round(100 * u0)) });
+    const long = 0.6 + 0.7 * de(), court = planches ? 0.22 + 0.3 * de() : 0.5 + 0.6 * de(), [w, h] = planches && !debout ? [long, court] : [court, long], m = 0.12;
+    if (u1 - u0 < w + 2 * m || y1 - y0 < h + 2 * m) continue;
+    const x = u0 + m + w / 2 + (u1 - u0 - w - 2 * m) * de(), y = y0 + m + h / 2 + (y1 - y0 - h - 2 * m) * de();
+    if (breches.some((b) => Math.abs(b.x - x) < (b.w + w) / 2 + 0.2 && Math.abs(b.y - y) < (b.h + h) / 2 + 0.2)) continue;
+    breches.push({ x, y, w, h, graine: hash32('breche', graine, essais, Math.round(100 * u0)) });
   }
-  const trous = breches.map(({ centre: [x, y], tour }) => tour.map(([u, v]) => ({ x: x + u, y: y + v })));
+  const trous = breches.flatMap((b) => {
+    const plaie = { ...b, z: ep / 2, teinte }, contours = planches ? brecheDePlanches(plaie, debout, ep) : brecheDEnduit(plaie, ep), d = seedStream(hash32('rebouche', b.graine)), sort = d();
+    // Rebouchée sur une face, sur l'autre, d'un chiffon, ou pas du tout.
+    if (sort < 0.2) rapiecer(plaie);
+    else if (sort < 0.4) rapiecer({ ...plaie, z: -ep / 2 }, -1);
+    else if (sort < 0.5) loque({ a: [b.x - b.w / 2 - 0.05, b.y + b.h / 2 + 0.05, ep / 2 + 0.03], b: [b.x + b.w / 2 + 0.05, b.y + b.h / 2 + 0.02, ep / 2 + 0.03], chute: b.h * (0.7 + 0.6 * d()), teinte: LINGES[b.graine % LINGES.length], graine: b.graine });
+    return contours.map((c) => c.map(([u, v]) => ({ x: b.x + u, y: b.y + v })));
+  });
   for (const s of [1, -1]) for (const reste of resteSansConvexes([[u0, y0], [u1, y0], [u1, y1], [u0, y1]], trous)) {
     const pts = (s > 0 ? reste : [...reste].reverse()).map(([u, y]): PointDeBati => [u, y, (s * ep) / 2]);
     face(mat, teinte, pts, 1, 1, 0, 0, pts.map(([u, y]): UvDeBati => [u / 2.48, y / 2.48]), 'exacts');
-  }
-  const loque = poseDesLoques(atelier);
-  for (const { centre: [x, y], long, large, tour, graine: g } of breches) {
-    const { sort, de: d } = habillerLeTrou(atelier, { tour, long, large, graine: g }, ep, (u, v, e) => [x + u, y + v, ep / 2 + e]);
-    // Les lattes que l'enduit laisse à nu, l'une ou l'autre rompue.
-    if (mat !== 'worn') for (let v = -large / 2 + 0.05; v < large / 2; v += 0.085) { const bout = d() < 0.25 ? 0.1 + 0.3 * d() : 1; rod([x - long / 2, y + v, 0.02 * (d() - 0.5)], [x - long / 2 + long * bout, y + v + 0.02 * (d() - 0.5), 0.02 * (d() - 0.5)], 0.03, 0.012, patine(PLANCHE, 0.6 + 0.4 * d()), 'worn'); }
-    // Un chiffon cloué devant.
-    if (sort >= 0.8) loque({ a: [x - long / 2 - 0.05, y + large / 2 + 0.05, ep / 2 + 0.03], b: [x + long / 2 + 0.05, y + large / 2 + 0.02, ep / 2 + 0.03], chute: large * (0.7 + 0.6 * d()), teinte: LINGES[g % LINGES.length], graine: g });
   }
 }
 
@@ -140,15 +140,16 @@ export function sousPenteEnRuine(atelier: AtelierDeBati, pts: readonly PointDeBa
   return true;
 }
 
-/** Les trous du plancher `contour`, le long du premier côté de la maison. */
-export function trousDuPlancher(contour: readonly Point[], degre: Degre, graine: number) {
+/** Les trous du plancher `contour`, le long du premier côté de la maison, hors de ses `vides`. */
+export function trousDuPlancher(contour: readonly Point[], vides: readonly Point[][], degre: Degre, graine: number) {
   const de = seedStream(hash32('plancher', graine)), [a, b] = contour, l = hypot(b.x - a.x, b.y - a.y), [ux, uy] = [(b.x - a.x) / l, (b.y - a.y) / l];
   const au = ({ x, y }: Point, u: number, v: number): Point => ({ x: x + ux * u - uy * v, y: y + uy * u + ux * v });
   const [xs, ys] = [contour.map((p) => p.x), contour.map((p) => p.y)], n = floor(Math.abs(aireOrientee(contour)) / AIRE_PAR_TROU[degre] + de()), trous: TrouDePlancher[] = [];
   for (let essais = 0; trous.length < n && essais < 8 * n; essais++) {
     const centre = { x: min(...xs) + (max(...xs) - min(...xs)) * de(), y: min(...ys) + (max(...ys) - min(...ys)) * de() }, long = 0.45 + 0.75 * de(), large = 0.14 + 0.2 * de();
     const [r, t] = [long / 2 + MARGE_M, large / 2 + MARGE_M];
-    if ([[-r, -t], [r, -t], [r, t], [-r, t]].every(([u, v]) => dansLeContour(au(centre, u, v), contour))) trous.push({ centre, long, large, graine: hash32('trou', graine, essais) });
+    const tour = [[-r, -t], [r, -t], [r, t], [-r, t]].map(([u, v]) => au(centre, u, v));
+    if (tour.every((p) => dansLeContour(p, contour)) && !vides.some((vide) => aireCommune(vide, tour) > 0)) trous.push({ centre, long, large, graine: hash32('trou', graine, essais) });
   }
   return {
     /** Le tour de chaque trou, ses bouts cassés de biais. */

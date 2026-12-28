@@ -8,7 +8,8 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
+import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import { carteEcrite, type CarteEcrite } from '../../noyau/worldMap';
@@ -169,7 +170,7 @@ const construireCarte = (): CarteEcrite => ({
       modes: ['mer'],
       voie: { id: 'maritime' },
       // Cap EST : vent de dos sur les vents dominants d'OUEST (MDG 13 l.253) — même convention que
-      // tous les autres fixtures/scénarios maritimes (`seaHeading: 'est'`, cf. sea-voyage-flow.hors-store.test.ts
+      // tous les autres fixtures/scénarios maritimes (`seaHeading: 'est'`, cf. src/noyau/carteDeMer.testkit.ts
       // et al.). `seaHeading: 'ouest'` mettait ce cap DIRECTEMENT contre les vents dominants (`windAspect`
       // renvoie 'face' quand cap==vent), un vent de face quasi permanent (#408) : la traversée pouvait
       // s'étirer sur plusieurs DIZAINES de jours (Affaler quasi systématique dès Vent violent), très loin
@@ -205,7 +206,7 @@ export const scenario: TestScenario = {
       wounds: { current: 15, max: 50 }, // coque mal en point : entretien chaque nuit, encore à réparer à l'arrivée
       waterLitres: 2900, // 20 tonneaux de 145 L (MDG 14 l.242) — 19 hommes à 3 L/jour, soit ~50 jours d'eau
       // Valeur d'adaptation (#2853) : quinze inscrits et leurs rôles. MDG 14 l.287, l.293-302
-      crew: [{ roleId: 'timonier', count: 2 }, { roleId: 'vigie', count: 2 }, { roleId: 'cuisinier', count: 1 }, { roleId: 'mousse', count: 10 }],
+      crew: [{ role: 'timonier', count: 2 }, { role: 'vigie', count: 2 }, { role: 'cuisinier', count: 1 }, { role: 'mousse', count: 10 }],
       // Valeur d'adaptation (#1652) : une journée de frais pour les 15 PNJ, puis ~50 jours de biscuits de mer ;
       // la traversée passe aux biscuits dès le deuxième jour, avant le premier recalcul hebdomadaire du Moral.
       // Lots embarqués au lancement (`demarrerLeLancement` les date). MDG 14 l.143, l.166, l.250

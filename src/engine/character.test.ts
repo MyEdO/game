@@ -11,7 +11,8 @@ import { availableChars, candidatsDuSlot, designationsFor, skillSlots, talentSlo
 import { isCareerLevelComplete, validateCareerChange } from './advancement';
 import { especeDuModele, modeleDe } from './modeleDeProgression';
 import { isHeld } from './weaponLoad';
-import { loadoutSetActive, recomputeLoadout } from './items';
+import { loadoutSetActive } from './items/lots';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { findTableEntry } from './tables';
 import { rollDice, type RNG } from './dice';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -394,7 +395,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       seed: 3,
       xpBonus: 95,
       details: {
-        age: 22, height: 178, eyes: [{ id: 'bleu', colonne: 'humain' }], hair: { id: 'brun-clair', colonne: 'humain' },
+        age: 22, height: 178, yeux: [{ id: 'bleu', colonne: 'humain' }], cheveux: { id: 'brun-clair', colonne: 'humain' },
       },
     }, cat);
     expect(hero.xp).toBe(95);

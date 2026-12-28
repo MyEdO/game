@@ -18,7 +18,7 @@ function porteur(pertes: number, cat: Catalogue) {
       reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
   } }, 'brasG', c, [], undefined, cat);
   c.traumas = avecSequelles([], poses);
-  opsAuxDes(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites: pertes, loc: 'brasG' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, rng);
+  opsAuxDes(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites: pertes, localisation: 'brasG' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, rng);
   return c;
 }
 

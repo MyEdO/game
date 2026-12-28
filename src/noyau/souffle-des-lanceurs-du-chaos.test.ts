@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, SANS_DEROUTE } from './banc.testkit';
-import { souffleDuSort } from './combatFlow';
+import { souffleDuSort } from './combat/crochets';
 import { sortDeTest } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -22,10 +22,10 @@ const DE_FEU = garanti(DOMAINES.find((d) => d.arcane?.id === 'feu'), 'feu', 'dom
 
 const indice = { bonusOf: 'endurance' };
 const types = (feu: number, poison: number) => [
-  { type: { id: 'feu' }, degats: feu, domaines: [], dieux: ['tzeentch'] },
-  { type: { id: 'poison' }, degats: poison, domaines: [DU_CHAOS.id], dieux: ['nurgle', 'slaanesh'] },
+  { type: { id: 'feu' }, damage: feu, domains: [], dieux: ['tzeentch'] },
+  { type: { id: 'poison' }, damage: poison, domains: [DU_CHAOS.id], dieux: ['nurgle', 'slaanesh'] },
 ];
-const souffle = (nom: string, champs: object) => sortDeTest(nom, { family: 'arcane', commun: true, missile: true, ...champs } as Partial<SpellData>);
+const souffle = (nom: string, champs: object) => sortDeTest(nom, { famille: 'arcane', commun: true, missile: true, ...champs } as Partial<SpellData>);
 const AVEC = souffle('souffle-a-table', { breathAttack: { indice, types: types(0, 0) }, variants: [{ when: { coeur: '5e' }, breathAttack: { indice, types: types(5, 2) } }] });
 const SANS = souffle('souffle-sans-table', { breathAttack: { indice } });
 const catalogue = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur, 'spells.json': [...(livre['spells.json'] ?? []), AVEC, SANS] as never });

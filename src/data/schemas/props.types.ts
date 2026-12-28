@@ -45,7 +45,7 @@
 import { DIR8_ORDER, estCardinal, type Dir4, type Dir8 } from '../../geometry/dir8';
 import type { z } from 'zod';
 import type { EntreeDe } from './datasets';
-import type * as propsDef from './defs/props';
+import type * as propsDef from './defs/scene/props';
 
 /** Ce qui tourne un décor posé : son cap (absent = `CAP_IDENTITE_PROP`) et son biais, en degrés horaires au-delà de ce cap. */
 export interface OrientationDeDecor { facing?: Dir8; biaisDeg?: number }
@@ -62,7 +62,7 @@ export interface OrientationDeDecor { facing?: Dir8; biaisDeg?: number }
  * Le prédicat est `capDecorAdmis`, lu tel quel : `undefined` = cap refusé, que le cuiseur du monde
  * rend en billboard d'ERREUR (#877) sans lever. La chaîne : le schéma de
  * scène la refuse au parse (`schemas/defs-scenes/scene.ts`), `changePropRef` la fait retomber au cap
- * d'identité (`propRefPatch`, `noyau/sceneEdit.ts`), le sélecteur d'orientation de l'éditeur ne l'offre
+ * d'identité (`propRefPatch`, `noyau/sceneEdit/entites.ts`), le sélecteur d'orientation de l'éditeur ne l'offre
  * pas, `noyau/validateScene.ts` la nomme à l'écran. PURE.
  */
 export function capVolumique(facing: Dir8 | undefined): Dir4 | undefined {
@@ -107,7 +107,7 @@ export function rotatePropLocal(x: number, y: number, orientation: OrientationDe
  * recette volumique ne prend qu'un cap CARDINAL (#1680 ligne 3) ; un billboard prend les huit, et une
  * entité sans cap n'en discute pas. Vit en `src/data` parce que son premier lecteur est le SCHÉMA de
  * scène (`schemas/defs-scenes/scene.ts`, refus au parse, que `noyau/validateScene.ts` nomme à
- * l'éditeur) ; ses autres lecteurs — `capVolumique` ci-dessus et `noyau/sceneEdit.ts` —
+ * l'éditeur) ; ses autres lecteurs — `capVolumique` ci-dessus et `noyau/sceneEdit/` —
  * dépendent de `src/data`, jamais l'inverse (règle 3, #421). PURE.
  */
 export const capDecorAdmis = (estVolumique: boolean, facing: Dir8 | undefined): boolean =>
@@ -639,7 +639,7 @@ function erreursDePrimitive({ id: propId, profondeurM = 0 }: Pick<PropData, 'id'
  * chaque primitive en coquille close, côtés admis d'un cylindre, unicité des places). Renvoie la liste
  * des anomalies en français, `[]` = catalogue intègre. Ce validateur juge la GÉOMÉTRIE ; la RÉFÉRENCE
  * au matériau, elle, est tenue AU PARSE par le schéma, contre la sous-liste `prop` de `materials.json`
- * (`idDe('material', 'prop')`, `schemas/defs/props.ts`).
+ * (`idDe('material', 'prop')`, `schemas/defs/scene/props.ts`).
  *
  * `mpt` — l'ÉCHELLE à laquelle le catalogue est jugé. L'abord d'une place se mesure contre l'empreinte
  * EFFECTIVE (`empreinteDuProp`), qui dépend de l'échelle depuis #1509 : un catalogue intègre à 2 m/case

@@ -15,15 +15,15 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { buildScene } from './mapSpec';
 import type { SceneEntity } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { capEnCombat } from './planDeNavire';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { aCoule } from './seaVoyageFlow';
+import { aCoule } from './voyageEnMer/coque';
 import { refusDeDepart } from './travelFlow';
 import type { MapRoute, WorldMap } from './worldMap';
 

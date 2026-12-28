@@ -11,25 +11,30 @@ import { perteSansCritique } from '../engine/conditions';
 import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } from '../engine/exposure';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, itemLabel, prixListeDeLObjet, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemLabel } from '../engine/items/don';
+import { prixListeDeLObjet } from '../engine/items/inventaire';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { isFrenzied } from '../engine/psychology';
 import { qualityIndice } from '../engine/qualities/dispatch';
 import { isRepairable, reparationParUnHeros } from '../engine/repair';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { hasTrait } from '../engine/traits/dispatch';
-import type { Combatant, ItemInstance } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { rollLine } from './ligneDeJet';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
-import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
+import { corruptionsDues } from './corruptionDue.testkit';
+import { cascadeDuTest, idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 const CINQ = catalogueDuJeu5e();
 const QUATRE = catalogueDuProcessus();
 const SOURCE = { book: 'temple-of-spite', page: 1 };
-const FICHE = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE };
+const FICHE = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', ops: liste } });
 const avec = (ajouts: object): Catalogue => catalogueAvec(ajouts as never, CINQ.composition);
 
@@ -61,7 +66,7 @@ describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
   const CAPE = 'cape-de-dragon-des-mers';
   const MANTEAU = 'manteau-de-fixture';
   const cat = avec({ 'trappings.json': [{
-    ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true },
+    ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, localisation: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true },
     effects: [{ trigger: 'onHorloge', tousLes: { semaines: 1 }, on: 'soi', memeRange: true, flow: { ...ops({ op: 'damageArmour', objet: { id: MANTEAU }, epargne: 'souille' }), effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', objet: { id: MANTEAU }, epargne: 'souille' }] } } }],
   }, { ...FICHE, id: 'graisse-de-fixture', label: 'Graisse', consumable: ops({ op: 'effetDurable', effet: 'souille', objet: { id: MANTEAU } }) }] });
   const usures = (banc: Banc, ...ou: [string, string][]) => ou.map(([h, uid]) => piece(banc, h, uid)!.usure?.corps ?? 0);
@@ -85,7 +90,7 @@ describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
     [MANTEAU, 'suif-de-fixture', undefined, '5e', 1], ['veste-de-cuir', 'suif-de-fixture-de-veste', undefined, '5e', 0],
   ])('%s, %s %s au cœur %s : l’enduit frais laisse %i PA perdu', (id, enduit, preparation, coeur, reste) => {
     const suif = (idDuSuif: string, vise: string) => ({ ...FICHE, id: idDuSuif, label: 'Suif', consumable: ops({ op: 'effetDurable', effet: 'souille', objet: { id: vise }, remetEnEtat: true }) });
-    const c = coeur === '4e' ? QUATRE : avec({ 'trappings.json': [{ ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true } }, suif('suif-de-fixture', MANTEAU), suif('suif-de-fixture-de-veste', 'veste-de-cuir')] });
+    const c = coeur === '4e' ? QUATRE : avec({ 'trappings.json': [{ ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, localisation: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true } }, suif('suif-de-fixture', MANTEAU), suif('suif-de-fixture-de-veste', 'veste-de-cuir')] });
     const banc = banc5e([objet(id, 'c', { equipped: true, usure: { corps: 1 } }, c), objet(enduit, 'e', {}, c)], {}, c);
     user(banc, 'e', preparation);
     expect([piece(banc, 'a', 'c')!.effetsDurables?.length, piece(banc, 'a', 'c')!.usure?.corps ?? 0]).toEqual([1, reste]);
@@ -93,7 +98,7 @@ describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
 
   it.each([[CAPE, '4e', [2, 2]], [CAPE, '5e', [1, 2]], ['tunique-de-fixture', '5e', [3, 3]]])('%s au cœur %s : une semaine puis deux sans enduit ôtent %j PA', (id, coeur, perdus) => {
     const c = coeur === '4e' ? QUATRE : avec({ 'trappings.json': [{
-      ...FICHE, id: 'tunique-de-fixture', label: 'Tunique', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 3, enc: 1,
+      ...FICHE, id: 'tunique-de-fixture', label: 'Tunique', categorie: 'armor', subType: { id: 'cuir-souple' }, localisation: 'Corps', pa: 3, enc: 1,
       effects: [{ trigger: 'onHorloge', tousLes: { semaines: 1 }, on: 'soi', memeRange: true, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', objet: { id: 'tunique-de-fixture' }, entiere: true }] } } }],
     }] });
     const banc = banc5e([objet(id, 'c', { equipped: true }, c)], {}, c);
@@ -111,8 +116,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
   const [BRUTE, RAFFINEE] = ['malepierre-brute', 'malepierre-raffinee'];
   const semaine = minutesParSemaine(CINQ);
   const tests = (banc: Banc) => {
-    const { pendingCorruption, corruptionQueue } = banc.getState();
-    return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => [p.heroId, p.level, p.nature]);
+    return corruptionsDues(banc.getState()).map((p) => [p.heroId, p.niveau, p.nature]);
   };
   const garder = (ids: string[], over: SurchargeDeCombattant = {}) => banc5e(ids.map((id, i) => objet(id, `m${i}`)), over);
 
@@ -155,7 +159,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
     const gardes = deux();
     passer(gardes, semaine - TROIS);
     expect(tests(gardes)).toEqual([['a', 'majeure', 'physique']]);
-    gardes.setState({ pendingCorruption: null, corruptionQueue: [] });
+    gardes.setState({ pendingCascade: null, suspendedCascades: [] });
     passer(gardes, TROIS);
     expect(tests(gardes), 'le second n’a pas le sien').toEqual([]);
     const vendu = deux();
@@ -180,7 +184,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
     const jouees = [1, 2].map(() => {
       passer(banc, semaine);
       const n = tests(banc).length;
-      banc.setState({ pendingCorruption: null, corruptionQueue: [] });
+      banc.setState({ pendingCascade: null, suspendedCascades: [] });
       return n;
     });
     banc.setState({ party: banc.getState().party.map((h) => ({ ...h, items: [] })) });
@@ -196,7 +200,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
 });
 
 describe('un Test d’Exposition raté se retranche (TOS 21 l.7)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'eau-de-fixture', label: 'Eau', consumable: ops({ op: 'echecDExposition', volet: 'chaleur', retire: true }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'eau-de-fixture', label: 'Eau', consumable: ops({ op: 'echecDExposition', volet: 'chaleur', remove: true }) }] });
   it.each([['barvalk', 'froid' as const, 'chaleur' as const], ['eau-de-fixture', 'chaleur' as const, 'froid' as const]])('%s retranche un échec de %s, pas de %s', (id, volet, autre) => {
     const banc = banc5e([objet(id, 'x', {}, cat)], {}, cat);
     for (const v of [volet, volet, autre]) applyExposureFailure(de(banc, 'a'), exposureFailureRank(de(banc, 'a'), v), null, v, 0, cat, perteSansCritique(cat));
@@ -214,7 +218,7 @@ describe('un Test d’Exposition raté se retranche (TOS 21 l.7)', () => {
 });
 
 describe('les effets permanents au n-ième usage (TOS 21 l.23)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'baume-de-fixture', label: 'Baume', permanentAuNiemeUsage: 2, consumableDuration: { hours: 1 }, consumable: ops({ op: 'grantTrait', trait: { id: 'insensible-a-la-douleur' } }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'baume-de-fixture', label: 'Baume', permanentAuNiemeUsage: 2, consumableDuration: { heures: 1 }, consumable: ops({ op: 'grantTrait', trait: { id: 'insensible-a-la-douleur' } }) }] });
   it.each([['vrasha', 10], ['baume-de-fixture', 2]])('%s : ses effets passent, sauf au %i-ième usage du même personnage', (id, n) => {
     const banc = banc5e(Array.from({ length: n }, (_, i) => objet(id, `v${i}`, {}, cat)), {}, cat, [objet(id, 'w', {}, cat)]);
     const garde = (h: string) => hasTrait(de(banc, h).traits, 'insensible-a-la-douleur');
@@ -230,7 +234,7 @@ describe('les effets permanents au n-ième usage (TOS 21 l.23)', () => {
 });
 
 describe('un sens perdu en entier (TOS 21 l.23 ; CRB 038 l.264-268)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'collyre-de-fixture', label: 'Collyre', permanentAuNiemeUsage: 2, consumableDuration: { hours: 10 }, consumable: ops({ op: 'senseLoss', sense: 'vue', entier: true }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'collyre-de-fixture', label: 'Collyre', permanentAuNiemeUsage: 2, consumableDuration: { heures: 10 }, consumable: ops({ op: 'senseLoss', sense: 'vue', entier: true }) }] });
   const TOUS = ['vue', 'ouie', 'odorat', 'gout', 'toucher'] as const;
   it.each([['vrasha', 10, ['odorat', 'gout', 'toucher']], ['collyre-de-fixture', 2, ['vue']]])('%s : Désavantage aux Tests de ces sens tant que dure l’effet, à jamais au %i-ième usage', (id, n, perdus) => {
     const banc = banc5e(Array.from({ length: n }, (_, i) => objet(id, `v${i}`, {}, cat)), {}, cat);
@@ -246,7 +250,7 @@ describe('un sens perdu en entier (TOS 21 l.23 ; CRB 038 l.264-268)', () => {
 });
 
 describe('les doses d’une fiole (HEPG 09 l.152)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'flacon-de-fixture', label: 'Flacon', doses: 3, consumableDuration: { hours: 1 }, consumable: ops({ op: 'diseaseTestMod', amount: 10 }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'flacon-de-fixture', label: 'Flacon', doses: 3, consumableDuration: { heures: 1 }, consumable: ops({ op: 'diseaseTestMod', amount: 10 }) }] });
   it.each([['extrait-de-racine-soleil', 10], ['flacon-de-fixture', 3]])('%s : la fiole sert %i fois, dit ce qui reste et le vaut', (id, n) => {
     const banc = banc5e([objet(id, 'f', { qty: 2 }, cat)], {}, cat);
     const fiche = entreeDe('trappings', id, cat)!;
@@ -271,9 +275,9 @@ describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () =>
     const banc = banc5e([objet('vin-de-narinocha', 'n1'), objet('vin-de-narinocha', 'n2')], { ...(groupe ? { groups: [groupe] } : {}) });
     for (const uid of ['n1', 'n2']) {
       expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet(uid)).refus).toBeNull();
-      banc.actions.jetLancer('test');
-      banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: 99, success: verdictFixe(false), sl: drFixe(-5) } }));
-      banc.actions.jetValider('test');
+      banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+      banc.setState((s) => ({ pendingCascade: testAvec(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-5) }) }));
+      banc.actions.jetValider('cascade');
       draineCascade(banc.getState, 200, () => face);
     }
     return de(banc, 'a');
@@ -293,13 +297,13 @@ describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () =>
 });
 
 describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { hours: 1 }, consumable: ops({ op: 'freeReroll', psychologies: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { heures: 1 }, consumable: ops({ op: 'freeReroll', psychTypes: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
   const CALME = { skill: { id: 'calme' } } as typeof TESTE_DE_TEST;
-  const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingTest: {
+  const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingCascade: cascadeDuTest({
     sujet: CALME, actorId: 'a', label: 'Calme', skillValue: 50, difficulty: 'intermediaire', requireSL: 0, target: 50, roll: 99,
     success: verdictFixe(false), sl: drFixe(-5), onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, ...(psych ? { contexte: 'psych', psych } : {}), ...(rerolled ? { rerolled } : {}),
-  } as never });
-  const ouverte = (banc: Banc) => fermeturesDuFlux(banc.getState(), 'test').relancer === null;
+  } as never) });
+  const ouverte = (banc: Banc) => fermeturesDuFlux(banc.getState(), 'cascade', idDuTest(banc.getState())).relancer === null;
   it.each([['palliatif-viridescent', 'peur', 'haine'], ['tisane-de-fixture', 'haine', 'peur']])('%s : relance un Test raté contre %s, à chaque Test, une fois chacun ; pas contre %s', (id, contre, autre) => {
     const banc = banc5e([objet(id, 'p', {}, cat)], { groups: ['elfe'], fortune: 0 }, cat);
     user(banc, 'p');
@@ -307,8 +311,8 @@ describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () 
     expect(lu).toEqual([true, false, false]);
     for (let i = 0; i < 2; i++) {
       rate(banc, contre);
-      banc.actions.jetRelancer('test');
-      expect(banc.getState().pendingTest!.rerolled, `Test ${i + 1}`).toBe(true);
+      banc.actions.jetRelancer('cascade', idDuTest(banc.getState()));
+      expect(testOuvert(banc.getState())!.rerolled, `Test ${i + 1}`).toBe(true);
     }
     rate(banc, contre, true);
     expect(ouverte(banc), 'déjà relancé').toBe(false);
@@ -350,10 +354,10 @@ describe('la matière tirée d’un objet (HEPG 09 l.186)', () => {
   const ouvrer = (banc: Banc, ouvrage: string) => {
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, ouvrages: h.ouvrages!.map((o) => ({ ...o, fait: o.cible - 1 })) })) }));
     pratiquer(banc.getState, 'A', 'craft');
-    const { dr } = banc.getState().pendingActivity!;
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(8) } }));
-    banc.actions.jetValider('activite');
+    const dr = sommeDesModificateursDR(activiteOuverte(banc.getState())!.modsDR);
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(8) }));
+    banc.actions.jetValider('cascade');
     return { dr, ne: heros(banc).items!.filter((i) => i.trappingId === ouvrage).slice(-1)[0]! };
   };
   it.each([['hallebarde', BOIS, BATON, -4, 4], ['arc', BOIS, BATON, -4, 4], ['arme-simple', FER, 'corde', 2, 2]])('%s de « %s » : consomme un exemplaire, pèse sur le Test et transmet Solide', (ouvrage, matiere, objetDebite, dr, indice) => {

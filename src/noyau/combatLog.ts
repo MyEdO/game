@@ -103,7 +103,7 @@ export function evLines(
  *
  * PROVENANCE `deFixe` sur les DEUX branches : `ecrireAuJournal` la pose pour le journal, `prolonger` pour le
  * `battle.log` — une conséquence de dé POSÉ garde sa provenance, combat ouvert ou non. Le DRAIN de
- * `pendingLogQueue` n'est PAS fait ici (il vit dans `noyau/combatEffects.ts`, module lourd) : le site qui en a besoin le passe en `extra`, écrit après `lines` sous le genre de chaque
+ * `pendingLogQueue` n'est PAS fait ici (il vit dans `noyau/effets/`, module lourd) : le site qui en a besoin le passe en `extra`, écrit après `lines` sous le genre de chaque
  * évènement, ou en texte au journal d'exploration.
  */
 export function journaliser(

@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { runSeaDay, continueSeaDayAfterCascade } from './seaVoyageFlow';
+import { runSeaDay, continueSeaDayAfterCascade } from './voyageEnMer/journee';
 import { runCascadeImmediate } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { setCadence } from '../engine/cadence';
@@ -24,7 +24,7 @@ import { draineCascade } from './cascade.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { texteRedige } from '../hote/journal.testkit';
@@ -124,7 +124,7 @@ describe('#1595 — relâche à terre résolue sur place : un groupe à terre n�
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null, pendingShoreLeave: null,
       pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 30 }), crew: [{ roleId: 'mousse', count: 15 }] }, journal: [], partyWiped: false,
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 30 }), crew: [{ role: 'mousse', count: 15 }] }, journal: [], partyWiped: false,
     } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never)!;
     set({ travelPlan: { ...plan, kmDone: plan.km - 5, sea: { ...plan.sea!, daysAtSea: 5, milesToday: 5, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });

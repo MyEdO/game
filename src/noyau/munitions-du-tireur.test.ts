@@ -4,9 +4,12 @@
  * arme nue. LDB 62 l.121, l.231 ; #126
  */
 import { describe, it, expect } from 'vitest';
-import { firedWeapon } from './combatFlow';
+import { firedWeapon } from './combat/arme';
 import { combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, loadWeapon, recomputeLoadout, type TrappingResolver } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { loadWeapon } from '../engine/items/munitions';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { TrappingData } from '../data';
 import type { Combatant, Weapon } from '../engine/types';

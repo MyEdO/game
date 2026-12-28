@@ -14,7 +14,7 @@ import {
   MAX_FRAGMENTS, MIN_FRAGMENT, estErreur, estGraphieDeChapitre, fragmentBlocs, fragmentCellule, memeTexte, parseChapitre, resoudreAdresse, scelle, stripSpans, tablesDeLaLigne, tablesOf,
   type ChapitreParse, type CodeErreur, type DescRef, type ErreurResolution, type Fragment, type Section, type TableDeSection,
 } from '../../data/schemas/source/decoupe';
-import { estAdresseDeProse } from '../../data/schemas/grammaire/valeurs';
+import { estAdresseDeProse } from '../../data/schemas/grammaire/valeurs/prose';
 import { estConteneur, noeudsAuChemin, ouverts, pasDeDonnee, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { coupeAuMot } from '../../lib/coupeAuMot.mjs';
 import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';

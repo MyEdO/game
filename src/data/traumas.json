@@ -4,7 +4,7 @@
     "type": "traumas",
     "label": "Déchirure musculaire",
     "kind": "dechirure",
-    "severity": "mineur",
+    "gravite": "mineur",
     "ops": [
       {
         "op": "moveScale",
@@ -44,7 +44,7 @@
     "type": "traumas",
     "label": "Déchirure musculaire",
     "kind": "dechirure",
-    "severity": "majeur",
+    "gravite": "majeur",
     "ops": [
       {
         "op": "moveScale",
@@ -84,7 +84,7 @@
     "type": "traumas",
     "label": "Déchirure musculaire",
     "kind": "dechirure",
-    "severity": "mineur",
+    "gravite": "mineur",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",
@@ -110,7 +110,7 @@
     "type": "traumas",
     "label": "Déchirure musculaire",
     "kind": "dechirure",
-    "severity": "majeur",
+    "gravite": "majeur",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",
@@ -136,7 +136,7 @@
     "type": "traumas",
     "label": "Fracture",
     "kind": "fracture",
-    "severity": "mineur",
+    "gravite": "mineur",
     "ops": [
       {
         "op": "moveScale",
@@ -179,7 +179,7 @@
     "type": "traumas",
     "label": "Fracture",
     "kind": "fracture",
-    "severity": "majeur",
+    "gravite": "majeur",
     "ops": [
       {
         "op": "moveScale",
@@ -222,7 +222,7 @@
     "type": "traumas",
     "label": "Fracture",
     "kind": "fracture",
-    "severity": "mineur",
+    "gravite": "mineur",
     "ops": [
       {
         "op": "moveScale",
@@ -262,7 +262,7 @@
     "type": "traumas",
     "label": "Fracture",
     "kind": "fracture",
-    "severity": "majeur",
+    "gravite": "majeur",
     "ops": [
       {
         "op": "moveScale",
@@ -302,7 +302,7 @@
     "type": "traumas",
     "label": "Fracture",
     "kind": "fracture",
-    "severity": "mineur",
+    "gravite": "mineur",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",
@@ -328,7 +328,7 @@
     "type": "traumas",
     "label": "Fracture",
     "kind": "fracture",
-    "severity": "majeur",
+    "gravite": "majeur",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",
@@ -354,7 +354,7 @@
     "type": "traumas",
     "label": "Fracture",
     "kind": "fracture",
-    "severity": "mineur",
+    "gravite": "mineur",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",
@@ -380,7 +380,7 @@
     "type": "traumas",
     "label": "Fracture",
     "kind": "fracture",
-    "severity": "majeur",
+    "gravite": "majeur",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",

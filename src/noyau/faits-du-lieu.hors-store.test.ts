@@ -7,19 +7,21 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { conditionSchema, gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { effectiveChar } from '../engine/characteristics';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Condition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
 import { avecLaPosition } from './compagnies';
 import type { EtatDeJeu } from './etat';
 import { actorIn } from './monde/combatants';
@@ -33,8 +35,8 @@ const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
 /** La base vivante et un sort qui donne +30 Force à sa cible sous `condition`. */
 const sousLe = (condition: Condition) => catalogueAvec({
   'spells.json': [{
-    id: SORT, type: 'spells', label: 'Sort du lieu', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
-    range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
+    id: SORT, type: 'spells', label: 'Sort du lieu', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
+    range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
     effects: { kind: 'si', condition, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [FORCE] } } },
   }],
 } as never);
@@ -92,8 +94,8 @@ describe('une Condition du lieu dans le Flow d’un sort', () => {
 
 describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
   const OMBRE: Condition = { kind: 'eclairage', who: 'target', est: ['penombre', 'noir'] };
-  const discret: GameOp = { op: 'tantQue', si: OMBRE, passive: [{ op: 'skillMod', skill: { id: 'discretion', spec: 'urbaine' }, mod: 20 }] };
-  const effrayant: GameOp = { op: 'tantQue', si: OMBRE, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] };
+  const discret: GameOp = { op: 'tantQue', when: OMBRE, passive: [{ op: 'skillMod', skill: { id: 'discretion', spec: 'urbaine' }, mod: 20 }] };
+  const effrayant: GameOp = { op: 'tantQue', when: OMBRE, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] };
   const discretion = (c: Combatant): number => testValue(c, { skill: { id: 'discretion', spec: 'urbaine' } });
   const traits = (c: Combatant): string[] => (c.traits ?? []).map((t) => `${t.id}${t.value ?? ''}`);
   const SOURCE = { kind: 'sort', id: 'armure-d-obscurite' } as const;
@@ -167,14 +169,14 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
     expect(traits(lu(banc, 'c'))).toEqual([]);
   });
   it('un Talent tenu sous Condition entre dans les Talents effectifs', () => {
-    const banc = enCombat(0, ensorcele(corps('c', 0), { op: 'tantQue', si: OMBRE, passive: [{ op: 'grantTalent', talent: { id: 'vision-nocturne' } }] }));
+    const banc = enCombat(0, ensorcele(corps('c', 0), { op: 'tantQue', when: OMBRE, passive: [{ op: 'grantTalent', talent: { id: 'vision-nocturne' } }] }));
     const possede = () => effectiveTalents(lu(banc, 'c')).some((t) => t.talentId === 'vision-nocturne');
     expect(possede()).toBe(true);
     banc.setState({ lightLevel: 1 });
     expect(possede()).toBe(false);
   });
   it('une aura prête son Trait à portée, et son `tantQue` se juge sur la case de qui la reçoit', () => {
-    const aura = (passive: object[]) => ({ activeEffects: [{ label: 'aura', bonus: 0, duration: { scale: 'permanent' }, source: SOURCE, aura: { rangeMeters: 8, affects: 'tous', passive } }] }) as unknown as Partial<Combatant>;
+    const aura = (passive: object[]) => ({ activeEffects: [{ label: 'aura', bonus: 0, duration: { scale: 'permanent' }, source: SOURCE, aura: { rangeM: 8, affects: 'tous', passive } }] }) as unknown as Partial<Combatant>;
     const banc = enCombat(0, corps('source', 0, aura([{ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, discret])), corps('pres', 1), corps('loin', 15));
     const nu = discretion(corps('nu', 0));
     const etat = () => ['source', 'pres', 'loin'].map((id) => [traits(lu(banc, id)).join(), discretion(lu(banc, id)) - nu]);
@@ -201,7 +203,7 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
     const nu = force(corps('c', 0));
     const sous = (...passive: GameOp[]): number[] => {
       const c = corps('c', 0);
-      for (const op of passive) ensorcele(c, { op: 'tantQue', si: OMBRE, passive: [op] } as GameOp);
+      for (const op of passive) ensorcele(c, { op: 'tantQue', when: OMBRE, passive: [op] } as GameOp);
       const banc = enCombat(0, c);
       const dansLOmbre = force(lu(banc, 'c')) - nu;
       banc.setState({ lightLevel: 1 });
@@ -216,8 +218,8 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
   });
   it('l’authoring refuse une Condition étrangère au lieu et un `tantQue` dans un autre', () => {
     const admis = (op: object): string => parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus()).error?.issues.map((i) => i.message).join() ?? '';
-    expect([discret, { ...discret, si: { kind: 'not', of: { kind: 'milieu', est: ['mer'] } } }].map(admis)).toEqual(['', '']);
-    expect([{ ...discret, si: { kind: 'all', of: [OMBRE, { kind: 'engaged' }] } }, { op: 'tantQue', si: OMBRE, passive: [discret] }].map(admis)).toEqual([expect.stringContaining('« engaged »'), expect.stringContaining('se réunissent par `all`')]);
+    expect([discret, { ...discret, when: { kind: 'not', of: { kind: 'milieu', est: ['mer'] } } }].map(admis)).toEqual(['', '']);
+    expect([{ ...discret, when: { kind: 'all', of: [OMBRE, { kind: 'engaged' }] } }, { op: 'tantQue', when: OMBRE, passive: [discret] }].map(admis)).toEqual([expect.stringContaining('« engaged »'), expect.stringContaining('se réunissent par `all`')]);
     expect(conditionSchema.safeParse({ kind: 'enPleineLumiere' }).success).toBe(false);
   });
 });

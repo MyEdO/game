@@ -11,12 +11,12 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { meilleureOption, spellActionValue } from './monde/aiSpellValue';
 import type { NoeudDeChoix, OptionDuNoeud } from './noeudDeChoix';
 
 const poser = (id: string, cible: object = { on: 'target' }): Flow => ({ kind: 'effet', effet: { type: 'ops', ...cible, ops: [{ op: 'condition', id: { id }, value: 1 }] } } as Flow);
-const FERMEE = { quand: { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 } } as const;
+const FERMEE = { when: { kind: 'compare', subject: { who: 'target', etat: 'extenue' }, op: '>=', value: 1 } } as const;
 const choix = (...options: OptionDuNoeud[]): NoeudDeChoix => ({ kind: 'choix', invite: 'Choisir', options });
 
 type Executeur = (banc: ReturnType<typeof ouvrirLeBanc>, flow: Flow) => void;

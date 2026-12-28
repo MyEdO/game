@@ -6,18 +6,22 @@
 import { z } from 'zod';
 import { DECLENCHEURS_DE_L_ISSUE_D_UN_TEST } from '../../../engine/flowCore';
 import { structureDuDomaine } from './interne/domaine';
-import { champsDuTestVise, conditionSurLaVue, controlerLeTestVise, effectTriggerSchema, META_DU_TEST_VISE } from './mecanique';
+import { champsDuTestVise, controlerLeTestVise, META_DU_TEST_VISE } from './mecanique/tests';
+import { conditionSurLaVue } from './mecanique/conditions';
+import { effectTriggerSchema } from './mecanique/declencheurs';
 import { listeCle } from './collection-cle';
 import { nommerChamps } from './meta';
 import { refs } from './ref';
-import { charKeySchema, maisonSchema, periodeDHorlogeSchema } from './valeurs';
+import { charKeySchema } from './valeurs/profil';
+import { maisonSchema } from './valeurs/source';
+import { periodeDHorlogeSchema } from './valeurs/durees';
 
 const champsDeLActe = {
   id: z.string().min(1),
   label: z.string().min(1),
   trigger: effectTriggerSchema,
   /** `target` : la victime ; `caster` : le porteur. */
-  cible: conditionSurLaVue('Cible de l’acte').optional(),
+  target: conditionSurLaVue('Cible de l’acte').optional(),
   test: nommerChamps(z.strictObject(champsDuTestVise).superRefine(controlerLeTestVise), META_DU_TEST_VISE).optional(),
   objets: nommerChamps(z.strictObject({
     groupes: refs('weaponGroup', { min: 1 }),
@@ -39,7 +43,7 @@ const META_DE_L_ACTE = {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   trigger: { label: 'Déclenchement', hint: 'Ce que fait ou vit le héros' },
-  cible: { label: 'Cible', hint: 'Ce que vérifie la victime de l’acte, dont le héros est le lanceur ; absent, toute victime' },
+  target: { label: 'Cible', hint: 'Ce que vérifie la victime de l’acte, dont le héros est le lanceur ; absent, toute victime' },
   test: { label: 'Test', hint: 'Le Test que l’acte exige ; absent, tout Test' },
   objets: { label: 'Objets', hint: 'Les objets que vise l’acte ; absent, tout objet' },
   activites: { label: 'Activités', hint: 'Les Activités que vise l’acte ; absent, toute Activité' },
@@ -50,7 +54,7 @@ const META_DE_L_ACTE = {
 
 /** Les déclencheurs qui portent ce que vise chaque champ de l'acte. */
 const PORTEURS_DU_CHAMP = {
-  cible: { declencheurs: ['onAgression', 'onKill'], message: 'Seules une agression et une mise hors de combat ont une victime.' },
+  target: { declencheurs: ['onAgression', 'onKill'], message: 'Seules une agression et une mise hors de combat ont une victime.' },
   test: { declencheurs: DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, message: 'Seule l’issue d’un Test nomme le Test visé.' },
   objets: { declencheurs: ['onPort'], message: 'Seul un objet mis en usage nomme les objets visés.' },
   activites: { declencheurs: ['onActivite'], message: 'Seule une Activité accomplie nomme les Activités visées.' },

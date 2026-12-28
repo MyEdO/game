@@ -4,7 +4,7 @@ import { ouvrirLeBanc, capterLesEntrees, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -12,6 +12,8 @@ import { faitsDe, type FaitApplique, type FaitDeReserve } from '../engine/faits'
 import type { EntreeDuJournal, IssueDeLaFocalisation } from '../engine/journal';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
+import { reniementAPoser, trancherLeReniement } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /** Les faits `reserve` des entrées `entrees`. */
 const reservesDe = (entrees: readonly EntreeDuJournal[]): FaitApplique[] => faitsDe(entrees).filter((f) => f.genre === 'reserve');
@@ -25,7 +27,7 @@ function ouvrirUnTestDeScene(banc: Banc, agilite: number) {
   const [h] = tousLesHerosDeScenario(idsDeTest);
   h.characteristics['agilite'] = agilite;
   h.resilience = 2;
-  banc.setState({ battle: null, pendingTest: null, pendingCascade: null, party: [h] });
+  banc.setState({ battle: null, pendingCascade: null, party: [h] });
   runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'agilite', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   return h;
 }
@@ -38,12 +40,12 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
     const banc = ouvrirLeBanc();
     const h = ouvrirUnTestDeScene(banc, 1);
     const entrees = capterLesEntrees(banc);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest?.success).toBe(false);
-    banc.getState().jetForcerLaReussite('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())?.success).toBe(false);
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
     expect(entrees).toEqual([{ sorte: 'fait', fait: sacrifie(h, 1), nom: h.label }]);
     expect(banc.getState().party[0].resilience).toBe(1);
-    banc.getState().jetValider('test');
+    banc.getState().jetValider('cascade');
     banc.reprendreTout();
     expect(entrees, 'le Test de scène n’écrit aucune issue : sa rangée la dit').toHaveLength(1);
   });
@@ -52,11 +54,11 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
     const banc = ouvrirLeBanc();
     const h = ouvrirUnTestDeScene(banc, 1);
     setDesFixes(true);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 95);
-    expect(banc.getState().pendingTest).toMatchObject({ fixed: true, success: false });
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 95, idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ fixed: true, success: false });
     const j0 = banc.getState().journal.length;
-    banc.getState().jetForcerLaReussite('test');
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
     expect(banc.getState().journal.slice(j0), 'le journal tel que le puits l’écrit')
       .toEqual([{ sorte: 'fait', fait: sacrifie(h, 1), nom: h.label }]);
   });
@@ -66,8 +68,8 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
       const banc = ouvrirLeBanc();
       ouvrirUnTestDeScene(banc, agilite);
       const entrees = capterLesEntrees(banc);
-      banc.getState().jetLancer('test');
-      banc.getState().jetValider('test');
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      banc.getState().jetValider('cascade');
       banc.reprendreTout();
       expect(entrees, `Agilité ${agilite}`).toEqual([]);
     }
@@ -77,9 +79,9 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
     const banc = ouvrirLeBanc();
     ouvrirUnTestDeScene(banc, 95);
     const entrees = capterLesEntrees(banc);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest?.success).toBe(true);
-    banc.getState().jetForcerLaReussite('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())?.success).toBe(true);
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
     expect(reservesDe(entrees)).toEqual([]);
     expect(banc.getState().party[0].resilience).toBe(2);
   });
@@ -101,18 +103,14 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
     expect(reservesDe(entrees)).toEqual([]);
   });
 
-  it('« Je te renie ! » sacrifie le même Point : le journal porte EXACTEMENT son fait, à sa source, et la révélation ce fait sans ligne', () => {
+  it('« Je te renie ! » sacrifie le même Point : le journal porte EXACTEMENT son fait, à sa source', () => {
     const banc = ouvrirLeBanc();
     const [h] = tousLesHerosDeScenario(idsDeTest);
     h.resilience = 2;
-    banc.setState({ battle: null, party: [h], pendingCascade: null, pendingRenounce: { heroId: h.id, testRoll: 90, testTarget: 30 } });
-    const entrees = capterLesEntrees(banc);
-    banc.getState().fenetreChoisir('renier', 'renier', true);
+    banc.setState({ battle: null, party: [h], ...reniementAPoser(h.id) });
+    trancherLeReniement(banc.getState, true);
     const fait = sacrifie(h, 1);
-    expect(entrees).toEqual([{ sorte: 'fait', fait, nom: h.label, source: { libelle: t('cor.renounceTitle') } }]);
-    const etapes = banc.getState().pendingCascade?.participants ?? [];
-    expect(etapes.flatMap((st) => st.faits ?? [])).toEqual([fait]);
-    expect(etapes.flatMap((st) => st.reveal?.lines ?? [])).toEqual([]);
+    expect(banc.getState().journal).toEqual([{ sorte: 'fait', fait, nom: h.label, source: { libelle: t('cor.renounceTitle') } }]);
     expect(banc.getState().party[0].resilience).toBe(1);
   });
 

@@ -8,12 +8,13 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ba
 import { avecLaPosition, placeDuHeros } from './compagnies';
 import { avanceEtapeCascade, jetSansEffet } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { carnetEnVue } from './campagne';
 import { rollLine } from './ligneDeJet';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
-import { refusDeLActivite, tableDIntermede } from './verdictsDInterlude';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { tableDIntermede } from './verdictsDInterlude/tirage';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -31,7 +32,7 @@ const ICI = lieuDeTest('karak');
 const KARAK = 'evenements-de-karak';
 const HUMEUR = 'humeur-des-nains';
 const SERMENT = garanti(activityById('jurer-un-serment'), 'jurer-un-serment', 'Activité');
-const ambition = (id: string, sorte: string): Ambition => ({ id, titre: id, desc: 'x', sorte: { id: sorte }, etapes: [{ id: `${id}-reglee`, desc: 'x', quand: { kind: 'flag', expr: `${id}-reglee` } }] }) as Ambition;
+const ambition = (id: string, sorte: string): Ambition => ({ id, titre: id, desc: 'x', sorte: { id: sorte }, etapes: [{ id: `${id}-reglee`, desc: 'x', when: { kind: 'flag', expr: `${id}-reglee` } }] }) as Ambition;
 const AMBITIONS = [
   ...['r1', 'r2', 'r3', 'r4'].map((id) => ambition(id, 'rancune')), ambition('sang', 'rancune-de-sang'), ambition('gloire', 'ambition-longue'),
   ambition('commune', 'rancune-de-groupe'), ambition('fortune', 'ambition-de-groupe-longue'),

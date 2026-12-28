@@ -8,30 +8,20 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import type { RNG } from './dice';
 import { blessesDUneLigne } from './effectifs';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type Jauge, type JaugesPortees } from './jauges';
 import {
-  rollTest,
   easeDifficulty,
-  bumpSL,
-  cibleMesuree,
-  drCompte,
-  ligneSansJet,
-  type JetTente,
-  type JetDeTest,
 } from './tests';
-import { drDuCritiqueDeNavire } from './shipCritical';
 import { meilleurTestDe, refusNePeutTenter } from './skills';
 import { findTableEntry, tableOuverte } from './tables';
 import type { RefusNonTentable } from './journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { priceToMoney, toBrass } from './money';
-import { effectRef, type Combatant, type ContexteDEquipage, type Difficulty } from './types';
+import { effectRef, type Combatant, type Difficulty } from './types';
 import type { ModLine } from './combat';
-import type { PairedSense } from './ops';
-import { precipitationTestMods } from './seaWeather';
+import type { PairedSense } from './ops/contexte';
 import { contagiousDiseases, maladieDeclaree, type PorteurDeMaladies } from './disease';
 import { effetsAgissants } from './suspension';
 
@@ -59,7 +49,7 @@ export const facteursDuConstat = (retenu: (fait: ConstatDuBord) => boolean, cat:
 export function facteursDeLEncadrement(inscrits: readonly CrewHire[], personnages: readonly Combatant[], cat: Catalogue): string[] {
   const encadrement = cat['crew-morale.json']?.encadrement;
   if (!encadrement) return [];
-  const compter = (officier: boolean) => inscrits.reduce((n, h) => n + ((entreeDe('crewRoles', h.roleId, cat)?.profil.id === encadrement.officier.id) === officier ? h.count : 0), 0);
+  const compter = (officier: boolean) => inscrits.reduce((n, h) => n + ((entreeDe('crewRoles', h.role, cat)?.profil.id === encadrement.officier.id) === officier ? h.count : 0), 0);
   const membres = compter(false);
   if (!membres) return [];
   const officiers = compter(true) + (regle('mer-moral-heros-officiers', cat) ? personnages.filter((p) => !p.dead).length : 0);
@@ -89,7 +79,7 @@ export interface PayChoice {
 /** Les choix de paie offerts au Conseil de bord hebdomadaire (`paies` de `crew-morale.json`), dans l'ordre de la donnée ; le
  *  barème hebdomadaire (`weeklyCrewWageBrass`) vaut la paie régulière (×1). MDG 14 l.151-177 ; #229 */
 export function payChoices(cat: Catalogue = catalogueDuProcessus()): PayChoice[] {
-  return paies(cat).map((p) => ({ factorId: p.facteur.id, wageMul: p.mul }));
+  return paies(cat).map((p) => ({ factorId: p.facteur.id, wageMul: p.foisLaSolde }));
 }
 
 /** Un id de facteur est-il un CHOIX de paie du Conseil de bord (#229) ? PUR. */
@@ -97,17 +87,17 @@ export function isPayChoice(factorId: string, cat: Catalogue = catalogueDuProces
   return paie(factorId, cat) !== undefined;
 }
 
-/** Ce choix de paie est-il GRATUIT (`mul: 0` — l'équipage ne touche rien) ? Dérivé du
+/** Ce choix de paie est-il GRATUIT (`foisLaSolde: 0` — l'équipage ne touche rien) ? Dérivé du
  *  registre, jamais d'un id : c'est ce qui rend le choix toujours offrable (0 ≤ toute bourse) et ce
  *  qui fait cumuler la solde due en dette. Un choix inconnu n'est pas gratuit (il n'est pas un choix). PUR. */
 export function isFreePayChoice(factorId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return paie(factorId, cat)?.mul === 0;
+  return paie(factorId, cat)?.foisLaSolde === 0;
 }
 
-/** Le choix de paie GRATUIT offert par le registre (`mul: 0`) — repli d'un groupe insolvable.
+/** Le choix de paie GRATUIT offert par le registre (`foisLaSolde: 0`) — repli d'un groupe insolvable.
  *  `null` si la donnée n'en offre aucun (le repli n'injecte alors aucun facteur). PUR. */
 export function freePayChoiceId(cat: Catalogue = catalogueDuProcessus()): string | null {
-  return paies(cat).find((p) => p.mul === 0)?.facteur.id ?? null;
+  return paies(cat).find((p) => p.foisLaSolde === 0)?.facteur.id ?? null;
 }
 
 /** Le choix de paie RECOMMANDÉ par le registre (`recommandee`) — décision par défaut de la cadence
@@ -119,7 +109,7 @@ export function recommendedPayChoiceId(cat: Catalogue = catalogueDuProcessus()):
 /** Solde EFFECTIVEMENT versée (sous de cuivre) pour un choix de paie, sur la base du barème hebdomadaire
  *  `wageBrass` (paie régulière) × multiplicateur de la donnée. `pas-de-paie` → 0. Choix inconnu → 0. PUR. #229 */
 export function payChoiceCostBrass(wageBrass: number, factorId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.round(Math.max(0, wageBrass) * (paie(factorId, cat)?.mul ?? 0));
+  return Math.round(Math.max(0, wageBrass) * (paie(factorId, cat)?.foisLaSolde ?? 0));
 }
 
 /** Pénalité de MANQUE DE BRAS d'un navire (MDG 14 l.55). */
@@ -160,7 +150,7 @@ export function undercrewPenalty(minimum: number, present: number, grandNavire: 
 /** Un poste d'équipage SALARIÉ embauché (barème `crew-roles.json`) — `count` PNJ payés à ce rôle, et ce qu'il reste de Blessures à
  *  chacun de ses blessés. #216 ; LDB 18 l.294-296 */
 export interface CrewHire {
-  roleId: string;
+  role: string;
   count: number;
   blessures?: number[];
 }
@@ -174,12 +164,12 @@ export function ajouterAuRoster(
   roster: readonly CrewHireATerme[] | undefined, roleId: string, n: number, jusqua?: number, blesses: { sorti?: number; entres?: readonly number[] } = {},
 ): CrewHireATerme[] {
   const lignes = roster ?? [];
-  const meme = (h: CrewHireATerme) => h.roleId === roleId && h.jusqua === jusqua;
+  const meme = (h: CrewHireATerme) => h.role === roleId && h.jusqua === jusqua;
   const premiere = lignes.findIndex(meme);
-  if (premiere < 0) return [...lignes, { roleId, count: n, ...(jusqua === undefined ? {} : { jusqua }), ...blessesDUneLigne(undefined, n, undefined, blesses.entres) }];
+  if (premiere < 0) return [...lignes, { role: roleId, count: n, ...(jusqua === undefined ? {} : { jusqua }), ...blessesDUneLigne(undefined, n, undefined, blesses.entres) }];
   const count = lignes.reduce((total, h) => total + (meme(h) ? h.count : 0), n);
   const blessures = blessesDUneLigne(lignes.flatMap((h) => (meme(h) ? h.blessures ?? [] : [])), count, blesses.sorti, blesses.entres);
-  return lignes.flatMap((h, i) => i === premiere ? [{ roleId, count, ...(jusqua === undefined ? {} : { jusqua }), ...blessures }] : meme(h) ? [] : [h]);
+  return lignes.flatMap((h, i) => i === premiere ? [{ role: roleId, count, ...(jusqua === undefined ? {} : { jusqua }), ...blessures }] : meme(h) ? [] : [h]);
 }
 
 /** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 14 l.293-302 #216 */
@@ -192,7 +182,7 @@ export function soldeDuRole(role: CrewRoleData, cat: Catalogue = catalogueDuProc
  *  cuivre (MDG 14 l.293-302). Un rôle sans barème ne coûte rien. PUR. #216 */
 export function weeklyCrewWageBrass(crew: CrewHire[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return (crew ?? []).reduce((s, h) => {
-    const role = entreeDe('crewRoles', h.roleId, cat);
+    const role = entreeDe('crewRoles', h.role, cat);
     const w = role && soldeDuRole(role, cat)?.weekly;
     return s + (w ? toBrass(priceToMoney(w)) * Math.max(0, h.count) : 0);
   }, 0);
@@ -232,10 +222,10 @@ export function crewTestModOf(c: Combatant): number {
 /** `ref` est-elle la Compétence d'une propulsion à équipage du catalogue, Spécialisation comprise quand la propulsion la fixe ?
  *  MDG 13 l.17-19 ; MDG 12 l.313. PUR. */
 export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.competence, ref));
+  collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.skill, ref));
 
 /** Compétences du rôle `role` à bord d'un navire de Compétence de Navigation `navigation`
- *  (`PropulsionDuNavire.competence`) : un rôle à une seule Compétence de propulsion teste `navigation` ; un rôle qui en a
+ *  (`PropulsionDuNavire.skill`) : un rôle à une seule Compétence de propulsion teste `navigation` ; un rôle qui en a
  *  plusieurs garde son choix, celle du navire à sa Spécialisation (MDG 13 l.17-19, l.97 ; MDG 14 l.24-32). PUR. */
 export function competencesDuRole(role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const deNavigation = (role.skills ?? []).filter((s) => estCompetenceDePropulsion(s, cat));
@@ -272,41 +262,7 @@ export type CrewRoleValue =
   | { value: number; used: RefDesignee; refus?: undefined }
   | { value?: undefined; used?: RefDesignee; refus: RefusNonTentable };
 
-/** Modificateurs SUR LA CIBLE du jet d'un rôle d'équipage en combat : Précipitations sur le pont
- *  (MDG 13 l.185, `Combatant.envPrecipitation`), keyées par la Compétence que le rôle tient. SOURCE UNIQUE du jet
- *  (`rollCrewRole`/`forceCrewRole`) et de l'affichage des modales d'équipage. PUR. */
-export function crewRoleTestMods(
-  crew: Combatant, role: CrewRoleData, navigation: RefDesignee,
-  sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): ModLine[] {
-  const used = crewRoleValue(crew, role, navigation, sense, cat).used;
-  return precipitationTestMods(crew.envPrecipitation, used, cat);
-}
-
-/** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
- *  de la rangée — le jet, ou `ligneSansJet` avec le refus nommé (LDB 09 l.30 ; #2588 Q1). `null` si le
- *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ;
- *  la porte lit les DR du marin sous le cadre du Test d'équipage (`CadreDuTest.equipage`). MDG 09 l.54
- *  `sense` (optionnel) : sens narratif du Test précis (Vigie du phare, MDG 13 l.337) — transmis à `crewRoleValue`. */
-export function rollCrewRole(
-  crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
-  navire: Pick<Combatant, 'critEntriesSuffered' | 'conditions'> | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  contexte: ContexteDEquipage = 'equipage',
-): { result: JetTente; refus?: RefusNonTentable } | null {
-  const role = entreeDe('crewRoles', roleId, cat);
-  if (!role) return null;
-  const rv = crewRoleValue(crew, role, navigation, sense, cat);
-  if (rv.refus != null) return ligneSansJet(rv.refus);
-  const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
-  const t = rollTest(jetDuRole(crew, rv.used, contexte), rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(navire, rv.used, cat)));
-  return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
-}
-
 /** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
 export function difficulteDuRole(cumul: boolean): Difficulty {
   return cumul ? easeDifficulty('intermediaire', -2) : 'intermediaire';
 }
-
-/** Le jet de `crew` à son rôle, de Compétence `used`, au contexte `contexte`. MDG 14 l.13 */
-export const jetDuRole = (crew: Combatant, used: RefDesignee, contexte: ContexteDEquipage = 'equipage') => ({ porteur: crew.id, teste: { skill: used }, contexte }) as const satisfies JetDeTest;

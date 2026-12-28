@@ -2,13 +2,15 @@
  * La Blessure critique d'une perte de Blessures hors d'un coup, par chaque chemin du jeu.
  * LDB 18 l.17, l.44-46, l.53 ; AA 07 l.25 ; LDB 16 l.115 ; CRB 037 l.43, l.67 ; CRB 038 l.9
  */
+import { poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { isOutOfAction } from '../engine/conditions';
 import { findCritEntrySuffered } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { issue } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
@@ -20,9 +22,10 @@ import {
   naitreDOffice,
 } from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { applyEffects, applyLeafOps } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { applyLeafOps } from './effets/ops';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { applyZoneCrossings } from './combatPlacement';
 import { applyTriggeredEffects } from './triggeredEffects';
 
@@ -39,7 +42,7 @@ const critiques = (c: Combatant): number => c.criticalWounds ?? 0;
 
 interface Famille { nom: string; porteur?: object; combat?: true; avant?: (b: Banc) => void; jouer: (b: Banc) => void }
 const VERS_DU_REIK = {
-  id: 'colique', phase: 'active', symptoms: [{ symptomId: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
+  id: 'colique', phase: 'active', symptoms: [{ symptom: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
 };
 const FAMILLES: Famille[] = [
   {
@@ -49,13 +52,13 @@ const FAMILLES: Famille[] = [
   },
   {
     nom: 'faim (LDB 18 l.340)',
-    avant: (b) => jouer(b, { type: 'inflictHunger', days: 2, target: 'groupe' }),
-    jouer: (b) => jouer(b, { type: 'inflictHunger', days: 1, target: 'groupe' }),
+    avant: (b) => jouer(b, { type: 'inflictHunger', jours: 2, target: 'groupe' }),
+    jouer: (b) => jouer(b, { type: 'inflictHunger', jours: 1, target: 'groupe' }),
   },
   {
     nom: 'soif (LDB 18 l.342)',
-    avant: (b) => jouer(b, { type: 'inflictThirst', days: 2, target: 'groupe' }),
-    jouer: (b) => jouer(b, { type: 'inflictThirst', days: 1, target: 'groupe' }),
+    avant: (b) => jouer(b, { type: 'inflictThirst', jours: 2, target: 'groupe' }),
+    jouer: (b) => jouer(b, { type: 'inflictThirst', jours: 1, target: 'groupe' }),
   },
   { nom: 'chute (LDB 15 l.88)', jouer: (b) => jouer(b, { type: 'fall', target: 'groupe', metres: 2 }) },
   { nom: 'op `wounds` d’un sort', jouer: (b) => { applyLeafOps(b.getState, b.setState, soi(b), { type: 'ops', on: 'target', ops: [BLESSE] }, { idNeuf: idsDeTest, auteurId: null, sourceSpellId: 'sort-de-test' }); } },
@@ -76,10 +79,11 @@ const FAMILLES: Famille[] = [
   {
     nom: 'soin raté (LDB 09 l.263)', porteur: { skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] },
     jouer: (b) => {
+      drainer(b);
       b.setState({ mode: 'exploration', medic: { patientId: 'h' } as never });
-      b.getState().jetRegler('soins', 'mode', 'blessures');
-      b.setState({ pendingHeal: { ...b.getState().pendingHeal!, roll: 99, ...issue(-PERTE - b.getState().pendingHeal!.intBonus, false) } });
-      b.getState().jetValider('soins');
+      reglerLeSoin(b, 'acte', 'blessures');
+      poserLIssue(b, { roll: 99, ...issue(-PERTE - soinTenu(b.getState())!.intBonus, false) });
+      validerLeSoin(b);
     },
   },
 ];

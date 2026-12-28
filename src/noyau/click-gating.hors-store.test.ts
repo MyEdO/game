@@ -10,6 +10,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,26 +43,26 @@ beforeEach(() => {
 });
 
 describe('cliquerLaCase — tir refusé AVANT la modale', () => {
-  it('cible hors LdV → refus DIT « ligne de vue », pas de pendingAttack ni d’aperçu', () => {
+  it('cible hors LdV → refus DIT « ligne de vue », pas de fenêtre d’attaque ni d’aperçu', () => {
     setup();
     cliquerSurLeCombattant(banc.getState, 'e-cache');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(banc.getState().battle?.preview ?? null).toBeNull();
     // Le refus d'un clic se dit au CANAL VISIBLE du combat (`state.refus` → bannière), pas au journal
     // de partie que le tiroir n'affiche pas pendant un combat (spec HUD § ARBITRAGE 2026-08-19).
     expect(banc.getState().refus?.raison).toEqual({ motif: 'ligneDeVueMasquee' });
   });
 
-  it('cible au-delà de Portée ×3 → refus DIT « hors de portée », pas de pendingAttack', () => {
+  it('cible au-delà de Portée ×3 → refus DIT « hors de portée », pas de fenêtre d’attaque', () => {
     const { a } = setup();
     a.weapons = [{ name: 'Arc court', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 4, qualities: [] }] as never; // ×3 = 6 cases
     cliquerSurLeCombattant(banc.getState, 'e-cache'); // à 14 cases — ET sans LdV, mais la portée seule suffirait
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     const b2 = spawnEnemy({ ref: 'humain' }, 'e-loin', { x: 10, y: 0 }, sourceDeLaGraine); // brèche : LdV ok, 8 cases > 6
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: [...b.combatants, b2] } });
     cliquerSurLeCombattant(banc.getState, 'e-loin');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'cibleHorsDePortee' });
   });
 

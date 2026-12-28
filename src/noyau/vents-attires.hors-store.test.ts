@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -13,9 +13,11 @@ import { porteeEnCases } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { castSpell } from './combatFlow';
+import { castSpell } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const SORT = 'sort-sur-soi-de-test';
 const PRIERE = 'priere-sur-soi-de-test';
@@ -53,9 +55,9 @@ const incanterAuDe = (d10: number) => {
   lesDesA(d10, 10, () => {
     if (etapes()[0] === 'ventsDuLancement') avanceEtapeCascade(banc.getState);
     annoncee = fenetreDIncantation(banc.getState())!.ligne!.target;
-    banc.getState().jetLancer('incantation');
+    jeterLIncantation(banc.getState());
   });
-  return [annoncee, banc.getState().pendingCast!.result!.target];
+  return [annoncee, incantationEnCours(banc.getState())!.result!.target];
 };
 const NU = 60;
 
@@ -63,25 +65,25 @@ describe('le lancement près du porteur', () => {
   it.each([[1, -30], [2, -10], [5, 0], [8, 10], [10, 30]] as const)('hors combat, un d10 à %i vaut %i au Test, dit avant le dé', (d10, mod) => {
     banc.setState({ party: [lanceur(), porteur(3)], battle: null });
     lancer();
-    expect(etapes()).toEqual(['ventsDuLancement', 'incantation']);
+    expect(etapes()).toEqual(['ventsDuLancement']);
     expect(incanterAuDe(d10)).toEqual([NU + mod, NU + mod]);
   });
   it('en combat, jusqu’à 10 mètres inclus, porteur de l’un ou l’autre camp', () => {
     const limite = porteeEnCases(10, sceneMetresPerTile(testScene()));
     for (const kind of ['heros', 'ennemi'] as const) {
       const vus = [limite, limite + 1].map((x) => {
-        banc.setState({ pendingCast: null, pendingCascade: null });
+        banc.setState({ pendingCascade: null });
         combat(null, lanceur(), porteur(x, kind));
         lancer();
         return etapes();
       });
-      expect(vus, kind).toEqual([['ventsDuLancement', 'incantation'], ['incantation']]);
+      expect(vus, kind).toEqual([['ventsDuLancement'], ['incantation']]);
     }
   });
   it('le porteur qui incante est à portée de lui-même', () => {
     combat(null, lanceur({ items: [venteux()] }));
     lancer();
-    expect(etapes()).toEqual(['ventsDuLancement', 'incantation']);
+    expect(etapes()).toEqual(['ventsDuLancement']);
   });
   it('sans porteur, aucun vent', () => {
     combat(null, lanceur());
@@ -98,23 +100,22 @@ describe('le lancement près du porteur', () => {
     banc.setState({ party: [lanceur({ items: [venteux()] })], battle: null });
     lancer();
     lesDesA(1, 10, () => avanceEtapeCascade(banc.getState));
-    banc.getState().jetAnnuler('incantation');
-    expect([banc.getState().pendingCast?.vents, banc.getState().refus?.raison.motif]).toEqual([{ roll: 1, mod: -30 }, 'castCancelLocked']);
-    banc.setState({ pendingCast: null, pendingCascade: null });
+    banc.getState().jetAnnuler('cascade');
+    expect([incantationEnCours(banc.getState())?.vents, banc.getState().refus?.raison.motif]).toEqual([{ roll: 1, mod: -30 }, 'castCancelLocked']);
+    banc.setState({ pendingCascade: null });
     lancer();
-    expect(banc.getState().pendingCast!.vents).toBeUndefined();
-    expect(etapes()[0]).toBe('ventsDuLancement');
+    expect(etapes(), 'le jet attend ses Vents').toEqual(['ventsDuLancement']);
   });
   it('un lanceur que le moteur conduit tire le vent puis incante', () => {
     combat(null, lanceur({ kind: 'ennemi', items: [venteux()] }), porteur(9));
     lesDesA(1, 10, () => lancer());
-    expect(banc.getState().pendingCast).toMatchObject({ vents: { roll: 1, mod: -30 }, result: { target: NU - 30 } });
+    expect(incantationEnCours(banc.getState())).toMatchObject({ vents: { roll: 1, mod: -30 }, result: { target: NU - 30 } });
   });
   it('un héros en combat automatique tire le vent puis incante', () => {
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
     combat(null, lanceur({ items: [venteux()] }), porteur(9, 'ennemi'));
     let vu: unknown;
-    banc.subscribe((e) => { if (e.pendingCast?.result) vu ??= e.pendingCast; });
+    banc.subscribe((e) => { if (incantationEnCours(e)?.result) vu ??= incantationEnCours(e); });
     lesDesA(1, 10, () => { lancer(); banc.jusquA(() => !!vu); });
     expect(vu).toMatchObject({ vents: { roll: 1, mod: -30 }, result: { target: NU - 30 } });
   });
@@ -128,7 +129,7 @@ describe('ce que l’objet n’atteint pas', () => {
     expect(etapes().length).toBeGreaterThan(0);
   });
   it('la Prière (LDB 46 l.181)', () => {
-    const cat = catalogueAvec({ 'spells.json': [{ ...SORT_COMMUN, id: PRIERE, label: 'Prière sur soi', commun: undefined, family: 'beni', ...surSoi } as never] });
+    const cat = catalogueAvec({ 'spells.json': [{ ...SORT_COMMUN, id: PRIERE, label: 'Prière sur soi', commun: undefined, famille: 'beni', ...surSoi } as never] });
     banc.recomposer(cat);
     combat(null, lanceur({ items: [venteux()], spells: [PRIERE], talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never }));
     const c = banc.getState().battle!.combatants[0];

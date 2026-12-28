@@ -8,7 +8,7 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { idDeLieuSchema, idDEtablissementSchema } from '../../data/schemas/grammaire/lieu';
-import type { TenantDesigne } from '../../data/schemas/grammaire/mecanique';
+import type { TenantDesigne } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 
 /**
  * Recette de la tenue d'une maison (MyEdO/game#5212, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2) : la demeure du
@@ -48,7 +48,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: '« Vous regardez la demeure du marchand ? »',
-          choices: [
+          choix: [
             {
               id: 'tenue-par-la-main-pourpre',
               label: '[Tenue par la Main Pourpre] « Qui vit dans cette maison ? »',

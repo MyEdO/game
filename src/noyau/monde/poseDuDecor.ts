@@ -87,10 +87,18 @@ export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue
   return undefined;
 }
 
+/** De combien (m) la pièce de bâtiment où tombe l'ancre de `ent` relève le plancher de son étage. */
+function relevementSous(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue): number {
+  const relevees = scene.batiments?.flatMap((b) => b.pieces?.filter((p) => p.releveM && p.niveau === (ent.z ?? 0)) ?? []);
+  if (!relevees?.length) return 0;
+  const ici = reperesDuReleve(scene).enReleve(ancreDuDecor(ent, sceneMetresPerTile(scene), cat));
+  return relevees.find((p) => dansLeContour(ici, p.contour.map(({ x, z: y }) => ({ x, y }))))?.releveM ?? 0;
+}
+
 /** Le sol (m) sous un décor : celui de l'étage de maison où il est posé (`solDEtage`), sinon celui de sa case, ou de la rue
  *  sur une scène sans cases. */
 export const solDuDecor = (scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
-  solDEtage(scene, ent, cat) ?? (scene.deplacement === 'libre' ? 0 : heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0));
+  (solDEtage(scene, ent, cat) ?? (scene.deplacement === 'libre' ? 0 : heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0))) + relevementSous(scene, ent, cat);
 
 /** Le pied du décor au-dessus de son appui ou du sol, surélévation comprise. */
 export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number {

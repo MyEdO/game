@@ -2,10 +2,10 @@ import type { UsageDuPrisme } from './prismeDePouvoir';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { CharKey, Difficulty, Main, RangRapide } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
-import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import type { ShootingStanceKey, ValeurJson } from './etat';
-import type { OptionDeDetermination } from './combatSlice';
+import type { OptionDeDetermination } from './combat/determination';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
 import type { CreatorDraft } from './creation/brouillon';
@@ -23,6 +23,7 @@ import type { GesteDeplacant } from './aretes';
 import type {
   IdDAffliction,
   IdDeCombattant,
+  IdDeCombattantAPlacer,
   IdDeHeros,
   IdDeMembre,
   IdDePatient,
@@ -140,7 +141,7 @@ export interface VerbesDeLaBarre {
   /** Perturbante (LDB 62 l.272-274) : bascule le mode « Repousser » (1 m/DR au lieu des Dégâts). */
   basculerLeModeDeTouche: (mode: ModeDeTouche) => void;
   /** Bascule une POSTURE DE TIR pré-armée du combattant actif (`battle.stances`, spec HUD §1a G5) :
-   *  le choix se pose hors modale, le prochain `PendingAttack` le reçoit déjà armé. */
+   *  le choix se pose hors modale, le prochain `AttaqueDue` le reçoit déjà armé. */
   basculerLaPosture: (stance: ShootingStanceKey) => void;
   /** « Asperger d'eau » (MDG 16 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
@@ -190,7 +191,7 @@ export interface VerbesDeLaBarre {
   /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
   dirigerLaMonture: (cibleId: IdDeCombattant) => void;
   /** L'actif, à bord ou au contact du véhicule `vehiculeId`, y prend la station `station` (`stationsAPrendre`) ;
-   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].nombre`). Même coût que
+   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].count`). Même coût que
    *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
   prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;
   /** « Servir cette pièce » (MDG 12) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
@@ -358,6 +359,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
   designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
   retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Place un combattant à son bord pendant la pause du premier Round d'une bataille à scénario ; refusé et dit par `refusDePlacer`
+   *  (`noyau/deploiement.ts`). MyEdO/game#7875 */
+  poserLeCombattant: (aPlacerId: IdDeCombattantAPlacer, vers: Pt) => void;
   /** Règle si un membre suit son plan d'office ou à la main (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
   fixerLaProgression: (herosPlaceId: IdDeHerosPlace, dOffice: boolean) => void;
   /** Loge un membre de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, où le temps lui
@@ -408,10 +412,13 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;
   /** Donne un objet de son porteur à `destinataireId` (transfert d'inventaire). Arrive NON équipé chez le
-   *  destinataire ; recalcule les deux loadouts. Permet de confier une arme/armure au bon porteur. */
-  transmettreLObjet: (uid: IdDObjet, destinataireId: IdDePorteur) => void;
-  /** Pose au sol, à la case du groupe, un objet d'un porteur du groupe et le contenu de son contenant (`objetsAuSol.ts`). */
-  poserLObjet: (uid: IdDObjet) => void;
+   *  destinataire ; recalcule les deux loadouts. Permet de confier une arme/armure au bon porteur. `unites` : d'un paquet, ce qui en part. */
+  transmettreLObjet: (uid: IdDObjet, destinataireId: IdDePorteur, unites?: number) => void;
+  /** Pose au sol, à la case du groupe, un objet d'un porteur du groupe et le contenu de son contenant (`objetsAuSol.ts`) ; `unites` : d'un
+   *  paquet, hors combat, ce qui s'en pose. */
+  poserLObjet: (uid: IdDObjet, unites?: number) => void;
+  /** Passe le butin des membres trop chargés du groupe à ceux qui ont de la place (`repartitionDeLaCharge.ts`). LDB 61 l.5 */
+  repartirLaCharge: () => void;
   /** Choisit un id du catalogue d’apparences admis par l’objet ; le défaut retire la clé (#2113). */
   poserLApparence: (uid: IdDObjet, apparence: IdDApparence) => void;
   /** Achète une Augmentation de Caractéristique (coût in/hors-carrière auto, recalc Blessures). */
@@ -540,7 +547,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   forcerLeMecanisme: (uid: IdDObjet) => void;
 
   /** INFIRMERIE (hors combat, noyau/medicFlow) : modale de soins persistante — patients (`fenetreChoisir('infirmerie', …)`),
-   *  actes (`jetRegler('soins', 'mode', …)` sur le brouillon du soin, joué par `jetLancer('soins')`) ; le PNJ payant
+   *  acte (`fenetreChoisir('infirmerie', 'acte', …)`), que `fenetreValider('infirmerie')` ouvre en étape ; le PNJ payant
    *  s'ouvre par l'effet `medicalAid`. */
   ouvrirLeMedecin: (patientId?: IdDePatient) => void;
   /** REPOS (noyau/restFlow) : modale de nuit — réglages PAR HÉROS (couchage + pitance, `fenetreChoisir('repos', …)`,
@@ -555,7 +562,13 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Donne à la compagnie `compagnie` son ordre du tour de campagne (noyau/tourDeCampagne) ; il se change jusqu'à la
    *  révélation. Une marche dans sa ville se fait sur-le-champ, sans prendre le tour (MyEdO/game#7024). Le siège qui la tient le donne (`siegeDeLaCompagnie`). Refus DIT (`refusDOrdonner`). MyEdO/game#5753 ;
    *  MyEdO/game#5221 */
-  ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
+  ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne/etat').OrdreDeCampagne) => void;
+  /** Passe sans prendre le tour la compagnie `compagnie` à son camp ou à un lieu qu'elle tient (`lieuxChezSoi`, `noyau/camps.ts`), refusé
+   *  par `refusDePasserChezSoi`. MyEdO/game#7875 */
+  passerChezSoi: (compagnie: IdDeCompagnie, lieu: IdDeLieu) => void;
+  /** Le meilleur éclaireur de la compagnie `compagnie` part au lieu `lieu`, qu'elle ne voit pas, jusqu'à la fin du tour (`noyau/eclaireurs.ts`), refusé
+   *  par `refusDEnvoyerUnEclaireur`. MyEdO/game#7875 */
+  envoyerUnEclaireur: (compagnie: IdDeCompagnie, lieu: IdDeLieu) => void;
   /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
    *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les travaux de défense du lieu, ou les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
   affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;

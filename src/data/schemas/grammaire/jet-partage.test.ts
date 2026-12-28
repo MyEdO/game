@@ -7,17 +7,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   decisionDuTestSchema,
-  extendedTestSchema,
   flowTestDeSceneSchema,
   flowTestSchema,
-  jetSchema,
-  mecaniqueDe,
-  REGIMES_DE_SCENE,
   testDeSceneSansVoiesSchema,
   testDeSceneSchema,
   testFixeDEquipageSchema,
   testFixeSchema,
-} from './mecanique';
+} from './mecanique/tests';
+import { extendedTestSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { jetSchema } from './mecanique/valeursDOp';
+import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { sceneEffectZoneSchema } from '../defs-scenes/scene';
 import { coDescendre, enfantsDe } from './descente';
 import { CHAMPS_DE_DECISION, type ChampDeDecision } from '../../../engine/flowCore';
@@ -78,10 +77,10 @@ describe('decisionDuTestSchema — une décision, deux porteurs', () => {
 
 /** Une valeur VALIDE de chaque champ de décision : le Test de flux l'accepte, le Test fixe refuse la clé. */
 const DECISION_VALIDE: Record<ChampDeDecision, unknown> = {
-  gate: { kind: 'always' },
+  when: { kind: 'always' },
   onlyGroups: ['nain'],
   exceptGroups: ['nain'],
-  difficultyBy: [{ cond: { kind: 'always' }, difficulty: 'facile' }],
+  difficultyBy: [{ when: { kind: 'always' }, difficulty: 'facile' }],
   easierIf: { hasSkill: { id: 'athletisme' } },
 };
 const TEST_MINIMAL = { skill: { id: 'athletisme' }, difficulty: 'intermediaire' };
@@ -149,7 +148,7 @@ describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.145, l.149)', () =>
     expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, crewTestType: { id: test.crewTestType } } }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(opDeScene, { ...op, test: { crewTestType: test.crewTestType } }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, crewTestType: 'inconnu' } }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, gate: DECISION_VALIDE.gate } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(opDeScene, { ...op, test: { ...test, when: DECISION_VALIDE.when } }, catalogueDuProcessus()).success).toBe(false);
   });
 });
 
@@ -224,8 +223,8 @@ describe('`requireSL` — jamais sur un Test opposé ; LDB 12 l.160, ZI 02 l.176
   const oppose = (opposed: object) => ({ ...TEST_MINIMAL, opposed: { attacker: 'force', ...opposed } });
   it.each([['le Test de flux', flowTestSchema, oppose({})], ['le Test fixe', testFixeSchema, oppose({})], ['le Test de scène', testDeSceneSchema, oppose({ adversaire: { id: 'homme-du-guet' } })]] as const)('%s refuse `requireSL` avec `opposed`', (_, schema, OPPOSE) => {
     expect(parserSousCatalogue(schema, OPPOSE, catalogueDuProcessus()).success, 'témoin opposé').toBe(true);
-    expect(parserSousCatalogue(schema, { ...TEST_MINIMAL, requireSL: 2 }, catalogueDuProcessus()).success, 'témoin à DR requis').toBe(true);
-    const r = parserSousCatalogue(schema, { ...OPPOSE, requireSL: 2 }, catalogueDuProcessus());
-    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['requireSL']);
+    expect(parserSousCatalogue(schema, { ...TEST_MINIMAL, drRequis: 2 }, catalogueDuProcessus()).success, 'témoin à DR requis').toBe(true);
+    const r = parserSousCatalogue(schema, { ...OPPOSE, drRequis: 2 }, catalogueDuProcessus());
+    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['drRequis']);
   });
 });

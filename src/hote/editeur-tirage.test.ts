@@ -21,11 +21,12 @@ import {
   PROFIL,
   SANS_JUMELLE,
   TAVERNE,
-} from '../data/schemas/defs/generateurDeTest.testkit';
+} from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { idDEtablissementSchema, idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import type { PlaceService } from '../noyau/worldMap';
 import type { Formulaire } from './elements';
-import { jouerDansLEdition, zonesDeLEditeur } from './editeur';
+import { jouerDansLEdition } from './editeur/gestes';
+import { zonesDeLEditeur } from './editeur/vues';
 
 /** Le livre du générateur et ses générateurs, ses espèces d'une race qui a un plan de bestiaire. */
 const LIVRE = {
@@ -226,11 +227,11 @@ describe('l’établissement d’un lieu', () => {
 
   it('ne s’offrent que les générateurs de sa sorte ; tirer réécrit son nom, son repos et ses offres d’un cran, et garde le reste', () => {
     const gardes = { scene: { id: 'atelier' }, bienDeHeros: true } as const;
-    const s = surLeLieu({ ...gardes, label: 'Ancien nom', rest: { quality: 'grande' } });
+    const s = surLeLieu({ ...gardes, label: 'Ancien nom', rest: { qualiteDuRepos: 'grande' } });
     expect(elements(s, SOUS)).toEqual([`${SOUS}/tirer/${TAVERNE.id}`, `${SOUS}/imposer/${TAVERNE.id}`]);
     expect(elements(s, `lieu/etablissement/${LA}/tirage`)).toEqual([`lieu/etablissement/${LA}/tirage/tirer/${BOUTIQUE.id}`, `lieu/etablissement/${LA}/tirage/imposer/${BOUTIQUE.id}`]);
     const tire = jouer(s, TIRER_ICI);
-    expect(ici(tire)).toMatchObject({ id: ICI, kind: { id: AUBERGE }, ...gardes, label: expect.stringMatching(/^Rangée [01]$/), rest: { quality: expect.stringMatching(/^(pietre|normale)$/) }, tirage: { generateur: { id: TAVERNE.id } } });
+    expect(ici(tire)).toMatchObject({ id: ICI, kind: { id: AUBERGE }, ...gardes, label: expect.stringMatching(/^Rangée [01]$/), rest: { qualiteDuRepos: expect.stringMatching(/^(pietre|normale)$/) }, tirage: { generateur: { id: TAVERNE.id } } });
     expect(services(tire)[1]).toEqual(services(s)[1]);
     expect(tire.historique.passe).toHaveLength(s.historique.passe.length + 1);
   });

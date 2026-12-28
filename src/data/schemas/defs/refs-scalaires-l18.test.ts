@@ -8,11 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { schema as schemaDomaines } from './domains';
-import { schema as schemaEspeces } from './species';
-import { schema as schemaCompetences } from './skills';
-import { schema as schemaActions } from './actions';
-import { schema as schemaSorts } from './spells';
+import { schema as schemaDomaines } from './magie/domains';
+import { schema as schemaEspeces } from './personnages/species';
+import { schema as schemaCompetences } from './personnages/skills';
+import { schema as schemaActions } from './combat/actions';
+import { schema as schemaSorts } from './magie/spells';
 import { mesureDuParse } from '../grammaire/ref';
 import domainsVivants from '../../domains.json';
 import speciesVivantes from '../../species.json';

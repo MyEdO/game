@@ -11,7 +11,8 @@ import { quitterLaPartie } from '../../../src/noyau/bandesDeJoueurs';
 import type { Jeu, LotDePrisonniers } from '../../../src/noyau/etat';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
 import { refusDeDecider, refusDeSEvader } from '../../../src/noyau/sortDesCaptifs';
-import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne';
+import { lieuxAPortee, seParcourt } from '../../../src/noyau/camps';
+import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import type { IdDeLieu } from '../../../src/lib/idDeLieu';
 import { garanti } from '../../../src/lib/garanti';
 import { jeuBranche } from '../../../src/noyau/branchement';
@@ -64,7 +65,7 @@ function mondeAuLieuTenu(compagnie: string, { sociabilite, lot }: { sociabilite?
     : c.id === compagnie && sociabilite !== undefined ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, characteristics: { ...m.heros.characteristics, sociabilite } } })) } : c));
   data.tenants = { ...data.tenants, [cleDuNoeud({ lieu })]: { compagnie: { id: compagnie } } };
   data.detenus = [...data.detenus, { heros, compagnie: ia.id, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: data.gameTime, captif: {} }];
-  data.postesDesLieux = { ...data.postesDesLieux, [lieu]: { ...data.postesDesLieux[lieu], prisonniers: [{ id: LOT, faction: { id: ia.faction! }, depuis: data.gameTime, hommes: { garnison: [{ id: SOLDAT, nombre: 4 }] }, ...lot }] } };
+  data.postesDesLieux = { ...data.postesDesLieux, [lieu]: { ...data.postesDesLieux[lieu], prisonniers: [{ id: LOT, faction: { id: ia.faction! }, depuis: data.gameTime, hommes: { garnison: [{ id: SOLDAT, count: 4 }] }, ...lot }] } };
   const o = tenue(recharger(save));
   attabler(o);
   return { o, lieu, captif: heros.id };
@@ -72,11 +73,8 @@ function mondeAuLieuTenu(compagnie: string, { sociabilite, lot }: { sociabilite?
 const LOT = 'lot-de-prisonniers', SOLDAT = 'soldat';
 /** Ce que le journal du tour dit des prisonniers. */
 const sortsDits = (s: Jeu) => s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'prisonniers' ? [fait.sort] : []));
-/** L'ordre de quitter le lieu `lieu` par la première route ouverte. */
-function partir(s: Jeu, lieu: IdDeLieu): OrdreDeCampagne {
-  const route = s.worldMap!.routes.find((r) => !r.when && [r.a.id, r.b.id].includes(lieu))!;
-  return { verbe: 'deplacer', route: route.id, vers: { lieu: route.a.id === lieu ? route.b.id : route.a.id }, mode: 'pied' } as OrdreDeCampagne;
-}
+/** L'ordre de sortir du camp, au premier lieu à portée de la compagnie `compagnie`. */
+const sortir = (s: Jeu, compagnie: string): OrdreDeCampagne => ({ verbe: 'sortir', lieu: lieuxAPortee(s, compagnieParId(s, compagnie)!).find(seParcourt)!.id });
 const bandes = (s: Jeu) => [MARC, ANNA, CARL].map((siege) => compagnieDe(s, siege));
 /** La semaine de la bande `compagnie` chez son joueur : ses gestes `jouer`, son ordre `ordre`, de tenir par défaut, et son retour au monde. */
 function semaine(o: PartieDeLHote, compagnie: string, jouer: (chez: PartieDeLHote) => void = () => {}, ordre: OrdreDeCampagne = { verbe: 'tenir' }): void {
@@ -173,10 +171,10 @@ describe('les captifs d’une table', () => {
       expect(captifsEnVue(etat(chez))!.gardes!.tous.map((c) => c.id).sort()).toEqual([LOT, captif].sort());
       for (const id of [LOT, captif]) auSiege(chez, 'deciderDuCaptif', [anna, id, sort]);
       expect(etat(chez).refus?.raison).toBeUndefined();
-    }, partir(etat(o), lieu));
+    }, sortir(etat(o), anna));
     clore(o);
     expect(sortsDits(etat(o)).slice(0, 2)).toEqual([dit, dit]);
-    expect(compagnieParId(etat(o), anna)!.position?.lieu, 'prémisse : elle est partie').not.toBe(lieu);
+    expect(etat(o).faitsDuTour.some(({ fait }) => fait.genre === 'arrivee' && fait.compagnie.id === anna && fait.lieu.id !== lieu), 'prémisse : elle est sortie').toBe(true);
   }, 240_000);
 
   it('Anna échoue chez elle à enrôler des prisonniers : au monde, l’essai est tenté', () => {

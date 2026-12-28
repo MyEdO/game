@@ -6,6 +6,7 @@
  * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.128-136, l.160 ; VDM 02 l.145 ; LDB 23 l.78, l.102 ;
  * MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.533-537, l.718 ; MDG 14 l.100 ; EDOC 08 l.161
  */
+import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import {
@@ -13,7 +14,7 @@ import {
   draineCascade,
   tomberLesDes,
 } from './cascade.testkit';
-import { franchirLeTour, openRoundEndCascade } from './combatFlow';
+import { franchirLeTour, openRoundEndCascade } from './combat/passageDuTour';
 import { testScene } from '../scenes/test-fixture';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
@@ -35,7 +36,7 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { withBourseMoney } from '../engine/bourse';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { reparerDeFortune } from '../engine/critiquesAuRegistre';
 import { applierDe } from './cascade';
 import { navireVise } from './navireOps';
@@ -45,9 +46,11 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
+import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -129,15 +132,15 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
   /** Ouvre l'infirmerie de `doc` sur `patient` sous `cat`. */
   function infirmerie(cat: Catalogue, patient: Combatant): void {
     banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
-    banc.setState({ mode: 'exploration', battle: null, party: [soignant(), patient], pendingHeal: null, pendingSurgery: null, medic: null, pendingCascade: null, journal: [] });
+    banc.setState({ mode: 'exploration', battle: null, party: [soignant(), patient], medic: null, pendingCascade: null, journal: [] });
     g().ouvrirLeMedecin(patient.id);
   }
   /** Lance l'acte `mode` et joue sa passe au dé `de(cible)`. */
   function passe(mode: 'chirurgie' | 'reeducation', de: (cible: number) => number): void {
-    g().jetRegler('soins', 'mode', mode);
-    g().jetLancer('soins');
-    g().jetImposerLeResultat('chirurgie', de(garanti(g().pendingSurgery?.target, mode, 'cible de la passe')));
-    g().jetValider('chirurgie');
+    reglerLeSoin(banc, 'acte', mode);
+    lancerLeSoin(banc);
+    imposerAuSoin(banc, de(garanti(soinTenu(g())?.target, mode, 'cible de la passe')));
+    validerLeSoin(banc);
     tomberLesDes(g);
   }
 
@@ -152,7 +155,7 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
     const patient = combattantDeTest({ kind: 'heros', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 6 }] });
     infirmerie(catalogue({ regles: {}, coeur: '5e' }), patient);
     passe('reeducation', () => 98);
-    expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'reeducation', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 6, echoue: true }]);
+    expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'reeducation', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 6, echoue: true, deFixe: true }]);
     expect(g().journal.filter((e) => e.sorte === 'chirurgie')).toEqual([]);
     expect(g().medic?.surgery).toBeUndefined();
   });
@@ -220,7 +223,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
 
 describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son issue (LDB 46 l.128-136 ; VDM 02 l.145)', () => {
   const DOME = {
-    id: 'dome-de-la-fixture-6921', type: 'spells', label: 'Dôme', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+    id: 'dome-de-la-fixture-6921', type: 'spells', label: 'Dôme', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
     cn: 7, range: 'Vous', target: 'Vous', duration: '1 Round', desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
   } as const;
   /** Ilyanwe la Voilée, qui focalise le Dôme de fixture sous `regles`, hors combat. */
@@ -295,10 +298,10 @@ function interlude(fixtures: Partial<Record<'trappings.json', readonly unknown[]
 
 /** Lance l'Activité en attente, pose son Round à `dr` DR, réussi si `dr >= 0`, puis l'applique ; rend les entrées qu'il écrit. */
 function roundDActivite(dr: number): EntreeDuJournal[] {
-  g().jetLancer('activite');
-  banc.setState({ pendingActivity: { ...g().pendingActivity!, roll: dr >= 0 ? 1 : 99, success: verdictFixe(dr >= 0), sl: drFixe(dr) } });
+  g().jetLancer('cascade', idDeLActivite(g()));
+  banc.setState((s) => issueDActivite(s, { roll: dr >= 0 ? 1 : 99, success: verdictFixe(dr >= 0), sl: drFixe(dr) }));
   const j0 = g().journal.length;
-  g().jetValider('activite');
+  g().jetValider('cascade');
   return g().journal.slice(j0).map(({ deFixe: _pose, ...e }) => e as EntreeDuJournal);
 }
 
@@ -336,24 +339,17 @@ describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa ru
   it('`tentativesMax` 2, cible 6, Rounds à DR 3 puis DR 2 : le cumul, la rupture, puis la moitié de la mise rendue à son payeur', () => {
     banc = ouvrirLeBanc();
     const h = combattantDeTest({ kind: 'heros', id: 'brawn', label: 'Brawn', characteristics: { force: 40 } });
-    banc.setState({ party: [h], battle: null, pendingExtendedTest: null, journal: [] });
+    banc.setState({ party: [h], battle: null, journal: [] });
     g().ouvrirLeTestEtendu({
-      actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 50, drCible: 6, tentativesMax: 2,
+      jet: jetSeul(h.id, 50), label: 'Forcer', drCible: 6, tentativesMax: 2,
       outcome: { kind: 'merActiviteOpportunite', meta: { activityId: 'commerce-opportunite', mises: { [h.id]: 2400 } } },
     });
-    /** Pose le Round courant à `dr` DR réussi, puis le valide. */
-    const round = (dr: number): void => {
-      const p = g().pendingExtendedTest!;
-      const courant = p.rounds[p.rounds.length - 1];
-      banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: 10, sl: drFixe(dr), success: verdictFixe(true) } }] } });
-      g().jetValider('testEtendu');
-    };
-    round(3);
-    round(2);
+    jouerLeRound(banc, 3);
+    jouerLeRound(banc, 2);
     const scene = { sorte: 'etendu', test: 'scene', objet: 'Forcer', cible: 6 } as const;
     const rendu = entreeDeFait(h, faitDArgent(h, 1200), { entite: { kind: 'activite', id: 'commerce-opportunite' } });
     expect(g().journal.map(({ deFixe: _pose, ...e }) => e)).toEqual([{ ...scene, cumul: 3 }, { ...scene, cumul: 5, echoue: true }, rendu]);
-    expect(g().pendingExtendedTest).toBeNull();
+    expect(testEtendu(g())).toBeNull();
   });
 });
 

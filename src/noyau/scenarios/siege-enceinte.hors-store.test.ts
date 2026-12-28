@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirLeDuel } from '../combatDeTest.testkit';
 import { armeDeTest, objetDeTest } from '../../engine/objetsDeTest.testkit';
-import { weaponFromItem } from '../../engine/items';
+import { weaponFromItem } from '../../engine/items/lots';
 import { ligneDe } from '../../engine/modLine.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { cliquerSurLeCombattant } from '../combatOrParty';
@@ -20,7 +20,12 @@ import { terrainDeLaScene } from '../../hote/projection';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { placeCombatant } from '../../noyau/monde/spawn';
 import { reachable, pathTo } from '../../noyau/monde/path';
-import { attackEnv, attackPlan, buildAiInput, collapseStructure, etatDeTourNeuf, runEnemyAI } from '../../noyau/combatFlow';
+import { attackEnv } from '../combat/environnement';
+import { attackPlan } from '../combat/resolution';
+import { buildAiInput } from '../combat/vueIA';
+import { collapseStructure } from '../combat/critique';
+import { etatDeTourNeuf } from '../combat/tour';
+import { runEnemyAI } from '../combat/tourDeLIA';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import { servingCrewPresent } from '../../noyau/monde/shipPostes';
 import { adversairesDe, chooseEnemyAction } from '../../noyau/monde/ai';
@@ -32,6 +37,8 @@ import { encounterDefSchema } from '../../data/schemas/defs-scenes/scene';
 import { findSiegeEngineById } from '../../data';
 import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -69,12 +76,12 @@ it.each(GATE_COLS)('Siège, colonne %i : le joueur tire une flèche de la cour s
 
   cliquerSurLeCombattant(get, E.id, { confirm: true });
   banc.reprendreLesEnAttente();
-  expect(get().pendingAttack).toMatchObject({ attackerId: H.id, targetId: E.id });
-  get().jetLancer('attaque');
-  expect(get().pendingAttack?.weapon).toMatchObject({ type: 'distance', uid: arc.uid });
-  get().jetImposerLeResultat('attaque', 98);
-  expect(get().pendingAttack?.result).toMatchObject({ attackerRoll: 98, hit: false });
-  get().jetValider('attaque');
+  expect(attaqueEnCours(get())).toMatchObject({ attackerId: H.id, targetId: E.id });
+  lancerLAttaque(get());
+  expect(attaqueEnCours(get())?.weapon).toMatchObject({ type: 'distance', uid: arc.uid });
+  get().jetImposerLeResultat('cascade', 98, idDeLAttaque(get()));
+  expect(attaqueEnCours(get())?.result).toMatchObject({ attackerRoll: 98, hit: false });
+  get().jetValider('cascade');
   banc.reprendreLesEnAttente();
 
   expect(get().battle!.log).toContainEqual(expect.objectContaining({ kind: 'tir', actorId: H.id, targetId: E.id }));

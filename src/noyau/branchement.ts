@@ -60,13 +60,13 @@ import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { relanceAuDe } from './rollFlowFactory';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
-import { dispatchCascadeDone } from './combatSlice';
+import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import {
   handleConditionGained,
   jouerLEtatPsychologique,
   handleWoundsLost,
 } from './combat/triggeredTest';
-import { interrompreParUnePerte } from './combatFlow';
+import { interrompreParUnePerte } from './combat/focalisation';
 import { rateSurDouble } from '../engine/magic';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';

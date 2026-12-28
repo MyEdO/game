@@ -3,7 +3,7 @@
  * entité de scène posée, jouer un son ponctuel. Handlers du registre `EFFECT_HANDLERS`.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { emptyScene } from './monde/scene';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { bus, EVT } from './bus';

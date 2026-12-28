@@ -1,6 +1,7 @@
 /** La pierre de serment : posée au prix du Mouvement, elle ne sert qu'à qui se tient dessus. DPG 26 l.25-37 */
 import { describe, expect, it } from 'vitest';
-import { itemFromTrappingById, trappingDuCatalogue } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { consommableDe } from '../engine/consumables';
 import { defenseValue } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -10,12 +11,12 @@ import { setEngaged } from '../engine/engagement';
 import { combatTestPenalty } from '../engine/conditions';
 import { effetAgit } from '../engine/suspension';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combatConditionCtx } from './combat/flowEval';
 import { surnombreSubi } from './combat/surnombre';
 import { simpleTriggeredTestStep, withDerivedStake } from './combat/triggeredTest';
-import { attackEnv } from './combatFlow';
+import { attackEnv } from './combat/environnement';
 import { refusDeConsommer } from './verdictDeConsommation';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Scene } from './monde/scene';
@@ -121,6 +122,6 @@ describe('se tenir sur la pierre de serment (DPG 26 l.33-35)', () => {
     )!.target!;
     const temoin = cible({ op: 'condition', id: { id: 'assourdi' } });
     expect(cible({ op: 'condition', id: { id: 'brise' } })).toBe(temoin + 20);
-    expect(cible({ op: 'push', meters: 2 })).toBe(temoin + 20);
+    expect(cible({ op: 'push', metres: 2 })).toBe(temoin + 20);
   });
 });

@@ -10,7 +10,7 @@ import { lierLesTirages } from './flowCore';
 import { valeurAuxDes, valeurLiee } from './formule';
 import type { Combatant } from './types';
 import type { CleDeProgression } from './modeleDeProgression';
-import type { Prix } from '../data/schemas/grammaire/mecanique';
+import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
 const heros = (cle: CleDeProgression): Combatant => combattantDeTest({ kind: 'heros', ...(cle === '5e' ? { progression: cle } : {}) });
 

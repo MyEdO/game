@@ -9,7 +9,7 @@ import { nommerChamps } from './meta';
 import { listeSansCle } from './liste-sans-cle';
 import { ref } from './ref';
 import { traitInstanceSchema } from './reference';
-import { castingNumberModSchema } from './valeurs';
+import { castingNumberModSchema } from './valeurs/incantation';
 import { structureDuDomaine } from './interne/domaine';
 
 const TICKET = 7465;

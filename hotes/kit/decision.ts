@@ -1,5 +1,5 @@
 /** Décisions de la compagnie hors combat. Les gestes restent dans leur zone et conservent leurs arguments. #5236 */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Paysage } from '../../src/hote/elements';
 import type { Gabarit } from './gabarits';
 import { avisDeLaScene, CADRES, cadreA, ecran, fenetreAuRole } from './ecran';
@@ -21,7 +21,7 @@ type Zones = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.co
 
 const dispositions: ReadonlyMap<string, string> = new Map([
   ['butin', 'butin'],
-  ['corruption', 'consequence'], ['destin', 'consequence'],
+  ['destin', 'consequence'],
 ]);
 
 export function decisionDuGroupe(z: Zones, d: DessinsDeLHote, disposition: string) {

@@ -14,7 +14,8 @@ import { refusDInventaire, refusDuBackground, refusDeRompreUneFaveur } from './v
 import { buildAdvancementView, changementVers, type TalentDesigne } from './monde/advancement';
 import { refusGestePossession, ciblesDEmbarquement } from './possessionsFlow';
 import { refusDeSoins } from './medicFlow';
-import { activeLoadout, itemFromTrappingById } from '../engine/items';
+import { activeLoadout } from '../engine/items/lots';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { createHero } from '../engine/character';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -214,7 +215,7 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
       expect(refusDeRompreUneFaveur(partie.etat())).toEqual({ motif: 'breakInCombat' });
       expect(refusNeuf(partie, () => partie.envoyer({ type: 'rompreLaFaveur', args: [H.id, 'faveur-1'] }))).toEqual({ motif: 'breakInCombat' });
       expect(partie.etat().favors?.map((f) => f.id), 'la Faveur a été rompue en combat').toEqual(['faveur-1']);
-    }, (H) => ({ favors: [{ id: 'faveur-1', heroId: H.id, level: 'mineure', sens: 'due' as const, owedTo: 'Gotthard', desc: 'x', progress: 0 }] }));
+    }, (H) => ({ favors: [{ id: 'faveur-1', heroId: H.id, niveau: 'mineure', sens: 'due' as const, owedTo: 'Gotthard', desc: 'x', progress: 0 }] }));
   });
 });
 
@@ -287,7 +288,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
         ['Caractéristique', c.refus, () => partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, c.key] })],
         ['Compétence', sk.refus, () => partie.envoyer({ type: 'acheterLaCompetence', args: [heros.id, sk.skill] })],
         ['Talent', ta.refus, () => partie.envoyer({ type: 'acheterLeTalent', args: [heros.id, { id: ta.talentId!, spec: ta.spec }] })],
-        ['Carrière', tg.refus, () => partie.envoyer({ type: 'changerDeCarriere', args: [heros.id, tg.career, tg.level] })],
+        ['Carrière', tg.refus, () => partie.envoyer({ type: 'changerDeCarriere', args: [heros.id, tg.career, tg.niveau] })],
       ];
       for (const [nom, refus, envoyer] of lignes) {
         expect(refus, `${nom} : la vue l’offre à 0 PX`).toBeTruthy();

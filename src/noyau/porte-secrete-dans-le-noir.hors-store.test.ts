@@ -6,17 +6,18 @@ import { roomFocusAt } from './monde/rooms';
 import { fouilleDeLaPiece, triggersDePortesSecretes } from './monde/decouvertePorteSecrete';
 import { battleRng, poserBattleRng } from './battleRng';
 import { desEnSuite } from '../engine/dice.testkit';
-import { previsualiserLeTest } from './combatEffects';
+import { previsualiserLeTest } from './effets/branches';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { cibleDe } from '../engine/tests';
 import type { FlowTest } from '../engine/flowCore';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
-import { testDeSceneSchema } from '../data/schemas/grammaire/mecanique';
+import { testDeSceneSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /**
  * Le Test de la porte secrète se jette à la vue des cases de sa face, du côté du testeur : dans le noir pour lui, la
@@ -29,10 +30,10 @@ const avecPorteurs = (composition: Composition) => catalogueAvec({
   'lightLevels.json': [{ id: 'tenebres-du-banc', type: 'lightLevels', label: 'Ténèbres du banc', scalar: 0, baseSightTiles: 0 }],
   'trappings.json': [{
     id: 'lanterne-du-banc', type: 'trappings', label: 'Lanterne du banc', accord: 'feminin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, enc: 1,
-    availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [], passive: [{ op: 'light', radiusM: 20 }], desc: '',
+    availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [], passive: [{ op: 'light', radiusM: 20 }], desc: '',
     price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
-  'talents.json': [{ id: 'vision-nocturne-du-banc', type: 'talents', label: 'Vision nocturne du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', porteeM: 20, extensionM: 20 }] }],
+  'talents.json': [{ id: 'vision-nocturne-du-banc', type: 'talents', label: 'Vision nocturne du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }] }],
 }, composition);
 const CAT_4E = avecPorteurs({ regles: {} });
 const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });
@@ -88,7 +89,7 @@ function testDeLaFouille(cat: Catalogue): FlowTest {
 /** Les sources d'obscurité des lignes des candidats (chaque cran, sans doublon), du pending et de sa cible (`cibleDe`). */
 function lues() {
   const s = banc.getState();
-  const pt = s.pendingTest!;
+  const pt = testOuvert(s)!;
   return { ligne: [...new Set(candidatsDuTest(s).flatMap((c) => c.lignes.flatMap((l) => obscurites(l?.sources))))], pending: obscurites(pt.sources), cible: obscurites(cibleDe(pt).sources) };
 }
 
@@ -141,8 +142,8 @@ describe('le d100 et le jeteur retenu (CRB 024 l.31)', () => {
       const rng = battleRng();
       poserBattleRng({ ...desEnSuite([19]), graine: () => 0 });
       try {
-        banc.getState().jetLancer('test');
-        return banc.getState().pendingTest!.roll;
+        banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+        return testOuvert(banc.getState())!.roll;
       } finally { poserBattleRng(rng); }
     };
     fouiller(CAT_5E, plan(CAT_5E, 'porteuse'), [heros()]);
@@ -159,9 +160,9 @@ describe('le d100 et le jeteur retenu (CRB 024 l.31)', () => {
     fouiller(CAT_5E, scene, [a, b]);
     const parCandidat = Object.fromEntries(candidatsDuTest(banc.getState()).map((c) => [c.id, [...new Set(c.lignes.flatMap((l) => obscurites(l?.sources)))]]));
     expect(parCandidat).toEqual({ a: [], b: ['desavantage'] });
-    const autre = banc.getState().pendingTest!.actorId === 'a' ? 'b' : 'a';
-    banc.getState().jetRegler('test', 'participants', [autre]);
-    const apres = banc.getState().pendingTest!;
+    const autre = testOuvert(banc.getState())!.actorId === 'a' ? 'b' : 'a';
+    banc.getState().jetRegler('cascade', 'participants', [autre], idDuTest(banc.getState()));
+    const apres = testOuvert(banc.getState())!;
     expect([apres.actorId, obscurites(apres.sources)]).toEqual([autre, autre === 'b' ? ['desavantage'] : []]);
   });
 });

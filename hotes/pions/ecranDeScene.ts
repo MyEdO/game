@@ -10,27 +10,36 @@ import type { Appel, Jeu } from '../../src/hote/elements';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { garanti } from '../../src/lib/garanti';
 import type { DessinsDeLHote } from '../kit/elements';
+import type { VueDeLaCite } from '../kit/citeDeScene';
 import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import type { VueDeLaGrandeScene } from '../kit/grandeScene';
+import type { VueDeLaCreation } from '../kit/creationDeScene';
+import type { VueDeLaFondation } from '../kit/fondationDeScene';
 import type { VueDeLaComposition, VueDesOrigines, VueDesPersonnages } from '../kit/origines';
 import { poserLEcran } from '../kit/pose';
 import { poserLesInsecables } from '../kit/survols';
+import type { VueDuBilan } from '../kit/bilanDeScene';
+import type { VueDuMoment } from '../kit/momentDeScene';
+import type { VueDuComptoirDeScene } from '../kit/comptoirDeScene';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
+import type { VueDeLaSemaine } from '../kit/semaineDeScene';
 import { hauteurDeLaFigurine } from './figures';
+import { CORPS, monterLeFondDeLaCite } from './citeVivante';
+import type { MondeAMontrer } from './carte';
 import { poserLePas } from './ecranDeCombat';
 import { retirerLeSolEnImage, solEnDessin, solEnImage } from './solEnImage';
+import { gesteALaTouche, lacherALaSouris, nomDeLaTouche, repondAEntree } from './touches';
 import { caseSousLePoint, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau, type SolDuCombat } from './plateau';
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
+type Decor = Parameters<typeof terrainDeLaScene>[0];
 
 /** La hauteur de vue des maquettes, la largeur en deçà de laquelle un écran étroit recule la vue, et l'échelle du plateau à
  *  cette hauteur : à l'ouverture, au plus loin, au plus près. */
 const VUE = { hauteur: 1080, largeur: 720, ouverture: 2.1, loin: 0.9, pres: 3.4 };
-/** Le corps du texte de la scène, en cotes : ce qui en rend l'unité (`--u` de `piecesDeScene.css`). */
-const CORPS = 21;
 /** Le rapport d'un cran de molette. */
 const CRAN = 1.18;
 /** Où se tient le meneur dans la hauteur de l'écran : au milieu, remonté quand la conversation en prend le pied. */
@@ -55,7 +64,7 @@ const TOUT_PRES = 2;
 /** Ce qu'un nom gêné monte au plus pour se dégager, et l'air gardé autour de lui, en cotes. */
 const NOM = { monte: 76, air: 4 };
 /** Ce qui se lit de l'histoire, du groupe et du lieu, par-dessus la scène. */
-const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-appel, .gs-outils, .gs-equipe, .gs-lieu, .gs-nouvelles';
+const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-appel, .gs-bourse, .gs-outils, .gs-equipe, .gs-lieu, .gs-nouvelles';
 
 /** Un rectangle de l'écran. */
 interface Cadre { x: number; y: number; l: number; h: number }
@@ -89,6 +98,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   champ.append(plateau);
   const [noms, sorties] = [boite('gs-noms'), boite('gs-sorties')];
   racine.replaceChildren(champ, boite('gs-lumiere'), boite('gs-ombre'), sorties, pose);
+  const fondDeLaCite = monterLeFondDeLaCite(racine, pose, `${DEVANT_LA_SCENE}, .gs-panneau`, dessins);
   let sol: SolDuCombat | null = null;
   let cran = 1;
   // Où regarde la vue, dans le repère du plateau ; le joueur l'a glissée jusqu'à ce que le meneur bouge.
@@ -113,8 +123,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   let peint: SolDuCombat | null = null;
   let scenePeinte = '';
   let sePeint = false;
-  // Le terrain de la scène où l'histoire commence, tant que ses écrans la montrent.
-  let auDepart: { document: Parameters<typeof terrainDeLaScene>[0]; catalogue: Etat['catalogue']; terrain: ReturnType<typeof terrainDeLaScene> } | null = null;
+  // Le terrain du dernier décor montré hors de la scène jouée.
+  let horsScene: { decor: Decor; catalogue: Etat['catalogue']; terrain: ReturnType<typeof terrainDeLaScene> } | null = null;
   addEventListener('pointerdown', (ev) => { auDoigt = ev.pointerType === 'touch'; }, { capture: true, signal: vie });
   // La taille de l'écran, l'unité de ses cotes et la largeur de chaque sortie : relues quand l'un d'eux change, jamais pendant la marche.
   let taille = { l: 0, h: 0, u: 0 };
@@ -224,6 +234,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   });
   sorties.addEventListener('pointerout', (ev) => { if (ev.pointerType !== 'touch' && !sortieDe(ev.relatedTarget)) dire(''); });
   const marquerLesNoms = () => pose.querySelector('[data-noms]')?.setAttribute('aria-pressed', String(racine.classList.contains('noms')));
+  lacherALaSouris(pose);
   pose.addEventListener('click', (ev) => {
     if (!(ev.target as Element).closest('[data-noms]')) return;
     racine.classList.toggle('noms');
@@ -257,6 +268,24 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     }
     sePeint = false;
     champ.classList.remove('se-peint');
+  };
+  /** Pose le décor `decor` sans personne ni nom, la vue en son milieu. */
+  const poserUnDecor = (decor: Decor, catalogue: Etat['catalogue']): void => {
+    if (horsScene?.decor !== decor || horsScene.catalogue !== catalogue) horsScene = { decor, catalogue, terrain: terrainDeLaScene(decor, catalogue) };
+    const { terrain } = horsScene;
+    parle = false;
+    meneur = '';
+    porteurs = new Map();
+    marche?.arreter();
+    figures = new Map();
+    seuils = [];
+    etiquettes = [];
+    noms.replaceChildren();
+    sorties.replaceChildren();
+    sol = poserLePas(plateau, { plateau: [], marques: {}, terrain, actif: null }, { dessine: false });
+    const { x, y, largeur, hauteur } = sol.cadrage;
+    regard = [x + largeur / 2, y + hauteur / 2];
+    champ.classList.add('tout-de-suite');
   };
   /** Mène chaque marcheur le long de ses pas, le meneur en tête, la vue avec lui, puis joue `arriver`. */
   const marcher = (marcheurs: readonly Marcheur[], attendue: boolean, arriver: () => void) => {
@@ -307,17 +336,16 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     poser(0);
     image = requestAnimationFrame(avancer);
   };
-  addEventListener('resize', () => { if (!racine.hidden) recadrer(); }, { signal: vie });
+  addEventListener('resize', () => { if (!racine.hidden) (racine.matches('.en-cite') ? fondDeLaCite.mesurer : recadrer)(); }, { signal: vie });
   addEventListener('keydown', (e) => {
     if (racine.hidden || !racine.isConnected) return;
     if (marche?.attendue) return void (e.preventDefault(), marche.finir());
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue' : ''}`)) return;
-    const touche = e.key === 'Enter' ? 'Entrée' : e.key === 'Escape' ? 'Échap' : e.key.toUpperCase();
-    // Le bouton qui tient le focus répond lui-même à Entrée, hors le début déjà choisi.
-    if (touche === 'Entrée' && pose.contains(document.activeElement) && document.activeElement!.getAttribute('aria-pressed') !== 'true') return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.(`input, textarea, select, dialog, .pause${e.key !== 'Escape' && racine.matches('.en-fond, .sous-fenetre') ? ', .vue:not(:empty)' : ''}`)) return;
+    const touche = nomDeLaTouche(e);
+    if (touche === 'Entrée' && repondAEntree(pose)) return;
     const reponses = pose.querySelectorAll<HTMLElement>('[data-reponse]');
-    const bouton = [...pose.querySelectorAll<HTMLElement>('[data-touche]')].find((b) => b.dataset.touche === touche)
-      ?? (touche === 'Entrée' && reponses.length === 1 ? reponses[0] : undefined)
+    const bouton = gesteALaTouche(pose, touche)
+      ?? (touche === 'Entrée' ? pose.querySelector<HTMLElement>('[data-entree]') ?? (reponses.length === 1 ? reponses[0] : undefined) : undefined)
       ?? (touche === 'Échap' ? document.querySelector<HTMLElement>('.en-scene .retour') : null);
     if (!bouton || bouton.closest('[aria-disabled="true"], :disabled')) return;
     e.preventDefault();
@@ -363,29 +391,48 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     const { id, case: c } = viseeA(ev);
     dire(id ?? seuils.find((x) => x.pos.x === c.x && x.pos.y === c.y)?.bouton.dataset.partir ?? '');
   });
-  const montrer = (ecran: Parameters<typeof poserLEcran>[1], { moment, au }: { moment: string; au: 'depart' | 'jeu' | 'fond' }) => {
+  const montrer = (ecran: Parameters<typeof poserLEcran>[1], { moment, au }: { moment: string; au: 'depart' | 'jeu' | 'fond' | 'cite' }) => {
     racine.hidden = false;
     racine.dataset.moment = moment;
     racine.classList.toggle('au-depart', au === 'depart');
-    racine.classList.toggle('en-fond', au === 'fond');
+    racine.classList.toggle('en-fond', au === 'fond' || au === 'cite');
     racine.classList.toggle('parle', parle);
+    racine.classList.toggle('en-cite', au === 'cite');
+    if (au !== 'cite') fondDeLaCite.cacher();
     poserLEcran(pose, ecran, { apres: poserLesInsecables });
     marquerLesNoms();
   };
   return {
     cacher: () => { racine.hidden = true; },
-    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou la fiche d'un membre, ou une fenêtre
-     *  (`null`) ; aucune scène montrée encore : rien, hors la fiche. */
-    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | null): void {
-      if (!sol && !(ecran && 'fiche' in ecran)) return;
+    /** Montre la cité vue du camp, sur le plan `plan`. MyEdO/game#7875 */
+    montrerLaCite(plan: MondeAMontrer, vue: VueDeLaCite): void {
+      montrer(monterLeGabarit('citeDeScene', vue, dessins), { moment: racine.dataset.moment ?? 'jour', au: 'cite' });
+      fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
+      fondDeLaCite.mesurer();
+    },
+    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou de sa semaine, un moment de celle-ci, son bilan, le comptoir d'une
+     *  échoppe, la fiche d'un membre, la création de son personnage, ou une fenêtre (`null`), qui n'attend pas que la scène soit montrée : une partie reprise s'ouvre sur sa page. */
+    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { fondation: VueDeLaFondation } | { semaine: VueDeLaSemaine } | { moment: VueDuMoment } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | { creation: VueDeLaCreation } | null): void {
+      if (!sol && !ecran) return;
       const page = !ecran ? monterLeGabarit('fondDeScene', null, dessins) : 'fiche' in ecran ? monterLeGabarit('ficheDeScene', ecran.fiche, dessins)
-        : 'compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
+        : 'compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : 'semaine' in ecran ? monterLeGabarit('semaineDeScene', ecran.semaine, dessins)
+        : 'moment' in ecran ? monterLeGabarit('momentDeScene', ecran.moment, dessins) : 'bilan' in ecran ? monterLeGabarit('bilanDeScene', ecran.bilan, dessins) : 'comptoir' in ecran ? monterLeGabarit('comptoirDeScene', ecran.comptoir, dessins)
+          : 'fondation' in ecran ? monterLeGabarit('fondationDeScene', ecran.fondation, dessins) : 'creation' in ecran ? monterLeGabarit('creationDeScene', ecran.creation, dessins) : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
       montrer(page, { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */
     aLArrivee: (suite: () => void) => { if (marche) marche.puis = suite; else suite(); },
-    /** Montre la scène de `etat` et ce que la vue `v` en dit, le groupe marchant d'abord le long des cases `chemin`. */
-    montrer(etat: Etat, v: VueDeLaGrandeScene, chemin: readonly { x: number; y: number; z: number }[] = []): void {
+    /** Montre la scène de `etat` et ce que la vue `v` en dit, le groupe marchant d'abord le long des cases `chemin` ; `ailleurs` : le décor d'un
+     *  autre lieu, où cela se passe. */
+    montrer(etat: Etat, v: VueDeLaGrandeScene, chemin: readonly { x: number; y: number; z: number }[] = [], ailleurs: Decor | null = null): void {
+      if (ailleurs) {
+        poserUnDecor(ailleurs, etat.catalogue);
+        montrer(monterLeGabarit('grandeScene', v, dessins), { moment: v.scene.moment, au: 'jeu' });
+        racine.classList.toggle('sous-fenetre', v.fenetre);
+        recadrer();
+        void peindreLeSol(ailleurs.id);
+        return;
+      }
       const reste = marche?.arreter() ?? [];
       const arrivee = racine.hidden !== false || racine.classList.contains('au-depart');
       const vus = plateauEnVue(etat);
@@ -485,26 +532,13 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       recadrer();
       marcher(marcheurs, !!v.scene.conversation || v.fenetre, poser);
     },
-    /** Montre le choix d'un personnage ou d'une origine, devant la scène `scene` où l'histoire commence. */
-    montrerLeDepart(etat: Etat, ecran: { personnages: VueDesPersonnages } | { origines: VueDesOrigines } | { composition: VueDeLaComposition }, scene: string): void {
+    /** Montre le choix d'un personnage ou d'une origine, ou la bande qui se fonde, devant la scène `scene` où l'histoire commence. */
+    montrerLeDepart(etat: Etat, ecran: { personnages: VueDesPersonnages } | { origines: VueDesOrigines } | { composition: VueDeLaComposition } | { fondation: VueDeLaFondation } | { creation: VueDeLaCreation }, scene: string): void {
       const document = garanti(etat.campaignDoc?.scenes.find((s) => s.id === scene), scene, 'scène d’une origine');
-      if (auDepart?.document !== document || auDepart.catalogue !== etat.catalogue) auDepart = { document, catalogue: etat.catalogue, terrain: terrainDeLaScene(document, etat.catalogue) };
-      const { terrain } = auDepart;
-      parle = false;
-      meneur = '';
-      porteurs = new Map();
-      marche?.arreter();
-      figures = new Map();
-      seuils = [];
-      etiquettes = [];
-      noms.replaceChildren();
-      sorties.replaceChildren();
-      sol = poserLePas(plateau, { plateau: [], marques: {}, terrain, actif: null }, { dessine: false });
-      const { x, y, largeur, hauteur } = sol.cadrage;
-      regard = [x + largeur / 2, y + hauteur / 2];
-      champ.classList.add('tout-de-suite');
+      poserUnDecor(document, etat.catalogue);
       montrer('origines' in ecran ? monterLeGabarit('origines', ecran.origines, dessins) : 'composition' in ecran ? monterLeGabarit('composition', ecran.composition, dessins)
-        : monterLeGabarit('personnages', ecran.personnages, dessins), { moment: 'soir', au: 'depart' });
+        : 'fondation' in ecran ? monterLeGabarit('fondationDeScene', ecran.fondation, dessins) : 'creation' in ecran ? monterLeGabarit('creationDeScene', ecran.creation, dessins)
+        : monterLeGabarit('personnages', ecran.personnages, dessins), { moment: 'soir', au: 'fondation' in ecran || 'creation' in ecran ? 'fond' : 'depart' });
       recadrer();
       void peindreLeSol(scene);
     },

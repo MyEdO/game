@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { CARACTERE, ETAPES, LIEN, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/generateurDeTest.testkit';
+import { CARACTERE, ETAPES, LIEN, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

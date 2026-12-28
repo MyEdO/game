@@ -1,11 +1,14 @@
+import { imposerAuSoin, lancerLeSoin, reglerLeSoin, validerLeSoin } from '../soin.testkit';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
-import { applyAttackResult, applyOups } from '../combatFlow';
+import { applyAttackResult } from './toucheDuCoup';
+import { applyOups } from './oups';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
-import { applyOps, cleDeDe } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import { cleDeDe } from '../../engine/faitsDOp';
 import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../../engine/dice.testkit';
@@ -157,13 +160,13 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
     poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 6 : max === 100 ? 50 : min))));
     const docteur = combattant({ id: 'doc', label: 'Doc', kind: 'heros', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] } as Partial<Combatant>);
     const patient = combattant({ id: 'p', label: 'Patient', kind: 'heros', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 1), conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] } as Partial<Combatant>);
-    banc.setState({ mode: 'exploration', battle: null, party: [docteur, patient], pendingHeal: null, pendingSurgery: null, medic: null, journal: [] });
+    banc.setState({ mode: 'exploration', battle: null, party: [docteur, patient], medic: null, journal: [] });
     banc.getState().ouvrirLeMedecin('p');
-    banc.getState().jetRegler('soins', 'mode', 'chirurgie');
-    banc.getState().jetLancer('soins');
-    banc.getState().jetLancer('chirurgie');
-    banc.getState().jetImposerLeResultat('chirurgie', 85); // la cible manquée
-    banc.getState().jetValider('chirurgie');
+    reglerLeSoin(banc, 'acte', 'chirurgie');
+    lancerLeSoin(banc);
+    lancerLeSoin(banc);
+    imposerAuSoin(banc, 85); // la cible manquée
+    validerLeSoin(banc);
     expect(avanceEtapeCascade(banc.getState)).toBe('blessuresDeChirurgie');
     expect(avanceEtapeCascade(banc.getState), 'la sévérité de la Blessure critique').toBe('deviation');
     expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, '1 porté, 1 de la passe, 2 de la Blessure critique').toBe(4);

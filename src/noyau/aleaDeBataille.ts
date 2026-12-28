@@ -3,7 +3,8 @@
  * seule donnée les combattants, la rivière qu'il coupe dans le terrain d'un combat, la visibilité et la Maladresse.
  * ADE II 08 l.309-322
  */
-import type { PassiveMod, GameOp } from '../engine/ops';
+import type { PassiveMod } from '../engine/ops/passifs';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { HazardRow } from '../engine/massBattle';
 import { catalogueDu } from '../engine/catalogueDu';

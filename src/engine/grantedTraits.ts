@@ -129,7 +129,7 @@ export function grantTrait(
 }
 
 /** Accorde un Trait PSYCHOLOGIQUE (≠ état de combat) dans `c.psychTraits` — noyau PARTAGÉ par l'op
- *  `grantPsychTrait` (`ops.ts`, effet temporisé) et `attachMutation` (`corruption.ts`, permanent :
+ *  `grantPsychTrait` (`ops/esprit.ts`, effet temporisé) et `attachMutation` (`corruption.ts`, permanent :
  *  Colère impie → Frénésie, mutation → Haine). `src` = PROVENANCE de l'instance, comme `TraitInstance.src`
  *  de `grantTrait`. Mute `c`. */
 export function grantPsychTrait(c: Combatant, type: string, cible?: CiblePsy, src?: EffectSource): PsychTrait {

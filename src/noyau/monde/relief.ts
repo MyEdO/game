@@ -26,7 +26,7 @@ export const metricToLift = (metres: number): number => metres / METRES_PER_LEVE
 
 /**
  * Dénivelé maximal (m) d'un PAS marchable entre deux cases voisines ; au-delà, FALAISE (chute, Escalade).
- * Seuil de « en contrebas » (`combatFlow.ts`, LDB 14 l.67). Invariant de géométrie de la grille, comme le seuil
+ * Seuil de « en contrebas » (`combat/`, LDB 14 l.67). Invariant de géométrie de la grille, comme le seuil
  * d'angle mort de `lineOfSight.ts`, hors `OPTIONAL_RULES` (#151).
  */
 export const STEP_MAX_M = 1.0;
@@ -56,3 +56,5 @@ export const EYE_H = 1.7;
 export const RAYON_DE_L_OEIL_M = 0.36;
 /** Hauteur (m) d'une contremarche d'escalier dessinée sur un sol bâti. Choix de rendu : aucune règle ne la chiffre. */
 export const CONTREMARCHE_M = 0.2;
+/** La plus haute marche (m) qu'un pied franchit. */
+export const ENJAMBEE_M = 0.45;

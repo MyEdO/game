@@ -3,7 +3,8 @@ import { findTrappingById } from '../data';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { activeLoadout, isUnarmed } from '../engine/items';
+import { activeLoadout } from '../engine/items/lots';
+import { isUnarmed } from '../engine/items/arme';
 import { malepierreReserveOf } from '../engine/magic';
 import { skillBaseValue, testValue } from '../engine/skills';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -12,8 +13,8 @@ import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact, MELEE } from './combatDeTest.testkit';
-import { applyEffects, runFlow } from './combatEffects';
-import { applyAttackResult } from './combatFlow';
+import { applyEffects, runFlow } from './effets/effets';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { etatInitialDuJeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testFlow } from './monde/flow';
@@ -26,6 +27,9 @@ import { parseProject } from './worldMap';
 import { composerLeJeu } from '../hote/catalogue';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const CAT = catalogueDuBanc();
 
@@ -47,10 +51,10 @@ function donner(banc: Banc, trappingId: string) {
 function orienter(banc: Banc): number {
   runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'orientation' } }, EMPTY_FLOW, EMPTY_FLOW));
   banc.getState().ensemencerLeTirage(8);
-  banc.getState().jetLancer('test');
-  const resultat = banc.getState().pendingTest!;
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  const resultat = testOuvert(banc.getState())!;
   expect(resultat.success).toBe(true);
-  banc.getState().jetValider('test');
+  banc.getState().jetValider('cascade');
   return resultat.sl;
 }
 
@@ -130,12 +134,12 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     expect(malepierreReserveOf(porteur(banc))).toBe(20);
 
     banc.getState().incanterLeSort(sorcier.id, 'armure-aethyrique', sorcier.id);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 12);
-    const consomme = banc.getState().pendingCast!.result!.malepierreConsumed!;
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 12, idDeLIncantation(banc.getState()));
+    const consomme = incantationEnCours(banc.getState())!.result!.malepierreConsumed!;
     expect(consomme).toBeGreaterThan(0);
     expect(malepierreReserveOf(porteur(banc))).toBe(20);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(porteur(banc).items?.find((it) => it.uid === uid)?.niReserve).toBe(20 - 2 * consomme);
   });
 

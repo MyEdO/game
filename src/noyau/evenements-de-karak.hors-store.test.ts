@@ -10,11 +10,11 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
-import { pratiquer, ouvrageDObjet } from './interlude.testkit';
+import { pratiquer, ouvrageDObjet, idDeLActivite } from './interlude.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
@@ -25,17 +25,10 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resetInterruptedFavorProgress } from './favorFlow';
-import {
-  accueilliAuLieu,
-  blocageDeRevenus,
-  evenementDuJet,
-  refusDActivite,
-  refusDeLaComposition,
-  type CompositionDActivite,
-  refusDeLActivite,
-  refusDeRevenus,
-  tableDIntermede,
-} from './verdictsDInterlude';
+import { accueilliAuLieu, evenementDuJet, tableDIntermede } from './verdictsDInterlude/tirage';
+import { blocageDeRevenus, refusDActivite, refusDeRevenus } from './verdictsDInterlude/revenus';
+import { refusDeLaComposition, type CompositionDActivite } from './verdictsDInterlude/composition';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { coutDesMateriaux } from './opsDIntermede';
 import { refusGestePossession } from './possessionsFlow';
 import type { Combatant } from '../engine/types';
@@ -44,7 +37,7 @@ type Rangee = ReturnType<typeof evenementDuJet>;
 type OpDeRangee = Rangee['ops'][number];
 
 const FACTION = collectionDuCatalogue('factions', catalogueDuProcessus()).find((f) => f.accueil)!;
-const KARAK = collectionDuCatalogue('effectTables', catalogueDuProcessus()).find((t) => t.kind === 'tiree' && t.remplace?.quand.kind === 'tenant')!.id;
+const KARAK = collectionDuCatalogue('effectTables', catalogueDuProcessus()).find((t) => t.kind === 'tiree' && t.remplace?.when.kind === 'tenant')!.id;
 const RANGEES = tableDIntermede(KARAK).entries as Rangee[];
 const rangee = (forme: (r: Rangee) => boolean): Rangee => {
   const r = RANGEES.find(forme);
@@ -78,9 +71,9 @@ const reste = (banc: Banc, id: string) => banc.getState().interlude!.perHero[id]
 
 /** Le Test de l'Activité ouverte, au dé `de`, confirmé, et ce qui le suit. */
 function jeter(banc: Banc, de: number): void {
-  banc.actions.jetLancer('activite');
-  banc.actions.jetImposerLeResultat('activite', de);
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.actions.jetImposerLeResultat('cascade', de, idDeLActivite(banc.getState()));
+  banc.actions.jetValider('cascade');
   draineEtapes(banc.getState, 20);
 }
 
@@ -109,7 +102,7 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
 
   it('sous la règle des exceptions, l’humain garde son budget pour les Activités qu’elle ouvre, et elles seules', () => {
     const exceptions = FACTION.accueil!.exceptions!;
-    const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, undefined, catalogueDuBanc({ [exceptions.regle.id]: true }));
+    const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, undefined, catalogueDuBanc({ [exceptions.rule.id]: true }));
     const s = banc.getState();
     expect(reste(banc, 'Humain')).toBe(3);
     const refusees = collectionDuCatalogue('activities', catalogueDuProcessus()).filter((a) => a.contexts.includes('interlude') && refusDeLActivite(s, 'Humain', a)?.motif === 'activiteHorsAccueil');
@@ -122,9 +115,9 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
   });
 
   it('sous la règle des exceptions, l’humain construit son invention et garde la progression de sa Faveur (LDB 23 l.149)', () => {
-    const { regle } = FACTION.accueil!.exceptions!;
+    const { rule: regle } = FACTION.accueil!.exceptions!;
     const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, ({ setState }) => setState({
-      favors: [{ id: 'f', heroId: 'Humain', level: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],
+      favors: [{ id: 'f', heroId: 'Humain', niveau: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],
     }), catalogueDuBanc({ [regle.id]: true }));
     const s = banc.getState();
     const invention = s.party.map((x) => ({ ...x, ouvrages: [ouvrageDObjet('dague', { aConstruire: true })] }));
@@ -174,12 +167,12 @@ describe('les Revenus de la période (LSS 41 l.9, l.33, l.53, l.97, l.101)', () 
     const ost = activityById(activiteDe(r).id)!;
     expect(refusDeLActivite(banc.getState(), 'Guerrier', ost)).toBeNull();
     expect(refusDeLActivite(banc.getState(), 'Forgeron', ost)).not.toBeNull();
-    expect(ost.outcomes!.map((o) => [o.on, o.payoutPct])).toEqual([['reussite', 150], ['echec', 150]]);
+    expect(ost.issues!.map((o) => [o.on, o.payoutPct])).toEqual([['reussite', 150], ['echec', 150]]);
     for (const [de, sens] of [[1, 'acquise'], [99, 'due']] as const) {
       const joue = auKarak(r, [heros('Guerrier')]);
       pratiquer(joue.getState, 'Guerrier', ost.id);
       jeter(joue, de);
-      expect(joue.getState().favors!.map((f) => [f.heroId, f.level, f.sens])).toEqual([['Guerrier', 'majeure', sens]]);
+      expect(joue.getState().favors!.map((f) => [f.heroId, f.niveau, f.sens])).toEqual([['Guerrier', 'majeure', sens]]);
     }
   });
 
@@ -255,6 +248,6 @@ describe('la chasse aux gobelins perdue (LSS 41 l.69)', () => {
   it.each([[20, 19, 0], [0, 0, 1]])('%i CO en bourse : il en reste %i, et %i Faveur due', (avant, apres, faveurs) => {
     const nain = withBourseMoney(heros('Nain'), { gold: avant, silver: 0, brass: 0 }, idsDeTest);
     const banc = auKarak(r(), [nain], undefined, 99);
-    expect([toBrass(bourseOf(h(banc, 'Nain'))), (banc.getState().favors ?? []).filter((f) => f.sens === 'due' && f.level === 'mineure').length]).toEqual([apres * 240, faveurs]);
+    expect([toBrass(bourseOf(h(banc, 'Nain'))), (banc.getState().favors ?? []).filter((f) => f.sens === 'due' && f.niveau === 'mineure').length]).toEqual([apres * 240, faveurs]);
   });
 });

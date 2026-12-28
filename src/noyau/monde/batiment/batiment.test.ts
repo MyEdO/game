@@ -82,6 +82,34 @@ describe('planDuBatiment', () => {
     expect(bords(true).filter((p) => p.baies.length).every((p) => !p.creve)).toBe(true);
   });
 
+  describe('un plancher décalé de celui de son étage', () => {
+    const decale = (id: string, releveM: number, change: Partial<Batiment> = {}) => avec({ ...change, pieces: (change.pieces ?? MAISON.pieces!).map((p) => p.id === id ? { ...p, releveM } : p) });
+    const deuxChambres = MAISON.pieces!.flatMap((p) => p.id === 'chambre' ? [{ ...p, contour: releve(0, 0, 5, 8) }, { ...p, id: 'soupente', contour: releve(5, 0, 10, 8) }] : [p]);
+
+    it('arrête sous lui la cloison du dessous, et fait partir de lui celle de l’étage', () => {
+      const plan = batir(decale('chambre', -0.6, { pieces: deuxChambres, passages: [] })), cloison = (n: number) => au(plan, n).parois.find((p) => p.nature === 'cloison')!;
+      expect(cloison(0).haut).toBeCloseTo(2.4);
+      expect(cloison(1).bas).toBeCloseTo(2.4);
+    });
+
+    it('refuse celui qui ne laisse pas passer un homme debout dessous', () => {
+      const tente = (releveM: number) => () => batir(decale('chambre', releveM, { pieces: deuxChambres, passages: [] }));
+      expect(tente(-1.3)).toThrow('trop basse de plafond');
+      expect(tente(-0.6)).not.toThrow();
+    });
+
+    it('s’atteint par une volée du même niveau, et pas sans elle', () => {
+      const marches = { type: 'volee' as const, id: 'marches', niveau: 0, trajet: [{ x: 6.6, z: 4 }, { x: 5, z: 4 }], largeurM: 0.8 };
+      const portes = [{ type: 'baie' as const, id: 'arriere-boutique', niveau: 0, x: 5, z: 4, largeurM: 0.95, hauteurM: 2.05 }];
+      const atteintes = (volees: (typeof marches)[]) => {
+        const b = decale('boutique', 0.8, { locaux: undefined, pieces: MAISON.pieces!.slice(0, 2).map(({ local: _, ...p }) => p), passages: [...portes, ...volees] }), plan = batir(b, [niveau(0)], [{ ...RUE, x: 7.5 }]);
+        return signalementsDuBatiment(b, plan).filter((s) => s.includes('atteint'));
+      };
+      expect(atteintes([]).join(' ')).toContain('Boutique');
+      expect(atteintes([marches]).join(' ')).not.toContain('Boutique');
+    });
+  });
+
   it('monte d’un plancher à l’autre par des marches égales, un palier à chaque coude', () => {
     const troncons = tronconsDeVolee([{ x: 0, y: 0 }, { x: 3, y: 0 }, { x: 3, y: 3 }], 1, 0, 3);
     expect(troncons.map((t) => t.marches > 0)).toEqual([true, false, true]);
@@ -257,9 +285,11 @@ describe('signalementsDuBatiment', () => {
     expect(signalementsDuBatiment(b, plan, barriere(3.8))).toEqual([]);
   });
 
-  it('dit l’escalier dont le pied bute sur un mur', () => {
-    const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p), passages: [MAISON.passages![0], { type: 'volee', id: 'escalier', niveau: 0, trajet: [{ x: 9.2, z: 7.6 }, { x: 9.2, z: 3 }], largeurM: 0.9 }] });
-    expect(dits(b)).toEqual([expect.stringMatching(/« Chambre » \(chambre\)/), expect.stringMatching(/L’escalier « essai\|escalier »/)]);
+  it('dit l’escalier dont le pied bute sur un mur, et se tait s’il se prend de côté', () => {
+    const [boutique, salle, chambre] = MAISON.pieces!.map(({ local: _, ...p }) => p), volee = { type: 'volee' as const, id: 'escalier', niveau: 0, trajet: [{ x: 9.2, z: 7.6 }, { x: 9.2, z: 3 }], largeurM: 0.9 };
+    const cage = [{ ...salle, contour: releve(5, 0, 8.6, 8) }, { id: 'cage', label: 'Cage', niveau: 0, contour: releve(8.6, 0, 10, 8) }], porte = { type: 'baie' as const, id: 'porte-de-la-cage', niveau: 0, x: 8.6, z: 1, largeurM: 0.9, hauteurM: 2 };
+    expect(dits(avec({ locaux: undefined, pieces: [boutique, ...cage, chambre], passages: [MAISON.passages![0], porte, volee] }))).toEqual([expect.stringMatching(/« Chambre » \(chambre\)/), expect.stringMatching(/L’escalier « essai\|escalier »/)]);
+    expect(dits(avec({ locaux: undefined, pieces: [boutique, salle, chambre], passages: [MAISON.passages![0], volee] }))).toEqual([]);
   });
 
   it('dit l’escalier dont la dernière marche bute sur un mur, même si un autre mène à l’étage, et se tait quand on en sort de côté', () => {

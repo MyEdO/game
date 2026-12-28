@@ -7,7 +7,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeChef, IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -86,6 +86,7 @@ import {
 } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
 import { designeLeLieu, lieuxParDistance, placeById } from './worldMap';
+import { t } from '../i18n';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -386,14 +387,14 @@ export function creerActionsDesChefs(get: Get, set: Set) {
           return void openSequence(get, set, { title: regle.label, purpose: 'test', steps: [epreuveDeParole(s, compagnie, chef, leChef(s, ref)!.nom)] });
         }
         case 'present':
-          payerLesGages(get, set, presentPour(s, ref), { compagnie });
+          payerLesGages(get, set, presentPour(s, ref), { libelle: t('bourse.source.present') }, { compagnie });
           noterLeGeste(get, set, ref, compagnie, 'present');
           juger(get, set, ref, compagnie, 'present');
           if (seigneurDe(s, c, ref)) constater(get, set, ref, 'present');
           return;
         case 'appel': return donnerDesHommes(get, set, ref as ChefDuLieu, compagnie);
         case 'debaucher':
-          payerLesGages(get, set, prixDuChef(s, ref), { compagnie });
+          payerLesGages(get, set, prixDuChef(s, ref), { libelle: t('bourse.source.debauchage') }, { compagnie });
           return changerDeCamp(get, set, ref, { compagnie, ...(c.faction === undefined ? {} : { faction: c.faction }) }, true);
         case 'promouvoir': {
           const { lieu, poste } = ref as ChefDuLieu;

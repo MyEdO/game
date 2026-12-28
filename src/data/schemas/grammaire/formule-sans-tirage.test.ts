@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { formuleAuDRSchema, formuleSansTirageSchema } from './valeurs';
-import { gameOpSchema } from './mecanique';
+import { formuleAuDRSchema, formuleSansTirageSchema } from './valeurs/formules';
+import { gameOpSchema } from './mecanique/opsRecursives';
 import { versDisque } from './prose';
-import { entree as sortSchema } from '../defs/spells';
+import { entree as sortSchema } from '../defs/magie/spells';
 import { spells } from '../../index';
-import type { FormuleSansTirage } from '../../../engine/ops';
+import type { FormuleSansTirage } from '../../../engine/ops/formules';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** CONTRAT (#2817) : une quantité lue AVANT tout jet — portée, cibles et zone d'un Sort, bonus de DR,
- *  modificateur de Test affiché — n'admet aucun terme de jet (`{dice}`, `{rolled}`, `{sl}`), à quelque
+ *  modificateur de Test affiché — n'admet aucun terme de jet (`{dice}`, `{rolled}`, `{dr}`), à quelque
  *  profondeur que ce soit, et le parse NOMME le terme refusé. */
 const DE = { dice: { n: 1, sides: 10 } };
 const messages = (r: { success: boolean; error?: { issues: { message: string }[] } }): string =>
@@ -19,9 +19,9 @@ describe('formuleSansTirageSchema — aucune quantité lue avant le jet ne porte
   it.each([
     ['{dice}', DE, '{dice}'],
     ['{rolled}', { rolled: true }, '{rolled}'],
-    ['{sl}', { sl: true }, '{sl}'],
+    ['{dr}', { dr: true }, '{dr}'],
     ['un dé niché sous `sum`', { sum: [2, DE] }, '{dice}'],
-    ['un dé niché sous `times`', { times: { of: { bonusOf: 'force-mentale' }, factor: DE } }, '{dice}'],
+    ['un dé niché sous `times`', { times: { of: { bonusOf: 'force-mentale' }, facteur: DE } }, '{dice}'],
     ['un dé niché sous `minimum`', { minimum: 1, of: DE }, '{dice}'],
   ])('%s est refusé, et le message nomme le terme', (_nom, formule, terme) => {
     const r = formuleSansTirageSchema.safeParse(formule);
@@ -33,7 +33,7 @@ describe('formuleSansTirageSchema — aucune quantité lue avant le jet ne porte
     ['un littéral', 6],
     ['un bonus de caractéristique', { bonusOf: 'force-mentale' }],
     ['une règle optionnelle', { rule: 'mendier-discours' }],
-    ['une composition sans jet', { times: { of: { bonusOf: 'force-mentale' }, factor: 2 } }],
+    ['une composition sans jet', { times: { of: { bonusOf: 'force-mentale' }, facteur: 2 } }],
   ])('%s passe', (_nom, formule) => {
     expect(parserSousCatalogue(formuleSansTirageSchema, formule, catalogueDuProcessus()).success).toBe(true);
   });
@@ -43,7 +43,7 @@ describe('formuleAuDRSchema — la quantité lue une fois le Test joué admet le
   it.each([
     ['{dice}', DE, '{dice}'],
     ['{rolled}', { rolled: true }, '{rolled}'],
-    ['un dé niché à côté du DR', { sum: [{ sl: true }, DE] }, '{dice}'],
+    ['un dé niché à côté du DR', { sum: [{ dr: true }, DE] }, '{dice}'],
   ])('%s est refusé, et le message nomme le terme', (_nom, formule, terme) => {
     const r = formuleAuDRSchema.safeParse(formule);
     expect(r.success).toBe(false);
@@ -51,8 +51,8 @@ describe('formuleAuDRSchema — la quantité lue une fois le Test joué admet le
   });
 
   it.each([
-    ['le DR', { sl: true }],
-    ['une composition du DR', { sum: [{ sl: true }, { bonusOf: 'force-mentale' }] }],
+    ['le DR', { dr: true }],
+    ['une composition du DR', { sum: [{ dr: true }, { bonusOf: 'force-mentale' }] }],
   ])('%s passe', (_nom, formule) => {
     expect(formuleAuDRSchema.safeParse(formule).success).toBe(true);
   });
@@ -85,9 +85,9 @@ describe('les champs de requête prennent la grammaire sans tirage', () => {
   });
 
   it.each([
-    ['range.value', { range: { kind: 'distance', value: DE, unit: 'm' } }],
+    ['range.value', { range: { kind: 'distance', value: DE, unite: 'm' } }],
     ['target.n', { target: { kind: 'count', n: DE } }],
-    ['target.meters', { target: { kind: 'area', span: 'radius', meters: DE } }],
+    ['target.metres', { target: { kind: 'area', span: 'radius', metres: DE } }],
   ])('`%s` à dés est refusé au parse d’un Sort', (_champ, champ) => {
     const r = parserSousCatalogue(sortSchema, sortDope(champ), catalogueDuProcessus());
     expect(r.success).toBe(false);

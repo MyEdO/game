@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -27,6 +27,8 @@ import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
+import { corruptionDue, poserLeDeDeCorruption, reniementDu } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CHANCE_5E = [depense('relancer', '5e', { surEchecSeulement: false })];
 const RESERVES = [
@@ -34,7 +36,7 @@ const RESERVES = [
   reserve('resilience', [depense('je-ne-faillirai-pas', '4e', { reserve: 'perteDeResilience', apresLeJet: true }), depense('je-te-renie', '4e')],
     [depense('je-ne-faillirai-pas', '5e', { reserve: 'fate', apresLeJet: false })]),
   reserve('determination', [depense('immuniserALaPsychologie', '4e'), depense('ignorerLesCritiques', '4e'), depense('retirerUnEtat', '4e')],
-    [depense('retirerUnEtat', '5e', { resolveWindow: { scale: 'rounds', left: 1 } })]),
+    [depense('retirerUnEtat', '5e', { resolveWindow: { echelle: 'rounds', left: 1 } })]),
 ] as const;
 
 /** Les règles de cadre de la fixture, sourcées au LDB : offertes au seul cœur 4e. */
@@ -98,13 +100,13 @@ describe('la relance d’un résultat choisi par « Je ne faillirai pas ! » (CR
 
   it('au cœur 5e, le Test forcé ne se relance pas : la réussite et la Chance restent', () => {
     const b = ouvrirLeBanc({ catalogue: catalogueDesDepenses('5e') });
-    b.setState({ party: [heros({ fortune: 3 })], battle: null, mode: 'exploration', journal: [], pendingTest: null });
+    b.setState({ party: [heros({ fortune: 3 })], battle: null, mode: 'exploration', journal: [], pendingCascade: null });
     runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-    b.getState().jetForcerLaReussite('test');
-    expect(fermeturesDuFlux(b.getState(), 'test').relancer).toBe('jetImpose');
+    b.getState().jetForcerLaReussite('cascade', idDuTest(b.getState()));
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).relancer).toBe('jetImpose');
     imposerLesD100(95);
-    b.getState().jetRelancer('test');
-    expect({ success: b.getState().pendingTest?.success, rerolled: b.getState().pendingTest?.rerolled, fortune: b.getState().party[0].fortune, fate: b.getState().party[0].fate })
+    b.getState().jetRelancer('cascade', idDuTest(b.getState()));
+    expect({ success: testOuvert(b.getState())?.success, rerolled: testOuvert(b.getState())?.rerolled, fortune: b.getState().party[0].fortune, fate: b.getState().party[0].fate })
       .toEqual({ success: true, rerolled: undefined, fortune: 3, fate: 2 });
   });
 });
@@ -156,13 +158,13 @@ describe('« Je te renie ! » (LDB 17 l.67)', () => {
     const a = combattantDeTest({ id: 'a', kind: 'heros', species: 'humains-reiklander', corruption: 5, resilience: 1 });
     a.characteristics.endurance = 1;
     a.characteristics['force-mentale'] = 1;
-    banc.setState({ battle: null, party: [a], journal: [], pendingCorruption: null, pendingRenounce: null, corruptionQueue: [] });
+    banc.setState({ battle: null, party: [a], journal: [], pendingCascade: null, suspendedCascades: [] });
     banc.getState().ensemencerLeTirage(13);
     gainCorruption(banc.getState, banc.setState, a, 1);
-    banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) } });
-    banc.getState().jetValider('corruption');
-    expect(!!banc.getState().pendingRenounce).toBe(offert);
+    banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
+    poserLeDeDeCorruption(banc, { roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) });
+    banc.getState().jetValider('cascade');
+    expect(!!reniementDu(banc.getState())).toBe(offert);
   });
 });
 

@@ -20,6 +20,8 @@ import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
 import { etapeDuGenre } from '../../noyau/cargaison.testkit';
 import { naitreDOffice } from '../../noyau/cascade.testkit';
+import { incantationEnCours } from '../../noyau/etapeDIncantation';
+import { idDeLIncantation } from '../../noyau/incantation.testkit';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -88,16 +90,16 @@ describe('Sorts hors combat en coop : l’invité joue le geste et le jet de SON
     const t = table();
     expect(t.banc.getState().battle ?? null, 'témoin : hors combat').toBeNull();
     expect(t.envoyer('incanterLeSort', ['L', 'arme-aethyrique', 'L'])).toBe('appliquee');
-    expect(t.banc.getState().pendingCast).toMatchObject({ casterId: 'L', result: null });
+    expect(incantationEnCours(t.banc.getState())).toMatchObject({ casterId: 'L', result: null });
     expect(quiTientLaMain(t.banc.getState()), 'la fenêtre ne tient pas la main au héros de l’invité').toBe('L');
     const invite = t.chezLInvite();
     expect(quiTientLaMain(invite)).toBe('L');
     expect(auMasque(fenetreDIncantation(invite))).toEqual(auMasque(fenetreDIncantation(t.banc.getState())));
     expect(fenetreDIncantation(invite)).not.toBeNull();
-    expect(t.envoyer('jetLancer', ['incantation'])).toBe('appliquee');
-    expect(t.banc.getState().pendingCast!.result, 'le jet de l’invité n’est pas tombé chez l’hôte').toBeTruthy();
-    expect(t.envoyer('jetValider', ['incantation'])).toBe('appliquee');
-    expect(t.banc.getState().pendingCast ?? null, 'l’incantation n’est pas close').toBeNull();
+    expect(t.envoyer('jetLancer', ['cascade', idDeLIncantation(t.banc.getState())])).toBe('appliquee');
+    expect(incantationEnCours(t.banc.getState())!.result, 'le jet de l’invité n’est pas tombé chez l’hôte').toBeTruthy();
+    expect(t.envoyer('jetValider', ['cascade'])).toBe('appliquee');
+    expect(incantationEnCours(t.banc.getState()) ?? null, 'l’incantation n’est pas close').toBeNull();
     expect(quiTientLaMain(t.banc.getState())).toBeUndefined();
   });
 
@@ -140,6 +142,6 @@ describe('Sorts hors combat en coop : l’invité joue le geste et le jet de SON
     expect(t.envoyer('focaliserLeSort', ['H', 'arme-aethyrique'])).toBe('refusee');
     expect(t.envoyer('dissiperLeSort', ['H', 'malefice', 'ennemi'])).toBe('refusee');
     const s = t.banc.getState();
-    expect([s.pendingCast ?? null, s.pendingCascade ?? null]).toEqual([null, null]);
+    expect([incantationEnCours(s) ?? null, s.pendingCascade ?? null]).toEqual([null, null]);
   });
 });

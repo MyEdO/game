@@ -1,5 +1,5 @@
 /**
- * CONTRAT des REFINES DE COLLECTION de `terrains.json` (#1789) — `schemas/defs/terrains.ts` : les
+ * CONTRAT des REFINES DE COLLECTION de `terrains.json` (#1789) — `schemas/defs/scene/terrains.ts` : les
  * RÔLES adressés par le moteur (`ROLES_DES_TERRAINS`), et le GLYPHE d'authoring qui écrit un terrain dans une carte
  * ASCII (unique dans la collection, hors grammaire du plan — `grammaire/carte-ascii.ts`).
  *
@@ -20,7 +20,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ROLES_DES_TERRAINS, schema, type RoleDeTerrain } from './schemas/defs/terrains';
+import { ROLES_DES_TERRAINS, schema, type RoleDeTerrain } from './schemas/defs/scene/terrains';
 import { GLYPHES_RESERVES } from './schemas/grammaire/carte-ascii';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -121,7 +121,7 @@ describe('terrains — rôles à porteur UNIQUE et glyphe d’authoring UNIQUE, 
     expect(dit, 'le refus ne cite pas `ascii` en chemin.').toMatch(/@\d+\.ascii/);
     expect(dit, 'le refus ne CITE pas la valeur refusée.').toContain('« ## »');
     expect(dit, 'le refus ne dit pas la règle en français (UN SEUL caractère).').toContain('UN SEUL caractère');
-    // POSITIF de bout en bout : le message MAISON (`defs/terrains.ts`) occupe TOUTE la ligne de refus,
+    // POSITIF de bout en bout : le message MAISON (`defs/scene/terrains.ts`) occupe TOUTE la ligne de refus,
     // donc aucun défaut de la dépendance ne s'y substitue. Une assertion négative sur la phrase de zod
     // passerait à vide dès que zod la reformule.
     expect(dit, 'le refus n’est pas le message maison de bout en bout.')

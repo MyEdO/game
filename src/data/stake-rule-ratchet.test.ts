@@ -3,10 +3,10 @@
  * enjeu », à l'étage de la DONNÉE : chaque entrée de `stakes.json`
  * doit renvoyer vers la fiche de sa règle, pour que la règle soit à UN CLIC.
  *
- * Le schéma EXIGE cette porte de toute cascade sauf le voyage (`schemas/defs/stakes.ts`) ; le stock
+ * Le schéma EXIGE cette porte de toute cascade sauf le voyage (`schemas/defs/regles/stakes.ts`) ; le stock
  * VOYAGE restant est ÉNUMÉRÉ nominativement et DÉCROISSANT : chaque lot de curation (patron L0a)
  * retire ses ids d'ici. Un renvoi MORT casse au parse (`foyerDeRegleSchema`,
- * `src/data/schemas/grammaire/valeurs.ts`).
+ * `src/data/schemas/grammaire/valeurs/enjeu.ts`).
  */
 import { describe, it, expect } from 'vitest';
 import { OPTIONAL_RULES } from '../engine/policy';

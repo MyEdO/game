@@ -6,7 +6,7 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

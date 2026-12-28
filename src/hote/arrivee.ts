@@ -4,7 +4,7 @@
  */
 import { accueilDeLArrivee, clockLabel, libelleDeDistance, type Catalogue, type Jeu } from '../noyau/index';
 import { t } from '../i18n';
-import type { ZonesDeLEcran } from './ecran';
+import type { ZonesDeLEcran } from './ecran/zones';
 import { entite, ligne } from './elements';
 import type { Projection } from './projection';
 

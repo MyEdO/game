@@ -102,7 +102,7 @@ describe('l’inventaire d’un héros par le pont', () => {
     expect(donner.valeurs.map((v) => v.libelle), 'il se donne à chaque autre héros du groupe').not.toContain('Apothicaire');
     s = jouer(donner.valeurs.find((v) => v.libelle === 'Soldat')!.jeu);
     expect(possessions(s).map((p) => p.libelle), 'donné, il quitte la fiche de son héros').not.toContain('Pilon et Mortier');
-    expect(s.vue.zones['fiche.objet'], 'et n’est plus choisi').toEqual([]);
+    expect(possessions(s).filter((p) => p.presse).map((p) => p.libelle), 'son voisin de sac est choisi à sa place (MyEdO/game#7875)').toEqual(['Potion de guérison']);
     s = suiteDe(appel('fiche', ficheDuHeros(s.vue, 'Soldat').jeu));
     expect(possessions(s).map((p) => p.libelle), 'il rejoint celle de l’autre héros').toContain('Pilon et Mortier');
   });

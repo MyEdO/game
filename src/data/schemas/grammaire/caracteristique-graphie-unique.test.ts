@@ -5,7 +5,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { conditionSchema, gameOpSchema, OPS_NON_TYPEES } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
+import { gameOpSchema } from './mecanique/opsRecursives';
+import { OPS_NON_TYPEES } from './mecanique/regimes';
 import { noeudDuChamp } from '../validate';
 
 const OPS: Record<string, Record<string, unknown>> = {
@@ -39,7 +41,7 @@ describe('Caractéristique : une seule graphie, `characteristic` (#1658)', () =>
     expect(conditionSchema.safeParse(compare({ who: 'target', characteristic: 'endurance' }, 30)).success).toBe(true);
     expect(conditionSchema.safeParse(compare({ who: 'target', char: 'endurance' }, 30)).success).toBe(false);
     const sujet = { who: 'target', field: 'woundsCurrent' };
-    expect(conditionSchema.safeParse(compare(sujet, { who: 'target', characteristic: 'endurance', factor: 0.5 })).success).toBe(true);
-    expect(conditionSchema.safeParse(compare(sujet, { who: 'target', char: 'endurance', factor: 0.5 })).success).toBe(false);
+    expect(conditionSchema.safeParse(compare(sujet, { who: 'target', characteristic: 'endurance', facteur: 0.5 })).success).toBe(true);
+    expect(conditionSchema.safeParse(compare(sujet, { who: 'target', char: 'endurance', facteur: 0.5 })).success).toBe(false);
   });
 });

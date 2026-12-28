@@ -3,7 +3,7 @@
  * `src/hote/sauvegardes.ts`) posées aux rôles du gabarit `sauvegardes` : le cartouche, un feuillet par emplacement,
  * l'avis d'une sauvegarde retirée, la croix. Chaînes HTML que dessine `sauvegardes.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Entite, Ligne } from '../../src/hote/elements';
 import type { ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import { CADRES, cartoucheAuTitre, ecran, place } from './ecran';

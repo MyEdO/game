@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { customTrapping, itemFromTrappingById } from '../engine/items';
+import { customTrapping } from '../engine/items/don';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { ItemInstance } from '../engine/types';
 import { armurierDuRelais } from './marchand.testkit';
 import { marchandEnVue, renvoiDeLArticle } from './marchandEnVue';
@@ -42,9 +43,9 @@ describe('l’échoppe en vue, en données (#4574)', () => {
     expect(m.panier.lignes.map(({ oter: _, ...l }) => l)).toEqual([{ id: 'dague', nom: 'Dague', qty: 2, unitaire: seize, sousTotal: { gold: 1, silver: 12, brass: 0 } }]);
     expect(m.panier.total).toEqual({ gold: 1, silver: 12, brass: 0 });
     expect(m.vente.heros.flatMap((h) => h.possessions.map(({ basculer: _, ...p }) => p))).toEqual([
-      { uid: dague.uid, objet: 'dague', nom: 'Dague', nombre: 1, gain: { gold: 0, silver: 4, brass: 0 }, refus: null, auLot: true },
-      { uid: bibelot.uid, objet: null, nom: 'Bibelot', nombre: 1, gain: { gold: 0, silver: 0, brass: 0 }, refus: { motif: 'sansPrix', objet: 'Bibelot' }, auLot: false },
-      { uid: bourse.uid, objet: 'bourse', nom: 'Bourse', nombre: 1, gain: { gold: 0, silver: 0, brass: 1 }, refus: null, auLot: false },
+      { uid: dague.uid, objet: 'dague', nom: 'Dague', uids: [dague.uid], gain: { gold: 0, silver: 4, brass: 0 }, refus: null, auLot: true },
+      { uid: bibelot.uid, objet: null, nom: 'Bibelot', uids: [bibelot.uid], gain: { gold: 0, silver: 0, brass: 0 }, refus: { motif: 'sansPrix', objet: 'Bibelot' }, auLot: false },
+      { uid: bourse.uid, objet: 'bourse', nom: 'Bourse', uids: [bourse.uid], gain: { gold: 0, silver: 0, brass: 1 }, refus: null, auLot: false },
     ]);
     expect(m.vente.total).toEqual({ gold: 0, silver: 4, brass: 0 });
   });
@@ -70,7 +71,7 @@ describe('l’échoppe en vue, en données (#4574)', () => {
       const { args } = dagues().find((p) => p.auLot === auLot)!.basculer;
       (get().fenetreChoisir as (...a: unknown[]) => void)(...args);
     };
-    const vue = () => dagues().map((p) => [p.nom, p.nombre, p.auLot]);
+    const vue = () => dagues().map((p) => [p.nom, p.uids.length, p.auLot]);
     expect(vue()).toEqual([['Dague', 3, false], ['Dague', 1, false]]);
     basculer(false);
     basculer(false);

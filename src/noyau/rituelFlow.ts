@@ -14,7 +14,8 @@ import { groupMatch } from '../engine/groups';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { sortsConnus } from '../engine/sortsDuPnj';
 import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, carriedGrimoire, casterTalents, rituelJouable } from '../engine/grimoire';
-import { itemLabel, retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
+import { retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items/inventaire';
 import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
 import { isOutOfAction } from '../engine/conditions';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
@@ -32,8 +33,12 @@ import { t } from '../i18n';
 import { refusDeFocalisation } from './actionRegistry';
 import { magieDuLieu } from './magieDuLieu';
 import { payerLePrix, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
-import { cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE, refusDeLaBranche } from './combatEffects';
-import { castSpell, effectiveSpellOf, etapeDeFocalisation, refusDuLancer } from './combatFlow';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { drainPendingLog } from './effets/journal';
+import { MAIN_RENDUE } from './effets/marche';
+import { refusDeLaBranche } from './effets/branches';
+import { castSpell, etapeDeFocalisation, refusDuLancer } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
 import { runCombatFlow } from './combat/triggeredTest';
 import { emitCombatEvent } from './combatEvents';
 import { journaliser } from './combatLog';
@@ -45,11 +50,14 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { actorIn, ecrireLePorteur, porteurParId, possessionEnJeu } from './monde/combatants';
 import { laBeteHorsRencontre } from './monde/spawn';
 import { depenserDesActivites } from './opsDIntermede';
-import type { CascadeStep, Cloture, FamilierDuRituel, RituelEnCours, Suite } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { Cloture, Suite } from './pendings/cloture';
+import type { FamilierDuRituel, RituelEnCours } from './pendings/incantation';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { choiceStep, idDansLaSequence, openSequence, type ChoiceSpec } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { objetASpecialiser, refusDeLActivite } from './verdictsDInterlude';
+import { objetASpecialiser } from './verdictsDInterlude/specialisations';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 
 type EtatDuRituel = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -75,7 +83,7 @@ export function betesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
     if (lien && portes.has(lien)) return { bete, refus: { motif: 'rituelBeteDejaLiee', animal, trait: { id: lien } } };
     const manque = [harmonie.prerequis.id, appris].find((id) => !portes.has(id));
     if (manque) return { bete, refus: { motif: 'rituelBeteSansTrait', animal, trait: { id: manque } } };
-    const enHarmonie = bete.harmonie?.avec === lanceur.id && bete.harmonie.jours >= dureeEnJours(harmonie.duree, cat);
+    const enHarmonie = bete.harmonie?.avec === lanceur.id && bete.harmonie.jours >= dureeEnJours(harmonie.duration, cat);
     return enHarmonie ? { bete } : { bete, refus: { motif: 'rituelBeteSansHarmonie', animal, qui: nomDe(lanceur) } };
   });
 }
@@ -351,7 +359,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
   const sort = garanti(entreeDe('spells', rituel.sort, cat), rituel.sort, 'Rituel');
   const cible = porteurParId(get(), rituel.cibleId);
   if (c.etape === 'echec' || !cible || isOutOfAction(lanceur, cat)) {
-    const attributs = effetsDesAttributs(lanceur, { ...sort, ...(rituel.domaine ? { domainId: { id: rituel.domaine } } : {}) }, cat);
+    const attributs = effetsDesAttributs(lanceur, { ...sort, ...(rituel.domaine ? { domain: { id: rituel.domaine } } : {}) }, cat);
     viderLaFocalisation(set, lanceur);
     journaliser(get, set, [entreeDIncantation(lanceur, sort, { id: 'rituelEchoue' })], 'sort', { actorId: lanceur.id });
     emitCombatEvent('onRituelRompu', { get, set, battle: get().battle, self: garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), attributs, sink: (entree) => journaliser(get, set, [entree], 'sort', { actorId: lanceur.id }) });

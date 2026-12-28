@@ -1,7 +1,7 @@
 /**
  * Câblage RÉEL du pas de Surincantation « Durée » jusqu'à `rollTable.extraRollsPerStep`
  * (EDOC 13 l.270-276), pour la feuille `on:'target'` NON-missile (son site `runCastFlow`
- * dans `applyCast`, `src/noyau/combatFlow.ts`). Passe par le VRAI flux de commit
+ * dans `applyCast`, `src/noyau/combat/resolutionDuSort.ts`). Passe par le VRAI flux de commit
  * (réglage `incantation.surincantationDuree` + `jetValider('incantation')`, comme la modale) — AUCUN `extras`/`ctx` forgé à la main : si
  * le site d'appel omet `overcastDurationSteps`, ce test doit ÉCHOUER.
  *
@@ -23,6 +23,8 @@ import { draineEtapes, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { composerLeJeu } from '../hote/catalogue';
 import { drFixe } from '../engine/tests.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 let banc: Banc;
 describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerStep (feuille on:target, non-missile)', () => {
@@ -44,14 +46,14 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
     const turn = b.order.indexOf(heroC.id);
     banc.setState({ battle: { ...b, turn, action: 'incantation', selectedSpellId: 'allure-demoniaque', acted: false } });
     cliquerSurLeCombattant(banc.getState, heroC.id); // cible = soi (spell.target.kind === 'self')
-    expect(banc.getState().pendingCast).not.toBeNull();
+    expect(incantationEnCours(banc.getState())).not.toBeNull();
     // Résultat de Test FIGÉ (préconditions du scénario, PAS le câblage sous test) : DR 12 → budget
     // de Surincantation = floor((12 − NI 8) / 2) = 2 pas, alloués ci-dessous via la VRAIE action de
-    // modale `jetRegler('incantation', 'surincantationDuree', …)` (jamais `pendingCast.result`/`extras` composé pour l'occasion).
-    banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: { cast: true, roll: 20, target: 90, sl: 12, isCritical: false, isFumble: false } as CastResult } }));
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 2);
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0, option: 0 });
-    banc.getState().jetValider('incantation'); // « Appliquer » — VRAI applyCast → runCastFlow (site sous test)
+    // modale `jetRegler('cascade', 'surincantationDuree', …)` (jamais un `result`/`extras` composé pour l'occasion).
+    reglerLIncantation(banc.setState, { result: { cast: true, roll: 20, target: 90, sl: 12, isCritical: false, isFumble: false } as CastResult });
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 2, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0, option: 0 });
+    banc.getState().jetValider('cascade'); // « Appliquer » — VRAI applyCast → runCastFlow (site sous test)
     tomberLesDes(banc.getState);
     const heroAfter = banc.getState().battle?.combatants.find((c) => c.id === heroC.id) ?? banc.getState().party.find((h) => h.id === heroC.id)!;
     const octrois = (heroAfter.activeEffects ?? []).filter((e) => e.grantedTrait || e.grantedMutation);
@@ -77,16 +79,16 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
     const turn = b.order.indexOf(heroC.id);
     banc.setState({ battle: { ...b, turn, action: 'incantation', selectedSpellId: 'allure-demoniaque', acted: false } });
     cliquerSurLeCombattant(banc.getState, heroC.id);
-    banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: { cast: true, roll: 20, target: 90, sl: 12, isCritical: false, isFumble: false } as CastResult } }));
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 2);
+    reglerLIncantation(banc.setState, { result: { cast: true, roll: 20, target: 90, sl: 12, isCritical: false, isFumble: false } as CastResult });
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 2, idDeLIncantation(banc.getState()));
     return heroC.id;
   };
 
   it('2 pas alloués, 1 jet CHOISI (réglage `incantation.jetsDeTable`) → 2 octrois ET durée toujours ×3 (déclinable, EDOC 13 l.276)', () => {
     const heroId = setup();
-    banc.getState().jetRegler('incantation', 'jetsDeTable', 1);
-    expect(banc.getState().pendingCast!.chosenTableRolls).toBe(1);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'jetsDeTable', 1, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.chosenTableRolls).toBe(1);
+    banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState);
     const heroAfter = banc.getState().battle?.combatants.find((c) => c.id === heroId) ?? banc.getState().party.find((h) => h.id === heroId)!;
     const octrois = (heroAfter.activeEffects ?? []).filter((e) => e.grantedTrait || e.grantedMutation);
@@ -96,9 +98,9 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
 
   it('2 pas alloués, 0 jet CHOISI → 1 octroi ET durée toujours ×3', () => {
     const heroId = setup();
-    banc.getState().jetRegler('incantation', 'jetsDeTable', 0);
-    expect(banc.getState().pendingCast!.chosenTableRolls).toBe(0);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'jetsDeTable', 0, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.chosenTableRolls).toBe(0);
+    banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState);
     const heroAfter = banc.getState().battle?.combatants.find((c) => c.id === heroId) ?? banc.getState().party.find((h) => h.id === heroId)!;
     const octrois = (heroAfter.activeEffects ?? []).filter((e) => e.grantedTrait || e.grantedMutation);
@@ -132,17 +134,17 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
       return sequence?.participants[sequence.cursor];
     };
     jeu().incanterLeSort(h.id, SORT_DE_FEU, h.id);
-    expect(jeu().pendingCast, 'le Domaine ne précède pas le choix').toBeNull();
+    expect(incantationEnCours(jeu()), 'le Domaine ne précède pas le choix').toBeNull();
     jeu().incanterLeSort(h.id, SORT, h.id);
-    jeu().jetLancer('incantation');
-    jeu().jetImposerLeResultat('incantation', 7);
-    expect(jeu().pendingCast?.result).toMatchObject({ roll: 7, cast: true });
+    jeterLIncantation(jeu());
+    jeu().jetImposerLeResultat('cascade', 7, idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ roll: 7, cast: true });
     return { banc, jeu, porteur, etape };
   }
 
   it('fait choisir le Domaine avant tout octroi, puis ouvre ses sorts jusqu’à l’expiration', () => {
     const { banc, jeu, porteur, etape } = lancerAllure();
-    jeu().jetValider('incantation');
+    jeu().jetValider('cascade');
     tomberLesDes(jeu, poseSurDeNonTombe(10));
     jeu().ensemencerLeTirage(4);
     const prochain = battleRng().int(1, 100);
@@ -178,22 +180,22 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     expect(sortsDisponibles(porteur())).not.toContain(SORT_DE_VIE);
     expect(battleRng().int(1, 100), 'choisir le Domaine ne retire aucun dé').toBe(prochain);
     jeu().incanterLeSort(porteur().id, SORT_DE_FEU, porteur().id);
-    expect(jeu().pendingCast?.spellId).toBe(SORT_DE_FEU);
-    jeu().jetAnnuler('incantation');
+    expect(incantationEnCours(jeu())?.spellId).toBe(SORT_DE_FEU);
+    jeu().jetAnnuler('cascade');
     for (let round = 0; round < 4; round++) tickDurations(porteur());
     expect(effet.awaitingExtension).toBe(true);
     resolvePlusExtension(porteur(), pendingPlusExtensions(porteur()).find((o) => o.effets.includes(effet))!, false);
     expect(sortsDisponibles(porteur())).toEqual([SORT]);
     jeu().incanterLeSort(porteur().id, SORT_DE_FEU, porteur().id);
-    expect(jeu().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu())).toBeNull();
   });
 
   it('deux rangées 10 font deux choix distincts sans relancer le Tableau', () => {
     const { banc, jeu, porteur, etape } = lancerAllure();
-    const pending = jeu().pendingCast!;
-    banc.setState({ pendingCast: { ...pending, result: { ...pending.result!, sl: drFixe(10) } } });
-    jeu().jetRegler('incantation', 'surincantationDuree', 1);
-    jeu().jetValider('incantation');
+    const pending = incantationEnCours(jeu())!;
+    reglerLIncantation(banc.setState, { result: { ...pending.result!, sl: drFixe(10) } });
+    jeu().jetRegler('cascade', 'surincantationDuree', 1, idDeLIncantation(jeu()));
+    jeu().jetValider('cascade');
     tomberLesDes(jeu, poseSurDeNonTombe(10));
     const premier = etape()!;
     jeu().jetRegler('cascade', 'choix', 'feu', premier.id);

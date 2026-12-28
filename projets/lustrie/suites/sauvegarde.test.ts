@@ -6,7 +6,8 @@ import { pageDeColonie } from '../../../hotes/pions/partieDeGestion';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { mecaniqueDe, REGIMES_DE_SCENE } from '../../../src/data/schemas/grammaire/mecanique';
+import { mecaniqueDe } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
+import { REGIMES_DE_SCENE } from '../../../src/data/schemas/grammaire/mecanique/regimes';
 import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
 import { flowFromEffects } from '../../../src/noyau';
 import { apres, cycle } from '../cycle';
@@ -23,7 +24,7 @@ describe('la sauvegarde automatique de la colonie', () => {
     const rats = (p: PartieDeLHote) => p.partie.jouerLeFlowDeScene({
       label: 'Rats',
       flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [jugerSousCatalogue(p.partie.etat().catalogue, () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
-        op: 'attaquesSubies', nombre: { dice: { n: 1, sides: 10 } },
+        op: 'attaquesSubies', count: { dice: { n: 1, sides: 10 } },
         assaillant: { statblock: { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] } },
       }))] }]),
     });

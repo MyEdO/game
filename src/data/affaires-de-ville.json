@@ -3,7 +3,7 @@
     "id": "habitants-mecontents",
     "type": "affaires-de-ville",
     "label": "Des habitants manifestent",
-    "quand": {
+    "when": {
       "humeur": {
         "jauge": {
           "id": "popularite"
@@ -22,7 +22,7 @@
           "foi": 1
         },
         "coute": 2,
-        "effets": {
+        "effects": {
           "humeur": {
             "jauge": {
               "id": "popularite"
@@ -41,7 +41,7 @@
           "defense": 1,
           "commerce": -1
         },
-        "effets": {
+        "effects": {
           "humeur": {
             "jauge": {
               "id": "popularite"
@@ -85,7 +85,7 @@
     "id": "impot-conteste",
     "type": "affaires-de-ville",
     "label": "L’impôt est contesté",
-    "quand": {
+    "when": {
       "humeur": {
         "jauge": {
           "id": "popularite"
@@ -107,7 +107,7 @@
           "commerce": 1,
           "impot": -1
         },
-        "effets": {
+        "effects": {
           "impot": "ordinaire"
         }
       },
@@ -134,7 +134,7 @@
     "id": "caisse-vide",
     "type": "affaires-de-ville",
     "label": "La caisse est vide",
-    "quand": {
+    "when": {
       "caisseAuPlus": 0.5,
       "impot": [
         "bas",
@@ -154,7 +154,7 @@
           "humbles": -2,
           "commerce": -1
         },
-        "effets": {
+        "effects": {
           "impot": "haut"
         }
       },
@@ -167,7 +167,7 @@
           "ordre": -2,
           "defense": -1
         },
-        "effets": {
+        "effects": {
           "guet": -20
         }
       }
@@ -186,7 +186,7 @@
     "id": "caisse-pleine",
     "type": "affaires-de-ville",
     "label": "La caisse déborde",
-    "quand": {
+    "when": {
       "caisseAuMoins": 16
     },
     "delai": 16,
@@ -200,7 +200,7 @@
           "commerce": 2,
           "impot": -2
         },
-        "effets": {
+        "effects": {
           "impot": "bas"
         }
       },
@@ -212,7 +212,7 @@
           "defense": 2
         },
         "coute": 4,
-        "effets": {
+        "effects": {
           "guet": 20
         }
       },
@@ -225,7 +225,7 @@
           "commerce": 1
         },
         "coute": 6,
-        "effets": {
+        "effects": {
           "humeur": {
             "jauge": {
               "id": "popularite"
@@ -258,7 +258,7 @@
     "id": "ennemi-en-vue",
     "type": "affaires-de-ville",
     "label": "L’ennemi approche",
-    "quand": {
+    "when": {
       "menace": true
     },
     "delai": 0,
@@ -271,7 +271,7 @@
           "defense": 2,
           "humbles": -1
         },
-        "effets": {
+        "effects": {
           "corvee": true
         }
       },
@@ -298,7 +298,7 @@
     "id": "refugies-aux-portes",
     "type": "affaires-de-ville",
     "label": "Des réfugiés aux portes",
-    "quand": {
+    "when": {
       "refugies": true
     },
     "delai": 4,
@@ -313,7 +313,7 @@
           "impot": -1
         },
         "coute": 1,
-        "effets": {
+        "effects": {
           "humeur": {
             "jauge": {
               "id": "popularite"
@@ -340,7 +340,7 @@
           "foi": -2,
           "humbles": -1
         },
-        "effets": {
+        "effects": {
           "renvoi": true,
           "humeur": {
             "jauge": {
@@ -367,7 +367,7 @@
     "id": "prime-aux-rats",
     "type": "affaires-de-ville",
     "label": "Les rats pullulent",
-    "quand": {
+    "when": {
       "caisseAuMoins": 4
     },
     "delai": 8,
@@ -383,7 +383,7 @@
           "commerce": -1
         },
         "coute": 1,
-        "effets": {
+        "effects": {
           "humeur": {
             "jauge": {
               "id": "popularite"
@@ -428,7 +428,7 @@
           "commerce": 2,
           "impot": -2
         },
-        "effets": {
+        "effects": {
           "impot": "bas"
         }
       },
@@ -439,7 +439,7 @@
           "commerce": 1,
           "impot": 1
         },
-        "effets": {
+        "effects": {
           "impot": "ordinaire"
         }
       },
@@ -452,7 +452,7 @@
           "humbles": -2,
           "commerce": -1
         },
-        "effets": {
+        "effects": {
           "impot": "haut"
         }
       },
@@ -490,7 +490,7 @@
           "impot": -1
         },
         "coute": 4,
-        "effets": {
+        "effects": {
           "guet": 20
         }
       },
@@ -503,7 +503,7 @@
           "ordre": -2,
           "defense": -2
         },
-        "effets": {
+        "effects": {
           "guet": -20
         }
       },
@@ -540,7 +540,7 @@
           "impot": 1,
           "commerce": -2
         },
-        "effets": {
+        "effects": {
           "portes": {
             "controle": {
               "id": "controle-des-cargaisons"
@@ -555,7 +555,7 @@
           "commerce": 2,
           "ordre": -1
         },
-        "effets": {
+        "effects": {
           "portes": {}
         }
       },
@@ -593,7 +593,7 @@
           "commerce": 1,
           "impot": -1
         },
-        "effets": {
+        "effects": {
           "rues": "tenues"
         }
       },
@@ -605,7 +605,7 @@
           "humbles": -2,
           "foi": -1
         },
-        "effets": {
+        "effects": {
           "rues": "laissees"
         }
       },

@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { skillModSum, cannotWieldTwoHanded, amputationCombatPenalty } from '../engine/trauma';
 import type { Combatant, ItemInstance } from '../engine/types';

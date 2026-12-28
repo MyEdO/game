@@ -1,7 +1,7 @@
 /**
  * `kind: 'compare'` — la grammaire parse la POPULATION RÉELLE des deux racines (#1466 T3-a).
  *
- * `compareValueSchema` (`mecanique.ts`) est une union : un membre trop étroit rend rouge une
+ * `compareValueSchema` (`mecanique/conditions.ts`) est une union : un membre trop étroit rend rouge une
  * Condition authorée, un membre trop large (un `z.any()` de confort) rend le schéma inerte sans
  * qu'aucun test de forme ne le voie. On mesure donc la population entière : chaque `compare`
  * réellement authoré sous `src/data` et `src/scenes` est reparsé par `conditionSchema` (la branche
@@ -11,7 +11,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { listerArbre } from '../../../../scripts/guards/lib/lister.mjs';
-import { conditionSchema } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 

@@ -6,7 +6,7 @@
  * Ce test prouve la CHAÎNE RÉELLE, pas un contexte forgé : il part de la donnée committée
  * (`spells.json`), passe par le point de lecture unique (`findSpellById`, `src/data/index.ts`), et
  * assène le résultat sur les consommateurs RÉELS — `castLandProbability` (`engine/magic.ts`, NI),
- * `spellFlowFor` (`engine/flowCore.ts`, le Flow que `combatFlow` exécute) et `learnableSpells`
+ * `spellFlowFor` (`engine/flowCore.ts`, le Flow que `combat/` exécute) et `learnableSpells`
  * (`engine/grimoire.ts`, énumération du catalogue) ; le registre Codex (`noyau/codex/registry.ts`) :
  * `src/noyau/codex/codex-vdm-spells-variantes.test.ts`.
  * Débrancher la lecture du catalogue composé de l'un de ces sites rend le volet correspondant.
@@ -15,7 +15,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from '../engine/policy';
 import { findSpellById, spells, traits } from './index';
-import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/spells';
+import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/magie/spells';
 import { versDisque } from './schemas/grammaire/prose';
 import { castLandProbability } from '../engine/magic';
 import { spellFlowFor } from '../engine/flowCore';
@@ -66,9 +66,9 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
   it('le schéma accepte la donnée réelle et REFUSE un champ hors liste blanche', () => {
     expect(parserSousCatalogue(spellsSchema, versDisque(spells), catalogueDuProcessus()).success).toBe(true);
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
-    porteur.variants[0].family = 'mineure'; // `family` n'est pas résolu → le schéma le rejette
+    porteur.variants[0].famille = 'mineure'; // `famille` n'est pas résolu → le schéma le rejette
     expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
-    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison']);
+    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison']);
   });
 
   it('chaque variante ne déclare que des champs de la liste blanche', () => {
@@ -141,14 +141,14 @@ describe('Durée — Forme bestiale : (Bonus de Force Mentale) minutes → (Forc
   const duration = () => findSpellById('forme-bestiale')!.duration;
 
   it('la Durée effective bascule du Bonus à la Caractéristique pleine', () => {
-    expect(duration()).toEqual({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' });
+    expect(duration()).toEqual({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes' });
     setRule(RULE, true);
-    expect(duration()).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, unit: 'minutes' });
+    expect(duration()).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, unite: 'minutes' });
   });
 });
 
 describe('Flow — Lumière de guérison : Résistance Difficile (−20) → Très Difficile (−30) (VDM folio 65)', () => {
-  /** Difficulté du nœud `test` du Flow RÉELLEMENT exécuté par `combatFlow` (`spellFlowFor`, l.4112). */
+  /** Difficulté du nœud `test` du Flow RÉELLEMENT exécuté par `combat/` (`spellFlowFor`, l.4112). */
   const difficulte = (): string | undefined => {
     const f = spellFlowFor(findSpellById('lumiere-de-guerison')!.effects, 'target');
     const walk = (n: { kind: string; etapes?: unknown[]; alors?: unknown; test?: { difficulty?: string } }): string | undefined => {

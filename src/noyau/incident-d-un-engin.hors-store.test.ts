@@ -7,9 +7,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as critiquesSchema } from '../data/schemas/defs/critiques-de-coque';
-import { schema as jaugesSchema } from '../data/schemas/defs/jauges';
-import { schema as tablesSchema } from '../data/schemas/defs/tables-de-coque';
+import { schema as critiquesSchema } from '../data/schemas/defs/mer/critiques-de-coque';
+import { schema as jaugesSchema } from '../data/schemas/defs/sante/jauges';
+import { schema as tablesSchema } from '../data/schemas/defs/mer/tables-de-coque';
 import { stacks } from '../engine/conditions';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from '../engine/jauges';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
@@ -23,7 +23,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
-import { buildAiInput, checkBattleOver } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
+import { checkBattleOver } from './combat/finDeCombat';
 import { availableAttacks, refusDeLaManoeuvre, refusDeLaPiece } from './combatManeuvers';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { lieuxVisables } from './fenetreDAttaque';
@@ -33,8 +34,10 @@ import { serveAtPoste } from './monde/shipPostes';
 import { buildScene } from './mapSpec';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -73,8 +76,8 @@ poserLeDataset('stations', (l) => [...l.map((s) => (s.id === 'locomotion' ? { ..
 ] as never);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, reserve: _reserve, choc: _choc, ...charrette } = l.find((v) => v.id === 'charrette')! as unknown as Record<string, unknown>;
-  const place = (id: string, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
-  const engin = (id: string, plus: object) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' }, bords: [{ id: 'dedans', places: 9, ferme: true }, { id: 'dessus', places: 3 }],
+  const place = (id: string, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
+  const engin = (id: string, plus: object) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' }, bords: [{ id: 'dedans', places: 9, closed: true }, { id: 'dessus', places: 3 }],
     stations: [place('locomotion', 1, 'dedans'), place('chaudiere', 1, 'dedans'), place('tir', 3, 'dedans'), place('vannes-de-test', 2, 'dedans'), place('trappe', 2, 'dessus')], ...plus });
   return [...l, engin('tank-de-test', { reserve: { id: VAPEUR }, tableDeCoque: { id: 'engin-a-vapeur' } }), engin('manege-de-test', { tableDeCoque: { id: 'manege-de-test' } })] as never;
 });
@@ -107,7 +110,7 @@ interface Mise { type?: string; pieces?: string[]; equipage?: readonly (readonly
 function lancer(n: number, { type = 'tank-de-test', pieces = [], equipage = EQUIPAGE }: Mise = {}): void {
   banc.setState({ party: [{ ...heroDuDuel(), id: 'h0' as never, label: 'H0' }] as Combatant[] });
   const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: equipage.map(([id]) => id),
-    postes: pieces.map((id) => ({ engin: { id }, loaded: true, ammo: { [MUNITION]: 9 }, station: { id: 'tir' } })) } as unknown as SceneEntity;
+    postes: pieces.map((id) => ({ engin: { id }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' } })) } as unknown as SceneEntity;
   const gens = equipage.map(([id, station]) => homme(id, station));
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 10 }, entities: [char, ...gens],
@@ -134,10 +137,10 @@ function frapper(flat: number, de: number): void {
   const h0 = lu('h0');
   h0.weapons = [{ label: 'Masse', uid: 'masse', type: 'melee', damage: { plusBF: false, flat }, qualities: [{ id: 'inoffensive' }] }] as never;
   lesDesA(5, de, () => {
-    for (let i = 0; i < 2 && !g().pendingAttack; i++) cliquerSurLeCombattant(banc.getState, 'char');
+    for (let i = 0; i < 2 && !attaqueEnCours(g()); i++) cliquerSurLeCombattant(banc.getState, 'char');
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'char');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
   });
 }
 /** Un coup d'exactement `blessures` après le Bonus d'Endurance, critique ou non (LDB 14 l.3 : un double) ; ses suites ouvertes. Rend

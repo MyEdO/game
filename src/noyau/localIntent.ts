@@ -16,7 +16,7 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get } from './flowTypes';
-import { computeChargeReach, computeLeapReach, computeRunReach, displayedReach } from './combatFlow';
+import { computeChargeReach, computeLeapReach, computeRunReach, displayedReach } from './combat/deplacement';
 import { ACTIONS, findActionById } from '../data/index';
 import { memoParVersion } from '../data/versionDataset';
 import { unSiegeAgit } from './netOwnership';
@@ -26,7 +26,7 @@ import { armerLOffre, refusDuGeste } from './actionRegistry';
 import type { VerbesDeLaBarre } from './actionsDuNoyau';
 import type { IdDIntention } from './designations';
 import type { OptionsDuClic } from './targetingModes';
-import type { PorteeDIntention } from '../data/schemas/defs/actions';
+import type { PorteeDIntention } from '../data/schemas/defs/combat/actions';
 
 /** Le mode d'intention ARMÉ (un seul à la fois) : l'id d'action du registre qui l'a posé. */
 export interface LocalIntent {
@@ -39,7 +39,7 @@ export interface LocalIntent {
  *  (`HighlightsView.runReach`) — jamais une 2ᵉ écriture de la même vérité.
  *
  *  Les entrées sont des LAMBDAS, pas les fonctions du moteur directement : ce module est importé par
- *  `targetingModes`, lui-même dans le cycle de `combatFlow` — un binding capturé à l'évaluation du
+ *  `targetingModes`, lui-même dans le cycle de `combat/` — un binding capturé à l'évaluation du
  *  module y valait `undefined`, et toute portée d'intention se peignait VIDE (mesuré 2026-08-19 :
  *  `intention-portee` rouge, « expected [] to deeply equal [207 cases] »). Résolues à l'APPEL, elles
  *  sont insensibles à l'ordre d'évaluation des modules. */

@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { incomingMeleeAdvantage, COND, poserLEtat } from './conditions';
-import { incomingAttackLines } from './ops';
+import { incomingAttackLines } from './ops/passifs';
 import { montantDe } from './types';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';

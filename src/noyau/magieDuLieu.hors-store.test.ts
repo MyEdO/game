@@ -12,6 +12,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { magieDuLieu } from './magieDuLieu';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -21,7 +22,7 @@ const LANCEUR = combattantDeTest({ id: 'lanceur' });
 /** Un état magique où chaque axe est posé, sur des entrées du catalogue du banc. */
 const etatMagique = (rang: number): MagicEnvironment => {
   const { saturationLevels, phenomena } = get().catalogue['arcane-phenomena.json'];
-  return { saturationLevelId: saturationLevels[rang].id, dominantWinds: ['feu'], phenomena: [{ id: phenomena[rang].id, dr: 1, winds: ['feu'] }] };
+  return { saturationLevelId: saturationLevels[rang].id, dominantWinds: ['feu'], phenomena: [{ id: phenomena[rang].id, dr: 1, ventsDeMagie: ['feu'] }] };
 };
 const scene = (id: string, magie?: MagicEnvironment): Scene => ({ ...emptyScene(id, 10, 10), label: id, ...(magie && { magie }) });
 
@@ -66,12 +67,12 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
     draineCascade(get);
     expect([get().travelPlan?.interrupted, get().scene?.id]).toEqual([false, 'depart']);
     get().incanterLeSort(sorcier.id, 'arme-aethyrique');
-    expect(get().pendingCast?.casterId, 'l’Incantation s’ouvre en route').toBe(sorcier.id);
+    expect(incantationEnCours(get())?.casterId, 'l’Incantation s’ouvre en route').toBe(sorcier.id);
     expect(magieDuLieu(get(), LANCEUR)).toEqual({});
   });
 
   it('une péripétie mène à une scène : la sienne, une fois le récit acquitté ; la route reprise, aucune ; l’arrivée, celle du lieu exploré', () => {
-    ouvrir({ perils: [{ label: 'Halte forcée', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'halte' } }] }] });
+    ouvrir({ perils: [{ label: 'Halte forcée', chance: 100, effects: [{ type: 'transition', scene: { id: 'halte' } }] }] });
     get().partirEnVoyage('r1', 'pied');
     draineCascade(get);
     expect([get().travelPlan?.interrupted, get().scene?.id], 'le récit attend, la scène quittée est encore en état').toEqual([true, 'depart']);
@@ -89,7 +90,7 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
   });
 
   describe('un phénomène à rayon (TT 11 l.444)', () => {
-    const PHENOMENE = { id: 'borne-de-test', label: 'Borne', kind: 'site', source: { book: 'livre-de-base', page: 1 }, rayon: 6, testMods: [] };
+    const PHENOMENE = { id: 'borne-de-test', label: 'Borne', kind: 'site', source: { book: 'livre-de-base', page: 1 }, radiusM: 6, testMods: [] };
     const borne: MagicEnvironment = { phenomena: [{ id: PHENOMENE.id, case: { x: 2, y: 2 } }] };
     const ids = (c = LANCEUR) => (magieDuLieu(get(), c).phenomena ?? []).map((o) => o.id);
     beforeEach(() => {

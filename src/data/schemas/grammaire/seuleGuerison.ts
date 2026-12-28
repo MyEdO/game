@@ -8,9 +8,9 @@ import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
 export const seuleGuerisonSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  maneuver: ref('maneuver'),
+  manoeuvre: ref('maneuver'),
   saufDe: refs('trait').optional(),
 }), {
-  maneuver: { label: 'par l’attaque' },
+  manoeuvre: { label: 'par l’attaque' },
   saufDe: { label: 'et par les Traits' },
 }), { raison: 'la seule guérison d’un porteur, que seul un Trait compose', ticket: 7378 });

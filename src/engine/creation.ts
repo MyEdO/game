@@ -37,7 +37,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { RaisonDuRefus } from './journal';
 import type { Coeur } from './modeleDeProgression';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 // Bonus de PX des choix aléatoires acceptés.
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
@@ -140,7 +140,7 @@ export function richesseAuxFaces(status: Status, faces: number[], termeFixe = 0)
 type JetChiffre = number | readonly number[];
 
 /** Le jet de chaque trait du physique tiré : le total naturel de ses dés, un par tirage des yeux. */
-export interface JetsDuPhysique { age: JetChiffre; height: JetChiffre; eyes: readonly number[]; hair: number }
+export interface JetsDuPhysique { age: JetChiffre; height: JetChiffre; yeux: readonly number[]; cheveux: number }
 
 /** Le jet d'une race où se lit chaque trait chiffré du physique. */
 const JET_DE_LA_RACE = { age: 'age', height: 'taille' } as const;
@@ -165,8 +165,8 @@ const traitDeCouleur = (tableau: TableauDeCouleur): TraitDuPhysique<ReferenceDeC
 export const traitsDuPhysique = {
   age: traitChiffre(deDAge),
   height: traitChiffre(deDeTaille),
-  eyes: traitDeCouleur('eyes'),
-  hair: traitDeCouleur('hairs'),
+  yeux: traitDeCouleur('yeux'),
+  cheveux: traitDeCouleur('cheveux'),
 } satisfies Record<keyof JetsDuPhysique, TraitDuPhysique<number> | TraitDuPhysique<ReferenceDeCouleur>>;
 
 /** Les dés du trait chiffré `trait` de la race `race` se lancent-ils un à un : son jet porte un dé en plus (`deEnPlus`),
@@ -182,8 +182,8 @@ export function seLanceUnAUn(trait: TraitChiffre, race: string, coeur: Coeur, ca
  *  sur la face de son dé en plus (`deEnPlus`) ; sinon un seul jet. LDB 05 l.701-768 */
 export function desDuTrait(trait: keyof JetsDuPhysique, race: string, tombe: number | readonly number[] | undefined, cat: Catalogue): DiceSpec[] {
   const de = traitsDuPhysique[trait].de(race, cat);
-  if (trait === 'eyes') return Array.from({ length: documentDeRace(race, cat).eyes.tirages }, () => de);
-  if (trait === 'hair' || typeof tombe !== 'object') return [de];
+  if (trait === 'yeux') return Array.from({ length: documentDeRace(race, cat).yeux.tirages }, () => de);
+  if (trait === 'cheveux' || typeof tombe !== 'object') return [de];
   const { deEnPlus } = documentDeRace(race, cat)[JET_DE_LA_RACE[trait]];
   const enPlus = tombe.length >= de.n && !!deEnPlus && tombe.slice(0, de.n).includes(deEnPlus.face);
   return Array.from({ length: de.n + (enPlus ? 1 : 0) }, () => ({ n: 1, sides: de.sides }));
@@ -199,7 +199,7 @@ export function valeurDuJet(trait: TraitChiffre, race: string, jet: JetChiffre, 
 /** Âge, taille, yeux et cheveux de l'individu `id` de la race `race`, tirés dans cet ordre sur le flux `details:<id>` de
  *  `des` (`details`), et le total naturel des dés de chacun (`jets`). LDB 05 l.701-768 ; NADJ 15 l.80-112 ;
  *  ADE II 02 l.278-315 */
-export function tirerLesDetails(race: string, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): { details: Required<Pick<HeroDetails, 'age' | 'height' | 'eyes' | 'hair'>>; jets: JetsDuPhysique } {
+export function tirerLesDetails(race: string, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): { details: Required<Pick<HeroDetails, 'age' | 'height' | 'yeux' | 'cheveux'>>; jets: JetsDuPhysique } {
   const flux = des(`details:${id}`);
   const chiffre = (trait: TraitChiffre, quoi: PlayerText): JetChiffre => {
     if (!seLanceUnAUn(trait, race, coeurDeLaPartie(cat), cat)) return flux(traitsDuPhysique[trait].de(race, cat), quoi);
@@ -210,17 +210,17 @@ export function tirerLesDetails(race: string, id: string, des: SourceDeDes, cat:
   };
   const age = chiffre('age', t('crea.vue.age'));
   const height = chiffre('height', t('crea.vue.taille'));
-  const eyes = desDuTrait('eyes', race, undefined, cat).map((de) => flux(de, t('crea.vue.yeux')));
-  const hair = flux(traitsDuPhysique.hair.de(race, cat), t('crea.vue.cheveux'));
-  const [premiere, seconde] = eyes.map((jet) => traitsDuPhysique.eyes.lire(race, jet, cat));
+  const eyes = desDuTrait('yeux', race, undefined, cat).map((de) => flux(de, t('crea.vue.yeux')));
+  const hair = flux(traitsDuPhysique.cheveux.de(race, cat), t('crea.vue.cheveux'));
+  const [premiere, seconde] = eyes.map((jet) => traitsDuPhysique.yeux.lire(race, jet, cat));
   return {
     details: {
       age: garanti(valeurDuJet('age', race, age, cat), race, 'âge tiré'),
       height: garanti(valeurDuJet('height', race, height, cat), race, 'taille tirée'),
-      eyes: seconde ? [premiere, seconde] : [premiere],
-      hair: traitsDuPhysique.hair.lire(race, hair, cat),
+      yeux: seconde ? [premiere, seconde] : [premiere],
+      cheveux: traitsDuPhysique.cheveux.lire(race, hair, cat),
     },
-    jets: { age, height, eyes, hair },
+    jets: { age, height, yeux: eyes, cheveux: hair },
   };
 }
 

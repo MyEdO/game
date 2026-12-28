@@ -44,7 +44,7 @@ const arsenal = (cat: Catalogue): Scene => buildScene({
     id: 'dlg-arsenal', start: { id: 'accueil' },
     nodes: [{
       id: 'accueil', desc: 'Il est sous pression. Menez-le au bourg, et ramenez-le entier si vous pouvez.',
-      choices: [
+      choix: [
         { id: 'recevoir', label: 'Prendre le tank.', flow: flowFromEffects([{ type: 'givePossession', nature: 'vehicule', ref: { id: TANK, type: 'vehicle' } }]) },
         { id: 'partir', label: 'Pas encore. (Partir)' },
       ],
@@ -82,7 +82,7 @@ const carte = (): CarteEcrite => ({
     {
       id: 'r-route', a: { id: 'p-arsenal' }, b: { id: 'p-bourg' }, km: 60, modes: ['pied'], perilDie: 0,
       provenances: { perilDie: { maison: 'seule l’embuscade écrite du scénario' } },
-      perils: [{ label: 'Des brigands barrent la route.', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'test-tank-embuscade' } }] }],
+      perils: [{ label: 'Des brigands barrent la route.', chance: 100, effects: [{ type: 'transition', scene: { id: 'test-tank-embuscade' } }] }],
     },
     {
       id: 'r-ruines', a: { id: 'p-bourg' }, b: { id: 'p-ruines' }, km: 12, modes: ['pied'], horsPiste: true, region: { id: 'faubourg' }, perilDie: 0,

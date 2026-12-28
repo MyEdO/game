@@ -59,12 +59,12 @@ const courbeDeCoiffe = (t: TourelleDeToit) => courbes[t.coiffe ?? 'poivriere'];
 const sousFaceM = (t: TourelleDeToit) => (t.coiffe ?? 'poivriere') === 'poivriere' ? t.futM - doublureM : t.futM;
 
 export function rayonSousCoiffe(t: TourelleDeToit, hauteurM: number): number {
-  if (hauteurM <= t.futM) return t.rayonM;
+  if (hauteurM <= t.futM) return t.radiusM;
   const fraction = (hauteurM - sousFaceM(t)) / t.flecheM;
   const courbe = courbeDeCoiffe(t);
   for (let i = 1; i < courbe.length; i++) {
     const [y, r] = courbe[i - 1], [Y, R] = courbe[i];
-    if (fraction <= Y) return t.rayonM * Math.min(1, r + (R - r) * (fraction - y) / (Y - y));
+    if (fraction <= Y) return t.radiusM * Math.min(1, r + (R - r) * (fraction - y) / (Y - y));
   }
   return 0;
 }
@@ -79,7 +79,7 @@ export function octogoneDeTourelle(e: Emprise, scene: Releve, tour: TourelleDeTo
   const [x, z] = centre(scene, tour);
   return Array.from({ length: 8 }, (_, j): Plan => {
     const a = e.repere!.a + (j - 0.5) * pas;
-    return [x + tour.rayonM * Math.cos(a), z + tour.rayonM * Math.sin(a)];
+    return [x + tour.radiusM * Math.cos(a), z + tour.radiusM * Math.sin(a)];
   });
 }
 
@@ -91,7 +91,7 @@ const ratioDuDedans = (r: number) => 1 - retraitDuFut(r) / (r * apotheme);
 /** Ce que les coupoles de `e` ouvertes sur la salle ôtent à son plafond. */
 export const coupolesOuvertes = (e: Emprise, scene: Releve): Point[][] =>
   (e.batisseur?.type === 'maisonMarchande' ? e.batisseur.tourelles ?? [] : []).filter((t) => t.ouverte)
-    .map((t) => octogoneDeTourelle(e, scene, { ...t, rayonM: t.rayonM * ratioDuDedans(t.rayonM) }).map(([x, y]) => ({ x, y })));
+    .map((t) => octogoneDeTourelle(e, scene, { ...t, radiusM: t.radiusM * ratioDuDedans(t.radiusM) }).map(([x, y]) => ({ x, y })));
 
 /** La porte d'une tourelle, de plain-pied avec sa terrasse. */
 export const PORTE_DE_TOURELLE = { largeurM: 0.8, hauteurM: 2.1 };
@@ -121,7 +121,7 @@ function axesDeCoiffe(e: Emprise, tour: TourelleDeToit) {
 /** Hauteurs depuis le plancher des combles, au repère du relevé. Le dernier anneau ferme la coiffe sous le lanternon. */
 export function interieurDeTourelle(e: Emprise, scene: Releve, tour: TourelleDeToit) {
   const [x, z] = centre(scene, tour), axes = axesDeCoiffe(e, tour), courbe = courbeDeCoiffe(tour);
-  const a = tour.rayonM * Math.cos(Math.PI / axes.length);
+  const a = tour.radiusM * Math.cos(Math.PI / axes.length);
   const hauteur = (y: number) => sousFaceM(tour) + y * tour.flecheM;
   const sommet = hauteur(courbe[courbe.length - 1][0]);
   const contour = octogoneDeTourelle(e, scene, tour).map(([x, y]) => ({ x, y }));
@@ -158,11 +158,11 @@ function coupesUtiles(p: PieceDeBati, troncons: readonly Troncon[]) {
 function volume(e: Emprise, scene: Releve, h: number, tour: TourelleDeToit) {
   const [x, z] = centre(scene, tour), couronne = h + tour.futM;
   const axes = normales(8, e.repere!.a);
-  const ops = [troncon(axes, x, z, h, couronne, tour.rayonM, tour.rayonM)];
+  const ops = [troncon(axes, x, z, h, couronne, tour.radiusM, tour.radiusM)];
   function suivre(courbe: Plan[], directions: Plan[]) {
     for (let i = 1; i < courbe.length; i++) {
       const [y, r] = courbe[i - 1], [Y, R] = courbe[i];
-      ops.push(troncon(directions, x, z, couronne + y * tour.flecheM, couronne + Y * tour.flecheM, r * tour.rayonM, R * tour.rayonM));
+      ops.push(troncon(directions, x, z, couronne + y * tour.flecheM, couronne + Y * tour.flecheM, r * tour.radiusM, R * tour.radiusM));
     }
   }
   suivre(courbeDeCoiffe(tour), axesDeCoiffe(e, tour));
@@ -184,7 +184,7 @@ export function bouchesDesTourelles(e: Emprise, scene: Releve): PointDeBati[] {
 export function toitureDuLogis(e: Emprise, scene: Releve, toiture: Toiture): Toiture {
   const b = e.batisseur;
   if (b?.type !== 'maisonMarchande' || !b.tourelles?.length) return toiture;
-  const coiffes = b.tourelles.map((t) => ({ centre: centre(scene, t), rayon: 1.2 * t.rayonM }));
+  const coiffes = b.tourelles.map((t) => ({ centre: centre(scene, t), rayon: 1.2 * t.radiusM }));
   const ops = b.cheminee ? b.tourelles.flatMap((t) => volume(e, scene, b.h, t).ops) : [];
   return {
     ...toiture,
@@ -424,7 +424,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
     const mur: MurDuFut = appareil ? { garni: appareil, teinte: pierre, taille: couleur(shade(b.pierre, 1.08)) } : { garni: 'mortar', teinte: couleur(b.enduit) };
     for (const [indice, tour] of b.tourelles.entries()) {
       const palier = paliers.find((p) => p.tour.emprise === e.id && p.tour.indice === indice);
-      const { rayonM: r, futM, flecheM } = tour;
+      const { radiusM: r, futM, flecheM } = tour;
       const { x, z, axes, ops: decoupes } = volume(e, scene, h, tour);
       const couronne = h + futM;
       const anneau = octogoneDeTourelle(e, scene, tour);

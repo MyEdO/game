@@ -1,0 +1,82 @@
+/**
+ * LE JET D'UN PERSONNAGE, EN SCÈNE (MyEdO/game#7875) : qui le tente, ce qu'il tente, ses chances en grand, ce que donnent la réussite et
+ * l'échec, qui lui répond ; le dé tombé, son issue à la place des chances et ce qui en découle. Une table que l'on tire dit sa rangée.
+ * Le détail du calcul se lit en bulle. Sur les places de l'hôte (`fenetreDuCombat`) ; chaînes HTML que dessine `devantLaScene.css`.
+ */
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { Element, Entite, Jet, Puce, Ton } from '../../src/hote/elements';
+import { dessinerLesElements, quiJette, type DessinsDeLHote } from './elements';
+import { courantDe, de, testeursDe } from './epreuve';
+import { esc, majuscule } from './kit';
+import { pucesDeScene, rondDeScene } from './piecesDeScene';
+
+type Zones = Partial<ZonesDeLEcran>;
+
+/** Ce que le kit écrit lui-même au jet. */
+const MOTS = { reussir: 'de réussir', enFace: 'En face', avec: 'Les autres' };
+/** Ce que la fenêtre tait : le genre du Test, l'écart que l'issue dit déjà, la table nommée une seconde fois, un dé nu. */
+export const TUS = /^(sorte|drNet|tirage(\/dit)?|relance|issue\/(table|nom))$/;
+/** Le jet de qui tient la fenêtre, aux places de l'hôte (`fenetreDuCombat`). */
+const TENU = new Set(['jet', 'defense/jet']);
+/** Ce que l'hôte dit du coup en mots séparés, lu d'une ligne. */
+const DU_COUP = new Set(['arme', 'cible']);
+
+const unies = (parts: readonly (string | null | undefined)[], entre = ' · '): string => parts.filter(Boolean).join(entre);
+const puceDite = (p: Puce): string => unies([p.libelle, p.valeur], ' ');
+const enPuces = (puces: readonly Puce[]): string => pucesDeScene(puces.map((p) => ({ nom: p.libelle, valeur: p.prix ? `${p.prix.de} → ${p.prix.vers}` : p.valeur, mal: p.ton === 'echec' || p.ton === 'alerte' })));
+
+/** Le calcul du jet `j`, une part à la ligne, puis le `compte` du coup. */
+export const calcul = (j: Jet, compte = ''): string => unies([unies([j.libelle, j.cible], ' '), j.detail, ...j.modificateurs.map(puceDite), j.resultat && unies([j.resultat, j.dr]), compte], '\n');
+const sensDe = (ton: Ton): string => (ton === 'reussite' || ton === 'echec' ? ` ${ton}` : '');
+
+/** Les chances du jet `j` qui attend son dé, ou son issue `mot` une fois tombé, le `compte` du coup en bulle. */
+function chancesOuIssue(j: Jet, mot: { texte: string; ton: Ton } | null, compte: string): string {
+  if (mot) return `<div class="gs-issue${sensDe(mot.ton)}" data-bulle="${esc(calcul(j, compte))}"><b>${esc(mot.texte)}</b></div>`;
+  return j.chances ? `<div class="gs-chances" data-bulle="${esc(calcul(j))}"><b>${j.chances.pourcent} %</b><small>${MOTS.reussir}</small></div>` : '';
+}
+
+/** Quelqu'un, à côté de qui tient la fenêtre : son visage, son nom, ce qu'on en `dit`, puis `bout`. */
+const auPres = (id: string | null, nom: string, dit: string, bout: string, d: DessinsDeLHote): string =>
+  `<li>${id ? rondDeScene(id, undefined, d) : ''}<b>${esc(nom)}</b><span>${esc(dit)}</span>${bout}</li>`;
+/** Ceux qui jettent sans tenir la main : son adversaire ou ses compagnons, chacun à ses chances ou à son issue ; `arme` : celle dont il frappe. */
+const autres = (titre: string, jets: readonly Jet[], arme: string, d: DessinsDeLHote): string => (jets.length ? `<h3>${titre}</h3><ul class="gs-autres-jets">${jets.map((j) =>
+  auPres(j.combattant, quiJette(j), unies([arme, j.libelle]), `<em class="${sensDe(j.ton).trim()}" data-bulle="${esc(calcul(j))}">${esc(j.verdict ?? (j.chances ? `${j.chances.pourcent} %` : ''))}</em>`, d)).join('')}</ul>` : '');
+
+/** Le corps de la fenêtre des zones `z` où un dé se joue ; `question` : ce qu'elle demande, quand son titre ne le dit pas. */
+export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): string {
+  const corps = z['fenetre.corps'] ?? [], testeurs = testeursDe(z), courant = testeurs.find((x) => TENU.has(x.jet.id)) ?? courantDe(testeurs);
+  const [entites, puces, lignes] = [de(corps, 'entite'), de(corps, 'puce').filter((p) => !TUS.test(p.id)), de(corps, 'ligne').filter((l) => !TUS.test(l.id))];
+  const [tenant, ...presents] = entites.filter((e) => /^(heros|autre)\//.test(e.id)), duTenant = tenant?.elements ?? [];
+  const jet = courant?.jet, qui = jet?.combattant ?? duTenant.find((e) => e.type === 'portrait')?.combattant ?? null, nom = (jet && quiJette(jet)) || tenant?.nom || '';
+  const tombe = !!jet && jet.resultat !== null, tranche = lignes.find((l) => l.id === 'verdict');
+  const issue = tranche ? { texte: tranche.texte, ton: tranche.ton } : tombe && jet.verdict ? { texte: majuscule(jet.verdict), ton: jet.ton } : null;
+  const enjeux = enjeuxDe(corps);
+  const suites = [...puces.filter((p) => !/^(terme|modificateur)\//.test(p.id)), ...de(duTenant, 'puce').filter((p) => !TUS.test(p.id))];
+  const tables = entites.filter((e) => e !== tenant && !presents.includes(e) && e.id !== 'enjeu');
+  // Une table tirée dit elle-même d'où elle vient.
+  const duTirage = duTenant.some((e) => e.id === 'issue/table') ? [] : de(duTenant, 'ligne').filter((l) => !TUS.test(l.id));
+  // À la Défense, l'arme est celle d'en face, et la cible celui qui se défend.
+  const coup = lignes.filter((l) => DU_COUP.has(l.id)), defend = jet?.id === 'defense/jet';
+  // Le compte d'un coup que les puces chiffrent déjà passe en bulle, sauf s'il a touché un autre que sa cible.
+  const vise = coup.find((l) => l.id === 'cible')?.texte ?? '', blesses = suites.filter((p) => p.id.includes('/blessures/')).map((p) => p.detail?.split(' · ')[0] ?? '');
+  const compte = blesses.length && blesses.every((x) => vise.includes(x)) ? lignes.find((l) => l.id === 'issue') : undefined;
+  const dits = [question, defend ? '' : unies(coup.map((l) => l.texte)), ...lignes.filter((l) => l !== tranche && l !== compte && !DU_COUP.has(l.id)).flatMap((l) => [l.texte, l.detail]), ...duTirage.map((l) => l.texte)].filter(Boolean);
+  const enFace = testeurs.filter((x) => x !== courant).map((x) => x.jet), duel = enFace.some((j) => /^(defense|attaque)$/.test(j.id));
+  const reste = corps.filter((e) => !['entite', 'puce', 'ligne', 'jet', 'choix', 'liste', 'bouton'].includes(e.type));
+  return `<div class="gs-jet">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(dits.length || !jet ? dits : [jet.libelle])}${jet?.reserves?.length && !tombe ? `<small>${esc(jet.reserves.map(puceDite).join(' · '))}</small>` : ''}</div>${
+    jet && (jet.cible !== null || issue) ? chancesOuIssue(jet, issue, compte?.texte ?? '') : ''}</div>`
+    + (tombe ? '' : issuesDuTest(enjeux)) + enPuces(suites) + tables.map(laTable).join('')
+    + (presents.length ? `<ul class="gs-autres-jets">${presents.map((e) => auPres(e.id.split('/')[1], e.nom, de(e.elements, 'ligne').filter((l) => !l.id.startsWith('issue/')).map((l) => l.texte).join(' · '), enPuces(de(e.elements, 'puce').filter((p) => p.id === 'blessures')), d)).join('')}</ul>` : '')
+    + autres(duel ? MOTS.enFace : MOTS.avec, enFace, defend ? coup.find((l) => l.id === 'arme')?.texte ?? '' : '', d)
+    + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : '');
+}
+
+export const paragraphes = (dits: readonly (string | null)[]): string => [...new Set(dits)].flatMap((x) => (x ? x.split('\n') : [])).map((x) => `<p>${esc(x)}</p>`).join('');
+/** Les issues que la fenêtre annonce au `corps`. */
+export const enjeuxDe = (corps: readonly Element[]): Puce[] =>
+  [...de(corps, 'puce').filter((p) => p.id.startsWith('terme/')), ...de(corps, 'entite').filter((e) => e.id === 'enjeu').flatMap((e) => de(e.elements, 'puce'))];
+/** Ce que donne chaque issue. */
+export const issuesDuTest = (enjeux: readonly Puce[]): string => (enjeux.length ? `<dl class="gs-issues">${enjeux.map((e) =>
+  `<div><dt>${esc(majuscule(e.libelle))}</dt><dd>${esc(e.valeur ?? '')}</dd></div>`).join('')}</dl>` : '');
+/** Une table tirée, ou à tirer : son nom et ce que dit sa rangée. */
+const laTable = (e: Entite): string => `<div class="gs-tirage">${e.nom ? `<h3>${esc(e.nom)}</h3>` : ''}${paragraphes(de(e.elements, 'ligne').filter((l) => !TUS.test(l.id)).map((l) => l.texte))}</div>`;

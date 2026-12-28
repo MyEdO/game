@@ -7,8 +7,8 @@
 import { sousLeBanc } from '../noyau/persistance/save.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, prendreLesRetraitsDeSauvegardes,
-  retirerLaSauvegarde, zonesDeLaPause, zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes,
+  AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, fichierDeLaSauvegarde, HALTE_SLOT, lireLaSauvegarde, momentReel, ouGarder, prendreLesRetraitsDeSauvegardes,
+  retirerLaSauvegarde, sauvegardeDuFichier, sauvegardesEnScene, zonesDeLaPause, zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes,
 } from './sauvegardes';
 import { etatInitialDuJeu, heureImperiale, jourImperial, snapshotSave, toDate, type SaveGame } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
@@ -139,5 +139,39 @@ describe('la zone de la pause (MyEdO/game#7160)', () => {
     expect(zonesDeLaPause(s, JEU)['partie.pause'].map((l) => l.id), 'une sauvegarde manuelle ne la dit pas').toEqual(['sur']);
     ecrireLaSauvegarde(s, JEU, AUTO_SLOT, save());
     expect(zonesDeLaPause(s, JEU)['partie.pause'].map((l) => [l.id, l.texte])).toEqual([['sur', 'Partie en pause'], ['auto', `Dernière sauvegarde automatique à ${heureImperiale(toDate(save().gameTime))}.`]]);
+  });
+});
+
+describe('les sauvegardes d’une partie en scène (MyEdO/game#7875)', () => {
+  const du = (savedAt: string): SaveGame => ({ ...save(), savedAt });
+
+  it('le moment réel se dit comme un joueur le dit', () => {
+    const maintenant = new Date(2026, 11, 27, 0, 30);
+    const dit = (...il: [number, number, number, number, number]) => momentReel(new Date(...il), maintenant);
+    expect([
+      dit(2026, 11, 27, 0, 30), dit(2026, 11, 27, 0, 29), dit(2026, 11, 26, 23, 45), dit(2026, 11, 26, 9, 5), dit(2026, 11, 25, 21, 5), dit(2026, 11, 22, 20, 12), dit(2026, 10, 3, 8, 0),
+    ]).toEqual(['À l’instant', 'Il y a une minute', 'Il y a 45 minutes', 'Hier, 9 h 05', 'Avant-hier, 21 h 05', 'Mardi, 20 h 12', '3 novembre, 8 h 00']);
+    expect(momentReel(new Date(2026, 11, 27, 8, 0), new Date(2026, 11, 27, 12, 0))).toBe('Aujourd’hui, 8 h 00');
+  });
+
+  it('celles que le jeu écrit seul d’abord, puis la plus récente ; une de plus va à la place libre, sinon à la plus ancienne', () => {
+    const s = stockageEnMemoire();
+    const ecrire = (slot: Parameters<typeof cleDEmplacement>[1], le: string) => ecrireLaSauvegarde(s, JEU, slot, du(le));
+    const lues = () => sauvegardesEnScene(s, JEU, { maintenant: new Date(), auJourLeJour: false });
+    ecrire(1, '2026-12-20T10:00:00.000Z');
+    ecrire(3, '2026-12-22T10:00:00.000Z');
+    ecrire(AUTO_SLOT, '2026-12-10T10:00:00.000Z');
+    ecrire(HALTE_SLOT, '2026-12-11T10:00:00.000Z');
+    expect(lues().map((x) => x.slot)).toEqual([HALTE_SLOT, AUTO_SLOT, 3, 1]);
+    expect(ouGarder(lues())).toEqual({ slot: 2, remplace: null });
+    ecrire(2, '2026-12-23T10:00:00.000Z');
+    expect(ouGarder(lues())).toMatchObject({ slot: 1, remplace: { slot: 1 } });
+  });
+
+  it('une sauvegarde emportée en fichier se relit ; un autre fichier dit pourquoi il ne se reprend pas', () => {
+    const { nom, texte } = fichierDeLaSauvegarde(save());
+    expect(nom).toBe('sauvegarde-2026-10-27-00-00.json');
+    expect(sauvegardeDuFichier(texte, JEU)).toEqual(save());
+    expect(sauvegardeDuFichier('pas du json', JEU)).toEqual({ refus: expect.any(String) });
   });
 });

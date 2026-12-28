@@ -1,6 +1,9 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCoupCritiqueSec, applyCriticalToTarget, instantaneAvantLeCoup, jouerLaFinDuRound, resolveAttack } from './combatFlow';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
+import { jouerLaFinDuRound } from './combat/passageDuTour';
+import { applyCriticalToTarget, instantaneAvantLeCoup } from './combat/critique';
+import { resolveAttack } from './combat/resolution';
 import { jouerLaFile, subirLesCritiques, type DesDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { seedBattleRng } from './battleRng';
 import { vehicleCombatant } from '../engine/vehicle';
@@ -10,18 +13,18 @@ import { faitsDe } from '../engine/faits';
 import { toucheAuJetPose } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { nomDe } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
-import { deriveManeuverFromCrew, maneuverCrewTotal, shipManeuverParams } from './shipManeuver';
+import { deriveManeuverFromCrew, shipManeuverParams } from './shipManeuver';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { intentAllowedFor } from './netOwnership';
-import { voyageShip } from './seaVoyageFlow';
+import { voyageShip } from './voyageEnMer/coque';
 import { makeRNG } from '../engine/dice';
 import { emptyScene } from './monde/scene';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
@@ -30,6 +33,7 @@ import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
+import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.testkit';
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` ouvre, sur une COQUE (`bodyShape:'vehicule'`), la file des
@@ -37,7 +41,7 @@ import { jeterLeD100 } from './battleRng.testkit';
  * un véhicule encaisse un Coup Critique « comme un Combattant », mais sans Trauma humain — l'effet est un
  * État NAVAL data-driven (Voie d'eau / En flammes) posé par `applyOps`, ou un coup à l'Équipage.
  */
-// Une coque alliée, tenue par un siège comme en jeu (`spawn.ficheDuCorps`, `combatSlice`) : coque E45/B50, gréement « voile ».
+// Une coque alliée, tenue par un siège comme en jeu (`spawn.ficheDuCorps`, `combat/ouverture.ts`) : coque E45/B50, gréement « voile ».
 const ship = (): Combatant => ({ ...vehicleCombatant(findVehicleById('cogue')!)!, kind: 'heros' });
 const sailor = (id: string): Combatant => (blessuresSurLeProfil({
   id, label: fixtureText(id), kind: 'pnj', pos: { x: 5, y: 5 }, porteurDeFiche: FICHE_DE_TEST, characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
@@ -146,20 +150,20 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
       });
       if (avarie) subirLesCritiques({ getState: get, setState: set }, { coqueId: coque.id, file: [{ id: 'greement' }] }, { critique: 2 });
       get().manoeuvrerLeNavire(timonier.id);
-      const roles = get().pendingShipManeuver!.participants;
+      const roles = manoeuvreEnCours(get())!.participants!;
       expect(roles.map(({ roleId, essential }) => ({ roleId, essential }))).toEqual([
         { roleId: 'timonier', essential: true }, { roleId: 'capitaine', essential: false },
       ]);
       for (const { id } of roles) {
-        get().jetLancer('manoeuvreDuNavire', id);
-        get().jetImposerLeResultat('manoeuvreDuNavire', 73, id);
+        get().jetLancer('cascadeEnBande', id);
+        get().jetImposerLeResultat('cascadeEnBande', 73, id);
       }
-      const p = get().pendingShipManeuver!;
-      const voile = jete(p.participants.find((r) => r.id === timonier.id)?.result);
-      const commandement = jete(p.participants.find((r) => r.id === capitaine.id)?.result);
-      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR);
-      get().jetValider('manoeuvreDuNavire');
-      expect(get().pendingShipManeuver).toBeNull();
+      const p = manoeuvreEnCours(get())!;
+      const voile = jete(rangeeDe(p, timonier.id).result);
+      const commandement = jete(rangeeDe(p, capitaine.id).result);
+      const total = totalDEquipage(p);
+      get().jetValider('cascade');
+      expect(manoeuvreEnCours(get())).toBeUndefined();
       expect(get().battle!.acted).toBe(true);
       return { voile, commandement, total };
     };

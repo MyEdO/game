@@ -36,7 +36,7 @@ export function cataloguesDApparenceDObjetDeTest(
   ];
 
   const catalogueDApparence = (id: typeof racineAdmise) => composer(
-    [...racines, { id: VARIANTE, type: 'apparences', label: 'Variante privée', forme: { id } }],
+    [...racines, { id: VARIANTE, type: 'apparences', label: 'Variante privée', shape: { id } }],
     possessions,
   );
 

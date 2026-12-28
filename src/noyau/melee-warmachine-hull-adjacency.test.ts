@@ -1,7 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
-import { attackPlan, firedWeapon } from './combatFlow';
+import { attackPlan } from './combat/resolution';
+import { firedWeapon } from './combat/arme';
 import { combatGeomOf, combatGeomOfList, pickAttackWeaponList } from './mount';
 import { meleeWarMachineHullOf, isMeleeWarMachine } from './siegePush';
 import type { Combatant, ShipPoste } from '../engine/types';

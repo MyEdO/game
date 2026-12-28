@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { EYE_H } from './relief';
 import { hauteurDeLOeil, MARGE_SOUS_PLAFOND_M, oeilDeLaCase } from './iso';
 import { emptyScene, tileAt, type Scene } from './scene';
-import { addLayer, paintHeight, paintTiles } from '../sceneEdit';
+import { addLayer, paintTiles } from '../sceneEdit/terrain';
+import { paintHeight } from '../sceneEdit/murs';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 

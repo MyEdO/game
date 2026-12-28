@@ -31,7 +31,7 @@ import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
-import { applyEffects } from '../noyau/combatEffects';
+import { applyEffects } from '../noyau/effets/effets';
 import { imposerLesD100 } from '../noyau/battleRng.testkit';
 import { voyageEnVue } from '../noyau/voyageEnVue';
 import { recitEnVue } from '../noyau/recitEnVue';
@@ -48,6 +48,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDeLaPartie } from './contenu';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
 import { avecLaPosition } from '../noyau/compagnies';
+import { corruptionDue } from '../noyau/corruptionDue.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -226,20 +227,20 @@ describe('projection du verdict propre et de l’opposition', () => {
     const h = heros();
     const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [h] } });
     const get = banc.getState;
-    const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'corruption');
-    applyEffects(get, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: h.id }]);
+    const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascadeEnBande');
+    applyEffects(get, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: h.id }]);
     const avant = jet()!;
-    expect(avant).toMatchObject({ sorte: 'simple', oppose: null });
+    expect(avant).toMatchObject({ sorte: 'multiple', oppose: null });
     expect(avant.lignes[0]).toMatchObject({
       qui: h.id, id: expect.any(String), etat: 'aJouer', reference: { genre: 'competence', id: 'resistance' }, jet: null,
     });
     imposerLesD100(18);
-    get().jetLancer('corruption');
+    get().jetLancer('cascadeEnBande', corruptionDue(get())!.heroId);
     expect(jet()!.lignes[0]).toMatchObject({ id: avant.lignes[0].id, etat: 'revele', jet: { d100: 18 } });
-    get().jetImposerLeResultat('corruption', 99);
+    get().jetImposerLeResultat('cascadeEnBande', 99, corruptionDue(get())!.heroId);
     expect(jet()!.lignes[0]).toMatchObject({ id: avant.lignes[0].id, etat: 'revele', jet: { d100: 99, verdict: 'echec' } });
     expect(get().party[0].corruption ?? 0).toBe(0);
-    get().jetValider('corruption');
+    get().jetValider('cascade');
     expect(get().party[0].corruption).toBe(1);
     expect(jet()).toBeUndefined();
   });
@@ -295,7 +296,7 @@ describe('projection du temps, du voyage et de la carte', () => {
     const { banc } = surLaCarte(heure);
     const vue = projeter(banc.getState(), 0, 0, bornes);
     expect(vue.temps).toEqual({ date: toDate(heure), moment: { id: dayPhase(heure).id, nom: dayPhase(heure).label } });
-    expect(vue.temps).toMatchObject({ date: { mois: { id: 'jahrdrung' }, day: 9, semaine: { id: 'wellentag' } }, moment: { id: 'apresmidi' } });
+    expect(vue.temps).toMatchObject({ date: { mois: { id: 'jahrdrung' }, jour: 9, semaine: { id: 'wellentag' } }, moment: { id: 'apresmidi' } });
   });
 
   it('en route : le voyage du lecteur, et aucune carte', () => {
@@ -349,7 +350,7 @@ describe('projection du temps, du voyage et de la carte', () => {
 
   it('la conversation en cours : la conversation du lecteur, en données, sans fenêtre qui tienne la main', () => {
     const { banc } = surLaCarte(8 * 60);
-    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Bien le bonjour.', choices: [{ id: 'r1', label: 'Bonjour' }] }] } as Dialogue;
+    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Bien le bonjour.', choix: [{ id: 'r1', label: 'Bonjour' }] }] } as Dialogue;
     banc.setState({ dialogue: ouvrirDialogue(banc.getState(), dialogue) });
     const vue = projeter(banc.getState(), 0, 0, bornes);
     expect(vue.fenetre).toBeNull();

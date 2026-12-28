@@ -8,7 +8,7 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

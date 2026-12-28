@@ -1,13 +1,3 @@
-import { idsDeTest } from './idsDeTest.testkit';
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import type { Combatant } from './types';
-import { applyOps } from './ops';
-import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
-
 /**
  * GARDE DE CLASSE — tout `ActiveEffect` posé doit porter un ANCRAGE DE RÈGLE.
  *
@@ -16,8 +6,8 @@ import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattan
  * (sort/prière source) ou `effectId` (identité de l'effet) — et ne fabrique AUCUN repli. Un effet
  * posé sans l'un des deux s'affiche donc NU : icône + libellé, sans fiche ni popover.
  *
- * L'ancrage est stampé par `applyOps` sur TOUT effet qu'il pose (`src/engine/ops.ts`, post-passe
- * `ctx.sourceSpell`/`ctx.sourceSpellId`/`ctx.effectId`) : c'est donc l'`OpsCtx` du CALLSITE qui
+ * L'ancrage est stampé par `applyOps` sur TOUT effet qu'il pose (`attribuerLesEffetsPoses`,
+ * `src/engine/ops/contexte.ts`, lit `ctx.sourceSpell`/`ctx.sourceSpellId`/`ctx.effectId`) : c'est donc l'`OpsCtx` du CALLSITE qui
  * décide. Cette garde énumère les callsites `applyOps` dont les ops peuvent poser un effet actif et
  * dont le ctx n'apporte aucun ancrage.
  *
@@ -31,14 +21,19 @@ import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattan
  * `ops`/`ctx` normalisées non tronquées) — PAS `fichier:ligne` : un décalage de lignes ailleurs dans le
  * fichier ne doit pas désynchroniser la baseline. Le numéro de ligne (`at`) ne sert qu'à l'AFFICHAGE.
  */
-const SRC = fileURLToPath(new URL('..', import.meta.url));
+import { idsDeTest } from './idsDeTest.testkit';
+import { describe, it, expect } from 'vitest';
+import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
+import type { Combatant } from './types';
+import { applyOps, JOUEURS } from './ops';
+import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
 
-/** Les seuls porteurs d'ancrage reconnus par la post-passe d'`applyOps` (ops.ts). `source` est l'ancrage
+/** Les seuls porteurs d'ancrage reconnus par la post-passe d'`applyOps` (`attribuerLesEffetsPoses`). `source` est l'ancrage
  *  GÉNÉRAL (toute entité) ; `sourceSpellId`/`effectId` restent les canaux spécifiques préexistants. */
 const ANCHOR = /\bsource\b|sourceSpellId|effectId|sourceSpell\b/;
 
 /** Un `OpsCtx` RELAYÉ depuis l'appelant — le site n'est pas l'origine de l'effet, il ne peut pas l'ancrer.
- *  `imbrique(…)` est LA dérivation du ctx relayé pour les ops imbriquées (`engine/ops.ts`, un seul site
+ *  `imbrique(…)` est LA dérivation du ctx relayé pour les ops imbriquées (`engine/ops/application.ts`, un seul site
  *  de définition) : elle n'ôte que le drapeau de rejeu, l'ancrage y descend intact. `ctxDuPoseur(…)` relaie la `source` que
  *  le poseur d'une zone y a gravée (`noyau/monde/zones.ts`). */
 const FORWARDED = /\bctx\b|Ctx\b|\binner\b|\bimbrique\(|\bctxDuPoseur\(/;
@@ -64,30 +59,10 @@ function callArgs(src: string, open: number): string[] {
   return out;
 }
 
-/** Kinds de `GameOp` dont le corps pose un `ActiveEffect` — LU dans le switch d'`applyOps`, jamais
- *  recopié à la main (une op posante ajoutée demain entre d'elle-même dans le périmètre). */
-function postingKinds(): Set<string> {
-  const lines = readFileSync(join(SRC, 'engine/ops.ts'), 'utf8').split('\n');
-  const posts = new Set<string>();
-  let pending: string[] = [];
-  let body: string[] = [];
-  const flush = () => {
-    if (pending.length && body.some((l) => /activeEffects\.push|applyActiveEffect\(|poserUnPorteur\(/.test(l))) {
-      for (const k of pending) posts.add(k);
-    }
-  };
-  for (const l of lines) {
-    const m = l.match(/^\s*case '([a-zA-Z0-9_-]+)':\s*\{?\s*$/);
-    if (m) {
-      if (body.length) { flush(); pending = []; body = []; }
-      pending.push(m[1]);
-      continue;
-    }
-    if (pending.length) body.push(l);
-  }
-  flush();
-  return posts;
-}
+/** Kinds de `GameOp` dont le joueur pose un `ActiveEffect`, LU dans le code de chaque joueur : une op posante
+ *  ajoutée entre d'elle-même dans le périmètre. */
+const postingKinds = (): Set<string> => new Set(Object.entries(JOUEURS)
+  .filter(([, joueur]) => /activeEffects\.push|applyActiveEffect\)?\(|poserUnPorteur\)?\(/.test(String(joueur))).map(([op]) => op));
 
 interface Callsite { at: string; key: string; opsDisp: string; ctxDisp: string; }
 

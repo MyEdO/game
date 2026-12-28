@@ -17,9 +17,9 @@ import {
   coeurDeLaPartie,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { enTete, listeEt, pluriel, t } from '../i18n';
+import { dire, enTete, listeEt, pluriel, t } from '../i18n';
 import { avecIcone, curseur, page, PREPARER, voiesDuNoyau, type TenueAuCommerce, type Voie } from './commerce';
-import type { ZonesDeLEcran } from './ecran';
+import type { ZonesDeLEcran } from './ecran/zones';
 import { bouton, boutonDuNoyau, choix, entite, jauge, ligne, puce, type Bouton, type Element, type Entite } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -79,7 +79,7 @@ export function zonesDuLieuTenu(etat: Partie, tenue: TenueAuCommerce): Partial<Z
   };
   const { commandes } = lieu;
   const pied = commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))), lieu: lieu.nom })
-    : lieu.enPropre ? t('ecran.lieuTenu.tient', { lieu: lieu.nom })
+    : lieu.enPropre ? dire('ecran.lieuTenu.tient', { lieu: lieu.nom })
       : lieu.tenant ? t('ecran.lieuTenu.tenant', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant');
   const siens = lieu.postes.flatMap(({ poste, chef }) => (chef?.heros !== undefined && commandes.includes(poste) ? [avecIcone(puce(chef.heros, t('ecran.lieuTenu.chef', { poste: t(`tour.poste.${poste}`) }), null), 'objet/couronne')] : []));
   return {

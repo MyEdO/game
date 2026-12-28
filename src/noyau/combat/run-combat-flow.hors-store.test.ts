@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { brancheDuWalkerDeCombat, runCombatFlow } from './triggeredTest';
 import { runPureFlowLines } from './flowEval';
-import { openCastCascade } from '../combatFlow'; // effet de bord : installe l'applier `testDeclenche` + le routeur + le hook onGainCondition
+import { ouvrirLIncantation } from './incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur + le hook onGainCondition
 import { seedBattleRng } from '../battleRng';
 
 import { testScene } from '../../scenes/test-fixture';
@@ -25,8 +25,8 @@ const catalogue = catalogueDeTest({
     { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation', ref: 'VDM 02 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
   'spells.json': [{
-    id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: 1,
-    range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'count', n: 1 },
+    id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: 1,
+    range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'instant' }, effects: { kind: 'sequence', etapes: [] }, source,
   }],
   'etats.json': [{ id: marque, type: 'etats', label: 'Marque du flux de test', marqueCouleur: '#779966', source }],
@@ -113,7 +113,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     expect(live(H.id).wounds.current).toBe(before - (3 + 5 + 7));
   });
 
-  // `drainPendingLog` (`combatEffects.ts`) · l'`applique` de l'étape journalisé par `commitStep` (`cascade.ts`)
+  // `drainPendingLog` (`effets/journal.ts`) · l'`applique` de l'étape journalisé par `commitStep` (`cascade.ts`)
   it('HÉROS manuel : les lignes de la continuation rejoignent les conséquences de l’étape, la file différée est vide', () => {
     seedBattleRng(5);
     const { H } = setup();
@@ -159,29 +159,17 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     expect(live(H.id).wounds.current).toBe(before - (3 + 5 + 7));
   });
 
-  /**
-   * Lot 2 — voie nested cast↔test : un sous-Flow de sort SYNTHÉTIQUE `seq[ do, test, do ]` lancé via
-   * `runCombatFlow` EN CONTEXTE D'INCANTATION (cascade `jet:'incantation'` déjà OUVERTE par openCastCascade,
-   * comme pendant un vrai `applyCast`). Le nœud `test` enfoui n'OUVRE PAS une seconde cascade : il
-   * APPEND une étape `testDeclenche` à la MÊME cascade `cast` active (preuve « une seule cascade
-   * enrichie »), comme Critique/Maladresse de sort. Sa validation (jetLancer('cascade', id)+jetValider('cascade')) joue la
-   * branche PUIS la continuation `after` (le `effet` final). C'est la machinerie que le Lot 4 utilisera
-   * quand un sort portera un nœud Flow `test` ; aucun sort n'en a ENCORE → la voie est juste prête. */
-  it('CONTEXTE CAST : test enfoui APPEND à la cascade `cast` ouverte (une seule cascade enrichie)', () => {
+  it('CONTEXTE CAST : test enfoui APPEND à la cascade d’incantation ouverte (une seule cascade enrichie)', () => {
     seedBattleRng(5);
     const { H } = setup();
     H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H); // Force élevée → branche succès (−5) à la validation
     const before = live(H.id).wounds.current;
 
-    // Ordre des sites de DÉCLARATION d'incantation (`castSpell`, et le chemin de pose de zone) : le
-    // `pendingCast` — la donnée que la fenêtre rend — est posé, PUIS la cascade `jet:'incantation'` l'hôte.
-    // `applyCast`, lui, n'ouvre rien : il joue les effets DANS cette cascade déjà ouverte.
-    banc.setState({ pendingCast: { casterId: H.id, targetId: H.id, spellId: 'chute', missile: false, result: null } });
-    openCastCascade(banc.getState, banc.setState, H);
+    ouvrirLIncantation(banc.getState, banc.setState, H, { casterId: H.id, targetId: H.id, spellId: 'chute', missile: false, result: null });
     const castCasc = banc.getState().pendingCascade!;
     expect(castCasc.purpose).toBe('combat');
     expect(castCasc.participants).toHaveLength(1);
-    expect(castCasc.participants[0].jet).toBe('incantation'); // l'étape d'incantation, curseur dessus
+    expect(castCasc.participants[0].kind).toBe('incantation'); // l'étape d'incantation, curseur dessus
 
     // Le sous-Flow du sort (avec un Test interne) joué EN CONTEXTE CAST (opsCtx propagé : sl/label).
     runCombatFlow(
@@ -190,22 +178,20 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     );
 
     // Le `effet` AVANT le test s'applique tout de suite ; le test SUSPEND en appendant une étape à la
-    // MÊME cascade (toujours `cast`, jamais une nouvelle) ; la continuation `after` attend dans le meta.
+    // MÊME cascade, jamais une nouvelle ; la continuation `after` attend dans le meta.
     expect(live(H.id).wounds.current).toBe(before - 3);
     const enriched = banc.getState().pendingCascade!;
     expect(enriched.purpose).toBe('combat');
-    expect(enriched.participants).toHaveLength(2); // étape `cast` + étape `testDeclenche` APPENDUE (une seule cascade)
-    expect(enriched.participants[0].jet).toBe('incantation');
+    expect(enriched.participants).toHaveLength(2); // étape d’incantation + étape `testDeclenche` APPENDUE (une seule cascade)
+    expect(enriched.participants[0].kind).toBe('incantation');
     const step = enriched.participants[1];
     expect(step.kind).toBe('testDeclenche');
     expect(step.actorId).toBe(H.id);
     expect(step.result).toBeFalsy();        // pas encore lancé → influençable
     expect(step.meta?.after).toBeTruthy();  // la continuation voyage dans le meta (sérialisable, coop)
 
-    // `jetValider('incantation')` valide l'hôte d'incantation par la sortie d'hôte (`sortirDeLHote`) : le curseur passe à
-    // l'étape appendue, que la cascade JOUE. On reproduit ce seul pas d'orchestration (le test bypass `jetValider('incantation')`).
-    expect(enriched.cursor).toBe(0); // curseur encore sur l'étape `cast` (résolue par la fenêtre d'incantation, hors test)
-    banc.setState({ pendingCascade: { ...enriched, cursor: 1 } }); // = jetValider('incantation') : curseur sur l'étape appendue
+    expect(enriched.cursor).toBe(0);
+    banc.setState({ pendingCascade: { ...enriched, cursor: 1 } }); // le curseur sur l'étape appendue
 
     // Validation : la branche succès (−5) PUIS la continuation after (−7) s'appliquent.
     banc.getState().jetLancer('cascade', step.id);
@@ -230,7 +216,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
 it('les deux hôtes jouent la même condition sous le catalogue du Flow', () => {
   const active = catalogueDeTest({ ...livreDe(catalogue), regles: { 'test-critiques-doubles': true } });
   const branche: Flow = {
-    kind: 'si', condition: { kind: 'regle', regle: { id: 'test-critiques-doubles' }, valeur: true },
+    kind: 'si', condition: { kind: 'regle', rule: { id: 'test-critiques-doubles' }, value: true },
     alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: marque } }] } },
   };
   const jouer = (cat: typeof catalogue) => {
@@ -249,11 +235,11 @@ it('la table privée ouvre la porte au dé et exclut le chemin pur', () => {
     ...livreDe(catalogue),
     'tables.json': [{
       id, type: 'tables', kind: 'tiree', label: 'Table privée', source, die: { n: 1, sides: 10 },
-      enjeu: { key: { dataset: 'combat', kind: id } }, entries: [{ id: 'issue-privee', min: 1, max: 10, label: 'Issue', ops: [] }],
+      stake: { key: { dataset: 'combat', kind: id } }, entries: [{ id: 'issue-privee', min: 1, max: 10, label: 'Issue', ops: [] }],
     }],
   });
   const table = { id: idDeFixtureSousCatalogue('table', id, 'tiree', avecTable) };
-  const branche: Flow = { kind: 'si', condition: { kind: 'regle', regle: { id: 'test-critiques-doubles' }, valeur: true },
+  const branche: Flow = { kind: 'si', condition: { kind: 'regle', rule: { id: 'test-critiques-doubles' }, value: true },
     alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'rollTable', table }] } },
   };
   expect(brancheDuWalkerDeCombat(branche)).toBe(true);

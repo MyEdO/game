@@ -7,7 +7,7 @@ import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { feedFromMeal, rationCount } from '../engine/provisions';
 import { fixtureText } from '../i18n/fixtureText';
@@ -38,7 +38,7 @@ function auSoir(rations: Record<string, number>, cale?: number): Banc {
   }
   return banc;
 }
-const ouvrir = (banc: Banc, o: Pick<OpenRestOpts, 'places' | 'days'> = { places: { camp: true } }) =>
+const ouvrir = (banc: Banc, o: Pick<OpenRestOpts, 'places' | 'jours'> = { places: { camp: true } }) =>
   banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, ...o });
 const pitances = (banc: Banc) => Object.fromEntries(Object.entries(banc.getState().pendingRest!.perHero).map(([id, { food }]) => [id, food]));
 const offertes = (banc: Banc, id: string) => (['repas', 'maison', 'ration', 'rien'] as RestFood[]).filter((food) => {
@@ -65,7 +65,7 @@ describe('la pitance du repos commande le repas du jour franchi (#4770)', () => 
 
   it('le choix vaut pour chaque nuit du séjour', () => {
     const banc = auSoir({ [ANNA]: 5, [BERT]: 5 });
-    ouvrir(banc, { places: { camp: true }, days: 3 });
+    ouvrir(banc, { places: { camp: true }, jours: 3 });
     banc.getState().fenetreChoisir('repos', 'pitance', 'rien', ANNA);
     dormir(banc);
     expect(etat(banc)).toEqual([[ANNA, 5, 3], [BERT, 2, 0]]);
@@ -91,7 +91,7 @@ describe('la pitance du repos commande le repas du jour franchi (#4770)', () => 
 
   it('sans ration offerte, « rien » laisse le garde-manger ouvert à celles que le camp rapporte à l’aube', () => {
     const banc = auSoir({ [ANNA]: 0 });
-    ouvrir(banc, { places: { camp: true }, days: 2 });
+    ouvrir(banc, { places: { camp: true }, jours: 2 });
     expect([pitances(banc)[ANNA], offertes(banc, ANNA)]).toEqual(['rien', ['rien']]);
     dormir(banc, 1);
     expect(etat(banc)[0][2]).toBe(0);

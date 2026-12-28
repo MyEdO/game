@@ -2,7 +2,7 @@
  * RUNNER de CONSOMMABLE (#50) — exécute le **Flow** d'un objet consommé (drogues LDB 71, herbes/potions
  * LDB 72, nécessaires LDB 67) sur son BUVEUR, cadence-aware (« zéro jet silencieux ») :
  *
- * Le geste est `utiliserLObjet` (combatSlice), en combat comme hors combat ; la voie suit le contexte :
+ * Le geste est `utiliserLObjet` (combat/gestes/equipement), en combat comme hors combat ; la voie suit le contexte :
  *  - EN COMBAT : délègue à `runCombatFlow` (héros manuel → un nœud `test` devient une
  *    étape de cascade INFLUENÇABLE ; cadence auto → jet inline) — la même voie que les sorts/triggers.
  *  - HORS COMBAT : hôte de scène d'`executerFlow` — un nœud `test` ouvre la modale de Test
@@ -36,14 +36,15 @@ import {
   type UsageVise,
   usagePermanent,
 } from '../engine/consumables';
-import type { OpPassive } from '../engine/ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import { consignerLInspection, type GesteOffertPorte } from '../engine/gesteOffert';
-import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte } from '../engine/items/naissance';
+import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import {
@@ -58,7 +59,7 @@ import {
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
-import type { Cloture } from './pendings';
+import type { Cloture } from './pendings/cloture';
 import type { FragmentDeTables } from './tablesPosees';
 import { garanti } from '../lib/garanti';
 import { valeurLiee } from '../engine/formule';
@@ -66,21 +67,13 @@ import { porteurParId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
 import { utiliserLObjetPorte } from './triggeredEffects';
-import {
-  openSkillTest,
-  runFlow,
-  cloturer,
-  comptePorteursDeSuite,
-  applyLeafOps,
-  apresLesOpsDuMonde,
-  confierLaSuite,
-  lierLaSuite,
-  ouvrirEtConfier,
-  ouvrirLeChoixDuFlow,
-  jouerFlowEntier,
-  MAIN_RENDUE,
-} from './combatEffects';
-import { ouvrirLesContagions } from './combatFlow';
+import { openSkillTest, ouvrirEtConfier } from './effets/testDuFlux';
+import { runFlow } from './effets/effets';
+import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { applyLeafOps, apresLesOpsDuMonde, lierLaSuite } from './effets/ops';
+import { ouvrirLeChoixDuFlow } from './effets/branches';
+import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
+import { ouvrirLesContagions } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { estUnVerre, fireBoisson } from './triggeredEffects';
 import type { Get, Set as SetFn } from './flowTypes';

@@ -39,7 +39,7 @@ const LEVIER = 'levier';
 const TIRER = 'tirer';
 const TEXTE = 'Ouvrir la herse';
 const drapeau = (expr: string): ConditionCondCtx => ({ kind: 'flag', expr });
-const objectif = (quand: ConditionCondCtx): Effect => ({ type: 'setObjective', id: 'herse', titre: TEXTE, desc: TEXTE, quand });
+const objectif = (quand: ConditionCondCtx): Effect => ({ type: 'setObjective', id: 'herse', titre: TEXTE, desc: TEXTE, when: quand });
 const poser = (flag: string): Effect => ({ type: 'setFlag', flag, value: true });
 
 /** L'état d'un héros en salle, devant un levier qu'on ne tire qu'une fois (`unique`) si `levier` ; la sauvegarde
@@ -82,7 +82,7 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     expect(partie.etat().objectives.map((o) => o.id)).toEqual(['herse']);
     const resultat = jouer(partie, poser('herse-levee'));
     expect(partie.etat().objectives).toEqual([]);
-    expect(partie.etat().objectifsSoldes).toEqual([{ id: 'herse', titre: TEXTE, text: TEXTE, quand: drapeau('herse-levee') }]);
+    expect(partie.etat().objectifsSoldes).toEqual([{ id: 'herse', titre: TEXTE, texte: TEXTE, when: drapeau('herse-levee') }]);
     expect(pistes(resultat)).toContainEqual(ACCOMPLI);
   });
 
@@ -119,7 +119,7 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     const lue = lireSave(JSON.stringify(snapshotSave(avant.etat(), '2026-12-01T00:00:00Z')), null, cat);
     if (typeof lue === 'string') throw new Error(lue);
     const apres = ouvrir(chargerLaSave(lue, cat).etat);
-    expect(apres.etat().objectives).toEqual([{ id: 'herse', titre: TEXTE, text: TEXTE, quand: drapeau('herse-levee') }]);
+    expect(apres.etat().objectives).toEqual([{ id: 'herse', titre: TEXTE, texte: TEXTE, when: drapeau('herse-levee') }]);
     jouer(apres, poser('herse-levee'));
     expect(apres.etat().objectives).toEqual([]);
   });
@@ -134,12 +134,12 @@ const JOUR = 24 * 60;
 /** La tenue de la herse : un huitième de jour, que l'horloge parcourt sans passer minuit, donc sans entretien quotidien. */
 const TENUE = JOUR / 8;
 /** L'objectif de la herse, à tenir `TENUE`. */
-const aTenir = (): Effect => ({ type: 'setObjective', id: 'herse', titre: TEXTE, desc: TEXTE, quand: drapeau('herse-tenue'), pendantJours: TENUE / JOUR });
+const aTenir = (): Effect => ({ type: 'setObjective', id: 'herse', titre: TEXTE, desc: TEXTE, when: drapeau('herse-tenue'), pendantJours: TENUE / JOUR });
 /** Avance l'horloge de `minutes` par l'Effet `setTime`, en un verbe, sans passer minuit. */
 function avancer(partie: Partie, minutes: number): void {
   const vise = (partie.etat().gameTime % JOUR) + minutes;
   expect(vise, 'prémisse : la même journée').toBeLessThan(JOUR);
-  jouer(partie, { type: 'setTime', hour: Math.floor(vise / 60), minute: vise % 60 });
+  jouer(partie, { type: 'setTime', heure: Math.floor(vise / 60), minute: vise % 60 });
 }
 const pile = (partie: Partie) => partie.etat().objectives.map(({ id, tenue }) => [id, tenue]);
 

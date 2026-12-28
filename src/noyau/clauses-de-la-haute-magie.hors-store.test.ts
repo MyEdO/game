@@ -9,20 +9,23 @@ import { stacks } from '../engine/conditions';
 import { releverDesMorts } from '../engine/fortune';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
-import { castTargetBlock, checkBattleOver } from './combatFlow';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { castTargetBlock } from './combat/incantation';
+import { checkBattleOver } from './combat/finDeCombat';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const RIEN = { kind: 'sequence', etapes: [] };
 const EGARE = 'egare-dans-un-mirage', MENE = 'mene-dans-un-mirage';
@@ -31,14 +34,14 @@ const effet = (trigger: string, flow: object, champs: object = {}) => ({ trigger
 const a = (trait: string) => ({ kind: 'has', who: 'target', what: 'trait', ref: { id: trait } });
 
 const CHUTE = sortEnCombat('chute', { kind: 'si', condition: a('vol'), alors: feuilleDOps('target', { op: 'fall', hauteur: { metres: 4 } }) }, { duration: { kind: 'instant' } });
-const SOUFFLE = sortEnCombat('souffle', feuilleDOps('target', { op: 'narrative', text: 'souffle' }), {
+const SOUFFLE = sortEnCombat('souffle', feuilleDOps('target', { op: 'narrative', texte: 'souffle' }), {
   missile: true, damage: 1, degatsContre: [{ contre: { kind: 'ouvrage', who: 'target', sortes: ['engin'] }, damage: 15 }] });
 
 const ERRE = { op: 'loseTurn' };
 const guide = (champs: object) => declencher({ effet: EGARE, commeLEffet: EGARE, ...champs },
   effet('onTurnStart', { kind: 'si', condition: { kind: 'not', of: { kind: 'effetDurable', id: MENE } }, alors: feuilleDOps('target', ERRE) }),
   effet('onTurnEnd', { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible', jeteur: 'auteur' }, echec: RIEN,
-    reussite: feuilleDOps('target', declencher({ effet: MENE, commeLEffet: EGARE }, effet('onTurnStart', feuilleDOps('target', { op: 'push', meters: 4, direction: 'auChoix' }, ERRE)))) }));
+    reussite: feuilleDOps('target', declencher({ effet: MENE, commeLEffet: EGARE }, effet('onTurnStart', feuilleDOps('target', { op: 'push', metres: 4, direction: 'auChoix' }, ERRE)))) }));
 const orientation = (rate: object) => effet('onTurnStart', { kind: 'test', test: { skill: { id: 'orientation' }, difficulty: 'tresDifficile', menace: 'magie' }, reussite: RIEN, echec: feuilleDOps('target', ERRE, rate) });
 const encore = (e: object) => declencher({ effet: EGARE, commeLEffet: EGARE }, e);
 const egarer = (champs: object = {}) => feuilleDOps('target', declencher({ effet: EGARE }, orientation(encore(orientation(encore(orientation(guide(champs))))))));
@@ -48,7 +51,7 @@ const MIRAGE_LONG = sortEnCombat('mirage-long', egarer({ durationHours: { bonusO
 
 const BRULE = sortEnCombat('brule', feuilleDOps('target', { op: 'condition', id: { id: 'en-flammes' } }, declencher({}, effet('onRoundStart', {
   kind: 'si', condition: { kind: 'terrain', who: 'target', est: ['eau'] },
-  alors: feuilleDOps('target', { op: 'removeCondition', id: { id: 'en-flammes' }, all: true }, { op: 'leverLEffetDurable', sort: { id: idDeFixture('spell', 'brule') } }),
+  alors: feuilleDOps('target', { op: 'removeCondition', id: { id: 'en-flammes' }, all: true }, { op: 'leverLEffetDurable', spell: { id: idDeFixture('spell', 'brule') } }),
   sinon: feuilleDOps('target', { op: 'charMod', characteristic: 'force', mod: -10 }),
 }))), LONGS);
 
@@ -56,10 +59,10 @@ const perdre = (champs: object = {}) => feuilleDOps('target', declencher({ durat
 const TUE = { missile: true, damage: 60, duration: { kind: 'instant' } };
 const POUDROIE = sortEnCombat('poudroie', perdre(), TUE);
 const BANNIT = sortEnCombat('bannit', perdre({ jours: 1001 }), TUE);
-const VISE = sortEnCombat('vise', feuilleDOps('target', { op: 'narrative', text: 'vise' }), { duration: { kind: 'instant' }, target: { kind: 'count', n: 1, corps: true } });
+const VISE = sortEnCombat('vise', feuilleDOps('target', { op: 'narrative', texte: 'vise' }), { duration: { kind: 'instant' }, target: { kind: 'count', n: 1, corps: true } });
 
 const PANIQUE = sortEnCombat('panique', feuilleDOps('target', { op: 'sansVoix' }, declencher({},
-  effet('onTurnStart', feuilleDOps('target', { op: 'push', meters: 4, direction: 'E', impact: { degats: 'distance', attaque: true } }, { op: 'loseTurn' })))), LONGS);
+  effet('onTurnStart', feuilleDOps('target', { op: 'push', metres: 4, direction: 'E', impact: { damage: 'distance', attaque: true } }, { op: 'loseTurn' })))), LONGS);
 
 const SORTS = [CHUTE, SOUFFLE, MIRAGE, MIRAGE_LONG, BRULE, POUDROIE, BANNIT, VISE, PANIQUE];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = []) => ouvrirLeCombatDeSorts(SORTS, cible, autres);
@@ -215,8 +218,8 @@ describe('Créature qui panique (VDM 11 l.276)', () => {
     const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95, force: 60 }, weapons: [armeDeTest('marteau-a-bec-de-corbin')] }, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x, y: 6 }, wounds: blessuresDeBase(60) })]);
     incanterEnCombat(banc, PANIQUE);
     banc.getState().terminerLeTour();
-    for (let n = 0; n < 40 && banc.getState().pendingCascade && !banc.getState().pendingDefense; n++) avanceEtapeCascade(banc.getState, () => 11);
-    return { attaque: banc.getState().pendingDefense?.defenderId, muet: !!acteur('cible').activeEffects?.some((e) => e.sansVoix) };
+    for (let n = 0; n < 40 && banc.getState().pendingCascade && !defenseEnCours(banc.getState()); n++) avanceEtapeCascade(banc.getState, () => 11);
+    return { attaque: defenseEnCours(banc.getState())?.defenderId, muet: !!acteur('cible').activeEffects?.some((e) => e.sansVoix) };
   };
 
   it('attaque qui se trouve sur son chemin, et personne d’autre ; elle a perdu la parole', () => {
@@ -230,7 +233,7 @@ describe('Grammaire des clauses', () => {
 
   it.each([
     ['le Test du lanceur, hors de la fin de Round que lit le collecteur', effet('onTurnEnd', DIRIGE), effet('onRoundEnd', DIRIGE)],
-    ['un terme au corps perdu, aucun au corps consacré', effet('onDeath', feuilleDOps('target', { op: 'consacrerLeCorps', jours: 3 })), effet('onDeath', feuilleDOps('target', { op: 'consacrerLeCorps', jours: 3, domaine: { id: 'necromancie' } }))],
+    ['un terme au corps perdu, aucun au corps consacré', effet('onDeath', feuilleDOps('target', { op: 'consacrerLeCorps', jours: 3 })), effet('onDeath', feuilleDOps('target', { op: 'consacrerLeCorps', jours: 3, domain: { id: 'necromancie' } }))],
     ['une seule échéance', effet('onDeath', feuilleDOps('target', declencher({ durationHours: 1 }, effet('onDeath', RIEN)))), effet('onDeath', feuilleDOps('target', declencher({ durationHours: 1, sansEcheance: true }, effet('onDeath', RIEN))))],
   ])('%s', (_nom, admis, refuse) => {
     expect([recu(admis), recu(refuse)]).toEqual([true, false]);

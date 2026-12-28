@@ -3,7 +3,7 @@ import type { FaitApplique } from '../engine/faits';
 import type { EntreeDuJournal, RecapTone } from '../engine/journal';
 // VOCABULAIRE PARTAGÉ d'une ligne de récap structurée (#349) des chroniques
 // (récap de voyage, note de cascade). Module LEAF (aucune dépendance de valeur) pour éviter tout
-// cycle : `pendings.ts` et `rollSeam.ts` l'importent tous deux. Le ton est `RecapTone` (`engine/journal.ts`).
+// cycle : `pendings/` et `rollSeam.ts` l'importent tous deux. Le ton est `RecapTone` (`engine/journal.ts`).
 
 /** Les genres dont la hausse est une perte pour la cible : pions d'État, Corruption, Péché, privation, séquelles,
  *  maladie, mutation, jours de maladie, échecs à l'alcool, mètres de chute. */

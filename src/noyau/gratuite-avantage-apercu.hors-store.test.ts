@@ -14,6 +14,8 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,8 +49,8 @@ function reticuleEtJet(attaque: string, H: Combatant, E: Combatant): { reticule:
   const ht = hoverTargeting(g, H, E);
   if (ht.kind !== 'ok' || ht.base == null || ht.mod == null) throw new Error(`réticule ${ht.kind}`);
   cliquerSurLeCombattant(g, E.id, { confirm: true });
-  g().jetLancer('attaque');
-  const d = g().pendingAttack!.result!.attackerDetail!;
+  lancerLAttaque(g());
+  const d = attaqueEnCours(g())!.result!.attackerDetail!;
   return { reticule: ht.base + ht.mod, jet: d.target, avantage: elanDe(H) };
 }
 

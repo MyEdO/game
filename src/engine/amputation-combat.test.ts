@@ -6,7 +6,7 @@ import { amputationCombatPenalty, avecSequelles, weaponUsesHand, fingersLost, ma
 import { attackModifiers, defenseModifiers } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
 import type { Combatant, ItemInstance, Weapon, Trauma } from './types';

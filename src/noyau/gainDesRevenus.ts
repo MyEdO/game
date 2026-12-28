@@ -15,7 +15,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { creditBourse } from './bourseFlow';
 import { dieStep, gardeDeDeuxJets, idDansLaSequence, plusHaut, type DieStepSpec } from './rollSeam';
-import { deDuGain, gainAuTotal, type RevenusAPrendre } from './verdictsDInterlude';
+import { deDuGain, gainAuTotal, type RevenusAPrendre } from './verdictsDInterlude/revenus';
 
 /** Le gain `gain` que l'étape tire pour son porteur, et où il va : à la clôture de l'interlude, après le gaspillage, ou à la
  *  bourse. LDB 08 l.110-118 ; MyEdO/game#7009 */
@@ -54,7 +54,7 @@ function crediterLeGain(get: Get, set: Set, h: Combatant, { gain, credit }: Gain
   }
   if (!brass) return [];
   creditBourse(get, set, h.id, fromBrass(brass));
-  return [entreeDeFait(h, fait)];
+  return [entreeDeFait(h, fait, { entite: { kind: 'activite', id: 'revenus' } })];
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

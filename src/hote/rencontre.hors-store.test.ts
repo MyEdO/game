@@ -13,7 +13,7 @@ import { choisirSansJoueur, jouerLaRencontre, rencontreParReprise, type EcouteDe
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { groupeAuSeuilDeCorruption, heros, poserLHorreurDeTest, HORREUR_DE_TEST } from '../noyau/herosDeRencontre.testkit';
 import { chebyshev } from '../engine/grid';
 import { REPORT_DE_COMBATTANT } from '../engine/persistence';
@@ -185,13 +185,13 @@ describe('l’hôte écoute la rencontre et répond à ses choix sans défaut (#
   it('« Je te renie ! » ouvert : la rencontre joue le choix sans joueur (`choisirSansJoueur`), puis va à son issue ; sans réponse, elle s’arrête en impasse sur cette fenêtre', () => {
     const vues: string[] = [];
     const repondu = jouer(ouvrir(2, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST]), {
-      choisir: (f, e) => { vues.push(f.cle); return choisirSansJoueur(f, e); },
+      choisir: (f, e) => { vues.push(f.etape?.kind ?? f.cle); return choisirSansJoueur(f, e); },
     });
-    expect(vues, 'la fenêtre du renoncement ne s’est pas ouverte').toContain('renier');
+    expect(vues, 'la fenêtre du renoncement ne s’est pas ouverte').toContain('renierLaMutation');
     expect(close(repondu.issue).issue).toBe('victoire');
     expect(repondu.apres.party.find((h) => h.id === 'h1')!.mutations ?? [], 'la mutation n’est pas venue').not.toHaveLength(0);
 
-    expect(jouer(ouvrir(2, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST])).issue).toEqual({ issue: 'impasse', fenetre: 'renier' });
+    expect(jouer(ouvrir(2, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST])).issue).toEqual({ issue: 'impasse', fenetre: 'cascade' });
   });
 });
 

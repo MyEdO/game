@@ -20,9 +20,9 @@ import { memoireDeLaCompagnie, memoireDuGroupe, minuteriesNeuves } from './partD
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
-import { retirerLaCompagnie } from './tourDeCampagne';
+import { retirerLaCompagnie } from './tourDeCampagne/compagnies';
 import { dayIndex } from '../engine/clock';
-import type { AvantLEcheance, ScheduledEffect } from './pendings';
+import type { AvantLEcheance, ScheduledEffect } from './pendings/echeances';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 

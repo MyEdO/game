@@ -32,7 +32,7 @@ const CAT = (() => {
     'crew-roles.json': [...(base['crew-roles.json'] ?? []), { id: ROLE, type: 'crew-roles', label: 'Rôle de test', skills: [{ id: 'athletisme' }], desc: 'Texte.' }] as never,
     'crew-test-types.json': { ...types, types: [...types.types, { id: TYPE, label: 'Test d’équipage de test', roles: [ROLE], essential: { id: ROLE }, source: SOURCE }] } as never,
     'stakes.json': [...(base['stakes.json'] ?? []), { id: ENJEU, type: 'stakes', label: 'Enjeu de test', cascade: 'voyage', template: 'Texte.', form: 'descripteur', source: SOURCE }] as never,
-    'vehicles.json': [...(base['vehicles.json'] ?? []), { ...vehiculeDuLivreDeTest(NAVIRE), manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] }] as never,
+    'vehicles.json': [...(base['vehicles.json'] ?? []), { ...vehiculeDuLivreDeTest(NAVIRE), manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] }] as never,
   });
 })();
 
@@ -62,7 +62,7 @@ const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFla
  *  le DR exigé de l'étape et les drapeaux posés par la branche jouée. */
 function jouer(requireSL: number | undefined, dr: number, bonusSL?: number) {
   set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! } as never);
-  const test = { crewTestType: TYPE, stake: stakeRef('voyage', ENJEU, undefined, get().catalogue), ...(requireSL ? { requireSL } : {}), ...(bonusSL ? { bonusSL: [{ dr: bonusSL, label: 'Bonus de la fixture' }] } : {}) };
+  const test = { crewTestType: TYPE, stake: stakeRef('voyage', ENJEU, undefined, get().catalogue), ...(requireSL ? { drRequis: requireSL } : {}), ...(bonusSL ? { drAjoutes: [{ dr: bonusSL, label: 'Bonus de la fixture' }] } : {}) };
   expect(ouvrirLeTestDEquipage(get, set, { kind: 'test', test, reussite: drapeau('ok'), echec: drapeau('ko') } as never, 'DR exigé')).toBe(true);
   const p = get().pendingCascade!;
   const etape = p.participants[p.cursor];
@@ -72,7 +72,7 @@ function jouer(requireSL: number | undefined, dr: number, bonusSL?: number) {
   return { requireSL: etape.requireSL, flags: get().flags };
 }
 
-describe('Test d’équipage à DR exigé (`FlowTest.requireSL`) : la branche suit le verdict au seuil (ZI 02 l.176 ; MDG 15 l.139)', () => {
+describe('Test d’équipage à DR exigé (`FlowTest.drRequis`) : la branche suit le verdict au seuil (ZI 02 l.176 ; MDG 15 l.139)', () => {
   it('un total positif SOUS le DR exigé prend la branche échec', () => {
     const r = jouer(50, 1);
     expect(r.requireSL, 'l’étape porte le DR exigé de la donnée').toBe(50);

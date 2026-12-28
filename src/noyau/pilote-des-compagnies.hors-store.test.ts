@@ -37,7 +37,7 @@ const OUVERTE_PAR_SA_REGLE = 'chevaucheur-de-blaireau';
 const CATALOGUE = catalogueAvec({
   'plans-de-carriere.json': ([[PLAN_A, 'soldat'], [PLAN_B, 'chasseur']] as const).map(([id, carriere]) => ({
     id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id: carriere },
-    talents: {}, competences: {}, caracteristiques: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
+    talents: {}, skills: {}, characteristics: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
   })),
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
@@ -250,7 +250,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(vivants()).toEqual([[BETE_DE_FIXTURE, undefined], [SECONDE, 'soldat']]);
     const [a, b] = membres();
     expect([pxRecus(journal, a), pxRecus(journal, b)], 'chaque fiche reçoit les récompenses des tours qui la comptent').toEqual([2 * RECOMPENSE, RECOMPENSE]);
-    expect([a.xp, (b.xp ?? 0) < RECOMPENSE], 'la fiche sans carrière garde ses PX, celle du parcours les dépense par son plan').toEqual([2 * RECOMPENSE, true]);
+    expect([(a.xp ?? 0) < 2 * RECOMPENSE, (b.xp ?? 0) < RECOMPENSE], 'chaque fiche dépense ses PX, sans carrière au double (LDB 07 l.91 ; CRB 018 l.69), celle du parcours par son plan').toEqual([true, true]);
     banc.setState((s) => ecrireActeur(s, a.id, (h) => ({ ...h, dead: true })));
     g().avancerLeTemps(2 * profil.periode);
     expect(vivants()).toEqual([[SECONDE, 'soldat'], [BETE_DE_FIXTURE, undefined]]);
@@ -262,7 +262,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     const CHAMPION = 'champion-de-test';
     const catalogue = catalogueAvec({
       ...LIVRE_DE_LA_BETE, 'creatures.json': [bete, { ...bete, id: EXCLUE, label: 'Bête exclue' }],
-      'creatureTemplates.json': [{ id: CHAMPION, type: 'creatureTemplates', label: 'Champion', source: { book: 'core-rulebook-5e', page: 353 }, caracteristiques: { force: 20 }, exclut: [EXCLUE] }],
+      'creatureTemplates.json': [{ id: CHAMPION, type: 'creatureTemplates', label: 'Champion', source: { book: 'core-rulebook-5e', page: 353 }, characteristics: { force: 20 }, exclut: [EXCLUE] }],
     } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
     const gabarits = [{ id: CHAMPION }] as never;
     const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: PERIODE, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: BETE_DE_FIXTURE, gabarits } }, { fiche: { ref: BETE_DE_FIXTURE } }] };

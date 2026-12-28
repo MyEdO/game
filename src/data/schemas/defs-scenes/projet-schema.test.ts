@@ -11,12 +11,12 @@
  *  - le `schema` littéral courant (un document non migré n'entre pas par cette porte).
  */
 import { describe, it, expect } from 'vitest';
-import type { GameOp } from '../../../engine/ops';
+import type { GameOp } from '../grammaire/mecanique/typesDesOps';
 import { projetSchema, projetDoc } from './projet';
 import { PENTE_TOIT_DEG } from '../grammaire/bati';
 import { narratifSchema } from './narratif';
-import { schema as catalogueDesObjets } from '../defs/trappings';
-import { schema as bestiaire } from '../defs/creatures';
+import { schema as catalogueDesObjets } from '../defs/objets/trappings';
+import { schema as bestiaire } from '../defs/creatures/creatures';
 import { findCreatureById } from '../../index';
 import { noeudsAuChemin } from '../grammaire/descente';
 import { parseProject } from '../../../noyau/worldMap';
@@ -29,7 +29,7 @@ import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { objetDeCampagne } from '../../../scenes/fixtures/objetDeCampagne.testkit';
 import { declarationDeFeuilleDId, mesureDuParse } from '../grammaire/ref';
 import { sitesDeLaPortee } from '../grammaire/collection-cle';
-import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
+import { OBJETS_DU_PROJET } from '../grammaire/valeurs/objets';
 import { SCENES_DU_PROJET } from './communs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
@@ -118,7 +118,7 @@ describe('apparence des objets de campagne', () => {
   const coffre = (surface: Surface, apparence: string): Jouet => {
     const lieu = { id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 1, y: 1 } };
     if (surface === 'apparencesObjets') return { ...lieu, appearance: { apparencesObjets: { [objet.id]: { id: apparence } } } };
-    const don = { objet: { id: objet.id }, apparence: { id: apparence } };
+    const don = { objet: { id: objet.id }, appearance: { id: apparence } };
     const effect = surface === 'action' ? { type: 'giveTrapping', ...don } : { type: 'ops', ops: [{ op: 'giveTrapping', ...don }] };
     return { ...lieu, usable: { actions: [{ id: 'fouiller', flow: { kind: 'effet', effet: effect } }] } };
   };
@@ -154,7 +154,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   /** Le projet qui référence `id` aux quatre positions : Effet et GameOp `giveTrapping`, clé `apparencesObjets` d'une
    *  entité et d'un PNJ précomposé. */
   const document = (id: string, op: GameOp = { op: 'giveTrapping', objet: { id } }) => projet({
-    narratif: { ...emptyNarratif(), objets: [objet], presetsPnj: [{ id: 'pnj-de-sonde', base: { id: 'gobelin' }, apparence: { apparencesObjets: { [id]: { id: 'epee' } } } }] },
+    narratif: { ...emptyNarratif(), objets: [objet], presetsPnj: [{ id: 'pnj-de-sonde', base: { id: 'gobelin' }, appearance: { apparencesObjets: { [id]: { id: 'epee' } } } }] },
     scenes: [sceneMinimale({ entities: [
       { id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 1, y: 1 }, usable: { actions: [
         { id: 'fouiller', flow: { kind: 'effet', effet: { type: 'giveTrapping', objet: { id: id } } } },
@@ -167,7 +167,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     ['scenes.0.entities.0.usable.actions.0.flow.effet.objet.id', false],
     [`${CHEMIN_D_OP}.objet.id`, false],
     [`scenes.0.entities.1.appearance.apparencesObjets.${'@'}`, true],
-    [`narratif.presetsPnj.0.apparence.apparencesObjets.${'@'}`, true],
+    [`narratif.presetsPnj.0.appearance.apparencesObjets.${'@'}`, true],
   ] as const;
   /** Les repères du parse de mesure vers `id`, aux quatre positions. */
   const reperesVers = (id: string) =>
@@ -205,11 +205,11 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
 
   it('un objet de la campagne donné avec une apparence qu’il n’admet pas : refusé avec le message d’apparence', () => {
     const doc = document(objet.id) as { scenes: { entities: { usable?: { actions: { flow: { effet: Record<string, unknown> } }[] } }[] }[] };
-    doc.scenes[0].entities[0].usable!.actions[0].flow.effet.apparence = { id: 'cape' };
+    doc.scenes[0].entities[0].usable!.actions[0].flow.effet.appearance = { id: 'cape' };
     const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).toEqual([
-      `scenes.0.entities.0.usable.actions.0.flow.effet.apparence.id :: L’objet « ${objet.id} » n’admet pas l’apparence « cape ».`,
+      `scenes.0.entities.0.usable.actions.0.flow.effet.appearance.id :: L’objet « ${objet.id} » n’admet pas l’apparence « cape ».`,
     ]);
   });
 
@@ -217,7 +217,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     ['apparencesObjets null', { appearance: { apparencesObjets: null } }, 'scenes.0.entities.1.appearance.apparencesObjets :: Entrée invalide : record attendu, null reçu'],
     ['apparencesObjets valeur chaîne', { appearance: { apparencesObjets: { [objet.id]: 'epee' } } }, `scenes.0.entities.1.appearance.apparencesObjets.${objet.id} :: Entrée invalide : objet attendu, chaîne de caractères reçu`],
     ['apparencesObjets valeur null', { appearance: { apparencesObjets: { [objet.id]: null } } }, `scenes.0.entities.1.appearance.apparencesObjets.${objet.id} :: Entrée invalide : objet attendu, null reçu`],
-    ['Effet giveTrapping apparence chaîne', { effet: { type: 'giveTrapping', objet: { id: objet.id }, apparence: 'cape' } }, 'scenes.0.entities.0.usable.actions.0.flow.effet.apparence :: Entrée invalide : objet attendu, chaîne de caractères reçu'],
+    ['Effet giveTrapping appearance chaîne', { effet: { type: 'giveTrapping', objet: { id: objet.id }, appearance: 'cape' } }, 'scenes.0.entities.0.usable.actions.0.flow.effet.appearance :: Entrée invalide : objet attendu, chaîne de caractères reçu'],
   ] as const)('%s : le contrôle sous portée se tait, seule la faute de forme du nœud sort', (_cas, malforme, attendue) => {
     const doc = document(objet.id) as { scenes: { entities: Record<string, unknown>[] }[] };
     const [coffre, pnj] = doc.scenes[0].entities as [{ usable: { actions: { flow: Record<string, unknown> }[] } }, Record<string, unknown>];
@@ -237,7 +237,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   ] as const)('objet de la campagne malformé (%s) : le contrôle sous portée se tait, seule la faute de forme de l’objet sort', (_cas, malforme, attendues) => {
     const doc = document(objet.id) as { narratif: { objets: unknown[] }; scenes: { entities: { usable?: { actions: { flow: { effet: Record<string, unknown> } }[] } }[] }[] };
     doc.narratif.objets = [malforme];
-    doc.scenes[0].entities[0].usable!.actions[0].flow.effet.apparence = { id: 'cape' };
+    doc.scenes[0].entities[0].usable!.actions[0].flow.effet.appearance = { id: 'cape' };
     const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect((r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).sort()).toEqual([...attendues].sort());
   });
@@ -276,10 +276,10 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   };
 
   it('le don garde le repère de l’objet local avec celui de son apparence de catalogue', () => {
-    const doc = document(objet.id, { op: 'giveTrapping', objet: { id: objet.id }, apparence: { id: 'epee' } });
+    const doc = document(objet.id, { op: 'giveTrapping', objet: { id: objet.id }, appearance: { id: 'epee' } });
     expect(mesureDeLOp(doc)).toEqual({
       reperes: [
-        [`${CHEMIN_D_OP}.apparence.id`, 'apparence', false],
+        [`${CHEMIN_D_OP}.appearance.id`, 'apparence', false],
         [`${CHEMIN_D_OP}.objet.id`, 'local:narratif.objets', false],
       ],
       ops: [CHEMIN_D_OP],
@@ -348,7 +348,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
   const feuille = (effet: Jouet) => ({ kind: 'effet', effet });
   const ops = (...operations: Jouet[]) => ({ type: 'ops', ops: operations });
   const touche = (op: Jouet) => ({ trigger: 'onHit', on: 'victime', flow: feuille(ops(op)) });
-  const invocation = (id: string, chooseForm = false) => ({ op: 'grantWeapon', label: 'Arme invoquée', damage: 3, form: { id }, chooseForm });
+  const invocation = (id: string, chooseForm = false) => ({ op: 'grantWeapon', label: 'Arme invoquée', damage: 3, objet: { id }, chooseForm });
   const pnj = (champs: Jouet) => ({ id: 'pnj', kind: 'personnage', pos: { x: 1, y: 1 }, ...champs });
   const action = (effet: Jouet) => ({
     id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 2, y: 2 },
@@ -366,7 +366,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     { chemin: ['narratif', 'objets', 1, 'onHitEffects', 0, 'flow', 'effet', 'ops', 0, 'objet', 'id'], id, parCle: false },
     { chemin: ['narratif', 'presetsPnj', 0, 'profil', 'trappings', 0, 'id'], id, parCle: false },
     { chemin: ['scenes', 0, 'entities', 0, 'inventaire', id], id, parCle: true },
-    { chemin: ['scenes', 0, 'entities', 1, 'usable', 'actions', 0, 'flow', 'effet', 'ops', 0, 'form', 'id'], id, parCle: false },
+    { chemin: ['scenes', 0, 'entities', 1, 'usable', 'actions', 0, 'flow', 'effet', 'ops', 0, 'objet', 'id'], id, parCle: false },
   ];
 
   const lire = (doc: unknown) =>
@@ -625,8 +625,8 @@ describe('références de campagne dans la scène, les dotations et les objets e
 
   it.each([
     [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: objet.id } }] }), 'postes.0.engin.id', 'siege-engines.json'],
-    [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: 'baliste' }, ammo: { [objet.id]: 1 } }] }), 'postes.0.ammo.' + objet.id, 'ammunition'],
-    [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 1 }, selectedAmmo: { id: objet.id } }] }), 'postes.0.selectedAmmo.id', 'ammunition'],
+    [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: 'baliste' }, munitions: { [objet.id]: 1 } }] }), 'postes.0.munitions.' + objet.id, 'ammunition'],
+    [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 1 }, selectedAmmo: { id: objet.id } }] }), 'postes.0.selectedAmmo.id', 'ammunition'],
     [pnj({ engin: { id: objet.id } }), 'engin.id', 'siege-engines.json'],
     [action({ type: 'setVessel', navire: { id: 'cogue' }, provisions: 1, vivre: { id: objet.id } }), 'usable.actions.0.flow.effet.vivre.id', 'trappings.json'],
     [action({ type: 'adjustVessel', provisions: 1, vivre: { id: objet.id } }), 'usable.actions.0.flow.effet.vivre.id', 'trappings.json'],
@@ -810,7 +810,7 @@ describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resol
 /**
  * UNE arête, UN segment (#1624) — l'invariant que l'index d'arêtes (`noyau/monde/wallIndex.ts`) SUPPOSE
  * et que ses consommateurs consomment (`aretesA(...)[0]`, `noyau/monde/volume/toits.ts`).
- * `setEdgeWall` (`noyau/sceneEdit.ts`) le tient à la POSE, ce banc le
+ * `setEdgeWall` (`noyau/sceneEdit/murs.ts`) le tient à la POSE, ce banc le
  * tient à la PORTE — le chemin que prennent l'authoring littéral, les migrations et l'import.
  */
 describe('sceneSchema — une arête `x,y,side,z` ne porte qu’un segment', () => {
@@ -1159,7 +1159,7 @@ describe('`couvre` (#2290) — sur chaque porteur du projet', () => {
     scène: (couvre) => projet({ scenes: [sceneMinimale({ couvre })] }),
     entité: (couvre) => projet({ scenes: [sceneMinimale({ entities: [{ id: 'coffre', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: 'coffre' }, couvre }] })] }),
     déclencheur: (couvre) => projet({ scenes: [sceneMinimale({ triggers: [{ id: 'trig-1', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: FLOW, couvre }] })] }),
-    dialogue: (couvre) => projet({ scenes: [sceneMinimale({ dialogues: [{ id: 'dlg-1', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Bonjour.', choices: [] }], couvre }] })] }),
+    dialogue: (couvre) => projet({ scenes: [sceneMinimale({ dialogues: [{ id: 'dlg-1', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Bonjour.', choix: [] }], couvre }] })] }),
     rencontre: (couvre) => projet({ scenes: [sceneMinimale({ encounters: [{ id: 'enc-1', couvre }] })] }),
     'zone d’effet': (couvre) => projet({ scenes: [sceneMinimale({ effectZones: [{ id: 'zone-1', label: 'Cour', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, couvre }] })] }),
     'lieu de carte': (couvre) => projet(carte({ place: { couvre } })),

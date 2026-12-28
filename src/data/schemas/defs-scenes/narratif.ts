@@ -11,16 +11,17 @@ import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
  * #2427 ; fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`.
  */
 import { z } from 'zod';
-import { maisonSchema, sourceRefSchema, entityAppearanceSchema } from '../grammaire/valeurs';
+import { maisonSchema, sourceRefSchema } from '../grammaire/valeurs/source';
+import { entityAppearanceSchema } from '../grammaire/valeurs/apparence';
 import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ouvertureSchema, recitDeRangeeSchema } from '../grammaire/campagne';
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
 import { refuserLesAmbitionsFautives } from '../grammaire/ambition';
 import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../grammaire/ref';
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
-import { entreePartielle as creatureEntreePartielle } from '../defs/creatures';
-import { entreeEmbarquee as trappingEntree } from '../defs/trappings';
-import { flowDeConsommableSchema } from '../grammaire/mecanique';
+import { entreePartielle as creatureEntreePartielle } from '../defs/creatures/creatures';
+import { entreeEmbarquee as trappingEntree } from '../defs/objets/trappings';
+import { flowDeConsommableSchema } from '../grammaire/mecanique/usages';
 import { rangeesNommees } from '../catalogue/effectTables';
 import { enjeuParle } from '../catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
@@ -89,14 +90,14 @@ const presetPnjObjet = z.strictObject({
   id: z.string().min(1, 'id vide.'),
   base: creatureDeBaseSchema.optional(),
   profil: (creatureEntreePartielle as z.ZodType<ProfilDePreset>).optional(),
-  apparence: entityAppearanceSchema.optional(),
+  appearance: entityAppearanceSchema.optional(),
   /** id d'illustration (registre d'art), affichage seul. */
   portrait: z.string().optional(),
   source: sourceRefSchema.optional(),
   couvre: couvreSchema.optional(),
   ...champAdapteDe(),
 });
-export const presetPnjSchema = nommerChamps(presetPnjObjet.superRefine(exclusiviteAdapteDe(presetPnjObjet)), { id: { label: "identifiant" , texte: { regime: "technique"} }, base: { label: "base" , texte: { regime: "technique"} }, profil: { label: "profil" }, apparence: { label: "apparence" }, portrait: { label: "portrait" , texte: { regime: "technique"} }, source: { label: "source" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, ...META_ADAPTE_DE });
+export const presetPnjSchema = nommerChamps(presetPnjObjet.superRefine(exclusiviteAdapteDe(presetPnjObjet)), { id: { label: "identifiant" , texte: { regime: "technique"} }, base: { label: "base" , texte: { regime: "technique"} }, profil: { label: "profil" }, appearance: { label: "apparence" }, portrait: { label: "portrait" , texte: { regime: "technique"} }, source: { label: "source" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, ...META_ADAPTE_DE });
 
 /** Une valeur d'un état ÉNUMÉRÉ : id STABLE (lu par la logique), libellé d'affichage. */
 export const valeurDEtatSchema = nommerChamps(z.strictObject({
@@ -195,7 +196,7 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
           faute([...chemin, ...relatif, 'test', 'stake'], 'Le Test d’un objet de campagne doit déclarer son enjeu.');
         if (noeud.kind === 'effet') {
           for (const porte of carriedFlows(noeud.effet))
-            verifierEnjeux(porte.flow as z.output<typeof flowDeConsommableSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // `FLOW_D_OP` → `FlowAuteur` (`grammaire/mecanique.ts`)
+            verifierEnjeux(porte.flow as z.output<typeof flowDeConsommableSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // `FLOW_D_OP` → `FlowAuteur` (`grammaire/mecanique/typesDesOps.ts`)
         }
       });
     };

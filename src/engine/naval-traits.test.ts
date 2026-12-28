@@ -22,7 +22,7 @@ import { resolveCollision } from './collision';
 import { installCost } from './shipBuild';
 import { findVehicleById, findNavalTrait, findCrewTestTypeById, NAVAL_TRAITS } from '../data';
 import type { Combatant } from './types';
-import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/naval-traits';
+import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/mer/naval-traits';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -68,7 +68,7 @@ describe('navalPassiveOps — effets en GameOp (langue unique), répétés ×Ind
     ]);
     // ranked → le bloc `passive` est répété par `value` (« Peu maniable 3 » = 3× les deux ops).
     expect(navalPassiveOps([{ id: 'peu-maniable', value: 3 }])).toHaveLength(6);
-    expect(navalPassiveOps([{ id: 'robuste' }])).toEqual([{ op: 'skillDRBonus', testType: { id: 'affaler' }, bonus: 2 }]);
+    expect(navalPassiveOps([{ id: 'robuste' }])).toEqual([{ op: 'skillDRBonus', crewTestType: { id: 'affaler' }, bonus: 2 }]);
     expect(navalPassiveOps(undefined)).toEqual([]);
   });
 });
@@ -129,7 +129,7 @@ describe('navalTestTypeDR — Proue-idole de Stromfels & vocabulaire `testType` 
   });
   // #1011 — Robuste (MDG 12 folio 97) : « Un navire Robuste reçoit +2 DR sur ses Tests d'équipage
   // d'Affaler les voiles (voir page 123) ». MÊME canal `testType` que la Proue-idole : le DR entre par
-  // `navalTestTypeDR` dans le `flatDR` du Test d'équipage (`buildVoyageCrewStep`, `openCrewTestPending`).
+  // `navalTestTypeDR` dans le `flatDR` du Test d'équipage (`buildVoyageCrewStep`, `rangeesDEquipage`).
   it('Robuste → +2 DR sur le SEUL type « Affaler les voiles », qui existe au catalogue', () => {
     expect(navalTestTypeDR([{ id: 'robuste' }], 'affaler')).toBe(2);
     expect(findCrewTestTypeById('affaler')).toBeDefined();
@@ -148,7 +148,7 @@ describe('Proue-idole de Stromfels (#221) — résout au catalogue, entrée mais
     expect(trait!.kind).toBe('amelioration');
     expect(trait!.maison).toBeTruthy();
     const op = trait!.passive![0];
-    const testTypeId = op.op === 'skillDRBonus' && op.testType !== 'tous' ? op.testType?.id : undefined;
+    const testTypeId = op.op === 'skillDRBonus' && op.crewTestType !== 'tous' ? op.crewTestType?.id : undefined;
     expect(testTypeId).toBe('progression-poursuite');
     expect(findCrewTestTypeById(testTypeId!)).toBeDefined();
   });
@@ -278,7 +278,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
 describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 12 l.366, MSRC 12 l.85, MSRC 12 l.111, AA 10 l.23)', () => {
   const LIVRE = { book: 'livre-du-navire-de-test', page: 1 };
   const structure = (id: string, couvertPenalty: 'difficile' | 'tresDifficile') =>
-    ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, taille: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
+    ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, size: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
   const amelioration = (id: string, structureId?: string) =>
     ({ id, type: 'naval-traits' as const, label: id, kind: 'amelioration' as const, ...(structureId ? { structure: { id: idDeFixture('structure', structureId) } } : {}), source: LIVRE, desc: 'Amélioration de test.' });
   const CAT = catalogueAvec({
@@ -366,7 +366,7 @@ describe('Nouvelles Améliorations MSRC 12 — résolvent au catalogue + coût d
   it('Coque de course : l’Esquif est tarifé sur ses 10 m fluviaux (MSRC 12 l.23-25 ; MSRC 07 l.175)', () => {
     const esquif = findVehicleById('esquif')!;
     const install = findNavalTrait('coque-de-course')!.install!;
-    expect(esquif.ship?.lengthM).toBe(15);
+    expect(esquif.ship?.longueurM).toBe(15);
     expect(installCost(install, { id: esquif.id, voies: esquif.voies, ship: esquif.ship! })).toEqual({ gold: 220, enc: -50 });
   });
 

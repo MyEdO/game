@@ -174,7 +174,7 @@
     "id": "collier_a_cranes",
     "type": "apparences",
     "label": "Collier à crânes",
-    "forme": {
+    "shape": {
       "id": "amulette"
     }
   },
@@ -187,7 +187,7 @@
     "id": "symbole_de_sigmar",
     "type": "apparences",
     "label": "Marteau de Sigmar",
-    "forme": {
+    "shape": {
       "id": "symbole_religieux"
     }
   },
@@ -201,7 +201,7 @@
     "id": "faux",
     "type": "apparences",
     "label": "Faux",
-    "forme": {
+    "shape": {
       "id": "improvisee"
     }
   },
@@ -704,10 +704,10 @@
     "id": "epee_ebrechee",
     "type": "apparences",
     "label": "Épée ébréchée",
-    "forme": {
+    "shape": {
       "id": "epee"
     },
-    "qualites": [
+    "qualities": [
       "laid"
     ]
   },
@@ -715,10 +715,10 @@
     "id": "epee_sertie",
     "type": "apparences",
     "label": "Épée sertie",
-    "forme": {
+    "shape": {
       "id": "epee"
     },
-    "qualites": [
+    "qualities": [
       "raffine"
     ]
   },
@@ -726,10 +726,10 @@
     "id": "hache_naine",
     "type": "apparences",
     "label": "Hache naine",
-    "forme": {
+    "shape": {
       "id": "hache"
     },
-    "especes": [
+    "species": [
       "nains"
     ]
   },
@@ -737,7 +737,7 @@
     "id": "epee_soldat",
     "type": "apparences",
     "label": "Épée de soldat",
-    "forme": {
+    "shape": {
       "id": "epee"
     },
     "classes": [
@@ -748,7 +748,7 @@
     "id": "bouclier_rectangle",
     "type": "apparences",
     "label": "Bouclier rectangulaire",
-    "forme": {
+    "shape": {
       "id": "rond"
     }
   },
@@ -756,7 +756,7 @@
     "id": "bouclier_pointes",
     "type": "apparences",
     "label": "Bouclier à pointes",
-    "forme": {
+    "shape": {
       "id": "rond"
     }
   },

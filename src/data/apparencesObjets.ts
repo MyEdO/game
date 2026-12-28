@@ -4,9 +4,9 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { entreeDe } from './schemas/catalogue/catalogue';
 import * as coeur from './schemas/catalogue/apparences';
 import { datasetDe, type EntreeDe } from './schemas/datasets';
-import type * as apparencesDef from './schemas/defs/apparences';
-import type * as trappingsDef from './schemas/defs/trappings';
-import type * as siegeEnginesDef from './schemas/defs/siege-engines';
+import type * as apparencesDef from './schemas/defs/apparence/apparences';
+import type * as trappingsDef from './schemas/defs/objets/trappings';
+import type * as siegeEnginesDef from './schemas/defs/combat/siege-engines';
 
 export type { TrappingResolver };
 

@@ -5,10 +5,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
-import { activiteDuVerbe } from './verdictsDInterlude';
+import { activiteDuVerbe } from './verdictsDInterlude/accueil';
 import { refusDuChoix } from './choixDeFenetre';
 import { fermetureDeLaValidation } from './validationDeFenetre';
 import { tableTotale } from '../lib/tableTotale';
@@ -43,14 +43,14 @@ const CATALOGUE = catalogueAvec({
     { id: HONNETE, type: 'careers', label: 'Honnête', desc: 'Carrière de fixture.', class: { id: 'guerriers' }, source, races: ['humain'] },
   ],
   'careerLevels.json': [BRIGAND, HONNETE].flatMap((career) => [1, 2].map((level) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, source, career: { id: career }, level, trappings: [], status: { tier: 'argent', standing: level },
+    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, source, carriere: { id: career }, niveau: level, trappings: [], statut: { tier: 'argent', standing: level },
     skills: level === 1 ? COMPETENCES : [], talents: level === 1 ? [{ id: 'infatigable' }] : [], characteristics: level === 1 ? CARACTERISTIQUES_DU_N1 : ['initiative'], ...(level === 1 ? { gain: { id: 'charme' } } : {}),
     ...(career === BRIGAND && level === 2 ? { when: partout, refus: { texte: REFUS, adapteDe: { book: source.book, page: source.page } } } : {}),
   }))),
   'lieux-services.json': [{ id: BANDE, type: 'lieux-services', label: 'Bande de fixture', icon: 'objet/dague', source,
-    niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'heros' }, source }], bienDeHeros: true, entretien: [GAGNER, FORMER] }],
+    niveaux: [{ price: { montant: { brass: 0 }, payeur: 'heros' }, source }], bienDeHeros: true, entretien: [GAGNER, FORMER] }],
   'activities.json': [
-    activite(GAGNER, { difficulty: 'accessible', resolver: 'income', outcomes: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
+    activite(GAGNER, { difficulty: 'accessible', resolver: 'income', issues: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
       when: { kind: 'not', of: { kind: 'effetDurable', id: 'camp-menace' } }, refus: { texte: 'Le camp est menacé', adapteDe: { book: source.book, page: source.page } } }),
     activite(FORMER, { temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'batir', sortes: [BANDE] } },
       when: { kind: 'not', of: partout }, refus: { texte: 'Refus de former', adapteDe: { book: source.book, page: source.page } } }),
@@ -90,9 +90,9 @@ const bandes = (banc: Banc) => banc.getState().worldMap!.places.flatMap((p) => (
 /** Le Chef gagne ses Revenus, son jet réussi, et tranche la suite par `cle` : les étapes de choix ouvertes. */
 function gagner(banc: Banc, cle: 'oui' | 'non'): string[] {
   pratiquer(banc.getState, CHEF, GAGNER);
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
+  banc.actions.jetValider('cascade');
   return draineCascade(banc.getState, 50, undefined, () => cle);
 }
 

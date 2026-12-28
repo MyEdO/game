@@ -7,7 +7,7 @@ import { creerPartie } from '../noyau/partie';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/colonie-de-lustrie';
 import { tirerSansEffet } from '../noyau/interlude.testkit';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import { domainesDeLaPartie } from './domaines';

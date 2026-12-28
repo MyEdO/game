@@ -3,7 +3,7 @@
  * la MÊME variante, sur de VRAIES entités du catalogue (jamais un id synthétique) : (1) la capacité
  * MÉCANIQUE (`dispatch.ts`, `featuresOf` sur l'entrée effective du catalogue), (2) l'affichage Codex (le registre RÉEL
  * `noyau/codex/registry.ts`, prouvé par `src/noyau/codex/codex-talents-variantes.test.ts`), (3) le
- * câblage `combatFlow` (Frappe blessante →
+ * câblage `combat/arme` (Frappe blessante →
  * `lanceDeuxFois` `critique`/`gardeDuCritique`), (4) la table de NON-RÉGRESSION de la `CombatFeature`
  * effective de CHAQUE talent à variante (liste DÉRIVÉE du catalogue) sous la sémantique REPLACE. Chaque cas couvre les DEUX modes
  * (règle `combat-aa-avantage-groupe` active/inactive).
@@ -12,7 +12,8 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { elanFixe } from '../elan.testkit';
 import { idsDeTest } from '../idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
-import { itemFromTrappingById, weaponFromItem } from '../items';
+import { itemFromTrappingById } from '../items/gabarit';
+import { weaponFromItem } from '../items/lots';
 import { resetRule, setRule } from '../../engine/policy';
 import { findTalentById, talents } from '../../data';
 import { slugId } from '../../data/schemas/slug';
@@ -130,11 +131,11 @@ describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564
     expect(eff().test?.raw).toBe("Athlétisme quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite");
     expect(eff().test?.matches).toEqual([{ skill: { id: 'athletisme' }, manual: true }]);
     expect(eff().source).toEqual({ book: 'aux-armes', page: 141 });
-    expect(eff().combat).toEqual({ fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1, mouvementPar: { id: 'athletisme' } } });
+    expect(eff().combat).toEqual({ fleeBonus: true, poursuite: { role: 'fleeing', movement: 1, mouvementPar: { id: 'athletisme' } } });
   });
 });
 
-describe('provenance 3 — câblage combatFlow (Frappe blessante variante AA → lanceDeuxFois critique, même point que Bénédiction de Sauvagerie)', () => {
+describe('provenance 3 — câblage combat/ (Frappe blessante variante AA → lanceDeuxFois critique, même point que Bénédiction de Sauvagerie)', () => {
   it('un porteur de Frappe blessante ne porte le drapeau permanent QUE sous la règle active', () => {
     const c = mk(['Frappe blessante']);
     expect(lanceDeuxFois(c, 'critique')).toBe(false);
@@ -161,7 +162,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'coude-a-coude': { off: { gardeLAvantagePerdu: true }, on: { transferWeight: 2 } },
   'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
   'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, deuxJets: ['critique'] } },
-  'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1, mouvementPar: { id: 'athletisme' } } } },
+  'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, poursuite: { role: 'fleeing', movement: 1, mouvementPar: { id: 'athletisme' } } } },
   'impitoyable': {
     off: { keepAdvantageOnDisengage: true, disengageWithLessAdvantage: true },
     on: { keepAdvantageOnDisengage: false, disengageWithLessAdvantage: false, retreatCost: 1 },

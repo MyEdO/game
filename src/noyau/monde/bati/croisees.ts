@@ -218,7 +218,7 @@ export function poserLesCroisees(
   for (const e of scene.emprises ?? []) for (const a of e.ajouts ?? []) {
     const story = maisons.get(e.id)?.story;
     const niveau = a.type === 'boite' ? a.acces?.niveau : a.type === 'passerelle' ? a.niveau : story === undefined ? undefined
-      : a.type === 'porteDeCharge' || a.type === 'guichet' ? Math.floor((a.y + a.hauteur / 2) / story)
+      : a.type === 'porteDeCharge' || a.type === 'guichet' ? Math.floor((a.y + a.hauteurM / 2) / story)
         : a.type === 'cabane' ? niveauDeLaCabane(a, story) : estUneGueriteDeMur(a) ? niveauDeLaGuerite(a, story) : undefined;
     if (niveau !== undefined && 'cote' in a) habilles.add(`${e.id}|${a.cote}|${niveau}`);
   }

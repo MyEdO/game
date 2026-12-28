@@ -1,6 +1,6 @@
 /**
  * MENDIER (`LDB 09 l.97-99`) — l'Activité, entrée d'offre jouée par son Flow, et les pièces de vocabulaire qu'elle
- * demande au socle : le terme `{sl}` d'une `Formula`, l'op `money` (bourse PERSONNELLE), les modificateurs de situation
+ * demande au socle : le terme `{dr}` d'une `Formula`, l'op `money` (bourse PERSONNELLE), les modificateurs de situation
  * d'un Test de flux (`modificateurs`), la Condition `status` au Statut d'entrée de la carrière, et l'op `rollThreshold`
  * dont le dé passe par la porte des jets.
  *
@@ -20,23 +20,25 @@ import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { toBrass } from '../engine/money';
 import { bourseOf, bourseBrass } from '../engine/bourse';
-import { applyOps, resolveFormula, FORMULA_OBJECT_KEYS, type Formula } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { resolveFormula } from '../engine/formule';
+import { FORMULA_OBJECT_KEYS, type Formula } from '../engine/ops/formules';
 import { activityById, activityAvailableAt } from '../engine/activities';
 import { findEffectTableById } from '../data/effectTables';
-import { schema as activitiesSchema } from '../data/schemas/defs/activities';
+import { schema as activitiesSchema } from '../data/schemas/defs/regles/activities';
 import { actorStatus, statusMeets, statutTenu } from '../engine/social';
 import { aPassifVisible } from '../engine/trauma';
 import { buildActorView } from '../engine/actorView';
 import { ACTIVITIES, careers } from '../data';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { interludeCatalog } from './interludeFlow';
+import { interludeCatalog } from './interlude/catalogue';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { evalCondition, type FlowTest } from '../engine/flowCore';
 import { testValue, testValueParts } from '../engine/skills';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
@@ -48,6 +50,7 @@ import { pointsDesEffets } from '../engine/auStatut.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,8 +61,8 @@ const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } }
 /** Le gain RAW de Mendier, tel qu'authoré : (Bonus de Sociabilité × DR) × heures. */
 const GAIN: Formula = {
   times: {
-    of: { times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } },
-    factor: { rule: 'mendier-heures-par-jour' },
+    of: { times: { of: { bonusOf: 'sociabilite' }, facteur: { dr: true } } },
+    facteur: { rule: 'mendier-heures-par-jour' },
   },
 };
 
@@ -69,10 +72,10 @@ function heros(soc: number): Combatant {
   return h;
 }
 
-describe('Formula `{sl}` — le DR du Test courant (LDB 09 l.97 « Bonus de Sociabilité x DR »)', () => {
+describe('Formula `{dr}` — le DR du Test courant (LDB 09 l.97 « Bonus de Sociabilité x DR »)', () => {
   it('BSoc 4, DR 3 → 12 ; le facteur d’heures multiplie ensuite', () => {
     const h = heros(45); // Bonus de Sociabilité = 4
-    expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } }, h, undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(3) })).toBe(12);
+    expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, facteur: { dr: true } } }, h, undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(3) })).toBe(12);
     reglerLaPartie('mendier-heures-par-jour', 4);
     expect(resolveFormula(GAIN, h, undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(3) })).toBe(48);
     retablirLaPartie('mendier-heures-par-jour');
@@ -85,14 +88,14 @@ describe('Formula `{sl}` — le DR du Test courant (LDB 09 l.97 « Bonus de Soci
     expect(n).toBe(0);
   });
 
-  it('`sl` est DÉCLARÉE aux clés de Formula — la garde de données la connaît', () => {
-    expect([...FORMULA_OBJECT_KEYS]).toContain('sl');
+  it('`dr` est DÉCLARÉE aux clés de Formula — la garde de données la connaît', () => {
+    expect([...FORMULA_OBJECT_KEYS]).toContain('dr');
   });
 });
 
 /**
  * MUTATION (op `money`) : rebrancher `applyOps` sur `o.brass` au lieu de `o.montant.brass`
- * (`engine/ops.ts` case 'money') — les quatre `it` de ce bloc tombent (`bourseBrass` reste à 0, la
+ * (`engine/ops/objets.ts` op `money`) — les quatre `it` de ce bloc tombent (`bourseBrass` reste à 0, la
  * `Formula` n'est plus trouvée). Le NOM de la charge est le contrat (`monnaie-forme-unique`, sonde A).
  */
 describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, LDB 61 l.29)', () => {
@@ -116,7 +119,7 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
     expect(faitsDe(lignes)).toEqual([expect.objectContaining({ genre: 'argent', cible: h.id, valeur: -10 })]);
   });
 
-  it('le montant est une `Formula` : `{sl}` y entre par `ctx.issue`', () => {
+  it('le montant est une `Formula` : `{dr}` y entre par `ctx.issue`', () => {
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
     reglerLaPartie('mendier-heures-par-jour', 4);
@@ -178,7 +181,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
     const h = heros(45);
     h.diseases = [{
       id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
-      localisation: loc, symptoms: [{ symptomId: 'vers-du-reik' }],
+      localisation: loc, symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     return h;
   }
@@ -236,7 +239,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
    * Le volet des gardes de `mendier-ennuis` (`LDB 09 l.97`) porte une AMENDE et RIEN d'autre — le
    * champ `maison` de la table dit d'où vient ce choix, les deux branches de l'arbitrage étant
    * exclusives. Fait MESURÉ qui rend l'amende seule applicable : la table n'est tirée que par la
-   * bande « échec à −6 DR » (`activities.json › mendier.outcomes`), où aucune op `money` n'a rien
+   * bande « échec à −6 DR » (`activities.json › mendier.issues`), où aucune op `money` n'a rien
    * crédité — confisquer les sous du jour retirerait zéro.
    *
    * MUTATION : retirer l'op `money` de la rangée 1-3 de `tables.json` — les deux bourses restent à
@@ -326,7 +329,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
    *  table tirée garde son dé. Rend les étapes jouées. */
   function joue(success: boolean, sl: number, surpris = 1): CascadeStep[] {
     pratiquer(banc.getState, heroId(), 'mendier');
-    expect(banc.getState().pendingTest?.actorId).toBe(heroId());
+    expect(testOuvert(banc.getState())?.actorId).toBe(heroId());
     confirmerLeTestDuFlow(banc, success, sl);
     return draineEtapes(banc.getState, 200, (e) => (e.de && !e.de.result && e.de.spec.sides === 100 ? surpris : undefined));
   }
@@ -337,12 +340,12 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
     expect(interludeCatalog(banc.getState(), banc.getState().party[0]).map((d) => d.id)).toContain('mendier');
   });
 
-  /** MUTATION : retirer `modificateurs` de la ligne montée du Test de scène (`combatEffects.preparerLeTestDeScene`) —
+  /** MUTATION : retirer `modificateurs` de la ligne montée du Test de scène (`effets/testDuFlux.preparerLeTestDeScene`) —
    *  la ligne « Discours » quitte les modificateurs du Test ouvert. */
   it('les modificateurs de situation du Test entrent à la ligne du Test ouvert', () => {
     reglerLaPartie('mendier-discours', -20);
     pratiquer(banc.getState, heroId(), 'mendier');
-    expect((banc.getState().pendingTest?.mods ?? []).filter((m) => m.label === 'Discours').map((m) => m.value)).toEqual([-20]);
+    expect((testOuvert(banc.getState())?.mods ?? []).filter((m) => m.label === 'Discours').map((m) => m.value)).toEqual([-20]);
     retablirLaPartie('mendier-discours');
   });
 
@@ -374,7 +377,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
 
   /** Le d100 d'être surpris par ses pairs se jette à la porte après le Test, quelle qu'en soit l'issue : il tombe
    *  à 101 − `mendier-surpris-pct` ou plus, soit `mendier-surpris-pct` chances sur 100.
-   *  MUTATION : `rolled >= th.atLeast` évalué sur le seul littéral (`engine/ops.ts`, case `rollThreshold`) — la
+   *  MUTATION : `rolled >= th.atLeast` évalué sur le seul littéral (`engine/ops/jets.ts`, op `rollThreshold`) — la
    *  formule n'est plus lue et le Standing ne baisse plus. */
   it.each([
     ['au seuil : surpris, −1 Standing', 66, -1],
@@ -404,7 +407,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
    * autres, et seul un dépôt bancaire y échappe. C'est ce que le `stake` de l'Activité annonce au
    * joueur AVANT qu'il n'engage son Activité.
    *
-   * MUTATION : neutraliser la purge de bourse de `cloreLInterlude` (`noyau/interludeFlow.ts`) — la bourse
+   * MUTATION : neutraliser la purge de bourse de `cloreLInterlude` (`noyau/interlude/cloture.ts`) — la bourse
    * garde ses 48 sous et le premier `expect` tombe ; retirer le dépôt du filet de survie fait tomber le
    * second.
    */
@@ -454,7 +457,7 @@ describe('Vue d’acteur — `visiblePassive` ne balaie qu’à la LECTURE, et u
     const malade = heros(45);
     malade.diseases = [{
       id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
-      localisation: 'tete', symptoms: [{ symptomId: 'vers-du-reik' }],
+      localisation: 'tete', symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     expect(buildActorView(malade)!.visiblePassive).toBe(true);
     expect({ ...buildActorView(malade)! }.visiblePassive, '`enumerable` : la copie à plat garde le champ').toBe(true);
@@ -504,7 +507,7 @@ describe('`modificateurs[].mod` d’un Test de flux est DÉTERMINISTE — garde 
   });
 
   it('un `mod` à `{rolled}` NICHÉ sous un `times` est REFUSÉ aussi — la garde descend la formule', () => {
-    const r = parserSousCatalogue(activitiesSchema, dope({ times: { of: { rolled: true }, factor: 2 } }), catalogueDuProcessus());
+    const r = parserSousCatalogue(activitiesSchema, dope({ times: { of: { rolled: true }, facteur: 2 } }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.issues.map((i) => i.message).join('\n')).toContain('{rolled}');
   });

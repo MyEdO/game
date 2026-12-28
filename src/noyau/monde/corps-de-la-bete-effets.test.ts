@@ -5,7 +5,8 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { applyOps, type GameOp } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../../engine/possession';
 import { effectiveMaxWounds } from '../../engine/characteristics';
 import type { Combatant } from '../../engine/types';

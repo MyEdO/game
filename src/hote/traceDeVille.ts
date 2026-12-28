@@ -9,7 +9,7 @@ import type * as Noyau from '../noyau/index';
 export type OperationsDuTrace = Pick<typeof Noyau,
   | 'entreeDe' | 'estFormeDeTete' | 'formeDeTeteSchema' | 'libelleDeValeur' | 'lireLesHorairesDeVille' | 'pieceRacine'
   | 'axeDuPortail' | 'completerParallelogramme' | 'couperEmprise' | 'creerEmprise' | 'guiderPoint' | 'modifierContour' | 'modifierTourelle'
-  | 'segmentsDeToit' | 'toitAPenteEgale' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes' | 'maisonsConfondues'
+  | 'segmentsDeToit' | 'toitAPenteEgale' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes' | 'maisonsConfondues' | 'cloisonnerLesNiveaux' | 'meublerLesNiveauxVides' | 'TRAINS_DE_VIE'
   | 'encombrementDHabillage' | 'estHabillageDeMur' | 'MODELES_DE_PORTAIL' | 'MODELES_DE_PORTE' | 'MODELES_DE_VITRAIL' | 'fichierEnseigneSchema' | 'verifierLesTraces' | 'lireEmprises' | 'hauteurAuxNiveaux'
   | 'contourDuMeuble' | 'fixerEnFacade' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'remplacerLesMeubles' | 'retirerLeMeuble' | 'surelevationMaximale'
   | 'dansLeContour' | 'interieurDuTrace' | 'memeDedans' | 'vignetteDuTrace' | 'batimentsDeLEmpriseRenommee' | 'batimentsSansLEmprise'>;

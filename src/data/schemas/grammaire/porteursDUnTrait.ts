@@ -1,6 +1,6 @@
 /**
  * CE QU'UN TRAIT FAIT DE SON PORTEUR : la règle de ses têtes (`traits.json › capabilities.tetesMultiples`) et les effets
- * d'une rangée des Vents Tourbillonnants sur qui le porte (`vents-tourbillonnants.json › effets`). TOS 15 l.251 ;
+ * d'une rangée des Vents Tourbillonnants sur qui le porte (`vents-tourbillonnants.json › effects`). TOS 15 l.251 ;
  * CRB 115 l.154 ; SWC 06 l.69-79 ; #7494
  *
  * Structures du domaine (`structureDuDomaine`) : chacune n'a qu'un def.
@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
-import { executeesDe } from './mecanique';
+import { executeesDe } from './mecanique/opsRecursives';
 import { structureDuDomaine } from './interne/domaine';
 
 /** TOS 15 l.251 ; CRB 115 l.154 */

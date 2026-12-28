@@ -6,7 +6,7 @@
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert
  * (`bancDeLInterlude`) et celui d'un mercenaire de scène qui sert l'interlude suivant (`auMercenaire`).
  */
-import { type ExpertConnu } from '../data/schemas/grammaire/mecanique';
+import { type ExpertConnu } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { lesDesA } from './battleRng.testkit';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { avecLaPosition } from './compagnies';
@@ -26,14 +26,15 @@ import type {
   IdDeSorteDeContact,
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
-import type { CiblesChoisies } from './verdictsDInterlude';
+import type { CiblesChoisies } from './verdictsDInterlude/cibles';
 import type { SensDuStatut } from '../engine/social';
-import type { InterludeState } from './interludeFlow';
+import type { InterludeState } from './interlude/etat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant, ItemInstance, OuvrageEnCours } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../engine/items';
+import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -41,21 +42,25 @@ import { withBourseMoney } from '../engine/bourse';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { estJete } from '../engine/tests';
+import { etapeDActivite } from './interlude/activite';
+import type { CascadeRoll } from './pendings/cascade';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { emptyScene } from './monde/scene';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import { bourseOf } from '../engine/bourse';
 import { cleDeLaCible } from '../engine/cibleDesignee';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
  *  Atouts, Défauts et capacités magiques, l'ouvrage à poursuivre (`chantier`) et les options d'un travail à DR fixe, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
@@ -189,14 +194,14 @@ function sousDesFixes(geste: () => void): void {
 
 /** Lance le Test que pose le Flow d'une entrée d'offre, le pose (`success`, `sl`, d100 `roll`), puis le confirme. */
 export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, roll = success ? 10 : 95): void {
-  banc.actions.jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll, success: verdictFixe(success), sl: drFixe(sl) } }));
-  banc.actions.jetValider('test');
+  banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+  banc.setState((s) => ({ pendingCascade: testAvec(s, { roll, success: verdictFixe(success), sl: drFixe(sl) }) }));
+  banc.actions.jetValider('cascade');
 }
 
 /** Un expert connu de fixture (`Combatant.expertConnu`), `pour` par-dessus. */
 export const expertDeTest = (pour: Partial<ExpertConnu> = {}): ExpertConnu =>
-  ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sexe: 'F', ...pour });
+  ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sex: 'F', ...pour });
 
 /** Le héros `heroId` cherche un expert par l'Activité `activite`, son Test secret réussi (d100 à 1) ou raté (99), le dé de la
  *  table des experts posé à `de` ; rend les étapes jouées. */
@@ -229,9 +234,9 @@ export const piecesDe = (get: Banc['getState'], id: string): ItemInstance[] =>
 export function depecer(banc: Banc, creature: string, pour: string): void {
   banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: creature, count: 1, creatureId: creature, enVue: true }], harvested: [] } } as never);
   banc.actions.fenetreChoisir('victoire', 'depecer', creature);
-  banc.actions.jetLancer('test');
-  if (!banc.getState().pendingTest?.success) throw new Error(`Dépeçage de ${creature} raté`);
-  banc.actions.jetValider('test');
+  banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+  if (!testOuvert(banc.getState())?.success) throw new Error(`Dépeçage de ${creature} raté`);
+  banc.actions.jetValider('cascade');
   const [ligne] = banc.getState().pendingLoot!.gear!;
   banc.actions.fenetreChoisir('butin', 'ligne', ligne.uid, pour);
   banc.setState({ pendingVictory: null, pendingLoot: null });
@@ -259,7 +264,7 @@ export function auMercenaire(flow: FlowDeScene, coeur: '4e' | '5e' = '4e'): Banc
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
   scene.entities.push({
     id: 'mercenaire', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, label: MERCENAIRE,
-    usable: { actions: [{ id: 'engager', label: 'Engager', flow, prix: { montant: { brass: PRIX }, payeur: 'heros' } }] },
+    usable: { actions: [{ id: 'engager', label: 'Engager', flow, price: { montant: { brass: PRIX }, payeur: 'heros' } }] },
   });
   g().chargerLeProjet({ scenes: [scene], entryId: 'taverne', projet: null });
   banc.setState((s) => ({ meneurChoisi: 'b', ...ecrireActeur(s, ['a', 'b'], (h) => withBourseMoney(h, fromBrass(BOURSE), idsDeTest)) }));
@@ -272,3 +277,23 @@ export const participant = (banc: Banc, id: string) => garanti(banc.getState().i
 export const journal = (banc: Banc): string => banc.getState().journal.map((e) => texteOuNomDe(e)).join('\n');
 /** Joue `flow` sous le héros `heroId`, au libellé du mercenaire. */
 export const jouer = (banc: Banc, flow: FlowDeScene, heroId: string) => runFlow(banc.getState, banc.setState, flow, MERCENAIRE, { heroId });
+
+/** Le Test d'Activité ouvert de la partie `s`, à plat : son étape, ce qu'elle porte et son issue ; `null` sans lui. */
+export function activiteOuverte(s: Pick<Jeu, 'pendingCascade'>) {
+  const ouverte = etapeDActivite(s);
+  if (!ouverte) return null;
+  const { etape, activite } = ouverte;
+  const { result, teste } = etape;
+  if (!teste || 'puissance' in teste) throw new Error(`${etape.id} : Test d’Activité sans Compétence ni Caractéristique`);
+  return { ...etape, ...activite, teste, target: garanti(etape.target, etape.id, 'cible du Test'), roll: estJete(result) ? result.roll : null, success: result?.success, sl: result?.sl };
+}
+
+/** La cascade de la partie `s`, le Test d'Activité ouvert à l'issue `issue`, son dé jeté ou non. */
+export function issueDActivite(s: Pick<Jeu, 'pendingCascade'>, issue: Pick<CascadeRoll, 'roll' | 'success' | 'sl'>): Pick<Jeu, 'pendingCascade'> {
+  const { etape } = garanti(etapeDActivite(s), 'pendingCascade', 'Test d’Activité ouvert');
+  const cascade = garanti(s.pendingCascade, etape.id, 'cascade');
+  return { pendingCascade: { ...cascade, participants: cascade.participants.map((e) => (e.id === etape.id && e.target !== undefined ? { ...e, result: { target: e.target, ...e.result, ...issue } } : e)) } };
+}
+
+/** L'étape du Test d'Activité ouvert de la partie `s`, que nomment ses verbes de jet. */
+export const idDeLActivite = (s: Pick<Jeu, 'pendingCascade'>): string => garanti(etapeDActivite(s), 'pendingCascade', 'Test d’Activité ouvert').etape.id;

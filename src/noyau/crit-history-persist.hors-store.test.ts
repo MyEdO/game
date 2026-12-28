@@ -6,7 +6,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { lireSave, type SaveGame } from './persistance/save';

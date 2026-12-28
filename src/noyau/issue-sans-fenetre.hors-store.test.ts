@@ -4,6 +4,7 @@ import { deDeLaPartie, deFixe, deMax } from '../engine/dice.testkit';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
+import type { TestDesigne } from '../engine/skills';
 import { hasCondition, stacks } from '../engine/conditions';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { poserLElan } from '../engine/elan';
@@ -14,16 +15,25 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { TESTE_DE_TEST, draineEtapes } from './cascade.testkit';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { testDePerteDeSang } from './combat/turnHooks';
-import { rollSansPilote } from './testSansFenetre';
+import { jouerLIssueDuTest } from './triggeredEffects';
+import { resolveInlineFlowTest } from './testSansFenetre';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { jouerLaSequence } from './rollSeam';
+import { EMPTY_FLOW, testFlow, type Flow } from '../engine/flowCore';
+import { issueDeTest } from '../engine/issueDeTest';
+import { rollTest } from '../engine/tests';
+import { garanti } from '../lib/garanti';
 import { resolveManeuver } from './combatManeuvers';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { sleepParty } from './restFlow';
 import { PASSE } from './laissezPasser.testkit';
 
-const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
+const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 const malade = (p: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'm', label: 'M', kind: 'heros', diseases: [COLIQUE], ...p });
 const sonnes = (a: readonly EntreeDuJournal[]) => a.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'sonne');
+
+const jetsDe = (a: readonly EntreeDuJournal[], skill: string) => a.filter((e) => e.sorte === 'jet' && 'teste' in e.camp.sujet && (e.camp.sujet.teste as TestDesigne).skill?.id === skill);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); return resetCadence; });
@@ -31,46 +41,55 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); return
 describe('sans pilote', () => {
   beforeEach(() => setCadence('auto'));
 
+  /** Les entrées du Test qu'un effet demande à `m` sans fenêtre, dé tombé sur `de` ; `echec`, sa branche ratée. */
+  const testEnLigne = (m: Combatant, de: number, echec: Flow = EMPTY_FLOW): EntreeDuJournal[] => {
+    banc.setState({ party: [m] });
+    poserBattleRng(deDeLaPartie(deFixe(de)));
+    const epreuve = testFlow({ skill: { id: 'resistance' }, difficulty: 'intermediaire', label: 'Épreuve' }, EMPTY_FLOW, echec);
+    return resolveInlineFlowTest(m, m, epreuve, { label: 'Épreuve', auteurId: null, idNeuf: idsDeTest, now: 0, catalogue: banc.getState().catalogue }, banc.getState);
+  };
+
   it('un Test raté de −2 DR ou moins rend l’issue, un Test réussi n’en rend pas', () => {
-    const m = malade(); banc.setState({ party: [m] });
-    expect(sonnes(rollSansPilote(banc.getState, m, TESTE_DE_TEST, 30, 'intermediaire', deFixe(90), () => []))).toHaveLength(1);
-    expect(rollSansPilote(banc.getState, m, TESTE_DE_TEST, 30, 'intermediaire', deFixe(5), () => [])).toEqual([]);
+    expect(sonnes(testEnLigne(malade(), 90))).toHaveLength(1);
+    expect(sonnes(testEnLigne(malade(), 5))).toEqual([]);
   });
 
   it('un ennemi sans symptôme n’a pas d’issue', () => {
-    const e = malade({ kind: 'ennemi', diseases: [] }); banc.setState({ party: [e] });
-    expect(rollSansPilote(banc.getState, e, TESTE_DE_TEST, 30, 'intermediaire', deFixe(90), () => [])).toEqual([]);
+    expect(sonnes(testEnLigne(malade({ kind: 'ennemi', diseases: [] }), 90))).toEqual([]);
   });
 
   it('la conséquence du Test se joue avant son issue', () => {
-    const m = malade(); banc.setState({ party: [m] });
-    let sonneAuDenouement = -1;
-    rollSansPilote(banc.getState, m, TESTE_DE_TEST, 30, 'intermediaire', deFixe(90), () => { sonneAuDenouement = stacks(m, 'sonne'); return []; });
-    expect([sonneAuDenouement, stacks(m, 'sonne')]).toEqual([0, 1]);
+    const aTerre: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } };
+    const etats = testEnLigne(malade(), 90, aTerre).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' ? [e.fait.id] : []));
+    expect(etats).toEqual(['a-terre', 'sonne', 'inconscient']);
   });
 
   it('un porteur que la conséquence tue n’a plus d’issue', () => {
-    const m = malade(); banc.setState({ party: [m] });
-    expect(rollSansPilote(banc.getState, m, TESTE_DE_TEST, 30, 'intermediaire', deFixe(90), () => { m.dead = true; return []; })).toEqual([]);
+    const m = malade({ dead: true }); banc.setState({ party: [m] });
+    const jet = { porteur: m.id, teste: TESTE_DE_TEST };
+    expect(jouerLIssueDuTest(banc.getState, m, { issue: issueDeTest(rollTest(jet, 30, 'intermediaire', deFixe(90)), { requis: 0 }, banc.getState().catalogue), de: 90, jet })).toEqual([]);
   });
 
   it('la perte de sang ratée dit l’issue une fois, avec son jet', () => {
     const m = malade({ conditions: [{ id: 'hemorragique', value: 1 }], characteristics: { endurance: 1 } });
     m.wounds = { ...m.wounds, current: 0 };
-    banc.setState({ party: [m] });
+    banc.setState({ party: [m], journal: [] });
     seedBattleRng(1);
-    const entrees = testDePerteDeSang(banc.getState, m, regimeDesBlessures(banc.getState().catalogue).regime as 'aa' | 'crb');
-    expect(Array.isArray(entrees) && entrees[0]).toMatchObject({ sorte: 'jet', reussi: false });
-    expect(sonnes(entrees as EntreeDuJournal[])).toHaveLength(1);
+    const etape = garanti(testDePerteDeSang(banc.getState, m, regimeDesBlessures(banc.getState().catalogue).regime as 'aa' | 'crb'), m.id, 'Test de perte de sang');
+    expect(jouerLaSequence(banc.getState, banc.setState, { title: etape.label!, purpose: 'upkeep', steps: [etape] }), 'aucun siège ne l’attend').toBe(false);
+    const { journal } = banc.getState();
+    expect(jetsDe(journal, 'resistance')[0]).toMatchObject({ reussi: false });
+    expect(sonnes(journal)).toHaveLength(1);
   });
 
   it('l’exposition à la Corruption ratée dit l’issue une fois, avec son jet', () => {
     const m = malade({ aiControlled: true, characteristics: { endurance: 1, 'force-mentale': 1 } });
-    banc.setState({ party: [m] });
+    banc.setState({ party: [m], journal: [] });
     seedBattleRng(1);
-    const entrees = crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(m, { niveau: 'mineure', auteurId: null }, undefined, undefined);
-    expect(entrees[0]).toMatchObject({ sorte: 'jet', reussi: false });
-    expect(sonnes(entrees)).toHaveLength(1);
+    crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(m, { niveau: 'mineure', auteurId: null }, 'physique', undefined, []);
+    const { journal } = banc.getState();
+    expect(jetsDe(journal, 'resistance')[0]).toMatchObject({ reussi: false });
+    expect(sonnes(journal)).toHaveLength(1);
   });
 });
 

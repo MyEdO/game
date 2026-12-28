@@ -17,7 +17,7 @@ interface CadreDeRepere {
  *  d'un décor à emprise de plusieurs cases (`decor-grand`, même origine) ; celui d'une pièce d'arête (`arete`, origine
  *  au milieu de l'arête, qui court de (-23, -11,5) à (23, 11,5), son pan haut de 57,5) ; et celui d'un motif de terrain
  *  (`motif`, la tuile carrée que l'hôte pose sur le losange d'une case ou sur le pan d'un étage d'un flanc de bloc).
- *  Chaque nature dessinée et chaque partie du corps d'une pièce se dessine à l'un d'eux (`defs/garde-robe.ts`). */
+ *  Chaque nature dessinée et chaque partie du corps d'une pièce se dessine à l'un d'eux (`defs/apparence/garde-robe.ts`). */
 export const REPERES = {
   figurine: { x: -50, y: -130, largeur: 100, hauteur: 150 },
   decor: { x: -90, y: -200, largeur: 180, hauteur: 220 },

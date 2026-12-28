@@ -856,7 +856,7 @@ export const ECRIT_LU = {
       'LIT docs/ ET docs/raw/ (sonde `fs` du 2026-09-16, #1738) : la famille des ' +
       'CLIQUETS ET CONTRATS qui confrontent le code à un doc DÉRIVÉ (data-atlas-complete, ' +
       'index-moteur-ratchet, slots-contrat, structures-contrat, roll-seam-exclusivity-guard, ' +
-      'scene-field-editability-guard, oversize-search-blindspot) — d’où la lane ' +
+      'scene-field-editability-guard) — d’où la lane ' +
       'SÉPARÉE des trois écrivains de docs/raw ; LIT les racines citantes (`LIT_DES_CITANTS`) : ' +
       'src/raw-ref-integrity.test.ts balaie leurs réfs (`sitesCites`, scripts/guards/lib/rawRefIntegrity.mjs), ' +
       '.claude/, .agents/ et oxlint.config.mjs compris ; aucune autre lecture de .claude/ ni de CLAUDE.md : ' +

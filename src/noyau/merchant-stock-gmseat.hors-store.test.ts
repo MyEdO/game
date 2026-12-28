@@ -3,6 +3,7 @@
  * INLINE inchangé (zéro friction) ; siège MJ (`net.gmSeat`) → tirage VISIBLE (le lot de dés
  * `reassort`, jamais silencieux). Le RNG SEEDÉ reste identique quelle que soit la surface.
  */
+import { lotOuvert } from './cargaison.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { texteAuSiege } from '../hote/journal';
@@ -18,7 +19,7 @@ const hero = (): Combatant =>
 
 const merchantScene = () => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
   return sc;
 };
 
@@ -33,7 +34,7 @@ describe('#273 dernier volet — policy de la porte sur le stock marchand', () =
     const s = banc.getState();
     expect(s.merchant).not.toBeNull();
     expect(s.merchant!.stock.length).toBeGreaterThan(0);
-    expect(s.pendingEtalLot).toBeNull();
+    expect(lotOuvert(s)).toBeNull();
   });
 
   it('siège MJ : ouvrirLeMarchand NE tire PAS de stock silencieux — montre le lot de ses dés', () => {
@@ -41,9 +42,9 @@ describe('#273 dernier volet — policy de la porte sur le stock marchand', () =
     banc.getState().ouvrirLeMarchand('pnj');
     const s = banc.getState();
     expect(s.merchant).toBeNull(); // pas ouvert tant que le MJ n'a pas validé
-    expect(s.pendingEtalLot?.lot.cible).toBe('reassort');
-    expect(s.pendingEtalLot!.participants.length).toBeGreaterThan(0);
-    expect(s.pendingEtalLot!.participants.every((d) => d.auMJ), 'le stock ne se lit que du MJ').toBe(true);
+    expect(lotOuvert(s)?.lot.cible).toBe('reassort');
+    expect(lotOuvert(s)!.participants.length).toBeGreaterThan(0);
+    expect(lotOuvert(s)!.participants.every((d) => d.auMJ), 'le stock ne se lit que du MJ').toBe(true);
   });
 
   it('sans MJ, l’option « Dés fixés » montre le lot, et le journal en dit les dés à tous', () => {
@@ -51,9 +52,9 @@ describe('#273 dernier volet — policy de la porte sur le stock marchand', () =
     banc.getState().ensemencerLeTirage(4);
     banc.setState(baseState());
     banc.getState().ouvrirLeMarchand('pnj');
-    const des = banc.getState().pendingEtalLot!.participants;
+    const des = lotOuvert(banc.getState())!.participants;
     expect(des.length).toBeGreaterThan(0);
-    banc.getState().jetValider('etalLot');
+    banc.getState().jetValider('cascade');
     const s = banc.getState();
     expect(s.merchant?.entityId).toBe('pnj');
     const dites = s.journal.filter((e) => e.sorte === 'lotDeDes');
@@ -66,7 +67,7 @@ describe('#273 dernier volet — policy de la porte sur le stock marchand', () =
     banc.setState({ ...baseState(), net: { ...banc.getState().net, gmSeat: 0 } });
     const avant = banc.getState().journal.length;
     banc.getState().ouvrirLeMarchand('pnj');
-    banc.getState().jetValider('etalLot');
+    banc.getState().jetValider('cascade');
     const s = banc.getState();
     const neuves = s.journal.slice(avant);
     expect(neuves.map((e) => e.sorte)).toEqual(['lotDeDes']);
@@ -77,10 +78,10 @@ describe('#273 dernier volet — policy de la porte sur le stock marchand', () =
   it('siège MJ : la validation applique la MÊME persistance (merchantStocks) et ouvre le panneau', () => {
     banc.setState({ ...baseState(), net: { ...banc.getState().net, gmSeat: 0 } });
     banc.getState().ouvrirLeMarchand('pnj');
-    expect(banc.getState().pendingEtalLot).not.toBeNull();
-    banc.getState().jetValider('etalLot');
+    expect(lotOuvert(banc.getState())).not.toBeNull();
+    banc.getState().jetValider('cascade');
     const s = banc.getState();
-    expect(s.pendingEtalLot).toBeNull();
+    expect(lotOuvert(s)).toBeNull();
     expect(s.merchant).not.toBeNull();
     expect(s.merchant!.entityId).toBe('pnj');
     expect(s.merchantStocks['pnj']).toBeDefined();
@@ -98,7 +99,7 @@ describe('#273 dernier volet — policy de la porte sur le stock marchand', () =
     banc.getState().ensemencerLeTirage(4);
     banc.setState({ ...baseState(), net: { ...banc.getState().net, gmSeat: 0 } });
     banc.getState().ouvrirLeMarchand('pnj');
-    banc.getState().jetValider('etalLot');
+    banc.getState().jetValider('cascade');
     const gmStock = banc.getState().merchant!.stock.map((l) => `${l.id}:${l.qty}`).sort().join('|');
 
     expect(gmStock).toEqual(inlineStock);

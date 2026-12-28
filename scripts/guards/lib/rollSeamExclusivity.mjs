@@ -11,12 +11,11 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 // second socle) : un site est un APPEL, jamais une occurrence textuelle.
 // Deux conséquences mesurées (#918) : les lignes rapportées sont EXACTES (le scan lexical
 // précédent supprimait commentaires bloc et imports multi-lignes sans conserver leurs retours-ligne —
-// dérive mesurée jusqu'à +662 lignes sur `combatFlow.ts`), et deux FORMES de non-violation sont
+// dérive mesurée jusqu'à +662 lignes sur le module du combat), et deux FORMES de non-violation sont
 // reconnues STRUCTURELLEMENT au lieu d'être portées par une entrée de whitelist :
 //
-//  (S) POSITION DE SPEC — le site est dans un callback (`resolve`/`reresolve`/`rollActor`/`actorTR`/
-//      `foeTR`) d'un objet littéral passé en argument à `makeRollFlow(`/`opposedBinaryFlow(`/
-//      `crewRoleFlowSpec(` : c'est le corps même d'une spec de flux, exécutée PAR la fabrique du seam.
+//  (S) POSITION DE SPEC — le site est dans un callback (`resolve`/`reresolve`/`actorTR`/`outcome`)
+//      d'un objet littéral passé en argument à `makeRollFlow(` : c'est le corps même d'une spec de flux, exécutée PAR la fabrique du seam.
 //      Reconnu par remontée d'ancêtres AST, jamais par le nom de la fonction englobante.
 //  (M) DÉ DE MONDE — un `d100(` (jamais `rollTest(`/`TestOutcome.seal(`, qui restent TOUJOURS des
 //      violations hors (S)) dont NI l'instruction NI la FONCTION englobante ne porte de valeur de Test
@@ -52,10 +51,10 @@ const ts = tsModule;
 export const ROLL_SEAM_RX = /\brollTest\s*[(<]|\bd100\s*\(|\bTestOutcome\s*\.\s*seal\s*\(/;
 
 /** Fabriques dont l'argument objet littéral EST une spec de flux (cf. (S)). @type {Set<string>} */
-const SPEC_FACTORIES = new Set(['makeRollFlow', 'opposedBinaryFlow', 'crewRoleFlowSpec']);
+const SPEC_FACTORIES = new Set(['makeRollFlow']);
 
 /** Propriétés-callbacks d'une spec de flux (cf. (S)). @type {Set<string>} */
-const SPEC_CALLBACKS = new Set(['resolve', 'reresolve', 'rollActor', 'actorTR', 'foeTR']);
+const SPEC_CALLBACKS = new Set(['resolve', 'reresolve', 'actorTR', 'outcome']);
 
 /** Marqueurs d'une valeur de TEST dans l'INSTRUCTION du dé (disqualifient (M)). @type {RegExp} */
 const TEST_VALUE_STMT_RX = /\btestValue\b|\beffectiveChar\b|\bskillValue\b|\bcharacteristics\b|\.sl\b/;
@@ -201,8 +200,7 @@ export function scanRollSeamExclusivity(relPath, contenu, opts = {}, sourceFile)
 //       tard et passe par le seam, donc rien ne le signale.
 //   (D) le roulage DÉLÉGUÉ AU MOTEUR — `rollSeamExcluded` exempte `src/engine/**` de principe (le
 //       moteur reçoit un rng, il ne décide pas du surfaçage) ; un export d'engine dont le corps
-//       roule, appelé depuis un flux, rend le CALL-SITE invisible aux deux gardes
-//       (`rollCrewRole` (`src/engine/crewMorale.ts`) → `rollTest`).
+//       roule, appelé depuis un flux, rend le CALL-SITE invisible aux deux gardes.
 // Les listes (stocks + justifications) restent EN POLICY dans `rollSeamWhitelist.mjs`.
 // ===========================================================================================
 
@@ -283,8 +281,8 @@ export const DES_HORS_PORTE_RX = new RegExp(`\\b(?:${AMORCE_DES.join('|')}|int)\
  * `battleRng().int(0, l.length - 1)` : `RNG.int(min, max)` (`src/engine/dice.ts`)). Un `.int()` de
  * schéma zod ne tire rien et n'a pas d'argument, ou n'en porte qu'un message. Sans ce critère, 18
  * sites de schéma de `src/data/schemas/**` comptaient comme des dés — mesure du 2026-09-05 :
- * `defs-scenes/worldmap.ts` 4, `defs/props.ts` 1, `defs/surincantation.ts` 6, `defs/vehicles.ts` 1,
- * `grammaire/avancement.ts` 1, `grammaire/ref.ts` 1, `grammaire/valeurs.ts` 4 ; et `git grep ".int("`
+ * `defs-scenes/worldmap.ts` 4, `defs/scene/props.ts` 1, `defs/magie/surincantation.ts` 6, `defs/voyage/vehicles.ts` 1,
+ * `grammaire/avancement.ts` 1, `grammaire/ref.ts` 1, `grammaire/valeurs/` 4 ; et `git grep ".int("`
  * sur `src/` ne rend AUCUN `.int(` zod porteur d'argument, ni aucun dé `.int()` nu.
  * @param {import('typescript/ast').CallExpression} node @returns {boolean} */
 function estAppelDeDe(node) {

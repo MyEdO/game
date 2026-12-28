@@ -14,9 +14,10 @@ import { availableAttacks, etapeDeManoeuvre } from './combatManeuvers';
 import { applyTriggeredEffects } from './triggeredEffects';
 import { jetDeLEtape } from './cascade';
 import { soldeAttendu } from './soldeDuJet';
-import type { CascadeTestStep } from './pendings';
+import type { CascadeTestStep } from './pendings/etape';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { checkBattleOver, runEnemyAI } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
@@ -31,7 +32,7 @@ const blesse = (amount: unknown): Manoeuvre['effects'] => [{ trigger: 'onHit', o
 const BASE = { type: 'maneuvers', rendu: null, source: SOURCE, stake: 'Enjeu.', stakeForm: 'descripteur' } as const;
 const GERBE = {
   ...BASE, id: 'gerbe-de-test', label: 'Gerbe de test', kind: 'vomi', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-tir', difficulty: 'facile', defense: 'esquive',
-  ciblage: 'toutAutour', range: { plus: 2 }, ouverte: { kind: 'engaged' }, mouvement: 'entier', delaiHeures: 12, effects: blesse(3),
+  ciblage: 'toutAutour', range: { plus: 2 }, ouverte: { kind: 'engaged' }, movement: 'entier', delaiHeures: 12, effects: blesse(3),
 } as Manoeuvre;
 const CRI = {
   ...BASE, id: 'cri-de-test', label: 'Cri de test', kind: 'hurlement', activation: 'free', coutEnAvantage: 1, modeDAvantage: 'tout', defense: 'resist',

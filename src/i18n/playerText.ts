@@ -38,7 +38,7 @@ declare const NOM_DE_DONNEE: unique symbol;
 /** Le NOM d'une donnée ou d'une personne (champ de nom de `RaisonDuRefus`) : un `PlayerText` sorti d'un minteur de nom,
  *  jamais d'une phrase composée par `t()`. Ses minteurs : `nomDe` et `nomOuAbsence` (`engine/nom.ts`), les nommeurs
  *  `Nommeur` et `NommeurDeLieu`, `nomEnVue` et `nomObserve` (`noyau/visionDuGroupe.ts`), `dataLabel`, les deux `refLabel`,
- *  `libelleOuAbsence`, `ammoFamilyLabel` et `libelleMunitionRequise` (`engine/items.ts`). #6853 */
+ *  `libelleOuAbsence`, `ammoFamilyLabel` et `libelleMunitionRequise` (`engine/items/munitions.ts`). #6853 */
 export type NomDeDonnee = PlayerText & { readonly [NOM_DE_DONNEE]: true };
 
 declare const NON_AFFICHABLE: unique symbol;

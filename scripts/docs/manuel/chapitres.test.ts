@@ -14,13 +14,13 @@ type Paquet = Parameters<typeof chapitresDeLaCampagne>[0];
 const poser = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
 const REPONSES = [
   { id: 'demander', label: '« Que cherchez-vous ? »', next: { id: 'suite' }, flow: poser('interroge') },
-  { id: 'insister', label: '« Encore ? »', when: { kind: 'flag', expr: 'interroge' }, prix: { montant: { brass: 24 }, payeur: 'groupe' } },
+  { id: 'insister', label: '« Encore ? »', when: { kind: 'flag', expr: 'interroge' }, price: { montant: { brass: 24 }, payeur: 'groupe' } },
 ];
 
 /** Un Bourg où Ada tient conversation, et la piste du Fort. */
 function paquet({ reponses = REPONSES, origines }: { reponses?: readonly unknown[]; origines?: readonly unknown[] } = {}): Paquet {
   const rue = { ...emptyScene('rue', 6, 6), desc: 'Une rue boueuse.', entities: [{ id: 'ada', kind: 'personnage', pos: { x: 1, y: 1 }, label: 'Ada', dialogueId: { id: 'accueil' } }],
-    dialogues: [{ id: 'accueil', start: { id: 'debut' }, nodes: [{ id: 'debut', desc: 'Ada lève les yeux.', choices: reponses }, { id: 'suite', desc: 'Un frère perdu.', choices: [] }] }] };
+    dialogues: [{ id: 'accueil', start: { id: 'debut' }, nodes: [{ id: 'debut', desc: 'Ada lève les yeux.', choix: reponses }, { id: 'suite', desc: 'Un frère perdu.', choix: [] }] }] };
   return {
     scenes: [rue, emptyScene('cour', 6, 6)],
     worldMap: { places: [{ id: 'bourg', label: 'Le Bourg', scene: { id: 'rue' } }, { id: 'fort', label: 'Le Fort', scene: { id: 'cour' } }], routes: [{ id: 'piste', a: { id: 'bourg' }, b: { id: 'fort' }, km: 12 }] },

@@ -6,13 +6,13 @@ import {
   entreeDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine,
   axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, contourDuMeuble, couperEmprise, creerEmprise, dansLeContour, ecritureDEmprise, ecritureDeBatiment, empriseNeuve, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema,
   formulaireDEmprise, formulaireDeBatiment, guiderPoint, interieurDuTrace, memeDedans, libellesDesAjouts, monteeDEmprise, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, modifierContour, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, fixerEnFacade, poseAdossee, poseDuMeuble, poserLeMeuble, remplacerLesMeubles, retirerLeMeuble, surelevationMaximale, tracerPans, tracerToit, trajetDeVis,
-  verifierLargeurDesPortes, maisonsConfondues, vignetteDuTrace,
+  verifierLargeurDesPortes, maisonsConfondues, cloisonnerLesNiveaux, meublerLesNiveauxVides, TRAINS_DE_VIE, vignetteDuTrace,
 } from '../../src/noyau';
 
 export const trace: OperationsDuTrace = {
   entreeDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine,
   axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, contourDuMeuble, couperEmprise, creerEmprise, dansLeContour, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, interieurDuTrace, memeDedans, verifierLesTraces, lireEmprises, modifierContour,
-  MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, fixerEnFacade, poseAdossee, poseDuMeuble, poserLeMeuble, remplacerLesMeubles, retirerLeMeuble, surelevationMaximale, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes, maisonsConfondues, vignetteDuTrace,
+  MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, fixerEnFacade, poseAdossee, poseDuMeuble, poserLeMeuble, remplacerLesMeubles, retirerLeMeuble, surelevationMaximale, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes, maisonsConfondues, cloisonnerLesNiveaux, meublerLesNiveauxVides, TRAINS_DE_VIE, vignetteDuTrace,
 };
 
 export const formulaire: FormulaireDuTrace = { formulaireDEmprise, ecritureDEmprise, monteeDEmprise, empriseNeuve, libellesDesAjouts, formulaireDeBatiment, ecritureDeBatiment };

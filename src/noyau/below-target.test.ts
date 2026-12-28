@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv } from './combatFlow';
+import { attackEnv } from './combat/environnement';
 import { emptyScene } from './monde/scene';
 import type { Get } from './flowTypes';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';

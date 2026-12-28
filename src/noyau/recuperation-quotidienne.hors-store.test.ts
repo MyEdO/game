@@ -12,8 +12,8 @@ import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
-import { openCombatEndCascade } from './combatFlow';
+import { applyEffects } from './effets/effets';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { openRestNight, sleepParty, type PendingRest } from './restFlow';
 import { jetsDeCompetence } from '../engine/journal.testkit';
 
@@ -25,7 +25,7 @@ const minuit = MINUTES_PER_DAY;
 const blesse = () => blesseDeTest(1, { id: 'h', kind: 'heros', progression: '5e', fate: 0 });
 const nuit: PendingRest = {
   places: { maison: true }, lieu: { nom: fixtureText('Maison') }, couchages: [],
-  quality: 'normale', days: 1, phase: 'setup', perHero: { h: { lodging: 'maison', food: 'maison' } },
+  quality: 'normale', jours: 1, phase: 'setup', perHero: { h: { lodging: 'maison', food: 'maison' } },
 };
 function banc(depart: number, catalogue = cat) {
   const h = blesse();
@@ -110,7 +110,7 @@ describe('Résistance en fin de journée', () => {
 
   it('les nuits réglées consécutives attendent la validation du jour précédent', () => {
     const { get, set } = banc(aube);
-    openRestNight(get, set, { ...nuit, days: 2 }, 2);
+    openRestNight(get, set, { ...nuit, jours: 2 }, 2);
     expect(get().gameTime).toBe(minuit);
     const jets = draineEtapes(get, 40, () => 100);
     expect(jets.filter((e) => e.kind === 'recuperation').map((e) => e.meta?.day)).toEqual([1, 2]);
@@ -180,7 +180,7 @@ describe('Résistance en fin de journée', () => {
     openRestNight(get, set, nuit, 1);
     expect(get().gameTime).toBe(minuit);
     set({ pendingCascade: structuredClone(get().pendingCascade) });
-    expect(draineEtapes(get, 30, () => 100).map((e) => e.kind)).toEqual(['jetDeTestDeScene', 'recuperation']);
+    expect(draineEtapes(get, 30, () => 100).map((e) => e.kind)).toEqual(['testDeScene', 'recuperation']);
     expect(get().gameTime).toBe(minuit + aube);
     expect(get().party[0].wounds.current).toBe(4);
     expect(get().flags.fait).toBe(true);

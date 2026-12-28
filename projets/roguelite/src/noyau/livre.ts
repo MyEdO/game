@@ -15,8 +15,8 @@ const MAISON = 'palier du hameau de Grisefosse, valeur d’adaptation MyEdO/game
 /** Le niveau d'un établissement du hameau : `co` CO et `trophees` trophées payés par la compagnie, la chambre `chambre`
  *  qu'il apporte au repos. */
 const niveau = (co: number, trophees: number, chambre?: QualiteDeRepos) => ({
-  cout: { montant: { brass: co * PA_PER_CO }, ...(trophees ? { objets: [{ objet: { id: TROPHEE }, count: trophees }] } : {}), payeur: 'compagnie' as const },
-  ...(chambre ? { apporte: { rest: { quality: chambre } } } : {}),
+  price: { montant: { brass: co * PA_PER_CO }, ...(trophees ? { objets: [{ objet: { id: TROPHEE }, count: trophees }] } : {}), payeur: 'compagnie' as const },
+  ...(chambre ? { apporte: { rest: { qualiteDuRepos: chambre } } } : {}),
   maison: MAISON,
 });
 

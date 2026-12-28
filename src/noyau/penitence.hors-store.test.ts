@@ -6,11 +6,12 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { liveTableDecl } from './cascade';
 import { avanceEtapeCascade, cascadeDeTest, draineEtapes } from './cascade.testkit';
-import { applyAttackResult, checkBattleOver } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { checkBattleOver } from './combat/finDeCombat';
 import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
 import { emptyScene, type SceneEntity } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { previsualiserLeTest } from './combatEffects';
+import { previsualiserLeTest } from './effets/branches';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dispellableSpellsOn } from '../engine/dispel';
@@ -26,7 +27,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { resetDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
@@ -37,7 +38,7 @@ import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { avecLaPosition } from './compagnies';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { desDe } from '../engine/dice.testkit';
 
@@ -307,9 +308,9 @@ describe('l’Activité « Pénitence » (ACE 12 l.15)', () => {
     g().ouvrirLInterlude(1);
     tirerSansEffet(g);
     pratiquer(g, 'h', 'penitence');
-    g().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...g().pendingActivity!, roll, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -1) } });
-    g().jetValider('activite');
+    g().jetLancer('cascade', idDeLActivite(g()));
+    banc.setState((s) => issueDActivite(s, { roll, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -1) }));
+    g().jetValider('cascade');
   };
 
   it('réussie, elle acquitte aussi une Pénitence due, même sans Péché', () => {
@@ -336,7 +337,7 @@ describe('les fidèles du dieu qui a renié son prêtre (LDB 40 l.86, l.88)', ()
   /** La Difficulté du Test de Charme de `h` devant le PNJ de profil `ref`, à qui il parle. */
   const devant = (ref: string) => {
     const pnj = { id: 'p', kind: 'personnage', creature: { id: ref }, pos: { x: 3, y: 3 } } as unknown as SceneEntity;
-    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', choices: [] }] };
+    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', choix: [] }] };
     banc.setState({ scene: { ...emptyScene('temple'), entities: [pnj] }, dialogue: { dialogue, nodeId: 'n1', speakerId: 'p', session: 1 } } as never);
     return previsualiserLeTest(g(), ['h'], { test: { skill: { id: 'charme' }, difficulty: 'facile' } })?.ligne.difficulty;
   };

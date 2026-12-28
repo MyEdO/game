@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { openCombatEndCascade, finishCombatEnd, contagionsDues, ouvrirLesContagions } from './combatFlow';
+import { openCombatEndCascade, finishCombatEnd, contagionsDues, ouvrirLesContagions } from './combat/finDeCombat';
 import { sleepParty } from './restFlow';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
@@ -38,7 +38,7 @@ const CONTAGIEUSE = idDeFixtureSousCatalogue('maladie', 'maladie-contagieuse-de-
 /** L'id que la fin de rencontre nomme pour l'Infection post-critique (LDB 20 l.90), redéclaré ici en fixture. */
 const INFECTION_MINEURE = 'infection-mineure';
 const LDB = { book: 'livre-de-base', page: 186 };
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
 const maladieDeTest = (id: string, extra: Partial<Maladie> = {}): Maladie => ({
   id, type: 'maladies', label: `Maladie ${id}`, source: LDB, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [], ...extra,
@@ -62,7 +62,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
         { min: 1, max: 5, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' } },
         { min: 6, max: 10, test: { skill: { id: 'calme' }, difficulty: 'complexe' } },
       ] } }),
-      maladieDeTest(CONTAGIEUSE, { contractDifficulty: 'accessible', symptoms: [{ symptomId: CONTAGION }] }),
+      maladieDeTest(CONTAGIEUSE, { contractDifficulty: 'accessible', symptoms: [{ symptom: CONTAGION }] }),
     ],
   };
 };
@@ -110,7 +110,7 @@ describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', (
     const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST, traits: [{ id: 'corruption', arg: 'mineure' }] });
     const { b } = enRencontre(adverse, (c) => applyOps(c, [{ op: 'exposeDisease', disease: { id: MALADIE } }], ops));
     openCombatEndCascade(b.getState, b.setState, 'victoire');
-    expect(etapesDeFin(b)).toEqual(['maladieDeFinDeCombat:h1', 'maladieDeFinDeCombat:chien', 'corruptionDeFinDeCombat:h1']);
+    expect(etapesDeFin(b)).toEqual(['maladieDeFinDeCombat:h1', 'maladieDeFinDeCombat:chien', 'expositionALaCorruption:h1']);
     resoudre(b, ECHEC);
     finishCombatEnd(b.getState, b.setState, 'victoire');
     expect(maladies(b, 'chien')).toEqual([MALADIE]);

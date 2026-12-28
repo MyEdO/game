@@ -5,7 +5,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
-import { activeCombatant, buildAiInput, castSpell, checkFocusInterruption, etapeDeFocalisation, franchirLeTour } from './combatFlow';
+import { activeCombatant } from './combat/arme';
+import { buildAiInput } from './combat/vueIA';
+import { castSpell, etapeDeFocalisation } from './combat/incantation';
+import { checkFocusInterruption } from './combat/focalisation';
+import { franchirLeTour } from './combat/passageDuTour';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { TIME_COST } from '../engine/timeCost';
 import type { BattleState } from './etat';
@@ -21,13 +25,15 @@ import { deFixe } from '../engine/dice.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { materialiserLaBarre } from './dispositionConsole';
 import { nomDe } from '../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 /** Deux Sorts du même Vent, de NI 4 et 8, et un Projectile magique d'Arcane commun, de NI 4. */
 const PETIT = { ...SORT_A, id: 'petit-sort-de-reserve', label: 'Petit sort de réserve', cn: 4 };
@@ -35,7 +41,7 @@ const GRAND = { ...SORT_A, id: 'grand-sort-de-reserve', label: 'Grand sort de r�
 const PROJECTILE = { ...SORT_COMMUN, id: 'projectile-de-reserve', label: 'Projectile de réserve', cn: 4, missile: true, damage: 4, effects: undefined };
 /** Deux Sorts que la sorcière ne connaît pas : l'un sur soi, l'autre de zone, au Vent des deux premiers. */
 const SUR_SOI = { ...SORT_COMMUN, id: 'sort-sur-soi-de-reserve', label: 'Sort sur soi de réserve', range: { kind: 'self' as const }, target: { kind: 'self' as const } };
-const DE_ZONE = { ...SORT_A, id: 'sort-de-zone-de-reserve', label: 'Sort de zone de réserve', cn: 8, target: { kind: 'area' as const, span: 'diameter' as const, meters: 4 } };
+const DE_ZONE = { ...SORT_A, id: 'sort-de-zone-de-reserve', label: 'Sort de zone de réserve', cn: 8, target: { kind: 'area' as const, span: 'diameter' as const, metres: 4 } };
 
 let banc: Banc;
 let fond: Catalogue;
@@ -69,9 +75,9 @@ describe('réserve de Focalisation — focaliser puis lancer un autre sort du m�
     focaliserJusquA(banc.getState, w.id, PETIT.id, 2);
     expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: PETIT.id, domaine: DOMAINE_A.id, dr: 2 });
 
-    banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: GRAND.id, missile: false, result: null } });
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast!.result!.niRequired).toBe(6);
+    banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId: GRAND.id, missile: false, result: null }) });
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())!.result!.niRequired).toBe(6);
   });
 });
 
@@ -150,8 +156,8 @@ function auCombat(focus: { spellId: string; dr: number } | undefined, dissipateu
 
 function incanterAvec(de: number): void {
   const jeu = banc.getState;
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', de);
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', de, idDeLIncantation(jeu()));
 }
 
 const kindsDeLaCascade = () => (banc.getState().pendingCascade?.participants ?? []).map((p) => p.kind);
@@ -161,8 +167,8 @@ describe('Dissipation d’un lancement focalisé (VDM 02 l.133, l.135, l.178)', 
     const { lanceur, e } = auCombat({ spellId: PETIT.id, dr: 2 }, true);
     castSpell(banc.getState, banc.setState, lanceur, e, PROJECTILE.id, null);
     incanterAvec(7);
-    expect(banc.getState().pendingCast?.result).toMatchObject({ cast: true, niRequired: 2 });
-    banc.getState().jetValider('incantation');
+    expect(incantationEnCours(banc.getState())?.result).toMatchObject({ cast: true, niRequired: 2 });
+    banc.getState().jetValider('cascade');
     const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
     expect(courante(), 'l’incantation cède la main : l’ennemi du MJ déclare').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: e.id });
     banc.getState().jetRegler('cascade', 'choix', 'solo', courante().id);
@@ -170,9 +176,9 @@ describe('Dissipation d’un lancement focalisé (VDM 02 l.133, l.135, l.178)', 
     banc.getState().jetLancer('cascadeEnBande', e.id);
     banc.getState().jetImposerLeResultat('cascadeEnBande', 7, e.id);
     banc.getState().jetValider('cascade');
-    expect(banc.getState().pendingCast?.result).toMatchObject({ cast: false, dispelled: true });
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())?.result).toMatchObject({ cast: false, dispelled: true });
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(kindsDeLaCascade()).not.toContain('tableDIncantationImparfaite');
     expect(banc.getState().battle!.combatants.find((c) => c.id === lanceur.id)!.focus).toBeUndefined();
   });
@@ -219,8 +225,8 @@ describe('Projectile magique sur soi avec une réserve (LDB 46 l.132 ; VDM 02 l.
     const avant = lanceur.wounds.current;
     castSpell(banc.getState, banc.setState, lanceur, lanceur, PROJECTILE.id, null);
     incanterAvec(7);
-    expect(banc.getState().pendingCast?.result).toMatchObject({ cast: true, niRequired: 2 });
-    banc.getState().jetValider('incantation');
+    expect(incantationEnCours(banc.getState())?.result).toMatchObject({ cast: true, niRequired: 2 });
+    banc.getState().jetValider('cascade');
     const apres = banc.getState().battle!.combatants.find((c) => c.id === lanceur.id)!;
     expect(apres.wounds.current).toBeLessThan(avant);
     expect(apres.focus).toBeUndefined();
@@ -251,16 +257,16 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     const w = focaliserPuisLire(lectrice(), GRAND.id, 2 * GRAND.cn);
     expect(focalisationAboutie(w, grand(), {}, cat())).toBe(true);
     banc.getState().incanterLeSort(w.id, GRAND.id, w.id);
-    expect(banc.getState().pendingCast?.support).toEqual({ uid: 'g1', grimoire: true });
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast!.result!.niRequired).toBe(0);
+    expect(incantationEnCours(banc.getState())?.support).toEqual({ uid: 'g1', grimoire: true });
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())!.result!.niRequired).toBe(0);
   });
 
   it('option active : la réserve s’applique après le doublement (VDM 02 l.133)', () => {
     const w = focaliserPuisLire(lectrice(), PETIT.id, 3);
     banc.getState().incanterLeSort(w.id, GRAND.id, w.id);
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast!.result!.niRequired).toBe(2 * GRAND.cn - 3);
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())!.result!.niRequired).toBe(2 * GRAND.cn - 3);
   });
 
   /** L'offre de l'action `actionId` sur `spellId` que la barre fait à l'actif. */
@@ -290,9 +296,9 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
       verbe(lanceur.id, GRAND.id);
       expect(jeu().refus?.raison, action).toEqual(mainsPrises(lanceur, GRAND.id));
     }
-    expect([jeu().pendingCast, jeu().pendingCascade, jeu().battle!.action]).toEqual([null, null, null]);
+    expect([incantationEnCours(jeu()), jeu().pendingCascade, jeu().battle!.action]).toEqual([null, null, null]);
     castSpell(banc.getState, banc.setState, lanceur, lanceur, SUR_SOI.id, null);
-    expect(jeu().pendingCast, 'le clic-cible refuse aussi').toBeNull();
+    expect(incantationEnCours(jeu()), 'le clic-cible refuse aussi').toBeNull();
   });
 
   it('en combat, mains vides : le Sort de zone se lance au NI doublé', () => {
@@ -301,9 +307,9 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     viderLesMains(lanceur.id);
     expect(offre('incantation', DE_ZONE.id)?.gate).toEqual({ ok: true });
     banc.getState().incanterLeSort(lanceur.id, DE_ZONE.id);
-    expect(banc.getState().pendingCast).toMatchObject({ spellId: DE_ZONE.id, support: { uid: 'g1', grimoire: true }, zone: { center: null } });
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast!.result!.niRequired).toBe(2 * DE_ZONE.cn);
+    expect(incantationEnCours(banc.getState())).toMatchObject({ spellId: DE_ZONE.id, support: { uid: 'g1', grimoire: true }, zone: { center: null } });
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())!.result!.niRequired).toBe(2 * DE_ZONE.cn);
   });
 
   it('en combat, mains vides : le Sort lancé au clic se lit au NI doublé, le Sort connu à son NI', () => {
@@ -313,10 +319,10 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
       viderLesMains(lanceur.id);
       banc.getState().incanterLeSort(lanceur.id, sort.id);
       banc.getState().cliquerLeCombattant(lanceur.id);
-      expect(banc.getState().pendingCast, sort.id).toMatchObject({ spellId: sort.id });
-      banc.getState().jetLancer('incantation');
-      expect(banc.getState().pendingCast!.result!.niRequired, sort.id).toBe(facteur * sort.cn!);
-      banc.setState({ pendingCast: null, pendingCascade: null });
+      expect(incantationEnCours(banc.getState()), sort.id).toMatchObject({ spellId: sort.id });
+      jeterLIncantation(banc.getState());
+      expect(incantationEnCours(banc.getState())!.result!.niRequired, sort.id).toBe(facteur * sort.cn!);
+      banc.setState({ pendingCascade: null });
     }
   });
 
@@ -333,8 +339,8 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     expect(focalisationAboutie(enJeu(lanceur.id), deZone(), {}, cat())).toBe(true);
     donnerUnTourNeuf(banc, lanceur.id);
     banc.getState().incanterLeSort(lanceur.id, DE_ZONE.id);
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast).toMatchObject({ support: { uid: 'g1', grimoire: true }, result: { niRequired: 0 } });
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())).toMatchObject({ support: { uid: 'g1', grimoire: true }, result: { niRequired: 0 } });
   });
 
   it('une main perdue ferme la lecture hors combat aussi, armes rangées ou non (LDB 18 l.263)', () => {
@@ -383,9 +389,9 @@ describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144
   it('lancée au Round suivant : NI 0 servi', () => {
     const { lanceur } = aboutie();
     finDeRound();
-    banc.setState({ pendingCast: { casterId: lanceur.id, targetId: lanceur.id, spellId: GRAND.id, missile: false, result: null } });
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast!.result!.niRequired).toBe(0);
+    banc.setState({ ...incantationPosee({ casterId: lanceur.id, targetId: lanceur.id, spellId: GRAND.id, missile: false, result: null }) });
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())!.result!.niRequired).toBe(0);
   });
 
   it('frappé avec une réserve aboutie : aucun Test d’interruption, réserve intacte', () => {

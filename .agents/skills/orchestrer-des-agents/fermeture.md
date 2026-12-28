@@ -3,8 +3,9 @@
 
 Annexe du skill `orchestrer-des-agents` (`.agents/skills/orchestrer-des-agents/SKILL.md`).
 
-**8. Fermeture.** Toute vague qui ferme des tickets se termine par une **passe de réfutation NON
-demandée** AVANT toute annonce ; l'annonce porte les VERDICTS (TIENT / FRAGILE / RÉFUTÉ), jamais un score.
+**8. Fermeture.** Une vague qui tranche une règle de jeu, un socle ou une structure se termine par une **passe de
+réfutation NON demandée** AVANT toute annonce ; toute autre vague, par ma relecture des mêmes points contre la preuve
+exécutée (#3223). L'annonce porte les VERDICTS (TIENT / FRAGILE / RÉFUTÉ), jamais un score.
 Périmètre : fermetures, splits, claims d'agents, écarts non ticketés, ABSTENTIONS (« bloqué » → « prouve
 que le blocage n'existe pas », étage `verif-mecanique`) et MES PROPRES COMMITS. Ces règles se DURCISSENT sous pression de temps, elles ne s'y suspendent pas.
 - **Le juge de fermeture est NEUF quand le ticket tranche une règle de jeu, un socle ou une structure** :
@@ -12,8 +13,8 @@ que le blocage n'existe pas », étage `verif-mecanique`) et MES PROPRES COMMITS
   du DoD contre la preuve exécutée (#3223).
   Un DoD ou un solde QUANTIFIÉ (« tout », « jamais », « chaque ») porte l'ÉNUMÉRATION de sa classe :
   commande et sortie, jamais une liste de mémoire (#1561).
-- **Chaque clôture de phase : juge « ARCHITECTURE À REBOURS »** — partant de zéro, cette couture
-  existerait-elle ?
+- **Clôture d'une phase qui pose un socle ou une structure : juge « ARCHITECTURE À REBOURS »** — partant de zéro,
+  cette couture existerait-elle ?
 - **C'est le TRAVAIL qui se ferme.** Une clause de DoD portée par un ticket ouvert n'est pas soldée
   (« FERMABLE SOUS DÉCISION » = « NON FERMABLE » ; #925) ; l'objectif suivant ne raccourcit jamais le DoD. Un
   reste que le chantier peut solder lui-même (« limite », « à vérifier », « suite » de son objectif) se solde

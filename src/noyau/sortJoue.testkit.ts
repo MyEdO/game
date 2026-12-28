@@ -4,15 +4,18 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { castCommitZone, menerLeCouple } from './combatFlow';
+import { castCommitZone } from './combat/lancement';
+import { menerLeCouple } from './combat/crochets';
 import { moveEnv } from './monde/combatGeometry';
 import { reachable } from './monde/path';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { type Scene } from './monde/scene';
 import { zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, sort } from './optionsDeSurincantation.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 export type Combat = ReturnType<typeof auCombat>;
 export const RATE = 96, REUSSIT = 2;
@@ -24,14 +27,14 @@ export function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, 
   const jeu = combat.banc.getState;
   if (jeu().battle!.acted) donnerUnTourNeuf(combat.banc, 'l');
   incanter(combat, id, cible, choix);
-  if (sl) combat.banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: { ...s.pendingCast!.result!, sl: drFixe(sl) } } }));
-  if (option) jeu().jetRegler('incantation', 'surincantationOption', option);
-  if (prises) jeu().jetRegler('incantation', 'optionsDeSurincantation', prises.map((o) => `spells:${id}:${o}` as CleDOption));
-  const dr = jeu().pendingCast!.result!.sl;
+  if (sl) reglerLIncantation(combat.banc.setState, (pc) => ({ result: { ...pc.result!, sl: drFixe(sl) } }));
+  if (option) jeu().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(jeu()));
+  if (prises) jeu().jetRegler('cascade', 'optionsDeSurincantation', prises.map((o) => `spells:${id}:${o}` as CleDOption), idDeLIncantation(jeu()));
+  const dr = incantationEnCours(jeu())!.result!.sl;
   lesDesA(de, de, () => {
-    if (jeu().pendingCast?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
-    jeu().jetValider('incantation');
-    if (jeu().pendingCascade?.participants[jeu().pendingCascade!.cursor].kind === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
+    if (incantationEnCours(jeu())?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
+    jeu().jetValider('cascade');
+    if (jeu().pendingCascade?.participants[jeu().pendingCascade!.cursor].kind === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('cascade'); }
     draineCascade(jeu, 60, (etape) => (etape.kind === 'contactDuSort' ? REUSSIT : undefined), elire(elus));
   });
   return { ...combat, dr };

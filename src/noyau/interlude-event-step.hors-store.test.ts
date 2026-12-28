@@ -13,13 +13,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { evenementDuJet as evenementDe, tableDIntermede } from './verdictsDInterlude';
+import { evenementDuJet as evenementDe, tableDIntermede } from './verdictsDInterlude/tirage';
 
 /** La table d'événements des héros 4e de ce banc (LDB 22). */
 const TABLE = 'tableau-des-evenements';
 const evenementDuJet = (jet: number) => evenementDe(TABLE, jet);
 import { fortuneMax } from '../engine/talentEffects';
-import { applierDe, rollTableStep, stepInteraction, tableStepDef } from './cascade';
+import { applierDe, rollTableStep, tableStepDef } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { fromBrass, toBrass } from '../engine/money';
@@ -31,8 +32,8 @@ import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { canFixDie } from './netOwnership';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
-import { pratiquer } from './interlude.testkit';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { pratiquer, activiteOuverte } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
 import { faitsDe } from '../engine/faits';
 import { ouSeTient, regionDe } from './worldMap';
@@ -79,11 +80,11 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     expect(desFixes()).toBe(false);
   });
 
-  it('un jeu sans Événements n’en tire aucun : l’intermède passe à ses Activités (#7875)', () => {
+  it('un jeu sans Événements n’en tire aucun : quand rien d’autre ne se tire, l’intermède passe à ses Activités sans une fenêtre (#7875)', () => {
     const party = groupe();
     banc.setState({ reglageDuTour: { duree: { semaines: 1 }, rencontre: 'rencontre', rencontres: 'jouees', sansEvenements: true } });
     banc.getState().ouvrirLInterlude(1);
-    expect(draineCascade(banc.getState)).toEqual(['bourseDInterlude']);
+    expect(banc.getState().pendingCascade, 'nulle fenêtre').toBeNull();
     expect([banc.getState().interlude!.phase, party.map((h) => perHeroOf(h.id).evenement)]).toEqual(['activities', [undefined, undefined]]);
   });
 
@@ -123,7 +124,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       // Une ligne à conséquence (Test, choix) insère ses étapes de flux après la sienne ; ses effets suivent la décision.
       const aConsequence = (r: number) => evenementDuJet(r).consequence !== undefined;
       const avisDeRecolte = (r: number) => sansRegion && evenementDuJet(r).ops.some((o) => o.op === 'modificateurDuMarche' && o.aLaRegionDuTirage);
-      const etapes = draineCascade(banc.getState).filter((k) => k !== 'choixDeFlux' && k !== 'jetDeTestDeScene');
+      const etapes = draineCascade(banc.getState).filter((k) => k !== 'choixDeFlux' && k !== 'testDeScene');
       const apres = d100(battleRng());
       const tires = party.map((h) => perHeroOf(h.id).evenement!.roll);
       const suites = tires.flatMap((r) => ['evenementDInterlude', ...(avisDeRecolte(r) ? ['effet'] : []), ...(contagion(r) ? ['maladieDeFinDeCombat'] : [])]);
@@ -287,7 +288,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().ouvrirLInterlude(2);
     banc.setState({ refus: null });
     pratiquer(banc.getState, party[0].id, 'revenus');
-    expect(banc.getState().pendingActivity, 'Activité ouverte pendant le tirage').toBeNull();
+    expect(activiteOuverte(banc.getState()), 'Activité ouverte pendant le tirage').toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'drawPending', qui: nomDe(party[0]) });
     // Les autres portes d'Activité tiennent le même garde (le budget se dépense partout ailleurs aussi).
     banc.getState().commanderLObjet(party[0].id, 'dague');
@@ -307,7 +308,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().jetValider('cascade');
     banc.setState({ refus: null });
     pratiquer(banc.getState, party[0].id, 'revenus');
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'incomeBlocked', qui: nomDe(party[0]), evenement: { category: 'effectTableRows', id: 'complications-monstrueuses' } });
   });
 

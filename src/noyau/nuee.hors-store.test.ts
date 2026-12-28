@@ -4,7 +4,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
 import { statblockToCombatant } from './monde/spawn';
 import { attackModifiers } from '../engine/combat';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -92,7 +92,7 @@ function nueeScene(avecTrait = true): { scene: Scene; nueeId: string; temoinId: 
 
 function startNuee(scene: Scene) {
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-  banc.setState({ party: [hero], battle: null, pendingDisengage: null });
+  banc.setState({ party: [hero], battle: null });
   banc.getState().lancerLaScene(scene);
   banc.getState().lancerLeCombat(ENC_NUEE);
   banc.getState().fenetreValider('debutDuRound');
@@ -109,7 +109,7 @@ function franchirLeRound(battle: ReturnType<typeof startNuee>['battle']) {
 
 describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 85 l.251-253)', () => {
   const netInitial = initialNet();
-  beforeEach(() => { banc.setState({ battle: null, pendingDisengage: null, net: netInitial }); });
+  beforeEach(() => { banc.setState({ battle: null, net: netInitial }); });
 
   it('statbloc d’AUTEUR : le spawn de scène applique le build de Nuée (×5 PB, +10 CC, Psychologie ignorée)', () => {
     const { scene, nueeId } = nueeScene();
@@ -204,7 +204,7 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     banc.getState().rompreLEngagement();
 
     const st = banc.getState();
-    expect(st.pendingDisengage).toBeNull(); // aucun Test opposé d'Esquive, aucun menu
+    expect(st.pendingCascade).toBeNull(); // aucun Test opposé d'Esquive, aucun menu
     expect(st.battle!.combatants.find((c) => c.id === nueeId)!.engagedWith).toEqual([]);
     expect(st.battle!.combatants.find((c) => c.id === heroId)!.engagedWith ?? []).not.toContain(nueeId);
     expect(st.battle!.reachable.size).toBeGreaterThan(0); // le déplacement est rouvert

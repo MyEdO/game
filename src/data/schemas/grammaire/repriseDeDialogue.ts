@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { idDEtablissementSchema } from './lieu';
-import { conditionSchema } from './mecanique';
+import { conditionSchema } from './mecanique/conditions';
 import { ref, type PorteeLocale } from './ref';
 
 /** Les nœuds du dialogue, que désignent son départ, la suite d'une réponse et une reprise. */

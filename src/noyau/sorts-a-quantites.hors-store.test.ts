@@ -6,9 +6,12 @@
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
-import { castCommitZone } from './combatFlow';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { castCommitZone } from './combat/lancement';
 import { auCombat, compte, incanter, jeter, plan, pose, prendre, sort, valider, verifierLOffre } from './optionsDeSurincantation.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 interface Dit { texte: string; nombre?: number }
 /** Les récits du journal, dans leur ordre. */
@@ -25,9 +28,9 @@ function lancer(id: string, { dr = 0, prises = [], effet, sur }: Reglages = {}) 
   incanter({ banc, qui }, id, sur ?? (sort(id).range?.kind === 'self' ? 'l' : 'c'), effet);
   const regler = banc.getState().jetRegler;
   if (prises.length) prendre(banc, id, ...prises);
-  if (dr) regler('incantation', 'surincantationOption', dr);
-  expect(banc.getState().pendingCast?.overcast?.option ?? 0, `${id} : DR retenus`).toBe(dr);
-  if (banc.getState().pendingCast?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
+  if (dr) regler('cascade', 'surincantationOption', dr, idDeLIncantation(banc.getState()));
+  expect(incantationEnCours(banc.getState())?.overcast?.option ?? 0, `${id} : DR retenus`).toBe(dr);
+  if (incantationEnCours(banc.getState())?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
   else valider(banc);
   const { battle, pendingLogQueue } = banc.getState();
   return { banc, qui, dits: recits([battle?.log, pendingLogQueue]) };
@@ -70,12 +73,12 @@ describe('Une alternative se prend option par option', () => {
   });
 
   it('Shyish à découvert : les mois et les questions se paient sur le même surplus', () => {
-    expect(lancer('shyish-a-decouvert', { prises: ['question', 'question'], dr: 3 }).banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(lancer('shyish-a-decouvert', { prises: ['question', 'question'], dr: 3 }).banc.getState())).toBeNull();
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
     jeter({ banc, qui }, 'shyish-a-decouvert');
     prendre(banc, 'shyish-a-decouvert', 'question', 'question');
-    banc.getState().jetRegler('incantation', 'surincantationOption', 4);
-    expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(0);
+    banc.getState().jetRegler('cascade', 'surincantationOption', 4, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())?.overcast?.option ?? 0).toBe(0);
   });
 });
 

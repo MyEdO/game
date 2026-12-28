@@ -2,6 +2,7 @@
  * Semis des Possessions de dotation au démarrage d'une partie neuve (#617/#618 SOCLE POSSESSIONS
  * Lot 1) — seam `lancerLaScene` (`noyau/entreeEnScene.ts`), JAMAIS le chargement (la save restaure `data.possessions`).
  */
+import { lotOuvert } from './cargaison.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -38,10 +39,11 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
     hero.careerLevel = 4;
     banc.getState().fixerLeGroupe([hero]);
     banc.getState().lancerLaScene({ ...emptyScene('scene-test', 6, 6), id: 'test-seed-au-de' });
-    const { pendingEtalLot, possessions } = banc.getState();
-    expect([pendingEtalLot?.lot.cible, pendingEtalLot?.participants.map((d) => d.spec), possessions]).toEqual(['dotations', [{ n: 1, sides: 10 }], []]);
-    banc.getState().jetImposerLeResultat('etalLot', 3, pendingEtalLot!.participants[0].id);
-    banc.getState().jetValider('etalLot');
+    const { possessions } = banc.getState();
+    const lot = lotOuvert(banc.getState());
+    expect([lot?.lot.cible, lot?.participants.map((d) => d.spec), possessions]).toEqual(['dotations', [{ n: 1, sides: 10 }], []]);
+    banc.getState().jetImposerLeResultat('lotDeDes', 3, lot!.participants[0].id);
+    banc.getState().jetValider('cascade');
     expect(banc.getState().possessions.map((p) => p.nature === 'navire' && p.vehicleId)).toEqual(Array(3).fill('bateau-de-patrouille'));
     expect(banc.getState().journal).toContainEqual(expect.objectContaining({ sorte: 'lotDeDes', des: [expect.objectContaining({ roll: 3, total: 3 })] }));
   });

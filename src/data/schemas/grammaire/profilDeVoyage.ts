@@ -11,9 +11,10 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { conditionAuxKinds } from './mecanique';
+import { conditionAuxKinds } from './mecanique/conditions';
 import { ref } from './ref';
-import { deDeTirageSchema, formuleSansActeurSchema } from './valeurs';
+import { deDeTirageSchema } from './valeurs/des';
+import { formuleSansActeurSchema } from './valeurs/formules';
 import { structureDuDomaine } from './interne/domaine';
 import type { Condition } from '../../../engine/flowCore';
 
@@ -24,14 +25,14 @@ const TABLE_DU_PROFIL = { raison: 'la table du jour, que seul le profil de voyag
 const KINDS_DU_GROUPE_EN_ROUTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['mouvementDuGroupe', 'groupeEnSelle', 'all', 'any', 'not']);
 
 export const modificateurDEtapesSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  quand: conditionAuxKinds(KINDS_DU_GROUPE_EN_ROUTE, (hors) =>
+  when: conditionAuxKinds(KINDS_DU_GROUPE_EN_ROUTE, (hors) =>
     `modificateur d'Étapes : « ${hors.join(' », « ')} » n'est pas évaluable sur le groupe en route (« enRoute », stageCount) : ` +
     `la Condition serait FAUSSE en silence. Kinds admis : ${[...KINDS_DU_GROUPE_EN_ROUTE].join(', ')}.`),
   effet: z.union([
     structureDuDomaine(nommerChamps(z.strictObject({ ajoute: formuleSansActeurSchema }), { ajoute: { label: 'Étapes ajoutées' } }), DU_PROFIL),
     structureDuDomaine(nommerChamps(z.strictObject({ divise: z.int().positive() }), { divise: { label: 'diviseur' } }), DU_PROFIL),
   ]),
-}), { quand: { label: 'quand' }, effet: { label: 'effet' } }), DU_PROFIL);
+}), { when: { label: 'quand' }, effet: { label: 'effet' } }), DU_PROFIL);
 
 /** Le dé qui décide de la rencontre d'une Étape, qui en tire une au `seuil` et au-delà. LSS 37 l.5 */
 export const cadenceDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({

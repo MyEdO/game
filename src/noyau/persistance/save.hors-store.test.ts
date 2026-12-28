@@ -8,7 +8,12 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { tickDurations } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { damageArmour, emptyArmour, estUneVraieArme, hydratePoste, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
+import { damageArmour } from '../../engine/items/usure';
+import { emptyArmour } from '../../engine/items/charge';
+import { estUneVraieArme, recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { hydratePoste } from '../../engine/items/postes';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { lacherLArme } from '../../engine/items/lacher';
 import { applyOps } from '../../engine/ops';
 import { describe, it, expect } from 'vitest';
 import {
@@ -150,7 +155,7 @@ describe('lireSave — format courant', () => {
     const porteur = combattantDeTest({
       kind: 'heros',
       items: [arme],
-      details: { age: 24, eyes: [{ id: 'bleu', colonne: 'humain' }], hair: { label: 'Brun clair' } },
+      details: { age: 24, yeux: [{ id: 'bleu', colonne: 'humain' }], cheveux: { label: 'Brun clair' } },
     });
     const courante = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [porteur] }), '2026-11-21T06:30:00.000Z');
 
@@ -170,18 +175,18 @@ describe('lireSave — reprise ou refus', () => {
     const hautElfe = combattantDeTest({
       id: 'haut-elfe',
       kind: 'heros',
-      details: { eyes: [{ id: 'bleu', colonne: 'haut-elfe' }, { id: 'noir', colonne: 'haut-elfe' }] },
+      details: { yeux: [{ id: 'bleu', colonne: 'haut-elfe' }, { id: 'noir', colonne: 'haut-elfe' }] },
     });
     const elfeSylvain = combattantDeTest({
       id: 'elfe-sylvain',
       kind: 'heros',
-      details: { eyes: [{ id: 'gris-pale', colonne: 'elfe-sylvain' }, { id: 'gris-pale', colonne: 'elfe-sylvain' }] },
+      details: { yeux: [{ id: 'gris-pale', colonne: 'elfe-sylvain' }, { id: 'gris-pale', colonne: 'elfe-sylvain' }] },
     });
     const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [hautElfe, elfeSylvain] }), '2026-11-21T06:30:00.000Z');
     const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue);
-    expect(etat.party.map((h) => h.details?.eyes)).toEqual([hautElfe.details?.eyes, elfeSylvain.details?.eyes]);
+    expect(etat.party.map((h) => h.details?.yeux)).toEqual([hautElfe.details?.yeux, elfeSylvain.details?.yeux]);
   });
 
   it('une save écrite par `snapshotSave` se relit telle quelle ; d’un autre format, refusée', () => {
@@ -398,7 +403,7 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
 it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 12 l.412-426)', () => {
   const lue = (trappingId: string, munition: object = {}) => {
     const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() };
-    const { item, ammo } = hydratePoste({ engin: { id: 'canon-moyen' }, ammo: { 'boulet-et-poudre': 3 } }, 'navire-1-canon-moyen-0');
+    const { item, ammo } = hydratePoste({ engin: { id: 'canon-moyen' }, munitions: { 'boulet-et-poudre': 3 } }, 'navire-1-canon-moyen-0');
     const banc = ouvrirLeBanc({ etat: { vessel: { ...vessel, pieces: [{ item: { ...item, trappingId }, ammo: ammo!.map((m) => ({ ...m, ...munition })) }] } as never } });
     const save = lireSave(sauverLeBanc(banc), null, banc.getState().catalogue);
     return typeof save === 'string' ? save : save.data.vessel!.pieces!.length;

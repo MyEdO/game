@@ -10,7 +10,7 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { ouvrirLeBanc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { ProjetRefuse } from './worldMap';
 import { EVT, type TestJete } from './bus';
@@ -19,6 +19,7 @@ import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { texteRedige } from '../hote/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { nomDe } from '../engine/nom';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /** Trois héros sans Compétence acquise ; C voit le mieux (Initiative 90), A ouvre le groupe. */
 const groupe = (): Combatant[] => ['A', 'B', 'C'].map((label, i) => {
@@ -64,7 +65,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
       const ouvert = partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire', party[1].id] });
       const jetes = cadence === 'auto'
         ? testsJetes(partie, ouvert)
-        : testsJetes(partie, partie.envoyer({ type: 'jetLancer', args: ['test'] }), partie.envoyer({ type: 'jetValider', args: ['test'] }));
+        : testsJetes(partie, partie.envoyer({ type: 'jetLancer', args: ['cascade', idDuTest(partie.etat())] }), partie.envoyer({ type: 'jetValider', args: ['cascade'] }));
       expect(jetes.map((j) => j.porteur)).toEqual([party[1].id]);
     });
   });
@@ -83,7 +84,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
         .toEqual([[], { raison: { motif: 'herosAbsentDuGroupe' }, nonce: 1 }]);
       expect([lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [{ id: 'crochetage' }, 'difficile', party[0].id] })), partie.etat().refus])
         .toEqual([[], { raison: { motif: 'nonTentable', qui: nomDe(party[0]), quoi: { skill: { id: 'crochetage' } } }, nonce: 2 }]);
-      expect(partie.etat().pendingTest).toBeNull();
+      expect(testOuvert(partie.etat())).toBeNull();
     });
   });
 
@@ -93,7 +94,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
       partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'facile', party[0].id] });
       const second = partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'difficile', party[1].id] });
       expect([lignesDuJournal(second), partie.etat().refus?.raison]).toEqual([[], { motif: 'mainTenue' }]);
-      expect(partie.etat().pendingTest?.actorId).toBe(party[0].id);
+      expect(testOuvert(partie.etat())?.actorId).toBe(party[0].id);
     });
   });
 
@@ -101,7 +102,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
     avecUnePartie(groupe(), 'manuel', (partie) => {
       partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire'] });
       expect(partie.etat().refus?.raison).toEqual({ motif: 'testHorsExploration' });
-      expect(partie.etat().pendingTest).toBeNull();
+      expect(testOuvert(partie.etat())).toBeNull();
     }, { combatDirect: 'enc-mutants' });
   });
 });
@@ -112,13 +113,13 @@ describe('cible « participants » : la conséquence frappe celui qui a jeté, s
   it.each([['auto', 2], ['manuel', 1]] as const)('cadence %s : le jeteur seul perd une Blessure, qu’il réussisse ou rate', (cadence, rang) => {
     const banc = ouvrirLeBanc({ cadence });
     const party = groupe();
-    banc.setState({ party, pendingTest: null, battle: null });
+    banc.setState({ party, pendingCascade: null, battle: null });
     const avant = party.map((h) => h.wounds.current);
     runFlow(banc.getState, banc.setState, testFlow({ skill: PERCEPTION, difficulty: 'intermediaire' }, blesseLesParticipants, blesseLesParticipants));
     if (cadence === 'manuel') {
-      banc.getState().jetRegler('test', 'participants', [party[rang].id]);
-      banc.getState().jetLancer('test');
-      banc.getState().jetValider('test');
+      banc.getState().jetRegler('cascade', 'participants', [party[rang].id], idDuTest(banc.getState()));
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      banc.getState().jetValider('cascade');
     }
     banc.reprendreTout();
     expect(banc.getState().party.map((h, i) => avant[i] - h.wounds.current)).toEqual(party.map((_, i) => (i === rang ? 1 : 0)));
@@ -127,15 +128,15 @@ describe('cible « participants » : la conséquence frappe celui qui a jeté, s
   it('cadence manuel : un Test imbriqué dans la branche frappe son propre jeteur, la suite de la branche celui du Test parent', () => {
     const banc = ouvrirLeBanc({ cadence: 'manuel' });
     const party = groupe();
-    banc.setState({ party, pendingTest: null, battle: null });
+    banc.setState({ party, pendingCascade: null, battle: null });
     const avant = party.map((h) => h.wounds.current);
     const interne = testFlow({ skill: PERCEPTION, difficulty: 'facile' }, blesseLesParticipants, blesseLesParticipants);
     const branche: FlowDeScene = { kind: 'sequence', etapes: [interne, blesseLesParticipants] };
     runFlow(banc.getState, banc.setState, testFlow({ skill: PERCEPTION, difficulty: 'facile' }, branche, branche));
     for (const jeteur of [party[0], party[1]]) {
-      banc.getState().jetRegler('test', 'participants', [jeteur.id]);
-      banc.getState().jetLancer('test');
-      banc.getState().jetValider('test');
+      banc.getState().jetRegler('cascade', 'participants', [jeteur.id], idDuTest(banc.getState()));
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      banc.getState().jetValider('cascade');
       banc.reprendreTout();
     }
     expect(banc.getState().party.map((h, i) => avant[i] - h.wounds.current)).toEqual([1, 1, 0]);

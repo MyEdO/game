@@ -5,7 +5,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { fireTurnEndTriggers } from './combat/turnHooks';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { ficheDuCombattant } from './ficheDuPorteur';
 import { emptyScene } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';
@@ -17,10 +17,14 @@ import { nomDe } from '../engine/nom';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { gardesDesCommandements } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -48,9 +52,9 @@ function benir(cibleId: string, dieu: string): void {
   const pretresse = combattant({ id: 'p', label: 'Mère Ilse', pos: { x: 2, y: 3 }, talents: beni(dieu) });
   banc.setState({
     party: [...party, pretresse], ...(battle ? { battle: { ...battle, combatants: [...battle.combatants, pretresse] } } : {}),
-    pendingCast: { casterId: 'p', targetId: cibleId, spellId: 'benediction-de-conscience', missile: false, result: { cast: true, roll: 12, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } } as never,
+    ...incantationPosee({ casterId: 'p', targetId: cibleId, spellId: 'benediction-de-conscience', missile: false, result: { cast: true, roll: 12, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } } as never),
   });
-  g().jetValider('incantation');
+  g().jetValider('cascade');
   draineEtapes(banc.getState, 20);
   banc.setState((s) => ({ party: s.party.filter((c) => c.id !== 'p'), ...(battle ? { battle: { ...battle, combatants: s.battle!.combatants.filter((c) => c.id !== 'p') } } : {}) }));
 }
@@ -74,7 +78,7 @@ describe('l’ennemi béni que conduit l’IA', () => {
     bataille(brigand(), heros(), 'shallya');
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'e');
-    banc.jusquA((s) => !!s.pendingDefense || !s.battle || s.battle.turn !== 0);
+    banc.jusquA((s) => !!defenseEnCours(s) || !s.battle || s.battle.turn !== 0);
   }
 
   it('raté : son Action est perdue, son tour s’achève après un seul Test', () => {
@@ -85,7 +89,7 @@ describe('l’ennemi béni que conduit l’IA', () => {
 
   it('réussi : il frappe, et n’encourt aucun Péché', () => {
     tourDuBrigand(5);
-    expect([g().pendingDefense?.attackerId, jetsDe('e'), vif('e').sinPoints ?? 0]).toEqual(['e', 1, 0]);
+    expect([defenseEnCours(g())?.attackerId, jetsDe('e'), vif('e').sinPoints ?? 0]).toEqual(['e', 1, 0]);
   });
 
   it.each([['raté : son bombardement n’a pas lieu', 95, false], ['réussi : il part', 5, true]])('dont l’Explosion prendrait un passant nain, il passe le Test pour lui ; %s (LDB 62 l.254)', (_nom, de, part) => {
@@ -96,8 +100,8 @@ describe('l’ennemi béni que conduit l’IA', () => {
     banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, passant], order: [...s.battle!.order, 'n'] } }));
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'e');
-    banc.jusquA((s) => !!s.pendingDefense || !s.battle || s.battle.turn !== 0);
-    const tirs = g().battle!.log.filter((l) => l.kind === 'tir').length + (g().pendingDefense ? 1 : 0);
+    banc.jusquA((s) => !!defenseEnCours(s) || !s.battle || s.battle.turn !== 0);
+    const tirs = g().battle!.log.filter((l) => l.kind === 'tir').length + (defenseEnCours(g()) ? 1 : 0);
     banc.abandonner();
     expect([jetsDe('e'), tirs > 0]).toEqual([1, part]);
   });
@@ -109,18 +113,15 @@ describe('le héros béni', () => {
     frapper('e');
     expect(etapes('protection')).toEqual([expect.objectContaining({ actorId: 'h', target: 60, difficulty: 'accessible', stake: expect.objectContaining({ key: { dataset: 'flux', kind: 'conscience-test' } }) })]);
     tester(90);
-    expect([g().pendingAttack, g().pendingCascade, g().battle!.acted, vif('h').loseNextAction]).toEqual([null, null, true, undefined]);
+    expect([attaqueEnCours(g()), g().pendingCascade, g().battle!.acted, vif('h').loseNextAction]).toEqual([null, null, true, undefined]);
   });
 
   it('réussi, la frappe part ; la suivante refait le Test', () => {
     bataille(heros(), brigand({ groups: ['nain'] } as never), 'sigmar');
     frapper('e');
     tester(10);
-    expect(g().pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'e' });
-    for (let i = 0; i < 40 && (g().pendingCascade || g().pendingAttack); i++) {
-      if (g().pendingAttack) { if (!g().pendingAttack!.result) g().jetLancer('attaque'); g().jetValider('attaque'); } else avanceEtapeCascade(g, () => 30);
-      banc.avancer(1);
-    }
+    expect(attaqueEnCours(g())).toMatchObject({ attackerId: 'h', targetId: 'e' });
+    for (let i = 0; i < 40 && g().pendingCascade; i++) { avanceEtapeCascade(g, () => 30); banc.avancer(1); }
     expect(vif('h').sinPoints ?? 0).toBe(0);
     banc.setState((s) => ({ battle: { ...s.battle!, acted: false } }));
     frapper('e');
@@ -135,20 +136,20 @@ describe('le héros béni', () => {
     banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, autre], order: [...s.battle!.order, 'e2'] } }));
     frapper('e');
     tester(10);
-    g().jetRegler('attaque', 'deuxArmes', true);
-    g().jetLancer('attaque');
-    g().jetImposerLeResultat('attaque', 21);
-    g().jetValider('attaque');
+    g().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(g()));
+    lancerLAttaque(g());
+    g().jetImposerLeResultat('cascade', 21, idDeLAttaque(g()));
+    g().jetValider('cascade');
     for (let i = 0; i < 20 && g().pendingCascade; i++) { avanceEtapeCascade(g, () => 30); banc.avancer(1); }
     expect(g().pendingDualStrike).toBeTruthy();
     g().frapperDeLaSecondeArme('e2');
-    expect([etapes('protection'), g().pendingAttack?.targetId]).toEqual([[], 'e2']);
+    expect([etapes('protection'), attaqueEnCours(g())?.targetId]).toEqual([[], 'e2']);
   });
 
   it('un geste que le dieu admet ne demande aucun Test', () => {
     bataille(heros(), brigand(), 'sigmar');
     frapper('e');
-    expect([etapes('protection'), g().pendingAttack?.targetId]).toEqual([[], 'e']);
+    expect([etapes('protection'), attaqueEnCours(g())?.targetId]).toEqual([[], 'e']);
   });
 
   it('prêtre lui-même, il choisit d’abord, puis passe le Test', () => {
@@ -160,7 +161,7 @@ describe('le héros béni', () => {
     banc.avancer(1);
     expect(etapes('protection')).toHaveLength(1);
     tester(10);
-    expect(g().pendingAttack?.targetId).toBe('e');
+    expect(attaqueEnCours(g())?.targetId).toBe('e');
   });
 
   it('au bout de 6 Rounds, plus rien ne le garde', () => {
@@ -218,7 +219,7 @@ it('au cœur 5e, un Test de Calme ; raté, le geste n’a pas lieu et l’Action
   expect(etapes('protection')).toEqual([expect.objectContaining({ difficulty: 'accessible' })]);
   expect(ficheDuCombattant(vif('h'), () => undefined, catalogueDuJeu5e())!.gardes[0].detail).toBe('Avant tout geste qui enfreint un commandement (Sigmar), Test de Calme Accessible (+2 DR) ; raté, le geste n’a pas lieu');
   tester(99);
-  expect([g().pendingAttack, g().battle!.acted, vif('h').loseNextAction]).toEqual([null, false, undefined]);
+  expect([attaqueEnCours(g()), g().battle!.acted, vif('h').loseNextAction]).toEqual([null, false, undefined]);
 });
 
 describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]])('le Test raté tient jusqu’à la fin du tour, cœur %s (MyEdO/game#7680)', (_nom, cat) => {
@@ -235,7 +236,7 @@ describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]])('le Test 
     auTour();
     for (let i = 0; i < 3; i++) {
       frapper('e');
-      expect([etapes('protection'), g().pendingAttack, g().refus?.raison]).toEqual([[], null, { motif: 'gesteFerme', qui: nomDe(vif('h')), culte: { id: 'sigmar' }, jusqua: 'tour' }]);
+      expect([etapes('protection'), attaqueEnCours(g()), g().refus?.raison]).toEqual([[], null, { motif: 'gesteFerme', qui: nomDe(vif('h')), culte: { id: 'sigmar' }, jusqua: 'tour' }]);
     }
   });
 

@@ -61,7 +61,7 @@ describe('l’Auberge relais', () => {
           expect(lieu(e, h.c.id)?.noeud).toEqual(LOGEMENT_DU_RELAIS);
         }
         expect(reposDuRelais(e)).toMatchObject({
-          quality: qualite, couchages: [{ id: 'chambre', prix: { brass: 0 } }, { id: 'repas', prix: { brass: 0 } }],
+          quality: qualite, couchages: [{ id: 'chambre', price: { brass: 0 } }, { id: 'repas', price: { brass: 0 } }],
         });
         if (qualite === 'grande') break;
         poserLesTrophees(e, 10);
@@ -380,7 +380,7 @@ describe('le soin de l’hospice', () => {
   });
 
   it('opéré, le héros est soigné entre deux passes, le chirurgien n’abandonne qu’au seuil des Blessures critiques, et il séjourne une semaine à l’hospice', () => {
-    const { e, id, refus } = operer(2, 4);
+    const { e, id, refus } = operer(2, 13);
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;

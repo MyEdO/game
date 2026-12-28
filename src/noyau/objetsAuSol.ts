@@ -9,13 +9,18 @@ import { gacherLaVisee } from './visee';
 import { estIncessible } from '../engine/gages';
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { joueLObjetVise } from '../engine/faitsDOp';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { allongeDeLaPrise, itemLabel, lacherLaTenue, refusDOter } from '../engine/items';
+import { allongeDeLaPrise } from '../engine/items/reception';
+import { itemLabel } from '../engine/items/don';
+import { lacherLaTenue } from '../engine/items/lacher';
+import { refusDOter } from '../engine/items/mecanisme';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, type EtatDesRangs } from './lieutenants';
 import type { Get, Set } from './flowTypes';
@@ -25,7 +30,7 @@ import type { Pt } from './monde/path';
 import { refusDInventaire } from './verrousDeFiche';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { refuserGeste } from './refusVisible';
-import { objetsDuPorteur, lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
+import { mettreAPart, objetsDuPorteur, lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
 import { possessionLabel } from '../engine/possession';
 import { aPorteeDe } from './monde/exploreNav';
 import { acteursEnJeu, meneurDuMonde } from './monde/combatants';
@@ -106,8 +111,9 @@ export const lacherDuPorteur = (get: Get, set: Set, c: Combatant, uid: string, p
   deposerDuPorteur(get, set, c.id, c.items ?? [], uid, pos);
 
 /** Pose au sol l'objet `uid` et le contenu de son contenant (`deposerDuPorteur`). Hors combat, à la case du groupe ; en
- *  combat, à celle de l'actif qui le porte, Action gratuite (`depot` de `actions.json`). */
-export function poserLObjet(get: Get, set: Set, uid: string): void {
+ *  combat, à celle de l'actif qui le porte, Action gratuite (`depot` de `actions.json`). `unites` : d'un paquet, ce qui s'en pose
+ *  hors combat (`mettreAPart`). */
+export function poserLObjet(get: Get, set: Set, uid: string, unites?: number): void {
   const s = get();
   const barre = etatDeLaBarre(s);
   if (s.battle && barre.forme !== 'ouverte') return void refuserGeste(get, set, barre.raison);
@@ -117,7 +123,8 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   const porteur: Carrier = actif ? { kind: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
   gacherLaVisee(s.battle, actif, 'autre', s.catalogue);
-  const faits = deposerDuPorteur(get, set, porteurId, objetsDuPorteur(porteur), uid, actif?.pos ?? s.partyPos, { entite: entiteDAction('depot')! });
+  const part = actif ? uid : mettreAPart(get, set, porteurId, uid, unites);
+  const faits = deposerDuPorteur(get, set, porteurId, objetsDuPorteur(actif ? porteur : resolveCarrier(get(), porteurId)!), part, actif?.pos ?? s.partyPos, { entite: entiteDAction('depot')! });
   journaliser(get, set, faits, 'objet', { actorId: porteurId, entite: actif ? entiteDAction('depot') : undefined });
 }
 

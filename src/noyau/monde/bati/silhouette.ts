@@ -19,6 +19,8 @@ const PENTE_A_L_EGOUT = 0.5, LEVEE_M = 0.26, PORTEE_M = 0.8;
 const AFFAISSEMENT = { legere: { parM: 0.018, max: 0.24 }, forte: { parM: 0.04, max: 0.55 } };
 /** Les parts de la montée où se coupe un pan creusé, et celles de la longueur où se coupe un faîte affaissé. */
 const COUPES_DU_PAN = [0.15, 0.35, 0.6], COUPES_DU_FAITE = [0, 1 / 4, 1 / 2, 3 / 4, 1];
+/** Les mêmes coupes sous des bardeaux posés un à un, assez serrées pour que le toit ne les perce pas ; la montée part de l'égout, sous le mur. */
+const COUPES_SOUS_LES_BARDEAUX = { montee: Array.from({ length: 19 }, (_, i) => (i - 4) / 14), avance: Array.from({ length: 13 }, (_, i) => i / 12) };
 /** L'étendue (m) sous laquelle une face se déplace sans se couper. */
 const FACE_ENTIERE_M = 1.2;
 /** Le rang, dans les valeurs d'un sommet, de sa montée du mur au faîte et de son avance le long du faîte. */
@@ -53,11 +55,11 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
   const long = faites.reduce<(typeof faites)[number] | undefined>((p, q) => (p && p.l >= q.l ? p : q), undefined);
   const degre = maison.affaissement && AFFAISSEMENT[maison.affaissement], creux = degre && long ? Math.min(degre.max, long.l * degre.parM) : 0;
   const leLong = (p: Point) => (long ? ((p.x - long.a[0]) * (long.b[0] - long.a[0]) + (p.y - long.a[2]) * (long.b[2] - long.a[2])) / (long.l * long.l) : 0);
-  const montee = (p: Point) => (rise ? borne((comble.hauteur(p.x, p.y) - h) / rise) : 0);
+  const pente = (p: Point) => (rise ? (comble.hauteur(p.x, p.y) - h) / rise : 0), montee = (p: Point) => borne(pente(p));
 
   function affaisse(x: number, y: number, z: number) {
     if (!maison || y < plancher) return 0;
-    const tour = tours.find((t) => { const d = Math.hypot(x - t.centre.x, z - t.centre.y); return d <= t.rayonM * 1.02 || (y > h + t.futM - 0.5 && d < t.rayonM * 1.3); });
+    const tour = tours.find((t) => { const d = Math.hypot(x - t.centre.x, z - t.centre.y); return d <= t.radiusM * 1.02 || (y > h + t.futM - 0.5 && d < t.radiusM * 1.3); });
     if (tour) return 0;
     const p = auLot(x, z), t = montee(p), toit = t * rise, rive = borne(1 - toit);
     const suit = borne((y - (h - PIED_DE_RIVE_M * rive)) / Math.max(1e-6, toit - TETE_DE_RIVE_M * rive + PIED_DE_RIVE_M * rive));
@@ -81,7 +83,7 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
   const cheminee = (x: number, y: number, z: number) => cheminees.find((c) => y > c.pied - 0.02 && Math.hypot(x - c.x, z - c.z) < COUDE.rayonM);
   const fleches = tours.filter((t) => t.recourbee || t.tortueuse).map((t, i) => {
     const pied = h + t.futM, faite = Math.min(h + rise, pied);
-    return { ...t.centre, depart: t.tortueuse ? faite : pied, pied, r: t.rayonM, haut: t.flecheM, angle: e.graine * 2.4 + i * 1.9, recourbee: t.recourbee, tortueuse: t.tortueuse };
+    return { ...t.centre, depart: t.tortueuse ? faite : pied, pied, r: t.radiusM, haut: t.flecheM, angle: e.graine * 2.4 + i * 1.9, recourbee: t.recourbee, tortueuse: t.tortueuse };
   });
 
   /** Où une maison penchée quitte l'aplomb : à l'étage qui surmonte sa ronde, sinon au sol. */
@@ -107,17 +109,20 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
     return [x, y + affaisse(x, y, z), z];
   };
   /** Où se coupe une face : le rang d'une des valeurs d'un sommet (sa cote, sa montée ou son avance le long du faîte) et ses niveaux. */
-  const coupesDuPli = (pts: readonly PointDeBati[]): [number, readonly number[]][] => {
+  const coupesDuPli = (pts: readonly PointDeBati[], sousBardeaux: boolean): [number, readonly number[]][] => {
     const haut = Math.max(...pts.map((p) => p[1])), [x, , z] = pts[0];
     if (haut < plancher) return [];
     const c = cheminees.find((k) => haut > k.pied && Math.hypot(x - k.x, z - k.z) < COUDE.rayonM), f = fleches.find((k) => haut > k.depart && Math.hypot(x - k.x, z - k.y) < k.r * 1.3);
     if (c) return [[1, [c.pied, c.pied + COUDE.hautM]]];
     if (f) return [[1, [...(f.tortueuse ? [f.depart, ...COUPES_DU_FUT.map((s) => f.depart + s * (f.pied - f.depart))] : []), ...(f.recourbee ? COUPES_DE_LA_FLECHE.map((s) => f.pied + s * f.haut) : [])]]];
     if (!(maison.rives || creux) || haut <= h + 0.02 || pts.every((p) => Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1], p[2] - pts[0][2]) < FACE_ENTIERE_M) || pts.every(([u, , v]) => !montee(auLot(u, v)))) return [];
+    if (sousBardeaux) return [[1, [plancher]], [MONTEE, COUPES_SOUS_LES_BARDEAUX.montee], [AVANCE, COUPES_SOUS_LES_BARDEAUX.avance]];
     return [[1, [plancher]] as [number, readonly number[]], ...(maison.rives ? [[MONTEE, COUPES_DU_PAN] as [number, readonly number[]]] : []), ...(creux ? [[AVANCE, COUPES_DU_FAITE] as [number, readonly number[]]] : [])];
   };
-  const coupes = (pts: readonly PointDeBati[]) => [...(devers ? [[1, [charniere]] as [number, readonly number[]]] : []), ...coupesDuPli(pts)];
-  return { plancher: devers ? Math.min(plancher, charniere) : plancher, deplacer: (p: PointDeBati) => pencher(plierLe(p)), coupes, valeurs: ([x, , z]: PointDeBati) => { const p = auLot(x, z); return [montee(p), leLong(p)]; } };
+  /** Le toit d'une maison délabrée porte ses bardeaux un à un (`tuilesBranlantes.ts`). */
+  const porteDesBardeaux = (matiere: string) => matiere === 'roof' && !!maison.delabrement;
+  const coupes = (pts: readonly PointDeBati[], matiere: string) => [...(devers ? [[1, [charniere]] as [number, readonly number[]]] : []), ...coupesDuPli(pts, porteDesBardeaux(matiere))];
+  return { plancher: devers ? Math.min(plancher, charniere) : plancher, deplacer: (p: PointDeBati) => pencher(plierLe(p)), coupes, valeurs: ([x, , z]: PointDeBati) => { const p = auLot(x, z); return [(maison.delabrement ? pente : montee)(p), leLong(p)]; } };
 }
 type Deformation = NonNullable<ReturnType<typeof deformationDe>>;
 
@@ -137,7 +142,7 @@ function couper(m: Morceau, rang: number, n: number): Morceau[] {
 /** Les morceaux de la face `f`, coupée là où elle plie, déplacés. */
 function plier(f: FaceDeBati, { plancher, deplacer, coupes, valeurs }: Deformation): FaceDeBati[] {
   let morceaux: Morceau[] = [f.pts.map((p, i) => [...p, ...f.uv[i], ...valeurs(p)])];
-  for (const [rang, niveaux] of coupes(f.pts)) for (const n of niveaux) morceaux = morceaux.flatMap((m) => (m.some((p) => p[1] > plancher + 1e-6) ? couper(m, rang, n) : [m]));
+  for (const [rang, niveaux] of coupes(f.pts, f.mat)) for (const n of niveaux) morceaux = morceaux.flatMap((m) => (m.some((p) => p[1] > plancher + 1e-6) ? couper(m, rang, n) : [m]));
   const poser = (m: Morceau): PointDeBati[] => m.map(([x, y, z]) => deplacer([x, y, z]));
   const bouge = (m: Morceau) => poser(m).some((q, i) => q.some((v, k) => v !== m[i][k]));
   // Au-delà de quatre sommets, un morceau se découpe tant qu'il est plan : plié, il n'aurait plus d'oreille.

@@ -13,7 +13,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { premierTour } from './tourDeCampagne';
+import { premierTour } from './tourDeCampagne/reglage';
 import { engage } from './creation/engagement.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -36,9 +36,9 @@ import { offresDesObjets, refusDePrendreLOffre } from './lieuFlow';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
 import { entreeDePiste } from '../engine/journal';
@@ -48,6 +48,7 @@ import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const SORTE = 'bureau-de-test';
 const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Bureau de test' }], ...LIVRE_DES_FACTIONS });
@@ -60,14 +61,14 @@ const BOURSE = 100;
 /** Ce que paie un contrat au solde atteint : `MONTANT`, payé par la compagnie de la guilde au lieu du porteur. */
 const PAIE = { poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: MONTANT } };
 /** L'objectif `livraison` du contrat, atteint au drapeau `livre`. */
-const LIVRAISON: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, ...PAIE } };
+const LIVRAISON: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', when: { kind: 'flag', expr: 'livre' }, ...PAIE } };
 /** Le contrat ouvert : pose le drapeau `pris` et l'objectif `livraison`. */
 const CONTRAT: OffreDEtablissement = {
   id: 'contrat', label: 'Le contrat',
   flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, LIVRAISON] },
 };
 /** L'objectif `livraison` payé `MONTANT` sans poseur, posé quelle que soit l'issue du Test qui le précède. */
-const LIVRAISON_SANS_POSEUR: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, montantAuSolde: { brass: MONTANT } } };
+const LIVRAISON_SANS_POSEUR: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', when: { kind: 'flag', expr: 'livre' }, montantAuSolde: { brass: MONTANT } } };
 /** Le contrat dont le Flow joue un Test, jet différé, avant de poser son objectif. */
 const DIFFERE: OffreDEtablissement = {
   id: 'differe', label: 'Le contrat éprouvé',
@@ -76,21 +77,21 @@ const DIFFERE: OffreDEtablissement = {
 /** Le contrat exclusif : l'objectif `escorte`, à une heure d'échéance. */
 const EXCLUSIF: OffreDEtablissement = {
   id: 'exclusif', label: 'Le contrat exclusif', exclusif: true,
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'escorte', titre: 'Escorter', desc: 'Escorter', afterMinutes: 60, quand: { kind: 'flag', expr: 'escorte' }, ...PAIE } },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'escorte', titre: 'Escorter', desc: 'Escorter', afterMinutes: 60, when: { kind: 'flag', expr: 'escorte' }, ...PAIE } },
 };
 /** L'offre qui remplit le contrat : pose le drapeau `livre`. */
 const LIVRER: OffreDEtablissement = { id: 'livrer', label: 'Livrer', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'livre', value: true } } };
 /** Le contrat ouvert au drapeau `besoin` : l'objectif `chasse`. */
 const BESOIN: OffreDEtablissement = {
   id: 'besoin', label: 'Le besoin', when: { kind: 'flag', expr: 'besoin' }, refus: { texte: 'Pas encore de besoin.' },
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'chasse', titre: 'Chasser', desc: 'Chasser', quand: { kind: 'flag', expr: 'chasse' }, ...PAIE } },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'chasse', titre: 'Chasser', desc: 'Chasser', when: { kind: 'flag', expr: 'chasse' }, ...PAIE } },
 };
 
 /** Le contrat `prime` : atteint au drapeau `livre`, échu en une heure ; son solde joue `auSolde`, qui pose le drapeau
  *  `recompense` chez son porteur. MyEdO/game#7093 */
 const PRIME: OffreDEtablissement = {
   id: 'prime', label: 'La prime',
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'prime', titre: 'Primer', desc: 'Primer', afterMinutes: 60, quand: { kind: 'flag', expr: 'livre' },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'prime', titre: 'Primer', desc: 'Primer', afterMinutes: 60, when: { kind: 'flag', expr: 'livre' },
     auSolde: { kind: 'effet', effet: { type: 'setFlag', flag: 'recompense', value: true } } } },
 };
 
@@ -182,10 +183,10 @@ describe('le paiement au solde', () => {
   it('le Flow joue un Test différé avant de poser l’objectif : le montant figé au jet résolu, payé au solde', () => {
     const { banc } = ouvrir();
     prendre(banc, 'differe');
-    expect(banc.getState().pendingTest, 'le jet attend son geste').not.toBeNull();
+    expect(testOuvert(banc.getState()), 'le jet attend son geste').not.toBeNull();
     expect(pile(banc)).toEqual([]);
-    banc.getState().jetLancer('test');
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(banc.getState().objectives).toMatchObject([{ id: 'livraison', montantAuSolde: MONTANT }]);
     prendre(banc, 'livrer');
     relire(banc);
@@ -212,7 +213,7 @@ describe('le paiement au solde', () => {
   it('le Test d’une prise par une compagnie se joue par son membre, aux dés du monde sans siège, et son objectif est le sien', () => {
     const { banc, bande } = ouvrir();
     prendre(banc, 'differe', bande);
-    expect(banc.getState().pendingTest, 'aucun siège ne tient le membre : le jet se résout d’office').toBeNull();
+    expect(testOuvert(banc.getState()), 'aucun siège ne tient le membre : le jet se résout d’office').toBeNull();
     expect(pile(banc)).toEqual([[bande, 'livraison']]);
     expect(banc.getState().objectives[0]?.montantAuSolde).toBe(MONTANT);
   });
@@ -453,7 +454,7 @@ describe('le fait « contrat offert » (MyEdO/game#7018)', () => {
     besoin(banc);
     relire(banc);
     expect(banc.getState().faitsDuTour.map((f) => f.fait)).toEqual([
-      { genre: 'contrat-offert', numero: 1, contrat: { id: 'besoin', nom: 'Le besoin' }, etablissement: { id: BUREAU, nom: 'Bureau' }, lieu: { id: BOURG, nom: 'Bourg' } },
+      { genre: 'contrat-offert', numero: 1, contrat: { id: 'besoin', nom: 'Chasser' }, etablissement: { id: BUREAU, nom: 'Bureau' }, lieu: { id: BOURG, nom: 'Bourg' } },
     ]);
     const relue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-16T00:00:00Z')), null, CATALOGUE);
     expect(typeof relue === 'string' ? relue : relue.data.contratsOffertsAuGroupe).toEqual([{ lieu: BOURG, etablissement: BUREAU, offre: 'besoin' }]);
@@ -473,7 +474,7 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
    *  `mission`, atteint à `pris`, que la guilde paie `MONTANT` (`PAIE`). */
   const MISSION: OffreDEtablissement = {
     id: 'mission', label: 'La mission', when: { kind: 'not', of: { kind: 'flag', expr: 'clos' } }, refus: { texte: 'Close.' },
-    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'mission', titre: 'Mission', desc: 'Mission', quand: { kind: 'flag', expr: 'pris' }, ...PAIE } }] },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'mission', titre: 'Mission', desc: 'Mission', when: { kind: 'flag', expr: 'pris' }, ...PAIE } }] },
   };
   const carteDuTour: WorldMap = {
     id: 'carte', label: 'Carte',
@@ -538,13 +539,13 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
   /** Le contrat dont l'objectif demande de détenir le plan. */
   const QUETE: OffreDEtablissement = {
     ...MISSION, when: { kind: 'not', of: { kind: 'flag', expr: 'pris' } },
-    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'hasItem', objet: { id: PLAN } } } }] },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', when: { kind: 'hasItem', objet: { id: PLAN } } } }] },
   };
   /** Le plan, vendu une fois pour toute la partie. */
   const ACHAT: OffreDEtablissement = {
-    id: 'achat', label: 'Acheter le plan', negoce: 'achat', prix: { montant: { brass: PRIX }, payeur: 'groupe' },
+    id: 'achat', label: 'Acheter le plan', negoce: 'achat', price: { montant: { brass: PRIX }, payeur: 'groupe' },
     when: { kind: 'not', of: { kind: 'etat', etat: VENTE, value: 'vendu' } }, refus: { texte: 'Vendu.' },
-    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'giveTrapping', objet: { id: PLAN } } }, { kind: 'effet', effet: { type: 'poserEtat', etat: VENTE, valeur: 'vendu' } }] },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'giveTrapping', objet: { id: PLAN } } }, { kind: 'effet', effet: { type: 'poserEtat', etat: VENTE, value: 'vendu' } }] },
   };
   const carteDuPlan: WorldMap = {
     ...carteDuTour,

@@ -34,7 +34,7 @@
     },
     "attaque": true,
     "horsDeLaCreation": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -93,7 +93,7 @@
     "capabilities": {
       "coldBlooded": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -586,7 +586,7 @@
     "attaque": true,
     "bfInclus": true,
     "horsDeLaCreation": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -650,7 +650,7 @@
     "standard": true,
     "parLocalisation": true,
     "horsDeLaCreation": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -716,7 +716,7 @@
     ],
     "attaque": true,
     "bfInclus": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -807,7 +807,7 @@
         }
       }
     ],
-    "valeur": {
+    "value": {
       "base": 50
     },
     "provenanceDeLaValeur": {
@@ -893,7 +893,12 @@
       "book": "livre-de-base",
       "page": 338
     },
+    "maison": "Activités d’un porteur sans Carrière : l’Entraînement au Combat seul, aucun livre ne les dit. Valeur maison révisable, MyEdO/game#7875.",
     "capabilities": {
+      "activites": [
+        "entrainement-au-combat",
+        "entrainement-au-combat-5e"
+      ],
       "bestial": true,
       "grantGroups": [
         "sans-raison"
@@ -912,7 +917,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "en-flammes"
+                  "etat": "en-flammes"
                 },
                 "op": ">=",
                 "value": 1
@@ -921,7 +926,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "brise"
+                  "etat": "brise"
                 },
                 "op": "==",
                 "value": 0
@@ -1125,7 +1130,7 @@
     "capabilities": {
       "counterOnDefenseWin": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -1245,7 +1250,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -1377,7 +1382,7 @@
     },
     "attaque": true,
     "bfInclus": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -1586,7 +1591,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 550,
       "parPoint": -50
     },
@@ -1786,7 +1791,7 @@
       "prerequis": {
         "id": "dresse-dompte"
       },
-      "duree": {
+      "duration": {
         "semaines": 1
       }
     },
@@ -2107,7 +2112,7 @@
           "rule": "prestige-du-pavois"
         },
         "aura": {
-          "rangeMeters": 0,
+          "rangeM": 0,
           "affects": "allies",
           "passive": [
             {
@@ -2377,7 +2382,7 @@
         }
       }
     ],
-    "valeur": {
+    "value": {
       "base": 500
     },
     "provenanceDeLaValeur": {
@@ -2491,13 +2496,17 @@
       "book": "livre-de-base",
       "page": 339
     },
-    "maison": "DR d’une réussite d’office : celui du succès automatique de chaque cœur, +1 au 4e (LDB 12 l.119), +0 au 5e (CRB 024 l.39). Une Caractéristique que le profil porteur du Trait imprime se jette, à tout Test (LSS 55 l.19 ; CRB 106 l.183, l.209 ; EERC 080 l.21). Valeur maison révisable, MyEdO/game#7422",
+    "maison": "DR d’une réussite d’office : celui du succès automatique de chaque cœur, +1 au 4e (LDB 12 l.119), +0 au 5e (CRB 024 l.39). Une Caractéristique que le profil porteur du Trait imprime se jette, à tout Test (LSS 55 l.19 ; CRB 106 l.183, l.209 ; EERC 080 l.21). Valeur maison révisable, MyEdO/game#7422. Activités d’un porteur sans Carrière : l’Entraînement au Combat seul, aucun livre ne les dit. Valeur maison révisable, MyEdO/game#7875.",
     "capabilities": {
+      "activites": [
+        "entrainement-au-combat",
+        "entrainement-au-combat-5e"
+      ],
       "mindless": true,
       "woundsUseForce": true,
       "psychImmune": true,
       "reussiteDOffice": {
-        "caracteristiques": [
+        "characteristics": [
           "intelligence",
           "force-mentale",
           "sociabilite"
@@ -2536,6 +2545,10 @@
           "note": "CRB 115 l.70 ; CRB 040 l.23"
         },
         "capabilities": {
+          "activites": [
+            "entrainement-au-combat",
+            "entrainement-au-combat-5e"
+          ],
           "mindless": true,
           "woundsUseForce": true,
           "substitueLaCaracteristique": {
@@ -2543,7 +2556,7 @@
             "par": "endurance"
           },
           "reussiteDOffice": {
-            "caracteristiques": [
+            "characteristics": [
               "intelligence",
               "sociabilite"
             ]
@@ -2581,7 +2594,7 @@
     "capabilities": {
       "stride": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -2666,7 +2679,7 @@
     "capabilities": {
       "frenzyCapable": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3011,7 +3024,7 @@
     "capabilities": {
       "damageImmunityByArg": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3069,7 +3082,7 @@
     "capabilities": {
       "psychImmune": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3271,7 +3284,7 @@
     "capabilities": {
       "seesInDark": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3329,7 +3342,7 @@
     "capabilities": {
       "painless": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3629,7 +3642,7 @@
         "lanceurs-de-sorts"
       ]
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -4098,7 +4111,7 @@
     },
     "attaque": true,
     "bfInclus": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -4568,7 +4581,7 @@
         }
       ]
     },
-    "valeur": {
+    "value": {
       "base": 200
     },
     "provenanceDeLaValeur": {
@@ -4641,7 +4654,7 @@
     "capabilities": {
       "psychType": "peur"
     },
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -4832,7 +4845,7 @@
     "capabilities": {
       "wardSave": true
     },
-    "valeur": {
+    "value": {
       "base": 550,
       "parPoint": -50
     },
@@ -4924,7 +4937,7 @@
         "grantsManeuvers": []
       }
     ],
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -5094,7 +5107,7 @@
                 {
                   "op": "rollThreshold",
                   "sides": 10,
-                  "thresholds": [
+                  "seuils": [
                     {
                       "atLeast": 1,
                       "ops": [
@@ -5131,7 +5144,7 @@
                 {
                   "op": "rollThreshold",
                   "sides": 10,
-                  "thresholds": [
+                  "seuils": [
                     {
                       "atLeast": 8,
                       "ops": [
@@ -5161,7 +5174,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 200
     },
     "provenanceDeLaValeur": {
@@ -5211,7 +5224,7 @@
         "amount": -1
       }
     ],
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 50
     },
@@ -5489,7 +5502,7 @@
         "id": "pietinement"
       }
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -5555,8 +5568,8 @@
       }
     ],
     "attaque": true,
-    "difficulte": true,
-    "valeur": {
+    "difficulty": true,
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -5586,8 +5599,12 @@
       "book": "livre-de-base",
       "page": 341
     },
-    "maison": "« aux côtés d'un allié » (LDB 85 l.335) et « near any allies » (CRB 115 l.304) se lisent au contact (`allieAuContact`) : aucun des deux livres ne chiffre la distance, et « near » n'a de définition nulle part au CRB, qui ne pose que l'Engagement (CRB 035 l.29) (#6027).",
+    "maison": "« aux côtés d'un allié » (LDB 85 l.335) et « near any allies » (CRB 115 l.304) se lisent au contact (`allieAuContact`) : aucun des deux livres ne chiffre la distance, et « near » n'a de définition nulle part au CRB, qui ne pose que l'Engagement (CRB 035 l.29) (#6027). Activités d’un porteur sans Carrière : l’Entraînement au Combat seul, aucun livre ne les dit. Valeur maison révisable, MyEdO/game#7875.",
     "capabilities": {
+      "activites": [
+        "entrainement-au-combat",
+        "entrainement-au-combat-5e"
+      ],
       "stupid": true
     },
     "effects": [
@@ -5688,14 +5705,14 @@
     "capabilities": {
       "psychParTaille": [
         {
-          "psych": {
+          "psychType": {
             "id": "peur"
           },
           "ecartMin": 1,
           "indice": "ecart"
         },
         {
-          "psych": {
+          "psychType": {
             "id": "terreur"
           },
           "ecartMin": 2,
@@ -5732,7 +5749,7 @@
         "capabilities": {
           "psychParTaille": [
             {
-              "psych": {
+              "psychType": {
                 "id": "peur"
               },
               "ecartMin": 1,
@@ -5791,7 +5808,7 @@
     },
     "attaque": true,
     "bfInclus": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -5866,7 +5883,7 @@
     "capabilities": {
       "psychType": "terreur"
     },
-    "valeur": {
+    "value": {
       "base": 100,
       "parPoint": 100
     },
@@ -6006,7 +6023,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -6099,7 +6116,7 @@
         "vampires"
       ],
       "seuleGuerison": {
-        "maneuver": {
+        "manoeuvre": {
           "id": "morsure"
         },
         "saufDe": [
@@ -6192,7 +6209,7 @@
       "page": 343
     },
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -6256,7 +6273,7 @@
         }
       }
     ],
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -6319,7 +6336,7 @@
     "capabilities": {
       "fly": true
     },
-    "valeur": {
+    "value": {
       "base": 200
     },
     "provenanceDeLaValeur": {
@@ -6383,7 +6400,7 @@
         }
       }
     ],
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -6580,7 +6597,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 84
     },
-    "maison": "DETTE de vocabulaire (#1024) : « Chaque créature supplémentaire du même type possédant le Feu de Tzeentch ajoute +1 DR, jusqu'à un maximum de +9 DR » (verbatim ci-dessus). Le RAW ne chiffre AUCUNE portée — il écrit « à proximité » — et fait désigner un focaliseur ; le canal `aura` exige une portée (`rangeChar`/`rangeMeters`) et aucune op ne COMPTE les porteurs d'un même type. Chiffrer la portée serait une invention."
+    "maison": "DETTE de vocabulaire (#1024) : « Chaque créature supplémentaire du même type possédant le Feu de Tzeentch ajoute +1 DR, jusqu'à un maximum de +9 DR » (verbatim ci-dessus). Le RAW ne chiffre AUCUNE portée — il écrit « à proximité » — et fait désigner un focaliseur ; le canal `aura` exige une portée (`rangeChar`/`rangeM`) et aucune op ne COMPTE les porteurs d'un même type. Chiffrer la portée serait une invention."
   },
   {
     "id": "amour",
@@ -6770,7 +6787,7 @@
                 },
                 "ignoreTB": true,
                 "ignoreAP": true,
-                "degats": true
+                "enDegats": true
               }
             ]
           }
@@ -6940,7 +6957,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "empetre"
+                  "etat": "empetre"
                 },
                 "op": "<",
                 "value": 1
@@ -6949,7 +6966,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "inconscient"
+                  "etat": "inconscient"
                 },
                 "op": "<",
                 "value": 1
@@ -6958,7 +6975,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "surpris"
+                  "etat": "surpris"
                 },
                 "op": "<",
                 "value": 1
@@ -6995,7 +7012,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -7863,7 +7880,7 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 2
+          "radiusM": 2
         },
         "flow": {
           "kind": "test",
@@ -7892,9 +7909,9 @@
                     "of": {
                       "times": {
                         "of": {
-                          "sl": true
+                          "dr": true
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   }
@@ -9412,7 +9429,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9429,7 +9446,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "renards"
     ]
   },
@@ -9465,7 +9482,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9482,7 +9499,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "hiboux"
     ]
   },
@@ -9518,7 +9535,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9535,7 +9552,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "hermines"
     ]
   },
@@ -9571,7 +9588,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9588,7 +9605,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "blaireaux"
     ]
   },
@@ -9624,7 +9641,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9641,7 +9658,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "chats"
     ]
   },
@@ -9677,7 +9694,7 @@
       ]
     },
     "aura": {
-      "rangeMeters": 4,
+      "rangeM": 4,
       "affects": "maitre",
       "passive": [
         {
@@ -9694,7 +9711,7 @@
         }
       ]
     },
-    "especes": [
+    "species": [
       "corbeaux"
     ]
   },
@@ -9753,7 +9770,7 @@
         "talent": {
           "id": "empreint-d-aqshy"
         },
-        "domaine": {
+        "domain": {
           "id": "feu"
         }
       }
@@ -9898,7 +9915,7 @@
             "difficulty": "difficile",
             "difficultyBy": [
               {
-                "cond": {
+                "when": {
                   "kind": "has",
                   "who": "target",
                   "what": "group",
@@ -9930,7 +9947,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "enDegats": true
                 }
               ]
             }
@@ -9968,7 +9985,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "enDegats": true
                 }
               ]
             }
@@ -10145,7 +10162,7 @@
             "kind": "compare",
             "subject": {
               "who": "target",
-              "condition": "sonne"
+              "etat": "sonne"
             },
             "op": ">=",
             "value": 1
@@ -10242,7 +10259,8 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee"
+                "niveau": "moderee",
+                "nature": "physique"
               }
             ]
           }
@@ -10646,7 +10664,7 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 10
+          "radiusM": 10
         },
         "flow": {
           "kind": "test",
@@ -10710,7 +10728,7 @@
         "trigger": "onDeath",
         "on": {
           "near": "soi",
-          "radiusMeters": 3
+          "radiusM": 3
         },
         "flow": {
           "kind": "test",
@@ -11235,7 +11253,7 @@
               "spec": "magick"
             },
             "difficulty": "intermediaire",
-            "requireSL": 2,
+            "drRequis": 2,
             "contexte": "incantation"
           },
           "reussite": {
@@ -11263,7 +11281,7 @@
                     "desParDR": 1
                   },
                   "foyer": {
-                    "radiusMeters": 2,
+                    "radiusM": 2,
                     "etat": {
                       "id": "en-flammes"
                     },
@@ -11312,7 +11330,7 @@
         "trigger": "onRoundEnd",
         "on": {
           "near": "soi",
-          "radiusMeters": 2
+          "radiusM": 2
         },
         "flow": {
           "kind": "test",
@@ -11623,7 +11641,7 @@
       "note": "TNP 23 l.25, Vigor Mortis"
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "groupes": [
         "mort-vivant"
       ],
@@ -11661,7 +11679,7 @@
       "note": "TNP 23 l.27"
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "passive": [
         {
           "op": "testMod",
@@ -11698,7 +11716,7 @@
       "note": "TNP 23 l.31-33, Balefire Brazier"
     },
     "aura": {
-      "rangeMeters": 8,
+      "rangeM": 8,
       "passive": [
         {
           "op": "skillMod",
@@ -12420,7 +12438,7 @@
             "kind": "compare",
             "subject": {
               "who": "target",
-              "condition": "emballement"
+              "etat": "emballement"
             },
             "op": ">=",
             "value": 1
@@ -12436,7 +12454,7 @@
                   "ops": [
                     {
                       "op": "shipCritical",
-                      "location": "aleatoire",
+                      "localisation": "aleatoire",
                       "count": {
                         "minimum": 0,
                         "of": {
@@ -12450,7 +12468,7 @@
                                     "reserve": "score"
                                   }
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           ]
@@ -13276,7 +13294,7 @@
       "spellImmunity": true
     },
     "aura": {
-      "rangeMeters": 10,
+      "rangeM": 10,
       "affects": "tous",
       "porteurCompris": true,
       "passive": [
@@ -13475,7 +13493,7 @@
         "trigger": "onRoundStart",
         "on": {
           "near": "soi",
-          "radiusMeters": 20
+          "radiusM": 20
         },
         "flow": {
           "kind": "si",
@@ -13523,9 +13541,9 @@
                   },
                   {
                     "op": "push",
-                    "meters": {
+                    "metres": {
                       "surLaCible": {
-                        "mouvement": true
+                        "movement": true
                       }
                     },
                     "direction": "lanceur"

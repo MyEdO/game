@@ -8,11 +8,14 @@
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, entreeSansObjet, opSansObjet, type GameOp, type OpsCtx, type RaisonSansObjet } from './ops';
+import { applyOps } from './ops';
+import { entreeSansObjet, opSansObjet, type RaisonSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import type { FaitDeDureeDeMaladie } from './faits';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { recomputeLoadout } from './items';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import type { ItemInstance } from './types';
 import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from './character';
@@ -36,8 +39,8 @@ const catalogueDeLaMatrice = catalogueDeTest({
   ...LIVRE_DE_LA_PSYCHOLOGIE,
   'reglesOptionnelles.json': [...LIVRE_DE_CREATION['reglesOptionnelles.json'], ...LIVRE_DE_LA_PSYCHOLOGIE['reglesOptionnelles.json']],
   'careerLevels.json': [{
-    id: 'soldat-1', type: 'careerLevels', label: 'Niveau de la matrice', career: { id: 'soldat' }, level: 1,
-    characteristics: [], skills: [], talents: [], status: { tier: 'bronze', standing: 1 }, trappings: [{ id: armeDeTest }], source,
+    id: 'soldat-1', type: 'careerLevels', label: 'Niveau de la matrice', carriere: { id: 'soldat' }, niveau: 1,
+    characteristics: [], skills: [], talents: [], statut: { tier: 'bronze', standing: 1 }, trappings: [{ id: armeDeTest }], source,
   }],
   'trappings.json': [{
     id: armeDeTest, type: 'trappings', label: 'Lame de la matrice', accord: 'feminin', categorie: 'melee', subType: null,
@@ -98,11 +101,11 @@ const FICHES: Record<string, () => Combatant> = {
 const OPS: GameOp[] = [
   { op: 'sinMod', amount: -2 }, { op: 'sinMod', amount: 0 }, { op: 'sinMod', amount: 1 }, { op: 'penitenceAchevee' },
   { op: 'removePsychTrait' }, { op: 'removePsychTrait', psychType: { id: 'peur' } }, { op: 'removePsychTrait', psychType: { id: 'haine' } },
-  { op: 'removePsychTrait', psychType: { id: 'haine' }, cible: { id: 'elfe' } }, { op: 'removePsychTrait', psychType: { id: 'haine' }, cible: { id: 'gobelin' } },
-  { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', type: { id: 'haine' } },
+  { op: 'removePsychTrait', psychType: { id: 'haine' }, target: { id: 'elfe' } }, { op: 'removePsychTrait', psychType: { id: 'haine' }, target: { id: 'gobelin' } },
+  { op: 'endPsych', psychType: { id: 'peur' } }, { op: 'endPsych', psychType: { id: 'haine' } },
   { op: 'removeCondition', id: { id: 'extenue' } }, { op: 'removeCondition', id: { id: 'a-terre' } }, { op: 'removeCondition' },
   { op: 'removeTrait', trait: { id: 'amphibie' } },
-  { op: 'cureDisease' }, { op: 'reduceDiseaseDays', days: 1 }, { op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }, { op: 'reduceDiseaseDays', days: 0 },
+  { op: 'cureDisease' }, { op: 'reduceDiseaseDays', jours: 1 }, { op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }, { op: 'reduceDiseaseDays', jours: 0 },
   { op: 'cureCriticalWound' },
   { op: 'heal', amount: 2 }, { op: 'aideMedicale' }, { op: 'preventInfection' },
   opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), opPsy.pose('haine', { cible: ciblePsy.groupe('nain') }), opPsy.pose('frenesie'), PEUR_SOURCEE,
@@ -116,7 +119,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', { op: 'removeCondition', id: { id: 'extenue' } }, { op: 'removeCondition', etat: 'extenue' }],
     ['aTerreVerrouille', { op: 'removeCondition', id: { id: 'a-terre' } }, { op: 'removeCondition', etat: 'a-terre' }],
     ['vierge', { op: 'removeTrait', trait: { id: 'amphibie' } }, { op: 'removeTrait', trait: { id: 'amphibie' } }],
-    ['vierge', { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', psych: 'peur' }],
+    ['vierge', { op: 'endPsych', psychType: { id: 'peur' } }, { op: 'endPsych', psych: 'peur' }],
     ['vierge', { op: 'endPsych', instance: 'courante' }, { op: 'endPsych' }],
     ['enFrenesie', PEUR_SOURCEE, { op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }],
     ['enHaine', opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), { op: 'beginPsych', psych: 'haine' }],
@@ -128,9 +131,9 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', { op: 'cureDisease' }, { op: 'cureDisease' }],
     ['vierge', { op: 'cureCriticalWound' }, { op: 'cureCriticalWound' }],
     ['vierge', { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 }, { op: 'convalescenceAbregee' }],
-    ['vierge', { op: 'reduceDiseaseDays', days: 1 }, { op: 'reduceDiseaseDays' }],
-    ['vierge', { op: 'reduceDiseaseDays', days: 1, disease: { id: 'infection-mineure' }, oncePerDisease: true }, { op: 'reduceDiseaseDays', ciblee: true, benie: true }],
-    ['maladeAuDernierJour', { op: 'reduceDiseaseDays', days: 1 }, (c) => ({ genre: 'dureeDeMaladie', cible: c.id, camp: 'groupe', id: 'infection-mineure', valeur: 0 })],
+    ['vierge', { op: 'reduceDiseaseDays', jours: 1 }, { op: 'reduceDiseaseDays' }],
+    ['vierge', { op: 'reduceDiseaseDays', jours: 1, disease: { id: 'infection-mineure' }, oncePerDisease: true }, { op: 'reduceDiseaseDays', ciblee: true, benie: true }],
+    ['maladeAuDernierJour', { op: 'reduceDiseaseDays', jours: 1 }, (c) => ({ genre: 'dureeDeMaladie', cible: c.id, camp: 'groupe', id: 'infection-mineure', valeur: 0 })],
     ['vierge', { op: 'aideMedicale' }, { op: 'aideMedicale' }],
     ['vierge', { op: 'heal', amount: 2 }, { op: 'heal' }],
     ['vierge', { op: 'preventInfection' }, { op: 'preventInfection' }],
@@ -141,7 +144,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
   });
 
   it('une Durée de maladie qui ne peut pas raccourcir se dit par le même fait de valeur 0, que l’op soit jugée sans objet ou appliquée une fois par maladie', () => {
-    const o: GameOp = { op: 'reduceDiseaseDays', days: 1 };
+    const o: GameOp = { op: 'reduceDiseaseDays', jours: 1 };
     const jugee = FICHES.maladeAuDernierJour();
     const appliquee = structuredClone(jugee);
     expect([entreeSansObjet(jugee, opSansObjet(jugee, o, ctx())!)]).toEqual(applyOps(appliquee, [{ ...o, oncePerDisease: true }], ctx()));
@@ -172,10 +175,10 @@ describe('une garde d’`applyOps` que seule l’application révèle dit l’op
 });
 
 describe('une garde jugée sur la cible seule est `opSansObjet` : `applyOps` la tait et laisse la fiche intacte (#6720)', () => {
-  /** MUTATION : retirer le `case 'augmentWeapon'` d'`opSansObjet` (`engine/ops.ts`) — la raison manque. */
+  /** MUTATION : retirer le `case 'augmentWeapon'` d'`opSansObjet` (`engine/ops/sansObjet.ts`) — la raison manque. */
   it.each<[titre: string, o: GameOp, raison: RaisonSansObjet]>([
     ['arme tenue à enchanter', { op: 'augmentWeapon', damageBonus: 1 }, { op: 'augmentWeapon' }],
-    ['cuir à user', { op: 'damageArmour', material: 'cuir' }, { op: 'damageArmour' }],
+    ['cuir à user', { op: 'damageArmour', matiere: 'cuir' }, { op: 'damageArmour' }],
     ['Trait psychologique à suspendre', { op: 'suppressPsych' }, { op: 'suppressPsych' }],
     ['Compétence de la divinité', { op: 'deitySkillMod', mod: -10, pick: 'all', durationHours: 1 }, { op: 'deitySkillMod' }],
   ])('%s', (_titre, o, raison) => {
@@ -200,7 +203,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
   });
 
   it('chaque op de retrait ou de pose nue de la matrice est sans objet sur une fiche ET agit sur une autre', () => {
-    const SANS_EFFET_POSSIBLE = new Set(['{"op":"sinMod","amount":0}', '{"op":"sinMod","amount":1}', '{"op":"reduceDiseaseDays","days":0}', '{"op":"removePsychTrait","psychType":{"id":"haine"},"cible":{"id":"gobelin"}}',
+    const SANS_EFFET_POSSIBLE = new Set(['{"op":"sinMod","amount":0}', '{"op":"sinMod","amount":1}', '{"op":"reduceDiseaseDays","jours":0}', '{"op":"removePsychTrait","psychType":{"id":"haine"},"target":{"id":"gobelin"}}',
       JSON.stringify(opPsy.pose('haine', { cible: ciblePsy.groupe('nain') })), JSON.stringify(RETEST_DE_HAINE), JSON.stringify(opPsy.pose('haine', { cible: ciblePsy.groupe('elfe'), active: false, fromTest: true }))]);
     for (const o of OPS.filter((x) => !SANS_EFFET_POSSIBLE.has(JSON.stringify(x)))) {
       const etats = Object.values(FICHES).map((f) => opSansObjet(f(), o, ctx()) == null);
@@ -211,7 +214,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
 
   it.each([[0, true], [2, false]] as const)('Gesundheit (« days: 0 », +1 jour par DR) à DR %s : sans objet = %s', (sl, sansObjet) => {
     const c = { ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] };
-    const o: GameOp = { op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
+    const o: GameOp = { op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
     const avant = JSON.stringify(c);
     expect(opSansObjet(c, o, { catalogue: catalogueDeLaMatrice, issue: issueDeMarge(sl) }) != null).toBe(sansObjet);
     applyOps(c, [o], { catalogue: catalogueDeLaMatrice, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(sl) });
@@ -222,7 +225,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
 
   it('`endPsych` d’une affliction CIBLÉE la désactive et garde son marqueur de rencontre (LDB 21 l.9)', () => {
     const c = FICHES.enHaine();
-    applyOps(c, [{ op: 'endPsych', type: { id: 'haine' } }], ctx());
+    applyOps(c, [{ op: 'endPsych', psychType: { id: 'haine' } }], ctx());
     expect(c.psychState).toEqual([{ type: 'haine', cible: ciblePsy.groupe('elfe'), active: false }]);
   });
 
@@ -258,7 +261,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
 
   it('une maladie de quelques heures ne s’allonge jamais à un jour', () => {
     const c = FICHES.maladeDepuisDesHeures();
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], ctx());
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }], ctx());
     expect(c.diseases![0].minutesLeft).toBe(6 * 60);
   });
 });

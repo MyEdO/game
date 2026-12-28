@@ -14,7 +14,7 @@ import { focalisationAboutie } from '../engine/magic';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 
 /** Sort d'Arcane de la fixture, à NI 7. */
 const SORT = 'sort-a-focaliser-de-la-fixture';
@@ -24,11 +24,11 @@ const SORT_DE_VOIE = 'sort-de-voie-de-la-fixture';
 const CAT = (() => {
   const base = livreDe(catalogueDuBanc(SANS_DEROUTE));
   return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
-    id: SORT, type: 'spells', label: 'Sort à focaliser', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: NI,
+    id: SORT, type: 'spells', label: 'Sort à focaliser', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: NI,
     range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
   }, {
-    id: SORT_DE_VOIE, type: 'spells', label: 'Sort de voie', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: 12, missile: true, damage: 12,
-    range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'single' }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+    id: SORT_DE_VOIE, type: 'spells', label: 'Sort de voie', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: 12, missile: true, damage: 12,
+    range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'single' }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
   }] as never });
 })();
 /** Valeur de Focalisation du lanceur de la fixture : FM 40 + 10 Augmentations, Test Intermédiaire. */
@@ -149,7 +149,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
   it('un sort non focalisable (hors Arcane) n’ouvre aucune étape', () => {
     const mage = lanceurDeFixture();
     banc.setState({ party: [mage] });
-    const autre = livreDe(CAT)['spells.json']!.find((s) => s.family !== 'arcane' && s.family !== 'chaos')!;
+    const autre = livreDe(CAT)['spells.json']!.find((s) => s.famille !== 'arcane' && s.famille !== 'chaos')!;
     banc.getState().focaliserLeSort(mage.id, autre.id);
     expect(banc.getState().pendingCascade).toBeNull();
   });

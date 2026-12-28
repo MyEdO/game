@@ -123,13 +123,13 @@ export function propulsionsDuNavire(
     const carburant = 'carburant' in p ? p.carburant : undefined;
     if (m === undefined || crew === undefined) return [];
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
-    return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) }];
+    return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.skill, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) }];
   });
   const apportees = navalTraitsDe(vehicleId, upgrades, undefined, cat).flatMap((ref): PropulsionDuNavire[] => {
     const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;
     if (!apport) return [];
     const propulsion = garanti(entreeDe('propulsions', apport.propulsion.id, cat), apport.propulsion.id, 'propulsion');
-    return [{ propulsion, m: Object.entries(apport.m ?? {}).find(([id]) => id === voie)?.[1] ?? conception[0].m, competence: { ...propulsion.competence }, rig, crew: conception[0].crew }];
+    return [{ propulsion, m: Object.entries(apport.m ?? {}).find(([id]) => id === voie)?.[1] ?? conception[0].m, competence: { ...propulsion.skill }, rig, crew: conception[0].crew }];
   });
   return [...apportees, ...conception];
 }
@@ -209,12 +209,12 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
 
 // ── Installation d'Améliorations (MDG 12 l.197-366, `NavalInstall`) ───────────────────────────
 
-type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship: Pick<NonNullable<VehicleData['ship']>, 'lengthM'> };
+type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship: Pick<NonNullable<VehicleData['ship']>, 'longueurM'> };
 
 /** MDG 12 l.197-366 ; MSRC 12 l.54-135 */
-function bandValue(bands: InstallBand[], lengthM: number, vehicleId: string | undefined, cat: Catalogue): number {
+function bandValue(bands: InstallBand[], longueurM: number, vehicleId: string | undefined, cat: Catalogue): number {
   const bande = bands.find((b) => b.vehicules?.some((id) => id === vehicleId))
-    ?? bands.find((b) => b.maxLengthM != null && lengthM <= b.maxLengthM)
+    ?? bands.find((b) => b.maxLengthM != null && longueurM <= b.maxLengthM)
     ?? bands[bands.length - 1];
   return dureeEnJours(bande?.value ?? 0, cat);
 }
@@ -230,12 +230,12 @@ export function installAmount(
   voie: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   if (part === 'modele') return null;
-  const { id, lengthM } = typeof coque === 'number'
-    ? { id: undefined, lengthM: coque }
-    : { id: coque.id, lengthM: coque.voies.find((v) => v.voie.id === voie)?.lengthM ?? coque.ship.lengthM };
-  const base = bandValue(part.bands, lengthM, id, cat);
-  if (part.per === '5m') return base * Math.max(1, Math.ceil(lengthM / 5));
-  if (part.per === '10m') return base * Math.max(1, Math.ceil(lengthM / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
+  const { id, longueurM } = typeof coque === 'number'
+    ? { id: undefined, longueurM: coque }
+    : { id: coque.id, longueurM: coque.voies.find((v) => v.voie.id === voie)?.longueurM ?? coque.ship.longueurM };
+  const base = bandValue(part.bands, longueurM, id, cat);
+  if (part.per === '5m') return base * Math.max(1, Math.ceil(longueurM / 5));
+  if (part.per === '10m') return base * Math.max(1, Math.ceil(longueurM / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
   if (part.per === 'unite') return base * Math.max(1, units);
   return base;
 }

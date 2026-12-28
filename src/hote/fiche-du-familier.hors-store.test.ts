@@ -122,7 +122,7 @@ describe('acheter avec les PX de la bête', () => {
         const id = `trait/offert/${x.trait}`;
         expect(puceDe(section(etat(), UID, 'traits'), id)?.valeur, x.trait).toBe(x.sansEffetEnJeu ? t('ecran.progression.sansEffet') : null);
         const faits = volet(etat(), id).page!.elements.flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur]] : []));
-        expect(faits).toEqual([[t('ecran.progression.niveau'), String(x.level)], ...(x.sansEffetEnJeu ? [[t('ecran.progression.effet'), t('ecran.progression.effet.aucun')]] : [])]);
+        expect(faits).toEqual([[t('ecran.progression.niveau'), String(x.niveau)], ...(x.sansEffetEnJeu ? [[t('ecran.progression.effet'), t('ecran.progression.effet.aucun')]] : [])]);
         expect(boutonDe(volet(etat(), id).elements, 'apprendre')?.refus).toBeNull();
       }
     } finally { fermer(); }
@@ -131,7 +131,7 @@ describe('acheter avec les PX de la bête', () => {
   it('le passage au Niveau suivant est au volet de la carrière, au refus du noyau ; aucune autre carrière', () => {
     const { etat, bete, fermer } = partie();
     try {
-      const suivant = buildAdvancementView(etat(), bete()).targets.find((x) => x.level === 2)!;
+      const suivant = buildAdvancementView(etat(), bete()).targets.find((x) => x.niveau === 2)!;
       const v = volet(etat(), 'carriere');
       expect(boutonDe(v.elements, 'niveau')).toMatchObject({ jeu: { type: suivant.geste.verbe, args: suivant.geste.args }, refus: humanizeRefus(suivant.refus) });
       expect(v.page!.elements.some((e) => e.id.startsWith('classe/'))).toBe(false);

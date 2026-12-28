@@ -6,12 +6,12 @@ import { seedBattleRng } from './battleRng';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import type { Combatant, TerreurSubie } from '../engine/types';
 import { emptyScene } from './monde/scene';
-import type { CascadeStep } from './pendings';
-import { applyEffects } from './combatEffects';
+import type { CascadeStep } from './pendings/cascade';
+import { applyEffects } from './effets/effets';
 import { sceneFearSources } from './encounterPsychFlow';
 import { groupesPercus } from '../engine/groups';
 import { carryOverState } from '../engine/persistence';
-import { finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
+import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { applierDe } from './cascade';
 import { avanceEtapeCascade, draineEtapes, draineEtLit } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
@@ -34,7 +34,7 @@ const reglerLAcquisition = (active: boolean) => banc.recomposer(catalogueDuBanc(
 const psyNomme = (id: string) => refLabel('psychologies', { id }, undefined, banc.getState().catalogue);
 /** L'entrée du Trait `type` accordé à `porteur` du groupe envers `cible` (`poserLeTraitAcquis`). */
 const traitAccorde = (porteur: Combatant, type: string, cible: CiblePsy) => entreeDeFait(porteur, {
-  genre: 'effet', cible: porteur.id, camp: 'groupe', op: { op: 'grantPsychTrait', psychType: { id: type }, cible: refDeCible(cible) }, valeur: 1,
+  genre: 'effet', cible: porteur.id, camp: 'groupe', op: { op: 'grantPsychTrait', psychType: { id: type }, target: refDeCible(cible) }, valeur: 1,
 });
 
 /**

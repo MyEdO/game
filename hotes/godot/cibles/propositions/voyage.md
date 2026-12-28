@@ -31,7 +31,7 @@ vignettes des arrêts ; `sources/voyage/navale.js` la mer du combat et les voile
 silhouettes, sa feuille `dossier.css`), sur l'entité `dossier/<uid>` que l'hôte ouvre à la fiche (`fiche.objet`,
 `dossierDeLaFiche` de `src/hote/fiche.ts`), le groupe au bandeau du kit (`hotes/kit/bandeau.ts`).
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (« Arrivée à {lieu} », « Voyage de {duree}. »
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (« Arrivée à {lieu} », « Voyage de {duree}. »
 l.3151-3167 ; « Journée de descente », « Navigation », « Vent de côté capté » l.3223-3281 ; « Journée en mer »,
 « Progression », « Coque », « Moral » l.3480-3539) ; rôles et compétences de `src/data/crew-roles.json` ; profil et
 traits de la Cogue de `src/data/vehicles.json` et `src/data/naval-traits.json` (la phrase mécanique de chaque trait,
@@ -158,7 +158,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Règle montrée : Tests d'équipage, DR additionnés, le rôle essentiel compte double (MDG 14 l.10-32) ; Progression
   menée par le Capitaine (MDG 14 l.61-65), Orientation par le Navigateur (l.86-90) ; brise fraîche et vent latéral :
   virement de bord (MDG 13 l.276-287) ; le DR d'équipage module la progression du jour (MDG 15 l.78) ; Moral à 75
-  au départ (MDG 14 l.133-143) ; `src/noyau/seaVoyageFlow.ts`.
+  au départ (MDG 14 l.133-143) ; `src/noyau/voyageEnMer/`.
 - À valider : panneau « La cogue » sous la carte (Coque, Moral, Eau douce, Vivres de l'équipage, valeurs du scénario
   de test 14) ; DR du billet d'exemple ; trajet Salzenmund, Erengrad de la campagne `loup-et-saumure` (550 milles),
   « 385 milles avant Erengrad » d'exemple ; date impériale d'exemple.
@@ -278,12 +278,12 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Modèle : l'écran de combat proposé (`combat/`) : round, ordre, journal, fin du tour. La grille est sur l'eau, les
   navires sont des pièces du champ. L'image montre la manœuvre ouverte : « Manœuvrer » (`manoeuvrerLeNavire`) ouvre
   le bandeau du jet, avant le dé, à la place du meuble de l'actif.
-- Rangées d'équipage : la manœuvre est un Test d'équipage, un jet par héros en rôle (`src/noyau/modalArbiter.ts:178`,
-  `rangees`). À gauche le jet de Mira, Timonier, rôle essentiel compté double ; à droite les rangées des autres
+- Rangées d'équipage : la manœuvre est un Test d'équipage, un jet par héros en rôle (`src/noyau/bandeDEquipage.ts`,
+  `rangeesDEquipage`). À gauche le jet de Mira, Timonier, rôle essentiel compté double ; à droite les rangées des autres
   rôles du Test (MDG 14 l.74-76 : Capitaine, Navigateur, Mousse, Timonier, Chansonnier), Bjorn en Mousse par défaut
   (MDG 14 l.15). Seuils d'exemple.
-- Virage : réglage du jet, au centre, en trois plaques (`jetRegler('manoeuvreDuNavire', 'virage', n)`,
-  `src/noyau/combatSlice.ts:2577`) ; il ne s'applique que si le Test réussit, l'avance toujours
+- Virage : réglage du jet, au centre, en trois plaques (`jetRegler('cascade', 'virage', n)`,
+  `src/noyau/combat/manoeuvreDuNavire.ts`) ; il ne s'applique que si le Test réussit, l'avance toujours
   (`src/noyau/shipManeuver.ts:1-11`). Les modificateurs du Test en étiquettes. Réserves de Mira, « Lancer »,
   « Résilience ».
 - Règle montrée : Test de Manœuvre, Test de Navigation modifié par la Man du bateau (MDG 13 l.119) ; l'avance suit
@@ -292,7 +292,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - À valider : le virage par crans de 45° et ses libellés (« Bâbord 45° », « Cap tenu », « Tribord 45° ») ; les
   rangées listées à droite, chacune lancée à son tour ; le navire adverse dans l'ordre avec sa Coque en barre ; cases
   dorées pour l'avance possible, cases rouges pour le bord où porte la batterie adverse ; lignes du journal
-  réécrites (le jeu écrit « Bordée {side} de {ship} sur {target}… », `fr.ts:1943-1949`) ; le tour de Mira hors
+  réécrites (le jeu écrit « Bordée {side} de {ship} sur {target}… ») ; le tour de Mira hors
   manœuvre (plaques « Manœuvrer », « Bordée », « Attaque ») n'est plus l'image ; la Distance de course-poursuite
   (MDG 13 l.354-403) se joue pendant la traversée, son écran est `course-poursuite-en-mer`.
 
@@ -305,18 +305,18 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   gauche l'Artilleur, Bjorn, rôle essentiel compté double ; au centre la munition des pièces qui portent, en deux
   options (« Boulet et poudre » armée, « Mitraille et poudre »), et deux étiquettes (« 2 pièces à bâbord », « Un DR
   pour toutes ») ; à droite les rangées des autres rôles du Test. « Lancer », « Résilience ».
-- Flux `tirDeBatterie` (`src/noyau/combatSlice.ts:1131-1150`, `src/noyau/modalArbiter.ts:179`).
+- Étape `tirDeBatterie` (`src/noyau/combat/bordee.ts`).
 - Règle montrée : Tir de batterie, Test d'équipage (MDG 14 l.126-130) ; munitions de `src/data/trappings.json`
   (MDG 12). Seuils d'exemple.
 - À valider : la munition réglée dans le bandeau pour tout le bord, alors que `approvisionnerLaPiece(posteUid,
   ammoUid | null)` (`:317`) la pose pièce par pièce : réglage de flux à créer,
-  `jetRegler('tirDeBatterie', 'munition', ammoUid)`, qui approvisionne chaque pièce qui porte.
+  `jetRegler('cascade', 'munition', ammoUid)`, qui approvisionne chaque pièce qui porte.
 
 ## combat-naval-chanson
 - Même écran que `combat-naval` : « Chanson de marin » ouvre son bandeau, avant le dé. À gauche le Chansonnier, Aldric ; au
   centre le Test et la durée de l'effet ; à droite les chansons du jeu en cartes, la première armée.
-- Verbe `chanterLaChanson(shipId)` (`:112`), réglage `jR('chansonDeMarin', 'chanson', id)`
-  (`src/noyau/combatSlice.ts:1186`, `src/noyau/shipCrew.ts:245`, `:609`).
+- Verbe `chanterLaChanson(shipId)` (`:112`), réglage `jR('cascade', 'chanson', id)`
+  (`src/noyau/combat/chansonDeMarin.ts`).
 - Règle montrée : Chanson de marin (MDG 09 l.32-40, `src/data/sea-shanties.json`, titres et effets du jeu).
 - À valider : les chansons en cartes dans la colonne de droite du bandeau ; « une seule chanson par quart » en
   sous-titre.
@@ -331,7 +331,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Choisir la munition », deux cartes
   et leur stock en soute.
 - Verbes : `servirLePoste(posteUid?)` (`:98`), `quitterLePoste()` (`:100`), `approvisionnerLaPiece(posteUid,
-  ammoUid | null)` (`:317`), `manoeuvrerLeNavire` (`:110`) ; `src/noyau/combatSlice.ts:1222-1250`,
+  ammoUid | null)` (`:317`), `manoeuvrerLeNavire` (`:110`) ; `src/noyau/combat/gestes/equipage.ts`,
   `src/noyau/shipCrew.ts:670`.
 - Règle montrée : servir et recharger une pièce (LDB 13 l.106). Stocks d'exemple.
 - À valider : la munition en pastille du meuble, à côté de « Compétence », « Objet », « Armes » ; les trois plaques
@@ -341,7 +341,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Même écran que `voyage-en-mer`, à l'accostage : le contenant d'événement « Relâche à terre », la phrase du
   livre, deux cartes (« Accorder la relâche », armée ; « Refuser la relâche ») et la plaque qui commet, libellée de
   la carte choisie.
-- Fenêtre : `fC('relacheATerre', 'accorder', bool)` (`src/noyau/seaVoyageFlow.ts:2469`).
+- Fenêtre : `fC('relacheATerre', 'accorder', bool)` (`src/noyau/voyageEnMer/`).
 - Règle montrée : relâche à terre, désertion sur 04 ou moins (MDG 15 l.245) ; son effet sur le Moral au prochain
   conseil (MDG 14 l.159, l.167, l.192-202).
 - À valider : carte puis plaque pour un choix que le noyau clôt à la pose (l'hôte tient la sélection).

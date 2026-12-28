@@ -5,7 +5,7 @@ import { catalogueDeTest, documentDeRaceDeTest, livreDe } from '../data/schemas/
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { sourceAuxFaces, sourceDeLaGraine } from '../noyau/rollSeam';
-import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs';
+import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 const startsWithOne = (name: string, pool: string[]) => pool.some((p) => name.startsWith(p + ' '));
 const endsWithOne = (name: string, pool: string[]) => pool.some((p) => name.endsWith(' ' + p));
 /** Document d'une race, retrouvé par son id. */

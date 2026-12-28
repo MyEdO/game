@@ -20,24 +20,21 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import { advanceTurn, openRoundEndCascade } from './combatFlow';
+import { advanceTurn, openRoundEndCascade } from './combat/passageDuTour';
 import { ouvrirLeTestDePerteDeSang } from './combat/turnHooks';
 import { runCombatHooks } from './combatHooks';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { createHero } from '../engine/character';
-import { makeRNG } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
 import { stacks, hasCondition, COND, poserLEtat } from '../engine/conditions';
 import { testValue } from '../engine/skills';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { surfaceOf } from './rollSeam';
-import { rollSansPilote } from './testSansFenetre';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal, humanControlled } from './netOwnership';
 import { seatOwns } from './sieges';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
-import { TESTE_DE_TEST } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -297,20 +294,5 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
     expect(step.meta?.sourceSpellId, 'l’effet visé reste désigné par son id STABLE (#142)').toBe('ailes-de-l-aigle');
     expect({ actorId: step.actorId, groupOwner: step.groupOwner })
       .toEqual({ actorId: H.id, groupOwner: undefined });
-  });
-});
-
-/**
- * Le domaine du silence, émulé (sonde M3 du juge promue) : des hooks gatés `humanControlled`
- * laisseraient passer le héros de l'invité jusqu'à `rollSansPilote`, dont la garde DEV (sur
- * `surfaceOf`) nomme elle-même cette classe de bug. `humanControlled` implique `surfaceOf`, jamais
- * l'inverse : la porte par siège est la plus étroite.
- */
-describe('#1262 lot 2 — le garde-fou du socle nommait déjà le bug que ce lot ferme', () => {
-  it('`rollSansPilote` sur le héros d’un invité : la garde DEV mord (le hook pré-lot y passait)', () => {
-    const H = setupCoop();
-    expect(humanControlled(g(), H), 'le gate pré-lot laissait donc entrer ce porteur dans la voie inline').toBe(false);
-    expect(surfaceOf(g, H.id)).toBe(true);
-    expect(() => rollSansPilote(g, H, TESTE_DE_TEST, 40, 'intermediaire', makeRNG(3), () => [])).toThrow(/jet silencieux/);
   });
 });

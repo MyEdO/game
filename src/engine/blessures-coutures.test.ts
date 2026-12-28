@@ -1,6 +1,8 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyActiveEffect, applyOps, type OpsCtx } from './ops';
+import { applyActiveEffect } from './effetsActifs';
+import { applyOps } from './ops';
+import type { OpsCtx } from './ops/contexte';
 import { endOfRound, removeActiveEffects } from './conditions';
 import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';

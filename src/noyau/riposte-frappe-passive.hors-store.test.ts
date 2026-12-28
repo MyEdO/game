@@ -8,14 +8,16 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { seedBattleRng } from './battleRng';
 import { resolveMeleePassive, type AttackResult } from '../engine/combat';
 import { isOutOfAction } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { itemFromTrappingById, unarmedWeapon, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { unarmedWeapon } from '../engine/items/mainsNues';
+import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resetRule, setRule } from '../engine/policy';
 import { weaponsFromTraits } from '../engine/creatureEquip';
@@ -56,7 +58,7 @@ function monte(o: { pbAttaquant: number; important?: boolean; armes?: Weapon[]; 
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), party: [h], pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null,
     suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
 }

@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { collapseStructure } from './combatFlow';
+import { collapseStructure } from './combat/critique';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { hasCondition } from '../engine/conditions';

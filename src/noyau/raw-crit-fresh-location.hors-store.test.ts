@@ -2,7 +2,8 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { applyCoupCritiqueSec, instantaneAvantLeCoup } from './combatFlow';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
+import { instantaneAvantLeCoup } from './combat/critique';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { draineCascade, tirerLesLocalisations, tirerLaSeverite } from './cascade.testkit';
@@ -44,7 +45,7 @@ const caster = (): Combatant =>
   })) as unknown as Combatant;
 
 const missile = (): SpellData =>
-  ({ id: idDeFixture('spell', 'dard'), type: 'spells', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 });
+  ({ id: idDeFixture('spell', 'dard'), type: 'spells', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 });
 
 const critCast: CastResult = { cast: true, roll: 50, target: 60, sl: drFixe(2), isCritical: true, isFumble: false };
 

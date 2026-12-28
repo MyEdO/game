@@ -33,7 +33,7 @@ const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-de-test', undefined
 const QUOTIDIENNE = idDeFixtureSousCatalogue('maladie', 'maladie-quotidienne-de-test', undefined, vide);
 const RESISTANCE = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vide);
 const LDB = { book: 'livre-de-base', page: 186 };
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
 const maladieDeTest = (id: typeof MALADIE, extra: Partial<Maladie> = {}): Maladie => ({
   id, type: 'maladies', label: `Maladie ${id}`, source: LDB, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [], ...extra,
@@ -47,7 +47,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
     'symptoms.json': [...(base['symptoms.json'] ?? []), { type: 'symptoms', id: SYMPTOME, label: 'Symptôme de test', source: LDB }],
     'maladies.json': [...(base['maladies.json'] ?? []), maladieDeTest(MALADIE), maladieDeTest(QUOTIDIENNE, {
       dailyTest: {
-        symptomId: SYMPTOME,
+        symptom: SYMPTOME,
         test: {
           kind: 'test', test: { skill: { id: RESISTANCE }, difficulty: 'intermediaire' },
           reussite: { kind: 'sequence', etapes: [] },
@@ -78,7 +78,7 @@ const possession = (b: Banc, uid: string): Bete => {
 const maladies = (b: Banc, uid: string): Disease[] => possession(b, uid).corps?.diseases ?? [];
 
 const pendingDe = (ids: string[]) => ({
-  places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup',
+  places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup',
   perHero: tableTotale(ids, () => ({ lodging: 'chambre-1', food: 'repas' })),
 }) as never;
 
@@ -126,7 +126,7 @@ describe('maladie d’une bête possédée, jour après jour (LDB 20 l.10-14)', 
     const appeles = steps.filter((s) => s.kind === 'maladie-test-quotidien').flatMap((s) => s.participants?.map((r) => r.id) ?? [s.actorId]);
     expect(appeles).toEqual(['mule']);
     lesDesA(5, ECHEC, () => runCascadeImmediate(b.getState, b.setState, steps));
-    expect(maladies(b, 'mule')[0].symptoms).toMatchObject([{ symptomId: SYMPTOME }]);
+    expect(maladies(b, 'mule')[0].symptoms).toMatchObject([{ symptom: SYMPTOME }]);
   });
 });
 

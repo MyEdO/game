@@ -21,7 +21,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { acteursEnJeu, ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
-import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { recapDe } from './recapLine';
 import { recitDeLaRangee } from './recitDeRangee';
 import { choiceStep } from './rollSeam';
@@ -117,6 +117,12 @@ function entreeDeLaCause(s: Jeu, d: DossierDeDestinee) {
 export const GENRES_D_ETAPE = ['choixDeDestinee'] as const;
 const INSTRUCTION = GENRES_D_ETAPE[0];
 
+/** Ce que la mort prédite rapporte (`effetsDeLaConcordance`, `transmettre`). */
+const suitesDeLaConcordance = (d: DossierDeDestinee): string => [
+  ...(d.allies.length ? [t('instructionDestinee.chanceDesAllies')] : []),
+  d.px === undefined ? t('instructionDestinee.destinDuSuivant') : t('instructionDestinee.pxDuSuivant', { px: d.px }),
+].join(' ');
+
 export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Record<string, DossierDeDestinee>): void {
   for (const [defuntId, d] of Object.entries(dossiers)) {
     const prophetie = d.prophetie;
@@ -130,7 +136,7 @@ export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Reco
       label: t('instructionDestinee.titre', { nom: d.nom }),
       actorId: WORLD_STEP_OWNER,
       options: [
-        { key: 'conforme', label: t('instructionDestinee.conforme') },
+        { key: 'conforme', label: t('instructionDestinee.conforme'), detail: suitesDeLaConcordance(d) },
         { key: 'ecartee', label: t('instructionDestinee.ecartee') },
       ],
       outcome: recapDe([

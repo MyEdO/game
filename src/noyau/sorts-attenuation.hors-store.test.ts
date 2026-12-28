@@ -6,7 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult, applyCast, effectiveSpellOf, etatDeTourNeuf } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { emptyScene } from './monde/scene';
 import { resolveMeleePassive } from '../engine/combat';
@@ -14,9 +17,13 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { souffleDuType } from '../engine/creatureAttacks';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { applyOps, cleDeDe, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { cleDeDe } from '../engine/faitsDOp';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 

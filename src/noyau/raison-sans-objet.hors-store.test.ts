@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
@@ -16,24 +16,24 @@ const ACIDE = 'acide-de-fixture';
 const CAT = catalogueAvec({
   'spells.json': [{
     id: ACIDE, type: 'spells', label: 'Acide de fixture', desc: 'Sort de la fixture.',
-    family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2, source,
-    range: { kind: 'distance', value: 1, unit: 'm' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
+    famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2, source,
+    range: { kind: 'distance', value: 1, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, duration: { kind: 'instant' },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', atHitLocation: true }] } },
   }],
 } as never);
 
 describe('les gardes d’op révélées à l’application disent leur raison typée (#6733)', () => {
-  /** MUTATION : rétablir la ligne de texte de la garde `damageArmour` (`applyOps`, `engine/ops.ts`) — l'entrée typée manque. */
+  /** MUTATION : rétablir la ligne de texte de la garde `damageArmour` (`applyOps`, `engine/ops/objets.ts`) — l'entrée typée manque. */
   it('S1 : un Sort à la Localisation touchée lancé de force, sans coup ni Localisation, reste sans objet', () => {
     const lanceur = combattantDeTest({ id: 'lanceur', label: 'Lanceur', kind: 'heros' });
     const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros' });
     const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [lanceur, cible], battle: null, journal: [] } });
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: lanceur.id, sort: { id: ACIDE }, targetId: cible.id, mode: 'forcerLaReussite' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: lanceur.id, spell: { id: ACIDE }, targetId: cible.id, mode: 'forcerLaReussite' }]);
     expect(banc.getState().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(cible), raison: { op: 'damageArmour', loc: null } }]);
     expect(banc.getState().party.find((h) => h.id === cible.id)!.activeEffects ?? []).toEqual([]);
   });
 
-  /** MUTATION : rétablir la ligne de texte de la garde `martyr` (`applyOps`, `engine/ops.ts`) — l'entrée typée manque. */
+  /** MUTATION : rétablir la ligne de texte de la garde `martyr` (`applyOps`, `engine/ops/blessures.ts`) — l'entrée typée manque. */
   it('S2 : un Martyr écrit à l’atelier, sans lanceur pour recevoir les Dégâts, reste sans objet', () => {
     const heros = combattantDeTest({ id: 'heros', label: 'Héros', kind: 'heros' });
     const banc = ouvrirLeBanc({ etat: { party: [heros], battle: null, journal: [] } });

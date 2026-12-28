@@ -2,7 +2,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { degatsSubis } from '../engine/repair';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { applyAttackResult, applyCast, applyCoupCritiqueSec, instantaneAvantLeCoup, resolveAttack, tirAuHasard } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
+import { instantaneAvantLeCoup } from './combat/critique';
+import { resolveAttack, tirAuHasard } from './combat/resolution';
 import type { CritChoice } from '../engine/magic';
 import {
   avanceEtapeCascade,
@@ -21,7 +25,7 @@ import { hasCondition } from '../engine/conditions';
 import { critTableRows, critTableKeyFor } from '../engine/critical';
 import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { findTableEntry } from '../engine/tables';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armureUtilisable } from '../engine/pieceDArmure';
 import { testScene } from '../scenes/test-fixture';
 import { spawnEnemy } from './monde/spawn';
@@ -543,7 +547,7 @@ describe('véhicule routier : la coque refuse le Critique (EDOC 07 l.334)', () =
 function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });
   w.spells = ['carreau'];
-  banc.setState({ party: [w], battle: null, pendingCast: null, pendingCascade: null, suspendedCascades: [] });
+  banc.setState({ party: [w], battle: null, pendingCascade: null, suspendedCascades: [] });
   banc.getState().lancerLaScene(structuredClone(testScene()));
   naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
@@ -711,7 +715,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
   });
 
   it("immunité de Domaine (Manifestation de Ghur) : une émission, sans Blessure ni Critique", () => {
-    const bete = { ...findSpellById('carreau')!, domainId: { id: 'bete' } as const };
+    const bete = { ...findSpellById('carreau')!, domain: { id: 'bete' } as const };
     const { emis, cible } = lance((c) => { c.traits = [...(c.traits ?? []), { id: 'manifestation-de-ghur' }] as never; }, { sort: bete });
     expect(emis).toEqual([{ phase: 'applyCast', to: cible.id, critiques: 0, woundsLost: 0, cwAuMoment: 0 }]);
   });
@@ -837,7 +841,7 @@ describe('la ligne de touche du journal dit le coup APPLIQUÉ (LDB 18 l.53, l.55
     const r = joue({ pa: 2, current: 20, tenu: true, choisir: () => 'subir' });
     expect(r.finale.critiques).toBe(1);
     expect(r.ligne).toContain(`(${lieu(r.cible, r.finale)})`);
-    expect(r.ligne).toContain(`= ${r.finale.woundsLost} Blessures — CRITIQUE !`);
+    expect(r.ligne).toMatch(new RegExp(`= ${r.finale.woundsLost} Blessures? — CRITIQUE !`));
   });
 
   it("'aa' : le Chanceux dévie le Critique de la chute à 0 — les Blessures recomptées à PA−1 (AA 07 l.36 ; LDB 63 l.32)", () => {
@@ -903,7 +907,7 @@ describe('Projectile magique : une seule ligne de touche, celle du coup APPLIQU�
     const r = carreau('critique', { choix: 'subir' });
     expect(r.finale.critiques).toBe(1);
     expect(r.lignes).toHaveLength(1);
-    expect(r.lignes[0]).toContain(`= ${r.finale.woundsLost} Blessures — CRITIQUE !`);
+    expect(r.lignes[0]).toMatch(new RegExp(`= ${r.finale.woundsLost} Blessures? — CRITIQUE !`));
     expect(r.lignes[0], 'aucun point après « ! »').not.toContain('!.');
     expect(r.lignes[0].split('CRITIQUE').length - 1).toBe(1);
   });

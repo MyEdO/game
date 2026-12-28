@@ -20,9 +20,15 @@ import { SANS_DEROUTE, surUnBancHorsTest } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
 import { poserLElan } from '../engine/elan';
-import { aiCreatureFreeAttacks } from './combatFlow';
+import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { naitreDOffice } from './cascade.testkit';
 import { estJete } from '../engine/tests';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque } from './attaque.testkit';
+import { idDeLIncantation } from './incantation.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -54,11 +60,11 @@ describe('événements du noyau — lus par la seule surface', () => {
     const partie = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: heros, scene }, ENTREES);
     try {
       expect(testsJetes(partie.envoyer({ type: 'jouerAction', args: ['autel', 'contempler'] })), 'ouvrir la fenêtre ne jette rien').toEqual([]);
-      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['test'] }));
-      const pose = partie.etat().pendingTest!;
+      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDuTest(partie.etat())] }));
+      const pose = testOuvert(partie.etat())!;
       expect(jetes).toEqual([{ porteur: heros[0].id, reference: { genre: 'competence', id: 'calme' }, issue: { roll: pose.roll, cible: pose.target, dr: pose.sl, reussi: pose.success } }]);
       expect(JSON.parse(JSON.stringify(jetes)), 'le Test jeté traverse le JSON sans perte').toStrictEqual(jetes);
-      expect(testsJetes(partie.envoyer({ type: 'jetValider', args: ['test'] })), 'valider ne rejette rien').toEqual([]);
+      expect(testsJetes(partie.envoyer({ type: 'jetValider', args: ['cascade'] })), 'valider ne rejette rien').toEqual([]);
     } finally {
       partie.fermer();
     }
@@ -70,10 +76,10 @@ describe('événements du noyau — lus par la seule surface', () => {
     const partie = creerPartie({ ...etatInitialDuJeu(), party: [sorcier], scene }, ENTREES);
     try {
       partie.envoyer({ type: 'incanterLeSort', args: [sorcier.id, 'arme-aethyrique', sorcier.id] });
-      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['incantation'] }));
+      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLIncantation(partie.etat())] }));
       expect(jetes).toMatchObject([{ porteur: sorcier.id, reference: { genre: 'competence', id: 'langue', spec: 'magick' } }]);
       const [jet] = jetsEnVue(partie.etat());
-      expect(jet.flux).toBe('incantation');
+      expect(jet.flux).toBe('cascade');
       expect(jet.lignes[0]).toMatchObject({
         qui: sorcier.id, etat: 'revele', reference: { genre: 'competence', id: 'langue', spec: 'magick' }, sort: { genre: 'sort', id: 'arme-aethyrique' },
       });
@@ -86,9 +92,9 @@ describe('événements du noyau — lus par la seule surface', () => {
     const { H, E, partie } = duel(ENTREES);
     try {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-      partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 11] });
-      const appel = partie.envoyer({ type: 'jetValider', args: ['attaque'] });
+      partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 11, idDeLAttaque(partie.etat())] });
+      const appel = partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       const coups = appel.evenements.flatMap((e): ChargeDAttaque[] => (e.type === 'emis' && e.evt === 'anim_attack' ? [e.payload] : []));
       expect(coups).toMatchObject([{ kind: 'melee', from: H.id, to: E.id }]);
     } finally {
@@ -100,17 +106,17 @@ describe('événements du noyau — lus par la seule surface', () => {
     const { H, E, partie } = duel(ENTREES);
     try {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-      partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      const impose = testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 96] }));
+      partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] });
+      const impose = testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 96, idDeLAttaque(partie.etat())] }));
       expect(impose, 'le dé imposé est un jet neuf, non relancé').toMatchObject([{ porteur: H.id, issue: { roll: 96, reussi: false } }]);
       expect(impose[0].relance).toBeUndefined();
-      const defense = partie.etat().pendingAttack!.result!.defenderDetail;
+      const defense = attaqueEnCours(partie.etat())!.result!.defenderDetail;
       expect(defense, 'prémisse : l’ennemi a opposé sa défense').toBeDefined();
-      const relance = testsJetes(partie.envoyer({ type: 'jetRelancer', args: ['attaque'] }));
+      const relance = testsJetes(partie.envoyer({ type: 'jetRelancer', args: ['cascade', idDeLAttaque(partie.etat())] }));
       expect(relance.map(({ issue: _issue, ...jet }) => jet), 'le seul jet de l’attaquant').toEqual([
         { porteur: H.id, reference: impose[0].reference, relance: true },
       ]);
-      const { attackerRoll, attackerDetail, defenderDetail } = partie.etat().pendingAttack!.result!;
+      const { attackerRoll, attackerDetail, defenderDetail } = attaqueEnCours(partie.etat())!.result!;
       expect(relance[0].issue.roll).toBe(attackerRoll);
       expect(attackerDetail!.target, 'la cible du jet posé').toBe(impose[0].issue.cible);
       expect(defenderDetail, 'la défense posée').toEqual(defense);
@@ -162,11 +168,11 @@ describe('événements du noyau — lus par la seule surface', () => {
       suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
       if (partie.etat().battle!.round === round) suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
       suivre(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
-      for (let pas = 0; file.length && pas < 200 && !partie.etat().pendingDefense; pas++) suivre(partie.reprendre(file.shift()!));
-      const pd = partie.etat().pendingDefense;
+      for (let pas = 0; file.length && pas < 200 && !defenseEnCours(partie.etat()); pas++) suivre(partie.reprendre(file.shift()!));
+      const pd = defenseEnCours(partie.etat());
       expect(pd?.attackerId, 'l’ennemi n’a pas attaqué le héros').toBe(E.id);
       expect(jetes.filter((j) => j.porteur === E.id && j.reference.genre === 'competence'), 'le coup figé ne sort pas avant la défense').toEqual([]);
-      const defense = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['defense'] }));
+      const defense = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLaDefense(partie.etat())] }));
       expect(defense).toMatchObject([{ porteur: E.id, issue: { roll: pd!.atk.roll } }, { porteur: H.id }]);
     } finally {
       partie.fermer();
@@ -183,13 +189,13 @@ describe('événements du noyau — lus par la seule surface', () => {
       suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
       if (partie.etat().battle!.round === round) suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
       suivre(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
-      for (let pas = 0; file.length && pas < 200 && !partie.etat().pendingDefense; pas++) suivre(partie.reprendre(file.shift()!));
+      for (let pas = 0; file.length && pas < 200 && !defenseEnCours(partie.etat()); pas++) suivre(partie.reprendre(file.shift()!));
       const garde = partie.etat();
-      expect(garde.pendingDefense?.attackerId, 'l’ennemi n’a pas attaqué le héros').toBe(E.id);
+      expect(defenseEnCours(garde)?.attackerId, 'l’ennemi n’a pas attaqué le héros').toBe(E.id);
       partie.fermer();
       rouverte = creerPartie(garde, ENTREES);
-      const defense = testsJetes(rouverte.envoyer({ type: 'jetLancer', args: ['defense'] }));
-      expect(defense).toMatchObject([{ porteur: E.id, issue: { roll: garde.pendingDefense!.atk.roll } }, { porteur: H.id }]);
+      const defense = testsJetes(rouverte.envoyer({ type: 'jetLancer', args: ['cascade', idDeLaDefense(rouverte.etat())] }));
+      expect(defense).toMatchObject([{ porteur: E.id, issue: { roll: defenseEnCours(garde)!.atk.roll } }, { porteur: H.id }]);
     } finally {
       rouverte.fermer();
     }
@@ -207,10 +213,10 @@ describe('événements du noyau — lus par la seule surface', () => {
     const partie = creerPartie({ ...garde, ...patch }, ENTREES);
     try {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['attaque'] }));
+      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] }));
       expect(jetes).toEqual([{
         porteur: H.id, reference: { genre: 'competence', id: 'corps-a-corps', spec: 'base' }, forcee: true,
-        issue: { roll: partie.etat().pendingAttack!.result!.attackerRoll, cible: expect.any(Number), dr: expect.any(Number), reussi: true },
+        issue: { roll: attaqueEnCours(partie.etat())!.result!.attackerRoll, cible: expect.any(Number), dr: expect.any(Number), reussi: true },
       }]);
     } finally {
       partie.fermer();
@@ -228,11 +234,11 @@ describe('événements du noyau — lus par la seule surface', () => {
     try {
       partie.envoyer({ type: 'jouerAction', args: ['autel', 'contempler'] });
       const jetes = [
-        ...testsJetes(partie.envoyer({ type: 'jetForcerLaReussite', args: ['test'] })),
-        ...testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', 5] })),
-        ...testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', 3] })),
+        ...testsJetes(partie.envoyer({ type: 'jetForcerLaReussite', args: ['cascade', idDuTest(partie.etat())] })),
+        ...testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 5, idDuTest(partie.etat())] })),
+        ...testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 3, idDuTest(partie.etat())] })),
       ];
-      expect(partie.etat().pendingTest?.roll, 'le dé choisi réécrit le jet forcé').toBe(3);
+      expect(testOuvert(partie.etat())?.roll, 'le dé choisi réécrit le jet forcé').toBe(3);
       expect(jetes).toMatchObject([{ porteur: heros[0].id, reference: { genre: 'competence', id: 'calme' }, forcee: true }]);
       expect(jetes).toHaveLength(1);
     } finally {
@@ -249,7 +255,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const prepa = surUnBancHorsTest((banc) => {
-      banc.setState({ party, interlude: { weeks: 3, phase: 'activities', perHero } as never });
+      banc.setState({ party, interlude: { semaines: 3, phase: 'activities', perHero } as never });
       banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
       banc.getState().menerLActionDeBataille(party[0].id, 'reperage');
       return banc.getState();
@@ -332,7 +338,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const garde = surUnBancHorsTest((banc) => {
-      banc.setState({ party, interlude: { weeks: 3, phase: 'activities', perHero } as never });
+      banc.setState({ party, interlude: { semaines: 3, phase: 'activities', perHero } as never });
       banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, situations: [['tenez-votre-position']] });
       banc.getState().engagerLaBataille();
       return banc.getState();
@@ -411,8 +417,8 @@ describe('événements du noyau — lus par la seule surface', () => {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
       const magick = { genre: 'competence', id: 'langue', spec: 'magick' };
       const jetes = [
-        ...testsJetes(partie.envoyer({ type: 'jetLancer', args: ['incantation'] })),
-        ...testsJetes(partie.envoyer({ type: 'jetValider', args: ['incantation'] })),
+        ...testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLIncantation(partie.etat())] })),
+        ...testsJetes(partie.envoyer({ type: 'jetValider', args: ['cascade'] })),
       ];
       expect(jetes.map(({ porteur, reference }) => ({ porteur, reference }))).toEqual([{ porteur: H.id, reference: magick }, { porteur: E.id, reference: magick }]);
     } finally {

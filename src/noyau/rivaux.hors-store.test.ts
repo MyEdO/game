@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { activityById } from '../engine/activities';
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import { conditionCtxDe } from './bourseFlow';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { dechoir } from './developpement';
@@ -43,15 +43,15 @@ function enInterlude(banc: Banc, reussi = true): Banc {
   banc.setState({ screen: 'interlude', interlude: null });
   banc.actions.ouvrirLInterlude(1);
   for (let p = banc.getState().pendingCascade; p; p = banc.getState().pendingCascade) {
-    if (p.participants[p.cursor]?.jet === 'test') confirmerLeTestDuFlow(banc, reussi, 0);
+    if (p.participants[p.cursor]?.kind === 'testDeScene') confirmerLeTestDuFlow(banc, reussi, 0);
     else avanceEtapeCascade(banc.getState, poseSansEffet);
   }
   return banc;
 }
 /** Les Tests de la séquence ouverte. */
-const etapesDeTest = (banc: Banc) => banc.getState().pendingCascade?.participants.filter((e) => e.jet === 'test').length ?? 0;
+const etapesDeTest = (banc: Banc) => banc.getState().pendingCascade?.participants.filter((e) => e.kind === 'testDeScene').length ?? 0;
 const ouvert = (monte?: Parameters<typeof monter>[0]) => enInterlude(monter(monte));
-const evenement = (banc: Banc) => jouerOps(banc, [{ op: 'rangeeDeTable', table: { id: 'evenements-d-entreprise' }, valeur: NOUVELLE_CONCURRENCE }]);
+const evenement = (banc: Banc) => jouerOps(banc, [{ op: 'rangeeDeTable', table: { id: 'evenements-d-entreprise' }, value: NOUVELLE_CONCURRENCE }]);
 /** Lance l'Activité `id` du patron, son Test réussi ou raté à `sl` DR, jusqu'au premier dé qu'elle demande ensuite. */
 function lancer(banc: Banc, id: string, sl: number, reussi = true): void {
   const { flow } = garanti(activityById(id, CATALOGUE), id, 'Activité');

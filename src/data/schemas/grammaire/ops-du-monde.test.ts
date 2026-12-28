@@ -1,5 +1,5 @@
 /**
- * #5650 — une op du MONDE (`estOpDuMonde`, `engine/faitsDOp.ts`) n'est exprimable que dans un conteneur qu'un chemin qui
+ * #5650 — une op du MONDE (`estOpDuMonde`, `engine/famillesDOps.ts`) n'est exprimable que dans un conteneur qu'un chemin qui
  * la joue (`jouerLesOpsDuMonde`, `noyau/opsDuMonde.ts`) parcourt : la feuille `ops` du Flow de scène, les conteneurs
  * imbriqués que cette feuille joue (`combatEnMer`, `infestation`) et la rangée de table d'intermède (ses `ops` et sa
  * `consequence`), ouverts par `REGIMES_DU_MONDE`. Une liste jouée une fois par héros visé (`delayed`,
@@ -8,9 +8,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { executeesDe, flowSchema, gameOpSchema, mecaniqueDe, OP_DEFS, REGIMES_DU_MONDE, triggeredEffectSchema } from './mecanique';
+import { executeesDe, flowSchema, gameOpSchema, mecaniqueDe, OP_DEFS, triggeredEffectSchema } from './mecanique/opsRecursives';
+import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
-import { rangee, schema as tablesSchema } from '../defs/tables';
+import { rangee, schema as tablesSchema } from '../defs/regles/tables';
 import { temperatureSchema } from './temperature';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -46,7 +47,7 @@ const relance = (id: string) => ({ op: 'rollTable', table: { id } });
 const table = (id: string, rangees: readonly object[]) => ({ id, type: 'tables', kind: 'tiree', label: id, source: SOURCE, die: { n: 1, sides: 10 }, entries: rangees });
 
 const CAT = catalogueAvec({
-  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }],
+  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', langue: 'VF', folder: null }],
   'skills.json': [{ id: COMPETENCE, type: 'skills', label: 'Compétence de la fixture', characteristic: 'dexterite', acces: 'base', source: SOURCE }],
   'tables.json': [
     table('fixture-table-jouee', [{ min: 1, max: 10, ops: [{ op: 'heal', amount: 1 }] }]),

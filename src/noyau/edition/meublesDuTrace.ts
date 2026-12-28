@@ -5,7 +5,7 @@ import { angleDuDecor, encombrementDuProp } from '../../data/schemas/props.types
 import { aireOrientee, dansLeContour, enveloppeConvexe } from '../../geometry/contour';
 import { DIR4_ORDER } from '../../geometry/dir8';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
-import type { Paroi, PlancherDuPlan } from '../monde/batiment/plan';
+import { type Paroi, type PlancherDuPlan, plancherSous } from '../monde/batiment/plan';
 import { ancreDuDecor } from '../monde/footprint';
 import { appuiSous, portePar } from '../monde/poseDuDecor';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
@@ -84,6 +84,8 @@ export function poseAdossee(prop: string, p: { x: number; z: number }, niveau: n
 }
 
 const encombrement = (prop: string, cat: Catalogue) => encombrementDuProp(entreeDe('props', prop, cat)!);
+/** La hauteur (m) du décor `prop` sur ses pieds. */
+export const hauteurDuDecor = (prop: string, cat: Catalogue): number => encombrement(prop, cat).haut;
 
 /** Le milieu et la normale extérieure de chaque côté de rue, au relevé. */
 export function facadesDuTrace(e: Emprise, rep: RepereTrace, niveau: number) {
@@ -137,16 +139,16 @@ export function surelevationAuMur(d: DecorPose, planchers: readonly PlancherDuPl
   if (!d.decor || d.sur) return;
   const { x, z, lacet, niveau } = poseDuMeuble(d, rep, cat), angle = lacet * Math.PI / 180, avant = { x: Math.sin(angle), y: -Math.cos(angle) };
   const { y0, haut } = encombrement(d.decor.id, cat), dos = { x: x + avant.x * y0, y: z + avant.y * y0 };
-  const plancher = planchers.find((c) => c.niveau === niveau && dansLeContour({ x, y: z }, c.contour));
-  if (!plancher?.parois.some(({ nature, a, b, epaisseur, haut: tete }) => {
+  const etage = planchers.filter((c) => c.niveau === niveau && dansLeContour({ x, y: z }, c.contour)), plancher = plancherSous(etage, { x, y: z }, niveau);
+  if (!plancher || !etage.flatMap((c) => c.parois).some(({ nature, a, b, epaisseur, haut: tete }) => {
     const long = Math.hypot(b.x - a.x, b.y - a.y), de = { x: dos.x - a.x, y: dos.y - a.y }, le = { x: (b.x - a.x) / long, y: (b.y - a.y) / long };
     const u = de.x * le.x + de.y * le.y, ecart = Math.abs(de.x * le.y - de.y * le.x);
     return nature !== 'gardeCorps' && tete > plancher.sol + haut && u >= 0 && u <= long && ecart <= epaisseur / 2 + 2 * JEU_AU_MUR_M && Math.abs(avant.x * le.x + avant.y * le.y) < 0.02;
   })) return;
   let { plafond } = plancher;
   for (let n = niveau + 1; ; n++) {
-    const dessus = planchers.find((c) => c.niveau === n && c.trous.some((contour) => dansLeContour({ x, y: z }, contour)));
-    if (!dessus) return plafond - plancher.sol - haut;
+    const dessus = plancherSous(planchers, { x, y: z }, n);
+    if (!dessus?.trous.some((contour) => dansLeContour({ x, y: z }, contour))) return (dessus?.releve ? dessus.sol : plafond) - plancher.sol - haut;
     plafond = dessus.plafond;
   }
 }

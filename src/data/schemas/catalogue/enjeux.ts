@@ -5,15 +5,15 @@
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { CLES_CODEX, DATASET_DE_LA_CATEGORIE, type CleCodex } from '../_cles-de-dataset.generated';
 import type { z } from 'zod';
-import type { authoredStakeSchema } from '../grammaire/mecanique';
-import type * as criticalsDef from '../defs/criticals';
-import type * as structureCriticalsDef from '../defs/structure-criticals';
-import type * as artilleryMisfireDef from '../defs/artillery-misfire';
-import type * as crewTestTypesDef from '../defs/crew-test-types';
-import type * as problemesVehiculeDef from '../defs/problemes-vehicule';
+import type { authoredStakeSchema } from '../grammaire/mecanique/tests';
+import type * as criticalsDef from '../defs/combat/criticals';
+import type * as structureCriticalsDef from '../defs/combat/structure-criticals';
+import type * as artilleryMisfireDef from '../defs/combat/artillery-misfire';
+import type * as crewTestTypesDef from '../defs/mer/crew-test-types';
+import type * as problemesVehiculeDef from '../defs/voyage/problemes-vehicule';
 
 /** CASCADE d'un enjeu de `stakes.json` : la famille de jets qu'il sert — ses valeurs sont celles de
- *  `StakeKey.dataset` (`schemas/defs/stakes.ts`). */
+ *  `StakeKey.dataset` (`schemas/defs/regles/stakes.ts`). */
 export type StakeCascade = 'nuit' | 'voyage' | 'flux' | 'combat';
 
 /** DATASET d'enjeux servant une famille de jets (#1117). Union FERMÉE : une cascade de plus est une
@@ -103,7 +103,7 @@ function texteDeLEntree(key: StakeKey, cat: Catalogue): string | undefined {
 /** Le foyer de règle qu'une entrée d'enjeu déclare (`rule`). */
 type FoyerDeclare = EntreeDuDataset<'stakes'>['rule'] | EntreeDuDataset<'activities'>['rule'];
 
-type EnjeuParIssue = z.output<typeof import('../grammaire/valeurs').enjeuParIssueSchema>;
+type EnjeuParIssue = z.output<typeof import('../grammaire/valeurs/enjeu').enjeuParIssueSchema>;
 export type IssuesDuJet = Exclude<EnjeuParIssue, string>;
 
 // Les lecteurs de texte et le Codex conservent aussi les paliers dans leur ordre d’origine.
@@ -115,12 +115,12 @@ export function texteDesIssues(enjeu: EnjeuParIssue): string {
  *  clé ne nomme aucune entrée d'enjeu. */
 export function texteDeLEnjeu(key: StakeKey, cat: Catalogue): { texte?: string; foyer?: FoyerDeclare } | undefined {
   if (key.dataset === 'meteo') {
-    const enjeu = entreeDe('weatherConditions', key.kind, cat)?.enjeu;
+    const enjeu = entreeDe('weatherConditions', key.kind, cat)?.stake;
     return enjeu ? { texte: enjeu } : undefined;
   }
   if (key.dataset === 'etat') {
     const recover = entreeDe('etats', key.kind, cat)?.recover;
-    return recover ? { texte: recover.enjeu } : undefined;
+    return recover ? { texte: recover.stake } : undefined;
   }
   if (key.dataset === 'activite') {
     const e = entreeDe('activities', key.kind, cat);

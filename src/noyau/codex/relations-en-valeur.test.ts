@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
-import { file as fichierDesCompetences } from '../../data/schemas/defs/skills';
-import { file as fichierDesSorts } from '../../data/schemas/defs/spells';
+import { file as fichierDesCompetences } from '../../data/schemas/defs/personnages/skills';
+import { file as fichierDesSorts } from '../../data/schemas/defs/magie/spells';
 import { bookContents, labelIndex, reverseGroups, tokenizeLinks } from './relations';
 
 describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
@@ -93,7 +93,7 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
   it('suit les effets et libellés des Sorts du catalogue en gardant leur publication auteur', () => {
     const id = 'sort-de-sonde';
     const sort = {
-      id, type: 'spells', family: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0,
+      id, type: 'spells', famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0,
       range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: 'Sort de test.',
     } as const;
     const bibliotheque = {

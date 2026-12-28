@@ -5,8 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
-import { OP_DEFS } from './mecanique';
-import { deDeTirageSchema } from './valeurs';
+import { OP_DEFS } from './mecanique/opsRecursives';
+import { deDeTirageSchema } from './valeurs/des';
 
 describe('deDeTirageSchema', () => {
   it('admet NdM', () => {

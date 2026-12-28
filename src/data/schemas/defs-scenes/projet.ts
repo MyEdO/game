@@ -4,7 +4,7 @@
  *
  * C'est la porte UNIQUE du seam `parseProject`. Le document ADOPTE la fabrique `document()`
  * (`../grammaire/document.ts`, #1552) en famille `config` — même code que les defs de configuration
- * sur objet unique (patron `defs/crew-morale.ts`) : l'enveloppe pose `type`, `id`, `label`, `desc`,
+ * sur objet unique (patron `defs/mer/crew-morale.ts`) : l'enveloppe pose `type`, `id`, `label`, `desc`,
  * `icon` et la provenance (`source` ∨ `maison`), la fabrique scelle, et les sémantiques restantes du
  * seam passent par `options.affinerEntree` — FK intra-document des références narratives
  * (`refsNarrativesPendantes` : `entity.presetId`, Effects). `activeAxes` résout au registre par `refs('axe')`. Les invariants du bloc narratif restent portés par
@@ -26,7 +26,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { refs } from '../grammaire/ref';
-import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
+import { OBJETS_DU_PROJET } from '../grammaire/valeurs/objets';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { SCENES_DU_PROJET } from './communs';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
@@ -35,12 +35,6 @@ import { worldMapSchema } from './worldmap';
 import { narratifSchema, type NarratifBlock } from './narratif';
 import { refsNarrativesPendantes, type NarratifAReferences } from './refs-narratives';
 import { PREFIXES_D_ID_DE_HEROS } from '../../../lib/idDeHerosDuRoster';
-
-/** Provenance d'une campagne AUTHORÉE À L'ÉDITEUR : aucun livre ne la publie, et un folio ne se
- *  devine pas. SOURCE UNIQUE — posée par l'éditeur sur un projet qu'il nomme pour la première fois
- *  (`src/ui/editor/Editor.tsx`). */
-export const MAISON_PROJET_AUTHORE =
-  'campagne authorée à l’éditeur de scènes — aucun livre ne la publie, le document ne cite aucun folio à sa racine';
 
 const scenesDuPaquet = listeCle(sceneSchema, 'id', {
   min: { taille: 1, message: 'le projet ne porte aucune scène : il en faut au moins une pour l’ouvrir ou le jouer.' },
@@ -78,7 +72,7 @@ export const projetDoc = document(
       },
     },
     edit: {
-      none: "édité par l'ÉDITEUR DE SCÈNES (`src/ui/editor/Editor.tsx`), jamais par un formulaire d'atelier du Codex — aucune catégorie Codex ne l'expose",
+      none: "édité par la session d'édition (`src/noyau/edition/session.ts`), jamais par un formulaire d'atelier du Codex — aucune catégorie Codex ne l'expose",
     },
   },
   {
@@ -88,7 +82,7 @@ export const projetDoc = document(
         id: { label: 'Identifiant', texte: { regime: 'technique', usage: 'id stable du projet' } },
         label: { label: 'Nom', texte: { regime: 'designation' } },
         labelF: { label: 'Nom féminin', texte: { regime: 'designation' } },
-        desc: { label: 'Description', texte: { regime: 'document', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/ui/editor/Editor.tsx:Avancé' } } },
+        desc: { label: 'Description', texte: { regime: 'document', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/noyau/sceneEditLecture.ts:DOCUMENTS' } } },
         maison: { label: 'Maison', texte: { regime: 'technique', usage: 'diagnostic de provenance documentaire du projet' } },
         icon: { label: 'Icône', texte: { regime: 'technique', usage: 'id de l’icône du projet' } },
       }).superRefine((valeur, ctx) => {

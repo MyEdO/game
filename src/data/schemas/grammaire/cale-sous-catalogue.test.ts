@@ -3,7 +3,8 @@ import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { navigationDeTest } from '../catalogue/navigationDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { effectSchema } from '../defs-scenes/effets';
-import { mecaniqueDe, REGIMES_DE_SCENE } from './mecanique';
+import { mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DE_SCENE } from './mecanique/regimes';
 
 /** Une op de navire ne s'exprime que dans la famille de scène (#5663). */
 const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
@@ -23,7 +24,7 @@ function catalogueAvecCale(vivre?: typeof BISCUITS | typeof CONSERVES) {
     })),
     'vehicles.json': [{
       id: NAVIRE, type: 'vehicles', label: 'Navire du témoin', source, voies: [{ voie: { id: 'maritime' } }],
-      manoeuvre: 1, ship: { crew: 1, lengthM: 4, capacity: 2, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 1, crew: 1 }],
+      manoeuvre: 1, ship: { crew: 1, longueurM: 4, capacity: 2, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 1, crew: 1 }],
     }],
     ...(vivre ? {
       'sea-navigation.json': { ...navigation, longsVoyages: { ...navigation.longsVoyages, vivresDeCale: [{ id: vivre }] } },

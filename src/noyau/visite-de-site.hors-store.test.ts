@@ -15,7 +15,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { rangee as rangeeSchema } from '../data/schemas/defs/sites';
+import { rangee as rangeeSchema } from '../data/schemas/defs/lieux/sites';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -23,6 +23,7 @@ import { joursParSemaine } from '../engine/clock';
 import { activitesDuSite, siteEnVue, visiterLeSite } from './sites';
 import { COND } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
+import { premierTour } from './tourDeCampagne/reglage';
 import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
@@ -65,6 +66,7 @@ function bancDeLaCompagnie(graine: number, rangee = RUINEE, initiative = HABILE)
     graine,
     etat: {
       flags: {},
+      tourDeCampagne: premierTour(0, 1),
       worldMap: carteAuSite({ rangee }),
       compagnies: [{ id: 'c-ia', label: 'Défricheurs', reserve: [{ heros: membre, lieu: null }], position: { lieu: RUINES }, pilotage: { profil: 'explorateurs', dernierTour: 0, expedition: { site: RUINES, fait: 0 } } }],
     },

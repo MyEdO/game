@@ -421,7 +421,7 @@ describe('garde-fou commentaires — pierres tombales (#136, AGENTS.md règle 6)
     expect(tombstonesIn('// un slot référençant une arme qui a quitté l’inventaire est élagué.')).toEqual([]);
     expect(tombstonesIn('// le curseur a QUITTÉ l’étape défense orpheline')).toEqual([]);
     expect(tombstonesIn('// la marque de ceux qui ont quitté la manche (`tavernFlow`).')).toEqual([]);
-    expect(tombstonesIn('// `sortirDeLHote` : le curseur quitte l’étape.')).toEqual([]);
+    expect(tombstonesIn('// `passerDevant` : le curseur quitte l’étape.')).toEqual([]);
   });
 
   it('faux positif écarté : l’adverbe de DISTANCE dit une absence à l’EXÉCUTION (2026-09-05)', () => {
@@ -574,7 +574,7 @@ describe('garde-fou commentaires — excuses non tracées (#136, AGENTS.md règl
     expect(untaggedExcuseMatch("// on lui épargne la résolution de types.")).not.toBeNull();
   });
 
-  it('défaut relevé puis RENVOYÉ à un autre geste = excuse (motif mesuré sur `defs/careerLevels.ts`, #1466 T2)', () => {
+  it('défaut relevé puis RENVOYÉ à un autre geste = excuse (motif mesuré sur `defs/personnages/careerLevels.ts`, #1466 T2)', () => {
     expect(untaggedExcuseMatch('// ANOMALIE DE DONNÉE relevée (à corriger séparément, PAS ici) : status « Agent 1 »')).not.toBeNull();
     expect(untaggedExcuseMatch('// clé en double : à traiter ailleurs')).not.toBeNull();
     expect(untaggedExcuseMatch('// à migrer plus tard vers le registre')).not.toBeNull();

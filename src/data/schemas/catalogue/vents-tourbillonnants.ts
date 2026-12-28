@@ -1,5 +1,5 @@
 import type { DeDeTable } from '../../../engine/tables';
-import type * as vents from '../defs/vents-tourbillonnants';
+import type * as vents from '../defs/magie/vents-tourbillonnants';
 import { deDeTirageDe } from '../rangees';
 import type { Catalogue } from './catalogue';
 

@@ -7,7 +7,7 @@
  *    `hasCapability`) — le manuscrit figeait des numéros de ligne dans `trauma.ts`,
  *    `triggeredEffects.ts` et `dispatch.ts`, tous faux depuis longtemps ;
  *  - l'union `EffectTrigger` et les formes d'`EffectTargeting` (`src/engine/flowCore.ts`), plus les
- *    champs de `TriggeredEffect`, lus à son schéma (`effetDeclencheSur`, `src/data/schemas/grammaire/mecanique.ts`) ;
+ *    champs de `TriggeredEffect`, lus à son schéma (`effetDeclencheSur`, `src/data/schemas/grammaire/mecanique/fabrique.ts`) ;
  *  - les KINDS de source réunis par `effectSourcesOf` — lus dans son corps, dans l'ordre du code ;
  *  - les types de capacités (`src/data/index.ts`, interface ou inférence d'un schéma) et leur nombre de drapeaux ;
  *  - les documents PORTEURS de chaque canal, lus au def zod, avec leur population réelle ;
@@ -22,7 +22,7 @@
  *   node scripts/docs/build-mecanique.mjs
  */
 import { readFileSync, existsSync } from 'node:fs'
-import { listerDossier } from '../guards/lib/lister.mjs'
+import { modulesDeDefs } from '../gen-registry.mjs'
 import * as ts from 'typescript/ast'
 import { loadSource, firstSentence, jsdocBody, readSchemaUnionMembers } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
@@ -33,15 +33,17 @@ import { tableauMarkdown } from './lib/tableauMarkdown.mjs'
 function rendu() {
   const OUTIL = 'build-mecanique'
   const FLOWCORE = 'src/engine/flowCore.ts'
-  const MECANIQUE = 'src/data/schemas/grammaire/mecanique.ts'
+  const CHARGES = 'src/data/schemas/grammaire/mecanique/declarationsDOps.ts'
+  const DECLENCHEURS = 'src/data/schemas/grammaire/mecanique/declencheurs.ts'
+  const FABRIQUE = 'src/data/schemas/grammaire/mecanique/fabrique.ts'
   const TRIGGERS = 'src/noyau/triggeredEffects.ts'
   const TRAUMA = 'src/engine/trauma.ts'
   const CAPS = 'src/engine/capabilities.ts'
   const OBJETS = 'src/data/schemas/trappings.types.ts'
   const DEFS = 'src/data/schemas/defs'
-  const TRAITS = `${DEFS}/traits.ts`
-  const QUALITES = `${DEFS}/qualities.ts`
-  const SYMPTOMES = `${DEFS}/symptoms.ts`
+  const TRAITS = `${DEFS}/creatures/traits.ts`
+  const QUALITES = `${DEFS}/objets/qualities.ts`
+  const SYMPTOMES = `${DEFS}/sante/symptoms.ts`
   const DATA = 'src/data'
 
   function abandon(msg) {
@@ -53,7 +55,7 @@ function rendu() {
     return p
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
-  for (const p of [FLOWCORE, MECANIQUE, TRIGGERS, TRAUMA, CAPS, OBJETS, DEFS, TRAITS, QUALITES]) ancre(p, 'source du générateur')
+  for (const p of [FLOWCORE, CHARGES, DECLENCHEURS, FABRIQUE, TRIGGERS, TRAUMA, CAPS, OBJETS, DEFS, TRAITS, QUALITES]) ancre(p, 'source du générateur')
 
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -116,13 +118,13 @@ function rendu() {
   const MAJORATION = champ('majoration')
   if (!MAJORATION) abandon(`\`QualityInstance\` n'a plus de variante \`majoration\` (${INDICE_TYPE.fichier})`)
   const MAJORATION_SITE = `${INDICE_TYPE.fichier}:${ligne(INDICE_TYPE.sf, MAJORATION.name.getStart(INDICE_TYPE.sf))}`
-  const FUSION_MUNITION = declaration('src/engine/items.ts', 'weaponWithAmmo')
+  const FUSION_MUNITION = declaration('src/engine/items/munitions.ts', 'weaponWithAmmo')
   if (!FUSION_MUNITION.noeud.body?.getText(FUSION_MUNITION.sf).includes('q.majoration'))
     abandon(`\`${FUSION_MUNITION.nom}\` ne lit plus \`majoration\` (${FUSION_MUNITION.fichier})`)
 
   // ── `EffectTrigger` / `EffectTargeting` / `TriggeredEffect` ──────────────────────────────────────
 
-  const { text: MC_SRC, sf: MC_SF } = loadSource(MECANIQUE)
+  const { text: MC_SRC, sf: MC_SF } = loadSource(DECLENCHEURS)
 
   const TRIGGER_U = readSchemaUnionMembers(MC_SF, MC_SRC, 'effectTriggerSchema', OUTIL)
   const TRIGGERS_LIST = TRIGGER_U.rows.map((m) => ({ nom: m.name, note: m.role ? plat(m.role) : null }))
@@ -135,7 +137,7 @@ function rendu() {
 
   const EFFET = (() => {
     const d = declaration(FLOWCORE, 'TriggeredEffect')
-    const fabrique = declaration(MECANIQUE, 'effetDeclencheSur')
+    const fabrique = declaration(FABRIQUE, 'effetDeclencheSur')
     const champs = []
     /** Les membres d'une liste de nœuds (`props`), leur JSDoc lue entre le membre précédent et lui. */
     const lire = (props, sf, text, nomDe, typeDe) => {
@@ -156,7 +158,7 @@ function rendu() {
       else n.forEachChild(cherche)
     }
     cherche(fabrique.noeud)
-    if (!objet) abandon(`\`effetDeclencheSur\` ne déclare plus son \`z.strictObject\` dans ${MECANIQUE}`)
+    if (!objet) abandon(`\`effetDeclencheSur\` ne déclare plus son \`z.strictObject\` dans ${FABRIQUE}`)
     lire(objet.properties, fabrique.sf, fabrique.text,
       (m) => (ts.isPropertyAssignment(m) || ts.isShorthandPropertyAssignment(m)) && m.name ? m.name.getText(fabrique.sf) + (m.getText(fabrique.sf).endsWith('.optional()') ? '?' : '') : null,
       (m) => plat(ts.isPropertyAssignment(m) ? m.initializer.getText(fabrique.sf) : m.name.getText(fabrique.sf)))
@@ -166,7 +168,7 @@ function rendu() {
         (m) => ts.isPropertySignatureDeclaration(m) ? m.name.getText(d.sf) + (m.postfixToken?.kind === ts.SyntaxKind.QuestionToken ? '?' : '') : null,
         (m) => (m.type ? plat(m.type.getText(d.sf)) : '—'))
     }
-    if (!champs.length) abandon(`\`TriggeredEffect\` sans champ lisible (${MECANIQUE}, ${FLOWCORE})`)
+    if (!champs.length) abandon(`\`TriggeredEffect\` sans champ lisible (${FABRIQUE}, ${FLOWCORE})`)
     return { ...d, champs }
   })()
 
@@ -185,7 +187,7 @@ function rendu() {
   // ── Interfaces de CAPACITÉS : nombre de drapeaux, mesuré ─────────────────────────────────────────
 
   /** Les champs du schéma `nom` (`z.infer<typeof nom>`) déclaré sous `DEFS`. */
-  const champsDuSchema = (nom) => listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))
+  const champsDuSchema = (nom) => modulesDeDefs(DEFS)
     .map((f) => champsDuSchemaObjet(loadSource(`${DEFS}/${f}`).sf, nom)).find(Boolean)
   const CAPACITES = [
     ['TraitCapabilities', TRAITS],
@@ -213,7 +215,7 @@ function rendu() {
 
   const PORTEURS = (() => {
     const out = new Map(CANAUX.map((c) => [c.cle, []]))
-    for (const f of listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))) {
+    for (const f of modulesDeDefs(DEFS)) {
       const chemin = `${DEFS}/${f}`
       const { sf, text } = loadSource(chemin)
       const fichierJson = text.match(/export const file = '([^']+)'/)?.[1]
@@ -288,7 +290,7 @@ function rendu() {
 **Périmètre mesuré / angles morts** — sont DÉRIVÉS à chaque génération : le SITE réel du lecteur de
 chaque canal (\`${PASSIF.site}\`, \`${DECLENCHE.site}\`, \`${CAPACITE.site}\`), les
 ${TRIGGERS_LIST.length} membres d'\`EffectTrigger\` et les ${CIBLAGES.length} formes d'\`EffectTargeting\`
-(lus à leurs schémas, \`${MECANIQUE}\`), les ${EFFET.champs.length} champs de \`TriggeredEffect\`, les ${SOURCES.kinds.length} kinds
+(lus à leurs schémas, \`${DECLENCHEURS}\`), les ${EFFET.champs.length} champs de \`TriggeredEffect\`, les ${SOURCES.kinds.length} kinds
 de source réunis par \`effectSourcesOf\`, les ${CAPACITES.length} types de capacités et leur nombre de
 drapeaux, les documents PORTEURS de chaque canal (def zod + population réelle du \`.json\`), le site
 de l'annulation \`suppressesCapabilities\` avec ses porteurs, les trois sites de l'Indice de qualité,
@@ -351,12 +353,12 @@ produit — le MÊME Flow que les sorts, jamais un handler en dur par nom d'enti
 
 ${tableauMarkdown(['Champ', 'Schéma ou type', 'Rôle (JSDoc)'], EFFET.champs.map((c) => [`\`${c.nom}\``, `\`${c.type}\``, `${c.role ?? '—'}`]))}
 
-### Les ${TRIGGERS_LIST.length} déclencheurs (\`EffectTrigger\`, \`effectTriggerSchema\`, \`${MECANIQUE}:${LIGNE_TRIGGER}\`)
+### Les ${TRIGGERS_LIST.length} déclencheurs (\`EffectTrigger\`, \`effectTriggerSchema\`, \`${DECLENCHEURS}:${LIGNE_TRIGGER}\`)
 
 ${TRIGGERS_LIST.map((t) => `\`${t.nom}\``).join(' · ')}
 
 ${TRIGGERS_LIST.filter((t) => t.note).length ? `${tableauMarkdown(['Déclencheur', 'Ce que le JSDoc en dit'], TRIGGERS_LIST.filter((t) => t.note).map((t) => [`\`${t.nom}\``, `${t.note}`]))}\n` : ''}
-### Les ${CIBLAGES.length} formes de ciblage (\`EffectTargeting\`, \`effectTargetingSchema\`, \`${MECANIQUE}:${LIGNE_CIBLAGE}\`)
+### Les ${CIBLAGES.length} formes de ciblage (\`EffectTargeting\`, \`effectTargetingSchema\`, \`${DECLENCHEURS}:${LIGNE_CIBLAGE}\`)
 
 ${CIBLAGES.map((c) => `- \`${c}\``).join('\n')}
 
@@ -422,7 +424,7 @@ Le formulaire d’atelier lit le schéma du document. Pour \`passive\` et les op
 de la variante choisie et les choix de références proviennent des mêmes nœuds qui valident la saisie.
 \`capabilities\` s’édite par les cases du formulaire générique.
 
-Pour étendre le vocabulaire, déclare la charge stricte dans \`${MECANIQUE}\` et compose ses
+Pour étendre le vocabulaire, déclare la charge stricte dans \`${CHARGES}\` et compose ses
 références avec les primitives de la grammaire. \`OP_DEFS\` rassemble les charges et alimente
 \`docs/vocabulaire-mecanique.md\`. Le moteur et le formulaire lisent ce contrat.
 

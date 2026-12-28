@@ -2,7 +2,8 @@ import { enJours, auxDes, vivreUnJour } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects, nePeutPasDifferer } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { nePeutPasDifferer } from './effets/marche';
 import { type EntreeDuJournal } from '../engine/journal';
 import { sleepParty } from './restFlow';
 import type { CouvertDuJour } from './upkeep';
@@ -12,7 +13,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe, poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import {
   applyRecoveryDay,
   nuitDuDormeur,
@@ -110,7 +111,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
     const c = combattantDeTest({
       kind: 'heros', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: elanFixe(3),
       diseases: [{
-        id: 'mal-de-repos', phase: 'active', symptoms: [{ symptomId: 'malaise' }],
+        id: 'mal-de-repos', phase: 'active', symptoms: [{ symptom: 'malaise' }],
         minutesLeft: MINUTES_PER_DAY, durationMinutes: MINUTES_PER_DAY,
       }],
     });
@@ -371,7 +372,7 @@ describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', (
     const ogre = hero({ id: 'o', label: 'Ogre', traits: [{ id: 'ogre' }] });
     banc.setState({ party: [ogre, repu()], battle: null });
     const { scene } = scenarioDeVoyage.construire(idsDeTest, banc.getState().catalogue);
-    const repas = scene?.dialogues?.flatMap((d) => d.nodes).flatMap((n) => n.choices ?? []).find((c) => c.id === 'juste-repas');
+    const repas = scene?.dialogues?.flatMap((d) => d.nodes).flatMap((n) => n.choix ?? []).find((c) => c.id === 'juste-repas');
     nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [garanti(repas?.flow?.kind === 'sequence' ? repas.flow.etapes[0] : undefined, 'juste-repas', 'effet du repas')].flatMap((f) => (f.kind === 'effet' ? [f.effet] : []))), 'rest.hors-store.test');
     expect(banc.getState().party.map((h) => h.hunger?.coveredDay)).toEqual([true, true]);
   });

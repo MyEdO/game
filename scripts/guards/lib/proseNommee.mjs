@@ -5,7 +5,7 @@ import { TypeFlags, SymbolFlags } from 'typescript/sync';
 import { repoProgram, libererSessions } from './tsProgram.mjs';
 
 const DECLARATEURS = { 'src/data/schemas/grammaire/prose.ts': ['proseNommee'] };
-const NOMMEURS = { 'src/data/schemas/grammaire/meta.ts': ['nommerChamps'], 'src/data/schemas/grammaire/mecanique.ts': ['declarerPayload'] };
+const NOMMEURS = { 'src/data/schemas/grammaire/meta.ts': ['nommerChamps'], 'src/data/schemas/grammaire/mecanique/valeursDOp.ts': ['declarerPayload'] };
 const NOMMEURS_DE_NOEUD = { 'src/data/schemas/grammaire/meta.ts': ['nommerNoeud'] };
 const LECTEURS_META = { 'src/data/schemas/grammaire/meta.ts': ['metaDesChamps'] };
 

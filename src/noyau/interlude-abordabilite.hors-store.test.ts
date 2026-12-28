@@ -16,7 +16,7 @@ import { fromBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { conditionCtx, evalCondition } from '../engine/flowCore';
 import { tomberLesDes } from './cascade.testkit';
-import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { horsComposition, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { FIN } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
@@ -44,7 +44,7 @@ function apresLeTirage(xp: number, bourse: Money): { banc: Banc; heroId: string 
 /** L'empreinte de ce qu'un geste d'Activité refusé ne doit pas changer. */
 const empreinte = (banc: Banc) => {
   const s = banc.getState();
-  return JSON.stringify([horsComposition(s.interlude), s.pendingActivity, s.party.map((h) => [h.xp, h.talents, h.skills, h.charAdvances, h.activeEffects, bourseOf(h)])]);
+  return JSON.stringify([horsComposition(s.interlude), activiteOuverte(s), s.party.map((h) => [h.xp, h.talents, h.skills, h.charAdvances, h.activeEffects, bourseOf(h)])]);
 };
 
 /** Joue `geste` sur un RNG réensemencé : les lignes qu'il ajoute au journal, le refus qu'il dit, et si un dé s'est ouvert
@@ -65,9 +65,9 @@ function viderLaBourse(banc: Banc, heroId: string): void {
 
 /** Lance le jet d'Activité ouvert, le pose réussi, puis le confirme. */
 function confirmerReussi(banc: Banc): void {
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(3) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(3) }));
+  banc.actions.jetValider('cascade');
   tomberLesDes(banc.getState);
 }
 
@@ -101,13 +101,13 @@ describe('Apprentissage particulier — PX et tuteur', () => {
   it('bourse vidée entre l’ouverture et la confirmation : refusé et dit, ni Talent ni PX ni Activité', () => {
     const { banc, heroId } = apresLeTirage(300, { gold: 20, silver: 0, brass: 0 });
     pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT, tuteur: 2 });
-    const tuteur = banc.getState().pendingActivity?.prixDuChoix;
+    const tuteur = activiteOuverte(banc.getState())?.prixDuChoix;
     expect(tuteur, 'témoin : le tuteur tiré à l’ouverture (2 pa)').toBe(24);
     viderLaBourse(banc, heroId);
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party[0].talents, banc.getState().party[0].xp]);
     expect(ditParLeGeste(banc, () => confirmerReussi(banc))).toEqual({ journal: [], refus: refusDuMontant(24) });
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party[0].talents, banc.getState().party[0].xp]), 'Talent appris, PX ou Activité dépensés').toBe(avant);
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
   });
 });
 
@@ -137,12 +137,12 @@ describe('Réputation — la dépense débitée à la confirmation', () => {
   it('bourse vidée entre l’ouverture et la confirmation : refusé et dit, ni Statut ni Activité', () => {
     const { banc, heroId } = apresLeTirage(0, { gold: 20, silver: 0, brass: 0 });
     pratiquer(banc.getState, heroId, 'reputation');
-    expect(banc.getState().pendingActivity?.costBrass, 'témoin : la dépense est chiffrée à l’ouverture').toBeGreaterThan(0);
+    expect(activiteOuverte(banc.getState())?.costBrass, 'témoin : la dépense est chiffrée à l’ouverture').toBeGreaterThan(0);
     viderLaBourse(banc, heroId);
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party[0].activeEffects]);
     expect(ditParLeGeste(banc, () => confirmerReussi(banc))).toEqual({ journal: [], refus: { motif: 'reputationPurseKo', qui: 'Vétéran', cout: { gold: 0, silver: 10, brass: 0 } } });
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party[0].activeEffects]), 'Statut ou Activité dépensés').toBe(avant);
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
   });
 });
 
@@ -160,7 +160,7 @@ describe('Apprentissage particulier — seul un Talent de la liste du volet s’
   it('Talent devenu inapprenable avant la confirmation : refusé et dit, bourse, PX et Activité intacts', () => {
     const { banc, heroId } = apresLeTirage(5000, { gold: 20, silver: 0, brass: 0 });
     pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT, tuteur: 2 });
-    expect(banc.getState().pendingActivity?.talent, 'témoin : le jet est ouvert').toBe(TALENT);
+    expect(activiteOuverte(banc.getState())?.talent, 'témoin : le jet est ouvert').toBe(TALENT);
     banc.setState((s) => ({ party: s.party.map((h) => (h.id === heroId ? { ...h, talents: [...h.talents, { talentId: TALENT, times: 99 }] } : h)) }));
     const horsDuJet = () => JSON.stringify([banc.getState().interlude, banc.getState().party.map((h) => [h.xp, h.talents, bourseOf(h)])]);
     const avant = horsDuJet();
@@ -174,7 +174,7 @@ describe('Apprentissage particulier — l’achat jugé avant tout débit', () =
   it('PX dépensés entre l’ouverture et un succès : refusé et dit, bourse et Activité intactes', () => {
     const { banc, heroId } = apresLeTirage(300, { gold: 20, silver: 0, brass: 0 });
     pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT, tuteur: 2 });
-    expect(banc.getState().pendingActivity?.talent, 'témoin : le jet est ouvert').toBe(TALENT);
+    expect(activiteOuverte(banc.getState())?.talent, 'témoin : le jet est ouvert').toBe(TALENT);
     banc.setState((s) => ({ party: s.party.map((h) => (h.id === heroId ? { ...h, xp: 0 } : h)) }));
     const horsDuJet = () => JSON.stringify([banc.getState().interlude, banc.getState().party.map((h) => [h.xp, h.talents, bourseOf(h)])]);
     const avant = horsDuJet();
@@ -201,12 +201,12 @@ describe('Réputation — le Standing gagné vaut pour la PROCHAINE aventure, pa
     tirerSansEffet(banc.getState);
     expect(banc.getState().interlude?.perHero[h.id].left, 'témoin : trois Activités').toBe(3);
     pratiquer(banc.getState, h.id, 'reputation');
-    const coutDeCarriere = banc.getState().pendingActivity?.costBrass;
+    const coutDeCarriere = activiteOuverte(banc.getState())?.costBrass;
     confirmerReussi(banc);
     expect(banc.getState().interlude?.perHero[h.id].closeOps?.flatMap((l) => l.ops), 'témoin : +1 Standing retenu pour la clôture').toEqual([{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }]);
     pratiquer(banc.getState, h.id, 'reputation');
-    expect(banc.getState().pendingActivity?.costBrass, 'la seconde Réputation coûte le Standing de carrière').toBe(coutDeCarriere);
-    banc.setState({ pendingActivity: null });
+    expect(activiteOuverte(banc.getState())?.costBrass, 'la seconde Réputation coûte le Standing de carrière').toBe(coutDeCarriere);
+    banc.setState({ pendingCascade: null });
     banc.actions.ensemencerLeTirage(GRAINE_DU_GESTE);
     pratiquer(banc.getState, h.id, 'revenus');
     confirmerReussi(banc);
@@ -222,9 +222,9 @@ function apresUneReputation(success: boolean, sl: number): { banc: Banc; heroId:
   banc.actions.ouvrirLInterlude(3);
   tirerSansEffet(banc.getState);
   pratiquer(banc.getState, h.id, 'reputation');
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) }));
+  banc.actions.jetValider('cascade');
   expect(actorStatus(banc.getState().party[0]), 'témoin : Argent 1 pendant l’interlude').toEqual({ tier: 'argent', standing: 1 });
   return { banc, heroId: h.id };
 }

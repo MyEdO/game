@@ -19,7 +19,7 @@ import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { refCouvre } from '../data/schemas/grammaire/ref';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   crewRoleValue,
   competencesDuRole,
@@ -68,17 +68,19 @@ import { perdreUnHomme } from './garde';
 import { avecLeBlesse, nombreDHommes, POSTES_DU_LIEU, troupesDe } from '../engine/effectifs';
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
-import type { PairedSense, PassiveMod } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { PairedSense } from '../engine/ops/contexte';
+import type { PassiveMod } from '../engine/ops/passifs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
 import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
-import { autonomieDeLaCale } from '../engine/airNavigation';
+import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
-import { peutTenter, testValue } from '../engine/skills';
+import { peutTenter } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import {
@@ -99,8 +101,6 @@ import { desDuRecalcul, ouvrirLeRecalculDuNavire, type DeDuRecalcul } from './ja
 import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { drDuTypeDeTest, hullNavalTraits, navalPassiveOps, navalTestTypeDR, shipHasNavalTrait } from '../engine/navalTraits';
 import { catalogueDu } from '../engine/catalogueDu';
-import { applyOps } from '../engine/ops';
-import { estUnAeronef } from '../engine/airNavigation';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { applyRecoveryDay } from '../engine/rest';
 import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
@@ -109,13 +109,12 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { actorIn, betesALEntretien, betesEntretenues, equipageApte, ecrireActeur, ecrireLePorteur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-import { avecLaCompagnie, compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
+import { changerLaCompagnie, compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
-import type { SeaVoyageState } from './seaVoyageFlow';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { Dir8 } from '../geometry/dir8';
 import { capEnCombat } from './planDeNavire';
-import { choisirLaMunition } from '../engine/items';
+import { choisirLaMunition } from '../engine/items/munitions';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
 import { pnjSansCase, spawnEnemy } from './monde/spawn';
@@ -128,9 +127,9 @@ import { avecLesDus } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
-import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings';
+import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
 import type { BandPorteur } from './rollSeam';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   entreeDeFait,
   faitDEquipage,
@@ -254,7 +253,7 @@ export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVe
   const { travelPlan, vessel, catalogue: cat } = get();
   const enTrajet = travelPlan && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan : undefined;
   const { sea, air } = enTrajet ?? {};
-  const aSec = ({ carburant }: PropulsionDuNavire) => !!air && !!carburant?.cargaison && autonomieDeLaCale(carburant, air.minutesDeMarche, vessel?.cargo) < 1;
+  const aSec = ({ carburant }: PropulsionDuNavire) => !!air && !!carburant?.cargo && autonomieDeLaCale(carburant, air.minutesDeMarche, vessel?.cargo) < 1;
   const enMarche = propulsionsDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), cat).find((p) => p.propulsion.id === air?.propulsion);
   const encalmine = ventSurLaCoque(get(), ship)?.encalmine;
   return garanti(
@@ -532,11 +531,6 @@ const SHANTY_LABEL = (label: string): string => t('crew.shantyLabel', { label })
 /** MDG 09 l.36. */
 export const TEST_DE_CHANSON = { skill: { id: 'divertissement', spec: 'chant' } } as const;
 
-/** Valeur du Test de Chanson de marin — MDG 09 l.34-36. */
-export function valeurDeChanson(singer: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(singer, TEST_DE_CHANSON, undefined, cat);
-}
-
 /** Durée en minutes de l'effet d'une Chanson de marin au DR `sl` — MDG 09 l.38. */
 export function dureeDeChanson(sl: number): number {
   return 3 + Math.max(0, sl);
@@ -600,7 +594,7 @@ export function passifsDesCoques(combatants: readonly Combatant[], cat: Catalogu
  * d'équipage APTE (« Une chanson de marin affecte un équipage entier », l.36) et ses `captainOps` sur les
  * figures d'autorité à bord (`rolesDAutorite`, l.246-252). Durée : « trois minutes plus un
  * nombre de minutes égal au DR » (l.38) → effets d'HORLOGE (`defaultUntilTime`). Pose l'identité de chant
- * sur le chanteur (interruption sur Dégâts, l.38) et consomme le QUART du navire (l.40). Renvoie le journal.
+ * sur le chanteur (interruption sur Dégâts, l.38). Renvoie le journal.
  */
 export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, shantyId: string, sl: number): EntreeDuJournal[] {
   const { catalogue } = get();
@@ -617,7 +611,6 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
     if (!officiers.length) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
   singer.singingShanty = { shantyId, label };
-  ship.lastShantyQuart = quartIndex(get().gameTime);
   return lines;
 }
 
@@ -913,7 +906,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, today:
   const lignes: EntreeDuJournal[] = [];
   for (const quand of semainesDues(vessel, today, catalogue)) {
     const out = resolveVesselWeek(vessel, porteursDeLaCotisation(get()), decision, quand, situation, catalogue);
-    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass));
+    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass), { libelle: t('bourse.source.equipage') });
     vessel = out.vessel;
     set({ vessel });
     const { paie } = out;
@@ -975,14 +968,23 @@ export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decisi
   return choixDePaieOuverts(s).includes(decision) ? null : { motif: 'paieHorsBourse' };
 }
 
-/** Les chansons que réglage `chansonDeMarin.chanson` accepte : celles que le chanteur de `pendingShanty` connaît (`knownShanties`) et que
- *  le catalogue porte, tant que le jet n'est pas tombé. MDG 09 l.32-40. */
+/** Le genre de l'étape-jet d'une chanson de marin. MDG 09 l.36 */
+export const CHANSON_KIND = 'chansonDeMarin';
+
+/** L'étape de chanson courante, son dé à jeter. */
+export function etapeDeLaChanson(s: Pick<Jeu, 'pendingCascade'>): CascadeStep | undefined {
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  return etape?.kind === CHANSON_KIND && !etape.result ? etape : undefined;
+}
+
+/** Les chansons que `chanteur` connaît (`knownShanties`) et que le catalogue porte. MDG 09 l.32 */
+export const chansonsConnues = (chanteur: Combatant, cat: Catalogue): string[] => knownShanties(chanteur, cat).filter((id) => entreeDe('seaShanties', id, cat));
+
+/** Les chansons que le réglage `cascade.chanson` accepte : celles que connaît le chanteur de l'étape courante
+ *  (`etapeDeLaChanson`). MDG 09 l.32-40 */
 export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
-  const p = s.pendingShanty;
-  const chanteur = p && !p.result && s.battle ? inBattleId(s.battle, p.singerId) : undefined;
-  if (!chanteur) return [];
-  const cat = catalogueDu(s);
-  return knownShanties(chanteur, cat).filter((id) => entreeDe('seaShanties', id, cat));
+  const chanteur = inBattleId(s.battle, etapeDeLaChanson(s)?.actorId ?? '');
+  return chanteur ? chansonsConnues(chanteur, catalogueDu(s)) : [];
 }
 
 /** Le rôle tenu par défaut par un membre de l'équipage sans autre poste. MDG 14 l.15 */
@@ -1020,7 +1022,7 @@ export function postesPerdus(s: Pick<Jeu, 'vessel'>, k: number, face = 1): Poste
 export function posteDeLInscrit(s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }, i: number): PosteDInscrit {
   let reste = i;
   for (const h of inscritsDuBord(s)) {
-    if (reste < h.count) return { roleId: h.roleId, registre: h.registre, ...(h.jusqua === undefined ? {} : { jusqua: h.jusqua }), ...blessureAuRang(h.blessures, reste) };
+    if (reste < h.count) return { role: h.role, registre: h.registre, ...(h.jusqua === undefined ? {} : { jusqua: h.jusqua }), ...blessureAuRang(h.blessures, reste) };
     reste -= h.count;
   }
   return garanti<PosteDInscrit>(undefined, i, 'poste du bord');
@@ -1062,7 +1064,7 @@ const blessuresDuBord = (s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGrou
 };
 
 function modifierUnRegistre(
-  vessel: CampaignVessel, { roleId, registre, jusqua, blessure }: PosteDInscrit, compte: number, entres?: readonly number[],
+  vessel: CampaignVessel, { role: roleId, registre, jusqua, blessure }: PosteDInscrit, compte: number, entres?: readonly number[],
 ): CampaignVessel {
   return { ...vessel, [registre]: ajouterAuRoster(vessel[registre], roleId, compte, jusqua, { sorti: blessure, entres }).filter((h) => h.count > 0) };
 }
@@ -1070,8 +1072,8 @@ function modifierUnRegistre(
 /** Il reste `reste` Blessures au membre du bord au `poste`, `undefined` : aucune ne lui manque. LDB 18 l.294-296 */
 export function noterLaBlessure(get: Get, set: SetFn, poste: PosteDuBord, reste: number | undefined): void {
   const { vessel, compagnieDuGroupe } = get();
-  if ('homme' in poste) set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnieDuGroupe, (c) => ({ ...c, effectif: avecLeBlesse(c.effectif ?? {}, poste.homme, reste) })) }));
-  else set({ vessel: modifierUnRegistre(garanti(vessel, poste.roleId, 'navire du blessé'), poste, 0, reste === undefined ? [] : [reste]) });
+  if ('homme' in poste) changerLaCompagnie(set, compagnieDuGroupe, (c) => ({ ...c, effectif: avecLeBlesse(c.effectif ?? {}, poste.homme, reste) }));
+  else set({ vessel: modifierUnRegistre(garanti(vessel, poste.role, 'navire du blessé'), poste, 0, reste === undefined ? [] : [reste]) });
 }
 
 /** Inscrit au registre `crew` du navire de campagne jusqu'à `demandes` recrues au rôle `roleId`, bornées aux
@@ -1082,7 +1084,7 @@ export function inscrireLesRecrues(
   const vessel = garanti(s.vessel, 'vessel', 'navire de l’embauche');
   const admis = Math.min(Math.floor(demandes), postesRecrutables(s, catalogue));
   if (admis <= 0) return { vessel, admis: 0 };
-  return { vessel: modifierUnRegistre(vessel, { roleId, registre: 'crew' }, admis), admis };
+  return { vessel: modifierUnRegistre(vessel, { role: roleId, registre: 'crew' }, admis), admis };
 }
 
 /** L'équipage perd `delta` inscrits (gagne, négatif) : une perte se borne aux inscrits, aux postes de
@@ -1112,10 +1114,10 @@ export function applyVesselCrewLoss(
   const apres = nombreDInscrits(suivant) || shipboardSouls(etat).troupe ? suivant : avecLEquipage(suivant, undefined);
   set({ vessel: apres });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
-  const role = 'roleId' in selection
-    ? { role: { id: selection.roleId, nom: dataLabel(garanti(entreeDe('crewRoles', selection.roleId, catalogue), selection.roleId, 'rôle d’équipage').label) } } : {};
+  const role = 'role' in selection
+    ? { role: { id: selection.role, nom: dataLabel(garanti(entreeDe('crewRoles', selection.role, catalogue), selection.role, 'rôle d’équipage').label) } } : {};
   const solde = raison === 'recrue' || raison === 'congedie' ? { solde: weeklyCrewWageBrass(get().vessel?.crew, catalogue) } : {};
-  const terme = raison === 'recueilli' && 'roleId' in selection && selection.jusqua !== undefined ? { jusqua: selection.jusqua } : {};
+  const terme = raison === 'recueilli' && 'role' in selection && selection.jusqua !== undefined ? { jusqua: selection.jusqua } : {};
   return { applique: [entreeDeFait(coque, faitDEquipage(coque, raison, -variation, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue), { ...role, ...solde, ...terme }), source)], variation };
 }
 
@@ -1129,7 +1131,7 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
   const engages = recueillis.filter((h) => echu(h.jusqua));
   const restent = recueillis.filter((h) => !echu(h.jusqua));
   const { recueillisSansSolde: _r, ...reste } = vessel;
-  const crew = engages.reduce((roster, h) => ajouterAuRoster(roster, h.roleId, h.count, undefined, { entres: h.blessures }), vessel.crew ?? []);
+  const crew = engages.reduce((roster, h) => ajouterAuRoster(roster, h.role, h.count, undefined, { entres: h.blessures }), vessel.crew ?? []);
   const apres = { ...reste, ...(engages.length ? { crew } : {}), ...(restent.length ? { recueillisSansSolde: restent } : {}) };
   set({ vessel: apres });
   const n = engages.reduce((s, h) => s + h.count, 0);
@@ -1140,13 +1142,13 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
 /** Le porteur de la fiche d'un membre du bord au `poste` : le profil de son rôle (`CrewRoleData.profil`), ou celui de l'homme
  *  de la troupe. MDG 14 l.305-380 */
 export const porteurDuPoste = (poste: PosteDuBord, cat: Catalogue): PorteurDeFiche =>
-  ({ ref: 'homme' in poste ? poste.homme.id : garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage').profil.id });
+  ({ ref: 'homme' in poste ? poste.homme.id : garanti(entreeDe('crewRoles', poste.role, cat), poste.role, 'rôle d’équipage').profil.id });
 
 /** Le membre du bord au `poste` comme combattant, blessé comme son registre le dit, aux dés de `des`, en camp `pnj`, sans case, au profil de `porteurDuPoste` : un
  *  inscrit nommé par son rôle, un homme de la troupe par son profil. MDG 14 l.305-380 */
 export function membreDuBord(poste: PosteDuBord, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const nom = 'homme' in poste ? garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe').label
-    : garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage').label;
+    : garanti(entreeDe('crewRoles', poste.role, cat), poste.role, 'rôle d’équipage').label;
   const membre = pnjSansCase(porteurDuPoste(poste, cat), id, nom, des, cat);
   const { blessure } = 'homme' in poste ? poste.homme : poste;
   if (blessure !== undefined) membre.wounds = { ...membre.wounds, current: Math.min(blessure, membre.wounds.max) };

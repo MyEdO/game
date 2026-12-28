@@ -7,7 +7,7 @@ import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
  *
  * MESURE : occurrences du LITTÉRAL de chaîne (nœuds `StringLiteral` de l'AST — jamais un commentaire
  * ni de la prose) dans les sources de `src/`, hors fichiers de DÉFINITION du vocabulaire
- * (`engine/activities.ts`, `data/schemas/defs/activities.ts`) et hors tests.
+ * (`engine/activities.ts`, `data/schemas/defs/regles/activities.ts`) et hors tests.
  *
  * ANGLE DÉCLARÉ : la mesure ne relie pas le littéral à son TYPE — un homonyme d'un autre vocabulaire
  * (`bank.kind === 'mecenat'`) compte comme consommation. La garde est donc un DÉTECTEUR DE PLANCHER :
@@ -21,7 +21,7 @@ import { ACTIVITY_RESOLVERS, RESOLVER_OWNER, type ActivityResolver } from '../en
 /** Fichiers qui DÉFINISSENT le vocabulaire (l'y citer n'est pas le consommer). */
 const DEFINITION_FILES = new Set([
   'src/engine/activities.ts',
-  'src/data/schemas/defs/activities.ts',
+  'src/data/schemas/defs/regles/activities.ts',
 ]);
 
 /** Mot HORS vocabulaire, forgé au runtime pour les fixtures de MORSURE — jamais un membre réel, dont

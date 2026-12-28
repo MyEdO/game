@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv, defenseEnv, previewDefense, resolveAttack } from '../combatFlow';
+import { attackEnv, defenseEnv } from './environnement';
+import { previewDefense } from './apercu';
+import { resolveAttack } from './resolution';
 import { battleRng, poserBattleRng } from '../battleRng';
 import { initialNet } from '../etat';
 import type { JeuDuNoyau } from '../machinerieDuNoyau';
@@ -37,7 +39,7 @@ const pareur = (over: Parameters<typeof combattantDeTest>[0] = {}) =>
 const PLAINE = ({ id: 's', name: 's', dimensions: { w: 5, h: 3 }, ambiance: 'interieur', metresPerTile: 2, ambientLight: 'jour',
   layers: [{ z: 0, tiles: Array(15).fill('dalle') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 const etat = (cat: Catalogue, combattants: Combatant[]) =>
-  (() => ({ scene: PLAINE, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime: 720, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
+  (() => ({ scene: PLAINE, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime: 720, catalogue: cat, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
 const montants = (l: readonly LigneDeModificateur[]) => l.map((x) => ('value' in x ? x.value : 'dr' in x ? `DR ${x.dr}` : x.sens));
 const de = (regle: string, l: readonly LigneDeModificateur[] | undefined) => montants((l ?? []).filter((x) => x.ref?.id === regle));
 /** Les lignes de Taille de chaque mode de défense de `defenseur` contre `attaquant`. */

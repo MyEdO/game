@@ -1,6 +1,6 @@
 /**
  * Le carnet d'enquête (#4411, MyEdO/game#7160) : les zones `carnet.*` de l'hôte (`zonesDuCarnet` de
- * `src/hote/ecran.ts`) posées aux rôles du gabarit `carnet` : le cartouche, le rail des affaires et des documents remis,
+ * `src/hote/ecran/carnet.ts`) posées aux rôles du gabarit `carnet` : le cartouche, le rail des affaires et des documents remis,
  * la page de l'affaire ouverte, ses indices et leurs lectures, la dernière en tête ; les objectifs et les Ambitions du
  * groupe (`objectif/<id>`, `ambition/<id>`, `carnetEnVue` de `src/noyau/campagne.ts`) sous leur rubrique du rail, chacun
  * à son titre ; l'objectif ouvert en trois blocs, son récit, son contrat et son lieu, puis son intrigue s'il en porte une
@@ -9,7 +9,7 @@
  * (`choix/<emplacement>`), une carte par Ambition offerte (MyEdO/game#7315) ; les rumeurs entendues (`rumeur/<id>`) sous
  * leur rubrique (MyEdO/game#7128). Chaînes HTML que dessine `carnet.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Entite, Ligne, Puce } from '../../src/hote/elements';
 import { CADRES, cartoucheAuTitre, ecran, place } from './ecran';
 import { TEINTE, designe, gesteDuBouton, presse, type DessinsDeLHote } from './elements';
@@ -181,7 +181,7 @@ function choixDAmbition(c: Entite, d: DessinsDeLHote): string {
 /** Une rubrique du rail et ses plaques, absente sans plaque ; sans `texte`, les plaques seules. */
 const sousRubrique = (texte: string, plaques: string[]) => (plaques.length ? `<div class="rubrique-du-rail">${texte ? rubrique({ texte }) : ''}${plaques.join('')}</div>` : '');
 
-/** Les offres (`offre/<id>`) d'un service du lieu (`service/<id>`, `ecranDuLieu` de `src/hote/ecran.ts`). */
+/** Les offres (`offre/<id>`) d'un service du lieu (`service/<id>`, `ecranDuLieu` de `src/hote/ecran/lieu.ts`). */
 export const offresDe = (service: Entite) => service.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('offre/'));
 
 /** Le tableau d'annonces d'un service du lieu aux zones du carnet : son nom au cartouche, le lieu `ici` sous lui, ses

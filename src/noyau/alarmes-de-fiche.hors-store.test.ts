@@ -10,7 +10,7 @@ const MALADIE = 'maladie-de-fiche';
 const PSY = 'affliction-de-fiche';
 const GROUPE = 'groupe-de-fiche';
 const source = { book: 'livre-du-banc', page: 1 } as const;
-const duree = { dice: { n: 1, sides: 2 }, unit: 'days' } as const;
+const duree = { dice: { n: 1, sides: 2 }, unite: 'days' } as const;
 
 const maladie = {
   id: MALADIE, type: 'maladies', desc: 'Maladie de la fiche du banc', contractDifficulty: 'intermediaire',
@@ -19,7 +19,7 @@ const maladie = {
 
 const catalogueA = catalogueDeTest({
   'maladies.json': [{ ...maladie, label: 'Maladie A', symptoms: [] }],
-  'psychology.json': [{ id: PSY, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Affliction A', cibles: ['groupe', 'individu'], source }],
+  'psychology.json': [{ id: PSY, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Affliction A', targets: ['groupe', 'individu'], source }],
   'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe A' }],
 });
 

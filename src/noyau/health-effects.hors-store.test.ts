@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects, runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './effets/effets';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applierDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
@@ -14,7 +14,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findVehicleById } from '../data';
 import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ItemInstance } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
 import { entreeDeGeste } from '../engine/journal';
@@ -39,7 +39,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const baseF = effectiveChar(party[0], 'force');
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 1, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 1, target: 'heros', heroId: party[0].id }]);
     const h = banc.getState().party[0];
     expect(h.hunger?.failures).toBe(1);
     expect(effectiveChar(h, 'force')).toBe(baseF - 10); // 1ᵉʳ échec = −10 F/E (hungerCharPenalties)
@@ -49,7 +49,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const before = party.map((h) => h.wounds.current);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'groupe' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 2, target: 'groupe' }]);
     expect(draineCascade(banc.getState, 20, () => 10), 'un dé à la porte par héros').toEqual(['privationDe', 'privationDe']);
     const after = banc.getState().party;
     expect(after[0].hunger?.failures).toBe(2);
@@ -61,7 +61,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
   it('le 2ᵉ échec aggrave la Faim, puis le fait de Blessures dit la perte réelle (LDB 18 l.342)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 2, target: 'heros', heroId: party[0].id }]);
     draineCascade(banc.getState, 20, () => 1);
     const id = party[0].id;
     expect(faitsDe(banc.getState().journal).filter((f) => f.cible === id && (f.genre === 'privation' || f.genre === 'blessures'))).toEqual([
@@ -76,7 +76,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
   it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Faim, sans Dégâts (l.342)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 1, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 1, target: 'heros', heroId: party[0].id }]);
     expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: party[0].id, camp: 'groupe', besoin: 'faim', valeur: 1 }]);
   });
 });
@@ -154,7 +154,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
     h.items = [heavyItem];
-    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter' } as unknown as import('./pendings').CascadeStep;
+    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(0); // délestée
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(false); // Test ANNULÉ, pas subi
@@ -167,7 +167,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
     h.items = [heavyItem];
-    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings').CascadeStep;
+    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(1); // conservé
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true); // 1ᵉʳ échec chaleur (l.330)
@@ -200,7 +200,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const baseInt = effectiveChar(party[0], 'intelligence');
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 1, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', jours: 1, target: 'heros', heroId: party[0].id }]);
     const h = banc.getState().party[0];
     expect(h.thirst?.failures).toBe(1);
     expect(effectiveChar(h, 'intelligence')).toBe(baseInt - 10);
@@ -210,7 +210,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const before = party.map((h) => h.wounds.current);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 2, target: 'groupe' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', jours: 2, target: 'groupe' }]);
     expect(draineCascade(banc.getState, 20, () => 10), 'un dé à la porte par héros').toEqual(['privationDe', 'privationDe']);
     const after = banc.getState().party;
     expect(after[0].thirst?.failures).toBe(2);
@@ -221,7 +221,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
   it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Soif, sans Dégâts (l.340)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 1, target: 'heros', heroId: party[0].id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', jours: 1, target: 'heros', heroId: party[0].id }]);
     expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: party[0].id, camp: 'groupe', besoin: 'soif', valeur: 1 }]);
   });
 });
@@ -326,7 +326,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
         wounds: { current: 10, max: 30 },
         jauges: { ...moralDeTest({ score: 60, semaine: 2, notes: ['maladie-fait-rage'] }), 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } },
         saboteurDR: -2,
-        crew: [{ roleId: 'timonier', count: 1 }],
+        crew: [{ role: 'timonier', count: 1 }],
       },
     });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', saboteurDR: 0 }]);
@@ -335,7 +335,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     expect(v.label).toBe('Le Cormoran');
     expect(v.wounds).toEqual({ current: 10, max: 30 });
     expect(v.jauges).toEqual({ ...moralDeTest({ score: 60, semaine: 2, notes: ['maladie-fait-rage'] }), 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } });
-    expect(v.crew).toEqual([{ roleId: 'timonier', count: 1 }]);
+    expect(v.crew).toEqual([{ role: 'timonier', count: 1 }]);
   });
 
   it('saboteurDR hors [-5,0] → clampé (MDG 14 l.45-47)', () => {

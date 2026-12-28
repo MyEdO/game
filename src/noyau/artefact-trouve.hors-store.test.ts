@@ -8,10 +8,10 @@ import { draineCascade } from './cascade.testkit';
 import { poserBattleRng } from './battleRng';
 import { validateScene } from './validateScene';
 import { flowFromEffects } from './monde/flow';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { emptyScene } from './monde/scene';
 

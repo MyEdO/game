@@ -257,7 +257,7 @@ describe('Mes personnages', () => {
   it('écarte au chargement une entité fautive, et dit sa faute', () => {
     const bonne: SceneEntity = { id: 'a', kind: 'personnage', pos: POS, creature: { id: profils[0].id } };
     const fautive = { id: 'b', kind: 'personnage', pos: POS, creature: { id: `${profils[0].id}-hors-du-bestiaire` } };
-    const racine = pageSansPersonnage(JSON.stringify({ format: 'atelier-des-pnj', version: 6, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
+    const racine = pageSansPersonnage(JSON.stringify({ format: 'atelier-des-pnj', version: 7, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
     expect(racine.querySelectorAll('.mes-personnages [data-a="ouvrir"]')).toHaveLength(1);
     const [faute] = fautesDeLEntite(fautive, cat);
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${fauteLisible(faute)}`);
@@ -299,7 +299,7 @@ describe('Mes personnages', () => {
     document.querySelector<HTMLElement>('[data-signalement="enregistrer"]')!.click();
     document.querySelector<HTMLElement>('[data-signalement="fermer"]')!.click();
     await expect.poll(() => exporte).not.toBe('');
-    const { ouvrage } = lireLeSignalement(exporte);
+    const { ouvrage } = await lireLeSignalement(exporte);
     localStorage.clear();
     racine = page();
     await importer(ouvrage!.contenu);

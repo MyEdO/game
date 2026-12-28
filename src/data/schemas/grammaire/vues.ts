@@ -4,7 +4,7 @@
  * l'hôte 2D pose sur le plateau ; les champs, leur meta et leur refus que compose tout schéma qui en porte.
  */
 import { z } from 'zod';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 import { cadreDeLEmpreinte, refusDeSvg } from './svg';
 
 /** Le cap auquel se dessine un corps ou la coque d'un navire à ponts : `S`, l'avant vers le spectateur, retourné au cap

@@ -11,6 +11,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { applyShipPostes } from './monde/shipPostes';
 import { poserLEtat } from '../engine/conditions';
 import { etapeDuGenre } from './cargaison.testkit';
+import { bordeeEnCours } from './equipageEnCombat.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -167,16 +168,16 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
     seedBattleRng(1);
     const all = [cycleShip(), gunnerPJ(), foe(), matelot()];
     applyShipPostes(all);
-    banc.setState({ battle: { combatants: all, order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never, party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never });
+    banc.setState({ battle: { combatants: all, order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never, party: [gunnerPJ()], facing: { ship: 'N' }, scene: null as never });
     // Round 1 : bordée tribord → la pièce tire puis est DÉCHARGÉE.
     banc.getState().ouvrirLaBordee('ship', 'target');
-    banc.getState().jetLancer('tirDeBatterie', 'gunner');
-    banc.getState().jetValider('tirDeBatterie');
+    banc.getState().jetLancer('cascadeEnBande', 'gunner');
+    banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0].loaded).toBe(false);
     // Même Round : 2e bordée impossible (aucune pièce ne porte → ne s'ouvre pas).
     banc.getState().ouvrirLaBordee('ship', 'target');
-    expect(banc.getState().pendingShipBattery).toBeNull();
+    expect(bordeeEnCours(banc.getState())).toBeUndefined();
     // Round 2 (crewActed réinitialisé) : recharge de la pièce.
     banc.setState({ battle: { ...banc.getState().battle!, round: 2, crewActed: {} } as never });
     banc.getState().rechargerLArme('canon');
@@ -186,6 +187,6 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0].loaded).toBe(true); // rechargée
     // Round 2, après recharge : la bordée redevient possible.
     banc.getState().ouvrirLaBordee('ship', 'target');
-    expect(banc.getState().pendingShipBattery).toBeTruthy();
+    expect(bordeeEnCours(banc.getState())).toBeTruthy();
   });
 });

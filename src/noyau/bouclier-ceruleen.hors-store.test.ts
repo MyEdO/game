@@ -7,7 +7,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -31,11 +32,11 @@ const RATE: AttackResult = { hit: false, attackerRoll: 88, netSL: -3, critical: 
 
 /** Sort de fixture : le Bouclier céruléen, la riposte réduite par les PA (LDB) ou non (VDM). */
 const sortDeFixture = (paDeLaRiposte: boolean) => ({
-  id: 'bouclier-de-fixture', type: 'spells', label: 'Bouclier de fixture', family: 'arcane', cn: 7,
+  id: 'bouclier-de-fixture', type: 'spells', label: 'Bouclier de fixture', famille: 'arcane', cn: 7,
   range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: { bonusOf: 'force-mentale' } },
   desc: 'Fixture',
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
-    { op: 'ap', amount: { sl: true }, attackType: 'melee' },
+    { op: 'ap', amount: { dr: true }, attackType: 'melee' },
     { op: 'effetsDeclenches', effects: [{
       trigger: 'onAttacked', on: 'victime', attackType: 'melee',
       flow: {

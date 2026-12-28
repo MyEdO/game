@@ -1,4 +1,5 @@
 /** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER 014 l.43 ; DPG 29 l.21 ; MSRC 07 l.109-111 */
+import { lotOuvert } from './cargaison.testkit';
 import { describe, expect, it } from 'vitest';
 import { findSiegeEngineById } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -14,7 +15,7 @@ import { postesDeLaCoque } from '../engine/vehicle';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { PREPARER, preparerAQuai, zonesDuCommerce } from '../hote/commerce';
 import { avitaillement } from '../hote/escale';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import type { Element, Entite, Formulaire } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
@@ -39,9 +40,9 @@ const [ICI, AILLEURS] = ['clairiere', 'bourg'].map(lieuDeTest);
 const coque = (id: string, voie: string, cargaisons: Id<'cargo'>[]) => ({
   id, type: 'vehicles', label: id, source, enc: 1, voies: [{ voie: { id: voie } }],
   hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' }, ...(voie === 'aerien' ? { plafond: 800 } : {}),
-  manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
+  manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] },
   propulsions: cargaisons.length
-    ? cargaisons.map((id) => ({ propulsion: { id: 'turbine-aeronautique' }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id }, enc: 3 } } }))
+    ? cargaisons.map((id) => ({ propulsion: { id: 'turbine-aeronautique' }, m: 5, crew: 1, carburant: { heures: 4, cargo: { cargo: { id }, enc: 3 } } }))
     : [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }],
 });
 const saisons = (prix: number) => ({ printemps: prix, ete: prix, automne: prix, hiver: prix });
@@ -97,7 +98,7 @@ describe('l’aéronef se pose en tout lieu', () => {
 describe('l’équipage à l’escale (MDG 14 l.230-232)', () => {
   it.each([[COGUE, 0], [CHALAND, 5], [ZEPPELIN, 5]])('%s : après un jour, %i jours sans vivre frais', (vehicleId, jours) => {
     const { getState, setState } = pose(vehicleId);
-    setState({ vessel: { ...getState().vessel!, crew: [{ roleId: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
+    setState({ vessel: { ...getState().vessel!, crew: [{ role: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
     getState().avancerLHorloge(MINUTES_PER_DAY);
     expect(getState().vessel!.porteurDeLEquipage?.regimeDeBord?.joursSansVivreFrais).toBe(jours);
   });
@@ -248,7 +249,7 @@ describe('l’avitaillement à l’écran', () => {
   it.each([[ZEPPELIN, true], [COGUE, false]])('à la halle d’un lieu sans port, %s : %s', (vehicleId, offert) => {
     const banc = pose(vehicleId, { halle: true });
     banc.actions.ouvrirLeMarche();
-    if (banc.getState().pendingEtalLot) banc.actions.jetValider('etalLot');
+    if (lotOuvert(banc.getState())) banc.actions.jetValider('cascade');
     banc.setState({ pendingCascade: null });
     const etat = banc.getState();
     expect(etat.landMarket).not.toBeNull();

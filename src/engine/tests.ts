@@ -173,9 +173,6 @@ export interface EchecSansJet {
 }
 export const ECHEC_SANS_JET: EchecSansJet = Object.freeze({ sansJet: true, success: false, sl: 0 } as EchecSansJet);
 
-/** Le résultat d'un Test tenté : le dé et sa cible, ou l'issue sans dé d'un acteur qui ne peut pas le tenter. */
-export type JetTente = (Pick<JetPose, 'roll' | 'sl'> & CibleMesuree & { sansJet?: undefined }) | EchecSansJet;
-
 /** L'issue que porte un jet en attente avant que son dé ne tombe (`roll: null`) : aucune réussite, aucun DR. */
 export const ISSUE_AVANT_LE_JET: Pick<TestResult, 'sl' | 'success'> = Object.freeze({ sl: enDR(0), success: enVerdict(false) });
 
@@ -185,7 +182,7 @@ export function estJete<T extends object>(r: T | EchecSansJet | null | undefined
 }
 
 /** Ligne NON TENTABLE : l'issue constante et son refus NOMMÉ, posés ENSEMBLE — source UNIQUE de la paire
- *  (monteur `rollSeam.rollStep`, Test d'équipage `combatSlice.openCrewTestPending`). LDB 09 l.30 ; #2588 Q1. */
+ *  (monteur `rollSeam.rollStep`). LDB 09 l.30 ; #2588 Q1. */
 export function ligneSansJet<R>(refus: R): { result: EchecSansJet; refus: R } {
   return { result: ECHEC_SANS_JET, refus };
 }
@@ -709,11 +706,14 @@ export function probabiliteDeReussite(
   return reussis.reduce((n, r) => n + paires(r), 0) / 10000;
 }
 
-/** Le DR de chacun des cent dés contre `cible` (avant bornage). LDB 12 l.28 */
-export function drDesCentDes(cible: Cible, cat: Catalogue = catalogueDuProcessus()): number[] {
+/** Le jet de chacun des cent dés contre `cible`. LDB 12 l.28 */
+export function jetsDesCentDes(cible: Cible, cat: Catalogue = catalogueDuProcessus()): JetPose[] {
   const policy = getTestPolicy(cat);
-  return Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible, undefined, policy, cat).sl);
+  return Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible, undefined, policy, cat));
 }
+
+/** Le DR de chacun des cent dés contre `cible` (avant bornage). LDB 12 l.28 */
+export const drDesCentDes = (cible: Cible, cat: Catalogue = catalogueDuProcessus()): number[] => jetsDesCentDes(cible, cat).map(({ sl }) => sl);
 
 /** La `Cible` que mesure `t`, ses modificateurs de DR au total `dr`. */
 const cibleMesureeAu = (t: CibleMesuree, dr: number, reussite?: number): Cible => fabriquerCible({

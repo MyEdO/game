@@ -10,6 +10,7 @@ import type { Plan } from './lot';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
 import { fenetreDuRez, poseDesFenetres, type PoseDeFenetre } from './modelesDeFenetre';
 import { poseDesPortes } from './modelesDePorte';
+import { poseDesPignons } from './pignonsEnRuine';
 import type { MaisonMarchande } from './comble';
 
 export type Onglet = { profondeur: number; avance: number; bout: boolean };
@@ -47,6 +48,12 @@ export interface Menuiserie {
 
 export const LARGEUR_MIN_BAIE = 0.5;
 
+/** Les sommets du `profil` d'un côté long de `len`, de gauche à droite vus de la rue : l'abscisse depuis le milieu, la hauteur. */
+export function profilVuDehors(len: number, profil: readonly { p: Plan; y: number }[]): Plan[] {
+  const p = profil[0].p, q = profil[profil.length - 1].p;
+  return [...profil].reverse().map((s): Plan => [len * 0.5 - ((s.p[0] - p[0]) * (q[0] - p[0]) + (s.p[1] - p[1]) * (q[1] - p[1])) / len, s.y]);
+}
+
 /** Place disponible entre les deux chevrons, linteau et appui compris. */
 export function baieDePignon(profil: readonly { p: Plan; y: number }[], j: number, h: number) {
   const { p, y } = profil[j], voisins = [profil[j - 1], profil[j + 1]];
@@ -65,7 +72,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
   const PI = Math.PI, { sin, cos, hypot } = Math;
   const wood = 0x875b3e, dark = 0x523726, pale = 0xc6ac88, iron = 0x55493e, gold = 0xc28b46;
   const sides = [-1, 1];
-  const porteDeFacade = poseDesPortes(atelier);
+  const porteDeFacade = poseDesPortes(atelier), { rive: riveEnRuine } = poseDesPignons(atelier);
   const porteTiree: typeof porteDeFacade = (modele, porte) => {
     const degre = delabrementDe(atelier.emprise);
     return porteDeFacade(degre ? porteEnRuine(degre, modele, hash32(atelier.emprise, Math.round(porte.x * 20))) : modele, porte);
@@ -354,14 +361,13 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
 
   function verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean, fenetres?: ModelesDuLogis['fenetres']) {
     // le côté p → q du profil court de +len/2 (p) à −len/2 (q) au repère du côté ; un seul sommet intérieur : le pignon
-    const p = profil[0].p, q = profil[profil.length - 1].p;
-    const abscisse = (s: Plan) => len * 0.5 - ((s[0] - p[0]) * (q[0] - p[0]) + (s[1] - p[1]) * (q[1] - p[1])) / len;
-    const A: Plan = [-len * 0.5, profil[profil.length - 1].y], B: Plan = [len * 0.5, profil[0].y];
-    const points: Plan[] = [A, ...profil.slice(1, -1).reverse().map((s): Plan => [abscisse(s.p), s.y]), B];
+    const points = profilVuDehors(len, profil), A = points[0], B = points[points.length - 1];
     const mid: Plan | undefined = points.length === 3 ? points[1] : undefined;
     const rise = mid ? mid[1] - h : 0;
     const oak = seed % 2 ? dark : 0x694430;
     if (typeof depth !== 'number') return riveTracee(points, len, depth, color, oak);
+    const degre = delabrementDe(atelier.emprise);
+    if (degre) return riveEnRuine(points, depth, degre, hash32(seed, Math.round(20 * len)), color);
     for (let i = 1; i < points.length; i++) {
       const [x, y] = points[i - 1], [X, T] = points[i], w = X - x;
       if (w < 0.07) continue;
@@ -395,7 +401,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
       box(0, h, z, len, 0.177, 0.322, 'ash', oak);
       for (let j = 1; j < profil.length - 1; j++) {
         const baie = baieDePignon(profil, j, h);
-        if (baie && !sansFenetres) windowAt(abscisse(profil[j].p), baie.bas + baie.hauteur / 2, z + 0.057, baie.largeur, baie.hauteur, oak, seed, undefined, fenetres);
+        if (baie && !sansFenetres) windowAt(points[points.length - 1 - j][0], baie.bas + baie.hauteur / 2, z + 0.057, baie.largeur, baie.hauteur, oak, seed, undefined, fenetres);
       }
       return;
     }

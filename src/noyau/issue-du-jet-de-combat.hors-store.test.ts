@@ -22,9 +22,12 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveManeuver } from './combatManeuvers';
 import { poser } from './combatDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import type { CascadeRoll } from './pendings/cascade';
 
 beforeEach(() => { vi.restoreAllMocks(); });
 
@@ -163,46 +166,37 @@ describe.each([['4e', catalogueDuBanc, 3], ['5e', catalogueDuJeu5e, 0]] as [stri
 
 const SORT = 'chair-de-pierre';
 /** Le Sort de `e` réussi à 3 DR, `h` devant encore y opposer son Intelligence de 40. */
-function oppose(cat: Catalogue): { banc: Banc; valider: () => IssueDeTest } {
+function oppose(cat: Catalogue): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
   const intelligence = { ...combattantDeTest({ id: 'x' }).characteristics, intelligence: 40 };
   const [h, e] = [combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, characteristics: intelligence, resilience: 1 }), combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 } })];
   poser(banc, [h, e], 'e');
-  banc.setState({
-    party: [h],
-    pendingCast: { casterId: 'e', targetId: 'h', spellId: SORT, missile: false, result: { cast: true, roll: 20, target: 50, base: 50, sl: 3, isCritical: false, isFumble: false } } as never,
-    pendingCastOpposition: { test: { characteristic: 'intelligence' }, participants: [{ id: 'h', interactive: true, result: null }] } as never,
-  });
-  return {
-    banc,
-    valider: () => {
-      let lue: IssueDeTest | undefined;
-      const fin = banc.subscribe((s) => { lue = s.pendingCast?.opposedOutcome?.h ?? lue; });
-      banc.getState().jetValider('opposition');
-      fin();
-      return garanti(lue, 'h', 'issue de l’opposition');
-    },
-  };
+  banc.setState({ party: [h] });
+  validerLeSortOppose(banc, 'e', 'h', { cast: true, roll: 20, target: 50, base: 50, sl: drFixe(3), isCritical: false, isFumble: false }, SORT);
+  banc.getState().jetLancer('cascadeEnBande', 'h');
+  return banc;
+}
+/** L'issue que lisent les ops du Sort validé. */
+function issueDuSort(banc: Banc): IssueDeTest | undefined {
+  const espion = vi.spyOn(moteur, 'applyOps');
+  banc.getState().jetValider('cascade');
+  return espion.mock.calls.find(([, , ctx]) => ctx.sourceSpellId === SORT)?.[2].issue;
 }
 
 describe.each(COEURS)('le Sort opposé, cœur %s', (_nom, catalogue) => {
   it.each([[66, true], [65, false]])('perdu à %i : les ops lisent l’échec de la cible, la marge du lanceur, la Maladresse %s', (de, maladresse) => {
-    const { banc, valider } = oppose(catalogue());
-    banc.getState().jetLancer('opposition', 'h');
-    banc.getState().jetImposerLeResultat('opposition', de, 'h');
-    const { margin, resisted, oppose: jet } = banc.getState().pendingCastOpposition!.participants[0].result!;
-    expect([resisted, margin], 'prémisse : la cible perd').toEqual([false, 3 - jet.sl]);
-    const espion = vi.spyOn(moteur, 'applyOps');
-    valider();
-    expect(espion.mock.calls.filter(([, , ctx]) => ctx.sourceSpellId === SORT).map(([, , ctx]) => ctx.issue)[0]).toEqual({ reussi: false, sl: margin, maladresse });
+    const banc = oppose(catalogue());
+    banc.getState().jetImposerLeResultat('cascadeEnBande', de, 'h');
+    const { sl, success } = garanti(rangeeOpposee(banc.getState(), 'h').result as CascadeRoll, 'h', 'jet');
+    expect(success, 'prémisse : la cible perd').toBe(false);
+    expect(issueDuSort(banc)).toEqual({ reussi: false, sl: 3 - sl, maladresse });
   });
 });
 
 it('Sort opposé : une réussite forcée après un double raté résiste, sans Maladresse (LDB 17 l.68)', () => {
-  const { banc, valider } = oppose(catalogueDuBanc());
-  banc.getState().jetLancer('opposition', 'h');
-  banc.getState().jetImposerLeResultat('opposition', 66, 'h');
-  banc.getState().jetForcerLaReussite('opposition', 'h');
-  expect(banc.getState().pendingCastOpposition!.participants[0].result!.oppose.roll, 'prémisse : le double reste').toBe(66);
-  expect(valider()).toMatchObject({ reussi: true, maladresse: false });
+  const banc = oppose(catalogueDuBanc());
+  banc.getState().jetImposerLeResultat('cascadeEnBande', 66, 'h');
+  banc.getState().jetForcerLaReussite('cascadeEnBande', 'h');
+  expect(rangeeOpposee(banc.getState(), 'h').result, 'prémisse : la réussite achetée').toMatchObject({ success: true, forcee: true });
+  expect(issueDuSort(banc), 'le Sort ne l’affecte pas').toBeUndefined();
 });

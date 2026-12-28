@@ -6,18 +6,18 @@
 import { describe, expect, it } from 'vitest';
 import { colon, colonieDeBanc, SALLE, SPECTACLE, REFUS_DE_LA_SALLE } from './colonie-lustrienne.testkit';
 import { tomberLesDes } from './cascade.testkit';
-import { pratiquer } from './interlude.testkit';
-import { refusDeLaComposition, brouillonDe } from './verdictsDInterlude';
+import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
+import { refusDeLaComposition, brouillonDe } from './verdictsDInterlude/composition';
 import type { Banc } from './banc.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 
 /** Pratique le spectacle pour `id`, son jet tombé à 05 (réussite), et rend son état d'interlude. */
 function jouer(banc: Banc, id: string) {
   pratiquer(banc.getState, id, SPECTACLE);
-  banc.getState().jetLancer('activite');
-  const test = banc.getState().pendingActivity?.skillLabel;
-  banc.getState().jetImposerLeResultat('activite', 5);
-  banc.getState().jetValider('activite');
+  banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+  const test = activiteOuverte(banc.getState())?.rollLabel;
+  banc.getState().jetImposerLeResultat('cascade', 5, idDeLActivite(banc.getState()));
+  banc.getState().jetValider('cascade');
   tomberLesDes(banc.getState);
   return { test, st: banc.getState().interlude!.perHero[id] };
 }

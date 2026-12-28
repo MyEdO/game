@@ -4,15 +4,19 @@ import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { FLOWS } from './rollFlowSpecs';
 import { ARME_INTROUVABLE, mountUp } from './mount';
-import { attackWeaponOf, openAttackCascade } from './combatFlow';
+import { attackWeaponOf } from './combat/arme';
+import { openAttackCascade } from './combat/attaque';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
-import type { PendingAttack } from './pendings';
+import type { AttaqueDue } from './pendings/attaque';
 import type { RollBreakdown } from '../engine/combat';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { previewAttack, previewDefense, defenseEnv, firedWeapon, resolveAttack, outOfSightTargetIds, attackPlan, resolveDualSecond } from './combatFlow';
+import { previewAttack, previewDefense, outOfSightTargetIds } from './combat/apercu';
+import { defenseEnv } from './combat/environnement';
+import { firedWeapon } from './combat/arme';
+import { resolveAttack, attackPlan, resolveDualSecond } from './combat/resolution';
 import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
@@ -22,7 +26,8 @@ import { traumaAuxDes } from '../engine/trauma.testkit';
 import { inexplique } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { engage } from '../engine/engagement';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
@@ -32,6 +37,8 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { RULE_REF } from '../engine/ruleRefs';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,7 +69,7 @@ const scene = (): Scene =>
 // Mode local : l'actif héros est piloté à la main (`controlsCombatant` → surfaçage des cibles éligibles).
 const NET_LOCAL = { mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] };
 const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-  (() => ({ scene: scene(), catalogue: catalogueDuProcessus(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
+  (() => ({ suspendedCascades: [], scene: scene(), catalogue: catalogueDuProcessus(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
 
 describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   it('la valeur de toucher prévue == la cible du jet réellement résolu', () => {
@@ -231,7 +238,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur'; // mur intercalé sur la ligne (x=3,y=0)
-    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ suspendedCascades: [], scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     expect(previewAttack(get, a, b).blocked).toBe('ligneDeVue');
   });
 
@@ -243,7 +250,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const seen = combatant({ id: 'E2', kind: 'ennemi', pos: { x: 0, y: 5 } }); // ligne dégagée
     const deadHidden = combatant({ id: 'E3', kind: 'ennemi', pos: { x: 6, y: 1 }, dead: true });
     const mk = (cs: Combatant[], order: string[]) =>
-      (() => ({ scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
+      (() => ({ suspendedCascades: [], scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
     const ids = outOfSightTargetIds(mk([archer, hidden, seen, deadHidden], ['A', 'E1', 'E2', 'E3']));
     expect(ids.has('E1')).toBe(true);
     expect(ids.has('E2')).toBe(false);
@@ -445,7 +452,7 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur';
-    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ suspendedCascades: [], scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     expect(attackPlan(get, a, b)).toEqual({ kind: 'bloque', reason: { motif: 'ligneDeVueMasquee' } });
   });
 
@@ -474,7 +481,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   });
   /** Le tireur a DÉJÀ bougé ce Round (`LDB 14 l.70` : −10) — lu à l'identique par l'aperçu et par la résolution. */
   const getMobile = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-    (() => ({ scene: scene(), party: [], compagnies: [], detenus: [], battle: { combatants, movementUsed: 1 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL })) as unknown as () => JeuDuNoyau;
+    (() => ({ suspendedCascades: [], scene: scene(), party: [], compagnies: [], detenus: [], battle: { combatants, movementUsed: 1 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL })) as unknown as () => JeuDuNoyau;
 
   it('tir mobile à courte portée : le résultat annonce la MÊME Difficulté combinée que l’aperçu', () => {
     const a = archer();
@@ -573,7 +580,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   });
 
   /**
-   * CÂBLAGE de la CHANCE, mesuré sur le CHEMIN RÉEL (l'action publique `FLOWS.attaque.bonusSL`, celle
+   * CÂBLAGE de la CHANCE, mesuré sur le CHEMIN RÉEL (le geste public `jetAjouterUnDR`, celle
    * que la modale appelle, jouée sur le banc du noyau) et non sur la présence d'un argument dans le source : un
    * paramètre nommé `compo` qui vaudrait `undefined` passerait tous les scans. Dépenser un point de
    * Chance relève le DR — jamais la Difficulté ni ses chips.
@@ -593,9 +600,9 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const avant = r.res.attackerDetail!;
     expect(avant.difficulty, 'la fixture doit VRAIMENT composer un palier depuis l’env').toBe('tresDifficile');
 
-    banc.setState({ pendingAttack: { attackerId: a.id, targetId: b.id, location: 'tete', result: r.res } } as never);
-    FLOWS.attaque.ajouterUnDR(banc.getState, banc.setState);
-    const apres = banc.getState().pendingAttack!.result!.attackerDetail!;
+    banc.setState({ ...attaquePosee({ attackerId: a.id, targetId: b.id, location: 'tete', result: r.res } as never) });
+    FLOWS.cascade.ajouterUnDR(banc.getState, banc.setState, idDeLAttaque(banc.getState()));
+    const apres = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     expect(apres.sl, 'la Chance donne bien +1 DR').toBe(avant.sl + 1);
     expect(apres.difficulty, 'la Difficulté ne bouge pas d’un cran').toBe(avant.difficulty);
     expect(apres.difficultyParts).toEqual(avant.difficultyParts);
@@ -620,15 +627,15 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
-      pendingAttack: { attackerId: a.id, targetId: b.id, location: null, result: null, weaponUid: 'bow' },
+      ...attaquePosee({ attackerId: a.id, targetId: b.id, location: null, result: null, weaponUid: 'bow' }),
     } as never);
     seedBattleRng(3);
-    FLOWS.attaque.lancer(banc.getState, banc.setState);
-    const avant = banc.getState().pendingAttack!.result!.attackerDetail!;
+    FLOWS.cascade.lancer(banc.getState, banc.setState, idDeLAttaque(banc.getState()));
+    const avant = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     expect(avant.label, 'la fixture doit VRAIMENT résoudre un TIR').toBe('Projectiles');
 
-    FLOWS.attaque.ajouterUnDR(banc.getState, banc.setState);
-    const apres = banc.getState().pendingAttack!.result!.attackerDetail!;
+    FLOWS.cascade.ajouterUnDR(banc.getState, banc.setState, idDeLAttaque(banc.getState()));
+    const apres = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     expect(apres.sl).toBe(avant.sl + 1);
     expect(apres.label, 'le tir ne devient pas une frappe').toBe(avant.label);
     expect(apres.base, 'la base reste celle de l’arme tirée').toBe(avant.base);
@@ -641,7 +648,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
 
 /**
  * CHEMIN RÉEL DU BOUTON « +1 DR » (repro de recette #1153) — la modale d'attaque lance par
- * `jetLancer('attaque')` (`combatSlice`) et influence par `jetAjouterUnDR('attaque')`, PAS par le `resolve` du flux. Le jet
+ * `fluxDAttaque` et influence par `jetAjouterUnDR`. Le jet
  * initial ne figeait pas l'arme RÉELLEMENT tirée : la re-dérivation repassait par le choix d'arme
  * (`pickAttackWeaponList`, `mount.ts` — la mêlée l'emporte dès qu'elle est à portée) et un tir au
  * contact devenait « Corps à corps » avec la base des mains nues, la Difficulté composée du TIR
@@ -658,18 +665,18 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
       mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
-      pendingAttack: { attackerId: a.id, targetId: b.id, location: null, result: null, ...(weaponUid ? { weaponUid } : {}) },
+      ...attaquePosee({ attackerId: a.id, targetId: b.id, location: null, result: null, ...(weaponUid ? { weaponUid } : {}) }),
     } as never);
     seedBattleRng(3);
-    banc.getState().jetLancer('attaque');
-    return banc.getState().pendingAttack!.result!.attackerDetail!;
+    lancerLAttaque(banc.getState());
+    return attaqueEnCours(banc.getState())!.result!.attackerDetail!;
   };
 
   it('arme CHOISIE (réglage `attaque.arme`) : 2 clics « +1 DR » ne changent que le DR', () => {
     const avant = ouvrir('it-99');
     expect(avant.label, 'la fixture doit VRAIMENT résoudre un TIR').toBe('Projectiles');
-    for (let i = 0; i < 2; i++) banc.getState().jetAjouterUnDR('attaque');
-    const apres = banc.getState().pendingAttack!.result!.attackerDetail!;
+    for (let i = 0; i < 2; i++) banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
+    const apres = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     expect(apres.label, 'le tir ne devient pas une frappe').toBe(avant.label);
     expect(apres.base).toBe(avant.base);
     expect(apres.target).toBe(avant.target);
@@ -682,10 +689,10 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
     const avant = ouvrir();
     // Le gel porte sur l'OBJET arme, jamais sur l'uid : `weaponUid` reste le choix du JOUEUR, et son
     // absence discrimine l'attaque naturelle (`attackWeaponOf`, #1026).
-    expect(banc.getState().pendingAttack!.weapon?.uid, 'le jet fige l’arme réellement tirée').toBe('it-99');
-    expect(banc.getState().pendingAttack!.weaponUid, 'l’uid du joueur n’est pas réécrit').toBeUndefined();
-    for (let i = 0; i < 2; i++) banc.getState().jetAjouterUnDR('attaque');
-    const apres = banc.getState().pendingAttack!.result!.attackerDetail!;
+    expect(attaqueEnCours(banc.getState())!.weapon?.uid, 'le jet fige l’arme réellement tirée').toBe('it-99');
+    expect(attaqueEnCours(banc.getState())!.weaponUid, 'l’uid du joueur n’est pas réécrit').toBeUndefined();
+    for (let i = 0; i < 2; i++) banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
+    const apres = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     expect(apres.label).toBe(avant.label);
     expect(apres.base).toBe(avant.base);
     expect(apres.target).toBe(avant.target);
@@ -696,15 +703,15 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
    *  `pa.weaponUid` : dé CHOISI (Résilience, `LDB 17 l.68`) et Relance de Chance (`l.56`). */
   it('dé CHOISI et Relance : mêmes arme, base et Difficulté que le jet d’origine', () => {
     const avant = ouvrir('it-99');
-    banc.getState().jetImposerLeResultat('attaque', 5);
-    const force = banc.getState().pendingAttack!.result!.attackerDetail!;
+    banc.getState().jetImposerLeResultat('cascade', 5, idDeLAttaque(banc.getState()));
+    const force = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     expect(force.label, 'le dé choisi ne re-choisit pas l’arme').toBe(avant.label);
     expect(force.base).toBe(avant.base);
     expect(force.difficulty).toBe(avant.difficulty);
     expect(inexplique({ base: force.base, mods: force.mods, target: force.target, difficulty: force.difficulty, difficultyCombined: force.difficultyCombined, clamped: force.clamped })).toBe(0);
 
-    banc.getState().jetRelancer('attaque');
-    const relance = banc.getState().pendingAttack!.result!.attackerDetail!;
+    banc.getState().jetRelancer('cascade', idDeLAttaque(banc.getState()));
+    const relance = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     expect(relance.label).toBe(avant.label);
     expect(relance.base).toBe(avant.base);
     expect(inexplique({ base: relance.base, mods: relance.mods, target: relance.target, difficulty: relance.difficulty, difficultyCombined: relance.difficultyCombined, clamped: relance.clamped })).toBe(0);
@@ -712,7 +719,7 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
 
   /**
    * LE CAS DE LA RECETTE — l'uid désigne une arme que le combattant ne TIENT pas. `Combatant.weapons`
-   * ne porte que le loadout ACTIF (`recomputeLoadout`, `engine/items.ts`) alors que `items` porte
+   * ne porte que le loadout ACTIF (`recomputeLoadout`, `engine/items/armesDuPorteur.ts`) alors que `items` porte
    * toutes les possessions : `weapons.find(uid)` échoue et l'auto-choix reprenait la main — au
    * contact, la mêlée l'emporte, et le TIR résolu devenait « Corps à corps » au premier clic
    * d'influence. L'arme FIGÉE au jet rend la re-dérivation indépendante de la résolution d'uid.
@@ -726,18 +733,18 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
       // `it-99` : uid d'une possession NON tenue (hors loadout actif) — exactement ce que la recette a posé.
-      pendingAttack: { attackerId: a.id, targetId: b.id, location: null, result: null, weaponUid: 'it-99' },
+      ...attaquePosee({ attackerId: a.id, targetId: b.id, location: null, result: null, weaponUid: 'it-99' }),
     } as never);
     expect(a.weapons.map((w) => w.uid), 'la fixture doit VRAIMENT désigner un uid absent des armes tenues').not.toContain('it-99');
 
     seedBattleRng(3);
     const vues = ARME_INTROUVABLE.vues;
-    banc.getState().jetLancer('attaque');
+    lancerLAttaque(banc.getState());
     expect(ARME_INTROUVABLE.vues, 'l’uid introuvable est CRIÉ, jamais absorbé en silence').toBeGreaterThan(vues);
-    const avant = banc.getState().pendingAttack!.result!.attackerDetail!;
+    const avant = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
 
-    for (let i = 0; i < 2; i++) banc.getState().jetAjouterUnDR('attaque');
-    const apres = banc.getState().pendingAttack!.result!.attackerDetail!;
+    for (let i = 0; i < 2; i++) banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
+    const apres = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     expect(apres.label, 'le jet résolu ne change pas d’arme sous l’influence').toBe(avant.label);
     expect(apres.base).toBe(avant.base);
     expect(apres.target).toBe(avant.target);
@@ -769,11 +776,11 @@ describe('TIR DÉFENDU : les influences ne transforment pas le tir en frappe (#1
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       // Pas de siege MJ : l'ennemi n'est pas SURFACE, il oppose donc sa defense automatiquement.
       net: NET_LOCAL,
-      pendingAttack: { attackerId: a.id, targetId: b.id, location: null, result: null, weaponUid: 'it-99' },
+      ...attaquePosee({ attackerId: a.id, targetId: b.id, location: null, result: null, weaponUid: 'it-99' }),
     } as never);
     seedBattleRng(3);
-    banc.getState().jetLancer('attaque');
-    const res = banc.getState().pendingAttack!.result!;
+    lancerLAttaque(banc.getState());
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.defenderDetail, 'la fixture doit VRAIMENT ouvrir une défense au tir').toBeDefined();
     expect(res.attackerDetail!.label, 'et résoudre un TIR').toBe('Projectiles');
     return res.attackerDetail!;
@@ -789,18 +796,18 @@ describe('TIR DÉFENDU : les influences ne transforment pas le tir en frappe (#1
 
   it('CHANCE « +1 DR » ×2 : la ligne résolue reste le MÊME tir', () => {
     const avant = ouvrir();
-    for (let i = 0; i < 2; i++) banc.getState().jetAjouterUnDR('attaque');
-    memeLigne(avant, banc.getState().pendingAttack!.result!.attackerDetail!, '+1 DR');
+    for (let i = 0; i < 2; i++) banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
+    memeLigne(avant, attaqueEnCours(banc.getState())!.result!.attackerDetail!, '+1 DR');
   });
 
   it('canaux FRÈRES sur le même tir défendu : dé choisi, Relance, Résilience', () => {
     const avant = ouvrir();
-    banc.getState().jetImposerLeResultat('attaque', 5);
-    memeLigne(avant, banc.getState().pendingAttack!.result!.attackerDetail!, 'dé choisi');
-    banc.getState().jetRelancer('attaque');
-    memeLigne(avant, banc.getState().pendingAttack!.result!.attackerDetail!, 'Relance');
-    banc.getState().jetForcerLaReussite('attaque');
-    memeLigne(avant, banc.getState().pendingAttack!.result!.attackerDetail!, 'Résilience');
+    banc.getState().jetImposerLeResultat('cascade', 5, idDeLAttaque(banc.getState()));
+    memeLigne(avant, attaqueEnCours(banc.getState())!.result!.attackerDetail!, 'dé choisi');
+    banc.getState().jetRelancer('cascade', idDeLAttaque(banc.getState()));
+    memeLigne(avant, attaqueEnCours(banc.getState())!.result!.attackerDetail!, 'Relance');
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+    memeLigne(avant, attaqueEnCours(banc.getState())!.result!.attackerDetail!, 'Résilience');
   });
 });
 
@@ -819,11 +826,11 @@ describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (
     } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const battle = { combatants: [a, b] } as never;
-    const pa = { attackerId: a.id, targetId: b.id, location: null, result: null, freeManeuverId: 'morsure' } as unknown as PendingAttack;
+    const pa = { attackerId: a.id, targetId: b.id, location: null, result: null, freeManeuverId: 'morsure' } as unknown as AttaqueDue;
     expect(attackWeaponOf(findTrappingById, banc.getState().scene, battle, a, b, pa).type, 'la morsure est une attaque de MÊLÉE').toBe('melee');
 
     // Et APRÈS le gel du jet (l'objet arme figé est l'arme TENUE) : la morsure prime toujours.
-    const gele = { ...pa, weapon: flechettes } as unknown as PendingAttack;
+    const gele = { ...pa, weapon: flechettes } as unknown as AttaqueDue;
     expect(attackWeaponOf(findTrappingById, banc.getState().scene, battle, a, b, gele).type, 'le gel ne prime jamais sur l’attaque naturelle').toBe('melee');
   });
 });
@@ -858,8 +865,8 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     const vue = fenetreDAttaque(banc.getState())?.jet;
     expect(vue && 'pending' in vue, 'la vraie fenêtre propose son jet').toBe(true);
     seedBattleRng(3);
-    banc.getState().jetLancer('attaque');
-    const res = banc.getState().pendingAttack!.result!;
+    lancerLAttaque(banc.getState());
+    const res = attaqueEnCours(banc.getState())!.result!;
     expect(res.attackerDetail, 'le vrai jet est tombé').toBeDefined();
     return { attente: vue && 'pending' in vue ? vue.pending : null, tombe: res.attackerDetail!, net: res.netSL };
   };
@@ -886,12 +893,12 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
 
   it('conserve une seule ligne pour Chance, dé choisi et Résilience', () => {
     const { tombe } = ouvrir(11, plan('brouillard'));
-    const lire = () => banc.getState().pendingAttack!.result!.attackerDetail!;
-    banc.getState().jetAjouterUnDR('attaque');
+    const lire = () => attaqueEnCours(banc.getState())!.result!.attackerDetail!;
+    banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
     expect(lire()).toMatchObject({ roll: tombe.roll, sl: tombe.sl + 1, modsDR: tombe.modsDR });
-    banc.getState().jetImposerLeResultat('attaque', 29);
+    banc.getState().jetImposerLeResultat('cascade', 29, idDeLAttaque(banc.getState()));
     expect(lire()).toMatchObject({ roll: 29, sl: evaluateTest(29, cibleDuTest(tombe.target)).sl - 2, modsDR: tombe.modsDR });
-    banc.getState().jetForcerLaReussite('attaque');
+    banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
     expect(lire().success).toBe(true);
     expect(lire().sl).toBeGreaterThanOrEqual(1);
     expect(lire().modsDR).toEqual(tombe.modsDR);
@@ -902,13 +909,13 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     const g = banc.getState;
     const tireur = g().battle!.combatants.find((c) => c.id === 'A')!;
     applyOps(tireur, [{ op: 'grantReverseToken', skill: { id: 'projectiles' } }], { auteurId: null, idNeuf: g().forgerUnId, label: 'Observer une cible' });
-    g().jetImposerLeResultat('attaque', 82);
-    const resultat = g().pendingAttack!.result!.attackerDetail!;
+    g().jetImposerLeResultat('cascade', 82, idDeLAttaque(g()));
+    const resultat = attaqueEnCours(g())!.result!.attackerDetail!;
     const inverse = reverseRoll(resultat.roll);
     const dr = evaluateTest(inverse, cibleDuTest(resultat.target)).sl - 2;
-    expect(FLOWS.attaque.reversePreview(g)).toMatchObject({ roll: inverse, sl: dr });
-    g().jetInverser('attaque');
-    expect(g().pendingAttack!.result!.attackerDetail).toMatchObject({ roll: inverse, sl: dr, modsDR: resultat.modsDR });
+    expect(FLOWS.cascade.reversePreview(g, idDeLAttaque(g()))).toMatchObject({ roll: inverse, sl: dr });
+    g().jetInverser('cascade', idDeLAttaque(g()));
+    expect(attaqueEnCours(g())!.result!.attackerDetail).toMatchObject({ roll: inverse, sl: dr, modsDR: resultat.modsDR });
   });
 
   it('la mêlée, le pilonnage d’une case et le tir fluvial jouent sans ligne de visibilité', () => {

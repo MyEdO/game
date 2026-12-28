@@ -23,13 +23,13 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import type { FaitDuTour } from '../engine/journal';
 import { evalCondition } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
 import { bourseDeLaCompagnie, conditionCtxDe } from './bourseFlow';
 import { jeuBranche } from './branchement';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { draineCascade } from './cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
@@ -38,14 +38,9 @@ import { intentAllowedFor } from './netOwnership';
 import { jetSurfaced, siegeDe } from './sieges';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
 import { lireSave, snapshotSave } from './persistance/save';
-import {
-  ordresDuSiege,
-  partieDeLaRencontre,
-  rapportDeLaRencontre,
-  rencontreAuxDesDuMonde,
-  refusDeLaRencontreDistante,
-  type RencontreDuTour,
-} from './tourDeCampagne';
+import { ordresDuSiege } from './tourDeCampagne/sieges';
+import { partieDeLaRencontre, rapportDeLaRencontre, rencontreAuxDesDuMonde, refusDeLaRencontreDistante } from './tourDeCampagne/rencontre';
+import { type RencontreDuTour } from './tourDeCampagne/etat';
 import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
@@ -61,7 +56,7 @@ poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['creature
 poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['planDeBestiaire.json']!]);
 /** Les bêtes qui gardent la rangée ensevelie et poursuivent l'or de la profanée. */
 let betes = 2;
-poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, nombre: betes }]; } } : a)) as typeof livre);
+poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, count: betes }]; } } : a)) as typeof livre);
 
 const JEU = jeuAccompagne();
 
@@ -414,9 +409,8 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       rendreLaRencontreJouee(o, derivee);
       draineLeTour(o);
       const s = o.partie.etat();
-      const rangees: readonly string[] = Object.values(RANGEES);
-      expect([s.tourDeCampagne!.rencontres, visitees(), s.journal.filter((e) => e.sorte === 'donnee' && rangees.includes(e.cible.id)).length, s.sitesVisites[RUINES]?.rangee], 'rendue, la visite du siège jouée sur la rangée déjà tirée ; une seule table tirée')
-        .toEqual([[], [true, true, true], 1, rangee]);
+      expect([s.tourDeCampagne!.rencontres, visitees(), leFait(o, 'fouille').map(({ fait }) => fait.genre === 'fouille' && fait.rangee.id), s.sitesVisites[RUINES]?.rangee], 'rendue, la visite du siège jouée sur la rangée déjà tirée ; une seule table tirée')
+        .toEqual([[], [true, true, true], [rangee, rangee], rangee]);
     } finally {
       o.partie.fermer();
     }
@@ -497,7 +491,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
-  it('sous la fouille d’après bataille, la garde combattue n’est pas une issue du tour : une seule issue, une visite par camp (MyEdO/game#5274)', () => {
+  it('sous la fouille d’après bataille, la visite que le siège tient se joue d’office : une seule issue, une visite par camp, le tour repris (MyEdO/game#5274 ; MyEdO/game#7875)', () => {
     const jeu = jeuAccompagne({ ...REGLAGE, fouille: { vainqueur: 10 } });
     const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), jeu, {}, { scenes: [ruinesATenir()], graine: GRAINE_DE_LA_GARDE });
     try {
@@ -508,18 +502,8 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       const { numero, rencontres: [r] } = o.partie.etat().tourDeCampagne!;
       const rapport = rapportDeLaRencontre(o.partie.etat(), 'camps' in r && r.camps[0].includes(c) ? 'victoire' : 'defaite');
       expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [] })).issue).toBe('appliquee');
-      expect(o.partie.etat().tourDeCampagne!.rencontres.map((x) => 'visite' in x && x.visite), 'prémisse : la visite du vainqueur, puis celle du vaincu').toEqual([c, l]);
-      const { derivee } = enScene(o, (d) => {
-        const entree = envoyerAuSiege(d, 'entrerAuSite');
-        expect(entree.issue).toBe('appliquee');
-        expect(combattre(d, FOUILLES.defense, [entree]).issue).toBe('victoire');
-        const e = d.partie.etat();
-        expect([e.site?.voieLibre, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest), leFait(d, 'issue').length], 'la voie libre, sans autre issue').toEqual([true, null, 1]);
-        expect(envoyerAuSiege(d, 'quitterLeSite').issue).toBe('appliquee');
-        return null;
-      }, jeu);
-      rendreLaRencontreJouee(o, derivee);
       const s = o.partie.etat();
+      expect(leFait(o, 'fouille').map(({ fait }) => fait.genre === 'fouille' && fait.compagnie.id), 'la visite du vainqueur, puis celle du vaincu').toEqual([c, l]);
       expect([leFait(o, 'issue').length, s.tourDeCampagne!.rencontres, s.tourDeCampagne!.numero]).toEqual([1, [], numero + 1]);
     } finally {
       o.partie.fermer();

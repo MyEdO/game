@@ -990,7 +990,7 @@ mur (`corps`, `bois`, `joint`, `gravats`) de son mur porteur, celui du bout -X s
 de menuiserie (`accent`, `planche`, `vet1`, `vitre`, `metal`, `barreau`, `traverse`) de sa propre apparence
 (`paletteDeLApparence`) : chaque kit bâtit donc ses portes.
 
-**Famille neuve.** Ajouter d'abord la famille au `kitSchema` (`src/data/schemas/defs/structureAppearance.ts`), puis
+**Famille neuve.** Ajouter d'abord la famille au `kitSchema` (`src/data/schemas/defs/scene/structureAppearance.ts`), puis
 une apparence de `structureAppearance.json` qui la porte (le jeu de données s'édite au fichier). L'hôte pose une
 arête par le modèle `arete--<kit>` s'il est servi, sinon par une boîte, comme une arête dont le modèle est
 illisible ou n'a pas la pièce (`VolumeDeScene._groupe`). Un kit bâtit donc les pièces de `PIECES_D_ARETE`
@@ -1112,7 +1112,7 @@ cases bout à bout, chacune son limon et sa rampe à sa position (`gauche`, mili
 voir le raccord et les poteaux. `npm run
 personnage-3d:tests` (`test_escalier.py`) bâtit chaque kit deux fois aux mêmes octets, mesure ses pièces (nœuds, repère,
 budget, coques closes, raccord) et compare chaque manifeste au publié. Une famille neuve entre d'abord au
-`kitDEscalierSchema` (`src/data/schemas/defs/structureAppearance.ts`). Publier comme un véhicule (chapitre 9,
+`kitDEscalierSchema` (`src/data/schemas/defs/scene/structureAppearance.ts`). Publier comme un véhicule (chapitre 9,
 « Publier »).
 
 ## 13. Toit
@@ -1191,7 +1191,7 @@ au publié ; chaque kit qu'une couverture nomme y a son modèle, dont les nœuds
 (lu par `toit/pieces.mjs`, avec `DEMI_LARGEUR_DE_POSE_M`). Il mesure chaque pièce : repère, longueur, aucune pièce au-delà
 de la demi-largeur de pose, coques closes, assise sur les pans du toit d'école, l'arêtier sur la croupe d'école et la noue
 dans son creux, section égale à ses deux bouts. Une couverture neuve entre
-d'abord au `kitDeToitSchema` (`src/data/schemas/defs/structureAppearance.ts`). Publier comme un véhicule (chapitre 9,
+d'abord au `kitDeToitSchema` (`src/data/schemas/defs/scene/structureAppearance.ts`). Publier comme un véhicule (chapitre 9,
 « Publier »).
 
 ## Disponibilité à sonder avant chaque production

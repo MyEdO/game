@@ -3,10 +3,11 @@ import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, ItemInstance, 
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { coucheDeLaMatiere, matieresDoublees } from '../data/schemas/catalogue/objets';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { paParMatiereA, wornArmourPoints } from './items';
+import { paParMatiereA } from './items/usure';
+import { wornArmourPoints } from './items/armure';
 import { paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { bouclierQuiCompte, estUnObjetMagique } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';

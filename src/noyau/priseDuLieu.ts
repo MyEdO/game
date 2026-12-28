@@ -1,6 +1,6 @@
 /**
  * LA PRISE D'UN LIEU (MyEdO/game#7672) : ce qu'un lieu qui change de tenant devient, qu'une bataille, une marche sans combat ou la
- * défection de son chef le livre (`noyau/tourDeCampagne.ts`, `noyau/chefs.ts`).
+ * défection de son chef le livre (`noyau/tourDeCampagne/`, `noyau/chefs.ts`).
  */
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
@@ -26,13 +26,14 @@ export function changerDeSeigneur(get: Get, set: Set, lieu: IdDeLieu): void {
 }
 
 /** Le lieu `ref`, pris par les compagnies `preneuses`, passe à la faction `faction` (op `changerDeTenant`), fait `prise`
- *  au journal, et leur vaut l'offrande (`poserLOffrande`) ; ses hommes changent de seigneur (`changerDeSeigneur`). MSRC 17 l.303 */
+ *  au journal, qui nomme aussi la faction qui le perd, et leur vaut l'offrande (`poserLOffrande`) ; ses hommes changent de seigneur (`changerDeSeigneur`). MSRC 17 l.303 */
 export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
   const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
-  if (!ref.etablissement) noterLEntente(get, set, [factionDuTenant(get(), ref.lieu)], preneuses.length ? partiesDe(get(), preneuses) : [{ faction }], 'lieuPris');
+  const ancienne = ref.etablissement ? undefined : factionDuTenant(get(), ref.lieu);
+  if (!ref.etablissement) noterLEntente(get, set, [ancienne], preneuses.length ? partiesDe(get(), preneuses) : [{ faction }], 'lieuPris');
   jouerLOpDeLaTenue(get, set, { op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } });
-  const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
-  get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } } });
+  const designe = (id: Id<'faction'>) => ({ id, nom: entreeDe('factions', id, catalogueDu(get()))?.label ?? id });
+  get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: designe(faction), ...(ancienne && ancienne !== faction ? { ancien: designe(ancienne) } : {}) } });
   if (!ref.etablissement) changerDeSeigneur(get, set, ref.lieu);
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }

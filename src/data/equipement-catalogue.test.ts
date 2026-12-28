@@ -2,47 +2,30 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
+import { apparencesCandidates } from '../engine/items/apparence';
+import { recomputeLoadout, ensureDefaultLoadout, equipConflicts, tientUneArme } from '../engine/items/armesDuPorteur';
+import { totalEncumbrance, maxEncumbrance, emptyArmour, itemsEncumbrance } from '../engine/items/charge';
+import { itemFromTrappingById, gabaritDObjet } from '../engine/items/gabarit';
 import {
-  apparencesCandidates,
-  recomputeLoadout,
-  totalEncumbrance,
-  maxEncumbrance,
-  itemFromTrappingById,
   weaponWithAmmo,
   compatibleAmmo,
   selectedAmmo,
-  emptyArmour,
-  endommagerLEquipementPorte,
-  ensureDefaultLoadout,
-  unarmedWeapon,
-  loadoutSetSlot,
-  setADeuxMains,
-  isOffHandEligible,
-  armourLayer,
-  equipConflicts,
-  isCapeItem,
-  emplacementDArmure,
-  emplacementDeCape,
-  itemsEncumbrance,
-  damageString,
-  gabaritDObjet,
-  hydratePoste,
-  mannedPosteWeapon,
-  itemLabel,
-  wornArmourPoints,
-  reachIdOf,
-  reachRankOf,
-  isUnarmed,
-  weaponFromItem,
-  profilDArmeDuGabarit,
-  tientUneArme,
   porteeDeTir,
   loadWeapon,
   loadedAmmo,
   chargeLArme,
   ammoFamily,
   libelleMunitionRequise,
-} from '../engine/items';
+} from '../engine/items/munitions';
+import { endommagerLEquipementPorte } from '../engine/items/usure';
+import { unarmedWeapon } from '../engine/items/mainsNues';
+import { loadoutSetSlot, weaponFromItem, profilDArmeDuGabarit } from '../engine/items/lots';
+import { setADeuxMains, isOffHandEligible } from '../engine/items/maniement';
+import { armourLayer, isCapeItem } from '../engine/items/port';
+import { emplacementDArmure, emplacementDeCape, wornArmourPoints } from '../engine/items/armure';
+import { damageString, reachIdOf, reachRankOf, isUnarmed } from '../engine/items/arme';
+import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
+import { itemLabel } from '../engine/items/don';
 import { inventaireTire } from '../engine/inventaire.testkit';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
@@ -545,10 +528,10 @@ describe('Munitions & rechargement', () => {
   });
   it('munition à modificateur de Portée sélectionnée → la Portée (et la bande) de l’arme est modifiée (LDB 62)', () => {
     const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [], subType: 'arc', reload: 0 };
-    const heavy = { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!, ammoRangeMod: { mult: 0.5 as number }, qty: 10 };
+    const heavy = { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!, ammoRangeMod: { facteur: 0.5 as number }, qty: 10 };
     const c = { items: [heavy], ammoUid: heavy.uid } as unknown as Combatant;
     // selectedAmmo récupère la munition équipée et porte son modificateur.
-    expect(selectedAmmo(findTrappingById, c, bow, catalogueDuProcessus())?.ammoRangeMod).toEqual({ mult: 0.5 });
+    expect(selectedAmmo(findTrappingById, c, bow, catalogueDuProcessus())?.ammoRangeMod).toEqual({ facteur: 0.5 });
     // Portée pleine 60 m → 30 m avec la munition (expression EXACTE des sites combat).
     const full = effectiveWeaponRange(bow, null, 3);
     const withAmmo = effectiveWeaponRange(bow, selectedAmmo(findTrappingById, c, bow, catalogueDuProcessus())?.ammoRangeMod, 3);
@@ -600,7 +583,7 @@ describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast',
   });
 
   it('coffre : chaque munition est le gabarit du catalogue à sa quantité, sous l’uid de sa place ; la choisie la désigne (MDG 12 l.412-426)', () => {
-    const p = hydratePoste({ engin: { id: 'canon-moyen' }, ammo: { 'boulet-et-poudre': 12, 'mitraille-et-poudre': 4 }, selectedAmmo: { id: 'mitraille-et-poudre' } }, 'poste-de-test', catalogueDuProcessus());
+    const p = hydratePoste({ engin: { id: 'canon-moyen' }, munitions: { 'boulet-et-poudre': 12, 'mitraille-et-poudre': 4 }, selectedAmmo: { id: 'mitraille-et-poudre' } }, 'poste-de-test', catalogueDuProcessus());
     expect(p.ammo).toEqual([
       { ...gabaritDObjet('boulet-et-poudre', undefined, undefined, catalogueDuProcessus()), uid: 'poste-de-test-boulet-et-poudre', qty: 12 },
       { ...gabaritDObjet('mitraille-et-poudre', undefined, undefined, catalogueDuProcessus()), uid: 'poste-de-test-mitraille-et-poudre', qty: 4 },
@@ -694,8 +677,8 @@ describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () =>
     weapons: [], armour: emptyArmour(), skills: [], talents: [], movement: 4, items,
   }) as Combatant;
   const arme = (range: Weapon['range']): Weapon => ({ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], range, subType: 'arc', reload: 0 });
-  it('arc 60 m, flèche lourde {mult: 0.5} sélectionnée → 30 m', () => {
-    const fleche = { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!, ammoRangeMod: { mult: 0.5 as number }, qty: 10 };
+  it('arc 60 m, flèche lourde {facteur: 0.5} sélectionnée → 30 m', () => {
+    const fleche = { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!, ammoRangeMod: { facteur: 0.5 as number }, qty: 10 };
     expect(porteeDeTir(findTrappingById, { ...tireur([fleche]), ammoUid: fleche.uid } as Combatant, arme(60), catalogueDuProcessus())).toBe(30);
   });
 });

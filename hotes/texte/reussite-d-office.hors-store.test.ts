@@ -9,7 +9,7 @@ import { elementsDesZones, zonesDeLEtat } from '../../src/hote/ecran.testkit';
 import { texteRedige } from '../../src/hote/journal.testkit';
 import { fixtureText } from '../../src/i18n/fixtureText';
 import { SANS_DEROUTE, ouvrirLeBanc, type Banc } from '../../src/noyau/banc.testkit';
-import { applyEffects } from '../../src/noyau/combatEffects';
+import { applyEffects } from '../../src/noyau/effets/effets';
 import { imposerLesD100 } from '../../src/noyau/battleRng.testkit';
 import { startCascade } from '../../src/noyau/cascade';
 import { spyApplier } from '../../src/noyau/cascade.testkit';
@@ -18,7 +18,7 @@ import { spawnEnemy } from '../../src/noyau/monde/spawn';
 import { avecLesTables } from '../../src/noyau/noyau.testkit';
 import type { Jeu } from '../../src/noyau/etat';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from '../../src/noyau/ouvertureDuTour.testkit';
-import type { BatchParticipant, CascadeStep } from '../../src/noyau/pendings';
+import type { BatchParticipant, CascadeStep } from '../../src/noyau/pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from '../../src/noyau/persistance/save.testkit';
 import { entreeDOppositionFigee } from '../../src/noyau/rollSeam';
 import { tablesDuJeu } from '../../src/noyau/tablesDuJeu';
@@ -32,6 +32,9 @@ import { cibleDuTest, evaluateTest, forcedTR, jeterLeDe, jetPose } from '../../s
 import type { Combatant } from '../../src/engine/types';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { projeter, rendreLaVue } from './vue';
+import { corruptionDue } from '../../src/noyau/corruptionDue.testkit';
+import { drFixe } from '../../src/engine/tests.testkit';
+import { validerLeSortOppose } from '../../src/noyau/oppositionAuSort.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -141,34 +144,33 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({
       party: [h], battle: { combatants: [h, e], order: ['h', 'e'], turn: 0, round: 1, log: [], over: null } as never,
-      pendingCast: { casterId: 'e', targetId: 'h', spellId: 'fauche-demon', missile: false, result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false } } as never,
-      pendingCastOpposition: { participants: [{ id: 'h', interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
     });
-    banc.getState().jetDeciderLIssue('opposition', 'reussite', 'h');
-    expect(banc.getState().pendingCastOpposition!.participants[0].result!.oppose).toMatchObject({ forcee: true, sansDe: true });
+    validerLeSortOppose(banc, 'e', 'h', { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false });
+    banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', 'h');
+    expect(lus(banc).fenetre).toContain(D_OFFICE);
   });
 
   it('la Résistance prise contre la Corruption n’offre pas de choisir le dé ; la Résilience, si (LDB 17 l.68)', () => {
     const choisir = (geste: (jeu: Jeu) => void) => {
       const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
       banc.setState({ party: [fiche('h', { talents: RESISTANT, resilience: 1 })] });
-      applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: 'h' }]);
+      applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'moderee', nature: 'physique', heroId: 'h' }]);
       geste(banc.getState());
-      expect(banc.getState().pendingCorruption!.success).toBe(true);
+      expect(corruptionDue(banc.getState())!.success).toBe(true);
       return elementsDesZones(zonesDeLEtat(banc.getState())).some((e) => e.id.includes('jetImposerLeResultat'));
     };
-    expect([choisir((jeu) => jeu.jetForcerLaReussite('corruption')), choisir((jeu) => jeu.jetDeciderLIssue('corruption', 'reussite'))]).toEqual([true, false]);
+    expect([choisir((jeu) => jeu.jetForcerLaReussite('cascadeEnBande', corruptionDue(jeu)!.heroId)), choisir((jeu) => jeu.jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(jeu)!.heroId))]).toEqual([true, false]);
   });
 
   it('une exposition à la Corruption le dit, et rien n’influe plus sur son issue décidée (LDB 10 l.1016-1020)', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({ party: [fiche('h', { talents: RESISTANT, fortune: 1 })] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: 'h' }]);
-    banc.getState().jetDeciderLIssue('corruption', 'reussite');
+    applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'moderee', nature: 'physique', heroId: 'h' }]);
+    banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     expect(lus(banc).fenetre).toEqual([D_OFFICE]);
-    const { ajouterUnDR, pactiser } = fermeturesDuFlux(banc.getState(), 'corruption');
+    const { ajouterUnDR, pactiser } = fermeturesDuFlux(banc.getState(), 'cascadeEnBande', 'h');
     expect([ajouterUnDR, pactiser]).toEqual(['jetImpose', 'jetImpose']);
-    banc.getState().jetAjouterUnDR('corruption');
+    banc.getState().jetAjouterUnDR('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
     expect([banc.getState().party[0].fortune, lus(banc).fenetre]).toEqual([1, [D_OFFICE]]);
   });
 });

@@ -7,7 +7,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import { spellSupportOf } from '../engine/spellspec';

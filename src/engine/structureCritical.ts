@@ -25,5 +25,5 @@ export function lireCritiqueDeStructure(roll: number, cat: Catalogue): Structure
     ...(entry.trivial ? { triviale: true as const } : {}),
     ...(entry.destroyed ? { effondree: true as const } : {}),
   };
-  return { critique, wounds: entry.destroyed ? 0 : Math.max(0, entry.wounds ?? 0) };
+  return { critique, wounds: entry.destroyed ? 0 : Math.max(0, entry.blessures ?? 0) };
 }

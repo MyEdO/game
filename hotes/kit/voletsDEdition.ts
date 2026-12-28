@@ -1,5 +1,5 @@
 /** Les volets de l'éditeur de campagne. MyEdO/game#6789, #5236 */
-import type { ZonesDeLEditeur } from '../../src/hote/editeur';
+import type { ZonesDeLEditeur } from '../../src/hote/editeur/zones';
 import type { Bouton, Choix, Plan } from '../../src/hote/elements';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { cadre, esc, onglets, picto } from './kit';

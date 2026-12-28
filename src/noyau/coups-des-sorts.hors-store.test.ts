@@ -9,14 +9,16 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { loseWounds } from '../engine/conditions';
 import { missileDamage } from '../engine/magic';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { composerLeJeu } from '../hote/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { castCommitZone, checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
+import { castCommitZone } from './combat/lancement';
+import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { actionDePlusOfferte } from './endTurnGuard';
 import type { BattleState } from './etat';
@@ -25,6 +27,8 @@ import { expectedSpellOutput } from './monde/aiSpellValue';
 import { actorIn } from './monde/combatants';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const DR = 7;
 const BFM = 4;
@@ -33,7 +37,7 @@ const PA_DES_BRAS = 2;
 const JET = 13;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const sort = (nom: string, champs: object): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn: 2, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
+  cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, ...champs,
 } as Partial<SpellData>);
 const projectile = (amount: number, plus: object = {}) => ({ op: 'wounds', amount, ignoreTB: false, ignoreAP: false, projectile: true, ...plus });
 const EST_NUL = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '==', value: 0 };
@@ -47,11 +51,11 @@ const PUIS_ETAT = sort('dard-puis-etat', { effects: { kind: 'sequence', etapes: 
 const DE_BRANCHE = sort('dard-de-branche', { effects: { kind: 'si', condition: EST_NUL, alors: ops('target', projectile(20)), sinon: ops('target', projectile(6)) } });
 const DECLENCHE = sort('dard-declenche', {
   missile: true, damage: 6, effects: ops('target'),
-  declenches: [{ trigger: 'onDeath', on: { near: 'soi', radiusMeters: 4 }, flow: { kind: 'si', condition: { kind: 'parCeSort' }, alors: ops('target', projectile(6, { localisationAuHasard: true })) } }],
+  declenches: [{ trigger: 'onDeath', on: { near: 'soi', radiusM: 4 }, flow: { kind: 'si', condition: { kind: 'parCeSort' }, alors: ops('target', projectile(6, { localisationAuHasard: true })) } }],
 });
-const TRAVERSE = sort('lance-de-test', { missile: true, damage: 6, effects: ops('caster', { op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 }, maxBounces: 5, hopMeters: 40, enLigne: true, degatsParSaut: -1 }) });
+const TRAVERSE = sort('lance-de-test', { missile: true, damage: 6, effects: ops('caster', { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 }, maxBounces: 5, hopM: 40, enLigne: true, degatsParSaut: -1 }) });
 const METAL = sort('dard-de-metal', { missile: true, damage: 6, bypass: 'all', bonusFromBypass: true });
-const EVEIL = sort('eveil-de-test', { target: { kind: 'area', span: 'radius', meters: 4, morts: true }, effects: ops('target', { op: 'ranimer', depuis: { minutes: 1 }, blessures: 3 }) });
+const EVEIL = sort('eveil-de-test', { target: { kind: 'area', span: 'radius', metres: 4, morts: true }, effects: ops('target', { op: 'ranimer', depuis: { minutes: 1 }, blessures: 3 }) });
 const SORTS = [FIXE, FORMULE, EMIS, PUIS_ETAT, DE_BRANCHE, DECLENCHE, TRAVERSE, METAL, EVEIL];
 
 type Pose = { id: string; x: number; y?: number; plus?: Partial<Combatant> };
@@ -82,11 +86,11 @@ function lancer({ banc }: { banc: Banc }, s: EntreeVivante<SpellData>, de = 50, 
   jeu().incanterLeSort('lanceur', s.id);
   if (!centre) cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
   lesDesA(de, de, () => {
-    jeu().jetLancer('incantation');
-    jeu().jetImposerLeResultat('incantation', JET);
-    expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: DR });
+    jeterLIncantation(jeu());
+    jeu().jetImposerLeResultat('cascade', JET, idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: DR });
     if (centre) castCommitZone(jeu, banc.setState, centre);
-    jeu().jetValider('incantation');
+    jeu().jetValider('cascade');
     draineCascade(jeu);
   });
 }
@@ -228,7 +232,7 @@ describe('Ramener un mort à la vie (VDM 06 l.268-270)', () => {
 });
 
 describe('Mourir d’une Caractéristique à 0 (LRCC 23 l.301)', () => {
-  const FLETRIR = [{ op: 'charDamage', characteristic: 'endurance', amount: 90 }, { op: 'kill', survie: { caracteristique: 'endurance', valeur: 1, blessures: 0 } }];
+  const FLETRIR = [{ op: 'charDamage', characteristic: 'endurance', amount: 90 }, { op: 'kill', survie: { characteristic: 'endurance', value: 1, blessures: 0 } }];
 
   it.each<[string, Partial<Combatant>, unknown[]]>([
     ['un PNJ meurt', {}, [true, 0]],

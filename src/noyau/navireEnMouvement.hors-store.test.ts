@@ -21,8 +21,8 @@ import type { Evenement } from './partie';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
 import { sortirDeLaRencontre, poserLEtat } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { finalizeBattle } from './combatFlow';
-import { applyEffects } from './combatEffects';
+import { finalizeBattle } from './combat/finDeCombat';
+import { applyEffects } from './effets/effets';
 
 const DECOR = 'decor-du-livre-de-test';
 const CAT = catalogueAvec({ 'vehicles.json': [navireAPorteDuLivreDeTest()], 'props.json': [{

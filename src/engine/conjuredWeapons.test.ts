@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
-import { gabaritDObjet } from './items';
+import { gabaritDObjet } from './items/gabarit';
 import { armeAuProfilDeLaForme, conjureFormOptions, specDArmeInvoquee, type OpDArmeAuProfil } from './conjuredWeapons';
 import type { Combatant } from './types';
 

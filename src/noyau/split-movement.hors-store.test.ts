@@ -3,7 +3,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { movementRemaining, refusDuMouvement } from './mount';
-import { computeMoveReach, attackPlan } from './combatFlow';
+import { computeMoveReach } from './combat/deplacement';
+import { attackPlan } from './combat/resolution';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -22,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 describe('Mouvement décomposable', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingAttack: null });
+    banc.setState({ battle: null, pendingCascade: null });
   });
 
   function setup() {

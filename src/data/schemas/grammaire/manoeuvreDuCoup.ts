@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** Un palier de DR du Test d'un coup déclaré, tous cumulés. AA 12 l.11-16 */
 export const palierDuCoupSchema = structureDuDomaine(nommerChamps(z.strictObject({

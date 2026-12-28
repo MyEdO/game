@@ -6,8 +6,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { applyEffects } from './effets/effets';
+import { finalizeBattle } from './combat/finDeCombat';
 import { inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
@@ -15,7 +15,7 @@ import { stacks, tickDeath, COND, poserLEtat, retirerLEtat } from '../engine/con
 import { suffocationTick } from '../engine/suffocation';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { testScene } from '../scenes/test-fixture';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

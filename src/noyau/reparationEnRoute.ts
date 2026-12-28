@@ -10,7 +10,7 @@ import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catal
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { formatDice } from '../engine/dice';
-import { sertLeMetier } from '../engine/items';
+import { sertLeMetier } from '../engine/items/gabarit';
 import type { Applique } from '../engine/faits';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { entreeDeCompte, entreeDeGeste, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -39,23 +39,32 @@ import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { damageHull } from './monde/shipDamage';
 import { appliquerAuNavire, navireVise } from './navireOps';
-import { WORLD_STEP_OWNER, type CascadeStep, type CascadeStepMeta, type Suite } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
+import { type CascadeStepMeta } from './pendings/etape';
+import { type Suite } from './pendings/cloture';
 import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
-import { buildBand, choiceStep, dieStep, idDansLaSequence, monoStep, openSequence, participantsDuJet, sourceDeLaGraine, testeurDOffice } from './rollSeam';
 import {
-  activeSeaPrecipitation,
-  fixerLesCritiquesDeLaCoque,
-  fixerLesCritiquesDuNavire,
-  noteSeaLine,
-  perdreLeTempsDuTrajet,
-  poursuivreApresLaReparation,
-  setVesselHull,
-} from './seaVoyageFlow';
+  type BandeAnnulable,
+  buildBand,
+  choiceStep,
+  dieStep,
+  idDansLaSequence,
+  monoStep,
+  openSequence,
+  participantsDuJet,
+  sourceDeLaGraine,
+  testeurDOffice,
+} from './rollSeam';
+import { activeSeaPrecipitation, noteSeaLine } from './voyageEnMer/journal';
+import { fixerLesCritiquesDeLaCoque, fixerLesCritiquesDuNavire, setVesselHull } from './voyageEnMer/coque';
+import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
+import { poursuivreApresLaReparation } from './voyageEnMer/journee';
 import { membreDuBord, membresExposes, navigationDuNavire, porteurDuPoste, estUnGrandNavire, shipboardSouls, shipCrewAssignments } from './shipCrew';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { payerLesActions, saggrave } from './combatFlow';
+import { payerLesActions } from './combat/etapes';
+import { saggrave } from './combat/equipage';
 import { etapeDeRecuperation, type CollectifDuBord } from './combat/recover';
 import { etatsDesCritiques, pionsSansLigne } from '../engine/shipCritical';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -300,7 +309,7 @@ const ligneDeSubstitution = ({ test }: EssaiDeReparation, cat: Catalogue): Ligne
 /** L'étape qui avance, dans un temps limité, l'ouvrage du Critique `cle` de `coque` : son repérage s'il reste à faire, sinon un jet de
  *  son Test étendu, par les `membres` qui y travaillent ; `undefined` quand nul n'y peut rien. MDG 13 l.692 ; MDG 14 l.116-120 */
 export function etapeDeLOuvrage(
-  get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: Record<string, never>; meta?: CascadeStepMeta } = {},
+  get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: BandeAnnulable; meta?: CascadeStepMeta } = {},
 ): BuiltCascadeStep | undefined {
   const { catalogue } = get();
   const { lieu, reperage, essais } = garanti(reparationDuCritique(cle, catalogue), cle, 'réparation du Critique');
@@ -390,7 +399,7 @@ export function secourirAuRound(get: Get, set: Set, coque: Combatant, exclus: re
 }
 
 /** Le repérage de l'avarie, avant sa réparation. MDG 13 l.709, l.727 */
-function etapeDuReperage(get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: Record<string, never>; meta?: CascadeStepMeta } = {}): BuiltCascadeStep | undefined {
+function etapeDuReperage(get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: BandeAnnulable; meta?: CascadeStepMeta } = {}): BuiltCascadeStep | undefined {
   const { catalogue } = get();
   const { skill, characteristic, difficulty } = garanti(reparationDuCritique(cle, catalogue)?.reperage, cle, 'repérage de l’avarie');
   return monoStep({

@@ -6,7 +6,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast, castCommitZone, castZoneSpell } from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
+import { castCommitZone } from './combat/lancement';
+import { castZoneSpell } from './combat/incantation';
 import { wardedAgainst, organicProjectile } from './combat/hitModifiers';
 import { emptyScene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -16,12 +18,13 @@ import { testScene } from '../scenes/test-fixture';
 import { formeDeLaZdE, type CastResult, type MissileResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
 import { flowPorteUneOp } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { spellEffectOps } from '../engine/flowCore';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { naitreDOffice } from './cascade.testkit';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -49,7 +52,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
   it('Mur de feu : mur perpendiculaire centré sur le point posé, durée (BFM) Rounds, onCross armé', () => {
     const { caster, T } = setup();
     const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(12), isCritical: false, isFumble: false };
-    banc.setState({ pendingCast: { casterId: caster.id, targetId: caster.id, spellId: 'mur-de-feu', missile: false, result: ok, overcast: { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 6 }, zone: { center: null, placing: true } } } as never);
+    banc.setState({ ...incantationPosee({ casterId: caster.id, targetId: caster.id, spellId: 'mur-de-feu', missile: false, result: ok, overcast: { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 6 }, zone: { center: null, placing: true } }) } as never);
     castCommitZone(banc.getState, banc.setState, T.pos!);
     const wall = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Mur de feu')!;
     expect(wall).toBeTruthy();
@@ -65,9 +68,9 @@ describe('L11 — zones persistantes posées par les sorts', () => {
   it('Forêt d’épines : onCross Empêtré porte escapeStrength = FM du lanceur (LDB 48 l.749)', () => {
     const { caster } = setup();
     castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines', null);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 3);
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 3, idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     castCommitZone(banc.getState, banc.setState, { x: 8, y: 10 });
     const zone = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Forêt d\'épines')!;
     expect(zone).toBeTruthy();
@@ -84,8 +87,8 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     // Les DEUX auras déclarent leur zone par la ligne « Cible » de leur sort (`LDB 47 l.356` pour le
     // Bouclier anti-flèches, `l.408` pour le Dôme). Une ZdE est un DIAMÈTRE (`LDB 47 l.28`) : à BFM 4,
     // c'est 4 m de diamètre, donc 2 m de RAYON — jamais 4 m de rayon, une zone DEUX fois trop large.
-    expect(effects.some((e) => e.arrowWard?.radiusMeters === 2)).toBe(true);
-    expect(effects.some((e) => e.domeWard?.radiusMeters === 2)).toBe(true);
+    expect(effects.some((e) => e.arrowWard?.radiusM === 2)).toBe(true);
+    expect(effects.some((e) => e.domeWard?.radiusM === 2)).toBe(true);
     // Géométrie : héros adjacent au porteur = couvert vs un tireur lointain…
     const ally = { ...caster, id: 'ally', activeEffects: [], pos: { x: 6, y: 10 } } as Combatant;
     const combatants = [caster, ally, T];
@@ -111,7 +114,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
 
   it('gabarit de zone : 4 m de rayon = 2 cases à 2 m/case, 0 case à 10 m/case', () => {
     const mptTerre = sceneMetresPerTile(emptyScene('scene-test', 1, 1));
-    const rayon4m = { target: { kind: 'area', span: 'radius', meters: 4 } } as const;
+    const rayon4m = { target: { kind: 'area', span: 'radius', metres: 4 } } as const;
     const lanceur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'L', seed: 3 });
     const forme = (zone: number, mpt: number) => formeDeLaZdE(rayon4m, lanceur, { zone, range: 0 }, mpt);
     expect([mptTerre, forme(0, mptTerre)]).toEqual([2, { kind: 'disque', rayon: 2 }]);

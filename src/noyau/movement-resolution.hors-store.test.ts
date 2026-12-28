@@ -5,8 +5,9 @@ import { createHero } from '../engine/character';
 import { effectiveMovement } from '../engine/encumbrance';
 import { testScene } from '../scenes/test-fixture';
 import { bus, EVT } from './bus';
-import { resolveMovement } from './combatFlow';
+import { resolveMovement } from './combat/deplacement';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { etapeTenue } from './rompreLeContact.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,13 +37,13 @@ function setup() {
       preview: null,
     },
     pendingCascade: null,
-    pendingDisengage: null,
+
   });
   return active;
 }
 
 describe('résolution canonique du déplacement', () => {
-  beforeEach(() => banc.setState({ battle: null, pendingCascade: null, pendingDisengage: null }));
+  beforeEach(() => banc.setState({ battle: null, pendingCascade: null }));
 
   it('résout Marche et Course avec le chemin et le coût canoniques', () => {
     const active = setup();
@@ -111,7 +112,7 @@ describe('résolution canonique du déplacement', () => {
 
     banc.getState().cliquerLaCase({ x: active.pos!.x - 1, y: active.pos!.y });
 
-    expect(banc.getState().pendingDisengage).not.toBeNull();
+    expect(etapeTenue(banc.getState(), 'desengagement')).toBeDefined();
     expect(banc.getState().battle!.preview).toBeNull();
   });
 });

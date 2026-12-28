@@ -11,7 +11,8 @@ import {
   porteDeCabane,
 } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
-import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, cordesDuContour } from '../../../geometry/contour';
+import { abscisseSurLeSegment, aireCommune, carreDeLaDistanceAuSegment, cordesDuContour } from '../../../geometry/contour';
+import { boiteDe } from '../../../geometry/indexDeBoites';
 import { moitiesDeLaTremie } from '../bati/escalierEnBois';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from '../bati/angles';
 import { type Comble, combleDuPlan, interieursDesTourelles } from '../bati/combleHabitable';
@@ -33,6 +34,7 @@ import { pendreLesPortesDuRez } from './batir';
 import {
   type BalconDuCorps,
   boutsDeVolee,
+  convexesDe,
   type CorpsDuNiveau,
   dansUn,
   entrePoints,
@@ -53,14 +55,14 @@ type Ajout = NonNullable<Emprise['ajouts']>[number];
 /** Ce que le tablier d'une passerelle entre dans le mur d'en face (m), et l'écart de son bout à ce mur où elle le joint. */
 const AU_SEUIL_D_EN_FACE_M = 0.25, VERS_LE_MUR_D_EN_FACE_M = 0.8;
 /** La saillie d'un ajout où l'on sort : son étage, sa porte et son sol, en mètres le long du mur puis devant lui. */
-function saillieDe(ajout: Ajout, { story }: MaisonMarchande, sens: number): { niveau: number; largeurM: number; hauteurM: number; sol: [t: number, d: number][] } | undefined {
+function saillieDe(ajout: Ajout, { story }: MaisonMarchande, sens: number): { niveau: number; largeurM: number; hauteurM: number; sureleveM?: number; sol: [t: number, d: number][] } | undefined {
   if (ajout.type === 'boite' && ajout.acces) {
     const demi = ajout.w / 2, d = ajout.z * sens + ajout.d / 2;
     return { ...ajout.acces, sol: [[-demi, 0], [demi, 0], [demi, d], [-demi, d]] };
   }
   if (ajout.type === 'passerelle') {
-    const demi = ajout.largeur / 2;
-    return { niveau: ajout.niveau, ...PORTE_DE_PASSERELLE, sol: [[-demi, 0], [demi, 0], [demi, ajout.portee + AU_SEUIL_D_EN_FACE_M], [-demi, ajout.portee + AU_SEUIL_D_EN_FACE_M]] };
+    const demi = ajout.largeurM / 2, fin = ajout.portee + (ajout.palier ? 0 : AU_SEUIL_D_EN_FACE_M);
+    return { niveau: ajout.niveau, ...PORTE_DE_PASSERELLE, ...(ajout.sureleveM && { sureleveM: ajout.sureleveM }), sol: [[-demi, 0], [demi, 0], [demi, fin], [-demi, fin]] };
   }
   if (ajout.type === 'cabane') {
     const demi = ajout.w / 2 - MUR_DE_CABANE_M, d = ajout.d - MUR_DE_CABANE_M;
@@ -85,8 +87,8 @@ function balconsDe(e: Emprise, maison: MaisonMarchande, reference: Emprise3): Ba
     const point = (t: number, d = 0) => ({ x: x + (axe + t) * (u - x) / longueur + d * nx, y: y + (axe + t) * (v - y) / longueur + d * ny });
     const balcon = { id: `${e.id}|balcon-${rang}`, emprise: e.id, ...acces, baie: point(0), contour: sol.map(([t, d]) => point(t, d)) };
     if (ajout.type !== 'passerelle') return [balcon];
-    const escalier = escalierDePasserelle(ajout, acces.niveau * maison.story), marche = (q: { x: number; z: number }) => { const { x: u, y: w } = point(ajout.x - q.x, q.z); return { x: u, z: w }; };
-    return [{ ...balcon, bois: true, bout: point(0, ajout.portee), ...(escalier && { volee: { type: 'volee', id: `passerelle-${e.id}-${rang}`, niveau: 0, largeurM: escalier.largeurM, trajet: [marche(escalier.pied), marche(escalier.tete)] } }) }];
+    const escalier = escalierDePasserelle(ajout, acces.niveau * maison.story + (acces.sureleveM ?? 0)), marche = (q: { x: number; z: number }) => { const { x: u, y: w } = point(ajout.x - q.x, q.z); return { x: u, z: w }; };
+    return [{ ...balcon, bois: true, ...(!ajout.palier && { bout: point(0, ajout.portee) }), ...(escalier && { volee: { type: 'volee', id: `passerelle-${e.id}-${rang}`, niveau: 0, largeurM: escalier.largeurM, trajet: [marche(escalier.pied), marche(escalier.tete)] } }) }];
   });
 }
 
@@ -98,7 +100,7 @@ interface Maison { emprise: Emprise; corps: CorpsDuNiveau[]; balcons: BalconDeLa
 function joindreLesPasserelles(maisons: ReadonlyMap<string, Maison>, altitude: (emprise: string) => number) {
   for (const { emprise: e, corps, balcons } of [...maisons.values()]) for (const p of balcons) {
     if (!p.bout) continue;
-    const sol = altitude(e.id) + corps[p.niveau].sol, bout = p.bout;
+    const sol = altitude(e.id) + corps[p.niveau].sol + (p.sureleveM ?? 0), bout = p.bout;
     const enFace = [...maisons.values()].flatMap((m) => (m.emprise === e ? [] : m.corps)).filter((c) => !c.comble && Math.abs(altitude(c.emprise) + c.sol - sol) <= CONTREMARCHE_M + 1e-8).flatMap(({ emprise, niveau, contour }) =>
       contour.map((a, i) => { const b = contour[(i + 1) % contour.length]; return { emprise, niveau, baie: entrePoints(a, b, abscisseSurLeSegment(bout, a, b)), ecart: carreDeLaDistanceAuSegment(bout, a, b) }; }))
       .sort((a, b) => a.ecart - b.ecart)[0];
@@ -124,6 +126,17 @@ function maisonDe(e: Emprise, scene: Scene, plan: Emprise3): Maison | undefined 
   return { emprise: e, corps, balcons: balconsDe(e, maison, plan), comble };
 }
 
+/** L'aire (m²) dont une maison avance dans une autre sans y gêner personne. */
+const AVANCEE_M2 = 0.2;
+/** Les maisons de `plans`, hors du bâtiment d'emprises `siennes`, dont le contour avance dans celui de `id`, pleines jusqu'à leur corniche. */
+function avanceesDans(plans: ReadonlyMap<string, Emprise3>, siennes: readonly string[], id: string) {
+  const ici = enPoints(plans.get(id)!), A = boiteDe(ici), parts = convexesDe(ici);
+  return [...plans.values()].filter((v) => !siennes.includes(v.id)).flatMap((v) => {
+    const contour = enPoints(v), B = boiteDe(contour);
+    return A.x0 < B.x1 && B.x0 < A.x1 && A.y0 < B.y1 && B.y0 < A.y1 && parts.reduce((t, part) => t + aireCommune(contour, part), 0) > AVANCEE_M2 ? [{ bas: 0, haut: v.h, contour }] : [];
+  });
+}
+
 /** Le bâtiment dit-il son dedans ? */
 const estDecrit = (b: Batiment) => !!(b.pieces?.length || b.passages?.length);
 
@@ -144,8 +157,10 @@ function desserviesParLePlan({ passages = [] }: Batiment, maisons: readonly Mais
 
 /** Le dedans de toutes les maisons où l'on monte : les bâtiments décrits, et ceux dont l'escalier se calcule, que leurs
  *  emprises soient ou non réunies par un bâtiment. Une porte qui barrerait l'escalier y change de gond. `sansAcces` nomme les niveaux qu'aucune volée n'atteint. */
-export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], { vitres, souches }: {
+export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], { vitres, souches, entiere = () => true }: {
   vitres: ReadonlyMap<string, readonly Vitre[]>; souches: readonly { emprise: string; centre: readonly [number, number] }[];
+  /** Vrai d'une maison dont on veut le dedans. */
+  entiere?: (maison: { emprise: string }) => boolean;
 }) {
   const enceinte = toursDeLEnceinte(scene), decrits = (scene.batiments ?? []).filter(estDecrit), dites = new Set(decrits.flatMap((b) => b.emprises));
   const maisons = new Map<string, Maison>(), plansDuBati = emprisesDuBati(scene);
@@ -161,6 +176,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
   const portesDe = (b: Batiment) => portes.filter((p) => b.emprises.includes(p.emprise) || (p.voisine && b.emprises.includes(p.voisine.emprise)));
   const seuls = [...maisons.keys()].filter((id) => !dites.has(id)).map((id): Batiment => ({ id, emprises: [id] }));
   for (const b of [...decrits, ...seuls]) {
+    if (!b.emprises.some((emprise) => entiere({ emprise }))) continue;
     const siennes = b.emprises.map((id) => maisons.get(id) ?? refuser(b.id, id)), seuils = portesDe(b);
     const corps = siennes.flatMap((m) => m.corps), balcons = siennes.flatMap((m) => m.balcons);
     const desservies = desserviesParLePlan(b, siennes);
@@ -175,6 +191,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
         ...(comble && !niveaux[niveaux.length - 1].aCiel && tourellesAGravir(e, scene) && { tourelles: {
           attendues: tourellesAGravir(e, scene), servies: (arrivee, tremies) => desservirLesTourelles(e, scene, comble, arrivee, tremies).length,
         } }),
+        voisines: avanceesDans(plansDuBati, b.emprises, e.id),
         tournante: e.batisseur?.type === 'maisonMarchande' && e.batisseur.escalier === 'tournante',
       });
       complet = { ...complet, passages: [...complet.passages ?? [], ...passages] };

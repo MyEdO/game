@@ -1,8 +1,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { coqueDuNavireDeCampagne, reparationTemporaireTient } from './seaVoyageFlow';
-import { finalizeBattle } from './combatFlow';
+import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
+import { reparationTemporaireTient } from './voyageEnMer/reparationTemporaire';
+import { finalizeBattle } from './combat/finDeCombat';
 import { seaMagicContext } from './combatOrParty';
 import { createHero } from '../engine/character';
 import { findVehicleById } from '../data';

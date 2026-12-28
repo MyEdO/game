@@ -9,6 +9,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { brancherLeCatalogue } from '../engine/policy';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,7 +54,7 @@ describe('sauter — LDB 15 l.76', () => {
     try {
       expect(banc.getState().sauter([depart, arrivee], 1)).toBe(false);
       expect(banc.getState().partyPos).toMatchObject({ x: 3, y: 1 });
-      expect(banc.getState().pendingTest).toMatchObject({ label, sujet: { skill: { id: 'athletisme' } } });
+      expect(testOuvert(banc.getState())).toMatchObject({ label, sujet: { skill: { id: 'athletisme' } } });
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
     }

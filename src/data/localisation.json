@@ -26,93 +26,93 @@
       {
         "min": 1,
         "max": 9,
-        "loc": "tete"
+        "localisation": "tete"
       },
       {
         "min": 10,
         "max": 24,
-        "loc": "brasG"
+        "localisation": "brasG"
       },
       {
         "min": 25,
         "max": 44,
-        "loc": "brasD"
+        "localisation": "brasD"
       },
       {
         "min": 45,
         "max": 79,
-        "loc": "corps"
+        "localisation": "corps"
       },
       {
         "min": 80,
         "max": 89,
-        "loc": "jambeG"
+        "localisation": "jambeG"
       },
       {
         "min": 90,
         "max": 100,
-        "loc": "jambeD"
+        "localisation": "jambeD"
       }
     ],
     "serpent": [
       {
         "min": 1,
         "max": 19,
-        "loc": "tete"
+        "localisation": "tete"
       },
       {
         "min": 20,
         "max": 100,
-        "loc": "corps"
+        "localisation": "corps"
       }
     ],
     "araignee": [
       {
         "min": 1,
         "max": 9,
-        "loc": "tete"
+        "localisation": "tete"
       },
       {
         "min": 10,
         "max": 79,
-        "loc": "jambeD"
+        "localisation": "jambeD"
       },
       {
         "min": 80,
         "max": 100,
-        "loc": "corps"
+        "localisation": "corps"
       }
     ],
     "quadrupede": [
       {
         "min": 1,
         "max": 16,
-        "loc": "tete"
+        "localisation": "tete"
       },
       {
         "min": 17,
         "max": 56,
-        "loc": "corps"
+        "localisation": "corps"
       },
       {
         "min": 57,
         "max": 67,
-        "loc": "brasG"
+        "localisation": "brasG"
       },
       {
         "min": 68,
         "max": 78,
-        "loc": "brasD"
+        "localisation": "brasD"
       },
       {
         "min": 79,
         "max": 89,
-        "loc": "jambeG"
+        "localisation": "jambeG"
       },
       {
         "min": 90,
         "max": 100,
-        "loc": "jambeD"
+        "localisation": "jambeD"
       }
     ]
   },

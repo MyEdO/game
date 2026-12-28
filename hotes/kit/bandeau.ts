@@ -42,7 +42,7 @@ export const bandeauDuGroupe = (cases: readonly CaseDuBandeau[], { ruban: titre 
 /** Ce que l'écran dit d'un héros du bandeau : celui qu'il a choisi, ce qu'il fait (`dit`), ce qui l'attend sans rôle dans le
  *  groupe (`attend`), le geste de sa case à la place de sa fiche (`attrs`), ce que son survol montre (`apercu`), ce qui s'y règle (`suite`, HTML). */
 type Ici = Pick<CaseDuBandeau, 'choisi' | 'dit' | 'attrs' | 'apercu' | 'suite'> & { attend?: string };
-/** Le héros `e` du groupe (`herosDuGroupe`, `src/hote/ecran.ts`) en case du bandeau : son portrait, son nom, sa ligne
+/** Le héros `e` du groupe (`herosDuGroupe`, `src/hote/ecran/ensemble.ts`) en case du bandeau : son portrait, son nom, sa ligne
  *  `carriere`, sa jauge `blessures` ; choisi quand le bouton de sa fiche (`fiche/<id>`) est pressé, dont le jeu est celui
  *  de la case ; le `role` qu'il tient dans le groupe ; ses États, lus au survol, puis ce que la carte du groupe garde d'autre (`dansLaCarte`) ; `taille`, celle du portrait ; `ici`, ce que l'écran en dit. */
 const caseDuHeros = (e: Entite, d: DessinsDeLHote, taille: 'grand' | 'petit', ici: Ici = {}): CaseDuBandeau => {

@@ -7,7 +7,13 @@ import { effectiveChar } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
-import { advanceTurn, applyCast, castZoneSpell, crochetDePoussee, poserLeRecul, runEnemyAI, toucherLesCouverts } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { crochetDePoussee } from './combat/poussee';
+import { runEnemyAI } from './combat/tourDeLIA';
+import { toucherLesCouverts } from './combat/sortSurCible';
+import { castZoneSpell } from './combat/incantation';
+import { poserLeRecul } from './combat/coup';
 import { applyZoneCrossings, displaceSmaller, reculPerturbant } from './combatPlacement';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { catalogueDuDestin } from './destin.testkit';
@@ -32,6 +38,8 @@ import { emptyScene, structureIsDown, wallBetween, type Scene } from './monde/sc
 import { rayonDuCorps } from './monde/footprint';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const GLOBE = 'globe-dore-de-gehenna';
 const TORNADE = 'tornade-de-thorsen';
@@ -68,16 +76,16 @@ const vortexDe = (banc: Banc): BattleZone[] => (banc.getState().battle?.zones ??
 function lancer(banc: Banc, sort: string, drDOption = 0, effet?: string): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort('lanceur', sort);
-  if (effet) jeu().jetRegler('incantation', 'effetAuChoix', effet);
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
-  if (drDOption) jeu().jetRegler('incantation', 'surincantationOption', drDOption);
-  jeu().jetValider('incantation');
+  if (effet) jeu().jetRegler('cascade', 'effetAuChoix', effet, idDeLIncantation(jeu()));
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: 7 });
+  if (drDOption) jeu().jetRegler('cascade', 'surincantationOption', drDOption, idDeLIncantation(jeu()));
+  jeu().jetValider('cascade');
   const suite = jeu().pendingCascade;
   if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.302
     avanceEtapeCascade(jeu);
-    jeu().jetValider('incantation');
+    jeu().jetValider('cascade');
   }
 }
 
@@ -121,7 +129,7 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     const off = bus.on(EVT.ANIM_AOE, (z) => { domaines.push(z.domaine); });
     jouer(banc);
     off();
-    expect(domaines, 'son passage se peint au Domaine du Sort').toEqual([entreeDe('spells', CENDRE, banc.getState().catalogue)!.domainId!.id]);
+    expect(domaines, 'son passage se peint au Domaine du Sort').toEqual([entreeDe('spells', CENDRE, banc.getState().catalogue)!.domain!.id]);
     expect(vortex()[0].vortex?.centre).toMatchObject({ x: 18, y: 10 });
     // 8 Dégâts, moins le Bonus d'Endurance 2.
     expect([perdu(lu('proche')), perdu(lu('chemin')), perdu(lu('hors')), perdu(lu('lanceur'))]).toEqual([6, 6, 0, 0]);
@@ -167,10 +175,10 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 22, 22));
     const { getState: jeu } = banc;
     jeu().incanterLeSort('lanceur', CENDRE);
-    jeu().jetLancer('incantation');
-    jeu().jetImposerLeResultat('incantation', 13);
-    banc.setState({ pendingCast: { ...jeu().pendingCast!, result: { ...jeu().pendingCast!.result!, dispelled: true } } });
-    jeu().jetValider('incantation');
+    jeterLIncantation(jeu());
+    jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+    reglerLIncantation(banc.setState, (pc) => ({ result: { ...pc.result!, dispelled: true } }));
+    jeu().jetValider('cascade');
     expect([vortex().length, jeu().pendingCascade]).toEqual([0, null]);
   });
 });
@@ -291,17 +299,17 @@ describe('Vortex aléatoires : la règle, le siège distant, le Contre-sort', ()
     const { banc, vortex } = ouvrirLeCombat(rival);
     const { getState: jeu } = banc;
     jeu().incanterLeSort('lanceur', CENDRE);
-    jeu().jetLancer('incantation');
-    jeu().jetImposerLeResultat('incantation', 13);
-    expect(jeu().pendingCast?.result?.cast).toBe(true);
+    jeterLIncantation(jeu());
+    jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.result?.cast).toBe(true);
     imposerLesD100(1);
-    jeu().jetValider('incantation');
+    jeu().jetValider('cascade');
     const poser: PoseDe = (e) => (e.kind === 'contre-sort' ? 1 : undefined);
     expect(avanceEtapeCascade(jeu, poser, () => 'solo')).toBe('declaration-de-contre-sort');
     expect(avanceEtapeCascade(jeu, poser)).toBe('contre-sort');
-    expect(jeu().pendingCast?.result?.dispelled).toBe(true);
-    jeu().jetValider('incantation');
-    expect([jeu().pendingCast, jeu().pendingCascade]).toEqual([null, null]);
+    expect(incantationEnCours(jeu())?.result?.dispelled).toBe(true);
+    jeu().jetValider('cascade');
+    expect([incantationEnCours(jeu()), jeu().pendingCascade]).toEqual([null, null]);
     expect(vortex()).toHaveLength(0);
   });
 });
@@ -329,7 +337,7 @@ describe('Vortex aléatoires : l’IA', () => {
     const sort = entreeDe('spells', CENDRE, banc.getState().catalogue)!;
     imposerLesD100(5, 50, 50);
     applyCast(banc.getState, banc.setState, PASSE, lu('sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, false);
-    expect(draineEtapes(banc.getState).map((e) => [e.kind, e.de?.result !== undefined])).toEqual([['vortexDistance', true]]);
+    expect(draineEtapes(banc.getState).map((e) => [e.kind, e.de?.result !== undefined])).toEqual([['vortexTrajectoire', false]]);
     expect(vortex()[0].vortex?.centre.x).toBeGreaterThan(7);
     expect(perdu(lu('lanceur'))).toBe(6);
   });
@@ -513,7 +521,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
       banc.setState({ net: { ...banc.getState().net, gmSeat: undefined } });
       banc.getState().battle!.combatants.find((c) => c.id === 'lanceur')!.pos = { x: 0, y: 23 };
       castZoneSpell(banc.getState, banc.setState, lu('sorcier'), VENTS, null);
-      return banc.getState().pendingCast?.effetAuChoix;
+      return incantationEnCours(banc.getState())?.effetAuChoix;
     };
     expect(joues([12, 2], [22, 12], [2, 12], [12, 22])).toBe('groupes');
     expect(joues([14, 12], [15, 12], [16, 12], [17, 12], [18, 12], [19, 12], [20, 12])).toBe('vortex');

@@ -6,9 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, finalizeBattle, refusDIncanter } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
+import { finalizeBattle } from './combat/finDeCombat';
 import { bulkCarriers } from './carriers';
 import { transmettreLObjet } from './partyFlow';
 import { avecLaPosition } from './compagnies';
@@ -24,19 +29,21 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { conditionGating, hasCondition, stacks } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { skillDRBonusLines } from '../engine/ops';
+import { skillDRBonusLines } from '../engine/ops/passifs';
 import { campOf } from '../engine/relations';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import { sansVoix } from '../engine/voix';
 import { texteAuJournal } from '../hote/journal';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -102,12 +109,12 @@ const auSite = (b: Banc, milieu: string): void => {
 const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e) => e.sourceSpellId === id);
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
 function tester(b: Banc, skill: string, de: number, auChoix = false): number {
-  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-  if (auChoix) b.getState().jetJouerLeModificateur('test');
+  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  if (auChoix) b.getState().jetJouerLeModificateur('cascade', idDuTest(b.getState()));
   imposerLesD100(de);
-  b.getState().jetLancer('test');
-  const sl = b.getState().pendingTest!.sl!;
-  b.getState().jetValider('test');
+  b.getState().jetLancer('cascade', idDuTest(b.getState()));
+  const sl = testOuvert(b.getState())!.sl!;
+  b.getState().jetValider('cascade');
   return sl;
 }
 afterEach(() => { vi.restoreAllMocks(); });
@@ -232,7 +239,7 @@ describe('Les miracles d’Ulric (PDTC 35)', () => {
   it('Cœur du loup : les alliés ne craignent plus rien', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6, { conditions: [{ id: 'brise', stacks: 2 }] } as never), loin()]);
     lancer(b, 'courage-du-loup', { sur: ['a'] });
-    expect([stacks(lu(b, 'a'), 'brise'), JSON.stringify(effetsDe(lu(b, 'a'), 'courage-du-loup')).includes('"psych":["peur","terreur"]')]).toEqual([0, true]);
+    expect([stacks(lu(b, 'a'), 'brise'), JSON.stringify(effetsDe(lu(b, 'a'), 'courage-du-loup')).includes('"psychTypes":["peur","terreur"]')]).toEqual([0, true]);
   });
 });
 
@@ -317,7 +324,7 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     const b = seul(), dits: number[] = [];
     const lire = (f: Flow): void => {
       if (f.kind === 'si') { const suite = evalCondition(f.condition, { issue: { sl: drFixe(dr) } } as never, cat(b)) ? f.alors : f.sinon; if (suite) lire(suite); }
-      else if (f.kind === 'effet' && f.effet.type === 'ops') for (const o of f.effet.ops) if (o.op === 'reveler' && o.quoi === 'meteo') dits.push(Number(o.nombre));
+      else if (f.kind === 'effet' && f.effet.type === 'ops') for (const o of f.effet.ops) if (o.op === 'reveler' && o.quoi === 'meteo') dits.push(Number(o.count));
     };
     lire(sort(b, 'girouette').effects!);
     lancer(b, 'girouette', { dr });

@@ -11,6 +11,7 @@ import { applyOps } from '../engine/ops';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { avecLaBenediction } from '../engine/croissances';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 /** Le séjour au Monument de la Bénédiction `spellId` sous la divinité `dieu` posé sur `c` : son op `sortOuvert` nommée
  *  par l'établissement (`avecLaBenediction`), appliquée. Lustria 86 l.82 ; #6733 */
@@ -31,8 +32,8 @@ export function prierSousLaColere(
   caster.sinPoints = o.peche;
   banc.setState({ party: caster.id === cible.id ? [caster] : [caster, cible] });
   const result: CastResult = { cast: true, roll: 41, target: 60, sl: drFixe(1), isCritical: false, isFumble: false };
-  banc.setState({ pendingCast: { casterId: caster.id, targetId: cible.id, spellId, missile: false, result } });
-  banc.getState().jetValider('incantation');
+  banc.setState({ ...incantationPosee({ casterId: caster.id, targetId: cible.id, spellId, missile: false, result }) });
+  banc.getState().jetValider('cascade');
   o.avantLaTable?.();
   draineEtapes(banc.getState, 50, poseSurDeNonTombe(o.deDeTable));
   return banc.getState().journal;

@@ -30,9 +30,10 @@ export const COMMANDE_RENDU_LOGICIEL =
  *  le Playwright des devDependencies nomme (`EPINGLE`, scripts/recette/navigateur.mjs). */
 export const COMMANDE_NAVIGATEUR_EPINGLE = 'npx playwright install chromium'
 
-/** Commande EXACTE du step du job `suite` de `ci.yml` (#5037 L2) : la zone du push (`outputs.zone` du prologue,
- *  `scripts/gates/sauteesDuPush.mjs`) posée dans l'environnement des steps suivants, où `scripts/test/run.mjs` la lit. */
-export const COMMANDE_ZONE_DU_PUSH = 'echo "WFRP_TEST_ZONE=${{ steps.prologue.outputs.zone }}" >> "$GITHUB_ENV"'
+/** Commande EXACTE du step du job `suite` de `ci.yml` (#5037 L2) : la zone du push et ses essais écartés (`outputs.zone` et
+ *  `outputs.ecartes` du prologue, `scripts/gates/sauteesDuPush.mjs`) posés dans l'environnement des steps suivants, où `scripts/test/run.mjs` les lit. */
+export const COMMANDE_ZONE_DU_PUSH =
+  'printf "WFRP_TEST_ZONE=%s\\nWFRP_TEST_ECARTES=%s\\n" "${{ steps.prologue.outputs.zone }}" "${{ steps.prologue.outputs.ecartes }}" >> "$GITHUB_ENV"'
 
 /**
  * Steps de `ci.yml` qui ne sont PAS une gate locale, chacun avec sa raison. La liste est exhaustive
@@ -55,7 +56,7 @@ export const CI_SEULEMENT = {
     'installe sur le runner l’écran virtuel et le rendu logiciel que `godot:rendus` demande — localement, un poste à ' +
     'écran rend sur sa carte graphique, et un conteneur les installe une fois',
   [COMMANDE_ZONE_DU_PUSH]:
-    'pose la zone du push dans l’environnement de la tranche — localement, la variable absente joue la suite entière',
+    'pose la zone du push et ses essais écartés dans l’environnement de la tranche — localement, les variables absentes jouent la suite entière',
   [COMMANDE_NAVIGATEUR_EPINGLE]:
     'installe sur le runner le Chromium épinglé de `roguelite:recette`, de `malepierre:recette` et de `lustrie:recette` — localement, `lancerLeNavigateurEpingle` refuse ' +
     'tout autre navigateur et nomme celui qu’il attend',

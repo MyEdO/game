@@ -18,7 +18,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, priceToMoney, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { setDesFixes } from '../engine/fixedDie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -28,8 +28,21 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { avecLaPosition } from './compagnies';
 import { avecLEntreprise, entrepriseDe, entrepriseDuHeros, entrepriseSuspendue, refusDeLEntrepriseDeDepart } from './entreprises';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { outiller, pratiquer, tirerSansEffet, type Composee, ouvrageDe, ouvrageDObjet, approcherLesOuvrages } from './interlude.testkit';
-import { activiteDuVerbe, inventionsPlanifiees, preJetDActivite, rolesDeLArtefact, testDeGain } from './verdictsDInterlude';
+import {
+  outiller,
+  pratiquer,
+  tirerSansEffet,
+  type Composee,
+  ouvrageDe,
+  ouvrageDObjet,
+  approcherLesOuvrages,
+  issueDActivite,
+  idDeLActivite,
+} from './interlude.testkit';
+import { activiteDuVerbe } from './verdictsDInterlude/accueil';
+import { inventionsPlanifiees } from './verdictsDInterlude/inventions';
+import { preJetDActivite, testDeGain } from './verdictsDInterlude/voiesDuTest';
+import { rolesDeLArtefact } from './verdictsDInterlude/artefact';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { poserLEntrepriseDeDepart } from './tenueFlow';
@@ -56,7 +69,7 @@ const PLAIES = 'de-plaies-atroces';
 const TAILLE = 'atelier-a-la-taille';
 
 const possession = (id: string, champs: object) => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], price: { gold: 0, silver: 0, brass: 80 }, availability: 'commune', source, ...champs });
-const niveau = (apporte?: object) => ({ cout: { montant: { brass: COUT }, payeur: 'heros' }, credit: { minimum: 120, interet: 60 }, source, ...(apporte ? { apporte } : {}) });
+const niveau = (apporte?: object) => ({ price: { montant: { brass: COUT }, payeur: 'heros' }, credit: { minimum: 120, interet: 60 }, source, ...(apporte ? { apporte } : {}) });
 const CAT = catalogueAvec({
   'trappings.json': [
     possession(OUTILS, { outillage: { role: 'outils', metiers: ['forgeron'] } }),
@@ -75,7 +88,7 @@ const CAT = catalogueAvec({
     {
       id: ENTREPRISE, type: 'lieux-services', label: 'Atelier d’Entreprise de fixture', creanciers: [PRETEUR], niveaux: [
         niveau({
-          atelier: { competences: ['art', 'metier'], mod: 20, materiauxOfferts: ['metier'] },
+          atelier: { skills: ['art', 'metier'], mod: 20, materiauxOfferts: ['metier'] },
           sources: [{ id: SOURCE, label: 'Source de fixture', tests: [{ skill: { id: 'metier' } }, { skill: { id: 'charme' } }], statut: { tier: 'argent', standing: 2 } }],
         }),
         niveau(),
@@ -182,14 +195,14 @@ describe('la gravure à l’atelier d’autrui doit une Faveur Mineure (DPG 33 l
   const [GRAVER, DECOUPE] = ['graver-une-rune', 'rune-de-decoupe'] as const;
   /** Un graveur outillé qui connaît Découpe, une épée au sac et les objets `items`. */
   const graveur = (...items: string[]) => heros(A, [FORGERON, su('forgeage-de-runes', undefined, 20)], [objet(OUTILS), objet('epee'), ...items.map(objet)], { species: 'nains', talents: [{ talentId: 'magie-des-runes', spec: DECOUPE, times: 1 }] });
-  const dues = (banc: Banc) => (banc.getState().favors ?? []).map((f) => [f.heroId, f.sens, f.level]);
+  const dues = (banc: Banc) => (banc.getState().favors ?? []).map((f) => [f.heroId, f.sens, f.niveau]);
   const prix = (banc: Banc) => [...COUTS_DE_L_INTERLUDE.pratiquer!(banc.getState(), A)];
   const graver = (banc: Banc) => pratiquer(banc.getState, A, GRAVER, { itemUid: lui(banc).items!.find((i) => i.trappingId === 'epee')!.uid, qualites: [DECOUPE] });
   const seances = (banc: Banc, ...sls: number[]) => sls.forEach((sl) => {
     pratiquer(banc.getState, A, GRAVER);
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 12, success: verdictFixe(true), sl: drFixe(sl) } }));
-    banc.actions.jetValider('activite');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 12, success: verdictFixe(true), sl: drFixe(sl) }));
+    banc.actions.jetValider('cascade');
     draineEtapes(banc.getState, 5, undefined, (e) => (e.kind === 'choixDeFlux' ? 'oui' : undefined));
   });
 
@@ -414,9 +427,9 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
     fonder(banc, refKey('metier', 'ingenieur'));
     expect(plan()).toEqual([20]);
     pratiquer(banc.getState, A, activiteDuVerbe(lui(banc), 'invention', CAT)!.id, { ouvrage: 'pistolet-a-repetition' });
-    banc.actions.jetLancer('activite');
-    banc.actions.jetImposerLeResultat('activite', 5);
-    banc.actions.jetValider('activite');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.actions.jetImposerLeResultat('cascade', 5, idDeLActivite(banc.getState()));
+    banc.actions.jetValider('cascade');
     const [{ materiaux }] = inventionsPlanifiees(lui(banc), CAT);
     const avant = brass(banc);
     pratiquer(banc.getState, A, ARTISANAT);

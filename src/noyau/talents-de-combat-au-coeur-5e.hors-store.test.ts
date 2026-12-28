@@ -5,7 +5,9 @@
  * (CRB 021 l.101). #7376
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { itemFromTrappingById, recomputeLoadout, unarmedWeapon } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { poserLEtat, hasCondition } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
@@ -27,8 +29,11 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
-import { applyLeafOps, ouvrirChute } from './combatEffects';
-import { applyAttackResult, defenseEnv, previewAttack, weaponContextOf } from './combatFlow';
+import { applyLeafOps, ouvrirChute } from './effets/ops';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { defenseEnv } from './combat/environnement';
+import { previewAttack } from './combat/apercu';
+import { weaponContextOf } from './combat/arme';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
@@ -56,7 +61,7 @@ const CAT = avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, { tal
   talent(ARTILLEUR, { defautsIgnores: [{ defaut: { id: 'dangereuse' }, groupes: ['poudre-noire'] }] }),
   talent(ASSOMMEUR, { qualitesDesImprovisees: ['assommante'] }),
   talent(AU_CONTACT, { reglesIgnorees: ['allonge-longueur-d-arme'] }),
-  talent(COGNEUR, { degatsEnPlus: [{ canal: 'melee', degats: 1 }, { canal: 'melee', quand: 'avantage', degats: 1 }] }),
+  talent(COGNEUR, { degatsEnPlus: [{ canal: 'melee', damage: 1 }, { canal: 'melee', circonstance: 'avantage', damage: 1 }] }),
   talent(VISEUR, { localisationVisee: { canal: 'melee', dr: -1, sansPenaliteSi: 'avantage' } }),
 ] }), ['sonne', 'a-terre']);
 

@@ -8,14 +8,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { openRoundStartPsych, openRoundEndCascade } from './combatFlow';
+import { openRoundStartPsych } from './combat/psychologie';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { actorIn } from './monde/combatants';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import type { Coeur } from '../engine/modeleDeProgression';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { sourceCombattant, targetCausedTrigger } from '../engine/psychology';
@@ -51,7 +52,7 @@ function setup(coeur: Coeur, heros: number, ennemis: number) {
 
 /** La Peur que l'action `cause` de `source` a posée sur `porteur`, d'Indice `indice` quand il est nommé. */
 const effrayerPar = (porteur: string, source: string, cause: string, indice?: number): void => void applyOps(lu(porteur),
-  [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }] as never,
+  [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: source, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }] as never,
   { auteurId: null, idNeuf: idsDeTest, catalogue: g().catalogue });
 
 /** Les rangées de `id` dans les bandes ouvertes, par type de Psychologie et Indice. */

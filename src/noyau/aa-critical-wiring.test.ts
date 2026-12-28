@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget } from './combat/critique';
 import { resolveCritique, type CriticalResolved } from '../engine/critical';
 import { lancerDuTableau } from '../engine/critical.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cannotWieldTwoHanded } from '../engine/trauma';
 import { seedBattleRng } from './battleRng';
 import type { Combatant, HitLocation } from '../engine/types';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';

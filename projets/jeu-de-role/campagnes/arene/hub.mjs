@@ -56,7 +56,7 @@ const dlgHub = {
     {
       id: 'accueil',
       desc: 'Tu saignes encore ? Parfait, le sable boit tout. L’échelle t’attend — et pour les plus gourmands, j’ai des contrats au-delà de la palissade.',
-      choices: [
+      choix: [
         { id: 'echelle-arene', label: 'L’échelle de l’arène.', icon: 'action/attaquer', next: { id: 'echelle' } },
         { id: 'contrats-expedition', label: 'Les contrats d’expédition.', icon: 'fichier/document', next: { id: 'contrats' } },
         {
@@ -69,7 +69,7 @@ const dlgHub = {
             { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 300 }] },
             { type: 'journal', desc: 'Le Maître s’incline, et tout le Bourg avec lui : « CHAMPION DE L’ARÈNE ! »' },
             remetLeDocument(DOC_TITRE_DE_CHAMPION),
-            { type: 'interlude', weeks: 2 },
+            { type: 'interlude', semaines: 2 },
             { type: 'endDialogue' },
           ]),
         },
@@ -89,7 +89,7 @@ const dlgHub = {
     {
       id: 'echelle',
       desc: 'Treize portes, treize bourses. On ouvre la suivante quand la précédente est nettoyée. Équipe-toi avant d’entrer — le sable ne rend rien.',
-      choices: [
+      choix: [
         porte(1, 'La Cour (échauffement)'),
         porte(2, 'Les Ruines'),
         porte(3, 'Les Égouts'),
@@ -109,7 +109,7 @@ const dlgHub = {
     {
       id: 'contrats',
       desc: 'Le Bourg paie pour ce qui rôde au-delà de la palissade. Accepte, puis prends la route par la carte du monde. Emporte des RATIONS — la Tavernière en vend : la route creuse l’estomac.',
-      choices: [
+      choix: [
         ...contrat('foret', 'zone4_clear', 'La Vieille Futaie : des hommes-bêtes ont dressé un camp — et la bande de Bella la Noire détrousse les convois.', 'Méfie-toi : la futaie a des yeux.', 3, 160),
         ...contrat('marais', 'zone6_clear', 'La Tourbière Noire : quelque chose de FABRIQUÉ y traîne les voyageurs sous l’eau.', 'Reste sur les pontons.', 4, 200),
         ...contrat('village', 'zone8_clear', 'Felsbach : le village ne répond plus depuis un mois. Brûle ce qui marche encore.', 'Ne bois pas l’eau du puits.', 5, 240),
@@ -126,7 +126,7 @@ const dlgMedecin = {
     {
       id: 'accueil',
       desc: 'Encore vivant ? Bien. J’ai des potions, du faxtoryll pour les saignements, des membres de rechange… et la scie, si vraiment il faut OPÉRER.',
-      choices: [
+      choix: [
         { id: 'voir-remedes-protheses', label: 'Voir les remèdes et prothèses.', icon: 'medical/soins-payants', flow: flowOf([{ type: 'openMerchant', entityId: { id: 'medecin' } }]) },
         {
           id: 'passer-sur-table',
@@ -158,7 +158,7 @@ const dlgForgeron = {
     {
       id: 'accueil',
       desc: 'Le sable bouffe le fil des lames plus vite que les monstres. Montre-moi ton acier — je vends, je rachète, je RÉPARE.',
-      choices: [
+      choix: [
         { id: 'armes-armures-reparations', label: 'Armes, armures et réparations.', icon: 'marchand/panier', flow: flowOf([{ type: 'openMerchant', entityId: { id: 'forgeron' } }]) },
         { id: 'plus-tard', label: 'Plus tard.', flow: flowOf([{ type: 'endDialogue' }]) },
       ],
@@ -173,7 +173,7 @@ const dlgEchoppier = {
     {
       id: 'accueil',
       desc: 'Onguents, herbes, cordages, torches — tout ce qui manque quand la nuit tombe sur la route. Entrez, entrez : ma boutique a tout ce que le sable n’a pas encore mangé.',
-      choices: [
+      choix: [
         { id: 'voir-etal-herbes', label: 'Voir l’étal (herbes, potions, fournitures).', icon: 'marchand/panier', flow: flowOf([{ type: 'openMerchant', entityId: { id: 'echoppiere' } }]) },
         { id: 'plus-tard', label: 'Plus tard.', flow: flowOf([{ type: 'endDialogue' }]) },
       ],
@@ -188,14 +188,14 @@ const dlgTaverne = {
     {
       id: 'accueil',
       desc: 'Bienvenue au Trophée ! Table, chambre, et de quoi remplir les sacoches — la route ne nourrit personne, prenez des RATIONS avant de voyager.',
-      choices: [
+      choix: [
         { id: 'voir-garde-manger', label: 'Voir le garde-manger (rations, vivres, pintes).', icon: 'repos/ragout', flow: flowOf([{ type: 'openMerchant', entityId: { id: 'taverniere' } }]) },
         {
           id: 'repas-chaud',
           // Repas de MIDI (sans dormir) : prix de groupe d'auteur — la nuit passe par la modale de Repos.
           label: 'Repas chaud pour le groupe.',
           icon: 'repos/ragout',
-          prix: { montant: { brass: 48 }, payeur: 'groupe' },
+          price: { montant: { brass: 48 }, payeur: 'groupe' },
           aliment: true,
           flow: flowOf([{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }, { op: 'nourrir' }] }, { type: 'journal', desc: 'Ragoût, pain noir et bière : le groupe est nourri pour la journée.' }]),
         },
@@ -213,7 +213,7 @@ const dlgTaverne = {
     {
       id: 'rumeurs',
       desc: 'On entend de tout ici, surtout après la troisième pinte…',
-      choices: [
+      choix: [
         { id: 'arene', label: '« Et l’arène ? »', next: { id: 'rumeur-arene' } },
         { id: 'routes', label: '« Et les routes ? »', next: { id: 'rumeur-routes' } },
         { id: 'revenir', label: '↩ Revenir.', next: { id: 'accueil' } },
@@ -222,7 +222,7 @@ const dlgTaverne = {
     {
       id: 'rumeur-arene',
       desc: 'Elle essuie une chope, l’œil en coin. « Personne n’a jamais passé la treizième porte. Et entre nous : le Maître fait descendre des carcasses ENTIÈRES là-dessous. On ne nourrit pas un trophée. »',
-      choices: [
+      choix: [
         { id: 'bon-savoir', label: '« Bon à savoir. »', flow: flowOf([{ type: 'journal', desc: 'Rumeur du Trophée : personne n’a passé la 13e porte — le Maître NOURRIT quelque chose là-dessous.' }, { type: 'endDialogue' }]) },
         { id: 'autre-rumeur', label: '↩ Une autre rumeur.', next: { id: 'rumeurs' } },
       ],
@@ -230,7 +230,7 @@ const dlgTaverne = {
     {
       id: 'rumeur-routes',
       desc: '« La diligence de Felsbach n’est jamais arrivée le mois dernier. Et les charognards qu’on croise en lisière de la Futaie… portent des cottes de voyageurs. Prenez des rations, et voyagez armés. »',
-      choices: [
+      choix: [
         { id: 'merci-tuyau', label: '« Merci du tuyau. »', flow: flowOf([{ type: 'journal', desc: 'Rumeur du Trophée : la diligence de Felsbach a disparu — la Futaie détrousse les convois.' }, { type: 'endDialogue' }]) },
         { id: 'autre-rumeur', label: '↩ Une autre rumeur.', next: { id: 'rumeurs' } },
       ],
@@ -245,7 +245,7 @@ const dlgFrere = {
     {
       id: 'accueil',
       desc: 'Sigmar garde les braves — et recoud les imprudents. Approche : la chapelle soigne, bénit, et accepte les dons.',
-      choices: [
+      choix: [
         {
           id: 'recevoir-soins',
           label: 'Recevoir des soins (actes payants).',
@@ -267,7 +267,7 @@ const dlgFrere = {
           id: 'faire-don',
           label: 'Faire un don au tronc.',
           icon: 'ressource/bourse',
-          prix: { montant: { brass: 240 }, payeur: 'groupe' },
+          price: { montant: { brass: 240 }, payeur: 'groupe' },
           flow: flowOf([{ type: 'journal', desc: 'La pièce sonne au fond du tronc. Frère Anselm hoche la tête, sincèrement ému.' }]),
         },
         {
@@ -302,7 +302,7 @@ const dlgGarde = {
     {
       id: 'accueil',
       desc: 'L’arène est au sud, derrière la porte. La route de l’est mène à la Futaie, à la Tourbière et à Felsbach — si tu tiens à tes jambes, voyage de jour et le ventre plein.',
-      choices: [
+      choix: [
         { id: 'rien-signaler', label: '« Rien à signaler ? »', next: { id: 'signalements' } },
         { id: 'plus-tard', label: 'Plus tard.', flow: flowOf([{ type: 'endDialogue' }]) },
       ],
@@ -310,7 +310,7 @@ const dlgGarde = {
     {
       id: 'signalements',
       desc: 'Il hausse les épaules. « Des hurlements dans la Futaie, la nuit. Et plus une lumière à Felsbach depuis un mois. Si tu veux mon avis : reste du bon côté de la palissade. »',
-      choices: [
+      choix: [
         { id: 'merci-conseil', label: '« Merci du conseil. »', flow: flowOf([{ type: 'journal', desc: 'Le garde : hurlements nocturnes dans la Futaie, Felsbach éteint depuis un mois.' }, { type: 'endDialogue' }]) },
         { id: 'autre-chose', label: '↩ Autre chose.', next: { id: 'accueil' } },
       ],
@@ -325,7 +325,7 @@ const dlgRumeurs = {
     {
       id: 'accueil',
       desc: 'Vous êtes les nouveaux gladiateurs ? On parie sur vous au lavoir. Enfin… certains.',
-      choices: [
+      choix: [
         { id: 'qui-se-raconte', label: '« Qu’est-ce qui se raconte ? »', next: { id: 'lavoir' } },
         { id: 'plus-tard', label: 'Plus tard.', flow: flowOf([{ type: 'endDialogue' }]) },
       ],
@@ -333,7 +333,7 @@ const dlgRumeurs = {
     {
       id: 'lavoir',
       desc: 'Elle baisse la voix. « Le Maître garde un vieux coffre dont il a perdu la clef — il dit que c’est sans valeur, mais il dort dessus. Et passez voir Frère Anselm à la chapelle : il bénit ceux qui descendent sur le sable. »',
-      choices: [
+      choix: [
         { id: 'interessant', label: '« Intéressant… »', flow: flowOf([{ type: 'journal', desc: 'Rumeur du lavoir : le coffre « sans valeur » du Maître, et la bénédiction de Frère Anselm avant le combat.' }, { type: 'endDialogue' }]) },
         { id: 'autre-chose', label: '↩ Autre chose.', next: { id: 'accueil' } },
       ],
@@ -437,10 +437,10 @@ const HUB_ARCHITECTURE = [
       { id: 'forge-facade-ouest', z: 0, edges: [{ x: 2, y: 31, side: 'E' }], appearance: 'forge', roomZoneIds: ['piece-forge'] },
     ],
     masses: [
-      { id: 'taverne', z: 0, footprint: [{ x: 3, y: 3, w: 15, h: 10 }], levels: 1, profile: 'gable', pitchDeg: 30, material: { id: 'tuile' } },
-      { id: 'chapelle', z: 0, footprint: [{ x: 34, y: 3, w: 13, h: 11 }], levels: 1, profile: 'gable', pitchDeg: 30, material: { id: 'toit-ardoise' } },
-      { id: 'forge', z: 0, footprint: [{ x: 3, y: 27, w: 11, h: 9 }], levels: 1, profile: 'gable', pitchDeg: 30, material: { id: 'toit-ardoise' } },
-      { id: 'echoppe', z: 0, footprint: [{ x: 36, y: 27, w: 11, h: 9 }], levels: 1, profile: 'gable', pitchDeg: 38, material: { id: 'chaume' } },
+      { id: 'taverne', z: 0, footprint: [{ x: 3, y: 3, w: 15, h: 10 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'tuile' } },
+      { id: 'chapelle', z: 0, footprint: [{ x: 34, y: 3, w: 13, h: 11 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'toit-ardoise' } },
+      { id: 'forge', z: 0, footprint: [{ x: 3, y: 27, w: 11, h: 9 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'toit-ardoise' } },
+      { id: 'echoppe', z: 0, footprint: [{ x: 36, y: 27, w: 11, h: 9 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 38, material: { id: 'chaume' } },
     ],
   },
 ];
@@ -514,7 +514,7 @@ export function makeHub() {
         // Sa FICHE (bestiaire) porte sa Guérison et son Int : l'effet `medicalAid` ne recopie rien.
         creature: { id: 'stefan-hochen' },
         dialogueId: { id: 'dlg-medecin' },
-        merchant: { archetype: { id: 'medecin' } },
+        merchant: { merchantArchetype: { id: 'medecin' } },
         appearance: { species: 'humains-reiklander', tenue: 'apothicaire', sex: 'M' },
       }),
       P(27, 14, 'tente', { label: 'Infirmerie' }),
@@ -530,7 +530,7 @@ export function makeHub() {
       NPC('taverniere', 9, 5, 'Tavernière', {
         facing: 'S',
         dialogueId: { id: 'dlg-taverne' },
-        merchant: { archetype: { id: 'taverniere' } },
+        merchant: { merchantArchetype: { id: 'taverniere' } },
         appearance: { species: 'humains-reiklander', tenue: 'bourgeois', sex: 'F' },
       }),
       NPC('client-1', 5, 8, 'Client', { anim: 'repas', facing: 'E', appearance: { species: 'nains', tenue: 'batelier' } }),
@@ -571,7 +571,7 @@ export function makeHub() {
       NPC('forgeron', 8, 33, 'Forgeron', {
         facing: 'N',
         dialogueId: { id: 'dlg-forgeron' },
-        merchant: { archetype: { id: 'armurier' } },
+        merchant: { merchantArchetype: { id: 'armurier' } },
         appearance: { species: 'nains', tenue: 'artisan', sex: 'M' },
         inventaire: { 'marteau-de-guerre': false },
       }),
@@ -588,7 +588,7 @@ export function makeHub() {
       NPC('echoppiere', 41, 33, 'Échoppière', {
         facing: 'N',
         dialogueId: { id: 'dlg-echoppier' },
-        merchant: { archetype: { id: 'herboriste' } },
+        merchant: { merchantArchetype: { id: 'herboriste' } },
         appearance: { species: 'humains-reiklander', tenue: 'bourgeois', sex: 'F' },
       }),
       NPC('chaland', 44, 32, 'Chaland', { anim: 'debout', facing: 'O', appearance: { species: 'humains-reiklander', tenue: 'mendiant' } }),

@@ -76,7 +76,8 @@ import { COVER_ORDER } from '../../engine/cover';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../engine/feuDeCoque';
 import { shipOfCrew } from './shipPostes';
 import { rangeBandId, canFireWhileEngaged } from '../../engine/combat';
-import { porteeDeTir, type TrappingResolver } from '../../engine/items';
+import { porteeDeTir } from '../../engine/items/munitions';
+import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import { seLargue } from '../../engine/weaponGroup';
 import { structureImmune } from '../../engine/structures';
@@ -109,12 +110,12 @@ import {
   reecrireFlow,
 } from '../../engine/flowCore';
 import { gestesDesEffets } from '../../engine/gesteOffert';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 
 import { findTrappingById, type DoctrineData, type SpellData } from '../../data';
-import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
+import type { DoctrineDeLaSelection } from '../../data/schemas/defs/combat/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import {
   hasCondition,
@@ -168,7 +169,7 @@ export function consumeAiRanking(): AiCandTrace[] { const r = _lastRanking; _las
 
 /** UN sort connu de l'ennemi, ou lu sur l'un de ses objets (`supportUid`), RÉSOLU + enrichi de ses métadonnées impures (données, portée en cases,
  *  forme, fiabilité d'incantation, état de Focalisation, Unicité) par la couche impure (`buildAiInput`,
- *  combatFlow). L'énumération PURE en dérive des candidats `cast`/`castArea`/`focus` scorés par
+ *  combat/vueIA). L'énumération PURE en dérive des candidats `cast`/`castArea`/`focus` scorés par
  *  `spellActionValue`. `data` porte les `effects`/`opposed`/`range`/`target` lus par l'évaluateur. */
 export interface CastableSpell {
   id: string;
@@ -377,7 +378,7 @@ export interface EnemyTurnInput {
   /** Restriction d'armes à distance EFFECTIVE de la rencontre (#537, résolue par `banRangedActive(battle)`
    *  — SOURCE UNIQUE, `ai.ts` reste pur sans `battle`). Sous ban, l'IA ne considère PLUS ses armes à distance
    *  comme jouables (`hasRanged`) : elle bascule mêlée/approche au lieu de télégraphier un tir no-op
-   *  (`resolveAttack` le refuserait silencieusement, refus `armeBannie` de `combatFlow.ts`). Ne touche PAS aux sorts offensifs
+   *  (`resolveAttack` le refuserait silencieusement, refus `armeBannie` de `combat/resolution.ts`). Ne touche PAS aux sorts offensifs
    *  (NADJ 06 l.181 : la restriction ne vise QUE les projectiles). ABSENT = aucune restriction. */
   banRanged?: boolean;
   /** MÉMO de Ligne de Vue de la DÉCISION en cours (`makeLosMemo`, `lineOfSight.ts`). L'appelant impur
@@ -425,7 +426,7 @@ export interface Approche { vers: (k: string) => number | undefined; parLesPorte
 export type MemoDesApproches = Map<string, Approche | null>;
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-// DOCTRINES TACTIQUES — leurs poids vivent en DONNÉE (`doctrines.json`, def `src/data/schemas/defs/doctrines.ts`).
+// DOCTRINES TACTIQUES — leurs poids vivent en DONNÉE (`doctrines.json`, def `src/data/schemas/defs/combat/doctrines.ts`).
 // L'utilité d'un candidat est une SOMME pondérée de grandeurs dérivées du moteur (Blessures espérées, États,
 // géométrie) ; plus le score est HAUT, meilleur le candidat (argmax). L'unité commune est la Blessure espérée ;
 // les primes de position et de contrôle sont calibrées sur cette échelle. Une doctrine porte le jeu de poids
@@ -968,7 +969,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   }
   // Tir en étant *Engagé* : IMPOSSIBLE sauf Atout d'arme Pistolet (`LDB 14 l.41`) — veto de RÈGLE, à côté
   // de la préférence tactique « une arme de mêlée en main et un adversaire adjacent → on frappe ». MÊME
-  // porte que la voie joueur (`firedAttackBlock`, combatFlow).
+  // porte que la voie joueur (`firedAttackBlock`, combat/environnement).
   const armesTirables = isEngaged(enemy, input.combatants ?? input.heroes, cat) ? armesPretes.filter((w) => canFireWhileEngaged(w, cat)) : armesPretes;
   const tirPossible = armesTirables.length > 0 && !(adjacentFoes.length > 0 && hasMeleeWeapon);
   const canShoot = !frenzied && tirPossible && shootPool.length > 0;

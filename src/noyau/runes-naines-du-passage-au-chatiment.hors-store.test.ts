@@ -9,30 +9,29 @@ import { COND, stacks } from '../engine/conditions';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
-import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { castBlockedBy, type CastResult } from '../engine/magic';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { peutTenter } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { vapeursPercees } from '../engine/perception';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
-import { livrerLeButin } from './combatEffects';
-import {
-  applyAttackResult,
-  applyCast,
-  attackPlan,
-  budgetDeCharge,
-  castTargetSightBlocked,
-  computeMoveReach,
-  computeRunReach,
-  firedAttackBlock,
-} from './combatFlow';
+import { livrerLeButin } from './effets/butin';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { attackPlan } from './combat/resolution';
+import { budgetDeCharge, castTargetSightBlocked, computeMoveReach, computeRunReach } from './combat/deplacement';
+import { firedAttackBlock } from './combat/environnement';
 import type { BattleState, Jeu } from './etat';
 import { emptyScene, type Scene } from './monde/scene';
 import { applyShipPostes } from './monde/shipPostes';
-import { depotsDeLaPeriode, revenusDeLaPeriode } from './verdictsDInterlude';
+import { depotsDeLaPeriode } from './verdictsDInterlude/periode';
+import { revenusDeLaPeriode } from './verdictsDInterlude/revenus';
 import { combattantEnVue } from './visionDuGroupe';
 import { spectateurDe } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
@@ -174,7 +173,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
         const b = banc([corps('h', 0, { items: n ? [grave(CHATIMENT, n)] : [] })]);
         b.setState({ battle: null, partyPos: { x: 0, y: 1 } });
         const lot = [{ ...itemFromTrappingById('epee', idsDeTest)!, uid: 'epee-du-mort' }];
-        livrerLeButin(b.getState, b.setState, [{ uid: 'l', label: 'Épée', magic: false, transfert: { porteur: 'mort', lot } }] as never);
+        livrerLeButin(b.getState, b.setState, [{ uid: 'l', label: 'Épée', magic: false, transfert: { porteur: 'mort', lot } }] as never, { l: 'h' });
         const [h] = b.getState().party;
         return [flammes(h), h.items!.some((i) => i.uid === 'epee-du-mort')];
       };

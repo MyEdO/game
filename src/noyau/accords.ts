@@ -7,7 +7,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set as Ecrire } from './flowTypes';
 import type { IdDAccord, IdDeCompagnie, IdDeFaction } from './designations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RaisonDuRefus, SuiteDUnAccord } from '../engine/journal';
@@ -253,8 +253,8 @@ const direLAccord = (get: Get, { nature, entre }: Pick<AccordConclu, 'nature' | 
 
 /** La partie `de` verse `montant` à la partie `a` : seules les compagnies des joueurs ont une bourse. Rend le refus du payeur. */
 function verser(get: Get, set: Ecrire, de: PartieDAccord, a: PartieDAccord, montant: Money): RaisonDuRefus | null {
-  const refus = 'compagnie' in de ? payerLesGages(get, set, montant, { compagnie: de.compagnie.id }) : null;
-  if (!refus && 'compagnie' in a) get().ecrireAuJournal(toucherPourLaCompagnie(get, set, a.compagnie.id, montant), a.compagnie.id);
+  const refus = 'compagnie' in de ? payerLesGages(get, set, montant, { libelle: t('bourse.source.accord') }, { compagnie: de.compagnie.id }) : null;
+  if (!refus && 'compagnie' in a) get().ecrireAuJournal(toucherPourLaCompagnie(get, set, a.compagnie.id, montant, { libelle: t('bourse.source.accord') }), a.compagnie.id);
   return refus;
 }
 
@@ -567,7 +567,7 @@ export function creerActionsDesAccords(get: Get, set: Ecrire) {
       if (refus) return void refuserGeste(get, set, refus);
       const moi = deLaCompagnie(compagnie);
       if (geste === 'present') {
-        payerLesGages(get, set, prixDuPresent(s, compagnie), { compagnie });
+        payerLesGages(get, set, prixDuPresent(s, compagnie), { libelle: t('bourse.source.present') }, { compagnie });
         return noterLEntente(get, set, [elle], [jugee(s, moi)], 'cadeau');
       }
       if (geste === 'accepter') return conclure(get, set, propositionRecue(s, compagnie, elle)!);

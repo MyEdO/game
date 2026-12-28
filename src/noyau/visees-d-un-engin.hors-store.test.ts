@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as critiquesSchema } from '../data/schemas/defs/critiques-de-coque';
-import { schema as vehiculesSchema } from '../data/schemas/defs/vehicles';
+import { schema as critiquesSchema } from '../data/schemas/defs/mer/critiques-de-coque';
+import { schema as vehiculesSchema } from '../data/schemas/defs/voyage/vehicles';
 import vehiculesJson from '../data/vehicles.json';
 import { poserLEtat, stacks } from '../engine/conditions';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
@@ -28,6 +28,9 @@ import { buildScene } from './mapSpec';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const MUNITION = 'balles-et-poudre-pierrier';
@@ -55,8 +58,8 @@ poserLeDataset('siegeEngines', (l) => {
 });
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, reserve: _reserve, ...charrette } = l.find((v) => v.id === 'charrette')!;
-  const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
-  const engin = (id: string, table: Table, ouvertPar: Etat) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const }, bords: [{ id: 'dedans', places: 9, ferme: true as const, ouvertPar: { id: ouvertPar } }, { id: 'dessus', places: 3 }],
+  const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
+  const engin = (id: string, table: Table, ouvertPar: Etat) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const }, bords: [{ id: 'dedans', places: 9, closed: true as const, ouvertPar: { id: ouvertPar } }, { id: 'dessus', places: 3 }],
     stations: [place('locomotion', 1, 'dedans'), place('chaudiere', 1, 'dedans'), place('tir', 3, 'dedans'), place('trappe', 2, 'dessus')], tableDeCoque: { id: table } });
   return [...l, engin('tank-de-test', 'engin-a-vapeur', 'acces-detruit'), engin('manege-de-test', MANEGE as Table, 'fuite-de-vapeur')];
 });
@@ -87,7 +90,7 @@ function lancer(type = 'tank-de-test'): void {
     statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 90, initiative: 30, endurance: 10, force: 30, agilite: 30, 'capacite-de-tir': 40 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', value: 60 }] },
   });
   const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: EQUIPAGE.map(([id]) => id),
-    postes: ['canon-de-test', 'tourelle-de-test'].map((id) => ({ engin: { id }, loaded: true, ammo: { [MUNITION]: 9 }, station: { id: 'tir' } })) };
+    postes: ['canon-de-test', 'tourelle-de-test'].map((id) => ({ engin: { id }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' } })) };
   const gens = EQUIPAGE.map(([id, station]) => homme(id, station));
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 10 }, entities: [char, ...gens],
@@ -113,11 +116,11 @@ function ouvrir(flat: number, vise: string | null, cible = 'char', type: 'melee'
   donnerUnTourNeuf(banc, 'h0', { movedPreAction: false });
   const h0 = lu('h0');
   h0.weapons = [{ label: 'Masse', uid: 'masse', type, damage: { plusBF: false, flat }, ...(type === 'distance' ? { range: 60 } : {}), qualities: [{ id: 'inoffensive' }] }];
-  for (let i = 0; i < 2 && !g().pendingAttack; i++) cliquerSurLeCombattant(banc.getState, cible);
+  for (let i = 0; i < 2 && !attaqueEnCours(g()); i++) cliquerSurLeCombattant(banc.getState, cible);
   if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', cible);
-  g().jetRegler('attaque', 'localisation', vise);
+  if (attaqueEnCours(g())) g().jetRegler('cascade', 'localisation', vise, idDeLAttaque(g()));
 }
-const jeter = (): void => lesDesA(5, 12, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
+const jeter = (): void => lesDesA(5, 12, () => { lancerLAttaque(g()); g().jetValider('cascade'); });
 /** Un coup d'exactement `blessures` après le Bonus d'Endurance, qui vise `vise` (une pièce : son rang) ; ses suites ouvertes. */
 function viser(vise: string | number, blessures = 20, preparer: () => void = () => {}, type?: string): void {
   let flat = 60;
@@ -141,8 +144,8 @@ describe('les lieux que la fenêtre d’attaque offre (EW 19 l.126-131)', () => 
     ouvrir(10, null);
     expect(offres()).toEqual([[null, 'Au hasard'], ['roues', 'roues'], [uid(0), 'pièce (canon-de-test)'], [uid(1), 'pièce (tourelle-de-test)'], ['chaudiere', 'chaudière'], ['acces', 'accès']]);
     expect(fenetreDAttaque(g())!.localisation!.options.slice(1).every((o) => /20/.test(o.libelle))).toBe(true);
-    g().jetRegler('attaque', 'localisation', uid(1));
-    expect([fenetreDAttaque(g())!.localisation!.choisie, g().pendingAttack!.emplacement]).toEqual([uid(1), { id: 'piece', piece: uid(1) }]);
+    g().jetRegler('cascade', 'localisation', uid(1), idDeLAttaque(g()));
+    expect([fenetreDAttaque(g())!.localisation!.choisie, attaqueEnCours(g())!.emplacement]).toEqual([uid(1), { id: 'piece', piece: uid(1) }]);
     expect(DESIGNATIONS.IdDeLieuVisable.nom(g())(uid(1))).toBe('pièce (tourelle-de-test)');
   });
   it('une pièce hors service ne se choisit plus', () => {
@@ -150,7 +153,7 @@ describe('les lieux que la fenêtre d’attaque offre (EW 19 l.126-131)', () => 
     lu('char').postes![0].horsService = true;
     ouvrir(10, uid(0));
     expect(offres().filter(([, nom]) => nom!.startsWith('pièce'))).toEqual([[uid(1), 'pièce (tourelle-de-test)']]);
-    expect(g().pendingAttack!.emplacement).toBeUndefined();
+    expect(attaqueEnCours(g())!.emplacement).toBeUndefined();
   });
 });
 
@@ -229,9 +232,9 @@ describe('un accès (EW 19 l.131)', () => {
     finir();
     expect([tombes(), pions('acces-detruit'), blesses()]).toEqual([['engin-acces-detruit'], 1, [0, 0, 0, 0, 0]]);
     ouvrir(30, null, 'cocher');
-    expect(g().pendingAttack?.targetId).toBe('cocher');
+    expect(attaqueEnCours(g())?.targetId).toBe('cocher');
     jeter();
-    lesDesA(5, 95, () => { g().jetLancer('defense'); g().jetValider('defense'); });
+    lesDesA(5, 95, () => { jouerLaDefense(g); });
     finir();
     expect(pertes('cocher')).toBeGreaterThan(0);
   });
@@ -244,7 +247,7 @@ describe('un accès (EW 19 l.131)', () => {
     avecLEtat('acces-detruit')();
     ouvrir(10, 'acces');
     expect([avant.filter((x) => !lieux().includes(x)), lieux().length]).toEqual([['acces'], avant.length - 1]);
-    expect(g().pendingAttack!.emplacement).toBeUndefined();
+    expect(attaqueEnCours(g())!.emplacement).toBeUndefined();
   });
   it.each<[string, Etat, Etat]>([['tank-de-test', 'fuite-de-vapeur', 'acces-detruit'], ['manege-de-test', 'acces-detruit', 'fuite-de-vapeur']])('le bord de %s reste fermé sous %s, et s’ouvre sous %s', (type, autre, ouvrant) => {
     const separe = () => bordQuiSepare(g().battle!.combatants, lu('h0'), lu('cocher'), cat())?.id;
@@ -258,7 +261,7 @@ describe('un accès (EW 19 l.131)', () => {
     const { propulsions: _betes, ...fiche } = vehiculesJson.find((v) => v.id === 'diligence')!;
     const refus = (bord: object): number => parserSousCatalogue(vehiculesSchema, [{ ...fiche, bords: [bord] }], cat()).error?.issues.filter((i) => i.path.includes('ouvertPar')).length ?? 0;
     const dedans = { id: 'dedans', places: 9 }, ouvertPar = { id: 'acces-detruit' };
-    expect([{ ferme: true }, { ferme: true, ouvertPar }, { ouvertPar }, { ferme: true, ouvertPar: { id: 'inconnu' } }].map((x) => refus({ ...dedans, ...x }))).toEqual([0, 0, 1, 1]);
+    expect([{ closed: true }, { closed: true, ouvertPar }, { ouvertPar }, { closed: true, ouvertPar: { id: 'inconnu' } }].map((x) => refus({ ...dedans, ...x }))).toEqual([0, 0, 1, 1]);
   });
 });
 
@@ -297,11 +300,11 @@ describe('reprise et table à plusieurs', () => {
     lancer();
     ouvrir(60, null);
     banc.setState((s) => ({ net: { ...s.net, mode: 'hote', slots: [1], ownership: { h0: 1 } } }));
-    appliquerLIntentionDUnSiege(g, 2, 'jetRegler', ['attaque', 'localisation', uid(0)]);
-    expect(g().pendingAttack!.emplacement).toBeUndefined();
-    appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['attaque', 'localisation', uid(1)]);
-    expect(g().pendingAttack!.emplacement).toEqual({ id: 'piece', piece: uid(1) });
-    lesDesA(5, 12, () => { for (const verbe of ['jetLancer', 'jetValider']) appliquerLIntentionDUnSiege(g, 1, verbe, ['attaque']); });
+    appliquerLIntentionDUnSiege(g, 2, 'jetRegler', ['cascade', 'localisation', uid(0), idDeLAttaque(g())]);
+    expect(attaqueEnCours(g())!.emplacement).toBeUndefined();
+    appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['cascade', 'localisation', uid(1), idDeLAttaque(g())]);
+    expect(attaqueEnCours(g())!.emplacement).toEqual({ id: 'piece', piece: uid(1) });
+    lesDesA(5, 12, () => { appliquerLIntentionDUnSiege(g, 1, 'jetLancer', ['cascade', idDeLAttaque(g())]); appliquerLIntentionDUnSiege(g, 1, 'jetValider', ['cascade']); });
     finir([1]);
     expect([tombes(), horsService()]).toEqual([['engin-piece-hors-service'], [false, true]]);
   });
@@ -309,7 +312,7 @@ describe('reprise et table à plusieurs', () => {
 
 it('le schéma refuse une visée qui ne mène nulle part', () => {
   const fautes = (visee: object, autres = false): string => {
-    const relanceSi = { kind: 'compare', subject: { who: 'target', condition: 'epave' }, op: '>=', value: 1 };
+    const relanceSi = { kind: 'compare', subject: { who: 'target', etat: 'epave' }, op: '>=', value: 1 };
     const document = { ...RESSORT, entries: RESSORT.entries.map((e, i) => (i ? { ...e, ...(autres ? { relanceSi } : {}) } : { ...e, siVise: [visee] })) };
     return parserSousCatalogue(critiquesSchema, [document], cat()).error?.issues.map((i) => i.message).join() ?? '';
   };

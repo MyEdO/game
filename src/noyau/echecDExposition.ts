@@ -14,11 +14,12 @@ import { ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { journaliser } from './combatLog';
 import { attendSonDestin } from './combat/hitModifiers';
-import { jouerFlowEntier, runFlow } from './combatEffects';
+import { jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { dieStep, idDansLaSequence } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 

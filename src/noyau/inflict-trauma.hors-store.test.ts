@@ -2,7 +2,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { faitsDe } from '../engine/faits';
@@ -18,14 +18,14 @@ beforeEach(() => {
 });
 
 describe('Effet inflictTrauma', () => {
-  const infliger = (effet: Pick<Extract<Effect, { type: 'inflictTrauma' }>, 'trauma' | 'location'>) => {
+  const infliger = (effet: Pick<Extract<Effect, { type: 'inflictTrauma' }>, 'trauma' | 'localisation'>) => {
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2) });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictTrauma', ...effet, heroId: banc.getState().party[0].id }]);
   };
   const blesse = () => banc.getState().party[0];
 
   it('fracture : la séquelle est posée, son 1d10 de convalescence se tire à une étape du héros', () => {
-    infliger({ trauma: { id: 'fracture-jambe-mineure' }, location: 'jambeG' });
+    infliger({ trauma: { id: 'fracture-jambe-mineure' }, localisation: 'jambeG' });
     expect(banc.getState().pendingCascade!.participants).toMatchObject([{ kind: 'effet' }, { kind: 'echeanceDe', actorId: blesse().id, de: { spec: { n: 1, sides: 10, plus: 30 } } }]);
     expect(blesse().traumas![0].recoveryDays, 'la convalescence attend son dé').toBeUndefined();
     avanceEtapeCascade(banc.getState);
@@ -38,13 +38,13 @@ describe('Effet inflictTrauma', () => {
 
   it('fracture d’un héros qu’aucun siège ne tient : son dé se tire d’office, aucune fenêtre n’attend (#6612)', () => {
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h, i) => (i ? h : { ...h, aiControlled: true })) });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictTrauma', trauma: { id: 'fracture-jambe-mineure' }, location: 'jambeG', heroId: blesse().id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictTrauma', trauma: { id: 'fracture-jambe-mineure' }, localisation: 'jambeG', heroId: blesse().id }]);
     expect([banc.getState().pendingCascade, banc.getState().suspendedCascades]).toEqual([null, []]);
     expect(blesse().traumas![0].recoveryDays, 'LDB 18 l.202 : 30 jours et 1d10').toBeGreaterThan(30);
   });
 
   it('déchirure : aucun dé, la convalescence de 30 jours moins le Bonus d’Endurance', () => {
-    infliger({ trauma: { id: 'dechirure-jambe-mineure' }, location: 'jambeG' });
+    infliger({ trauma: { id: 'dechirure-jambe-mineure' }, localisation: 'jambeG' });
     expect(banc.getState().pendingCascade!.participants.map((p) => p.kind), 'la révélation seule').toEqual(['effet']);
     expect(blesse().traumas).toMatchObject([{ traumaId: 'dechirure-jambe-mineure', recoveryDays: 30 - bonusDe(blesse(), 'endurance') }]);
     expect(blesse().criticalWounds).toBe(1);
@@ -54,7 +54,7 @@ describe('Effet inflictTrauma', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [
-      { type: 'inflictTrauma', trauma: { id: 'main-bras-ampute' }, location: 'brasD' },
+      { type: 'inflictTrauma', trauma: { id: 'main-bras-ampute' }, localisation: 'brasD' },
     ]);
     const h = banc.getState().party[0];
     expect(h.traumas?.length).toBeGreaterThanOrEqual(1);

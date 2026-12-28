@@ -66,12 +66,12 @@ export interface CompositionAuConseil { deliberation?: string | undefined; issue
 const geste = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RaisonDuRefus | null): GesteFermable => ({ geste: { verbe, args } as GesteDuNoyau, refus });
 
 /** Ce que l'issue `issue` fait à la ville `place`. */
-function effetsDe(s: VilleEnJeu, place: MapPlace, { effets = {} }: Affaire['issues'][number]) {
+function effetsDe(s: VilleEnJeu, place: MapPlace, { effects: effets = {} }: Affaire['issues'][number]) {
   const cat = catalogueDu(s);
   const { impot, guet, corvee, portes, rues } = effets;
   const humeur = humeurNotee(s, place, effets);
   return {
-    humeur: humeur ? { jauge: refLabel('jauges', humeur.jauge, undefined, cat), effet: facteurDeLaJauge(jaugeDuCatalogue(humeur.jauge.id, cat), humeur.facteur.id).effect } : null,
+    humeur: humeur ? { jauge: refLabel('jauges', humeur.jauge, undefined, cat), effet: facteurDeLaJauge(jaugeDuCatalogue(humeur.jauge.id, cat), humeur.facteur.id).effet } : null,
     impot: impot ?? null, guet: guet ?? null, corvee: corvee === true, portes: portes ? { fouille: portes.controle !== undefined } : null, rues: rues ?? null,
   };
 }
@@ -164,7 +164,7 @@ function laVille(conseil: AuConseil, compose: CompositionAuConseil) {
   const { s, place, g, miens, electeurs } = conseil;
   const cat = catalogueDu(s);
   const { caisse, impot = 'ordinaire', rues = 'tenues', corvee, affaires } = villeDe(s, place.id, g);
-  const regles = collectionDuCatalogue('affairesDeVille', cat).filter((a) => !a.quand).map((a) => ({ id: a.id, nom: a.label, touche: a.issues.flatMap((i) => Object.keys(i.effets ?? {}))[0] ?? null, ouverte: affaires?.[a.id] !== undefined }));
+  const regles = collectionDuCatalogue('affairesDeVille', cat).filter((a) => !a.when).map((a) => ({ id: a.id, nom: a.label, touche: a.issues.flatMap((i) => Object.keys(i.effects ?? {}))[0] ?? null, ouverte: affaires?.[a.id] !== undefined }));
   const vue = regles.find((r) => r.id === compose.affaire) ?? regles[0];
   const deliberation = vue && deliberationDe(s, place.id, g, vue.id, { echeance: s.gameTime });
   const qui = electeurs.find((h) => refusDeProposer(s, s.compagnieDuGroupe, h.id, vue?.id ?? '', vue ? deliberation!.sinon : '') === null) ?? electeurs[0] ?? miens[0];

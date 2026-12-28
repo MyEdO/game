@@ -8,7 +8,8 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { previewAttack, withAttackerAt, difficultyOf } from './combatFlow';
+import { previewAttack, difficultyOf } from './combat/apercu';
+import { withAttackerAt } from './combat/meteo';
 import { difficultyShownText } from './difficultyText';
 import { apercuDuGeste, apercuDuPreview } from './targetingModes';
 import { hoverTargeting } from './targeting';
@@ -55,7 +56,7 @@ function scene(w = 8, h = 8): Scene {
 }
 
 const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-  (() => ({ scene: scene(), battle: { combatants, movementUsed: 0, order: ['A'], turn: 0, log: [] }, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+  (() => ({ scene: scene(), battle: { combatants, movementUsed: 0, order: ['A'], turn: 0, log: [] }, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
 describe('G1 — le geste COMBINÉ compte l’Engagement de l’attaque préparée (LDB 14 l.110)', () => {
   const dest = { x: 7, y: 0 };
@@ -132,7 +133,7 @@ describe('G-A — l’aperçu d’attaque ne nomme une Difficulté QUE pour un T
     const a = guerrier({ id: 'A', pos: { x: 5, y: 0 }, grapplingWith: ['B'] } as never);
     const b = guerrier({ id: 'B', label: 'B', kind: 'ennemi', pos: { x: 6, y: 0 }, grapplingWith: ['A'] } as never);
     const battle = { combatants: [a, b], order: ['A'], turn: 0, movementUsed: 0, acted: false, action: null, selectedAttack: 'grapple', preview: { kind: 'attaque', targetId: 'B' }, log: [], reachable: new Map() };
-    const get = (() => ({ scene: scene(), battle, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene: scene(), battle, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     return { a, b, battle, get };
   };
 
@@ -153,7 +154,7 @@ describe('G-A — l’aperçu d’attaque ne nomme une Difficulté QUE pour un T
     const a = guerrier({ id: 'A', pos: { x: 5, y: 0 } });
     const b = guerrier({ id: 'B', label: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
     const battle = { combatants: [a, b], order: ['A'], turn: 0, movementUsed: 0, acted: false, action: null, preview: { kind: 'attaque', targetId: 'B' }, log: [], reachable: new Map() };
-    const get = (() => ({ scene: scene(), battle, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene: scene(), battle, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     expect(dit(apercuDuGeste(get, a, b, { id: 'arme', label: 'Épée', cost: { action: 1 } } as never))).toBe('Intermédiaire (+0)');
     expect(difficultyOf(apercuDuPreview(get)!)).toEqual({ difficulty: 'intermediaire' });
   });

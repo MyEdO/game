@@ -2,16 +2,16 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
-import { flowSchema } from './mecanique';
+import { flowSchema } from './mecanique/opsRecursives';
 
 const effet = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } };
 const refus = (corps: Record<string, unknown>) => parserSousCatalogue(flowSchema, { kind: 'choix', invite: 'Choisir', ...corps }, catalogueDuProcessus()).error?.issues.map((i) => i.path.join('.')) ?? [];
 const un = { id: 'un', label: 'Un', flow: effet };
 const deux = { id: 'deux', label: 'Deux' };
 const FERMETURES = {
-  quand: { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 },
+  when: { kind: 'compare', subject: { who: 'target', etat: 'extenue' }, op: '>=', value: 1 },
   cout: { en: 'avantage', points: 1 },
-  prix: { montant: { brass: 1 }, payeur: 'heros' },
+  price: { montant: { brass: 1 }, payeur: 'heros' },
 };
 
 describe('les options d’un `choix`', () => {

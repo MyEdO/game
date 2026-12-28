@@ -17,9 +17,9 @@ import {
   type Jeu,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { pluriel, t } from '../i18n';
+import { dire, pluriel, t } from '../i18n';
 import { avecIcone, page, type TenueAuCommerce } from './commerce';
-import type { ZonesDeLEcran } from './ecran';
+import type { ZonesDeLEcran } from './ecran/zones';
 import { boutonDuNoyau, choix, entite, jauge, ligne, puce, type Bouton, type Entite } from './elements';
 import { quitterLeLieu, sousDuLieu } from './lieuTenu';
 
@@ -170,7 +170,7 @@ export function zonesDeLaVille(etat: Partie, tenue: TenueAuCommerce): Partial<Zo
   const contenu: Partial<Record<keyof typeof SERVICES, Service>> = {
     affaires: lesAffaires(v, geste), voix: lesVoix(v, geste), ...(v.charges ? { charges: lesCharges(v, v.charges, geste) } : {}), ville: laVille(v, geste),
   };
-  const pied = v.seigneur?.duGroupe ? t('ecran.lieuTenu.tient', { lieu: v.nom }) : v.assis.length === 1 ? t('ecran.gouverner.siege', { nom: v.assis[0].nom }) : v.assis.length ? t('ecran.gouverner.siegent', { n: v.assis.length }) : t('ecran.gouverner.sansCharge');
+  const pied = v.seigneur?.duGroupe ? dire('ecran.lieuTenu.tient', { lieu: v.nom }) : v.assis.length === 1 ? t('ecran.gouverner.siege', { nom: v.assis[0].nom }) : v.assis.length ? t('ecran.gouverner.siegent', { n: v.assis.length }) : t('ecran.gouverner.sansCharge');
   return {
     'exploration.lieu': [avecIcone(entite('lieu', v.nom, [
       ligne('sous', enSuite([sousDuLieu(v), v.conseil])), ligne('services', t('ecran.gouverner.gouverner')), ligne('pied', pied),

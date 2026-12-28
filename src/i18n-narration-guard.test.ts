@@ -61,7 +61,7 @@ const DEV_ONLY = new Set([
  *
  * LIMITES RÉSIDUELLES, nommées (le garde MESURE ce qu'il sait voir, il ne certifie pas le zéro) :
  *   - phrase FR sans accent, sans guillemets ET sans mot-outil : `reprend connaissance.`,
- *     la forme `{sujet} — {quoi} !` (`{label} — MALADRESSE ({roll}) !`, `interludeFlow`)
+ *     la forme `{sujet} — {quoi} !` (`{label} — MALADRESSE ({roll}) !`, `interlude/`)
  *     restent hors du compte. MESURÉ sur l'un d'eux (`isFrench` rendu `false`) : `reprend connaissance.`.
  *     Conséquence à dire : un compte de 0 ne veut pas dire « aucun texte FR », seulement « aucun que ce
  *     prédicat sache voir » ;
@@ -120,7 +120,7 @@ const EMIT_SHAPES: RegExp[] = [
 /** Forme INITIALISEUR d'un tableau de lignes : `const lines: string[] = [`…`, `…`]`. Semer le tableau
  *  à la déclaration OU l'alimenter par `.push` est le MÊME site d'émission ; sans cette forme, déplacer
  *  un littéral de l'un vers l'autre le faisait DISPARAÎTRE du compte (fausse décroissance de baseline,
- *  mesurée sur `interludeFlow.ts` au passage de #942 L7). Les éléments de tête sont lus un à un —
+ *  mesurée sur `interlude/` au passage de #942 L7). Les éléments de tête sont lus un à un —
  *  compter le seul premier rejouerait le même trou d'un cran plus loin. */
 const ARRAY_SEED = /:\s*string\[\]\s*=\s*\[/g;
 
@@ -310,7 +310,7 @@ function sitesHorsChaines(body: string): { returns: number[]; affectations: numb
 /**
  * 9ᵉ FORME (#3041) : `return <expression>` dont le littéral n'est pas COLLÉ au mot-clé — le cas réel est le
  * TERNAIRE de gabarits, `return cond ? `…` : `…``, qui cachait les deux phrases d'Animosité/Haine de
- * `noyau/combatSlice.ts` : la 5ᵉ forme exige le délimiteur juste après `return`, la 7ᵉ un tableau. Les retours
+ * `noyau/combat/fenetres.ts` : la 5ᵉ forme exige le délimiteur juste après `return`, la 7ᵉ un tableau. Les retours
  * qui leur appartiennent leur sont laissés (aucun double compte).
  */
 function returnExpressionLiterals(body: string): string[] {
@@ -323,7 +323,7 @@ function returnExpressionLiterals(body: string): string[] {
 
 /**
  * 10ᵉ FORME (#3041) : un GABARIT accentué AFFECTÉ, `x = `…é…``, ternaire compris — le cas réel est
- * `phobieLine = `… développe une Phobie durable : …`` (`noyau/combatFlow.ts`), une ligne de journal posée
+ * `phobieLine = `… développe une Phobie durable : …`` (`noyau/combat/psychologie.ts`), une ligne de journal posée
  * dans une variable avant d'être rendue : aucune forme d'émission ne la voyait. Seul le gabarit (`` ` ``)
  * porteur d'un ACCENT compte : une affectation de chaîne simple est le plus souvent un id ou une clé.
  */
@@ -381,8 +381,7 @@ const STOCK_FORMES_TARDIVES: EntreeDeSite[] = [
   { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur(s) et AUCUNE possession déclarée `', occurrence: 1 },
   { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] étape « ${step.id} » (${step.kind}) : « dejaDites » sans conclusion à désigner — `', occurrence: 1 },
   { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] étape « ${st.id} » (${st.kind}) : une étape de CE même id est déjà dans la `', occurrence: 1 },
-  { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] hôte orphelin « ${st.id} » (jet:\'${st.jet}\') : sa donnée manque `', occurrence: 1 },
-  { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`(slot \\`${String(PENDING_BY_JET[st.jet!])}\\`, acteurs, donnée d\'étape) — la fenêtre n\'aurait aucun ', occurrence: 1 },
+  { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] étape orpheline « ${st.id} » (${st.kind}) : sa donnée manque `', occurrence: 1 },
   { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] pilote immédiat allé au bout avec des bornes collectées (${perdues.join(\', \')}) — `', occurrence: 1 },
   { fichier: 'src/noyau/mapSpec.ts', ref: 'affectation:`arête (${seg.x},${seg.y},${seg.side}) z${seg.z ?? 0}`', occurrence: 1 },
   { fichier: 'src/noyau/monde/seating.ts', ref: 'affectation:`Héros ${rang}`', occurrence: 1 },
@@ -486,7 +485,7 @@ describe('garde-fou i18n — narration moteur (Phase C, #410 inversé)', () => {
   });
 
   it('9ᵉ FORME : un `return` TERNAIRE compte ses branches (le littéral n’est pas collé au mot-clé)', () => {
-    // Le site réel (`noyau/combatSlice.ts`, Animosité/Haine sur Destin dépensé, #3041).
+    // Le site réel (`noyau/combat/fenetres.ts`, Animosité/Haine sur Destin dépensé, #3041).
     const ternaire = 'return haine\n    ? `${n} voue désormais une Haine à ${c}.`\n    : `${n} développe une Animosité envers ${c}.`;';
     expect(refsFormesTardives(ternaire)).toHaveLength(2);
     // Les retours des 5ᵉ et 7ᵉ formes leur restent : aucun double compte.
@@ -498,7 +497,7 @@ describe('garde-fou i18n — narration moteur (Phase C, #410 inversé)', () => {
   });
 
   it('10ᵉ FORME : un gabarit accentué AFFECTÉ compte, ternaire compris', () => {
-    // Le site réel (`noyau/combatFlow.ts`, Phobie du noir, #3041).
+    // Le site réel (`noyau/combat/psychologie.ts`, Phobie du noir, #3041).
     expect(refsFormesTardives('phobieLine = `${h} développe une Phobie durable : ${c}.`;')).toHaveLength(1);
     expect(refsFormesTardives('line = ok ? `${h} garde son sang-froid, éveillé.` : `${h} est terrifié.`;')).toHaveLength(2);
     // Ni comparaison, ni flèche, ni `=` écrit dans une chaîne, ni gabarit sans accent (un id, une clé).

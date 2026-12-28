@@ -11,7 +11,8 @@ import { draineCascade, draineEtapes } from './cascade.testkit';
 import { avecLaPosition, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { conditionCtxDe } from './bourseFlow';
 import { reglageDuChoixDeFenetre, refusDuChoix, COUTS_DE_L_INTERLUDE } from './choixDeFenetre';
-import { refusDeLActivite, tableDIntermede } from './verdictsDInterlude';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { tableDIntermede } from './verdictsDInterlude/tirage';
 import { jouerLaRangee } from './rangeesDeTable';
 import { garanti } from '../lib/garanti';
 import { activityById } from '../engine/activities';
@@ -24,7 +25,8 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { fromDate, MINUTES_PER_DAY, rangDuMois } from '../engine/clock';
 import { evalCondition, type Condition } from '../engine/flowCore';
-import { itemFromTrappingById, trappingDuCatalogue } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { contactAuxCrans, type Contact } from '../engine/contacts';
@@ -38,6 +40,7 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { findTrappingById } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
+import { testOuvert } from './testDeScene.testkit';
 
 const BANDE = 'bande-de-fixture';
 const [FOURGUE, MOUCHE] = ['fourgue-de-fixture', 'mouche-de-fixture'];
@@ -54,13 +57,13 @@ const etabli = ops({ op: 'etablirUnContact', sortes: [FOURGUE, MOUCHE] });
 const EVOLUTIONS: Record<string, object> = {
   progres: { op: 'contactEvolue', service: 1 },
   brouille: { op: 'contactEvolue', relation: -1 },
-  absence: { op: 'contactEvolue', absence: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 8 } } },
+  absence: { op: 'contactEvolue', absence: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: 8 } } },
   ailleurs: { op: 'contactEvolue', depart: 'ailleurs' },
   perdu: { op: 'contactEvolue', depart: 'perdu' },
   mort: { op: 'contactEvolue', depart: 'mort' },
   prise: { op: 'emprisonner', geole: 'poste', terme: { jours: 30, puis: [] } },
 };
-const table = (id: string, op?: object) => ({ id, type: 'tables', kind: 'tiree', label: id, source, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } }, die: { n: 1, sides: 10 }, entries: [{ id: `rangee-${id}`, min: 1, max: 10, label: id, ops: [], ...(op ? { consequence: ops(op) } : {}) }] });
+const table = (id: string, op?: object) => ({ id, type: 'tables', kind: 'tiree', label: id, source, stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } }, die: { n: 1, sides: 10 }, entries: [{ id: `rangee-${id}`, min: 1, max: 10, label: id, ops: [], ...(op ? { consequence: ops(op) } : {}) }] });
 const sorteDe = (id: string, evolution: string, plus: object = {}) => ({ id, type: 'contacts', label: id, source, statut: { tier: 'argent', standing: 2 }, profil: { id: 'bandit' }, evenementDInterlude: { table: { id: evolution } }, ...plus });
 const RECEL = [100, 300, 600, 1200, 2400];
 const objet = (id: string, brass: number) => ({ ...findTrappingById('dague'), id, label: id, price: { gold: 0, silver: 0, brass } });
@@ -71,16 +74,16 @@ const CATALOGUE = catalogueAvec({
   ] as never,
   'tables.json': [table('calme'), ...Object.entries(EVOLUTIONS).map(([id, op]) => table(id, op))] as never,
   'lieux-services.json': [{ id: BANDE, type: 'lieux-services', label: 'Bande de fixture', icon: 'objet/dague', source, bienDeHeros: true, quotaParNiveau: 1,
-    niveaux: [{ contacts: [FOURGUE], avocat: 'modere' }, { contacts: [FOURGUE, MOUCHE], avocat: 'grave' }].map((n) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, ...n, source })) } as never],
+    niveaux: [{ contacts: [FOURGUE], avocat: 'modere' }, { contacts: [FOURGUE, MOUCHE], avocat: 'grave' }].map((n) => ({ price: { montant: { brass: 100 }, payeur: 'heros' }, ...n, source })) } as never],
   'activities.json': [{ type: 'activities', id: ETABLIR, label: ETABLIR, contexts: ['interlude'], source, temps: { activites: 1 },
-    flow: { kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'complexe', difficultyBy: [{ cond: { kind: 'soutien', contacts: [FOURGUE, MOUCHE] }, crans: 2 }, { cond: { kind: 'contact', sortes: [MOUCHE], service: 'correct' }, crans: 1 }] },
+    flow: { kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'complexe', difficultyBy: [{ when: { kind: 'soutien', contacts: [FOURGUE, MOUCHE] }, crans: 2 }, { when: { kind: 'contact', sortes: [MOUCHE], service: 'correct' }, crans: 1 }] },
       reussite: etabli, echec: RIEN } },
   { type: 'activities', id: PROTECTEUR, label: PROTECTEUR, contexts: ['interlude'], source, temps: { activites: 1 }, when: { kind: 'contact', sortes: [FOURGUE], relation: 'solide' }, refus: { texte: 'Nul protecteur.' },
     enGeole: { seulement: true, graviteMax: 'grave' }, flow: ops({ op: 'liberer' }) }] as never,
   'trappings.json': [objet('objet-a', 500), objet('objet-b', 200)] as never,
 }, { coeur: '4e', regles: {} }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
-const MARS = fromDate({ year: 2512, mois: 2, day: 1, hour: 8, minute: 0 }, CATALOGUE);
+const MARS = fromDate({ annee: 2512, mois: 2, jour: 1, heure: 8, minute: 0 }, CATALOGUE);
 const CE_MOIS = rangDuMois(MARS, CATALOGUE);
 const contact = (sorte: string, plus: Partial<Contact> = {}): Contact => ({ sorte, lieu: TAUDIS, service: 'correct', relation: 'moyenne', suiviJusqua: MARS, ...plus });
 
@@ -116,7 +119,7 @@ const bourse = (banc: Banc): number => toBrass(bourseOf(banc.getState().party[0]
 /** Le héros prend l'Activité pour un Contact de la sorte `sorte`, son Test réussi ou raté ; rend la Difficulté de ce Test. */
 function etablir(banc: Banc, sorte: string, reussi = true): string | undefined {
   pratiquer(banc.getState, HEROS, ETABLIR, { contact: sorte });
-  const difficulte = banc.getState().pendingTest?.difficulty;
+  const difficulte = testOuvert(banc.getState())?.difficulty;
   confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
   draineCascade(banc.getState);
   return difficulte;
@@ -183,7 +186,7 @@ describe('les Contacts d’une dotation de carrière', () => {
   const personne = (nombre: number) => ({ label: 'Des amis de fixture', nature: 'personne' as const, contact: { id: FOURGUE as never }, count: { fixed: nombre } });
   /** Le catalogue de la suite où la carrière du brouillon donne deux Contacts d'emblée, et où CINQUIEME en veut deux au niveau suivant. */
   const DOTE = catalogueDeTest({ ...livreDe(CATALOGUE), 'careerLevels.json': collectionDuCatalogue('careerLevels', CATALOGUE).map((l) =>
-    (l.career?.id === DEPART && l.level === 1 ? { ...l, trappings: [...l.trappings, personne(2)] } : l.career?.id === CINQUIEME && l.level === 2 ? { ...l, trappings: [personne(2)] } : l)) });
+    (l.carriere?.id === DEPART && l.niveau === 1 ? { ...l, trappings: [...l.trappings, personne(2)] } : l.carriere?.id === CINQUIEME && l.niveau === 2 ? { ...l, trappings: [personne(2)] } : l)) });
 
   it('la recrue a le premier où elle se tient, l’autre dans la ville gardée la plus proche, une seule fois', () => {
     const banc = monter({ interlude: false, catalogue: DOTE });

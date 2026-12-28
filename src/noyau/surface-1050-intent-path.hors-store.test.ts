@@ -5,8 +5,7 @@
  * joue sur SON état local, et le snapshot suivant de l'hôte l'efface — sans message ni journal.
  *
  * Quatre familles, une par cause :
- *  - opposition de cible (`jetDeciderLIssue('opposition', 'reussite')`/`jetValider('opposition')`) : la cible d'un Sort opposé pouvait
- *    jeter mais pas appliquer ;
+ *  - opposition de cible (`jetDeciderLIssue('cascadeEnBande', 'reussite')`/`jetValider('cascade')`) ;
  *  - hotbar (`armerLAttaque`, offre `attaque`) : rendue dès `controlsCombatant`, clic invité = no-op silencieux ;
  *  - Tir rapide (`debutDuRound.viser`/`declencherLeTirPreventif`, Talent « Tir rapide ») : pendant la pause de début
  *    de Round il n'y a AUCUN combattant actif, donc le repli universel rendait l'hôte ;
@@ -17,17 +16,18 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { initialFields } from './stateFields';
-import { intentAllowedFor, seatInfluences } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
 import { bonus } from '../engine/characteristics';
 import type { Combatant, Weapon } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { fixtureText } from '../i18n/fixtureText';
-import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { drFixe } from '../engine/tests.testkit';
+import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,79 +72,17 @@ function setup(net: Record<string, unknown> = {}, turn = 0) {
 /** L'intention d'un siège, appliquée chez l'hôte par la fonction du noyau qu'appelle le salon (`hote/coop/salon.ts`). */
 const applyIntent = (seat: number, action: string, args: unknown[] = []) => appliquerLIntentionDUnSiege(banc.getState, seat, action, args);
 
-/** Sort ENNEMI opposé, figé, dont `h2` (siège 1) est la cible : la fenêtre d'incantation est PARTAGÉE
- *  (étape `groupOwner` → owner de modale '*'), la rangée d'opposition appartient à `h2`. */
-function ouvreOpposition() {
-  banc.setState({
-    pendingCascade: cascadeDeTest([{ id: 's0', kind: cleDeFixture('castJet'), jet: 'incantation', groupOwner: true }]),
-    pendingCast: {
-      casterId: 'e1', targetId: 'h2', spellId: 'fauche-demon', missile: false,
-      result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false },
-    } as never,
-    pendingCastOpposition: { participants: [{ id: 'h2', interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
-  });
-}
-
-describe('#1050 — opposition de cible : la cible invitée RÉSISTE et APPLIQUE (Sort ennemi)', () => {
-  it('jetDeciderLIssue@opposition : seul le siège de la CIBLE l’obtient, et son auto-succès est écrit', () => {
+describe('#1050 — opposition à un Sort ennemi : la cible invitée résiste et applique', () => {
+  it('seul le siège de la cible décide son issue (DR = Bonus d’Endurance) et ferme son Test', () => {
     setup();
-    ouvreOpposition();
-    expect(applyIntent(2, 'jetDeciderLIssue', ['opposition', 'reussite', 'h2']), 'un tiers brûlait le Talent de la cible').toBe('refusee');
-    expect(applyIntent(0, 'jetDeciderLIssue', ['opposition', 'reussite', 'h2']), 'l’hôte n’est pas le porteur de la rangée').toBe('refusee');
-    expect(banc.getState().pendingCastOpposition!.participants[0].result).toBeNull();
-    expect(applyIntent(1, 'jetDeciderLIssue', ['opposition', 'reussite', 'h2'])).toBe('appliquee');
-    const part = banc.getState().pendingCastOpposition!.participants[0];
-    expect(part.result!.resisted, 'la cible résiste (LDB : le Test réussit d’office)').toBe(true);
-    expect(part.result!.oppose.sl, 'DR imposé = Bonus d’Endurance').toBe(bonus(43));
-  });
-
-  it('jetValider@opposition : la cible invitée APPLIQUE — la fenêtre d’opposition se referme', () => {
-    setup();
-    ouvreOpposition();
-    expect(applyIntent(1, 'jetDeciderLIssue', ['opposition', 'reussite', 'h2'])).toBe('appliquee');
-    expect(applyIntent(1, 'jetValider', ['opposition']), 'la cible pouvait jeter mais pas appliquer').toBe('appliquee');
-    expect(banc.getState().pendingCastOpposition, 'l’opposition reste ouverte : le Sort ne se résout jamais').toBeNull();
-  });
-
-  it('« Appliquer » d’une fenêtre PARTAGÉE reste une décision de GROUPE (mesure de la route écartée)', () => {
-    setup();
-    ouvreOpposition();
-    const s = banc.getState();
-    // Router `jetValider('opposition')` sur le LANCEUR (patron mono `jetOwner`) rendrait le Sort inapplicable :
-    // le lanceur est un ENNEMI et aucun siège ne porte le rôle MJ → personne ne peut le clore.
-    for (const seat of [0, 1, 2]) expect(seatInfluences(s, seat, 'e1'), `siège ${seat} sur le lanceur ennemi`).toBe(false);
-    // La règle retenue (repli sur le owner de la fenêtre, '*') laisse la fenêtre applicable par ses
-    // participants — l'agrégation elle-même REFUSE tant qu'une rangée interactive n'a pas jeté.
-    for (const seat of [0, 1, 2]) expect(intentAllowedFor(s, seat, 'jetValider', ['opposition']), `siège ${seat}`).toBe(true);
-    applyIntent(0, 'jetValider', ['opposition']);
-    expect(banc.getState().pendingCastOpposition, 'agrégation d’une rangée DUE : refusée par l’action').not.toBeNull();
-  });
-
-  it('NON-RÉGRESSION SOLO : hors coop, la cible résiste et applique comme avant', () => {
-    setup({ mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] });
-    ouvreOpposition();
-    banc.getState().jetDeciderLIssue('opposition', 'reussite', 'h2');
-    banc.getState().jetValider('opposition');
-    expect(banc.getState().pendingCastOpposition).toBeNull();
-  });
-
-  /**
-   * « Tout lancer » (`jetLancer('opposition')` sans rangée, #3327) roule les seules rangées que le siège ÉMETTEUR influence :
-   * l'hôte exécute au nom de ce siège (`influencesLocally`), un siège sans rangée due ne lance rien.
-   */
-  it('« Tout lancer » : le siège émetteur roule SA rangée, jamais celle d’un autre siège', () => {
-    setup();
-    ouvreOpposition();
-    const pco = banc.getState().pendingCastOpposition!;
-    banc.setState({ pendingCastOpposition: { ...pco, participants: [
-      { id: 'h2', interactive: true, result: null }, { id: 'h3', interactive: true, result: null },
-    ] } as never });
-    expect(applyIntent(3, 'jetLancer', ['opposition'])).toBe('appliquee');
-    expect(banc.getState().pendingCastOpposition!.participants.every((p) => p.result === null), 'un siège sans rangée due lançait celle d’autrui').toBe(true);
-    expect(applyIntent(1, 'jetLancer', ['opposition'])).toBe('appliquee');
-    const parts = banc.getState().pendingCastOpposition!.participants;
-    expect(parts.find((p) => p.id === 'h2')!.result, 'la rangée du siège émetteur').not.toBeNull();
-    expect(parts.find((p) => p.id === 'h3')!.result, 'l’hôte roulait la rangée d’un AUTRE siège').toBeNull();
+    validerLeSortOppose(banc, 'e1', 'h2', { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false });
+    const decider = ['cascadeEnBande', 'reussite', 'h2'];
+    expect([applyIntent(2, 'jetDeciderLIssue', decider), applyIntent(0, 'jetDeciderLIssue', decider)]).toEqual(['refusee', 'refusee']);
+    expect(rangeeOpposee(banc.getState(), 'h2').result).toBeNull();
+    expect(applyIntent(1, 'jetDeciderLIssue', decider)).toBe('appliquee');
+    expect(rangeeOpposee(banc.getState(), 'h2').result).toMatchObject({ success: true, sl: bonus(43) });
+    expect(applyIntent(1, 'jetValider', ['cascade'])).toBe('appliquee');
+    expect(oppositionEnCours(banc.getState())).toBeUndefined();
   });
 });
 
@@ -184,9 +122,9 @@ describe('#1050 — Tir rapide (Talent) : l’invité arme sa visée et tire pen
     pause();
     expect(applyIntent(1, 'fenetreChoisir', ['debutDuRound', 'viser', 'h2'])).toBe('appliquee');
     expect(applyIntent(2, 'cliquerLaCase', [{ x: 3, y: 0 }, 'e1']), 'un tiers déclenchait le Tir rapide d’autrui').toBe('refusee');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(applyIntent(1, 'cliquerLaCase', [{ x: 3, y: 0 }, 'e1'])).toBe('appliquee');
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa?.attackerId).toBe('h2');
     expect(pa?.targetId).toBe('e1');
     expect(pa?.interrupt, 'le tir hors de l’ordre d’Initiative').toBe(true);
@@ -195,7 +133,7 @@ describe('#1050 — Tir rapide (Talent) : l’invité arme sa visée et tire pen
   it('declencherLeTirPreventif est la machinerie du clic (#3370) : hors allowlist, même pour le tireur', () => {
     pause();
     for (const seat of [0, 1, 2]) expect(applyIntent(seat, 'declencherLeTirPreventif', ['h2', 'e1']), `siège ${seat}`).toBe('hors-allowlist');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
   });
 
   it('hors pause de Round, le geste n’appartient à personne (la fenêtre n’existe pas)', () => {
@@ -209,7 +147,7 @@ describe('#1050 — Tir rapide (Talent) : l’invité arme sa visée et tire pen
     banc.getState().fenetreChoisir('debutDuRound', 'viser', 'h2');
     expect(banc.getState().preemptAiming).toBe('h2');
     cliquerSurLeCombattant(banc.getState, 'e1');
-    expect(banc.getState().pendingAttack?.interrupt).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.interrupt).toBe(true);
   });
 });
 

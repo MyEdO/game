@@ -2,7 +2,7 @@ import { plageNaturelle, type DiceSpec } from '../../../engine/dice';
 import { tableOuverte, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
-import type * as tablesDEffets from '../defs/tables';
+import type * as tablesDEffets from '../defs/regles/tables';
 import { deDeTirageDe, type RangeeDe } from '../rangees';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import type { CatalogStake } from './enjeuDeCascade';
@@ -26,12 +26,12 @@ const projeterTable = (table: EffectTable): EffectTableLue => {
 const tablesLues = memoParIdentite((_cat: Catalogue) => memoParIdentite(projeterTable));
 
 /** Une table à rangées identifiées peut rendre la fiche Codex de chaque issue à la porte de jet. */
-export function issueDeTable<R extends { id?: string }>({ entries, enjeu }: {
+export function issueDeTable<R extends { id?: string }>({ entries, stake }: {
   entries: readonly R[];
-  enjeu?: CatalogStake;
-}): { entries: (R & { id: string })[]; enjeu: CatalogStake } | undefined {
-  if (!enjeu || entries.length === 0 || !entries.every((r): r is R & { id: string } => r.id !== undefined)) return undefined;
-  return { entries: [...entries], enjeu };
+  stake?: CatalogStake;
+}): { entries: (R & { id: string })[]; stake: CatalogStake } | undefined {
+  if (!stake || entries.length === 0 || !entries.every((r): r is R & { id: string } => r.id !== undefined)) return undefined;
+  return { entries: [...entries], stake };
 }
 
 type Etapes = EntreeDuDataset<'generateurs'>['etapes'];
@@ -46,7 +46,7 @@ export function tableDeLEtape({ type, id }: TableTirable, cat: Catalogue): { die
   return table?.die && issue && { die: table.die, entries: issue.entries };
 }
 
-/** Le dé de l'étape `id` parmi `etapes`, que ses tables ont en commun (`defs/generateurs.ts`) ; `undefined` : étape inconnue,
+/** Le dé de l'étape `id` parmi `etapes`, que ses tables ont en commun (`defs/regles/generateurs.ts`) ; `undefined` : étape inconnue,
  *  ou sans table tirable. LDB 05 l.204-299 ; MyEdO/game#7489 */
 export function deDeLEtape(etapes: Etapes, id: string, cat: Catalogue): DiceSpec | undefined {
   const tableDe = (etape: string) => {

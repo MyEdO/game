@@ -10,7 +10,7 @@ import { poserLEtat } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
 import { engage } from '../engine/engagement';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campDeNature, campOf } from '../engine/relations';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
@@ -20,10 +20,12 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { humanizeOp } from './codex/humanize';
-import { applyCast, advanceTurn, checkBattleOver, maybeRunEnemyTurn } from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
+import { advanceTurn, maybeRunEnemyTurn } from './combat/passageDuTour';
+import { checkBattleOver } from './combat/finDeCombat';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { butinDesVaincus, avantLesPertes, pertesDuCombat } from './combatEffects';
+import { butinDesVaincus, avantLesPertes, pertesDuCombat, vaincusADepouiller } from './effets/butin';
 import { draineCascade } from './cascade.testkit';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { initialNet } from './etat';
@@ -31,6 +33,10 @@ import { aiDriven, controlsCombatant, intentAllowedFor, pilotedByHuman } from '.
 import { jetSurfaced, siegeDe } from './sieges';
 import { applySummon } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as Flow;
 const sort = (id: string, rounds: number, ...ops: GameOp[]): SpellData =>
@@ -127,7 +133,7 @@ describe('la conduite', () => {
     banc.avancer(30000);
     expect([s().battle!.order[s().battle!.turn], s().battle!.acted]).toEqual([e1, false]);
     s().cliquerLeCombattant(e2, { confirm: true });
-    expect([s().pendingAttack?.attackerId, s().pendingAttack?.targetId]).toEqual([e1, e2]);
+    expect([attaqueEnCours(s())?.attackerId, attaqueEnCours(s())?.targetId]).toEqual([e1, e2]);
     expect(siegeDe(s(), e1)).toBe(0);
   });
 
@@ -143,13 +149,13 @@ describe('la conduite', () => {
     lancer('emprise', e2, 'h2');
     donnerUnTourNeuf(banc, 'h2');
     maybeRunEnemyTurn(banc.getState, banc.setState);
-    banc.jusquA((etat) => !!etat.pendingAttack, 60);
-    expect([s().pendingAttack?.attackerId, s().pendingAttack?.targetId, siegeDe(s(), 'h2')]).toEqual(['h2', 'h1', 0]);
-    s().jetAnnuler('attaque');
-    expect([!!s().pendingAttack, s().refus?.raison.motif]).toEqual([true, 'pasLaMain']);
+    banc.jusquA((etat) => !!attaqueEnCours(etat), 60);
+    expect([attaqueEnCours(s())?.attackerId, attaqueEnCours(s())?.targetId, siegeDe(s(), 'h2')]).toEqual(['h2', 'h1', 0]);
+    s().jetAnnuler('cascade');
+    expect([!!attaqueEnCours(s()), s().refus?.raison.motif]).toEqual([true, 'pasLaMain']);
     for (let i = 0; i < 20 && s().battle!.order[s().battle!.turn] === 'h2'; i++) {
-      if (s().pendingAttack) { if (!s().pendingAttack!.result) s().jetLancer('attaque'); s().jetValider('attaque'); }
-      if (s().pendingDefense) { if (!s().pendingDefense!.result) s().jetLancer('defense'); s().jetValider('defense'); }
+      if (attaqueEnCours(s())) { if (!attaqueEnCours(s())!.result) lancerLAttaque(s()); s().jetValider('cascade'); }
+      if (defenseEnCours(s())) jouerLaDefense(s);
       draineCascade(banc.getState);
       banc.jusquALaProchaine();
     }
@@ -218,7 +224,7 @@ describe('la fin du combat', () => {
 
   it('le butin et les pertes lisent le camp de nature', () => {
     lu(e1).items = [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never;
-    const butin = () => { let n = 0; return butinDesVaincus(s().battle!.combatants, 'hostile', new Set(), ((p: string) => `${p}-${n++}`) as never, CAT); };
+    const butin = () => { let n = 0; return butinDesVaincus(vaincusADepouiller(s().battle!.combatants, 'hostile', new Set(), CAT), ((p: string) => `${p}-${n++}`) as never, CAT); };
     const pertes = () => pertesDuCombat(avantLesPertes([]), [{ ...lu('h2'), dead: true }], s().battle!.combatants, 'groupe', CAT);
     lu(e1).dead = true;
     const avant = [butin(), pertes()];

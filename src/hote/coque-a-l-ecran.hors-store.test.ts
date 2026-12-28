@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLEtat } from '../engine/conditions';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { jaugesTenues } from '../engine/jauges';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
@@ -15,7 +15,7 @@ import { arena } from '../noyau/mapSpec';
 import { avecRencontres } from '../noyau/monde/encounterAuthoring';
 import { poserLAltitude } from '../noyau/monde/shipPostes';
 import { lancerLeRoundDu } from '../noyau/ouvertureDuTour.testkit';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { zonesDeLaFiche } from './fiche';
 import { fenetreADessiner } from './gestes';
 import type { Element, Puce } from './elements';

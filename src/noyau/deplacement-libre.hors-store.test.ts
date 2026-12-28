@@ -21,7 +21,8 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deAuDR } from './cascade.testkit';
 import { casesDeLaPoussee } from './combat/porteBouclier';
-import { attackEnv, heldGroundStanceBlock } from './combatFlow';
+import { attackEnv } from './combat/environnement';
+import { heldGroundStanceBlock } from './combat/defense';
 import { surUneIssue } from './combat/sortieDuCombat';
 import { auContact } from './monde/footprint';
 import { RAYON_DE_L_OEIL_M } from './monde/relief';
@@ -40,9 +41,9 @@ const ATYPIQUE = echelleDe({ metresPerTile: M_ATYPIQUE, deplacement: 'libre' });
 const marcheur = (movement: number) => combattantDeTest({ movement });
 const enCombat = (c: Combatant) => ({ combatants: [c] }) as unknown as BattleState;
 const melee = (reach: string) => ({ type: 'melee', reach }) as unknown as Weapon;
-const CIBLE = (target: SpellTarget) => formeDeLaZdE({ target, range: { kind: 'distance', value: 13, unit: 'm' }, family: 'arcane' }, marcheur(3), { zone: 0, range: 0 }, LIBRE);
+const CIBLE = (target: SpellTarget) => formeDeLaZdE({ target, range: { kind: 'distance', value: 13, unite: 'm' }, famille: 'arcane' }, marcheur(3), { zone: 0, range: 0 }, LIBRE);
 const rayon = (target: SpellTarget) => { const f = CIBLE(target); return f?.kind === 'disque' ? f.rayon : null; };
-const LIGNE = CIBLE({ kind: 'area', span: 'ligne-longueur', meters: 9, largeur: 3 });
+const LIGNE = CIBLE({ kind: 'area', span: 'ligne-longueur', metres: 9, largeurM: 3 });
 
 /** Une seule direction, la diagonale : `LDB 14 l.144-151`. */
 const DIAGONALE = catalogueDeTest({ 'dispersion.json': { id: 'dispersion', type: 'dispersion', label: 'Dispersion du témoin', die: { n: 1, sides: 1 },
@@ -58,9 +59,9 @@ describe('chaque distance de règle mesurée sur une scène libre vaut ses mètr
     ['Allonge ordinaire (LDB 62 l.163-164)', enMetres(reachTiles(melee('Moyenne'), ATYPIQUE), M_ATYPIQUE), 2],
     ['Allonge très longue (LDB 62 l.163-164)', enMetres(reachTiles(melee('Très longue'), ATYPIQUE), M_ATYPIQUE), 4],
     ['Allonge considérable (LDB 62 l.163-164)', enMetres(reachTiles(melee('Considérable'), ATYPIQUE), M_ATYPIQUE), 6],
-    ['portée d’un sort de 13 m (LDB 47 l.28)', enMetres(spellRangeTiles({ range: { kind: 'distance', value: 13, unit: 'm' } }, marcheur(3), LIBRE)), 13],
-    ['rayon d’une zone de 3 m', enMetres(rayon({ kind: 'area', span: 'radius', meters: 3 })), 3],
-    ['diamètre d’une zone de 3 m', enMetres(rayon({ kind: 'area', span: 'diameter', meters: 3 })), 1.5],
+    ['portée d’un sort de 13 m (LDB 47 l.28)', enMetres(spellRangeTiles({ range: { kind: 'distance', value: 13, unite: 'm' } }, marcheur(3), LIBRE)), 13],
+    ['rayon d’une zone de 3 m', enMetres(rayon({ kind: 'area', span: 'radius', metres: 3 })), 3],
+    ['diamètre d’une zone de 3 m', enMetres(rayon({ kind: 'area', span: 'diameter', metres: 3 })), 1.5],
     ['largeur d’une ligne de 3 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.largeur : null), 3],
     ['longueur d’une ligne de 9 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.longueur : null), 9],
     ['aura de 5 m', enMetres(porteeEnCases(5, LIBRE)), 5],

@@ -6,7 +6,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -46,6 +46,7 @@ import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { chefDeLaCompagnie, factionDuPoste } from './viesDesChefs';
 import { lieuxParDistance } from './worldMap';
+import { t } from '../i18n';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -105,7 +106,7 @@ const siensDebout = (s: EnJeu, id: IdDeCompagnie) => {
   return membresDebout(s, id).filter((h) => employes.has(h.id));
 };
 
-/** Les genres de leurs Tests, joués au tour de campagne (`noyau/tourDeCampagne.ts`). */
+/** Les genres de leurs Tests, joués au tour de campagne (`noyau/tourDeCampagne/`). */
 export const PRENDRE = 'prendreLaTete';
 export const DEFIER = 'defierLeCapitaine';
 
@@ -206,7 +207,7 @@ export function traiterAvecUneFranche(get: Get, set: Set, id: IdDeCompagnie, fra
   const { label: title } = garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, s.catalogue), REGLE_DES_FRANCHES.id, 'règle des compagnies franches');
   switch (geste) {
     case 'engager':
-      payerLesGages(get, set, prixDeLEngagement(s, id, c), { compagnie: id });
+      payerLesGages(get, set, prixDeLEngagement(s, id, c), { libelle: t('bourse.source.franche') }, { compagnie: id });
       if (estLibre(c)) changerDEmployeur(get, set, franche, { compagnie: id });
       else prolonger(get, set, franche);
       return direLaFranche(get, franche, { suite: 'engagee', employeur: designeLEmployeur(s, { compagnie: id }) });

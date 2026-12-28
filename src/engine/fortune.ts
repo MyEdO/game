@@ -4,7 +4,7 @@ import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { momentDuDestinSchema } from '../data/schemas/grammaire/mecanique';
+import type { momentDuDestinSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { z } from 'zod';
 import type { CauseDuDeces, Combatant, EffectSource } from './types';
 import { passifsDesObjetsPortes } from './passifsDObjet';
@@ -61,7 +61,7 @@ export function synchroniserLaChanceDesObjets(c: Combatant, cat: Catalogue): boo
  * COUTURE UNIQUE de « début de séance de jeu » : la Chance de `h` regagnée jusqu'à `fortuneMax` (LDB 17 l.41 ;
  * Chanceux, LDB 10 l.160), celle de ses objets portés comprise, et ses usages par séance remis (`usagesDeSeance`,
  * LDB 10 l.1016-1020 ; CRB 021 l.514 ; `ItemInstance.chanceDonnee`, DPG 34 l.207). PUR : rend la copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
- * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (combatEffects), que l'action
+ * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (effets/), que l'action
  * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, paieDesAmbitions) jouent.
  *  Un regain plafonné (`ActiveEffect.regainDeFortune` au `prochainRegain`) ne rend que son plafond et s'y consomme. CRB 065 l.67
  */
@@ -166,9 +166,9 @@ export function survivreParLeDestin(
   delete c.thirst?.joursAvantMort;
   a.push(entreeDeFait(c, sacrifice));
   if (survie) {
-    const rendu = survie.valeur - caracDeProfil(c, survie.caracteristique, cat);
-    c.characteristics[survie.caracteristique] += rendu;
-    solderLesPertes(c, survie.caracteristique, rendu);
+    const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
+    c.characteristics[survie.characteristic] += rendu;
+    solderLesPertes(c, survie.characteristic, rendu);
     viderLesBlessures(c, auteur, a, cat, undefined, survie.blessures);
     applyZeroWounds(c, auteur, a, cat);
     return true;

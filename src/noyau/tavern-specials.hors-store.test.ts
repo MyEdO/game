@@ -9,7 +9,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { libelleDeDifficulte, type Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { TavernPayload } from './tavernFlow';
 import { avanceEtapeCascade } from './cascade.testkit';
 

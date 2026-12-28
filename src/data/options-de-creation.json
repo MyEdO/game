@@ -344,7 +344,7 @@
                 "psychType": {
                   "id": "prejuge"
                 },
-                "cible": {
+                "target": {
                   "id": "humain"
                 }
               }

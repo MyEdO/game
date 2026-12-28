@@ -2,36 +2,42 @@
  *  LDB 47 l.509 ; LDB 48 l.147-149, l.252 ; CRB 070 l.441-453 ; CRB 071 l.207, l.237-239 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { deDeTirageSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { armourBypassSchema, conditionSurLaVue, flowSchema, SUJETS_DU_REGARD, voieDuTestSchema } from './mecanique';
+import { deDeTirageSchema } from './valeurs/des';
+import { formuleSansTirageSchema } from './valeurs/formules';
+import { maisonSchema } from './valeurs/source';
+import { armourBypassSchema } from './mecanique/valeursDOp';
+import { conditionSurLaVue } from './mecanique/conditions';
+import { flowSchema } from './mecanique/opsRecursives';
+import { SUJETS_DU_REGARD } from './mecanique/regimes';
+import { voieDuTestSchema } from './mecanique/tests';
 import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Le Type de Souffle que donne le Domaine qui sert au lancer. CRB 070 l.445-453 */
 const typeDuSouffleDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
   type: ref('breathType'),
-  degats: z.number().int().optional(),
-  domaines: refs('domain'),
+  damage: z.number().int().optional(),
+  domains: refs('domain'),
   dieux: refs('god').optional(),
 }), {
   type: { label: 'Type' },
-  degats: { label: 'Dégâts en plus', hint: 'Absents, le Souffle de ce Type n’inflige aucun Dégât' },
-  domaines: { label: 'Domaines qui le lancent' },
+  damage: { label: 'Dégâts en plus', hint: 'Absents, le Souffle de ce Type n’inflige aucun Dégât' },
+  domains: { label: 'Domaines qui le lancent' },
   dieux: { label: 'Domaines du Chaos qui le lancent' },
 }), { raison: 'la rangée Domaine vers Type du Sort Souffle, que seul le def des Sorts compose', ticket: 7377 });
 
 /** L'attaque de Souffle qu'un Sort déclenche. LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.441-453 ; CRB 074 l.33 */
 export const souffleDuSortSchema = structureDuDomaine(nommerChamps(z.strictObject({
   indice: formuleSansTirageSchema,
-  portee: formuleSansTirageSchema.optional(),
-  rayon: formuleSansTirageSchema.optional(),
+  range: formuleSansTirageSchema.optional(),
+  radiusM: formuleSansTirageSchema.optional(),
   sansOpposition: z.literal(true).optional(),
   fumee: formuleSansTirageSchema.optional(),
   types: z.array(typeDuSouffleDuDomaineSchema).optional(),
 }), {
   indice: { label: 'Dégâts', hint: 'Les Dégâts du Souffle, avant ceux que tout Projectile magique ajoute' },
-  portee: { label: 'Portée de la cible visée, en mètres', hint: 'Absente : la Portée du Sort' },
-  rayon: { label: 'Rayon autour de la cible visée, en mètres', hint: 'Absent : celui du Trait Souffle' },
+  range: { label: 'Portée de la cible visée, en mètres', hint: 'Absente : la Portée du Sort' },
+  radiusM: { label: 'Rayon autour de la cible visée, en mètres', hint: 'Absent : celui du Trait Souffle' },
   sansOpposition: { label: 'Sans Test opposé', hint: 'Le Souffle touche sans jet du lanceur ni Esquive' },
   fumee: { label: 'Rounds de fumée', hint: 'Ce que dure la fumée d’un Souffle de Fumée ; absents : ceux du Trait Souffle' },
   types: { label: 'Type selon le Domaine', hint: 'Le Type que donne le Domaine qui sert au lancer, avec ses Dégâts en plus' },

@@ -5,7 +5,7 @@
  * écrit.
  */
 import type { Scene } from './scene';
-import type { ProjectScenes } from '../sceneEdit';
+import type { ProjectScenes } from '../sceneEdit/projet';
 import { nextEntityId } from '../../lib/entityId';
 
 declare const marqueDesAutresScenes: unique symbol;

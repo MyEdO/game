@@ -8,7 +8,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, unarmedWeapon, weaponWithAmmo } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { unarmedWeapon } from '../engine/items/mainsNues';
+import { weaponWithAmmo } from '../engine/items/munitions';
 import { drDuJetDeFocalisation, lignesDuTestDeMagie, type SpellLike } from '../engine/magic';
 import { ventsDominants, type MagicEnvironment } from '../engine/magicEnvironment';
 import type { OupsResolved } from '../engine/oups';
@@ -18,12 +20,13 @@ import { sommeDesModificateursDR, type Combatant, type ItemInstance, type SkillI
 import { testValue } from '../engine/skills';
 import { cibleDuTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import type { BattleState } from './etat';
 import { magieDuLieu } from './magieDuLieu';
 import { emptyScene } from './monde/scene';
-import { rangeesDuRoundCourant } from './progresEtendu';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { porteFrappee } from './porteAEnfoncer.testkit';
 
 const neuf = (id: string, qty = 1): ItemInstance => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet'), qty });
 let banc: Banc;
@@ -69,11 +72,11 @@ describe('l’Al-kahest (VDM 03 l.750-752)', () => {
     const h = combattantDeTest({ id: 'h', label: 'Gerhardt', kind: 'heros', wounds: blessuresDeBase(12), weapons: [unarmedWeapon()], items: [fioles], characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 } as Combatant['characteristics'] });
     banc.setState({ party: [h], flags: {} });
     banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 12, doorB: 60, heroIds: [h.id] });
-    banc.getState().jetRegler('enfoncerLaPorte', 'arme', fioles.uid, h.id);
-    banc.getState().jetLancer('enfoncerLaPorte', h.id);
-    banc.getState().jetImposerLeResultat('enfoncerLaPorte', 5, h.id);
-    banc.getState().jetValider('enfoncerLaPorte');
-    expect(banc.getState().pendingForceDoor).toBeNull();
+    banc.getState().jetRegler('cascadeEnBande', 'arme', fioles.uid, h.id);
+    banc.getState().jetLancer('cascadeEnBande', h.id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 5, h.id);
+    banc.getState().jetValider('cascade');
+    expect(porteFrappee(banc.getState())).toBeNull();
     expect(banc.getState().party[0].items!.find((i) => i.uid === fioles.uid)?.qty).toBe(1);
   });
 });
@@ -93,10 +96,8 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
   };
   function tester(...des: number[]): void {
     for (const de of des) {
-      const round = rangeesDuRoundCourant(banc.getState().pendingExtendedTest!)[0].id;
-      banc.getState().jetLancer('testEtendu', round);
-      banc.getState().jetImposerLeResultat('testEtendu', de, round);
-      banc.getState().jetValider('testEtendu');
+      jeterAuRound(banc, de);
+      banc.getState().jetValider('cascade');
     }
   }
 
@@ -104,8 +105,8 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
     const { uid } = sorcier('feu', dominant);
     expect(poses(uid).filter((c) => !c.refus).map((c) => c.geste.args)).toEqual([[uid, voie]]);
     banc.actions.poserLePrisme(uid, voie);
-    expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible });
-    for (let i = 0; i < 20 && banc.getState().pendingExtendedTest; i++) tester(1);
+    expect(testEtendu(banc.getState())).toMatchObject({ drCible });
+    for (let i = 0; i < 20 && testEtendu(banc.getState()); i++) tester(1);
     expect(ventsDominants(magieDuLieu(banc.getState(), banc.getState().party[0]))).toEqual(dominants);
     expect(poses(uid)).toHaveLength(2);
   });
@@ -116,10 +117,10 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
     banc.setState({ travelPlan: { mode: 'mer' } as never });
     expect(poses(uid).map((c) => [c.geste.args[1], !c.refus])).toEqual([['attirer', true], ['alterer', true]]);
     banc.actions.poserLePrisme(uid, 'alterer');
-    for (let i = 0; i < 20 && banc.getState().pendingExtendedTest; i++) tester(1);
+    for (let i = 0; i < 20 && testEtendu(banc.getState()); i++) tester(1);
     const env = magieDuLieu(banc.getState(), banc.getState().party[0]);
     expect(env.refraction).toEqual({ de: { id: 'vie' }, vers: { id: 'feu' }, echange: true });
-    const feu = { domainId: { id: 'feu' } } as SpellLike;
+    const feu = { domain: { id: 'feu' } } as SpellLike;
     const focalise = (lieu: MagicEnvironment) => [sommeDesModificateursDR(lignesDuTestDeMagie(banc.getState().party[0], 'focalisation', 'toujours', { spell: feu, sea: { atSea: true }, env: lieu })),
       drDuJetDeFocalisation(banc.getState().party[0], feu, { success: true, sl: 3 }, true, lieu).dr];
     expect([focalise({}), focalise(env)]).toEqual([[-1, 3], [0, 6]]);
@@ -128,7 +129,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
   it('en un lieu qui ne favorise aucun Vent, la Lumière n’y gagne rien : son -1 DR est le sien (VDM 04 l.50)', () => {
     const { uid } = sorcier('lumiere', null);
     expect(poses(uid).every((c) => c.refus)).toBe(true);
-    const lumiere = { domainId: { id: 'lumiere' } } as SpellLike;
+    const lumiere = { domain: { id: 'lumiere' } } as SpellLike;
     const env: MagicEnvironment = { refraction: { de: { id: 'metal' }, vers: { id: 'lumiere' }, echange: true } };
     expect(lignesDuTestDeMagie(banc.getState().party[0], 'incantation', 'toujours', { spell: lumiere, env }).map((l) => l.dr)).toEqual([-1]);
   });
@@ -136,7 +137,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
   it('sans Domaine à servir, ne se pose pas', () => {
     const { uid } = sorcier();
     banc.actions.poserLePrisme(uid, 'attirer');
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
   });
 });
 

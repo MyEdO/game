@@ -17,7 +17,10 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import { engage } from '../engine/engagement';
-import { mainLibrePour, itemFromTrappingById, objetTenu, recomputeLoadout, trappingDuCatalogue } from '../engine/items';
+import { mainLibrePour } from '../engine/items/reception';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -26,9 +29,10 @@ import { scatter } from '../engine/scatter';
 import { chebyshev } from '../engine/grid';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { actionGate, offresDeLActif } from './actionRegistry';
-import { glisseDeLaMain, runEnemyAI } from './combatFlow';
+import { glisseDeLaMain } from './combat/attaque';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { draineCascade } from './cascade.testkit';
-import type { CascadeRoll, CascadeStep } from './pendings';
+import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 
@@ -57,7 +61,7 @@ function documentsDuDesarmer(): Record<string, unknown> {
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'desarmer'), ACTION],
     'trappings.json': [...(base['trappings.json'] ?? []), {
       id: LAME, type: 'trappings', label: 'Lame de la fixture', accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, enc: 0, availability: 'commune', reach: 'Moyenne',
-      loc: null, pa: null, damage: { plusBF: true, flat: 2 }, qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source: SOURCE,
+      localisation: null, pa: null, damage: { plusBF: true, flat: 2 }, qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source: SOURCE,
     }],
   };
 }

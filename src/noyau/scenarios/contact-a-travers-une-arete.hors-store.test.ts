@@ -1,3 +1,4 @@
+import { soinTenu } from '../soin.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { refDeRegle } from '../../engine/reglesChiffrees';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -21,13 +22,15 @@ import {
 } from '../monde/scene';
 import { lineOfSightCover } from '../monde/lineOfSight';
 import { aretesA } from '../monde/wallIndex';
-import { attackEnv, attackPlan } from '../combatFlow';
+import { attackEnv } from '../combat/environnement';
+import { attackPlan } from '../combat/resolution';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { effectifAuContactParmi } from '../combat/surnombre';
 import { isStructure } from '../../engine/structures';
 import { chebyshev } from '../../engine/grid';
 import { ligneDe } from '../../engine/modLine.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
 
 /**
  * #4105 : deux combattants qu'une arête pleine sépare ne sont pas au contact. LDB 13 l.94 ; LDB 13 l.114.
@@ -80,7 +83,7 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'groupe')).toBe(0);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack).toBeFalsy();
+    expect(attaqueEnCours(banc.getState())).toBeFalsy();
     expect(H.engagedWith ?? []).not.toContain(E.id);
     expect(E.engagedWith ?? []).not.toContain(H.id);
   });
@@ -97,13 +100,13 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     banc.jouerLaCase('soins');
     expect(banc.getState().battle!.action, 'le Soin armé par sa case').toBe('soins');
     banc.getState().ouvrirLaGuerison(H2.id);
-    expect(banc.getState().pendingHeal).toBeFalsy();
+    expect(soinTenu(banc.getState())).toBeFalsy();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'patientHorsDeContact', qui: H2.label });
     expect(banc.getState().battle!.action, 'le refus laisse le Soin armé').toBe('soins');
     poser(H2, { x: 5, y: 9, z: 0 });
     expect(contact(H, H2), 'la case voisine de la cale est au contact').toBe(1);
     banc.getState().ouvrirLaGuerison(H2.id);
-    expect(banc.getState().pendingHeal?.targetId).toBe(H2.id);
+    expect(soinTenu(banc.getState())?.targetId).toBe(H2.id);
   });
 
   it('pont (7,10,1) et nageur voisin (7,9,0) : l’arête se lit à la couche la plus haute, le contact tient', () => {

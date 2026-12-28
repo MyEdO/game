@@ -4,13 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { etatDeTourNeuf } from './combatFlow';
+import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene, type Scene } from './monde/scene';
 import { moveEnv } from './monde/combatGeometry';
 import { reachable } from './monde/path';
 import { placeCombatant } from './monde/spawn';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { offTerrainMoveCap, offTerrainTestDRLines, requiredTerrains } from '../engine/ops';
+import { offTerrainMoveCap, offTerrainTestDRLines, requiredTerrains } from '../engine/ops/passifs';
 import { removeActiveEffects } from '../engine/conditions';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

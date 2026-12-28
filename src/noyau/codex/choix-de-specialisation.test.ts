@@ -6,16 +6,18 @@
  * de Standing entier de 0, écrits en ids. LDB 08 l.9, l.101
  */
 import { describe, expect, it } from 'vitest';
-import { conditionSchema, menaceSchema, testDeSceneSchema } from '../../data/schemas/grammaire/mecanique';
+import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditions';
+import { menaceSchema, testDeSceneSchema } from '../../data/schemas/grammaire/mecanique/tests';
 import { projetSchema } from '../../data/schemas/defs-scenes/projet';
-import { schema as talentsSchema } from '../../data/schemas/defs/talents';
+import { schema as talentsSchema } from '../../data/schemas/defs/personnages/talents';
 import { noeudsAuChemin } from '../../data/schemas/grammaire/descente';
 import { mesureDuParse } from '../../data/schemas/grammaire/ref';
 import { catalogueSpecs } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import type { Scene } from '../monde/scene';
-import { addTrigger, avecLaValeurDuPorteur } from '../sceneEdit';
+import { addTrigger } from '../sceneEdit/entrees';
+import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
 import { choixDuChamp } from '../sceneEditLecture';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecLaValeur } from '../edition/formulaire';
@@ -31,7 +33,7 @@ const LINGUISTIQUE = {
 } satisfies NonNullable<LivreDeTest['talents.json']>[number];
 
 const CAT = catalogueDeTest({
-  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la suite', abbr: 'LS', language: 'VF', folder: null }],
+  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la suite', abbr: 'LS', langue: 'VF', folder: null }],
   'materials.json': [
     { id: 'relief-de-la-suite', type: 'materials', label: 'Relief de la suite', domain: 'relief', face: '#665544' },
     { id: 'toit-de-la-suite', type: 'materials', label: 'Toit de la suite', domain: 'roof', couverture: true },

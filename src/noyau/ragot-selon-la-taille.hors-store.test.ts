@@ -6,12 +6,13 @@
 import { describe, expect, it } from 'vitest';
 import { colonieDeBanc, EXPERT, REGLE_TAILLE } from './colonie-lustrienne.testkit';
 import { pratiquer } from './interlude.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 /** Les modificateurs du Test d'expert pratiqué au comptoir de Taille `taille`, la règle posée quand `regle`. */
 function mods(taille: number | undefined, regle: boolean) {
   const banc = colonieDeBanc({ taille, regles: { [REGLE_TAILLE]: regle }, interlude: true });
   pratiquer(banc.getState, 'colon', EXPERT);
-  const test = banc.getState().pendingTest;
+  const test = testOuvert(banc.getState());
   return test && (test.mods ?? []).map((m) => m.value);
 }
 

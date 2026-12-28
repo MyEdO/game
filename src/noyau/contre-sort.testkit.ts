@@ -4,9 +4,10 @@ import { tableTotale } from '../lib/tableTotale';
 import type { Scene } from './monde/scene';
 import type { Banc } from './banc.testkit';
 import { initialNet, type NetState } from './etat';
-import { castSpell } from './combatFlow';
+import { castSpell } from './combat/incantation';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { jeterLIncantation } from './incantation.testkit';
 
 export const netDuTest = (mode: 'hote' | 'invite', mySeat: number, invite: string): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -49,5 +50,5 @@ export function armerLeCarreau(banc: Banc, scene: Scene, creerSorcier: () => Com
 
 export function lancerLeCarreau(banc: Banc, ...reponses: number[]): void {
   imposerLesD100(30, ...reponses);
-  banc.getState().jetLancer('incantation');
+  jeterLIncantation(banc.getState());
 }

@@ -5,9 +5,11 @@ import { paDuBouclier } from '../engine/armourBypass';
 import { HAST_FX, QUALITE_SANGLE_FX, SHIELD_FX } from '../engine/bouclierDuCrb.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, mainLibrePour, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { mainLibrePour } from '../engine/items/reception';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { emptyScene } from './monde/scene';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { ouvrirLeBanc } from './banc.testkit';
 import { gesteDeLaPanoplie, gestesDeLObjet } from './gestesDeLObjet';
 

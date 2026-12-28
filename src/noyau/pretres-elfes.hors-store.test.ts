@@ -23,7 +23,7 @@ import { passiveMods } from '../engine/trauma';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { statutTenu } from '../engine/social';
 import type { Combatant } from '../engine/types';
 import { gestesDExploration } from './gestesDExploration';
@@ -32,20 +32,25 @@ import { avecLaPosition } from './compagnies';
 import { carteDeMer } from './carteDeMer.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './voyageEnMer/journee';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
-import { runFlow } from './combatEffects';
-import { castCommitZone, castTargetBlock, checkFocusInterruption } from './combatFlow';
+import { runFlow } from './effets/effets';
+import { castCommitZone } from './combat/lancement';
+import { castTargetBlock } from './combat/incantation';
+import { checkFocusInterruption } from './combat/focalisation';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import { refusDesOptionsDeSurincantation } from './fenetreDIncantation';
-import { expertDeTest, outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { expertDeTest, outiller, pratiquer, tirerSansEffet, idDeLActivite } from './interlude.testkit';
 import { offresDesHeros } from './interactionsDExploration';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { purgeExpiredSummons } from './summonFlow';
 import { fireTriggers } from './triggeredEffects';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const source = { book: 'guide-des-hauts-elfes', page: 100 };
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -60,20 +65,20 @@ poserLeDataset('jauges', (livre) => [...livre, { id: CLARTE, type: 'jauges', lab
 const TROUBLE = idDeFixture('jauge', 'trouble-du-banc');
 poserLeDataset('jauges', (livre) => [...livre, { id: TROUBLE, type: 'jauges', label: 'Trouble', porteur: 'personnage', base: 0, source, paliers: [{ id: 'trouble', label: 'Trouble', min: 1, max: 1, passive: [{ op: 'testMod', amount: -2, unite: 'dr' }], source }] } as unknown as (typeof livre)[number]]);
 const FAVEUR = idDeFixture('jauge', 'faveur-du-banc');
-poserLeDataset('jauges', (livre) => [...livre, { id: FAVEUR, type: 'jauges', label: 'Faveur', porteur: 'navire', base: 0, uneFois: true, source,
-  facteurs: [{ id: 'veilleur', label: 'Un veilleur à bord', effect: { sign: 1, dice: { n: 1, sides: 10, plus: 5 } }, aBord: { quand: { kind: 'career', id: 'soldat' }, min: 1 }, source }] } as unknown as (typeof livre)[number]]);
+poserLeDataset('jauges', (livre) => [...livre, { id: FAVEUR, type: 'jauges', label: 'Faveur', porteur: 'navire', base: 0, once: true, source,
+  facteurs: [{ id: 'veilleur', label: 'Un veilleur à bord', effet: { sign: 1, dice: { n: 1, sides: 10, plus: 5 } }, aBord: { when: { kind: 'career', id: 'soldat' }, min: 1 }, source }] } as unknown as (typeof livre)[number]]);
 const CLAIR = { kind: 'compare', subject: { who: 'caster', jauge: { id: CLARTE } }, op: '>=', value: 1 };
 const SACRIFICE = { kind: 'any', of: [{ kind: 'has', who: 'caster', what: 'effet', effet: OFFRANDE }, { kind: 'has', who: 'caster', what: 'sequelle', ref: { id: 'cecite' } }] };
-const portee = { range: { kind: 'distance', value: 40, unit: 'm' } };
+const portee = { range: { kind: 'distance', value: 40, unite: 'm' } };
 const RESERVE = sortDeTest('reserve', { cn: 2, ...portee, target: { kind: 'count', n: 1 }, effects: ops('target', etat('extenue')),
-  surincantation: [{ condition: { kind: 'all', of: [CLAIR, SACRIFICE] }, options: [{ id: 'percer', label: 'Percer', dr: 2, effects: ops('target', etat('assourdi')) }] }] } as unknown as Partial<SpellData>);
-const COURONNES = sortDeTest('couronnes', { cn: 2, ...portee, target: { kind: 'area', span: 'radius', meters: 4, excludesCaster: true }, missile: true, damage: 6, bypass: 'all',
+  surincantation: [{ when: { kind: 'all', of: [CLAIR, SACRIFICE] }, options: [{ id: 'percer', label: 'Percer', dr: 2, effects: ops('target', etat('assourdi')) }] }] } as unknown as Partial<SpellData>);
+const COURONNES = sortDeTest('couronnes', { cn: 2, ...portee, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, missile: true, damage: 6, bypass: 'all',
   effects: ops('target', etat('en-flammes'), etat('en-flammes')), voisins: { metres: 8, damage: 3, effects: ops('target', etat('en-flammes')) } } as unknown as Partial<SpellData>);
 const court = { duration: { kind: 'rounds', value: 3 } };
-const GRELE = { op: 'shipCritical', location: { id: 'greement' }, count: 1 };
+const GRELE = { op: 'shipCritical', localisation: { id: 'greement' }, count: 1 };
 const SUR_LE_NAVIRE = sortDeTest('sur-le-navire', { cn: 2, ...portee, ...court, target: { kind: 'navire' }, effects: surLeNavire({ op: 'ap', amount: 2 }, { op: 'incomingAttackMod', mode: 'distance', amount: -3, unite: 'dr' }) } as unknown as Partial<SpellData>);
-const EN_MER = sortDeTest('en-mer', { cn: 2, ...portee, duration: { kind: 'clock', value: 30, unit: 'minutes' }, target: { kind: 'navire' }, effects: surLeNavire({ op: 'ap', amount: 2 }) } as unknown as Partial<SpellData>);
-const VENT = sortDeTest('vent', { cn: 2, ...portee, ...court, target: { kind: 'area', span: 'radius', meters: 4 }, effects: { kind: 'sequence', etapes: [
+const EN_MER = sortDeTest('en-mer', { cn: 2, ...portee, duration: { kind: 'clock', value: 30, unite: 'minutes' }, target: { kind: 'navire' }, effects: surLeNavire({ op: 'ap', amount: 2 }) } as unknown as Partial<SpellData>);
+const VENT = sortDeTest('vent', { cn: 2, ...portee, ...court, target: { kind: 'area', span: 'radius', metres: 4 }, effects: { kind: 'sequence', etapes: [
   { kind: 'si', condition: { kind: 'navire', who: 'target' }, alors: surLeNavire(GRELE) }, ops('caster', { op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true } })] } } as unknown as Partial<SpellData>);
 const appel = (nom: string, champs: object) => sortDeTest(nom, { cn: 2, ...portee, duration: { kind: 'rounds', value: 1 }, target: { kind: 'self' }, effects: ops('caster', { op: 'summon', creature: { id: 'naiade' }, count: 1, camp: 'neutre', ...champs }) } as unknown as Partial<SpellData>);
 const APPEL = appel('appel', {}), DEMEURE = appel('demeure', { demeure: true });
@@ -101,8 +106,8 @@ function combattre(...combatants: Combatant[]) {
 function viser(banc: Banc, s: EntreeVivante<SpellData>, cible: string) {
   banc.getState().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(banc.getState, cible, { confirm: true });
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetImposerLeResultat('incantation', 13);
+  jeterLIncantation(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState()));
 }
 
 describe('Option réservée à un sacrifice (HEPG 45 l.55)', () => {
@@ -119,8 +124,8 @@ describe('Option réservée à un sacrifice (HEPG 45 l.55)', () => {
     sacrifier?.(banc, acteur('lanceur'));
     viser(banc, RESERVE, 'cible');
     expect(refusDesOptionsDeSurincantation(banc.getState(), [cle]) === null).toBe(ouverte);
-    banc.getState().jetRegler('incantation', 'optionsDeSurincantation', [cle]);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'optionsDeSurincantation', [cle], idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 40);
     expect([stacks(acteur('cible'), 'extenue'), stacks(acteur('cible'), 'assourdi')]).toEqual([1, ouverte ? 1 : 0]);
   });
@@ -130,10 +135,10 @@ it('le Projectile frappe sa zone, puis moins fort celle de `voisins.metres`, jam
   const { banc, acteur } = combattre(lanceur(), pion('pres', 7), pion('loin', 9), pion('hors', 14));
   banc.getState().incanterLeSort('lanceur', COURONNES.id);
   cliquerSurLeCombattant(banc.getState, 'pres', { confirm: true });
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetImposerLeResultat('incantation', 13);
+  jeterLIncantation(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState()));
   castCommitZone(banc.getState, banc.setState, { x: 6, y: 6 });
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
   draineEtapes(banc.getState, 60);
   expect(['pres', 'loin', 'hors', 'lanceur'].map((id) => stacks(acteur(id), 'en-flammes'))).toEqual([2, 1, 0, 0]);
   const pertes = ['pres', 'loin'].map((id) => 60 - acteur(id).wounds.current);
@@ -167,12 +172,12 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
   it('les DR exigés, la qualité et l’Encombrement changent, et l’objet naît avec', () => {
     const banc = forger('marteau-de-guerre');
     const { cible } = heros(banc).ouvrages![0];
-    lancer(banc, { sur: 'ordinaire', drDivise: 4, qualites: ['raffine'], enc: -1 });
+    lancer(banc, { sur: 'ordinaire', drDivise: 4, qualities: ['raffine'], enc: -1 });
     expect(heros(banc).ouvrages![0]).toMatchObject({ cible: Math.ceil(cible / 4), objet: { atouts: ['raffine'], enc: -1, sort: 'pris' } });
     pratiquer(banc.getState, 'A', 'craft');
-    banc.getState().jetLancer('activite');
-    banc.getState().jetImposerLeResultat('activite', 11);
-    banc.getState().jetValider('activite');
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 11, idDeLActivite(banc.getState()));
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 50);
     expect(objet(banc)).toBeUndefined();
     const ne = heros(banc).items!.find((i) => i.trappingId === 'marteau-de-guerre')!;
@@ -181,17 +186,17 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
 
   it('un seul Sort par ouvrage, sauf rouvert ; ni un magique, ni une autre catégorie, ni aucun ouvrage', () => {
     const banc = forger('dague');
-    lancer(banc, { sur: 'magique', qualites: ['leger'] });
-    lancer(banc, { sur: 'ordinaire', categories: ['armor'], qualites: ['leger'] });
+    lancer(banc, { sur: 'magique', qualities: ['leger'] });
+    lancer(banc, { sur: 'ordinaire', categories: ['armor'], qualities: ['leger'] });
     expect(objet(banc)).toMatchObject({ atouts: [] });
-    lancer(banc, { sur: 'ordinaire', qualites: ['raffine'] });
-    lancer(banc, { sur: 'ordinaire', qualites: ['leger'] });
+    lancer(banc, { sur: 'ordinaire', qualities: ['raffine'] });
+    lancer(banc, { sur: 'ordinaire', qualities: ['leger'] });
     expect(objet(banc)!.atouts).toEqual(['raffine']);
     lancer(banc, { rouvre: true });
-    lancer(banc, { sur: 'magique', qualites: ['leger'] });
+    lancer(banc, { sur: 'magique', qualities: ['leger'] });
     expect(objet(banc)!.atouts).toEqual(['raffine', 'leger']);
     const vide = forger('');
-    lancer(vide, { sur: 'ordinaire', qualites: ['raffine'] });
+    lancer(vide, { sur: 'ordinaire', qualities: ['raffine'] });
     expect(objet(vide)).toBeUndefined();
   });
 
@@ -210,7 +215,7 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
 
 it('le Statut tombe tant que le porteur sait un Sort du Domaine avant ceux de son culte (HEPG 44 l.211)', () => {
   const cat = composer({ ...BIBLIOTHEQUE, 'careers.json': (BIBLIOTHEQUE['careers.json'] as { id: string }[]).map((c) => (c.id === 'soldat' ? { ...c, statutSous: {
-    when: { kind: 'all', of: [{ kind: 'not', of: { kind: 'sorts', sorts: ['dard'], min: 1 } }, { kind: 'sorts', domaine: { id: 'feu' }, hors: ['dard'], min: 1 }] }, statut: { tier: 'bronze', standing: 0 },
+    when: { kind: 'all', of: [{ kind: 'not', of: { kind: 'sorts', spells: ['dard'], min: 1 } }, { kind: 'sorts', domain: { id: 'feu' }, hors: ['dard'], min: 1 }] }, statut: { tier: 'bronze', standing: 0 },
   } } : c)) } as never, { regles: {}, coeur: '4e' });
   const statut = (...spells: string[]) => statutTenu(combattantDeTest({ kind: 'heros', career: 'soldat', careerLevel: 2, spells }), cat);
   const plein = statut();
@@ -223,7 +228,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
   const LIEU = 'sanctuaire-du-banc';
   const priere = (reussite: object) => ({ kind: 'test', test: { skill: { id: 'priere' }, difficulty: 'intermediaire' }, reussite, echec: RIEN });
   const offre = (id: string, flow: object, champs: object = {}) => ({ id, label: `Offre ${id}`, flow, ...champs });
-  const DUREE = { sum: [{ dice: { n: 1, sides: 10 } }, { dice: { n: { sl: true }, sides: 10 } }] };
+  const DUREE = { sum: [{ dice: { n: 1, sides: 10 } }, { dice: { n: { dr: true }, sides: 10 } }] };
   const talent = { id: TALENT, type: 'talents', label: 'Méditant', max: 3, specs: [], source, offres: [
     offre('mediter', priere(surSoi({ op: 'effetDurable', effet: 'esprit-domine-le-corps', durationHours: DUREE })), { temps: { minutes: 20 } }),
     offre('sacrifier', surSoi({ op: 'objetPerdu', tirage: 'moinsPrecieux', valeurMin: 240 }, { op: 'effetDurable', effet: OFFRANDE, durationHours: 3 })),
@@ -252,10 +257,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
       const { participants, cursor } = get().pendingCascade!;
       const etape = participants[cursor];
       if (etape?.de) des.push(etape.de.spec);
-      if (etape?.jet !== 'test') { avanceEtapeCascade(get, poser); continue; }
-      get().jetLancer('test');
-      get().jetImposerLeResultat('test', d100);
-      get().jetValider('test');
+      avanceEtapeCascade(get, etape?.kind === 'testDeScene' ? () => d100 : poser);
     }
     return des;
   }
@@ -288,7 +290,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
   });
 
   it('le phénomène ne sert que l’accès ouvert par son Test, refermé à la sortie de la scène', () => {
-    const dr = (banc: Banc) => { banc.getState().incanterLeSort('lanceur', RESERVE.id, 'lanceur'); banc.getState().jetLancer('incantation'); banc.getState().jetImposerLeResultat('incantation', 13); const sl = banc.getState().pendingCast!.result!.sl; banc.setState({ pendingCast: null, pendingCascade: null }); return sl; };
+    const dr = (banc: Banc) => { banc.getState().incanterLeSort('lanceur', RESERVE.id, 'lanceur'); jeterLIncantation(banc.getState()); banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState())); const sl = incantationEnCours(banc.getState())!.result!.sl; banc.setState({ pendingCascade: null }); return sl; };
     const banc = entrer();
     const nu = dr(banc);
     prendre(banc, `phenomena:${LIEU}:ouvrir`, 98);
@@ -311,7 +313,7 @@ describe('Sort sur un navire (HEPG 46 l.133, l.149, l.187)', () => {
   it('la coque visée reçoit son armure et son voile ; un marin, sans navire en bataille, se refuse', () => {
     const { banc, acteur } = combattre(lanceur(), coque(9));
     viser(banc, SUR_LE_NAVIRE, 'coque');
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 40);
     expect(acteur('coque').activeEffects?.map((e) => e.duration)).toEqual([expect.objectContaining({ scale: 'rounds' }), expect.objectContaining({ scale: 'rounds' })]);
     expect(acteur('coque').activeEffects?.some((e) => e.apAll === 2)).toBe(true);
@@ -322,14 +324,14 @@ describe('Sort sur un navire (HEPG 46 l.133, l.149, l.187)', () => {
 
   it('en mer hors bataille, l’effet se pose au navire de campagne jusqu’à son terme ; à terre, le Sort se refuse', () => {
     const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [lanceur()] } });
-    const incanter = () => { banc.getState().incanterLeSort('lanceur', EN_MER.id, 'lanceur'); return !!banc.getState().pendingCast; };
+    const incanter = () => { banc.getState().incanterLeSort('lanceur', EN_MER.id, 'lanceur'); return !!incantationEnCours(banc.getState()); };
     expect(incanter()).toBe(false);
     banc.setState({ worldMap: carteDeMer, vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, daysToEvent: 5 } });
     banc.setState({ travelPlan: planEnMer(banc.getState, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0]) });
     expect(incanter()).toBe(true);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 13);
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 40);
     const poses = () => [banc.getState().vessel!.effets, banc.getState().travelPlan!.vehicle!.activeEffects].map((l) => l?.map((e) => e.apAll) ?? []);
     expect(poses()).toEqual([[2], [2]]);
@@ -341,10 +343,10 @@ describe('Sort sur un navire (HEPG 46 l.133, l.149, l.187)', () => {
     const { banc, acteur } = combattre(lanceur(), coque(12), pion('marin', 13));
     banc.getState().incanterLeSort('lanceur', VENT.id);
     cliquerSurLeCombattant(banc.getState, 'coque', { confirm: true });
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 13);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState()));
     castCommitZone(banc.getState, banc.setState, { x: 12, y: 6 });
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 60);
     banc.getState().terminerLeTour();
     draineEtapes(banc.getState, 60, (e) => (e.kind === 'vortexDirection' ? 4 : e.kind === 'vortexDistance' ? 10 : undefined));
@@ -357,7 +359,7 @@ it('l’invoquée repart avec le Sort, sauf celle qui demeure (HEPG 46 l.167, l.
   const restantes = (s: typeof APPEL) => {
     const { banc } = combattre(lanceur(), pion('cible', 14));
     viser(banc, s, 'lanceur');
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 40);
     const { battle } = banc.getState();
     const venues = battle!.combatants.filter((c) => c.summon).length;
@@ -369,8 +371,8 @@ it('l’invoquée repart avec le Sort, sauf celle qui demeure (HEPG 46 l.167, l.
 
 describe('Chant qui envoûte (HEPG 46 l.205-209)', () => {
   const CHANT = idDeFixture('trait', 'chant-du-banc');
-  poserLeDataset('traits', (livre) => [...livre, { id: CHANT, type: 'traits', label: 'Chant', source, effects: [{ trigger: 'onRoundStart', on: { near: 'soi', radiusMeters: 20 }, flow: { kind: 'si',
-    condition: { kind: 'not', of: { kind: 'has', who: 'target', what: 'effet', effet: 'sourd-au-chant' } }, alors: ops('target', { op: 'effetDurable', effet: 'envoute', durationRounds: 1, passive: [{ op: 'sansDefense' }] }, { op: 'loseTurn' }, { op: 'push', meters: { surLaCible: { mouvement: true } }, direction: 'lanceur' }) } }] } as unknown as (typeof livre)[number]]);
+  poserLeDataset('traits', (livre) => [...livre, { id: CHANT, type: 'traits', label: 'Chant', source, effects: [{ trigger: 'onRoundStart', on: { near: 'soi', radiusM: 20 }, flow: { kind: 'si',
+    condition: { kind: 'not', of: { kind: 'has', who: 'target', what: 'effet', effet: 'sourd-au-chant' } }, alors: ops('target', { op: 'effetDurable', effet: 'envoute', durationRounds: 1, passive: [{ op: 'sansDefense' }] }, { op: 'loseTurn' }, { op: 'push', metres: { surLaCible: { movement: true } }, direction: 'lanceur' }) } }] } as unknown as (typeof livre)[number]]);
 
   it('l’envoûté avance vers la voix, Sans défense, son tour perdu ; le sourd et le lointain restent', () => {
     const chanteuse = combattantDeTest({ id: 'chanteuse', label: 'Chanteuse', kind: 'ennemi', pos: { x: 2, y: 6 }, wounds: blessuresDeBase(60), traits: [{ id: CHANT }], movement: 1 } as SurchargeDeCombattant);
@@ -432,11 +434,9 @@ describe('Étude d’un Sort (HEPG 47 l.61-63)', () => {
     const etudier = (sort: string) => {
       const flow = { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 1, reussite: [etudie(sort)] } };
       runFlow(banc.getState, banc.setState, flow as never, 'Étude', { heroId: 'lanceur' });
-      const p = banc.getState().pendingExtendedTest!;
-      expect(p.actorId).toBe('lanceur');
-      banc.getState().jetLancer('testEtendu', p.rounds[0].id);
-      banc.getState().jetImposerLeResultat('testEtendu', 11, p.rounds[0].id);
-      banc.getState().jetValider('testEtendu');
+      expect(testEtendu(banc.getState())!.actorId).toBe('lanceur');
+      jeterAuRound(banc, 11);
+      banc.getState().jetValider('cascade');
       draineEtapes(banc.getState, 20);
     };
     etudier(RESERVE.id); etudier(COURONNES.id); etudier(RESERVE.id);

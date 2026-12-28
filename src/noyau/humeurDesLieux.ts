@@ -35,7 +35,7 @@ import { ecrireAuLieu } from './etatsDesLieux';
 import { commandeLeLieu, hommesDuLieuEntier, postesRefuses, rappelerLesEquipes } from './garde';
 import { desDuRecalcul, etapeDuRecalcul } from './jaugesALaPorte';
 import { jaugesDuLieu } from './paysDuLieu';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { refuserGeste } from './refusVisible';
 import { openSequence, stepPrecision } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -181,7 +181,7 @@ export function creerActionsDeLHumeur(get: Get, set: Set) {
       const refus = refusDIndemniser(s, compagnie);
       if (refus) return void refuserGeste(get, set, refus);
       const { lieu } = compagnieParId(s, compagnie)!.position!;
-      payerLesGages(get, set, indemniteDuLieu(s, lieu), { compagnie });
+      payerLesGages(get, set, indemniteDuLieu(s, lieu), { libelle: t('bourse.source.indemnite') }, { compagnie });
       constaterAuLieu(get, set, lieu, 'indemnise');
     },
   } satisfies FabriqueDuNoyau;

@@ -9,7 +9,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { feedFromMeal, joursDeVivres, mangerUnePortion, rationCount } from '../engine/provisions';
 import { CHAR_KEYS, montantDe, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
@@ -17,13 +18,18 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { fireWakeTriggers } from './clockHooks';
 import { runCombatFlow } from './combat/triggeredTest';
-import { applySurprise, attackEnv, castNearCorruption, defenseEnv, etatDeTourNeuf } from './combatFlow';
+import { applySurprise } from './combat/protection';
+import { attackEnv, defenseEnv } from './combat/environnement';
+import { castNearCorruption } from './combat/finDeCombat';
+import { etatDeTourNeuf } from './combat/tour';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie } from './index';
 import { rollLine } from './ligneDeJet';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene, type SceneEntity } from './monde/scene';
 import { groupesDesPresents } from './personneChoisie';
 import { runDailyUpkeep } from './upkeep';
+import { corruptionsDues } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const DU_LIVRE = ['runes-naines', 'nature-solitaire', 'phare-des-vents', 'faim-anormale', 'poussiere-de-malepierre', 'morceau-de-malepierre'] as const;
 const fixtures = (BIBLIOTHEQUE['qualities.json'] as { id: string }[])
@@ -139,9 +145,9 @@ describe.each(jumelles('nature-solitaire'))('%s : seul ou non (l.168)', (qualite
     const partie = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [heros(CAT_4E, [marteau], { pos: { x: 0, y: 0 } }), ...compagnons], scene, flags: {} }, entrees);
     try {
       partie.envoyer({ type: 'jouerAction', args: ['etabli', 'ouvrager'] });
-      partie.envoyer({ type: 'jetLancer', args: ['test'] });
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
-      return dr((partie.etat().pendingTest!.modsDR ?? []) as never);
+      partie.envoyer({ type: 'jetLancer', args: ['cascade', idDuTest(partie.etat())] });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDuTest(partie.etat())] });
+      return dr((testOuvert(partie.etat())!.modsDR ?? []) as never);
     } finally { partie.fermer(); }
   });
   it('à l’outil d’un Test de scène, réussi ou raté', () => {
@@ -233,8 +239,7 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
   const expositions = (...qualites: string[]) => {
     const banc = enRoute([heros(CAT_4E, [epee('nue'), ...qualites.map((q, i) => epee(`m${i}`, q)), ...rations(4)])]);
     banc.getState().avancerLHorloge(JOUR);
-    const { pendingCorruption, corruptionQueue } = banc.getState();
-    return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => p.level);
+    return corruptionsDues(banc.getState()).map((p) => p.niveau);
   };
   it.each([
     ['sans elle, rien', [], []],
@@ -248,8 +253,7 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
     const porteur = (id: string) => heros(CAT_4E, [epee('nue'), epee('m', moderee[0]), ...rations(4)], { id });
     const banc = enRoute([porteur('h'), porteur('h2')]);
     banc.getState().avancerLHorloge(JOUR);
-    const { pendingCorruption, corruptionQueue } = banc.getState();
-    expect([pendingCorruption!, ...corruptionQueue].map((p) => p.heroId)).toEqual(['h', 'h2']);
+    expect(corruptionsDues(banc.getState()).map((p) => p.heroId)).toEqual(['h', 'h2']);
   });
   it.each([...mineure, ...moderee])('%s dans le groupe : le Sort se lance près d’une source de Corruption (LDB 46 l.89)', (qualite) => {
     const pres = (...qualites: string[]) => {

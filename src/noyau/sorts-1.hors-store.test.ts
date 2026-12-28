@@ -9,11 +9,13 @@ import { gestesDesEffets } from '../engine/gesteOffert';
 import { altitudeDe, passiveMods } from '../engine/trauma';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
-import { applyOps, skillDRBonusLines } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { skillDRBonusLines } from '../engine/ops/passifs';
 import { campOf } from '../engine/relations';
 import { bonus, effectiveArmourAt, effectiveChar } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { degatsSubis } from '../engine/repair';
 import { hasCapability } from '../engine/capabilities';
@@ -23,11 +25,15 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { castCommitZone, leverLeSort, menerLeCouple } from './combatFlow';
+import { castCommitZone } from './combat/lancement';
+import { leverLeSort } from './combat/etapes';
+import { menerLeCouple } from './combat/crochets';
 import { heightAt, structureIsDown, tileAt, type WallSeg } from './monde/scene';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
 import { jouerLeGeste, passerLeRound } from './sortJoue.testkit';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Combat = ReturnType<typeof auCombat>;
 const RATE = 96;
@@ -38,12 +44,12 @@ const etapeCourante = ({ pendingCascade: c }: ReturnType<Combat['banc']['getStat
 function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, contact = REUSSIT, prises }: Lancer = {}): Combat & { dr: number } {
   const jeu = combat.banc.getState;
   incanter(combat, id, cible, choix);
-  if (prises) jeu().jetRegler('incantation', 'optionsDeSurincantation', prises.map((o) => `spells:${id}:${o}`));
-  const dr = jeu().pendingCast!.result!.sl;
+  if (prises) jeu().jetRegler('cascade', 'optionsDeSurincantation', prises.map((o) => `spells:${id}:${o}`), idDeLIncantation(jeu()));
+  const dr = incantationEnCours(jeu())!.result!.sl;
   lesDesA(de, de, () => {
-    if (jeu().pendingCast?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
-    jeu().jetValider('incantation');
-    if (etapeCourante(jeu()) === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
+    if (incantationEnCours(jeu())?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
+    jeu().jetValider('cascade');
+    if (etapeCourante(jeu()) === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('cascade'); }
     draineCascade(jeu, 60, (etape) => (etape.kind === 'contactDuSort' ? contact : undefined));
   });
   return { ...combat, dr };
@@ -246,10 +252,10 @@ describe('Ghyran, le Domaine de la Vie', () => {
   const mort = (minutes: number, plus: Partial<Combatant> = {}) => E('c', 4, { dead: true, wounds: { current: 0, max: 60, base: 60 } as never, deces: { genre: 'coup', a: auCombat().banc.getState().gameTime - minutes }, ...plus } as Partial<Combatant>);
   const vivant = (combat: Combat) => [!combat.qui('c').dead, combat.qui('c').wounds.current];
 
-  it.each([['à l’instant', 1, [true, 1]], ['depuis trop longtemps', 2, [false, 0]]] as const)('Apothéose verdoyante : le mort %s (VDM 06 l.270)', (_, minutes, attendu) => {
+  it.each([['à l’instant', 1, [true, 1], 2], ['depuis trop longtemps', 2, [false, 0], 0]] as const)('Apothéose verdoyante : le mort %s, exposé à la Corruption s’il revient (VDM 06 l.270)', (_, minutes, attendu, corruption) => {
     const combat = lancer(auCombat(mort(minutes), E('v', 5, {}, 'heros')), 'apotheose-verdoyante', { en: { x: 4, y: 4 }, de: RATE });
     expect(vivant(combat)).toEqual(attendu);
-    expect([combat.qui('c').corruption ?? 0, combat.qui('v').corruption ?? 0]).toEqual([0, 0]);
+    expect([combat.qui('c').corruption ?? 0, combat.qui('v').corruption ?? 0]).toEqual([corruption, 0]);
   });
 
   it('Cercueil de Jade : le mort de l’heure sert le lanceur, muet, puis retombe (VDM 06 l.284)', () => {
@@ -264,7 +270,7 @@ describe('Ghyran, le Domaine de la Vie', () => {
     const vif = auCombat(E('c', 4));
     vif.banc.getState().incanterLeSort('l', 'cercueil-de-jade');
     cliquerSurLeCombattant(vif.banc.getState, 'c', { confirm: true });
-    expect(vif.banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(vif.banc.getState())).toBeNull();
     expect(vivant(lancer(auCombat(mort(61)), 'cercueil-de-jade', { cible: 'c' }))).toEqual([false, 0]);
   });
 

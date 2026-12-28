@@ -23,15 +23,15 @@ function autoTimes(c: Combatant, m: WaterExposureModifier): number {
       if (a.op === '>=') return lost >= a.value ? 1 : 0;
       return lost >= a.min && lost <= a.max ? 1 : 0;
     }
-    case 'perCondition': return c.conditions.find((x) => x.id === a.condition)?.value ?? 0;
-    case 'hasCondition': return c.conditions.some((x) => x.id === a.condition) ? 1 : 0;
+    case 'perCondition': return c.conditions.find((x) => x.id === a.etat)?.value ?? 0;
+    case 'hasCondition': return c.conditions.some((x) => x.id === a.etat) ? 1 : 0;
   }
 }
 
 /** MSRC 16 l.13/37 */
 export function autoExposureMods(c: Combatant, mode: WaterExposureMode, cat: Catalogue): { label: string; mod: number }[] {
   const out: { label: string; mod: number }[] = [];
-  for (const m of waterExposureDe(cat).modifiers) {
+  for (const m of waterExposureDe(cat).modificateurs) {
     if (!m.auto || !m.appliesTo.includes(mode)) continue;
     const times = autoTimes(c, m);
     if (times > 0) out.push({ label: times > 1 ? `${m.label} ×${times}` : m.label, mod: m.mod * times });
@@ -41,7 +41,7 @@ export function autoExposureMods(c: Combatant, mode: WaterExposureMode, cat: Cat
 
 /** MSRC 16 l.25 */
 export function sourceExposureMod(sourceId: string | undefined, cat: Catalogue): { label: string; mod: number } | null {
-  const m = waterExposureDe(cat).modifiers.find((x) => x.table === 'source-d-eau' && x.id === sourceId);
+  const m = waterExposureDe(cat).modificateurs.find((x) => x.table === 'source-d-eau' && x.id === sourceId);
   return m ? { label: m.label, mod: m.mod } : null;
 }
 

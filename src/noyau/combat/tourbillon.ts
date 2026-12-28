@@ -3,7 +3,7 @@
  * navire vers son centre, l'y retient et l'y endommage, et prend qui y nage ; son M tombe à 0 sous l'op `perilDeMer` (`apaise`).
  * MDG 13 l.514-537 ; MDG 02 l.215-232 ; MDG 10 l.238-242
  */
-import { sommeDesModificateursDR, type Combatant, type LigneDeDR } from '../../engine/types';
+import { type Combatant, type LigneDeDR } from '../../engine/types';
 import { isOutOfAction } from '../../engine/conditions';
 import { EMPTY_FLOW, type Flow } from '../../engine/flowCore';
 import { estNavire, voieEnVigueur } from '../../engine/coque';
@@ -12,8 +12,8 @@ import { METRES_PAR_POINT } from '../../engine/movement';
 import { findWhirlpool, type WhirlpoolDef } from '../../engine/seaPerils';
 import { ECHEC_SANS_JET, estJete, extendedTestStep, isDoubleRoll } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { refusPersonneNePeutTenter, testValue } from '../../engine/skills';
-import { durationFromCtx, type OpsCtx } from '../../engine/ops';
+import { refusPersonneNePeutTenter } from '../../engine/skills';
+import { durationFromCtx, type OpsCtx } from '../../engine/ops/contexte';
 import { entreeDeRefus, entreeDeSansObjet } from '../../engine/journal';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
@@ -25,8 +25,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
-import { battleRng } from '../battleRng';
-import { porteeDuSort } from '../combatFlow';
+import { porteeDuSort } from './incantation';
 import { journaliser } from '../combatLog';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { damageHull } from '../monde/shipDamage';
@@ -35,8 +34,7 @@ import { shipOfCrew } from '../monde/shipPostes';
 import { zoneCovers, type BattleZone } from '../monde/zones';
 import { drPlatsDEquipage, navigationDuNavire } from '../shipCrew';
 import { bestHelmsman, shipManeuverParams } from '../shipManeuver';
-import { pushMono, surfaceDuJet } from '../rollSeam';
-import { rollSansPilote } from '../testSansFenetre';
+import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
 import { inBattleId } from '../monde/combatants';
 import { changerLaZone } from './vortex';
 import { routeTriggeredTest } from './triggeredTest';
@@ -112,17 +110,12 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
     { label: dataLabel(w.label), famille: 'jet' as const, dr: w.manDR, ref: RULE_REF['echouer-en-mer'] },
     { label: nomDe(hull), famille: 'jet' as const, dr: p.manoeuvre + p.extraDR + drPlatsDEquipage(get, hull, 'manoeuvre'), ref: { category: 'vehicles' as const, id: garanti(hull.creatureId, hull.id, 'modèle du navire') } },
   ].filter(({ dr }) => dr);
-  if (surfaceDuJet(get, barreur.id)) {
-    pushMono(set, (i) => ({
-      id: `${kind}-${hull.id}-${i}`, kind, icon: 'voyage/navire-a-voile', label: t(centre ? 'step.tourbillon.evasion' : 'step.tourbillon.manoeuvre', { navire: nomDe(hull) }),
-      actor: barreur, ligne: { test: { skill }, surLeDR }, difficulty, contexte: 'perilDesEaux', stake: stakeRef('combat', kind, undefined, cat), ...(centre ? { extendedDrTarget: w.evasion.drCible } : {}), meta,
-    }), cat);
-    return;
-  }
-  journaliser(get, set, rollSansPilote(get, barreur, { skill }, testValue(barreur, { skill }, undefined, cat), difficulty, battleRng(), (jet) => {
-    denouer(get, set, kind, meta, jet);
-    return [];
-  }, { dr: sommeDesModificateursDR(surLeDR), contexte: 'perilDesEaux' }), 'deplacement', { actorId: hull.id });
+  const icon = 'voyage/navire-a-voile', label = t(centre ? 'step.tourbillon.evasion' : 'step.tourbillon.manoeuvre', { navire: nomDe(hull) });
+  const etape = monoStep({
+    id: idDansLaSequence(get, `${kind}-${hull.id}`, 'combat'), kind, icon, label,
+    actor: barreur, ligne: { test: { skill }, surLeDR }, difficulty, contexte: 'perilDesEaux', stake: stakeRef('combat', kind, undefined, cat), ...(centre ? { extendedDrTarget: w.evasion.drCible } : {}), meta,
+  }, cat);
+  if (etape) jouerLaSequence(get, set, { title: label, icon, purpose: 'combat', steps: [etape] });
 }
 
 /** Le tourbillon `zoneId` retient `hullId` à `cumul` DR de son Évasion ; `undefined` : il le lâche. */

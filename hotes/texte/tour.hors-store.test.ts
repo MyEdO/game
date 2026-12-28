@@ -27,7 +27,7 @@ import { minutesParSemaine } from '../../src/engine/clock';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
 import type { JeuOuvert } from '../../src/hote/partie';
-import type { ReglageDuTour } from '../../src/noyau/tourDeCampagne';
+import type { ReglageDuTour } from '../../src/noyau/tourDeCampagne/etat';
 import type { ProfilDeCompagnie } from '../../src/noyau/profilsDeCompagnie';
 import type { WorldMap } from '../../src/noyau/worldMap';
 import type { Scene } from '../../src/noyau/monde/scene';

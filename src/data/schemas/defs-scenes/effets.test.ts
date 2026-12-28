@@ -18,7 +18,7 @@
  *     `FavorLevel`, `CrewHire`) — identité BIDIRECTIONNELLE, donc une dérive d'un côté comme de
  *     l'autre rend `true` inassignable (TS2322).
  */
-import { favorLevelSchema } from '../grammaire/valeurs';
+import { favorLevelSchema } from '../grammaire/valeurs/recolte';
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,7 +32,7 @@ import {
   crewHireSchema,
   type Effect, type DelayedEffect, type PetitePriere, type FlowDeScene, type TestDeScene,
 } from './effets';
-import type { testDeSceneSchema } from '../grammaire/mecanique';
+import type { testDeSceneSchema } from '../grammaire/mecanique/tests';
 import type { Flow } from '../../../engine/flowCore';
 import type { PursuitSpec } from '../../../noyau/pursuitFlow';
 import type { MassBattleSpec } from '../../../engine/massBattle';
@@ -101,7 +101,7 @@ function cheminsParFiltreDeChemin(): string[] {
 }
 
 /** Le champ d'une entrée de dataset de `src/data`, ou d'un document qui n'en est pas une liste, qui porte la feuille posée en `chemin`, et le nœud que déclare
- *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique.ts`, `CHAMPS_RESERVES`,
+ *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique/opsRecursives.ts`, `CHAMPS_RESERVES`,
  *  `CONDITIONS_RESERVEES`) et ses ops à chemin restreint (`OPS_A_CHEMIN_RESTREINT`), que la famille de scène
  *  d'`effectSchema` refuse. Il se juge ENTIER, dans sa forme déclarée. */
 const champDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } | undefined => {
@@ -168,12 +168,12 @@ describe('setTime — UNE entrée, XOR STRICT `phase` ⊕ `hour` (`minute` seule
   });
 
   it('`hour` (+`minute`) : VERT', () => {
-    expect(parse({ type: 'setTime', hour: 7 }).success).toBe(true);
-    expect(parse({ type: 'setTime', hour: 7, minute: 30 }).success).toBe(true);
+    expect(parse({ type: 'setTime', heure: 7 }).success).toBe(true);
+    expect(parse({ type: 'setTime', heure: 7, minute: 30 }).success).toBe(true);
   });
 
   it('`phase` ET `hour` : ROUGE, et le refus NOMME la règle', () => {
-    const r = parse({ type: 'setTime', phase: 'nuit', hour: 7 });
+    const r = parse({ type: 'setTime', phase: 'nuit', heure: 7 });
     expect(r.success).toBe(false);
     expect(r.success ? '' : r.error.issues[0].message).toContain("exactement l'un de `phase` ou `hour`");
   });

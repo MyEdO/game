@@ -13,7 +13,11 @@ import { proseNommee } from '../grammaire/prose';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
 import { effectSchema, refuserLesParticipantsHorsDuTest, sceneFlowSchema, waterExposureModeSchema } from './effets';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
-import { echelonDeStatutSchema, emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
+import { echelonDeStatutSchema } from '../grammaire/valeurs/recolte';
+import { emblemeSchema } from '../grammaire/valeurs/objets';
+import { enumNomme, idDIconeSchema } from '../grammaire/valeurs/enums';
+import { idDeMotifPoseSchema } from '../grammaire/valeurs/motifs';
+import { pointDuPlanSchema } from '../grammaire/valeurs/plan';
 import { decorSchema } from '../grammaire/decor';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../grammaire/effectif';
 import { gouvernementSchema } from '../grammaire/gouvernement';
@@ -40,7 +44,7 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { apportDuNiveau, litLaBenediction, seConsacre } from '../../../engine/croissances';
-import { signalDuPortSchema } from '../defs/naval-ports';
+import { signalDuPortSchema } from '../defs/mer/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
 
@@ -51,7 +55,7 @@ export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'E
 export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau', 2: 'Village', 3: 'Ville', 4: 'Grande ville' };
 
 /** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50 : un nœud pour ses trois porteurs, le port
- *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
+ *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/lieux/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
  *  emploie celle-ci — mesuré 2026-09-01, 39/39 ports de `naval-ports.json` dans 1..4 ; `MDG 15 l.249`. */
 export const tailleDuLieuSchema = z.number().int().min(1).max(4);
 
@@ -93,7 +97,7 @@ export const portProfileSchema = nommerChamps(z
 
 /** `LandMarketProfile` (`engine/landCargo.ts`) sans sa Taille ni sa Richesse, que porte le lieu (`tailleEcrite`,
  *  `richesseEcrite`) — indices de commerce terrestre/fluvial (`MSRC 13`). */
-export const landMarketProfileSchema = nommerChamps(z.strictObject({
+export const landMarketProfileSchema = proseNommee(nommerChamps(z.strictObject({
   /** Colonne Produits : ids d'entrées de la voie `terre` de `cargoes.json` (marchandises ET marqueurs). */
   produits: refs('cargo', { sousListe: 'terre' }),
   demande: refs('cargo', { sousListe: 'terre' }).optional(),
@@ -103,9 +107,8 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
   commerceRichesse: z.boolean().optional(),
   /** Régions à Vin/Eau-de-vie supérieurs (`MSRC 13 l.95`). */
   wineBonusEchelons: z.number().optional(),
-  hostLine: z.string().optional(),
   backdrop: ref('fond').optional(),
-}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, trafic: { label: "trafic" }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, backdrop: { label: "fond" } });
+}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, trafic: { label: "trafic" }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, backdrop: { label: "fond" } }), 'worldMap.places[].landMarket.hostLine');
 
 /** Les établissements d'un lieu (`MapPlace.services`), que désigne hors du catalogue le point d'intérêt de son plan
  *  (`PlacePoi.service`) ; le lieu l'ouvre (`mapPlaceSchema`). #4277 */
@@ -130,11 +133,10 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
  *  MyEdO/game#5484 */
-export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
+export const placeServiceSchema = proseNommee(nommerChamps(affinerAvecCatalogues(z.strictObject({
   id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
   label: z.string().optional(),
-  hostLine: z.string().optional(),
   niveau: niveauAtteintSchema.optional(),
   ravitaillementEnPlus: z.literal(1).optional(),
   echelon: echelonDeStatutSchema.optional(),
@@ -170,7 +172,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     const benediction = fauteDeLaBenediction(service, cat());
     if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, savoirVivre: { label: "étiquette du lieu" , texte: { regime: "technique"} }, habitue: { label: "on l’y connaît" }, accueil: { label: "table d’accueil" , texte: { regime: "technique"} }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, savoirVivre: { label: "étiquette du lieu" , texte: { regime: "technique"} }, habitue: { label: "on l’y connaît" }, accueil: { label: "table d’accueil" , texte: { regime: "technique"} }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES }), 'worldMap.places[].services[].hostLine');
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
@@ -201,7 +203,7 @@ export function fauteDeLaBenediction(
     if (!lue && service[champ] && !seConsacre(service.kind.id, cat) && !(champ === 'dieu' && consacre)) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
   }
   if (!service.benediction || !service.dieu) return null;
-  if (entreeDe('spells', service.benediction.id, cat)?.family !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
+  if (entreeDe('spells', service.benediction.id, cat)?.famille !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
   return entreeDe('gods', service.dieu.id, cat)?.blessings.some((id) => id === service.benediction?.id)
     ? null : { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction de « ${service.dieu.id} ».` };
 }
@@ -250,7 +252,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   scene: ref(SCENES_DU_PROJET),
   entry: z.string().optional(),
   /** L'enceinte du lieu : la scène où qui l'assaille affronte qui le tient (`plateauDeLaRencontre`,
-   *  `noyau/tourDeCampagne.ts`) ; absent : un lieu ouvert. MyEdO/game#7566 */
+   *  `noyau/tourDeCampagne/rencontre.ts`) ; absent : un lieu ouvert. MyEdO/game#7566 */
   assaut: ref(SCENES_DU_PROJET).optional(),
   /** Symbole du lieu (id du registre `src/data/schemas/motifs`), surcharge celui de sa Taille (`motifDuLieu`). */
   motif: idDeMotifPoseSchema.optional(),
@@ -277,6 +279,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** Le droit que la ville lève à ses portes, à l'entrée comme à la sortie (`peagesDuTrajet`). EDOC 05 l.240 */
   octroi: ref('reseauRoutier').optional(),
   presences: refs('faction').optional(),
+  /** Les factions dont une bande peut faire de ce lieu son camp (`noyau/camps.ts`) ; absent : aucune. MyEdO/game#7875 */
+  heberge: refs('faction').optional(),
   compagnies: z.array(compagnieDeDepartSchema).optional(),
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas
    *  comptés. MSRC 13 l.276-282 ; MyEdO/game#7672 */
@@ -300,12 +304,12 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** La table tirée sur le porteur d'une cargaison illicite à l'entrée du lieu (`noyau/controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle: ref('table', undefined, 'tiree').optional(),
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour de campagne (`rapporterLeLieu`,
-   *  `noyau/tourDeCampagne.ts`). Hors de toute scène, il en ouvre les portées VIDES. MyEdO/game#7431 */
+   *  `noyau/tourDeCampagne/deroule.ts`). Hors de toute scène, il en ouvre les portées VIDES. MyEdO/game#7431 */
   rapporte: ouvrirPortees(affinerAvecCatalogues(sceneFlowSchema, (lire) => {
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
   }), PORTEES_DE_LA_SCENE, 'vide').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, octroi: { label: "octroi" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, gouvernement: { label: "gouvernement" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, octroi: { label: "octroi" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, heberge: { label: "factions qui y campent" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, gouvernement: { label: "gouvernement" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   const { guet: hommesDuGuet, ...duTenant } = lieu.effectif ?? {};
   if (lieu.tenant === undefined && (Object.keys(duTenant).length > 0 || (lieu.guet && lieu.guet.faction === undefined)))
     ctx.addIssue({ code: 'custom', path: ['effectif'], message: 'des hommes en armes servent le tenant du lieu : posez « tenant », ou la faction du Guet.' });
@@ -334,11 +338,11 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   }
 }), [SERVICES_DU_LIEU]);
 
-/** `RoutePeril` — péripétie d'AUTEUR tirée chaque jour de voyage à `chancePct` %. Hors de toute scène, elle en ouvre
+/** `RoutePeril` — péripétie d'AUTEUR tirée chaque jour de voyage à `chance` %. Hors de toute scène, elle en ouvre
  *  les portées VIDES (`ouvrirPortees`, source `'vide'`) : aucune référence locale de la scène n'y résout. */
 export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.strictObject({
   label: z.string(),
-  chancePct: z.number(),
+  chance: z.number(),
   effects: listeSansCle(z.array(effectSchema)),
 }), (lire) => {
   const cat = lire.catalogueLu('trait', 'groupe');
@@ -346,7 +350,7 @@ export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues
     refuserLesIndividus(peril.effects, ctx, 'une péripétie de route', cat());
     refuserLesParticipantsHorsDuTest(peril.effects, ctx, 'effects');
   };
-}), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chancePct: { label: "probabilité" }, effects: { label: "effets" } });
+}), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chance: { label: "probabilité" }, effects: { label: "effets" } });
 
 /** Une référence à un lieu de la carte, extrémité de route ou départ de billet. */
 type RefDuLieu = NonNullable<z.output<typeof routeBilletSchema>['depuis']>;
@@ -359,7 +363,7 @@ function fautesDuBillet(route: { a: RefDuLieu; b: RefDuLieu; from?: RefDuLieu; m
   const fautes: string[] = [];
   if (!route.modes.includes(mode)) fautes.push(`le billet « ${mode} » est posé sur une route qui n'offre pas ce mode.`);
   const classes = new Set(travel.classes.map((c) => c.id));
-  const posees = [billet.prix, ...(billet.marchandage?.paliers ?? []).map((p) => p.prix)].flatMap((p) => Object.keys(p));
+  const posees = [billet.price, ...(billet.marchandage?.paliers ?? []).map((p) => p.price)].flatMap((p) => Object.keys(p));
   for (const c of new Set(posees)) if (!classes.has(c)) fautes.push(`classe « ${c} » inconnue du véhicule « ${mode} » (classes : ${[...classes].join(', ')}).`);
   if (route.from == null && billet.depuis == null) fautes.push('route à double sens : « depuis » doit dire de quel lieu part le billet.');
   const depuis = billet.depuis?.id;
@@ -414,7 +418,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
    *  le lieu. » */
   horsPiste: z.boolean().optional(),
   /** Périls de rivière tirés chaque jour (`MSRC 7 l.119-166`, `river-perils.json`). */
-  riverPerils: z.array(nommerChamps(z.strictObject({ perilId: z.string(), chancePct: z.number() }), { perilId: { label: "péril" , texte: { regime: "technique"} }, chancePct: { label: "probabilité" } })).optional(),
+  riverPerils: z.array(nommerChamps(z.strictObject({ perilId: z.string(), chance: z.number() }), { perilId: { label: "péril" , texte: { regime: "technique"} }, chance: { label: "probabilité" } })).optional(),
   /** PRATICABILITÉ du trajet (`champsDAcces`) — axe ARÊTE du gating narratif, indépendant de `mapPlaceSchema.when`. */
   ...champsDAcces,
   /** Exposition HYDRIQUE de la descente (`MSRC 16 l.5-13`) — déclenche l'Effet `waterExposure`. */
@@ -422,8 +426,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     .strictObject({
       source: z.string().optional(),
       mode: waterExposureModeSchema,
-      chancePct: z.number(),
-    }), { source: { label: "source" , texte: { regime: "technique"} }, mode: { label: "mode"  }, chancePct: { label: "probabilité" } })
+      chance: z.number(),
+    }), { source: { label: "source" , texte: { regime: "technique"} }, mode: { label: "mode"  }, chance: { label: "probabilité" } })
     .optional(),
   couvre: couvreSchema.optional(),
   provenances: provenancesDeRouteSchema.optional(),

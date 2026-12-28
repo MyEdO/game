@@ -4,10 +4,11 @@ import { describe, it, expect } from 'vitest';
 import { applyOps } from './ops';
 import { endOfRound } from './conditions';
 import { effectiveWeaponDamage } from './weaponDamage';
-import { damageString, itemFromTrappingById, isShieldItem, isUnarmed } from './items';
+import { damageString, isShieldItem, isUnarmed } from './items/arme';
+import { itemFromTrappingById } from './items/gabarit';
 import { findSpellById, findTrappingById, trappings } from '../data';
-import { schema as catalogueDesSorts } from '../data/schemas/defs/spells';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { schema as catalogueDesSorts } from '../data/schemas/defs/magie/spells';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { conjureFormOptions } from './conjuredWeapons';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
@@ -105,7 +106,7 @@ describe('grantNaturalWeapon — armes naturelles accordées (Dent et griffe)', 
 
 describe('grantWeapon — référence de forme emboîtée', () => {
   it.each([['arme-simple', 'base'], ['serpe-de-guerre', 'armes-d-hast']])('la référence %s devient la forme de l’objet et de son arme', (id, groupe) => {
-    const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'grantWeapon', label: 'Arme de forme fixe', damage: 3, form: { id }, subType: { id: groupe } }));
+    const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'grantWeapon', label: 'Arme de forme fixe', damage: 3, objet: { id }, subType: { id: groupe } }));
     const c = mage();
     applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest });
     const racine = findTrappingById(id)!.shape;
@@ -117,25 +118,25 @@ describe('grantWeapon — référence de forme emboîtée', () => {
 
   it('la forme et le sous-type exigent chacun une référence emboîtée ; un service est refusé comme forme', () => {
     const op = { op: 'grantWeapon', label: 'Arme de forme fixe', damage: 3 };
-    expect(parserSousCatalogue(gameOpSchema, { ...op, form: { id: 'arme-simple' }, subType: { id: 'base' } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { ...op, objet: { id: 'arme-simple' }, subType: { id: 'base' } }, catalogueDuProcessus()).success).toBe(true);
     for (const subType of [{ id: 'groupe-inconnu' }, 'base', { id: 'base', autre: true }]) {
       expect(parserSousCatalogue(gameOpSchema, { ...op, subType }, catalogueDuProcessus()).success, JSON.stringify(subType)).toBe(false);
     }
     const service = trappings.find((t) => t.service)!;
-    for (const form of [{ id: service.id }, 'arme-simple', { id: 'arme-simple', autre: true }]) {
-      expect(parserSousCatalogue(gameOpSchema, { ...op, form }, catalogueDuProcessus()).success, JSON.stringify(form)).toBe(false);
+    for (const objet of [{ id: service.id }, 'arme-simple', { id: 'arme-simple', autre: true }]) {
+      expect(parserSousCatalogue(gameOpSchema, { ...op, objet }, catalogueDuProcessus()).success, JSON.stringify(objet)).toBe(false);
     }
   });
 
   it('le catalogue des sorts juge la référence de forme dans le catalogue autonome', () => {
     const sort = versDisque(findSpellById('arme-aethyrique')!);
     const catalogue = (id: string) => [{ ...sort, effects: {
-      kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantWeapon', label: 'Arme de forme fixe', damage: 3, form: { id } }] },
+      kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantWeapon', label: 'Arme de forme fixe', damage: 3, objet: { id } }] },
     } }];
     expect(parserSousCatalogue(catalogueDesSorts, catalogue('arme-simple'), catalogueDuProcessus()).success).toBe(true);
     const r = parserSousCatalogue(catalogueDesSorts, catalogue('forme-inconnue'), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => [i.path, i.message])).toEqual([
-      [[0, 'effects', 'effet', 'ops', 0, 'form', 'id'], '« forme-inconnue » est absent du catalogue des objets (trappings.json).'],
+      [[0, 'effects', 'effet', 'ops', 0, 'objet', 'id'], '« forme-inconnue » est absent du catalogue des objets (trappings.json).'],
     ]);
   });
 });

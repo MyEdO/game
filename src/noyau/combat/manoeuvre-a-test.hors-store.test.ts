@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema } from '../../data/schemas/defs/maneuvers';
+import { schema } from '../../data/schemas/defs/creatures/maneuvers';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../../engine/conditions';
 import { elanDe, poserLElan } from '../../engine/elan';
@@ -17,19 +17,20 @@ import { testScene } from '../../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100, lesDesA } from '../battleRng.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
-import { jouerLaManoeuvreSansTest, jouerLaManoeuvre } from '../combatFlow';
+import { jouerLaManoeuvreSansTest, jouerLaManoeuvre } from './passive';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';
 import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { hoverTargeting } from '../targeting';
 import { PASSE } from '../laissezPasser.testkit';
+import { lancerLAttaque } from '../attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const etat = (id: string) => ({ op: 'condition', id: { id } });
 const blessures = (amount: unknown, plus: object = {}) => ops([{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true, ...plus }]);
-const DIX_PLUS_DR = { sum: [10, { sl: 'auteur' }] };
+const DIX_PLUS_DR = { sum: [10, { dr: 'auteur' }] };
 const test = (jet: object, reussite: object, echec: object = ops([])) => ({ kind: 'test', test: jet, reussite, echec });
 const effets = (flow: object, on: unknown = 'victime') => [{ trigger: 'onHit', on, flow }];
 const technique = (id: string, plus: object) => ({
@@ -42,21 +43,21 @@ const MARQUE = 'blessure-du-round-de-test';
 const marquee = { ouverte: { kind: 'has', who: 'caster', what: 'trait', ref: { id: MARQUE } } };
 
 const MANOEUVRES = {
-  exigee: technique('exigee-de-test', { effects: effets(test({ characteristic: 'agilite', requireSL: 2 }, ops([etat('empoisonne')]), {
+  exigee: technique('exigee-de-test', { effects: effets(test({ characteristic: 'agilite', drRequis: 2 }, ops([etat('empoisonne')]), {
     kind: 'sequence', etapes: [ops([etat('assourdi')]), { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: ops([etat('aveugle')]) }],
   }), 'soi') }),
-  penalisee: technique('penalisee-de-test', { effects: effets(test({ characteristic: 'agilite', bonusSL: [{ dr: -1 }] },
+  penalisee: technique('penalisee-de-test', { effects: effets(test({ characteristic: 'agilite', drAjoutes: [{ dr: -1 }] },
     { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 0 }, alors: ops([etat('empoisonne')]), sinon: ops([etat('assourdi')]) }), 'soi') }),
   don: technique('don-de-test', { ...marquee, effects: effets(test({ characteristic: 'agilite' }, ops([{ op: 'grantTrait', trait: { id: 'moisson-de-test' }, durationRounds: 1 }])), 'soi') }),
   touche: figure('touche-de-test', test(AUTEUR, blessures(DIX_PLUS_DR), ops([etat('assourdi')])), { coutEnAvantage: 1 }),
   resistee: figure('resistee-de-test', test(AUTEUR, test({ characteristic: 'endurance' }, ops([etat('assourdi')]), blessures(DIX_PLUS_DR)))),
-  opposee: figure('opposee-de-test', test(AUTEUR, test({ characteristic: 'endurance', opposed: { attacker: 'capacite-de-combat' } }, ops([etat('assourdi')]), blessures(0, { perSL: { every: 1, amount: 1, onFailure: true } })))),
+  opposee: figure('opposee-de-test', test(AUTEUR, test({ characteristic: 'endurance', opposed: { attacker: 'capacite-de-combat' } }, ops([etat('assourdi')]), blessures(0, { parDR: { every: 1, amount: 1, enCasDEchec: true } })))),
   suivie: figure('suivie-de-test', { kind: 'sequence', etapes: [test(AUTEUR, ops([etat('empoisonne')])), ops([etat('assourdi')])] }),
   garde: technique('garde-de-test', { effects: effets(ops([{ op: 'ap', amount: 1, durationRounds: 1 }]), 'soi') }),
   gardeApres: technique('garde-apres-de-test', { ...marquee, effects: effets(ops([{ op: 'ap', amount: 1, durationRounds: 1 }]), 'soi') }),
-  hasardeuse: technique('hasardeuse-de-test', { effects: effets(test({ characteristic: 'agilite', requireSL: 2 }, ops([{ op: 'ap', amount: 1, durationRounds: 1 }]), blessures(10)), 'soi') }),
+  hasardeuse: technique('hasardeuse-de-test', { effects: effets(test({ characteristic: 'agilite', drRequis: 2 }, ops([{ op: 'ap', amount: 1, durationRounds: 1 }]), blessures(10)), 'soi') }),
   forte: figure('forte-de-test', test(AUTEUR, blessures(40), ops([etat('assourdi')], 'caster'))),
-  faible: figure('faible-de-test', test({ ...AUTEUR, requireSL: 6 }, ops([etat('assourdi')]))),
+  faible: figure('faible-de-test', test({ ...AUTEUR, drRequis: 6 }, ops([etat('assourdi')]))),
   sansTest: figure('sans-test-de-test', ops([etat('assourdi')])),
   tiree: figure('tiree-de-test', ops([etat('assourdi')]), { stat: 'capacite-de-tir', defense: 'esquive' }),
   auChoix: technique('au-choix-de-test', { effects: effets({ kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 1 }, flow: ops([{ op: 'heal', amount: 5 }]) }, { id: 'non', label: 'Non', flow: ops([{ op: 'removeCondition', id: { id: 'sonne' } }]) }] }, 'soi') }),
@@ -165,8 +166,8 @@ describe('un Don ouvert par une blessure du Round', () => {
     g().armerLAttaque('arme');
     lesDesA(5, 10, () => {
       cliquerSurLeCombattant(g, E.id, { confirm: true });
-      g().jetLancer('attaque');
-      g().jetValider('attaque');
+      lancerLAttaque(g());
+      g().jetValider('cascade');
     });
   }
   it('se ferme sans blessure, s’ouvre après elle, ne s’essaie qu’une fois, et paie au meurtre', () => {
@@ -273,7 +274,7 @@ describe('ce que le schéma refuse', () => {
     ['tout le monde alentour', figure('x', jete, { ciblage: 'toutAutour' }), ['effects']],
     ['une variante sous une zone', figure('x', ops([]), { ciblage: 'zone', variants: [{ when: { coeur: '5e' }, effects: effets(jete) }] }), ['variants.0.effects']],
     ['les adversaires engagés', figure('x', jete, { effects: effets(jete, 'engages') }), ['effects.0.on']],
-    ['un rayon', figure('x', jete, { effects: effets(jete, { near: 'soi', radiusMeters: 2 }) }), ['effects.0.on']],
+    ['un rayon', figure('x', jete, { effects: effets(jete, { near: 'soi', radiusM: 2 }) }), ['effects.0.on']],
     ['deux engagés', figure('x', jete, { effects: effets(jete, { pick: 'engages', max: 2 }) }), ['effects.0.on']],
     ['un seul engagé', figure('x', jete, { effects: effets(jete, { pick: 'engages', max: 1 }) }), []],
   ])('%s', (_nom, m, refus) => {

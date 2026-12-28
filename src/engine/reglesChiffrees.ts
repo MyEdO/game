@@ -10,7 +10,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { modificateurDeDifficulte, montantDe, type LigneDeDR, type LigneDeModificateur, type ModLine } from './types';
 import type { Coeur } from './modeleDeProgression';
@@ -56,8 +56,8 @@ function lecture(r: RangeeDeRegleData, coeur: Coeur, converti: boolean): Pick<Ra
   if (r.sens !== undefined) return { echelle: 'source', mod: 0 };
   if (r.dr !== undefined) return { echelle: 'dr', mod: r.dr };
   if (r.palier !== undefined) return { echelle: POLITIQUES_DU_COEUR[coeur].echelle, mod: modificateurDeDifficulte(r.palier, coeur) };
-  if (r.valeur === undefined) return { echelle: 'bande', mod: 0 };
-  return converti ? { echelle: 'dr', mod: drDuPourcentage(r.valeur) } : { echelle: 'valeur', mod: r.valeur };
+  if (r.value === undefined) return { echelle: 'bande', mod: 0 };
+  return converti ? { echelle: 'dr', mod: drDuPourcentage(r.value) } : { echelle: 'valeur', mod: r.value };
 }
 
 /** Les rangées EN VIGUEUR de la fiche effective `fiche` sous `cat` : aucune quand son livre n'est pas offert au cœur de la

@@ -13,6 +13,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { openEncounterPsych } from './encounterPsychFlow';
 import { psychDRAdjust } from '../engine/combat';
 import { refreshDefendedPsych, refreshAllDefendedPsych, fearSourceFor, targetCausedTrigger, psychBranchOps, sourceCombattant } from '../engine/psychology';
 import { applyOps } from '../engine/ops';
@@ -35,7 +36,7 @@ function scene(id: string, entities: SceneEntity[]): Scene {
     layers: [{ z: 0, tiles: Array(16).fill('herbe') }], entities, dialogues: [], triggers: [], encounters: [], flags: {},
   } as unknown as Scene;
 }
-const ARAI = (id: string) => ent({ id, statblock: { label: 'Araignée', char: { B: 10 }, groups: ['bete'] } as never });
+const ARAI = (id: string) => ent({ id, statblock: { label: 'Araignée', char: { B: 10 }, groupes: ['bete'] } as never });
 
 /** Héros au Calme plancher (FM 1, aucune avance) : son Test de rencontre échoue de façon déterministe. */
 function phobique(label = 'H') {
@@ -70,6 +71,18 @@ describe('#1224 — BORNE DE RENCONTRE des afflictions psy (LDB 21 l.9)', () => 
     banc.getState().lancerLaScene(scene('s9', [ARAI('arai')]));
     expect(banc.getState().pendingCascade, 'la bande se REJOUE dans la nouvelle rencontre').toBeTruthy();
     expect(banc.getState().pendingCascade!.participants[0].psychologieDeRencontre).toMatchObject({ kind: 'peur', sourceId: 'arai' });
+  });
+
+  it('les gens du camp où la bande vit ne se rencontrent pas à chaque retour (LDB 21 l.19), ceux d’un autre lieu si', () => {
+    banc.setState({ party: [phobique()] });
+    const lieux = ['camp', 'ailleurs'].map((id) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id: `s-${id}` }, heberge: [] }));
+    const tests = (lieu: string) => {
+      banc.getState().lancerLaScene(scene(`s-${lieu}`, [ARAI('arai')]));
+      banc.setState((s) => ({ pendingCascade: null, reglageDuTour: { depuisLeCamp: true }, worldMap: { id: 'c', label: 'c', places: lieux, routes: [] }, compagnies: [{ id: s.compagnieDuGroupe, label: 'La bande', reserve: [], position: { lieu }, camp: 'camp' }] }) as never);
+      openEncounterPsych(banc.getState, banc.setState as never);
+      return banc.getState().pendingCascade?.participants.length ?? 0;
+    };
+    expect([tests('camp'), tests('ailleurs')]).toEqual([0, 1]);
   });
 
   it('l’affliction ne survit pas non plus dans une scène SANS sa source (−1 DR à vie interdit)', () => {

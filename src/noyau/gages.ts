@@ -26,6 +26,7 @@ import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { faitsDesGagesPayes, payerLesGagesDuHeros } from './bourseFlow';
+import { porteursDuPot, type EtatDesRangs } from './lieutenants';
 import {
   compagnieDeLaPlace,
   herosPlaces,
@@ -34,7 +35,8 @@ import {
   sedentairesParmi,
   type VoyageursDuTrajet,
 } from './compagnies';
-import { applyEffects, jouerFlowEntier } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import type { CombatHook } from './combatHooks';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
@@ -62,24 +64,26 @@ export const contratDeLEngage = (h: Combatant, cat: Catalogue): ReturnType<typeo
 /** La semaine de gages de `h` (`contratDeLEngage`). PUR. LDB 75 l.5 ; CRB 101 l.13 */
 const semaineDeGages = (h: Combatant, cat: Catalogue): Money => contratDeLEngage(h, cat).semaine;
 
+/** Les gages d'une semaine des vivants à gages parmi `heros`, en sous. PUR. */
+const sommeDesGages = (heros: readonly Combatant[], cat: Catalogue): number => vivantsAGages(heros).reduce((somme, h) => somme + toBrass(semaineDeGages(h, cat)), 0);
+
 /** Les gages d'une semaine que la compagnie du groupe de `s` doit à ses membres vivants à gages, réserve comprise. PUR.
  *  LDB 75 l.5 */
 export function gagesDuGroupe(s: Parameters<typeof membresDeLaCompagnieDuGroupe>[0] & Partial<CatalogueDeLaPartie>): Money {
-  const cat = catalogueDu(s);
-  return fromBrass(vivantsAGages(membresDeLaCompagnieDuGroupe(s)).reduce((somme, h) => somme + toBrass(semaineDeGages(h, cat)), 0));
+  return fromBrass(sommeDesGages(membresDeLaCompagnieDuGroupe(s), catalogueDu(s)));
 }
 
 /** Le tour de campagne paie-t-il le gîte et le couvert de chaque compagnie (`ReglageDuTour.giteEtCouvert`) : nul repas ne se
  *  prend alors sur les sacs. PUR. MyEdO/game#7129 ; MyEdO/game#7875 */
 export const repasPayes = (s: Pick<Jeu, 'reglageDuTour'>): boolean => s.reglageDuTour?.giteEtCouvert !== undefined;
 
-/** Ce que coûte une semaine à la compagnie du groupe de `s` quand le tour paie ses repas (`repasPayes`) : ceux de ses
- *  vivants (`coutDUnJour`) et ses gages (`gagesDuGroupe`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
-export function coutDeLaSemaine(s: Parameters<typeof gagesDuGroupe>[0] & Pick<Jeu, 'reglageDuTour'>): Money | null {
+/** Ce que la bourse commune de la compagnie du groupe de `s` perd en une semaine quand le tour paie ses repas (`repasPayes`) : ceux de ses
+ *  vivants (`coutDUnJour`) et les gages de qui tient la sienne (`porteursDuPot`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
+export function coutDeLaSemaine(s: EtatDesRangs & Pick<Jeu, 'reglageDuTour'>): Money | null {
   if (!repasPayes(s)) return null;
-  const cat = catalogueDu(s);
-  const repas = membresDeLaCompagnieDuGroupe(s).filter((h) => !h.dead).reduce((somme, h) => somme + coutDUnJour(h, cat), 0) * joursParSemaine(cat);
-  return fromBrass(repas + toBrass(gagesDuGroupe(s)));
+  const cat = catalogueDu(s), membres = membresDeLaCompagnieDuGroupe(s), pot = porteursDuPot(s, membres);
+  const repas = membres.filter((h) => !h.dead).reduce((somme, h) => somme + coutDUnJour(h, cat), 0) * joursParSemaine(cat);
+  return fromBrass(repas + sommeDesGages(membres.filter((h) => !pot.includes(h)), cat));
 }
 
 /** Le franc-tireur `h` sans renouvellement (`FrancTireur`) est-il au terme de son service : sa compagnie s'est battue

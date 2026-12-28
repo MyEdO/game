@@ -5,7 +5,7 @@
 import type { Combatant, ItemInstance } from './types';
 import type { ArgumentDInstance } from './flowCore';
 import type { TrappingData } from '../data/schemas/trappings.types';
-import { difficultySchema } from '../data/schemas/grammaire/valeurs';
+import { difficultySchema } from '../data/schemas/grammaire/valeurs/difficulte';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { arcaneDomainIdOf, chaosDomainOf } from './combatFeatures/dispatch';
 import { domaineAssocie, domaineDeLaFamille } from './grimoire';
@@ -17,9 +17,9 @@ import { sujetDeLObjet } from './remedesDuCommerce';
 export function argumentDeLObjet(
   item: Pick<ItemInstance, 'spec'> & Partial<Pick<ItemInstance, 'uid'>>, fiche: Pick<TrappingData, 'specsSource'> | undefined, cat: Catalogue, porteur?: Combatant, domaine?: string,
 ): ArgumentDInstance {
-  const difficulte = fiche?.specsSource === 'difficulties' ? difficultySchema.safeParse(item.spec).data : sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
+  const difficulte = fiche?.specsSource === 'difficulties' ? difficultySchema.safeParse(item.spec).data : sujetDeLObjet(fiche, item.spec, cat)?.difficulty;
   const arg = item.spec ?? (fiche?.specsSource === 'arcaneDomains' && porteur ? domaine ?? domaineDuPorteur(porteur, cat) : undefined);
-  return { ...(item.uid !== undefined ? { exemplaire: item.uid } : {}), ...(arg !== undefined ? { arg } : {}), ...(difficulte ? { difficulte } : {}), ...domaineDesigne(fiche, arg, cat) };
+  return { ...(item.uid !== undefined ? { exemplaire: item.uid } : {}), ...(arg !== undefined ? { arg } : {}), ...(difficulte ? { difficulty: difficulte } : {}), ...domaineDesigne(fiche, arg, cat) };
 }
 
 const domaineDuPorteur = (c: Combatant, cat: Catalogue): string | undefined =>

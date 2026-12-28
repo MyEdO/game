@@ -21,7 +21,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - La compagnie de dos sur une crête, Altdorf au couchant, la comète à deux queues ; titre gothique doré ; trois
   entrées de jeu en plaques ; les outils en pastilles libellées en bas à droite.
 - Entrées : Continuer (l'entrée `reprendre`), Jouer, Jouer en ligne, Combat, Atelier, Éditeur, Compendium (`src/hote/accueil.ts:37-45`),
-  Options (`:83`) ; titre `menu.title` (`src/i18n/messages/fr.ts`).
+  Options (`:83`) ; titre `menu.title` (`src/i18n/messages/fr/`).
 - Au kit (`GABARITS.accueil`, `hotes/kit/ouverture.ts`) : le titre et « Continuer » sur la sauvegarde la plus récente
   viennent des zones `accueil.titre` et `accueil.reprise` (`zonesDeLEcranTitre`, `src/hote/accueil.ts:64`), les outils
   de la `place` `outils` des entrées ; le décor est la `decor` de `TitreDuJeu`, des couches de paysage que chaque jeu nomme.
@@ -48,7 +48,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   (`affecterLEmplacementAuSiege(emplacement, siege)`, `siegesOfferts`, `src/noyau/sieges.ts` ; refus « Cet emplacement est déjà
   occupé. », « Ce siège n’est pas à la table. »), décidé par l'hôte seul.
 - Dans ces deux états, « Modifier » à côté de « Renvoyer » ouvre la création sur le héros :
-  `{creation:{geste:'ouvrir', args:[heroId]}}` (`herosDuGroupe`, `src/hote/ecran.ts`), au brouillon de son entrée de
+  `{creation:{geste:'ouvrir', args:[heroId]}}` (`herosDuGroupe`, `src/hote/ecran/ensemble.ts`), au brouillon de son entrée de
   roster, sinon à celui de `draftFromHero` (`src/noyau/creation/brouillon.ts`) ; l'engagement le remplace en place
   (`remplacerLeHeros`, `src/noyau/partyFlow.ts`), sous la même entrée de roster. Fermé quand une création est en cours ou
   que le héros est d'un autre siège, absent une fois la partie en cours.

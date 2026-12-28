@@ -9,7 +9,7 @@
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import type { Prix } from '../data/schemas/grammaire/mecanique';
+import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { payerLePrix, prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
@@ -20,9 +20,8 @@ import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from './marquesD
 import { garanti } from '../lib/garanti';
 import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
-import { sourceDuLot } from '../engine/faits';
 import type { EtatDeJeu, Jeu } from './etat';
-import type { Suite } from './pendings';
+import type { Suite } from './pendings/cloture';
 import type { Get } from './flowTypes';
 import type { Jeton, Plateforme } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
@@ -41,15 +40,18 @@ import type { Pt } from './monde/path';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
-import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
+import { cloturer } from './effets/suites';
+import { jouerFlowEntier } from './effets/marche';
+import { refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './effets/effets';
 import { acheverLesEffetsSansEtat } from './combat/triggeredTest';
-import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { travailEnCours } from './reprises';
 import { franchirLesEtapesSansSiege } from './cascade';
 import { jouerLesAppelsEnAttente } from './summonFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
-import { gabaritDObjet, type DotationResolue } from '../engine/items';
+import { gabaritDObjet } from '../engine/items/gabarit';
+import { type DotationResolue } from '../engine/items/dotations';
 import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue, sujetsDuTransfert } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { ecrireActeur, porteurParId } from './monde/combatants';
@@ -58,7 +60,8 @@ import { installerLeReserviste, refusDInstallerLeReserviste } from './lieuDeLaRe
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { envoyerLaBande, rendreLaBande } from './partieDeLaBande';
 import type { SaveGame } from './persistance/save';
-import { rendreLaRencontre, type RapportDeRencontre } from './tourDeCampagne';
+import { rendreLaRencontre } from './tourDeCampagne/rendu';
+import { type RapportDeRencontre } from './tourDeCampagne/rencontre';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
 import type { MachinerieDuNoyau } from './machinerieDuNoyau';
@@ -451,7 +454,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
-        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), sourceDuLot({ label }));
+        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), { libelle: dataLabel(label, t('eff.titreDeFlux')) });
         const { flags, scheduledEffects } = get();
         const clotures: Suite = [
           ...(commun ? [{ verbe: 'donnerAuxAutresBandes' as const, avant: { flags, scheduledEffects } }] : []),

@@ -5,12 +5,12 @@ import { runDailyUpkeep } from './upkeep';
 import { sleepParty } from './restFlow';
 import { spellEffectOps } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { findMutationById, findTraitById, findSpellById } from '../data';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import type { Combatant } from '../engine/types';
 import type { Mutation } from '../engine/corruption';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -20,6 +20,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { avanceEtapeCascade, poseSurDeNonTombe, tomberLesDes, draineEtapes } from './cascade.testkit';
 import { cibleTiree } from '../data/schemas/catalogue/obsessions';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
+import { idDuTest } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -196,7 +197,7 @@ describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 09 l.280) vi
     const { sort, op } = grantDesespoir();
     const victime = hero('Victime');
     set({ party: [victime, hero('Témoin', 2)], gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: 0, battle: null, pendingCascade: null });
-    // Incantation à midi du jour 0 (le chemin de sort passe `now`, cf. combatFlow) — les réveils suivants
+    // Incantation à midi du jour 0 (le chemin de sort passe `now`, cf. combat/) — les réveils suivants
     // sont à 8 h : la semaine RAW en couvre exactement sept.
     applyOps(victime, [op], { auteurId: null, idNeuf: idsDeTest, now: get().gameTime, label: sort.label, source: { kind: 'sort', id: sort.id } });
     expect((get().party[0].traits ?? []).some((t) => t.id === 'desespoir')).toBe(true);
@@ -254,11 +255,11 @@ describe('le Test d’un effet du réveil s’ouvre à la porte (TOS 28 l.125)',
     applyOps(victime, spellEffectOps(sort.effects), { auteurId: null, idNeuf: idsDeTest, now: get().gameTime, label: sort.label, source: { kind: 'sort', id: sort.id }, sourceSpellId: sort.id, defaultUntilTime: 9 * MINUTES_PER_DAY });
 
     sleepParty(get, set, 1);
-    expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['jetDeTestDeScene']);
-    get().jetLancer('test');
-    get().jetImposerLeResultat('test', de);
-    get().jetValider('test');
-    expect(draineEtapes(get, 60).map((e) => e.kind)).not.toContain('jetDeTestDeScene');
+    expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['testDeScene']);
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetImposerLeResultat('cascade', de, idDuTest(get()));
+    get().jetValider('cascade');
+    expect(draineEtapes(get, 60).map((e) => e.kind)).not.toContain('testDeScene');
 
     expect(get().journal.filter((x) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue' && (x.fait.valeur ?? 0) > 0)).toHaveLength(emissions);
     expect(get().party[0].activeEffects?.some((e) => e.effects?.length)).toBe(porte);

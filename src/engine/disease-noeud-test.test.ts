@@ -6,9 +6,10 @@ import type { Difficulty } from './types';
 import { MINUTES_PER_DAY } from './clock';
 import { contractDisease, symptomOnTick } from './disease';
 import { catalogueDu } from './catalogueDu';
-import { flowSchema, mecaniqueDe, noeudTestFixe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique';
-import { schema as schemaDesSymptomes } from '../data/schemas/defs/symptoms';
-import { schema as schemaDesMaladies } from '../data/schemas/defs/maladies';
+import { flowSchema, mecaniqueDe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { noeudTestFixe } from '../data/schemas/grammaire/mecanique/tests';
+import { schema as schemaDesSymptomes } from '../data/schemas/defs/sante/symptoms';
+import { schema as schemaDesMaladies } from '../data/schemas/defs/sante/maladies';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { porteEntretien } from './upkeepPorte.testkit';
@@ -36,16 +37,16 @@ const symptome = {
   onTick: { test: noeud('tresFacile', { op: 'kill' }), difficultyBySeverity: { moderee: 'facile', grave: 'accessible' } },
 } satisfies NonNullable<LivreDeTest['symptoms.json']>[number];
 const aggravation = {
-  op: 'aggravateSymptom', disease: { id: maladieId }, symptom: { id: fievre }, severity: 'grave',
-  otherwise: [{ op: 'grantSymptom', disease: { id: maladieId }, symptom: { id: toxine } }],
+  op: 'aggravateSymptom', disease: { id: maladieId }, symptom: { id: fievre }, gravite: 'grave',
+  sinon: [{ op: 'grantSymptom', disease: { id: maladieId }, symptom: { id: toxine } }],
 } satisfies OpDAuteur;
 const maladie = {
   id: maladieId, type: 'maladies', label: 'Pneumonie du banc', source: edoc, desc: 'Fixture.',
   contractDifficulty: 'intermediaire',
-  incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' },
-  duration: { dice: { n: 3, sides: 10 }, unit: 'days' },
-  symptoms: [{ symptomId: fievre }],
-  dailyTest: { symptomId: fievre, test: noeud('intermediaire', aggravation) },
+  incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' },
+  duration: { dice: { n: 3, sides: 10 }, unite: 'days' },
+  symptoms: [{ symptom: fievre }],
+  dailyTest: { symptom: fievre, test: noeud('intermediaire', aggravation) },
 } satisfies NonNullable<LivreDeTest['maladies.json']>[number];
 const cat = catalogueDeTest({
   'books.json': collectionDuCatalogue('books', catalogueDu({})).filter(({ id }) => id === ldb.book || id === edoc.book),
@@ -161,7 +162,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     { severity: 'moderee', difficulty: 'facile' },
     { severity: 'grave', difficulty: 'accessible' },
   ] as const)('le cycle Toxine transmet $difficulty et sa branche d’échec', ({ severity, difficulty }) => {
-    const inst = { symptomId: toxine, severity };
+    const inst = { symptom: toxine, gravite: severity };
     const opsEchec = [{ op: 'kill' }];
     expect(symptomOnTick(inst, cat)).toEqual({ difficulty, test, onFail: opsEchec });
 
@@ -173,7 +174,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty, test,
-      meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptomId: toxine, opsEchec },
+      meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptom: toxine, opsEchec },
     }]);
   });
 
@@ -185,7 +186,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty: 'intermediaire', test,
-      meta: { source: { kind: 'maladie', id: maladieId }, symptomId: fievre, opsEchec: [aggravation] },
+      meta: { source: { kind: 'maladie', id: maladieId }, symptom: fievre, opsEchec: [aggravation] },
     }]);
   });
 });

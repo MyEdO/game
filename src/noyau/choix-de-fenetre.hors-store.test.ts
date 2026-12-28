@@ -41,7 +41,7 @@ describe('fenetreChoisir', () => {
     const banc = ouvrirLeBanc();
     banc.getState().fenetreChoisir(...(['cascade', 'abandon', true] as unknown as ArgumentsDuChoix));
     expect(banc.getState().refus?.raison).toEqual({ motif: 'choixNonDeclare' });
-    banc.getState().fenetreChoisir('renier', 'renier', true);
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect(banc.getState().refus?.raison).toEqual({ motif: 'fenetreFermee' });
     const { a } = hoteEtUnInvite(banc);
     banc.setState({ pendingFateSave: { heroId: a, source: 'slow', cause: { genre: 'agonie' } } as never });
@@ -79,11 +79,10 @@ describe('fenetreChoisir', () => {
     const { b } = hoteEtUnInvite(banc);
     const ouvertes: readonly (readonly [Record<string, unknown>, ArgumentsDuChoix])[] = [
       [{ pendingFateSave: { heroId: b, source: 'slow', cause: { genre: 'agonie' } } }, ['destin', 'issue', 'survivre']],
-      [{ pendingRenounce: { heroId: b, testRoll: 90, testTarget: 30 } }, ['renier', 'renier', false]],
       [{ battle: { order: [b], turn: 0, combatants: [] }, pendingMountTarget: { ids: ['r', 'm'] } }, ['cibleDeMonture', 'cible', 'r']],
     ];
     for (const [etat, args] of ouvertes) {
-      banc.setState({ pendingFateSave: null, pendingRenounce: null, pendingMountTarget: null, battle: null, ...etat } as never);
+      banc.setState({ pendingFateSave: null, pendingCascade: null, suspendedCascades: [], pendingMountTarget: null, battle: null, ...etat } as never);
       const s = banc.getState();
       expect(siegeDe(s, modalOwnerOf(s) as string), `${args[0]} : la modale est à l’invité`).toBe(1);
       expect([0, 1].filter((siege) => intentAllowedFor(s, siege, 'fenetreChoisir', args)), `${args[0]} : le choix aussi`).toEqual([1]);
@@ -93,10 +92,10 @@ describe('fenetreChoisir', () => {
   it('deux fenêtres ouvertes : le choix suit le propriétaire de la fenêtre qu’il nomme, pas la modale qui tient la main', () => {
     const banc = ouvrirLeBanc();
     const { a, b } = hoteEtUnInvite(banc);
-    banc.setState({ pendingFateSave: { heroId: b, source: 'slow', cause: { genre: 'agonie' } }, pendingRenounce: { heroId: a, testRoll: 90, testTarget: 30 } } as never);
+    banc.setState({ battle: { order: [a], turn: 0, combatants: [] }, pendingFateSave: { heroId: b, source: 'slow', cause: { genre: 'agonie' } }, pendingMountTarget: { ids: ['r', 'm'] } } as never);
     const s = banc.getState();
     expect(siegeDe(s, modalOwnerOf(s) as string), 'le Destin, à l’invité, tient la main').toBe(1);
-    expect([0, 1].filter((siege) => intentAllowedFor(s, siege, 'fenetreChoisir', ['renier', 'renier', true])), 'la mutation se renie au siège de son héros').toEqual([0]);
+    expect([0, 1].filter((siege) => intentAllowedFor(s, siege, 'fenetreChoisir', ['cibleDeMonture', 'cible', 'r'])), 'le couple monté se vise au siège de l’attaquant').toEqual([0]);
     expect([0, 1].filter((siege) => intentAllowedFor(s, siege, 'fenetreChoisir', ['destin', 'issue', 'survivre'])), 'le Destin, au siège du sien').toEqual([1]);
   });
 
@@ -228,7 +227,7 @@ describe('fenetreChoisir', () => {
       banc.setState({
         pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} },
         pendingLoot: { title: 'Coffre', gear },
-        pendingRest: { places: { camp: true }, lieu: { nom: 'x' }, quality: 'normale', days: 1, perHero: { [a]: { lodging: 'dehors', food: 'rien' }, [b]: { lodging: 'dehors', food: 'rien' } }, phase: 'setup' },
+        pendingRest: { places: { camp: true }, lieu: { nom: 'x' }, quality: 'normale', jours: 1, perHero: { [a]: { lodging: 'dehors', food: 'rien' }, [b]: { lodging: 'dehors', food: 'rien' } }, phase: 'setup' },
         merchant: {
           entityId: 'm', archetype: 'x', settlement: 'village', resaleRate: 0.5, stock: [{ id: 'corde', qty: 3 }], cart: [{ id: 'corde', qty: 1 }], bargainLocked: false,
           pendingDistribution: [{ uid: 'D0', item: { uid: 'u2', label: 'Corde', kind: 'misc', qualities: [], enc: 0 }, heroId: a }],

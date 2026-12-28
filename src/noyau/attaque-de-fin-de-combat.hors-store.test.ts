@@ -5,20 +5,23 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { groupMatch } from '../engine/groups';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
 import { combatReduit, reluDans } from './combatDeTest.testkit';
 import { auContact } from './monde/footprint';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const cat = catalogueAvec({ 'trappings.json': [{
-  type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [], price: null, source: { book: 'temple-of-spite', page: 1 },
-  id: idDeFixture('trapping', 'encens-de-fixture'), label: 'Encens', consumableDuration: { hours: 1 },
+  type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [], price: null, source: { book: 'temple-of-spite', page: 1 },
+  id: idDeFixture('trapping', 'encens-de-fixture'), label: 'Encens', consumableDuration: { heures: 1 },
   consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onCombatEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', versLePlusProche: { id: 'mort-vivant' } }] } } }] }] } },
 }] }, { regles: SANS_DEROUTE, coeur: '5e' });
 
@@ -49,9 +52,9 @@ function boire(id: string): Combatant[] {
 function fermer(calme: number): void {
   imposerLesD100(calme, 5);
   checkBattleOver(banc.getState, banc.setState);
-  for (let i = 0; i < 4 && !g().pendingDefense && g().pendingCascade?.participants[0].kind === 'testDeclenche'; i++) avanceEtapeCascade(banc.getState);
+  for (let i = 0; i < 4 && !defenseEnCours(g()) && g().pendingCascade?.participants[0].kind === 'testDeclenche'; i++) avanceEtapeCascade(banc.getState);
   vi.restoreAllMocks();
-  for (let i = 0; i < 5 && g().pendingDefense; i++) lesDesA(5, 95, () => { g().jetLancer('defense'); g().jetValider('defense'); });
+  for (let i = 0; i < 5 && defenseEnCours(g()); i++) lesDesA(5, 95, () => { jouerLaDefense(g); });
 }
 
 beforeEach(() => vi.useFakeTimers());

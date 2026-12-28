@@ -12,7 +12,7 @@ import {
   contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
 } from '../engine/disease';
 import type { Applique } from '../engine/faits';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { poserLeTempsDeLaFiche } from '../engine/rest';
 import type { SujetContextualise } from '../engine/skills';
 import { deDeLaTableTiree } from '../engine/tables';
@@ -24,7 +24,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { accueilDuMonde, compteurDeSequence, ouvrirAuSlotLibre, pushStep, type TableStepDef } from './cascade';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import type { ContractionEntry } from './combatFlow';
+import type { ContractionEntry } from './combat/finDeCombat';
 import { hebergerLePnjGarde } from './combatPlacement';
 import { touchActors } from './combatOrParty';
 import { ligneDeContraction } from './contraction';
@@ -33,7 +33,7 @@ import type { Weather } from '../engine/travelStages';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import type { Get, Set } from './flowTypes';
 import { nightBands } from './nightBands';
-import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { deferredUpkeepSteps } from './restFlow';
 import { buildBand, dieStep, openSequence, stepPrecision, tableStep, worldStep, type BandPorteur, type BandRowsSpec } from './rollSeam';
 import { porteursABord, type PorteurABord } from './shipCrew';

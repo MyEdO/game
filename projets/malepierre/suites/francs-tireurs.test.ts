@@ -5,7 +5,7 @@ import {
   candidatsOfferts, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, MINUTES_PER_DAY, paquetDuJeu, placeDuHeros, toBrass, type SaveGame,
 } from '../../../src/noyau';
 import { minutesParSemaine } from '../../../src/engine/clock';
-import type { GameOp } from '../../../src/engine/ops';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
@@ -124,10 +124,10 @@ describe('la recherche d’un personnage célèbre', () => {
   sousLaCadence('auto');
 
   it('chaque recherche dure un jour, sous un Test de Ragot Intermédiaire, Difficile pour Johann', () => {
-    const offres = paquetDuJeu(malepierre).worldMap!.places.flatMap((p) => (p.services ?? []).filter((x) => x.id === 'recherche').flatMap((x) => x.offres!.map((f) => [p.id, f] as const)));
+    const offres = paquetDuJeu(malepierre).worldMap!.places.flatMap((p) => (p.services ?? []).flatMap((x) => (x.offres ?? []).filter((f) => f.id.startsWith('chercher-')).map((f) => [p.id, f] as const)));
     expect(offres.map(([lieu, f]) => [lieu, f.id, f.temps!.minutes, JSON.stringify(f.flow).match(/"id":"ragot"\},"difficulty":"(\w+)"/)?.[1]])).toEqual([
-      ['brigandsburg', 'chercher-johann-le-surin', MINUTES_PER_DAY, 'difficile'], ['brigandsburg', 'chercher-veskit', MINUTES_PER_DAY, 'intermediaire'],
-      ['havre', 'chercher-aenur', MINUTES_PER_DAY, 'intermediaire'], ['havre', 'chercher-bertha-bestraufrung', MINUTES_PER_DAY, 'intermediaire'],
+      ['brigandsburg', 'chercher-johann-le-surin', MINUTES_PER_DAY, 'difficile'], ['brigandsburg', 'chercher-bertha-bestraufrung', MINUTES_PER_DAY, 'intermediaire'],
+      ['havre', 'chercher-aenur', MINUTES_PER_DAY, 'intermediaire'], ['coupe-gorges', 'chercher-veskit', MINUTES_PER_DAY, 'intermediaire'],
     ]);
   });
 
@@ -153,7 +153,7 @@ describe('la recherche d’un personnage célèbre', () => {
 
   it.each([[false], [true]])('trouvé : %s ; la recherche ferme le camp pour la semaine', (trouve) => {
     const o = aenurCherche(trouve, (x) =>
-      expect(refusDeLaRecherche(x)).toEqual({ 'chercher-aenur': null, 'chercher-bertha-bestraufrung': expect.stringContaining('Sœurs de Sigmar') }));
+      expect(refusDeLaRecherche(x)).toEqual({ 'chercher-aenur': null }));
     expect([faite(o), refusDeLaRecherche(o)['chercher-aenur']]).toEqual([true, expect.stringContaining('déjà')]);
     if (trouve) {
       const c = candidatsOfferts(o.partie.etat()).find((x) => x.nom.startsWith('Aenur'))!;
@@ -197,6 +197,13 @@ describe('la recherche d’un personnage célèbre', () => {
 });
 
 describe('l’IA et les francs-tireurs', () => {
+  it('chaque bande qu’elle mène paie la solde de tous ses membres, son chef excepté, comme celle d’un joueur (CRB 101 l.17)', () => {
+    const s = auLieu('bourg').partie.etat();
+    const bandes = s.compagnies.filter((c) => c.pilotage && IDS_DES_BANDES.some((id) => (c.faction as string) === id));
+    expect(bandes.length).toBeGreaterThan(0);
+    for (const c of bandes) expect(effectifDeLaCompagnie(s, c.id).map((h) => !!h.gages), c.label).toEqual(effectifDeLaCompagnie(s, c.id).map((_, i) => i > 0));
+  });
+
   it('à l’effectif, elle engage dans l’ordre ceux de sa liste que ses moyens permettent, à leur prime et à leur semaine, jamais un célèbre', () => {
     for (const id of IDS_DES_BANDES) expect(PROFILS[id]!.recrues.filter((r) => 'fiche' in r && entreeDe('creatures', r.fiche.ref, CATALOGUE)?.named)).toEqual([]);
     for (const [couronnes, attendus] of [[0, []], [200, ['eclaireur-elfe', 'tueur-de-trolls-a-louer']]] as const) {
@@ -207,9 +214,11 @@ describe('l’IA et les francs-tireurs', () => {
       expect(francs(), 'aucun à l’ouverture').toEqual([]);
       membres().forEach((h, i) => enrichir(h, i ? 0 : couronnes));
       auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
-      // L'entretien des nuits tient la main : le tour dû se joue à l'avance suivante (`tourJouable`).
-      avancer(o, SEMAINE);
-      avancer(o, 1);
+      // Une recrue par tour, un départ d'abord remplacé ; l'entretien des nuits tient la main : le tour dû se joue à l'avance suivante (`tourJouable`).
+      for (let n = 0; n < 4 && (!n || francs().length < attendus.length); n++) {
+        avancer(o, SEMAINE);
+        avancer(o, 1);
+      }
       expect(francs().map((h) => [h.creatureId, !!h.gages])).toEqual(attendus.map((id) => [id, true]));
       if (couronnes) expect(toBrass(bourseOf(francs()[0]!)), 'la prime et la semaine').toBeGreaterThanOrEqual(5 * toBrass(contratDe(francs()[0]!, actorStatus(francs()[0]!, CATALOGUE), CATALOGUE).semaine));
       o.partie.fermer();

@@ -4,7 +4,7 @@ import { entreeDeNarration } from '../../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
-import { advanceTurn, resolveRoundBoundary } from '../combatFlow';
+import { advanceTurn, resolveRoundBoundary } from './passageDuTour';
 import { startCascade } from '../cascade';
 import { revealToStep } from '../revealStep';
 import { COND, poserLEtat } from '../../engine/conditions';

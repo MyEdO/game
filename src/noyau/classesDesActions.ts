@@ -17,7 +17,6 @@
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { LOCALES_AU_CLIENT } from './coop';
 import type { NomDeVerbeDeJet } from './flowVerbs';
-import type { OuvreurParMonde } from './intentionsDeSiege';
 
 export type ClasseCoop = 'invité' | 'monde' | 'hôte' | 'local';
 
@@ -33,9 +32,8 @@ export type ActionManuscrite<S = ActionsDuNoyau> = Exclude<
  */
 const ELECTIONS_LOCALES = { designerLeSupport: 'dispelCarrierId' } as const satisfies { [A in ActionManuscrite]?: (typeof LOCALES_AU_CLIENT)[number] };
 
-/** Classe qu'une action manuscrite peut prendre : un ouvreur de flux `parMonde` prend la sienne (`Ouverture`). */
-type ClasseAdmise<A> = A extends OuvreurParMonde ? 'monde'
-  : A extends keyof typeof ELECTIONS_LOCALES ? 'local' : ClasseCoop;
+/** Classe qu'une action manuscrite peut prendre. */
+type ClasseAdmise<A> = A extends keyof typeof ELECTIONS_LOCALES ? 'local' : ClasseCoop;
 
 /** Table TOTALE des classes coop d'un état de store `S`. */
 export type TableDesClasses<S = ActionsDuNoyau> = { [A in ActionManuscrite<S>]: ClasseAdmise<A> };
@@ -89,7 +87,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // Le lien d'un Homme de main à son patron (LDB 75 l.11) : le siège qui tient l'Homme de main (1ᵉʳ argument).
   affecterAuPatron: 'invité',
   // Le rang d'un membre de la bande (MyEdO/game#7875) : le siège qui tient ce membre (1ᵉʳ argument).
-  designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité',
+  poserLeCombattant: 'invité', designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité',
   // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).
   fouillerLeSite: 'invité',
   // L'infirmerie : le siège du monde ; au Test de sortie d'un État, aussi celui de son porteur (1ᵉʳ argument).
@@ -118,7 +116,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // universel).
   approvisionnerLaPiece: 'invité',
   // L'ordre d'une compagnie au tour de campagne, ses hommes, leur solde, l'indemnité des habitants, ses captifs, les chefs et les factions à qui elle a affaire et le poste d'un de ses héros : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
-  ordonner: 'invité', affecterDesHommes: 'invité', fixerLaSolde: 'invité', indemniserLesHabitants: 'invité', prendreLePoste: 'invité', peserSurUneVoix: 'invité', parlerAuConseil: 'invité', voterAuConseil: 'invité', briguerUnSiege: 'invité', proposerUneAffaire: 'invité', quitterLeCommandement: 'invité',
+  ordonner: 'invité', passerChezSoi: 'invité', envoyerUnEclaireur: 'invité', affecterDesHommes: 'invité', fixerLaSolde: 'invité', indemniserLesHabitants: 'invité', prendreLePoste: 'invité', peserSurUneVoix: 'invité', parlerAuConseil: 'invité', voterAuConseil: 'invité', briguerUnSiege: 'invité', proposerUneAffaire: 'invité', quitterLeCommandement: 'invité',
   deciderDuCaptif: 'invité', echangerDesCaptifs: 'invité', racheterLeSien: 'invité', tenterLEvasion: 'invité', traiterAvecLeChef: 'invité', traiterAvecUneFranche: 'invité', proposerUnAccord: 'invité', traiterAvecUneFaction: 'invité', sommerLaPlace: 'invité', rendreLaPlace: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
@@ -126,7 +124,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
-  designerLeMeneur: 'monde', fixerLaDestinee: 'monde',
+  designerLeMeneur: 'monde', fixerLaDestinee: 'monde', repartirLaCharge: 'monde',
   // L'entrée du groupe sur un site, sa sortie (Lustria 84 l.9-11) et son combat contre la garde (Lustria 84 l.44-51).
   entrerAuSite: 'monde', quitterLeSite: 'monde', affronterLaGarde: 'monde',
   // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu

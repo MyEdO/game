@@ -3,7 +3,7 @@
  * héros, ses Activités restantes et l'Événement de sa période, puis l'Activité qu'il compose, chacun de ses choix écrit
  * en choix de la fenêtre (`fenetreChoisir('interlude', …)`, `OUVERTS_DU_CHOIX`) et la pratique qui la conclut ; ses
  * Activités jouées par leur verbe (Commande, Faveurs dues, préparation de bataille), une par cible, fermées par le
- * verdict que leur verbe applique (`verdictsDInterlude.ts`) ; son dépôt en banque, en formulaire. Puis les dépôts en
+ * verdict que leur verbe applique (`verdictsDInterlude/`) ; son dépôt en banque, en formulaire. Puis les dépôts en
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
@@ -14,22 +14,23 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
 import { bankPayout, type GenreDeDepot } from '../engine/activities';
+import { activitesDeLaBete } from '../engine/traits/dispatch';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
-import { echoppesDInterlude, interludeCatalog, type BankDeposit } from './interludeFlow';
+import { echoppesDInterlude } from './interlude/evenement';
+import { interludeCatalog } from './interlude/catalogue';
+import { type BankDeposit } from './interlude/etat';
 import { armyMight, refusDePrepaDeBataille } from './massBattleFlow';
-import {
-  activiteDeLEdition, activiteDuVerbe,
-  devisDeCloture,
-  devisDeDepot,
-  evenementDuJet,
-  refusDAcquitterUneFaveur,
-  refusDActivite,
-  refusDeCommande,
-  refusDeRetrait,
-  articlesACommander,
-  type EtatDInterlude,
-} from './verdictsDInterlude';
+import { activiteDeLEdition, activiteDuVerbe } from './verdictsDInterlude/accueil';
+import { devisDeCloture } from './verdictsDInterlude/cloture';
+import { devisDeDepot } from './verdictsDInterlude/banque';
+import { evenementDuJet } from './verdictsDInterlude/tirage';
+import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
+import { refusDActivite } from './verdictsDInterlude/revenus';
+import { refusDeCommande } from './verdictsDInterlude/commande';
+import { refusDeRetrait } from './verdictsDInterlude/apprentissage';
+import { articlesACommander } from './verdictsDInterlude/inventions';
+import { type EtatDInterlude } from './verdictsDInterlude/etat';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
@@ -136,7 +137,7 @@ function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant)
   return offres.length ? [{ id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) }] : [];
 }
 
-/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
+/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170 ; aucune où le comptoir les prend, `commande-au-comptoir`, MyEdO/game#7875), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
  *  seul changement de carrière. DSLF 094 l.5-7 */
 function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
   if (estDetenu(s, h.id)) return carrieresDeLaGeole(s, h);
@@ -147,9 +148,9 @@ function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): 
   const aCommander = articlesACommander(h, cat);
   const commande = activiteDeLEdition(h, 'commande', cat);
   return [
-    parCible('order', commande.id, commande.label, aCommander.map((o) => ({
+    ...(regleActive('commande-au-comptoir', cat) ? [] : [parCible('order', commande.id, commande.label, aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
-    }))),
+    })))]),
     ...(favors.length ? [parCible('faveur', activiteDeLEdition(h, 'rachatDeFaveur', cat).id, t('interlude.faveur'), favors.map((f) => ({
       libelle: f.owedTo, cout: null, geste: { verbe: 'solderLaFaveur', args: [h.id, f.id] }, refus: refusDAcquitterUneFaveur(s, h.id, f.id),
     })))] : []),
@@ -238,6 +239,32 @@ const evenementDe = (tableId: string, jet: number, cat: Catalogue): { id: string
   return { id, nom: label };
 };
 
+/** Qui pratique l'interlude `itl` : ses héros, chacun suivi des familiers à qui il offre une Activité, et le maître qui paie. VDM 02 l.783-790 */
+const participantsDe = (s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeOuvert): Participant[] => herosDeLInterlude(s)
+  .flatMap((maitre) => [maitre, ...s.possessions.flatMap((p) => (p.ownerId === maitre.id && itl.perHero[p.uid] ? porteurParId(s, p.uid) ?? [] : []))].map((h) => ({ h, maitre })))
+  .filter(({ h }) => !h.dead && itl.perHero[h.id]);
+type InterludeOuvert = NonNullable<Jeu['interlude']>;
+interface Participant { h: Combatant; maitre: Combatant }
+
+/** Le participant `h` de l'interlude `itl`, tel qu'il se présente au joueur. */
+function participantEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeOuvert, { h, maitre }: Participant): HerosDInterlude {
+  const cat = catalogueDu(s), st = itl.perHero[h.id];
+  const familier = h !== maitre, bete = familier || activitesDeLaBete(h, cat) !== undefined;
+  const offertes = familier ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
+  const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
+  return {
+    id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (familier ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
+    composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
+    ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
+  };
+}
+
+/** Le participant `id` de l'interlude ouvert ; `null` hors interlude, ou s'il n'y pratique pas. */
+export function participantDeLInterlude(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): HerosDInterlude | null {
+  const itl = s.interlude, participant = itl && participantsDe(s, itl).find(({ h }) => h.id === id);
+  return participant ? participantEnVue(s, itl, participant) : null;
+}
+
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le
  *  jet d'une Activité). PUR. */
 export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): InterludeEnVue | null {
@@ -246,7 +273,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
   const cat = catalogueDu(s);
   const devis = itl.phase === 'activities' ? devisDeCloture({ ...s, interlude: itl }) : null;
   return {
-    semaines: itl.weeks,
+    semaines: itl.semaines,
     gaspille: devis?.gaspille ? fromBrass(devis.gaspille) : null,
     entretiensManques: (devis?.entretiensManques ?? []).map((ref) => ({
       sorte: refLabel('lieuxServices', garanti(etablissementDe(s.worldMap, ref), ref.lieu, 'établissement sans entretien').kind, undefined, cat),
@@ -264,17 +291,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
       ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
     })) : null,
-    heros: herosDeLInterlude(s).flatMap((h) => [h, ...s.possessions.flatMap((p) => (p.ownerId === h.id && itl.perHero[p.uid] ? porteurParId(s, p.uid) ?? [] : []))]
-      .map((participant) => ({ h: participant, maitre: h, bete: participant !== h }))).filter(({ h }) => !h.dead && itl.perHero[h.id]).map(({ h, maitre, bete }) => {
-      const st = itl.perHero[h.id];
-      const offertes = bete ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
-      const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
-      return {
-        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (bete ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
-        composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
-        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
-      };
-    }),
+    heros: participantsDe(s, itl).map((p) => participantEnVue(s, itl, p)),
     depots: (s.bank ?? []).map((d) => depotEnVue(s, d)),
   };
 }

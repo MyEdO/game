@@ -1,5 +1,5 @@
 /** Le document carte et le plan d'un lieu dans la surface de l'éditeur. MyEdO/game#6789 */
-import type { CalqueAffiche, ZonesDeLEditeur } from '../../src/hote/editeur';
+import type { CalqueAffiche, ZonesDeLEditeur } from '../../src/hote/editeur/zones';
 import { annoterLePlan, dessinerLesElements, ROSE, type DessinsDeLHote, type Legende } from '../kit/elements';
 import { esc } from '../kit/kit';
 import { filet } from '../kit/listes';

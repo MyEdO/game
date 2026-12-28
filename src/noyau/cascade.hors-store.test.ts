@@ -8,7 +8,6 @@ import { createHero } from '../engine/character';
 import {
   startCascade,
   type CascadeApplier,
-  stepInteraction,
   stepReady,
   runCascadeImmediate,
   pushStep,
@@ -20,6 +19,7 @@ import {
   setClotureDeCascade,
   compteurDeSequence,
 } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 
 import { monoStep, displayStep, buildBand } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -29,8 +29,10 @@ import { fenetreDuJeu, TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste } from './modalArbiter';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { journaliser } from './combatLog';
-import { confierLaSuite, jouerLesClotures, pushReveal } from './combatEffects';
-import type { CascadeStep, BatchParticipant, Suite } from './pendings';
+import { confierLaSuite, jouerLesClotures } from './effets/suites';
+import { pushReveal } from './effets/journal';
+import type { CascadeStep, BatchParticipant } from './pendings/cascade';
+import type { Suite } from './pendings/cloture';
 import type { Combatant } from '../engine/types';
 import { entreeDeNarration, type FermetureDuJet } from '../engine/journal';
 import { texteOuNomDe } from '../engine/journal.testkit';
@@ -42,6 +44,7 @@ import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etapeDIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -158,13 +161,6 @@ describe('Cascade séquentielle influençable', () => {
     expect(stepReady(choix, banc.getState())).toBe(false);
     expect(stepReady({ ...choix, chosen: 'a' }, banc.getState())).toBe(true);
     expect(stepReady(aff, banc.getState())).toBe(true);
-    // Étape HÔTE (#1765) : prête une fois sa fenêtre validée (`committed`) ou son slot rendu.
-    const hote: CascadeStep = { id: 'h', kind: 'jetDeDefense', jet: 'defense', actorId: 'x' };
-    const vivante = { pendingDefense: {} } as unknown as Parameters<typeof stepReady>[1];
-    expect(stepInteraction(hote)).toBe('affichage');
-    expect(stepReady(hote, vivante), 'la défense attend sa fenêtre').toBe(false);
-    expect(stepReady({ ...hote, committed: true }, vivante), 'validée : le slot vivant est celui de la frappe suivante').toBe(true);
-    expect(stepReady(hote, { pendingDefense: null }), 'slot rendu').toBe(true);
   });
 
   it('étape « choix » : no-op sans choix, puis l’option pilote la conséquence + insertion', () => {
@@ -306,63 +302,42 @@ describe('Cascade séquentielle influençable', () => {
     expect(p.participants.map((s) => s.id)).toEqual(['s1', 'c', 'd']);
   });
 
-  it('runCascadeImmediate : étape HÔTE TENUE dont la fenêtre vit (`pendingExtendedTest`) → S’ARRÊTE PENDANTE, non validée (#1765)', () => {
+  it('runCascadeImmediate : incantation TENUE → S’ARRÊTE PENDANTE, non validée (#1765)', () => {
     const h = hero();
-    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Enfoncer la porte', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 15 });
-    const hote = banc.getState().pendingCascade!.participants[0];
-    banc.setState({ pendingCascade: null });
-    const resolved = runCascadeImmediate(banc.getState, banc.setState, [hote]);
+    const resolved = runCascadeImmediate(banc.getState, banc.setState, [etapeDIncantation({ casterId: h.id, targetId: h.id, spellId: 'chute', missile: false, result: null })]);
     expect(resolved, 'pilote INTERROMPU : aucune étape rendue, l’appelant n’enchaîne rien (#1765)').toBeUndefined();
     const p = banc.getState().pendingCascade!;
     expect(p.cursor).toBe(0);
     expect(p.participants[0].committed).toBeFalsy();
-    expect(banc.getState().pendingExtendedTest).not.toBeNull();
   });
 
-  it('runCascadeImmediate : étape HÔTE qu’AUCUN humain ne tient → parquée, ses verbes se jouent d’office sur le slot (#3892)', () => {
-    banc.getState().ensemencerLeTirage(7);
-    const h = hero();
-    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Enfoncer la porte', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 15 });
-    const hote = banc.getState().pendingCascade!.participants[0];
-    banc.setState({ pendingCascade: null, party: banc.getState().party.map((c) => (c.id === h.id ? { ...c, aiControlled: true } : c)) });
-    expect(runCascadeImmediate(banc.getState, banc.setState, [hote]), 'la séquence se dénoue par la clôture du jet, pas par le pilote').toBeUndefined();
-    expect(banc.getState().pendingExtendedTest, 'les Rounds ont été joués jusqu’à la cible').toBeNull();
-    expect(banc.getState().pendingCascade).toBeNull();
-  });
-
-  it('runCascadeImmediate : parqué sur l’étape HÔTE, la fenêtre rendue → la reprise du pilote finit la séquence sans fenêtre, comme sans parcage (#1765)', () => {
+  it('runCascadeImmediate : parqué sur un choix, le choix fait → la reprise du pilote finit la séquence sans fenêtre, comme sans parcage (#1765)', () => {
     const g = banc.getState;
     const s = banc.setState;
     const h = hero();
-    appliers.jetEtendu = spyApplier(applied, () => ({ kind: 'jetEtendu', success: true }));
+    appliers.pick = spyApplier(applied, () => ({ kind: 'pick', success: true }));
     appliers.note = spyApplier(applied, () => ({ kind: 'note', success: true }));
-    const sequence = (): CascadeStep[] => {
-      g().ouvrirLeTestEtendu({ actorId: h.id, label: 'Enfoncer la porte', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 15 });
-      const hote = g().pendingCascade!.participants[0];
-      s({ pendingCascade: null });
-      return [hote, step('s1', h.id), { id: 'd', kind: cleDeFixture('note'), actorId: h.id }];
-    };
+    const sequence = (parDefaut?: string): CascadeStep[] =>
+      [{ id: 'c', kind: cleDeFixture('pick'), actorId: h.id, options: [{ key: 'a', label: fixtureText('A') }], ...(parDefaut ? { defaultChoice: parDefaut } : {}) }, step('s1', h.id), { id: 'd', kind: cleDeFixture('note'), actorId: h.id }];
 
-    const temoinSteps = sequence();
-    s({ pendingExtendedTest: null });
     g().ensemencerLeTirage(7);
-    const temoin = runCascadeImmediate(g, s, temoinSteps)!;
+    const temoin = runCascadeImmediate(g, s, sequence('a'))!;
     const appliquesTemoin = [...applied];
-    expect(appliquesTemoin.map((a) => a.kind)).toEqual(['jetEtendu', 'tally', 'note']);
+    expect(appliquesTemoin.map((a) => a.kind)).toEqual(['pick', 'tally', 'note']);
 
     applied.length = 0;
     const steps = sequence();
     g().ensemencerLeTirage(7);
-    expect(runCascadeImmediate(g, s, steps), 'pilote PARQUÉ sur l’hôte').toBeUndefined();
-    expect(g().pendingCascade!.piloteImmediat, 'la séquence parquée sur l’hôte ne porte pas la reprise').toEqual({ sansContexte: true });
+    expect(runCascadeImmediate(g, s, steps), 'pilote PARQUÉ sur le choix').toBeUndefined();
+    expect(g().pendingCascade!.piloteImmediat, 'la séquence parquée sur le choix ne porte pas la reprise').toEqual({ sansContexte: true });
     expect(applied).toEqual([]);
 
-    s({ pendingExtendedTest: null });
+    g().jetRegler('cascade', 'choix', 'a', 'c');
     const done = advanceCascade(g, s)!;
     expect(done, 'la reprise n’a pas fini la séquence : le curseur est resté sur une fenêtre').toBeTruthy();
     expect(done.cursor).toBe(steps.length);
-    expect(g().pendingCascade, 'une fenêtre s’est rouverte après le rendu de l’hôte').toBeNull();
-    expect(applied.filter((a) => a.kind === 'jetEtendu'), 'l’hôte validé plus d’une fois').toHaveLength(1);
+    expect(g().pendingCascade, 'une fenêtre s’est rouverte après le choix').toBeNull();
+    expect(applied.filter((a) => a.kind === 'pick'), 'le choix validé plus d’une fois').toHaveLength(1);
     expect(done.participants.every((x) => x.committed)).toBe(true);
     expect(applied).toEqual(appliquesTemoin);
     expect(done.participants.map((x) => x.result?.roll)).toEqual(temoin.map((x) => x.result?.roll));

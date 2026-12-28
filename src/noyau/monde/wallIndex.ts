@@ -16,7 +16,7 @@
  * l'ordre du document — le même verdict que le `find`/`some` qu'elle remplace.
  *
  * Mémoïsé par IDENTITÉ de `scene.walls` (patron `noyau/monde/sceneMemo.ts`) : toute pose/retrait d'arête
- * (`sceneEdit.ts`) reconstruit le tableau, tout changement d'ÉTAT ne touche que `flags`. Aucune
+ * (`sceneEdit/`) reconstruit le tableau, tout changement d'ÉTAT ne touche que `flags`. Aucune
  * invalidation manuelle.
  *
  * Module FEUILLE : n'importe de `scene.ts` que des TYPES (aucun cycle runtime).

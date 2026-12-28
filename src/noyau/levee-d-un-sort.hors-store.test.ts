@@ -10,7 +10,10 @@ import { COND, projeterLesEtats, stacks } from '../engine/conditions';
 import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
 import type { Flow } from '../engine/flowCore';
 import { castBlockedBy, type CastResult } from '../engine/magic';
-import { applyOps, opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -20,17 +23,18 @@ import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet, runCombatFlow } from './combat/triggeredTest';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { applyCast, franchirLeTour } from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
+import { franchirLeTour } from './combat/passageDuTour';
 import { fireTriggers, sourcesDEtats } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';
 
 const S = 'sort-de-la-levee';
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
 const EXTENUE: GameOp = { op: 'condition', id: { id: COND.extenue } };
-const LEVER: GameOp = { op: 'leverLEffetDurable', sort: { id: S as never } };
+const LEVER: GameOp = { op: 'leverLEffetDurable', spell: { id: S as never } };
 const SORT = {
   ...findSpellById('alerte')!, id: S, label: 'Sort de la levée', duration: { kind: 'rounds', value: 5 },
-  effects: effet('caster', { op: 'zone', shape: 'disc', radiusMeters: 2 }, { op: 'summon', creature: { id: 'loup' as never }, count: 1, camp: 'lanceur' } as GameOp),
+  effects: effet('caster', { op: 'zone', shape: 'disc', radiusM: 2 }, { op: 'summon', creature: { id: 'loup' as never }, count: 1, camp: 'lanceur' } as GameOp),
 } as unknown as SpellData;
 const CAT = catalogueAvec({ 'spells.json': [SORT] }, catalogueDuBanc(SANS_DEROUTE).composition);
 

@@ -8,7 +8,8 @@ import { poserLElan } from '../../engine/elan';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
-import { buildAiInput, collectRoundEndPsych } from '../combatFlow';
+import { buildAiInput } from './vueIA';
+import { collectRoundEndPsych } from './psychologie';
 import { chooseEnemyAction, degatsDeLaFrappe } from '../monde/ai';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
@@ -22,10 +23,11 @@ import { setRule, resetRule } from '../../engine/policy';
 import { mirrorPools } from '../../engine/advantagePool';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { defenseEnCours } from './oppositionDuCoup';
 
 const GROUPE = 'engages-de-test';
 const pose = (type: string, cible?: string) => [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
-  { op: 'beginPsych', type: { id: type }, ...(cible ? { cible: { id: cible } } : {}) },
+  { op: 'beginPsych', psychType: { id: type }, ...(cible ? { target: { id: cible } } : {}) },
 ] } } }];
 const manoeuvre = (id: string, label: string, cout: number, effects: unknown) => ({
   id, type: 'maneuvers', label, kind: 'technique', activation: 'free', coutEnAvantage: cout, ciblage: 'soi', modeDAvantage: 'tout', effects,
@@ -177,7 +179,7 @@ describe('Rage : l’IA (#5042)', () => {
     const e = reluDans(g, E);
     expect(haines(e)).toHaveLength(1);
     expect(e.advantage).toBe(0);
-    expect(g().pendingDefense?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
+    expect(defenseEnCours(g())?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
   });
 
   it('« Rage : Frénésie » garde l’Action : l’IA la joue et porte l’Action plus l’attaque gratuite de Frénésie (LDB 21 l.33)', () => {

@@ -19,7 +19,7 @@ it('déduplique les profils standard des espèces et nomme les créatures du cat
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar, skills: [], talents: [], grantGroups: [],
   };
   const creature = {
-    type: 'creatures' as const, source, title: null, folder: null, char: { ...baseChar, M: 4, B: 1 },
+    type: 'creatures' as const, source, titre: null, folder: null, char: { ...baseChar, M: 4, B: 1 },
     appearance: { species: 'humain' as const }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
   };
   const partie = (profilDeLaSecondeEspece: typeof commun, nomCommun: string): Jeu & CatalogueDeLaPartie => ({

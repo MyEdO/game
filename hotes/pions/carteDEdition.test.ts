@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import type { CalqueAffiche } from '../../src/hote/editeur';
+import type { CalqueAffiche } from '../../src/hote/editeur/zones';
 import type { Plan } from '../../src/hote/elements';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLaCarteDEdition } from './carteDEdition';

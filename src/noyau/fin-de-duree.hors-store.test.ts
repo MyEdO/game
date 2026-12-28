@@ -10,19 +10,22 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { avanceEtapeCascade, draineEtapes, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { purgeClockEffects } from './upkeep';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import type { BattleState } from './etat';
-import { franchirLeTour } from './combatFlow';
+import { franchirLeTour } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { stacks, COND } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { testOuvert } from './testDeScene.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -203,8 +206,8 @@ describe('fin de durée — un sort réel, lancé, joue sa fin à l’expiration
   it('Danse du désespoir : la cible qui échoue reçoit Exténué au terme des (BFM) Rounds du lanceur, pas avant', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); // le lanceur, resté seul, ne fuit pas
     const { heros, ennemi } = ouvrirLeCombat();
-    banc.setState({ pendingCast: { casterId: ennemi.id, targetId: heros.id, spellId: 'danse-du-desespoir', missile: false, result: { cast: true, roll: 10, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } } });
-    banc.getState().jetValider('incantation');
+    banc.setState({ ...incantationPosee({ casterId: ennemi.id, targetId: heros.id, spellId: 'danse-du-desespoir', missile: false, result: { cast: true, roll: 10, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } }) });
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 20, () => 100);
     const cible = () => banc.getState().battle!.combatants.find((c) => c.id === heros.id)!;
     const porteur = cible().activeEffects?.find((e) => e.flowAtExpiry);
@@ -234,7 +237,7 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
   it('aucun Test à la consommation ; à la dissipation la perte de PB, puis le Test ; l’échec donne une Infection mineure', () => {
     const id = macher();
     expect(etapesDe(id)).toHaveLength(0);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(21);
     expect(entrees.some(perte)).toBe(false);

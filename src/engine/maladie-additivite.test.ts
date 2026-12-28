@@ -9,7 +9,7 @@ import { deFixe } from './dice.testkit';
 import { contractDisease, poserLeTemps, vivreLesMaladies, journeeDesMaladies, type Disease, type PorteurDeMaladies } from './disease';
 import { auxDes, ecouler, tickDisease } from './maladie.testkit';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
-import type { DiseaseTime } from '../data/schemas/defs/maladies';
+import type { DiseaseTime } from '../data/schemas/defs/sante/maladies';
 
 const cat0 = catalogueDuProcessus();
 const vide = catalogueDeTest({});
@@ -18,7 +18,7 @@ const FILLE = idDeFixtureSousCatalogue('maladie', 'fille-de-test', undefined, vi
 const FRAICHE = idDeFixtureSousCatalogue('maladie', 'fraiche-de-test', undefined, vide);
 const PHASEE = idDeFixtureSousCatalogue('maladie', 'phasee-de-test', undefined, vide);
 const TENACE = idDeFixtureSousCatalogue('maladie', 'tenace-de-test', undefined, vide);
-const enMinutes = (n: number): DiseaseTime => ({ dice: { n: 0, sides: 0, plus: n }, unit: 'minutes' });
+const enMinutes = (n: number): DiseaseTime => ({ dice: { n: 0, sides: 0, plus: n }, unite: 'minutes' });
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
 const maladie = (id: string, extra: Partial<Maladie>): Maladie => ({
   id, type: 'maladies', label: id, source: { book: 'livre-de-base', page: 186 }, contractDifficulty: 'intermediaire',
@@ -31,8 +31,8 @@ const cat = catalogueDeTest({
     maladie(SOUCHE, { mutation: { into: FILLE, afterDays: 1 } }),
     maladie(FILLE, { duration: enMinutes(9000) }),
     maladie(FRAICHE, { dureeAuFrais: true }),
-    maladie(PHASEE, { duration: enMinutes(700), suite: [{ symptoms: [], duree: { dice: { n: 1, sides: 10 }, unit: 'days' } }] }),
-    maladie(TENACE, { duration: enMinutes(700), endTestDifficulty: 'intermediaire', symptoms: [{ symptomId: 'toxine' }] }),
+    maladie(PHASEE, { duration: enMinutes(700), suite: [{ symptoms: [], duration: { dice: { n: 1, sides: 10 }, unite: 'days' } }] }),
+    maladie(TENACE, { duration: enMinutes(700), endTestDifficulty: 'intermediaire', symptoms: [{ symptom: 'toxine' }] }),
   ],
 });
 const DECOUPAGES = [[1470], [30, 1440], [600, 870], [59, 1, 1, 1409], Array.from({ length: 147 }, () => 10)];

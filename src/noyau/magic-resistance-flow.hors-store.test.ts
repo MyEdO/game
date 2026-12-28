@@ -4,7 +4,7 @@
  *  - Projectile : les Dégâts suivent le DR réduit, et le Martyr (`LDB 43 l.107`) encaisse ces Dégâts-là ;
  *  - Sort à État/durée : `ctx.issue` réduit → magnitude moindre ;
  *  - ZONE : le plus haut score du TALENT parmi les CIBLES du lancement vaut pour tout le lancement —
- *    un porteur présent sur le terrain mais non ciblé ne compte pas (`applyCast`, `combatFlow.ts`) ;
+ *    un porteur présent sur le terrain mais non ciblé ne compte pas (`applyCast`, `combat/resolutionDuSort.ts`) ;
  *  - NI par cible (sous-point #1007) : DR réduit sous le NI → le Sort n'affecte plus cette cible ;
  *  - DIFFÉRENTIEL : une cible sans résistance PROPRE ne bouge sur aucun de ces chemins, SAUF si un
  *    porteur du Talent figure parmi les cibles du lancement (clause de zone).
@@ -13,7 +13,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyCast } from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { emptyScene } from './monde/scene';
 
@@ -46,15 +46,15 @@ const rmTalent = (times: number) => [{ talentId: 'resistance-a-la-magie', times 
 
 /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM 3. */
 const missileSpell = (): never =>
-  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 /** Sort de SOUTIEN : État Aveugle dont la magnitude s'échelonne sur le DR (1 pion / 2 DR). */
 const stateSpell = (): never =>
   ({
-    id: 'ombre-test', label: 'Ombre', type: 'Magie des Arcanes', subType: null, family: 'arcane',
-    cn: 0, range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 },
+    id: 'ombre-test', label: 'Ombre', type: 'Magie des Arcanes', subType: null, famille: 'arcane',
+    cn: 0, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'rounds', value: 3 }, desc: '',
-    effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1, valuePerSL: { every: 2, amount: 1 } }] } }] },
+    effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1, valueParDR: { every: 2, amount: 1 } }] } }] },
   }) as never;
 
 function setBattle(combatants: Combatant[]): void {

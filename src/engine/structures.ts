@@ -17,7 +17,7 @@
  * N'importe JAMAIS `combat`/`ops` (`woundsCalc` peut le greffer).
  */
 import type { Combatant, Weapon, StructureData } from './types';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { traitsSansTirage } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { resolveQualities, type QualityCarrier } from './qualities/dispatch';
@@ -113,7 +113,7 @@ function structureKind(target: Combatant, cat: Catalogue): 'porte' | 'mur' | und
  *  `undefined` si la cible n'est pas une structure du catalogue. */
 export function structureTaille(target: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): SizeCategory | undefined {
   if (!isStructure(target)) return undefined;
-  return entreeDe('structures', target.creatureId, cat)?.taille;
+  return entreeDe('structures', target.creatureId, cat)?.size;
 }
 
 /** ADE II 08 l.249 */

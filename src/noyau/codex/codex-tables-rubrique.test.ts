@@ -6,13 +6,13 @@
  * rangées le marquent, et sa fiche n'existerait à aucune rubrique — donc ni citable, ni éditable au
  * Codex, ni couverte par les relations inverses. La rubrique porteuse est `effectTables` (« Tables
  * d'effets »), qui projette le dataset ENTIER : ce contrat verrouille cette projection par
- * CONSTRUCTION — poser un filtre dans `registry.ts` rend la garde rouge, nominativement.
+ * CONSTRUCTION — poser un filtre dans `categories/effets.ts` rend la garde rouge, nominativement.
  *
  * Le stock des entrées SANS rubrique se mesure ici et vaut ZÉRO : il n'y a pas de liste d'exception à
  * tenir, seulement un écart à corriger.
  *
  * MUTATIONS qui doivent le faire ROUGIR :
- *  - filtrer `effectTables.map(...)` dans la catégorie `effectTables` de `registry.ts` → l'id filtré
+ *  - filtrer `effectTables.map(...)` dans la catégorie `effectTables` de `categories/effets.ts` → l'id filtré
  *    apparaît nominativement dans « entrées de tables.json sans rubrique au Compendium ».
  *  - retirer l'entrée `mendier-ennuis` de `tables.json` → la non-vacuité tombe.
  */
@@ -26,7 +26,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { rollMiscast } from '../../engine/miscast';
 import { reecrireFlow } from '../../engine/flowCore';
-import { consequenceDeLaRangee } from '../verdictsDInterlude';
+import { consequenceDeLaRangee } from '../verdictsDInterlude/tirage';
 
 /** id de table → rubriques (clés de catégorie) qui l'exposent au joueur. */
 function rubriquesParTable(): Map<string, string[]> {
@@ -113,7 +113,7 @@ describe('Codex — les tables d’Incantations Imparfaites et de Colère des di
     const [mineure] = base['miscast.json'];
     const ajoutee = {
       ...mineure, id: 'table-de-fixture', label: 'Table de fixture', gravite: undefined,
-      remplace: { tables: ['miscast-mineure' as const], quand: { kind: 'regle' as const, regle: { id: 'magie-vdm-incantation' as const }, valeur: true } },
+      remplace: { tables: ['miscast-mineure' as const], when: { kind: 'regle' as const, rule: { id: 'magie-vdm-incantation' as const }, value: true } },
       entries: [{ id: 'rangee-de-fixture', label: 'Rangée de fixture', min: 1, max: 100, source: mineure.source }],
     };
     const cat = catalogueDeTest({ ...livreDe(base), 'miscast.json': [...base['miscast.json'], ajoutee] });

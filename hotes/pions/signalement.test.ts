@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** La fenêtre d'un signalement (MyEdO/game#7765) : son geste l'ouvre sur la page, qu'elle tient inerte ; le fichier
- *  enregistré se relit avec le message, les traces de la page et ce que retient son fil de fond ; un partage refusé enregistre, un
+ *  enregistré, comme le texte copié, se relit avec le message, les traces de la page et ce que retient son fil de fond ; un partage refusé enregistre, un
  *  partage abandonné laisse la fenêtre ; Échap la ferme et rend le focus. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { lireLeSignalement } from '../../src/hote/signalement';
@@ -47,13 +47,33 @@ it('le fichier enregistré se relit avec son message et ce que retient le fil de
   $(`[data-geste="${SIGNALER}"]`)!.click();
   $<HTMLTextAreaElement>('.signalement textarea')!.value = '  Le tour ne finit pas. ';
   $('[data-signalement="enregistrer"]')!.click();
-  const s = lireLeSignalement(await enregistre!.text());
+  const s = await lireLeSignalement(await enregistre!.text());
   expect([s.message, s.erreurs.map((e) => e.message)]).toEqual(['Le tour ne finit pas.', ['le tour a levé']]);
   expect(s.pressions[s.pressions.length - 1]).toMatchObject({ texte: 'Signaler', attributs: { 'data-geste': SIGNALER } });
   expect(s.console[s.console.length - 1]).toMatchObject({ niveau: 'warn', texte: 'une alerte {"tour":3}' });
   expect(s.document).toContain('<main');
   expect(s.stockage).toMatchObject({ court: 'oui', long: 5000 });
-  expect($('.signalement [role="status"]')!.textContent).toContain('enregistré');
+  await vi.waitFor(() => expect($('.signalement [role="status"]')!.textContent).toContain('enregistré'));
+});
+
+it('hébergée par claude.ai, la fenêtre ne propose que la copie, dont le texte se relit', async () => {
+  $('[data-signalement="fermer"]')!.click();
+  vi.stubGlobal('claude', { use: async () => null });
+  const copies: Record<string, Blob>[] = [];
+  vi.stubGlobal('ClipboardItem', class { constructor(contenu: Record<string, Blob>) { copies.push(contenu); } });
+  Object.defineProperty(navigator, 'clipboard', { value: { write: async () => {} }, configurable: true });
+  $(`[data-geste="${SIGNALER}"]`)!.click();
+  expect([$('[data-signalement="envoyer"]'), $('[data-signalement="enregistrer"]')]).toEqual([null, null]);
+  await vi.waitFor(() => expect($<HTMLButtonElement>('[data-signalement="copier"]')!.disabled).toBe(false));
+  $<HTMLTextAreaElement>('.signalement textarea')!.value = 'Le tour ne finit pas.';
+  $('[data-signalement="copier"]')!.click();
+  await vi.waitFor(() => expect($('.signalement [role="status"]')!.textContent).toContain('copié'));
+  const s = await lireLeSignalement(await copies[0]['text/plain'].text());
+  expect([s.message, s.image, s.document]).toEqual(['Le tour ne finit pas.', null, null]);
+  Object.assign(navigator.clipboard, { write: () => Promise.reject(new DOMException('', 'NotAllowedError')) });
+  $('[data-signalement="copier"]')!.click();
+  await vi.waitFor(() => expect($('.signalement [role="alert"]')?.textContent).toContain('refuse la copie'));
+  Reflect.deleteProperty(navigator, 'clipboard');
 });
 
 it('la page derrière la fenêtre est inerte, et Échap la rend avec le focus', () => {

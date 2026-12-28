@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -21,17 +21,18 @@ import { toucherLaRancon } from './captifs';
 import { jouerPourLIA } from './cascade';
 import { reglageDuChoixDeFenetre, refusDuChoixNomme } from './choixDeFenetre';
 import { isFreePayChoice } from '../engine/crewMorale';
-import { livrerLeButin, solderLesObjectifs } from './combatEffects';
+import { livrerLeButin } from './effets/butin';
+import { solderLesObjectifs } from './effets/effets';
 import { rejoindreLaCompagnie } from './compagnieRejointe';
 import { effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { sEquiperDeSaBourse } from './delegationDuPlan';
 import { ARTICLE, DECLARES, ECHOPPE, ouvrirLeBancDuPlan, type BancDuPlan } from './delegationDuPlan.testkit';
 import type { BattleState, EtatDeJeu } from './etat';
-import { reglerLesGages } from './gages';
+import { coutDeLaSemaine, reglerLesGages } from './gages';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { capturer } from './justiceFlow';
-import { estHommeDeMain, tientSaBourse } from './lieutenants';
+import { estHommeDeMain, receveursDuButin, tientSaBourse } from './lieutenants';
 import { devisDeTroc, objetsAReparer } from './merchantFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { ecrireActeur } from './monde/combatants';
@@ -49,7 +50,7 @@ import { REGLAGE } from './tourDeCampagne.testkit';
 
 const { composition } = catalogueDuProcessus();
 const [MARCHAND] = DECLARES['merchants.json'];
-const ETAL = { ...DECLARES, 'merchants.json': [{ ...MARCHAND, category: { categories: ['trapping', 'melee'] }, curated: [ARTICLE, 'dague'] }] };
+const ETAL = { ...DECLARES, 'merchants.json': [{ ...MARCHAND, categorie: { categories: ['trapping', 'melee'] }, curated: [ARTICLE, 'dague'] }] };
 const SOUS_LA_REGLE = catalogueAvec(ETAL as never, { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': true } });
 const SANS_LA_REGLE = catalogueAvec(ETAL as never);
 const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 1, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
@@ -180,6 +181,22 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
 });
 
 describe('qui porte le pot se paie dessus', () => {
+  it('ce qu’un porteur du pot paie seul se prend sur sa bourse, puis sur le reste du pot ; un membre à gages ne paie que de la sienne', () => {
+    const lu = bande();
+    const { getState: g, setState } = lu.banc;
+    g().recruterLeHeros(engage('a5'));
+    setState((s) => ecrireActeur(s, ['a5'], (h) => withBourseMoney(h, fromBrass(1000), idsDeTest)));
+    expect([['a1', 1500], ['a5', 1500], ['a1', 2001], ['a3', 1000], ['a3', 1001]].map(([heros, sous]) => refusDuMontant(g(), fromBrass(sous as number), { heros: heros as string }) === null))
+      .toEqual([true, true, false, true, false]);
+    payFromGroup(g, setState, fromBrass(1500), { motif: 'amende' }, { heros: 'a5' });
+    expect(['a1', 'a2', 'a3', 'a4', 'a5'].map(lu.bourse)).toEqual([500, 1000, 1000, 1000, 0]);
+  });
+
+  it('sans la règle, chacun ne paie que de sa bourse', () => {
+    const { banc } = bande(1000, SANS_LA_REGLE);
+    expect(refusDuMontant(banc.getState(), fromBrass(1001), { heros: 'a1' })).not.toBeNull();
+  });
+
   /** Neuf jours passent sur les gages d'une bande dont le chef est en geôle ; ses membres, leurs bourses et ce que dit le journal. */
   function payer(lu: BancDuPlan) {
     const { getState: g, setState } = lu.banc;
@@ -189,6 +206,18 @@ describe('qui porte le pot se paie dessus', () => {
     const faits = dits.flatMap(({ entree }) => (entree.sorte === 'fait' ? [entree.fait] : []));
     return { restent, bourses: restent.map(lu.bourse), faits };
   }
+
+  it('la semaine annoncée au joueur est ce que le pot perd : les gages d’un membre stupide y restent', () => {
+    const lu = bande(24000);
+    const { getState, setState } = lu.banc;
+    setState({ reglageDuTour: { ...RANGS, giteEtCouvert: 'payes' } } as never);
+    setState((s) => ecrireActeur(s, 'a4', (h) => ({ ...h, traits: [{ id: 'stupide' }] as never })));
+    const pot = () => toBrass(partyMoneyTotal(getState)), avant = pot();
+    const repas = TOUS.reduce((n, id) => n + semaine(lu, id), 0), annoncee = toBrass(coutDeLaSemaine(getState())!);
+    reglerLesGages(getState, setState, dayIndex(getState().gameTime) + joursParSemaine(SOUS_LA_REGLE));
+    expect(lu.bourse('a4'), 'ses gages').toBeGreaterThan(24000);
+    expect(annoncee).toBe(repas + avant - pot());
+  });
 
   it('le chef captif, son seul lieutenant paie les hommes du pot, et ses gages sans qu’un sou bouge', () => {
     const lu = bande(24000);
@@ -244,7 +273,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
   it('ni la paie de l’équipage, ni le chantier naval', () => {
     const offre = (lu: BancDuPlan) => {
       const { getState: g, setState } = lu.banc;
-      const cogue = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: lieuDeTest('bourg'), fouling: { level: 2, lastTestDay: 0 } };
+      const cogue = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: lieuDeTest('bourg'), fouling: { niveau: 2, lastTestDay: 0 } };
       setState({ vessel: cogue, pendingCouncil: { phase: 'choix', wageBrass: 240, today: joursParSemaine(g().catalogue) } } as never);
       const payants = choixDePaieOuverts(g()).filter((id) => !isFreePayChoice(id, g().catalogue)).length;
       setState({ pendingCouncil: null });
@@ -252,7 +281,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
       const amelioration = (refus(lu) as { motif?: string } | null)?.motif;
       setState({ pendingCascade: null });
       g().carenerLeNavire();
-      return [payants > 0, amelioration, g().vessel!.fouling!.level];
+      return [payants > 0, amelioration, g().vessel!.fouling!.niveau];
     };
     expect(offre(sansLeSou())).toEqual([false, 'bourseInsuffisante', 2]);
     expect(offre(sansLeSou(SANS_LA_REGLE))).toEqual([true, undefined, 0]);
@@ -262,7 +291,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
 describe('ce que touche la bande', () => {
   const contrat = (lu: BancDuPlan) => {
     const { getState: g, setState } = lu.banc;
-    setState({ objectives: [{ id: 'livraison', titre: 'La livraison', text: 'Livrer.', montantAuSolde: 600, porteur: { compagnie: g().compagnieDuGroupe } }] });
+    setState({ objectives: [{ id: 'livraison', titre: 'La livraison', texte: 'Livrer.', montantAuSolde: 600, porteur: { compagnie: g().compagnieDuGroupe } }] });
     solderLesObjectifs(g, setState, g().objectives);
   };
   const rancon = ({ banc: { getState: g, setState } }: BancDuPlan) => toucherLaRancon(g, setState, { lieu: g().compagnies[0].position!.lieu, gardien: g().compagnieDuGroupe }, 600);
@@ -373,7 +402,7 @@ describe('ce que possède qui s’équipe seul', () => {
   const PLAN_D_ARCHER = catalogueAvec({
     ...ETAL,
     'plans-de-carriere.json': DECLARES['plans-de-carriere.json'].map((p) => ({ ...p, equipement: { 1: [{ id: 'dague' }, { id: 'arc' }, { id: 'fleche' }] } })),
-    'merchants.json': [{ ...MARCHAND, category: { categories: ['trapping', 'melee', 'distance', 'ammunition'] }, curated: [ARTICLE, 'dague', 'arc', 'fleche'] }],
+    'merchants.json': [{ ...MARCHAND, categorie: { categories: ['trapping', 'melee', 'distance', 'ammunition'] }, curated: [ARTICLE, 'dague', 'arc', 'fleche'] }],
   } as never, SOUS_LA_REGLE.composition);
   /** `id` sans arme ni armure, ses panoplies vides. */
   const denuder = (lu: BancDuPlan, id: string) => lu.banc.setState((s) => ecrireActeur(s, [id], (h) => ({
@@ -436,11 +465,6 @@ describe('ce que possède qui s’équipe seul', () => {
     expect([enMain(lu, 'a3').includes('dague'), lu.heros('a3').items!.find((i) => i.uid === veste.uid)!.equipped]).toEqual([true, true]);
     g().transmettreLObjet(dague.uid, 'a1');
     expect(refus(lu)).toMatchObject({ motif: 'bienDeLHomme' });
-    const [ligne] = [{ uid: 'l1', label: 'Dague', magic: false, transfert: { porteur: 'mort', lot: [{ ...dague, uid: 'butin' }] } }];
-    livrerLeButin(g, setState, [ligne] as never, { l1: 'a3' });
-    expect(lu.heros('a3').items!.some((i) => i.uid === 'butin')).toBe(true);
-    livrerLeButin(g, setState, [{ ...ligne, transfert: { porteur: 'mort', lot: [{ ...dague, uid: 'butin-2' }] } }] as never, { l1: 'a4' });
-    expect(lu.heros('a1').items!.some((i) => i.uid === 'butin-2')).toBe(true);
   });
 
   it('loué à une autre compagnie, le chef garde la main sur sa bourse et son équipement', () => {
@@ -489,8 +513,9 @@ describe('l’équipement de la bande ne va pas aux hommes de main', () => {
     expect(gestesDeLObjet(lu.banc.getState(), 'a3', armure.uid)!.porter!.refus).toMatchObject({ motif: 'hommeDeMainSEquipe' });
   });
 
-  it('une ligne de butin se refuse à lui, et sans destinataire va au pot', () => {
+  it.each([['un plan', {}], ['aucun plan', { career: 'herboriste', planDeCarriere: undefined }]])('une ligne de butin se refuse à l’homme de main que guide %s, et celle qu’on lui destine va au pot', (_quoi, carriere) => {
     const lu = bande();
+    lu.banc.setState((s) => ecrireActeur(s, ['a3', 'a4'], (h) => ({ ...h, ...carriere })));
     const ligne = (uid: string) => ({ uid, label: 'Dague', magic: false, effect: { type: 'giveTrapping', objet: { id: 'dague' } } }) as never;
     lu.banc.setState({ pendingLoot: { title: 'Butin', gear: [ligne('l1')] } } as never);
     const verdict = (id: string) => refusDuChoixNomme(lu.banc.getState(), 'butin', 'ligne', 'l1', id as never);
@@ -499,6 +524,13 @@ describe('l’équipement de la bande ne va pas aux hommes de main', () => {
     const avant = TOUS.map(dagues);
     livrerLeButin(lu.banc.getState, lu.banc.setState, [ligne('l2')], { l2: 'a3' });
     expect(TOUS.map(dagues)).toEqual([avant[0] + 1, ...avant.slice(1)]);
+  });
+
+  it('un butin se répartit entre le chef et ses lieutenants ; sans l’un ni l’autre à la bataille, il va au chef, jamais à l’homme de main', () => {
+    const lu = bande();
+    const s = lu.banc.getState(), tous = TOUS.map(lu.heros);
+    const recoivent = (ids: readonly string[]) => receveursDuButin(s, tous.filter((h) => ids.includes(h.id)), tous).map((h) => h.id);
+    expect([recoivent(TOUS), recoivent(['a3', 'a4'])]).toEqual([['a1', 'a2'], ['a1']]);
   });
 
   it('un sac garni d’une arme ne passe ni à lui, ni de lui à un autre', () => {

@@ -54,7 +54,7 @@ export function jugerLesInterieurs(fichiers: readonly string[], url: string) {
     const desservies = new Set([...escaliers.map((s) => s.emprise), ...batiments.flatMap((b) => b.emprises)]);
     const isoles = maisons.filter((e) => !desservies.has(e.id) || sansAcces.some((s) => s.emprise === e.id && s.niveaux.some((n) => n < etagesDe(e))));
     const meubles = obstaclesDesDecors(scene, cat, EYE_H), pleins = [...battantsOuverts(portes), ...conduits, ...meubles];
-    expect([...batiments.flatMap((b) => signalementsDuBatiment(b, b.plan, [...pleins, ...maisonsVoisines(scene, b)])), ...isoles.map((e) => e.id),
+    expect([...batiments.flatMap((b) => signalementsDuBatiment(b, b.plan, [...pleins, ...maisonsVoisines(scene, b, portes)])), ...isoles.map((e) => e.id),
       ...signalementsDesMeubles(scene, cat, { portes, conduits, vitres, plans }, (decor) => decor).map(({ dit }) => dit)]).toEqual([]);
   }));
 }

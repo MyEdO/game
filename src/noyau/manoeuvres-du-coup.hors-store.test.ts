@@ -11,18 +11,22 @@ import { creatureAttacks } from '../engine/creatureAttacks';
 import { elanFixe } from '../engine/elan.testkit';
 import { decayEngagement } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hydratePoste, recomputeLoadout } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { applyOps } from '../engine/ops';
 import { acquisSuspendus } from '../engine/suspension';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { openAttackCascade, victimeEnVue } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
+import { victimeEnVue } from './combat/resolution';
 import { defenseAttendueDe, fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
 import { elementsDesGestes, type Choix } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -51,19 +55,19 @@ function face(coeur: Coeur, trait: string, ecart: number, h: object = {}, e: obj
 }
 const lui = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const attaquer = (banc: Banc): void => {
-  banc.setState({ battle: { ...banc.getState().battle!, turn: 0, acted: false }, pendingAttack: null, pendingCascade: null });
+  banc.setState({ battle: { ...banc.getState().battle!, turn: 0, acted: false }, pendingCascade: null });
   openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null }, 'Attaque', 'action/attaquer');
 };
-const declarer = (banc: Banc): void => { banc.getState().jetRegler('attaque', 'manoeuvre', true); };
+const declarer = (banc: Banc): void => { banc.getState().jetRegler('cascade', 'manoeuvre', true, idDeLAttaque(banc.getState())); };
 const lancer = (banc: Banc, ...des: number[]) => {
   imposerLesD100(...des);
-  banc.getState().jetLancer('attaque');
-  return banc.getState().pendingAttack!.result!;
+  lancerLAttaque(banc.getState());
+  return attaqueEnCours(banc.getState())!.result!;
 };
-const resoudre = (banc: Banc): void => { banc.getState().jetValider('attaque'); draineCascade(banc.getState); };
+const resoudre = (banc: Banc): void => { banc.getState().jetValider('cascade'); draineCascade(banc.getState); };
 /** La manœuvre que la fenêtre dessinée offre : son nom, et ce que dit son « oui ». */
 const surLEcran = (banc: Banc): [string, string | null] | null => {
-  const choix = elementsDesGestes(fenetreADessiner(banc.getState())!.gestes).find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@attaque#manoeuvre');
+  const choix = elementsDesGestes(fenetreADessiner(banc.getState())!.gestes).find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@cascade#manoeuvre');
   return choix ? [choix.libelle, choix.valeurs[0].detail] : null;
 };
 const offerte = (banc: Banc): string | null => surLEcran(banc)?.[0] ?? null;
@@ -112,8 +116,8 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     const choix = fenetreDAttaque(banc.getState())!.localisationAuPalier!;
     const autre = choix.options.map((o) => o.valeur as HitLocation).find((l) => l !== res.location)!;
     expect(choix.choisie).toBe(res.location);
-    banc.getState().jetRegler('attaque', 'localisationAuPalier', autre);
-    const apres = banc.getState().pendingAttack!.result!;
+    banc.getState().jetRegler('cascade', 'localisationAuPalier', autre, idDeLAttaque(banc.getState()));
+    const apres = attaqueEnCours(banc.getState())!.result!;
     expect([apres.location, apres.attackerDetail!.sl, apres.attackerDetail!.target]).toEqual([autre, 1, res.attackerDetail!.target]);
   });
 
@@ -130,13 +134,13 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     declarer(banc);
     lancer(banc, attackerDetail!.target + 1);
     const hasard = () => {
-      const { pendingAttack: pa } = banc.getState();
+      const pa = attaqueEnCours(banc.getState());
       const vue = victimeEnVue(banc.getState(), lui(banc, 'h'), lui(banc, 'e'), pa!.weapon!, pa!, pa!.result!);
       return vue.eligibles ? vue.eligibles.map((c) => ({ id: c.id, ...vue.touche(c) })) : [];
     };
     expect(hasard().map(({ id }) => id), 'prémisse : le tir a dévié').toEqual(['c', 'd']);
     for (const lieu of ['tete', 'brasG', 'brasD', 'corps', 'jambeG', 'jambeD'] as const) {
-      banc.getState().jetRegler('attaque', 'localisationAuPalier', lieu);
+      banc.getState().jetRegler('cascade', 'localisationAuPalier', lieu, idDeLAttaque(banc.getState()));
       expect(hasard()).toMatchObject(['c', 'd'].map((id) => ({ id, hit: true, location: lieu, woundsLost: expect.any(Number) })));
     }
   });
@@ -146,13 +150,13 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     const banc = face(coeur, FANMARIS, 6, { ...VISE, mannedPoste: { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, { id: 'rune-maitresse-d-embrochement' }] } } }, { important: true });
     recomputeLoadout(lui(banc, 'h'));
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: visee, result: null }, 'Attaque', 'action/attaquer');
-    banc.getState().jetRegler('attaque', 'imposerLeDe', true);
+    banc.getState().jetRegler('cascade', 'imposerLeDe', true, idDeLAttaque(banc.getState()));
     declarer(banc);
     const res = lancer(banc, 97);
     expect(res).toMatchObject({ attackerRoll: 1, critical: true, critLocation: res.location });
     expect(res.location).not.toBe('tete');
-    banc.getState().jetRegler('attaque', 'localisationAuPalier', 'tete');
-    expect(banc.getState().pendingAttack!.result).toMatchObject({ location: 'tete', critLocation: 'tete' });
+    banc.getState().jetRegler('cascade', 'localisationAuPalier', 'tete', idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())!.result).toMatchObject({ location: 'tete', critLocation: 'tete' });
   });
 
   it('un Coup Critique d’office à +4 DR, pas à +3', () => {
@@ -224,7 +228,7 @@ describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 12 l.28-30)', (co
     expect((coeur === '4e' ? jet()!.difficultyParts : jet()!.modsDR)!.map((m) => m.label)).toContain('Défense de Leitdorf');
     expect(defense()!.test).toEqual(garde);
     lancer(banc, 5, 90);
-    expect(banc.getState().pendingAttack!.result!.defenderDetail!.base).toBe(CHARS['capacite-de-combat']);
+    expect(attaqueEnCours(banc.getState())!.result!.defenderDetail!.base).toBe(CHARS['capacite-de-combat']);
     expect(acquisSuspendus(lui(banc, 'e'))).toBe(true);
     resoudre(banc);
     expect([acquisSuspendus(lui(banc, 'e')), lui(banc, 'e').talents]).toEqual([false, ESCRIMEUR.talents]);
@@ -235,7 +239,7 @@ describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 12 l.28-30)', (co
     declarer(banc);
     const { base } = lancer(banc, 5, 90).defenderDetail!;
     const s = banc.getState();
-    expect([base, defenseAttendueDe(s, lui(banc, 'h'), lui(banc, 'e'), s.pendingAttack!.weapon!)!.mods]).toEqual([CHARS['capacite-de-combat'], expect.any(Array)]);
+    expect([base, defenseAttendueDe(s, lui(banc, 'h'), lui(banc, 'e'), attaqueEnCours(s)!.weapon!)!.mods]).toEqual([CHARS['capacite-de-combat'], expect.any(Array)]);
   });
 
   it('Test remporté : la touche, puis 1d10 Dégâts pour l’auteur, Armure ignorée', () => {
@@ -269,11 +273,11 @@ describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 12 l.28-30)', (co
 
   it('elle exclut les autres options de l’attaque, et elles l’excluent', () => {
     const banc = duel();
-    banc.getState().jetRegler('attaque', 'retenirSesCoups', true);
+    banc.getState().jetRegler('cascade', 'retenirSesCoups', true, idDeLAttaque(banc.getState()));
     declarer(banc);
-    expect(banc.getState().pendingAttack).toMatchObject({ manoeuvre: LEITDORF, withhold: false });
-    banc.getState().jetRegler('attaque', 'retenirSesCoups', true);
-    expect([banc.getState().pendingAttack!.manoeuvre, banc.getState().pendingAttack!.withhold]).toEqual([undefined, true]);
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ manoeuvre: LEITDORF, withhold: false });
+    banc.getState().jetRegler('cascade', 'retenirSesCoups', true, idDeLAttaque(banc.getState()));
+    expect([attaqueEnCours(banc.getState())!.manoeuvre, attaqueEnCours(banc.getState())!.withhold]).toEqual([undefined, true]);
   });
 
   it('n’est jamais une attaque naturelle', () => {

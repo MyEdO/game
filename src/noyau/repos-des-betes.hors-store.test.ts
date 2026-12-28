@@ -19,7 +19,7 @@ import { hasCondition } from '../engine/conditions';
 import { avecLaPosition } from './compagnies';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { draineEtapes } from './cascade.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -50,7 +50,7 @@ const recuperationsDeLaBete = (banc: Banc, nuits: number): number => {
   sleepParty(banc.getState, banc.setState, nuits, { fedDaily: 'offert' });
   return draineEtapes(banc.getState).filter((e) => e.kind === 'recuperation' && e.participants?.some((r) => r.id === 'pos-fixture')).length;
 };
-const pendingDe = (heroId: string) => ({ places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup', perHero: { [heroId]: { lodging: 'chambre-1', food: 'repas' } } }) as never;
+const pendingDe = (heroId: string) => ({ places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup', perHero: { [heroId]: { lodging: 'chambre-1', food: 'repas' } } }) as never;
 
 describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
   it('sleepParty : un Test de récupération par jour pour la bête blessée, et ses Blessures gardées', () => {
@@ -90,7 +90,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
 it('projette une même possession séparément sous chaque catalogue de la partie', () => {
   const id = 'bete-de-la-fixture';
   const sous = (mouvement: number) => catalogueDeTest({ ...livreDe(cat), 'creatures.json': [{
-    id, type: 'creatures', label: 'Bête de la fixture', title: null, folder: null, source,
+    id, type: 'creatures', label: 'Bête de la fixture', titre: null, folder: null, source,
     appearance: { species: idDeFixtureSousCatalogue('planDeBestiaire', ESPECE.id, undefined, catalogueDeTest({})) },
     char: { M: mouvement, force: 30, endurance: 30, 'force-mentale': 20 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
   }] });

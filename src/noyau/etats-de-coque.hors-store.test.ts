@@ -11,7 +11,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { ConditionInstance, Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { projeterLesEtats } from '../engine/conditions';
 import { drDuCritiqueDeNavire, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { TIME_COST } from '../engine/timeCost';
@@ -20,13 +20,14 @@ import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { fixtureText } from '../i18n/fixtureText';
 import { applierDe } from './cascade';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
 import type { CampaignVessel } from './etat';
 import { appliquerAuNavire } from './navireOps';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
-import { mDeCroisiere, refusDAppareiller, voyageShip } from './seaVoyageFlow';
+import { mDeCroisiere, refusDAppareiller } from './voyageEnMer/croisiere';
+import { voyageShip } from './voyageEnMer/coque';
 import { buildRiverDayCascade, vitesseDeDescente } from './riverVoyageFlow';
 import { applyShipManeuver, deriveManeuver, deriveManeuverFromCrew, shipManeuverParams } from './shipManeuver';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
@@ -60,7 +61,7 @@ const CAT = (() => {
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NEF), voies: [{ voie: { id: 'maritime' } }, { voie: { id: 'fluvial' } }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: 'voile' }, m: 8, crew: 2 }, { propulsion: { id: 'avirons' }, m: 4, crew: 1 }],
     }],
   } as never);

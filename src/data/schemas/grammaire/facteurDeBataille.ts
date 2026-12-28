@@ -1,7 +1,9 @@
 /** Ce qu'un facteur environnemental d'une bataille de masse a en propre (`mass-battle.json#hazards`, `src/noyau/aleaDeBataille.ts`). */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
-import { mecaniqueDe, REGIMES_DE_SCENE, testFixeSchema } from './mecanique';
+import { mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DE_SCENE } from './mecanique/regimes';
+import { testFixeSchema } from './mecanique/tests';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 
@@ -22,11 +24,11 @@ type TestDeTroupe = TestFixe & { skill: NonNullable<TestFixe['skill']>; difficul
  *  ADE II 08 l.316 */
 export const testDeLaTroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   test: testFixeSchema.refine((t): t is TestDeTroupe => !!t.skill && !!t.difficulty, 'La troupe teste une Compétence, à sa Difficulté.'),
-  valeur: z.number().int().min(1).max(100),
+  value: z.number().int().min(1).max(100),
   echec: mecaniqueDe(REGIMES_DE_SCENE).flow,
 }), {
   test: { label: 'Test' },
-  valeur: { label: 'valeur moyenne des troupes' },
+  value: { label: 'valeur moyenne des troupes' },
   echec: { label: 'à l’échec' },
 }), { raison: 'le Test de la troupe alliée, que seul un facteur environnemental demande', ticket: 5352 });
 

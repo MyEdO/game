@@ -11,7 +11,7 @@ import { quantiteParDR, valeurSansTirage } from '../../engine/formule';
 import { isOutOfAction } from '../../engine/conditions';
 import { dissipateSpell, isFromSpell } from '../../engine/dispel';
 import { spellOps } from '../../engine/flowCore';
-import { ctxDeLaDuree } from '../../engine/ops';
+import { ctxDeLaDuree } from '../../engine/ops/contexte';
 import { sortDansSaZone, spellIsOffensive } from '../../engine/polariteDesOps';
 import { effectivelyHostile } from '../../engine/relations';
 import type { DiceSpec } from '../../engine/dice';
@@ -19,39 +19,34 @@ import { reprouve } from '../../engine/magic';
 import type { SpellData } from '../../data';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
-import { nomDe } from '../../engine/nom';
-import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
-import { testValue } from '../../engine/skills';
+import { type EntreeDuJournal } from '../../engine/journal';
 import { deplacementDuVortex, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { dir8Schema } from '../../data/schemas/grammaire/valeurs';
+import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { bus, EVT } from '../bus';
-import { battleRng } from '../battleRng';
-import { changerLesZones, revealPurpose } from '../combatEffects';
-import {
-  collapseStructure,
-  domaineDe,
-  toucherLesCouverts,
-  eprouverLApproche,
-} from '../combatFlow';
+import { changerLesZones } from '../effets/echeances';
+import { revealPurpose } from '../effets/journal';
+import { collapseStructure } from './critique';
+import { domaineDe } from './incantation';
+import { toucherLesCouverts } from './sortSurCible';
+import { eprouverLApproche } from './tourPilote';
 import { journaliser } from '../combatLog';
 import { agressionDe, choixAverti, consentir, franchirLaPorte, sortSEnPrendA } from '../infraction';
 import { jouerLAgression } from '../triggeredEffects';
 import { touchActors } from '../combatOrParty';
-import { designeGaranti } from '../ligneDeJet';
 import { quitterLesAires } from '../combatPlacement';
 import { refusHorsDEtatDAgir } from '../refusDuTour';
 import { pushStep } from '../cascade';
 import { tenuParUnHumain } from '../sieges';
-import { choiceStep, openSequence, pousseSi, pushChoice, pushDie, pushMono, surfaceOf, tableStep } from '../rollSeam';
-import { rollSansPilote } from '../testSansFenetre';
+import { choiceStep, openSequence, pousseSi, pushChoice, pushDie, pushMono, tableStep } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { CascadeStep, EtapeDeVortex } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
+import type { EtapeDeVortex } from '../pendings/suiteDuCoup';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { corpsDuCouple, inBattleId } from '../monde/combatants';
 import { corpsDeLArete } from '../monde/decorVise';
@@ -122,7 +117,7 @@ export function dissiperLeVortex(get: Get, set: SetFn, id: string): EntreeDuJour
 export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone: BattleZone, vortex: VortexDeZone): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   const pilote = tenuParUnHumain(get(), lanceur.id);
-  for (let n = 0; n < (vortex.mouvement.nombre ?? 1); n++) {
+  for (let n = 0; n < (vortex.mouvement.count ?? 1); n++) {
     const id = get().forgerUnId('zone');
     const neuve: ZoneVortex = { ...structuredClone(zone), id, vortex: structuredClone(vortex) }; // #2097
     const battle = garanti(get().battle, id, 'combat du vortex');
@@ -161,18 +156,11 @@ export function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeD
   const { test } = deplacementDuVortex(tableauDe(zone), cat);
   const { difficulty } = test;
   const lignes = agresses.flatMap((c) => jouerLAgression(get, set, passe, lanceur, c));
-  if (surfaceOf(get, lanceur.id)) {
-    pushMono(set, (i) => ({
-      id: `vortexTrajectoire-${id}-${i}`, kind: 'vortexTrajectoire', icon: 'navigation/des', label: t('step.vortex.trajectoire', { sort: dataLabel(zone.label) }),
-      actor: lanceur, ligne: { test, combat: { kind: 'test' } }, difficulty, stake: combatStakeRef(ENJEU, undefined, cat), meta: { differeLaSuite: true, vortex: { zoneId: id, cap } },
-    }), cat);
-    return lignes;
-  }
-  const teste = designeGaranti(test, id);
-  return [...lignes, ...rollSansPilote(get, lanceur, teste, testValue(lanceur, test, undefined, cat), difficulty, battleRng(), (jet) => {
-    suivreLaTrajectoire(get, set, { zoneId: id, cap }, jet.success);
-    return [{ sorte: 'jet', camp: campDuJet(nomDe(lanceur), { teste, difficulte: difficulty }, jet), reussi: jet.success }];
-  })];
+  pushMono(set, (i) => ({
+    id: `vortexTrajectoire-${id}-${i}`, kind: 'vortexTrajectoire', icon: 'navigation/des', label: t('step.vortex.trajectoire', { sort: dataLabel(zone.label) }),
+    actor: lanceur, ligne: { test, combat: { kind: 'test' } }, difficulty, stake: combatStakeRef(ENJEU, undefined, cat), meta: { differeLaSuite: true, vortex: { zoneId: id, cap } },
+  }), cat);
+  return lignes;
 }
 
 /** Le Test réussi garde le cap choisi ; raté, le Tableau de mouvements le tire. VDM 02 l.79 */
@@ -226,7 +214,7 @@ export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: re
       touches.push(...parLeNuage.map((x) => x.id));
       zone.vortex.touchesAuCoeur = touchesAuCoeur;
       touchesAuCoeur.push(...parLeCoeur.map((x) => x.id));
-      journaliser(get, set, toucherLesCouverts(get, set, lanceur, lancer, parLeNuage, coeur && { effets: coeur.effets, cibles: parLeCoeur }), 'etat', { actorId: c.id });
+      journaliser(get, set, toucherLesCouverts(get, set, lanceur, lancer, parLeNuage, coeur && { effets: coeur.effects, cibles: parLeCoeur }), 'etat', { actorId: c.id });
     }
   }
 }
@@ -250,7 +238,7 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const presents = combatants.filter((c) => !isOutOfAction(c, cat) && aSonAltitude(c));
   const obstacles = scene && mouvement.coeur ? obstaclesNus(scene, cat).filter(aSonAltitude) : [];
   const couverts = balayes(scene, presents, trajet, rayon, cat);
-  const coeur = mouvement.coeur && { effets: mouvement.coeur.effets, cibles: auCoeur(scene, [...presents, ...obstacles], trajet, rayonDuCoeur(scene, mouvement.coeur, lanceur, cat), cat) };
+  const coeur = mouvement.coeur && { effets: mouvement.coeur.effects, cibles: auCoeur(scene, [...presents, ...obstacles], trajet, rayonDuCoeur(scene, mouvement.coeur, lanceur, cat), cat) };
   const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: round, touches: couverts.map((c) => c.id), ...(coeur ? { touchesAuCoeur: coeur.cibles.map((c) => c.id) } : {}) } };
   const demeure = tiles.length > 0 && !ephemere;
   const etiquette = etiquetteDeLaZone(zone);
@@ -262,7 +250,7 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   if (!demeure) lignes.push(...changerLaZone(get, set, arrivee, null));
   const petits = mouvement.petits;
   if (petits && cap && metres <= petits.jusquA && tiles.length) {
-    const nombre = Math.min(petits.max, quantiteParDR(petits.nombre, { drDIncantation: lancer.res.sl, drDOption: lancer.drDOption }, lanceur, cat));
+    const nombre = Math.min(petits.max, quantiteParDR(petits.count, { drDIncantation: lancer.res.sl, drDOption: lancer.drDOption }, lanceur, cat));
     for (let n = 0; n < nombre; n++) produireUnPetit(get, set, arrivee, petits, rayonDuDisque('diameter', valeurSansTirage(petits.diametre, lanceur, cat), echelle));
   }
   set(touchActors(get()));
@@ -385,7 +373,7 @@ function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNu
   const { perRound: _perRound, onCross: _onCross, ...zone } = parent;
   const petit: ZoneVortex = {
     ...structuredClone(zone), id: get().forgerUnId('zone'), tiles: clampZoneTiles(discTiles(parent.vortex.centre, rayon, parent.vortex.centre.z, echelleDe(get().scene)), get().scene?.dimensions), // #2097
-    vortex: structuredClone({ ...mobile, rayon, ephemere: true as const, mouvement: { mouvements }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.degats, effects: petits.effets as SpellData['effects'] } } }), // #2097
+    vortex: structuredClone({ ...mobile, rayon, ephemere: true as const, mouvement: { mouvements }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.damage, effects: petits.effects as SpellData['effects'] } } }), // #2097
   };
   const battle = garanti(get().battle, petit.id, 'combat du vortex');
   battle.zones = [...(battle.zones ?? []), petit];
@@ -447,7 +435,7 @@ export const TABLES = {
       const v = vortexDe(get, zoneId);
       if (!v || !step.table?.result) return {};
       const { id } = step.table.result;
-      const mouvement = garanti(findEffectTableById(step.table.tableId, get().catalogue).entries.find((r) => r.id === id)?.mouvement, id, 'mouvement du vortex');
+      const mouvement = garanti(findEffectTableById(step.table.tableId, get().catalogue).entries.find((r) => r.id === id)?.mouvementDuVortex, id, 'mouvement du vortex');
       if (mouvement === 'disparition') return { applique: changerLaZone(get, set, v.zone, null) };
       if (mouvement === 'immobile') return { applique: deplacer(get, set, zoneId, null, 0) };
       ouvrirLaDistance(get, set, zoneId, mouvement);

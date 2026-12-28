@@ -8,6 +8,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -23,12 +25,12 @@ function priest(): Combatant {
 /** Cible du Test d'une Prière (à voix haute vs discrète), option `priere-conviction` supposée réglée. */
 function castTarget(discreet: boolean): number {
   const p = priest();
-  banc.setState({ battle: null, party: [p], journal: [], pendingCast: null, pendingCascade: null, gameTime: 8 * 60 });
+  banc.setState({ battle: null, party: [p], journal: [], pendingCascade: null, gameTime: 8 * 60 });
   banc.getState().ensemencerLeTirage(5);
   banc.getState().incanterLeSort(p.id, 'benediction-de-guerison', p.id);
-  if (discreet) banc.getState().jetRegler('incantation', 'discret', true);
-  banc.getState().jetLancer('incantation');
-  return banc.getState().pendingCast!.result!.target;
+  if (discreet) banc.getState().jetRegler('cascade', 'discret', true, idDeLIncantation(banc.getState()));
+  jeterLIncantation(banc.getState());
+  return incantationEnCours(banc.getState())!.result!.target;
 }
 
 

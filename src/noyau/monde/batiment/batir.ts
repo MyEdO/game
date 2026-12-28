@@ -7,17 +7,19 @@ import {
   carreDeLEcart,
 } from '../../../geometry/contour';
 import { hash32, seedStream } from '../../../lib/hash';
-import { patine, type AtelierDeBati, type PointDeBati, type UvDeBati } from '../bati/atelier';
+import { patine, type AtelierDeBati, type PointDeBati, type UsureDuBati, type UvDeBati } from '../bati/atelier';
 import { battantDePorte } from '../bati/charniere';
 import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
+import { escaliersEnRuine } from '../bati/escaliersEnRuine';
 import type { Delabrement } from '../bati/fenetresEnRuine';
-import { panEnRuine } from '../bati/plafondsEnRuine';
+import { panEnRuine, plancherEnRuine } from '../bati/plafondsEnRuine';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import { vantailDerobe } from './porteDerobee';
+import { vantailEnRuine } from './porteEnRuine';
 import { revetirLaCave } from './appareilDeCave';
 import { voute } from './voute';
-import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
+import { boutsDeVolee, cotesDe, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
 
 /** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
 export const PAREMENTS: Readonly<Record<PlanDuBatiment['matiere'], { mat: string; teinte: number }>> = {
@@ -41,6 +43,10 @@ const POTEAU_M = 0.14;
 const ECART_DES_POTEAUX_M = 1.3;
 /** Le giron (m) sous lequel une volée est une échelle de meunier : ni contremarche ni rampe. */
 const GIRON_D_ECHELLE_M = 0.15;
+/** Le dénivelé (m) sous lequel une volée n'a pas de rampe. */
+const SANS_RAMPE_M = 0.8;
+/** De combien (m) le plafond d'un étage passe sous le plancher qui le couvre. */
+export const SOUS_FACE_M = 0.05;
 const FER = 0x443d37;
 
 /** Le plancher `contour` à la cote `y`, moins ses `trous` ; le même fil pour toute la pièce. */
@@ -67,7 +73,7 @@ function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafo
   const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = matiere === 'stone' || matiere === 'ashlar', bois = 'oak', brun = 0x6b4a30;
   const pan = (debut: number, fin: number, sol: number, tete: number) => {
     if (fin - debut <= 0.01 || tete - sol <= 0.01) return;
-    if (delabrement && !pierre) panEnRuine(a, delabrement, hash32(Math.round(100 * p.x), Math.round(100 * p.y), Math.round(100 * bas)), [debut, fin, sol, tete], ep, mat, teinte);
+    if (delabrement && !pierre) panEnRuine(a, delabrement, graineDe(p, bas), [debut, fin, sol, tete], ep, mat, teinte);
     else a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
   };
   const lisse = (debut: number, fin: number, y: number, h: number) => {
@@ -164,22 +170,30 @@ function bordCreve(a: AtelierDeBati, { a: p, b: q, bas }: Paroi, vers: Point) {
 const longeUnMur = (murs: readonly Paroi[], p: Point, y: number) =>
   murs.some((m) => m.bas <= y && m.haut > y && Math.sqrt(carreDeLaDistanceAuSegment(p, m.a, m.b)) < m.epaisseur / 2 + 0.2);
 
+/** La graine des ouvrages d'une volée ou d'un garde-corps qui part de `p` à la cote `y`. */
+const graineDe = (p: Point, y: number) => hash32(Math.round(100 * p.x), Math.round(100 * p.y), Math.round(100 * y));
+
 /** Marches, limons et rampes ; une rive longée d'un mur n'a pas de rampe. */
-function volee(a: AtelierDeBati, { troncons, largeur, pierre }: VoleeDuPlan, murs: readonly Paroi[]) {
+function volee(a: AtelierDeBati, { troncons, largeur, pierre }: VoleeDuPlan, murs: readonly Paroi[], delabrement?: Delabrement) {
   const r = largeur / 2;
-  const longe = (p: Point, y: number) => longeUnMur(murs, p, y);
+  // Quelques marches n'ont pas de rampe.
+  const basse = troncons[troncons.length - 1].haut - troncons[0].bas < SANS_RAMPE_M, longe = (p: Point, y: number) => basse || longeUnMur(murs, p, y);
   const voisin = (p: Point) => troncons.filter((t) => carreDeLaDistanceAuSegment(p, t.a, t.b) < (r + 0.04) ** 2).length > 1;
   for (const { a: p, b: q, bas, haut, marches } of troncons) {
     const l = selon(a, p, q), u = { x: (q.x - p.x) / l, y: (q.y - p.y) / l };
     const auPlan = (x: number, z: number) => ({ x: p.x + u.x * x - u.y * z, y: p.y + u.y * x + u.x * z });
+    const ruine = !pierre && delabrement ? escaliersEnRuine(a, delabrement, graineDe(p, bas)) : undefined, garde = ruine?.rampe ?? ((...bouts: [Point, Point, number, number]) => rampe(a, ...bouts));
     if (!marches) {
-      a.box(l / 2, bas - 0.035, 0, l, 0.07, largeur, 'oak', CHENE);
-      a.box(l / 2, bas - 0.13, 0, l, 0.12, largeur - 0.06, 'oak', NOYAU);
+      if (ruine) ruine.palier(l, bas, largeur);
+      else {
+        a.box(l / 2, bas - 0.035, 0, l, 0.07, largeur, 'oak', CHENE);
+        a.box(l / 2, bas - 0.13, 0, l, 0.12, largeur - 0.06, 'oak', NOYAU);
+      }
       const coins = [{ x: 0, y: -r }, { x: l, y: -r }, { x: l, y: r }, { x: 0, y: r }];
       coins.forEach((c, i) => {
         const d = coins[(i + 1) % 4], milieu = auPlan((c.x + d.x) / 2, (c.y + d.y) / 2);
         const dedans = (s: Point) => ({ x: s.x + (s.x ? -0.04 : 0.04), y: s.y + (s.y > 0 ? -0.04 : 0.04) });
-        if (!longe(milieu, bas) && !voisin(milieu)) rampe(a, dedans(c), dedans(d), bas, bas);
+        if (!longe(milieu, bas) && !voisin(milieu)) garde(dedans(c), dedans(d), bas, bas);
       });
       continue;
     }
@@ -195,19 +209,22 @@ function volee(a: AtelierDeBati, { troncons, largeur, pierre }: VoleeDuPlan, mur
       }
       continue;
     }
+    const bois = { longueur: l, marches, bas, haut, largeur };
     if (giron < GIRON_D_ECHELLE_M) {
+      if (ruine) { ruine.echelle(bois); continue; }
       for (let i = 1; i <= marches; i++) a.box((i - 0.5) * giron, bas + i * pas - 0.02, 0, Math.max(0.1, giron), 0.04, largeur - 0.08, 'oak', i % 2 ? 0xbb8556 : 0xb47c4c);
       for (const z of [-r + 0.03, r - 0.03]) a.rod([-giron / 2, bas, z], [l, haut + 0.25, z], 0.13, 0.055, NOYAU, 'oak');
       continue;
     }
-    for (let i = 0; i < marches; i++) {
+    if (ruine) { ruine.limons(bois); ruine.marches(bois); }
+    else for (let i = 0; i < marches; i++) {
       const x = (i + 0.5) * giron, y = bas + (i + 1) * pas;
       a.box(x, y - 0.025, 0, giron + 0.025, 0.05, largeur - 0.08, 'oak', i % 2 ? 0xbb8556 : 0xb47c4c);
       a.box(x - giron / 2 + 0.012, y - pas / 2 - 0.02, 0, 0.024, pas - 0.04, largeur - 0.1, 'oak', CHENE);
     }
     for (const z of [-r + 0.03, r - 0.03]) {
-      a.rod([0, bas + pas * 0.3, z], [l, haut - pas * 0.7, z], 0.26, 0.06, NOYAU, 'oak');
-      if (!longe(auPlan(l / 2, z), pente(l / 2) + 1)) rampe(a, { x: 0.05, y: z }, { x: l - 0.02, y: z }, pente(0.05) + pas / 2, haut);
+      if (!ruine) a.rod([0, bas + pas * 0.3, z], [l, haut - pas * 0.7, z], 0.26, 0.06, NOYAU, 'oak');
+      if (!longe(auPlan(l / 2, z), pente(l / 2) + 1)) garde({ x: 0.05, y: z }, { x: l - 0.02, y: z }, pente(0.05) + pas / 2, haut);
     }
   }
 }
@@ -235,7 +252,7 @@ function poteauxDesPaliers(a: AtelierDeBati, { planchers, volees }: PlanDuBatime
       poses.set(cle, { p, bas: Math.min(bas, pose?.bas ?? bas), haut: Math.max(haut, pose?.haut ?? haut) });
     }
   };
-  for (const c of planchers) if (!c.emprise && !c.balcon && c.niveau > 0) porter(c.contour, c.sol, 0);
+  for (const c of planchers) if (!c.emprise && !c.balcon && !c.releve && c.niveau > 0) porter(c.contour, c.sol, 0);
   const etages = planchers.filter((c) => c.emprise).map((c) => c.contour);
   for (const { troncons, bas } of volees) for (const t of troncons) if (!t.marches && t.bas > bas) porter(t.contour, t.bas, dansUn(t.a, etages) ? bas : 0);
   for (const { p, bas, haut } of poses.values()) {
@@ -244,12 +261,30 @@ function poteauxDesPaliers(a: AtelierDeBati, { planchers, volees }: PlanDuBatime
   }
 }
 
+/** Le plancher d'une pièce relevée, son dessous à l'étage, et les planches qui ferment son bord jusqu'au plancher de l'étage, à la cote `etage`. */
+function estrade(a: AtelierDeBati, { contour, niveau, sol, trous }: PlanDuBatiment['planchers'][number], etage: number, delabrement?: Delabrement) {
+  if (delabrement) plancherEnRuine(a, contour, sol, niveau ? SOUS_FACE_M : 0, trous, [], graineDe(contour[0], sol));
+  else for (const y of niveau ? [sol, sol - SOUS_FACE_M] : [sol]) plancherPerce(a, contour, y, trous);
+  const dessous = niveau ? SOUS_FACE_M : 0, [bas, haut] = [Math.min(sol, etage) - dessous, Math.max(sol, etage)], de = seedStream(graineDe(contour[0], etage));
+  for (const { a: p, b: q } of cotesDe(contour)) {
+    const l = selon(a, p, q);
+    if (l < 0.05) continue;
+    if (!delabrement) { a.box(l / 2, (bas + haut) / 2 - 0.01, 0, l, haut - bas - 0.02, 0.05, 'worn', PLANCHER_DE_BOIS.teinte); continue; }
+    for (let y = bas; y < haut - 0.05;) {
+      const tete = Math.min(haut - 0.02, y + 0.13 + 0.09 * de()), biais = 0.02 * (de() - 0.5);
+      a.rod([-0.03 * de(), (y + tete) / 2 - biais, 0], [l + 0.03 * de(), (y + tete) / 2 + biais, 0], tete - y - 0.012, 0.03 + 0.02 * de(), patine(PLANCHER_DE_BOIS.teinte, 0.5 + 0.35 * de()), 'worn');
+      y = tete;
+    }
+  }
+}
+
 /** Les ouvrages du dedans que les emprises ne portent pas, percés comme leur maison est délabrée : cloisons, garde-corps, volées, cave et plateformes du dehors. */
 export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: string, delabrement?: Delabrement) {
   a.rattacher(emprise, null, 'habillage');
   const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
   const volees = new Set(plan.volees.map((v) => v.passage));
-  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, bois, voute: voutee } of plan.planchers) {
+  for (const c of plan.planchers) if (c.releve) estrade(a, c, c.sol - c.pieces[0].releveM!, delabrement);
+  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, bois, voute: voutee } of plan.planchers.filter((c) => !c.releve)) {
     // Les ajouts de l'emprise gardent son balcon, sauf où une volée y monte.
     if (balcon) {
       if (!bois && parois.some((p) => p.baies.some((o) => volees.has(o.passage)))) for (const p of parois) gardeCorps(a, p, rampeDeFer);
@@ -258,7 +293,7 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
     for (const p of parois) {
       if (p.nature === 'cloison') cloison(a, p, delabrement);
       if (p.creve) bordCreve(a, p, p.creve);
-      else if (p.nature === 'gardeCorps') gardeCorps(a, p);
+      else if (p.nature === 'gardeCorps') gardeCorps(a, p, delabrement ? (b, ...bouts) => escaliersEnRuine(b, delabrement, graineDe(p.a, p.bas)).rampe(...bouts) : undefined);
     }
     if (niveau < 0) {
       const percent = plan.planchers.filter((c) => c.niveau === 0).flatMap((c) => c.trous), autour = plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois);
@@ -272,7 +307,7 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
     else if (!portee && niveau > 0) for (const y of [sol, sol - 0.14]) plancherPerce(a, contour, y, trous);
   }
   for (const v of plan.volees) {
-    if (!v.bois) volee(a, v, murs);
+    if (!v.bois) volee(a, v, murs, delabrement);
     if (v.trappe) panneauDeTrappe(a, v, murs);
   }
   poteauxDesPaliers(a, plan, murs);
@@ -318,7 +353,7 @@ export function pendreLesPortesDuRez(plan: PlanDuBatiment, portes: readonly Port
 
 /** Les portes que le plan pose hors des façades du rez, seuil au milieu du mur, double entre deux maisons mitoyennes. Une porte sur le dehors s'ouvre vers le dedans, une porte
  *  entre deux pièces dans celle qui a le moins de passages, la chambre et pas le couloir, et une porte dérobée hors de la pièce qui ne la voit pas. */
-export function portesDuDedans(plan: PlanDuBatiment, emprise: string): PorteDuBati[] {
+export function portesDuDedans(plan: PlanDuBatiment, emprise: string, usure?: UsureDuBati): PorteDuBati[] {
   const vues = new Set<string>();
   return [...new Set(plan.planchers.map((c) => c.niveau))].flatMap((niveau) => {
     const baies = baiesDuNiveau(plan, niveau);
@@ -329,8 +364,8 @@ export function portesDuDedans(plan: PlanDuBatiment, emprise: string): PorteDuBa
       const sens = o.derobee ? (devant?.id === o.derobee ? 1 : -1) : (nature === 'facade' && !(devant && derriere) ? dansLeContour(cotes[0], contour) : passages(devant) < passages(derriere)) ? -1 : 1;
       const percees = baies.filter((v) => v.o.passage === o.passage), faces = percees.flatMap((v) => [-0.5, 0.5].map((s) => (v.x - x) * n.x + (v.z - z) * n.y + s * v.epaisseur));
       const de = Math.min(...faces), a = Math.max(...faces), milieu = (de + a) / 2;
-      return [pendre(plan, niveau, { id: o.passage, emprise, cote: -1, x: x + milieu * n.x, z: z + milieu * n.y, nx: sens * n.x, nz: sens * n.y, largeur: o.fin - o.debut, hauteur: o.haut,
-        baseM: Math.max(...percees.map((v) => v.sol)), epaisseurM: a - de, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }), ...(o.derobee && { vantail: vantailDerobe(o.fin - o.debut, o.haut, a - de) }) }, baies)];
+      return [pendre(plan, niveau, { id: o.passage, emprise, cote: -1, x: x + milieu * n.x, z: z + milieu * n.y, nx: sens * n.x, nz: sens * n.y, largeur: o.fin - o.debut, hauteur: o.haut - o.bas,
+        baseM: Math.max(...percees.map((v) => v.sol + v.o.bas)), epaisseurM: a - de, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }), ...(o.derobee ? { vantail: vantailDerobe(o.fin - o.debut, o.haut - o.bas, a - de) } : usure?.delabrement && { vantail: vantailEnRuine(o.fin - o.debut, o.haut - o.bas, { ...usure, suie: 0, mousse: 0 }, hash32(o.passage)) }) }, baies)];
     });
   });
 }

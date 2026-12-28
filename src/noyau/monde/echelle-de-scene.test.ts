@@ -44,17 +44,17 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
 
   // ── LES PORTÉES de règle chiffrées en mètres
   { fichier: 'engine/grid.ts', texte: 'estContinue(echelle) ? Math.max(0, metres) / echelle.metresParUnite : enCases(metres / echelle);', role: 'PORTÉE et SEUIL de règle, escalade, dispersion, poussée → cases arrondies par la conversion qui l’appelle, exacts sur une scène au déplacement libre' },
-  { fichier: 'noyau/combatFlow.ts', texte: 'if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);', role: 'HAUTEUR d’un largage (m, DPG 27 l.115-117) → cases' },
+  { fichier: 'noyau/combat/environnement.ts', texte: 'if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);', role: 'HAUTEUR d’un largage (m, DPG 27 l.115-117) → cases' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 
   { fichier: 'noyau/monde/exploreNav.ts', texte: 'return !pos.altitude && distanceEntre(echelleDe(scene), pos, ent.pos) <= Math.max(porteeDuContact(scene), allonge / sceneMetresPerTile(scene)) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);', role: 'ALLONGE d’un effet (m) → cases de la portée des gestes d’exploration' },
   { fichier: 'noyau/monde/combatGeometry.ts', texte: 'const echelle = echelleDe(scene), pas = PAS_CONTINU_M / sceneMetresPerTile(scene);', role: 'PAS d’un chemin au déplacement libre (m) → longueur en cases de ses segments' },
 
   // ── LE MONDE NAVAL (portées de coque, en mètres au RAW)
-  { fichier: 'noyau/combatSlice.ts', texte: 'const gap = Math.max(1, Math.round(75 / mpt));', role: 'ÉCART de départ d’un combat naval (75 m, MDG 12 l.403) → cases' },
+  { fichier: 'noyau/combat/ouverture.ts', texte: 'const gap = Math.max(1, Math.round(75 / mpt));', role: 'ÉCART de départ d’un combat naval (75 m, MDG 12 l.403) → cases' },
 
   // ── L'ARCHITECTURE et le RENDU
-  { fichier: 'noyau/sceneEdit.ts', texte: 'return Math.max(1, Math.floor(ROOF_GABLE_SPAN_MAX_M / sceneMetresPerTile(scene)));', role: 'PORTÉE maximale d’un pignon (m) → cases' },
+  { fichier: 'noyau/sceneEdit/toitures.ts', texte: 'return Math.max(1, Math.floor(ROOF_GABLE_SPAN_MAX_M / sceneMetresPerTile(scene)));', role: 'PORTÉE maximale d’un pignon (m) → cases' },
   { fichier: 'noyau/monde/volume/creneaux.ts', texte: 'const enCases = (metres: number): number => metres / mpt;', role: 'LONGUEUR et PROFONDEUR d’une couronne (m, `structureAppearance.json` `parapet`) → cases de son parcours' },
   { fichier: 'noyau/monde/volume/passagesDuCorps.ts', texte: 'const ecrans = Math.min(...pleins.map((p) => p.bas)) - sol < ACCROCHE_M ? pleins : tenants(pleins, TENANT_M / sceneMetresPerTile(scene))', role: 'JEU (m) entre deux pièces d’un décor accroché → cases' },
   { fichier: 'noyau/monde/volume/toits.ts', texte: 'const overhang = (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene);', role: 'DÉBORD du soffite (m, `materials.json`) → cases' },

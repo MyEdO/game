@@ -4,7 +4,7 @@
  * afficher et agir ne peuvent pas répondre différemment (`netOwnership.ts`, `humanControlled`).
  *
  * Exploration : le mobile est le meneur DEBOUT (`meneurDeboutDuMonde`), sa case `partyPos`. Combat : le
- * PRÉFIXE du déplacement (`combatFlow.ts:mobileDuTour`, celui de `resolveMovement`), sa case `pos`.
+ * PRÉFIXE du déplacement (`combat/deplacement.ts:mobileDuTour`, celui de `resolveMovement`), sa case `pos`.
  * Le coût propre à chaque geste (Mouvement, Action du Test) reste au geste.
  */
 import { catalogueDu } from '../engine/catalogueDu';
@@ -18,7 +18,8 @@ import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
 import { echelleDe, echelleDuFait } from '../geometry/grid';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { activeCombatant, mobileDuTour, refusDuTour } from './combatFlow';
+import { activeCombatant } from './combat/arme';
+import { mobileDuTour, refusDuTour } from './combat/deplacement';
 import { gacherLaVisee } from './visee';
 import {
   depenserLeMouvement,
@@ -32,7 +33,8 @@ import {
 import { gravir, libererLesMains, metresDuTourDEscalade } from './combat/paroi';
 import { memeCase } from './monde/seating';
 import { regle } from '../data/schemas/catalogue/catalogue';
-import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
+import type { ChuteVolontaire } from './pendings/incantation';
 import { buildBand, choiceStep, openSequence } from './rollSeam';
 import { compteurDeSequence, purposeDeLaCascadeEnCours, pushStep } from './cascade';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -41,7 +43,9 @@ import type { PartDeTable } from './tablesPosees';
 import { dataLabel, flowStakeRef } from '../data';
 import { climbMovementCost, fallFromTest, metresGravis } from '../engine/movement';
 import { estJete } from '../engine/tests';
-import { ouvrirLesDegatsDeChute, effectTargets, openSkillTest } from './combatEffects';
+import { ouvrirLesDegatsDeChute } from './effets/ops';
+import { effectTargets } from './effets/cibles';
+import { openSkillTest } from './effets/testDuFlux';
 import { condCtx } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
@@ -224,7 +228,7 @@ const voieDominante = <V extends { refus?: RaisonDuRefus }>(voies: readonly V[])
 
 /** L'étape suivante de la chaîne de la chute, en fabrique indexée : la déclaration du premier tombant qui n'a pas déclaré
  *  (son « Annuler » sur la seule étape de l'initiateur), sinon la bande de ceux qui tentent le Test ; `null` s'il n'y a
- *  plus rien à déclarer ni à jeter. Patron `combatFlow.pousserLaSuiteDuContreSort`. LDB 15 l.82 ; EDO 01 l.231 */
+ *  plus rien à déclarer ni à jeter. Patron `combat/contreSort.pousserLaSuiteDuContreSort`. LDB 15 l.82 ; EDO 01 l.231 */
 function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => BuiltCascadeStep | undefined) | null {
   const s = get();
   const declarant = chute.tombants.find((d) => d.tenter === undefined);
@@ -264,7 +268,7 @@ function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => B
 
 /** La déclaration de l'étape `step` jointe à la chute de son `meta`, puis la suite de la chaîne au but de la séquence
  *  en cours, ou le règlement quand personne ne tente. Sans choix, c'est l'initiateur qui annule : la chute n'a pas lieu.
- *  Patron `combatFlow.appliquerLaDeclarationDeContreSort`. LDB 15 l.82 */
+ *  Patron `combat/contreSort.appliquerLaDeclarationDeContreSort`. LDB 15 l.82 */
 function appliquerLaDeclarationDeChute(get: Get, set: Set, step: CascadeStep): void {
   const voie = VOIES_DE_CHUTE.find((v) => v.key === step.chosen);
   if (!voie) return;

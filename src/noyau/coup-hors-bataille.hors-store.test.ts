@@ -17,7 +17,7 @@ import { hasCondition, isOutOfAction, poserLEtat } from '../engine/conditions';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
-import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { porteurParId } from './monde/combatants';
 
 /** Une entrée du journal telle que l'hôte la rédige. */

@@ -72,13 +72,13 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, blocked: true, minutes: 5 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Drain de puissance', now: 1000 });
     expect(c.castPenalties![0].untilTime).toBe(1005);
     const c2 = hero();
-    applyOps(c2, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0 });
+    applyOps(c2, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, jours: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0 });
     expect(c2.castPenalties![0].untilTime).toBe(7 * 24 * 60);
   });
 
   it('« Pensez à vos actes » : tout Test de Prière RÉUSSI plafonné à 0 DR', () => {
     const c = hero();
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0 });
+    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, jours: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Pensez à vos actes', now: 0 });
     expect([{ id: 'priere' }, { id: 'langue', spec: 'magick' }].map((skill) => plafondDeDR(c, skill, cat))).toEqual([0, undefined]);
   });
 });
@@ -212,7 +212,7 @@ describe('tables migrées — sweep d\'application', () => {
   it('« Je trouve inquiétant votre manque de foi » (LDB 40 l.62) : les Points de Péché ENTRENT dans la durée', () => {
     // Contrat du terme `{sinPoints:true}` : la durée est `1d10 + (Points de Péché)`, donc la fenêtre
     // se DÉCALE avec le Péché — [1,10] à 0, [4,13] à 3. Le Péché est substitué à l'EXPANSION de la
-    // rangée (`rollMiscast`), pas à l'application : `noyau/combatFlow.ts` l'expie AVANT `applyOps`,
+    // rangée (`rollMiscast`), pas à l'application : `noyau/combat/` l'expie AVANT `applyOps`,
     // et une résolution paresseuse rendrait `sin − 1`.
     //
     // Le dé NATUREL est injecté (`forcedRoll`) parce que le Péché décale AUSSI le jet lui-même
@@ -258,7 +258,7 @@ describe('tables migrées — sweep d\'application', () => {
 });
 
 // Mitigation des Blessures : `miscast.json` la DÉCLARE par entrée (`ignoreTB`/`ignoreAP`), `lierLesOps`
-// (`miscast.ts`) la recopie sur le `GameOp` `wounds`, `applyOps` la déduit (`ops.ts`). Trois entrées
+// (`miscast.ts`) la recopie sur le `GameOp` `wounds`, `applyOps` la déduit (`ops/blessures.ts`). Trois entrées
 // aux trois régimes du RAW — le câblage saute si l'un des trois étages perd les champs.
 describe('mitigation déclarée des Blessures — donnée → lierLesOps → applyOps', () => {
   function woundsOf(sev: MiscastSeverity, rowId: string) {
@@ -317,7 +317,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   }
 
   /** Pose le palier sur un héros à PB > 0, avec le libellé et la source que le dénouement passe en
-   *  `OpsCtx` (`finishMiscast`, `noyau/combatFlow.ts`). */
+   *  `OpsCtx` (`finishMiscast`, `noyau/combat/contrecoupDuSort.ts`). */
   function palier(seed: number) {
     const c = hero();
     const log = opsAuxDes(c, opsDuPalier(), { catalogue: cat, auteurId: null,
@@ -383,7 +383,7 @@ describe('castPenalty.days — durée en jours FORMULAIRE (`GameOp[\'castPenalty
   it('une formule à dés en jours est résolue sous RNG semé : untilTime = (1d10 + 3) × 24 × 60', () => {
     const attendu = makeRNG(11).int(1, 10); // même graine, même premier tirage que l'op ci-dessous
     const c = hero();
-    opsAuxDes(c, [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, days: { sum: [{ dice: { n: 1, sides: 10 } }, 3] } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup à durée en jours', now: 0 }, makeRNG(11));
+    opsAuxDes(c, [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, jours: { sum: [{ dice: { n: 1, sides: 10 } }, 3] } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup à durée en jours', now: 0 }, makeRNG(11));
     expect(c.castPenalties![0].untilTime).toBe((attendu + 3) * 24 * 60);
   });
 });

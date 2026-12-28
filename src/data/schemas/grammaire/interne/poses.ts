@@ -1,20 +1,13 @@
 import { marquerConcept, marquerConceptDeClasse, type ClasseDePose, type Pose } from './concepts';
-import {
-  countSpecSchema,
-  diceSpecSchema,
-  fragmentBlocsSchema,
-  fragmentCelluleSchema,
-  moneyPartialSchema,
-  moneySchema,
-  plageOuverteSchema,
-  plageSchema,
-  prixSaisonnierSchema,
-  secondarySourceRefSchema,
-  sinPointsSchema,
-  sourceRefSchema,
-  surchargePaletteSchema,
-  weaponDamageSpecSchema,
-} from '../valeurs';
+import { countSpecSchema } from '../valeurs/incantation';
+import { diceSpecSchema } from '../valeurs/des';
+import { fragmentBlocsSchema, secondarySourceRefSchema, sourceRefSchema } from '../valeurs/source';
+import { fragmentCelluleSchema } from '../valeurs/prose';
+import { moneyPartialSchema, moneySchema, prixSaisonnierSchema } from '../valeurs/monnaie';
+import { plageOuverteSchema, plageSchema } from '../valeurs/plages';
+import { sinPointsSchema } from '../valeurs/formules';
+import { surchargePaletteSchema } from '../valeurs/apparence';
+import { weaponDamageSpecSchema } from '../valeurs/armes';
 import { profilDePropulsionSchema } from '../deplacement';
 import { CHAMPS_PROSE_DE_SCENE, PROSES_NOMMEES } from '../champs-prose-de-scene';
 import { marchandageDeBilletSchema, palierDeBilletSchema, provenanceDeValeurSchema, provenancesDeRouteSchema, routeBilletSchema } from '../route';
@@ -31,7 +24,8 @@ import {
 } from '../campagne';
 import { specialSchema } from '../jeu-de-taverne';
 import { couchageDAubergeSchema } from '../hebergement';
-import { extendedTestSchema, testDeReperageSchema, testFixeDEquipageSchema } from '../mecanique';
+import { extendedTestSchema } from '../mecanique/opsRecursives';
+import { testDeReperageSchema, testFixeDEquipageSchema } from '../mecanique/tests';
 
 /** La classe de produit `(fabrique, rôles, clés d'extra)`. */
 const classe = (fabrique: string, roles: readonly string[], clesDExtra: readonly string[] = []): ClasseDePose => ({ fabrique, roles, clesDExtra });

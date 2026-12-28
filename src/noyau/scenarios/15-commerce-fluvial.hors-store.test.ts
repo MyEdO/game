@@ -10,11 +10,12 @@ import { seedBattleRng } from '../../noyau/battleRng';
 import { fromBrass, toBrass } from '../../engine/money';
 import { distributeCredit, drainGroup, partyMoneyTotal, payFromGroup } from '../../noyau/bourseFlow';
 import { riverNavigation } from '../../data';
-import { reparationTemporaireTient, setVesselHull } from '../seaVoyageFlow';
+import { reparationTemporaireTient } from '../voyageEnMer/reparationTemporaire';
+import { setVesselHull } from '../voyageEnMer/coque';
 import { appliquerAuNavire } from '../navireOps';
 import { primaryCargoCarrier } from '../../noyau/carriers';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
-import { encDeLaCapacite } from '../../engine/items';
+import { encDeLaCapacite } from '../../engine/items/usure';
 import { testValue } from '../../engine/skills';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { lieuEnVue } from '../lieuEnVue';
@@ -118,7 +119,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     // ── ACHAT à Grünburg (R 2) ──
     seedBattleRng(7);
     get().ouvrirLeMarche();
-    get().jetValider('etalLot'); // #1426 : la fenêtre de LOT s'ouvre d'abord ; l'étal se pose à sa validation
+    get().jetValider('cascade'); // #1426 : la fenêtre de LOT s'ouvre d'abord ; l'étal se pose à sa validation
     drainCascade(); // #274 : le Test de Ragot est surfacé par la porte (héros piloté-humain → modale)
     const offers = get().landMarket!.offers;
     expect(offers.length).toBeGreaterThan(0);
@@ -146,7 +147,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, l.156) ──
     seedBattleRng(3);
     get().ouvrirLeMarche();
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     drainCascade();
     const purseBeforeSell = toBrass(partyMoneyTotal(get));
     // Le dé d'acheteur est un dé de MONDE : le joueur le LANCE dans sa fenêtre (#1426), et la vente
@@ -413,7 +414,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
   function barragePose(): void {
     const wm = get().worldMap!;
     banc.setState({ worldMap: { ...wm, routes: wm.routes.map((r) => (r.id !== 'r-grunburg-altdorf' ? r
-      : { ...r, riverPerils: (r.riverPerils ?? []).map((pe) => (pe.perilId === 'barrage' ? { ...pe, chancePct: 100 } : pe)) })) } });
+      : { ...r, riverPerils: (r.riverPerils ?? []).map((pe) => (pe.perilId === 'barrage' ? { ...pe, chance: 100 } : pe)) })) } });
   }
 
   it('graine 5, sous ordres, barrage posé : aucune fenêtre de jour ni d’Exposition jusqu’à Altdorf, chaque jet au journal', () => {

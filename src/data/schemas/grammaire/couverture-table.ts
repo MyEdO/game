@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { facesDuDe } from '../../../engine/tables';
-import { deDuParse, ecartsDeCouverture } from './valeurs';
+import { deDuParse } from './valeurs/plages';
+import { ecartsDeCouverture } from './ecarts-de-couverture';
 
 type Rangee = { id?: string; min: number | null; max: number | null };
 export type TableTiree = { id: string; die: DiceSpec; entries: readonly Rangee[]; variants?: readonly { entries?: readonly Rangee[] }[] };

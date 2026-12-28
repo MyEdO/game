@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { emblemeSchema, entityAppearanceSchema } from './valeurs';
+import { emblemeSchema } from './valeurs/objets';
+import { entityAppearanceSchema } from './valeurs/apparence';
 import { lireComposition } from '../../../noyau/apparence/composition';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
-import { schema as factionsSchema } from '../defs/factions';
+import { schema as factionsSchema } from '../defs/lieux/factions';
 import { mapPlaceSchema } from '../defs-scenes/worldmap';
 
 const composition = { race: { id: 'humain' }, sex: 'M', tete: { id: 'humain' } };

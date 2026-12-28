@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { emptyScene } from '../monde/scene';
-import { addLayer } from '../sceneEdit';
+import { addLayer } from '../sceneEdit/terrain';
 import { CADRE, UNITES_DU_PLAN_DE_CARTE } from '../worldMap';
 import type { CalibProgress } from './calage';
 import {

@@ -11,12 +11,12 @@ import type { Difficulty, EffectSource } from './types';
 import type { ChaosAlign } from './corruption';
 import type { z } from 'zod';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
-import type { optionalEntrySchema } from '../data/schemas/defs/creatures';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { optionalEntrySchema } from '../data/schemas/defs/creatures/creatures';
+import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { hashSeed, makeRNG } from './dice';
 import { lirePlage, type ParLocalisation, type Plage } from './classementDeTrait';
 import type { WeaponLoadState } from './weaponLoad';
-import type { FormuleSansTirage } from './ops';
+import type { FormuleSansTirage } from './ops/formules';
 import { estObjet } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -172,9 +172,9 @@ export interface TraitInstance extends SansFourchette {
   /** Matière de l'armure du Trait, lue par `sourcesDArmureA` (`engine/armourBypass`). LDB 62 l.270 ; LDB 85 l.39 */
   matiere?: MatiereDArmure;
   /** Difficulté des Tests qui éliminent l'État que le Trait inflige. MDG 16 l.226 ; LDB 16 l.70 */
-  difficulte?: Difficulty;
+  difficulty?: Difficulty;
   /** Puissance dont la colonne tire les mutations du Trait. EDOC 12 l.58, l.63 ; TT 10 l.153 */
-  alignement?: ChaosAlign;
+  align?: ChaosAlign;
   /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 03 l.75, l.77 */
   confere?: TraitInstance[];
   /** ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
@@ -264,7 +264,7 @@ export type TraitList = TraitInstance[];
  *  jamais la valeur, qu'une fourchette laisse à la résolution. */
 export type TraitsDesignes = readonly Pick<TraitInstance, 'id' | 'arg'>[];
 
-/** Élément de la liste `optionals` (LDB 76, `optionalEntrySchema`, `data/schemas/defs/creatures.ts`) : Trait
+/** Élément de la liste `optionals` (LDB 76, `optionalEntrySchema`, `data/schemas/defs/creatures/creatures.ts`) : Trait
  *  facultatif posé, ou NOTE composée discriminée par `note` — joker « tous les Traits » (Mutant, LDB 83 l.91) ou
  *  « swap » (Grand Loup ZI 1 l.251, Griffon ZI), dont le `label` est le texte source verbatim. */
 export type OptionalEntry = z.output<typeof optionalEntrySchema>;

@@ -1,0 +1,83 @@
+/* La pause d'une partie en scène (`menuDeScene.ts`, `optionsDeScene.ts`, MyEdO/game#7875) : le lieu arrêté reste en vue sous le menu, à
+   peine sous les options ; où se range chaque pièce (`piecesDeScene.css`). Un écran étroit et un téléphone, à la fin, rangent autrement. */
+.grande-scene.gs-pause { z-index: 60; background: none; outline: 0; }
+/* la lettre et la prise ne descendent pas sous ce qui se lit et se presse */
+.gs-pause :is(.gs-menu, .gs-options) :is(small, .gs-touche) { font-size: max(14px, calc(18 * var(--u))); }
+.gs-pause :is(.gs-ecran > header > p, h3, .gs-sous-titre, .gs-modes > button, .gs-recherche, .gs-bourse em, .gs-reglage > em, output, .gs-sauvegarde b, .gs-ligne > b) { font-size: max(14px, calc(19 * var(--u))) !important; }
+.gs-pause :is(.gs-demande > p, .gs-corps > p) { font-size: max(16px, calc(22 * var(--u))); }
+.gs-pause .gs-outil { min-height: 40px; font-size: max(16px, calc(20 * var(--u))); }
+.gs-pause .gs-panneau > footer .gs-outils { padding-block: calc(8 * var(--u)); row-gap: 0; }
+/* sous la pause, rien d'autre que le lieu */
+.accueil-de-campagne:has(> .gs-pause) .scene-fixe { visibility: hidden; }
+.joueur-de-campagne:has(.gs-pause) .grande-scene:not(.gs-pause) :is(.gs-chrome, .gs-noms, .gs-sorties), .combat-ecran:has(> .gs-pause) > :is(.combat-tete, .annonce-du-coup, .chrome-du-combat, .zoom-du-combat, .main, .attente-du-tour) { visibility: hidden; }
+:is(.gs-menu, .gs-options) > header { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; }
+:is(.gs-menu, .gs-options) > header > :is(h1, p) { grid-column: 1; }
+:is(.gs-menu, .gs-options) > header > :is(.gs-outils, .gs-recherche) { grid-row: 1 / 3; }
+:is(.gs-menu, .gs-options) > header > .gs-outils { grid-column: 3; }
+.gs-options > header > .gs-recherche { grid-column: 2; width: 100%; max-width: calc(420 * var(--u)); }
+:is(.gs-menu, .gs-options) > header > .gs-refus { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
+.gs-ecran.gs-menu > header > .gs-bourse { max-width: none; white-space: nowrap; }
+.gs-menu { grid-template-columns: calc(440 * var(--u)) minmax(0, 1fr) calc(500 * var(--u)); background: linear-gradient(90deg, rgba(var(--gs-fond), .62), rgba(var(--gs-fond), .12) 45%, rgba(var(--gs-fond), .4)); }
+.gs-au-menu { grid-column: 1; align-self: end; display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.gs-chrome .gs-au-menu > .gs-appel { justify-content: flex-start; padding: calc(20 * var(--u)) calc(27 * var(--u)); text-align: left; }
+.gs-menu > .gs-panneau { grid-column: 3; }
+.gs-menu > .gs-panneau > .gs-corps { flex: 1; display: flex; flex-direction: column; }
+.gs-options { grid-template-columns: calc(270 * var(--u)) minmax(0, 1fr) calc(400 * var(--u)); background: rgba(var(--gs-fond), .82); }
+.gs-options > .gs-panneau:first-of-type { padding-top: calc(12 * var(--u)); background: rgba(var(--gs-fond), .75); }
+.gs-options > .gs-panneau:first-of-type > .gs-lisere { display: none; }
+.gs-options > .gs-panneau:first-of-type h3 { margin: calc(10 * var(--u)) calc(22 * var(--u)) calc(4 * var(--u)); }
+.gs-options > .gs-panneau:first-of-type > .gs-corps { flex: 1; display: flex; flex-direction: column; padding-bottom: calc(8 * var(--u)); }
+.gs-options .gs-ligne[data-vers-section] { flex: 1 1 auto; min-height: 0; max-height: max(40px, calc(54 * var(--u))); display: flex; align-items: center; padding: calc(5 * var(--u)) calc(22 * var(--u)); font-weight: 500; font-size: max(16px, calc(22 * var(--u))); }
+.gs-options .gs-ligne[data-vers-section] > .gs-marques { flex: 1; align-items: center; padding-left: calc(9 * var(--u)); }
+.gs-options .gs-ligne[data-vers-section] em { margin-left: auto; font-weight: 400; font-size: max(14px, calc(17 * var(--u))); color: var(--gs-os-2); }
+.gs-options .gs-ligne[data-vers-section].tenu em { color: var(--gs-sur-arme-2); }
+.gs-changee { width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; background: var(--gs-or); }
+.tenu .gs-changee { background: var(--gs-sur-arme); }
+.gs-chrome .gs-sections { margin-top: 0; padding-right: calc(8 * var(--u)); pointer-events: auto; }
+.gs-sections > section { columns: 2; column-gap: calc(16 * var(--u)); }
+.gs-sections > section + section { margin-top: calc(16 * var(--u)); }
+.gs-sections h2 { column-span: all; margin-bottom: calc(10 * var(--u)); font-size: calc(34 * var(--u)); }
+.gs-sections h2 > small { margin-left: calc(12 * var(--u)); font-size: max(14px, calc(19 * var(--u))); }
+.gs-chrome .gs-sections .gs-reglage { break-inside: avoid; margin-bottom: calc(7 * var(--u)); }
+.gs-options .gs-panneau:last-of-type .gs-ligne { min-height: 40px; align-content: center; }
+.gs-options .gs-mesure { display: block; }
+.gs-options .gs-mesure .gs-curseur { display: flex; }
+.gs-options .gs-mesure .reglette { flex: 1; }
+.gs-a-portee { margin-top: calc(20 * var(--u)); }
+.gs-chrome .gs-a-portee > h3 { margin: 0 calc(32 * var(--u)) calc(2 * var(--u)); }
+.gs-chrome .gs-a-portee > .gs-reglage { min-height: 0; padding: 0 calc(29 * var(--u)); background: none; }
+.gs-chrome .gs-a-portee .gs-modes > button { padding-inline: calc(9 * var(--u)); font-size: max(14px, calc(17 * var(--u))); }
+@media (max-aspect-ratio: 13/9) {
+  .gs-options { grid-template-columns: calc(262 * var(--u)) minmax(0, 1fr) calc(380 * var(--u)); }
+  .gs-sections > section { columns: auto; }
+}
+/* une fenêtre large et basse n'a la place que du son */
+@media (min-aspect-ratio: 13/9) { .gs-a-portee > .gs-reglage:nth-of-type(n + 3) { display: none; } }
+@media (max-width: 899px) and (orientation: portrait) {
+  .gs-chrome.gs-menu { display: flex; flex-direction: column; overflow: auto; pointer-events: auto; background: rgba(var(--gs-fond), .5); }
+  .gs-menu > header { padding-bottom: calc(24 * var(--u)); }
+  .gs-ecran.gs-menu > header > p { grid-column: 1 / -1; max-width: calc(100% - 330 * var(--u)); }
+  .gs-menu > header > .gs-outils { display: none; }
+  .gs-au-menu { align-self: stretch; }
+  .gs-menu > .gs-panneau { flex: none; }
+  .gs-chrome.gs-options { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .gs-options > .gs-panneau:first-of-type { padding: 0; }
+  .gs-options > .gs-panneau:first-of-type > .gs-corps { display: flex; margin: 0; padding: 0; }
+  .gs-options > .gs-panneau:first-of-type h3 { display: none; }
+  .gs-options > .gs-panneau:first-of-type > .gs-corps { flex-direction: row; }
+  .gs-options .gs-ligne[data-vers-section] { flex: none; width: auto; max-height: none; min-height: 44px; font-size: 16px; }
+  .gs-pause .gs-reglage > :is(b, button):first-child { font-size: 16px; }
+  .gs-options > .gs-panneau:last-of-type { max-height: 42vh; }
+  .gs-a-portee { display: none; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .gs-chrome.gs-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .gs-au-menu { align-self: stretch; overflow: auto; pointer-events: auto; scrollbar-width: thin; }
+  .gs-au-menu > * { flex: none; }
+  .gs-menu > .gs-panneau { grid-column: 2; }
+  .gs-sections > section { columns: auto; }
+  .gs-options > .gs-panneau:first-of-type { padding-top: 0; }
+  .gs-options .gs-ligne[data-vers-section] { flex: none; max-height: none; min-height: 40px; font-size: 16px; }
+  .gs-pause .gs-reglage > :is(b, button):first-child { font-size: 16px; }
+  .gs-a-portee { display: none; }
+}

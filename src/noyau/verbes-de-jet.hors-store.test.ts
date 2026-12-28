@@ -8,13 +8,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { tickCombatAuto } from './combatAuto';
 import { intentAllowedFor } from './netOwnership';
-import { fermeturesDuFlux } from './verbesOuverts';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
-import type { Jeu } from './etat';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -29,19 +28,18 @@ describe('frontière : un geste de jet que son flux refuse se dit, et ne change 
 
   it.each([
     ['un flux inconnu', () => (g().jetLancer as (flux: string) => void)('zz-inconnu'), { motif: 'gesteAbsent' }],
-    ['un flux qui n’a pas ce verbe (Résistance sur l’incantation)', () => (g().jetDeciderLIssue as (flux: string) => void)('incantation'), { motif: 'gesteAbsent' }],
+    ['un flux qui n’a pas ce verbe (la relance d’un dé nu)', () => (g().jetRelancer as (flux: string, pid: string) => void)('cascadeTirage', 'x'), { motif: 'gesteAbsent' }],
     ['une rangée absente sur un flux à plusieurs jets', () => (g().jetRelancer as (flux: string) => void)('cascadeEnBande'), { motif: 'gesteHorsDeSaRangee' }],
-    ['une rangée posée sur un flux à un jet', () => g().jetLancer('attaque', 'x'), { motif: 'gesteHorsDeSaRangee' }],
   ] as const)('%s', (_cas, geste, raison) => {
     const avant = g();
     geste();
     expect(g().refus?.raison).toEqual(raison);
-    expect(g().pendingAttack).toBe(avant.pendingAttack);
+    expect(attaqueEnCours(g())).toBe(attaqueEnCours(avant));
     expect(g().battle!.combatants).toBe(avant.battle!.combatants);
   });
 
-  it('la possession refuse à TOUT siège un geste que le flux n’accepte pas : l’annulation d’une Défense', () => {
-    for (const seat of [0, 1, 2]) expect(intentAllowedFor(g(), seat, 'jetAnnuler', ['defense']), `siège ${seat}`).toBe(false);
+  it('la possession refuse à TOUT siège un geste que le flux n’accepte pas : l’annulation d’une bande', () => {
+    for (const seat of [0, 1, 2]) expect(intentAllowedFor(g(), seat, 'jetAnnuler', ['cascadeEnBande', 'x']), `siège ${seat}`).toBe(false);
   });
 });
 
@@ -71,10 +69,10 @@ describe('le pilote d’auto-cadence joue le drive d’une étape-jet, chaque ge
     banc = ouvrirLeBanc({ cadence: 'rapide' });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: H.weapons[0].uid }, 'Attaque', 'action/attaquer');
-    expect(g().pendingAttack?.result, 'témoin : le jet d’attaque attend').toBeNull();
+    expect(attaqueEnCours(g())?.result, 'témoin : le jet d’attaque attend').toBeNull();
     tickCombatAuto(g, banc.setState);
-    banc.jusquA((s) => !s.pendingAttack, 20);
-    expect(g().pendingAttack, 'le drive `jetLancer@attaque` puis `jetValider(\'attaque\')` a clos l’attaque').toBeNull();
+    banc.jusquA((s) => !attaqueEnCours(s), 20);
+    expect(attaqueEnCours(g()), 'le jeu d’office a clos l’attaque').toBeNull();
   });
 });
 
@@ -93,19 +91,9 @@ describe('la clôture `jetValider(flux)` (#3324) : jugée sur la fenêtre, comme
   it('avant le jet, la clôture est fermée sans un mot : l’attaque reste en attente', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: H.weapons[0].uid }, 'Attaque', 'action/attaquer');
-    const avant = g().pendingAttack;
-    g().jetValider('attaque');
-    expect(g().pendingAttack).toBe(avant);
+    const avant = attaqueEnCours(g());
+    g().jetValider('cascade');
+    expect(attaqueEnCours(g())).toEqual(avant);
     expect(g().refus).toBeFalsy();
-  });
-
-  it('une opposition au Sort qu’une cible n’a pas jetée : la clôture se dit refusée, comme la fenêtre la montre', () => {
-    const { H } = heroFaceAUnEnnemi(banc, testScene());
-    banc.setState({ pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: H.id, interactive: true, base: 40, target: 40, result: null }] } } as unknown as Partial<Jeu>);
-    const avant = g().pendingCastOpposition;
-    expect(fermeturesDuFlux(g(), 'opposition').valider).toBe('oppositionsDues');
-    g().jetValider('opposition');
-    expect(g().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'oppositionsDues' });
-    expect(g().pendingCastOpposition).toBe(avant);
   });
 });

@@ -1,13 +1,17 @@
-import { tirerLesLocalisations } from './cascade.testkit';
+import { etapeCourante } from './cargaison.testkit';
+import { draineEtapes, tirerLesLocalisations } from './cascade.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  applyCoupCritiqueSec, instantaneAvantLeCoup, applyAttackResult, applyMiscast, applyBladeTrap, startDisengage, STRUCTURE_CRIT_TABLE,
-} from './combatFlow';
-import { displayStep, hostStep, tableStep } from './rollSeam';
-import { stepInteraction } from './cascade';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyMiscast } from './combat/contrecoupDuSort';
+import { instantaneAvantLeCoup, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { applyBladeTrap } from './combat/piege';
+import { startDisengage } from './rompreLeContact';
+import { displayStep, tableStep } from './rollSeam';
+import { stepInteraction } from './interactionDEtape';
 import { fixtureText } from '../i18n/fixtureText';
 import { combatStakeRef } from '../data';
 import { parseQualityInstance } from '../data/refFormatLivre';
@@ -20,14 +24,14 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import type { Weapon, HitLocation, ArmourPoints } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
-import type { CascadeStep } from './pendings';
-import { MAIN_RENDUE } from './combatEffects';
-import { testDeRegle } from '../engine/reglesChiffrees';
+import type { CascadeStep } from './pendings/cascade';
+import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { nomDe } from '../engine/nom';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { fuirSousLeCoup, PASSE } from './laissezPasser.testkit';
+import { fuirSousLeCoup, prendreLaVoie } from './rompreLeContact.testkit';
+import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -79,7 +83,7 @@ function combat(nb: number, seed = 7, invites: number[] = []) {
   const ownership: Record<string, number> = {};
   for (const i of invites) ownership[H[i].id] = 1;
   banc.setState({
-    battle: { ...b }, pendingCascade: null, suspendedCascades: [], pendingDisengage: null,
+    battle: { ...b }, pendingCascade: null, suspendedCascades: [],
     pendingLogQueue: [],
     net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership },
   } as never);
@@ -239,61 +243,32 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     expect(live(attaquant.id).weapons.find((w) => w.uid === 'lame-visee'), 'la lame est arrachée').toBeUndefined();
   });
 
-  it('reprise de FUITE : étape d’affichage + charge `mouvementDeFuite` (la fuite attend le coup gratuit)', () => {
-    // Duel de HÉROS : c'est la configuration où le Critique du coup dans le dos OFFRE la Déviation au
-    // fuyard blindé — donc où l'application est SUSPENDUE et où la fuite a besoin de son étape de
-    // reprise. Le fuyard est tenu par l'HÔTE : l'offre de Déviation d'`applyAttackResult` est gardée
-    // par `pilotedByHuman` (affordance LOCALE), le frappeur va donc au siège invité.
+  it('reprise de FUITE : le coup manqué laisse une Maladresse à lire, le départ attend son étape d’affichage et sa charge `mouvementDeFuite`', () => {
     const { H } = combat(2, 7, [0]);
-    const frappeur = H[0];
-    const fuyard = H[1];
+    const [frappeur, fuyard] = H;
     frappeur.pos = { x: 6, y: 10 };
     fuyard.pos = { x: 7, y: 10 };
-    fuyard.armour = PA(2); // PA → le Critique du coup dans le dos OFFRE la Déviation → suspension
-    fuyard.wounds = blessuresDeBase(40, 40, fuyard);
     fuyard.engagedWith = [frappeur.id];
     frappeur.engagedWith = [fuyard.id];
-    banc.setState({
-      battle: { ...banc.getState().battle! },
-      pendingDisengage: {
-        moverId: fuyard.id, foeId: frappeur.id, canSacrifice: false, phase: 'fuir', coup: PASSE, atk: null, def: null, result: null,
-        fuir: {
-          participants: [
-            { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 33, netSL: 2, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 6, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
-            { id: fuyard.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -1 } },
-          ],
-        },
-      },
-    } as never);
-    banc.getState().jetValider('fuite');
+    startDisengage(banc.getState, banc.setState, fuyard);
+    fuirSousLeCoup(banc.getState);
+    const coup = parKind('coupDansLeDos')!.id;
+    const g = banc.getState;
+    g().jetLancer('cascade', coup);
+    g().jetImposerLeResultat('cascade', 99, coup);
+    g().jetValider('cascade');
 
     const st = parKind('mouvementDeFuite')!;
     expect(st, 'la fuite a son étape de REPRISE').toBeTruthy();
     expect(stepInteraction(st)).toBe('affichage');
-    expect(st.fuite, 'sans sa charge, `completeFlee` ne saurait plus qui fuit ni combien de Brisé').toBeTruthy();
-    expect(st.fuite!.moverId).toBe(fuyard.id);
-    expect(st.fuite!.foeId).toBe(frappeur.id);
-    expect(st.fuite!.broken, 'Test `fuite` raté DR −1 → 1 + 1 États Brisés (LDB 15 l.66)').toBe(2);
+    expect(st.fuite, 'sans sa charge, `completeFlee` ne saurait plus qui fuit').toEqual({ moverId: fuyard.id, foeId: frappeur.id, broken: 0 });
     expect(st.reveal).toBeUndefined();
     expect(st.options).toBeUndefined();
     expect(st.actorId, 'la reprise appartient au FUYARD').toBe(fuyard.id);
-    expect(seatOwns(banc.getState(), 1, fuyard.id), 'COOP : le siège du frappeur ne l’acquitte pas').toBe(false);
-    expect(seatOwns(banc.getState(), 1, frappeur.id), 'prémisse : ce siège tient bien le frappeur').toBe(true);
-
-    // La Déviation tranchée, le curseur arrive sur la reprise : son annonce DIT la fuite et les États Brisés qu'elle pose.
-    const g = banc.getState;
-    const deviation = parKind('deviation')!.id;
-    g().jetImposerLeResultat('cascadeTirage', 1, deviation);
-    if (parKind('deviation')!.options?.length) g().jetRegler('cascade', 'choix', 'subir', deviation);
-    g().jetValider('cascade');
-    const brise = { sorte: 'fait', nom: nomDe(fuyard), fait: { genre: 'etat', cible: fuyard.id, camp: 'groupe', id: 'brise', valeur: 2 } };
-    expect(parKind('mouvementDeFuite')!.outcome?.map((l) => l.entree), 'l’étape DIT la fuite qu’elle complète').toEqual([
-      { sorte: 'geste', acteur: { id: fuyard.id, nom: nomDe(fuyard) }, geste: { verbe: 'seDesengager', voie: 'fuite', cible: { id: frappeur.id, nom: nomDe(frappeur) } } },
-      brise,
-    ]);
-    g().jetValider('cascade');
-    const brises = g().battle!.log.filter((e) => e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === 'brise' && e.entree.fait.cible === fuyard.id);
-    expect(brises.map((e) => e.entree), 'le Brisé est journalisé UNE fois').toEqual([brise]);
+    expect(seatOwns(g(), 1, frappeur.id), 'prémisse : le siège invité tient le frappeur').toBe(true);
+    expect(live(fuyard.id).engagedWith, 'le départ attend la Maladresse').toEqual([frappeur.id]);
+    draineEtapes(g, 8);
+    expect([g().pendingCascade, live(fuyard.id).engagedWith]).toEqual([null, []]);
   });
 
   it('le TYPE interdit à un affichage de se donner la forme d’un tirage ou d’une décision', () => {
@@ -324,21 +299,8 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
   });
 });
 
-describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensuite', () => {
-  it('la GARDE du mint hôte mord sur `attack` : sans son pending, aucune fenêtre n’est montée', () => {
-    // L'ordre « pending puis mint » n'est pas une convention d'écriture : c'est ce que la garde
-    // EXIGE. Figé ici sans dépendre du nombre de suites que l'inversion ferait rougir.
-    banc.setState({ pendingAttack: null } as never);
-    expect(() => hostStep(banc.getState, { id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'x' }))
-      .toThrowError(/pendingAttack/);
-    banc.setState({ pendingAttack: { attackerId: 'a', targetId: 'b', location: null, result: null } } as never);
-    const st = hostStep(banc.getState, { id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'a' });
-    expect(st, 'le pending posé, le mint rend l’étape').toBeTruthy();
-    expect(st!.jet).toBe('attaque');
-    banc.setState({ pendingAttack: null } as never);
-  });
-
-  it('PIÉTINEMENT : la gratuite canonique pose `pendingAttack` AVANT l’étape hôte, qui va au siège du piétineur', () => {
+describe('#1262 lot 5b — la gratuite canonique', () => {
+  it('PIÉTINEMENT : l’étape de la gratuite canonique porte son coup et va au siège du piétineur', () => {
     // Le piétineur est tenu par l'HÔTE (c'est lui qui déclenche l'action) ; un SECOND héros appartient
     // au siège invité — la table de possession est donc réelle, et « la fenêtre est à son porteur » se
     // mesure : le siège 1 ne la tient PAS.
@@ -356,8 +318,8 @@ describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensui
     banc.getState().armerLAttaque('pietinement');
     cliquerSurLeCombattant(banc.getState, cible.id, { confirm: true });
 
-    expect(banc.getState().pendingAttack?.freeManeuverId, 'la donnée que la fenêtre rend').toBe('pietinement');
-    const st = steps().find((s) => s.jet === 'attaque')!;
+    expect(attaqueEnCours(banc.getState())?.freeManeuverId, 'la donnée que la fenêtre rend').toBe('pietinement');
+    const st = steps().find((s) => s.kind === 'jetDAttaque')!;
     expect(st.kind).toBe('jetDAttaque');
     expect(st.actorId).toBe(hero.id);
     expect(modalOwnerOf(banc.getState()), 'la fenêtre est celle du piétineur').toBe(hero.id);
@@ -365,34 +327,22 @@ describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensui
     expect(seatOwns(banc.getState(), 1, H[1].id), 'prémisse : ce siège tient bien un héros').toBe(true);
   });
 
-  it('DÉSENGAGEMENT partagé : la bascule REMINTE — l’étape ne porte que sa déclaration, l’owner devient partagé', () => {
+  it('DÉSENGAGEMENT partagé : chaque étape appartient à celui qui y répond (LDB 15 l.49-66)', () => {
     const { H } = combat(2, 7, [1]); // le FUYARD (H[1]) est tenu par le siège invité, le frappeur par l'hôte
-    const fuyard = H[1];
-    const frappeur = H[0];
+    const [frappeur, fuyard] = H;
     fuyard.pos = { x: 7, y: 10 };
     frappeur.pos = { x: 6, y: 10 };
     fuyard.engagedWith = [frappeur.id];
     frappeur.engagedWith = [fuyard.id];
-    poserLElan(fuyard, 2);
-    poserLElan(frappeur, 0);
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(fuyard.id), acted: false, action: null } } as never);
 
     startDisengage(banc.getState, banc.setState, fuyard);
-    const avant = { ...steps()[banc.getState().pendingCascade!.cursor] };
-    expect(avant.jet).toBe('desengagement');
-    expect(avant.groupOwner, 'à l’ouverture, la fenêtre est celle du seul fuyard').toBeUndefined();
-    expect(modalOwnerOf(banc.getState())).toBe(fuyard.id);
-
-    fuirSousLeCoup(banc.getState);
-
-    const apres = steps()[banc.getState().pendingCascade!.cursor] as unknown as Record<string, unknown>;
-    expect(apres.groupOwner, 'deux acteurs JOUÉS → moment partagé, posé par le mint').toBe(true);
-    expect(modalOwnerOf(banc.getState()), 'chacun des deux sièges voit la fenêtre où se tient SA rangée').toBe('*');
-    expect(Object.keys(apres).sort(), 'une étape hôte ne porte que sa déclaration').toEqual(['actorId', 'groupOwner', 'id', 'jet', 'kind']);
-    expect(apres.id, 'le coup tranché, la Fuite a sa propre étape').toMatch(/^disengage-\d+$/);
-    expect(apres.kind).toBe(avant.kind);
-    expect(apres.actorId).toBe(fuyard.id);
-    expect(Object.keys(avant).filter((k) => !(k in apres)), 'aucun champ de l’étape réelle n’est perdu au remint').toEqual([]);
+    const tenant = () => [etapeCourante(banc.getState).kind, modalOwnerOf(banc.getState())];
+    expect(tenant()).toEqual(['desengagement', fuyard.id]);
+    prendreLaVoie(banc.getState, 'fuir');
+    expect(tenant()).toEqual(['frapperLesFuyards', frappeur.id]);
+    draineEtapes(banc.getState, 1, undefined, () => 'frapper');
+    expect(tenant()).toEqual(['coupDansLeDos', frappeur.id]);
   });
 });

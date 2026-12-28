@@ -13,7 +13,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const PAQUETS = cheminsDesProjetsLivres(ROOT);
-const { defs: DEFS } = scanDuCorpus(ROOT, PAQUETS);
+const { scan, defs: DEFS } = scanDuCorpus(ROOT, PAQUETS);
 
 describe('le lexique reconnaît un concept à sa POSE de grammaire — paquets livrés (#3012)', () => {
   const brutParNom = new Map<string, unknown>(
@@ -50,22 +50,22 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire — paquets l
 describe('les concepts d’ENVELOPPE — paquets livrés', () => {
   // #2001
   it('les porteurs bruts de texte des paquets livrés sont des proses sans concept concurrent', () => {
-    const porteurs: { site: string; objet: Record<string, unknown> }[] = [];
-    const marche = (v: unknown, site: string): void => {
-      if (Array.isArray(v)) { v.forEach((e, i) => marche(e, `${site}[${i}]`)); return; }
-      if (!v || typeof v !== 'object') return;
-      const o = v as Record<string, unknown>;
-      if (Object.prototype.hasOwnProperty.call(o, 'texte')) porteurs.push({ site, objet: o });
-      for (const [k, e] of Object.entries(o)) marche(e, `${site}.${k}`);
+    const champsDeReference = new Set(scan.champsDeReference);
+    const porteurs: { site: string; declare: string; objet: Record<string, unknown> }[] = [];
+    const marche = (v: unknown, dataset: string, champ: string, site: string): void => {
+      if (Array.isArray(v)) { v.forEach((e, i) => marche(e, dataset, champ, `${site}[${i}]`)); return; }
+      if (!estObjet(v)) return;
+      if (Object.prototype.hasOwnProperty.call(v, 'texte') && !champsDeReference.has(champ)) porteurs.push({ site, declare: `${dataset} › ${champ}`, objet: v });
+      for (const [k, e] of Object.entries(v)) marche(e, dataset, k, `${site}.${k}`);
     };
-    for (const d of listerDocuments(ROOT, PAQUETS).filter((x) => PAQUETS.includes(x.chemin))) marche(JSON.parse(readFileSync(join(ROOT, d.chemin), 'utf8')), d.chemin);
+    for (const d of listerDocuments(ROOT, PAQUETS).filter((x) => PAQUETS.includes(x.chemin))) marche(JSON.parse(readFileSync(join(ROOT, d.chemin), 'utf8')), d.nom, '', d.chemin);
+    const declares = new Set(scan.sitesDeProseNommee);
     expect(porteurs.length, 'aucun porteur brut de texte : la sonde ne mesurerait rien.').toBeGreaterThan(0);
-    for (const { site, objet } of porteurs) {
+    for (const { site, declare, objet } of porteurs) {
       expect(typeof objet.texte, site).toBe('string');
       expect(Object.keys(objet).filter((k) => !['texte', 'source', 'adapteDe', 'when'].includes(k)), site).toEqual([]);
-      expect(classerValeur(signature(Object.keys(objet)), Object.keys(objet)), site).toMatchObject({
-        concept: 'prose-nommee', strate: 'Document', statut: 'cible',
-      });
+      expect(declares.has(declare), site).toBe(true);
+      expect(classerValeur(signature(Object.keys(objet)), Object.keys(objet)), site).toBeNull();
     }
   });
 });

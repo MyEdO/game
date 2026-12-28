@@ -12,7 +12,7 @@ import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege, type IssueDIntention } from '../../noyau/intentionsDeSiege';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { emettreIntentInvite } from '../../noyau/reseau';
-import { activeCombatant } from '../../noyau/combatFlow';
+import { activeCombatant } from '../../noyau/combat/arme';
 import { gesteDeLOffre, offreDeId } from '../../noyau/actionRegistry';
 import { testScene } from '../../scenes/test-fixture';
 import { initialNet, type NetState } from '../../noyau/etat';
@@ -22,6 +22,7 @@ import {
   naitreDOffice,
   draineEtapes,
 } from '../../noyau/cascade.testkit';
+import { incantationEnCours } from '../../noyau/etapeDIncantation';
 
 const NET: NetState = {
   ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -132,8 +133,8 @@ describe('Sort hors combat en coop : le geste se route au propriétaire du lance
     t.banc.getState().lancerLaScene(testScene());
     naitreDOffice(t.banc.getState);
     expect(t.envoyer('incanterLeSort', ['H', 'arme-aethyrique', 'H']), 'l’invité incantait pour le héros de l’hôte').toBe('refusee');
-    expect(t.banc.getState().pendingCast ?? null).toBeNull();
+    expect(incantationEnCours(t.banc.getState()) ?? null).toBeNull();
     expect(t.envoyer('incanterLeSort', ['L', 'arme-aethyrique', 'L'])).toBe('appliquee');
-    expect(t.banc.getState().pendingCast).toMatchObject({ casterId: 'L' });
+    expect(incantationEnCours(t.banc.getState())).toMatchObject({ casterId: 'L' });
   });
 });

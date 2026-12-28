@@ -33,43 +33,38 @@ const SIGNALEMENTS = fileURLToPath(new URL('../../dist/malepierre-recette', impo
 
 /** L'écran du joueur que la page montre. */
 const JOUEUR = '.joueur-de-campagne:not([hidden])'
-const LANCER = `${JOUEUR} [data-geste="commencer"]`
-/** La scène où marche la bande, son geste qui ouvre la carte, et celui de la carte qui finit la semaine. */
+const LANCER = `${JOUEUR} [data-id="commencer"]`
+/** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
-const ORDRES = `${SCENE} .gs-lieu [data-ouvrir="carte"]:visible`
-const TOUR = `${JOUEUR} .carte-du-tour [data-tour]:enabled:visible`
-/** Mène la bande de `page`, de son camp ou de sa rue, à `quartier`, et finit sa semaine. */
+const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:visible`
+const CITE = `${SCENE} .gs-cite`
+/** Fait sortir la bande de `page`, de son camp, dans le quartier `quartier`. */
 async function partir(page, quartier) {
-  const sorties = page.locator(`${SCENE} .gs-sortie[data-partir]`)
-  const vers = sorties.filter({ hasText: quartier })
-  await sorties.first().waitFor()
-  if (!await vers.count()) await sorties.click()
-  await vers.click()
-  // La bande marche jusqu'à la sortie, puis la scène s'efface.
-  await page.locator(ORDRES).waitFor({ state: 'hidden' })
+  await page.locator(ORDRES).click()
+  await page.locator(`${SCENE} .gs-quartier.offert > .gs-plaque`).filter({ hasText: quartier }).click()
+  await page.locator(`${CITE} [data-id="sortir"]`).click()
+  await page.locator(CITE).waitFor({ state: 'hidden' })
 }
 /** Le siège de la page à la table en ligne, sa bande sans survivant ou sa campagne finie. */
 const FINI = `${JOUEUR} .siege[aria-current]:has-text("Sans semaine à jouer"):visible`
 /** Le siège de la page quand une autre bande de joueur tient la semaine du lieu. */
 const ENSUITE = `${JOUEUR} .siege[aria-current]:has-text("Attend son tour"):visible`
-/** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les cartes d'un choix qu'elle laisse à trancher. */
-const GESTE_ARME = '.main [data-zone="fenetre.gestes"] .plaque.armee[data-jeu], .main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
-const CARTE_A_CHOISIR = '.main #jet [data-place^="fenetre/carte-"] [data-jeu]'
+/** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les lignes d'un choix qu'elle laisse à trancher. */
+const GESTE_ARME = '.main .gs-devant .gs-appel[data-jeu], .main .gs-fenetre .gs-ligne.tenu[data-jeu]'
+const CARTE_A_CHOISIR = '.main .gs-fenetre .gs-ligne[data-jeu]'
 /** Le rond qui saute à la fin de ce qui se déroule, redessiné à chaque pas du combat. */
 const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]`
 /** Les gestes qui mènent une fenêtre du groupe hors combat ; une bande croisée s'attaque ; une carte déjà retenue ne se represse pas. */
 const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
-/** Une carte du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
-const CARTE = `${JOUEUR} .vue [data-place^="fenetre/carte-"] [data-jeu][aria-pressed="false"]:enabled:visible`
+/** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
+const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
 
-/** La visite d'un site gagné, et ses gestes dans l'ordre : partir, fouiller, quitter, entrer. */
-const AU_LIEU = `${SCENE} .gs-lieu:has([data-touche="A"])`
-const AU_SITE = ['fouillerLeSite', 'quitterLeSite'].map((v) => `${SCENE} .gs-conversation [data-jeu*="${v}"]`)
-const VISITE = [AU_LIEU, ...AU_SITE].map((s) => `${s}:visible`).join(', ')
-const GESTES_DE_LA_VISITE = [`${AU_LIEU} [data-repartir]`, ...AU_SITE, `${AU_LIEU} [data-offre="site"]`,
-  `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled`]
+/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, et celui d'une fenêtre qui n'attend que d'être fermée. */
+const SEMAINE = `${SCENE} [data-semaine-passer]:not([aria-disabled="true"]):visible`
+const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu]):visible`
+const FERMER = `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled:visible`
 
 /** Le geste qui joue d'un coup toute la bande de Tests ouverte. */
 const TOUT_RESOUDRE = `${JOUEUR} .vue [data-jeu*='"jetLancer","args":["cascade"]']:enabled:visible`
@@ -80,17 +75,22 @@ const VUES = [[1280, 720], [1920, 1080], [390, 820], [568, 320], [320, 568]]
 const erreurs = []
 const navigateur = await lancerSousLesPolices()
 
-/** Ce qui déborde de l'écran entier affiché : une page ou un cadre qui défile, un texte coupé, hors de son cadre ou de la
- *  vue, deux textes l'un sur l'autre. Les textes d'un membre se mesurent quand sa plaque se montre. */
+/** Ce qui déborde de l'écran entier affiché, sa page de scène comprise : une page qui défile, un texte coupé, hors de son cadre ou de la
+ *  vue, deux textes l'un sur l'autre. */
 const debordements = (page) => page.evaluate(() => {
-  const scene = document.querySelector('.scene-fixe.entiere')
+  const fixe = document.querySelector('.scene-fixe.entiere')
+  const scene = fixe ?? [...document.querySelectorAll('.gs-ecran')].findLast((e) => e.getClientRects().length)
   if (!scene) return ['aucun écran entier']
-  const k = scene.getBoundingClientRect().width / 1280, jeu = 1.5
+  const k = fixe ? scene.getBoundingClientRect().width / 1280 : 1, jeu = 1.5
   const maux = []
   const { scrollWidth, scrollHeight } = document.documentElement
   if (scrollWidth > innerWidth || scrollHeight > innerHeight) maux.push(`la page défile : ${scrollWidth}×${scrollHeight}`)
   const textes = []
-  for (const cadre of scene.querySelectorAll(':scope > [data-rect]')) {
+  // Une liste qui défile coupe le texte au-delà de sa fenêtre : seul s'y mesure ce qui s'y montre.
+  const fenetreDe = (e, cadre) => {
+    for (let p = e; p !== cadre.parentElement; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p.getBoundingClientRect()
+  }
+  for (const cadre of scene.querySelectorAll(fixe ? ':scope > [data-rect]' : ':scope > *')) {
     const c = cadre.getBoundingClientRect()
     const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
@@ -99,10 +99,13 @@ const debordements = (page) => page.evaluate(() => {
       if ([...function* () { for (let p = e; p !== scene; p = p.parentElement) yield p }()].some((p) => getComputedStyle(p).opacity === '0')) continue
       const etendue = document.createRange()
       etendue.selectNodeContents(n)
+      if (!etendue.getClientRects().length) continue
       // La boîte d'une ligne porte les blancs de sa police : on n'en mesure que le corps des lettres.
       const boite = etendue.getBoundingClientRect(), dit = n.data.trim().slice(0, 40)
       const blanc = Math.max(0, etendue.getClientRects()[0].height - parseFloat(getComputedStyle(e).fontSize) * k) / 2
       const r = { left: boite.left, right: boite.right, top: boite.top + blanc, bottom: boite.bottom - blanc }
+      const fenetre = fenetreDe(e, cadre)
+      if (fenetre && (r.top < fenetre.top || r.bottom > fenetre.bottom)) continue
       if (r.left < -jeu || r.top < -jeu || r.right > innerWidth + jeu || r.bottom > innerHeight + jeu) maux.push(`« ${dit} » hors de la vue`)
       if (r.left < c.left - jeu * k || r.right > c.right + jeu * k || r.top < c.top - jeu * k || r.bottom > c.bottom + jeu * k) maux.push(`« ${dit} » hors de son cadre`)
       for (let p = e; p !== cadre; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible' && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
@@ -117,7 +120,7 @@ const debordements = (page) => page.evaluate(() => {
   return maux
 })
 
-/** L'écran entier affiché ne déborde à aucune des `VUES`, ni, une plaque sortie, aucun de ses membres à la première. */
+/** L'écran entier affiché ne déborde à aucune des `VUES`. */
 async function toutTient(page, quoi) {
   for (const [width, height] of VUES) {
     await page.setViewportSize({ width, height })
@@ -126,11 +129,6 @@ async function toutTient(page, quoi) {
     assert.deepEqual(await debordements(page), [], `${quoi} à ${width}×${height}`)
   }
   await page.setViewportSize({ width: 1280, height: 720 })
-  const fiches = page.locator('.membre .nom-du-membre')
-  for (let i = 0; i < await fiches.count(); i++) {
-    await fiches.nth(i).focus()
-    assert.deepEqual(await debordements(page), [], `${quoi}, la plaque du membre ${i + 1}`)
-  }
 }
 
 /** Tire l'entropie des pages de `contexte` (`src/hote/entropie.ts`) d'une suite à la graine `graine` : la même partie à
@@ -164,14 +162,14 @@ async function jouerLaBataille(page) {
   assert.equal(await combat.isVisible(), false, 'la bataille reste ouverte')
 }
 
-/** Joue ce que la page demande au joueur hors des ordres de sa semaine : une fenêtre du groupe, un geste de sa visite d'un
- *  site, ou sa bataille entière ; vrai pour celle-ci. */
+/** Joue ce que la page demande au joueur hors des ordres de sa semaine : sa page à passer, une fenêtre du groupe, sa fouille ou son bilan à lire,
+ *  ou sa bataille entière ; vrai pour celle-ci. */
 async function repondre(page) {
   if (await page.locator(`${JOUEUR} .combat`).isVisible()) {
     await jouerLaBataille(page)
     return true
   }
-  const gestes = [TOUT_RESOUDRE, SUITE, CARTE, ...await page.locator(VISITE).count() ? GESTES_DE_LA_VISITE : []]
+  const gestes = [SEMAINE, TOUT_RESOUDRE, SUITE, CARTE, LUE, FERMER]
   for (const geste of gestes) {
     const bouton = await page.locator(geste).first().elementHandle({ timeout: 100 }).catch(() => null)
     if (!bouton) continue
@@ -189,37 +187,48 @@ async function menerALaScene(page, rendu = `${ORDRES}, ${FINI}`) {
   const combat = `${JOUEUR} .combat:visible`
   let batailles = 0
   for (let n = 0; n < 300; n++) {
-    await page.locator(`${rendu}, ${SUITE}, ${CARTE}, ${VISITE}, ${combat}`).first().waitFor()
+    await page.locator(`${rendu}, ${SEMAINE}, ${SUITE}, ${CARTE}, ${LUE}, ${FERMER}, ${combat}`).first().waitFor()
     if (!await page.locator(combat).count() && await page.locator(rendu).count()) return batailles
     if (await repondre(page)) batailles++
   }
   throw new Error('le tour ne se clôt pas')
 }
 
-/** La recrue la moins chère qu'une bourse paie, à l'écran de la fondation ; `null` : aucune. */
-const moinsChere = (page) => page.evaluate((sel) => {
+/** L'effectif que compte l'écran de la fondation. */
+const effectif = async (page) => Number(/(\d+) sur/.exec(await page.locator(`${JOUEUR} .gs-devise`).innerText())[1])
+
+/** Les recrues de l'écran de la fondation, la moins chère d'abord. */
+const parPrix = (page) => page.evaluate((sel) => {
   const prix = (b) => {
-    const [, co = 0, pistoles = 0, sous = 0] = /, (?:(\d+) CO ?)?(?:(\d+)\/(\d+|–))?, puis/.exec(b.getAttribute('aria-label')) ?? []
+    const [, co = 0, pistoles = 0, sous = 0] = /^(?:(\d+) CO ?)?(?:(\d+)\/(\d+|–))?$/.exec(b.querySelector(':scope > span:last-of-type').textContent.trim()) ?? []
     return Number(co) * 240 + Number(pistoles) * 12 + (Number(sous) || 0)
   }
-  return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.id]).sort(([a], [b]) => a - b)[0]?.[1] ?? null
-}, `${JOUEUR} [data-id^="engager/"]:enabled:not([aria-disabled="true"])`)
+  return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.regarde]).sort(([a], [b]) => a - b).map(([, id]) => id)
+}, `${JOUEUR} .gs-compagnon[data-regarde^="recrue/"]`)
 
 /** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
 async function engagerJusqua(page, n) {
-  const membres = page.locator(`${JOUEUR} .membre`)
-  for (let recrue; await membres.count() < n && (recrue = await moinsChere(page)) !== null;) {
-    const avant = await membres.count()
-    await page.locator(`${JOUEUR} [data-id="${recrue}"]`).click()
-    if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .refus`).innerText(), /a disparu avec l’argent reçu/)
+  const engager = page.locator(`${JOUEUR} [data-id^="engager/"]:not([aria-disabled="true"])`)
+  /** Regarde la recrue la moins chère que la bourse paie ; faux : aucune. */
+  const regarder = async () => {
+    for (const recrue of await parPrix(page)) {
+      await page.locator(`${JOUEUR} [data-regarde="${recrue}"]`).click()
+      if (await engager.count()) return true
+    }
+    return false
+  }
+  for (let avant; (avant = await effectif(page)) < n && await regarder();) {
+    await engager.click()
+    if (await effectif(page) === avant) assert.match(await page.locator(`${JOUEUR} .gs-refus`).innerText(), /a disparu avec l’argent reçu/)
   }
 }
 
 /** Règle à l'écran titre la cadence de combat à `cadence`, chaque geste pressé par `clic`. */
 async function reglerLaCadence(clic, cadence) {
   await clic('[data-piece="outils"] [data-id="reglages"]')
-  await clic(`.vue [data-id="preference/combat-cadence/${cadence}"]`)
-  await clic('.vue [data-piece="fermer"]')
+  await clic('[data-geste="section/combat"]')
+  await clic(`[data-id="preference/combat-cadence/${cadence}"]`)
+  await clic('[data-pause="fermer"]')
 }
 
 /** Quitte l'écran titre par son entrée `par` ; la partie s'ouvre sous le voile. */
@@ -247,14 +256,13 @@ async function campagne(page, clic) {
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   await engagerJusqua(page, 2)
-  assert.equal(await page.locator(LANCER).isDisabled(), true, 'deux membres ne partent pas')
+  assert.equal(await page.locator(LANCER).getAttribute('aria-disabled'), 'true', 'deux membres ne partent pas')
   await page.reload()
   await entrer(page, clic, 'continuer')
-  await page.locator(`${JOUEUR} .membre`).first().waitFor({ state: 'attached' })
-  assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 2, 'la fondation reprise')
+  assert.equal(await effectif(page), 2, 'la fondation reprise')
   await engagerJusqua(page, 3)
   await toutTient(page, 'la bande de trois')
-  await clic(`${LANCER}:enabled`)
+  await clic(`${LANCER}:not([aria-disabled="true"])`)
   await page.reload()
   await entrer(page, clic, 'continuer')
   await partir(page, QUARTIER)
@@ -280,7 +288,7 @@ async function frise(page, clic) {
   await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   await engagerJusqua(page, 15)
-  await clic(`${LANCER}:enabled`)
+  await clic(`${LANCER}:not([aria-disabled="true"])`)
   await page.locator(ORDRES).waitFor()
   for (const n of [15, 20]) {
     // Quinze membres coûtent plus que la bourse d'une fondation : les portraits se répètent.
@@ -373,7 +381,8 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
     fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
       await engagerJusqua(page, membres)
-      return page.locator(`${JOUEUR} .nom-du-membre`).allTextContents()
+      await clic(`${JOUEUR} .gs-modes [data-regarde^="membre/"]`)
+      return page.locator(`${JOUEUR} .gs-compagnon[data-regarde^="membre/"] > b`).allTextContents()
     },
     attendre: (texte) => page.locator(`${JOUEUR} .table-en-ligne`).filter({ hasText: texte }).waitFor({ state: 'attached' }),
     /** L'écran entier `ecran`, qui ne déborde pas, photographié. */
@@ -390,7 +399,8 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await menerALaScene(page)
       if (!await page.locator(ORDRES).count()) return
       await clic(ORDRES)
-      await clic(TOUR)
+      await clic(`${CITE} [data-interlude]`)
+      await menerALaScene(page, `${ORDRES}, ${FINI}, ${ENSUITE}, ${JOUEUR} .table-en-ligne .siege:visible`)
     },
     dit: () => page.locator('body').textContent(),
     /** Ferme le navigateur ; rend ce qu'il garde. */
@@ -523,7 +533,7 @@ async function enLigne() {
     await chacunLaSienne([[marc, deMarc], [anna, dAnna], [carl, deCarl]])
 
     // Carl attaque à son tour, et part au milieu de sa bataille : le monde la finit.
-    await carl.partir('Amphithéâtre')
+    await carl.partir('L’Amphithéâtre')
     await anna.ordonner()
     await marc.ordonner()
     await menerJusquAuCombat(carl, marc, anna)
@@ -586,7 +596,7 @@ async function duel() {
     for (const j of [marc, anna]) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
     await marc.page.locator(`${JOUEUR} .siege.pret`).nth(1).waitFor()
     await marc.presser('Entrer dans la cité')
-    for (const j of joueurs) await j.partir('Porte Sud')
+    for (const j of joueurs) await j.partir('La porte Sud')
     await Promise.all([menerJusquAuCombat(marc), menerJusquAuCombat(anna)])
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {

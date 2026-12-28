@@ -39,7 +39,8 @@ import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
 import { scenario as voyageMaritime } from '../../src/scenes/test-scenarios/14-voyage-maritime';
-import { zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
+import { type ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import { projeter } from '../../src/hote/projection';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
@@ -450,7 +451,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const racine = document.createElement('div');
     const { afficher } = monterLaGestion(racine, DESSINS, vie.signal, () => {});
     const zones = zonesDeLEtat(o.partie.etat(), panneau);
-    const menu = { zones: { 'partie.menu': [entite('menu', t('ecran.partie.menu'), [])], 'partie.gestes': [bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true })], 'partie.pause': [] }, raccourcis: [], reglages: { ...zonesDesReglages(null, {}, null), ...zonesDeLaPageDesReglages() } };
+    const menu = { enScene: null, zones: { 'partie.menu': [entite('menu', t('ecran.partie.menu'), [])], 'partie.gestes': [bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true })], 'partie.pause': [] }, raccourcis: [], reglages: { ...zonesDesReglages(null, {}, null), ...zonesDeLaPageDesReglages() } };
     afficher({ type: 'panneau', monde: null, refus: null, menu, zones });
     expect(racine.querySelector('[data-piece="etapes"]'), 'au gabarit `parcours`').not.toBeNull();
     const rond = racine.querySelector<HTMLElement>('[data-piece="coins"] > .coin-de-partie [data-geste="menu"]')!;

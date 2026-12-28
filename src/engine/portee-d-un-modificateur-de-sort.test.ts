@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { conditionDuTestSchema, gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { buildActorView } from './actorView';
@@ -12,7 +13,10 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { combatTestPenalty, prochainesAttaquesConsommees, prochainsConsommes } from './conditions';
 import { avecLeContexteDEtat, evalCondition, type CompareSubject } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, incomingTestLines, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import { incomingTestLines } from './ops/passifs';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { testValue } from './skills';
 import { contexteTenu } from './tests';
 import { garanti } from '../lib/garanti';
@@ -58,7 +62,7 @@ describe('l’odorat d’un Test', () => {
 });
 
 describe('`testMod.quand` juge l’autre partie (VDM 08 l.548 ; ADE3 34 l.55)', () => {
-  const OP = { op: 'testMod', amount: 20, skills: [{ id: 'charme' }], quand: { kind: 'interlocuteur', cibleDuSort: true } };
+  const OP = { op: 'testMod', amount: 20, skills: [{ id: 'charme' }], when: { kind: 'interlocuteur', cibleDuSort: true } };
   const face = (c: Combatant, autre?: string) => testValue(c, { skill: { id: 'charme' }, ...(autre ? { adversaire: hero(autre) } : {}) }, undefined, cat);
 
   it('le bonus vaut contre la cible du Sort, pas contre un tiers ni sans autre partie', () => {
@@ -68,12 +72,12 @@ describe('`testMod.quand` juge l’autre partie (VDM 08 l.548 ; ADE3 34 l.55)', 
 
   it('l’id figé reste après un aller-retour en JSON', () => {
     const c = JSON.parse(JSON.stringify(poser(hero(), OP, SORT_A, { victime: hero('cible') }))) as Combatant;
-    expect(c.activeEffects?.[0].passive).toEqual([{ ...OP, quand: { kind: 'interlocuteur', cibleDuSort: 'cible' } }]);
+    expect(c.activeEffects?.[0].passive).toEqual([{ ...OP, when: { kind: 'interlocuteur', cibleDuSort: 'cible' } }]);
     expect(face(c, 'cible') - face(c, 'tiers')).toBe(20);
   });
 
   it('le sens d’une combinaison est gardé, et une pose sans cible lève', () => {
-    const c = poser(hero(), { ...OP, quand: { kind: 'not', of: OP.quand } }, SORT_A, { victime: hero('cible') });
+    const c = poser(hero(), { ...OP, when: { kind: 'not', of: OP.when } }, SORT_A, { victime: hero('cible') });
     expect(face(c, 'tiers') - face(c, 'cible')).toBe(20);
     expect(() => poser(hero(), OP)).toThrow(/cibleDuSort/);
   });
@@ -139,15 +143,15 @@ describe('ce que lit une comparaison sur l’acteur', () => {
   });
 
   it('le rang de l’Échelon de Statut, rien sans Carrière (DSLF 024 l.13)', () => {
-    const niveau = (tier: 'bronze' | 'argent' | 'or') => garanti(garanti(livreDe(cat)['careerLevels.json'], 'careerLevels.json', 'liste').find((n) => n.level === 1 && n.status?.tier === tier), tier, 'niveau de Carrière');
+    const niveau = (tier: 'bronze' | 'argent' | 'or') => garanti(garanti(livreDe(cat)['careerLevels.json'], 'careerLevels.json', 'liste').find((n) => n.niveau === 1 && n.statut?.tier === tier), tier, 'niveau de Carrière');
     const rang = (c: Combatant) => ([0, 1, 2] as const).map((n) => lire(c, { who: 'target', field: 'echelonDeStatut' }, n));
-    expect((['bronze', 'argent', 'or'] as const).map((tier) => rang(hero('h', { career: niveau(tier).career!.id, careerLevel: 1 })))).toEqual([[true, false, false], [false, true, false], [false, false, true]]);
+    expect((['bronze', 'argent', 'or'] as const).map((tier) => rang(hero('h', { career: niveau(tier).carriere!.id, careerLevel: 1 })))).toEqual([[true, false, false], [false, true, false], [false, false, true]]);
     expect(rang(hero())).toEqual([false, false, false]);
   });
 
   it('les pions d’un État, la somme de plusieurs, et de tous sous une liste vide (LDB 43 l.42)', () => {
     const c = hero('h', { conditions: [{ id: 'extenue', value: 2 }, { id: 'aveugle', value: 1 }, { id: 'sonne', value: 1 }] });
-    const pions = (condition: string | string[], n: number) => lire(c, { who: 'target', condition }, n);
+    const pions = (condition: string | string[], n: number) => lire(c, { who: 'target', etat: condition }, n);
     expect([pions('extenue', 2), pions(['extenue', 'aveugle'], 3), pions([], 4)]).toEqual([true, true, true]);
   });
 });

@@ -1,17 +1,18 @@
 /**
  * Rendu Codex d'une rangée de miscast dont le palier `onFailHard` pose un État PORTÉ à durée en Rounds : UNE chip
- * d'État, sa durée propre au badge (`registry.ts::miscastOpRow`) ; et une perte de Blessures qui porte ses drapeaux
+ * d'État, sa durée propre au badge (`categories/magie.ts::miscastOpRow`) ; et une perte de Blessures qui porte ses drapeaux
  * `jusquAZero` et `critiqueAZero`. Les rangées sont celles que ce fichier déclare.
  */
 import { describe, it, expect } from 'vitest';
-import { CODEX, type CodexRow } from './registry';
+import { CODEX } from './registry';
+import type { CodexRow } from './fiche';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { conditionLabel } from '../../data';
 
 poserLeDataset('imparfaites', (livre) => livre.map((t) => t.id !== 'miscast-colere' ? t : { ...t, entries: [{
   id: 'colere-de-fixture', min: 1, max: 100, label: 'Colère de fixture',
   test: {
-    test: { skill: { id: 'resistance' }, difficulty: 'difficile' }, onFail: [],
+    test: { skill: { id: 'resistance' }, difficulty: 'difficile' }, echec: [],
     onFailHard: { dr: -4, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: { dice: { n: 1, sides: 10 } } }] },
   },
   source: { book: 'livre-de-base', page: 1 },

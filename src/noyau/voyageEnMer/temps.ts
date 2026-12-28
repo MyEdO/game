@@ -1,0 +1,130 @@
+import { bandeDeLaMinuterie } from '../bandesDeJoueurs';
+import { preparerLEntretienQuotidien } from '../horloge';
+import { jouerLEntretienDesRoundsEcoules } from '../outOfCombatUpkeep';
+import type { GroupeExpose } from '../expositionAMaladie';
+import type { TravelPlan } from '../travelFlow';
+import { WORLD_STEP_OWNER } from '../pendings/cascade';
+import type { porteursABord } from '../shipCrew';
+import { regle } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
+import { MINUTES_PER_DAY, minutesUntilNext, dayIndex } from '../../engine/clock';
+import { traverseeCommandee } from '../voyageCadence';
+import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
+import { MAIN_RENDUE } from '../effets/marche';
+import { fireScheduledEffects } from '../effets/effets';
+import { cadenceDeContagion, diseaseDefs, diseaseHasCapability, maladieDeclaree } from '../../engine/disease';
+import type { CascadeStep } from '../pendings/cascade';
+import type { Get, Set } from '../flowTypes';
+import type { Jeu } from '../etat';
+import { openSequence } from '../rollSeam';
+import type { BuiltCascadeStep } from '../stepBrand';
+import { runCascadeImmediate } from '../cascade';
+import { checkPartyWiped } from '../partyWipe';
+import { t } from '../../i18n';
+import { JOURS_DU_MOIS, buildScurvySteps, joursSansFraisABord } from './vivres';
+import { patchSea, noteSeaLine } from './journal';
+import { millesDuJour } from './jour';
+
+/** LDB 20 l.12-13, l.206 ; MDG 14 l.208 */
+export function contagionPossibleABord(porteurs: GroupeExpose, catalogue: Catalogue): boolean {
+  return regle('maladie-mode', catalogue) !== 'off' && porteurs.some((source) =>
+    source.porteur.diseases?.some((maladie) => cadenceDeContagion(maladie, catalogue) !== undefined));
+}
+
+/** Minutes jusqu'au jour où le premier porteur à bord atteint un multiple de `JOURS_DU_MOIS` jours sans vivre
+ *  frais (`buildScurvySteps`). MDG 14 l.230 */
+export function avantLeProchainMoisSansFrais(porteurs: ReturnType<typeof porteursABord>, debut: number): number {
+  const jours = Math.min(...porteurs.map(({ porteur }) => JOURS_DU_MOIS - ((porteur.regimeDeBord?.joursSansVivreFrais ?? 0) % JOURS_DU_MOIS)));
+  return (minutesUntilNext(debut, 0) || MINUTES_PER_DAY) + (jours - 1) * MINUTES_PER_DAY;
+}
+
+export function prochaineEcheance(s: Jeu, maximum: number): number {
+  return s.scheduledEffects.filter((effet) => bandeDeLaMinuterie(s, effet)).reduce((borne, effet) => Math.min(borne, Math.max(0, effet.executeAt - s.gameTime)), maximum + 1);
+}
+
+/** LDB 20 l.12-13 ; EDOC 08 l.122 */
+export function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteursABord>, debut: number, maximum: number, catalogue: Catalogue): number {
+  const equipage = porteurs.find(({ id }) => id === WORLD_STEP_OWNER)?.porteur;
+  for (const maladie of equipage?.diseases ?? []) {
+    if (!diseaseHasCapability(maladie, 'contagious', catalogue)) continue;
+    const def = diseaseDefs(catalogue)[maladie.id];
+    if (maladie.minutesLeft > 0 && (!maladieDeclaree(maladie) || !def?.dureeAuFrais)) {
+      const reste = debut + maladie.minutesLeft === debut ? 1 : maladie.minutesLeft;
+      maximum = Math.min(maximum, reste);
+    }
+    if (maladieDeclaree(maladie) && def?.mutation) {
+      maximum = Math.min(maximum, minutesUntilNext(debut, 0) || MINUTES_PER_DAY);
+    }
+  }
+  return maximum;
+}
+
+export function jouerLesBandesDeSanteEnMer(
+  get: Get,
+  set: Set,
+  steps: BuiltCascadeStep[],
+  purpose: 'seaExposure' | 'seaHealth',
+  title: string,
+): CascadeStep[] | undefined {
+  const sequence = { title, purpose };
+  return traverseeCommandee(get())
+    ? runCascadeImmediate(get, set, steps, sequence)
+    : openSequence(get, set, { ...sequence, icon: purpose === 'seaExposure' ? 'repos/froid' : 'medical/infection', steps });
+}
+
+function suspendreLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, reste: 'horloge' | 'entretien'): void {
+  const temps = get().travelPlan?.sea?.tempsEnMer;
+  if (!temps) return;
+  patchSea(get, set, { tempsEnMer: { fin: temps.fin, repriseApresEffet: borneDuPas } });
+  confierLaSuite(set, [{ verbe: 'reprendreLeTempsEnMer', borneDuPas, minutes, reste }]);
+}
+
+/** La journée de mer en cours accoste-t-elle (ses milles achèvent la traversée) ? */
+export function accosteAujourdhui(plan: TravelPlan): boolean {
+  return plan.km - Math.min(plan.km, plan.kmDone + millesDuJour(plan)) < 1e-9;
+}
+
+/** Un pas d'horloge en mer jusqu'à `borneDuPas`, de ses Rounds (LDB 16 l.76, l.105 ; #4855) à son entretien, ou du `reste`
+ *  d'un pas suspendu ; rend `false` si le temps en mer ne continue pas d'ici. */
+export function jouerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, reste?: 'horloge' | 'entretien'): boolean {
+  if (!reste && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
+    suspendreLePasEnMer(get, set, borneDuPas, minutes, 'horloge');
+    return false;
+  }
+  if (reste !== 'entretien') {
+    const avant = comptePorteursDeSuite(get());
+    if (minutes > 0) get().avancerLHorloge(minutes);
+    else fireScheduledEffects(get, set);
+    if (comptePorteursDeSuite(get()) > avant) {
+      suspendreLePasEnMer(get, set, borneDuPas, minutes, 'entretien');
+      return false;
+    }
+  }
+  return terminerLePasEnMer(get, set, borneDuPas, minutes);
+}
+
+/** Fin d'un pas d'horloge en mer : en rapide le jour et le scorbut au jour franchi. En détaillé, l’entretien
+ *  à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; #4453 */
+function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number): boolean {
+  const jourFranchi = dayIndex(borneDuPas) > dayIndex(borneDuPas - minutes);
+  const plan = get().travelPlan;
+  const sea = plan?.sea;
+  const finDuJour = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
+  if (sea?.fast && minutes > 0) {
+    const entretien = preparerLEntretienQuotidien(get, set, minutes);
+    const steps = [...entretien.steps, ...(jourFranchi ? buildScurvySteps(get, set) : [])];
+    if (steps.length
+      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('sv.fastTitle'))) return false;
+  } else if (plan && sea?.tempsEnMer && (finDuJour
+    ? jourFranchi
+    : borneDuPas >= sea.tempsEnMer.fin && accosteAujourdhui(plan))) {
+    const avant = joursSansFraisABord(get, set);
+    const entretien = preparerLEntretienQuotidien(get, set, minutes);
+    noteSeaLine(get, set, entretien.log);
+    const steps = [...entretien.steps, ...buildScurvySteps(get, set, avant)];
+    if (steps.length
+      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', 'Entretien quotidien')) return false;
+  }
+  return !checkPartyWiped(get, set);
+}

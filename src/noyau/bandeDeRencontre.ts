@@ -113,7 +113,7 @@ export const placeDeLAdversaire = (scene: Scene, rencontre: Pick<EncounterDef, '
   rencontre.members?.length ? undefined : rencontre.adversaire && scene.entryPoints?.[rencontre.adversaire.id];
 
 /** Une rencontre et ses adversaires, par profil et par nombre. */
-export type RencontreAuxAdversaires = Pick<AuthoredEncounter, 'id' | 'surprise'> & { adversaires: readonly { readonly id: string; readonly nombre: number }[] };
+export type RencontreAuxAdversaires = Pick<AuthoredEncounter, 'id' | 'surprise'> & { adversaires: readonly { readonly id: string; readonly count: number }[] };
 
 /** La scène `scene` où les adversaires des `rencontres` tiennent la place `place`, chacun sur sa case libre
  *  (`freeTilesNear`) ; ceux que la scène ne peut pas tenir n'y sont pas. MyEdO/game#7442 ; MyEdO/game#7502 */
@@ -121,9 +121,9 @@ export function sceneAuxAdversaires(scene: Scene, place: Pt, rencontres: readonl
   const postes: Combatant[] = [];
   return avecRencontres(scene, rencontres.map(({ adversaires, ...rencontre }) => ({
     ...rencontre,
-    enemies: adversaires.flatMap(({ id, nombre }) => {
+    enemies: adversaires.flatMap(({ id, count }) => {
       const modele = spawnEnemy({ ref: id }, id, undefined, sourceDeLaGraine, undefined, cat);
-      const cases = freeTilesNear(scene, { combatants: postes, zones: [] }, place, nombre, modele, cat);
+      const cases = freeTilesNear(scene, { combatants: postes, zones: [] }, place, count, modele, cat);
       postes.push(...cases.map((pos) => ({ ...modele, id: `${id}-${postes.length}`, pos })));
       return cases.map((pos) => ({ creature: { id: modele.creatureId ?? id }, pos }));
     }),

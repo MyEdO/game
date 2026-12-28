@@ -12,13 +12,17 @@ import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/
 import { resetCadence, setCadence } from '../engine/cadence';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { drFixe, issue } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { attackEnv, crochetDePoussee, doAttack, previewAttack, startVisee } from './combatFlow';
+import { attackEnv } from './combat/environnement';
+import { crochetDePoussee } from './combat/poussee';
+import { doAttack } from './combat/porterLeCoup';
+import { previewAttack } from './combat/apercu';
+import { startVisee } from './combat/etapes';
 import { willAutoResolve } from './combatAuto';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { resolveManeuver } from './combatManeuvers';
@@ -27,6 +31,11 @@ import { fenetreDeDefense } from './fenetreDeDefense';
 import { emptyScene, type Scene } from './monde/scene';
 import { sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { oppositionEnCours } from './oppositionAuSort.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const COEURS = ['4e', '5e'] as const satisfies readonly Coeur[];
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
@@ -41,12 +50,12 @@ const REGARD_DE_TEST: NonNullable<LivreDeTest['maneuvers.json']>[number] = {
   effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }],
 };
 const SORT_DE_TEST = sortDeTest('sort-de-fixture', {
-  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 20, unit: 'm' }, opposed: { characteristic: 'force-mentale' },
+  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 20, unite: 'm' }, opposed: { characteristic: 'force-mentale' },
 });
 const LIVRE = {
   ...BIBLIOTHEQUE,
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', fiches(
-    regle('viser', { rangees: visee({ valeur: 20 }) }, { rangees: visee({ dr: 1 }), perdueATout: true, cibleRetenue: true }),
+    regle('viser', { rangees: visee({ value: 20 }) }, { rangees: visee({ dr: 1 }), perdueATout: true, cibleRetenue: true }),
     regle('cible-sans-defense', { resultatChoisi: false }, { resultatChoisi: true, defenseRenoncable: true }),
   )),
   ...livreAugmente(BIBLIOTHEQUE, { 'maneuvers.json': [REGARD_DE_TEST], 'spells.json': [SORT_DE_TEST] } satisfies LivreDeTest),
@@ -156,9 +165,9 @@ describe('Ce qui gâche la visée (LDB 14 l.61 ; CRB 036 l.175)', () => {
       c.ici('h').weapons = [EPEE];
       cliquerSurLeCombattant(c.banc.getState, 'e', { confirm: true, intentionId: 'charge' });
       c.banc.reprendreLesEnAttente();
-      expect(c.banc.getState().pendingAttack?.fromCharge, 'témoin : il charge').toBe(true);
+      expect(attaqueEnCours(c.banc.getState())?.fromCharge, 'témoin : il charge').toBe(true);
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
-      c.banc.getState().jetAnnuler('attaque');
+      c.banc.getState().jetAnnuler('cascade');
       expect(c.ici('h').pos!.x, 'témoin : il est revenu').toBe(5);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
     }
@@ -180,8 +189,8 @@ describe('La défense jetée (CRB 036 l.175)', () => {
       const c = enJoue(coeur, 1);
       frappe(c);
       expect(c.visee(), `${coeur} : l’attaque reçue ne la gâche pas`).toEqual(GARDEE[coeur]);
-      c.banc.getState().jetRegler('defense', 'reaction', mode);
-      c.banc.getState().jetLancer('defense');
+      c.banc.getState().jetRegler('cascade', 'reaction', mode, idDeLaDefense(c.banc.getState()));
+      c.banc.getState().jetLancer('cascade', idDeLaDefense(c.banc.getState()));
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
     }
   });
@@ -191,7 +200,7 @@ describe('La défense jetée (CRB 036 l.175)', () => {
       const c = enJoue(coeur, 1);
       c.ici('h').aiControlled = true;
       frappe(c);
-      expect(c.banc.getState().pendingDefense, 'témoin : aucune fenêtre').toBeNull();
+      expect(defenseEnCours(c.banc.getState()), 'témoin : aucune fenêtre').toBeNull();
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
     }
   });
@@ -200,7 +209,7 @@ describe('La défense jetée (CRB 036 l.175)', () => {
     for (const coeur of COEURS) {
       const c = enJoue(coeur, 20, {}, { weapons: [ARC] });
       frappe(c, ARC);
-      expect(c.banc.getState().pendingDefense, 'témoin : à cette distance, nul ne se défend').toBeNull();
+      expect(defenseEnCours(c.banc.getState()), 'témoin : à cette distance, nul ne se défend').toBeNull();
       expect(c.b().log.some((l) => l.kind === 'tir' && l.actorId === 'e'), 'témoin : le tir a eu lieu').toBe(true);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
     }
@@ -222,11 +231,11 @@ describe('La défense jetée (CRB 036 l.175)', () => {
     for (const coeur of COEURS) {
       const c = enJoue(coeur, 3);
       auTourDe(c, 'e');
-      c.banc.setState({ pendingCast: { casterId: 'e', targetId: 'h', spellId: SORT_DE_TEST.id, missile: false, result: { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false } } });
-      c.banc.getState().jetValider('incantation');
-      expect(c.banc.getState().pendingCastOpposition?.participants.map((p) => p.id), 'témoin : il oppose son Test').toEqual(['h']);
+      c.banc.setState({ ...incantationPosee({ casterId: 'e', targetId: 'h', spellId: SORT_DE_TEST.id, missile: false, result: { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false } }) });
+      c.banc.getState().jetValider('cascade');
+      expect(oppositionEnCours(c.banc.getState())?.participants?.map((p) => p.id), 'témoin : il oppose son Test').toEqual(['h']);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
-      c.banc.getState().jetLancer('opposition', 'h');
+      c.banc.getState().jetLancer('cascadeEnBande', 'h');
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
     }
   });
@@ -263,7 +272,7 @@ describe('La cible de la visée (CRB 036 l.175)', () => {
     expect([ligne(c4, 'e'), ligne(c4, 'f')]).toEqual([true, true]);
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startVisee` (`noyau/combatFlow.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startVisee` (`noyau/combat/etapes.ts`) — rouge. */
   it('5e, cadence Rapide : le choix de la cible attend le joueur ; cadence Auto : la première, d’office (#7103)', () => {
     const c = deux('5e');
     const g = c.banc.getState;
@@ -315,21 +324,21 @@ describe('Renoncer à se défendre (CRB 036 l.187)', () => {
       frappe(c);
       const valeurs = fenetreDeDefense(c.banc.getState())!.reaction!.options.map((o) => o.valeur);
       expect(valeurs.includes('renoncement'), coeur).toBe(coeur === '5e');
-      c.banc.getState().jetRegler('defense', 'reaction', 'renoncement');
-      expect(!!c.banc.getState().pendingDefense!.renonce, coeur).toBe(coeur === '5e');
+      c.banc.getState().jetRegler('cascade', 'reaction', 'renoncement', idDeLaDefense(c.banc.getState()));
+      expect(!!defenseEnCours(c.banc.getState())!.renonce, coeur).toBe(coeur === '5e');
     }
   });
 
   it('5e : aucun dé, la visée gardée, et le coup d’une cible sans défense', () => {
     const c = enJoue('5e', 1);
     frappe(c);
-    c.banc.getState().jetRegler('defense', 'reaction', 'renoncement');
+    c.banc.getState().jetRegler('cascade', 'reaction', 'renoncement', idDeLaDefense(c.banc.getState()));
     const fenetre = fenetreDeDefense(c.banc.getState())!;
     expect(fenetre).toMatchObject({ renonce: true, jet: null, reaction: { choisie: 'renoncement' } });
-    c.banc.getState().jetLancer('defense');
-    expect(c.banc.getState().pendingDefense!.result, 'rien ne se jette').toBeNull();
-    c.banc.getState().jetValider('defense');
-    expect(c.banc.getState().pendingDefense).toBeNull();
+    c.banc.getState().jetLancer('cascade', idDeLaDefense(c.banc.getState()));
+    expect(defenseEnCours(c.banc.getState())!.result, 'rien ne se jette').toBeNull();
+    c.banc.getState().jetValider('cascade');
+    expect(defenseEnCours(c.banc.getState())).toBeNull();
     expect(c.visee()).toEqual({ cible: 'e' });
     draineCascade(c.banc.getState, 4);
     expect(c.ici('h').wounds.current, 'le coup au résultat choisi porte').toBeLessThan(20);
@@ -347,11 +356,11 @@ describe('Renoncer à se défendre (CRB 036 l.187)', () => {
   it('se raviser rouvre le jet', () => {
     const c = enJoue('5e', 1);
     frappe(c);
-    c.banc.getState().jetRegler('defense', 'reaction', 'renoncement');
-    c.banc.getState().jetRegler('defense', 'reaction', 'esquive');
+    c.banc.getState().jetRegler('cascade', 'reaction', 'renoncement', idDeLaDefense(c.banc.getState()));
+    c.banc.getState().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(c.banc.getState()));
     expect(fenetreDeDefense(c.banc.getState())).toMatchObject({ renonce: false, reaction: { choisie: 'esquive' } });
-    c.banc.getState().jetLancer('defense');
-    expect(c.banc.getState().pendingDefense!.result).not.toBeNull();
+    c.banc.getState().jetLancer('cascade', idDeLaDefense(c.banc.getState()));
+    expect(defenseEnCours(c.banc.getState())!.result).not.toBeNull();
     expect(c.visee()).toBe(false);
   });
 });

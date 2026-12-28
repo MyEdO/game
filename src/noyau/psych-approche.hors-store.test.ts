@@ -4,8 +4,9 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { approachFearTrigger, openRoundStartPsych } from './combatFlow';
-import { itemFromTrappingById } from '../engine/items';
+import { approachFearTrigger } from './combat/tourPilote';
+import { openRoundStartPsych } from './combat/psychologie';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -14,6 +15,7 @@ import { idDEtiquetteDObjet } from '../lib/entityId';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { nomDe } from '../engine/nom';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const CAT = catalogueDuBanc();
 
@@ -52,7 +54,7 @@ describe('Approche sous Peur (store)', () => {
     const groupe = 'figures-symboles-religieux';
     const sceau = objetDeCampagne({
       id: 'sceau-de-cendre', label: 'Sceau de cendre', categorie: 'trapping',
-      subType: { id: 'vetements-et-accessoires' }, groups: [groupe],
+      subType: { id: 'vetements-et-accessoires' }, groupes: [groupe],
     }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const item = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };
@@ -171,12 +173,12 @@ describe('Approche sous Peur (store)', () => {
     let st = banc.getState();
     // L'intention du clic, que ce clic a dissoute, voyage sur l'étape : le geste rejoué après la réussite la relit.
     expect(approche()).toMatchObject({ actorId: H.id, meta: { sourcePsy: E.id, adversaire: E.id, intentionId: 'charge' } });
-    expect(st.pendingAttack).toBeNull(); // la charge attend le Test
+    expect(attaqueEnCours(st)).toBeNull(); // la charge attend le Test
     banc.abandonner();
     jeter(5);
-    banc.jusquA((e) => !!e.pendingAttack); // le clic relancé, puis le glissé de la Charge → ouvre la frappe
+    banc.jusquA((e) => !!attaqueEnCours(e)); // le clic relancé, puis le glissé de la Charge → ouvre la frappe
     st = banc.getState();
-    expect(st.pendingAttack?.fromCharge).toBe(true); // charge relancée après le succès
+    expect(attaqueEnCours(st)?.fromCharge).toBe(true); // charge relancée après le succès
     expect(st.battle!.fearGate).toBe('passed');
   });
 });

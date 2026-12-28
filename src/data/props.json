@@ -25526,102 +25526,150 @@
       "capIdentite": "S",
       "primitives": [
         {
-          "kind": "box",
+          "kind": "cylinder",
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.4
+            "hM": 0.13
           },
-          "size": {
-            "xM": 1.3,
-            "yM": 0.64,
-            "hM": 0.64
-          },
+          "axis": "h",
+          "radiusM": 0.42,
+          "longueurM": 0.26,
+          "sides": 16,
           "material": "bois-chene"
         },
         {
-          "kind": "box",
+          "kind": "cylinder",
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.63
+            "hM": 0.385
           },
-          "size": {
-            "xM": 1.16,
-            "yM": 0.5,
-            "hM": 0.04
+          "axis": "h",
+          "radiusM": 0.45,
+          "longueurM": 0.25,
+          "sides": 16,
+          "material": "bois-chene"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.635
           },
+          "axis": "h",
+          "radiusM": 0.48,
+          "longueurM": 0.25,
+          "sides": 16,
+          "material": "bois-chene"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.1
+          },
+          "axis": "h",
+          "radiusM": 0.44,
+          "longueurM": 0.07,
+          "sides": 16,
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.58
+          },
+          "axis": "h",
+          "radiusM": 0.5,
+          "longueurM": 0.07,
+          "sides": 16,
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.77
+          },
+          "axis": "h",
+          "radiusM": 0.44,
+          "longueurM": 0.02,
+          "sides": 16,
           "material": "eau-dormante"
         },
         {
           "kind": "box",
           "center": {
-            "xM": -0.42,
+            "xM": 0,
             "yM": 0,
-            "hM": 0.4
+            "hM": 0.87
           },
           "size": {
-            "xM": 0.05,
-            "yM": 0.68,
-            "hM": 0.65
+            "xM": 0.07,
+            "yM": 0.03,
+            "hM": 0.18
           },
-          "material": "fer-noirci"
+          "material": "braises"
         },
         {
           "kind": "box",
           "center": {
-            "xM": 0.42,
+            "xM": 0,
             "yM": 0,
-            "hM": 0.4
+            "hM": 1.09
           },
           "size": {
-            "xM": 0.05,
-            "yM": 0.68,
-            "hM": 0.65
+            "xM": 0.07,
+            "yM": 0.03,
+            "hM": 0.26
           },
-          "material": "fer-noirci"
+          "material": "acier-battu"
         },
         {
           "kind": "box",
           "center": {
-            "xM": -0.5,
+            "xM": 0,
             "yM": 0,
+            "hM": 1.24
+          },
+          "size": {
+            "xM": 0.24,
+            "yM": 0.05,
             "hM": 0.04
           },
-          "size": {
-            "xM": 0.1,
-            "yM": 0.7,
-            "hM": 0.08
-          },
-          "material": "bois-chene"
+          "material": "laiton-dore"
         },
         {
-          "kind": "box",
+          "kind": "cylinder",
           "center": {
-            "xM": 0.5,
+            "xM": 0,
             "yM": 0,
-            "hM": 0.04
+            "hM": 1.34
           },
-          "size": {
-            "xM": 0.1,
-            "yM": 0.7,
-            "hM": 0.08
-          },
-          "material": "bois-chene"
+          "axis": "h",
+          "radiusM": 0.025,
+          "longueurM": 0.16,
+          "sides": 8,
+          "material": "cuir-tanne"
         },
         {
-          "kind": "box",
+          "kind": "cylinder",
           "center": {
-            "xM": 0.1,
+            "xM": 0,
             "yM": 0,
-            "hM": 0.75
+            "hM": 1.44
           },
-          "size": {
-            "xM": 0.86,
-            "yM": 0.12,
-            "hM": 0.05
-          },
-          "material": "fer-noirci"
+          "axis": "h",
+          "radiusM": 0.04,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "laiton-dore"
         }
       ]
     },

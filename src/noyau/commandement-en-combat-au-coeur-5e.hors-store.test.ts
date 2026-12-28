@@ -12,7 +12,8 @@ import { testScene } from '../scenes/test-fixture';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { poserLElan } from '../engine/elan';
-import { openRoundEndCascade, runEnemyAI } from './combatFlow';
+import { openRoundEndCascade } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
@@ -24,6 +25,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -31,8 +33,8 @@ afterEach(() => { vi.restoreAllMocks(); });
  *  sujet à la Peur. CRB 021 l.720 */
 const CHEF = idDeFixture('talent', 'chef-de-guerre');
 const APTE = { kind: 'not', of: { kind: 'any', of: [
-  { kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 1 },
-  { kind: 'compare', subject: { who: 'target', condition: 'inconscient' }, op: '>=', value: 1 },
+  { kind: 'compare', subject: { who: 'target', etat: 'brise' }, op: '>=', value: 1 },
+  { kind: 'compare', subject: { who: 'target', etat: 'inconscient' }, op: '>=', value: 1 },
   { kind: 'has', who: 'target', what: 'psych', ref: { id: 'peur' } },
 ] } };
 const TALENT_CHEF = {
@@ -62,10 +64,10 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
   };
   /** Le Test de Commandement ouvert, jeté au résultat `d100` et validé ; rend son DR. */
   function jeterLeTest(d100: number): number {
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', d100);
-    const sl = banc.getState().pendingTest!.sl;
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
+    const sl = testOuvert(banc.getState())!.sl;
+    banc.getState().jetValider('cascade');
     return sl;
   }
   const peurs = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, indiceDePeur(p)]);
@@ -77,7 +79,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       briser(B, 5);
       expect(offres(M, 'encourager').map((o) => o.porteurId).sort(), 'un candidat par allié à portée de voix').toEqual([A.id, B.id].sort());
       banc.getState().encourager(A.id, COND.brise);
-      expect(banc.getState().pendingTest?.sujet.skill?.id, 'prémisse : le Test de Commandement').toBe('commandement');
+      expect(testOuvert(banc.getState())?.sujet.skill?.id, 'prémisse : le Test de Commandement').toBe('commandement');
       const sl = jeterLeTest(1);
       const total = 1 + Math.max(0, sl - 1);
       expect(total, 'prémisse : un excédent au-delà de l’allié choisi').toBeGreaterThan(1);
@@ -109,7 +111,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       briser(A, 1);
       expect(offres(M, 'encourager').every((o) => !o.gate.ok), 'l’offre fermée').toBe(true);
       banc.getState().encourager(A.id, COND.brise);
-      expect(banc.getState().pendingTest).toBeNull();
+      expect(testOuvert(banc.getState())).toBeNull();
     });
   });
 
@@ -176,7 +178,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     }
     /** Les lignes du Chef de guerre fondues au Test de Peur de `c` (Peur posée par `E`, passe de fin de Round). */
     function ligneDuChef(c: Combatant, E: Combatant): number[] {
-      applyOps(vif(c), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, indice: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
+      applyOps(vif(c), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: E.id, indice: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
       banc.setState({ battle: { ...banc.getState().battle!, round: 2 }, pendingCascade: null });
       openRoundEndCascade(banc.getState, banc.setState);
       const rangee = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'psychologieDeCombat')
@@ -208,7 +210,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       const [M2, A2] = autre.H;
       chef(M2);
       lier(A2, M2);
-      applyOps(vif(M2), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: autre.E[0].id, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
+      applyOps(vif(M2), [{ op: 'beginPsych', psychType: { id: 'peur' }, sourceId: autre.E[0].id, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
       expect(ligneDuChef(A2, autre.E[0]), 'sujet à la Peur').toEqual([]);
     });
 

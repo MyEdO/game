@@ -10,12 +10,12 @@ import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { bibliothequeDe, collectionDuCatalogue, entreeDuCoeurDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
-import { file as fichierDesCaracteristiques } from '../../data/schemas/defs/characteristics';
-import { file as fichierDesEtats } from '../../data/schemas/defs/etats';
-import { file as fichierDesManoeuvres } from '../../data/schemas/defs/maneuvers';
-import { file as fichierDesCompetences } from '../../data/schemas/defs/skills';
-import { file as fichierDesTalents } from '../../data/schemas/defs/talents';
-import { file as fichierDesTraits } from '../../data/schemas/defs/traits';
+import { file as fichierDesCaracteristiques } from '../../data/schemas/defs/personnages/characteristics';
+import { file as fichierDesEtats } from '../../data/schemas/defs/combat/etats';
+import { file as fichierDesManoeuvres } from '../../data/schemas/defs/creatures/maneuvers';
+import { file as fichierDesCompetences } from '../../data/schemas/defs/personnages/skills';
+import { file as fichierDesTalents } from '../../data/schemas/defs/personnages/talents';
+import { file as fichierDesTraits } from '../../data/schemas/defs/creatures/traits';
 
 /** Un groupe inverse de catégorie `cat` contient-il `label` ? */
 const groupHas = (groups: ReturnType<typeof reverseGroups>, cat: string, label: string): boolean =>
@@ -87,7 +87,7 @@ describe('relations — graphe inverse id-based', () => {
   it('compétence → carrière par rang, détail « N{level} » fusionné', () => {
     // Une compétence d'un niveau de carrière → l'inverse liste la CARRIÈRE avec son rang.
     const lv = collectionDuCatalogue('careers', cat).flatMap((c) => levelsForCareer(c.id, cat)).find((l) => l.skills.some((a) => 'id' in a))!;
-    const career = entreeDuCoeurDe('careers', lv.career.id, cat)!;
+    const career = entreeDuCoeurDe('careers', lv.carriere.id, cat)!;
     const skillId = lv.skills.flatMap((a) => ('id' in a ? [a.id] : []))[0];
     const groups = reverseGroups('skills', skillId, bibliotheque, cat);
     const careerRef = groups.find((g) => g.category === 'careers')?.referrers.find((r) => r.label === career.label);
@@ -260,7 +260,7 @@ it('renommer une créature par setDataset reconstruit le graphe inverse et l’i
   const source = { book: 'livre-de-test-fraicheur', page: 1 };
   const trait = { id: traitId, type: 'traits', label: 'Trait de fraîcheur', desc: 'Trait de test.', source } as const;
   const creature = {
-    id: 'creature-de-test-fraicheur', type: 'creatures', label: 'Créature de fraîcheur initiale', title: null, folder: null,
+    id: 'creature-de-test-fraicheur', type: 'creatures', label: 'Créature de fraîcheur initiale', titre: null, folder: null,
     char: {}, traits: [{ id: traitId }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     appearance: { species: 'humain' }, source,
   } satisfies NonNullable<LivreDeTest['creatures.json']>[number];

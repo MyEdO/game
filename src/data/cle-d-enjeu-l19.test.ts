@@ -1,5 +1,5 @@
 /**
- * #2968 L19 — l'enjeu d'un jet n'a qu'une identité, son `id` (`stakes.json`, `schemas/defs/stakes.ts`) :
+ * #2968 L19 — l'enjeu d'un jet n'a qu'une identité, son `id` (`stakes.json`, `schemas/defs/regles/stakes.ts`) :
  * `resolveStake` le résout à `{ dataset: cascade, kind: id }`, et chaque porte typée (`nightStakeRef`,
  * `voyageStakeRef`, `flowStakeRef`, `combatStakeRef`) ne prend que les ids de SA cascade. Fixtures : enjeu
  * résolu par son id, enjeu d'une autre famille refusé à la porte, clé inconnue refusée au typecheck, Test
@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAKES, combatStakeRef, flowStakeRef, nightStakeRef, resolveStake, voyageStakeRef } from './index';
 import type { z } from 'zod';
-import { catalogStakeSchema, flowTestSchema, stakeRefSchema } from './schemas/grammaire/mecanique';
+import { catalogStakeSchema, flowTestSchema, stakeRefSchema } from './schemas/grammaire/mecanique/tests';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import seaEvents from './sea-events.json';

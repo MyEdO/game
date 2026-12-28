@@ -2,14 +2,15 @@
 import { describe, it, expect } from 'vitest';
 import { findCreatureById, findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionalDamageNote } from '../engine/weaponStats';
 import { resolveMelee } from '../engine/combat';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { makeRNG } from '../engine/dice';
 import type { Weapon } from '../engine/types';
-import { firedWeapon } from './combatFlow';
+import { firedWeapon } from './combat/arme';
 import { creatureToCombatant } from './monde/spawn';
 import { desDe } from '../engine/dice.testkit';
 import { sourceDeLaGraine } from './rollSeam';

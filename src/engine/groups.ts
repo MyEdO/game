@@ -18,7 +18,7 @@ import { SIZE_ORDER, tailleCourante, type SizeCategory } from './size';
 import type { ActiveEffect, ConditionInstance } from './types';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { resoutEnEntree } from '../data/schemas/grammaire/sourcesDeSpecs';
-import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
+import type { SpecsSource } from '../data/schemas/grammaire/valeurs/sources';
 import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
 import { casierPorte, type Casier } from './justice';

@@ -4,7 +4,7 @@
  * (`poursuiteParObstacles.ts`) ou par la position de chacun (`poursuiteComplexe.ts`). LDB 15 l.88-108 ; CRB 032 l.79-126 ; MyEdO/game#7389
  */
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cadenceAuto } from '../engine/cadence';
 import { apportsDePoursuite } from '../engine/combatFeatures/dispatch';
@@ -26,7 +26,7 @@ import { garanti } from '../lib/garanti';
 import { tractionDe, vehiculeDuGroupeEnRoute } from './attelage';
 import { battleRng } from './battleRng';
 import { rollBatchParticipant } from './cascade';
-import { jouerLesClotures } from './combatEffects';
+import { jouerLesClotures } from './effets/suites';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -34,7 +34,8 @@ import { milieuxDuPorteur } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
 import { laBeteHorsRencontre } from './monde/spawn';
 import { mountOf } from './mount';
-import type { BatchParticipant, Cloture } from './pendings';
+import type { BatchParticipant } from './pendings/cascade';
+import type { Cloture } from './pendings/cloture';
 import { rollStep } from './rollSeam';
 import type { SequenceDef } from './sequenceContract';
 import { jetSurfaced } from './sieges';

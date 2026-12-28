@@ -10,7 +10,7 @@ import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit'
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { initialNet } from './etat';
 import { battleRng, poserBattleRng } from './battleRng';
-import { resolveAttack, victimeEnVue } from './combatFlow';
+import { resolveAttack, victimeEnVue } from './combat/resolution';
 import { emptyScene } from './monde/scene';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { ligneDeRegle, ligneDeValeur } from '../engine/reglesChiffrees';
@@ -69,7 +69,7 @@ describe('la rangée à sens est une source (CRB 024 l.50-54)', () => {
     const cat = catalogueDeTest({
       'regles.json': [{
         id: 'soutien', type: 'regles', label: 'Soutien', desc: '', source: { book: 'livre-de-base', page: 155 },
-        rangees: [{ id: 'aide', label: 'Aide', famille: 'jet', valeur: 10 }],
+        rangees: [{ id: 'aide', label: 'Aide', famille: 'jet', value: 10 }],
       }],
     });
     const meneur = combattantDeTest({ id: 'meneur', label: 'Meneur', kind: 'heros' });
@@ -161,7 +161,7 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 0 }, engagedWith: ['allie'] });
     const allie = combattantDeTest({ id: 'allie', label: 'Allié', kind: 'heros', pos: { x: 5, y: 0 }, engagedWith: ['cible'] });
     const scene = { ...emptyScene('scene-test'), visibilite: { id: 'voile-de-test' } };
-    const get = (() => ({ scene, battle: { combatants: [tireur, cible, allie] }, catalogue: cat, facing: {}, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene, battle: { combatants: [tireur, cible, allie] }, catalogue: cat, facing: {}, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     const rng = battleRng();
     poserBattleRng({ ...desEnSuite([55], { borne: true, ensuite: 1 }), graine: () => 0 });
     let tir: ReturnType<typeof resolveAttack>;

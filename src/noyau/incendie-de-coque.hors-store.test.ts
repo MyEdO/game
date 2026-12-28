@@ -16,7 +16,10 @@ import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } fr
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { aiTurnLog, applyCast, checkBattleOver, clearAiTurnLog, cloreLeCombatQuitte, runEnemyAI } from './combatFlow';
+import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
+import { applyCast } from './combat/resolutionDuSort';
+import { runEnemyAI } from './combat/tourDeLIA';
+import { checkBattleOver, cloreLeCombatQuitte } from './combat/finDeCombat';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import type { CampaignVessel } from './etat';
 import { buildScene } from './mapSpec';
@@ -25,14 +28,15 @@ import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { actionGate } from './actionRegistry';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { voyageShip } from './seaVoyageFlow';
+import { voyageShip } from './voyageEnMer/coque';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emporterHorsDuBord, prendreStation } from './stationABord';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const FEU = 'en-flammes-navire';
 const BRANDON = sortDeTest('brandon', {
-  missile: true, damage: 20, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 },
+  missile: true, damage: 20, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } as never,
 });
 poserLesSorts(BRANDON);
@@ -287,9 +291,9 @@ describe('le coup qui enflamme (MDG 13 l.588 ; EER 014 l.68, l.95, l.99, l.105)'
     const b = coque().wounds.current;
     cliquerSurLeCombattant(banc.getState, 'coque', { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'coque');
-    g().jetLancer('attaque');
-    g().jetImposerLeResultat('attaque', jet);
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetImposerLeResultat('cascade', jet, idDeLAttaque(g()));
+    g().jetValider('cascade');
     draineCascade(banc.getState);
     return b - coque().wounds.current;
   }

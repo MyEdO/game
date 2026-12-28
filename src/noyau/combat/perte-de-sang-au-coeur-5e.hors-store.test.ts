@@ -11,7 +11,9 @@ import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { applyOps } from '../../engine/ops';
 import { faitsDe } from '../../engine/faits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { advanceTurn, etatDeTourNeuf, checkBattleOver } from '../combatFlow';
+import { advanceTurn } from './passageDuTour';
+import { etatDeTourNeuf } from './tour';
+import { checkBattleOver } from './finDeCombat';
 import { emptyScene } from '../monde/scene';
 import { deDeCombat } from '../ouvertureDuTour.testkit';
 
@@ -107,7 +109,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     avancer();
     expect([bataille().round, tests().length, hasCondition(actif('e'), 'inconscient', catalogue)]).toEqual([2, 0, false]);
     expect(bataille().log.filter((e) => e.actorId === 'e' && e.entree.sorte === 'jet')).toMatchObject([
-      { kind: 'etat', entree: { reussi: true, camp: { sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' } } } },
+      { kind: 'information', entree: { reussi: true, camp: { sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' } } } },
     ]);
   });
 

@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
-import type { CoutDuChoix } from '../../data/schemas/grammaire/mecanique';
+import type { CoutDuChoix } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { effectiveChar } from '../../engine/characteristics';
@@ -18,9 +18,9 @@ import { testScene } from '../../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
-import { jouerLaManoeuvre } from '../combatFlow';
+import { jouerLaManoeuvre } from './passive';
 import { humanizeRefus } from '../codex/refus';
-import { humanizeFlow } from '../codex/humanize';
+import { humanizeFlow } from '../codex/mots/flux';
 import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';
 import { setCadence } from '../../engine/cadence';
 import { PASSE } from '../laissezPasser.testkit';

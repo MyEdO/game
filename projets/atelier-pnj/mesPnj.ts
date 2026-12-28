@@ -1,9 +1,9 @@
-/** Le document de l'Atelier des PNJ (version 6) : les PNJ gardés, chacun une entité personnage du schéma de Scène dans
+/** Le document de l'Atelier des PNJ (version 7) : les PNJ gardés, chacun une entité personnage du schéma de Scène dans
  *  son enveloppe (notes, apparence et description), et les rencontres, chacune sa scène du
  *  schéma de Scène et la rencontre du noyau qu'on y lance ; gardé au stockage du navigateur, exporté et importé en
  *  fichier. Validé à sa frontière : l'enveloppe par son schéma, chaque entité par celui du noyau (`fautesDuPersonnage`),
  *  chaque scène par la porte du noyau (`parseSceneDeProjet`), un PNJ ou une rencontre fautif écarté avec sa faute ; un
- *  document des versions 2 à 5 converti (`conversion-v2.ts`, `conversion-v3.ts`, `conversion-v4.ts`, `conversion-v5.ts`) ;
+ *  document des versions 2 à 6 converti (`conversion-v2.ts` à `conversion-v6.ts`) ;
  *  un brouillon de création illisible ou refusé, dit, laisse son PNJ gardé. MyEdO/game#5705, MyEdO/game#6549, MyEdO/game#7427 */
 import { z } from 'zod';
 import { areneDuCombat, RENCONTRE_DE_L_ARENE } from '../../src/hote/combat';
@@ -35,14 +35,15 @@ import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2, convertirLeDocumentV2 } fro
 import { CLE_DU_PNJ_EN_COURS_V3, CLE_DU_STOCKAGE_V3, convertirLeDocumentV3 } from './conversion-v3';
 import { CLE_DU_PNJ_EN_COURS_V4, CLE_DU_STOCKAGE_V4, convertirLeDocumentV4 } from './conversion-v4';
 import { CLE_DU_PNJ_EN_COURS_V5, CLE_DU_STOCKAGE_V5, convertirLeDocumentV5 } from './conversion-v5';
+import { auxNomsDuJour, CLE_DU_PNJ_EN_COURS_V6, CLE_DU_STOCKAGE_V6, convertirLeDocumentV6 } from './conversion-v6';
 import { LONGUEURS, SORTES_DE_DESCRIPTIONS, type Descriptions } from '../../src/hote/ficheDePnj';
 
 /** La marque du document de l'atelier. */
 export const FORMAT = 'atelier-des-pnj';
 /** La clé du document au stockage du navigateur. */
-export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v6';
+export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v7';
 /** La clé du PNJ en cours au stockage du navigateur, repris au rechargement. MyEdO/game#5817 */
-export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v6-en-cours';
+export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v7-en-cours';
 /** Les champs que « Un autre » ne tire pas, figés par leur cadenas. MyEdO/game#5817 ; MyEdO/game#6622 */
 export const CADENAS = ['profil', 'carriere', 'classe', 'niveau', 'nom', 'genre', 'dieu'] as const;
 export type Cadenas = (typeof CADENAS)[number];
@@ -72,7 +73,7 @@ const enveloppeSchema = z.strictObject({
 /** Une rencontre, sa scène jugée à part. */
 const rencontreSchema = z.strictObject({ nom: z.string().min(1), scene: z.unknown(), combat: z.string().nullable() });
 /** Le document : sa marque, sa version, ses PNJ, ses rencontres. */
-const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(6), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) });
+const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(7), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) });
 
 /** Les PNJ et les rencontres qu'une lecture refuse, tels qu'écrits : le document les garde. MyEdO/game#7794 */
 export interface Ecartes { pnj: readonly unknown[]; rencontres: readonly unknown[] }
@@ -161,17 +162,17 @@ export function lireLeDocument(texte: string): Lecture | { erreur: string } {
   return lireLeBrut(brut);
 }
 
-/** Le document brut `lu` admis : ses PNJ et ses rencontres, et ce que sa lecture dit ; des versions 2 à 5, mené de
- *  version en version (`convertirLeDocumentV2`, `convertirLeDocumentV3`, `convertirLeDocumentV4`, `convertirLeDocumentV5`) ;
+/** Le document brut `lu` admis : ses PNJ et ses rencontres, et ce que sa lecture dit ; des versions 2 à 6, aux noms du
+ *  jour (`auxNomsDuJour`) puis mené de version en version (`convertirLeDocumentV2` à `convertirLeDocumentV6`) ;
  *  d'un autre format ou de la version 1, refusé entier. */
 export function lireLeBrut(lu: unknown): Lecture | { erreur: string } {
-  let brut = lu;
-  const tete = z.looseObject({ format: z.literal(FORMAT), version: z.number() }).safeParse(brut);
+  const tete = z.looseObject({ format: z.literal(FORMAT), version: z.number() }).safeParse(lu);
   if (!tete.success) return { erreur: 'Ce fichier n’est pas un document de l’atelier.' };
   if (tete.data.version === 1) return { erreur: REFUS_DE_LA_VERSION_1 };
   const lecture: { pnj: PnjGarde[]; ecartes: { pnj: unknown[]; rencontres: unknown[] }; refus: string[] } = { pnj: [], ecartes: { pnj: [], rencontres: [] }, refus: [] };
   let { version } = tete.data;
-  for (const [de, convertir] of [[2, convertirLeDocumentV2], [3, convertirLeDocumentV3], [4, convertirLeDocumentV4], [5, convertirLeDocumentV5]] as const) {
+  let brut: unknown = version <= 6 ? auxNomsDuJour(tete.data) : tete.data;
+  for (const [de, convertir] of [[2, convertirLeDocumentV2], [3, convertirLeDocumentV3], [4, convertirLeDocumentV4], [5, convertirLeDocumentV5], [6, convertirLeDocumentV6]] as const) {
     if (version !== de) continue;
     const converti = convertir(brut);
     if ('erreur' in converti) return converti;
@@ -199,7 +200,7 @@ export function lireLeBrut(lu: unknown): Lecture | { erreur: string } {
 const AUCUN_ECARTE: Ecartes = { pnj: [], rencontres: [] };
 /** Le document des PNJ `pnj` et des rencontres `rencontres`, suivis des `ecartes`, en texte. */
 export const ecrireLeDocument = (pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[], ecartes = AUCUN_ECARTE): string =>
-  JSON.stringify({ format: FORMAT, version: 6, pnj: [...pnj, ...ecartes.pnj], rencontres: [...rencontres, ...ecartes.rencontres] }, null, 1);
+  JSON.stringify({ format: FORMAT, version: 7, pnj: [...pnj, ...ecartes.pnj], rencontres: [...rencontres, ...ecartes.rencontres] }, null, 1);
 
 /** Un convertisseur d'une version du document : le document brut de la version suivante, ce que la conversion dit et ce
  *  qu'elle écarte, ou l'erreur qui le refuse entier. */
@@ -232,7 +233,7 @@ function charger(cle: string, ...anciennes: string[]): Lecture {
 }
 
 /** Les PNJ et les rencontres gardés au stockage du navigateur, et le refus de chaque écarté. */
-export const chargerMesPnj = (): Lecture => charger(CLE_DU_STOCKAGE, CLE_DU_STOCKAGE_V5, CLE_DU_STOCKAGE_V4, CLE_DU_STOCKAGE_V3, CLE_DU_STOCKAGE_V2);
+export const chargerMesPnj = (): Lecture => charger(CLE_DU_STOCKAGE, CLE_DU_STOCKAGE_V6, CLE_DU_STOCKAGE_V5, CLE_DU_STOCKAGE_V4, CLE_DU_STOCKAGE_V3, CLE_DU_STOCKAGE_V2);
 /** Garde les PNJ `pnj`, les rencontres `rencontres` et les `ecartes` au stockage du navigateur ; faux si le stockage est
  *  absent ou refuse. */
 export const garderMesPnj = (pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[], ecartes: Ecartes): boolean => garder(CLE_DU_STOCKAGE, pnj, rencontres, ecartes);
@@ -241,7 +242,7 @@ export const texteDeMesPnj = (): string | null => lireLeTexte(stockageWeb('local
 /** Le PNJ en cours gardé au stockage du navigateur, absent s'il n'y en a pas, neuf tel qu'il est né (`ne`), et ce que sa
  *  lecture dit. MyEdO/game#5817, MyEdO/game#7794 */
 export function chargerLePnjEnCours(): { pnj?: PnjGarde; ne?: PnjGarde; refus: string[] } {
-  const { pnj: [pnj, ne], refus } = charger(CLE_DU_PNJ_EN_COURS, CLE_DU_PNJ_EN_COURS_V5, CLE_DU_PNJ_EN_COURS_V4, CLE_DU_PNJ_EN_COURS_V3, CLE_DU_PNJ_EN_COURS_V2);
+  const { pnj: [pnj, ne], refus } = charger(CLE_DU_PNJ_EN_COURS, CLE_DU_PNJ_EN_COURS_V6, CLE_DU_PNJ_EN_COURS_V5, CLE_DU_PNJ_EN_COURS_V4, CLE_DU_PNJ_EN_COURS_V3, CLE_DU_PNJ_EN_COURS_V2);
   return { pnj, ne, refus };
 }
 /** Garde le PNJ en cours `p` et, neuf, tel qu'il est né (`ne`), ou qu'il n'y en a pas, au stockage du navigateur.

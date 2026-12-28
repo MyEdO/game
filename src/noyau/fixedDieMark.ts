@@ -39,8 +39,8 @@ function slotFixed(v: unknown): boolean {
   }
   const rounds = o.rounds;
   if (Array.isArray(rounds) && rounds.some(slotFixed)) return true;
-  // Fuir : ses slots vivent sous `fuir.participants`.
-  return slotFixed(o.fuir);
+  // Fuir : ses slots vivent sous `fuir.participants` ; un lot de dés, sous `lot.participants`.
+  return slotFixed(o.fuir) || slotFixed(o.lot);
 }
 
 /** Un jet SAISI par le joueur est-il ouvert (donc en cours d'application) ? */

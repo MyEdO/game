@@ -11,7 +11,7 @@ import type { Comble } from '../bati/combleHabitable';
 import { battantsOuverts, distanceAuDebattement, vantauxDePorte } from '../bati/charniere';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import type { Vitre } from '../bati/vitres';
-import { CONTREMARCHE_M, EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
+import { CONTREMARCHE_M, RAYON_DE_L_OEIL_M } from '../relief';
 import { espaceLibre } from './espaceLibre';
 import {
   type BalconDuCorps,
@@ -46,6 +46,8 @@ export interface MaisonADesservir {
   /** Les aplombs des souches de cheminée. */
   souches: readonly Point[];
   comble?: Comble;
+  /** Les maisons voisines dont un mur avance dans celle-ci. */
+  voisines?: readonly Plein[];
   tournante: boolean;
   /** Les tourelles à gravir depuis le comble, et combien le sont d'une arrivée donnée. */
   tourelles?: { attendues: number; servies: (arrivee: Point, tremies: readonly Point[][]) => number };
@@ -113,36 +115,38 @@ function rejoint(espace: Espace, departs: readonly Point[], a: Point, y: number)
 
 type Plein = Pick<Conduit, 'contour' | 'bas' | 'haut'>;
 /** Le jeu (m) qu'un corps garde de part et d'autre entre un vantail ouvert, un conduit et un escalier. */
-const JEU_M = 0.08;
-/** Les pleins élargis de `JEU_M`, chaque sommet écarté du milieu. */
-const elargis = (pleins: readonly Plein[]): Plein[] => pleins.map((o) => {
+const JEU_M = 0.08, JEU_D_UN_CONDUIT_M = 0.2;
+/** Les pleins élargis de `jeu`, chaque sommet écarté du milieu. */
+const elargis = (pleins: readonly Plein[], jeu = JEU_M): Plein[] => pleins.map((o) => {
   const m = { x: o.contour.reduce((s, p) => s + p.x, 0) / o.contour.length, y: o.contour.reduce((s, p) => s + p.y, 0) / o.contour.length };
-  return { ...o, contour: o.contour.map((p) => entrePoints(m, p, 1 + JEU_M / distance(m, p))) };
+  return { ...o, contour: o.contour.map((p) => entrePoints(m, p, 1 + jeu / distance(m, p))) };
 });
 
 /** Où l'on se tient, passé la porte de façade `p`, dans la maison qui la tient, ou derrière elle (`sens` -1). */
 const passeLaPorte = (p: PorteDuBati, sens: number, d = RETOUR_DE_POSE_M + DEVANT_UNE_VOLEE_M + 0.1): Point => ({ x: p.x - sens * p.nx * d, y: p.z - sens * p.nz * d });
 
-/** Des conduits laissent-ils un corps aller des portes de façade, vantaux ouverts, au pied de chaque volée du rez qu'il
- *  atteindrait sans eux ? */
+/** Des conduits laissent-ils un corps aller des portes de façade, vantaux ouverts, au pied de chaque volée du rez, et de l'arrivée
+ *  d'une volée au pied de celles du même palier, où il irait sans eux ? */
 export function accesAuxVolees(plan: PlanDuBatiment, toutes: readonly PorteDuBati[]): (conduits: readonly Conduit[]) => boolean {
-  const emprises = new Set(plan.planchers.flatMap((c) => c.emprise ?? [])), pieds = plan.volees.filter((v) => v.bas === 0).map((v) => boutsDeVolee(v).pied);
-  const portes = toutes.filter((p) => emprises.has(p.emprise) || (p.voisine && emprises.has(p.voisine.emprise)));
+  const emprises = new Set(plan.planchers.flatMap((c) => c.emprise ?? [])), portes = toutes.filter((p) => emprises.has(p.emprise) || (p.voisine && emprises.has(p.voisine.emprise)));
   const entrees = portes.map((p) => passeLaPorte(p, emprises.has(p.emprise) ? 1 : -1)), ouverts = battantsOuverts(portes.filter((p) => emprises.has(p.emprise)));
+  const liaisons = plan.volees.flatMap((v) => {
+    const { pied } = boutsDeVolee(v), y = v.bas;
+    return [...(y === 0 ? [entrees] : []), ...plan.volees.filter((w) => w.haut === y).map((w) => [boutsDeVolee(w).tete])].map((departs) => ({ departs, pied, y }));
+  });
   const joints = (conduits: readonly Conduit[]) => {
-    const espace = espaceLibre([plan], { ouverte: () => true, obstacles: elargis([...ouverts, ...conduits]) });
-    return pieds.map((pied) => rejoint(espace, entrees, pied, 0));
+    const espace = espaceLibre([plan], { ouverte: () => true, obstacles: [...elargis(ouverts), ...elargis(conduits, JEU_D_UN_CONDUIT_M)] });
+    return liaisons.map(({ departs, pied, y }) => rejoint(espace, departs, pied, y));
   };
   let sans: boolean[] | undefined;
   const dits = new Map<string, boolean>();
   return (conduits) => {
-    const auRez = conduits.filter((c) => c.bas < EYE_H);
-    if (!pieds.length || !auRez.length) return true;
-    const cle = JSON.stringify(auRez);
+    if (!liaisons.length || !conduits.length) return true;
+    const cle = JSON.stringify(conduits);
     let dit = dits.get(cle);
     if (dit === undefined) {
       sans ??= joints([]);
-      const avec = joints(auRez);
+      const avec = joints(conduits);
       dit = sans.every((joint, i) => !joint || avec[i]);
       dits.set(cle, dit);
     }
@@ -150,10 +154,18 @@ export function accesAuxVolees(plan: PlanDuBatiment, toutes: readonly PorteDuBat
   };
 }
 
-/** Les volées d'une maison, joignables sa porte grande ouverte. Où l'unique vantail prend la place de l'escalier, il pivote sur
+/** Les volées d'une maison, joignables sa porte grande ouverte et à l'écart de ses `voisines` quand il se peut. Où l'unique vantail prend la place de l'escalier, il pivote sur
  *  son autre montant (`gondOppose`). */
-export function desservir(maison: MaisonADesservir): { passages: Volee[]; manque: number[]; gondOppose?: PorteDuBati } {
-  const servir = (portes: readonly PorteDuBati[]) => desservirEntre({ ...maison, portes }, elargis(battantsOuverts(portes.filter((p) => p.emprise === maison.emprise))));
+export function desservir({ voisines = [], ...maison }: MaisonADesservir): { passages: Volee[]; manque: number[]; gondOppose?: PorteDuBati } {
+  if (voisines.length) {
+    const alEcart = desservirParLaPorte(maison, voisines);
+    if (!alEcart.manque.length) return alEcart;
+  }
+  return desservirParLaPorte(maison, []);
+}
+
+function desservirParLaPorte(maison: Omit<MaisonADesservir, 'voisines'>, voisines: readonly Plein[]): ReturnType<typeof desservir> {
+  const servir = (portes: readonly PorteDuBati[]) => desservirEntre({ ...maison, portes }, [...elargis(battantsOuverts(portes.filter((p) => p.emprise === maison.emprise))), ...voisines]);
   const telle = servir(maison.portes), siennes = maison.portes.filter((p) => p.emprise === maison.emprise), [seule] = siennes;
   if (!telle.manque.length || siennes.length !== 1 || seule.leveeM || seule.seuil?.deuxVantaux) return telle;
   const { gondADroite, ...a } = seule, retournee: PorteDuBati = gondADroite ? a : { ...a, gondADroite: true };
@@ -168,6 +180,13 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
   const seuils = portes.map((p) => {
     const sens = p.emprise === id ? 1 : -1, a = passeLaPorte(p, sens, 0);
     return { a, b: passeLaPorte(p, sens), passage: { a, b: passeLaPorte(p, sens, 0.9) } };
+  });
+  /** Le pas, passé la porte d'un balcon, qu'une volée ni sa trémie ne prennent. */
+  const devantLesBalcons = balcons.filter((b) => b.emprise === id).flatMap(({ niveau, baie }) => {
+    const sol = corps.find((c) => c.niveau === niveau);
+    if (!sol) return [];
+    const mur = salleDe(sol).map(({ debut: a, fin: b }) => ({ a, b })).reduce((m, n) => carreDeLaDistanceAuSegment(baie, n.a, n.b) < carreDeLaDistanceAuSegment(baie, m.a, m.b) ? n : m), u = unitaire(mur.a, mur.b);
+    return [{ niveau, a: baie, b: vers(baie, { x: -u.y, y: u.x }, RETOUR_DE_POSE_M + DEVANT_UNE_VOLEE_M) }];
   });
   const vantaux = portes.filter((p) => p.emprise === id).flatMap(vantauxDePorte).map(distanceAuDebattement);
   const monteeDe = (i: number) => corps[i + 1].sol - corps[i].sol;
@@ -188,6 +207,7 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
     if (!dansUn(trajet[0], [corps[i].contour]) || !dansUn(trajet[trajet.length - 1], [corps[i + 1].contour]) || !dansUn(tete, [corps[i + 1].contour])) return false;
     if (tremies.some((t) => t.some((a, k) => axes.some((s) => carreDeLEcart(s, { a, b: t[(k + 1) % t.length] }) < (largeur / 2 + 0.05) ** 2)))) return false;
     if (tremies.some((t) => dansUn(pied, [t]) || dansUn(trajet[0], [t]) || t.some((a, k) => carreDeLaDistanceAuSegment(pied, a, t[(k + 1) % t.length]) < RAYON_DE_L_OEIL_M ** 2))) return false;
+    if (devantLesBalcons.some((d) => (d.niveau === corps[i].niveau || d.niveau === corps[i + 1].niveau) && axes.some((t) => carreDeLEcart(t, d) < (r + RAYON_DE_L_OEIL_M) ** 2))) return false;
     if (i > 0) return true;
     const basses = tronconsDeVolee(trajet, largeur, corps[i].sol, corps[i + 1].sol).flatMap(({ a, b, bas, haut }): Segment[] => {
       const reste = corps[i].sol + PASSAGE_SOUS_LIMON_M - bas;

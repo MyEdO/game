@@ -10,6 +10,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { bestForcedRoll } from '../engine/tests';
 import type { Combatant } from '../engine/types';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,12 +39,12 @@ beforeEach(() => {
 });
 
 describe('Incantation — Résilience AVANT le jet (LDB 17 l.68)', () => {
-  it('aucun jet posé : `jetForcerLaReussite@incantation` pose la réussite choisie (dé par défaut) et dépense le Point', () => {
+  it('aucun jet posé : `jetForcerLaReussite@cascade` pose la réussite choisie (dé par défaut) et dépense le Point', () => {
     const w = sorcier();
     openCast(w);
-    expect(banc.getState().pendingCast!.result, 'la fenêtre s’ouvre AVANT le jet').toBeNull();
-    banc.getState().jetForcerLaReussite('incantation');
-    const res = banc.getState().pendingCast!.result!;
+    expect(incantationEnCours(banc.getState())!.result, 'la fenêtre s’ouvre AVANT le jet').toBeNull();
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+    const res = incantationEnCours(banc.getState())!.result!;
     expect(res.cast, 'le sort PART (DR ≥ NI, plancher de la réussite achetée)').toBe(true);
     expect(res.roll, '« vous choisissez le résultat » → le dé par défaut est LE MEILLEUR').toBe(bestForcedRoll(res.target));
     expect(banc.getState().party[0].resilience, 'un Point de Résilience a été dépensé').toBe(1);
@@ -51,13 +53,13 @@ describe('Incantation — Résilience AVANT le jet (LDB 17 l.68)', () => {
   it('la cible du jet FORCÉ pré-jet est celle du jet NATUREL (même Compétence, même ward, même Difficulté)', () => {
     const w = sorcier();
     openCast(w);
-    banc.getState().jetLancer('incantation');
-    const naturel = banc.getState().pendingCast!.result!.target;
+    jeterLIncantation(banc.getState());
+    const naturel = incantationEnCours(banc.getState())!.result!.target;
 
     const w2 = sorcier();
     banc = ouvrirLeBanc();
     openCast(w2);
-    banc.getState().jetForcerLaReussite('incantation');
-    expect(banc.getState().pendingCast!.result!.target).toBe(naturel);
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result!.target).toBe(naturel);
   });
 });

@@ -1,7 +1,9 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { liveMorphRef } from './polymorph';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -9,7 +11,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 
 const cat = catalogueDeTest({
   'creatures.json': [{
-    id: 'forme-de-test', type: 'creatures', label: 'Forme de test', title: null, folder: 'Bêtes de test',
+    id: 'forme-de-test', type: 'creatures', label: 'Forme de test', titre: null, folder: 'Bêtes de test',
     char: { M: 4, 'capacite-de-combat': 35, 'capacite-de-tir': null, force: 55, endurance: 45, initiative: 20, agilite: 25, dexterite: 15, intelligence: 10, 'force-mentale': 15, sociabilite: null, B: 10 },
     traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, source: { book: 'livre-de-base', page: 315 },
   }],

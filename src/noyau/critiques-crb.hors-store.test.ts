@@ -14,16 +14,20 @@ import { porteUnPionDuCritique } from '../engine/suiviDesCritiques';
 import { tirDOrigine } from '../engine/tests.testkit';
 import { applyFractureEnd, poserLesSequelles, removeSurgicalTrauma, surgeryTraumas, tickTraumaRecovery, type SequelleNeuve } from '../engine/trauma';
 import type { Weapon } from '../engine/types';
-import { MAIN_RENDUE, runFlow } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
+import { runFlow } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, applyCriticalToTarget, openCombatEndCascade, faitsPrevusDuCritique, previewCritEntry, critSeverityDecl } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry, critSeverityDecl } from './combat/critique';
+import { openCombatEndCascade } from './combat/finDeCombat';
 import { emptyScene } from './monde/scene';
 import { critiqueAuDe } from '../engine/critical.testkit';
 import { rollTableStep } from './cascade';
 import { aucunDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 173 };
 const tables = (['corps', 'tete', 'bras', 'jambe'] as const).map((localisation) => ({
@@ -92,18 +96,14 @@ function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { b
     { kind: 'effet', effet: { type: 'setFlag', flag: 'apres' } },
   ] })).toBe(get().pendingCascade ? MAIN_RENDUE : undefined);
   let tests = 0;
-  for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
+  for (let i = 0; i < 30 && get().pendingCascade; i++) {
     const etape = get().pendingCascade?.participants[get().pendingCascade!.cursor];
     const localisation = etape?.kind === 'localisationDeCritique';
     if (etape?.kind !== 'critique' && etape?.kind !== 'deviation' && !localisation) {
       tests++;
       expect(get().flags.apres, 'la suite du Flow attend le Test').toBeUndefined();
     }
-    if (get().pendingTest) {
-      get().jetLancer('test');
-      get().jetImposerLeResultat('test', jet);
-      get().jetValider('test');
-    } else avanceEtapeCascade(get, () => (localisation ? tirage : jet));
+    avanceEtapeCascade(get, () => (localisation ? tirage : jet));
   }
   expect(get().flags.apres).toBe(true);
   return { tests, tombants: (get().battle?.combatants ?? get().party).map((c) => ({
@@ -160,15 +160,15 @@ it.each(['modale', 'cascade'] as const)('le dernier Test en %s précède les PB 
   const id = cible.critiquesEnCours![0].id;
   expect(cible.critiquesEnCours).toEqual([{ id, enResolution: true }]);
   expect(cible.wounds.current).toBe(3);
-  const { pendingTest, pendingCascade } = get();
-  banc.setState(structuredClone({ pendingTest, pendingCascade }));
+  const { pendingCascade } = get();
+  banc.setState(structuredClone({ pendingCascade }));
   if (voie === 'modale') {
-    expect(get().pendingTest?.subi).toMatchObject({ critiqueId: id, origineDuCoup: 'critique', location: 'corps' });
-    get().jetLancer('test');
-    get().jetImposerLeResultat('test', 99);
-    get().jetValider('test');
+    expect(testOuvert(get())?.subi).toMatchObject({ critiqueId: id, origineDuCoup: 'critique', location: 'corps' });
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetImposerLeResultat('cascade', 99, idDuTest(get()));
+    get().jetValider('cascade');
   } else {
-    expect(get().pendingTest).toBeFalsy();
+    expect(testOuvert(get())).toBeFalsy();
     draineEtapes(get, 10, poseSurDeNonTombe(99));
   }
   const victime = get().battle?.combatants.find((c) => c.id === cible.id) ?? get().party[0];
@@ -299,7 +299,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: { authored: 'Garder son orteil.' } },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [
-        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'amputer', loc: 'jambeG', sequels: ['orteil-ampute'] }] } },
+        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'amputer', localisation: 'jambeG', sequels: ['orteil-ampute'] }] } },
         {
           kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', stake: { authored: 'Résister à la plaie.' } },
           reussite: { kind: 'sequence', etapes: [] },
@@ -337,7 +337,7 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
       ...table, entries: table.entries.map((e) => ({ ...e, traumas: ['fracture-temoin'] })),
     })),
     'traumas.json': [{ id: 'fracture-temoin', type: 'traumas', label: 'Coude', desc: 'Fracture du témoin',
-      kind: 'fracture', severity: 'majeur', source },
+      kind: 'fracture', gravite: 'majeur', source },
     { id: 'fracture-mal-ressoudee-membre', type: 'traumas', label: 'Coude tordu', desc: 'Fracture mal ressoudée du témoin', source }],
   }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
   banc.recomposer(aa);

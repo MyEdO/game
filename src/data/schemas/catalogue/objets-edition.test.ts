@@ -9,7 +9,7 @@ import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import type { LivreDeTest } from './catalogueDeTest.testkit';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../../../engine/items';
+import { itemFromTrappingById } from '../../../engine/items/gabarit';
 import { armesChoisissables, trappingsEnVente } from './objets';
 import { collectionDuCatalogue } from './catalogue';
 

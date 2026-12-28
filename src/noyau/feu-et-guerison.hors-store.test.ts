@@ -12,7 +12,10 @@ import { applyHealWounds, cappedHealAmount, isHealable, raisonDeModeDeSoin, soin
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { applyOps, opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { applyRecoveryDay, needsRecoveryRoll, refusDeRecuperation } from '../engine/rest';
 import { drFixe } from '../engine/tests.testkit';
 import { cannotWieldTwoHanded, removeSurgicalTrauma } from '../engine/trauma';
@@ -24,7 +27,10 @@ import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/ca
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, applyCast, applyCriticalToTarget, frapperLeMarin } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { frapperLeMarin } from './combat/toucheSansJet';
+import { applyCriticalToTarget } from './combat/critique';
 import { refusDuPatient } from './acteDeSoin';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { emptyScene } from './monde/scene';
@@ -36,10 +42,10 @@ const FAROUCHE = trait('farouche-de-test', { effects: [{ trigger: 'onWoundLoss',
   kind: 'si', condition: { kind: 'any', of: [{ kind: 'typeDesDegats', is: { id: 'feu' } }, { kind: 'typeDesDegats', is: { id: 'magie-flamboyante' } }] },
   alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'brise' } }] } },
 } }] });
-const ASSOIFFE = trait('assoiffe-de-test', { capabilities: { seuleGuerison: { maneuver: { id: 'morsure' }, saufDe: ['repousse-de-test'] } } });
+const ASSOIFFE = trait('assoiffe-de-test', { capabilities: { seuleGuerison: { manoeuvre: { id: 'morsure' }, saufDe: ['repousse-de-test'] } } });
 const TRAITS = [FAROUCHE, ASSOIFFE, trait('repousse-de-test', {})];
 
-const TRAIT_DE_FEU = { ...garanti((BIBLIOTHEQUE['spells.json'] as { id: string }[]).find((s) => s.id === 'carreau'), 'carreau', 'Sort'), id: 'trait-de-feu', label: 'Trait de feu', domainId: { id: 'feu' } };
+const TRAIT_DE_FEU = { ...garanti((BIBLIOTHEQUE['spells.json'] as { id: string }[]).find((s) => s.id === 'carreau'), 'carreau', 'Sort'), id: 'trait-de-feu', label: 'Trait de feu', domain: { id: 'feu' } };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   { ...BIBLIOTHEQUE, 'traits.json': [...BIBLIOTHEQUE['traits.json'] as object[], ...TRAITS], 'spells.json': [...BIBLIOTHEQUE['spells.json'] as object[], TRAIT_DE_FEU] },

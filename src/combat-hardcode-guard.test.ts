@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
+import { entreeDe, readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 import { PORTEE_HARDCODE, scanHardcode } from '../scripts/guards/lib/hardcode.mjs';
 import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVitest.mjs';
@@ -43,11 +42,15 @@ const BASELINES: Record<string, number> = {
   'src/noyau/restFlow.ts': 1, // AA 09 l.15
   'src/noyau/travelPostes.ts': 1,
   // #6056 — stock révélé par le volet `hasQuality`/`qualityIndice` et par la portée hôtes et projets, GELÉ.
-  'src/engine/items.ts': 6,
+  'src/engine/items/armure.ts': 1,
+  'src/engine/items/lots.ts': 2,
+  'src/engine/items/munitions.ts': 1,
+  'src/engine/items/profilEffectif.ts': 1,
+  'src/engine/items/usure.ts': 1,
   'src/engine/oups.ts': 1,
   'src/engine/warMachineCrew.ts': 1,
   'src/engine/weaponDamage.ts': 2,
-  'src/noyau/combatFlow.ts': 1,
+  'src/noyau/combat/critique.ts': 1,
   'src/noyau/testsDeScene.ts': 1,
 };
 
@@ -97,10 +100,10 @@ describe('garde-fou « tout migrer » — réactions de combat hardcodées (cliq
     expect(scanHardcode('src/x.ts', 'const n = qualityIndice(w, spec.qualite) ?? 0;').length).toBe(0);
   });
 
-  it('#385 — le site data-driven réel combatEffects.ts (spec.easierIf!.hasTalent) ne remonte plus', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/combatEffects.ts'), 'utf8');
-    const findings = scanHardcode('src/noyau/combatEffects.ts', src);
-    expect(findings.map((f) => f.detail).filter((d) => /easierIf/.test(d))).toEqual([]);
+  it('#385 — le site data-driven réel de `easierIf` (`causeDAllegement`) ne remonte pas', () => {
+    const { rel, text } = entreeDe(join(ROOT, 'src/engine/decisionDuTest.ts'));
+    expect(text).toContain('hasTalent(c, e.hasTalent!, cat)');
+    expect(scanHardcode(rel, text)).toEqual([]);
   });
 
   it('#413 — backtick statique signalé, interpolé non signalé', () => {

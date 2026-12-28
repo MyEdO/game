@@ -7,7 +7,7 @@
  * `MODAL_DEFS`, donc leurs gestes retombaient sur `modalOwnerOf`, qui ne consulte QUE `MODAL_DEFS`.
  * Sous un `destin` (1ʳᵉ entrée du registre, priorité maximale) le repli désignait la VICTIME :
  * l'attaquant qui balaie était REFUSÉ à l'intent, et le clic de la victime — accepté — mourait dans
- * la garde `controlsCombatant` du clic du combattant (`combatSlice.cliquerLeCombattant`). Résultat mesuré :
+ * la garde `controlsCombatant` du clic du combattant (`gestes/champ.cliquerLeCombattant`). Résultat mesuré :
  * PERSONNE ne poursuivait le balayage.
  *
  * Le geste RÉEL voyage par `cliquerLaCase`, sur un combattant ou une case libre (dispatchés par
@@ -28,6 +28,10 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon, Main } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { reniementAPoser } from './corruptionDue.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, offrePosee } from './attaque.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const NET0 = initialNet();
 const CHARS = { 'capacite-de-combat': 55, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -42,7 +46,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number })
      resolve: 2, fortune: 2, armour: ARM(), movement: 4 }) as unknown as Combatant);
 
 /** Arène coop : `h2` (siège 1) au contact de `e1`/`e2` et ACTIF ; `h3` (siège 2) est la VICTIME dont
- *  le `destin` s'ouvre par-dessus. `turn: -1` = pause de début de Round (combatFlow:5959) : aucun
+ *  le `destin` s'ouvre par-dessus. `turn: -1` = pause de début de Round (combat/) : aucun
  *  combattant actif — l'état RÉEL pendant `pendingRoundStart`. */
 function setup(net: Record<string, unknown> = {}, turn = 0) {
   seedBattleRng(7);
@@ -78,12 +82,12 @@ describe('#1016 — CLIC de carte : le ciblage détenu par une fenêtre hors-mod
 
   it('balayage sous fateSave : l’ATTAQUANT clique et enchaîne ; la victime et l’hôte sont refusés', () => {
     setup();
-    banc.setState({ pendingCleave: { attackerId: 'h2', hitIds: ['e1'], count: 0 }, pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } });
+    banc.setState({ pendingCleave: { attackerId: 'h2', hitIds: ['e1'], count: 0 }, ...offrePosee('h2'), pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } });
     expect(applyIntent(2, 'cliquerLaCase', [{ x: 0, y: 1 }, 'e2']), 'la victime pilotait le balayage d’autrui').toBe('refusee');
     expect(applyIntent(0, 'cliquerLaCase', [{ x: 0, y: 1 }, 'e2']), 'l’hôte n’est pas le porteur du balayage').toBe('refusee');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(applyIntent(1, 'cliquerLaCase', [{ x: 0, y: 1 }, 'e2'])).toBe('appliquee');
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa?.attackerId, 'l’attaquant était REFUSÉ : personne ne poursuivait le balayage').toBe('h2');
     expect(pa?.targetId).toBe('e2');
     expect(pa?.cleave).toBe(true);
@@ -91,18 +95,18 @@ describe('#1016 — CLIC de carte : le ciblage détenu par une fenêtre hors-mod
 
   it('témoin SANS fateSave : le clic de l’attaquant passait déjà (le repli tombait juste)', () => {
     setup();
-    banc.setState({ pendingCleave: { attackerId: 'h2', hitIds: ['e1'], count: 0 } });
+    banc.setState({ pendingCleave: { attackerId: 'h2', hitIds: ['e1'], count: 0 }, ...offrePosee('h2') });
     expect(applyIntent(1, 'cliquerLaCase', [{ x: 0, y: 1 }, 'e2'])).toBe('appliquee');
-    expect(banc.getState().pendingAttack?.cleave).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.cleave).toBe(true);
   });
 
   it('2ᵉ frappe sous fateSave : le clic appartient à l’attaquant, jamais à la victime', () => {
     setup();
-    banc.setState({ pendingDualStrike: { attackerId: 'h2', offWeaponUid: 'o', jet: 43 }, pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } });
+    banc.setState({ pendingDualStrike: { attackerId: 'h2', offWeaponUid: 'o', jet: 43 }, ...offrePosee('h2'), pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } });
     expect(applyIntent(2, 'cliquerLaCase', [{ x: 0, y: 1 }, 'e2'])).toBe('refusee');
-    expect(banc.getState().pendingAttack).toBeNull();
+    expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(applyIntent(1, 'cliquerLaCase', [{ x: 0, y: 1 }, 'e2'])).toBe('appliquee');
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa?.dualSecond).toBe(true);
     expect(pa?.weaponUid).toBe('o');
   });
@@ -125,9 +129,9 @@ describe('#1016 — CLIC de carte : le ciblage détenu par une fenêtre hors-mod
 
   it('NON-RÉGRESSION SOLO : hors coop, le joueur clique et enchaîne son balayage comme avant', () => {
     setup({ mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] });
-    banc.setState({ pendingCleave: { attackerId: 'h2', hitIds: ['e1'], count: 0 } });
+    banc.setState({ pendingCleave: { attackerId: 'h2', hitIds: ['e1'], count: 0 }, ...offrePosee('h2') });
     cliquerSurLeCombattant(banc.getState, 'e2');
-    expect(banc.getState().pendingAttack?.cleave).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.cleave).toBe(true);
   });
 });
 
@@ -155,10 +159,10 @@ describe('#1016 — hors détenteur, la route ne déplace AUCUN verdict (différ
   const ETATS: { nom: string; etat: Record<string, unknown> }[] = [
     { nom: 'tour normal, aucune fenêtre', etat: {} },
     { nom: 'fateSave d’un AUTRE héros (aucun ciblage détenu)', etat: { pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } } },
-    { nom: 'balayage dont la frappe est OUVERTE (pendingAttack)', etat: { pendingCleave: { attackerId: 'h2', hitIds: [], count: 0 }, pendingAttack: { attackerId: 'h2', targetId: 'e1', location: null, result: null } } },
-    { nom: 'Surincantation « +Cible » (fenêtre de MODALE)', etat: { pendingCast: { casterId: 'h2', spellId: 's', pickingTargets: true } } },
-    { nom: 'pose de zone d’un SORT (placing, sans centre)', etat: { pendingCast: { casterId: 'h2', spellId: 's', zone: { placing: true } } } },
-    { nom: 'modale prioritaire « Renoncer » sur tour normal', etat: { pendingRenounce: { heroId: 'h3' } } },
+    { nom: 'balayage dont la frappe est OUVERTE', etat: { pendingCleave: { attackerId: 'h2', hitIds: [], count: 0 }, ...attaquePosee({ attackerId: 'h2', targetId: 'e1', location: null, result: null }) } },
+    { nom: 'Surincantation « +Cible » (fenêtre de MODALE)', etat: { ...incantationPosee({ casterId: 'h2', spellId: 's', pickingTargets: true } as never) } },
+    { nom: 'pose de zone d’un SORT (placing, sans centre)', etat: { ...incantationPosee({ casterId: 'h2', spellId: 's', zone: { placing: true } } as never) } },
+    { nom: 'modale prioritaire « Je te renie ! » sur tour normal', etat: reniementAPoser('h3') },
   ];
 
   for (const e of ETATS) {
@@ -196,7 +200,7 @@ describe('#1016 — gestes TERMINAUX de ces mêmes fenêtres (barre d’action /
     banc.setState({ pendingCleave: { attackerId: 'h2', hitIds: ['e1'], count: 0 }, pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } });
     expect(applyIntent(1, 'frapperEnBalayage', ['e2'])).toBe('hors-allowlist');
     expect(applyIntent(1, 'frapperDeLaSecondeArme', ['e2'])).toBe('hors-allowlist');
-    expect(banc.getState().pendingAttack).toBeFalsy();
+    expect(attaqueEnCours(banc.getState())).toBeFalsy();
   });
 
   it('fenêtre FERMÉE : le geste terminal est inerte, aucun siège ne le prend', () => {

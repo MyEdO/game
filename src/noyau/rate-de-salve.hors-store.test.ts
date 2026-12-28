@@ -20,6 +20,8 @@ import { serveAtPoste } from './monde/shipPostes';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 type Qualite = { id: 'arme-d-equipe' | 'salve'; value: number };
@@ -54,7 +56,7 @@ function lancer({ engin = 'orgue-de-test', restants = 4, gens = [], dehors }: { 
   const party: Combatant[] = [...EQUIPE, ...(dehors ? ['h3'] : [])].map((id) => ({ ...heroDuDuel(), id, label: id.toUpperCase(), wounds: blessuresPosees(heroDuDuel(), 200, 200), skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 10 }], ...(id === 'h3' ? {} : { station: 'tir' as const }) }));
   banc.setState({ party });
   const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: 'affut-de-test' }, pos: { x: 10, y: 10 }, facing: 'E', crewIds: EQUIPE,
-    postes: [{ engin: { id: engin }, loaded: true, ammo: { [MUNITION]: 20 }, station: { id: 'tir' } }] };
+    postes: [{ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 20 }, station: { id: 'tir' } }] };
   const corps: [string, number, number][] = [['cible', 10, 3], ...gens];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, ...corps.map((x) => homme(...x))],
@@ -73,9 +75,9 @@ const hasSalve = (engin: string): boolean => engin !== 'canon-de-test';
 function tirer(de = 88): void {
   lesDesA(5, de, () => {
     g().armerLAttaque('poste');
-    for (let i = 0; i < 2 && !g().pendingAttack; i++) cliquerSurLeCombattant(banc.getState, 'cible');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    for (let i = 0; i < 2 && !attaqueEnCours(g()); i++) cliquerSurLeCombattant(banc.getState, 'cible');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
   });
 }
 /** Les dés posés dans l'ordre où la porte les ouvre, tout Test à `d100`. */

@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
+import { finDeCampagneEnScene } from './recit';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre } from './tour';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -14,8 +15,9 @@ import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
-import { gesteDeResoudreLeTour, rapportDeLaRencontre } from '../noyau/tourDeCampagne';
-import { runFlow } from '../noyau/combatEffects';
+import { gesteDeResoudreLeTour } from '../noyau/tourDeCampagne/sieges';
+import { rapportDeLaRencontre } from '../noyau/tourDeCampagne/rencontre';
+import { runFlow } from '../noyau/effets/effets';
 import { jeuBranche } from '../noyau/branchement';
 import { t } from '../i18n';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -118,7 +120,7 @@ describe('rien ne se relit tant qu’une rencontre du tour attend son issue', ()
   it('un objectif de compagnie ne se paie pas dans la partie dérivée', () => {
     const { o, ligue, versLaRencontre } = mondeEnRencontre();
     const porteur = effectifDeLaCompagnie(o.partie.etat(), ligue)[0].id;
-    const prime: Effect = { type: 'setObjective', id: 'chasser', titre: 'Chasser', desc: 'Chasser', quand: LIGUE_ABSENTE_DE_A, montantAuSolde: { brass: 600 } };
+    const prime: Effect = { type: 'setObjective', id: 'chasser', titre: 'Chasser', desc: 'Chasser', when: LIGUE_ABSENTE_DE_A, montantAuSolde: { brass: 600 } };
     const { get, set } = jeuBranche()!;
     runFlow(get, set, { kind: 'effet', effet: prime }, 'Prime', { heroId: porteur });
     versLaRencontre();
@@ -155,6 +157,17 @@ describe('une fin arrête la partie', () => {
     expect([recap(o), o.partie.etat().clotureConsommee, refus(o)]).toEqual([null, true, { motif: 'campagneFinie' }]);
     refuseDeResoudre(o);
     expect(() => jouerLeTourDeCampagne(o, JEU)).toThrow(t('refus.campagneFinie'));
+  });
+
+  it('se lit en scène : son titre et ce qui l’a faite, le geste qui la clôt ; close, la page qui rend le menu', () => {
+    const o = monde(fin('perdue', drapeau('perdue'), { perdue: true, sousTitre: { texte: 'Nul ne reprend la bande.' } }));
+    poserSous(o, 'Ligue', ['l1'], E, LIGUE, 'conquerants');
+    const lue = () => { const r = finDeCampagneEnScene(o.partie.etat()); return r && [r.victoire, r.titre, r.suite, r.geste.map((b) => b.jeu)]; };
+    expect(lue(), 'la partie se joue').toBeNull();
+    jouer(o, lever('perdue'));
+    expect(lue()).toEqual([false, 'Fin perdue', ['Nul ne reprend la bande.'], [{ type: 'fenetreValider', args: ['finDeChapitre'] }]]);
+    o.partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
+    expect(lue()).toEqual([false, t('ecran.table.campagneFinie'), ['Fin perdue', 'Nul ne reprend la bande.'], [{ quitter: true }]]);
   });
 
   it('une fin atteinte le reste, sa condition retombée : ajournée, le tour reste refusé et le récap se repose, sauvée et rouverte comprise', () => {

@@ -10,12 +10,13 @@ import { z } from 'zod';
 import type { Slot } from '../../lib/palette';
 import type { HitLocation } from '../../engine/types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import { entityAppearanceSchema, type Couleurs, type FormesDeTete } from '../../data/schemas/grammaire/valeurs';
+import { entityAppearanceSchema } from '../../data/schemas/grammaire/valeurs/apparence';
+import { type Couleurs, type FormesDeTete } from '../../data/schemas/grammaire/valeurs/objets';
 import { serializeDataset } from '../../data/schemas/serialize';
 import { candidatsDApparenceDObjet, couleurDe } from '../../data/schemas/catalogue/apparences';
-import { racineDesCandidats } from '../../engine/items';
-import type { TenueId } from '../../data/schemas/defs/garde-robe';
-import type { GabaritId } from '../../data/schemas/defs/gabarits';
+import { racineDesCandidats } from '../../engine/items/apparence';
+import type { TenueId } from '../../data/schemas/defs/apparence/garde-robe';
+import type { GabaritId } from '../../data/schemas/defs/apparence/gabarits';
 import {
   coiffureEtPiecesSchema,
   compositionSchema,
@@ -23,7 +24,7 @@ import {
   file as FICHIER_DES_PRESETS,
   meta as metaDesPresets,
   schema as schemaDesPresets,
-} from '../../data/schemas/defs/presets-de-personnage';
+} from '../../data/schemas/defs/personnages/presets-de-personnage';
 import { defDe, enfantsDe, ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { CLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
@@ -134,7 +135,7 @@ export type Palette = Partial<Record<Slot, string>>;
 /** La palette de `couleurs`, chacune résolue au nuancier sous `cat` (`couleurDe`), à étaler : absente sans couleur. */
 export function paletteDesCouleurs(couleurs: Couleurs, cat: Catalogue): Pick<PorteeDeComposition, 'palette'> {
   const entrees = Object.entries(couleurs) as [Slot, { id: string } | undefined][];
-  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, couleurDe(c.id, cat)!.color]] : [])));
+  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, couleurDe(c.id, cat)!.couleur]] : [])));
   return Object.keys(palette).length ? { palette } : {};
 }
 
@@ -400,7 +401,7 @@ function choixDuChamp(champ: string, cat: Catalogue): Choix[] {
 
 /**
  * @contrat Composition d'un personnage
- * `label` est le libellé de la méta du champ au schéma du preset (`meta`, `schemas/defs/presets-de-personnage.ts`).
+ * `label` est le libellé de la méta du champ au schéma du preset (`meta`, `schemas/defs/personnages/presets-de-personnage.ts`).
  * `forme` se lit au nœud du champ : `ref` quand son `id` est une feuille `idDe` (le champ porte `{ id }`), `valeur`
  * pour un enum nommé (le champ porte l'id nu), `plage` pour un nombre borné ; `liste` est la clé de `catalogues` qui
  * donne ses choix, `min` et `max` les bornes du nœud, `neutre` la valeur que vaut le champ absent (`build` :
@@ -439,7 +440,7 @@ export function cataloguesDeComposition(cat: Catalogue = catalogueDuProcessus())
     presets: collectionDuCatalogue('presetsDePersonnage', cat).map((p) => ({ id: p.id, label: p.label, composition: compositionDuPreset(p) })),
     nuancier: collectionDuCatalogue('materials', cat)
       .filter((m): m is CouleurNommee => m.domain === 'couleur')
-      .map((c) => ({ id: c.id, label: c.label, couleur: c.color })),
+      .map((c) => ({ id: c.id, label: c.label, couleur: c.couleur })),
   };
 }
 

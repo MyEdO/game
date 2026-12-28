@@ -4,7 +4,7 @@
  */
 import { collectionDuCatalogue, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mutationById, mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
-import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
+import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { conditionLockCtx } from './actorView';
@@ -14,10 +14,12 @@ import { ELAN_NUL } from './elan';
 import type { FabriqueDId } from './fabriqueDId';
 import { evalCondition } from './flowCore';
 import { groupsFor } from './groups';
-import { attacherLaMutation, emptyArmour } from './items';
+import { attacherLaMutation } from './items/usure';
+import { emptyArmour } from './items/charge';
 import { tablesDeCiblesDe } from './corruption';
 import { ciblesTombees } from './faitsDOp';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { tableOuverte } from './tables';
 import { maximaDesReserves, valeurDeLaReserve, varierLaReserve } from './talentEffects';
 import { CHAR_KEYS, type Combatant } from './types';

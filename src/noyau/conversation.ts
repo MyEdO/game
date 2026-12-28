@@ -1,11 +1,13 @@
 /** Conversation : choix d'une réponse et clôture du dialogue. */
-import type { DialogueTransition } from './pendings';
+import type { DialogueTransition } from './pendings/dialogue';
 import { TIME_COST } from '../engine/timeCost';
-import { runFlow, cloturer, refusDOuvrirLeFlow } from './combatEffects';
+import { runFlow, refusDOuvrirLeFlow } from './effets/effets';
+import { cloturer } from './effets/suites';
 import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
 import { prendreLOffreDuService } from './lieuFlow';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
 import { payerLePrix } from './bourseFlow';
 import { type DialogueTurn, recordTurn } from './monde/dialogueHistory';
 import type { Get, Set } from './flowTypes';
@@ -41,11 +43,11 @@ function repondre(get: Get, set: Set, choix: string): void {
   const st = get();
   const etat = garanti(st.dialogue, choix, 'conversation ouverte');
   const node = garanti(etat.dialogue.nodes.find((n) => n.id === etat.nodeId), etat.nodeId, 'nœud de la conversation');
-  const choice = garanti(node.choices.find((c) => c.id === choix), choix, 'réponse du nœud');
+  const choice = garanti(node.choix.find((c) => c.id === choix), choix, 'réponse du nœud');
   const { prix, refus } = devisDeReponse(st, choice);
   if (refus || (choice.flow && refusDOuvrirLeFlow(st, choice.flow))) return;
   const interlocuteur = nomDeLInterlocuteur(st);
-  if (prix && !choice.offre) payerLePrix(get, set, prix, interlocuteur === undefined ? undefined : { libelle: dataLabel(interlocuteur) });
+  if (prix && !choice.offre) payerLePrix(get, set, prix, { libelle: dataLabel(interlocuteur, t('eff.titreDeFlux')) });
   const transition: DialogueTransition = choice.next
     ? { ...etat, nodeId: choice.next.id } // même conversation : `session` et interlocuteur voyagent avec
     : { close: etat.session };

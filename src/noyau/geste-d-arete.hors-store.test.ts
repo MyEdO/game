@@ -9,7 +9,7 @@ import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { engage, disengageFrom } from '../engine/engagement';
 import { mountUp } from './mount';
-import { computeMoveReach, resolveMovement } from './combatFlow';
+import { computeMoveReach, resolveMovement } from './combat/deplacement';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege';
 import { planFranchissement } from './fallMove';
@@ -23,6 +23,7 @@ import { surLOccupant } from './monde/zones.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -92,7 +93,7 @@ function combat(scene: Scene, pos: Pt, tour: { movementUsed?: number; acted?: bo
   foes.forEach((e) => (e.dead = true));
   H.engagedWith = [];
   placeCombatant(H, scene, pos);
-  banc.setState({ scene, journal: [], refus: null, pendingCascade: null, pendingTest: null, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, ...tour, reachable: new Map(), preview: null } });
+  banc.setState({ scene, journal: [], refus: null, pendingCascade: null, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, ...tour, reachable: new Map(), preview: null } });
   return { H, foe: foes[0] };
 }
 
@@ -122,9 +123,9 @@ describe('une zone à l’arrivée prend qui y grimpe, y saute ou enjambe (LDB 4
     poserLaZone(top);
     g().franchirLArete(top, 'escalade');
     expect(etatsDe(H.id)).not.toContain('assourdi');
-    g().jetLancer('test');
-    g().jetImposerLeResultat('test', 1);
-    g().jetValider('test');
+    g().jetLancer('cascade', idDuTest(g()));
+    g().jetImposerLeResultat('cascade', 1, idDuTest(g()));
+    g().jetValider('cascade');
     draineCascade(g);
     expect([g().battle!.combatants.find((c) => c.id === H.id)!.pos, etatsDe(H.id).includes('assourdi')]).toMatchObject([top, true]);
   });
@@ -134,7 +135,7 @@ describe('une zone à l’arrivée prend qui y grimpe, y saute ou enjambe (LDB 4
     banc.setState((s) => ({ scene: { ...s.scene!, zonesPosees: [{ ...zoneEn(top), id: 'mur', barriere: {} }] } }));
     g().franchirLArete(top, 'escalade');
     dit({ motif: 'horsDePas' });
-    expect([g().partyPos, g().pendingTest]).toEqual([foot, null]);
+    expect([g().partyPos, testOuvert(g())]).toEqual([foot, null]);
   });
 });
 
@@ -263,7 +264,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
   it('échelle, combat : Mouvement épuisé, l’Action ouvre le Test ; elle aussi prise → refus NOMMÉ (LDB 15 l.55)', () => {
     const { H } = combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 4 });
     g().franchirLArete(top, 'escalade');
-    expect(g().pendingTest?.actorId).toBe(H.id);
+    expect(testOuvert(g())?.actorId).toBe(H.id);
     combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 4, acted: true });
     g().franchirLArete(top, 'escalade');
     dit({ motif: 'mouvementEpuise', qui: 'H' });
@@ -428,14 +429,14 @@ describe('Test d’Escalade (LDB 15 l.57) : celui du GRIMPEUR', () => {
     const scene = falaise({ kind: 'surface' });
     placeCombatant(cH, scene, foot);
     placeCombatant(cS, scene, { x: 0, y: 3 });
-    banc.setState({ scene, journal: [], refus: null, pendingTest: null, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, reachable: new Map(), preview: null } });
+    banc.setState({ scene, journal: [], refus: null, pendingCascade: null, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, reachable: new Map(), preview: null } });
     return { H: cH, S: cS, foe: foes[0] };
   }
 
   it('un héros faible grimpe : le Test est le sien, pas celui du meilleur du groupe', () => {
     const { H } = deuxHeros();
     g().franchirLArete(top, 'escalade');
-    expect(g().pendingTest?.actorId).toBe(H.id);
+    expect(testOuvert(g())?.actorId).toBe(H.id);
   });
 
   it('un ennemi mené par le siège MJ grimpe : le Test est le sien', () => {
@@ -445,6 +446,6 @@ describe('Test d’Escalade (LDB 15 l.57) : celui du GRIMPEUR', () => {
     placeCombatant(foe, g().scene!, foot);
     banc.setState({ net: { ...NET0, gmSeat: 0 }, battle: { ...g().battle!, turn: g().battle!.order.indexOf(foe.id) } });
     g().franchirLArete(top, 'escalade');
-    expect(g().pendingTest?.actorId).toBe(foe.id);
+    expect(testOuvert(g())?.actorId).toBe(foe.id);
   });
 });

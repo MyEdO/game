@@ -4,7 +4,7 @@
  * un héros ou choisit le facteur ; le Test spectaculaire tombé, puis l'issue, en carton. Chaînes HTML que dessinent
  * `bataille.css` et `scene.css`.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Jauge } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';

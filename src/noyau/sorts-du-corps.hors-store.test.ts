@@ -7,15 +7,12 @@ import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyLeafOps } from './combatEffects';
-import {
-  advanceTurn,
-  applyCast,
-  castTargetBlock,
-  constaterLesMisesHorsDeCombat,
-  effectiveSpellOf,
-  refusDIncanter,
-} from './combatFlow';
+import { applyLeafOps } from './effets/ops';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { effectiveSpellOf } from './combat/surincantation';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
@@ -27,12 +24,13 @@ import { poserLEtat, purgerLesEtats, stacks, testStatePenaltyParts } from '../en
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
 import { removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
+import { idDeLIncantation } from './incantation.testkit';
 
 const enSelle = (b: Banc, cavalier: string, monture: string): void => {
   lu(b, cavalier).mountId = monture;
@@ -361,6 +359,7 @@ describe('Parole de Tzeentch (EDOC 13 l.528)', () => {
 });
 
 describe('Projection astrale (VDM 07 l.445)', () => {
+  const expositionsDe = (etapes: readonly string[]) => etapes.filter((e) => e === 'expositionALaCorruption').length;
   it.each([[true, 0], [false, 1]] as const)('le lanceur rentré (%s) dans son corps à la fin du Sort s’expose %i fois à la Corruption', (rentre, exposition) => {
     const b = ouvrir('4e', [mage(), loin()]);
     lancer(b, 'projection-astrale');
@@ -372,15 +371,15 @@ describe('Projection astrale (VDM 07 l.445)', () => {
       finDuRound(b, { de: 96 });
     }
     b.getState().avancerLHorloge(4 * 60);
-    jouer(b, { choix: 'rester' });
-    expect([effetsDe(lu(b, 'mage'), 'projection-astrale').length, b.getState().pendingCorruption ? 1 : 0]).toEqual([0, exposition]);
+    const etapes = jouer(b, { choix: 'rester' });
+    expect([effetsDe(lu(b, 'mage'), 'projection-astrale').length, expositionsDe(etapes)]).toEqual([0, exposition]);
   });
   it.each([['revenir', 0], ['rester', 1]] as const)('en campagne, le lanceur choisit de « %s » : %i exposition', (choix, exposition) => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)], false);
     lancer(b, 'projection-astrale');
     b.getState().avancerLHorloge(5 * 60);
-    jouer(b, { choix });
-    expect([effetsDe(lu(b, 'mage'), 'projection-astrale').length, b.getState().pendingCorruption ? 1 : 0]).toEqual([0, exposition]);
+    const etapes = jouer(b, { choix });
+    expect([effetsDe(lu(b, 'mage'), 'projection-astrale').length, expositionsDe(etapes)]).toEqual([0, exposition]);
   });
 });
 
@@ -425,7 +424,7 @@ describe('Transe ambrée (VDM 11 l.436)', () => {
     const { banc: b } = combat;
     b.setState((st) => ({ gameTime: st.gameTime + 3 * 1440 }));
     incanter(combat, 'transe-ambree', 'c');
-    b.getState().jetRegler('incantation', 'optionsDeSurincantation', options.map((o) => `spells:transe-ambree:${o}`));
+    b.getState().jetRegler('cascade', 'optionsDeSurincantation', options.map((o) => `spells:transe-ambree:${o}`), idDeLIncantation(b.getState()));
     const offre = fenetreDIncantation(b.getState())!.options!.options.map((o) => o.refus?.motif ?? null);
     valider(b);
     jouer(b, { de: 99 });

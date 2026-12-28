@@ -11,12 +11,15 @@ import {
   cleDuGesteDeCreation,
   creationDuSiege,
   draftFromHero,
+  estEquipee,
+  ficheDuPorteur,
   fenetreDuJeu,
   GESTES_DE_LA_CREATION,
   horlogeVirtuelle,
   idDeRosterDuHeros,
   refusDOuvrirLaCreation,
   type GesteDuJeu,
+  type FicheDuPorteur,
   type ResultatDeLAppel,
   humanizeRefus,
 } from '../noyau/index';
@@ -26,8 +29,8 @@ import { jusquAuBout } from '../lib/jusquAuBout';
 import type { Stockage } from '../lib/stockage';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
-import { lignesDuJournal } from './ecran';
-import type { Appel, CompendiumOuvert, CreationOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
+import { lignesDuJournal } from './ecran/ensemble';
+import type { Appel, CompendiumOuvert, CreationOuverte, FicheOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
 import { graineDEntropie, idDEntropie } from './entropie';
 import { jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
@@ -37,6 +40,8 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from './rencontre';
 import { jouerUnReglage } from './reglages';
 import { reglesDuStockage } from './reglesMaison';
 import { chargerLeRoster, engagerLeHeros, type RosterDuJeu } from './roster';
+
+type Possessions = FicheDuPorteur['possessions'];
 
 /** La partie que tient un hôte : la partie au groupe, le rang de la prochaine ligne du journal et le jour de la
  *  dernière (`lignesDuJournal`). */
@@ -111,20 +116,35 @@ function panneauDuCompendium(o: PartieDeLHote, jeu: { compendium: Parameters<typ
   return compendiumApres(ouvert!, gesteDesZones(zonesDeConsultation(ouvert!.session), ouvert!.session, jeu));
 }
 
+/** La fiche `ouverte` après un geste qui a laissé à son porteur les possessions `apres`, de `avant` : ce qui reste de la possession
+ *  choisie, sinon la suivante de son sac, à défaut la précédente ; telle quelle si le geste n'y a pas touché. MyEdO/game#7875 */
+function ficheApres(ouverte: FicheOuverte, avant: Possessions, apres: Possessions): FicheOuverte {
+  const choisie = avant.find((p) => p.uid === ouverte.objet);
+  if (!choisie) return ouverte;
+  const reste = (p: Possessions[number]) => apres.find((x) => p.exemplaires.some(({ uid }) => x.exemplaires.some((y) => y.uid === uid)));
+  const sac = avant.filter((p) => !estEquipee(p)), rang = sac.indexOf(choisie);
+  const suite = reste(choisie) ?? (rang < 0 ? undefined : [...sac.slice(rang + 1), ...sac.slice(0, rang).reverse()].map(reste).find((p) => p));
+  return suite && suite.uid === choisie.uid && suite.nombre === choisie.nombre ? ouverte : { porteur: ouverte.porteur, ...(suite ? { objet: suite.uid } : {}) };
+}
+
 /** Le panneau que tient l'hôte après le jeu `jeu` sous le panneau `panneau`, chaque appel joué sur `o` remis à
  *  `hote.apresLAppel` : un appel, sauf un formulaire des zones du Compendium ouvert, qui s'y joue, ou une suite
  *  d'appels qui s'arrête dès qu'une fenêtre que l'appel suivant ne vise pas tient la main (`fenetreDuJeu`) ; la fiche ouverte, ou fermée ; un
  *  geste du Compendium (`panneauDuCompendium`) ; un geste de la création en cours du siège, joué par sa fenêtre : la
  *  page, un geste offert du brouillon, l'abandon, l'engagement (`GESTES_DE_LA_CREATION`), qui écrit d'abord l'entrée
- *  du héros au roster de son jeu (`hote.roster`), puis l'engage au groupe et ferme la page. */
+ *  du héros au roster de son jeu (`hote.roster`), puis l'engage au groupe et ferme la page. La fiche ouverte suit ce que ses appels font de la
+ *  possession choisie (`ficheApres`). */
 export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, hote: HoteDuPanneau): PanneauDeLHote {
   const jouer = (a: Appel) => hote.apresLAppel(jouerLAppel(o.partie, a));
+  const possessions = () => (panneau && 'fiche' in panneau && ficheDuPorteur(o.partie.etat(), panneau.fiche.porteur)?.possessions) || [];
+  const avant = possessions();
+  const suivi = () => (panneau && 'fiche' in panneau ? { fiche: ficheApres(panneau.fiche, avant, possessions()) } : panneau);
   if ('type' in jeu) {
     const ouvert = panneau && 'compendium' in panneau ? panneau.compendium : null;
     const formulaire = ouvert && gesteDuCompendium(zonesDeConsultation(ouvert.session), ouvert.session, jeu);
     if (formulaire) return compendiumApres(ouvert!, formulaire);
     jouer(jeu);
-    return panneau;
+    return suivi();
   }
   if ('suite' in jeu) {
     const [premier, ...reste] = jeu.suite;
@@ -134,7 +154,7 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
       if (tenue && a.args[0] !== tenue.cle) break;
       jouer(a);
     }
-    return panneau;
+    return suivi();
   }
   if ('fiche' in jeu) return jeu.fiche ? { fiche: jeu.fiche } : sansLePanneau(panneau, 'fiche');
   if ('compendium' in jeu) return panneauDuCompendium(o, jeu, panneau);

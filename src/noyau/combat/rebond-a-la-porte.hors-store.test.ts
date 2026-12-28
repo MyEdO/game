@@ -15,7 +15,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
-import { applyCast } from '../combatFlow';
+import { applyCast } from './resolutionDuSort';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';

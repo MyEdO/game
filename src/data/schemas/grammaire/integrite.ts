@@ -7,9 +7,12 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { nommerChamps } from './meta';
-import { flowSchema, testFixeSchema } from './mecanique';
+import { flowSchema } from './mecanique/opsRecursives';
+import { testFixeSchema } from './mecanique/tests';
 import { ref, refs } from './ref';
-import { acteDeRisqueSchema, cibleEtendueSchema, enumNomme, palierSchema, sizeCategorySchema } from './valeurs';
+import { acteDeRisqueSchema, cibleEtendueSchema, palierSchema } from './valeurs/plages';
+import { enumNomme } from './valeurs/enums';
+import { sizeCategorySchema } from './valeurs/profil';
 import { structureDuDomaine } from './interne/domaine';
 
 const TICKET = 7490;
@@ -28,20 +31,20 @@ const risqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   actes: z.array(acteDeRisqueSchema).min(1),
-  qualites: refs('quality', { min: 1 }).optional(),
-  tailles: z.array(sizeCategorySchema).min(1).optional(),
+  qualities: refs('quality', { min: 1 }).optional(),
+  sizes: z.array(sizeCategorySchema).min(1).optional(),
   issues: z.array(issueDuRisqueSchema).min(1),
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   actes: { label: 'Actes' },
-  qualites: { label: 'Atouts et Défauts de l’arme', hint: 'L’attaque n’en relève que si son arme porte l’un d’eux ; absent : toute arme' },
-  tailles: { label: 'Tailles', hint: 'Les Tailles de l’auteur de l’acte ; absent : toutes' },
+  qualities: { label: 'Atouts et Défauts de l’arme', hint: 'L’attaque n’en relève que si son arme porte l’un d’eux ; absent : toute arme' },
+  sizes: { label: 'Tailles', hint: 'Les Tailles de l’auteur de l’acte ; absent : toutes' },
   issues: { label: 'Issues', hint: 'Une par colonne de la table' },
 }), { raison: 'une ligne de la table des actes qui mettent un lieu en péril', ticket: TICKET });
 
-const eboulementSchema = structureDuDomaine(nommerChamps(z.strictObject({ rayonM: z.number().positive(), flow: flowSchema }), {
-  rayonM: { label: 'Rayon (m)', hint: 'Autour de l’auteur de l’acte, lui compris' },
+const eboulementSchema = structureDuDomaine(nommerChamps(z.strictObject({ radiusM: z.number().positive(), flow: flowSchema }), {
+  radiusM: { label: 'Rayon (m)', hint: 'Autour de l’auteur de l’acte, lui compris' },
   flow: { label: 'Effet', hint: 'Joué sur chaque créature du rayon' },
 }), { raison: 'la chute de pierres d’un lieu fragile', ticket: TICKET });
 
@@ -77,8 +80,8 @@ export type Integrite = z.output<typeof integriteSchema>;
 export type RisqueDIntegrite = Integrite['risques'][number];
 
 /** L'Intégrité d'un lieu : la règle qui la tient et son score. LSS 38 l.80-94 ; LSS 35 l.41-79 */
-export const integriteDuLieuSchema = nommerChamps(z.strictObject({ regle: ref('regle'), score: z.number().int().min(0), effondre: z.literal(true).optional() }), {
-  regle: { label: 'Règle d’Intégrité' },
+export const integriteDuLieuSchema = nommerChamps(z.strictObject({ rule: ref('regle'), score: z.number().int().min(0), effondre: z.literal(true).optional() }), {
+  rule: { label: 'Règle d’Intégrité' },
   score: { label: 'Score d’instabilité' },
   effondre: { label: 'Effondré', hint: 'Son plafond est tombé : plus aucun geste ne le risque' },
 });

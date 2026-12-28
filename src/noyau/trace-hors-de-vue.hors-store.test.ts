@@ -11,7 +11,10 @@ import { isStructure } from '../engine/structures';
 import { resolveActGates } from './combat/turnHooks';
 import { resolveFlowTest, runCombatFlow } from './combat/triggeredTest';
 import { jetsEnVue } from './jetsEnVue';
-import { openAttackCascade, openRoundEndCascade, ouvrirLaRecharge, retenuParLaPeur } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
+import { openRoundEndCascade } from './combat/passageDuTour';
+import { ouvrirLaRecharge } from './combat/etapes';
+import { retenuParLaPeur } from './combat/deplacement';
 import { avanceEtapeCascade, draineCascade, draineEtLit, draineEtapes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { texteRedige } from '../hote/journal.testkit';
@@ -39,6 +42,9 @@ import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
+import { lancerLAttaque } from './attaque.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -59,7 +65,9 @@ function siege() {
 /** L'entrée du Test d'agir (`resolveActGates`) que `c` jette sous un effet qui l'exige. */
 function entreeDuTestDAgir(banc: ReturnType<typeof siege>['banc'], c: Combatant): EntreeDuJournal {
   c.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }] } }];
-  return resolveActGates(banc.getState, banc.setState, c).lines[0]!;
+  const avant = banc.getState().battle!.log.length;
+  resolveActGates(banc.getState, banc.setState, c);
+  return banc.getState().battle!.log.slice(avant).map((e) => e.entree).find((e) => e.sorte === 'jet')!;
 }
 
 describe('CampDuJet.nom — l’entrée d’un Test jeté sans fenêtre', () => {
@@ -219,7 +227,7 @@ describe('fenetreDAttaque.attente — l’attente de la Défense nomme sa cible 
     s.banc.setState({ net: { ...s.banc.getState().net, gmSeat: 0 }, battle: { ...b, turn: b.order.indexOf(frappeur.id), movementUsed: 0, movedPreAction: false, acted: false } });
     expect(combattantEnVue(s.banc.getState() as unknown as Jeu, cible), 'la cible garde sa vue').toBe(enVue);
     openAttackCascade(s.banc.getState, s.banc.setState, { attackerId: frappeur.id, targetId: cible.id, location: null, result: null, weaponUid: arme.uid }, 'Attaque', 'action/attaquer');
-    s.banc.getState().jetLancer('attaque');
+    lancerLAttaque(s.banc.getState());
     return { attente: fenetreDAttaque(s.banc.getState() as unknown as Jeu)!.attente, nom: cible.label };
   }
 
@@ -402,10 +410,10 @@ describe('designerLaPersonne — hors combat, le groupe et les personnages de sc
     scene.entities = [personnage('pnj-vu', 3, 2), personnage('pnj-embusque', 2, 3, true)];
     banc.setState({ scene, partyPos: { x: 2, y: 2 }, mode: 'exploration', battle: null });
     banc.getState().incanterLeSort(w.id, 'colerique', s.id);
-    if (!banc.getState().pendingCast!.result) banc.getState().jetLancer('incantation');
-    const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } } });
-    banc.getState().jetValider('incantation');
+    if (!incantationEnCours(banc.getState())!.result) jeterLIncantation(banc.getState());
+    const pc = incantationEnCours(banc.getState())!;
+    reglerLIncantation(banc.setState, { result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } });
+    banc.getState().jetValider('cascade');
     const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'personneChoisie');
     expect(etape, 'la fenêtre du choix d’une personne').toBeDefined();
     expect(etape!.options!.map((o) => o.label)).toEqual([w.label, p.label, 'Personnage pnj-vu']);

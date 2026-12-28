@@ -12,10 +12,10 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { registerScene, resetSceneRegistry } from '../noyau/monde/registreDesScenes';
 import { emptyScene, type Scene, type SceneEntity } from '../noyau/monde/scene';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
-import { applyEffects, relireLesConditionsDEtat } from '../noyau/combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from '../noyau/effets/effets';
 import { originesDuGroupe } from '../noyau/origines';
 import { porteursEnVue } from '../noyau/interactionsDExploration';
-import { departVers } from '../noyau/tourDeCampagne';
+import { departVers } from '../noyau/tourDeCampagne/gestes';
 import { jetsEnVue } from '../noyau/jetsEnVue';
 import type { CatalogueDeLaPartie } from '../noyau/machinerieDuNoyau';
 import { avecLaPosition } from '../noyau/compagnies';
@@ -36,7 +36,7 @@ import type { WorldMap } from '../noyau/worldMap';
 import { lieuxServices } from '../data';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import type { Jeu } from '../noyau/index';
 
@@ -59,20 +59,20 @@ const DIALOGUE = {
   id: 'causer', start: { id: 'bonjour' },
   reprises: [{ when: { kind: 'flag', expr: 'deja-vue' }, noeud: { id: 'encore' } }],
   nodes: [
-    { id: 'bonjour', desc: 'Que voulez-vous ?', choices: [
-      { id: 'payer', label: 'Payer.', prix: { montant: { brass: 24 }, payeur: 'groupe' }, next: { id: 'encore' } },
+    { id: 'bonjour', desc: 'Que voulez-vous ?', choix: [
+      { id: 'payer', label: 'Payer.', price: { montant: { brass: 24 }, payeur: 'groupe' }, next: { id: 'encore' } },
       { id: 'mentir', label: 'Mentir.', flow: { kind: 'test', test: { skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'Mentir' }, reussite: effet(drapeau('cru')), echec: effet(drapeau('demasque')) } },
       { id: 'engager', label: 'Venez avec moi.', flow: effet({ type: 'engagerAGages', personne: { entite: { id: 'ada' } } } as Effect), next: { id: 'encore' } },
       { id: 'partir', label: 'Au revoir.' },
     ] },
-    { id: 'encore', desc: 'Encore vous.', choices: [{ id: 'partir', label: 'Au revoir.' }] },
+    { id: 'encore', desc: 'Encore vous.', choix: [{ id: 'partir', label: 'Au revoir.' }] },
   ],
 };
 const PERSONNE = { id: 'ada', kind: 'personnage', pos: { x: 4, y: 2 }, label: 'Ada', dialogueId: { id: 'causer' }, creature: { id: 'humain' }, carrieres: { soldat: 1 }, appearance: { sex: 'femme' } } as unknown as SceneEntity;
 
 const AMBITION = (id: string): Ambition => ({
   id, titre: `Titre de ${id}`, desc: 'Le récit.', sorte: { id: 'ambition-longue' },
-  etapes: [{ id: `${id}-fin`, desc: 'La fin.', quand: { kind: 'flag', expr: `${id}-fin` } }],
+  etapes: [{ id: `${id}-fin`, desc: 'La fin.', when: { kind: 'flag', expr: `${id}-fin` } }],
 });
 const ORIGINES = [
   { id: 'ouverte', titre: 'Ouverte', desc: 'Le récit.', selonLePersonnage: [{ when: { kind: 'flag', expr: 'jamais' }, desc: 'Non.' }, { when: { kind: 'flag', expr: '!jamais' }, desc: 'Pour vous.' }] },
@@ -109,7 +109,7 @@ const repondre = (banc: Banc, id: string) => banc.getState().fenetreChoisir('dia
 describe('ce que le groupe voit et peut aborder', () => {
   it('la personne connue de la scène, sa Carrière sous son nom, la clé de l’objectif qui y mène ; un combat, rien', () => {
     const banc = auPort();
-    jouer(banc, { type: 'setObjective', id: 'la-voir', titre: 'Voir Ada', desc: 'Elle attend.', vers: { lieu: { id: PORT }, qui: 'ada' } } as Effect);
+    jouer(banc, { type: 'setObjective', id: 'la-voir', titre: 'Voir Ada', desc: 'Elle attend.', vers: { lieu: { id: PORT }, who: 'ada' } } as Effect);
     expect(porteursEnVue(partie(banc)).map((p) => [p.id, p.genre, p.nom])).toEqual([['ada', 'personnage', 'Ada']]);
     const vue = enScene(partie(banc))!;
     expect(vue.porteurs.map((p) => [p.id, p.nom, p.role !== null, p.cle])).toEqual([['ada', 'Ada', true, true]]);
@@ -174,13 +174,13 @@ describe('où mène l’objectif', () => {
   it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {
     const banc = auPort();
     jouer(banc, vers(RUINE));
-    const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, enScene(s)!.bourse, groupeEnScene(s).bourse]; };
+    const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, groupeEnScene(s).bourse]; };
     const bourse = argentEnMots(fromBrass(2400));
-    expect(lire()).toEqual([0, 0, bourse, bourse]);
+    expect(lire()).toEqual([0, 0, bourse]);
     banc.setState({ reglageDuTour: { ...REGLAGE, giteEtCouvert: 'payes' } });
     const { party: [heros], catalogue } = banc.getState();
     const semaine = `${bourse} · ${t('ecran.enScene.parSemaine', { prix: argentEnMots(fromBrass(joursParSemaine(catalogue) * coutDUnJour(heros, catalogue))) })}`;
-    expect(lire()).toEqual([null, null, semaine, semaine]);
+    expect(lire()).toEqual([null, null, semaine]);
   });
 
   it('l’Ambition du meneur est le fil au-dessus : ses étapes ne prennent jamais la place de l’objectif', () => {
@@ -213,7 +213,7 @@ describe('la conversation', () => {
 
   it.each(['4e', '5e'] as const)('annonce le seuil du dé qui tombera, sa Difficulté comptée (%s)', (coeur) => {
     const facile = structuredClone(DIALOGUE);
-    Object.assign(facile.nodes[0].choices[1].flow!, { test: { skill: { id: 'charme' }, difficulty: 'accessible', label: 'Mentir' } });
+    Object.assign(facile.nodes[0].choix[1].flow!, { test: { skill: { id: 'charme' }, difficulty: 'accessible', label: 'Mentir' } });
     const banc = enConversation(auPort(['h1'], (scene) => { scene.dialogues = [facile] as unknown as Scene['dialogues']; }, { catalogue: composerLeJeu({ regles: {}, coeur }) }));
     const annonce = enScene(partie(banc))!.conversation!.reponses[1].marques[0].texte;
     repondre(banc, 'mentir');
@@ -224,14 +224,14 @@ describe('la conversation', () => {
   it('la fenêtre des dés dit l’enjeu écrit et les chances', () => {
     const risque = structuredClone(DIALOGUE);
     const enjeu = fixtureText('Le garde entend.');
-    Object.assign(risque.nodes[0].choices[1].flow!, { test: { skill: { id: 'charme' }, difficulty: 'accessible', stake: { authored: enjeu } } });
+    Object.assign(risque.nodes[0].choix[1].flow!, { test: { skill: { id: 'charme' }, difficulty: 'accessible', stake: { authored: enjeu } } });
     const banc = enConversation(auPort(['h1'], (scene) => { scene.dialogues = [risque] as unknown as Scene['dialogues']; }, { catalogue: composerLeJeu({ regles: {}, coeur: '5e' }) }));
     repondre(banc, 'mentir');
     const etat = banc.getState() as unknown as Jeu;
     const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
     expect(corps).toEqual(expect.arrayContaining([
       expect.objectContaining({ type: 'ligne', texte: enjeu, ton: 'alerte' }),
-      expect.objectContaining({ type: 'jet', chances: expect.stringMatching(/^\d+ % de chances/) }),
+      expect.objectContaining({ type: 'jet', chances: { pourcent: expect.any(Number), dit: expect.stringMatching(/^\d+ % de chances/) } }),
     ]));
   });
 

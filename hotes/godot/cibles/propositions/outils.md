@@ -3,12 +3,12 @@
 Compte rendu des onze états dessinés (six d'origine, trois ajoutés par l'audit des verbes, deux par l'audit des
 dispositions, #4411) pour la coop, l'éditeur
 de campagne et le Compendium, des écrans sans image d'intention ni cible écrite. Contenu lu au code (`src/hote/`,
-`src/noyau/`, `server/`, `src/i18n/messages/fr.ts`), jamais le design d'un écran existant. Sources au dépôt : quatre
+`src/noyau/`, `server/`, `src/i18n/messages/fr/`), jamais le design d'un écran existant. Sources au dépôt : quatre
 écrans de `sources/maquettes/` et un état de la halle, chacun la liste de ses états au format de
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `coop` (`ouvrir`, `salon`), `halle` (`la-main`), `editeur-de-scene` (`porte`,
 `outil-terrain`, `supprimer`), `editeur-carte-du-monde` et `compendium` (`consultation`, `atelier`, `index`, `recherche`) ;
-Les deux éditeurs s'écrivent en zones de l'éditeur (`ZonesDeLEditeur`, `src/hote/editeur.ts`), que le kit monte
+Les deux éditeurs s'écrivent en zones de l'éditeur (`ZonesDeLEditeur`, `src/hote/editeur/zones.ts`), que le kit monte
 (`GABARITS.edition`, `hotes/kit/gabarits.ts`) comme l'éditeur web : Clément a adopté ce rendu le 2026-12-14
 (https://github.com/MyEdO/game/issues/6789#issuecomment-7692374121) ; `maquettes/editeur.ts` porte le cadre commun aux
 deux documents. L'esquisse de la scène vit dans `sources/outils/editeur.js`. Le Compendium s'écrit en zones de l'hôte
@@ -18,8 +18,8 @@ extrait de ses 187 Talents (`extrait`). La coop s'écrit en zones du salon (`Zon
 le kit monte (`GABARITS.salon`, `hotes/kit/salon.ts`).
 Premières maquettes de la coop et du Compendium : chaque « choix à valider » attend l'utilisateur.
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`coop.*` l.1419-1441, `ecran.salon.*` l.1484-1495,
-`party.slot.invite` l.1286, `refus.decideParUnAutreSiege`, `ecran.editeur.*`, `ecran.compendium.*` l.892-932) ; talent
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (`coop.*`, `ecran.salon.*`,
+`party.slot.invite`, `refus.decideParUnAutreSiege`, `ecran.editeur.*`, `ecran.compendium.*`) ; talent
 « Négociateur » verbatim de `src/data/talents.json:3325` ; scènes, lieux et routes de
 `projets/jeu-de-role/campagnes/diligence/diligence-projet.json`.
 
@@ -71,7 +71,7 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
 - État `porte` de l'écran `editeur-de-scene`.
 - Un plan de travail, pas un lieu. Barre : projet, documents « Scène », « Carte du monde », « Narratif », les réglages du
   projet, « Annuler », « Rétablir », « Copier », « Coller », « Dupliquer », « Enregistrer », « Tester la scène »
-  (`zonesDeLEditeur`, `src/hote/editeur.ts`).
+  (`zonesDeLEditeur`, `src/hote/editeur/vues.ts`).
 - À gauche, un volet à onglets « Scènes » et « Outil » (« Lieux », « Routes », « Outil » sur la carte) : les quatre
   scènes du projet Diligence, « Nouvelle scène », « Dupliquer la scène », « Retirer la scène » ; palette des quinze
   outils du jeu, « Sélection » armé.
@@ -135,14 +135,14 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
 ## compendium-atelier
 - État `atelier` de l'écran `compendium` : la bascule « Atelier » armée, les mêmes rects ; le corps de la fiche porte
   le formulaire de l'entrée, sous-titrée « Atelier · Talents ». Champs tirés du schéma du Talent
-  (`src/data/schemas/defs/talents.ts:89-90` : « Maximum » et son aide, « Test associé » et ses correspondances),
+  (`src/data/schemas/defs/personnages/talents.ts:89-90` : « Maximum » et son aide, « Test associé » et ses correspondances),
   « Nom », « Identifiant », « Description » (le Markdown de la donnée, verbatim) sur la hauteur qui reste, livre et
   page ; « Champs que l'entrée ne porte pas » : une puce par champ facultatif absent (`ecran.formulaire.valeur.ajouter`).
 - À droite, les renvois sous « Désignent cette entrée : « Supprimer » est fermé », en liens.
 - Gestes de l'atelier (`GesteDuCompendium`, `src/noyau/codex/session.ts` ; `atelierDuCompendium`,
   `src/hote/compendium.ts`) : `valeur { chemin, valeur }` par champ, `identifier { id }`, `enregistrer`
   (plaque pleine, à gauche), `abandonner`, `supprimer`. « Supprimer » est fermée, sa raison au survol
-  (`ecran.compendium.refus.designee`, `fr.ts:945`).
+  (`ecran.compendium.refus.designee`).
 - À valider : les désignations en liens dans la colonne des renvois, la raison au survol de « Supprimer » qui les
   compte ; les champs absents en puces plutôt qu'en champs vides ; « Supprimer » ouvert se joue en deux pressions sur
   place (« Confirmer la suppression », « Annuler »), comme l'abandon d'une possession : le compendium n'a pas
@@ -153,12 +153,12 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
   porte les options de l'outil : « Pinceau » (1×1, 3×3 armé, 5×5, « Rectangle ») et « Terrains », les vingt-six de
   `src/data/terrains.json`, « Pavés » armé. Sous la palette, le « Calque de référence » replié. Sur le plan, le pinceau de 3×3 sous le pointeur et les cases déjà
   peintes ; au pied, « Case 10, 16 · couche 0 · Terre battue · 0 m » (`ecran.editeur.pointee`).
-- Gestes (`options`, `src/hote/editeur.ts`) : `{ geste: 'outil', outil: { mode: 'terrain', terrain } }`,
+- Gestes (`options`, `src/hote/editeur/`) : `{ geste: 'outil', outil: { mode: 'terrain', terrain } }`,
   `{ geste: 'pinceau', taille }` (1, 3, 5), `{ geste: 'rectangle', actif }`.
 
 ## editeur-supprimer
 - État `supprimer` de l'écran `editeur-de-scene` : un personnage choisi sur le plan (« Gustav », nom d'exemple). Inspecteur de l'entité
-  (`inspecteurDEntite`, `src/hote/editeur.ts`) : « Nom », « Fiche », « Orientation », « Couche », « Inventaire »,
+  (`inspecteurDEntite`, `src/hote/editeur/pion.ts`) : « Nom », « Fiche », « Orientation », « Couche », « Inventaire »,
   « Copies » et « Poser une troupe » (formulaire `troupe`), « Carrière », « Rencontres (0) », « Autres propriétés »,
   puis « Supprimer » au pied (`{ geste: 'supprimer' }`).
 - Sur le plan, « Retirer cette couche » est fermée pour le rez, sa raison au survol (« Le rez ne se retire pas »,

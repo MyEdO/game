@@ -5,7 +5,9 @@
 import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn, buildAiInput, castSpell } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
+import { buildAiInput } from './combat/vueIA';
+import { castSpell } from './combat/incantation';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { combatAdvanceBlocked } from './combatGate';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -26,6 +28,8 @@ import { mountMovement } from './mount';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
+import { lancerLAttaque } from './attaque.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 
 const RULE = 'magie-vdm-incantation';
 let banc: Banc;
@@ -121,8 +125,8 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
     g().armerLAttaque('arme');
     cliquerSurLeCombattant(g, E.id, { confirm: true });
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     draineCascade(g, 200, () => 50);
     expect(g().battle!.acted).toBe(true);
     expect(testsDInterruption(H.id), 'aucun Test avant la fin du tour').toEqual([]);
@@ -135,9 +139,9 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
       const { H, E } = auCombat();
       vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
       castSpell(g, banc.setState, vivant(H.id), vivant(E.id), sort, null);
-      g().jetLancer('incantation');
-      g().jetImposerLeResultat('incantation', 7);
-      g().jetValider('incantation');
+      jeterLIncantation(g());
+      g().jetImposerLeResultat('cascade', 7, idDeLIncantation(g()));
+      g().jetValider('cascade');
       draineCascade(g, 200, () => 50);
       expect(g().battle!.acted).toBe(true);
       finDuTour();

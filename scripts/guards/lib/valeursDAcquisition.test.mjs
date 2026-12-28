@@ -12,13 +12,13 @@ const F = '/forge'
 const BASE = {
   'src/noyau/a.ts': 'export const a = 1\n',
   'src/scenes/a.ts': 'export const a = 2\n',
-  'scripts/guards/lib/lister.mjs': 'export const listerEntrees = () => ({ entrees: [] })\n',
+  'scripts/guards/lib/lister.mjs': 'export const listerEntrees = () => ({ entrees: [] })\nexport const listerArbre = () => []\n',
   'scripts/reg.mjs': "export const REG = ['../src/noyau/a.ts']\nexport const CFG = { p: '../src/noyau/a.ts' }\n",
   'scripts/reg2.mjs': "export const P = '../src/noyau/a.ts'.replace('noyau', 'scenes')\n",
   'scripts/mut.mjs': "import { REG, CFG } from './reg.mjs'\nREG.push('../src/scenes/a.ts')\nCFG.p = '../src/scenes/a.ts'\n",
   'scripts/gel.mjs': "export const G = Object.freeze([{ s: 'src/noyau/a.ts' }, { s: 'src/scenes/a.ts' }].map(Object.freeze))\n",
 }
-const URLS = "import { join, dirname } from 'node:path'\nimport { fileURLToPath, pathToFileURL } from 'node:url'\nimport { listerEntrees } from './guards/lib/lister.mjs'\n"
+const URLS = "import { join, dirname } from 'node:path'\nimport { fileURLToPath, pathToFileURL } from 'node:url'\nimport { listerArbre, listerEntrees } from './guards/lib/lister.mjs'\n"
 
 /** Les valeurs de chaque acquisition calculée de `scripts/pont.mjs` (`acquisition && spec === null`, `sitesDeModule`),
  *  une raison `non` réduite à `non`. */
@@ -66,6 +66,9 @@ const CAS = {
   'descente sous dirname': [`${URLS}const D = fileURLToPath(new URL('../src/noyau/', import.meta.url))\nexport const x = listerEntrees(D).entrees.map((f) => import(join(dirname(join(D, f.nom)), 'a.ts')))\n`, [['non']]],
   'descente concaténée': [`${URLS}const D = fileURLToPath(new URL('../src/noyau/', import.meta.url))\nexport const x = listerEntrees(D).entrees.map((f) => import(join(D, f.nom) + '/../../scenes/a.ts'))\n`, [['non']]],
   'descente d’un autre dossier': [`${URLS}const D = fileURLToPath(new URL('../src/noyau/', import.meta.url))\nconst E = fileURLToPath(new URL('../src/scenes/', import.meta.url))\nexport const x = listerEntrees(D).entrees.map((f) => import(join(E, f.nom)))\n`, [['non']]],
+  'descente d’arbre': [`${URLS}const D = fileURLToPath(new URL('../src/noyau/', import.meta.url))\nexport const x = listerArbre(D, { filtre: (f) => f }).map((f) => import(pathToFileURL(join(D, f)).href))\n`, [[{ dossier: 'src/noyau' }]]],
+  'descente d’arbre d’un autre dossier': [`${URLS}const D = fileURLToPath(new URL('../src/noyau/', import.meta.url))\nconst E = fileURLToPath(new URL('../src/scenes/', import.meta.url))\nexport const x = listerArbre(D).map((f) => import(join(E, f)))\n`, [['non']]],
+  'entrée d’une liste jointe sans son nom': [`${URLS}const D = fileURLToPath(new URL('../src/noyau/', import.meta.url))\nexport const x = listerEntrees(D).entrees.map((f) => import(join(D, f)))\n`, [['non']]],
   'gel superficiel': ["const V = Object.freeze([{ s: 'src/noyau/a.ts' }])\nexport const x = () => import(V.find((v) => v).s)\n", [['non']]],
   'Object masqué': ["const Object = { freeze: (x) => x }\nconst V = Object.freeze([{ s: 'src/noyau/a.ts' }].map(Object.freeze))\nexport const x = () => import(V.find((v) => v).s)\n", [['non']]],
   'constante gelée vide': ["const V = Object.freeze([].map(Object.freeze))\nexport const x = () => import(V.find((v) => v).s)\n", [[]]],

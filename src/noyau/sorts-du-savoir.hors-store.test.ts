@@ -9,15 +9,19 @@ import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { lancer, loin, lu, mage, ouvrir, pion } from './sortsJoues.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { apercoit } from '../engine/perception';
 import { semble } from '../engine/trauma';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { effectiveSpellOf, etatDeTourNeuf, menerLeCouple, objetsQueViseLeSort } from './combatFlow';
-import { offresDesGestesOfferts } from './combatSlice';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
+import { menerLeCouple } from './combat/crochets';
+import { objetsQueViseLeSort } from './combat/incantation';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { porteMasquee, type Scene, type SceneEntity } from './monde/scene';
@@ -102,7 +106,7 @@ describe('trouver un objet', () => {
   const donne = (id: string) => ({ kind: 'effet', effet: { type: 'giveTrapping', objet: { id } } });
 
   it('Alerte : le coffre dont l’ouverture blesse est dit piégé, un autre non (LDB 47 l.53)', () => {
-    const piege = { kind: 'effet', effet: { type: 'zoneBlast', center: { x: 6, y: 5 }, radiusMeters: 1, damage: 5 } };
+    const piege = { kind: 'effet', effet: { type: 'zoneBlast', center: { x: 6, y: 5 }, radiusM: 1, damage: 5 } };
     const b = ouvrir('4e', [mage()], false, { entities: [decor('piege', 6, piege), decor('sain', 5, donne('dague'))] });
     const alerte = () => effectiveSpellOf({ spellId: 'alerte' }, lu(b, 'mage'), b.getState().catalogue)!;
     expect(objetsQueViseLeSort(b.getState(), lu(b, 'mage'), lu(b, 'mage'), alerte(), undefined).map((o) => o.uid).sort()).toEqual(['piege', 'sain']);

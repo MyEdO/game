@@ -21,7 +21,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { sauveDe, type CoupASauver } from './traits/dispatch';
-import type { OpPassive } from './ops';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
 import { traitsPrives } from './critiquesAuRegistre';
 import { effetsAgissants, passifsRecus } from './suspension';
@@ -108,7 +108,7 @@ export const sauvegardesDeCoque = (hull: Combatant, coup: CoupASauver, cat: Cata
  *  mitigé par les dégâts navals. PUR. */
 export function hullArmourBonus(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce(
-    (n, op) => (op.op === 'ap' && (op.loc === 'corps' || op.loc == null) && typeof op.amount === 'number' ? n + op.amount : n),
+    (n, op) => (op.op === 'ap' && (op.localisation === 'corps' || op.localisation == null) && typeof op.amount === 'number' ? n + op.amount : n),
     0,
   );
 }
@@ -132,7 +132,7 @@ export function navalMoveMult(traits: PorteurNaval, cat: Catalogue = catalogueDu
 /** Bonus de DR (négatif = malus) à un Test de Compétence `skillId` conféré par le Trait **Peu maniable** & co —
  *  op `skillDRBonus` (MÊME op qu'un Trait de personnage ; MDG 12 l.175 : −1 DR/niveau aux Tests de
  *  Voile/Ramer). Lu par la manœuvre comme `extraDR` du Test de Navigation. Ne matche QUE les ops portant un
- *  `skill` (une op `testType`-only, #221, n'a pas de `skill` → exclue naturellement). PUR. */
+ *  `skill` (une op `crewTestType`-only, #221, n'a pas de `skill` → exclue naturellement). PUR. */
 export function navalSkillTestDR(traits: PorteurNaval, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce(
     (n, op) => (op.op === 'skillDRBonus' && op.skill?.id === skillId && typeof op.bonus === 'number' ? n + op.bonus : n),
@@ -141,10 +141,10 @@ export function navalSkillTestDR(traits: PorteurNaval, skillId: string, cat: Cat
 }
 
 /** Bonus de DR (négatif = malus) des passifs `ops` d'un navire à un TYPE de Test d'équipage `testTypeId`
- *  (`crew-test-types.json`, #221) : l'op `skillDRBonus` à `testType`, ce type ou `tous`. PUR. */
+ *  (`crew-test-types.json`, #221) : l'op `skillDRBonus` à `crewTestType`, ce type ou `tous`. PUR. */
 export function drDuTypeDeTest(ops: readonly OpPassive[], testTypeId: string): number {
   return ops.reduce(
-    (n, op) => (op.op === 'skillDRBonus' && 'testType' in op && op.testType && (op.testType === 'tous' || op.testType.id === testTypeId) && typeof op.bonus === 'number' ? n + op.bonus : n),
+    (n, op) => (op.op === 'skillDRBonus' && 'crewTestType' in op && op.crewTestType && (op.crewTestType === 'tous' || op.crewTestType.id === testTypeId) && typeof op.bonus === 'number' ? n + op.bonus : n),
     0,
   );
 }

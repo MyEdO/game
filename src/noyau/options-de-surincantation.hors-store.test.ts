@@ -22,13 +22,10 @@ import { elementsDesGestes } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import {
-  aiOvercastPlan,
-  applyCast,
-  applyCounterspellOutcome,
-  effectiveSpellOf,
-  drDeSurincantation,
-} from './combatFlow';
+import { aiOvercastPlan } from './combat/incantation';
+import { applyCast } from './combat/resolutionDuSort';
+import { applyCounterspellOutcome } from './combat/contreSort';
+import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, type BattleState } from './etat';
@@ -37,35 +34,37 @@ import { emptyScene } from './monde/scene';
 import { lireSave, snapshotSave } from './persistance/save';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const etat = (id: string, plus: object = {}) => ({ op: 'condition', id: { id }, value: 1, ...plus });
 const perdre = (amount: number) => ({ op: 'wounds', amount, ignoreTB: true, ignoreAP: true });
-const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2 };
+const ZONE = { op: 'zone', shape: 'disc', radiusM: 2 };
 const option = (id: string, dr: number, champs: object) => ({ id, label: `Option ${id}`, dr, ...champs });
-const AVEUGLE_AU_LANCEUR = { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 };
+const AVEUGLE_AU_LANCEUR = { kind: 'compare', subject: { who: 'caster', etat: 'aveugle' }, op: '>=', value: 1 };
 const sort = (nom: string, surincantation: object[], champs: object = {}): EntreeVivante<SpellData> => sortDeTest(nom, {
-  cn: 2, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 }, surincantation, ...champs,
+  cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 }, surincantation, ...champs,
 } as Partial<SpellData>);
 
 const PAYANT = sort('payant', [
-  { prix: [perdre(5)], options: [option('aveugle', 1, { effects: ops('target', etat('aveugle')) }), option('assourdi', 2, { effects: ops('target', etat('assourdi')) })] },
-  { condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { effects: ops('target', etat('sonne')) })] },
+  { price: [perdre(5)], options: [option('aveugle', 1, { effects: ops('target', etat('aveugle')) }), option('assourdi', 2, { effects: ops('target', etat('assourdi')) })] },
+  { when: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { effects: ops('target', etat('sonne')) })] },
 ], { effects: { kind: 'sequence', etapes: [ops('target', etat('extenue')), ops('caster', { op: 'heal', amount: 3 })] } });
 const A_ECHELLE = sort('a-echelle', [
-  { condition: AVEUGLE_AU_LANCEUR, echelle: true, prix: [perdre(5)] },
+  { when: AVEUGLE_AU_LANCEUR, echelle: true, price: [perdre(5)] },
   { options: [option('remplace', 2, { remplace: true, effects: ops('target', etat('assourdi')) }), option('plus', 2, { effects: ops('target', etat('sonne')) })] },
-], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle', { valuePerSL: { every: 1, amount: 1, de: 'option' } })) });
+], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle', { valueParDR: { every: 1, amount: 1, de: 'option' } })) });
 const CHANGEANT = sort('changeant', [{ options: [
-  option('portee', 1, { sort: { range: { kind: 'distance', value: 40, unit: 'm' } } }),
-  option('cibles', 2, { sort: { target: { kind: 'count', n: 3 } } }),
-  option('duree', 1, { sort: { duration: { kind: 'rounds', value: 9 } } }),
-  option('instant', 1, { sort: { duration: { kind: 'instant' } } }),
+  option('portee', 1, { valeursDuSort: { range: { kind: 'distance', value: 40, unite: 'm' } } }),
+  option('cibles', 2, { valeursDuSort: { target: { kind: 'count', n: 3 } } }),
+  option('duree', 1, { valeursDuSort: { duration: { kind: 'rounds', value: 9 } } }),
+  option('instant', 1, { valeursDuSort: { duration: { kind: 'instant' } } }),
 ] }], { duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const DUREE = sort('duree', CHANGEANT.surincantation!, { duration: { kind: 'rounds', value: 3 }, effects: ops('target', { op: 'charMod', characteristic: 'force', mod: -10 }) });
-const PROJECTILE = sort('projectile', [{ options: [option('degats', 2, { sort: { damage: 9 } })] }], { missile: true, damage: 1, effects: { kind: 'sequence', etapes: [] } });
+const PROJECTILE = sort('projectile', [{ options: [option('degats', 2, { valeursDuSort: { damage: 9 } })] }], { missile: true, damage: 1, effects: { kind: 'sequence', etapes: [] } });
 const EN_ZONE = sort('en-zone', [{ options: [option('nuee', 1, { effects: ops('caster', ZONE) })] }],
-  { domainId: { id: 'feu' }, duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
+  { domain: { id: 'feu' }, duration: { kind: 'rounds', value: 3 }, effects: ops('target', etat('aveugle')) });
 const CHER = sort('cher', [{ options: [option('hors', 9, { effects: ops('target', etat('aveugle')) })] }], { cn: 7 });
 /** Une option dont le lanceur jette le Test. HEPG 42 l.35 */
 const A_EPREUVE = sort('a-epreuve', [{ options: [option('eprouver', 2, { effects: {
@@ -76,24 +75,24 @@ const SANS_OPTION = sort('sans-option', []);
 const EXCLUSIF = sort('exclusif', [{ exclusif: true, options: [option('seule', 1, { effects: ops('target', etat('sonne')) })] }, { options: [option('autre', 1, { effects: ops('target', etat('assourdi')) })] }]);
 const ROUNDS = { duration: { kind: 'rounds', value: 3 } };
 const FORCE = { op: 'charMod', characteristic: 'force', mod: 10 };
-const REPETE = sort('repete', [{ prix: [perdre(5)], options: [
+const REPETE = sort('repete', [{ price: [perdre(5)], options: [
   option('frapper', 1, { chaque: true, effects: ops('target', perdre(3)) }),
   option('assourdir', 2, { chaque: true, max: { bonusOf: 'agilite' }, effects: ops('target', etat('assourdi')) }),
   option('aveugler', 1, { effects: ops('target', etat('aveugle')) }),
 ] }]);
-const PAR_CIBLE = sort('par-cible', [{ options: [option('un-de-plus', 1, { chaque: true, ajoute: { cibles: 1 } }), option('trois', 1, { sort: { target: { kind: 'count', n: 3 } } })] }],
+const PAR_CIBLE = sort('par-cible', [{ options: [option('un-de-plus', 1, { chaque: true, ajoute: { targets: 1 } }), option('trois', 1, { valeursDuSort: { target: { kind: 'count', n: 3 } } })] }],
   { effects: ops('target', etat('aveugle')) });
-const PAR_ROUND = sort('par-round', [{ options: [option('plus-long', 1, { chaque: true, ajoute: { duree: 2 } })] }], { ...ROUNDS, effects: ops('target', FORCE) });
+const PAR_ROUND = sort('par-round', [{ options: [option('plus-long', 1, { chaque: true, ajoute: { duration: 2 } })] }], { ...ROUNDS, effects: ops('target', FORCE) });
 const EN_AURA = sort('en-aura', [{ options: [option('plus-large', 1, { chaque: true, ajoute: { zone: { bonusOf: 'agilite' } } })] }],
-  { ...ROUNDS, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 4 }, effects: ops('target', FORCE) });
+  { ...ROUNDS, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4 }, effects: ops('target', FORCE) });
 const CUMULE = (nom: string, champs: object = {}) => sort(nom, [{ options: [
   option('fort', 1, { chaque: true, effects: ops('target', FORCE) }),
   option('peur', 1, { chaque: true, max: 3, effects: ops('target', { op: 'indiceMod', trait: { id: 'peur' }, amount: 1 }) }),
   option('niveau', 1, { chaque: true, effects: ops('target', { op: 'grantTalent', talent: { id: 'seigneur-de-guerre' }, enPlus: 1 }) }),
 ] }], { ...ROUNDS, effects: ops('target', FORCE, { op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { op: 'grantTalent', talent: { id: 'seigneur-de-guerre' } }), ...champs });
 const CUMUL = CUMULE('cumul');
-const CUMUL_PRIERE = CUMULE('cumul-priere', { family: 'invocation' });
-const CONDITIONNE = sort('conditionne', [{ condition: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
+const CUMUL_PRIERE = CUMULE('cumul-priere', { famille: 'invocation' });
+const CONDITIONNE = sort('conditionne', [{ when: AVEUGLE_AU_LANCEUR, options: [option('ferme', 1, { chaque: true, effects: ops('target', etat('sonne')) })] }]);
 const SORTS = [CUMUL_PRIERE, CONDITIONNE, REPETE, PAR_CIBLE, PAR_ROUND, EN_AURA, CUMUL, SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE, EXCLUSIF];
 const TALENT = 'fixture-pacte';
 const cle = (s: EntreeVivante<SpellData>, ...ids: string[]) => ids.map((id) => `spells:${s.id}:${id}`);
@@ -104,7 +103,7 @@ function poserLesFixtures(): void {
   poserLesSorts(...SORTS);
   poserLeDataset('talents', (livre) => [...livre, {
     id: TALENT, type: 'talents', label: 'Pacte de fixture', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 },
-    surincantation: { domaine: { id: 'feu' }, groupes: [{ prix: [perdre(1)], options: [option('brasier', 1, { remplace: true, effects: ops('caster', ZONE) })] }] },
+    surincantation: { domain: { id: 'feu' }, groupes: [{ price: [perdre(1)], options: [option('brasier', 1, { remplace: true, effects: ops('caster', ZONE) })] }] },
   } as unknown as (typeof livre)[number]]);
 }
 
@@ -131,19 +130,19 @@ function jeter(banc: Banc, s: EntreeVivante<SpellData>, de = 13): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', de);
-  expect(jeu().pendingCast?.result, 'prémisse : le jet est tombé').toBeTruthy();
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', de, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result, 'prémisse : le jet est tombé').toBeTruthy();
 }
 const ouvrirSur = (s: EntreeVivante<SpellData>, regles?: Readonly<Record<string, RuleValue>>) => {
   const combat = ouvrirLeCombat(regles);
   jeter(combat.banc, s);
   return combat;
 };
-const prendre = (banc: Banc, ...cles: string[]) => banc.getState().jetRegler('incantation', 'optionsDeSurincantation', cles);
-const prises = (banc: Banc) => banc.getState().pendingCast?.optionsDeSurincantation ?? [];
+const prendre = (banc: Banc, ...cles: string[]) => banc.getState().jetRegler('cascade', 'optionsDeSurincantation', cles, idDeLIncantation(banc.getState()));
+const prises = (banc: Banc) => incantationEnCours(banc.getState())?.optionsDeSurincantation ?? [];
 const refus = (banc: Banc, ...cles: string[]) => refusDesOptionsDeSurincantation(banc.getState(), cles)?.motif ?? null;
-const pas = (banc: Banc) => banc.getState().pendingCast?.overcast;
+const pas = (banc: Banc) => incantationEnCours(banc.getState())?.overcast;
 const etapesDePrix = (banc: Banc) => (banc.getState().battle?.log ?? []).filter(({ entree: e }) => e.sorte === 'etapeDuSort' && e.etape.etape === 'prixDeSurincantation').length;
 
 describe('Prendre et rendre une option', () => {
@@ -155,19 +154,19 @@ describe('Prendre et rendre une option', () => {
     expect(prises(banc), 'dans l’ordre de l’offre').toEqual(cle(PAYANT, 'aveugle', 'assourdi'));
     prendre(banc, ...cle(PAYANT, 'assourdi'));
     expect(prises(banc)).toEqual(cle(PAYANT, 'assourdi'));
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(['extenue', 'aveugle', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([1, 0, 1]);
   });
 
   it('« remplace » ne garde rien des effets du Sort et rend les DR de leur échelle', () => {
     const { banc, acteur } = ouvrirSur(A_ECHELLE);
     poserLEtat(acteur('lanceur'), 'aveugle', 1, banc.getState().catalogue);
-    banc.getState().jetRegler('incantation', 'surincantationOption', 4);
+    banc.getState().jetRegler('cascade', 'surincantationOption', 4, idDeLIncantation(banc.getState()));
     expect(pas(banc)?.option).toBe(4);
     prendre(banc, ...cle(A_ECHELLE, 'remplace'));
     expect([prises(banc), pas(banc)?.option]).toEqual([cle(A_ECHELLE, 'remplace'), 0]);
     expect(fenetreDIncantation(banc.getState())!.surincantation!.axes.map((a) => a.axe)).not.toContain('option');
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(['aveugle', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([0, 1]);
   });
 });
@@ -180,10 +179,10 @@ describe('Une option exclusive (TT 11 l.124)', () => {
     const { banc } = ouvrirSur(EXCLUSIF);
     expect([refus(banc, ...seule), refus(banc, ...seule, ...autre)]).toEqual([null, 'surincantationExclusive']);
     prendre(banc, ...seule);
-    banc.getState().jetRegler('incantation', 'surincantationPortee', 1);
+    banc.getState().jetRegler('cascade', 'surincantationPortee', 1, idDeLIncantation(banc.getState()));
     expect([prises(banc), pas(banc)?.range ?? 0]).toEqual([seule, 0]);
     prendre(banc);
-    banc.getState().jetRegler('incantation', 'surincantationPortee', 1);
+    banc.getState().jetRegler('cascade', 'surincantationPortee', 1, idDeLIncantation(banc.getState()));
     expect([pas(banc)?.range, refus(banc, ...seule)]).toEqual([1, 'surincantationExclusive']);
   });
 });
@@ -194,8 +193,8 @@ describe('Une option à Test du lanceur (HEPG 42 l.35)', () => {
   it.each([[1, 1], [99, 0]])('au dé %i, l’option joue %i fois ; ses DR sont dépensés dans les deux cas', (de, joue) => {
     const { banc, acteur } = ouvrirSur(A_EPREUVE);
     prendre(banc, ...cle(A_EPREUVE, 'eprouver'));
-    expect(drDeSurincantation(acteur('lanceur'), banc.getState().pendingCast!, A_EPREUVE as SpellData, banc.getState().catalogue)).toBe(2);
-    banc.getState().jetValider('incantation');
+    expect(drDeSurincantation(acteur('lanceur'), incantationEnCours(banc.getState())!, A_EPREUVE as SpellData, banc.getState().catalogue)).toBe(2);
+    banc.getState().jetValider('cascade');
     const tests = draineEtapes(banc.getState, 10, (s) => (s.kind === 'testDeclenche' ? de : undefined)).filter((s) => s.kind === 'testDeclenche');
     expect(tests.map((s) => s.actorId)).toEqual(['lanceur']);
     expect(['extenue', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([1, joue]);
@@ -225,7 +224,7 @@ describe('Chaque refus est nommé', () => {
     expect(refusDesOptionsDeSurincantation(banc.getState(), [ferme])).toEqual({ motif: 'conditionDOptionNonTenue', condition: AVEUGLE_AU_LANCEUR });
     prendre(banc, ferme);
     expect(prises(banc), 'le verbe applique le refus').toEqual([]);
-    banc.setState({ pendingCast: { ...banc.getState().pendingCast!, zone: { center: { x: 5, y: 4 } } } });
+    reglerLIncantation(banc.setState, { zone: { center: { x: 5, y: 4 } } });
     expect(refus(banc, aveugle)).toBe('axeFerme');
   });
 
@@ -237,7 +236,7 @@ describe('Chaque refus est nommé', () => {
 
   it('l’échelle d’un groupe à condition se refuse par le même motif', () => {
     const { banc } = ouvrirSur(A_ECHELLE);
-    banc.getState().jetRegler('incantation', 'surincantationOption', 2);
+    banc.getState().jetRegler('cascade', 'surincantationOption', 2, idDeLIncantation(banc.getState()));
     expect(pas(banc)?.option ?? 0).toBe(0);
     const echelle = fenetreDIncantation(banc.getState())!.crans.find((c) => 'reglage' in c.geste && c.geste.reglage === 'surincantationOption')!;
     expect(echelle.options.map((o) => o.refus?.motif ?? null).slice(0, 2)).toEqual([null, 'conditionDOptionNonTenue']);
@@ -250,7 +249,7 @@ describe('Chaque refus est nommé', () => {
     expect(refusDesOptionsDeSurincantation(banc.getState(), [nuee, CLE_DU_TALENT])).toEqual({ motif: 'poseEnDouble', pose: 'zone' });
     prendre(banc, CLE_DU_TALENT);
     expect(prises(banc)).toEqual([CLE_DU_TALENT]);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect([acteur('lanceur').wounds.current, stacks(acteur('cible'), 'aveugle')]).toEqual([11, 0]);
     expect(banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'etapeDuSort' && e.etape.etape === 'prixDeSurincantation' ? [e.etape] : [])))
       .toEqual([{ etape: 'prixDeSurincantation', lanceur: { id: 'lanceur', nom: nomDe(acteur('lanceur')) }, source: { kind: 'talent', id: TALENT } }]);
@@ -264,14 +263,14 @@ describe('Le reste est commun aux options, aux axes et à l’échelle', () => {
     const { banc, acteur } = ouvrirSur(A_ECHELLE);
     poserLEtat(acteur('lanceur'), 'aveugle', 1, banc.getState().catalogue);
     const jeu = banc.getState;
-    jeu().jetRegler('incantation', 'surincantationDuree', 2);
+    jeu().jetRegler('cascade', 'surincantationDuree', 2, idDeLIncantation(jeu()));
     expect(refus(banc, ...cle(A_ECHELLE, 'plus')), 'deux pas de Durée ne laissent qu’1 DR').toBe('surincantationEpuisee');
-    jeu().jetRegler('incantation', 'surincantationDuree', 1);
+    jeu().jetRegler('cascade', 'surincantationDuree', 1, idDeLIncantation(jeu()));
     prendre(banc, ...cle(A_ECHELLE, 'plus'));
-    jeu().jetRegler('incantation', 'surincantationOption', 2);
+    jeu().jetRegler('cascade', 'surincantationOption', 2, idDeLIncantation(jeu()));
     expect(pas(banc)?.option, '1 DR reste').toBe(0);
-    jeu().jetRegler('incantation', 'surincantationOption', 1);
-    jeu().jetRegler('incantation', 'surincantationDuree', 2);
+    jeu().jetRegler('cascade', 'surincantationOption', 1, idDeLIncantation(jeu()));
+    jeu().jetRegler('cascade', 'surincantationDuree', 2, idDeLIncantation(jeu()));
     expect([prises(banc), pas(banc)]).toEqual([cle(A_ECHELLE, 'plus'), { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 1 }]);
     expect(fenetreDIncantation(jeu())!.surincantation!.option).toEqual({ restant: 0, surplus: 5 });
   });
@@ -288,20 +287,20 @@ describe('Les valeurs du Sort que change une option', () => {
     expect([fenetreDIncantation(jeu())!.surincantation!.cibles?.capacite, candidats(banc)]).toEqual([2, ['proche']]);
     prendre(banc, ...cle(CHANGEANT, 'portee', 'cibles'));
     expect(candidats(banc)).toEqual(['proche', 'loin']);
-    jeu().jetRegler('incantation', 'ciblesSupplementaires', ['proche', 'loin']);
-    expect(jeu().pendingCast?.extraTargetIds).toEqual(['proche', 'loin']);
+    jeu().jetRegler('cascade', 'ciblesSupplementaires', ['proche', 'loin'], idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.extraTargetIds).toEqual(['proche', 'loin']);
     prendre(banc, ...cle(CHANGEANT, 'cibles'));
-    expect(jeu().pendingCast?.extraTargetIds).toEqual(['proche']);
+    expect(incantationEnCours(jeu())?.extraTargetIds).toEqual(['proche']);
     prendre(banc, ...cle(CHANGEANT, 'portee', 'cibles'));
-    jeu().jetRegler('incantation', 'ciblesSupplementaires', ['proche', 'loin']);
-    jeu().jetValider('incantation');
+    jeu().jetRegler('cascade', 'ciblesSupplementaires', ['proche', 'loin'], idDeLIncantation(jeu()));
+    jeu().jetValider('cascade');
     expect(['cible', 'proche', 'loin'].map((id) => stacks(acteur(id), 'aveugle'))).toEqual([1, 1, 1]);
   });
 
   it('un pas de Cible ajoute la Cible imprimée à celle de l’option (LDB 47 l.15)', () => {
     const { banc } = ouvrirSur(CHANGEANT);
     prendre(banc, ...cle(CHANGEANT, 'cibles'));
-    banc.getState().jetRegler('incantation', 'surincantationCibles', 1);
+    banc.getState().jetRegler('cascade', 'surincantationCibles', 1, idDeLIncantation(banc.getState()));
     expect(fenetreDIncantation(banc.getState())!.surincantation!.cibles?.capacite).toBe(3);
   });
 
@@ -309,8 +308,8 @@ describe('Les valeurs du Sort que change une option', () => {
     const rounds = (pasDeDuree: number, ...cles: string[]) => {
       const { banc, acteur } = ouvrirSur(DUREE);
       if (cles.length) prendre(banc, ...cles);
-      if (pasDeDuree) banc.getState().jetRegler('incantation', 'surincantationDuree', pasDeDuree);
-      banc.getState().jetValider('incantation');
+      if (pasDeDuree) banc.getState().jetRegler('cascade', 'surincantationDuree', pasDeDuree, idDeLIncantation(banc.getState()));
+      banc.getState().jetValider('cascade');
       const [effet] = acteur('cible').activeEffects ?? [];
       return effet?.duration.scale === 'rounds' ? effet.duration.left : null;
     };
@@ -320,7 +319,7 @@ describe('Les valeurs du Sort que change une option', () => {
 
   it('un axe que l’option ferme rend ses pas', () => {
     const { banc } = ouvrirSur(CHANGEANT);
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 2);
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 2, idDeLIncantation(banc.getState()));
     prendre(banc, ...cle(CHANGEANT, 'instant'));
     expect([prises(banc), pas(banc)?.duration]).toEqual([cle(CHANGEANT, 'instant'), 0]);
   });
@@ -330,7 +329,7 @@ describe('Les valeurs du Sort que change une option', () => {
       const { banc, acteur } = ouvrirSur(PROJECTILE);
       const avant = acteur('cible').wounds.current;
       if (cles.length) prendre(banc, ...cles);
-      banc.getState().jetValider('incantation');
+      banc.getState().jetValider('cascade');
       return avant - acteur('cible').wounds.current;
     };
     expect(perdues(...cle(PROJECTILE, 'degats')) - perdues()).toBe(8);
@@ -344,31 +343,31 @@ describe('Le prix', () => {
     const { banc, acteur } = ouvrirSur(PAYANT);
     acteur('lanceur').wounds.current = 10;
     prendre(banc, ...cle(PAYANT, 'aveugle', 'assourdi'));
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(etapesDePrix(banc)).toBe(1);
     expect(acteur('lanceur').wounds.current, '10 − 5, puis le soin de 3 du Sort').toBe(8);
   });
 
   it('sans option prise, rien ne se paie', () => {
     const { banc } = ouvrirSur(PAYANT);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(etapesDePrix(banc)).toBe(0);
   });
 
   it('une échelle allouée paie le prix de son groupe', () => {
     const { banc, acteur } = ouvrirSur(A_ECHELLE);
     poserLEtat(acteur('lanceur'), 'aveugle', 1, banc.getState().catalogue);
-    banc.getState().jetRegler('incantation', 'surincantationOption', 1);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'surincantationOption', 1, idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect([etapesDePrix(banc), acteur('lanceur').wounds.current]).toEqual([1, 7]);
   });
 
   it.each([['manqué', { cast: false }], ['contré', { cast: false, dispelled: true }]] as const)('d’un Sort %s ne se paie pas', (_nom, issue) => {
     const { banc, acteur } = ouvrirSur(PAYANT);
     prendre(banc, ...cle(PAYANT, 'aveugle'));
-    const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, ...issue } } });
-    banc.getState().jetValider('incantation');
+    const pc = incantationEnCours(banc.getState())!;
+    reglerLIncantation(banc.setState, { result: { ...pc.result!, ...issue } });
+    banc.getState().jetValider('cascade');
     expect([etapesDePrix(banc), acteur('lanceur').wounds.current]).toEqual([0, 12]);
   });
 });
@@ -382,7 +381,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
     prendre(banc, ...cle(REPETE, 'assourdir', 'frapper', 'frapper'));
     expect(prises(banc)).toEqual(cle(REPETE, 'frapper', 'frapper', 'assourdir'));
     expect(fenetreDIncantation(banc.getState())!.surincantation!.option).toEqual({ restant: 1, surplus: 5 });
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect([60 - acteur('cible').wounds.current, stacks(acteur('cible'), 'assourdi'), etapesDePrix(banc)]).toEqual([6, 1, 1]);
   });
 
@@ -405,25 +404,25 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
     expect([refus(banc, k), refus(banc, k, k, k)]).toEqual([null, 'conditionDOptionNonTenue']);
   });
 
-  it('« ajoute » une cible par prise, après « sort » ; un pas de Cible ajoute la Cible imprimée', () => {
+  it('« ajoute » une cible par prise, après « valeursDuSort » ; un pas de Cible ajoute la Cible imprimée', () => {
     const { banc, acteur } = ouvrirSur(PAR_CIBLE);
     const capacite = () => fenetreDIncantation(banc.getState())!.surincantation!.cibles?.capacite;
     prendre(banc, ...cle(PAR_CIBLE, 'un-de-plus', 'un-de-plus', 'trois'));
     expect(capacite()).toBe(4);
-    banc.getState().jetRegler('incantation', 'surincantationCibles', 1);
+    banc.getState().jetRegler('cascade', 'surincantationCibles', 1, idDeLIncantation(banc.getState()));
     expect(capacite()).toBe(5);
-    banc.getState().jetRegler('incantation', 'surincantationCibles', 0);
+    banc.getState().jetRegler('cascade', 'surincantationCibles', 0, idDeLIncantation(banc.getState()));
     prendre(banc, ...cle(PAR_CIBLE, 'un-de-plus'));
-    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['proche']);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'ciblesSupplementaires', ['proche'], idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(['cible', 'proche'].map((id) => stacks(acteur(id), 'aveugle'))).toEqual([1, 1]);
   });
 
   it('« ajoute » des Rounds par prise ; un pas de Durée ajoute la Durée imprimée', () => {
     const { banc, acteur } = ouvrirSur(PAR_ROUND);
     prendre(banc, ...cle(PAR_ROUND, 'plus-long', 'plus-long'));
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 1, idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(effetDe(acteur('cible')).duration).toEqual({ scale: 'rounds', left: 3 + 2 * 2 + 3 });
   });
 
@@ -435,19 +434,19 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
     expect(cote(), 'rayon imprimé de 4 m').toBe(5);
     prendre(banc, ...cle(EN_AURA, 'plus-large'));
     expect(cote()).toBe(7);
-    banc.getState().jetRegler('incantation', 'surincantationZone', 1);
+    banc.getState().jetRegler('cascade', 'surincantationZone', 1, idDeLIncantation(banc.getState()));
     expect(cote(), '4 m, 2 m d’option, 4 m imprimés').toBe(11);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(['cible', 'proche', 'loin'].map((id) => effectiveChar(acteur(id), 'force') - acteur(id).characteristics.force)).toEqual([10, 10, 0]);
     expect((effetDe(acteur('cible')).spell as { zde?: object }).zde).toEqual({ diametreM: 20, rayonM: 10 });
   });
 
   it.each([['Sort', CUMUL], ['Miracle', CUMUL_PRIERE]])('%s : les bonus, l’Indice et les niveaux d’un même lancer se somment', (_nom, s) => {
     const { banc, acteur } = ouvrirSur(CUMUL);
-    const surincante = { ...banc.getState().pendingCast!, spellId: s.id, optionsDeSurincantation: cle(s, 'fort', 'peur', 'peur', 'niveau', 'niveau') as never };
+    const surincante = { ...incantationEnCours(banc.getState())!, spellId: s.id, optionsDeSurincantation: cle(s, 'fort', 'peur', 'peur', 'niveau', 'niveau') as never };
     const force = () => effectiveChar(acteur('cible'), 'force') - acteur('cible').characteristics.force;
-    banc.setState({ pendingCast: surincante });
-    banc.getState().jetValider('incantation');
+    banc.setState({ ...incantationPosee(surincante) });
+    banc.getState().jetValider('cascade');
     const cible = acteur('cible');
     expect([force(), cible.traits!.filter((t) => t.id === 'peur').map((t) => t.value), effectiveTalents(cible).find((t) => t.talentId === 'seigneur-de-guerre')?.times])
       .toEqual([20, [3], 3]);
@@ -476,20 +475,20 @@ describe('Un jet qui change remet les options à zéro', () => {
     const { banc, acteur } = ouvrirSur(PROJECTILE);
     acteur('lanceur').fortune = 1;
     const jeu = banc.getState;
-    jeu().jetAjouterUnDR('incantation');
-    const sansOption = jeu().pendingCast!.result!.damage;
+    jeu().jetAjouterUnDR('cascade', idDeLIncantation(jeu()));
+    const sansOption = incantationEnCours(jeu())!.result!.damage;
     prendre(banc, ...cle(PROJECTILE, 'degats'));
-    jeu().jetImposerLeResultat('incantation', 13);
-    expect([prises(banc), jeu().pendingCast!.result!.damage]).toEqual([[], sansOption! - 1]);
+    jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+    expect([prises(banc), incantationEnCours(jeu())!.result!.damage]).toEqual([[], sansOption! - 1]);
   });
 
   it('l’effet d’Incantation Critique changé', () => {
     const { banc } = ouvrirLeCombat();
     jeter(banc, PAYANT, 11);
-    banc.getState().jetRegler('incantation', 'effetCritique', 'ineluctable');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(banc.getState()));
     prendre(banc, ...cle(PAYANT, 'aveugle'));
     expect(prises(banc), 'prémisse').toHaveLength(1);
-    banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState()));
     expect(prises(banc)).toEqual([]);
   });
 
@@ -497,16 +496,16 @@ describe('Un jet qui change remet les options à zéro', () => {
     const { banc, acteur } = ouvrirSur(PAYANT);
     acteur('lanceur').fortune = 1;
     prendre(banc, ...cle(PAYANT, 'aveugle'));
-    banc.getState().jetAjouterUnDR('incantation');
-    expect([banc.getState().pendingCast?.result?.sl, prises(banc)]).toEqual([8, []]);
+    banc.getState().jetAjouterUnDR('cascade', idDeLIncantation(banc.getState()));
+    expect([incantationEnCours(banc.getState())?.result?.sl, prises(banc)]).toEqual([8, []]);
   });
 
   it('le Contre-sort, touche du Projectile comprise', () => {
     const { banc, acteur } = ouvrirSur(PROJECTILE);
-    const avant = banc.getState().pendingCast!.result!.damage!;
+    const avant = incantationEnCours(banc.getState())!.result!.damage!;
     prendre(banc, ...cle(PROJECTILE, 'degats'));
     applyCounterspellOutcome(banc.getState, banc.setState, acteur('proche'), { dispelled: false, drDuSort: drFixe(5), log: 'contre' } as never);
-    expect([prises(banc), banc.getState().pendingCast!.result!.damage]).toEqual([[], avant - 2]);
+    expect([prises(banc), incantationEnCours(banc.getState())!.result!.damage]).toEqual([[], avant - 2]);
   });
 });
 
@@ -522,7 +521,7 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   const CLES = (...ids: string[]) => cle(sort('ia', []), ...ids);
 
   it('prend l’option payable, écarte celle dont le prix le met à 0 Blessure', () => {
-    const groupes = [{ prix: [perdre(5)], options: [FRAPPE(2, 20)] }];
+    const groupes = [{ price: [perdre(5)], options: [FRAPPE(2, 20)] }];
     expect([plan(12, groupes), plan(5, groupes)]).toEqual([{ optionsDeSurincantation: CLES('frappe') }, {}]);
   });
 
@@ -531,20 +530,20 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   });
 
   it('juge sa survie au pire des dés du prix', () => {
-    const groupes = [{ prix: [{ ...perdre(1), amount: { dice: { n: 1, sides: 10 } } }], options: [FRAPPE(2, 30)] }];
+    const groupes = [{ price: [{ ...perdre(1), amount: { dice: { n: 1, sides: 10 } } }], options: [FRAPPE(2, 30)] }];
     expect([plan(11, groupes), plan(10, groupes)]).toEqual([{ optionsDeSurincantation: CLES('frappe') }, {}]);
   });
 
   it('n’alloue l’échelle à prix que si elle gagne plus qu’elle ne coûte, sauf prix déjà dû par une option prise', () => {
-    const echelle = (parPalier: number, groupe: object = {}, prix = 11) => plan(60, [{ echelle: true, prix: [perdre(prix)], ...groupe }],
-      { effects: ops('target', { ...perdre(1), perSL: { every: 1, amount: parPalier, de: 'option' } }) });
+    const echelle = (parPalier: number, groupe: object = {}, prix = 11) => plan(60, [{ echelle: true, price: [perdre(prix)], ...groupe }],
+      { effects: ops('target', { ...perdre(1), parDR: { every: 1, amount: parPalier, de: 'option' } }) });
     expect([echelle(1), echelle(3), echelle(1, {}, 4)].map((p) => p.overcast?.option ?? 0)).toEqual([0, 5, 5]);
     expect(echelle(1, { options: [FRAPPE(1, 30)] })).toMatchObject({ optionsDeSurincantation: CLES('frappe'), overcast: { option: 4 } });
   });
 
   it('écarte l’option dont le prix passe le gain, la condition non tenue et l’option hors de portée', () => {
-    expect(plan(60, [{ prix: [perdre(30)], options: [FRAPPE(2, 8)] }])).toEqual({});
-    expect(plan(60, [{ condition: AVEUGLE_AU_LANCEUR, options: [FRAPPE(2, 8)] }])).toEqual({});
+    expect(plan(60, [{ price: [perdre(30)], options: [FRAPPE(2, 8)] }])).toEqual({});
+    expect(plan(60, [{ when: AVEUGLE_AU_LANCEUR, options: [FRAPPE(2, 8)] }])).toEqual({});
     expect(plan(60, [{ options: [FRAPPE(6, 20)] }])).toEqual({});
   });
 
@@ -561,10 +560,10 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   });
 
   it('une option qui élargit la Zone d’Effet se juge sur ceux qu’elle couvre depuis le centre choisi', () => {
-    const zone = (meters: number) => ({ target: { kind: 'area', span: 'radius', meters } });
+    const zone = (metres: number) => ({ target: { kind: 'area', span: 'radius', metres } });
     const autre = combattantDeTest({ id: 'h2', label: 'h2', kind: 'heros', pos: { x: 4, y: 0 } });
     const ia = combattantDeTest({ id: 'ia', label: 'IA', kind: 'ennemi', pos: { x: 0, y: 5 } });
-    const large = sort('ia', [{ options: [option('large', 2, { sort: zone(8) })] }], { ...zone(2), effects: ops('target', etat('extenue')) }) as SpellData;
+    const large = sort('ia', [{ options: [option('large', 2, { valeursDuSort: zone(8) })] }], { ...zone(2), effects: ops('target', etat('extenue')) }) as SpellData;
     const pris = (pool: Combatant[]) => aiOvercastPlan(null, ia, { targetId: 'ia', zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jet, [ia, ...pool]).optionsDeSurincantation;
     expect([pris([heros, autre]), pris([heros])]).toEqual([CLES('large'), undefined]);
     const siens = ['a1', 'a2'].map((id, k) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 3 + k, y: 1 } }));
@@ -573,7 +572,7 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
 
   it('une option de Cible désigne ses cibles sans pas', () => {
     const autres = ['h2', 'h3'].map((id, k) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x: 2 + k, y: 0 } }));
-    expect(plan(60, [{ options: [option('trois', 5, { sort: { target: { kind: 'count', n: 3 } } })] }], {}, [heros, ...autres]))
+    expect(plan(60, [{ options: [option('trois', 5, { valeursDuSort: { target: { kind: 'count', n: 3 } } })] }], {}, [heros, ...autres]))
       .toMatchObject({ optionsDeSurincantation: CLES('trois'), overcast: { targets: 0 }, extraTargetIds: ['h2', 'h3'] });
   });
 });
@@ -590,7 +589,7 @@ describe('La fenêtre', () => {
       [[], null], [cle(PAYANT, 'aveugle', 'assourdi'), null], [cle(PAYANT, 'aveugle', 'ferme'), 'conditionDOptionNonTenue'],
     ]);
     expect(options!.options[0].libelle).toMatch(/^Option aveugle \(\+1 DR\) : .*Aveuglé.* ; prix : .*5.*$/);
-    const geste = fenetreADessiner(banc.getState())!.gestes.find((g) => g.cle === 'jetRegler@incantation#optionsDeSurincantation')!;
+    const geste = fenetreADessiner(banc.getState())!.gestes.find((g) => g.cle === 'jetRegler@cascade#optionsDeSurincantation')!;
     expect(geste).toMatchObject({ rendu: 'selection', ouvert: true });
     expect(geste.arguments.find((a) => a.valeurs)!.valeurs!.map((v) => v.refus)).toEqual([null, null, expect.stringContaining('Condition non tenue par le lanceur')]);
   });
@@ -607,7 +606,7 @@ describe('La fenêtre', () => {
       [[f, s, s, s], '+1 Option assourdir (pour chaque +2 DR) [2 / 2]', 'choixHorsBornes'], [[f, s], '−1 Option assourdir [2 / 2]', null],
       [[f, s, s, a], 'Option aveugler (+1 DR)', 'surincantationEpuisee'],
     ]);
-    const element = elementsDesGestes(fenetreADessiner(banc.getState())!.gestes).find((e) => e.id === 'jetRegler@incantation#optionsDeSurincantation') as { valeurs: { presse: boolean; id: string }[] };
+    const element = elementsDesGestes(fenetreADessiner(banc.getState())!.gestes).find((e) => e.id === 'jetRegler@cascade#optionsDeSurincantation') as { valeurs: { presse: boolean; id: string }[] };
     expect(element.valeurs.map((v) => v.presse)).toEqual([false, true, false, true, false]);
     expect(new Set(element.valeurs.map((v) => v.id)).size).toBe(5);
   });
@@ -622,9 +621,9 @@ describe('La fenêtre', () => {
   it('un Sort sans option n’offre pas le réglage', () => {
     const { banc } = ouvrirSur(SANS_OPTION);
     expect(fenetreDIncantation(banc.getState())!.options).toBeNull();
-    const gestes = fenetreADessiner(banc.getState())!.gestes.filter((g) => g.cle.startsWith('jetRegler@incantation#') && g.ouvert);
-    expect(gestes.map((g) => g.cle)).toContain('jetRegler@incantation#surincantationPortee');
-    expect(gestes.map((g) => g.cle)).not.toContain('jetRegler@incantation#optionsDeSurincantation');
+    const gestes = fenetreADessiner(banc.getState())!.gestes.filter((g) => g.cle.startsWith('jetRegler@cascade#') && g.ouvert);
+    expect(gestes.map((g) => g.cle)).toContain('jetRegler@cascade#surincantationPortee');
+    expect(gestes.map((g) => g.cle)).not.toContain('jetRegler@cascade#optionsDeSurincantation');
   });
 });
 
@@ -637,7 +636,7 @@ describe('Sauvegarde et coop', () => {
     prendre(banc, ...deux);
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-23T00:00:00.000Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
-    expect([lue.data.pendingCast?.optionsDeSurincantation, appliquerLInstantane(instantaneDeLaCoop(banc.getState()), etatInitialDuJeu()).etat.pendingCast?.optionsDeSurincantation]).toEqual([deux, deux]);
+    expect([incantationEnCours(lue.data)?.optionsDeSurincantation, incantationEnCours(appliquerLInstantane(instantaneDeLaCoop(banc.getState()), etatInitialDuJeu()).etat)?.optionsDeSurincantation]).toEqual([deux, deux]);
   });
 
   it('un lancement avec options se sauve, se relit et passe à l’invité', () => {
@@ -645,8 +644,8 @@ describe('Sauvegarde et coop', () => {
     prendre(banc, ...cle(PAYANT, 'aveugle', 'assourdi'));
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-23T00:00:00.000Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
-    expect(lue.data.pendingCast?.optionsDeSurincantation).toEqual(cle(PAYANT, 'aveugle', 'assourdi'));
-    expect(appliquerLInstantane(instantaneDeLaCoop(banc.getState()), etatInitialDuJeu()).etat.pendingCast?.optionsDeSurincantation).toEqual(cle(PAYANT, 'aveugle', 'assourdi'));
+    expect(incantationEnCours(lue.data)?.optionsDeSurincantation).toEqual(cle(PAYANT, 'aveugle', 'assourdi'));
+    expect(incantationEnCours(appliquerLInstantane(instantaneDeLaCoop(banc.getState()), etatInitialDuJeu()).etat)?.optionsDeSurincantation).toEqual(cle(PAYANT, 'aveugle', 'assourdi'));
   });
 
   it('la clé d’une option nomme son porteur', () => {

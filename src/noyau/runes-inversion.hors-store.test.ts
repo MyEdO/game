@@ -6,21 +6,22 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { passifsDe } from '../data/schemas/grammaire/mecanique';
+import { passifsDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { resolveMelee, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import type { OpPassive } from '../engine/ops';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { inversionsPassives } from '../engine/reverseToken';
 import { cibleDuTest } from '../engine/tests';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { avanceJusquAuGenre } from './cascade.testkit';
-import { applyAttackResult } from './combatFlow';
-import { runFlow } from './combatEffects';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { runFlow } from './effets/effets';
 import { applyMutation, crochetsDeCorruption, gainCorruption } from './corruptionFlow';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
 import type { BattleState } from './etat';
@@ -30,6 +31,16 @@ import { FLOWS } from './rollFlowSpecs';
 import { soldeAttendu } from './soldeDuJet';
 import { PASSE } from './laissezPasser.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { corruptionDue } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { monterLaDefense, idDeLaDefense } from './defenseReactive.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee, idDeLAttaque } from './attaque.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const CATS = { '4e': catalogueAvec({}, { regles: {}, coeur: '4e' }), '5e': catalogueAvec({}, { regles: {}, coeur: '5e' }) } as const;
 type Coeur = keyof typeof CATS;
@@ -64,9 +75,9 @@ function auCombat(coeur: Coeur, combatants: Combatant[], ...faces: number[]): Ba
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   return banc;
 }
-type FluxMono = 'attaque' | 'defense' | 'incantation' | 'corruption' | 'test' | 'cascade' | 'opposition';
+type FluxInversible = 'cascadeEnBande' | 'cascade';
 /** Lance le jet du flux `flux`, l'inverse s'il l'offre, et rend le dé retenu. */
-function joue(banc: Banc, flux: FluxMono, de: () => number | null | undefined, pid?: string): number | null | undefined {
+function joue(banc: Banc, flux: FluxInversible, de: () => number | null | undefined, pid?: string): number | null | undefined {
   const { getState: get, setState: set } = banc;
   FLOWS[flux].lancer(get, set, pid as never);
   if (FLOWS[flux].reverseAvailable(get, pid as never)) FLOWS[flux].inverser(get, set, pid as never);
@@ -83,8 +94,8 @@ describe('le jet de l’arme', () => {
     it.each(VISEES)('%s : le Test d’attaque contre sa cible s’inverse, contre une autre non (DPG 34 l.103 ; LSS 05 l.61 ; LSS 25 l.37)', (rune, arg, visee, autre) => {
       const attaque = (groupe: string, ...runes: string[]) => {
         const banc = auCombat(coeur, [corps('h', 0, grave('epee', runes, arg), LAME), ennemi('e', 1, null, { groups: [groupe] })], 82);
-        banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'e', location: null, result: null } as never });
-        return joue(banc, 'attaque', () => banc.getState().pendingAttack?.result?.attackerDetail?.roll);
+        banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null } as never) });
+        return joue(banc, 'cascade', () => attaqueEnCours(banc.getState())?.result?.attackerDetail?.roll, idDeLAttaque(banc.getState()));
       };
       expect([attaque(visee), attaque(visee, rune), attaque(autre, rune)]).toEqual([82, 28, 82]);
     });
@@ -104,9 +115,9 @@ describe('le jet de l’arme', () => {
         const h = corps('h', 0, grave('epee', runes), { skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'esquive', advances: 5 }] as Combatant['skills'] });
         const e = ennemi('e', 1, grave(attaquante, []));
         const banc = auCombat(coeur, [h, e], 82);
-        const atk = { roll: 30, target: 40, base: 40, success: true, sl: 1, isDouble: false };
-        banc.setState({ pendingDefense: { attackerId: 'e', defenderId: 'h', weapon: e.weapons[0], location: null, atk, mode, def: null, result: null, suite: { mode: 'machine', coup: {} } } as never });
-        return joue(banc, 'defense', () => banc.getState().pendingDefense?.def?.roll);
+        const atk = { roll: 30, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
+        monterLaDefense(banc.getState, banc.setState, { attackerId: 'e', defenderId: 'h', weapon: e.weapons[0], location: null, atk, mode, suite: { mode: 'machine', coup: { passe: PASSE } } });
+        return joue(banc, 'cascade', () => defenseEnCours(banc.getState())?.def?.roll, idDeLaDefense(banc.getState()));
       };
       const RUNE = 'rune-de-parade';
       expect([defense('parade', 'epee'), defense('parade', 'epee', RUNE), defense('esquive', 'epee', RUNE), defense('parade', 'arc', RUNE)]).toEqual([82, 28, 82, 82]);
@@ -120,9 +131,9 @@ describe.each(COEURS)('le jet adverse, cœur %s', (coeur) => {
     const mage = ennemi('mage', 4, null, { spells: [sort], skills: [{ id: 'langue', spec: 'magick', advances: 10 }, { id: 'priere', advances: 10 }] as Combatant['skills'] });
     const banc = auCombat(coeur, [mage, ...heros], 28);
     if (mur) banc.setState({ scene: { ...banc.getState().scene!, walls: [0, 1, 2, 3].map((y) => ({ x: 2, y, side: 'E' as const })) } });
-    banc.setState({ pendingCast: { casterId: 'mage', targetId: cible, spellId: sort, missile: false, result: null } });
-    FLOWS.incantation.lancer(banc.getState, banc.setState);
-    return banc.getState().pendingCast?.result?.roll;
+    banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: cible, spellId: sort, missile: false, result: null }) });
+    FLOWS.cascade.lancer(banc.getState, banc.setState, idDeLIncantation(banc.getState()));
+    return incantationEnCours(banc.getState())?.result?.roll;
   };
   const GRUNGNI = grave('relique', ['rune-maitresse-de-grungni']);
   const EQUILIBRE = grave('amulette', ['rune-maitresse-d-equilibre']);
@@ -138,9 +149,9 @@ describe.each(COEURS)('le jet adverse, cœur %s', (coeur) => {
     const attaque = (item: ItemInstance | null, arme: string, cible = 'n') => {
       const e = ennemi('e', arme === 'arc' ? 6 : 2, grave(arme, []), { skills: [{ id: 'projectiles', spec: 'arc', advances: 5 }] as Combatant['skills'] });
       const banc = auCombat(coeur, [e, corps('h', 0, item), corps('n', 1, null), corps('humain', 1, null, { groups: ['humain'] })], 28);
-      banc.setState({ pendingAttack: { attackerId: 'e', targetId: cible, location: null, result: null } as never });
-      FLOWS.attaque.lancer(banc.getState, banc.setState);
-      return banc.getState().pendingAttack?.result?.attackerDetail?.roll;
+      banc.setState({ ...attaquePosee({ attackerId: 'e', targetId: cible, location: null, result: null } as never) });
+      FLOWS.cascade.lancer(banc.getState, banc.setState, idDeLAttaque(banc.getState()));
+      return attaqueEnCours(banc.getState())?.result?.attackerDetail?.roll;
     };
     const GRIMNIR = grave('relique', ['rune-maitresse-de-grimnir']);
     expect([attaque(null, 'arc'), attaque(GRIMNIR, 'arc'), attaque(GRIMNIR, 'epee'), attaque(GRIMNIR, 'arc', 'humain')]).toEqual([28, 82, 28, 28]);
@@ -151,10 +162,10 @@ describe.each(COEURS)('le jet du porteur, cœur %s', (coeur) => {
   it('Royauté : Charme, Intimidation et Commandement envers un nain s’inversent, ni un autre Test ni un autre peuple (DPG 34 l.249)', () => {
     const social = (skill: string, groupe: 'nain' | 'elfe', ...runes: string[]) => {
       const banc = ouvrirLeBanc({ catalogue: CATS[coeur] });
-      banc.setState({ battle: null, scene: emptyScene('forge', 6, 4), party: [corps('h', 0, grave('amulette', runes), { skills: [{ id: skill, advances: 5 }] as Combatant['skills'] })], pendingTest: null, pendingCascade: null });
+      banc.setState({ battle: null, scene: emptyScene('forge', 6, 4), party: [corps('h', 0, grave('amulette', runes), { skills: [{ id: skill, advances: 5 }] as Combatant['skills'] })], pendingCascade: null });
       poserBattleRng(deDeLaPartie(desEnSuite([82], { ensuite: 50 })));
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: skill }, vsGroups: [groupe] }, EMPTY_FLOW, EMPTY_FLOW));
-      return joue(banc, 'test', () => banc.getState().pendingTest?.roll);
+      return joue(banc, 'cascade', () => testOuvert(banc.getState())?.roll, idDuTest(banc.getState()));
     };
     const RUNE = 'rune-maitresse-de-royaute';
     expect([social('charme', 'nain'), ...['charme', 'intimidation', 'commandement', 'ragot'].map((s) => social(s, 'nain', RUNE)), social('charme', 'elfe', RUNE)]).toEqual([82, 28, 28, 28, 82, 82]);
@@ -165,9 +176,9 @@ describe.each(COEURS)('le jet du porteur, cœur %s', (coeur) => {
     const jet = (ouvre: (b: Banc, n: Combatant) => void, ...runes: string[]) => {
       const banc = auCombat(coeur, allies(...runes), 82);
       ouvre(banc, banc.getState().battle!.combatants[1]);
-      return joue(banc, 'corruption', () => banc.getState().pendingCorruption?.roll);
+      return joue(banc, 'cascadeEnBande', () => corruptionDue(banc.getState())?.roll, 'n');
     };
-    const exposition = (b: Banc, n: Combatant) => { crochetsDeCorruption(b.getState, b.setState).onCorruptionExposure(n, { niveau: 'mineure', auteurId: null }, undefined, undefined); };
+    const exposition = (b: Banc, n: Combatant) => { crochetsDeCorruption(b.getState, b.setState).onCorruptionExposure(n, { niveau: 'mineure', auteurId: null }, 'physique', undefined, []); };
     const seuil = (b: Banc, n: Combatant) => { gainCorruption(b.getState, b.setState, n, 1); };
     expect([jet(exposition), jet(exposition, BANNISSEMENT), jet(seuil), jet(seuil, BANNISSEMENT)]).toEqual([82, 28, 82, 28]);
   });
@@ -186,11 +197,8 @@ describe.each(COEURS)('le jet du porteur, cœur %s', (coeur) => {
   it('Défi à la magie : le Test qu’un Sort impose s’inverse, un autre non (DPG 21 l.145)', () => {
     const oppose = (reste: Partial<Combatant>) => {
       const banc = auCombat(coeur, [ennemi('mage', 4, null), corps('h', 0, null, reste)], 82);
-      banc.setState({
-        pendingCast: { casterId: 'mage', targetId: 'h', spellId: 'sommeil', missile: false, result: { cast: true, roll: 12, target: 60, base: 60, sl: 5, isCritical: false, isFumble: false } } as never,
-        pendingCastOpposition: { participants: [{ id: 'h', interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
-      });
-      return joue(banc, 'opposition', () => banc.getState().pendingCastOpposition?.participants[0].result?.oppose.roll, 'h');
+      validerLeSortOppose(banc, 'mage', 'h', { cast: true, roll: 12, target: 60, base: 60, sl: drFixe(5), isCritical: false, isFumble: false }, 'chair-de-pierre');
+      return joue(banc, 'cascadeEnBande', () => rangeeOpposee(banc.getState(), 'h').result?.roll, 'h');
     };
     const etape = (menace: 'magie' | 'poison', reste: Partial<Combatant>) => {
       const banc = auCombat(coeur, [corps('h', 0, null, reste)], 82);

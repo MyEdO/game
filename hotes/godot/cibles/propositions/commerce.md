@@ -1,7 +1,7 @@
 # Propositions : commerce (2026-11-17, #3935)
 
 Compte rendu des dix états dessinés pour la halle, le Marchandage et le port, des écrans sans image d'intention.
-Contenu lu au code (`src/hote/`, `src/noyau/`, `src/i18n/messages/fr.ts`), jamais le design d'un écran existant.
+Contenu lu au code (`src/hote/`, `src/noyau/`, `src/i18n/messages/fr/`), jamais le design d'un écran existant.
 Sources au dépôt : trois écrans de `sources/maquettes/`, chacun la liste de ses états au format de
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `halle` (`halle-achat`, `halle-vente`, et `la-main`, la halle vue d'un invité, au compte rendu de `outils.md`), `marchandage` (`marchandage-avant-le-de`,
@@ -28,8 +28,7 @@ lieu ; Marchandage : le bandeau de jet du combat à sa place). Règles du 2026-1
 parmi beaucoup d'éléments se met en scène dans son lieu avec ses PNJ ; un service vit sur la page des services de son
 lieu.
 
-Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`ecran.marche.*` l.1150-1164, `out.bargain*`
-l.1899-1910, `lm.rumeur` l.2589, `port.*` l.4061-4104) ; répliques d'accueil de `src/data/lieux-services.json` ; port
+Textes repris du jeu : libellés de `src/i18n/messages/fr/` (`ecran.marche.*`, `out.bargain*`, `lm.rumeur`, `port.*`) ; répliques d'accueil de `src/data/lieux-services.json` ; port
 de Salzenmund de `src/data/naval-ports.json`.
 
 Exemples chiffrés, sans valeur de règle : bourses des héros et part de chacun, seuil de Marchandage d'Aldric (45),
@@ -47,7 +46,7 @@ bandeau de jet opposé est celui du combat.
 - Les porteurs du groupe (charrette 25 Enc, `src/data/vehicles.json` ; mule 14 Enc).
 - Page « Le chargement » : porteur et sa jauge, Enc à acheter (de 10 à 25), prix de base, lot partagé +10 %,
   estimation, les bourses du groupe au pied de la page par `rangeeDeBourses(…)` (entreprise commune, #3004 : la part
-  de chaque héros réglable et le total), « Conclure l'achat » (`src/noyau/marcheEnVue.ts:50-88`, `src/hote/ecran.ts:837-871`).
+  de chaque héros réglable et le total), « Conclure l'achat » (`src/noyau/marcheEnVue.ts:50-88`, `src/hote/ecran/`).
 - Billet de rumeur cloué : « Vivres, Bois se vendraient le double à Eilhart. »
 - RAW : disponibilité (Taille + Richesse) × 10 MSRC 13 l.26 ; taille de cargaison l.38 ; prix de base l.86-91 (laine,
   printemps) ; vin et Évaluation l.95-104 ; lot partagé +10 %, pas moins de 10 Enc l.131 ; rumeur l.180 ; Kemperbad
@@ -111,7 +110,7 @@ bandeau de jet opposé est celui du combat.
   services sont des cartouches, en deux colonnes devant la carte : L'entrepôt (déplié, réplique d'accueil,
   « Entrer »), Votre cogue (coque et cale), Chantier naval, La taverne, L'avitailleur.
 - Fragment de carte, « Ouvrir la carte », départs « Prendre la mer » (Norden, Hargendorf) ; sortie « Explorer ».
-- Code : `src/noyau/portFlow.ts` (`recruterLEquipage`, `avitaillerLeNavire`), `src/noyau/seaVoyageFlow.ts:2345-2403`
+- Code : `src/noyau/portFlow.ts` (`recruterLEquipage`, `avitaillerLeNavire`), `src/noyau/voyageEnMer/`
   (devis de chantier, réparation, carénage).
 - À valider : le port dessiné comme un lieu, ses services en cartouches plutôt qu'en liste ; l'état du navire lu sur le
   navire ; les départs en mer sur la carte du lieu ; un seul cartouche déplié à la fois.
@@ -150,7 +149,7 @@ bandeau de jet opposé est celui du combat.
 - Verbes : `reparerLeNavire()`, `reparerParLeGroupe()`, `carenerLeNavire()`, `installerLAmelioration(traitId, units?)`.
 - RAW : réparation 1 CO par Blessure, 1d10 heures MDG 13 l.643 ; par le groupe, Charpentier −10 MDG 13 l.641,
   pièces détachées MDG 15 l.306 ; Salissures MDG 13 l.144-159 ; Améliorations MDG 12 l.197-366 ; pose MDG 15 l.254.
-  Code : `src/noyau/seaVoyageFlow.ts` (`devisDeChantier`, `reparerAuPort`, `reparerParLeGroupe`,
+  Code : `src/noyau/voyageEnMer/chantier.ts` (`devisDeChantier`, `reparerAuPort`, `reparerParLeGroupe`,
   `portCareenVessel`, `installerLAmelioration`).
 - À valider : une voie à la fois, pas de devis cumulé ; la durée de pose (1d10 jours) et le Métier 50 du constructeur
   sont des valeurs maison du noyau ; le carénage à 15 CO est 5 % des 300 CO de la cogue, Salissures de niveau 1.

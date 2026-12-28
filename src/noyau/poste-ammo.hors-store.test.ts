@@ -1,11 +1,12 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { compatibleAmmo, selectedAmmo, consumeAmmo } from '../engine/items';
+import { compatibleAmmo, selectedAmmo } from '../engine/items/munitions';
+import { consumeAmmo } from '../engine/items/inventaire';
 import { weaponLoaded, loadRegister } from '../engine/weaponLoad';
 import { resolveVolley } from '../engine/volley';
 import { serveChef } from './monde/shipPostes';
-import { applyOups } from './combatFlow';
+import { applyOups } from './combat/oups';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
   avanceEtapeCascade,
@@ -103,12 +104,10 @@ describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
     serveChef(chef, poste);
     banc.setState({
       battle: { combatants: [hull, chef, aide, foeHull()], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
-      party: [chef, aide], facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never,
+      party: [chef, aide], facing: { ship: 'N' }, scene: null as never,
     });
     banc.getState().ouvrirLaBordee('ship', 'target');
-    const p = banc.getState().pendingShipBattery!;
-    for (const part of p.participants) banc.getState().jetLancer('tirDeBatterie', part.id);
-    banc.getState().jetValider('tirDeBatterie');
+    avanceEtapeCascade(banc.getState);
     tomberLesDes(banc.getState);
     expect(poste.ammo![0].qty).toBe(1); // 2 → 1 : un boulet parti avec la bordée
   });
@@ -129,15 +128,11 @@ describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
     serveChef(chef, poste);
     banc.setState({
       battle: { combatants: [hull, chef, aide, foeHull()], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
-      party: [chef, aide], facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never,
+      party: [chef, aide], facing: { ship: 'N' }, scene: null as never,
     });
     banc.getState().ouvrirLaBordee('ship', 'target');
     const before = banc.getState().battle!.combatants.find((c) => c.id === 'target')!.wounds.current;
-    // Jets FORCÉS à l'échec franc (le dé n'est pas l'objet du test, la CONSÉQUENCE l'est) : −4 DR chacun,
-    // doublé pour le rôle essentiel → Test d'équipage raté quels que soient le Moral et la graine.
-    const p = banc.getState().pendingShipBattery!;
-    banc.setState({ pendingShipBattery: { ...p, participants: p.participants.map((x) => ({ ...x, result: { roll: 95, target: 55, sl: -4 } })) } } as never);
-    banc.getState().jetValider('tirDeBatterie');
+    avanceEtapeCascade(banc.getState, () => 95);
     tomberLesDes(banc.getState);
 
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'target')!.wounds.current).toBe(before); // aucune Blessure
@@ -157,7 +152,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
   const mkBattle = (hull: Combatant, crew: Combatant[], order: string[]) =>
     banc.setState({
       battle: { combatants: [hull, ...crew, foeHull()], order, turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
-      party: crew, facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never,
+      party: crew, facing: { ship: 'N' }, scene: null as never,
     });
 
   it('approvisionnerLaPiece sur une pièce CHARGÉE la décharge (le chef perd son gate de tir), sans rien détruire', () => {

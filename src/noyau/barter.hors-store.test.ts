@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { barterQuote, sellGain, sellRefusal, type MerchantState } from './merchantFlow';
 import { partyMoneyTotal } from './bourseFlow';
 import { troquer } from './marchand.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant, ItemInstance } from '../engine/types';

@@ -2,6 +2,7 @@
  * LE SOL D'UNE SCÈNE EN IMAGE (MyEdO/game#7827) : le dessin du plateau, ses milliers de tracés et ses filtres, peint une fois
  * sur une toile que la vue déplace et agrandit sans le redessiner. La page n'en porte que la toile.
  */
+import type { Boite } from '../kit/effets';
 import { imageDuPlateau, type Plateau } from './plateau';
 
 /** Ce que la toile compte de pixels au plus, sur un écran qui se touche et sur un autre : la mémoire d'un téléphone, et la limite
@@ -60,14 +61,33 @@ async function peindre(trait: CanvasRenderingContext2D, svg: string): Promise<vo
   }
 }
 
+/** Une toile de `largeur` × `hauteur` pixels où se peint ce que `boite` couvre du plateau `plateau`. */
+async function toileDuSol(plateau: Plateau, boite: Boite, largeur: number, hauteur: number): Promise<HTMLCanvasElement> {
+  const toile = Object.assign(document.createElement('canvas'), { width: largeur, height: hauteur });
+  const trait = toile.getContext('2d');
+  if (!trait) throw new Error('aucune toile à dessiner');
+  for (const morceau of morceauxDuSol(imageDuPlateau(plateau, boite, largeur, hauteur).replace(LISERE, ''))) await peindre(trait, morceau);
+  return toile;
+}
+
+/** Ce que l'image d'un lieu en montre, en cotes du plateau, autour de la case regardée, et sa taille en pixels. */
+const VUE_D_UN_LIEU = { largeur: 640, hauteur: 520, pixels: 320 };
+
+/** L'image du plateau `plateau` autour du point (px, py), à une adresse que la page montre où elle veut. MyEdO/game#7875 */
+export async function lieuEnImage(plateau: Plateau, [px, py]: readonly [number, number]): Promise<string> {
+  const { largeur, hauteur, pixels } = VUE_D_UN_LIEU;
+  const toile = await toileDuSol(plateau, { x: px - largeur / 2, y: py - 0.62 * hauteur, largeur, hauteur }, pixels, Math.round((pixels * hauteur) / largeur));
+  const adresse = toile.toDataURL('image/webp', 0.8);
+  retirerLeSolEnImage(toile);
+  return adresse;
+}
+
 /** La toile du plateau `plateau`, à `echelle` pixels par cote au plus, à sa place dans son repère. */
 export async function solEnImage(plateau: Plateau, echelle: number): Promise<HTMLCanvasElement> {
   const { x, y, largeur, hauteur } = plateau.boite;
   const k = Math.min(echelle, Math.sqrt(PIXELS_AU_PLUS[matchMedia('(pointer: coarse)').matches ? 'doigt' : 'souris'] / (largeur * hauteur)));
-  const toile = Object.assign(document.createElement('canvas'), { className: 'sol-en-image', width: Math.round(largeur * k), height: Math.round(hauteur * k) });
-  const trait = toile.getContext('2d');
-  if (!trait) throw new Error('aucune toile à dessiner');
-  for (const morceau of morceauxDuSol(imageDuPlateau(plateau, plateau.boite, toile.width, toile.height).replace(LISERE, ''))) await peindre(trait, morceau);
+  const toile = await toileDuSol(plateau, plateau.boite, Math.round(largeur * k), Math.round(hauteur * k));
+  toile.className = 'sol-en-image';
   Object.assign(toile.style, { left: `${x}px`, top: `${y}px`, width: `${largeur}px`, height: `${hauteur}px` });
   return toile;
 }

@@ -23,7 +23,7 @@ function auPort(profil: string, n: number): void {
     possessions: Array.from({ length: n }, (_, i): Possession => ({
       uid: `suivant-${i}`, ownerId: party[0].id, nature: 'serviteur', ref: { id: profil }, location: { kind: 'avec-son-proprietaire' }, items: [],
     })),
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, crew: [{ roleId: 'mousse', count: 15 }] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, crew: [{ role: 'mousse', count: 15 }] },
   });
   seedBattleRng(1);
 }

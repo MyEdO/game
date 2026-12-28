@@ -31,7 +31,7 @@ export const DIT = {
   defensive: 'Berta se met en Défensive.',
 };
 
-/** Le rang `famille/<id>` du combattant `id` de `qui` dans l'ordre du tour (`ordreDuTour`, `src/hote/ecran.ts`) : son
+/** Le rang `famille/<id>` du combattant `id` de `qui` dans l'ordre du tour (`ordreDuTour`, `src/hote/ecran/tour.ts`) : son
  *  portrait, ses Blessures, le bouton qui ouvre sa fiche, pressé quand elle est ouverte (`lu`), ses États ; l'actif en
  *  `alerte`, un ennemi en `echec`. */
 const rangDuTour = (famille: 'suite' | 'ordre', id: string, qui: Record<string, Combattant>, actif = false, lu = false): Entite => {
@@ -77,7 +77,7 @@ export const offre = (id: string, libelle: string, place: NonNullable<Bouton['pl
   return { ...bouton(id, libelle, { suite: [] }, presse, refus), place, ...(dessin ? { icone: dessin } : {}) };
 };
 
-/** L'offre de l'action `id` d'une pastille du champ (`offresDuCombat`, `src/hote/ecran.ts`) sous `libelle`, son
+/** L'offre de l'action `id` d'une pastille du champ (`offresDuCombat`, `src/hote/ecran/tour.ts`) sous `libelle`, son
  *  candidat porté par l'entité `sur` du champ. */
 export const auChamp = (id: string, libelle: string, sur: string): Choix =>
   ({ ...choix(`offre/${id}`, libelle, [{ ...bouton(`${id}/${sur}`, libelle, { suite: [] }), sur }]), place: 'champ', ...(DESSIN_DE_L_OFFRE[id] ? { icone: DESSIN_DE_L_OFFRE[id] } : {}) });
@@ -96,7 +96,7 @@ export const offres = (entrees: (Bouton | Choix)[], fin: Bouton = FIN): Choix[] 
   choix('economie/aucun', 'Le tour', [fin]),
 ];
 
-/** L'actif `id` de `qui` dans la barre (`actifDuCombat`, `src/hote/ecran.ts`) : son portrait, ses Blessures quand ses
+/** L'actif `id` de `qui` dans la barre (`actifDuCombat`, `src/hote/ecran/tour.ts`) : son portrait, ses Blessures quand ses
  *  emplacements rapides ne sont pas en vue, ses pas restants sur ses pas, son Avantage, son Action disponible ou
  *  dépensée, ses États ; son arme, sa Détermination, la charge de ce qu'il recharge. */
 export const actifDuTour = (id: string, arme: string, { pas = null as [number, number] | null, charge = null as [number, number] | null, action = true, avantage = 0, determination = null as number | null, rapides = true, qui = COMBATTANTS } = {}): Entite => {
@@ -122,7 +122,7 @@ export const TOUR_DE_BERTA = (journal: EntreeDuJournal[], qui = COMBATTANTS): Ch
 /** Le tour de l'Orc, le dernier du round. */
 export const TOUR_DE_L_ORC = (journal: EntreeDuJournal[], qui = COMBATTANTS): ChromeDuCombat => TOUR(4, 4, ['orc'], journal, { qui });
 
-/** Les raisons de fermeture des gestes d'un jet (`refus.jetFerme.*`, `src/i18n/messages/fr.ts`). */
+/** Les raisons de fermeture des gestes d'un jet (`refus.jetFerme.*`, `src/i18n/messages/fr/`). */
 const FERME = { jetReussi: 'Le jet est réussi.', dejaRelance: 'Ce Test a déjà été relancé.', sansChance: 'Plus de Point de Chance.', sansResilience: 'Plus de Point de Résilience.', jetFige: 'Le jet est figé par le Contre-sort.' };
 
 /** Les réserves d'un héros. */

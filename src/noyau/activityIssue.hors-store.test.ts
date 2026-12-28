@@ -24,7 +24,7 @@ it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de s
   const activite: ActivityDef = {
     id: 'guet-du-catalogue', type: 'activities', label: 'Guet du catalogue', icon: 'navigation/activite', contexts: ['voyage'], source,
     tests: [{ characteristic: 'initiative', difficulty: 'accessible' }],
-    outcomes: [
+    issues: [
       { palier: 'impressionnant', ops: [{ op: 'condition', id: { id }, value: 1 }] },
       { palier: 'stupefiant', ops: [{ op: 'condition', id: { id }, value: 3 }] },
     ],
@@ -57,11 +57,11 @@ it.each(['4e', '5e'] as const)('au cœur %s, la bande `maladresse` d’une Activ
     coeur, 'reglesOptionnelles.json': REGLES_DES_FLUX,
     'etats.json': [rate, maladroit].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#779966', source })),
   });
-  const parDR = (id: typeof rate) => [{ op: 'condition' as const, id: { id }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true as const } }];
+  const parDR = (id: typeof rate) => [{ op: 'condition' as const, id: { id }, value: 0, valueParDR: { every: 1, amount: 1, enCasDEchec: true as const } }];
   const activite: ActivityDef = {
     id: 'guet-maladroit', type: 'activities', label: 'Guet maladroit', icon: 'navigation/activite', contexts: ['voyage'], source,
     tests: [{ characteristic: 'initiative', difficulty: 'intermediaire' }],
-    outcomes: [{ on: 'echec', ops: parDR(rate) }, { on: 'maladresse', ops: parDR(maladroit) }],
+    issues: [{ on: 'echec', ops: parDR(rate) }, { on: 'maladresse', ops: parDR(maladroit) }],
   };
   const jouer = (roll: number) => {
     const banc = ouvrirLeBanc({ catalogue });

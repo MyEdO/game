@@ -15,9 +15,10 @@ import { createHero } from '../engine/character';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass, toMoney } from '../engine/money';
 import { actorStatus } from '../engine/social';
-import { customTrapping, objetLePlusPrecieux } from '../engine/items';
+import { customTrapping } from '../engine/items/don';
+import { objetLePlusPrecieux } from '../engine/items/inventaire';
 import { activityById } from '../engine/activities';
-import { estOpDIntermede } from '../engine/faitsDOp';
+import { estOpDIntermede } from '../engine/famillesDOps';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
@@ -26,14 +27,17 @@ import { brouillonAuxJets } from './creation/remplir.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { faitDArgent, faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { depenserDesActivites } from './opsDIntermede';
 import { clore } from './interlude.testkit';
-import {
-  tableDIntermede, evenementDuJet, modificateursDe, coutDeLActivite, offreDe, standingDesRevenus, modificateursDeLActivite,
-  pctDuTuteur, revenusDeLaPeriode, devisDeDepot,
-} from './verdictsDInterlude';
+import { tableDIntermede, evenementDuJet, modificateursDe } from './verdictsDInterlude/tirage';
+import { coutDeLActivite, offreDe } from './verdictsDInterlude/offre';
+import { standingDesRevenus, revenusDeLaPeriode } from './verdictsDInterlude/revenus';
+import { modificateursDeLActivite } from './verdictsDInterlude/periode';
+import { pctDuTuteur } from './verdictsDInterlude/tuteur';
+import { devisDeDepot } from './verdictsDInterlude/banque';
 import { applyOps } from '../engine/ops';
+import { testOuvert } from './testDeScene.testkit';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -167,15 +171,15 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const des: Record<string, number> = { [ev('Q')]: calme(LDB), [ev('R')]: jetDe(r) };
     let vu: unknown;
     for (let i = 0; i < 60 && banc.getState().pendingCascade && vu === undefined; i++) {
-      vu = banc.getState().pendingTest ?? undefined;
+      vu = testOuvert(banc.getState()) ?? undefined;
       avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined));
     }
     expect(vu).toMatchObject({ actorId: 'R', porteur: { heroId: 'R', source: r.id }, difficulty: spec.difficulty, sujet: { skill: { id: spec.skill!.id } } });
   });
 
   it('achat au choix : offert au seul porteur qui peut le payer, décidé par lui ; oui = bourse débitée et bonus d’Activité sous sa rangée (LDB 22 l.99)', () => {
-    const r = rangee(LDB, (x) => x.consequence?.kind === 'choix' && x.consequence.options[0].prix?.payeur === 'heros' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
-    const prix = ((r.consequence as Extract<Noeud, { kind: 'choix' }>).options[0].prix!.montant as { brass: number }).brass;
+    const r = rangee(LDB, (x) => x.consequence?.kind === 'choix' && x.consequence.options[0].price?.payeur === 'heros' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
+    const prix = ((r.consequence as Extract<Noeud, { kind: 'choix' }>).options[0].price!.montant as { brass: number }).brass;
     const bonus = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'modificateurDActivite' }> => o.op === 'modificateurDActivite')!;
     const deciseurs: (string | undefined)[] = [];
     const { s, h } = intermede([heros('Q', '4e'), heros('P', '4e', 'soldat', 0)], { [ev('Q')]: jetDe(r), [ev('P')]: jetDe(r) }, (e) => { deciseurs.push(e.actorId); return 'oui'; });
@@ -221,10 +225,10 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   it('allié disculpé : une Faveur due AU porteur, au Niveau de la donnée (CRB 047 l.85, LDB 22 l.12)', () => {
     for (const [table, modele, autre] of [[PERSONNAGE, '5e', REG], [LDB, '4e', undefined]] as const) {
       const r = rangee(table, (x) => licenceDe(x) !== undefined);
-      const niveau = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'faveurAcquise' }> => o.op === 'faveurAcquise')!.level;
+      const niveau = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'faveurAcquise' }> => o.op === 'faveurAcquise')!.niveau;
       const des: Record<string, number> = { [ev('A')]: jetDe(r), [ev('B')]: calme(table), ...(autre ? { [autre]: calme(REGIONAUX) } : {}) };
       const { s } = intermede([heros('A', modele), heros('B', modele)], des, () => 'oui');
-      expect((s().favors ?? []).map((f) => [f.heroId, f.level, f.sens, f.owedTo]), table).toEqual([['A', niveau, 'acquise', r.label]]);
+      expect((s().favors ?? []).map((f) => [f.heroId, f.niveau, f.sens, f.owedTo]), table).toEqual([['A', niveau, 'acquise', r.label]]);
     }
   });
 
@@ -245,12 +249,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
       let teste = false;
       for (let i = 0; i < 60 && banc.getState().pendingCascade; i++) {
         const p = banc.getState().pendingCascade!;
-        if (p.participants[p.cursor]?.jet === 'test') {
-          teste = true;
-          banc.actions.jetLancer('test');
-          banc.actions.jetImposerLeResultat('test', d100);
-          banc.actions.jetValider('test');
-        } else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
+        teste ||= p.participants[p.cursor]?.kind === 'testDeScene';
+        avanceEtapeCascade(banc.getState, (e) => (e.kind === 'testDeScene' ? d100 : e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
       }
       expect(teste, 'le Test de défense passe par la séquence').toBe(competent);
       const favors = banc.getState().favors ?? [];
@@ -319,7 +319,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.pctDuTuteur !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { s } = unHeros5e(r);
-    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: o.competences![0] })).toBe(o.pctDuTuteur);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: o.skills![0] })).toBe(o.pctDuTuteur);
     expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: 'charme' })).toBe(0);
     expect(pctDuTuteur(s(), 'A', o.activites![0], { talent: o.talents![0] })).toBe(o.pctDuTuteur);
   });
@@ -368,8 +368,8 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
   });
 
   it('+DR de Domaine à l’Incantation et à la Focalisation pendant la prochaine aventure (CRB 046 l.17)', () => {
-    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'skillDRBonus' && 'domaine' in o && o.domaine !== undefined));
-    const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domaine' in o && o.domaine ? [{ skill: o.skill, bonus: o.bonus, domaine: o.domaine.id }] : []));
+    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'skillDRBonus' && 'domain' in o && o.domain !== undefined));
+    const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domain' in o && o.domain ? [{ skill: o.skill, bonus: o.bonus, domaine: o.domain.id }] : []));
     const effets = aLaCloture(r, (e) => e.drBonus);
     expect(effets.flatMap((e) => e.drBonus!)).toEqual(attendus);
     expect(effets.map((e) => e.duration)).toEqual(attendus.map(() => ({ scale: 'adventure' })));

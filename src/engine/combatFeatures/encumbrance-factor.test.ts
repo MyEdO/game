@@ -4,13 +4,13 @@
  * Trait racial `ogre` (`traits.json`, capabilities.encumbranceFactor:2, lu par `traitEncumbranceFactor`,
  * `talentEffects.ts`) — le talent optionnel « Massif » (`archives-de-l-empire-2` l.241-257) est un mécanisme
  * DISTINCT (choix de Taille), pas le porteur de la règle inconditionnelle ADE II 2 l.751. `maxEncumbrance`
- * (`items.ts`) compose le PLUS GRAND facteur des Traits portés (`traitEncumbranceFactor`) — ce test
+ * (`items/charge.ts`) compose le PLUS GRAND facteur des Traits portés (`traitEncumbranceFactor`) — ce test
  * prouve le cœur PUR `maxEncumbranceFactor` ET l'intégration
  * bout-en-bout sur une créature réelle du registre (`ogre`).
  */
 import { describe, it, expect } from 'vitest';
 import { maxEncumbranceFactor } from './dispatch';
-import { maxEncumbrance } from '../items';
+import { maxEncumbrance } from '../items/charge';
 import { findCreatureById } from '../../data';
 import { bonus } from '../characteristics';
 import type { Combatant } from '../types';

@@ -9,7 +9,7 @@ import { heroDuDuel } from './combatDeTest.testkit';
 import { draineCascade, jouerLInitiative } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { seedBattleRng } from './battleRng';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import { mutationById } from '../data/mutations';
 import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';

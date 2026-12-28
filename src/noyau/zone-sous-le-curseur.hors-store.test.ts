@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { zoneSousLeCurseur } from './combatFlow';
+import { zoneSousLeCurseur } from './combat/incantation';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
@@ -14,6 +14,7 @@ import { clampZoneTiles, discTiles } from './monde/zones';
 import type { Scene } from './monde/scene';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { incantationPosee } from './incantation.testkit';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -35,7 +36,7 @@ function poser(fm: number, battle: Record<string, unknown> = {}): Combatant {
   w.characteristics['force-mentale'] = fm;
   const e = spawnEnemy({ ref: 'humain' }, 'e-1', { x: 16, y: 0 }, sourceDeLaGraine);
   banc.setState({
-    mode: 'battle', scene: wallScene(), party: [], pendingCast: null, pendingSiegeAim: null,
+    mode: 'battle', scene: wallScene(), party: [], pendingCascade: null, pendingSiegeAim: null,
     battle: {
       combatants: [w, e], order: [w.id, 'e-1'], baseOrder: [w.id, 'e-1'], turn: 0, round: 1,
       action: 'incantation', selectedSpellId: PROJECTILE_DE_ZONE.id, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -80,7 +81,7 @@ describe('zoneSousLeCurseur — aperçu du sort de ZdE sélectionné', () => {
 
   it('aucun gabarit : modale ouverte, hors combat, autre action, ou tour d’un non-héros', () => {
     poser(40);
-    banc.setState({ pendingCast: {} as never });
+    banc.setState({ ...incantationPosee({} as never) });
     expect(sous(4, 0)).toBeNull();
     poser(40);
     banc.setState({ mode: 'exploration' });

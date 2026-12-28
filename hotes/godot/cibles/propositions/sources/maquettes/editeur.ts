@@ -1,10 +1,10 @@
 /**
  * L'ÉDITEUR DE CAMPAGNE (#4411) : son cadre commun aux deux documents, en zones de l'éditeur (`zonesDeLEditeur`,
- * `src/hote/editeur.ts`) : le projet de La Diligence, le menu Fichier et ses documents, l'historique, sa validation et le
+ * `src/hote/editeur/vues.ts`) : le projet de La Diligence, le menu Fichier et ses documents, l'historique, sa validation et le
  * calque de référence.
  * Pas d'écran : `editeur-de-scene.ts` et `editeur-carte-du-monde.ts` le composent.
  */
-import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
+import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur/zones.ts';
 import { bouton, ligne } from './elements.ts';
 
 /** Les zones du document `document` ouvert, titré `titre` : le titre et le projet en détail, le menu Fichier, le

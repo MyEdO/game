@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import type { VarianteDeCible } from '../../data/schemas/grammaire/valeurs';
+import type { VarianteDeCible } from '../../data/schemas/grammaire/valeurs/enums';
 import { t } from '../../i18n';
 import type { NonAffichable, PlayerText, SansMarqueNonAffichable } from '../../i18n/playerText';
 import type { Designe } from '../journal';
@@ -21,7 +21,7 @@ const marquer = (id: string): CiblePsy =>
   // eslint-disable-next-line murs/marques -- #3045 : l'unique cast de ce module — forger la marque EST le corps de métier de la fabrique `ciblePsy`.
   id as CiblePsy;
 
-/** Motif d'un id de Groupe, imposé au schéma de `groups.json` (`defs/groups.ts`). */
+/** Motif d'un id de Groupe, imposé au schéma de `groups.json` (`defs/creatures/groups.ts`). */
 export const MOTIF_D_ID_DE_GROUPE = /^[a-z0-9-]+$/;
 
 /** Préfixe d'une Cible d'individu, disjoint du motif des ids de Groupe. */
@@ -116,9 +116,9 @@ export function varianteDe(cible: CiblePsy): VarianteDeCible {
   return selonCible<VarianteDeCible>(cible, { groupe: () => 'groupe', individu: () => 'individu' });
 }
 
-/** Le type de psychologie `type` de `cat` admet-il la `variante` (`psychology.json`, `cibles`) ? */
+/** Le type de psychologie `type` de `cat` admet-il la `variante` (`psychology.json`, `targets`) ? */
 export function varianteAdmise(type: string, variante: VarianteDeCible, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!entreeDe('psychologies', type, cat)?.cibles?.includes(variante);
+  return !!entreeDe('psychologies', type, cat)?.targets?.includes(variante);
 }
 
 /** Identité d'un Trait psy ou d'une affliction : son type, et sa Cible s'il en porte une. Deux entrées de même
@@ -170,7 +170,7 @@ export function libelleDePsy(
   return cible === undefined ? psy : t('step.sujetPrecision', { sujet: psy, precision: libelleDeCible(cible, nomDIndividu, cat) });
 }
 
-/** Le type de psychologie `type` de `cat` vise-t-il une Cible (`psychology.json`, `cibles`) ? */
+/** Le type de psychologie `type` de `cat` vise-t-il une Cible (`psychology.json`, `targets`) ? */
 export function estCibleType(type: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return entreeDe('psychologies', type, cat)?.cibles !== undefined;
+  return entreeDe('psychologies', type, cat)?.targets !== undefined;
 }

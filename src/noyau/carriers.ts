@@ -17,7 +17,7 @@ import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
-import { maxEncumbrance, totalEncumbrance } from '../engine/items';
+import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
@@ -53,7 +53,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDeChargement } from '../engine/faits';
 import { contenanceDuNavire } from '../engine/navalTraits';
 import { natureIllicite } from '../engine/contrebande';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
 import { navireVise } from './navireOps';
@@ -409,12 +409,12 @@ export function statuerSurLesLotsIllicites(get: Get, set: Set, o: Extract<GameOp
   const natureDe = natureAuLieuDuGroupe(s, cat);
   const { patch, pertes } = reecrireLesCargaisons(s, bulkCarriers(s, cat), (lots) => {
     if (!lots.some(natureDe)) return null;
-    if (o.sort === 'enRegle') return { lots: lots.map((l) => { const papiers = natureDe(l); return papiers === undefined ? l : { ...l, papiers }; }), pertes: [] };
+    if (o.devenir === 'enRegle') return { lots: lots.map((l) => { const papiers = natureDe(l); return papiers === undefined ? l : { ...l, papiers }; }), pertes: [] };
     return { lots: lots.filter((l) => !natureDe(l)), pertes: lots.filter(natureDe).map(({ cargoId, enc }) => ({ cargoId, enc })) };
   });
   set(patch);
   return pertes.flatMap((p) => {
-    if (o.sort === 'saisis') return faitsDeCargaison(s, p.porteurId, p.pertes.map((l) => ({ ...l, enc: -l.enc })), p.reste, source);
+    if (o.devenir === 'saisis') return faitsDeCargaison(s, p.porteurId, p.pertes.map((l) => ({ ...l, enc: -l.enc })), p.reste, source);
     const { cible } = cibleDuPorteur(s, p.porteurId);
     return [entreeDeFait(cible, { genre: 'effet', cible: cible.id, camp: campOf(cible), op: o, valeur: 1 }, source)];
   });

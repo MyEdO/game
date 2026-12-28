@@ -2,14 +2,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyMutation, gainCorruption } from './corruptionFlow';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { stepInteraction, rollTableStep, tableStepDef } from './cascade';
+import { rollTableStep, tableStepDef } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { deDeLaTableTiree } from '../engine/tables';
 import {
   mutationKindFor, mutationLimitExceeded, mutationTableIdFor, corruptionThresholdExceeded,
 } from '../engine/corruption';
-import { attacherLaMutation } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
 import {
   mutationTableIds, mutationAt, mutationSubTableFor, mutationTableDie, mutationTableRows, tirerLaMutation, natureDeMutationDe,
 } from '../data/schemas/catalogue/mutations';
@@ -27,6 +28,7 @@ import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { redigerLEntree } from '../hote/journal';
 import { ciblesAuxDes, mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -223,7 +225,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     // DÉJÀ amputée → un nouveau gain n'ouvre PAS un second Test de seuil (donc pas de 2ᵉ mutation).
     expect(corruptionThresholdExceeded(hero, cat())).toBe(false);
     gainCorruption(banc.getState, banc.setState, hero, 1);
-    expect(banc.getState().pendingCorruption, 'un 2ᵉ Test de seuil s’est rouvert pendant la fenêtre').toBeNull();
+    expect(corruptionDue(banc.getState()), 'un 2ᵉ Test de seuil s’est rouvert pendant la fenêtre').toBeNull();
   });
 
   it('POSER les dés : nature → table → la mutation posée est celle appliquée', () => {

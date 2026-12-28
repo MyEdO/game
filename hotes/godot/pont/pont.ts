@@ -169,7 +169,8 @@ import {
 } from '../../../src/hote/projection';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
-import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
+import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite } from '../../../src/hote/ecran/ensemble';
+import { type ZonesDeLEcran } from '../../../src/hote/ecran/zones';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { nu } from '../../../src/hote/ficheDePnj';
 import {
@@ -200,14 +201,9 @@ import {
 } from '../../../src/hote/elements';
 import { boutonDeLaCreation } from '../../../src/hote/creation';
 import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import {
-  calquesGardes,
-  estLIssueDUnChapitre,
-  gesteDuJeuDeLEdition,
-  suiteDesCalques,
-  surcoucheDeLEdition,
-  zonesDeLEditeur,
-} from '../../../src/hote/editeur';
+import { calquesGardes, suiteDesCalques } from '../../../src/hote/editeur/calques';
+import { estLIssueDUnChapitre, gesteDuJeuDeLEdition, surcoucheDeLEdition } from '../../../src/hote/editeur/gestes';
+import { zonesDeLEditeur } from '../../../src/hote/editeur/vues';
 import {
   compendiumOuvert,
   confirmerLaTransaction,
@@ -564,7 +560,7 @@ export interface VueDuPont {
   disposition: string | null;
   /**
    * l'écran en éléments (`src/hote/elements.ts`), une liste par zone, dans l'ordre où la zone les montre
-   * (`zonesDeLEcran`, `src/hote/ecran.ts`), chacune sous sa clé de `ZonesDeLEcran`.
+   * (`zonesDeLEcran`, `src/hote/ecran/ensemble.ts`), chacune sous sa clé de `ZonesDeLEcran`.
    */
   zones: ZonesDeLEcran;
   /**
@@ -666,7 +662,7 @@ export interface Suite {
   journal: LigneDuJournal[];
   /**
    * ce que la `Suite` ajoute à l'écran (`ZonesDeLaSuite`) : sous `journal.lignes`, les lignes du journal en éléments
-   * (`lignesDuJournal`, `src/hote/ecran.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie, le début
+   * (`lignesDuJournal`, `src/hote/ecran/ensemble.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie, le début
    * d'un round sous `journal/round/<n>`) ; une ligne par événement, les sous-lignes d'un événement à son `detail`,
    * montré au survol ; son ton dit ce qu'il pèse (le début d'un round en `alerte`, un Critique ou une mort en `echec`
    * sur un héros, en `reussite` sur un adversaire) ; un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date
@@ -1792,10 +1788,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return suite(o);
     },
     /**
-     * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un porteur à fiche, `enTeteDuPorteur`,
+     * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet?, nombre? }` (l'id d'un porteur à fiche, `enTeteDuPorteur`,
      * en vue : un héros du groupe, sa bête, un combattant de la bataille ou un PNJ connu de la scène en exploration, hors
      * engins de siège, et la chose ouverte au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
-     * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière), ou `null` pour la fermer.
+     * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière ; `nombre`, les unités de la
+     * possession que son bouton « Combien » retient), ou `null` pour la fermer.
      * Le noyau donne le même statbloc (`zonesDeLaFiche`).
      *
      * @returns une `Suite` : la vue, la fiche posée ; la partie n'est pas touchée
@@ -1807,12 +1804,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const etat = o.partie.etat();
       const porteur = estObjet(f) && typeof f.porteur === 'string' && enTeteDuPorteur(etat, f.porteur) ? f.porteur : null;
       valider(porteur === null || porteurEnVue(etat, porteur), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
-      if (f !== null && (porteur === null || !Object.keys(f!).every((k) => k === 'porteur' || k === 'objet'))) {
+      if (f !== null && (porteur === null || !Object.keys(f!).every((k) => k === 'porteur' || k === 'objet' || k === 'nombre'))) {
         const { IdDeCombattant, IdDePossession, IdDEntiteDeScene } = DESIGNATIONS;
         const porteurs = [...new Set([IdDeCombattant, IdDePossession, IdDEntiteDeScene].flatMap((d) => d.lire(etat)))].filter((id) => enTeteDuPorteur(etat, id) && porteurEnVue(etat, id));
-        throw new ErreurDeGeste('validation', `fiche : fiche, null ou { porteur, objet? } : l’id d’un porteur à fiche (${porteurs.join(', ')})`);
+        throw new ErreurDeGeste('validation', `fiche : fiche, null ou { porteur, objet?, nombre? } : l’id d’un porteur à fiche (${porteurs.join(', ')})`);
       }
-      const fiche = f ? { porteur: f.porteur as string, ...(f.objet === undefined ? {} : { objet: f.objet as string }) } : null;
+      const fiche = f ? { porteur: f.porteur as string, ...(f.objet === undefined ? {} : { objet: f.objet as string }), ...(f.nombre === undefined ? {} : { nombre: f.nombre as number }) } : null;
+      valider(fiche?.nombre === undefined || (Number.isInteger(fiche.nombre) && fiche.nombre > 0), 'fiche : nombre, un entier d’au moins 1');
       valider(fiche?.objet === undefined || zonesDeLaFiche(etat, fiche)['fiche.objet'].length > 0, 'fiche : objet, une chose que la fiche ouvre (le jeu de sa puce ou de son bouton)');
       o.panneau = panneauApres(o, { fiche }, o.panneau, hoteDe(o));
       return suite(o);
@@ -2406,7 +2404,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /**
    * @contrat Erreurs
    * - `validation` : méthode inconnue (le message nomme les méthodes) ; fiche qui n'est ni `null` ni
-   *   `{ porteur, objet? }` d'un héros, d'un combattant en vue ou d'un PNJ connu de la scène en exploration (le
+   *   `{ porteur, objet?, nombre? }` d'un héros, d'un combattant en vue ou d'un PNJ connu de la scène en exploration (le
    *   message nomme les porteurs admis), ou dont l'`objet` n'est pas l'`uid` d'une possession de la fiche (le message
    *   les nomme) ; geste de la création qu'aucun bouton de l'écran n'offre ; entrée illisible, qui n'est pas un objet, ou avec une clé hors
    *   contrat ; aucune partie avant `demarrer` ou `ouvrir`, ou après la fin d'une session d'invité (`nouvelles` en

@@ -8,15 +8,16 @@ import { findSpellById, type SpellData } from '../data';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { offresDeLActif } from './actionRegistry';
 import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
-import { applyCast, buildAiInput } from './combatFlow';
-import { offresDesGestesOfferts } from './combatSlice';
+import { applyCast } from './combat/resolutionDuSort';
+import { buildAiInput } from './combat/vueIA';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import type { Jeu } from './etat';
 import { chooseEnemyAction } from './monde/ai';
 import { emptyScene } from './monde/scene';
@@ -24,6 +25,7 @@ import { intentAllowedFor } from './netOwnership';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
 type Offre = Extract<GameOp, { op: 'gesteOffert' }>;
@@ -181,7 +183,7 @@ describe('l’IA prend le geste offert quand il vaut mieux que ses autres gestes
     expect(decision()).toEqual({ kind: 'gesteOffert', gesteId: geste(GRATUIT) });
     const avant = pv('mage');
     jouerLeTourDeLIA(banc, 'heros', 'mage');
-    expect([pv('mage') - avant, g().pendingDefense?.attackerId]).toEqual([2, 'mage']);
+    expect([pv('mage') - avant, defenseEnCours(g())?.attackerId]).toEqual([2, 'mage']);
   });
 
   it('l’Action prise, il ne décide plus le geste qui la coûte', () => {

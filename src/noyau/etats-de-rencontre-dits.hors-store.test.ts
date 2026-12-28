@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';

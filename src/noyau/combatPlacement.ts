@@ -8,7 +8,9 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
 import { terrainEntree } from './monde/terrain';
-import { entreesDeLEmission, openWaterExposure, ouvrirChute } from './combatEffects';
+import { entreesDeLEmission } from './effets/journal';
+import { openWaterExposure } from './effets/exposition';
+import { ouvrirChute } from './effets/ops';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { gradeBetween } from './monde/relief';
@@ -31,7 +33,8 @@ import { emitCombatEvent } from './combatEvents';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
-import { chuteDe, requiredTerrains, type OpsCtx } from '../engine/ops';
+import { chuteDe, type OpsCtx } from '../engine/ops/contexte';
+import { requiredTerrains } from '../engine/ops/passifs';
 import type { Applique } from '../engine/faits';
 import {
   avecLesZonesPosees,

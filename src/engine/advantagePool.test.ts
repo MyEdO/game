@@ -11,7 +11,8 @@ import {
 } from './combatFeatures/dispatch';
 import { resetRule, setRule } from './policy';
 import type { Combatant } from './types';
-import { itemFromTrappingById, weaponFromItem } from './items';
+import { itemFromTrappingById } from './items/gabarit';
+import { weaponFromItem } from './items/lots';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
   ({ kind: 'heros', advantage: elanFixe(0), talents: [], activeEffects: [], ...over }) as unknown as Combatant;

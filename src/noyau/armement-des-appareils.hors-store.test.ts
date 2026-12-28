@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { incidentDeTir } from '../engine/oups';
 import { resolveVolley } from '../engine/volley';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -20,7 +20,12 @@ import { draineCascade } from './cascade.testkit';
 import { codexLookupById } from './codex/registry';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { applyOups, applySurprise, attackEnv, finalizeBattle, firedWeapon, runEnemyAI, tirerLaBordeeDeLIA } from './combatFlow';
+import { applyOups } from './combat/oups';
+import { applySurprise } from './combat/protection';
+import { attackEnv } from './combat/environnement';
+import { finalizeBattle } from './combat/finDeCombat';
+import { firedWeapon } from './combat/arme';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { availableAttacks } from './combatManeuvers';
 import { attackModifiers } from '../engine/combat';
@@ -31,6 +36,9 @@ import { distanceDeCombat } from './monde/lineOfSight';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { devisDAvitaillement } from './portFlow';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
+import { bordeeEnCours, bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const COQUE = 'enemy-e-0', CIBLE = 'enemy-e-1', PILOTE = 'enemy-e-2', SERVANT = 'enemy-e-3';
 const TIREUR = [{ id: 'projectiles', spec: 'ingenierie', value: 60 }, { id: 'projectiles', spec: 'poudre-noire', value: 60 }, { id: 'projectiles', spec: 'arbalete', value: 60 }];
@@ -77,7 +85,7 @@ const pieces = () => availableAttacks(g().scene, lu(PILOTE), g().battle!, g().ca
 function tirer(id: string, cible = CIBLE, jet = 21): void {
   g().armerLAttaque(id);
   cliquerSurLeCombattant(banc.getState, cible, { confirm: true });
-  lesDesA(1, jet, () => { g().jetLancer('attaque'); g().jetValider('attaque'); draineCascade(banc.getState); });
+  lesDesA(1, jet, () => { lancerLAttaque(g()); g().jetValider('cascade'); draineCascade(banc.getState); });
 }
 const coffres = () => lu(COQUE).postes!.map((p) => p.ammo?.map((m) => m.qty));
 
@@ -114,7 +122,7 @@ describe('l’armement de série (DPG 29 l.40, l.52-56)', () => {
     g().servirLePoste();
     cliquerSurLeCombattant(banc.getState, COQUE, { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', COQUE);
-    expect([lu(COQUE).postes![0].crewIds, lu(heros).mannedPoste, g().pendingAttack?.attackerId]).toEqual([[PILOTE], undefined, heros]);
+    expect([lu(COQUE).postes![0].crewIds, lu(heros).mannedPoste, attaqueEnCours(g())?.attackerId]).toEqual([[PILOTE], undefined, heros]);
   });
 
   it('un bateau et un affût au sol n’en reçoivent aucune, et leur servant ne se devine pas', () => {
@@ -290,7 +298,7 @@ describe('l’armement d’une bataille à l’autre (MDG 12 l.412-426 ; AA 10 l
   });
 
   it('la pièce que pose une scène garde son coffre d’une bataille à l’autre', () => {
-    const postes = [{ engin: { id: 'canon-moyen' }, side: 'proue', ammo: { [BOULET]: 5 }, crewIds: [PILOTE] }];
+    const postes = [{ engin: { id: 'canon-moyen' }, side: 'proue', munitions: { [BOULET]: 5 }, crewIds: [PILOTE] }];
     const { entree, vessel } = bataille({}, unTir, { postes });
     expect(entree).toEqual([['canon-moyen', 5]]);
     expect(bataille(vessel, undefined, { postes }).entree).toEqual([['canon-moyen', 4]]);
@@ -309,14 +317,14 @@ describe('la bordée (MDG 14 l.128)', () => {
   /** Les pièces `engin`, toutes en proue, `servants` d'entre l'équipage à chacune, devant la cible. */
   const ranger = (engin: string, servants: string[], mise: Mise = {}, combien = 1) => commencer({
     vehicule: 'ballon-de-guerre', distance: 10, competents: [true, true, true, true],
-    postes: Array.from({ length: combien }, () => ({ engin: { id: engin }, side: 'proue', crewIds: servants, ...(engin === BRISEUR ? { ammo: { [BOULET]: 10 } } : {}) })), ...mise,
+    postes: Array.from({ length: combien }, () => ({ engin: { id: engin }, side: 'proue', crewIds: servants, ...(engin === BRISEUR ? { munitions: { [BOULET]: 10 } } : {}) })), ...mise,
   });
 
   it('en vol, le Test d’équipage perd 2 DR ; au sol, rien', () => {
     const lignes = (mise: Mise) => {
       ranger(ORGUE, [PILOTE], mise);
       g().ouvrirLaBordee(COQUE, CIBLE);
-      return g().pendingShipBattery!.modsDR?.filter((l) => l.ref?.id === enVol.id).map((l) => l.dr);
+      return bordeeEnCours(g())!.meta?.aggregateDRMods?.filter((l) => l.ref?.id === enVol.id).map((l) => l.dr);
     };
     expect([lignes({}), lignes({ altitude: 0 }), lignes({ catalogue: catalogueDuJeu5e() })]).toEqual([[-2], undefined, [-2]]);
   });
@@ -324,7 +332,7 @@ describe('la bordée (MDG 14 l.128)', () => {
   it('à l’auto-pilote aussi', () => {
     const dr = (altitude: number) => {
       ranger(ORGUE, [PILOTE], { altitude });
-      lesDesA(1, 21, () => tirerLaBordeeDeLIA(banc.getState, banc.setState, lu(COQUE), lu(COQUE), CIBLE));
+      lesDesA(1, 21, () => bordeeDeLIA(banc, lu(COQUE), CIBLE));
       return g().battle!.log.map((l) => l.entree).flatMap((e) => (e.sorte === 'testDEquipage' ? [e.dr] : []))[0];
     };
     expect(dr(60) - dr(0)).toBe(-2);
@@ -343,7 +351,7 @@ describe('la bordée (MDG 14 l.128)', () => {
 
   it('un servant de deux pièces du même bord : chacune perd sa munition et se décharge (MDG 12 l.412-426)', () => {
     ranger(BRISEUR, [PILOTE], {}, 2);
-    lesDesA(1, 21, () => { tirerLaBordeeDeLIA(banc.getState, banc.setState, lu(COQUE), lu(COQUE), CIBLE); draineCascade(banc.getState); });
+    lesDesA(1, 21, () => { bordeeDeLIA(banc, lu(COQUE), CIBLE); draineCascade(banc.getState); });
     expect([coffres(), lu(COQUE).postes!.map((p) => p.loaded)]).toEqual([[[9], [9]], [false, false]]);
   });
 });

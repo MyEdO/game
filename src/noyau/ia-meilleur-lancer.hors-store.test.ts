@@ -10,21 +10,21 @@ import { engage } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput } from './combat/vueIA';
 import { decisionNotee, type DecisionDeLIA } from './monde/ai';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 type Ops = Extract<SpellData['effects'], { kind: 'effet' }>['effet']['ops'];
 const joue = (ops: Ops, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
-const PORTEE = { kind: 'distance', value: 40, unit: 'm' } as const;
+const PORTEE = { kind: 'distance', value: 40, unite: 'm' } as const;
 const RONDS = { kind: 'rounds', value: 6 } as const;
 const COUP = joue([{ op: 'wounds', amount: 6 }]);
 const FORCE_BRUTE = joue([{ op: 'charMod', characteristic: 'force', mod: 40 }, { op: 'charMod', characteristic: 'capacite-de-combat', mod: 30 }]);
 
 const TRAIT = sortDeTest('trait-de-fixture', { range: PORTEE, target: { kind: 'count', n: 1 }, effects: COUP });
-const ZONE = sortDeTest('zone-de-fixture', { range: PORTEE, target: { kind: 'area', span: 'diameter', meters: 2 }, effects: COUP });
-const COURONNE = sortDeTest('couronne-de-fixture', { range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 4, excludesCaster: true }, effects: COUP });
-const COURONNE_ARDUE = sortDeTest('couronne-ardue-de-fixture', { cn: 14, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 4, excludesCaster: true }, effects: COUP });
+const ZONE = sortDeTest('zone-de-fixture', { range: PORTEE, target: { kind: 'area', span: 'diameter', metres: 2 }, effects: COUP });
+const COURONNE = sortDeTest('couronne-de-fixture', { range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, effects: COUP });
+const COURONNE_ARDUE = sortDeTest('couronne-ardue-de-fixture', { cn: 14, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, effects: COUP });
 const VIGUEUR = sortDeTest('vigueur-de-fixture', { range: { kind: 'self' }, target: { kind: 'self' }, duration: RONDS, effects: joue([{ op: 'charMod', characteristic: 'force', mod: 20 }]) });
 const VIGUEUR_ARDUE = sortDeTest('vigueur-ardue-de-fixture', { cn: 14, range: { kind: 'self' }, target: { kind: 'self' }, duration: RONDS, effects: FORCE_BRUTE });
 const RELEVER = sortDeTest('relever-de-fixture', { range: PORTEE, target: { kind: 'count', n: 1 }, effects: joue([{ op: 'heal', amount: 8 }, { op: 'removeCondition', id: { id: 'inconscient' }, all: true }] as Ops) });

@@ -11,6 +11,7 @@ import type { Emprise, Scene } from '../scene';
 import type { AtelierDeBati, PointDeBati } from './atelier';
 import { couleur, F, G, lotDe, N, type Plan, W } from './lot';
 import { poserAbri } from './abri';
+import { baiesDeTaudis } from './baiesDeTaudis';
 import { delabrer } from './delabrement';
 import { poserEchafaudage } from './echafaudage';
 import { poserPasserelle } from './passerelle';
@@ -275,7 +276,7 @@ export function devantures(atelier: AtelierDeBati, delabrementDe: InjectionDeMen
   }
 
   /** Les `ajouts` du côté, posés à son repère ; un `partiesDuChantier` pose ses parties à l'échelle et au centre de leur
-   *  union au POC, sur sa longueur utile `largeur` centrée en `x`, puis leur linteau (conception V2a-1 E3-D § 3.1). */
+   *  union au POC, sur sa longueur utile `longueurM` centrée en `x`, puis leur linteau (conception V2a-1 E3-D § 3.1). */
   function poserLesAjouts(ajouts: readonly NonNullable<Emprise['ajouts']>[number][], h: number, maison: MaisonMarchande, placer?: (y: number, niveau?: number) => void) {
     const { sansFenetres, fenetres, auvents } = maison;
     for (const ajout of ajouts) {
@@ -290,7 +291,7 @@ export function devantures(atelier: AtelierDeBati, delabrementDe: InjectionDeMen
       else if (ajout.type === 'traverse') appliques.traverse(ajout);
       else if (ajout.type === 'echafaudage') atelier.horsDuMur(() => poserEchafaudage(atelier, ajout));
       else if (ajout.type === 'abri') atelier.horsDuMur(() => poserAbri(atelier, ajout));
-      else if (ajout.type === 'passerelle') atelier.horsDuMur(() => poserPasserelle(atelier, ajout, ajout.niveau * maison.story));
+      else if (ajout.type === 'passerelle') atelier.horsDuMur(() => poserPasserelle(atelier, ajout, ajout.niveau * maison.story + (ajout.sureleveM ?? 0), maison.delabrement));
       else if (ajout.type === 'porteDeCharge') poserPorteDeCharge(atelier, ajout);
       else if (ajout.type === 'guichet') poserGuichet(atelier, ajout);
       else if (ajout.type === 'passageCouvert') atelier.horsDuMur(() => poserPassageCouvert(atelier, detail, maison, ajout));
@@ -330,10 +331,10 @@ export function devantures(atelier: AtelierDeBati, delabrementDe: InjectionDeMen
       } else if (ajout.type === 'banniereMurale') poserBanniere(atelier, ajout);
       else {
         const de = Math.min(...ajout.parties.map((p) => ETENDUE_DES_PARTIES[p][0])), a = Math.max(...ajout.parties.map((p) => ETENDUE_DES_PARTIES[p][1]));
-        const s = Math.min(1, ajout.largeur / (a - de));
+        const s = Math.min(1, ajout.longueurM / (a - de));
         // f = 4,5 : la façade +z de `house` au POC, où `site(48)` est posé ; 9,265 : la largeur du linteau au POC
         partiesDuChantier(ajout.parties, ajout.x, (de + a) / 2, s, 4.5, sansFenetres);
-        linteau(ajout.x, Math.min(ajout.largeur, s * 9.265), 4.5);
+        linteau(ajout.x, Math.min(ajout.longueurM, s * 9.265), 4.5);
       }
     }
   }
@@ -398,7 +399,9 @@ export function devantures(atelier: AtelierDeBati, delabrementDe: InjectionDeMen
         const longueur = niveaux ? placer(niveaux[f].anneau) : len, travees = Math.max(1, Math.round(longueur / 5.3)), pas = longueur / travees, bas = f * maison.story;
         delabrer(atelier, maison, {
           degre: maison.delabrement, longueur, bas: Math.max(pied, bas) + 0.1, haut: f === floors - 1 ? h : bas + maison.story, enduit: !planches, teinte: couleur((niveaux?.[f].mur ?? maison).enduit), ajouts, graine: seed, cote: j,
-          baies: !f && etroite.has(j) ? [{ x: 0, demi: 1.4, bas: 0, haut: maison.story }] : maison.sansFenetres || maison.fenetresManuelles ? [] : Array.from({ length: travees }, (_, k) => ({ x: longueur / 2 - (k + 0.5) * pas, demi: 0.85, bas: bas + 0.85, haut: bas + 2.4 })),
+          baies: !f && etroite.has(j) ? [{ x: 0, demi: 1.4, bas: 0, haut: maison.story }] : maison.sansFenetres || maison.fenetresManuelles ? [] 
+            : type === 'taudis' ? baiesDeTaudis(maison, longueur, j, seed, ajouts).map((o) => ({ ...o, demi: o.demi + 0.35, bas: o.bas - 0.3, haut: o.haut + 0.35 }))
+            : Array.from({ length: travees }, (_, k) => ({ x: longueur / 2 - (k + 0.5) * pas, demi: 0.85, bas: bas + 0.85, haut: bas + 2.4 })),
         });
       }
       if (niveaux) placer(ring);
@@ -409,7 +412,7 @@ export function devantures(atelier: AtelierDeBati, delabrementDe: InjectionDeMen
         const pris = (x: number, demi: number, bas: number, haut: number) => prises.some(({ p, e }) =>
           Math.abs(p.x + (e.decalage ?? 0) - x) < e.demi + demi && e.bas < haut && e.haut > bas);
         for (let f = 1; f < floors; f++) {
-          poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, retrait(f - 1) - retrait(f), pris, seed + 7 * j + f);
+          poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, retrait(f - 1) - retrait(f), pris, seed + 7 * j + f, maison.delabrement);
         }
       }
       if (niveaux) placer(ring);
@@ -422,7 +425,7 @@ export function devantures(atelier: AtelierDeBati, delabrementDe: InjectionDeMen
       };
       const story = niveaux ? maison.story : (h - 0.32) / floors;
       if (maison.ossatureBois) {
-        if (!onglets && len > 2.74) detail.verge(len, comble.profil([u, v], [U, V]), h, color, seed, 0.46, maison.sansFenetres, true);
+        if (!onglets && len > 2.74) detail.verge(len, comble.profil([u, v], [U, V]), h, color, seed, maison.delabrement ? 0.62 : 0.46, maison.sansFenetres, true);
         if (compose || maison.sansFenetres) continue;
         if (baie.has(j)) travees();
         else if (etroite.has(j)) detail.narrow(len, story, floors, h, seed + j, maison, !baie.size && j === Math.min(...etroite));

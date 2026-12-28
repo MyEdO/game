@@ -91,6 +91,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'faveur': return `${e.nom} ${e.owedTo}`;
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
+    case 'nouvelles': return e.acteur.nom;
     case 'sommeilDeRune': return e.objet;
     case 'jetCache': return e.nom;
     case 'recolteVide': return e.preneur;

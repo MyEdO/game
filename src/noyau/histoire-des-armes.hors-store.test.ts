@@ -6,14 +6,14 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { actorStatus, statutPourLInterlocuteur } from '../engine/social';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
-import { etatDeTourNeuf } from './combatFlow';
+import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene } from './monde/scene';
 
 const JETE = 'groupe-fx', AUTRE = 'autre-groupe-fx';

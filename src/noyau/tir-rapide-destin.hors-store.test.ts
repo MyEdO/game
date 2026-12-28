@@ -5,7 +5,9 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { activeCombatant, advanceTurn, finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
+import { activeCombatant } from './combat/arme';
+import { advanceTurn } from './combat/passageDuTour';
+import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { initialFields } from './stateFields';
@@ -23,6 +25,8 @@ import { testScene } from '../scenes/test-fixture';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
 import { toursPerdusPosesSur } from './combatLog.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(3); });
@@ -64,17 +68,17 @@ function tirRapideSurUnHerosADestin(mode: 'local' | 'hote', tireurs: 1 | 2): voi
 
 /** La défense ratée à 96 ; `des` = les d100 qui suivent. */
 function defenseRatee(des: number[]): void {
-  g().jetLancer('defense');
-  g().jetImposerLeResultat('defense', 96);
+  g().jetLancer('cascade', idDeLaDefense(g()));
+  g().jetImposerLeResultat('cascade', 96, idDeLaDefense(g()));
   imposerLesD100(...des);
-  g().jetValider('defense');
+  g().jetValider('cascade');
 }
 
 describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la boucle des tireurs, qui reprend après le choix', () => {
   for (const mode of ['local', 'hote'] as const) for (const tireurs of [2, 1] as const) for (const issue of ['survivre', 'eviter', 'accepter'] as const) {
     it(`${mode}, ${tireurs} tireur(s), « ${issue} » : chaque tireur tire une fois, puis le Round s’ouvre`, () => {
       tirRapideSurUnHerosADestin(mode, tireurs);
-      expect(g().pendingDefense, 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
+      expect(defenseEnCours(g()), 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
       defenseRatee(Array(60).fill(100));
       expect(avanceEtapeCascade(g)).toBe('deviation');
       expect(g().pendingFateSave, 'chemin : le Critique létal suspendu au Destin').toMatchObject({ heroId: 'h1', source: 'hit' });
@@ -82,11 +86,11 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
       g().fenetreChoisir('destin', 'issue', issue);
       expect(avanceEtapeCascade(g)).toBe('critique');
       if (tireurs === 2) {
-        expect(g().pendingDefense, 'la boucle reprend : E2 tire sur H2').toMatchObject({ attackerId: 'e2', defenderId: 'h2' });
+        expect(defenseEnCours(g()), 'la boucle reprend : E2 tire sur H2').toMatchObject({ attackerId: 'e2', defenderId: 'h2' });
         defenseRatee(Array(60).fill(50));
         draineCascade(g);
       }
-      expect(g().pendingDefense).toBeNull();
+      expect(defenseEnCours(g())).toBeNull();
       expect(g().pendingFateSave).toBeNull();
       expect([tirsDe('e1'), tirsDe('e2')], 'chaque tireur, une fois').toEqual([1, tireurs === 2 ? 1 : 0]);
       const b = g().battle!;
@@ -102,7 +106,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
   for (const mode of ['local', 'hote'] as const) for (const tireurs of [2, 1] as const) {
     it(`${mode}, ${tireurs} tireur(s), séquence du coup close avant le Destin : la boucle reprend au choix, le Round s’ouvre une fois`, () => {
       tirRapideSurUnHerosADestin(mode, tireurs);
-      expect(g().pendingDefense, 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
+      expect(defenseEnCours(g()), 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
       defenseRatee(Array(60).fill(100));
       expect(avanceEtapeCascade(g)).toBe('deviation');
       for (let n = 0; g().pendingCascade && n < 5; n++) avanceEtapeCascade(g);
@@ -112,11 +116,11 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
       expect(tirsDe('e2'), 'la boucle attend le Destin').toBe(0);
       g().fenetreChoisir('destin', 'issue', 'survivre');
       if (tireurs === 2) {
-        expect(g().pendingDefense, 'la boucle reprend : E2 tire sur H2').toMatchObject({ attackerId: 'e2', defenderId: 'h2' });
+        expect(defenseEnCours(g()), 'la boucle reprend : E2 tire sur H2').toMatchObject({ attackerId: 'e2', defenderId: 'h2' });
         defenseRatee(Array(60).fill(50));
         draineCascade(g);
       }
-      expect(g().pendingDefense).toBeNull();
+      expect(defenseEnCours(g())).toBeNull();
       expect(g().pendingFateSave).toBeNull();
       expect([tirsDe('e1'), tirsDe('e2')], 'chaque tireur, une fois').toEqual([1, tireurs === 2 ? 1 : 0]);
       const b = g().battle!;
@@ -131,7 +135,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
 
   it('le Destin d’un autre que la cible du tir parque la boucle, qui reprend au choix', () => {
     tirRapideSurUnHerosADestin('local', 2);
-    expect(g().pendingDefense, 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
+    expect(defenseEnCours(g()), 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
     de('h1').wounds.current = 200;
     de('h2').fate = 1;
     finalizeHeroDeath(banc.getState, banc.setState, de('h2'), instantaneAvantLeCoup(de('h2')), [], de('e2'));

@@ -16,11 +16,11 @@ import {
   surfaceDuJet,
   surfaceDuChoix,
 } from '../rollSeam';
-import { purposeDeLaCascadeEnCours, pushStep, stepInteraction } from '../cascade';
+import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
+import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
-import { battleRng } from '../battleRng';
 import { ev, journaliser } from '../combatLog';
-import { testValue, type TestDesigne } from '../../engine/skills';
+import { type TestDesigne } from '../../engine/skills';
 import type { Difficulty } from '../../engine/types';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
@@ -37,7 +37,7 @@ import {
   removeActiveEffects,
   suffoquerDesLaPose,
 } from '../../engine/conditions';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { findTableEntry } from '../../engine/tables';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
@@ -47,7 +47,6 @@ import { aCouvertDuPoint, losClear, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
-import { rollSansPilote } from '../testSansFenetre';
 import type { Pt } from '../monde/path';
 import {
   fireTriggers,
@@ -55,7 +54,8 @@ import {
   fireConditionEffects,
 } from '../triggeredEffects';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
-import { drainPendingLog, emettreHorsSurete } from '../combatEffects';
+import { drainPendingLog } from '../effets/journal';
+import { emettreHorsSurete } from '../effets/ops';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
@@ -83,15 +83,14 @@ import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import { type Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { attirerLesSuspendus } from '../combatPlacement';
-import { nomDe } from '../../engine/nom';
-import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
+import { type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
 
@@ -104,7 +103,6 @@ function testDeProlongation({ sourceSpellId }: ProlongationEnAttente, cat: Catal
   return typeof plus === 'object' ? { test: { skill: plus.skill }, difficulty: plus.difficulty } : { test: { characteristic: 'force-mentale' }, difficulty: 'intermediaire' };
 }
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
-const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
 // ============================================================================================
 // Séquence de franchissement de Round : crochets `onRoundEnd` ordonnés par `order`, que le golden
@@ -148,11 +146,11 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
 function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue, idNeuf: OpsCtx['idNeuf']): { entree: EntreeDuJournal; porteur: Combatant }[] {
   const rangees = collectionDuCatalogue('ventsTourbillonnants', catalogue);
   const tiree = findTableEntry(rangees, roll);
-  const nommes = new Set(rangees.flatMap((r) => (r.effets ?? []).map((e) => e.trait.id)));
+  const nommes = new Set(rangees.flatMap((r) => (r.effects ?? []).map((e) => e.trait.id)));
   return battle.combatants.flatMap((c) => [...nommes].filter((id) => c.traits?.some((tr) => tr.id === id)).flatMap((id) => {
     const lignes: EntreeDuJournal[] = [];
     removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
-    for (const { trait, ops } of tiree.effets ?? []) {
+    for (const { trait, ops } of tiree.effects ?? []) {
       if (trait.id === id) lignes.push(...runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', ops } }, { idNeuf, auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
     }
     return lignes.map((entree) => ({ entree, porteur: c }));
@@ -185,8 +183,7 @@ export function tirerLesVents(get: Get, set: SetFn): void {
 function fatigueThreshold(c: Combatant, catalogue: Catalogue): number {
   return bonus(effectiveChar(c, 'endurance', catalogue));
 }
-/** Conséquence d'un Test de Résistance « se-fatiguer » (LDB 16 l.97) — partagée par le hook (ENNEMIS)
- *  et l'applier (HÉROS). */
+/** Conséquence d'un Test de Résistance « se-fatiguer ». LDB 16 l.97 */
 function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Catalogue): Applique {
   if (success) {
     c.effortRounds = Math.max(0, (c.effortRounds ?? 0) - Math.max(0, sl));
@@ -198,10 +195,10 @@ function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Cat
 
 // ============================================================================================
 // JETS D'UPKEEP de fin de Round concernant un HÉROS → étapes de CASCADE influençable (Chance/
-// Résilience), fusionnées dans la cascade de fin de Round (cf. combatFlow `openRoundEndCascade`).
+// Résilience), fusionnées dans la cascade de fin de Round (cf. combat/passageDuTour `openRoundEndCascade`).
 // Les ENNEMIS restent résolus sans fenêtre dans les hooks ci-dessus (IA, en masse). Le JET d'une étape
 // est kind-agnostique (`FLOWS.cascade` → Test +0 sur `step.target`) ; l'APPLIER ci-dessous interprète
-// `step.result` par `kind`. Modules feuilles : RIEN n'importe combatFlow (pas de cycle).
+// `step.result` par `kind`. Module feuille : il n'importe aucun module du flux (`enchainement`, `coup`…).
 // ============================================================================================
 
 /**
@@ -217,7 +214,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   // Étapes de cascade SEULEMENT pour un porteur SURFACÉ : ses Tests sous `surfaceDuJet`, ses choix sous `surfaceDuChoix`.
   // Sinon il est auto-résolu COMME un monstre, sans fenêtre, dans les hooks ci-dessus, qui portent le prédicat MIROIR.
   const { catalogue } = get();
-  const siennes = (etapes: BuiltCascadeStep[]) => etapes.filter((st) => (stepInteraction(st) === 'choix' ? surfaceDuChoix : surfaceDuJet)(get, c.id));
+  const siennes = (etapes: BuiltCascadeStep[]) => etapes.filter((st) => attendSonPorteur(get, st, c));
   if (vitSesEtats(get, c)) return siennes(collectRoundEndTestSteps(get, c, sourcesDEtats(c, catalogue)));
   if (isOutOfAction(c, catalogue)) return [];
   const steps: BuiltCascadeStep[] = [];
@@ -231,16 +228,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   //  déclenché à l'acquisition du Sonné — cf. talents.json + brique `combat/triggeredTest`.)
   // (Récupération du Brisé : en DONNÉES — son retrait « caché » + Exténué SANS-Test sont appliqués
   //  par le hook `end-of-round` (effet A), et son Test de Calme arrive ci-dessus via collectConditionRecoverySteps.)
-  // 3) Se-fatiguer (règle optionnelle) — l'incrément du compteur a déjà eu lieu dans le hook ; ici on
-  //    n'émet l'étape que si le seuil est atteint (Test de Résistance différé).
-  if (regle('combat-se-fatiguer', catalogue) && !tempsSuspendu(c) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
-    const step = monoStep({
-      id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
-      actor: c, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } }, difficulty: 'intermediaire',
-      stake: combatStakeRef('combat-fatigue', undefined, catalogue),
-    }, catalogue);
-    pousseSi(steps, step);
-  }
+  pousseSi(steps, etapeDeFatigue(get, c));
   if (aSonPilote(get, c)) steps.push(...etapesDeProlongation(get, c, pendingPlusExtensions(c)));
   return siennes(steps);
 }
@@ -252,6 +240,41 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
 // (La récupération du Brisé passe par l'applier GÉNÉRIQUE : son étape est de kind `testDeclenche`,
 //  résolue par l'applier `testDeclenche` de la brique cadence-aware — la branche `success`/`fail` de la donnée
 //  (retire 1+DR, puis Exténué si vidé) y est rejouée.)
+
+/** L'étape de fin de Round `etape` attend-elle son porteur `c` : son choix (`surfaceDuChoix`) ou son jet (`surfaceDuJet`) ? Sinon
+ *  les crochets de fin de Round la jouent. */
+const attendSonPorteur = (get: Get, etape: CascadeStep, c: Combatant): boolean => (stepInteraction(etape) === 'choix' ? surfaceDuChoix : surfaceDuJet)(get, c.id);
+
+/** Le Test de Résistance de `c` au seuil de l'effort soutenu, compté par le crochet `se-fatiguer`. LDB 16 l.97 */
+function etapeDeFatigue(get: Get, c: Combatant): BuiltCascadeStep | undefined {
+  const { catalogue } = get();
+  if (!regle('combat-se-fatiguer', catalogue) || isOutOfAction(c, catalogue) || tempsSuspendu(c) || (c.effortRounds ?? 0) < fatigueThreshold(c, catalogue)) return undefined;
+  return monoStep({
+    id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
+    actor: c, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } }, difficulty: 'intermediaire',
+    stake: combatStakeRef('combat-fatigue', undefined, catalogue),
+  }, catalogue);
+}
+
+/** Le Test qui prolonge le Sort de `offre` sur `c`. LDB 47 l.311 */
+function etapeDuTestDeProlongation(c: Combatant, offre: ProlongationEnAttente, rang: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
+  const { test, difficulty } = testDeProlongation(offre, catalogue);
+  const { sourceSpellId, casterId } = offre;
+  return monoStep({
+    id: `sortProlongeTest-${c.id}-${cleDuSort(offre)}-${rang}`, kind: 'sortProlongeTest',
+    actor: c, ligne: { test }, difficulty,
+    icon: 'navigation/des', label: stepProlonger(dataLabel(offre.label)),
+    meta: { sourceSpellId, casterId, differeLaSuite: true }, stake: combatStakeRef('combat-sort-prolonge', { entryId: sourceSpellId }, catalogue),
+  }, catalogue);
+}
+
+/** `c` garde (`tenue`) ou perd le Sort de `offre` ; rend le journal et les fins d'effet. LDB 47 l.311 */
+function trancherLaProlongation(get: Get, set: SetFn, c: Combatant, offre: ProlongationEnAttente, tenue: boolean): EntreeDuJournal[] {
+  const { journal, echus } = resolvePlusExtension(c, offre, tenue, get().catalogue);
+  const fins = jouerLesFinsDEffet(get, set, c, echus);
+  set(touchActors(get()));
+  return [...journal, ...fins];
+}
 
 /** Le porteur `c` tranche-t-il lui-même ses offres de fin de Round : son choix attend un siège (`surfaceDuChoix`) et il est en
  *  action. Sinon ses offres de prolongation se tranchent sans lui (`prolongerSansPilote`). LDB 16 l.113 */
@@ -277,25 +300,13 @@ function etapesDeProlongation(get: Get, c: Combatant, offres: readonly Prolongat
   return steps;
 }
 
-/** Les offres de `c` tranchées sans pilote : refusées s'il est hors d'action, sinon tentées (l'IA tente toujours le
- *  Test). Rend le journal et les fins d'effet. LDB 47 l.311 ; LDB 16 l.113 */
+/** Les offres de `c` tranchées sans pilote : refusées s'il est hors d'action, sinon tentées. Rend les refus. LDB 47 l.311 ; LDB 16 l.113 */
 function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonly ProlongationEnAttente[]): EntreeDuJournal[] {
   const { catalogue } = get();
-  const lignes: EntreeDuJournal[] = [];
-  for (const offre of offres) {
-    const trancher = (tenue: boolean): EntreeDuJournal[] => {
-      const { journal, echus } = resolvePlusExtension(c, offre, tenue, catalogue);
-      return [...journal, ...jouerLesFinsDEffet(get, set, c, echus)];
-    };
-    const { test, difficulty } = testDeProlongation(offre, catalogue);
-    lignes.push(...(isOutOfAction(c, catalogue)
-      ? trancher(false)
-      : rollSansPilote(get, c, test, testValue(c, test, undefined, catalogue), difficulty, battleRng(), (jet) => [
-        { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: test, difficulte: difficulty }, jet), reussi: jet.success },
-        ...trancher(jet.success),
-      ])));
-  }
-  return lignes;
+  if (isOutOfAction(c, catalogue)) return offres.flatMap((offre) => trancherLaProlongation(get, set, c, offre, false));
+  const steps = offres.flatMap((offre, rang) => etapeDuTestDeProlongation(c, offre, rang, catalogue) ?? []);
+  jouerLaSequence(get, set, { title: t('step.finDeRound'), icon: 'temps/heure', purpose: get().battle ? 'combat' : 'upkeep', steps });
+  return [];
 }
 
 /** Les offres de prolongation dues de `c` hors combat : poussées en étapes à son siège s'il a son pilote (`aSonPilote`),
@@ -370,37 +381,19 @@ export const TABLES = {
       if (!hero) return;
       const offre = findAwaitingExtension(hero, step);
       if (!offre) return;
-      const { sourceSpellId: spellId, casterId } = offre;
-      const { catalogue } = get();
       if (step.chosen === 'oui') {
-        // Ligne montée par le MONTEUR CANONIQUE, canal HORS combat (`testValue`) comme son jumeau inline
-        // (hook `end-of-round`) : les pénalités que le canal `combat` ajouterait visent les Tests de combat
-        // qui engagent la perception (`LDB 16 l.45`), ce qu'un Test de prolongation n'est pas.
-        const { test, difficulty } = testDeProlongation(offre, catalogue);
-        pushStep(set, (index) => monoStep({
-          id: `sortProlongeTest-${hero.id}-${cleDuSort(offre)}-${index}`, kind: 'sortProlongeTest',
-          actor: hero, ligne: { test }, difficulty,
-          icon: 'navigation/des', label: stepProlonger(dataLabel(offre.label)),
-          meta: { sourceSpellId: spellId, casterId, differeLaSuite: true }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }, catalogue),
-        }, catalogue), purposeDeLaCascadeEnCours);
+        pushStep(set, (index) => etapeDuTestDeProlongation(hero, offre, index, get().catalogue), purposeDeLaCascadeEnCours);
         return;
       }
-      const { journal, echus } = resolvePlusExtension(hero, offre, false, catalogue);
-      const fins = jouerLesFinsDEffet(get, set, hero, echus);
-      set(touchActors(get()));
-      return { applique: [...journal, ...fins] };
+      return { applique: trancherLaProlongation(get, set, hero, offre, false) };
     },
     /** Étape-JET « Durée + » (LDB 47 l.311, #543) — Test de Force Mentale poussé par `sortProlongeChoix` sur
-     *  « Oui » : succès → +1 Round (dégelé) ; échec → expiration NORMALE. Fonction PARTAGÉE avec la
-     *  résolution PNJ inline (hook `end-of-round`) — `resolvePlusExtension`. */
+     *  « Oui », ou joué sans lui par qui n'a pas de pilote : succès → +1 Round (dégelé) ; échec → expiration NORMALE. */
     sortProlongeTest: (get, set, step, hero) => {
       if (!hero || !step.result) return;
       const offre = findAwaitingExtension(hero, step);
       if (!offre) return;
-      const { journal, echus } = resolvePlusExtension(hero, offre, step.result.success, get().catalogue);
-      const fins = jouerLesFinsDEffet(get, set, hero, echus);
-      set(touchActors(get()));
-      return { applique: [...journal, ...fins] };
+      return { applique: trancherLaProlongation(get, set, hero, offre, step.result.success) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   crochetsDeCombat: [
@@ -544,21 +537,12 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 80, // après tous les effets de Round RAW, avant la révélation héros
       enabledIf: 'combat-se-fatiguer',
-      run: ({ get, battle, sink }) => {
-        const { catalogue } = get();
+      run: ({ get, set, battle }) => {
         for (const c of battle.combatants) {
-          if (isOutOfAction(c, catalogue)) continue;
-          // L'incrément du compteur d'effort est DÉTERMINISTE (RNG-free) : il a lieu pour TOUT le monde,
-          // héros compris (le collecteur de cascade lit `effortRounds` ≥ seuil pour émettre l'étape).
+          if (isOutOfAction(c, get().catalogue)) continue;
           c.effortRounds = (c.effortRounds ?? 0) + 1;
-          if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
-          // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
-          if (surfaceDuJet(get, c.id)) continue;
-          const cible = testValue(c, { ...RESISTANCE, contexte: 'etat' }, undefined, catalogue);
-          for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
-            { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },
-            ...fatigueApply(c, jet.success, jet.sl, catalogue),
-          ])) sink(e, c);
+          const etape = etapeDeFatigue(get, c);
+          if (etape && !attendSonPorteur(get, etape, c)) jouerLaSequence(get, set, { title: t('step.effortSoutenu'), icon: etape.icon, purpose: 'combat', steps: [etape] });
         }
       },
     },

@@ -4,7 +4,7 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { scenario } from '../scenes/test-scenarios/entrainement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setCadence } from '../engine/cadence';
-import { runEnemyAI } from './combatFlow';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { mountableNear } from './mount';
 import { placeCombatant } from './monde/spawn';
 import type { Combatant } from '../engine/types';

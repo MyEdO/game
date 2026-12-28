@@ -11,11 +11,13 @@ import { attackModifiers, rangedDefenseModes } from '../engine/combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ARME_IMPROVISEE, CORPS_A_CORPS, QUALITES_D_ARME, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import { RANGEES_DE_REGLE } from '../engine/ruleRefs';
 import { montantDe, type Combatant, type SkillInstance, type Weapon } from '../engine/types';
 import { effectiveWeapon } from '../engine/weaponDamage';
-import { inFiringBand, weaponContextOf } from './combatFlow';
+import { inFiringBand } from './combat/oups';
+import { weaponContextOf } from './combat/arme';
 
 type Groupe = Extract<NonNullable<LivreDeTest['weaponGroups.json']>[number], { kind: 'weapon' }>;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -39,7 +41,7 @@ const LIVRE: LivreDeTest = {
   'regles.json': [
     { id: 'portee-d-une-arme', type: 'regles', label: 'Bandes du témoin', source: SOURCE, desc: '',
       rangees: RANGEES_DE_REGLE['portee-d-une-arme'].map((id, i) => ({
-        id, label: id, valeur: MODIFICATEURS[i]!, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i],
+        id, label: id, value: MODIFICATEURS[i]!, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i],
       })) },
   ],
   'weaponGroups.json': [

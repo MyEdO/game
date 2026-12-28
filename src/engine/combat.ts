@@ -75,8 +75,8 @@ import type { ConsequenceDeManiement } from '../data/schemas/trappings.types';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import type { z } from 'zod';
@@ -170,24 +170,18 @@ import {
 } from './size';
 import type { MitigationDesBlessures } from './faits';
 import type { ChiffresDuCoup, EntreeDuCoup } from './journal';
-import {
-  paIgnoresParLaTouche,
-  type JetPourToucher,
-  activeLoadout,
-  porteeDeTir,
-  mainsNuesDe,
-  buildWeapon,
-  damageArmour,
-  casserLaPieceBaclee,
-  estUneVraieArme,
-  fixeeALaMain,
-  isOffHandEligible,
-  isUnarmed,
-  type TrappingResolver,
-  appliquerProfilDuTrait,
-} from './items';
+import { paIgnoresParLaTouche, type JetPourToucher } from './items/armure';
+import { activeLoadout } from './items/lots';
+import { porteeDeTir } from './items/munitions';
+import { mainsNuesDe, estUneVraieArme } from './items/armesDuPorteur';
+import { buildWeapon, isUnarmed } from './items/arme';
+import { damageArmour, casserLaPieceBaclee } from './items/usure';
+import { fixeeALaMain } from './items/naissance';
+import { isOffHandEligible } from './items/maniement';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
+import { appliquerProfilDuTrait } from './items/profilEffectif';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
-import { assautFausse, incomingAttackLines } from './ops';
+import { assautFausse, incomingAttackLines } from './ops/passifs';
 import { blessuresApresAbsorption, incomingDamageNullified } from './mitigation';
 import { sourceDuCoup } from './typesDeDegats';
 import { afflictionsDe, isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
@@ -652,9 +646,6 @@ export interface RollBreakdown extends JetPose {
    *  mode plafonné de `rollLine`) : ces lignes ne sont PLUS dans `mods` — le palier les porte, et son
    *  popover les détaille. Absente = Difficulté déclarée, `mods` porte tout. */
   difficultyParts?: ModLine[];
-  /** Difficulté ALLÉGÉE (`FlowTest.easierIf`) : libellé de la Compétence/du Talent qui l'a permis —
-   *  annoté avec la difficulté sur la ligne. */
-  easedBy?: string;
   /** Mode de défense STRUCTUREL (≠ libellé d'affichage) — renseigné sur le jet du DÉFENSEUR pour que
    *  le moteur branche sur la nature de la défense (Esquive = Test de Déplacement) sans matcher le texte. */
   mode?: DefenseMode;
@@ -801,7 +792,7 @@ export interface AttackResult {
   /** Qui a jeté la défense à la place de la cible (`SubstitutionJetee.par`). DPG 28 l.23 */
   opposant?: string;
   /** Frappe Mortelle (LDB 14 l.9 / 85 l.299) : touche de mêlée réussie d'un attaquant plus grand
-   *  → balayage possible vers un autre adversaire à portée. Orchestré par le store/combatFlow. */
+   *  → balayage possible vers un autre adversaire à portée. Orchestré par le store/combat/. */
   cleave?: boolean;
   /** Arme avec laquelle le défenseur a PARÉ (mode parade uniquement) — sert aux Critiques du Test
    *  opposé (Piège-lame, LDB 62 l.278) et à la Maladresse défensive d'une arme Dangereuse. */
@@ -829,7 +820,7 @@ export interface AttackResult {
 export type SuiteDuMode = 'repousseAuBouclier' | 'repoussePerturbante' | 'desarmement' | 'battement' | 'coupBas';
 
 /** Reprend un jet de combat (attaque ou défense) avant ses modificateurs de DR pour une nouvelle résolution. */
-export function hydrateAttackTR(d: RollBreakdown, cat: Catalogue): TestResult {
+export function hydrateAttackTR(d: Parameters<typeof hydrateTR>[0] & Pick<RollBreakdown, 'modsDR'>, cat: Catalogue): TestResult {
   return bumpSL(hydrateTR(d), -sommeDesDRComptes(d, d.modsDR), getTestPolicy(cat));
 }
 
@@ -1188,7 +1179,7 @@ export function attackModifiers(
   const groupe = groupeDeLArme(weapon, cat);
   if (tested.consequence?.dr && groupe) out.modsDR.push({ label: entreeDe('weaponGroups', groupe, cat)?.label ?? groupe, dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
   // Modificateurs WEAPON-CONTEXTUELS dérivés de la SCÈNE (couvert / obscurité / météo au TIR /
-  // mouvement / tir-mêlée), calculés côté state (combatFlow) et injectés ici — la table de
+  // mouvement / tir-mêlée), calculés côté state (combat/) et injectés ici — la table de
   // Difficultés de Combat n'est pas exhaustive.
   if (opts.env) verser(out, ...opts.env);
   if (opts.kind === 'melee' && target && effetActif(target, EFFET_BATTU)) verser(out, { label: t('ecran.jet.battue'), famille: 'circonstance', ref: RULE_REF.battement, sens: 'avantage', cause: 'talents/battement' }); // CRB 021 l.63
@@ -1423,16 +1414,16 @@ export interface AttackOptions {
   emplacement?: DerivationDeTouche['emplacement'];
   /** Le côté de la coque d'où vient l'attaque. EER 014 l.49 */
   cote?: DerivationDeTouche['cote'];
-  /** Modificateurs dérivés de la scène (couvert/obscurité/météo/mouvement/tir-mêlée), injectés par combatFlow. */
+  /** Modificateurs dérivés de la scène (couvert/obscurité/météo/mouvement/tir-mêlée), injectés par combat/environnement. */
   env?: LigneDeModificateur[];
-  /** Lignes de contexte de la défense, par mode (`defenseEnv`), injectées par combatFlow. */
+  /** Lignes de contexte de la défense, par mode (`defenseEnv`), injectées par combat/environnement. */
   defenseEnv?: LignesDeDefense;
   /** Ce qui change les DÉGÂTS du coup sans toucher au jet : en Charge montée, la Force (Bonus `sb`) et la Taille de la
    *  MONTURE (LDB 14 l.183) ; `gratuite`, une attaque gratuite ou supplémentaire (CRB 115 l.220). */
   dmgProxy?: { sb?: number; size?: Combatant['size']; gratuite?: true };
   /** « Retenir vos coups », déclaré avant le jet : LDB 18 l.30 ; AA 07 l.59, l.61 (`peutRetenirSesCoups`). */
   withhold?: boolean;
-  /** L'attaque frappe par le FLANC ou le DERRIÈRE de la cible (facing établi par combatFlow) : active le
+  /** L'attaque frappe par le FLANC ou le DERRIÈRE de la cible (facing établi par combat/) : active le
    *  bonus SUPPLÉMENTAIRE d'Assourdi (+10, LDB 16 l.29) dans `meleeAttackerBonus`. Absent = de face. */
   flankRear?: boolean;
   /** Bouclier du binôme du défenseur (`bouclierDuBinome`, noyau) : il compte à sa défense (`protectriceQuiCompte`,
@@ -1616,18 +1607,11 @@ export function freeAttackWeapon(gratuite: CreatureAttack, cat: Catalogue = cata
   return appliquerProfilDuTrait(w, { damage: w.damage, traitsConferes: def.confere, ajustements: gratuite.profilDArme }, cat); // ZI 03 l.77
 }
 
-/** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63/66) : Test de Corps
- *  à corps NON opposé, +20 au toucher (dos tourné), DR = Dégâts comme d'habitude. */
-export function resolveBackstabAttack(foe: Combatant, target: Combatant, de: De, cat: Catalogue = catalogueDuProcessus()): AttackResult {
-  const weapon = backstabWeapon(foe, cat);
-  // Les lignes qui composent la cible, NOMMÉES : celles du Test de combat brut (`baseTestModLines`,
-  // source unique du jet) + le dos tourné (`LDB 15 l.63-66`). Sans cette ligne, le bonus s'imputait à la
-  // première circonstance venue. Classement `circonstance` : l'entrée `LDB 14 l.62` (cf. `LDB 13 l.171`).
+/** Ce qui pèse sur le Test de Corps à corps de `foe` qui frappe dans le dos un fuyard. LDB 15 l.63 */
+export function compositionDuCoupDansLeDos(foe: Combatant, cat: Catalogue): ModificateursDuTest {
   const lignes: ModificateursDuTest = { mods: baseTestModLines(foe, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat), modsDR: [], sources: [] };
   verser(lignes, ligneDeRegle('fuite', 'dos-tourne', undefined, cat));
-  const cible = cibleDuTest(combatValue(foe, 'melee', weapon, cat), 'intermediaire', lignes.mods.reduce((s, m) => s + m.value, 0), getTestPolicy(cat));
-  const atk = jeterLeDe({ porteur: foe.id, teste: attackTestOf(foe, weapon, 'melee', { cat }) }, de, cible, undefined, undefined, cat);
-  return resolveMeleePassive(foe, target, weapon, atk, { catalogue: cat }, undefined, [], { gratuite: true }, false, composeAttack(lignes, cat));
+  return lignes;
 }
 
 /** Combine un jet d'attaque et un jet de défense DÉJÀ obtenus en AttackResult
@@ -1921,43 +1905,43 @@ export function resolveMelee(
 type RangeeDeRegleData = NonNullable<EntreeDuDataset<'regles'>['rangees']>[number];
 
 /** Bande de portée applicable : la première rangée en vigueur de `portee-d-une-arme` (`LDB 62 l.196-206`,
- *  `LDB 14 l.50-86` ; `CRB 086 l.126`) dont le plafond, en mètres ou en facteur de la Portée `rangeMeters`, contient la
+ *  `LDB 14 l.50-86` ; `CRB 086 l.126`) dont le plafond, en mètres ou en facteur de la Portée `rangeM`, contient la
  *  distance ; `undefined` au-delà. Une arme qui ignore la règle (`ignorees`, `reglesIgnorees`) n'a que sa Portée : la
  *  rangée au plafond d'une Portée, jusqu'à elle. LDB 62 l.101 ; CRB 086 l.198
  *  `cible` en vol pour un `tireur` au sol (`Combatant.altitude`) : la rangée suivante, aucune après la dernière. LDB 85 l.437
  *  `metresPerTile` = échelle de la Scène (`sceneMetresPerTile`), LDB 15 l.12. */
 function rangeBandAt(
-  distanceTiles: number, rangeMeters: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees> | undefined,
+  distanceTiles: number, rangeM: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees> | undefined,
 ): RangeeDeRegleData | undefined {
   const m = distanceTiles * metresPerTile;
   const rangees = rangeesDeRegle('portee-d-une-arme', cat);
   const cran = (cible?.altitude ?? 0) > 0 && (tireur.altitude ?? 0) <= 0 ? 1 : 0;
-  if (ignorees?.has('portee-d-une-arme')) return !cran && m <= rangeMeters ? rangees.find((b) => b.plafond === 1) : undefined;
-  const rang = rangees.findIndex((b) => m <= (b.plafondMetres ?? rangeMeters * b.plafond!));
+  if (ignorees?.has('portee-d-une-arme')) return !cran && m <= rangeM ? rangees.find((b) => b.plafond === 1) : undefined;
+  const rang = rangees.findIndex((b) => m <= (b.plafondMetres ?? rangeM * b.plafond!));
   return rang < 0 ? undefined : rangees[rang + cran];
 }
 
 /** Nom de la bande de portée — pour l'affichage. */
 export function rangeBandName(
-  distanceTiles: number, rangeMeters: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined, cat: Catalogue = catalogueDuProcessus(),
+  distanceTiles: number, rangeM: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): string | null {
-  return rangeBandAt(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat, undefined)?.label ?? null;
+  return rangeBandAt(distanceTiles, rangeM, metresPerTile, tireur, cible, cat, undefined)?.label ?? null;
 }
 
 /** id STABLE de la bande de portée courante (≠ libellé) ; null si hors de portée. */
 export function rangeBandId(
-  distanceTiles: number, rangeMeters: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined,
+  distanceTiles: number, rangeM: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined,
   cat: Catalogue = catalogueDuProcessus(), ignorees: ReturnType<typeof reglesIgnorees> | undefined = undefined,
 ): RangeBandId | null {
-  return (rangeBandAt(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat, ignorees)?.id as RangeBandId | undefined) ?? null;
+  return (rangeBandAt(distanceTiles, rangeM, metresPerTile, tireur, cible, cat, ignorees)?.id as RangeBandId | undefined) ?? null;
 }
 
 /** La bande dont un tir prend ses modificateurs et ses Dégâts : celle de sa distance, à bout portant contre une cible sans
  *  défense, hors du résultat choisi (`auResultatChoisi`) ; null si hors de portée. LDB 16 l.113 ; CRB 036 l.183 */
 function bandeDuCoup(
-  distanceTiles: number, rangeMeters: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Combatant | null, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees>,
+  distanceTiles: number, rangeM: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Combatant | null, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees>,
 ): RangeBandId | null {
-  const bande = rangeBandId(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat, ignorees);
+  const bande = rangeBandId(distanceTiles, rangeM, metresPerTile, tireur, cible, cat, ignorees);
   return bande && cible && isHelplessTarget(cible, cat) && !auResultatChoisi(cat) ? 'bout-portant' : bande;
 }
 
@@ -1966,10 +1950,10 @@ function bandeDuCoup(
  *  un REFUS, pas un malus. `false` si l'arme n'a pas de minimale, ou si la cible est HORS de portée (autre
  *  gate) — on ne refuse QUE parce qu'elle est trop proche. */
 export function belowMinRangeBand(
-  distanceTiles: number, rangeMeters: number, minBand: RangeBandId, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined,
+  distanceTiles: number, rangeM: number, minBand: RangeBandId, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
-  const cur = rangeBandId(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat);
+  const cur = rangeBandId(distanceTiles, rangeM, metresPerTile, tireur, cible, cat);
   if (cur == null) return false; // hors de portée : géré ailleurs, pas « trop proche »
   const ordre: readonly RangeBandId[] = RANGEES_DE_REGLE['portee-d-une-arme'];
   return ordre.indexOf(cur) < ordre.indexOf(minBand);
@@ -2087,24 +2071,24 @@ export function resolveRanged(
   return res;
 }
 
-/** La portée d'un tir à `distanceTiles` cases d'une arme de Portée `rangeMeters` : bout portant dans sa première bande. */
+/** La portée d'un tir à `distanceTiles` cases d'une arme de Portée `rangeM` : bout portant dans sa première bande. */
 export function porteeDuTir(
-  distanceTiles: number | undefined, rangeMeters: number | null | undefined, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'>,
+  distanceTiles: number | undefined, rangeM: number | null | undefined, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'>,
   cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees>,
 ): PorteeDuCoup {
-  return distanceTiles != null && rangeMeters != null && rangeBandId(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat, ignorees) === 'bout-portant' ? 'bout-portant' : 'distance';
+  return distanceTiles != null && rangeM != null && rangeBandId(distanceTiles, rangeM, metresPerTile, tireur, cible, cat, ignorees) === 'bout-portant' ? 'bout-portant' : 'distance';
 }
 
 /** `arme` au tir `tir`, ses Dégâts ajustés de l'Indice de son Tir de zone : plus à Bout portant, moins à Portée Extrême ; une
  *  arme sans Portée tire à Bout portant. Sans `tir`, l'arme hors de toute bande. AA 08 l.91, l.95 ; MDG 12 l.472-474 */
 export function armeALaBandeDuTir(
-  arme: Weapon, tir: { distanceTiles: number | undefined; rangeMeters: number | null; metresPerTile: number; ignorees: ReturnType<typeof reglesIgnorees>; tireur: Pick<Combatant, 'altitude'>; cible: Combatant } | null, cat: Catalogue,
+  arme: Weapon, tir: { distanceTiles: number | undefined; rangeM: number | null; metresPerTile: number; ignorees: ReturnType<typeof reglesIgnorees>; tireur: Pick<Combatant, 'altitude'>; cible: Combatant } | null, cat: Catalogue,
 ): Weapon {
   const { degatsDeBande = 0, ...reste } = arme;
   const nue = degatsDeBande ? armeSousLaConsequence(reste, { damageBonus: -degatsDeBande }) : arme;
   const deZone = tir && tir.distanceTiles != null && nue.type === 'distance' ? resolveQualities(nue, cat).find((q) => q.caps?.areaFire) : undefined;
   if (!tir || tir.distanceTiles == null || !deZone) return nue;
-  const bande = tir.rangeMeters == null ? 'bout-portant' : bandeDuCoup(tir.distanceTiles, tir.rangeMeters, tir.metresPerTile, tir.tireur, tir.cible, cat, tir.ignorees);
+  const bande = tir.rangeM == null ? 'bout-portant' : bandeDuCoup(tir.distanceTiles, tir.rangeM, tir.metresPerTile, tir.tireur, tir.cible, cat, tir.ignorees);
   const damageBonus = (deZone.indice ?? 1) * (bande === 'bout-portant' ? 1 : bande === 'extreme' ? -1 : 0);
   return damageBonus ? { ...armeSousLaConsequence(nue, { damageBonus }), degatsDeBande: damageBonus } : nue;
 }

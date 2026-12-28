@@ -14,7 +14,7 @@ import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
 import { isOutOfAction, stacks } from '../../engine/conditions';
-import { opSansObjet } from '../../engine/ops';
+import { opSansObjet } from '../../engine/ops/sansObjet';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
 import { sansVoix, sonParvient } from '../../engine/voix';

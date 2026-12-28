@@ -576,6 +576,10 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
   /** Ce qui marque l'offre `o` jouée : son id, et les clés d'un record à part de l'« Ajouter » de même id qui l'a posé. */
   const marqueDe = (o: Offre): string => (o.ajoutsDeCles ? `${o.id}/cles` : o.id);
 
+  /** L'offre `o` pose-t-elle un scalaire à son champ : elle n'ouvre ni ne ferme les autres, que le même dessin du formulaire sert encore ? */
+  const estScalaire = (o: Offre): boolean =>
+    !o.emporte && !o.retrait && !o.rang && !o.ajoutsDeCles && (o.valeur === null || typeof o.valeur !== 'object');
+
   /** Les offres `offres` dans l'ordre où elles se jouent : le choix d'une variante d'union, le moins profond d'abord ;
    *  celles qui n'emportent ni ne retirent rien ; les autres, la plus profonde d'abord. */
   function dansLOrdre(offres: readonly Offre[]): Offre[] {
@@ -599,8 +603,11 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         if (repetition < (tronquee.avant ?? Infinity)) tronquee.oui = true;
         return false;
       });
+      const dessinee = s;
       for (const offre of dansLOrdre(restantes.filter((o) => !jouees.has(marqueDe(o))))) {
         if (jouees.has(marqueDe(offre))) continue;
+        const scalaire = estScalaire(offre);
+        if (s !== dessinee && !scalaire) continue tour;
         jouees.add(marqueDe(offre));
         if (offre.ajoutsDeCles) {
           s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
@@ -613,7 +620,12 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         // Sous un champ que dit le banc, une offre déjà jouée se lit à l'offre même : son geste ne s'en tire pas.
         if (champ !== undefined && !choixDeVariante && (!rejoueLesStructures || !ouvreDesChamps(offre.valeur)) &&
           deja.has(empreinteAuChamp(champ, offre.saisie, offre.valeur, deLaPartie(discriminantsJoues, out)))) continue;
-        const joue = gesteDuJeu(zones, s, offre.jeu);
+        const zonesDeLOffre = s === dessinee ? zones : banc.zones(s, [offre.id]);
+        const joue = gesteDuJeu(zonesDeLOffre, s, offre.jeu);
+        if (!joue && s !== dessinee) {
+          jouees.delete(marqueDe(offre));
+          continue tour;
+        }
         if (!joue) throw new Error(`l’offre ${offre.id} n’est pas offerte`);
         // Le geste d'un élément à son rang s'empreint et se consigne en écriture de sa liste (`Offre.rang`).
         const geste = offre.rang ? ({ ...joue, geste: 'valeur', chemin: offre.chemin, valeur: offre.valeur } as Valeur) : joue;
@@ -646,15 +658,15 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         // empreinte à un autre geste de leur liste (MyEdO/game#6005).
         const inchangee = neuve && explore && isDeepStrictEqual(banc.document(s, geste), banc.document(suite, geste));
         const refuse = inchangee && !offre.emporte;
-        const relue = refuse && offre.repli ? ecrire(s, valeurDuJeu(zones, s, offre.repli, offre.id), offre.saisie, out) : suite;
+        const relue = refuse && offre.repli ? ecrire(s, valeurDuJeu(zonesDeLOffre, s, offre.repli, offre.id), offre.saisie, out) : suite;
         const refusee = refuse && isDeepStrictEqual(banc.document(s, geste), banc.document(relue, geste));
         const exemplaire = refusee ? exemplaireDe(s, offre, geste) : undefined;
         if ((refusee && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
         if (offre.retrait && !inchangee) jouees.delete(marqueDe(offre));
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
-        continue tour;
+        if (!scalaire) continue tour;
       }
-      return s;
+      if (s === dessinee) return s;
     }
     throw new Error(`plus de ${GESTES_AU_PLUS} offres du geste valeur`);
   }

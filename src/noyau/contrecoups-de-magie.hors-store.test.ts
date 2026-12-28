@@ -14,8 +14,11 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { miscastTableRows } from '../engine/miscast';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
-import { castNearCorruption, checkFocusInterruption } from './combatFlow';
+import { castNearCorruption } from './combat/finDeCombat';
+import { checkFocusInterruption } from './combat/focalisation';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const VDM = 'magie-vdm-incantation';
 const SORCELLERIE = 'magie-sorcellerie';
@@ -55,7 +58,7 @@ function lanceur(champs: Partial<Combatant> = {}): Combatant {
 }
 const w = () => g().party.find((c) => c.id === 'w')!;
 const poser = (c: Combatant, corruption: boolean) =>
-  banc.setState({ mode: 'exploration', battle: null, party: [c], pendingCascade: null, pendingCast: null, journal: [], flags: corruption ? { corruption: true } : {} });
+  banc.setState({ mode: 'exploration', battle: null, party: [c], pendingCascade: null, journal: [], flags: corruption ? { corruption: true } : {} });
 /** Les sévérités des tables d'Imparfaite ouvertes, dans l'ordre. */
 const severites = () => (g().pendingCascade?.participants ?? []).flatMap((p) => (p.incantationImparfaite ? [p.incantationImparfaite.severity] : []));
 
@@ -71,11 +74,11 @@ function focaliser(de: number, { sort = SORT_A.id, corruption = false, c = lance
 function incanter(de: number, { sort = SORT_A.id, corruption = false, c = lanceur() }: { sort?: string; corruption?: boolean; c?: Combatant } = {}) {
   poser(c, corruption);
   g().incanterLeSort('w', sort, 'w');
-  g().jetLancer('incantation');
-  g().jetImposerLeResultat('incantation', de);
-  expect(g().pendingCast?.result?.roll).toBe(de);
-  if (g().pendingCast?.result?.isCritical) g().jetRegler('incantation', 'effetCritique', 'ineluctable');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
+  expect(incantationEnCours(g())?.result?.roll).toBe(de);
+  if (incantationEnCours(g())?.result?.isCritical) g().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(g()));
+  g().jetValider('cascade');
   return severites();
 }
 
@@ -321,14 +324,14 @@ describe('double choisi par « Je ne faillirai pas ! » (LDB 17 l.68 ; LDB 46 l.
 
     poser(lanceur({ resilience: 1 }), false);
     g().incanterLeSort('w', SORT_A.id, 'w');
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 97);
-    g().jetForcerLaReussite('incantation');
-    g().jetImposerLeResultat('incantation', 11);
-    expect(g().pendingCast?.forcee).toBe(true);
-    expect(g().pendingCast?.result).toMatchObject({ roll: 11, isCritical: true });
-    g().jetRegler('incantation', 'effetCritique', 'ineluctable');
-    g().jetValider('incantation');
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 97, idDeLIncantation(g()));
+    g().jetForcerLaReussite('cascade', idDeLIncantation(g()));
+    g().jetImposerLeResultat('cascade', 11, idDeLIncantation(g()));
+    expect(incantationEnCours(g())?.forcee).toBe(true);
+    expect(incantationEnCours(g())?.result).toMatchObject({ roll: 11, isCritical: true });
+    g().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(g()));
+    g().jetValider('cascade');
     expect(severites()).toEqual(['mineure']);
   });
 });

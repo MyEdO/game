@@ -10,16 +10,22 @@ import { attackModifiers } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { hasCondition, tickDurations } from '../engine/conditions';
 import type { Flow, FlowTest } from '../engine/flowCore';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { CastResult } from '../engine/magic';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn, applyCast, etatDeTourNeuf, leverLeSort, maybeRunEnemyTurn, menerLeCouple } from './combatFlow';
+import { advanceTurn, maybeRunEnemyTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { etatDeTourNeuf } from './combat/tour';
+import { leverLeSort } from './combat/etapes';
+import { menerLeCouple } from './combat/crochets';
 import { frapperAuBout, menerAuBout } from './combat/approche';
 import { voileDuLieu } from './meteoDuLieu';
 import { distanceDeCombat, losClear } from './monde/lineOfSight';
@@ -32,6 +38,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { perceivedTiles } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const AGILITE = { characteristic: 'agilite', difficulty: 'intermediaire' } as const satisfies FlowTest;
 const BLESSE = surLOccupant({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
@@ -78,11 +85,11 @@ const enJeu = (banc: Banc): BattleZone[] => zonesEnJeu(banc.getState());
 const REUSSI = { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult;
 
 const sortDeZone = (id: string, duration: object, op: object) => sortDeTest(id, {
-  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration,
+  range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 2, anchor: 'caster' }, duration,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', ...op }] } },
 } as unknown as Partial<SpellData>);
 const SILENCE = sortDeZone('silence-de-fixture', { kind: 'rounds', value: 5 }, { passive: [MALUS] });
-const HEURE = sortDeZone('heure-de-fixture', { kind: 'clock', value: 90, unit: 'minutes' }, { passive: [MALUS] });
+const HEURE = sortDeZone('heure-de-fixture', { kind: 'clock', value: 90, unite: 'minutes' }, { passive: [MALUS] });
 poserLesSorts(SILENCE, HEURE);
 const lancer = (banc: Banc, sort: { id: string }): void => {
   const spell = banc.getState().catalogue['spells.json']!.find((x) => x.id === sort.id) as SpellData;
@@ -141,8 +148,8 @@ describe('une Charge arrêtée au bord d’une barrière', () => {
   it('hors d’Allonge, elle ne frappe pas, l’Action est prise et le journal le dit ; passée, elle frappe', () => {
     const arrete = charger(1), passe = charger(95);
     const dit = (banc: Banc) => banc.getState().battle!.log.some(({ entree }) => entree.sorte === 'refus' && entree.raison.motif === 'meleeOutOfRange');
-    expect([qui(arrete, 'e').pos, !!arrete.getState().pendingAttack, arrete.getState().battle!.acted, dit(arrete)]).toEqual([{ x: 4, y: 5 }, false, true, true]);
-    expect([qui(passe, 'e').pos, !!passe.getState().pendingAttack, dit(passe)]).toEqual([{ x: 8, y: 5 }, true, false]);
+    expect([qui(arrete, 'e').pos, !!attaqueEnCours(arrete.getState()), arrete.getState().battle!.acted, dit(arrete)]).toEqual([{ x: 4, y: 5 }, false, true, true]);
+    expect([qui(passe, 'e').pos, !!attaqueEnCours(passe.getState()), dit(passe)]).toEqual([{ x: 8, y: 5 }, true, false]);
   });
 });
 
@@ -359,7 +366,7 @@ describe('les flammes que l’on porte', () => {
 
 describe('un Sort à plusieurs zones', () => {
   const DOUBLE = sortDeTest('double-de-fixture', {
-    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration: { kind: 'clock', value: 90, unit: 'minutes' },
+    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 2, anchor: 'caster' }, duration: { kind: 'clock', value: 90, unite: 'minutes' },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', passive: [MALUS] }, { op: 'zone', shape: 'disc', passive: [{ op: 'charMod', characteristic: 'dexterite', mod: -10 }] }] } },
   } as unknown as Partial<SpellData>);
   poserLesSorts(DOUBLE);
@@ -374,7 +381,7 @@ describe('un Sort à plusieurs zones', () => {
 
 describe('la scène quittée garde ses zones', () => {
   const depart = [{ id: 'depart', kind: 'heroStart', pos: { x: 6, y: 5 } }] as unknown as Scene['entities'];
-  const TERTRE = sortDeZone('tertre-de-fixture', { kind: 'clock', value: 90, unit: 'minutes' }, { sol: { hauteurM: { metres: 5 } } });
+  const TERTRE = sortDeZone('tertre-de-fixture', { kind: 'clock', value: 90, unite: 'minutes' }, { sol: { hauteurM: { metres: 5 } } });
   poserLesSorts(TERTRE);
   /** Le groupe a posé `sort` dans la première des deux scènes de sa campagne, puis l'a quittée. */
   const quitter = (sort: { id: string }): { banc: Banc; ici: string; aller: (id: string) => void } => {

@@ -1,10 +1,12 @@
-/** Une passerelle de vieux bois jetée d'une maison à celle d'en face, au repère d'un côté, la rue en +z. MyEdO/game#7949 */
+/** Une passerelle de vieux bois jetée d'une maison à celle d'en face, ou le palier d'une porte, sur ses poteaux, au repère d'un côté, la rue en +z. MyEdO/game#7949 */
 import { escalierDePasserelle, PORTE_DE_PASSERELLE } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { hash32, seedStream } from '../../../lib/hash';
 import { CONTREMARCHE_M } from '../relief';
 import type { Emprise } from '../scene';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import type { Delabrement } from './fenetresEnRuine';
 import { LINGES, poseDesLoques } from './loques';
+import { poserLesBardeaux } from './tuilesBranlantes';
 
 type Passerelle = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'passerelle' }>;
 const { abs, ceil, floor, max, min, PI, round, sin } = Math;
@@ -13,10 +15,13 @@ const GARDE_M = 1, PAS_DES_POTEAUX_M = 1.25;
 /** La portée (m) au-delà de laquelle un chevalet porte le milieu du tablier. */
 const SANS_CHEVALET_M = 6.5;
 
-/** Le tablier affleure `sol`, l'étage de la maison qui porte la passerelle. */
-export function poserPasserelle(atelier: AtelierDeBati, p: Passerelle, sol: number) {
+/** Le petit toit d'une porte de palier (m) : ce qu'il avance, ce qu'il descend, et ce qu'il laisse au-dessus de la porte. */
+const TOIT_DE_PALIER_M = { avance: 1.05, pente: 0.62, jour: 0.22 };
+
+/** Le tablier affleure `sol`, où ouvre la porte de la maison qui le porte ; `degre`, son délabrement. */
+export function poserPasserelle(atelier: AtelierDeBati, p: Passerelle, sol: number, degre: Delabrement = 'legere') {
   const { box, rod } = atelier, loque = poseDesLoques(atelier);
-  const { x, portee, largeur, graine } = p, de = seedStream(graine), demi = largeur / 2, creux = min(0.05, 0.009 * portee);
+  const { x, portee, largeurM: largeur, palier, graine } = p, de = seedStream(graine), demi = largeur / 2, creux = palier ? 0 : min(0.05, 0.009 * portee);
   /** Le dessus du tablier à `z` du mur, qui plie en son milieu. */
   const tablier = (z: number) => sol - 0.01 - creux * sin((PI * z) / portee);
   const poutre = (a: PointDeBati, b: PointDeBati, w: number, d: number, ton = 1) => rod(a, b, w, d, patine(POUTRE, ton), 'oak');
@@ -29,7 +34,11 @@ export function poserPasserelle(atelier: AtelierDeBati, p: Passerelle, sol: numb
     poutre([u, y(0), -0.05], [u, y(joint + 0.3), joint + 0.3], 0.17, 0.21, 0.9);
     poutre([u + s * 0.05, y(joint - 0.3) - 0.03, joint - 0.3], [u + s * 0.05, y(portee), portee + 0.05], 0.16, 0.2, 0.75);
     const bras = min(1.5, 0.32 * portee);
-    for (const [mur, vers] of [[0, 1], [portee, -1]] as const) {
+    if (palier) {
+      poutre([u + s * 0.05 * de(), -0.3, portee - 0.12], [u, y(portee) - 0.08, portee - 0.12], 0.2, 0.19, 0.85);
+      poutre([u, max(0.1, sol - 1.1), portee - 0.14], [u, sol - 0.28, max(0.2, portee - 0.95)], 0.12, 0.12, 0.8);
+    }
+    for (const [mur, vers] of palier ? [] : [[0, 1], [portee, -1]] as const) {
       poutre([u, sol - 0.35 - bras, mur + vers * 0.04], [u, sol - 0.3, mur + vers * bras], 0.15, 0.15, 0.8 + 0.2 * de());
       box(u, sol - 0.45 - bras, mur + vers * 0.06, 0.24, 0.55, 0.12, 'oak', patine(POUTRE, 0.7));
     }
@@ -74,6 +83,11 @@ export function poserPasserelle(atelier: AtelierDeBati, p: Passerelle, sol: numb
       for (const cote of [-1, 1]) loque({ a: [u + cote * 0.06, haut, z - l / 2], b: [u + cote * 0.06, haut, z + l / 2], chute: 0.4 + 0.45 * de(), teinte, graine: hash32('garde', graine, s, cote) });
     }
   }
+  if (palier) {
+    const z = portee - 0.08;
+    for (const [h, gros] of [[GARDE_M - 0.02, 0.1], [0.5, 0.05]]) rod([x - demi, tablier(z) + h - 0.05 * de(), z], [x + demi, tablier(z) + h - 0.05 * de(), z], gros, 0.09, patine(PLANCHE, 0.65 + 0.4 * de()), 'worn');
+    petitToit();
+  }
   if (escalier) {
     const { s, largeurM, pied, tete } = escalier, n = ceil(sol / CONTREMARCHE_M), giron = (tete.x - pied.x) / n, pas = sol / n, loin = pied.z + largeurM / 2;
     // Les limons, où les marches s'encastrent ; celui de la rue a perdu son aplomb.
@@ -103,7 +117,7 @@ export function poserPasserelle(atelier: AtelierDeBati, p: Passerelle, sol: numb
   }
   // Une porte de planches à chaque bout, ouverte contre son mur sur un gond qui lâche.
   const { largeurM, hauteurM } = PORTE_DE_PASSERELLE;
-  for (const [mur, vers, s] of [[0, 1, escalier?.s === 1 ? 1 : -1], [portee, -1, 1]] as const) {
+  for (const [mur, vers, s] of ([[0, 1, escalier?.s === 1 ? 1 : -1], [portee, -1, 1]] as const).slice(0, palier ? 1 : 2)) {
     const z = mur + vers * 0.13, gond = x + s * (largeurM / 2 + 0.12), chute = 0.05 + 0.04 * de();
     for (let i = 0; i < 4; i++) {
       const u = gond + s * largeurM * ((i + 0.5) / 4), bas = sol + 0.05 - (chute * i) / 3;
@@ -113,5 +127,19 @@ export function poserPasserelle(atelier: AtelierDeBati, p: Passerelle, sol: numb
     // L'huisserie, plus vieille que la porte.
     for (const c of [-1, 1]) box(x + c * (largeurM / 2 + 0.07), sol + hauteurM / 2, mur + vers * 0.06, 0.16, hauteurM, 0.18, 'oak', patine(POUTRE, 0.85));
     rod([x - largeurM / 2 - 0.3, sol + hauteurM + 0.1, mur + vers * 0.07], [x + largeurM / 2 + 0.3, sol + hauteurM + 0.14, mur + vers * 0.07], 0.2, 0.22, POUTRE, 'oak');
+  }
+
+  /** L'auvent de bardeaux de la porte, sur ses deux corbeaux de travers. */
+  function petitToit() {
+    const { avance, pente, jour } = TOIT_DE_PALIER_M, bas = sol + PORTE_DE_PASSERELLE.hauteurM + jour, l = Math.hypot(avance, pente), large = PORTE_DE_PASSERELLE.largeurM / 2 + 0.42, penche = 0.09 * (de() - 0.5);
+    const au = (s: number, t: number, n: number): PointDeBati => [x + s, bas + (pente * t + avance * n) / l + penche * s, avance + (pente * n - avance * t) / l];
+    for (const s of [-1, 1]) {
+      const u = s * (large - 0.12);
+      poutre(au(u, -0.04, -0.09), au(u, l, -0.09), 0.12, 0.1, 0.8);
+      poutre([x + u, bas - 0.5, 0.05], au(u, 0.32 * l, -0.14), 0.12, 0.1, 0.75 + 0.2 * de());
+    }
+    for (const t of [0.05, l - 0.12]) poutre(au(-large, t, -0.05), au(large, t, -0.05), 0.1, 0.09, 0.8);
+    for (let t = 0; t < l - 0.05; t += 0.2) rod(au(-large, t + 0.1, -0.015), au(large, t + 0.1, -0.015), 0.02, 0.17 + 0.04 * de(), patine(PLANCHE, 0.45 + 0.3 * de()), 'worn');
+    poserLesBardeaux(atelier, au, { s: [-large - 0.06, large + 0.06], t: [0, l], contient: (s, t) => abs(s) < large + 0.06 && t > -0.1 && t < l - 0.04 }, patine(PLANCHE, 0.7), degre, hash32('palier', graine));
   }
 }

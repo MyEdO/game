@@ -7,15 +7,16 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { drunkCharPenalties, porteurDIvresse } from '../engine/drunkenness';
 import type { AttackResult } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 const BUE_A = 8 * 60;
 let banc: Banc;
@@ -33,9 +34,9 @@ function boire(spec: string, qualites: string[], dr: number): { difficulte: stri
   banc.setState({ party: [h], gameTime: BUE_A, lastUpkeepDay: 0, journal: [] });
   const avant = buveur().wounds.current;
   banc.getState().utiliserLObjet('chope');
-  const pt = banc.getState().pendingTest!;
-  banc.setState({ pendingTest: { ...pt, roll: dr < 0 ? 99 : 10, success: verdictFixe(dr >= 0), sl: drFixe(dr) } });
-  banc.getState().jetValider('test');
+  const pt = testOuvert(banc.getState())!;
+  banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: dr < 0 ? 99 : 10, success: verdictFixe(dr >= 0), sl: drFixe(dr) }) });
+  banc.getState().jetValider('cascade');
   return { difficulte: pt.difficulty, blessures: buveur().wounds.current - avant };
 }
 

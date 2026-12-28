@@ -3,11 +3,11 @@ import { findTrappingById } from '../../data';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyShipPostes, servingCrewPresent, servablePostes } from './shipPostes';
-import { firedWeapon } from '../combatFlow';
+import { firedWeapon } from '../combat/arme';
 import { armeSousLaConsequence } from '../../engine/weaponDamage';
 import { hasQuality, resolveQualities } from '../../engine/qualities/dispatch';
 import { combatValue } from '../../engine/combat';
-import { mannedPosteWeapon, hydratePoste } from '../../engine/items';
+import { mannedPosteWeapon, hydratePoste } from '../../engine/items/postes';
 import type { Combatant, ShipPoste, SkillInstance, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 

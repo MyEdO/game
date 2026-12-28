@@ -1,7 +1,7 @@
 /**
  * Test de RÉCUPÉRATION par ACTION d'un État et son application (LDB 16 l.66, l.84) — SOURCE UNIQUE lue de la
- * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettre`, combatSlice), son applier
- * (combatFlow) et l'entrave d'un coureur (`poursuiteComplexe.ts`). Le porteur de l'État teste, ou, pour un véhicule, son
+ * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettre`, combat/gestes/tour), son applier
+ * (combat/) et l'entrave d'un coureur (`poursuiteComplexe.ts`). Le porteur de l'État teste, ou, pour un véhicule, son
  * équipage. MDG 13 l.491, l.588, l.676
  */
 import { nomDe } from '../../engine/nom';
@@ -23,7 +23,9 @@ import {
   mettreEnTete,
 } from '../../engine/conditions';
 import { issueDeMarge } from '../../engine/issueDeTest';
-import { applyOps, type GameOp, type OpsCtx } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import { pionsSansLigne } from '../../engine/shipCritical';
 import type { Applique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -33,16 +35,18 @@ import { t } from '../../i18n';
 import { battleRng } from '../battleRng';
 import { entiteDAction } from '../combatLog';
 import { oppositionDeLEtape } from '../cascade';
-import { applyLeafOps, MAIN_RENDUE } from '../combatEffects';
+import { applyLeafOps } from '../effets/ops';
+import { MAIN_RENDUE } from '../effets/marche';
 import type { Get, Set } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
-import type { CascadeRoll, CascadeStep } from '../pendings';
+import type { CascadeRoll, CascadeStep } from '../pendings/cascade';
 import { progresDeLEtape } from '../progresEtendu';
-import { porteUneLame } from '../../engine/items';
+import { porteUneLame } from '../../engine/items/arme';
 import { corpsQuiForce } from '../mount';
 import { seDeplace } from '../../engine/coque';
 import type { RaisonDuRefus } from '../../engine/journal';
 import {
+  type BandeAnnulable,
   buildBand,
   monoStep,
 } from '../rollSeam';
@@ -182,7 +186,7 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
   const { catalogue, forgerUnId } = get();
   const { entrave } = tentative;
   const recover = entreeDe('etats', etat, catalogue)?.recover;
-  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.perSL, recover?.aLaReussite);
+  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.parDR, recover?.aLaReussite);
   if (entrave && retires > 0) mettreEnTete(porteur, etat, (p) => memeEntrave(entrave, p.entrave));
   const { sourceId = sourceDeLEtat(porteur, etat), ...imposee } = entrave ?? {};
   const ops: GameOp[] = [
@@ -221,7 +225,7 @@ export interface CollectifDuBord { hommes: number; valeurDe: (test: TestDesigne)
  *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, et un pour le `collectif` des membres sans fiche, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
  *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.491, l.676 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
-  get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta' | 'annulable'>,
+  get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta'> & { annulable?: BandeAnnulable },
   { acteur = porteur, equipage, autrement = false }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; pont?: string; collectif?: CollectifDuBord }; autrement?: boolean } = {},
 ): BuiltCascadeStep | undefined {
   const { battle } = get();
@@ -259,7 +263,7 @@ export function etapeDeRecuperation(
 
 /** L'étape de l'Action par laquelle `porteur` retire son État `etat`, ou de l'`autrement` (`etapeDeRecuperation`), d'id `id`, au
  *  combat comme aux Rounds hors combat. LDB 16 l.66, l.84 ; EDOC 07 l.180-182 */
-export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'meta' | 'annulable'>, autrement = false): BuiltCascadeStep | undefined =>
+export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'meta'> & { annulable?: BandeAnnulable }, autrement = false): BuiltCascadeStep | undefined =>
   etapeDeRecuperation(get, porteur, etat, {
     ...carte, kind: 'liberation', label: t('fenetre.recuperation'),
     meta: { ...carte.meta, source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat, autrement)) },

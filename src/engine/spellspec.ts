@@ -4,7 +4,7 @@
  * Les métadonnées de résolution (durée, ZdE, opposition, téléportation…) vivent dans `SpellData`
  * (spells.json) : `spellSupport` en reçoit les champs sous forme de shape partielle (duck typing).
  */
-import { GameOp } from './ops';
+import { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { spellEffectOps } from './flowCore';
 import { isMagicMissile } from './magic';
 import type { SpellData } from '../data';
@@ -33,7 +33,7 @@ export function spellSupport(
   missile: boolean,
 ): 'mecanique' | 'partiel' | 'narratif' {
   // Hors op, seules comptent les métadonnées qui PRODUISENT un effet : la touche du Projectile
-  // (`appliquerTouchePourCible`, `src/noyau/combatFlow.ts`) et l'attaque de zone du Souffle
+  // (`appliquerTouchePourCible`, `src/noyau/combat/sortSurCible.ts`) et l'attaque de zone du Souffle
   // (`pousserLeSouffle`, même fichier). Une ZdE (`target.kind === 'area'`) ne fait que CHOISIR les
   // cibles (`castCommitZone`, même fichier) des effets portés par les ops.
   const mech = ops.filter((o) => o.op !== 'narrative').length > 0 || missile || spell.breathAttack != null;

@@ -12,12 +12,14 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { sauvegardesDeCoque } from '../engine/navalTraits';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { fearSourceFor, parsePsychTraits, sourceCombattant } from '../engine/psychology';
 import { immuniseAuSort } from '../engine/traits/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { apresLeCritiqueDe, instantaneAvantLeCoup } from './combatFlow';
+import { apresLeCritiqueDe } from './combat/critiquesDuCoup';
+import { instantaneAvantLeCoup } from './combat/critique';
 import { emptyScene } from './monde/scene';
 import { poserBattleRng } from './battleRng';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
@@ -52,7 +54,7 @@ it('l’Initiative change d’autant face à un adversaire du groupe, et à lui 
 });
 
 it('l’immunité à tout Sort vaut quel que soit le Domaine, jamais contre une Prière (RM 06 l.119-121)', () => {
-  const immunise = (...ids: string[]) => (['arcane', 'invocation'] as const).map((family) => immuniseAuSort(avec(...ids), { family, domaine: null }, cat));
+  const immunise = (...ids: string[]) => (['arcane', 'invocation'] as const).map((family) => immuniseAuSort(avec(...ids), { famille: family, domaine: null }, cat));
   expect([immunise('hermetique-fx'), immunise('affreux-fx')]).toEqual([[true, false], [false, false]]);
 });
 

@@ -3,12 +3,12 @@
  * `paPortes` sont des termes du référent. #6215 ; ISS 09 l.49 ; AU2 05 l.205 ; Lustria 53 l.73
  */
 import { describe, it, expect } from 'vitest';
-import { formulaExpectation, type Formula } from './ops';
+import { formulaExpectation, type Formula } from './ops/formules';
 import { resolveFormula } from './formule';
 import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { formulaSchema, formuleSansTirageSchema } from '../data/schemas/grammaire/valeurs';
+import { formulaSchema, formuleSansTirageSchema } from '../data/schemas/grammaire/valeurs/formules';
 import { tableTotale } from '../lib/tableTotale';
 import { LOCALISATIONS_DE_COUP } from './types';
 import { opsAuxDes } from './opsAuxDes.testkit';

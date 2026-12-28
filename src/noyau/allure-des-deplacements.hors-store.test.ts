@@ -11,10 +11,11 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { poserLeRecul } from './combatFlow';
+import { poserLeRecul } from './combat/coup';
 import { bus, EVT, type ChargeDeDeplacement } from './bus';
 import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 let deplacements: ChargeDeDeplacement[];
@@ -69,7 +70,7 @@ describe('l’allure d’un déplacement, nommée par le site qui résout son ac
     const { H, E } = setup();
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack?.fromCharge).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.fromCharge).toBe(true);
     expect(deplacements.filter((d) => d.id === H.id).map((d) => d.allure)).toEqual(['charge']);
   });
 

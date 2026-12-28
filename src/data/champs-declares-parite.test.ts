@@ -2,7 +2,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { skills, traits, talents, trappings, crewTestTypes, lieuxServices } from './index';
 import { activityById } from '../engine/activities';
-import { isUnarmed, itemFromTrappingById, customTrapping } from '../engine/items';
+import { isUnarmed } from '../engine/items/arme';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { customTrapping } from '../engine/items/don';
 import { CHAR_KEYS } from '../engine/types';
 import { ruleDef } from '../engine/policy';
 import { isTradeHubColumn, isTradeHubEntry, isEchangeable } from '../engine/cargo';
@@ -10,7 +12,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { categorieDeLaNiche } from './schemas/catalogue/libelles';
 import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
-import { exigeLInterlude } from './schemas/grammaire/mecanique';
+import { exigeLInterlude } from './schemas/grammaire/mecanique/conditions';
 
 /**
  * PARITÉ des CHAMPS DÉCLARÉS qui tiennent lieu de branchement par id (#1318 E4/C4-δ2).
@@ -113,7 +115,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   it('MORAL — `paies` : une paie recommandée et une paie gratuite (CTA du Conseil de bord)', () => {
     const { paies } = catalogueDuProcessus()['crew-morale.json'];
     expect(paies.filter((p) => p.recommandee).length).toBeGreaterThan(0);
-    expect(paies.filter((p) => p.mul === 0).length).toBeGreaterThan(0);
+    expect(paies.filter((p) => p.foisLaSolde === 0).length).toBeGreaterThan(0);
   });
 
   it('TESTS D’ÉQUIPAGE — `moraleOnNegativeDR` : exactement Rude épreuve (MDG 14 l.110)', () => {
@@ -131,7 +133,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     // la paire producteur ⇄ consommateur se mesure, elle n'est pas recopiée à la main.
     const crediteurs = ['reperage', 'infiltration']
       .map((id) => activityById(id)!)
-      .filter((d) => (d.outcomes ?? []).some((b) => (b.battle ?? []).some((o) => o.target === plan.testModFrom)));
+      .filter((d) => (d.issues ?? []).some((b) => (b.battle ?? []).some((o) => o.target === plan.testModFrom)));
     expect(crediteurs.map((d) => d.id)).toEqual(['reperage', 'infiltration']);
   });
 
@@ -150,7 +152,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     const exigeSonEntreprise = (c: Offre['when'], sorte: string): boolean =>
       c?.kind === 'gereUneEntreprise' ? c.sorte?.id === sorte : c?.kind === 'all' && c.of.some((x) => exigeSonEntreprise(x, sorte));
     const surPlace = (o: Offre) => /"kind":"test"|"chacunParmi"/.test(JSON.stringify(o.flow));
-    const sansPreneur = (s: Sorte) => !s.bienDeHeros && (s.offres ?? []).some((o) => !ecran(o) && !(o.when && exigeLInterlude(o.when)) && !exigeSonEntreprise(o.when, s.id) && !surPlace(o) && o.prix?.payeur !== 'heros');
+    const sansPreneur = (s: Sorte) => !s.bienDeHeros && (s.offres ?? []).some((o) => !ecran(o) && !(o.when && exigeLInterlude(o.when)) && !exigeSonEntreprise(o.when, s.id) && !surPlace(o) && o.price?.payeur !== 'heros');
     expect(lieuxServices.find((s) => s.id === 'chantier')!.offres!.flatMap((o) => (ecran(o) ? [`${o.id}:${ecran(o)}`] : []))).toEqual(['entrer:port']);
     expect(lieuxServices.filter(sansPreneur).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude, joue ses Tests ou la branche de chacun, sert le tenant, ou se paie par le héros qui la prend').toEqual([]);
   });
@@ -178,7 +180,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses((m) => m.halfWalkPace)).toEqual(['boiteux']);                        // l.159
     expect(porteuses((m) => m.preventsLoad)).toEqual(['boiteux']);                        // l.159
     expect(porteuses((m) => m.etapeDePlus)).toEqual(['boiteux']);                         // l.159
-    expect(porteuses((m) => m.siForcee?.prix)).toEqual(['boiteux']);                      // l.159
+    expect(porteuses((m) => m.siForcee?.price)).toEqual(['boiteux']);                      // l.159
     expect(porteuses((m) => m.siForcee?.devient)).toEqual(['perte-d-un-fer']);            // l.167
     // Toute entrée de la table porte une suite (aucun incident muet), et les valeurs sont celles du RAW.
     expect(incidents.filter((e) => !e.mount)).toEqual([]);

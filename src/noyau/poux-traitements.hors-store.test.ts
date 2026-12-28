@@ -5,12 +5,13 @@ import { livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease, type Disease } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { patientDe } from './acteDeSoin';
+import { reglerLeSoin, validerLeSoin } from './soin.testkit';
 
 const POUX = 'poux';
 const OBJET = 'traitement';
@@ -21,9 +22,9 @@ const CAT = catalogueDeTest({ ...base, ...livreAugmente(base, LIVRE_DE_LA_BETE) 
 const administrer = (b: Banc, patient: string) => {
   const { refus } = ditParLeGeste(b, () => b.actions.ouvrirLeMedecin(patient));
   if (refus) return refus;
-  b.actions.jetRegler('soins', 'mode', 'remede');
-  b.actions.jetRegler('soins', 'fourniture', OBJET);
-  b.actions.jetValider('soins');
+  reglerLeSoin(b, 'acte', 'remede');
+  reglerLeSoin(b, 'fourniture', OBJET);
+  validerLeSoin(b);
   return null;
 };
 const surSoi = (b: Banc) => ditParLeGeste(b, () => b.actions.utiliserLObjet(OBJET)).refus;

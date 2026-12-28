@@ -6,7 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn, applyAttackResult, applyCast, collectRoundEndPsych, effectiveSpellOf, etapeDeProtection, etatDeTourNeuf } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { collectRoundEndPsych } from './combat/psychologie';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etapeDeProtection } from './combat/protection';
+import { etatDeTourNeuf } from './combat/tour';
 import { combatConditionCtx } from './combat/flowEval';
 import { applyZoneCrossings } from './combatPlacement';
 import { emptyScene } from './monde/scene';
@@ -24,7 +30,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { lignesDeResistance, type CastResult } from '../engine/magic';
-import { gardeParFM } from '../engine/ops';
+import { gardeParFM } from '../engine/ops/contexte';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -90,16 +96,16 @@ describe('ce que chaque édition donne à lire', () => {
     ['arme-enchantee', 'range', { kind: 'touch' }, { kind: 'distance', value: 1 }],
     ['mauvais-oeil', 'range', { value: { charOf: 'force-mentale' } }, { value: 10 }],
     ['destruction-de-demon-mineur', 'range', { value: { charOf: 'force-mentale' } }, { value: { bonusOf: 'force-mentale' } }],
-    ['malediction-de-malchance', 'range', { unit: 'km' }, { unit: 'm', value: { charOf: 'force-mentale' } }],
+    ['malediction-de-malchance', 'range', { unite: 'km' }, { unite: 'm', value: { charOf: 'force-mentale' } }],
     ['encalmine', 'range', { value: { bonusOf: 'initiative' } }, { value: { bonusOf: 'sociabilite' } }],
     ['entraves-a-la-verite', 'range', { value: { charOf: 'sociabilite' } }, { value: { bonusOf: 'sociabilite' } }],
-    ['bonne-volonte', 'duration', { kind: 'rounds' }, { kind: 'clock', unit: 'minutes', value: { bonusOf: 'force-mentale' } }],
+    ['bonne-volonte', 'duration', { kind: 'rounds' }, { kind: 'clock', unite: 'minutes', value: { bonusOf: 'force-mentale' } }],
     ['separer-les-branches', 'duration', { value: { charOf: 'force-mentale' } }, { value: { charOf: 'initiative' } }],
-    ['malediction-de-malchance', 'duration', { unit: 'days' }, { unit: 'minutes' }],
-    ['roi-de-la-nature', 'duration', { kind: 'rounds' }, { kind: 'clock', unit: 'minutes' }],
+    ['malediction-de-malchance', 'duration', { unite: 'days' }, { unite: 'minutes' }],
+    ['roi-de-la-nature', 'duration', { kind: 'rounds' }, { kind: 'clock', unite: 'minutes' }],
     ['trahison-de-tzeentch', 'duration', { value: { bonusOf: 'force-mentale' } }, { value: { bonusOf: 'intelligence' } }],
-    ['trahison-de-tzeentch', 'target', { kind: 'count' }, { kind: 'area', meters: { bonusOf: 'initiative' } }],
-    ['octogramme', 'target', { meters: { bonusOf: 'force-mentale' } }, { meters: { bonusOf: 'intelligence' } }],
+    ['trahison-de-tzeentch', 'target', { kind: 'count' }, { kind: 'area', metres: { bonusOf: 'initiative' } }],
+    ['octogramme', 'target', { metres: { bonusOf: 'force-mentale' } }, { metres: { bonusOf: 'intelligence' } }],
   ] as const)('%s, %s', (id, champ, livreDeBase, coeur5e) => {
     const lire = (c: Coeur) => (sort(ouvrir(c, [mage()]), id) as unknown as Record<string, unknown>)[champ];
     expect(lire('4e')).toMatchObject(livreDeBase);
@@ -234,7 +240,7 @@ describe('Lumière, Mort et Ombres', () => {
     const cheval = invoque(b, 'cheval');
     const op = JSON.stringify(cheval.activeEffects);
     expect(['infravision', 'ethere', 'magique', 'insensible-a-la-douleur', 'furtif', 'foulee'].filter((t) => op.includes(`"id":"${t}"`))).toEqual(['infravision', 'ethere', 'magique', 'insensible-a-la-douleur']);
-    expect(op).toContain('"amount":2,"quand"');
+    expect(op).toContain('"amount":2,"when"');
   });
   it.each([true, false])('Destrier d’ombre, en combat %s : ses Traits lui viennent dès sa venue', (enCombat) => {
     const b = ouvrir('5e', enCombat ? [mage(), loin()] : [mage()], enCombat);

@@ -56,7 +56,7 @@ import { reglerLesGages, repasPayes } from './gages';
 import { suivreLesAffiches } from './recrutement';
 import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   etapeResumee,
   ouSeTient,
@@ -97,7 +97,7 @@ import {
   type LotDeVivres,
 } from '../engine/provisions';
 import { coqueVisee, faitsDesVivres, navireVise } from './navireOps';
-import { persistHullWounds } from './seaVoyageFlow';
+import { persistHullWounds } from './voyageEnMer/coque';
 import { rendreLesAvaries } from './reparationEnRoute';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
@@ -113,7 +113,8 @@ import {
   finDEffet,
   suivreLaSuspension,
 } from '../engine/conditions';
-import { prisesEntieres, recomputeLoadout, retirerLesUnites } from '../engine/items';
+import { prisesEntieres, retirerLesUnites } from '../engine/items/inventaire';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import {
   type CastPenalty,
   type Combatant,
@@ -145,6 +146,7 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { rechargerPourLAventure } from '../engine/recharge';
 import { traitCapability } from '../engine/traits/dispatch';
 import { coquesHorsBataille, fireWakeTriggers } from './clockHooks';
@@ -220,13 +222,13 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { OpsCtx } from '../engine/ops';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { pitanceDeLaCreature } from '../data/schemas/catalogue/porteurs';
 import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
 import { fromBrass, fromBrassParCle, toBrass, type Money } from '../engine/money';
 import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
+import { REGLE_DU_STATUT } from '../engine/ruleRefs';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
@@ -285,7 +287,7 @@ export function vieillirAuNouvelAn(get: Get, set: Set, depuis: number): void {
   const { catalogue: cat, gameTime } = get();
   surLesPorteursDHorloge(get, set, (h) => {
     if (h.dead || h.details?.age === undefined) return false;
-    const ans = toDate(gameTime, cat).year - toDate(Math.max(depuis, minuteVecue(get(), h.id) ?? depuis), cat).year;
+    const ans = toDate(gameTime, cat).annee - toDate(Math.max(depuis, minuteVecue(get(), h.id) ?? depuis), cat).annee;
     if (ans <= 0 || !regle('vieillissement-au-nouvel-an', cat)) return false;
     h.details = { ...h.details, age: h.details.age + ans };
     return true;
@@ -576,7 +578,7 @@ export type CouvertDuJour = 'offert' | 'paye';
 type Carnet = Map<string, { cotisation: Cotisation | undefined; du: number; parts: Record<string, number> }>;
 
 /** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
-const SOURCE_DU_COUVERT = { entite: { kind: 'regle', id: 'statut' } } as const;
+const sourceDuCouvert = () => ({ entite: { kind: 'regle', id: REGLE_DU_STATUT }, libelle: t('upkeep.couvert') }) as const;
 
 /** Un Test d'entretien, à l'id de son enjeu de nuit (#1117 point 5) : un `kind` inventé ne compile pas. */
 type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficulty }>;
@@ -804,7 +806,7 @@ function journeeDuHeros(
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   const lassitude = regle('maladie-mode', cat) !== 'off' ? lassitudeDuJour(h, cat) : undefined;
-  if (lassitude) defer({ kind: 'risque-de-maladie', label: refLabel('maladies', lassitude.maladie, undefined, cat), pourcent: lassitude.chance, meta: { diseaseName: lassitude.maladie.id } });
+  if (lassitude) defer({ kind: 'risque-de-maladie', label: refLabel('maladies', lassitude.disease, undefined, cat), pourcent: lassitude.chance, meta: { diseaseName: lassitude.disease.id } });
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
     h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), defer, cat,
@@ -1481,7 +1483,7 @@ export function runDailyUpkeep(
   for (const [cle, { cotisation, du, parts }] of couverts) {
     const debits = garanti(payFromGroup(get, set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
     const payeurs = Object.keys(debits);
-    lines.push(...faitsDuMouvement(get(), debits, -1, SOURCE_DU_COUVERT).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+    lines.push(...faitsDuMouvement(get(), debits, -1, sourceDuCouvert()).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
   }
   // AA 09 l.167 ; LDB 66 l.14. La bourse d'un seul maître paie avant la cotisation où elle entre.
   const frais = [['upkeep.pitanceDesBetes', pitances], ['upkeep.ecurieDesBetes', ecuries]] as const;

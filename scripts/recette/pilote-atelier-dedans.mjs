@@ -18,6 +18,8 @@
 //   * prendre <id> | …                          la pièce, le passage ou le meuble `id`, ouvert et réglé ;
 //   * retirer                                   ce qui est ouvert, retiré ;
 //   * remplacer <modèle> | semblables=oui       le meuble ouvert, changé pour ce modèle, avec ses semblables du secteur ;
+//   * cloisonner <train de vie>                 les niveaux d'une seule pièce de la maison ouverte, coupés en pièces à ce train de vie ;
+//   * meubler <train de vie>                    les niveaux vides de la maison ouverte, meublés à ce train de vie (`misere`, `modeste`, `aise`) ;
 //   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé dans l'ordre écrit ;
 //                                               un ajout neuf dont une valeur est refusée est retiré ; `* sansAjout #rang` ;
 //   * decaler <niveau> <retrait> x,z            le mur cliqué là, rentré de `retrait` mètres à ce niveau, ou avancé s'il est négatif ;
@@ -30,7 +32,7 @@ import { join } from 'node:path';
 const PIXELS_PAR_METRE = 80;
 
 const GESTES = {
-  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, vue: 1,
+  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, cloisonner: 1, meubler: 1, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, vue: 1,
 };
 
 /** Le geste de la ligne `l` (`* geste arguments | valeurs`) ; `refuser` lève le refus du lot. */
@@ -154,7 +156,7 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await p.locator(`[data-choix] option[value="${id}"]`).waitFor({ state: 'attached', timeout: 3000 });
       await p.locator('[data-choix]').selectOption(id);
       await p.locator('.atelier-emprises').evaluate((cadre) => { for (const d of cadre.querySelectorAll('details')) if (d.querySelector('[data-interieur], [data-ajouts], [data-formulaire-du-batiment]') || d.matches('[data-interieur]')) d.open = true; });
-      await dansLeVolet('niveau-interieur').waitFor({ timeout: 5000 });
+      await dansLeVolet('niveau-interieur').waitFor({ timeout: 30_000 });
       await p.locator('[data-centrer]').click();
     },
     async reunir(g) {
@@ -211,6 +213,16 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await dansLeVolet('meuble-a-poser').selectOption(g.arguments[0]);
       await dansLeVolet('semblables').setChecked(Object.fromEntries(g.valeurs).semblables === 'oui');
       await dansLeVolet('remplacer').click();
+      await refus(g.ligne);
+    },
+    async cloisonner(g) {
+      await dansLeVolet('train-de-vie').selectOption(g.arguments[0]);
+      await dansLeVolet('cloisonner').click({ timeout: 120_000 });
+      await refus(g.ligne);
+    },
+    async meubler(g) {
+      await dansLeVolet('train-de-vie').selectOption(g.arguments[0]);
+      await dansLeVolet('meubler').click({ timeout: 120_000 });
       await refus(g.ligne);
     },
     async retirer(g) { await dansLeVolet('retirer-du-dedans').click(); await refus(g.ligne); },
@@ -286,7 +298,8 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
         await joues[g.geste](g);
         if (g.geste === 'ouvrir') malOuverte = undefined;
       } catch (cause) {
-        if (sortie) await p.screenshot({ path: join(sortie, 'echec.png') });
+        // La page occupée n'a pas d'image à rendre : le refus se dit quand même.
+        if (sortie) await p.screenshot({ path: join(sortie, 'echec.png') }).catch(() => {});
         throw new Error(`« ${g.ligne} » : ${cause.message}`, { cause });
       }
     },

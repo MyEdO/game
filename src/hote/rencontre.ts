@@ -6,12 +6,13 @@
  * (`EcouteDeLaRencontre`), jusqu'à la sortie de l'écran de fin.
  */
 import {
-  catalogueDu, cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, isActionLocked, isOutOfAction, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
+  auDRRequis, catalogueDu, cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, isActionLocked, isOutOfAction, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
   type CatalogueDeLaPartie, type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
 import { fenetreADessiner } from './gestes';
+import { NOM_DE_VERBE } from './verbes.generated';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { valider, type PartieAuGroupe } from './partie';
 
@@ -78,16 +79,24 @@ export interface EcouteDeLaRencontre {
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** Le choix qu'une étape sans défaut reçoit quand personne ne pilote, par son genre : l'infraction renoncée (LDB 40 l.25-31),
- *  la mort écartée de la prédiction (LDB 10 l.315). */
-const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renoncer', choixDeDestinee: 'ecartee' };
+ *  la mort écartée de la prédiction (LDB 10 l.315), la mutation subie (LDB 17 l.67). */
+const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renoncer', choixDeDestinee: 'ecartee', renierLaMutation: 'muter' };
 
-/** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
- *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son
+/** Ce que l'étape `etape` d'un Test laisse à décider : un point de Chance à dépenser, avant le dé pour l'Avantage ou après un échec pour le
+ *  reprendre (`aDecider`), le dé tombé à lire, ou rien (`null`), le dé restant à jeter. PUR. LDB 17 l.23-24 ; CRB 025 l.9-10 ;
+ *  MyEdO/game#7827 ; MyEdO/game#7875 */
+export function enjeuDuTest(s: Jeu, etape: Parameters<typeof stepInteraction>[0]): 'aDecider' | 'aLire' | null {
+  const verdicts = (etape.participants ?? [etape]).flatMap((x) => (x.result ? [auDRRequis(x.result, ('requireSL' in etape && etape.requireSL) || 0)] : []));
+  const offre = (...verbes: string[]) => fenetreADessiner(s)!.gestes.some((g) => verbes.includes(g.verbe) && g.ouvert && !g.raison);
+  if (offre(NOM_DE_VERBE.jetGagnerUnAvantage)) return 'aDecider';
+  if (!verdicts.length) return null;
+  return verdicts.some((v) => !v) && offre(NOM_DE_VERBE.jetRelancer, NOM_DE_VERBE.jetAjouterUnDR) ? 'aDecider' : 'aLire';
+}
+
+/** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son
  *  genre (`CHOIX_SANS_JOUEUR`), à son bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon
  *  la sortie. ADE II 08 l.120-124 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
-  // LDB 17 l.67
-  if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
   if (f.cle !== 'cascade' && f.cle !== 'batailleDeMasse') return null;
   const fermetures = fermeturesDeLaFenetre(s, f);
   const issue = f.gestes.find((g) => !g.flux && !g.axe && g.fenetre === f.cle && !fermetures.get(cleDuGeste(g)));

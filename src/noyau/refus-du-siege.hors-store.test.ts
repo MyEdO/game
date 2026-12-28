@@ -17,11 +17,12 @@ import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { refusDuLancer } from './combatFlow';
+import { refusDuLancer } from './combat/incantation';
 import { humanizeRefus } from './codex/refus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,7 +49,7 @@ function poser(netMode: 'hote' | 'local'): void {
   banc.setState({
     mode: 'battle', scene: testScene(), party: [doc, al],
     battle: { combatants: [doc, al], order, baseOrder: order, turn: 0, round: 1, action: 'soins', selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: true, log: [], over: null } as never,
-    pendingHeal: null, refus: null,
+    refus: null,
     net: netMode === 'hote'
       ? { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { doc: 1, al: 0 }, slots: [1, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } }
       : NET0,
@@ -57,8 +58,8 @@ function poser(netMode: 'hote' | 'local'): void {
 
 /** Le geste est le CLIC du combattant ; `ouvrirLaGuerison` est sa machinerie (#3370). La Course, Action dépensée, n'a pas de
  *  geste : le clic de case ne l'offre pas (`resolveMovement`). */
-const gestes: [string, string, unknown[], 'pendingHeal'][] = [
-  ['soins', 'cliquerLaCase', [{ x: 6, y: 5 }, 'al'], 'pendingHeal'],
+const gestes: [string, string, unknown[], 'pendingCascade'][] = [
+  ['soins', 'cliquerLaCase', [{ x: 6, y: 5 }, 'al'], 'pendingCascade'],
 ];
 
 describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’hôte', () => {
@@ -107,7 +108,7 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
       [{ motif: 'incantationBloquee', qui: 'Doc', par: 'Propos ésotériques' }],
     ]);
     expect(banc.getState().journal).toEqual([]);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull();
   });
 });
@@ -119,7 +120,7 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
   const cat = catalogueDeTest({
     'talents.json': [{ id: 'invocation', type: 'talents', label: 'Invocation de test', source: SOURCE, max: null, test: null, combat: { castingKind: 'invocation' }, specsSource: 'cultMiracles' }],
     'gods.json': [{ id: CULTE, type: 'gods', label: 'Culte de test', blessings: [], miracles: [idDeFixture('spell', MIRACLE)], associatedSkills: ['priere'], sinLocks: { invocation: 2 } }],
-    'spells.json': [{ id: MIRACLE, type: 'spells', label: 'Miracle de test', family: 'invocation', ecole: 'Invocation', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE }],
+    'spells.json': [{ id: MIRACLE, type: 'spells', label: 'Miracle de test', famille: 'invocation', ecole: 'Invocation', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE }],
   });
   /** Le refus du prêtre `p` qui prie le miracle du culte de test sur lui-même, hors combat. */
   const refusDuMiracle = (p: Combatant) => {

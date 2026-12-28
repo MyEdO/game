@@ -1,8 +1,8 @@
 /** Atteinte et effets propres à une fiche de séquelle sous les règles de blessures du CRB. */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { enumNomme } from './valeurs';
-import { passifsDe } from './mecanique';
+import { enumNomme } from './valeurs/enums';
+import { passifsDe } from './mecanique/opsRecursives';
 import { structureDuDomaine } from './interne/domaine';
 
 // CRB 038 l.144+254-302. La fiche reste commune, les séquelles posées gardent

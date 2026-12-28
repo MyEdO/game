@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/43-pastilles-entite';
 import { offresDeLActif, offresParPorteur, type Offre } from '../actionRegistry';
-import { activeCombatant } from '../combatFlow';
+import { activeCombatant } from '../combat/arme';
 import type { Jeu } from '../etat';
 import { chebyshev } from '../../engine/grid';
 import { distanceDeCombat } from '../monde/lineOfSight';

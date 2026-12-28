@@ -3,7 +3,7 @@ import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../../dat
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { CLES_ENVELOPPE } from '../../data/schemas/grammaire/document';
-import { file as FICHIER_DES_PRESETS, meta as metaDesPresets, schema as schemaDesPresets } from '../../data/schemas/defs/presets-de-personnage';
+import { file as FICHIER_DES_PRESETS, meta as metaDesPresets, schema as schemaDesPresets } from '../../data/schemas/defs/personnages/presets-de-personnage';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
 import { CAP_IDENTITE_PROP } from '../../data/schemas/props.types';
@@ -64,7 +64,7 @@ const trappings = { type: 'trappings', accord: 'masculin', categorie: 'trapping'
 const gardeRobe = { type: 'garde-robe' } as const;
 const couleur = { type: 'materials', domain: 'couleur' } as const;
 const cat = catalogueDeTest({
-  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre de test', abbr: 'TST', language: 'VF', folder: null }],
+  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre de test', abbr: 'TST', langue: 'VF', folder: null }],
   'gabarits.json': [{ id: GABARIT, type: 'gabarits', label: 'Gabarit de test', sl: 1.2, st: 1.1, legs: 0.9 }],
   'raceAppearance.json': [{ id: RACE, type: 'raceAppearance', label: 'Race de test', gabarit: { id: GABARIT } }],
   'garde-robe.json': [
@@ -87,16 +87,16 @@ const cat = catalogueDeTest({
     { ...trappings, accord: 'feminin', id: LAME, label: 'Lame de test', shape: { id: FORME } },
     { ...trappings, accord: 'feminin', id: DAGUE, label: 'Dague de test', shape: { id: FORME }, rangement: { id: FLANC } },
     { ...trappings, id: OBJET_VETU, label: 'Objet d’ensemble', shape: { id: FORME } },
-    { ...trappings, accord: 'feminin', id: ARMURE, label: 'Armure de test', categorie: 'armor', loc: 'Corps' },
+    { ...trappings, accord: 'feminin', id: ARMURE, label: 'Armure de test', categorie: 'armor', localisation: 'Corps' },
     { ...trappings, id: SERVICE, label: 'Service de test', service: true, shape: { id: FORME }, rangement: { id: DOS } },
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
   'materials.json': [
-    { ...couleur, id: PEAU, label: 'Peau de test', color: '#eed4ac' },
-    { ...couleur, id: YEUX, label: 'Yeux de test', color: '#aa8988' },
-    { ...couleur, id: YEUX_VERTS, label: 'Yeux verts de test', color: '#22bb44' },
+    { ...couleur, id: PEAU, label: 'Peau de test', couleur: '#eed4ac' },
+    { ...couleur, id: YEUX, label: 'Yeux de test', couleur: '#aa8988' },
+    { ...couleur, id: YEUX_VERTS, label: 'Yeux verts de test', couleur: '#22bb44' },
     { id: 'composition-teinte', type: 'materials', domain: 'objet', label: 'Teinte d’objet de test', palette: {} },
-    { id: MATIERE_DE_DECOR, type: 'materials', domain: 'prop', label: 'Matière de décor de test', color: '#998866', roughness: 0.8, metalness: 0 },
+    { id: MATIERE_DE_DECOR, type: 'materials', domain: 'prop', label: 'Matière de décor de test', couleur: '#998866', roughness: 0.8, metalness: 0 },
   ],
   'presets-de-personnage.json': [preset],
   'props.json': [{
@@ -204,7 +204,7 @@ describe('porteeDeComposition', () => {
   });
 
   it('parse, projette et range la variante d’un objet sous le catalogue qui la déclare', () => {
-    const variante = { id: 'composition-dague-damas', type: 'apparences', label: 'Dague damassée', forme: { id: FORME } } as const;
+    const variante = { id: 'composition-dague-damas', type: 'apparences', label: 'Dague damassée', shape: { id: FORME } } as const;
     const porteur: Composition = { ...composition, apparencesObjets: { [DAGUE]: { id: variante.id } } };
     const prive = catalogueDeTest({
       ...livreDe(cat),
@@ -249,7 +249,7 @@ describe('cataloguesDeComposition', () => {
     expect(catalogues.tete).toEqual([{ id: TETE, label: 'Tête de test' }]);
     expect(catalogues.pieces.map((c) => c.id)).toEqual([CHEMISE, CEINTURE, GANTS, PLASTRON]);
     expect(catalogues.objets.map((c) => c.id)).toEqual([LAME, DAGUE, OBJET_VETU, ARMURE]);
-    expect(catalogues.nuancier).toEqual(collectionDuCatalogue('materials', cat).flatMap((m) => m.domain === 'couleur' ? [{ id: m.id, label: m.label, couleur: m.color }] : []));
+    expect(catalogues.nuancier).toEqual(collectionDuCatalogue('materials', cat).flatMap((m) => m.domain === 'couleur' ? [{ id: m.id, label: m.label, couleur: m.couleur }] : []));
     expect(catalogues.presets).toEqual([{ id: preset.id, label: preset.label, composition }]);
     expect(cataloguesDeComposition(catalogueDeTest({}))).toMatchObject({ tete: [], objets: [], presets: [], nuancier: [] });
   });

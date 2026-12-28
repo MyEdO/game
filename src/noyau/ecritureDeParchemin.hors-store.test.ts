@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, itemLabel, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemLabel } from '../engine/items/don';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
@@ -12,9 +14,11 @@ import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import { effectiveSpellOf } from './combatFlow';
+import { effectiveSpellOf } from './combat/surincantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { rangeesDuRoundCourant } from './progresEtendu';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [ECRIT, VIERGE, PLUME, LIT] = ['parchemin-ecrit-de-test', 'parchemin-vierge-de-test', 'plume-de-test', 'talent-d-ecriture-de-test'];
@@ -31,7 +35,7 @@ const CAT = catalogueAvec({
     objet(VIERGE), objet(PLUME),
     objet(TELLURIQUE, { categorie: 'melee', subType: { id: 'base' }, damage: { plusBF: true, flat: 1 }, enMainPrincipale: true, recharge: { heures: 24 }, passive: [{ op: 'imparfaiteMineureIgnoree' }] }),
     objet(ECRIT, {
-      specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile' },
+      specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile' },
       ecriture: { talent: { id: LIT }, outil: { id: PLUME }, supports: [{ id: VIERGE }], test: { skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }, drCible: DR, minutesParTest: MINUTES },
     }),
   ],
@@ -62,21 +66,19 @@ function tester(uid: string, ...des: number[]) {
 }
 function poursuivre(...des: number[]) {
   for (const de of des) {
-    const round = rangeesDuRoundCourant(banc.getState().pendingExtendedTest!)[0].id;
-    banc.getState().jetLancer('testEtendu', round);
-    banc.getState().jetImposerLeResultat('testEtendu', de, round);
-    banc.getState().jetValider('testEtendu');
+    jeterAuRound(banc, de);
+    banc.getState().jetValider('cascade');
   }
 }
 /** Lance le Sort sur l'écrit à achever, au dé `de`. */
 function inscrire(de: number) {
   const { choix } = offre(ebauche()!.uid)!;
   banc.actions.incanterLeSort(...(choix[0].geste.args as Parameters<typeof banc.actions.incanterLeSort>));
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetImposerLeResultat('incantation', de);
+  jeterLIncantation(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', de, idDeLIncantation(banc.getState()));
   const fenetre = fenetreDIncantation(banc.getState())!;
-  if (banc.getState().pendingCast!.result!.isCritical) banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
-  banc.getState().jetValider('incantation');
+  if (incantationEnCours(banc.getState())!.result!.isCritical) banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState()));
+  banc.getState().jetValider('cascade');
   return fenetre;
 }
 
@@ -92,14 +94,14 @@ describe('écrire sur un support vierge', () => {
     const { uid } = scribe(profil);
     expect(offre(uid)!.refus).toMatchObject({ motif });
     banc.actions.ecrireLeParchemin(uid, CONNU);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
   });
   it('Inconscient, refusé et dit (LDB 16 l.113)', () => {
     const { h, uid } = scribe();
     banc.setState({ party: [{ ...h, conditions: [{ id: 'inconscient', value: 1 }] }] });
     expect(offre(uid)!.refus).toMatchObject({ motif: 'nonTentable' });
     banc.actions.ecrireLeParchemin(uid, CONNU);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
   });
   it('le support donné pendant le Test, rien ne s’écrit', () => {
     const { uid } = scribe();
@@ -112,13 +114,13 @@ describe('écrire sur un support vierge', () => {
   it('un Sort ignoré n’ouvre rien', () => {
     const { uid } = scribe();
     banc.actions.ecrireLeParchemin(uid, INCONNU);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
   });
   it('au DR atteint, emploie une feuille, prend le temps de ses Tests et donne l’écrit à achever, que nul ne lit', () => {
     const { uid } = scribe();
     const avant = banc.getState().gameTime;
     tester(uid, 65, 65);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
     expect(banc.getState().gameTime - avant).toBe(2 * MINUTES);
     expect(items().find((i) => i.uid === uid)?.qty).toBe(1);
     expect(ebauche()).toMatchObject({ spec: CONNU, ebauche: true });

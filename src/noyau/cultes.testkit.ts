@@ -36,17 +36,16 @@ export function toutJouer(
   const tests: [string, string | undefined][] = [];
   const genres: string[] = [];
   for (let i = 0; i < 100; i++) {
-    const { pendingTest: pt, pendingCascade: pc } = banc.getState();
-    if (!pt && !pc) return { questions, tests, genres };
-    const etape = pt ? undefined : pc!.participants[pc!.cursor];
-    const sujet = pt?.sujet ?? etape?.teste;
-    const id = pt?.actorId ?? etape?.actorId ?? '';
+    const pc = banc.getState().pendingCascade;
+    if (!pc) return { questions, tests, genres };
+    const etape = pc.participants[pc.cursor];
+    const sujet = etape?.teste;
+    const id = etape?.actorId ?? '';
     const skill = sujet && 'skill' in sujet ? (sujet.skill as { id: string }).id : undefined;
-    const jette = !!pt || etape?.target != null;
+    const jette = etape?.target != null;
     if (jette) tests.push([id, skill]);
     if (etape) genres.push(etape.kind);
     lesDesA(5, !jette || reussi({ id, skill }) ? 1 : 98, () => {
-      if (pt) { banc.actions.jetLancer('test'); banc.actions.jetValider('test'); return; }
       avanceEtapeCascade(banc.getState, undefined, (e) => {
         if (!e.options?.some((o) => o.key === 'oui')) return undefined;
         questions.push(e.actorId ?? '');

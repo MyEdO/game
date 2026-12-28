@@ -14,7 +14,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Poste d'artillerie ARMÉ (coffre à boulets, MDG 12 l.412-426). L'équipage abstrait le sert d'office à la Mer. */
 function canon(side: 'tribord' | 'babord' | 'proue' | 'poupe'): AuthoredShipPoste {
-  return { engin: { id: 'canon-moyen' }, side, ammo: { 'boulet-et-poudre': 12, 'mitraille-et-poudre': 4 }, selectedAmmo: { id: 'boulet-et-poudre' } };
+  return { engin: { id: 'canon-moyen' }, side, munitions: { 'boulet-et-poudre': 12, 'mitraille-et-poudre': 4 }, selectedAmmo: { id: 'boulet-et-poudre' } };
 }
 /** Marin d'équipage COMPÉTENT (passager, hors rendu à la Mer) — CustomStatblock sourcé (règle stricte 7 : aucune
  *  créature « matelot » au bestiaire → omission documentée). Le barreur tient la Voile, l'artilleur la Poudre noire. */

@@ -8,16 +8,17 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
-import type { GameOp } from '../engine/ops';
-import type { Condition } from '../data/schemas/grammaire/mecanique';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import type { WorldMap } from './worldMap';
 import { avecLaPosition, compagnieParId, positionDuGroupe } from './compagnies';
 import { deuxCompagnies } from './compagnies.testkit';
+import { idDuTest } from './testDeScene.testkit';
 
 const BOURG = lieuDeTest('bourg');
 const HAMEAU = lieuDeTest('hameau');
@@ -40,8 +41,8 @@ const deplacer = (vers: RefDeLieuEcrite | null): GameOp => ({ op: 'deplacerCompa
 function jouer(...ops: GameOp[]): void {
   const branche: Flow = { kind: 'effet', effet: { type: 'ops', ops } };
   runFlow(g, banc.setState, { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: branche, echec: branche });
-  g().jetLancer('test');
-  g().jetValider('test');
+  g().jetLancer('cascade', idDuTest(g()));
+  g().jetValider('cascade');
 }
 
 /** Le refus de l'Effet `ops` qui porte `ops`. */
@@ -52,7 +53,7 @@ beforeEach(() => {
   const h = combattantDeTest({ id: 'h-1', label: 'H', kind: 'heros' });
   banc.setState({
     screen: 'campaign', battle: null, mode: 'exploration', party: [h], partyPos: { x: 0, y: 0 },
-    flags: {}, journal: [], pendingTest: null, pendingCascade: null,
+    flags: {}, journal: [], pendingCascade: null,
     worldMap: carte(), ...avecLaPosition(banc.getState(), { lieu: BOURG }),
   });
   g().ensemencerLeTirage(7);

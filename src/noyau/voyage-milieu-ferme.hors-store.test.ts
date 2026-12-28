@@ -74,12 +74,12 @@ function livre({ epreuve, passive, rencontresTirees, ferme, score, rangees }: Va
     ],
     'weather.json': {
       ...fond['weather.json'],
-      seasons: [
+      saisons: [
         ...saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: TEMPS } }], { n: 1, sides: 10 }),
         ...MILIEUX.map((m) => ({ id: m.saison, label: m.nom, lieu: { id: m.milieu }, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: null, weather: { id: TEMPS } }] })),
       ],
       conditions: [{
-        id: TEMPS, label: 'Temps fermé', icon: 'meteo/sec' as const, ...(epreuve ? { epreuve } : {}), ...(rencontresTirees ? { rencontresTirees } : {}), ...(score === undefined ? {} : { integrite: { regle: { id: 'souterrain' as const }, score } }),
+        id: TEMPS, label: 'Temps fermé', icon: 'meteo/sec' as const, ...(epreuve ? { epreuve } : {}), ...(rencontresTirees ? { rencontresTirees } : {}), ...(score === undefined ? {} : { integrite: { rule: { id: 'souterrain' as const }, score } }),
         ...(passive ? { passive: [{ op: 'testMod' as const, amount: -10 }] } : {}), ...(ferme ? { activitesFermees: [SOUFFLER] } : {}),
       }],
       physicalTestChars: [],
@@ -130,8 +130,7 @@ function voyager(poserLeDe?: PoseDe, arret: () => boolean = () => false, choisir
       const genre = avanceEtapeCascade(get, poserLeDe, choisir);
       if (genre) jouees.genres.push(genre);
       if (table) jouees.tables.push(table);
-    } else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
-    else if (get().pendingRest) get().fenetreValider('repos');
+    } else if (get().pendingRest) get().fenetreValider('repos');
     else banc.reprendreTout();
   }
   return jouees;
@@ -221,7 +220,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
     kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', chacun: 'compter', stake: { key: { dataset: 'voyage', kind: 'etape-tunnel-occupe' } } },
     reussite: { kind: 'sequence', etapes: [] },
     echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{
-      op: 'poursuiteDeRoute', distance: 2, perSL: { every: 1, amount: 1 }, competence: { id: 'athletisme' }, poursuivants: { id: POURSUIVANT, nombre: 3 },
+      op: 'poursuiteDeRoute', distance: 2, parDR: { every: 1, amount: 1 }, skill: { id: 'athletisme' }, poursuivants: { id: POURSUIVANT, count: 3 },
       rattrape: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
     }] } },
   } satisfies Variante['epreuve'];

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { Combatant } from '../../../src/noyau/index';
 import { surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
-import { castSpell } from '../../../src/noyau/combatFlow';
+import { castSpell } from '../../../src/noyau/combat/incantation';
 import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { snapshotSave, type SaveGame } from '../../../src/noyau/persistance/save';
 import { combattantEnVue } from '../../../src/noyau/visionDuGroupe';
@@ -14,6 +14,8 @@ import { clicDuCombattant } from '../../../src/hote/projection';
 import { suiteDe, table } from './pont.testkit';
 import { drFixe } from '../../../src/engine/tests.testkit';
 import { draineEtapes } from '../../../src/noyau/cascade.testkit';
+import { incantationEnCours, reglerLIncantation } from '../../../src/noyau/etapeDIncantation';
+import { jeterLIncantation } from '../../../src/noyau/incantation.testkit';
 
 const cleDeLaCase = ({ x, y, z }: NonNullable<Combatant['pos']>) => `${x},${y},${z ?? 0}`;
 
@@ -53,10 +55,10 @@ it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle,
     banc.setState({ battle: { ...jeu().battle!, preview: { kind: 'attaque', targetId: cache.id } } });
     const horsFenetre = sauvegarde();
     castSpell(jeu, banc.setState, sorcier, soldat, 'colerique', null);
-    jeu().jetLancer('incantation');
-    const pc = jeu().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } } });
-    jeu().jetValider('incantation');
+    jeterLIncantation(jeu());
+    const pc = incantationEnCours(jeu())!;
+    reglerLIncantation(banc.setState, { result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } });
+    jeu().jetValider('cascade');
     expect(jeu().battle?.preview).toEqual({ kind: 'attaque', targetId: cache.id });
     const pendant = sauvegarde();
     banc.setState({ battle: { ...jeu().battle!, preview: { kind: 'attaque', targetId: visible.id } } });

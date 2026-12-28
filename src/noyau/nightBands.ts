@@ -4,7 +4,7 @@
  * « Une situation = une fenêtre » : les Tests de nuit qui répondent à la MÊME entrée de règle le MÊME
  * jour ne sont plus N étapes MONO qui défilent, mais UNE bande dont les héros appelés sont les RANGÉES
  * (`BatchParticipant`, jets INDÉPENDANTS `aggregate:'none'`) — calque exact des bandes de Psychologie
- * (L1/L2, `encounterPsychFlow`/`combatFlow`).
+ * (L1/L2, `encounterPsychFlow`/`combat/`).
  *
  * CLÉ d'une bande = (entrée de RÈGLE, JOUR). Le jour EN FAIT PARTIE : `runDailyUpkeep` boucle sur les
  * journées franchies (`upkeep.ts`), donc un saut de 3 jours émet 3 Tests de Dessoûlage pour le MÊME
@@ -17,7 +17,7 @@
  *  - abri → Exposition (l'abri décide du nombre de jets, `restFlow`) ;
  *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : la fabrique rappelée sur l'état d'après la vague N. LDB 18 l.328, l.332
  */
-import type { CascadeStep, BatchParticipant } from './pendings';
+import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import { easeDifficulty } from '../engine/tests';
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set } from './flowTypes';
@@ -60,7 +60,7 @@ import { type Applique } from '../engine/faits';
 function bandEntry(step: CascadeStep): string {
   const m = step.meta ?? {};
   const origine = m.source && `${m.source.kind}:${m.source.id}`;
-  return [m.diseaseName ?? origine, m.symptomId, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
+  return [m.diseaseName ?? origine, m.symptom, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
 }
 
 /** Les étapes dont l'issue tient une maladie, ou la fin d'un symptôme, en suspens : elles se jouent même au porteur qui attend
@@ -294,7 +294,7 @@ export function exposureWaveBand(
       continue;
     }
     const manquantes = equipement
-      ? equipement.capacites.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abri ? 1 : 0) : 0;
+      ? equipement.capabilities.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abri ? 1 : 0) : 0;
     if (equipement?.dispenseSiComplet && !manquantes) continue;
     // CRB 085 l.34 ; CRB 037 l.59
     const surcharge = volet === 'chaleur' && encumbrancePenalties(h, cat).tier > 0 ? ligneDeRegle('encombrement', 'resister-a-l-extenue', undefined, cat) : null;

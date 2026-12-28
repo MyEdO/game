@@ -5,11 +5,13 @@ import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { doAttack } from './combatFlow';
+import { doAttack } from './combat/porterLeCoup';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 // LDB 21 l.33 ; LDB 85 l.41-43 — #4011 (G4).
 let banc: Banc;
@@ -34,14 +36,14 @@ function jouer(fenetre: Fenetre) {
   else imposerLesD100(20, 23, 20, 23, 20, 23, 20, 23, 20, 23, 20, 23);
   doAttack(g, banc.setState, PASSE, E, H);
   const tour = g().battle!.turn;
-  const defenseEchoue = () => { g().jetLancer('defense'); g().jetImposerLeResultat('defense', 97); g().jetValider('defense'); };
+  const defenseEchoue = () => { g().jetLancer('cascade', idDeLaDefense(g())); g().jetImposerLeResultat('cascade', 97, idDeLaDefense(g())); g().jetValider('cascade'); };
   defenseEchoue();
   if (fenetre === 'assautFeroce') {
-    expect(g().pendingDefense?.attackerId, 'la gratuite d’Assaut féroce ouvre SA défense').toBe(E.id);
+    expect(defenseEnCours(g())?.attackerId, 'la gratuite d’Assaut féroce ouvre SA défense').toBe(E.id);
     defenseEchoue();
   }
-  for (let i = 0; i < 6 && g().pendingCascade && !g().pendingDefense; i++) avanceEtapeCascade(g, (etape) => (etape.kind === 'sauvegarde' ? 1 : undefined));
-  banc.jusquA((s) => s.battle!.turn !== tour || !!s.pendingDefense, 10);
+  for (let i = 0; i < 6 && g().pendingCascade && !defenseEnCours(g()); i++) avanceEtapeCascade(g, (etape) => (etape.kind === 'sauvegarde' ? 1 : undefined));
+  banc.jusquA((s) => s.battle!.turn !== tour || !!defenseEnCours(s), 10);
   return { E: g().battle!.combatants.find((c) => c.id === E.id)!, tour };
 }
 
@@ -49,8 +51,8 @@ describe('Frénésie : la gratuite d’Arme part quelle que soit la fenêtre qui
   it.each<Fenetre>(['aucune', 'assommante', 'sauvegarde', 'deviation', 'assautFeroce'])('après la défense, fenêtre « %s » : la gratuite d’Arme est déclarée avant que le tour passe', (fenetre) => {
     const { E, tour } = jouer(fenetre);
     expect(g().battle!.turn, 'le tour reste au Frénétique').toBe(tour);
-    expect(g().pendingDefense?.attackerId, 'la défense de sa gratuite d’Arme est ouverte').toBe(E.id);
-    g().jetLancer('defense'); g().jetImposerLeResultat('defense', 97); g().jetValider('defense');
+    expect(defenseEnCours(g())?.attackerId, 'la défense de sa gratuite d’Arme est ouverte').toBe(E.id);
+    g().jetLancer('cascade', idDeLaDefense(g())); g().jetImposerLeResultat('cascade', 97, idDeLaDefense(g())); g().jetValider('cascade');
     const frenetique = g().battle!.combatants.find((c) => c.id === E.id)!;
     expect(frenetique.freeAttacksThisTurn?.['arme'] ?? 0, 'la gratuite d’Arme de la Frénésie est comptée à sa frappe').toBe(1);
   });

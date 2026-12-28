@@ -1,5 +1,5 @@
 /**
- * z-blindness du placement de ZONE (#798) — deux sites `combatFlow.ts` :
+ * z-blindness du placement de ZONE (#798) — deux sites `combat/lancement.ts` :
  *  - `castCommitZone` (pose au CLIC d'un sort à ZdE, LDB 46/47) : `inZone` filtrait en Chebyshev 2D
  *    (`chebyshev(c.pos, pt)`) SANS comparer l'étage — une cible de même (x,y) à un autre étage que le
  *    point cliqué se retrouvait dans la zone.
@@ -12,7 +12,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castCommitZone, applyCast } from './combatFlow';
+import { castCommitZone } from './combat/lancement';
+import { applyCast } from './combat/resolutionDuSort';
 import { zoneCovers } from './monde/zones';
 import { emptyScene } from './monde/scene';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -26,6 +27,8 @@ import { testScene } from '../scenes/test-fixture';
 import { drFixe } from '../engine/tests.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee } from './incantation.testkit';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -64,11 +67,11 @@ describe('Placement de zone — z-blindness (#798)', () => {
     } as never;
     banc.setState({ battle, scene: undefined, party: [] });
     banc.setState({
-      pendingCast: {
+      ...incantationPosee({
         casterId: c.id, targetId: c.id, spellId: PROJECTILE_DE_ZONE.id, missile: true,
         result: okCast() as never,
         zone: { center: null, placing: true },
-      } as never,
+      } as never),
     });
     castCommitZone(banc.getState, banc.setState, { x: 8, y: 5, z: 1 });
     const get = (id: string) => banc.getState().battle!.combatants.find((cc) => cc.id === id)!;
@@ -85,15 +88,15 @@ describe('Placement de zone — z-blindness (#798)', () => {
       mode: 'battle', scene: testScene(), party: [c], journal: [],
       battle: { combatants: [c, e], order, baseOrder: order, turn: 0, round: 1, action: 'incantation', selectedSpellId: PROJECTILE_DE_ZONE.id,
         reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
-      pendingCast: { casterId: c.id, targetId: c.id, spellId: PROJECTILE_DE_ZONE.id, missile: true, result: okCast(),
-        zone: { center: null, placing: true } },
+      ...incantationPosee({ casterId: c.id, targetId: c.id, spellId: PROJECTILE_DE_ZONE.id, missile: true, result: okCast(),
+        zone: { center: null, placing: true } }),
       net: { ...initialNet(), mode: 'hote', ownership: { [c.id]: 1 }, slots: [1, 0, 0, 0] },
     });
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [{ x: 21, y: 15 }], refus)).toBe('appliquee');
     expect(refus.mock.calls).toEqual([[{ motif: 'zoneHorsDePortee', sort: { id: PROJECTILE_DE_ZONE.id }, portee: 5 }]]);
     expect(banc.getState().journal).toEqual([]);
-    expect(banc.getState().pendingCast?.zone?.placing).toBe(true);
+    expect(incantationEnCours(banc.getState())?.zone?.placing).toBe(true);
   });
 
   it("placeZoneFromOp : la zone persistante posée à l'étage de la cible ne couvre pas le même (x,y) à un autre étage", () => {

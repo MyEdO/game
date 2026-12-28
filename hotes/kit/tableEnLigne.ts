@@ -45,5 +45,5 @@ export function tableEnLigne(z: Partial<ZonesDeLaTable>, d: DessinsDeLHote, { de
     `<ul class="joueurs" ${place(CADRES.joueurs)}>${joueurs.map((e, i) => siege(e, Math.round(640 + (i - (joueurs.length - 1) / 2) * pas), d)).join('')}</ul>`,
     `<div class="gestes-de-la-table" ${place(CADRES['gestes-de-la-table'])}>${(z['table.gestes'] ?? []).map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? '') })).join('')}</div>`,
   ].join('');
-  return `<div class="table-en-ligne de-pres">${ecran({ nom: titre.nom, classe: 'entier', decor, cadres })}</div>`;
+  return `<div class="table-en-ligne en-scene">${ecran({ nom: titre.nom, classe: 'entier', decor, cadres })}</div>`;
 }

@@ -4,6 +4,7 @@
  * pas en rencontre (`objetsSurElle`). LDB 63 l.19 ; LDB 85 l.245 ; AA 09 l.184 ; MDG 12 l.37 ; #6267 ; #6268
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { removeActiveEffects } from '../engine/conditions';
@@ -11,8 +12,9 @@ import { detachMutation } from '../engine/corruption';
 import { effectiveArmourAt } from '../engine/characteristics';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, rapprocherDesMutations } from '../engine/items';
-import type { GameOp } from '../engine/ops';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { rapprocherDesMutations } from '../engine/items/usure';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { ecrireLeCorpsDeLaBete, estVivante, objetsSurElle, possessionLoadEnc, type Possession } from '../engine/possession';
 import { decharger, estCharge, type PouvoirRechargeable } from '../engine/recharge';
@@ -22,7 +24,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { ecrireLePorteur, inBattleId, laBeteEnJeu, porteurParId } from './monde/combatants';
@@ -36,7 +38,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 type Creature = NonNullable<LivreDeTest['creatures.json']>[number];
 type Trapping = NonNullable<LivreDeTest['trappings.json']>[number];
 const creature = (id: string, champs: Partial<Creature>): Creature => ({
-  id, type: 'creatures', label: `Bête ${id}`, title: null, folder: null, source,
+  id, type: 'creatures', label: `Bête ${id}`, titre: null, folder: null, source,
   char: { M: 4, 'capacite-de-combat': 25, force: 30, endurance: 30, initiative: 20, agilite: 30, 'force-mentale': 20, B: 12 },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], ...champs,
 } as Creature);
@@ -56,8 +58,8 @@ const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest({
   ...livre,
   'trappings.json': [...livre['trappings.json']!,
-    trapping(BARDE, { categorie: 'armor', subType: { id: 'mailles' }, loc: 'Corps', pa: 3, capabilities: { armureDeMonture: true } }),
-    trapping(PLAQUE, { categorie: 'armor', subType: { id: 'mailles' }, loc: 'Corps', pa: 2 }),
+    trapping(BARDE, { categorie: 'armor', subType: { id: 'mailles' }, localisation: 'Corps', pa: 3, capabilities: { armureDeMonture: true } }),
+    trapping(PLAQUE, { categorie: 'armor', subType: { id: 'mailles' }, localisation: 'Corps', pa: 2 }),
     trapping(TRAITS_DE_JET, { categorie: 'ammunition', subType: { id: 'arc' } }),
     trapping(LAME, { categorie: 'melee', subType: { id: 'base' }, damage: { plusBF: true, flat: 4 }, matiere: 'metal' }),
     trapping(BALLOT, {}),
@@ -188,7 +190,7 @@ describe('les objets d’une bête possédée (#6267)', () => {
     const passer = (de: string, vers: string, objetUid: string) => {
       const s = banc.getState();
       const porteur = de === uid ? bete(uid).items : s.party[0].items!;
-      banc.setState(patchDuTransfert(s, [{ de, vers, lot: lotDeLObjet(porteur, objetUid) }], cat).patch);
+      banc.setState(patchDuTransfert(s, [{ de, vers, lot: lotDeLObjet(porteur, objetUid) }], cat, { libelle: fixtureText('essai') }).patch);
     };
     const ou = () => [bete(uid).items.map((i) => i.uid).filter((x) => !x.includes('-fiche-') || x === lame), banc.getState().party[0].items!.map((i) => i.uid)];
     passer(uid, maitre.id, 'charge');
@@ -204,7 +206,7 @@ describe('les objets d’une bête possédée (#6267)', () => {
   it('l’arme invoquée avant un transfert en rencontre s’éteint avec son Sort, sans reste au chargement', () => {
     const uid = acquerir(DOTEE, [objet(BALLOT, { uid: 'charge' })]);
     appliquer(rencontrer(uid), [{ op: 'grantWeapon', label: 'Griffe invoquée', damage: 5, subType: { id: 'base' } } as GameOp]);
-    banc.setState(patchDuTransfert(banc.getState(), [{ de: uid, vers: maitre.id, lot: lotDeLObjet(bete(uid).items, 'charge') }], cat).patch);
+    banc.setState(patchDuTransfert(banc.getState(), [{ de: uid, vers: maitre.id, lot: lotDeLObjet(bete(uid).items, 'charge') }], cat, { libelle: fixtureText('essai') }).patch);
     expect(bete(uid).items.filter((i) => i.conjured), 'prémisse : sa possession tient l’arme invoquée').toHaveLength(1);
     removeActiveEffects(garanti(inBattleId(banc.getState().battle, uid), uid, 'bête en rencontre'), (e) => !!e.conjuredSet, [], cat);
     finir();

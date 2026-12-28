@@ -1,11 +1,13 @@
 import { nommerChamps } from './meta';
 /**
- * SPÉCIAL d'un jeu de taverne (`tavernGames.json › specials[]`, `defs/tavernGames.ts`) : le nœud que le concept
+ * SPÉCIAL d'un jeu de taverne (`tavernGames.json › specials[]`, `defs/lieux/tavernGames.ts`) : le nœud que le concept
  * du lexique des structures porte (`interne/poses.ts`, #3012). NADJ 16 l.82.
  */
 import { z } from 'zod';
-import { enumNomme, sourceRefSchema } from './valeurs';
-import { facilitationSchema, jetSchema } from './mecanique';
+import { enumNomme } from './valeurs/enums';
+import { sourceRefSchema } from './valeurs/source';
+import { facilitationSchema } from './mecanique/tests';
+import { jetSchema } from './mecanique/valeursDOp';
 
 /** Le paramètre que chaque effet de Spécial exige — et lui seul. */
 const PARAMETRE_DE_L_EFFET = { cran: 'steps', difficulte: 'difficulty' } as const;

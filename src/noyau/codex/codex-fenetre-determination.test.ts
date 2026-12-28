@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { humanizeOp, humanizeResolveWindow } from './humanize';
+import { humanizeOp } from './humanize';
+import { humanizeResolveWindow } from './mots/portees';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const REGLE = 'maladie-conscience-determination-minutes';
@@ -22,12 +23,12 @@ describe('humanizeResolveWindow — une phrase joueur par forme', () => {
   });
 
   it('Rounds : un Round se dit « jusqu’à la fin du Round », N se chiffre', () => {
-    expect(humanizeResolveWindow({ scale: 'rounds', left: 1 }, CAT)).toBe('la Détermination le suspend jusqu’à la fin du Round');
-    expect(humanizeResolveWindow({ scale: 'rounds', left: 3 }, CAT)).toContain('3 Rounds');
+    expect(humanizeResolveWindow({ echelle: 'rounds', left: 1 }, CAT)).toBe('la Détermination le suspend jusqu’à la fin du Round');
+    expect(humanizeResolveWindow({ echelle: 'rounds', left: 3 }, CAT)).toContain('3 Rounds');
   });
 
   it('horloge à `{rule}` : les MINUTES effectives, la règle NOMMÉE (jamais « la règle X minute(s) »)', () => {
-    const dit = humanizeResolveWindow({ scale: 'clock', minutes: { rule: REGLE } }, CAT)!;
+    const dit = humanizeResolveWindow({ echelle: 'clock', minutes: { rule: REGLE } }, CAT)!;
     expect(dit).toContain('8 minutes');
     expect(dit).toContain('règle « Durée de la fenêtre de test »');
     expect(dit, 'un id brut a fui à l’écran').not.toContain(REGLE);

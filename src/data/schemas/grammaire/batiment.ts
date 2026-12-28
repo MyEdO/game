@@ -13,7 +13,7 @@ import { listeCle, ouvrirPortees } from './collection-cle';
 import { pointDuReleveSchema } from './bati';
 import { nommerChamps, variante } from './meta';
 import { ref, refs, type PorteeLocale } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 const EMPRISES = { collection: 'emprises', catalogue: 'emprises voisines du bâtiment' } as const satisfies PorteeLocale;
 const LOCAUX = { collection: 'locaux', catalogue: 'locaux du bâtiment' } as const satisfies PorteeLocale;
@@ -51,8 +51,10 @@ const pieceSchema = nommerChamps(z.strictObject({
   vides: z.array(contourDuReleveSchema).optional(),
   dehors: z.literal(true).optional(),
   voute: z.literal(true).optional(),
+  releveM: z.number().min(-1.5).max(1.5).optional(),
 }).refine((p) => !(p.local && p.commune), { path: ['commune'], message: 'Une pièce commune n’appartient à aucun local.' })
-  .refine((p) => !p.voute || (p.niveau < 0 && !p.dehors), { path: ['voute'], message: 'Seule une pièce de cave est voûtée.' }), {
+  .refine((p) => !p.voute || (p.niveau < 0 && !p.dehors), { path: ['voute'], message: 'Seule une pièce de cave est voûtée.' })
+  .refine((p) => !p.releveM || (!p.dehors && p.niveau >= (p.releveM < 0 ? 1 : 0)), { path: ['releveM'], message: 'Le plancher d’une cave ou d’une pièce du dehors reste à son niveau ; celui du rez-de-chaussée ne s’abaisse pas.' }), {
   id: { label: 'identifiant', texte: { regime: 'technique' } },
   label: { label: 'libellé', texte: { regime: 'designation' } },
   niveau: { label: 'niveau, 0 au rez-de-chaussée, -1 à la cave' },
@@ -62,6 +64,7 @@ const pieceSchema = nommerChamps(z.strictObject({
   vides: { label: 'vides du plancher' },
   dehors: { label: 'à l’extérieur' },
   voute: { label: 'voûtée de pierre' },
+  releveM: { label: 'plancher relevé de son étage, en mètres, ou abaissé s’il est négatif', neuve: 0.4 },
 });
 
 /** Deux pièces voisines, ou une seule : son bord vers ce qui n'est à aucune. */

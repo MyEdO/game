@@ -10,7 +10,7 @@ import { isInanimate } from '../engine/structures';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { EMPTY_FLOW, evalCondition, type EffectOp } from '../engine/flowCore';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf, relationBetween, type Camp } from '../engine/relations';
 import { distanceEntre, type GridPt } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';
@@ -21,7 +21,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { inBattleId } from './monde/combatants';
 import type { EtatDeJeu } from './etat';
-import type { SourceDOptions } from '../data/schemas/grammaire/mecanique';
+import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { buildActorView } from '../engine/actorView';
 import { valeurSansTirage } from '../engine/formule';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
@@ -170,7 +170,7 @@ export function fluxDEnvers(effet: EffectOp, personne: Personne | undefined, ami
     for (const o of effet.ops) {
       if (o.op !== 'grantPsychTrait' || o.envers !== 'personneChoisie') continue;
       const { envers: _envers, resistanceSiAmis, ...trait } = o;
-      const pose: Flow = { kind: 'effet', effet: { ...effet, ops: [{ ...trait, cible: refDeCible(ciblePsy.individu(personne.id)) }] } };
+      const pose: Flow = { kind: 'effet', effet: { ...effet, ops: [{ ...trait, target: refDeCible(ciblePsy.individu(personne.id)) }] } };
       steps.push(amis && resistanceSiAmis ? { kind: 'test', test: resistanceSiAmis, reussite: EMPTY_FLOW, echec: pose } : pose);
     }
   }

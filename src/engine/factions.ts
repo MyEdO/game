@@ -3,10 +3,11 @@
  * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
-import type { EnvironnementDeScene, Sexe } from '../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs/enums';
+import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
-import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
+import type { TenantDesigne } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EffetsDuPays } from '../data/schemas/grammaire/palierDeJauge';
 import type { StatusTier } from './money';
@@ -354,16 +355,16 @@ export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly
 }
 
 /** La faction `faction` admet-elle l'espèce `espece` (`species` ou `especesCrb`, lue à sa race) : sans faction, sans
- *  `especes` déclarées ou sans espèce de création (une créature du bestiaire porte sa race), oui. MyEdO/game#5215 */
+ *  `races` déclarées ou sans espèce de création (une créature du bestiaire porte sa race), oui. MyEdO/game#5215 */
 export function admetLEspece(faction: string | undefined, espece: string | undefined, cat: Catalogue): boolean {
-  const admises: readonly string[] | undefined = faction === undefined ? undefined : entreeDe('factions', faction, cat)?.especes;
+  const admises: readonly string[] | undefined = faction === undefined ? undefined : entreeDe('factions', faction, cat)?.races;
   const race = espece === undefined ? undefined : entreeDe('species', espece, cat)?.refChar;
   return admises === undefined || race === undefined || admises.includes(race);
 }
 
 /** La faction `faction` engage-t-elle un héros du sexe `sexe` : sans faction ou sans `sexe` déclaré, oui. MyEdO/game#5215 */
 export function admetLeSexe(faction: string | undefined, sexe: Sexe, cat: Catalogue): boolean {
-  return (entreeDe('factions', faction, cat)?.sexe ?? sexe) === sexe;
+  return (entreeDe('factions', faction, cat)?.sex ?? sexe) === sexe;
 }
 
 /** Le refus du franc-tireur né de la créature `creature` de servir la faction `faction` ; `null` : il la sert, ou n'est pas un

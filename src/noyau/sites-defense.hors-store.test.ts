@@ -12,6 +12,7 @@ import { griefsDuMonde } from './griefs';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue, visiterLeSite } from './sites';
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
+import { premierTour } from './tourDeCampagne/reglage';
 import { refusDeDepart } from './travelFlow';
 
 poserLaTableDesSites(true);
@@ -66,7 +67,7 @@ it('franchit la garde, règle la poursuite locale, puis doit protéger la coloni
 
 describe('un butin dont le nombre se tire', () => {
   poserLeDataset('activities', (livre) => livre.map((d) => (FOUILLES.sansTest === (d.id as string)
-    ? { ...d, onSuccess: [{ op: 'giveTrapping', objet: { id: OBJETS.or }, count: { dice: { n: 1, sides: 2 } } }] } as typeof d : d)));
+    ? { ...d, reussite: [{ op: 'giveTrapping', objet: { id: OBJETS.or }, count: { dice: { n: 1, sides: 2 } } }] } as typeof d : d)));
 
   it('attend son dé, puis clôt la fouille, dit sa conséquence une fois et éveille la poursuite du groupe', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
@@ -88,6 +89,7 @@ describe('un butin dont le nombre se tire', () => {
     const b = ouvrirLeBanc({
       etat: {
         flags: {},
+        tourDeCampagne: premierTour(0, 1),
         worldMap: carteAuSite({ rangee: RANGEES.profanee }),
         compagnies: [{ id: 'c-ia', label: 'Défricheurs', reserve: [{ heros: membre, lieu: null }], position: { lieu: RUINES }, pilotage: { profil: 'explorateurs', dernierTour: 0, expedition: { site: RUINES, fait: 0 } } }],
       },

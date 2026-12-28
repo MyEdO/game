@@ -2,11 +2,12 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyMiscast } from './combatFlow';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { seedBattleRng, battleRng } from './battleRng';
 import { rollDice } from '../engine/dice';
 import { createHero } from '../engine/character';
-import { liveTableDecl, stepInteraction, tableStepDef } from './cascade';
+import { liveTableDecl, tableStepDef } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { canFixDie } from './netOwnership';
 import {
@@ -22,9 +23,10 @@ import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { brancherLeCatalogue } from '../engine/policy';
 import type { Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe, type FaitApplique } from '../engine/faits';
+import { corruptionDue } from './corruptionDue.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -80,7 +82,7 @@ const poser = (id: string, roll: number) => banc.getState().jetImposerLeResultat
 const suivant = () => banc.getState().jetValider('cascade');
 
 /** Une Condition vraie sous le livre comme sous VDM. */
-const JAMAIS_FAUSSE: Condition = { kind: 'any', of: [true, false].map((valeur) => ({ kind: 'regle' as const, regle: { id: 'magie-vdm-incantation' }, valeur })) };
+const JAMAIS_FAUSSE: Condition = { kind: 'any', of: [true, false].map((valeur) => ({ kind: 'regle' as const, rule: { id: 'magie-vdm-incantation' }, value: valeur })) };
 
 /** La rangée de tête que la graine `seed` tire sur la table Mineure en vigueur : le dé authoré de la table, sur
  *  `battleRng`, comme l'étape le tire. */
@@ -138,7 +140,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     const [mineure] = miscastTables(cat);
     const remplacante = {
       ...mineure, id: 'table-de-remplacement', gravite: undefined,
-      remplace: { tables: miscastTables(cat).filter((t) => t.gravite !== 'colere').map((t) => t.id), quand: JAMAIS_FAUSSE },
+      remplace: { tables: miscastTables(cat).filter((t) => t.gravite !== 'colere').map((t) => t.id), when: JAMAIS_FAUSSE },
     };
     for (const vdm of [false, true]) {
       for (const tables of [[...miscastTables(cat), remplacante], [remplacante, ...miscastTables(cat)], [...miscastTables(cat), remplacante].reverse()]) {
@@ -157,7 +159,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       const cat = banc.getState().catalogue;
       const remplacante = 'miscast-majeure-vdm';
       const tables = miscastTables(cat).map((t) => t.id === remplacante ? {
-        ...t, gravite: undefined, remplace: { tables: ['miscast-mineure' as const, 'miscast-majeure' as const], quand: JAMAIS_FAUSSE },
+        ...t, gravite: undefined, remplace: { tables: ['miscast-mineure' as const, 'miscast-majeure' as const], when: JAMAIS_FAUSSE },
         entries: [{ id: 'relance-normale', label: 'Relance normale', min: 1, max: 100, relance: { fois: 2, sansRemplacement: true as const } }],
       } : t);
       banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'miscast.json': tables }));
@@ -481,7 +483,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     poser(steps().find((s) => s.id.endsWith('-majeure'))!.id, 26); // ligne terminale
     suivant();
     expect(loin.corruption, 'le jet de la relance n’a pas versé le sien').toBe(2);
-    expect(banc.getState().pendingCorruption, 'un Test de seuil loin du seuil').toBeNull();
+    expect(corruptionDue(banc.getState()), 'un Test de seuil loin du seuil').toBeNull();
     const gains = banc.getState().pendingCascade!.participants
       .flatMap((s) => s.faits ?? [])
       .filter((f) => f.genre === 'corruption');
@@ -507,7 +509,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
 
     // (b) JUSTE sous le seuil : c'est le gain QUI FRANCHIT qui ouvre le Test `corrompu` — donc dès
     // le PREMIER jet. Un gain groupé de 2 ne l'aurait joué qu'une fois, après coup.
-    banc.setState({ pendingCascade: null, suspendedCascades: [], pendingCorruption: null });
+    banc.setState({ pendingCascade: null, suspendedCascades: [] });
     const bord = mageSolo();
     bord.resilience = 0;
     bord.corruption = seuilDe(bord);
@@ -516,8 +518,8 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     poser(stepAt(0).id, 96);
     suivant();
     expect(bord.corruption).toBe(seuilDe(bord) + 1);
-    expect(banc.getState().pendingCorruption, 'aucun Test de seuil ouvert AU gain qui franchit').not.toBeNull();
-    expect(banc.getState().pendingCorruption!.heroId).toBe(bord.id);
+    expect(corruptionDue(banc.getState()), 'aucun Test de seuil ouvert AU gain qui franchit').not.toBeNull();
+    expect(corruptionDue(banc.getState())!.heroId).toBe(bord.id);
   });
 
   it('SONDE F — hors Colère, AUCUN modificateur n’est déclaré (le moteur n’en applique aucun)', () => {

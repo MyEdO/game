@@ -19,12 +19,14 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { buildAdvancementView, offresDeSort } from './monde/advancement';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { naitreDOffice } from './cascade.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -169,8 +171,8 @@ const DU_FEU = ['cauteriser', 'couronne-de-flammes', 'mur-de-feu'];
 
 describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)', () => {
   const [autreDomaine, commun] = [
-    collectionDuCatalogue('spells', CAT).find((s) => s.domainId?.id === 'cieux' && !s.isRitual)!.id,
-    collectionDuCatalogue('spells', CAT).find((s) => s.family === 'arcane' && s.commun && !s.isRitual)!.id,
+    collectionDuCatalogue('spells', CAT).find((s) => s.domain?.id === 'cieux' && !s.isRitual)!.id,
+    collectionDuCatalogue('spells', CAT).find((s) => s.famille === 'arcane' && s.commun && !s.isRitual)!.id,
   ];
   const enseignes = [...MINEURS, ...DU_FEU, autreDomaine, commun];
 
@@ -273,12 +275,12 @@ it('le familier de sorts lance en combat, à son tour, le sort qu’il a acheté
   expect(g().refus).toBeNull();
   expect(g().battle).toMatchObject({ action: 'incantation', selectedSpellId: 'flechette' });
   cliquerSurLeCombattant(g, cible.id, { confirm: true });
-  expect(g().pendingCast).toMatchObject({ casterId: UID, targetId: cible.id });
+  expect(incantationEnCours(g())).toMatchObject({ casterId: UID, targetId: cible.id });
   imposerLesD100(1);
-  g().jetLancer('incantation');
-  expect(g().pendingCast?.result).toMatchObject({ cast: true });
-  g().jetValider('incantation');
-  expect(g().pendingCast).toBeNull();
+  jeterLIncantation(g());
+  expect(incantationEnCours(g())?.result).toMatchObject({ cast: true });
+  g().jetValider('cascade');
+  expect(incantationEnCours(g())).toBeNull();
   finalizeBattle(g, b.setState);
   expect(j.corps().spells).toEqual(['flechette']);
 });

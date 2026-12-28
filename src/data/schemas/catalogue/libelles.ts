@@ -13,7 +13,10 @@ import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
-import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
+import type { CountSpec } from '../grammaire/valeurs/incantation';
+import type { Sexe } from '../grammaire/valeurs/apparence';
+import type { SourceRef } from '../grammaire/valeurs/source';
+import type { SpecsSource } from '../grammaire/valeurs/sources';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { findArcanePhenomenonById } from './arcanePhenomena';
@@ -87,6 +90,14 @@ export function careerLabelFor(c: { career?: string } & PorteurDeSexe, cat: Cata
   return displayLabelForSex(sexeDuPorteur(c, cat), career.label, career.labelF);
 }
 
+/** Ce qu'est la personne `c` à côté de son nom : sa Carrière, sinon la créature du Bestiaire qu'elle est ; `null` quand son nom le dit
+ *  déjà, ou que rien ne le dit. MyEdO/game#7875 */
+export function metierDe(c: { readonly career?: string; readonly label: string } & PorteurDeSexe, cat: Catalogue): PlayerText | null {
+  if (c.career) return careerLabelFor(c, cat);
+  const creature = entreeDe('creatures', c.creatureId, cat)?.label;
+  return creature && creature !== c.label ? dataLabel(creature) : null;
+}
+
 /** Le libellé d'authoring qui distingue deux entrées homonymes par le sigle de leur livre. */
 export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }, cat: Catalogue): PlayerText {
   const label = dataLabel(entree.label);
@@ -104,8 +115,8 @@ export function libelleDAuteur(entree: { readonly label: string; readonly source
 export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText {
   const remplaces = Array.isArray(e.alternatifA) ? e.alternatifA.map((id: string) => entreeDe('careerLevels', id, cat)) : [];
   const places = [e, ...remplaces].flatMap((n) => {
-    const carriere = estObjet(n?.career) ? n.career.id : undefined;
-    return typeof carriere === 'string' && typeof n?.level === 'number' ? [`${entreeDe('careers', carriere, cat)?.label ?? carriere} · N${n.level}`] : [];
+    const carriere = estObjet(n?.carriere) ? n.carriere.id : undefined;
+    return typeof carriere === 'string' && typeof n?.niveau === 'number' ? [`${entreeDe('careers', carriere, cat)?.label ?? carriere} · N${n.niveau}`] : [];
   });
   if (places.length) return dataLabel([ouListe(places), e.label].join(' ').trim());
   return dataLabel(String(e.label ?? e.id ?? ''));
@@ -310,8 +321,8 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
   if (estDotationDArgent(ref)) return dataLabel(libelleDeLaSomme(ref));
   const base = 'wildcard' in ref
     ? (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(entreeDe('weaponGroups', ref.groupe.id, cat)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))
-    : 'text' in ref
-      ? ref.text
+    : 'texte' in ref
+      ? ref.texte
       : estMention(ref)
         ? ref.label
         : !('type' in ref)
@@ -322,7 +333,7 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
   if ('qualityChoice' in ref && ref.qualityChoice) return t(CLE_DE_QUALITE_AU_CHOIX[ref.qualityChoice], { base: base + count });
   const quality = 'qualities' in ref && ref.qualities?.length ? ` (${ref.qualities.map((q) => qualityRefLabel(q, cat)).join(', ')})` : '';
   const libelle = base + count + quality;
-  return 'valeur' in ref && ref.valeur ? t('ref.valant', { base: libelle, somme: libelleDeLaSomme(ref.valeur) }) : dataLabel(libelle);
+  return 'value' in ref && ref.value ? t('ref.valant', { base: libelle, somme: libelleDeLaSomme(ref.value) }) : dataLabel(libelle);
 }
 /** Le nom de la dotation `ref` au jet de son dé, qui se dit à part (`trappingRefLabel` sans son nombre) ; une somme garde sa formule. */
 export const nomAuDeDeLaDotation = (ref: BrancheDeDotation, cat: Catalogue): PlayerText =>

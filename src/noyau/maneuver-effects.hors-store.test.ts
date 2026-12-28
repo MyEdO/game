@@ -8,7 +8,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyFreeAttackEffects, jouerLaManoeuvreSansTest } from './combatFlow';
+import { applyFreeAttackEffects } from './combat/gratuites';
+import { jouerLaManoeuvreSansTest } from './combat/passive';
 import { applyTriggeredEffects, maneuverEffects } from './triggeredEffects';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -90,7 +91,7 @@ describe('effets onHit des manœuvres de zone/action (data) — appliqués par l
     expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(jab.characteristics.force);
   });
 
-  it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valuePerSL ← ctx.issue)', () => {
+  it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valueParDR ← ctx.issue)', () => {
     const basilic = mk({ traits: [{ id: 'regard-petrifiant', value: 0 }] }); const foe = mk({ id: 'f' });
     fire('regard-petrifiant', basilic, foe, 4); // marge 4 → floor(4/2) = 2 Sonné
     expect(foe.conditions.find((c) => c.id === 'sonne')?.value).toBe(2);

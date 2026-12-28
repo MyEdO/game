@@ -33,8 +33,8 @@ const compile = (e: Emprise) => () => construire(spec({ emprises: [e] }));
 describe('les emprises d’une scène à la porte du document de scène', () => {
   it('une emprise au contour simple, fractionnaire et concave, est posée telle quelle', () => {
     const contour = pts([0.5, 0.5], [6.25, 0.5], [6.25, 2], [3, 2], [3, 5.75], [0.5, 5.75]);
-    const scene = construire(spec({ emprises: [emprise({ contour, levels: 3, pitchDeg: 50, ridgeDeg: 37.5, hauteurDEtageM: 3.1 })] }));
-    expect(scene.emprises).toEqual([emprise({ contour, levels: 3, pitchDeg: 50, ridgeDeg: 37.5, hauteurDEtageM: 3.1 })]);
+    const scene = construire(spec({ emprises: [emprise({ contour, niveaux: 3, pitchDeg: 50, ridgeDeg: 37.5, hauteurDEtageM: 3.1 })] }));
+    expect(scene.emprises).toEqual([emprise({ contour, niveaux: 3, pitchDeg: 50, ridgeDeg: 37.5, hauteurDEtageM: 3.1 })]);
   });
 
   it('un contour dont deux côtés non adjacents se coupent est refusé', () => {

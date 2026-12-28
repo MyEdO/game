@@ -1,6 +1,6 @@
 /**
  * #1957 — l'Indice et la Portée d'un Trait (`LDB 85` l.94, l.209) vivent en `value` / `range`, jamais en
- * `arg`, dès que la def du Trait les DÉCLARE (marqueurs `indice` / `range`, `defs/traits.ts`).
+ * `arg`, dès que la def du Trait les DÉCLARE (marqueurs `indice` / `range`, `defs/creatures/traits.ts`).
  * Garde : `refusDArgDeTrait` (`schemas/grammaire/reference.ts`), portée par `traitInstanceSchema` (Trait
  * posé au statbloc comme `grantTrait.trait`).
  */
@@ -12,7 +12,7 @@ import { porteurDuProfil } from '../noyau/monde/spawn';
 import { traitInstanceSchema, refusDArgDeTrait } from './schemas/grammaire/reference';
 import { marqueurDeLaForme } from './schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { gameOpSchema } from './schemas/grammaire/mecanique';
+import { gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 
 describe('Démoniaque (Indice) — la sauvegarde de chaque démon de la donnée', () => {

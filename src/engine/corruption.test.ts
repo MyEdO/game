@@ -18,7 +18,7 @@ import { testValue } from './skills';
 import { effectiveMovement } from './encumbrance';
 import { groupesDe } from './groups';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
-import { attacherLaMutation } from './items';
+import { attacherLaMutation } from './items/usure';
 import { faitsDe, type Applique } from './faits';
 import { ciblesAuxDes, mutationAuxDes } from './mutationsDeTest.testkit';
 
@@ -50,7 +50,7 @@ const mutations: NonNullable<LivreDeTest['mutations.json']> = [
   { id: 'bicephale-du-test', type: 'mutations', label: 'Bicéphale', desc: '', kind: 'physique',
     passive: [{ op: 'grantTalent', talent: { id: 'ambidextre' } }] },
   { id: 'haine-du-test', type: 'mutations', label: 'Haine sporadique', desc: '', kind: 'mentale',
-    passive: [{ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }] },
+    passive: [{ op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } }] },
   { id: 'colere-du-test', type: 'mutations', label: 'Colère impie', desc: '', kind: 'mentale',
     passive: [{ op: 'grantPsychTrait', psychType: { id: 'frenesie' } }] },
   { id: 'tentacule-du-test', type: 'mutations', label: 'Tentacule épais', desc: '', kind: 'physique',
@@ -209,7 +209,7 @@ describe('effets de mutation lus à la volée', () => {
   it('PA naturels apAll + apLocations', () => {
     const c = hero();
     attacherLaMutation(c, { type: 'mutations', id: 'ecailles-epineuses', label: 'Écailles épineuses', desc: '', kind: 'physique', roll: 78, passive: [{ op: 'ap', amount: 1 }] }, [], [], cat);
-    attacherLaMutation(c, { type: 'mutations', id: 'cornes-asymetriques', label: 'Cornes asymétriques', desc: '', kind: 'physique', roll: 83, passive: [{ op: 'ap', loc: 'tete', amount: 1 }] }, [], [], cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'cornes-asymetriques', label: 'Cornes asymétriques', desc: '', kind: 'physique', roll: 83, passive: [{ op: 'ap', localisation: 'tete', amount: 1 }] }, [], [], cat);
     expect(mutationArmourBonus(c, 'tete')).toBe(2);
     expect(mutationArmourBonus(c, 'corps')).toBe(1);
   });

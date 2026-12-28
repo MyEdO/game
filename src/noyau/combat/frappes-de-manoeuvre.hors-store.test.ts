@@ -7,29 +7,32 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema } from '../../data/schemas/defs/maneuvers';
+import { schema } from '../../data/schemas/defs/creatures/maneuvers';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, weaponFromItem } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { weaponFromItem } from '../../engine/items/lots';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
 import { draineCascade } from '../cascade.testkit';
-import { jouerLaManoeuvre } from '../combatFlow';
+import { jouerLaManoeuvre } from './passive';
 import { bus, EVT } from '../bus';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { defenseEnCours } from './oppositionDuCoup';
+import { lancerLAttaque } from '../attaque.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes });
 const etat = (id: string) => ops([{ op: 'condition', id: { id } }]);
 const frappe = (plus: object = {}, on = 'caster') => ops([{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', ...plus }], on);
-const chaque = (faire: object, plus: object = {}) => ({ kind: 'pourChaque', qui: 'engages', ...plus, faire });
+const chaque = (faire: object, plus: object = {}) => ({ kind: 'pourChaque', who: 'engages', ...plus, faire });
 const test = (jet: object, reussite: object, echec: object = ops([])) => ({ kind: 'test', test: jet, reussite, echec });
 const effets = (on: unknown, ...flows: object[]) => flows.map((flow) => ({ trigger: 'onHit', on, flow }));
 const AUTEUR = { characteristic: 'agilite', jeteur: 'auteur' };
@@ -40,12 +43,12 @@ const sur = (id: string, effects: object[], plus: object = {}) => technique(id, 
 const blessures = (amount: number, plus: object = {}) => ops([{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true, ...plus }]);
 const NUEE = { kind: 'has', who: 'target', what: 'trait', ref: { id: 'nuee' } };
 const AU_MOINS_AUSSI_VIF = { kind: 'compare', subject: { who: 'target', field: 'initiativeDeCombat' }, op: '>=', value: { who: 'caster', field: 'initiativeDeCombat' } };
-const PAS_DE_CHAT = { minimum: 5, of: { times: { of: { mouvement: true }, factor: { sl: 'auteur' } } } };
+const PAS_DE_CHAT = { minimum: 5, of: { times: { of: { movement: true }, facteur: { dr: 'auteur' } } } };
 
 const M = {
   cascade: technique('cascade-de-test', effets('soi', chaque({ kind: 'si', condition: NUEE, alors: suite(frappe(), frappe(), frappe()), sinon: frappe() }, { aPortee: true }))),
   volte: technique('volte-de-test', effets('soi', suite(chaque(frappe()), etat('assourdi')))),
-  jetee: technique('jetee-de-test', effets('soi', test({ ...AUTEUR, requireSL: 3 }, suite(chaque(frappe()), etat('assourdi'))))),
+  jetee: technique('jetee-de-test', effets('soi', test({ ...AUTEUR, drRequis: 3 }, suite(chaque(frappe()), etat('assourdi'))))),
   finale: sur('finale-de-test', effets('victime', test(AUTEUR, test({ characteristic: 'initiative', difficulty: 'tresDifficile' }, ops([]), frappe({ surLeJetDeLAuteur: true, bonusDegats: 4 }))))),
   dague: sur('dague-de-test', effets('victime', frappe({ weapon: { objet: { id: 'dague' } } }))),
   lame: sur('lame-de-test', effets('victime', frappe({ weapon: { objet: { id: 'dague' } } })), { activation: 'free' }),
@@ -54,9 +57,9 @@ const M = {
   chocMele: sur('choc-mele-de-test', effets('victime', suite(blessures(3, { localisationAuHasard: true }), frappe(), etat('assourdi')))),
   chocSuivi: sur('choc-suivi-de-test', effets('victime', blessures(3, { localisationAuHasard: true }), suite(frappe(), etat('assourdi')))),
   rasage: sur('rasage-de-test', effets('victime', suite(frappe({ frappeurs: 'aBord', sansAction: true }), { kind: 'si', condition: AU_MOINS_AUSSI_VIF, alors: frappe({}, 'target') }))),
-  bond: technique('bond-de-test', effets('soi', ops([{ op: 'teleport', meters: 10 }]))),
-  envol: technique('envol-de-test', effets('soi', suite(chaque(frappe()), ops([{ op: 'teleport', meters: 10 }])))),
-  ombres: technique('ombres-de-test', effets('soi', test(AUTEUR, suite(chaque(test({ characteristic: 'initiative' }, ops([]), etat('surpris'))), ops([{ op: 'teleport', meters: PAS_DE_CHAT, terrain: true }]))))),
+  bond: technique('bond-de-test', effets('soi', ops([{ op: 'teleport', metres: 10 }]))),
+  envol: technique('envol-de-test', effets('soi', suite(chaque(frappe()), ops([{ op: 'teleport', metres: 10 }])))),
+  ombres: technique('ombres-de-test', effets('soi', test(AUTEUR, suite(chaque(test({ characteristic: 'initiative' }, ops([]), etat('surpris'))), ops([{ op: 'teleport', metres: PAS_DE_CHAT, terrain: true }]))))),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(M)] as never);
 const LIVRE_DES_FIGURES = Object.values(M).map((m) => ({ id: `trait-${m.id}`, type: 'traits', label: m.id, grantsManeuvers: [{ id: m.id }], source: SOURCE }));
@@ -101,7 +104,7 @@ beforeEach(() => { coups = []; ecoute = bus.on(EVT.ANIM_ATTACK, (e) => { if (e.k
 afterEach(() => ecoute());
 const passes = (): [string, string][] => { return [...coups]; };
 /** Sauvegarde et reprise de l'état du jeu : ce qui attend passe par le JSON. */
-const reprendre = (): void => banc.setState({ pendingCascade: JSON.parse(JSON.stringify(g().pendingCascade)), pendingDefense: JSON.parse(JSON.stringify(g().pendingDefense)) });
+const reprendre = (): void => banc.setState({ pendingCascade: JSON.parse(JSON.stringify(g().pendingCascade)) });
 
 /** Joue la figure `m` du héros `c` sur lui-même ou sur `cible`, ses dés tombés à `d100`. */
 function figurer(c: Combatant, m: { id: string }, cible?: Combatant, d100 = 20): void {
@@ -120,16 +123,16 @@ const menerLaFigure = (c: Combatant, m: { id: string }, cible?: Combatant): void
 function jouerLEtape(d100: number, choix?: string): void {
   const etape = etapeEnCours()!;
   lesDesA(5, d100, () => {
-    if (etape.jet === 'defense' || etape.jet === 'attaque') { g().jetLancer(etape.jet); g().jetValider(etape.jet); return; }
+    if (etape.kind === 'jetDAttaque') { lancerLAttaque(g()); g().jetValider('cascade'); return; }
     if (choix) g().jetRegler('cascade', 'choix', choix, etape.id); else g().jetLancer('cascade', etape.id);
     g().jetValider('cascade');
   });
 }
-const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.jet === 'defense' || e.jet === 'attaque' ? e.jet : e.kind, e.actorId]; };
+const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.kind, e.actorId]; };
 /** Joue `n` frappes tenues, chacune dans la fenêtre de `frappeur`. #1474 */
 function frapper(frappeur: Combatant, n: number, d100 = 20): void {
   for (let i = 0; i < n; i++) {
-    expect(aFaire(), `la frappe ${i + 1} attend son jet`).toEqual(['attaque', frappeur.id]);
+    expect(aFaire(), `la frappe ${i + 1} attend son jet`).toEqual(['jetDAttaque', frappeur.id]);
     jouerLEtape(d100);
   }
 }
@@ -156,7 +159,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     const [E, X, Y, Z] = [de('E', 'ennemi', 5, 5), de('X', 'heros', 6, 5, { aiControlled: true }), de('Y', 'heros', 5, 6), de('Z', 'heros', 4, 5, { aiControlled: true })];
     combattre([E, X, Y, Z], E);
     lesDesA(5, 20, () => menerLaFigure(E, M.cascade));
-    expect([passes(), aFaire()]).toEqual([[['E', 'X']], ['defense', 'Y']]);
+    expect([passes(), aFaire()]).toEqual([[['E', 'X']], ['jetDeDefense', 'Y']]);
     reprendre();
     jouerLEtape(90);
     expect(passes()).toEqual([['E', 'X'], ['E', 'Y'], ['E', 'Z']]);
@@ -166,7 +169,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     const [E, Y] = [de('E', 'ennemi', 5, 5), de('Y', 'heros', 6, 5)];
     combattre([E, Y], E);
     lesDesA(5, 20, () => menerLaFigure(E, M.volte));
-    expect([aFaire(), etats(E)]).toEqual([['defense', 'Y'], []]);
+    expect([aFaire(), etats(E)]).toEqual([['jetDeDefense', 'Y'], []]);
     jouerLEtape(90);
     expect([passes(), etats(E)]).toEqual([[['E', 'Y']], ['assourdi']]);
   });
@@ -243,7 +246,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     banc.setState({ battle: { ...g().battle!, order: ordre, baseOrder: ordre, turn: ordre.indexOf('H') } });
     for (const c of [H, P]) prendreLaStation(c);
     figurer(H, figure, E, d100);
-    while (aFaire()?.[0] === 'attaque') jouerLEtape(d100);
+    while (aFaire()?.[0] === 'jetDAttaque') jouerLEtape(d100);
     return { H, P, E };
   }
   function prendreLaStation(c: Combatant, station = 'banc-de-test'): void {
@@ -275,8 +278,8 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     prendreLaStation(B, 'attelage');
     lesDesA(5, 20, () => menerLaFigure(K, M.choc, V));
     for (const frappeur of ['K', 'L']) {
-      expect(aFaire()).toEqual(['defense', 'V']);
-      expect(g().pendingDefense!.attackerId).toBe(frappeur);
+      expect(aFaire()).toEqual(['jetDeDefense', 'V']);
+      expect(defenseEnCours(g())!.attackerId).toBe(frappeur);
       jouerLEtape(20);
     }
     expect(aFaire()).toEqual(['corpsAFrapper', 'V']);
@@ -294,10 +297,10 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     atteler(['H', 'P', 'E'], [40, sienne], M.rasage);
     expect(etapeEnCours()!.options!.map((o) => o.key)).toEqual(['E', 'renoncer']);
     jouerLEtape(20, 'E');
-    expect(aFaire()).toEqual(['attaque', 'P']);
+    expect(aFaire()).toEqual(['jetDAttaque', 'P']);
     jouerLEtape(20);
     expect(passes()).toEqual([['P', 'E']]);
-    expect(aFaire()).toEqual(riposte ? ['defense', 'H'] : undefined);
+    expect(aFaire()).toEqual(riposte ? ['jetDeDefense', 'H'] : undefined);
   });
 });
 

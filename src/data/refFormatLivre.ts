@@ -22,7 +22,7 @@ import {
   type TalentRef,
 } from './schemas/catalogue/refFormatLivre';
 import type { TraitPose } from './schemas/grammaire/reference';
-import type { SpecsSource } from './schemas/grammaire/valeurs';
+import type { SpecsSource } from './schemas/grammaire/valeurs/sources';
 
 function specIdOf(label: string, ds: 'skills' | 'talents', refId: string, cat: Catalogue): string {
   return specDeRefByLabel(label, ds, refId, cat);

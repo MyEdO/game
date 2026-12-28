@@ -4,7 +4,7 @@
  */
 import { sourceDeLaGraine } from './rollSeam';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
@@ -17,12 +17,14 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { humanizeRefus } from './codex/refus';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { checkBattleOver, runEnemyAI } from './combatFlow';
+import { checkBattleOver } from './combat/finDeCombat';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { combatOrder } from './combatSetup';
-import { deriveManeuverFromCrew, fenetreDeManoeuvre, maneuverCrewTotal, manoeuvrerParLeBarreur, shipManeuverParams } from './shipManeuver';
+import { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
+import { deriveManeuverFromCrew, manoeuvrerParLeBarreur, shipManeuverParams } from './shipManeuver';
 import { premiereVoie } from '../engine/coque';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { codexLookupById } from './codex/registry';
@@ -36,6 +38,9 @@ import { translaterFormation } from './monde/shipPostes';
 import { spawnEnemy } from './monde/spawn';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { decalage } from './translationDeLaScene';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { manoeuvreEnCours, totalDEquipage } from './equipageEnCombat.testkit';
 
 const COQUE = 'enemy-e-0', PILOTE = 'enemy-e-1', SERVANT = 'enemy-e-2', VOISIN = 'enemy-e-3';
 const PILOTAGE = 60;
@@ -136,14 +141,14 @@ describe('décoller et se poser', () => {
     aLui(PILOTE);
     g().manoeuvrerLeNavire(PILOTE);
     const raison = { motif: 'auSol', qui: 'Appareil' } as const;
-    expect([g().refus?.raison, g().pendingShipManeuver]).toEqual([raison, null]);
+    expect([g().refus?.raison, manoeuvreEnCours(g())]).toEqual([raison, undefined]);
     expect(humanizeRefus(raison as never, g().catalogue)).toContain('au sol');
     expect([g().avancerLeNavire(COQUE, 3), lu(COQUE).pos!.x]).toEqual([0, 20]);
     aLui(PILOTE);
     jouer(1, () => g().decoller());
     aLui(PILOTE);
     g().manoeuvrerLeNavire(PILOTE);
-    expect(g().pendingShipManeuver?.shipId).toBe(COQUE);
+    expect(manoeuvreEnCours(g())?.meta?.hullId).toBe(COQUE);
     expect(g().avancerLeNavire(COQUE, 3)).toBe(3);
     expect([COQUE, PILOTE].map((id) => lu(id).pos!.x)).toEqual([23, 23]);
   });
@@ -238,12 +243,18 @@ function enVol(): string {
 const abscisse = () => lu(COQUE).pos!.x;
 /** Le Round suivant : ce que chaque coque a fait pendant le Round s'efface. */
 const roundSuivant = (id: string) => { banc.setState({ battle: { ...g().battle!, crewActed: {} } }); aLui(id); };
+const reglerLaDistance = (metres: number): void => g().jetRegler('cascade', 'distance', metres, manoeuvreEnCours(g())!.id);
+/** Le Test que la manœuvre en cours demande, son d100 à `jet` ; sans Test, rien. */
+const lancerLaManoeuvre = (jet: number): void => {
+  const etape = manoeuvreEnCours(g())!;
+  if (etape.difficulty) lesDesA(1, jet, () => g().jetLancer('cascade', etape.id));
+};
 /** La manœuvre de `id`, avancée de `metres`, son d100 à `jet`. */
 const manoeuvrer = (id: string, metres?: number, jet = 11): void => {
   g().manoeuvrerLeNavire(id);
-  if (metres !== undefined) g().jetRegler('manoeuvreDuNavire', 'distance', metres);
-  lesDesA(1, jet, () => g().jetLancer('manoeuvreDuNavire', id));
-  g().jetValider('manoeuvreDuNavire');
+  if (metres !== undefined) reglerLaDistance(metres);
+  lancerLaManoeuvre(jet);
+  g().jetValider('cascade');
 };
 
 describe('mener un appareil au combat', () => {
@@ -255,12 +266,12 @@ describe('mener un appareil au combat', () => {
     expect(g().battle!.movementUsed).toBeGreaterThan(0);
     expect(g().battle!.crewActed, 'le pilote garde son Action : seule la coque est inscrite').toEqual({ [COQUE]: [COQUE] });
     cliquerSurLeCombattant(banc.getState, PILOTE, { confirm: true });
-    expect(g().pendingAttack).toMatchObject({ attackerId: id, targetId: PILOTE });
-    lesDesA(1, 99, () => { g().jetLancer('attaque'); g().jetValider('attaque'); draineCascade(banc.getState); });
-    expect([g().pendingAttack, g().battle!.acted]).toEqual([null, true]);
+    expect(attaqueEnCours(g())).toMatchObject({ attackerId: id, targetId: PILOTE });
+    lesDesA(1, 99, () => { lancerLAttaque(g()); g().jetValider('cascade'); draineCascade(banc.getState); });
+    expect([attaqueEnCours(g()), g().battle!.acted]).toEqual([null, true]);
     aLui(id);
     g().manoeuvrerLeNavire(id);
-    expect([g().refus?.raison, g().pendingShipManeuver]).toEqual([{ motif: 'appareilDejaManoeuvre', qui: 'Appareil' }, null]);
+    expect([g().refus?.raison, manoeuvreEnCours(g())]).toEqual([{ motif: 'appareilDejaManoeuvre', qui: 'Appareil' }, undefined]);
     expect(humanizeRefus(g().refus!.raison, g().catalogue)).toContain('déjà manœuvré ce Round');
   });
 
@@ -268,7 +279,7 @@ describe('mener un appareil au combat', () => {
     const id = enVol();
     banc.setState({ battle: { ...g().battle!, movementUsed: 1 } });
     g().manoeuvrerLeNavire(id);
-    expect([g().refus?.raison, g().pendingShipManeuver]).toEqual([{ motif: 'movementStarted' }, null]);
+    expect([g().refus?.raison, manoeuvreEnCours(g())]).toEqual([{ motif: 'movementStarted' }, undefined]);
   });
 
   it.each([[0, 22], [8, 26], [20, 32]])('il choisit d’avancer de %i mètres, sans dépasser. DPG 28 l.19 ; DPG 29 l.54', (metres, x) => {
@@ -289,35 +300,44 @@ describe('mener un appareil au combat', () => {
     g().manoeuvrerLeNavire(id);
     expect(enFenetre()).toEqual([0, [['manoeuvre/sansTest', 'Sans Test : l’appareil vire et avance de 20 mètres.']]]);
     const des = vi.spyOn(battleRng(), 'int');
-    g().jetValider('manoeuvreDuNavire');
+    g().jetValider('cascade');
     expect(des).not.toHaveBeenCalled();
     des.mockRestore();
-    expect([abscisse(), testsDits(), g().pendingShipManeuver]).toEqual([32, 0, null]);
+    expect([abscisse(), testsDits(), manoeuvreEnCours(g())]).toEqual([32, 0, undefined]);
     roundSuivant(id);
     g().manoeuvrerLeNavire(id);
-    g().jetRegler('manoeuvreDuNavire', 'distance', 22);
+    reglerLaDistance(22);
     expect(enFenetre()).toEqual([1, [['manoeuvre/pointe', expect.stringContaining('Pointe de vitesse')]]]);
-    lesDesA(1, 11, () => g().jetLancer('manoeuvreDuNavire', id));
-    g().jetValider('manoeuvreDuNavire');
+    lancerLaManoeuvre(11);
+    g().jetValider('cascade');
     expect([abscisse(), testsDits()]).toEqual([43, 1]);
+  });
+
+  it('le Test que la pointe demande naît et s’en va avec la distance. DPG 28 l.19 ; DPG 29 l.58', () => {
+    const id = enVol();
+    const etats = (): unknown[] => [2, 22, 20].map((metres) => { reglerLaDistance(metres); const e = manoeuvreEnCours(g())!; return [e.meta?.distance, e.difficulty ?? null]; });
+    g().manoeuvrerLeNavire(id);
+    expect(etats()).toEqual([[2, null], [22, 'intermediaire'], [20, null]]);
+    g().jetAnnuler('cascade');
+    expect([abscisse(), g().battle!.movementUsed, g().battle!.crewActed ?? {}]).toEqual([22, 0, {}]);
   });
 
   it('hors de ses bornes, la distance ne se règle pas', () => {
     const id = enVol();
     g().manoeuvrerLeNavire(id);
-    for (const horsBornes of [-2, 102, 3.5]) g().jetRegler('manoeuvreDuNavire', 'distance', horsBornes);
-    expect(g().pendingShipManeuver?.distance).toBe(20);
+    for (const horsBornes of [-2, 102, 3.5]) reglerLaDistance(horsBornes);
+    expect(fenetreDeManoeuvre(g())?.distance?.courante).toBe(20);
   });
 
   it('la fenêtre offre la distance, entre ses bornes, à côté du virage ; aucune à la barre d’un bateau', () => {
-    const reglages = () => fenetreADessiner(g())!.gestes.filter((e) => e.ouvert && e.cle.startsWith('jetRegler@manoeuvreDuNavire')).map((e) => { const valeur = e.arguments[e.arguments.length - 1]; return [e.cle, valeur.valeur, valeur.bornes]; });
+    const reglages = () => fenetreADessiner(g())!.gestes.filter((e) => e.ouvert && ['jetRegler@cascade#virage', 'jetRegler@cascade#distance'].includes(e.cle)).map((e) => { const valeur = e.arguments.find((a) => a.saisie !== 'fixe')!; return [e.cle, valeur.valeur, valeur.bornes]; });
     g().manoeuvrerLeNavire(enVol());
     expect(reglages()).toEqual([
-      ['jetRegler@manoeuvreDuNavire#virage', null, null],
-      ['jetRegler@manoeuvreDuNavire#distance', 20, { min: 0, max: 100, pas: 2 }],
+      ['jetRegler@cascade#virage', 0, null],
+      ['jetRegler@cascade#distance', 20, { min: 0, max: 100, pas: 2 }],
     ]);
     g().manoeuvrerLeNavire(pilote('cogue'));
-    expect(reglages()).toEqual([['jetRegler@manoeuvreDuNavire#virage', null, null]]);
+    expect(reglages()).toEqual([['jetRegler@cascade#virage', 0, null]]);
   });
 
   it('un bateau garde sa règle : la manœuvre prend l’Action, laisse le Mouvement, avance de deux mètres par point. MDG 13 l.49', () => {
@@ -325,10 +345,9 @@ describe('mener un appareil au combat', () => {
     aLui(id);
     const x = abscisse();
     g().manoeuvrerLeNavire(id);
-    lesDesA(1, 99, () => g().jetLancer('manoeuvreDuNavire', id));
-    const { participants, essentialRoleId, undercrew, extraDR } = g().pendingShipManeuver!;
-    const { movement } = deriveManeuverFromCrew(lu(COQUE), maneuverCrewTotal(participants, essentialRoleId, undercrew, extraDR), 'maritime', g().catalogue);
-    g().jetValider('manoeuvreDuNavire');
+    lesDesA(1, 99, () => g().jetLancer('cascadeEnBande', id));
+    const { movement } = deriveManeuverFromCrew(lu(COQUE), totalDEquipage(manoeuvreEnCours(g())!), 'maritime', g().catalogue);
+    g().jetValider('cascade');
     expect(movement).toBeGreaterThan(0);
     expect(abscisse() - x, 'deux mètres la case').toBe(movement);
     expect([g().battle!.acted, g().battle!.movementUsed, g().battle!.order.includes(COQUE)]).toEqual([true, 0, true]);
@@ -342,7 +361,7 @@ describe('mener un appareil au combat', () => {
     aLui(SERVANT);
     expect(offre()).toEqual([]);
     g().manoeuvrerLeNavire(SERVANT);
-    expect(g().pendingShipManeuver).toBeNull();
+    expect(manoeuvreEnCours(g())).toBeUndefined();
     lancer({ side: 'allie', vehicule: 'cogue' });
     expect(g().battle!.order).toContain(COQUE);
     aLui(PILOTE);
@@ -478,9 +497,9 @@ describe('la mêlée contre un appareil', () => {
     aLui(qui);
     cliquerSurLeCombattant(banc.getState, COQUE, { confirm: true });
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', COQUE);
-    g().jetLancer('attaque');
-    g().jetImposerLeResultat('attaque', jet);
-    return g().pendingAttack!.result!;
+    lancerLAttaque(g());
+    g().jetImposerLeResultat('cascade', jet, idDeLAttaque(g()));
+    return attaqueEnCours(g())!.result!;
   };
   const auPied = (vehicule: string, altitude?: number) => { lancer({ vehicule, altitude }); heros().pos = { ...lu(COQUE).pos!, x: lu(COQUE).pos!.x - 1 }; };
   const immobile = expect.objectContaining({ label: 'Défenseur immobile (−10 DR)', dr: 10 });
@@ -507,7 +526,7 @@ describe('la mêlée contre un appareil', () => {
     const intrus = lu(PILOTE);
     aLui(PILOTE);
     cliquerSurLeCombattant(banc.getState, COQUE, { confirm: true });
-    expect([g().pendingAttack, g().pendingMountTarget]).toEqual([null, null]);
+    expect([attaqueEnCours(g()), g().pendingMountTarget]).toEqual([null, null]);
     lancer({ altitude: 60 });
     const soldat = heros();
     Object.assign(soldat, { pos: { ...lu(COQUE).pos! }, station: intrus.station });
@@ -699,9 +718,9 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
     g().manoeuvrerLeNavire(id);
     expect(fenetreDeManoeuvre(g())!.distance).toMatchObject({ courante: 20, bornes: { min: 0, max: 100 } });
     expect(annonce()).toEqual([]);
-    g().jetRegler('manoeuvreDuNavire', 'distance', 22);
+    reglerLaDistance(22);
     expect(annonce()).toEqual(['Pointe de vitesse, Test Intermédiaire (+0). Réussi, l’appareil avance de 22 mètres. Raté, il avance de 20 mètres au plus. À −4 DR ou pire, il perd aussi 2d10 pieds d’altitude, et s’écrase s’il vole trop bas.']);
-    g().jetRegler('manoeuvreDuNavire', 'distance', 20);
+    reglerLaDistance(20);
     expect(annonce()).toEqual([]);
   });
 
@@ -709,7 +728,7 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
     lancer({ side: 'allie', altitude: 60 });
     aLui(PILOTE);
     g().manoeuvrerLeNavire(PILOTE);
-    g().jetRegler('manoeuvreDuNavire', 'distance', 8);
+    reglerLaDistance(8);
     expect(fenetreDeManoeuvre(g())).toMatchObject({ pointe: null, distance: { courante: 6, bornes: { max: 6 } } });
   });
 
@@ -717,8 +736,8 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
     const jet = (metres: number, casseCou: number) => {
       const id = enPointe(200, casseCou);
       g().manoeuvrerLeNavire(id);
-      g().jetRegler('manoeuvreDuNavire', 'distance', metres);
-      lesDesA(1, 11, () => g().jetLancer('manoeuvreDuNavire', id));
+      reglerLaDistance(metres);
+      lancerLaManoeuvre(11);
       const [ligne] = jetsEnVue(g()).flatMap((j) => j.lignes) as { jet: { dr: number }; modsDR?: { label: string; dr: number }[] }[];
       if (!ligne) return null;
       return [ligne.jet.dr, ligne.modsDR?.map((m) => [m.label, m.dr])];

@@ -76,7 +76,7 @@ it('résout le Talent, le Trait et la qualité de Parade sous le même catalogue
   const livre = (actif: boolean) => catalogueDeTest({
     'talents.json': [{
       ...talent, id: idTalent, label: 'Riposte du témoin',
-      combat: { ...(actif ? { degatsEnPlus: [{ canal: 'melee', degats: 1 }] } : {}), counterOnDefenseWin: true, counterRequiresFastParry: true, counterDeclaredPerLevel: true },
+      combat: { ...(actif ? { degatsEnPlus: [{ canal: 'melee', damage: 1 }] } : {}), counterOnDefenseWin: true, counterRequiresFastParry: true, counterDeclaredPerLevel: true },
     }],
     'traits.json': [{
       id: idTrait, type: 'traits', label: 'Encombrement du témoin', source,

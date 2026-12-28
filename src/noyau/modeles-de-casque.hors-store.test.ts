@@ -6,15 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import {
-  applyAttackResult,
-  applyCriticalToTarget,
-  reprendreApresSauvegarde,
-  resolveAttack,
-  type ApplicationDuCoup,
-} from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { reprendreApresSauvegarde } from './combat/critiquesDuCoup';
+import { applyCriticalToTarget } from './combat/critique';
+import { resolveAttack } from './combat/resolution';
+import { type ApplicationDuCoup } from './combat/coup';
 import { resolveManeuver } from './combatManeuvers';
-import { butinDesVaincus, livrerLeButin } from './combatEffects';
+import { butinDesVaincus, livrerLeButin } from './effets/butin';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { emptyScene } from './monde/scene';
@@ -36,7 +34,11 @@ import { lancerDuTableau } from '../engine/critical.testkit';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { FaitDObjet } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { armuresSousLesRegles, damageArmour, ignoredArmourAP, itemFromTrappingById, recomputeLoadout, refusDOter } from '../engine/items';
+import { armuresSousLesRegles, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { damageArmour } from '../engine/items/usure';
+import { ignoredArmourAP } from '../engine/items/armure';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { refusDOter } from '../engine/items/mecanisme';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { remettreEnEtat } from '../engine/repair';
 import type { ItemInstance, Weapon } from '../engine/types';
@@ -67,7 +69,7 @@ function place(items: ItemInstance[], { catalogue = ADE3, metier = true } = {}) 
     skills: metier ? [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 20 }] : [],
   });
   const scene = emptyScene('place', 6, 6);
-  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
   banc.setState({ party: [h, b], scene, partyPos: { x: 1, y: 1 } });
   const { getState: s } = banc;
   const lu = () => s().battle?.combatants.find((c) => c.id === 'h') ?? s().party[0];
@@ -449,7 +451,8 @@ describe('le mécanisme bloqué (ADE3 27 l.28)', () => {
   it('pris sur un vaincu, il ne se porte pas avant sa réparation', () => {
     const f = place([]);
     const e = combattantDeTest({ id: 'e', kind: 'ennemi', items: [bloque()], dead: true });
-    livrerLeButin(f.banc.getState, f.banc.setState, butinDesVaincus([e], 'hostile', new Set(), idsDeTest, ADE3));
+    const [ligne] = butinDesVaincus([e], idsDeTest, ADE3);
+    livrerLeButin(f.banc.getState, f.banc.setState, [ligne], { [ligne.uid]: 'h' });
     const lu = () => garanti(f.s().party[0].items!.find((i) => i.trappingId === 'armet'), 'armet', 'butin');
     const { uid } = lu();
     const gestes = () => gestesDeLObjet(f.s(), 'h', uid)!;

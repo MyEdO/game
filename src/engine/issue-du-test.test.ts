@@ -4,12 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { apportsDeLaFiche, modulationDeLaFiche } from './apportsDeLaFiche';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { cransPassifs } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDuTest, evaluateTest, probabiliteDeReussite, type JetDeTest } from './tests';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from './testPolicy';

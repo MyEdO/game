@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { resumeSuspendedAI } from './combatFlow';
+import { resumeSuspendedAI } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
@@ -35,7 +35,7 @@ describe('Soft-lock — l’IA active meurt pendant sa propre attaque (critique 
     const turn = b.order.indexOf(E.id);
     banc.setState({
       battle: { ...b, turn, acted: true, over: null },
-      pendingCascade: null, pendingDefense: null, pendingAttack: null,
+      pendingCascade: null,
     });
 
     resumeSuspendedAI(banc.getState, banc.setState);

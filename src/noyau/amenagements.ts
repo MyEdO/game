@@ -27,7 +27,7 @@ import { tirerLesConsciences } from './personnel';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, idDansLaSequence, openSequence } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { divinitesABatir } from './verdictsDInterlude';
+import { divinitesABatir } from './verdictsDInterlude/benedictions';
 import type { PlaceService } from './worldMap';
 
 /** Ce que consacre un choix (`AmenagementsDuNiveau.consacre`). */
@@ -73,7 +73,7 @@ function choixSuivant(get: Get, ref: RefDeLieu, marque?: string): ChoixAFaire | 
   if (!service) return undefined;
   const nomDe = (id: string) => dataLabel(garanti(marqueDeLaSorte(service.kind.id, id, cat), id, 'aménagement de la sorte').label);
   for (const c of new Map(choixDeclares(get, ref).map((x) => [x.choix.id, x])).values()) { // Le plus haut niveau l'emporte. ADE3 10 l.27
-    const { consacre, parmi = [], seuls = [], nombre = 1 } = c.choix;
+    const { consacre, parmi = [], seuls = [], count: nombre = 1 } = c.choix;
     if (consacre) {
       const options = aConsacrer(service, consacre, cat).map((id) => ({ key: id, label: dataLabel(refLabel(consacre === 'dieu' ? 'gods' : 'spells', { id }, undefined, cat)) }));
       if (options.length) return { ...c, options, dOffice: options.length === 1, label: t(`entreprise.consacrer.${consacre}`) };
@@ -145,7 +145,7 @@ function faireLeChoix(get: Get, set: Set, ref: RefDeLieu, c: ChoixAFaire, cle: s
   ecrireLesMarques(get, set, ref, (marques) => [...marques, { id, origine: { niveau, choix }, ...(competence ? { competence } : {}) }]);
   const lignes = [entreeDeDonnee(category, { nature: 'marquePosee', marque: dataLabel(marque.label) })];
   if (niveau <= (service.niveau ?? 0)) {
-    for (const p of marque.gens ?? []) lignes.push(...marquer(get, set, ref, { marque: p.id, compte: p.nombre * (p.parInvestisseur ? nombreDInvestisseurs(entrepriseDe(get(), ref)) : 1) }, Number, undefined));
+    for (const p of marque.gens ?? []) lignes.push(...marquer(get, set, ref, { marque: p.id, compte: p.count * (p.parInvestisseur ? nombreDInvestisseurs(entrepriseDe(get(), ref)) : 1) }, Number, undefined));
     lignes.push(...tirerLesConsciences(get, set, ref));
   }
   if (marque.rangee !== undefined) {

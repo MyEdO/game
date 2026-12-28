@@ -7,18 +7,15 @@
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
-import {
-  delaiDeMaladieSchema,
-  ecartsDuDeDeLaTable,
-  enumNomme,
-  plageEntiereSchema,
-  critTableSchema,
-  difficultySchema,
-  symptomSeveritySchema,
-} from './valeurs';
+import { delaiDeMaladieSchema } from './valeurs/des';
+import { ecartsDuDeDeLaTable, plageEntiereSchema, critTableSchema } from './valeurs/plages';
+import { enumNomme, symptomSeveritySchema } from './valeurs/enums';
+import { difficultySchema } from './valeurs/difficulte';
 import { tableTiree } from './document';
 import { idDe, ref, refs } from './ref';
-import { executeesDe, hasConditionSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { executeesDe } from './mecanique/opsRecursives';
+import { hasConditionSchema } from './mecanique/conditions';
+import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -30,18 +27,18 @@ export const dureeDeMaladieSchema = z.union([
 
 /** Ce qu'un temps ajoute aux Tests pour éviter une maladie : sur la cible, ou au DR. Lustria 83 l.52, l.56 */
 export const modDeContractionSchema = structureDuDomaine(nommerChamps(
-  z.strictObject({ cible: z.number().int().optional(), dr: z.number().int().optional() })
-    .refine((c) => (c.cible === undefined) !== (c.dr === undefined), 'le modificateur de contraction pèse sur la cible ou au DR, exactement l’un des deux'),
-  { cible: { label: 'Sur la cible' }, dr: { label: 'Au DR' } },
+  z.strictObject({ target: z.number().int().optional(), dr: z.number().int().optional() })
+    .refine((c) => (c.target === undefined) !== (c.dr === undefined), 'le modificateur de contraction pèse sur la cible ou au DR, exactement l’un des deux'),
+  { target: { label: 'Sur la cible' }, dr: { label: 'Au DR' } },
 ), {
   raison: 'le poids d’un temps sur les Tests de contraction d’une maladie, que seule la météo compose', ticket: 6498,
 });
 
 /** Une phase de la suite d'une maladie : sa durée et ses symptômes. Lustria 79 l.17-19 */
 export const phaseDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  duree: delaiDeMaladieSchema,
+  duration: delaiDeMaladieSchema,
   symptoms: refs('symptome', { min: 1 }),
-}), { duree: { label: 'durée' }, symptoms: { label: 'symptômes' } }), {
+}), { duration: { label: 'durée' }, symptoms: { label: 'symptômes' } }), {
   raison: 'la phase d’une maladie à symptômes successifs, que seul le document des maladies compose', ticket: 5480,
 });
 
@@ -73,8 +70,8 @@ export const incisionSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(
 
 /** LDB 20 */
 export const diseaseSymptomSchema = nommerChamps(z.strictObject({
-  symptomId: idDe('symptome'),
-  severity: symptomSeveritySchema.optional(),
+  symptom: idDe('symptome'),
+  gravite: symptomSeveritySchema.optional(),
   difficulty: difficultySchema.optional(),
   spec: z.string().optional(),
   /** Lustria 79 l.105 */
@@ -82,8 +79,8 @@ export const diseaseSymptomSchema = nommerChamps(z.strictObject({
   /** LSS 61 l.109 */
   epargne: hasConditionSchema.optional(),
 }), {
-  symptomId: { label: 'symptôme' },
-  severity: { label: 'gravité' },
+  symptom: { label: 'symptôme' },
+  gravite: { label: 'gravité' },
   difficulty: { label: 'difficulté' },
   spec: { label: 'spécialisation' },
   localisation: { label: 'Localisation imposée' },
@@ -123,9 +120,9 @@ export const prolongationSchema = structureDuDomaine(nommerChamps(z.strictObject
 export const lassitudeDuVivreSchema = nommerChamps(z.strictObject({
   apresJours: z.number().int().min(1),
   chance: z.number().int().min(1).max(100),
-  maladie: ref('maladie'),
+  disease: ref('maladie'),
 }), {
   apresJours: { label: 'Jours de suite sans risque' },
   chance: { label: 'Chance (%)', hint: 'Tirée le jour suivant' },
-  maladie: { label: 'Maladie' },
+  disease: { label: 'Maladie' },
 });

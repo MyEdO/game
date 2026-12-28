@@ -9,23 +9,18 @@
  * verbe `invité` ou de jet que sa route refuse au siège local, et chez l'invité un verbe `hôte` ou une intention à siège,
  * se refusent avant tout effet ou envoi. Chez l'hôte, toute intention d'un siège passe par `appliquerLIntentionDUnSiege`.
  */
-import { coopFlowIntents, type FLOW_VERBS } from './flowVerbs';
+import { coopFlowIntents } from './flowVerbs';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, withActingSeat } from './netOwnership';
-import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ActionDeClasse, type ClasseCoop } from './classesDesActions';
+import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ClasseCoop } from './classesDesActions';
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
 import { VERBE_DE_SORTIE } from './sortieDeFenetre';
 import type { RaisonDuRefus } from '../engine/journal';
 
-type Table = typeof FLOW_VERBS;
-
 export type Majuscule = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O' | 'P' | 'Q'
   | 'R' | 'S' | 'T' | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z';
-type Minuscule = Lowercase<Majuscule>;
-/** Site qui pose un flux sans action de store : `<module>.<fonction>`. */
-export type SiteInterne = `${string}${Minuscule}.${Minuscule}${string}`;
 
 /** Les verbes de jet (`coopFlowIntents`). */
 const VERBES_DE_JET_COOP: ReadonlySet<string> = new Set(coopFlowIntents());
@@ -78,43 +73,6 @@ export const intentionAuJeu = <I extends { type: string; args?: readonly unknown
 /** Allowlist côté hôte / interception côté invité : la classe `invité`, les verbes de jet, et la classe `monde`, que le
  *  siège du monde invité envoie. */
 export const GUEST_INTENTS: ReadonlySet<string> = new Set([...ACTIONS_INVITEES, ...VERBES_DE_JET_COOP, ...ACTIONS_DU_MONDE]);
-
-type FluxMono = { [K in keyof Table]: Table[K] extends { kind: 'mono' } ? K : never }[keyof Table];
-type Ouvreurs<C extends ClasseCoop> = readonly [ActionDeClasse<C>, ...ActionDeClasse<C>[]];
-/**
- * OUVERTURE de chaque flux mono — total sur `FluxMono` : sans ouvreur atteignable, ses verbes exposés
- * sont une surface MORTE. Au moins un des trois champs, cumulables :
- *  - `parInvite` : ouvreurs qu'un invité doit pouvoir demander (classe `invité`) ;
- *  - `parMonde` : ouvreurs d'une décision de groupe, au siège du monde (classe `monde`) ;
- *  - `interne` : aucune action de store n'ouvre ce flux — la valeur NOMME le site qui le pose.
- * Le jet, une fois ouvert, est joué ENTIER par le siège de son porteur (verbes de jet, clôture comprise, routes de
- * `netOwnership`). Ses ouvreurs `parMonde` fixent leur classe dans `TableDesClasses` : la table n'est donc
- * vérifiée qu'après sa déclaration (`_ouvertureTotale`).
- */
-export type Ouverture = { parInvite?: Ouvreurs<'invité'>; parMonde?: Ouvreurs<'monde'>; interne?: SiteInterne }
-  & ({ parInvite: unknown } | { parMonde: unknown } | { interne: unknown });
-const OUVERTURE_DES_FLUX = {
-  attaque: { parInvite: ['cliquerLaCase'] },
-  defense: { interne: 'réaction : combatFlow.maybeOpenDefense / openSurfacedDefense' },
-  incantation: { parInvite: ['cliquerLaCase', 'incanterLeSort', 'incanterEnActionGratuite'] },
-  desengagement: { parInvite: ['rompreLEngagement'] },
-  // Main ensanglantée (AA 07 l.117) : posé par l'ouverture d'attaque (interne) ET par la 2ᵉ frappe à
-  // deux armes, que joue le clic du combattant.
-  // Combat : ciblage (targetingModes). Infirmerie : le brouillon de l'ouverture et du patient choisi (`brouillonTenu`).
-  soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir', 'ouvrirLeMedecin'] },
-  chirurgie: { interne: 'medicFlow.lancerLActeDeSoin (jetLancer d’un acte d’opération ou de sa reprise)' },
-  corruption: { interne: 'exposition/seuil : combatEffects (Effect) et corruptionFlow.gainCorruption' },
-  test: { parMonde: ['tenterLeTest'], interne: 'combatEffects.openSkillTest (Effet de scène, dialogue, consommable)' },
-  // Interlude : le choix `interlude.pratiquer`, au siège du héros (`CHOIX_DES_FENETRES`).
-  activite: { parInvite: ['fenetreChoisir'] },
-  chansonDeMarin: { parInvite: ['chanterLaChanson'] },
-} as const;
-type FluxOuverts = keyof typeof OUVERTURE_DES_FLUX;
-const _ouvertureTotale: Record<FluxMono, Ouverture> & Record<Exclude<FluxOuverts, FluxMono>, never> = OUVERTURE_DES_FLUX;
-void _ouvertureTotale;
-/** Les ouvreurs que leur flux déclare au champ `parMonde` de son ouverture. */
-export type OuvreurParMonde =
-  { [K in FluxOuverts]: (typeof OUVERTURE_DES_FLUX)[K] extends { parMonde: readonly (infer A)[] } ? A : never }[FluxOuverts];
 
 /** Issue du routage d'une intention de siège : ignorée hors allowlist, refusée hors possession, ou jouée par son action. */
 export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';

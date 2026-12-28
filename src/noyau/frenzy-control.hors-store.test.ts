@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { openRoundEndCascade } from './combatFlow';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { collectRoundEndTestSteps } from './combat/triggeredTest';
 import { fireTriggers } from './triggeredEffects';
 import { createHero } from '../engine/character';

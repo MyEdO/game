@@ -3,7 +3,8 @@ import { elanFixe } from '../elan.testkit';
 import { findTrappingById } from '../../data';
 import { idsDeTest } from '../idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { itemFromTrappingById, weaponFromItem } from '../items';
+import { itemFromTrappingById } from '../items/gabarit';
+import { weaponFromItem } from '../items/lots';
 import {
   talentDamageBonus,
   isSlayer,

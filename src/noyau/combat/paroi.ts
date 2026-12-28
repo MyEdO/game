@@ -4,16 +4,17 @@
  */
 import type { Combatant, EffectSource } from '../../engine/types';
 import { flowFromEffects } from '../../engine/flowCore';
-import { activeLoadout, deuxMainsUtilisables, loadoutVide, setCompatibleAvecSangle } from '../../engine/items';
+import { activeLoadout, deuxMainsUtilisables, loadoutVide } from '../../engine/items/lots';
+import { setCompatibleAvecSangle } from '../../engine/items/armesDuPorteur';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { nomDe } from '../../engine/nom';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { bus, EVT } from '../bus';
 import { evDuGeste, prolonger } from '../combatLog';
-import { tenirLaPanoplie } from '../combatFlow';
+import { tenirLaPanoplie } from './pieces';
 import { touchActors } from '../combatOrParty';
-import { libelleDeLEntite } from '../codex/humanize';
+import { libelleDeLEntite } from '../codex/mots/noms';
 import type { Get, Set } from '../flowTypes';
 import { sansChoix } from '../infraction';
 import { appuiSousLaParoi } from '../monde/climbMove';

@@ -25,7 +25,7 @@ describe('un de plus par DR au-delà du premier', () => {
     expect([0, 1, 3].map((dr) => recoveredStacks(dr, 10, true))).toEqual([1, 2, 4]);
   });
   it('au négatif, |DR| au-delà du premier', () => {
-    expect([0, -1, -3].map((sl) => slBonus({ issue: issueDeMarge(sl) }, { ...APRES_LE_PREMIER, onFailure: true }))).toEqual([0, 0, 2]);
+    expect([0, -1, -3].map((sl) => slBonus({ issue: issueDeMarge(sl) }, { ...APRES_LE_PREMIER, enCasDEchec: true }))).toEqual([0, 0, 2]);
   });
 });
 

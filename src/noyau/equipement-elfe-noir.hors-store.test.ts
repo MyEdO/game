@@ -7,7 +7,11 @@ import { appliquerAtoutOptionnel, atoutsAChoisir, SANS_ATOUT } from '../engine/a
 import { stacks } from '../engine/conditions';
 import { effectiveChar } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hydratePoste, itemFromTrappingById, recomputeLoadout, spendChamberedRound, weaponFromItem, weaponWithAmmo } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { spendChamberedRound, weaponWithAmmo } from '../engine/items/munitions';
+import { weaponFromItem } from '../engine/items/lots';
 import { hasQuality, qualityIndice } from '../engine/qualities/dispatch';
 import type { TriggeredEffect } from '../engine/flowCore';
 import type { Combatant, ItemInstance } from '../engine/types';

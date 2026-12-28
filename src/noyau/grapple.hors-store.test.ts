@@ -2,7 +2,8 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
-import { applyAttackResult, runEnemyAI } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { availableAttacks } from './combatManeuvers';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -16,7 +17,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { hasCondition, COND, projeterLesEtats } from '../engine/conditions';
 import { reverseRoll } from '../engine/tests';
-import { unarmedWeapon } from '../engine/items';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -173,7 +174,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     expect([areGrappling(vif('h'), vif('e')), hasCondition(vif('h'), COND.empetre), g().battle!.acted, g().pendingCascade]).toEqual([false, false, false, null]);
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startGrapple` (`noyau/combatFlow.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startGrapple` (`noyau/combat/incantation.ts`) — rouge. */
   it('en cadence Rapide, le choix d’ouverture attend le joueur, le Test choisi se joue d’office (#7103)', () => {
     lutte({ advantage: elanFixe(2) });
     try {

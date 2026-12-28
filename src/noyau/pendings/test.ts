@@ -1,0 +1,86 @@
+import type { Difficulty, EffectSource, LigneDeDR } from '../../engine/types';
+import type { EscaladeEnAttente } from '../monde/climbMove';
+import type { ModeDeMarche } from '../merchantFlow';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
+import type { OpsCtxGele } from '../../engine/ops/contexte';
+import type { CibleMesuree } from '../../engine/tests';
+import type { ModLine } from '../../engine/combat';
+import type { PlayerText } from '../../i18n/playerText';
+import type { AidantPossible, SupportDetail, TestDesigne } from '../../engine/skills';
+import type { AidantDuTestEtendu } from './testEtendu';
+import type { PorteurDuFlow } from './dialogue';
+
+/** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
+ *  qui l'a montée. #6561 */
+export type LigneDuCran = {
+  value: number;
+  base: number;
+  mods?: ModLine[];
+  modsDR?: LigneDeDR[];
+  support?: SupportDetail;
+} & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+
+/** Ce qu'un candidat porte au jet, quelle que soit l'équipe : sa Difficulté, son outil, ce qu'il teste. */
+type FicheDuCandidat = {
+  id: string;
+  difficulty: Difficulty;
+  /** Son outil (uid) et les lignes de DR que l'outil ajoute à son Test raté (`lignesDuTestRateALObjet`). LDB 60 l.22, l.50, l.58 */
+  itemUid?: string;
+  drSiRate?: LigneDeDR[];
+  /** Ce qu'il teste, la voie qu'il prend parmi les Tests au choix. */
+  teste?: TestDesigne;
+};
+
+/** Un membre qui peut jeter un Test de groupe, tel que la porte (`rollSeam.candidatsDuTest`) l'a précalculé : sa chance
+ *  et sa valeur seule, ses aidants éligibles, sa ligne à chaque cran de Soutien et, au Test étendu, celle de chaque aidant
+ *  qui jette avec lui. Les participants que les joueurs retiennent (réglage `participants`) en composent le jet sans
+ *  recalcul (`composerLeJet`). LDB 12 l.187-200 ; CRB 076 l.115 ; #6561 */
+export type CandidatDuTest = FicheDuCandidat & {
+  chance: number;
+  valeur: number;
+  eligibles: AidantPossible[];
+  lignes: LigneDuCran[];
+  aidants?: AidantDuTestEtendu[];
+  /** Le nombre d'aidants au plus que la règle du Test admet (`OptionsDuGroupe.aidantsMax`), que la composition refuse au-delà. */
+  aidantsMax?: number;
+};
+
+/** Le jet d'un Test de groupe que ses participants composent : la fiche de son jeteur, la ligne de son cran, son Soutien
+ *  réécrit sur les aidants retenus, ou ceux qui jettent avec lui au Test étendu. #6561 */
+export type JetDuGroupe = FicheDuCandidat & LigneDuCran & { aidants?: AidantDuTestEtendu[] };
+
+/** Ce que joue le Test de scène de l'étape `testDeScene` une fois son dé validé : ses branches, le vocabulaire qu'elles
+ *  parlent et ce que son issue fait d'autre. */
+export interface TestDeScene {
+  /** Les branches du Test, celles du nœud `test` du Flow. */
+  onSuccess: Flow;
+  onFailure: Flow;
+  /** Le héros qui porte le Flow du Test (`runFlow`) et sa rangée : ses branches se jouent portées par lui. */
+  porteur?: PorteurDuFlow;
+  /** Test SUBI (`routeTriggeredTest`) : ses branches parlent `target`/`caster` et se jouent par `reprendreTestSubi`, sur le
+   *  jeteur. Du SÉRIALISABLE seul : `casterId` = le lanceur quand il DIFFÈRE du sujet ; `label` et `source`, champs
+   *  d'`OPS_CTX_GELES` (`engine/ops/contexte.ts`). Un contexte par référence (`OPS_CTX_PAR_REFERENCE` : `hull`, `crew`) passe par
+   *  `bandeTriggeredTest`, qui le tient au site. */
+  subi?: Pick<OpsCtxGele, 'critiqueId' | 'regenerable' | 'origineDuCoup' | 'location' | 'franchissement'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
+  /** Action de COMBAT « cumuler l'Avantage » : sur RÉUSSITE, +1 Avantage au combattant `combatantId`, plafonné à `cap` ;
+   *  l'Action est consommée, réussi ou non. LDB 09 l.305-308 */
+  combatAdvantage?: { combatantId: string; cap: number };
+  escalade?: EscaladeEnAttente;
+}
+/** La réaction de Porte-bouclier, `AA 13 l.84`. */
+export type ReactionDeBouclier = 'degats' | 'repousser';
+
+/** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage
+ *  (EDO 01 l.142), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue. */
+export type ContrepartieDeMarchandage = { titre: PlayerText } & (
+  | { kind: 'marchand'; mode: ModeDeMarche }
+  | { kind: 'billet'; routeId: string; vehicule: string; depuis: string }
+);
+
+/** L'opposant d'un Marchandage, résolu à l'ouverture : son nom et sa valeur de Marchandage NUE (grandeur du départage,
+ *  LDB 12 l.160), et sa fiche quand il est un personnage de la scène, dont les Psychologies pèsent sur son jet
+ *  (`modificateursSociauxPsy`). LDB 21 l.19 */
+export interface OpposantDeMarchandage {
+  label: PlayerText;
+  valeur: number;
+}

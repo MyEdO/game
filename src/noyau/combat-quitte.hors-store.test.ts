@@ -18,19 +18,20 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { t } from '../i18n';
 import { tablesDuJeu } from './tablesDuJeu';
 import { imposerLesD100 } from './battleRng.testkit';
-import { checkBattleOver } from './combatFlow';
-import { applyEffects } from './combatEffects';
+import { checkBattleOver } from './combat/finDeCombat';
+import { applyEffects } from './effets/effets';
 import { registerScene } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
 import { COND, poserLEtat } from '../engine/conditions';
 import { isPersistentCondition } from '../engine/persistence';
 import { corruptionThreshold } from '../engine/corruption';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { testScene } from '../scenes/test-fixture';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import { corruptionDue, reniementDu } from './corruptionDue.testkit';
 
 /** Le héros du duel, sous les maladies « full », frappé d'un Critique (« Subir ») par l'ennemi, au premier d100 double
  *  réussi ; la séquence du coup jouée, la bataille en cours. */
@@ -104,11 +105,11 @@ describe('le combat quitté se clôt sans issue (#5612)', () => {
     imposerLesD100(99, 99, 99, 99, 99, 99);
     quitter(banc);
     expect([g().scene!.id, g().party[0].corruption], 'prémisse : Points reportés au-delà du seuil').toEqual(['repli', corruptionThreshold(h) + 1]);
-    expect(g().pendingCorruption).toMatchObject({ kind: 'seuil', heroId: H.id });
+    expect(corruptionDue(g())).toMatchObject({ kind: 'seuil', heroId: H.id });
     imposerLesD100(1);
-    g().jetLancer('corruption');
-    g().jetValider('corruption');
-    expect([g().pendingCorruption, g().pendingRenounce]).toEqual([null, null]);
+    g().jetLancer('cascadeEnBande', corruptionDue(g())!.heroId);
+    g().jetValider('cascade');
+    expect([corruptionDue(g()), reniementDu(g())]).toEqual([null, null]);
   });
 
   it('quitter après une victoire déjà reportée (`battle.over`) ne reporte pas une seconde fois', () => {

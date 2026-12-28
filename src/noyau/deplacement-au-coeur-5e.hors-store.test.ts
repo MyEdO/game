@@ -11,12 +11,16 @@ import { poserLEtat } from '../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../engine/types';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { attackEnv, completeFlee, computeMoveReach, computeRunReach, heldGroundStanceBlock, runEnemyAI } from './combatFlow';
+import { attackEnv } from './combat/environnement';
+import { completeFlee } from './combat/finDeCombat';
+import { computeMoveReach, computeRunReach } from './combat/deplacement';
+import { heldGroundStanceBlock } from './combat/defense';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { emptyScene, type Scene } from './monde/scene';
 import { budgetDuTourDeCourse, metresDeFuite, metresDuMouvement, mountMovement, mountUp, movementRemaining, refusDuMouvement } from './mount';
 import { refusDeCharge, refusDeCourse } from './refusDuTour';
@@ -34,7 +38,7 @@ const LIVRE = {
   ...BIBLIOTHEQUE,
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', fiches(
     { id: 'mouvement', type: 'regles', label: 'Mouvement de fixture', desc: '', source: sourceDuCoeur('4e'), variants: [{ ...QUAND_5E, allure: 'course' }] },
-    { id: 'tir-en-mouvement', type: 'regles', label: 'Tir mobile de fixture', desc: '', source: sourceDuCoeur('4e'), rangees: rangee({ valeur: -10 }),
+    { id: 'tir-en-mouvement', type: 'regles', label: 'Tir mobile de fixture', desc: '', source: sourceDuCoeur('4e'), rangees: rangee({ value: -10 }),
       variants: [{ ...QUAND_5E, rangees: rangee({ dr: -1 }), avantLeTir: true }] },
   )),
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'actions', fiches(

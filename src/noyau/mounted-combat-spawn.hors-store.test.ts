@@ -3,7 +3,8 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { checkBattleOver, finishCombatEnd, runEnemyAI } from './combatFlow';
+import { checkBattleOver, finishCombatEnd } from './combat/finDeCombat';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { chebyshev } from '../engine/grid';
 import { initialNet } from './etat';
 import { siegeDe } from './sieges';
@@ -220,7 +221,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     const battle = banc.getState().battle!;
     const chien = inBattleId(battle, chienUid)!;
     const rect = { x: chien.pos!.x, y: chien.pos!.y, w: 1, h: 1 };
-    banc.setState({ battle: { ...battle, victoryCondition: { type: 'reachZone', arrivees: [{ camp: 'groupe', rect, nombre: 1 }] } } });
+    banc.setState({ battle: { ...battle, victoryCondition: { type: 'reachZone', arrivees: [{ camp: 'groupe', rect, count: 1 }] } } });
     expect(checkBattleOver(banc.getState, banc.setState), 'le chien dans la zone').toBe(false);
     const b = banc.getState().battle!;
     inBattleId(b, hero.id)!.pos = { x: rect.x, y: rect.y };

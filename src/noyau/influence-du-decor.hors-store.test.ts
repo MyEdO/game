@@ -6,7 +6,8 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn, castNearCorruption, openCombatEndCascade } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
+import { castNearCorruption, openCombatEndCascade } from './combat/finDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,8 +44,8 @@ function commenceSonTourEn(heros: Combatant, pos: Pt): void {
 
 /** Les Tests d'Exposition de fin de rencontre, porteur et Degré. */
 const expositions = () => (g().pendingCascade?.participants ?? [])
-  .filter((s) => s.kind === 'corruptionDeFinDeCombat')
-  .flatMap((s) => (s.participants ?? []).map((r) => [r.id, s.meta?.level]));
+  .filter((s) => s.kind === 'expositionALaCorruption')
+  .flatMap((s) => (s.participants ?? []).map((r) => [r.id, s.meta?.niveau]));
 
 const BLOC = 'bloc-de-malepierre';
 

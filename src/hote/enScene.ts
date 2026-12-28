@@ -4,14 +4,15 @@
  * conversation en cours, chaque réponse avec ce qui la lui vaut, ce qu'elle coûte ou ses chances. Lecteur PUR.
  */
 import {
+  activitesDeLaBete,
   aLInterieur,
   ambitionsDuPorteur,
   bourseDeLaCompagnie,
   caractereDe,
-  careerLabelFor,
   commandeIci,
   compagnieParId,
   conditionLabel,
+  campDe,
   catalogueDu,
   CLIC_DU_CHAMP,
   conversationEnVue,
@@ -21,9 +22,11 @@ import {
   effetsDeLAppel,
   effectifDeLaCompagnie,
   employeurDuGroupe,
+  etablissementTenu,
   entreeDe,
   enVille,
   argentEnMots,
+  formatMoney,
   fromBrass,
   humanizeRefus,
   intentionDuClicDExploration,
@@ -36,21 +39,24 @@ import {
   marcheursEnVue,
   membresDebout,
   meneurDuMonde,
+  metierEnVue,
   MINUTES_PER_DAY,
   nomEnVue,
   objectifEnTete,
   objectifsDeLaPartie,
-  pnjDeSceneEnVue,
   porteursEnVue,
   poursuitesEnVue,
   previsualiserLeTest,
   repasPayes,
+  sansCommandement,
+  servicesDuLieu,
   siteDuLieuEnVue,
   siteEnVue,
   sortiesDeLaScene,
   surfaceTientLaMain,
   tenusALInterieur,
   testSkillLabel,
+  toBrass,
   trajetsDepuis,
   versLaPersonne,
   type Catalogue,
@@ -63,16 +69,20 @@ import {
   type Jeu,
   type MarcheurEnVue,
   type Pt,
+  type RaisonDuRefus,
   type RangDuMembre,
   type TestAnnonce,
   type Money,
   rangsDeLaBande,
   refusDeNommer,
   refusDeRenvoyer,
+  refusDeRepartir,
   retenusDuGroupe,
 } from '../noyau/index';
+import { metierDe } from '../data/schemas/catalogue/libelles';
 import { nomEtNombre, pluriel, t } from '../i18n';
-import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
+import { chargeDuMembre, type ChargeDuMembre } from './charge';
+import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran/lieu';
 import type { Jeu as JeuDeLHote } from './elements';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
@@ -103,7 +113,7 @@ export type SujetDeConversation = 'place' | 'reddition' | 'autre' | 'recrues';
 export interface PorteurEnScene { id: string; nom: string; role: string | null; personne: boolean; cle: boolean; pos: { x: number; y: number; z: number }; devant?: { x: number; y: number; z: number }; jeu: JeuDeLHote }
 
 export interface EnScene {
-  /** Le lieu, la date et la bourse du groupe. */
+  /** Le lieu et la date. */
   lieu: string | null;
   /** Ce lieu est l'un des quartiers d'une ville (`enVille`). */
   enVille: boolean;
@@ -112,7 +122,6 @@ export interface EnScene {
   moment: string;
   /** Il fait nuit, ou l'un des siens est blessé : une nuit de sommeil se propose. */
   sommeil: boolean;
-  bourse: string;
   /** L'Ambition en cours du meneur, puis de la partie ; `null` sans elle. */
   ambition: string | null;
   /** L'Ambition dont tout ce que la campagne raconte est joué (`chapitreClos`) ; `null` sans elle. */
@@ -124,9 +133,9 @@ export interface EnScene {
   porteurs: PorteurEnScene[];
   /** Les sorties de la scène, à leur case (`sortiesDeLaScene`), chacune avec le départ qu'elle joue. */
   sorties: SortieEnScene[];
-  /** Qui parle, montré à son visage, ou une chose de la scène, sans `visage` : le dialogue, sinon ce que proposent la compagnie ou l'établissement abordés, sinon ce qui se joue au site où le groupe est entré ou contre ses poursuivants (`siteEnScene`) ; `null`
+  /** Qui parle, montré à son visage, ou une chose de la scène, sans `visage` : le dialogue, sinon ce que proposent la compagnie ou l'établissement abordés, sinon ce qui se joue au site où le groupe est entré, de nom `site`, ou contre ses poursuivants (`siteEnScene`) ; `null`
    *  hors des deux, et sous la fenêtre qui les suspend (`surfaceTientLaMain`). */
-  conversation: { orateur: { id: string; nom: string; visage: boolean } | null; replique: string; reponses: ReponseEnScene[] } | null;
+  conversation: { orateur: { id: string; nom: string; visage: boolean } | null; site?: string; replique: string; reponses: ReponseEnScene[] } | null;
   /** Plus aucun des siens n'est libre : le groupe attend en geôle, où ses semaines se jouent. */
   captif: boolean;
   /** Le groupe commande au lieu où il se tient (`commandeIci`). */
@@ -139,8 +148,8 @@ export interface OffreDuLieu { id: string; nom: string; refus: string | null; je
 /** Une sortie de la scène : sa case, le nom du lieu qu'elle gagne et le départ vers lui. */
 export interface SortieEnScene { pos: { x: number; y: number; z: number }; nom: string; depart: DepartEnScene }
 
-/** Ce que coûte de gagner un lieu : le mot de son `geste`, sa première marche (`jeu`), qui passe par le lieu voisin `par`, les jours que tiennent les `vivres` du groupe (`vivresDuGroupe` ; `null` aussi quand nul repas du chemin ne se prend sur les sacs), si tout le chemin tient dans la ville (`surLeChamp`), et si le groupe en a déjà reçu l'ordre (`donne`), que son `jeu` retire. */
-export interface DepartEnScene { lieu: string; par: string; geste: string; jours: number; vivres: number | null; prix: string | null; surLeChamp: boolean; donne: boolean; refus: string | null; jeu: JeuDeLHote }
+/** Ce que coûte de gagner un lieu : le mot de son `geste`, sa première marche (`jeu`), qui passe par le lieu voisin `par`, les jours que tiennent les `vivres` du groupe (`vivresDuGroupe` ; `null` aussi quand nul repas du chemin ne se prend sur les sacs) et si tout le chemin tient dans la ville (`surLeChamp`) ; `aAlleger` : le premier membre que sa charge empêche d'avancer, quand elle seule ferme le départ. */
+export interface DepartEnScene { lieu: string; par: string; geste: string; jours: number; vivres: number | null; prix: string | null; surLeChamp: boolean; refus: string | null; aAlleger: { id: string; nom: string } | null; jeu: JeuDeLHote }
 
 /** Les jours que les vivres des membres `membres` les tiennent ; `null` : nul n'y a faim, ou le tour paie leurs repas (`repasPayes`). */
 function vivresDuGroupe(s: Partie, membres: readonly Combatant[]): number | null {
@@ -152,10 +161,9 @@ function vivresDuGroupe(s: Partie, membres: readonly Combatant[]): number | null
 export const joursDeVivres = (jours: number): string => (jours > 1 ? t('ecran.enScene.vivres', { jours }) : t(jours === 1 ? 'ecran.enScene.vivresPourUn' : 'ecran.enScene.sansVivres'));
 
 /** Ce que demande un départ : les jours de route, le prix du passage, et les vivres que porte le groupe. */
-export function precisionsDuDepart(d: Pick<DepartEnScene, 'jours' | 'prix' | 'surLeChamp' | 'vivres' | 'donne'>): string[] {
+export function precisionsDuDepart(d: Pick<DepartEnScene, 'jours' | 'prix' | 'surLeChamp' | 'vivres'>): string[] {
   const route = d.jours > 1 ? t('ecran.enScene.route', { jours: d.jours }) : t('ecran.enScene.routePourUn');
   return [
-    ...(d.donne ? [t('ecran.enScene.ordreDonne')] : []),
     ...(d.surLeChamp ? [] : [route]),
     ...(d.prix ? [t('ecran.enScene.prixDuPassage', { prix: d.prix })] : []),
     ...(d.surLeChamp || d.vivres === null ? [] : [joursDeVivres(d.vivres)]),
@@ -196,17 +204,18 @@ function reponseEnScene(s: Partie, r: ReponseDuNoyau, cat: Catalogue): ReponseEn
   };
 }
 
-/** Les gestes de chaque sujet, au début de leur id ; `test` : ceux seulement qu'un Test décide. */
-const SUJETS: readonly { sujet: SujetDeConversation; de: readonly string[]; test?: true }[] = [
-  { sujet: 'place', de: ['sommer/'], test: true }, { sujet: 'reddition', de: ['rendre/'] }, { sujet: 'autre', de: ['proposer', 'present', 'denoncer', 'trahir'] }, { sujet: 'recrues', de: [] },
+/** Les gestes de chaque sujet, au début de leur id ; `test` : ceux seulement qu'un Test décide ; `page` : il s'aborde même pour une seule réponse, sur
+ *  sa page. */
+const SUJETS: readonly { sujet: SujetDeConversation; de: readonly string[]; test?: true; page?: true }[] = [
+  { sujet: 'place', de: ['sommer/'], test: true }, { sujet: 'reddition', de: ['rendre/'] }, { sujet: 'autre', de: ['proposer', 'present', 'denoncer', 'trahir'] }, { sujet: 'recrues', de: [], page: true },
 ];
 
 const sujetDe = (g: GesteDuService): SujetDeConversation | undefined => SUJETS.find((x) => x.de.some((debut) => g.id.startsWith(debut)) && (!x.test || g.test))?.sujet;
 
 /** La conversation `c` telle qu'elle s'ouvre : d'abord ce qui presse et chaque sujet à aborder ; `ouvert`, les réponses de ce sujet seul, puis de quoi en
- *  revenir. Un sujet à une réponse la donne tout de suite. PUR. MyEdO/game#7712 */
+ *  revenir. Un sujet à une réponse la donne tout de suite, sauf s'il a sa page. PUR. MyEdO/game#7712 */
 export function conversationParSujet(c: NonNullable<EnScene['conversation']>, ouvert: SujetDeConversation | null): NonNullable<EnScene['conversation']> {
-  const ranges = SUJETS.filter(({ sujet }) => c.reponses.filter((r) => r.sujet === sujet).length > 1).map((x) => x.sujet);
+  const ranges = SUJETS.filter(({ sujet, page }) => c.reponses.filter((r) => r.sujet === sujet).length > (page ? 0 : 1)).map((x) => x.sujet);
   const aborder = (sujet: SujetDeConversation | null, texte: string): ReponseEnScene => ({ id: `sujet/${sujet ?? 'revenir'}`, texte, marques: [], note: null, refus: null, jeu: { sujet } });
   if (ouvert && ranges.includes(ouvert)) return {
     ...c, replique: t(`ecran.enScene.sujet.${ouvert}.replique`), reponses: [...c.reponses.filter((r) => r.sujet === ouvert), aborder(null, t('ecran.enScene.sujet.revenir'))],
@@ -218,7 +227,7 @@ export function conversationParSujet(c: NonNullable<EnScene['conversation']>, ou
 /** Les recrues présentées au groupe à son lieu (`recruesParMetier`), chacune en réponse qui l'engage. MyEdO/game#7875 */
 function recruesEnScene(s: Partie, cat: Catalogue): ReponseEnScene[] {
   const faction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
-  return recruesParMetier(s, faction?.especes?.[0], cat).map(({ nom, offre, cout, offertes }) => ({
+  return recruesParMetier(s, faction?.races?.[0], cat).map(({ nom, offre, cout, offertes }) => ({
     id: `engager/${offre.id}`, texte: t('ecran.enScene.engager', { metier: nom }), marques: [{ genre: 'prix', texte: cout }],
     note: offertes.length > 1 ? t('ecran.fondation.aRecruter', { n: offertes.length }) : null, refus: humanizeRefus(offre.refus, cat), jeu: offre.engagement, sujet: 'recrues',
   }));
@@ -289,7 +298,7 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
     ...vu.pointsDInteret.filter((p) => !tenus.has(poi.get(p.id))).map(({ id, nom, geste: { geste, refus } }) => ({
       id, nom, refus: humanizeRefus(refus, cat), jeu: { suite: [ouvrir, { type: geste.verbe, args: geste.args }] },
     })),
-    ...vu.services.filter((x) => x.gestes.length && !tenus.has(x.id)).flatMap(({ id, nom, gestes }) => {
+    ...vu.services.map((x) => ({ ...x, gestes: x.gestes.filter((g) => !g.jamais) })).filter((x) => x.gestes.length && !tenus.has(x.id)).flatMap(({ id, nom, gestes }) => {
       const refus = refusDeToutes(gestes.flatMap((g) => reponsesDuService(s, g, cat)));
       const porteOuverte = dedans.get(id);
       return porteOuverte === undefined || (!porteOuverte && refus === null) ? [{ id: SANS_TENANCIER + id, nom: gestes.length === 1 ? gestes[0].libelle : nom, refus, jeu: ouvrir }] : [];
@@ -313,34 +322,47 @@ function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScen
   const tenu = tenancier?.etablissement?.id ?? (aborde.startsWith(SANS_TENANCIER) ? aborde.slice(SANS_TENANCIER.length) : undefined);
   if (tenu === undefined) return null;
   const service = lieuEnVue(s)?.services.find((x) => x.id === tenu);
-  const gestes = service?.gestes ?? [];
+  const gestes = (service?.gestes ?? []).filter((g) => !g.jamais);
+  const ferme = gestes.length ? undefined : service?.gestes[0]?.refus;
   const nom = tenancier?.kind === 'personnage' ? nomEnVue(s, aborde) : null;
   return {
     orateur: nom ? { id: aborde, nom, visage: true } : null,
-    replique: service ? service.accueil ?? (tenancier ? t('ecran.enScene.etablissement') : service.nom) : t('ecran.enScene.rien'),
+    replique: ferme ? humanizeRefus(ferme, cat)! : service ? service.accueil ?? (tenancier ? t('ecran.enScene.etablissement') : service.nom) : t('ecran.enScene.rien'),
     reponses: [...[...gestes.filter((g) => g.refus === null), ...gestes.filter((g) => g.refus !== null)].flatMap((g) => reponsesDuService(s, g, cat)), laisser],
   };
 }
+
+/** Le membre de la bande à alléger d'abord quand `refus` la dit trop chargée pour avancer ; `null` sinon. PUR. */
+export const aAlleger = (s: Partie, refus: RaisonDuRefus | null | undefined): Pick<MembreDeLaBande, 'id' | 'nom'> | null =>
+  (refus?.motif === 'membresTropCharges' ? bandeEnScene(s).find((m) => m.charge.immobile) ?? null : null);
 
 /** Le départ du groupe vers le lieu `cible` (`departVers`), ou de l'intérieur où il est vers la rue de son lieu ; `null` sans
  *  chemin, ou s'il s'y tient. */
 export function departEnScene(s: Partie, cible: string): DepartEnScene | null {
   const ici = lieuDuGroupe(s);
   if (ici?.id === cible && aLInterieur(s)) return {
-    lieu: cible, par: cible, geste: t('ecran.enScene.sortir'), jours: 0, vivres: null, prix: null, surLeChamp: true, donne: false, refus: null,
+    lieu: cible, par: cible, geste: t('ecran.enScene.sortir'), jours: 0, vivres: null, prix: null, surLeChamp: true, refus: null, aAlleger: null,
     jeu: { suite: [{ type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, { type: NOM_DE_VERBE.fenetreChoisir, args: ['ecranDuLieu', 'entrer', ici.scene.id] }] },
   };
   const lieu = s.worldMap?.places.find((p) => p.id === cible);
   const depart = lieu && departVers({ ...s, catalogue: catalogueDu(s) }, lieu.id);
   if (!lieu || !depart) return null;
   return {
-    lieu: lieu.id, par: depart.par, geste: t(depart.donne ? 'ecran.enScene.rester' : depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: depart.surSesSacs ? vivresDuGroupe(s, effectifDeLaCompagnie(s, s.compagnieDuGroupe)) : null, prix: depart.prix ? argentEnMots(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0, donne: depart.donne,
-    refus: humanizeRefus(depart.refus, catalogueDu(s)), jeu: { type: depart.geste.verbe, args: [...depart.geste.args] },
+    lieu: lieu.id, par: depart.par, geste: t(depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: depart.surSesSacs ? vivresDuGroupe(s, effectifDeLaCompagnie(s, s.compagnieDuGroupe)) : null, prix: depart.prix ? argentEnMots(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0,
+    refus: humanizeRefus(depart.refus, catalogueDu(s)), aAlleger: aAlleger(s, depart.refus),
+    jeu: { type: depart.geste.verbe, args: [...depart.geste.args] },
   };
 }
 
-/** Les sorties de la scène du groupe qu'un départ joue, à leur case. */
-const sortiesEnScene = (s: Partie): SortieEnScene[] => sortiesDeLaScene(s).flatMap(({ lieu, pos }) => {
+/** De l'intérieur où il vit, le groupe trouve-t-il dehors un établissement que rien n'y tient ? Ailleurs, toute sortie mène. MyEdO/game#7875 */
+function dehorsMene(s: Partie): boolean {
+  if (!aLInterieur(s) || campDe(s, compagnieParId(s, s.compagnieDuGroupe)!) !== lieuDuGroupe(s)!.id) return true;
+  const tenus = new Set<string | undefined>(s.scene!.entities.map((e) => e.etablissement?.id));
+  return servicesDuLieu(s).some((x) => !tenus.has(x.id) && x.scene?.id !== s.scene!.id);
+}
+
+/** Les sorties de la scène du groupe qu'un départ joue, à leur case ; aucune d'un camp dont le dehors n'offre rien (`dehorsMene`). */
+const sortiesEnScene = (s: Partie): SortieEnScene[] => (dehorsMene(s) ? sortiesDeLaScene(s) : []).flatMap(({ lieu, pos }) => {
   const depart = departEnScene(s, lieu);
   return depart ? [{ pos: { ...pos, z: pos.z ?? 0 }, nom: s.worldMap!.places.find((p) => p.id === lieu)!.label, depart }] : [];
 });
@@ -355,19 +377,12 @@ export function marcheEnScene(s: Partie, resultats: CoupJoue['resultats']): { x:
 }
 
 /** Ce qu'offre la chose `id` de la scène : entrer, à la porte d'un établissement du lieu dont l'intérieur est une autre
- *  scène ; approcher, à ce qui en tient un sans intérieur ; `null` quand elle n'en tient aucun. */
+ *  scène ; approcher, à ce qui en tient un sans intérieur ; `null` quand elle n'en tient aucun pour lui (`etablissementTenu`). */
 function roleDeLaChose(s: Partie, id: string): string | null {
-  const tenu = s.scene?.entities.find((e) => e.id === id)?.etablissement?.id;
-  if (tenu === undefined) return null;
-  const interieur = lieuDuGroupe(s)?.services?.find((x) => x.id === tenu)?.scene;
-  return t(interieur && interieur.id !== s.scene!.id ? 'ecran.enScene.entrer' : 'ecran.enScene.approcherDe');
+  const tenu = etablissementTenu(s, id);
+  if (!tenu) return null;
+  return t(tenu.scene && tenu.scene.id !== s.scene!.id ? 'ecran.enScene.entrer' : 'ecran.enScene.approcherDe');
 }
-
-/** La Carrière du personnage `id` de la scène, que son nom ne dit pas ; `null` sans elle. */
-const roleDe = (s: Partie, id: string): string | null => {
-  const pnj = pnjDeSceneEnVue(s, id);
-  return (pnj && careerLabelFor(pnj)) || null;
-};
 
 /** Ce que tente chaque héros à la fouille `f`, puis le combat contre ce qui la garde ; un refus commun à tous se dit une fois. */
 function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseEnScene[] {
@@ -389,10 +404,9 @@ function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseE
   ];
 }
 
-/** Le geste qui met la bande du groupe sur la piste d'une compagnie de la carte, ou l'en retire une fois l'ordre donné ; `null` pour celle qui
- *  ne se suit pas. MyEdO/game#7875 */
-export function pisteEnScene(s: Partie, { piste }: Pick<CompagnieDuPlan, 'piste'>): { texte: string; refus: string | null; jeu: JeuDeLHote } | null {
-  return piste ? { texte: t(piste.donne ? 'ecran.carte.nePlusPister' : 'ecran.carte.pister'), refus: humanizeRefus(piste.refus, catalogueDu(s)), jeu: { type: piste.geste.verbe, args: piste.geste.args } } : null;
+/** Le geste qui met la bande du groupe sur la piste d'une compagnie de la carte ; `null` pour celle qui ne se suit pas. MyEdO/game#7875 */
+export function pisteEnScene(s: Partie, { piste }: Pick<CompagnieDuPlan, 'piste'>): { refus: string | null; jeu: JeuDeLHote } | null {
+  return piste ? { refus: humanizeRefus(piste.refus, catalogueDu(s)), jeu: { type: piste.geste.verbe, args: piste.geste.args } } : null;
 }
 
 /** Le site où le groupe est entré, ou ses poursuivants où qu'il soit, dans l'allure d'une conversation sans visage ; `null`
@@ -403,10 +417,11 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   if (!poursuites.length && !site) return null;
   const sortie = site && siteDuLieuEnVue(s);
   const fouilles = poursuites.length ? poursuites : site!.fouilles.filter((f) => !f.close);
-  const garde = fouilles.some((f) => f.combat);
+  const { rangee } = site ?? {};
+  const etat = fouilles.some((f) => f.combat) ? t('ecran.enScene.garde') : fouilles.length && !rangee?.dit ? t('ecran.enScene.voieLibre') : null;
   return {
-    orateur: null,
-    replique: poursuites.length ? t('ecran.enScene.poursuite') : [lieuDuGroupe(s)?.prose, t(garde ? 'ecran.enScene.garde' : 'ecran.enScene.voieLibre')].filter(Boolean).join('\n\n'),
+    orateur: null, ...(poursuites.length || !rangee ? {} : { site: rangee.nom }),
+    replique: poursuites.length ? t('ecran.enScene.poursuite') : [fouilles.length ? lieuDuGroupe(s)?.prose : undefined, rangee?.dit, etat].filter(Boolean).join('\n\n'),
     reponses: [
       ...fouilles.flatMap((f) => gestesDeLaFouille(s, f, cat)),
       ...(sortie && !poursuites.length ? [{ id: sortie.geste.verbe, texte: sortie.nom, marques: [], note: null, refus: humanizeRefus(sortie.refus, cat), jeu: { type: sortie.geste.verbe, args: sortie.geste.args } }] : []),
@@ -414,16 +429,16 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
-/** Le héros `h` au pied de l'écran : ses Blessures, ses États et son rang. */
-const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
+/** Le héros `h` au pied de l'écran : ses Blessures, ses États, ou sa mort, et son rang. */
+const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.dead ? [t('ecran.mort')] : h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
 /** Un membre de la bande et sa troupe : les membres sans rang d'un même profil, une créature du bestiaire ou une Carrière ;
- *  `null` à qui a un rang, ou partout sans rangs. */
-export type MembreDeLaBande = EnScene['equipe'][number] & { troupe: string | null };
+ *  `null` à qui a un rang, ou partout sans rangs ; `bete`, une bête que son Trait borne (`activitesDeLaBete`) ; sa charge, et ses PX à dépenser. */
+export type MembreDeLaBande = EnScene['equipe'][number] & { bete: boolean; troupe: string | null; charge: ChargeDuMembre; px: number };
 /** Les héros `heros` autour de leur chef : lui, ses lieutenants, puis ses troupes, chacune d'un tenant. MyEdO/game#7875 */
 function rangesEnBande(s: Partie, heros: readonly Combatant[]): { h: Combatant; membre: MembreDeLaBande }[] {
-  const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
-  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs), troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${h.career}` } }));
+  const rangs = rangsDeLaBande(s, s.compagnieDuGroupe), cat = catalogueDu(s);
+  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs), bete: activitesDeLaBete(h, cat) !== undefined, charge: chargeDuMembre(h, cat), px: h.xp ?? 0, troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${h.career}` } }));
   const troupes = [...new Set(bande.map(({ membre }) => membre.troupe))];
   const place = ({ membre: m }: (typeof bande)[number]) => (m.rang === 'chef' ? -2 : m.rang ? -1 : troupes.indexOf(m.troupe));
   return bande.sort((x, y) => place(x) - place(y));
@@ -444,36 +459,46 @@ function bourseEnScene(s: Partie): string {
   return [argentEnMots(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), ...(semaine ? [t('ecran.enScene.parSemaine', { prix: argentEnMots(semaine) })] : [])].join(' · ');
 }
 
-/** Les places de lieutenant encore `libres` dans la bande du groupe, et ses membres sans rang, chacun au geste qui l'y nomme (`refusDeNommer`). MyEdO/game#7875 */
+/** Ce que coûte la semaine `prix` à la bourse `argent`, et si elle ne peut la payer (`manque`) ; `null` : rien à payer. PUR. LDB 75 l.5 */
+export function gagesEnMots(prix: Money | null, argent: Money): { texte: string; manque: boolean } | null {
+  if (!prix || !toBrass(prix)) return null;
+  const manque = toBrass(prix) - toBrass(argent);
+  return manque > 0 ? { texte: t('ecran.enScene.gagesImpayables', { prix: formatMoney(prix), manque: formatMoney(fromBrass(manque)) }), manque: true }
+    : { texte: t('ecran.enScene.gagesDeLaSemaine', { prix: formatMoney(prix) }), manque: false };
+}
+
+/** Les places de lieutenant encore `libres` dans la bande du groupe, et ses membres sans rang qui commandent (`sansCommandement`), chacun au geste qui l'y nomme (`refusDeNommer`). MyEdO/game#7875 */
 export interface NominationsEnScene { libres: number; candidats: { nom: string; jeu: JeuDeLHote; refus: string | null }[] }
 
-/** Le groupe et ce qu'il emporte : le nom de sa faction, ses membres libres (`rangesEnBande`), combien sont `prets` à se battre (`membresDebout`), sa `bourse` (`bourseEnScene`), son `argent` et ce que lui coûte sa `semaine` (`coutDeLaSemaine`), les jours que tiennent ses vivres (`vivresDuGroupe`), et la place qu'il lui reste. */
-export function groupeEnScene(s: Partie): { nom: string | null; membres: MarcheurEnScene[]; prets: number; bourse: string; argent: Money; semaine: string | null; vivres: number | null; places: string; nominations: NominationsEnScene | null } {
+/** Le groupe et ce qu'il emporte : le nom de sa faction, ses membres libres (`rangesEnBande`), combien sont `prets` à se battre (`membresDebout`, une Blessure au moins), sa `bourse` (`bourseEnScene`), son `argent` et ce que lui coûte sa `semaine` (`coutDeLaSemaine`), les jours que tiennent ses vivres (`vivresDuGroupe`), la place qu'il lui reste, et, dès qu'un membre porte trop, le geste qui répartit la charge (`repartirLaCharge`). */
+export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: string | null } | null; nom: string | null; membres: MarcheurEnScene[]; prets: number; bourse: string; argent: Money; semaine: ReturnType<typeof gagesEnMots>; vivres: number | null; places: string; nominations: NominationsEnScene | null } {
   const cat = catalogueDu(s);
   const membres = vivantsDuGroupe(s);
   const marcheurs = new Map(marcheursEnVue(s).map((m) => [m.id, m]));
   const libres = Math.max(0, s.tailleDuGroupe - s.party.length);
-  const semaine = coutDeLaSemaine(s);
+  const argent = bourseDeLaCompagnie(s, s.compagnieDuGroupe);
   const ranges = rangesEnBande(s, membres), regle = s.reglageDuTour?.lieutenants;
+  const sansRepartir = refusDeRepartir(s);
   return {
+    repartir: sansRepartir?.motif === 'personneTropCharge' ? null : { jeu: { type: NOM_DE_VERBE.repartirLaCharge, args: [] }, refus: humanizeRefus(sansRepartir, cat) },
     nominations: regle ? {
       libres: Math.max(0, regle.max - ranges.filter(({ membre }) => membre.rang === 'lieutenant').length),
-      candidats: ranges.flatMap(({ h, membre }) => (membre.rang ? [] : [{ nom: membre.nom, jeu: { type: NOM_DE_VERBE.designerLeLieutenant, args: [h.id] }, refus: humanizeRefus(refusDeNommer(s, h.id), cat) }])),
+      candidats: ranges.flatMap(({ h, membre }) => (membre.rang || sansCommandement(h, cat) ? [] : [{ nom: membre.nom, jeu: { type: NOM_DE_VERBE.designerLeLieutenant, args: [h.id] }, refus: humanizeRefus(refusDeNommer(s, h.id), cat) }])),
     } : null,
-    nom: entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? null, prets: membresDebout(s, s.compagnieDuGroupe).length,
+    nom: entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? null, prets: membresDebout(s, s.compagnieDuGroupe).filter((h) => h.wounds.current > 0).length,
     membres: ranges.map(({ h, membre }) => ({
-      ...membre, qui: careerLabelFor(h) || null, caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
+      ...membre, qui: metierDe(h, cat), caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
       renvoi: { jeu: intentionDeRenvoi(h.id), refus: humanizeRefus(refusDeRenvoyer(s, h.id), cat) },
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
-    bourse: bourseEnScene(s), argent: bourseDeLaCompagnie(s, s.compagnieDuGroupe), semaine: semaine && argentEnMots(semaine), vivres: vivresDuGroupe(s, membres),
+    bourse: bourseEnScene(s), argent, semaine: gagesEnMots(coutDeLaSemaine(s), argent), vivres: vivresDuGroupe(s, membres),
     places: t(libres > 1 ? 'ecran.enScene.places' : libres === 1 ? 'ecran.enScene.unePlace' : 'ecran.enScene.sansPlace', { places: libres }),
   };
 }
 
 /** L'Ambition tenue, sans lieu où aller pour elle, dont il ne reste que la dernière étape, que rien en jeu ne franchit (sans `quand`), et ses étapes faites. */
 function chapitreClos({ ambition, enPile, soldees }: ReturnType<typeof ambitionsDuPorteur>[number]): EnScene['chapitre'] {
-  return soldees.length && enPile.length === 1 && !enPile[0].quand ? { id: ambition.id, faites: soldees.flatMap((e) => e.desc ?? []) } : null;
+  return soldees.length && enPile.length === 1 && !enPile[0].when ? { id: ambition.id, faites: soldees.flatMap((e) => e.desc ?? []) } : null;
 }
 
 /** Le groupe dans sa scène, face à `aborde` quand il a abordé une compagnie de passage ou un établissement ; `null` hors de
@@ -490,9 +515,9 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
   const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
   const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
-  const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
+  const vers = but?.vers?.who !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.who) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
-    id, nom, role: genre === 'personnage' ? roleDe(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
+    id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
     cle: vers !== null && vers !== 'sortir' && vers.entite === id,
     jeu: { type: CLIC_DU_CHAMP, args: [pos, id] },
   }]));
@@ -510,11 +535,10 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     enVille: !!ici && enVille(s.worldMap, { lieu: ici.id }, cat),
     quand: quandDuMonde(s.gameTime),
     moment: moment.id, sommeil: moment.isNight || libres.some((h) => h.wounds.current < h.wounds.max),
-    bourse: bourseEnScene(s),
     ambition: tenues[0]?.ambition.titre ?? null,
     chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,
     but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
-      titre: but.titre, texte: but.text,
+      titre: but.titre, texte: but.texte,
       ou: s.worldMap?.places.find((p) => p.id === but.vers?.lieu.id)?.label ?? null,
       depart: but.vers && (vers === null || vers === 'sortir') ? departEnScene(s, but.vers.lieu.id) : null,
       aborder: cle ? { geste: t(cle.personne ? 'ecran.enScene.parler' : 'ecran.enScene.approcher', { nom: cle.nom }), jeu: cle.jeu }

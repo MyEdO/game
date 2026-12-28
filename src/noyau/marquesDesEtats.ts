@@ -14,7 +14,7 @@ import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine
 import { renduDuSort } from './effetsDeLAppel';
 import type { BattleState, ShootingStance } from './etat';
 import { aAgiCeRound } from './monde/combatants';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 
 /** Ce qu'une cause fait perdre au tour de son porteur, ce Round ou au prochain : son tour entier, son Action ou son Mouvement. */
 export type PerteDuTour = 'tour' | 'action' | 'mouvement';
@@ -116,7 +116,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...c.conditions.map((e) => marqueDeLEntite({ kind: 'etat', id: e.id }, cat, { valeur: e.value })),
     ...afflictionsDe(c, cat).filter((p) => isPsychAfflictionActive(p, cat)).map((p) => marqueDeLEntite({ kind: 'psychologie', id: p.type }, cat)),
     ...(c.activeEffects ?? []).flatMap((e) => {
-      const entite: EffectSource | undefined = e.grantedSymptom ? { kind: 'symptome', id: e.grantedSymptom.symptomId } : e.source;
+      const entite: EffectSource | undefined = e.grantedSymptom ? { kind: 'symptome', id: e.grantedSymptom.symptom } : e.source;
       return entite ? [marqueDeLEntite(entite, cat, { lanceur: e.spell && porteur(e.spell.casterId), lance: e.spell?.domaine })] : [];
     }),
     ...(c.aiming ? [marqueDeLEntite(actionJouee(cat, 'prendreLaVisee'), cat)] : []),

@@ -1,0 +1,166 @@
+import { nomDe } from '../../engine/nom';
+import type { PlayerText } from '../../i18n/playerText';
+import type { Get, Set as SetFn } from '../flowTypes';
+import type { CascadeStep } from '../pendings/cascade';
+import type { CascadeStepMeta } from '../pendings/etape';
+import type { Combatant, Difficulty, TestDAgir, TestIds } from '../../engine/types';
+import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
+import { entiteDAction, journaliser } from '../combatLog';
+import { t as tr } from '../../i18n';
+import type { Applique } from '../../engine/faits';
+import type { gardesDesCommandements } from '../../engine/magic';
+import { EMPTY_FLOW, testFlow, avecLeContexteDEtat } from '../../engine/flowCore';
+import type { FlowTest } from '../../engine/flowCore';
+import { resoudreFlowTest } from '../../engine/decisionDuTest';
+import { combatConditionCtx } from './flowEval';
+import { faitsDuLieu } from '../faitsDuLieu';
+import { applyOps } from '../../engine/ops';
+import { gardeParFM, rangDeLaPlusFacile, testAvantLHostilite } from '../../engine/ops/contexte';
+import { DIFFICULTY_LADDER } from '../../engine/tests';
+import { membreAuTest, possesses } from '../../engine/skills';
+import { porteurParId } from '../monde/combatants';
+import { garanti } from '../../lib/garanti';
+import { touchActors } from '../combatOrParty';
+import { campOf } from '../../engine/relations';
+import { isOutOfAction, COND } from '../../engine/conditions';
+import { idsDuNoeud } from '../../engine/disease';
+import { combatStakeRef, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../effets/journal';
+import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep } from './triggeredTest';
+import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
+import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
+import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import { surfaceDuJet, monoStep, idDansLaSequence } from '../rollSeam';
+import type { BuiltCascadeStep } from '../stepBrand';
+import { entreeDeSansObjet } from '../../engine/journal';
+import { conditionsTenues } from '../soldeDuJet';
+
+/** L'étape `protection` : le Test de `attaquant` avant de frapper `cible`, ou de lui lancer un Sort hostile (`sortRetenu`) ; la
+ *  garde de la cible (`gardeParFM`), qui ne tient que l'attaque, ou un effet entre eux (`testAvantLHostilite`), le
+ *  plus dur. `undefined` sans l'un ni l'autre ; `meta`, ce que son applier rejoue. LDB 41 l.142 ; ADE II 04 l.240 ; TOS 28 l.13, l.190 */
+export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combatant, meta: Pick<CascadeStepMeta, 'coupRetenu' | 'sortRetenu'> & { intentionId?: string }): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const fm = meta.sortRetenu ? undefined : gardeParFM(attaquant, cible, cat);
+  const entre = testAvantLHostilite(attaquant, cible);
+  const parFM = fm && (!entre || DIFFICULTY_LADDER.indexOf(fm.difficulty) >= rangDeLaPlusFacile(entre.tests));
+  if (!parFM && !entre) return undefined;
+  const source = parFM ? undefined : entre!.effet.source;
+  return etapeDeGarde(get, attaquant, {
+    label: tr('fenetre.protection'), tests: parFM ? testDeLaGarde(fm) : entre!.tests,
+    stake: source ? combatStakeRef('agir-malgre-effet', { entryId: source.id, entryCategory: CATEGORY_BY_SOURCE_KIND[source.kind] }, cat) : stakeRef('flux', 'protection-test', undefined, cat),
+  }, { source: meta.sortRetenu ? { kind: 'sort', id: meta.sortRetenu.spellId } : entiteDAction('attaque'), adversaire: cible.id, ...(parFM || !entre!.echec ? {} : { echec: { ops: entre!.echec, ...(source ? { source } : {}) } }), ...meta });
+}
+
+/** Le Test que la garde de la cible exige (`gardeParFM`), de Force Mentale à défaut de Compétence dite. LDB 41 l.142 */
+const testDeLaGarde = ({ skill, difficulty }: NonNullable<ReturnType<typeof gardeParFM>>): readonly (TestIds & { difficulty: Difficulty })[] => [{ ...(skill ? { skill } : { characteristic: 'force-mentale' as const }), difficulty }];
+
+/** Le Test que `auteur` passe avant son geste, l'un des `tests` à son choix, d'enjeu `stake` ; `meta`, ce que l'applier `protection` rejoue. */
+const etapeDeGarde = (get: Get, auteur: Combatant, { label, tests, stake }: { label: PlayerText; tests: readonly (TestIds & { difficulty: Difficulty })[] | TestDAgir['tests']; stake: ReturnType<typeof stakeRef> }, meta: CascadeStepMeta): BuiltCascadeStep | undefined =>
+  monoStep({
+    id: idDansLaSequence(get, 'protection'), kind: 'protection', label, stake, meta,
+    groupe: { membres: [auteur], impose: auteur, sansSoutien: true }, test: tests.map(({ difficulty, ...test }) => ({ test, difficulty: () => difficulty })), difficulty: tests[0].difficulty,
+    ...(meta.coupRetenu || meta.sortRetenu?.enZone ? {} : { annulable: {} }),
+  }, get().catalogue);
+
+/** L'étape `protection` d'un geste de `auteur` que garde l'effet `garde` (`gardesDesCommandements`), `undefined` quand son Test
+ *  n'a pas lieu : `meta.consentements`, ce que la réussite lui ouvre ; son échec se joue au Flow `meta.onFail` et lui ferme
+ *  les gestes `meta.gestesFermes`. LDB 41 l.76 ; CRB 066 l.77 */
+export function etapeDeConscience(get: Get, auteur: Combatant, { flow, effet }: ReturnType<typeof gardesDesCommandements>[number], meta: Pick<CascadeStepMeta, 'consentements' | 'gestesFermes' | 'geste' | 'coupRetenu'>): BuiltCascadeStep | undefined {
+  if (flow.kind !== 'test') throw new Error('etapeDeConscience : la garde ne s’ouvre pas par un Test');
+  const { gameTime: now, catalogue: cat } = get();
+  const { joue, difficulty } = resoudreFlowTest(flow.test, { cc: combatConditionCtx(auteur, { now, catalogue: cat }, faitsDuLieu(get)), sujet: auteur, catalogue: cat });
+  return joue ? etapeDeGarde(get, auteur, { label: tr('fenetre.conscience'), tests: [{ ...idsDuNoeud(flow, cat), difficulty }], stake: stakeRef('flux', 'conscience-test', undefined, cat) },
+    { source: garanti(effet.source, auteur.id, 'source de la garde des commandements'), onFail: flow.echec, ...meta }) : undefined;
+}
+
+/** L'échec du Test d'un acte hostile applique à son auteur les ops qu'il porte (`testDAgir.echec`), celui contre qui il se tournait
+ *  en contexte. TOS 28 l.13 */
+export function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Applique {
+  const { ops, source } = step.meta?.echec ?? {};
+  const { catalogue, forgerUnId, gameTime } = get();
+  if (!ops?.length) return [];
+  const auteur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'auteur de l’acte hostile');
+  const contre = porteurParId(get(), String(step.meta?.adversaire));
+  const lignes = applyOps(auteur, ops, { idNeuf: forgerUnId, auteurId: contre?.id ?? null, ...(contre ? { caster: contre } : {}), ...(source ? { source } : {}), now: gameTime, catalogue, label: tr('fenetre.protection') });
+  set(touchActors(get()));
+  return lignes;
+}
+
+/** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
+ *  Test opposé de Discrétion/Perception (l.77) — la Discrétion la plus FAIBLE des embusqueurs, jetée UNE
+ *  fois, contre TOUS les guetteurs. Ce jet unique (`rollFrozenOpposedAttacker`) est le FREEZE partagé par
+ *  les deux voies : les guetteurs pilotés par un humain forment UNE bande (étape BATCH `testDeclencheEnBande`,
+ *  une rangée influençable par guetteur dans la MÊME fenêtre) ; les autres (ennemi embusqué, héros en cadence
+ *  auto) passent par l'exécuteur cadence-aware (`runCombatFlow`, jet inline) avec le MÊME freeze en
+ *  `opposedFreeze`. L'embusqueur (`sneak`) est le `caster` ; Furtif (LDB 85 l.152-154) est compté à la porte des jets.
+ *  Sur défaite d'un guetteur (branche `echec`) : Vigilance (talent, LDB 10) interpose un Test de Perception
+ *  (+0) pour ignorer la Surprise, sinon l'État `Surpris` — la branche est jouée PAR RANGÉE, donc ce second
+ *  Test n'est appendu à la cascade que pour le porteur concerné. Appelée APRÈS la pose du `battle` (sujet
+ *  HORS-TOUR : Round 1 pas encore commencé) ; à la fermeture de la cascade, `resumeSuspendedAI` est un no-op
+ *  (turn -1 = aucun acteur). Les lignes inline partent dans la file différée → drainées ici. */
+export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'ennemis'): void {
+  const { battle, catalogue: cat } = get();
+  if (!battle) return;
+  const groupeSurpris = surprisedSide === 'groupe';
+  const surprised = battle.combatants.filter((c) => (campOf(c) === 'groupe') === groupeSurpris && !isOutOfAction(c, cat));
+  const ambushers = battle.combatants.filter((c) => (campOf(c) === 'groupe') !== groupeSurpris && !isOutOfAction(c, cat));
+  if (!surprised.length || !ambushers.length) return;
+  // DPG 34 l.271, l.295
+  const signal = signalDUnRodeur(ambushers, cat);
+  if (signal) {
+    enfilerAuJournal(get, set, [entreeDeSansObjet(nomDe(surprised[0]), { motif: 'surpriseDejouee', objet: signal.objet, ...(signal.nombre === undefined ? {} : { nombre: signal.nombre }), ...(signal.phrase === undefined ? {} : { phrase: signal.phrase }) })], surprised[0].id);
+    prevenirLesGraveurs(get, signal);
+    sonnerLAlerte(get, set, signal, (entree, id) => enfilerAuJournal(get, set, [entree], id));
+    journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
+    return;
+  }
+  // ADE II 04 l.171
+  const voyants = gardesQuiVoient(surprised, ambushers, cat);
+  for (const { garde, entree } of voyants) enfilerAuJournal(get, set, [entree], garde.id);
+  if (voyants.length === surprised.length) {
+    journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
+    return;
+  }
+  // VDM 04 l.495
+  if (!ambushers.every((c) => possesses(c, { id: 'discretion' }, cat))) return;
+  // LDB 13 l.77
+  const sneak = garanti(membreAuTest(ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
+  // Conséquence d'une défaite du guetteur : l'État Surpris. Vigilance (talent `vigilance`) interpose AVANT un
+  // Test de Perception (+0) cadence-aware — réussite = pas de Surprise, échec = Surpris.
+  // `sense` NON posé sur les deux Tests ci-dessous (Surprise ET Vigilance) — DÉCISION, pas un oubli :
+  // LDB 13 l.53-59 mélange des déclencheurs visuels ET auditifs (dans le noir/sous un épais brouillard = la vue est
+  // spécifiquement défaite, l'ouïe reste le dernier recours ; détonations/rixe = indices sonores). Un guetteur
+  // Sourd reste donc VULNÉRABLE par défaut (`senseMatches`, trauma.ts : sens du Test inconnu → pénalité
+  // appliquée, conservateur) plutôt qu'exempté en bloc — cohérent avec les scénarios d'embuscade cités.
+  const surprise: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: COND.surpris }, value: 1 }] } };
+  const onLose: Flow = {
+    kind: 'si', condition: { kind: 'has', who: 'target', what: 'talent', ref: { id: 'vigilance' } },
+    alors: testFlow<Effect>({ skill: { id: 'perception' }, difficulty: 'intermediaire', label: 'Vigilance', stake: combatStakeRef('embuscade-vigilance', undefined, cat) }, EMPTY_FLOW, surprise),
+    sinon: surprise,
+  };
+  // Embusqueur (Discrétion, FIGÉE comme attaquant opposé) vs guetteurs (Perception, les défenseurs qui jettent).
+  const difficulty: Difficulty = 'intermediaire';
+  const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: { id: 'discretion' } };
+  const test: FlowTest = {
+    skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat), opposed: opposition,
+  };
+  const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise
+  // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
+  const whenHolds = conditionsTenues(get());
+  const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, whenHolds, cat);
+  const veille = sentinelleQuiAlerte(get, surprised, sneak, { aT, test: { skill: { id: 'discretion' } } }, difficulty, cat);
+  enfilerAuJournal(get, set, veille.entrees, sneak.id);
+  const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !voyants.some((v) => v.garde === c));
+  // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
+  // joueur qui roulera sa rangée.
+  const bande = aSurprendre.filter((c) => surfaceDuJet(get, c.id));
+  const step = bande.length ? frozenOpposedBatchStep(bande, avecLeContexteDEtat({ test, reussite: branches.onSuccess, echec: branches.onFail }, cat).test, branches, EMPTY_FLOW, sneak, aT, whenHolds, cat, get().scene?.environment, faitsDuLieu(get)) : undefined;
+  if (step) pushCombatStep(set, step);
+  for (const c of aSurprendre.filter((x) => !bande.includes(x))) {
+    runCombatFlow({ get, set, target: c, caster: sneak, label: 'Surprise', opposedFreeze: aT }, testFlow<Effect>(test, branches.onSuccess, branches.onFail));
+  }
+  // Inline (embusqué ennemi / héros auto) : les lignes partent dans la file différée → on les folde dans le
+  // journal de combat. Le héros manuel suspend (cascade) et n'en pousse aucune.
+  const drained = drainPendingLog(get, set);
+  journaliser(get, set, [], 'information', { extra: drained });
+}

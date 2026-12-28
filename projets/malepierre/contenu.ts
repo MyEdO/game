@@ -45,6 +45,9 @@ const HUMAINE = 'humains-reiklander';
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
+/** Une recrue de la créature `ref` par nom de `noms`, valeurs d'adaptation. MyEdO/game#7875 */
+const nommees = (ref: Parameters<typeof creatures>[1], ...noms: string[]): Recrue[] => noms.map((nom) => ({ fiche: { ref, nom } }));
+
 type Fiche = Extract<Recrue, { fiche: unknown }>['fiche'];
 
 /** Chaque franc-tireur et chaque personnage célèbre, le parcours de carrière de sa fiche. Valeurs d'adaptation
@@ -86,29 +89,29 @@ const profil = (buts: NonNullable<Profil['ordres']>['buts'], liste: readonly Rec
 /** Chaque bande : les buts de l'IA qui la mène, les francs-tireurs qu'elle engage à la suite, et la liste entière de ses recrues, son chef au premier rang, longue de son
  *  `effectifMax` moins un au plus. Valeurs d'adaptation MyEdO/game#5215 */
 const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; liste: readonly Recrue[]; francs: readonly Recrue[] }>> = {
-  'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: [
+  'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4, explorer: 0.2 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: [
     ...recrues(2, 'soldat'), ...recrues(1, 'spadassin'), ...recrues(1, 'arquebusier'), ...recrues(1, 'soldat', 'nains'), ...recrues(1, 'voleur', 'halflings'), ...recrues(1, 'eclaireur', 'elfes-sylvains'),
     ...recrues(2, 'soldat'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier'), ...recrues(1, 'voleur')] },
-  'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: [
+  'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4, explorer: 0.2 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: [
     ...recrues(3, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
     ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
-  'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3 }, francs: francs('gladiateur-a-louer'), liste: [
+  'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: [
     ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(4, 'nonne'), ...deSigmar(1, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(5, 'nonne')] },
-  repurgateurs: { buts: { chasser: 1, conquerir: 0.3 }, francs: francs('chevalier-solitaire'), liste: [
+  repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: [
     ...recrues(2, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(2, 'flagellant'), ...creatures(2, 'chien-de-chasse'),
     ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...creatures(1, 'chien-de-chasse')] },
-  'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5 }, francs: francs('mage-a-louer'), liste: [
+  'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     ...creatures(1, 'sorcier-du-chaos'), ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(1, 'gor'),
     ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(2, 'gor')] },
-  'clan-eshin': { buts: { conquerir: 1 }, francs: francs('mage-a-louer'), liste: [
+  'clan-eshin': { buts: { conquerir: 1, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     ...creatures(1, 'coureur-d-egouts'), ...creatures(2, 'coureur-nocturne'), ...creatures(2, 'skaven'), ...creatures(1, 'jeune-skaven'), ...creatures(1, 'rat-geant'),
     ...creatures(1, 'coureur-d-egouts'), ...creatures(3, 'skaven'), ...creatures(4, 'jeune-skaven'), ...creatures(3, 'rat-geant'), ...creatures(1, 'rat-ogre')] },
-  'morts-vivants': { buts: { conquerir: 1, defendre: 0.5 }, francs: francs('ogre-a-louer'), liste: [
+  'morts-vivants': { buts: { conquerir: 1, defendre: 0.5, explorer: 0.2 }, francs: francs('ogre-a-louer'), liste: [
     ...creatures(1, 'necromancien'), ...creatures(1, 'vampire'), ...creatures(2, 'goule-de-crypte'), ...creatures(2, 'zombie'), ...creatures(1, 'loup-funeste'),
     ...creatures(2, 'goule-de-crypte'), ...creatures(3, 'zombie'), ...creatures(2, 'loup-funeste')] },
-  'peaux-vertes': { buts: { conquerir: 1, chasser: 0.5 }, francs: francs('ogre-a-louer'), liste: [
-    ...creatures(2, 'guerrier-orc'), ...creatures(1, 'archer-orc'), ...creatures(3, 'gobelin'), ...creatures(1, 'squig'),
-    ...creatures(2, 'guerrier-orc'), ...creatures(2, 'archer-orc'), ...creatures(4, 'gobelin'), ...creatures(1, 'chamane-orc-sauvage'), ...creatures(2, 'squig'), ...creatures(1, 'troll')] },
+  'peaux-vertes': { buts: { conquerir: 1, chasser: 0.5, explorer: 0.2 }, francs: francs('ogre-a-louer'), liste: [
+    ...creatures(2, 'guerrier-orc'), ...creatures(1, 'archer-orc'), ...creatures(1, 'chamane-orc-sauvage'), ...creatures(2, 'gobelin'), ...creatures(1, 'squig'),
+    ...creatures(2, 'guerrier-orc'), ...creatures(2, 'archer-orc'), ...creatures(5, 'gobelin'), ...creatures(2, 'squig'), ...creatures(1, 'troll')] },
 };
 
 /** Les premiers rangs de sa liste (`TROUPES`) qu'une bande de l'IA engage. Valeur d'adaptation MyEdO/game#5215 */
@@ -121,8 +124,8 @@ export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   ...Object.fromEntries(IDS_DES_BANDES.flatMap((id) => [
     [id, profil(TROUPES[id].buts, TROUPES[id].liste.slice(0, RANGS_DE_L_IA), TROUPES[id].francs)], [`recrues-${id}`, sansOrdres(TROUPES[id].liste)],
   ])),
-  'choses-du-bois-mort': sansOrdres(creatures(3, 'choses-du-bois-mort')),
-  'morts-sans-repos': sansOrdres([...creatures(2, 'squelette'), ...creatures(4, 'zombie')]),
+  'choses-du-bois-mort': sansOrdres(nommees('choses-du-bois-mort', 'Celle qui Craque', 'Racine-Grise', 'Œil d’Écorce')),
+  'morts-sans-repos': sansOrdres([...nommees('squelette', 'Cliquetis', 'Vieil-Os'), ...creatures(4, 'zombie')]),
   'courtisans-mutes': sansOrdres(creatures(6, 'mutant')),
   'forcats-evades': sansOrdres(recrues(8, 'hors-la-loi')),
   'gladiateurs-mutes': sansOrdres([...recrues(2, 'gladiateur'), ...creatures(2, 'mutant')]),
@@ -216,18 +219,18 @@ const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
 };
 
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
- *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
+ *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
   duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
-  croisement: TEMPERAMENTS, vue: 'voisins', pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
-  sansLouage: true, sansEvenements: true, entretienDOffice: true,
+  croisement: TEMPERAMENTS, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
+  sansLouage: true, sansEvenements: true, entretienDOffice: true, desDuMondeDOffice: true, depuisLeCamp: true,
   // Lues au premier tour : la page s'ouvre sans la carte ni les scènes du paquet (`complements.mjs`).
   get levees() { return levees ??= leveesDuPaquet(); },
-  combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', valeur: 15 } },
+  combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', value: 15 } },
   victoire: [
-    { rapport: 0, px: { bareme: 'objectifPrincipal', valeur: 50 } },
-    { rapport: 1.25, px: { bareme: 'objectifPrincipal', valeur: 75 } },
-    { rapport: 1.5, px: { bareme: 'objectifPrincipal', valeur: 100 } },
+    { rapport: 0, px: { bareme: 'objectifPrincipal', value: 50 } },
+    { rapport: 1.25, px: { bareme: 'objectifPrincipal', value: 75 } },
+    { rapport: 1.5, px: { bareme: 'objectifPrincipal', value: 100 } },
   ],
 };
 

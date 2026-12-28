@@ -6,7 +6,7 @@ import { abscisseSurLeSegment, dansLeContour } from '../../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { Conduit } from '../bati/cheminees';
 import type { Comble } from '../bati/combleHabitable';
-import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
+import { ENJAMBEE_M, EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import { toucheLeBati } from '../volume/partsDesCases';
 import {
   bande,
@@ -21,8 +21,6 @@ import {
   type Troncon,
 } from './plan';
 
-/** La plus haute marche (m) qu'un pied franchit. */
-export const ENJAMBEE_M = 0.45;
 /** Le pas (m) d'un trajet suivi. */
 const PAS_M = 0.1;
 /** L'écart (m) sous lequel un pied est au plancher, et non sur une marche. */

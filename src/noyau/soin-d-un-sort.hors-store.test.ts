@@ -6,15 +6,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
 import { poserInconscientDeSaignement, stacks, COND, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { file as fichierDesEtats } from '../data/schemas/defs/etats';
-import { file as fichierDesSorts } from '../data/schemas/defs/spells';
+import { file as fichierDesEtats } from '../data/schemas/defs/combat/etats';
+import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { faitsDe } from '../engine/faits';
 
@@ -31,7 +31,7 @@ const SOIN: EntreeVivante<EntreeDuDataset<'spells'>> = {
   id: 'soin-de-fixture', type: 'spells', label: 'Soin de fixture', ecole: 'Béni', subType: null, cn: null,
   range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } }] },
-  source: { book: 'livre-de-base', page: 1 }, family: 'beni',
+  source: { book: 'livre-de-base', page: 1 }, famille: 'beni',
 };
 beforeEach(() => {
   const base = catalogueDuBanc();
@@ -48,9 +48,9 @@ function soignerParLaBenediction(patient: (c: Combatant) => void): Combatant {
   const blesse = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 13 }, catalogue());
   blesse.wounds.current = 0;
   patient(blesse);
-  banc.setState({ party: [pretre, blesse], battle: null, pendingCast: null });
+  banc.setState({ party: [pretre, blesse], battle: null, pendingCascade: null });
   applyEffects(banc.getState, banc.setState, [
-    { type: 'castSpell', casterId: pretre.id, sort: { id: SOIN.id }, targetId: blesse.id, mode: 'forcerLaReussite' },
+    { type: 'castSpell', casterId: pretre.id, spell: { id: SOIN.id }, targetId: blesse.id, mode: 'forcerLaReussite' },
   ]);
   return banc.getState().party.find((c) => c.id === blesse.id)!;
 }

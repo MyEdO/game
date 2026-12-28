@@ -153,7 +153,7 @@ describe('l’appareil d’un flanc de pierre (#6518)', () => {
     expect(terrainDeLaScene(scene(null)).cases[3 * 6 + 4]!.appareil).toBeNull();
   });
 
-  const appareil: AppareilEnVue = { hM: 0.5, joint: '#101010', jointW: 0.04, stagger: 0.5, blockWM: [0.5, 1], face: '#808080' };
+  const appareil: AppareilEnVue = { hauteurM: 0.5, joint: '#101010', jointW: 0.04, stagger: 0.5, blockWM: [0.5, 1], face: '#808080' };
   const cases = (nom: string | null) => [0, 4].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const, appareil: nom }));
   const plateau = (nom: string | null) => {
     const el = document.createElement('div');
@@ -178,8 +178,8 @@ describe('l’appareil d’un flanc de pierre (#6518)', () => {
       expect(Number(joints.getAttribute('stroke-width'))).toBeCloseTo(appareil.jointW * 100, 3);
       expect(motif.querySelector('.ombre')!.getAttribute('opacity'), 'à l’ombre de son axe (#6531)').toBe(motif.getAttribute('data-axe') === 'x' ? '0.28' : '0.56');
       const assises = new Set([...motif.querySelectorAll('rect:not(.face):not(.ombre)')].map((r) => r.getAttribute('y')));
-      expect(assises.size).toBe(Number(motif.getAttribute('height')) / (appareil.hM * 100));
-      for (const bloc of motif.querySelectorAll('rect:not(.face):not(.ombre)')) expect(Number(bloc.getAttribute('height'))).toBeCloseTo(appareil.hM * 100, 3);
+      expect(assises.size).toBe(Number(motif.getAttribute('height')) / (appareil.hauteurM * 100));
+      for (const bloc of motif.querySelectorAll('rect:not(.face):not(.ombre)')) expect(Number(bloc.getAttribute('height'))).toBeCloseTo(appareil.hauteurM * 100, 3);
     }
   });
 

@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
 import { withBourseMoney } from '../engine/bourse';
 import type { MerchantState } from './merchantFlow';
@@ -24,10 +24,10 @@ const marchand = (): MerchantState => ({
   pendingDistribution: null, bargainBuy: null, bargainSell: null, bargainLocked: false,
 });
 const donner = (heroId: string, apparence?: { id: string }) =>
-  applyEffects(() => banc.getState(), banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({ type: 'giveTrapping', objet: { id: 'arme-simple' }, heroId, ...(apparence ? { apparence } : {}) }))]);
+  applyEffects(() => banc.getState(), banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({ type: 'giveTrapping', objet: { id: 'arme-simple' }, heroId, ...(apparence ? { appearance: apparence } : {}) }))]);
 
 beforeEach(() => {
-  poserVariantesDeNaissance(varianteDeNaissance(), varianteDeNaissance({ id: 'naissance-humaine', especes: ['humains-reiklander'] }));
+  poserVariantesDeNaissance(varianteDeNaissance(), varianteDeNaissance({ id: 'naissance-humaine', species: ['humains-reiklander'] }));
   banc = ouvrirLeBanc();
 });
 afterEach(() => {
@@ -64,9 +64,9 @@ describe('la naissance est câblée aux flux réels', () => {
     const attribution = banc.getState().merchant!.pendingDistribution?.[0];
     const objet = attribution && 'item' in attribution ? attribution.item : undefined;
     expect(objet).toBeDefined();
-    expect(objet).not.toHaveProperty('apparence');
+    expect(objet).not.toHaveProperty('appearance');
     banc.getState().fenetreChoisir('marchand', 'repartition', attribution!.uid, 'humain');
     banc.getState().fenetreValider('marchand');
-    expect(banc.getState().party[1].items?.find((i) => i.uid === objet?.uid)).not.toHaveProperty('apparence');
+    expect(banc.getState().party[1].items?.find((i) => i.uid === objet?.uid)).not.toHaveProperty('appearance');
   });
 });

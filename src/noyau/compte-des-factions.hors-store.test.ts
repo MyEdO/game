@@ -12,10 +12,11 @@ import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue'
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { evalCondition } from '../engine/flowCore';
-import type { Condition } from '../data/schemas/grammaire/mecanique';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from './branchement';
-import { jouerFlowEntier, runFlow } from './combatEffects';
+import { jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { engage } from './creation/engagement.testkit';
@@ -23,7 +24,8 @@ import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { valeurDeLaBande } from './valeurDuCombattant';
-import { rapportDeLaRencontre, refusDuReglageDuTour, type RapportDeRencontre, type ReglageDuTour } from './tourDeCampagne';
+import { rapportDeLaRencontre, refusDuReglageDuTour, type RapportDeRencontre } from './tourDeCampagne/rencontre';
+import { type ReglageDuTour } from './tourDeCampagne/etat';
 import {
   A,
   B,

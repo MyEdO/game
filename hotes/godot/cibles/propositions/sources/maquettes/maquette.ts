@@ -5,7 +5,7 @@
  * de rendu (`../rendu.js`) le dessine avec les pièces du kit (`../gestes.js`, `../../kit.md`), `../rendre.mjs` la
  * capture.
  */
-import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
+import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur/zones.ts';
 import type { monterLeGabarit } from '../../../../../kit/gabarits.ts';
 import type { GabaritDuKit, ZonesDuKit } from './elements.ts';
 
@@ -83,7 +83,7 @@ export type EtatDeCombat<N extends 'combat' | 'fenetreDeCombat'> = EtatDuKit<N> 
 export type IssueDuCombat = EtatDuKit<'recit'> & { cour: Cour };
 
 /** L'éditeur de campagne, sur son plan de travail : les zones de l'éditeur que l'hôte projette (`zonesDeLEditeur`,
- *  `src/hote/editeur.ts`), sa carte (`editeur.carte`) que la maquette dessine sous le plan, et les repères du plan à sa
+ *  `src/hote/editeur/vues.ts`), sa carte (`editeur.carte`) que la maquette dessine sous le plan, et les repères du plan à sa
  *  tenue (`PlanDEdition`), montés par le kit (`GABARITS.edition`) ; `decor`, ce que montre l'esquisse de la scène sous
  *  le plan : la porte choisie, le personnage choisi, le côté du pinceau sous le pointeur. */
 export type EtatDEdition = EtatDuKit<'edition'> & { zones: Pick<ZonesDeLEditeur, 'editeur.carte'>; decor?: { porte?: boolean; personnage?: string; pinceau?: number } };

@@ -23,10 +23,13 @@ import { catalogueDuJeu5e } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { creatureToCombatant } from './monde/spawn';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { castCommitZone, constaterLesMisesHorsDeCombat, finalizeBattle } from './combatFlow';
+import { castCommitZone } from './combat/lancement';
+import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
 import { runCombatHooks } from './combatHooks';
 import { sourceDeLaGraine } from './rollSeam';
 import { auCombat, CAT, incanter, prendre, repondre, sort, valider } from './optionsDeSurincantation.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Combat = ReturnType<typeof auCombat>;
 /** Joue chaque étape ouverte, le dé d'un genre lu dans `des`, `sinon` pour les autres. */
@@ -38,11 +41,11 @@ function lancer(combat: Combat, id: string, cible: string, regler: () => void = 
   const { getState, setState } = combat.banc;
   incanter(combat, id, cible, effet, 13, lanceur);
   regler();
-  if (getState().pendingCast?.zone) castCommitZone(getState, setState, { x, y: 4 });
-  else getState().jetValider('incantation');
+  if (incantationEnCours(getState())?.zone) castCommitZone(getState, setState, { x, y: 4 });
+  else getState().jetValider('cascade');
   return combat;
 }
-const option = (combat: Combat, dr: number) => () => combat.banc.getState().jetRegler('incantation', 'surincantationOption', dr);
+const option = (combat: Combat, dr: number) => () => combat.banc.getState().jetRegler('cascade', 'surincantationOption', dr, idDeLIncantation(combat.banc.getState()));
 const perdues = ({ qui }: Combat, id: string, sur = 60) => sur - qui(id).wounds.current;
 
 describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11 l.267-271)', () => {
@@ -135,8 +138,8 @@ describe('Crevasse : la chute (VDM 04 l.339)', () => {
       const { getState, setState } = combat.banc;
       setState({ catalogue: catalogueDuJeu5e() });
       incanter(combat, id, 'c', undefined, 3);
-      if (getState().pendingCast?.zone) castCommitZone(getState, setState, { x: 3, y: 4 });
-      else getState().jetValider('incantation');
+      if (incantationEnCours(getState())?.zone) castCommitZone(getState, setState, { x: 3, y: 4 });
+      else getState().jetValider('cascade');
       const tests = [99, endurance];
       for (let n = 0; getState().pendingCascade && n < 30; n++) avanceEtapeCascade(getState, (e) => (e.kind === 'contactDuSort' ? 1 : e.kind === 'testDeclenche' ? tests.shift() ?? 50 : 5));
       return [tests.length, stacks(combat.qui('c'), 'a-terre') > 0];
@@ -183,7 +186,7 @@ describe('Crevasse : la chute (VDM 04 l.339)', () => {
   });
   it('dix mètres au plus', () => {
     const chute = JSON.stringify(sort('crevasse-lumiere').effects);
-    expect(chute).toContain('"hauteur":{"metres":3,"perSL":{"every":2,"formule":1,"de":"option"},"max":10}');
+    expect(chute).toContain('"hauteur":{"metres":3,"parDR":{"every":2,"formule":1,"de":"option"},"max":10}');
   });
 });
 
@@ -208,7 +211,7 @@ describe('Le malus à l’Incantation épargne Contre-sort et dissipation', () =
       if (sous) lancer(combat, id, 'l');
       combat.banc.setState({ battle: { ...combat.banc.getState().battle!, acted: false } });
       incanter(combat, 'carreau', 'c');
-      return combat.banc.getState().pendingCast!.result!.sl;
+      return incantationEnCours(combat.banc.getState())!.result!.sl;
     };
     expect(dr(true) - dr(false)).toBe(malus);
   });

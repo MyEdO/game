@@ -21,20 +21,22 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
 import { CHAR_LABELS, type Combatant, type Weapon } from '../engine/types';
-import { attackPlan, firedAttackBlock, heldGroundStanceBlock } from './combatFlow';
+import { attackPlan } from './combat/resolution';
+import { firedAttackBlock } from './combat/environnement';
+import { heldGroundStanceBlock } from './combat/defense';
 import { refusActionDepensee, refusEngage, refusSetDejaChange } from './refusDuTour';
 import { refusDEmpoignade, refusDuPrixDeLEmpoignade, selectedAttackOption } from './combatManeuvers';
 import { refusDAttaque } from './targetingModes';
 import { setEngaged } from '../engine/engagement';
 import { cleDeLaPriseResolue } from '../engine/grapple';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
 import { poser as poserLeCombat } from './combatDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { premierOffert } from '../data/schemas/catalogue/semences';
-import { refusDeLInterlude } from './interludeFlow';
+import { refusDeLInterlude } from './interlude/ouverture';
 import { refusDuReposClos } from './restFlow';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDeLaDesignation } from './campagne';
@@ -194,6 +196,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   sansRancuneDeSang: [{ qui: HILDA, qualite: { id: 'rune-de-rancune' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  sommeAChoisir: [{ min: { gold: 0, silver: 0, brass: 1 }, max: { gold: 1, silver: 2, brass: 3 } }],
   gesteOffertFerme: [{ rouvre: 1450 }],
   intrigueTropTot: [{ a: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
@@ -201,7 +204,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
     { qui: HILDA, quoi: { kind: 'competence', competence: { id: 'savoir' } }, raison: { motif: 'pxInsuffisants' } },
   ],
-  conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 } }],
+  conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', etat: 'aveugle' }, op: '>=', value: 1 } }],
   poseEnDouble: [{ pose: 'zone' }, { pose: 'chain' }, { pose: 'remplace' }],
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
   refuseDInteragir: [{ qui: HILDA, psychologie: { id: 'haine' } }],
@@ -548,13 +551,13 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
   it('`learnSpell` sur un héros absent du groupe : `herosInconnu`', () => {
     poserLeGroupe();
     const sort = premierOffert(collectionDuCatalogue('spells', banc.getState().catalogue), 'sort de l’apprentissage');
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: sort }, heroId: 'absent' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: sort }, heroId: 'absent' }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'herosInconnu', id: 'absent' })]);
   });
 
   it('`castSpell` d’un lanceur absent : `lanceurAbsent`', () => {
     poserLeGroupe();
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', sort: { id: 'sort-absent' }, mode: 'jet' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', spell: { id: 'sort-absent' }, mode: 'jet' }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'absent' })]);
   });
 
@@ -575,12 +578,12 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
     banc.recomposer(catalogueDuBanc({ 'interlude-actif': true }));
     poserLeCombat(banc, [MIRA], MIRA.id);
     banc.setState({ journal: [] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 1 }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', semaines: 1 }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'enCombat', effet: 'interlude' })]);
 
     banc.recomposer(catalogueDuBanc({ 'interlude-actif': false }));
     poserLeGroupe();
-    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 1 }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', semaines: 1 }]);
     expect([banc.getState().journal, banc.getState().interlude]).toEqual([[], null]);
   });
 
@@ -721,11 +724,11 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {
     const cat = banc.getState().catalogue;
     const sorts = collectionDuCatalogue('spells', cat).filter((s) => isArcaneSpell(s));
-    const venteux = garanti(sorts.find((s) => ventDuDomaine(s.domainId?.id, cat)), 'venteux', 'sort d’Arcane à Vent');
+    const venteux = garanti(sorts.find((s) => ventDuDomaine(s.domain?.id, cat)), 'venteux', 'sort d’Arcane à Vent');
     const commun = garanti(sorts.find((s) => s.commun), 'commun', 'sort d’Arcane commun');
     const action = garanti(collectionDuCatalogue('actions', cat)[0], 'action', 'action');
     expect([
-      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id }, canaux: [venteux.domainId!.id] }, cat),
+      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id }, canaux: [venteux.domain!.id] }, cat),
       humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: commun.id } }, cat),
       humanizeRefus({ motif: 'focusBlocked', par: DAGUE }),
       humanizeRefus({ motif: 'reserveDUnAutreVent', vent: MULE }),
@@ -735,7 +738,7 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       humanizeRefus({ motif: 'mouvementEntrelace', qui: HILDA }),
       humanizeRefus({ motif: 'noTrample' }),
     ]).toEqual([
-      t('refus.noFocusSkill.vent', { qui: HILDA, vent: ventDuDomaine(venteux.domainId!.id, cat)! }),
+      t('refus.noFocusSkill.vent', { qui: HILDA, vent: ventDuDomaine(venteux.domain!.id, cat)! }),
       t('refus.noFocusSkill', { qui: HILDA }),
       t('refus.focusBlocked', { par: DAGUE }),
       t('refus.reserveDUnAutreVent', { vent: MULE }),

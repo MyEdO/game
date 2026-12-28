@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as jaugesSchema } from '../data/schemas/defs/jauges';
-import { schema as manoeuvresSchema } from '../data/schemas/defs/maneuvers';
+import { schema as jaugesSchema } from '../data/schemas/defs/sante/jauges';
+import { schema as manoeuvresSchema } from '../data/schemas/defs/creatures/maneuvers';
 import { etatDeLaJauge, jaugesTenues } from '../engine/jauges';
 import type { Combatant } from '../engine/types';
 import { plateauEnVue } from '../hote/projection';
@@ -23,7 +23,7 @@ import { buildScene } from './mapSpec';
 import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -34,7 +34,7 @@ const INCIDENT = [{ trigger: 'onHorsSurete', on: 'soi', flow: { kind: 'effet', e
 const geste = (id: string, flow: object, plus: object = {}) => ({
   id, type: 'maneuvers', label: id, kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi', effects: [{ trigger: 'onHit', on: 'sonVehicule', flow }], rendu: null, source: SOURCE, ...plus,
 });
-const SOUFFLER = geste('souffler-de-test', { kind: 'test', test: { jeteur: 'auteur', skill: { id: 'athletisme' }, difficulty: 'accessible' }, reussite: jauge(SOUFFLE, { sum: [2, { sl: 'auteur' }] }), echec: jauge(SOUFFLE, -1) });
+const SOUFFLER = geste('souffler-de-test', { kind: 'test', test: { jeteur: 'auteur', skill: { id: 'athletisme' }, difficulty: 'accessible' }, reussite: jauge(SOUFFLE, { sum: [2, { dr: 'auteur' }] }), echec: jauge(SOUFFLE, -1) });
 const DEPENSER = geste('depenser-de-test', jauge(VAPEUR, 1), { cout: { en: { id: VAPEUR }, points: 3 } });
 const SECOND = { id: SOUFFLE, type: 'jauges', label: 'Souffle', porteur: 'vehicule', base: 3, surete: { min: 2, max: 6 }, facteurs: [], effects: INCIDENT, source: SOURCE };
 

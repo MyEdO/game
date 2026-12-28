@@ -18,6 +18,7 @@ import { acquerirTalent } from '../engine/careerSlots';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const MAINTENANT = 8 * 60;
 const PECHE = 3;
@@ -78,7 +79,7 @@ describe('Colère des dieux — perte temporaire de Béni et Invocation (LDB 40 
     banc.setState({ party: [p] });
 
     banc.getState().incanterLeSort(p.id, 'benediction-de-bataille', p.id);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'talentDePriereManquant', qui: 'Prêtre', talent: 'beni' });
 
     banc.getState().avancerLeTemps(4 * MINUTES_PER_DAY - 1);
@@ -92,6 +93,6 @@ describe('Colère des dieux — perte temporaire de Béni et Invocation (LDB 40 
     expect(rendu.xp).toEqual(px);
 
     banc.getState().incanterLeSort(rendu.id, 'benediction-de-bataille', rendu.id);
-    expect(banc.getState().pendingCast).not.toBeNull();
+    expect(incantationEnCours(banc.getState())).not.toBeNull();
   });
 });

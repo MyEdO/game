@@ -31,25 +31,21 @@ import {
   INDICE_TEMPLATE,
 } from './indiceDeLInstance';
 import type { z } from 'zod';
+import type { ArbreDeFlow, FormesDeFlow, NoeudsCommuns } from '../data/schemas/grammaire/mecanique/fabrique';
+import type { CoutDuChoix } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import type { EffetDeclencheMoteur, GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { EcartDeStatut, Condition, partyWhoSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import type {
-  ArbreDeFlow,
-  CoutDuChoix,
-  EffetDeclencheMoteur,
-  FormesDeFlow,
-  NoeudsCommuns,
-  EcartDeStatut,
   JetDecidable,
   Opposition,
-  Condition,
-  effectTargetingSchema,
-  effectTriggerSchema,
-  partyWhoSchema,
   flowTestSchema,
   flowTestDeSceneSchema,
   testFixeSchema,
   testDeSceneSchema,
-} from '../data/schemas/grammaire/mecanique';
-import type { MatiereDObjet, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
+} from '../data/schemas/grammaire/mecanique/tests';
+import type { effectTargetingSchema, effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
+import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
+import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -71,11 +67,12 @@ import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
 import { presenceDuGuet } from './effectifs';
 import { cibleDeRef } from './psych/ciblage';
-import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
+import { estNomDAttaqueGratuite, estNomDOpACrochet } from './famillesDOps';
+import { opDemandeUnDe } from './faitsDOp';
 import { drLu, estAuDR, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
 import { t } from '../i18n';
-import type { Formula, GameOp } from './ops';
+import type { Formula } from './ops/formules';
 import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
 import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
@@ -84,7 +81,7 @@ import type { StakeRef } from '../data';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
-import { unitesDuTrapping } from './items';
+import { unitesDuTrapping } from './items/inventaire';
 import { domainSpellsKnown } from './grimoire';
 import { rangAcheve } from './advancement';
 import {
@@ -223,7 +220,7 @@ export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean 
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
  *  État nommé, une Caractéristique, les doses d'un objet prises ce jour, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
  *  `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string | string[] } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; etat: string | string[] } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -352,7 +349,7 @@ export type Quantificateur = z.output<typeof partyWhoSchema>;
  *  Référence non désignée → le prédicat sélectionné est faux. */
 export type PartySelector = Quantificateur | { etat: string };
 
-export type { Condition } from '../data/schemas/grammaire/mecanique';
+export type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 
 /** Ce que lisent d'un objet et de son porteur les Conditions de sa magie. ADE II 04 l.159-167 */
 export interface MagieEnLecture {
@@ -572,8 +569,8 @@ function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?
 function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined {
   const a = ctx[sel.who];
   if (!a) return undefined;
-  if ('condition' in sel) {
-    const { condition } = sel;
+  if ('etat' in sel) {
+    const { etat: condition } = sel;
     if (typeof condition === 'string') return a.conditions[condition] ?? 0;
     return (condition.length ? condition : Object.keys(a.conditions)).reduce((n, id) => n + (a.conditions[id] ?? 0), 0);
   }
@@ -594,11 +591,11 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   return a[sel.field];
 }
 
-/** La valeur de droite d'une comparaison : un nombre, ou un sujet lu sur son acteur à son `factor`. */
-function valeurComparee(v: number | (CompareSubject & { factor?: number }), ctx: ConditionCtx): number | undefined {
+/** La valeur de droite d'une comparaison : un nombre, ou un sujet lu sur son acteur à son `facteur`. */
+function valeurComparee(v: number | (CompareSubject & { facteur?: number }), ctx: ConditionCtx): number | undefined {
   if (typeof v === 'number') return v;
   const lue = lireLeSujet(v, ctx);
-  return lue == null ? lue : lue * (v.factor ?? 1);
+  return lue == null ? lue : lue * (v.facteur ?? 1);
 }
 
 /** L'id que désigne `r` : l'argument de l'objet jugé, ou le sien. */
@@ -705,7 +702,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'mouvementDuGroupe': return !!ctx.enRoute?.groupe && applyCompareOp(ctx.enRoute.groupe.mouvementMin, cond.op, cond.value);
     case 'groupeEnSelle': return ctx.enRoute?.groupe?.enSelle === true;
     case 'beteAuTrait': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.enRoute?.betes?.[m.id]?.includes(cond.trait.id));
-    case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.cible), cat).length >= (cond.min ?? 1));
+    case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.target), cat).length >= (cond.min ?? 1));
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       return !!ctx.monde && faveursDe(ctx.monde, cond.auHeros ? 'acquise' : 'due', heros, cond.niveaux, cond.continent).length > 0;
@@ -766,7 +763,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const factions = cond.rivales ? factionsRivales(monde) : sienne === undefined ? [] : [sienne];
       return factions.reduce((n, f) => n + monde.membresVivants(f), 0) >= cond.min;
     }
-    case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
+    case 'regle': return regleActive(cond.rule.id, ctx.monde?.cat ?? cat) === cond.value;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
       return v !== undefined && (cond.value === undefined || v === cond.value);
@@ -926,13 +923,13 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu !== undefined && (!cond.trompeur || !!m.expertConnu.trompeur));
     case 'effetDurable': {
-      const { id, sort, who, surLeSort } = cond;
+      const { id, spell: sort, who, surLeSort } = cond;
       const pnj = ctx.enDialogue;
       if (who) return !!pnj && (sort ? isSpellActive(sort.id, undefined, [pnj], [], cat) : id !== undefined && effetAgit(pnj, id, surLeSort?.id));
       return matchParty(ctx, 'any', (m) => (sort ? isSpellActive(sort.id, undefined, [m], [], cat) : id !== undefined && effetAgit(m, id, surLeSort?.id)));
     }
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1)));
-    case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domaine ? domainSpellsKnown({ ...m, spells: m.spells?.filter((id) => !cond.hors?.some((x) => x === id)) }, cond.domaine.id, cat) : (m.spells ?? []).filter((id) => cond.sorts?.some((x) => x === id)).length) >= cond.min);
+    case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domain ? domainSpellsKnown({ ...m, spells: m.spells?.filter((id) => !cond.hors?.some((x) => x === id)) }, cond.domain.id, cat) : (m.spells ?? []).filter((id) => cond.spells?.some((x) => x === id)).length) >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar === cond.id);
     case 'motivation': return matchParty(ctx, cond.who ?? 'any', (m) => m.motivation === cond.id);
@@ -958,7 +955,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     }
     case 'not': return cibleLue(cond.of);
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
-    case 'regarde': return cond.qui ? undefined : 'corps';
+    case 'regarde': return cond.who ? undefined : 'corps';
     case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
     case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
@@ -969,10 +966,10 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
  *  vraie sous `ctx` (`remplace`), puis celle qui la remplace, jusqu'à épuisement, chacune une fois. Les tables `levees` ne remplacent rien.
  *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
 export function tableQuiRemplace(
-  tables: readonly { readonly id: string; readonly remplace?: { readonly tables: readonly string[]; readonly quand: Condition } }[],
+  tables: readonly { readonly id: string; readonly remplace?: { readonly tables: readonly string[]; readonly when: Condition } }[],
   tableId: string, ctx: ConditionCtx, cat: Catalogue, levees: readonly string[] = [],
 ): string | undefined {
-  const remplacante = tables.find(({ id, remplace }) => !levees.includes(id) && remplace?.tables.includes(tableId) && evalCondition(remplace.quand, ctx, cat));
+  const remplacante = tables.find(({ id, remplace }) => !levees.includes(id) && remplace?.tables.includes(tableId) && evalCondition(remplace.when, ctx, cat));
   return remplacante && (tableQuiRemplace(tables, remplacante.id, ctx, cat, [...levees, remplacante.id]) ?? remplacante.id);
 }
 
@@ -990,6 +987,18 @@ export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: Condition
   return { motif: 'accesReserve', texte: dataLabel((refus.cas?.find((c) => evalCondition(c.when, ctx, cat)) ?? refus).texte) };
 }
 
+/** Ce que la faction du groupe décide seule de la condition `cond` sous `ctx`, tout le reste pouvant changer ; `undefined` : elle n'en décide pas. */
+function verdictDeLaFaction(cond: Condition, ctx: ConditionCtx): boolean | undefined {
+  if (cond.kind === 'factionDuGroupe') return evalCondition(cond, ctx);
+  if (cond.kind === 'not') { const v = verdictDeLaFaction(cond.of, ctx); return v === undefined ? undefined : !v; }
+  if (cond.kind !== 'all' && cond.kind !== 'any') return undefined;
+  const verdicts = cond.of.map((c) => verdictDeLaFaction(c, ctx)), decisif = cond.kind === 'any';
+  return verdicts.includes(decisif) ? decisif : verdicts.includes(undefined) ? undefined : !decisif;
+}
+
+/** L'accès `acces` est-il fermé à la faction du groupe, quoi qu'elle fasse ? PUR. MyEdO/game#7875 */
+export const fermeALaFaction = ({ when }: Pick<Offre, 'when'>, ctx: ConditionCtx): boolean => when !== undefined && verdictDeLaFaction(when, ctx) === false;
+
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
 export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>>; devoirs?: Readonly<Record<string, true>> }): ConditionCtx {
@@ -997,7 +1006,7 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
 }
 
 /** Spécification d'un jet de compétence/caractéristique différé (→ modale) : la sortie de `flowTestSchema`
- *  (`data/schemas/grammaire/mecanique.ts`), sans les branches (portées par le nœud Flow `test`), dont l'enjeu
+ *  (`data/schemas/grammaire/mecanique/tests.ts`), sans les branches (portées par le nœud Flow `test`), dont l'enjeu
  *  s'élargit aux formes du MOTEUR (`StakeRef` : valeurs calculées, enjeu dérivé du porteur). Sa décision
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
 export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | 'opposed' | keyof JetDecidable>, JetDecidable {
@@ -1019,7 +1028,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** La cible montée peut faire jeter sa monture à sa place, ses branches visant la cible. VDM 06 l.403 */
   parLaMonture?: true;
   /** La valeur que l'auteur qui jette le Test compte au moins (`skillBaseValue`). TT 11 l.248 */
-  valeur?: number;
+  value?: number;
   /** Le Test se refait pour chacun des pions de cet État que la cible porte quand il s'ouvre, aucun sans pion. TOS 28 l.107 */
   parPion?: { id: Id<'etat'> };
   /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.118 ; CRB 048 l.90 */
@@ -1037,18 +1046,18 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */
-export const CHAMPS_DE_DECISION = ['gate', 'onlyGroups', 'exceptGroups', 'difficultyBy', 'easierIf'] satisfies readonly (keyof FlowTest)[];
+export const CHAMPS_DE_DECISION = ['when', 'onlyGroups', 'exceptGroups', 'difficultyBy', 'easierIf'] satisfies readonly (keyof FlowTest)[];
 /** Un champ de `CHAMPS_DE_DECISION`. */
 export type ChampDeDecision = (typeof CHAMPS_DE_DECISION)[number];
 
-/** Le Test que son PORTEUR fixe (`testFixeSchema`, `porteurDeTestFixe`, `grammaire/mecanique.ts`) : les champs `K`
+/** Le Test que son PORTEUR fixe (`testFixeSchema`, `porteurDeTestFixe`, `grammaire/mecanique/tests.ts`) : les champs `K`
  *  exigés, aucune décision. */
 export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof testFixeSchema> & Required<Pick<z.output<typeof testFixeSchema>, K>>;
 
 /**
  * Un nœud de Flow, GÉNÉRIQUE sur le type de sa FEUILLE `E` (défaut `EffectOp` — engine pur ; la couche
  * `state` instancie `Flow<Effect>`), du Test `T` de ses nœuds `test` et du coût d'Avantage `C` de ses
- * `choix`, et de la Condition `D` des nœuds `si`. `arbreDeFlow` (`grammaire/mecanique.ts`) compose les
+ * `choix`, et de la Condition `D` des nœuds `si`. `arbreDeFlow` (`grammaire/mecanique/fabrique.ts`) compose les
  * sorties de ces schémas dans chaque arbre (par exemple le Flow de scène, `FlowDeScene`). Huit formes, RÉCURSIVES, jamais cycliques :
  *  - `sequence` : exécute `etapes` dans l'ordre (forme Flow d'une liste d'effets) ;
  *  - `effet`    : une feuille — applique un effet `E` (action) ;
@@ -1059,14 +1068,14 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme ;
- *  - `repartition` : l'auteur du Flow désigne une cible, `nombre` + `parDR` fois, et `effets` se joue sur elle, ou, sans
+ *  - `repartition` : l'auteur du Flow désigne une cible, `count` + `parDR` fois, et `effects` se joue sur elle, ou, sans
  *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 06 l.427 ; VDM 07 l.465 ;
  *  - `pourChaque` : un sous-Flow contre chaque adversaire Engagé, d'une manœuvre (`parAdversaireEngage`) ;
  *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort (`repetitions`).
  */
 export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
-/** Mot RÉSERVÉ de `scheduleRespawn.creature`, la créature DÉFUNTE elle-même (`noyau/combatFlow › programmerLaReconstitution`). */
+/** Mot RÉSERVÉ de `scheduleRespawn.creature`, la créature DÉFUNTE elle-même (`noyau/combat/crochets › programmerLaReconstitution`). */
 export const SELF_REF = 'self';
 /** Une donnée (effets, passifs, variantes) lit-elle l'argument de son instance quelque part : par le gabarit `ARG_TEMPLATE`,
  *  ou par un Test `argGroup` ? Une option à source d'entrées (`parmi`) remplit le sien. */
@@ -1086,7 +1095,7 @@ export type OptionDeChoix<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condi
 export type NoeudDeRepartition<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'repartition' }>;
 
 /** L'option qui se joue sans décision quand les autres se ferment ou se refusent : la dernière, toujours ouverte
- *  (`refuserLesOptions`, `grammaire/mecanique.ts`). */
+ *  (`refuserLesOptions`, `grammaire/mecanique/fabrique.ts`). */
 export const optionDOffice = <O>(options: readonly O[]): O => options[options.length - 1];
 
 /** Le même `choix`, le `flow` de chaque option réécrit par `f`. */
@@ -1097,10 +1106,10 @@ export const parOption = <E, T, C, D>(noeud: Extract<ArbreDeFlow<E, T, C, D>, { 
  *  par la donnée comme par l'état : gelé à sa définition (#2097). */
 export const EMPTY_FLOW = gelerLaConstante<{ kind: 'sequence'; etapes: [] }>({ kind: 'sequence', etapes: [] });
 
-/** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique.ts`). */
+/** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique/declencheurs.ts`). */
 export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
-/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combatFlow.ts`), joue
+/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combat/finDeCombat.ts`), joue
  *  l'attaque gratuite d'un effet déclenché, dont le `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
 export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onCombatEnd'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
@@ -1118,10 +1127,10 @@ export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement',
  *  clôture `echeancesDHorloge`). #7587 */
 export const DECLENCHEURS_SANS_DE = ['onWake', 'onOwnTestFailed', 'onAgression', 'onPort', 'onActivite', 'onAugmentation'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
 
-/** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
+/** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique/declencheurs.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
 
-/** Effet DÉCLENCHÉ : la sortie de `triggeredEffectSchema` (`data/schemas/grammaire/mecanique.ts`), plus ce que le
+/** Effet DÉCLENCHÉ : la sortie de `triggeredEffectSchema` (`data/schemas/grammaire/mecanique/opsRecursives.ts`), plus ce que le
  *  jeu lui pose. */
 export type TriggeredEffect = EffetDeclencheMoteur & {
   /** ENTITÉ SOURCE — JAMAIS authorée : posée à l'ÉNUMÉRATION par `effectSourcesOf`
@@ -1219,7 +1228,7 @@ const refuseLAdversaire = (c: Condition): boolean =>
 export function opsContreUnAdversaire(flow: Flow | undefined): GameOp[] {
   if (!flow) return [];
   const ouvert = reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n));
-  return [...spellOpsVisees(ouvert, 'target'), ...spellOps(ouvert, 'caster').flatMap((o) => (o.op === 'zone' && !o.barriere && !o.qui ? opsContreUnAdversaire(o.quiLaVoit) : []))];
+  return [...spellOpsVisees(ouvert, 'target'), ...spellOps(ouvert, 'caster').flatMap((o) => (o.op === 'zone' && !o.barriere && !o.who ? opsContreUnAdversaire(o.quiLaVoit) : []))];
 }
 
 function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster' | 'navire', visees: boolean): GameOp[] {
@@ -1313,7 +1322,7 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
       case 'quantite':
       case 'repeter':
         return passeDuNoeud(f) === on ? f : vide;
-      case 'repartition': return on === 'caster' && f.effets ? f : vide;
+      case 'repartition': return on === 'caster' && f.effects ? f : vide;
     }
   };
   return keep(flow);
@@ -1373,7 +1382,7 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
 export const seJoueAuxRoundsDeCombat = <E = EffectOp>(flow: Flow<E>): boolean =>
   (flow.kind === 'si' ? flow.condition.kind === 'roundDeCombat' && !flow.sinon
     // lecture déclarée : la garde dit la cadence de l'effet, avant tout sujet du Test
-    : flow.kind === 'test' && flow.test.gate?.kind === 'roundDeCombat');
+    : flow.kind === 'test' && flow.test.when?.kind === 'roundDeCombat');
 
 /** Un nœud à branches d'un Flow. */
 export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' | 'repartition' | 'pourChaque' | 'quantite' | 'repeter' }>;
@@ -1435,17 +1444,17 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
     case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
     case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
-    case 'repartition': return !!flow.effets && flowPorteUneOp(flow.effets, pred);
+    case 'repartition': return !!flow.effects && flowPorteUneOp(flow.effects, pred);
     case 'pourChaque':
     case 'repeter': return flowPorteUneOp(flow.faire, pred);
     case 'quantite': return flowPorteUneOp(flow.puis, pred);
   }
 }
 
-/** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) ? Si oui, son exécution ne passe
+/** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/famillesDOps.ts`) ? Si oui, son exécution ne passe
  *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
  *  crochets, rangées d'une table écrite sur place comprises (`joueUneOpACrochet`). Une famille n'admet ces ops qu'au
- *  régime de leur classe (`data/schemas/grammaire/mecanique.ts`) ; `sauf` : celles que l'émetteur joue. #5676 */
+ *  régime de leur classe (`data/schemas/grammaire/mecanique/typesDesOps.ts`) ; `sauf` : celles que l'émetteur joue. #5676 */
 export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>, sauf: readonly GameOp['op'][] = []): boolean => flowSeRejoue(flow) || flowPorteUneOp(flow, (o) => !sauf.includes(o.op) && joueUneOpACrochet(o));
 const joueUneOpACrochet = (o: GameOp): boolean =>
   estNomDOpACrochet(o.op) || (o.op === 'rollTable' && !!o.entries?.some((r) => r.ops.some(joueUneOpACrochet)));
@@ -1559,8 +1568,8 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
   );
   listeDe(sc.dialogues).forEach((d, i) =>
     listeDe(objetDe(d).nodes).forEach((n, j) =>
-      listeDe(objetDe(n).choices).forEach((c, k) =>
-        pousse(objetDe(c).flow, ['dialogues', i, 'nodes', j, 'choices', k, 'flow'], 'dialogue', idDe(objetDe(d))),
+      listeDe(objetDe(n).choix).forEach((c, k) =>
+        pousse(objetDe(c).flow, ['dialogues', i, 'nodes', j, 'choix', k, 'flow'], 'dialogue', idDe(objetDe(d))),
       ),
     ),
   );
@@ -1575,7 +1584,7 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
     case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
     case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
     case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
-    case 'repartition': return flow.effets ? { ...flow, effets: avecLesParticipants(flow.effets, participants) } : flow;
+    case 'repartition': return flow.effects ? { ...flow, effects: avecLesParticipants(flow.effects, participants) } : flow;
     case 'pourChaque':
     case 'repeter': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
     case 'quantite': return { ...flow, puis: avecLesParticipants(flow.puis, participants) };
@@ -1603,7 +1612,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'sequence': return flow.etapes.flatMap((s, i) => participantsHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
     case 'choix': return flow.options.flatMap((o, i) => dans(o.flow, ['options', i, 'flow']));
-    case 'repartition': return dans(flow.effets, 'effets');
+    case 'repartition': return dans(flow.effects, 'effects');
     case 'pourChaque':
     case 'repeter': return dans(flow.faire, 'faire');
     case 'quantite': return dans(flow.puis, 'puis');
@@ -1631,7 +1640,7 @@ export function reecrireFlow<E, T, C, D>(
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
     case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
     case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
-    case 'repartition': return f(flow.effets ? { ...flow, effets: reecrireFlow(flow.effets, f) } : flow);
+    case 'repartition': return f(flow.effects ? { ...flow, effects: reecrireFlow(flow.effects, f) } : flow);
     case 'pourChaque':
     case 'repeter': return f({ ...flow, faire: reecrireFlow(flow.faire, f) });
     case 'quantite': return f({ ...flow, puis: reecrireFlow(flow.puis, f) });
@@ -1652,10 +1661,10 @@ export function reecrireLesOps<E = EffectOp>(flow: Flow<E>, f: (op: GameOp) => G
 export interface ArgumentDInstance {
   readonly arg?: string;
   readonly valeur?: number;
-  readonly difficulte?: Difficulty;
+  readonly difficulty?: Difficulty;
   /** Le Domaine de Magie que désigne l'argument (Condition `domaineDeLObjet`), `undefined` sans Domaine. */
   readonly domaine?: string;
-  /** L'objet porteur (`uid`), dont un dé tiré une fois pour toutes garde sa valeur (`fouleComptee.nombre`). TT 11 l.112 */
+  /** L'objet porteur (`uid`), dont un dé tiré une fois pour toutes garde sa valeur (`fouleComptee.count`). TT 11 l.112 */
   readonly exemplaire?: string;
 }
 
@@ -1666,7 +1675,7 @@ export const designeLArgument = (r: { readonly id: string }): boolean => r.id ==
  *  Difficulté résolue ; `null` quand un gabarit requis reste sans valeur. Immuable. LDB 85 l.423-425 ; VDM 12 l.48 */
 export function opAvecLArgument<O extends GameOp>(op: O, instance: ArgumentDInstance): O | null;
 export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp | null {
-  const { arg, valeur, difficulte } = instance;
+  const { arg, valeur, difficulty: difficulte } = instance;
   const remplir = <I extends string>(ids: readonly I[]): I[] => ids.flatMap((id) => (id !== ARG_TEMPLATE ? [id] : arg === undefined ? [] : [arg as I]));
   if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : opAvecLArgument({ ...op, escapeStrength: valeur }, instance);
@@ -1674,7 +1683,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'condition' && op.argDifficulty) {
     const pose = { ...op };
     delete pose.argDifficulty;
-    return difficulte ? { ...pose, difficulte } : pose;
+    return difficulte ? { ...pose, difficulty: difficulte } : pose;
   }
   if (op.op === 'grantTrait' && op.indice) {
     if (valeur === undefined) return null;
@@ -1696,18 +1705,18 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'mitigateIncoming' && op.mode === 'diviser' && designeLArgument(op.groupe)) {
     return arg === undefined ? null : { ...op, groupe: { id: arg } };
   }
-  if ('quand' in op && attendLaPersonne(op.quand)) return arg === undefined ? null : { ...op, quand: { ...op.quand, cibleDuSort: arg } } as GameOp;
+  if ('when' in op && attendLaPersonne(op.when)) return arg === undefined ? null : { ...op, when: { ...op.when, cibleDuSort: arg } } as GameOp;
   if (op.op === 'castingNumberMod' && op.modificateur.scope?.domains?.includes(ARG_TEMPLATE)) {
     if (arg === undefined) return null;
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
   }
-  if (op.op === 'fouleComptee' && instance.exemplaire !== undefined && typeof op.nombre === 'object' && 'dice' in op.nombre && !estAuDR(op.nombre.dice)) {
-    return { ...op, nombre: valeurDeLExemplaire(op.nombre.dice, instance.exemplaire) };
+  if (op.op === 'fouleComptee' && instance.exemplaire !== undefined && typeof op.count === 'object' && 'dice' in op.count && !estAuDR(op.count.dice)) {
+    return { ...op, count: valeurDeLExemplaire(op.count.dice, instance.exemplaire) };
   }
   if (op.op === 'aura' && op.groupes?.includes(ARG_TEMPLATE)) {
     return arg === undefined ? null : { ...op, groupes: op.groupes.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
   }
-  if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
+  if (op.op === 'freeReroll' && op.skills?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, skills: remplir(op.skills) };
   if (op.op === 'objetPerdu' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
@@ -1746,7 +1755,7 @@ const attendLaPersonne = (cond: unknown): cond is Extract<Condition, { kind: 'in
 
 /** L'op attend-elle l'argument d'une option : le gabarit `ARG_TEMPLATE`, ou la spécialisation au choix d'un Talent ? */
 export const attendUnArgument = (op: GameOp): boolean =>
-  ('quand' in op && attendLaPersonne(op.quand)) || (op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
+  ('when' in op && attendLaPersonne(op.when)) || (op.op === 'freeReroll' ? !!op.skills?.includes(ARG_TEMPLATE)
       : op.op === 'augmentWeapon' ? op.objet === ARG_TEMPLATE || [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
       : op.op === 'reveler' ? op.objet === ARG_TEMPLATE || op.connu === ARG_TEMPLATE
       : op.op === 'detourneDeLAuteur' ? op.connu === ARG_TEMPLATE
@@ -1757,7 +1766,7 @@ export const attendUnArgument = (op: GameOp): boolean =>
 
 /** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option, celle d'une répartition. */
 const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
-  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
+  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.when ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
 
 /** Une Condition du nœud `n` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix ? */
 export function conditionAttendUnArgument<E>(n: Flow<E>): boolean {
@@ -1781,7 +1790,7 @@ function conditionRemplie(c: Condition, arg: string): Condition {
  *  Test et État `argDifficulty` la Difficulté résolue, chaque Test `argGroup` le Groupe qui le tente ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
  *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 ; ADE II 04 l.245, l.267 */
 export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDInstance): Flow<E> {
-  const { arg, valeur, difficulte, domaine } = instance;
+  const { arg, valeur, difficulty: difficulte, domaine } = instance;
   const visit = (f: Flow<E>): Flow<E> => {
     if (f.kind === 'test') {
       const parDifficulte = f.test.argDifficulty && difficulte ? { difficulty: difficulte } : undefined;
@@ -1793,7 +1802,7 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDIn
     if (f.kind === 'choix') return { ...f, options: f.options.map((o) => ({
       ...o,
       ...(valeur !== undefined && o.cout?.points === INDICE_TEMPLATE ? { cout: { ...o.cout, points: valeur } } : {}),
-      ...(arg !== undefined && o.quand ? { quand: conditionRemplie(o.quand, arg) } : {}),
+      ...(arg !== undefined && o.when ? { when: conditionRemplie(o.when, arg) } : {}),
     })) };
     return f;
   };
@@ -1806,7 +1815,7 @@ const estUneQuantite = (v: object): v is Extract<Flow, { kind: 'quantite' }> => 
 /** Le corps d'un nœud `repeter`, qui tire ses valeurs liées à chaque passage (`passagesDuFlow`) ; `undefined` ailleurs. */
 const corpsRepete = (o: unknown): unknown => (isFlowNode(o) && o.kind === 'repeter' ? o.faire : undefined);
 
-/** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops.ts`) : leurs définitions `{tire, de}` par nom, et les
+/** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops/formules.ts`) : leurs définitions `{tire, de}` par nom, et les
  *  noms relus `{tire}` sans définition ; un nœud `quantite` définit son nom dans son `puis`, lié quand le Flow l'atteint. Une
  *  définition en double lève ; celles du corps d'un `repeter` sont à ses passages. PUR. */
 export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[] } {
@@ -1915,7 +1924,7 @@ export const drQuiBatLIncantation = (dr: number): number => dr + 1;
 
 /** Le Test `ft` au DR qui bat l'Incantation de `drDIncantation` DR quand il s'y oppose (`contre`). CRB 071 l.527 */
 export const contreLIncantation = (ft: FlowTest, { drDIncantation: dr }: Pick<DrsDuCtx, 'drDIncantation'> = {}): FlowTest =>
-  (ft.contre && dr !== undefined ? { ...ft, requireSL: drQuiBatLIncantation(dr) } : ft);
+  (ft.contre && dr !== undefined ? { ...ft, drRequis: drQuiBatLIncantation(dr) } : ft);
 
 /** Visite RÉCURSIVE de tous les nœuds d'un Flow (branches `si`/`test` comprises) — pour la validation
  *  (effets référencés, bornes des conditions horaires) sur l'arbre ENTIER, pas seulement le 1er niveau.
@@ -1943,7 +1952,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
       return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
     case 'choix':
       return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
-    case 'repartition': return !flow.effets || walkFlow(flow.effets, visit, [...chemin, 'effets']);
+    case 'repartition': return !flow.effects || walkFlow(flow.effects, visit, [...chemin, 'effects']);
     case 'pourChaque':
     case 'repeter':
       return walkFlow(flow.faire, visit, [...chemin, 'faire']);

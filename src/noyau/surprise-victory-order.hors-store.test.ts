@@ -2,7 +2,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applySurprise, checkBattleOver } from './combatFlow';
+import { applySurprise } from './combat/protection';
+import { checkBattleOver } from './combat/finDeCombat';
 import { seedBattleRng } from './battleRng';
 import { pickActiveModalKey } from './modalArbiter';
 import { createHero } from '../engine/character';
@@ -21,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * est construite ICI par `applySurprise` (VRAI `testDeclencheEnBande` influençable, héros manuel) et RÉSOLUE par les
  * actions du noyau (`jetLancer('cascade')`/`fenetreFermer('cascade')`) : la continuation vers la victoire différée n'est
  * PROVOQUÉE par aucun `set()` manuel d'état interne ni `checkBattleOver` rappelé à la main — elle vient de
- * `dispatchCascadeDone` (combatSlice), qui re-vérifie `checkBattleOver` à la clôture d'une cascade 'combat'.
+ * `dispatchCascadeDone` (combat/clotureDeLaCascade), qui re-vérifie `checkBattleOver` à la clôture d'une cascade 'combat'.
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -104,7 +105,7 @@ describe('F3 — Surprise (cascade de setup) vs Victoire : ordonnancement de che
     const fin = get().pendingCascade;
     expect(fin).toBeTruthy();
     expect(fin!.combatEndBoundary).toBe('victoire');
-    expect(fin!.participants.some((s) => s.kind === 'corruptionDeFinDeCombat')).toBe(true);
+    expect(fin!.participants.some((s) => s.kind === 'expositionALaCorruption')).toBe(true);
     expect(get().battle!.over).toBeNull(); // victoire ENCORE différée (derrière la cascade de fin)
     expect(get().pendingVictory).toBeNull();
 

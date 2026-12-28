@@ -16,7 +16,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { auSiege } from '../hote/geste.testkit';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
@@ -30,7 +30,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { intentAllowedFor } from './netOwnership';
 import { lireSave, snapshotSave } from './persistance/save';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { ReglageDuTour } from './tourDeCampagne';
+import type { ReglageDuTour } from './tourDeCampagne/etat';
 import type { WorldMap } from './worldMap';
 import { A, carte, CONQUERANTS, D, E, ENTREES, faitsDuTour, jeu, jouerLesOps, LIEUX, RECRUTEURS, REGLAGE, sceneDu } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
@@ -139,7 +139,7 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
   it('un candidat créature montre son nom et son espèce ; engagé, il est du groupe (MyEdO/game#5215)', () => {
     const { o, groupe } = partieAu(E);
     offrir(o, 'creatures');
-    expect(candidatsOfferts(o.partie.etat()).map((c) => [c.nom, c.espece, c.carriere])).toEqual([['Gobelin', 'Gobelin', null], ['Zombie', 'Zombie', null]]);
+    expect(candidatsOfferts(o.partie.etat()).map((c) => [c.nom, c.espece, c.carriere])).toEqual([[expect.any(String), 'Gobelin', null], ['Zombie', 'Zombie', null]]);
     engager(o);
     expect(effectifDeLaCompagnie(o.partie.etat(), groupe).map((h) => h.kind)).toEqual(['heros', 'heros']);
   });

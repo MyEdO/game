@@ -9,7 +9,7 @@
       "page": 103,
       "note": "MDG 13 l.17-18, l.62, l.99-106"
     },
-    "competence": {
+    "skill": {
       "id": "voile"
     },
     "vent": "voiles",
@@ -35,7 +35,7 @@
       "page": 103,
       "note": "MDG 13 l.19, l.62, l.99-106"
     },
-    "competence": {
+    "skill": {
       "id": "ramer"
     },
     "vent": "autres",
@@ -66,7 +66,7 @@
       "note": "MDG 12 l.313 ; MSRC 12 l.255"
     },
     "maison": "MDG 13 l.573-582 n'imprime que trois colonnes de Localisation (Avirons, Voile, Avirons et Voile) : un bateau que seule la vapeur meut lit la colonne Avirons, celle d'un bateau sans gréement. #7491",
-    "competence": {
+    "skill": {
       "id": "metier",
       "spec": "ingenieur"
     },
@@ -74,7 +74,7 @@
     "localisations": [],
     "moteur": {
       "id": "moteur",
-      "competence": {
+      "skill": {
         "id": "metier",
         "spec": "ingenieur"
       }
@@ -90,7 +90,7 @@
       "page": 27,
       "note": "EDOC 07 l.229-243 ; SWC 05 l.161"
     },
-    "competence": {
+    "skill": {
       "id": "conduite-d-attelage"
     },
     "localisations": [
@@ -111,7 +111,7 @@
       "note": "TOS 24 l.7-11, l.41-47 ; MDG 13 l.274"
     },
     "maison": "TOS 24 l.11 ne donne ni colonne de Localisation ni emplacement à la bête : le navire lit la colonne Avirons, celle d’un bateau sans gréement, et ses bêtes tiennent le harnachement (EDOC 07 l.336-338). #7491",
-    "competence": {
+    "skill": {
       "id": "dressage"
     },
     "vent": "autres",
@@ -140,7 +140,7 @@
         "quote": "Steam Engine"
       }
     ],
-    "competence": {
+    "skill": {
       "id": "voile",
       "spec": "aeronef"
     },
@@ -166,7 +166,7 @@
         "quote": "Wind"
       }
     ],
-    "competence": {
+    "skill": {
       "id": "voile",
       "spec": "aeronef"
     },
@@ -187,14 +187,14 @@
       "note": "DPG 30 l.27, l.37"
     },
     "maison": "DPG 30 l.27 affranchit ces bateaux du vent, et l.37 les barre à la Voile, chacun sa Spécialisation. Le livre n’imprime pas de table de Localisation : ils lisent la colonne Avirons, celle d’un bateau sans gréement. DPG 28 l.27 renvoie ces bateaux à MDG, dont l.313 donne au moteur la Compétence de son ingénieur : ses pannes suivent les Critiques à la Coque, jamais un Test de Voile. #7581",
-    "competence": {
+    "skill": {
       "id": "voile"
     },
     "colonne": "avirons",
     "localisations": [],
     "moteur": {
       "id": "moteur",
-      "competence": {
+      "skill": {
         "id": "metier",
         "spec": "ingenieur"
       }
@@ -211,14 +211,14 @@
       "note": "DPG 30 l.27, l.37, l.109"
     },
     "maison": "Le livre n’imprime pas de table de Localisation : la colonne Avirons, celle d’un bateau sans gréement, comme pour les roues à aubes. MDG 12 l.315 donne au moteur la Compétence de son ingénieur. #7491",
-    "competence": {
+    "skill": {
       "id": "voile"
     },
     "colonne": "avirons",
     "localisations": [],
     "moteur": {
       "id": "moteur",
-      "competence": {
+      "skill": {
         "id": "metier",
         "spec": "ingenieur"
       }
@@ -235,7 +235,7 @@
       "note": "DPG 28 l.23, l.29-33"
     },
     "maison": "Aucune table de Localisation d’un véhicule terrestre à vapeur : la colonne Avirons, celle d’une coque sans gréement, tient lieu de défaut.",
-    "competence": {
+    "skill": {
       "id": "conduite-d-attelage"
     },
     "colonne": "avirons",
@@ -252,7 +252,7 @@
       "note": "EW 16 l.35-41"
     },
     "maison": "Nom français maison. Une heure poussée se paie de son propre Test et ne compte pas dans les douze heures. Un engin qui s’emballe en route s’arrête : son conducteur le reprend par le Test de Conduite de l’État, et chaque Test manqué coûte une heure. « Light foliage » (EW 16 l.41) : prairies et clairières.",
-    "competence": {
+    "skill": {
       "id": "conduite-d-attelage"
     },
     "localisations": [],
@@ -284,7 +284,7 @@
     ],
     "periodeDeTravail": 12,
     "machiniste": {
-      "competence": {
+      "skill": {
         "id": "metier",
         "spec": "ingenieur"
       },

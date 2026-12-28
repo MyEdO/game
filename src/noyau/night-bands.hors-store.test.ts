@@ -27,13 +27,14 @@ import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { pushStep } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { checkBattleOver } from './combatFlow';
-import { applyEffects } from './combatEffects';
+import { checkBattleOver } from './combat/finDeCombat';
+import { applyEffects } from './effets/effets';
 import { poserLEtat } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
-import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { monoStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { nightStakeRef } from '../data';
@@ -327,7 +328,7 @@ describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', ()
     const genres = EXPOSURE_BAND_KINDS.join('|');
     const corpus = readCorpus(['src']);
     expect(corpus.filter((f) => new RegExp(`route: '(?:${genres})'`).test(f.text)).map((f) => f.rel))
-      .toEqual(['src/noyau/combatEffects.ts', 'src/noyau/restFlow.ts', 'src/noyau/seaVoyageFlow.ts', 'src/noyau/travelPostes.ts']);
+      .toEqual(['src/noyau/effets/effets.ts', 'src/noyau/restFlow.ts', 'src/noyau/travelPostes.ts', 'src/noyau/voyageEnMer/journee.ts']);
     expect(corpus.filter((f) => new RegExp(`kind: '(?:${genres})'`).test(f.text)).map((f) => f.rel), 'étape d’Exposition montée hors de la fabrique')
       .toEqual([]);
   });

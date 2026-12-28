@@ -16,7 +16,8 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { equipConflicts, gabaritDObjet } from '../../engine/items';
+import { equipConflicts } from '../../engine/items/armesDuPorteur';
+import { gabaritDObjet } from '../../engine/items/gabarit';
 import { add, subtract, type Money } from '../../engine/money';
 import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
@@ -28,7 +29,7 @@ import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { cleDeLaListe, fluxDesSorts, sortsDuPnj } from '../../engine/sortsDuPnj';
 import type { SourceDeDes } from '../../engine/dice';
 import { poolDuJoker } from '../../engine/character';
-import type { CharKey, Combatant } from '../../engine/types';
+import type { CharKey, Combatant, ItemInstance } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -69,7 +70,7 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   const niveau = c.careerLevel ?? 1;
   const passage = modeleDe(c).passage;
   switch (passage.type) {
-    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.level === niveau) ?? { level: niveau }), competences: CAREER_SKILLS_ADVANCED };
+    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.niveau === niveau) ?? { niveau: niveau }), competences: CAREER_SKILLS_ADVANCED };
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];
       return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };
@@ -141,10 +142,13 @@ function distinctesParRef<T>(rangees: readonly T[], refDe: (rangee: T) => RefDes
   });
 }
 
-/** Les Compétences de carrière de la vue, celles des emplacements à désigner comprises, une fois chacune. */
+/** L'Augmentation de la rangée `r` s'offre-t-elle : de la carrière du porteur, ou toute rangée à qui n'en a pas. LDB 07 l.91 ; CRB 018 l.69 */
+const sOffre = (vue: VueDAvancement, r: { inCareer: boolean }): boolean => r.inCareer || !vue.career;
+
+/** Les Compétences de carrière de la vue (`sOffre`), celles des emplacements à désigner comprises, une fois chacune. */
 export function offresDeCompetence(vue: VueDAvancement) {
   return distinctesParRef([
-    ...vue.skills.filter((r) => r.inCareer).map((r) => ({
+    ...vue.skills.filter((r) => sOffre(vue, r)).map((r) => ({
       ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
       geste: r.geste, refus: r.refus, dansUnEmplacement: r.dansUnEmplacement,
     })),
@@ -177,13 +181,13 @@ export function designationsOffertes(vue: VueDAvancement, membreId: string) {
   };
 }
 
-/** Les Caractéristiques de carrière de la vue. */
-export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.filter((r) => r.inCareer).map((r) => ({
+/** Les Caractéristiques de carrière de la vue (`sOffre`). */
+export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.filter((r) => sOffre(vue, r)).map((r) => ({
   id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste, refus: r.refus,
 }));
 
 /** Le niveau suivant de la carrière dans la vue, s'il existe : l'entrée que le héros tient à ce rang, sinon celle d'origine. */
-export const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.level === vue.careerLevel + 1);
+export const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.niveau === vue.careerLevel + 1);
 
 /** Une Caractéristique ou une Compétence de carrière, cible d'Augmentations. */
 export type CibleDuPas = { genre: 'carac'; id: CharKey } | { genre: 'competence'; ref: { id: string; spec?: string } };
@@ -264,7 +268,7 @@ export function offreDAchat(s: Jeu, heroId: string, a: Exclude<AchatAuNoyau, Ach
     case 'carac':
     case 'competence': return offreDuPas(vue, a) ?? null;
     case 'talent': return talentDeLaVue(vue, a.ref) ?? null;
-    case 'niveau': return vue.targets.find((t) => t.level === a.niveau) ?? null;
+    case 'niveau': return vue.targets.find((t) => t.niveau === a.niveau) ?? null;
   }
 }
 
@@ -294,8 +298,8 @@ function cibleDuPas(achat: AchatDuPlan, fois: number): number {
  *  sorts, puis les Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k
  *  `PAS` d'une Compétence ou d'une Caractéristique ; un sort vise d'être connu. */
 export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
-  const sorts = plan.sorts ?? {};
-  const niveaux = [...new Set([plan.talents, sorts, plan.competences, plan.caracteristiques].flatMap((r) => Object.keys(r).map(Number)))]
+  const sorts = plan.spells ?? {};
+  const niveaux = [...new Set([plan.talents, sorts, plan.skills, plan.characteristics].flatMap((r) => Object.keys(r).map(Number)))]
     .filter((n) => n <= jusquA).sort((a, b) => a - b);
   const vus = new Map<string, number>();
   return niveaux.flatMap((n) => {
@@ -303,8 +307,8 @@ export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] 
     const achats: AchatDuPlan[] = [
       ...(plan.talents[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'talent', ref })),
       ...(sorts[cle] ?? []).map(({ id }): AchatDuPlan => ({ genre: 'sort', id })),
-      ...(plan.competences[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'competence', ref })),
-      ...(plan.caracteristiques[cle] ?? []).map((id): AchatDuPlan => ({ genre: 'carac', id })),
+      ...(plan.skills[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'competence', ref })),
+      ...(plan.characteristics[cle] ?? []).map((id): AchatDuPlan => ({ genre: 'carac', id })),
     ];
     return achats.map((achat) => {
       const k = achat.genre === 'carac' || achat.genre === 'sort' ? `${achat.genre}:${achat.id}` : `${achat.genre}:${refKey(achat.ref.id, achat.ref.spec)}`;
@@ -351,23 +355,32 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): bool
   return !!armure?.remplace && !!bande && (bande.pa ?? 0) <= (armure.pa ?? 0);
 }
 
-/** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`) et que `c` ne possède
- *  pas, hors l'objet que son dieu réprouve (`leDieuReprouveLePort`) : une possession qui sert encore ou se répare
- *  (`isRepairable`) compte pour un objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre.
+/** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`), hors l'objet que son dieu
+ *  réprouve (`leDieuReprouveLePort`), devant ce que `c` possède : les objets du plan qu'il n'a pas (`manque`), et ses
+ *  possessions qui en couvrent un (`tient`) ; une possession qui sert encore ou se répare (`isRepairable`) compte pour un
+ *  objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre.
  *  CRB 018 l.25 ; LDB 40 l.25-31 ; LDB 62 l.135 ; MyEdO/game#5601 ; MyEdO/game#5602 */
-
-export function equipementManquant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ObjetDuPlan[] {
+function planEtPossessions(c: Combatant, cat: Catalogue): { manque: ObjetDuPlan[]; tient: Set<ItemInstance> } {
   const plan = planDe(c, cat);
-  if (!plan) return [];
-  const libres = (c.items ?? []).flatMap((i) => (i.trappingId && (degatsSubis(i) === 0 || isRepairable(i, cat)) ? [i.trappingId] : []));
-  return equipementAttendu(plan, c.careerLevel ?? 1, cat).filter(({ ref }) => {
+  const tient = new Set<ItemInstance>();
+  if (!plan) return { manque: [], tient };
+  const libres = (c.items ?? []).filter((i) => i.trappingId && (degatsSubis(i) === 0 || isRepairable(i, cat)));
+  const manque = equipementAttendu(plan, c.careerLevel ?? 1, cat).filter(({ ref }) => {
     if (leDieuReprouveLePort(c, garanti(gabaritDObjet(ref.id, undefined, undefined, cat), ref.id, 'objet du plan'), cat)) return false;
-    const i = libres.findIndex((id) => couvreAuPlan(ref, id, cat));
+    const i = libres.findIndex((it) => couvreAuPlan(ref, it.trappingId!, cat));
     if (i < 0) return true;
-    if (!entreeDe('trappings', libres[i], cat)?.remplace) libres.splice(i, 1);
+    tient.add(libres[i]);
+    if (!entreeDe('trappings', libres[i].trappingId, cat)?.remplace) libres.splice(i, 1);
     return false;
   });
+  return { manque, tient };
 }
+
+/** Les objets du plan de `c` à son niveau courant qu'il ne possède pas (`planEtPossessions`). */
+export const equipementManquant = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): ObjetDuPlan[] => planEtPossessions(c, cat).manque;
+
+/** Les possessions de `c` que son plan attend à son niveau courant (`planEtPossessions`). MyEdO/game#7875 */
+export const possessionsDuPlan = (c: Combatant, cat: Catalogue): ReadonlySet<ItemInstance> => planEtPossessions(c, cat).tient;
 
 /** Le pas `pas` nomme-t-il `achat` ? Une Caractéristique par sa clé, un sort par son id ; un Talent ou une Compétence
  *  par son id, et par sa spécialisation si le pas en porte une (`refCouvre`). */
@@ -539,7 +552,7 @@ function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJ
     const prochain = niveauSuivant(vue);
     return prochain?.refus === null ? [{ genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste }] : [];
   };
-  if (vue.careerLevel < (premierNiveau(vue.career, cat)?.level ?? 1)) return yield* passage();
+  if (vue.careerLevel < (premierNiveau(vue.career, cat)?.niveau ?? 1)) return yield* passage();
   for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
     const r = yield* etapesDuPas(() => simulerLePasDuPlan(heros, vue, pas, des, selection, cat));
     if (!r) continue;
@@ -670,7 +683,7 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
     jouer(planDuNiveau(porte, des, selection, cat).filter((x) => x.genre !== 'niveau'), niveau);
     if (!niveauAcheve(porte, carriere, niveau, cat)) throw new Error(`porterAuNiveau : ${carriere} ${niveau} inachevé par son plan`);
   }
-  return niveau > (premierNiveau(carriere, cat)?.level ?? 1) ? equiperDuPlan(porte, idNeuf, cat).heros : porte;
+  return niveau > (premierNiveau(carriere, cat)?.niveau ?? 1) ? equiperDuPlan(porte, idNeuf, cat).heros : porte;
 }
 
 /** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie : tour après tour, l'équipement de

@@ -11,14 +11,14 @@ import { garanti } from '../../lib/garanti';
 import { offresDeLActif } from '../actionRegistry';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { deAuDR, draineEtapes, type PoseDe } from '../cascade.testkit';
-import { checkBattleOver } from '../combatFlow';
+import { checkBattleOver } from './finDeCombat';
 import { donnerUnTourNeuf, poser } from '../combatDeTest.testkit';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { emptyScene } from '../monde/scene';
 import { placeCombatant } from '../monde/spawn';
 import { mountUp } from '../mount';
 import { franchirLeRound, lancerLeRoundDu } from '../ouvertureDuTour.testkit';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
 import { apresLaMarche, finirLaMarche } from './etrier';
 

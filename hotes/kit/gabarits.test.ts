@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5236, MyEdO/game#6789
 import { afterEach, describe, expect, it } from 'vitest';
-import { zonesDeLEditeur } from '../../src/hote/editeur';
+import { zonesDeLEditeur } from '../../src/hote/editeur/vues';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jeu, JoueurDuSalon, Ligne } from '../../src/hote/elements';
 import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
@@ -226,7 +226,7 @@ describe('le tour de combat (#5209, #5742, #7160)', () => {
   });
 });
 
-/** Un indice du carnet, à la forme que `zonesDuCarnet` lui donne (`src/hote/ecran.ts`) : sa puce de genre, son bouton
+/** Un indice du carnet, à la forme que `zonesDuCarnet` lui donne (`src/hote/ecran/carnet.ts`) : sa puce de genre, son bouton
  *  qui l'épingle (`epingle`, pressé quand il l'est), puis ses lectures, la dernière en tête, chacune sa prose et le titre
  *  du document qu'elle croise, qui le porte en `page`. */
 const indiceDuCarnet = (id: string, epingle: boolean, lectures: [stade: string, prose: string, document?: Entite][]) => entite(`indice/${id}`, id, [

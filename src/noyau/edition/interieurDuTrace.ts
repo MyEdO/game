@@ -11,6 +11,7 @@ import { libellesDesAjouts } from './formulaireDEmprise';
 import { contourDuMeuble, facadesDuTrace, surelevationAuMur, surelevationMaximale } from './meublesDuTrace';
 import { type BatiDUnMorceau, releverLeBati } from '../monde/bati/atelierDuMonde';
 import { battantsOuverts } from '../monde/bati/charniere';
+import type { Vitre } from '../monde/bati/vitres';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { emptyScene, type Emprise } from '../monde/scene';
 import { ancreDuDecor } from '../monde/footprint';
@@ -36,6 +37,9 @@ export interface InterieurDuTrace {
   /** Ce qui empêche de bâtir le plan, dont la première faute du bâtiment à son schéma. */
   refus?: string;
   signalements: string[];
+  /** Les conduits de cheminée qui la traversent et ses vitres, en mètres du relevé. */
+  conduits?: BatiDUnMorceau['conduits'];
+  vitres?: Vitre[];
   /** Les meubles que ses murs tiennent, à tout niveau, et ceux de la rue autour d'elle ou dont elle est la maison la plus proche du secteur, leur contour au relevé, ce qui les signale, et jusqu'où se hausse celui qu'un mur porte, dehors ou dedans. */
   meubles: { id: string; nom: string; niveau: number; contour: { x: number; y: number }[]; signale: boolean; enFacade: boolean; dehors: boolean; surelevationMaxM?: number }[];
 }
@@ -91,8 +95,10 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { em
     const sien = Math.min(...siennes.map((e) => auCarre(p, e)));
     return fratrie.every((e) => b.emprises.includes(e.id) || auCarre(p, e) >= sien);
   };
+  const chezLesAutres = voisines.filter((e) => e.batisseur && !b.emprises.includes(e.id)).map((e) => contourAuNiveau(e, 0, rep.metresPerTile));
   const poses = decors.flatMap((d) => {
     const ancre = ancreDuDecor(d, rep.metresPerTile, cat);
+    if ((d.z ?? 0) >= 0 && chezLesAutres.some((c) => dansLeContour(ancre, c)) && !siennes.some((e) => dansLeContour(ancre, contourAuNiveau(e, d.z ?? 0, rep.metresPerTile)))) return [];
     const enRue = siennes.map((e) => surelevationMaximale(d, e, rep, cat)).find((v) => v !== undefined);
     return enRue !== undefined || (ancre.x > ici.x0 - marge && ancre.x < ici.x1 + marge && ancre.y > ici.y0 - marge && ancre.y < ici.y1 + marge) || luiRevient(d, ancre)
       ? [{ d, ancre, enRue }] : [];
@@ -101,14 +107,14 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { em
   const nom = (d?: DecorPose) => entreeDe('props', d?.decor?.id, cat)?.label ?? d!.id;
   try {
     const appuis = decorsDuBati(scene, cat);
-    const { batiments, plans, sansAcces, conduits, portes, vitres } = releves(b, [cat, rep, JSON.stringify(appuis), ...voisines], () => releverLeBati(scene, appuis));
+    const { batiments, plans, sansAcces, conduits, portes, vitres } = releves(b, [cat, rep, JSON.stringify(appuis), ...voisines], () => releverLeBati(scene, appuis, new Set(b.emprises)));
     const obstacles = obstaclesDesDecors(scene, cat, EYE_H), sien = ({ emprise }: { emprise: string }) => b.emprises.includes(emprise);
     const fautes = signalementsDesMeubles(scene, cat, { portes: portes.filter(sien), conduits, vitres, plans }, (id) => nom(decors.find((d) => d.id === id)));
     const batiment = batiments.find((x) => x.emprises.includes(siennes[0].id)), planchers = batiment?.plan.planchers ?? [];
     const meubles = poses.flatMap(({ d, ancre, enRue }) => {
       const niveau = d.z ?? 0, contours = [...siennes.map((e) => contourAuNiveau(e, niveau, rep.metresPerTile)), ...(niveau < 0 ? caves : [])];
       const enFacade = enRue !== undefined, dehors = !enFacade && !contours.some((c) => dansLeContour(ancre, c));
-      if (dehors && (niveau || voisines.some((e) => e.batisseur && dansLeContour(ancre, contourAuNiveau(e, 0, rep.metresPerTile))))) return [];
+      if (dehors && (niveau || chezLesAutres.some((c) => dansLeContour(ancre, c)))) return [];
       return [{ id: d.id, nom: nom(d), niveau, contour: contourDuMeuble(d, rep, cat), signale: fautes.some((f) => f.decor === d.id), enFacade, dehors, surelevationMaxM: enRue ?? surelevationAuMur(d, planchers, rep, cat) }];
     });
     const isoles = sansAcces.filter((s) => b.emprises.includes(s.emprise)).flatMap((s) => {
@@ -117,7 +123,7 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { em
     });
     const dits = [...siennes.flatMap((e) => ajoutsChezLeVoisin(e, voisines, rep, cat)), ...isoles, ...fautes.map(({ dit }) => dit)];
     if (!batiment) return { signalements: dits, meubles };
-    return { plan: batiment.plan, batiment, meubles, signalements: [...dits, ...signalementsDuBatiment(batiment, batiment.plan, [...battantsOuverts(portes), ...conduits, ...obstacles, ...maisonsVoisines(scene, b)])] };
+    return { plan: batiment.plan, batiment, meubles, conduits, vitres: siennes.flatMap((e) => vitres.get(e.id) ?? []), signalements: [...dits, ...signalementsDuBatiment(batiment, batiment.plan, [...battantsOuverts(portes), ...conduits, ...obstacles, ...maisonsVoisines(scene, b, portes)])] };
   } catch (e) {
     if (e instanceof PlanRefuse) return { refus: e.message, signalements: [], meubles: [] };
     throw e;

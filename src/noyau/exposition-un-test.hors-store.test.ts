@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
@@ -28,7 +28,7 @@ import { enJours } from '../engine/maladie.testkit';
 import { catalogueSousLesTempsDeTest, MALADIE_DE_TEST } from './meteoDuLieu.testkit';
 import { stacks } from '../engine/conditions';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { buildExposureSteps, type StageContext } from './travelPostes';
 import { openSequence } from './rollSeam';
 import type { Weather } from '../engine/travelStages';

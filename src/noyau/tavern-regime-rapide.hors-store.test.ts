@@ -132,7 +132,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     expect(jeu('al-zahr').pot, 'la table de mise est là').toBeTruthy();
     expect(jeu('flechettes').volley!.exact).toBe(501);
     expect(jeu('cerevis').combined!.tours).toBe(6);
-    expect(jeu('bras-de-fer').target, '« Le premier Personnage qui atteint au moins 10 DR »').toBe(10);
+    expect(jeu('bras-de-fer').drCible, '« Le premier Personnage qui atteint au moins 10 DR »').toBe(10);
   });
 
   it('les PARAMÈTRES de séquence tombent avec le jeu : aucune cible de cumul, aucune famille', () => {

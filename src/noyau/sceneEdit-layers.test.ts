@@ -3,7 +3,8 @@ import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { describe, it, expect } from 'vitest';
 import { emptyScene, surfaceLink } from './monde/scene';
 import { pathTo } from './monde/path';
-import { addLayer, fillTerrainRect, paintHeight } from './sceneEdit';
+import { addLayer, fillTerrainRect } from './sceneEdit/terrain';
+import { paintHeight } from './sceneEdit/murs';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 

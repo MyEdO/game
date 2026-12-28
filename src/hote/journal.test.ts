@@ -1,7 +1,8 @@
 import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
 import { findFallTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { describe, it, expect } from 'vitest';
-import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { entreeSansObjet, type RaisonSansObjet } from '../engine/ops/sansObjet';
 import {
   campDuJet,
   entreeDeCompte,
@@ -48,11 +49,11 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
+import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, testSkillLabel, toDate } from '../noyau/index';
 import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
@@ -338,8 +339,6 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
     const cas: [ContexteDuJet, CampDuJet, string, string][] = [
-      [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots.`],
-      [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
       [{ id: 'calfatage' }, campDe('dexterite', {}, 'difficile'), "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, la voie d'eau est colmatée (DR +2).", "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, le calfatage ne tient pas (DR +2)."],
       [{ id: 'renflouage', encombrement: { bateau: 20, cargaison: 4 } }, campDe('force'), 'renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'renflouage' }, campDe('force'), 'renflouage (Force Intermédiaire (+0)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0)) : 45/60, il faudra s'y reprendre (DR +2)."],
@@ -361,7 +360,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('la forme refuse une charge étrangère à son id, un id hors vocabulaire, une chaîne brute en libellé', () => {
     // @ts-expect-error une charge étrangère à son id
-    const charge: ContexteDuJet = { id: 'naufrage', malus: 1 };
+    const charge: ContexteDuJet = { id: 'calfatage', malus: 1 };
     // @ts-expect-error un id hors du vocabulaire fermé
     const horsVocabulaire: ContexteDuJet = { id: 'resisteALaFaim' };
     // @ts-expect-error un libellé brut ne se pose pas sur un champ `PlayerText`
@@ -391,19 +390,19 @@ describe('le journal rédige un coup (#4574)', () => {
   });
 
   it('une touche dit sa Localisation, ses Dégâts, ce qui les a mitigés et ses Blessures (LDB 18 l.53, l.55)', () => {
-    expect(redigerLEntree(coup(touche, { lieu: 'brasD' }))).toBe('Brawn touche Gobelin (Bras droit) : 9 dégâts − 4 (BE+PA) = 5 Blessures.');
-    expect(redigerLEntree(coup(touche, { lieu: 'tete', relance: true, critique: true }))).toBe('Brawn touche Gobelin (nouvelle Localisation : Tête) : 9 dégâts − 4 (BE+PA) = 5 Blessures — CRITIQUE !');
-    expect(redigerLEntree({ sorte: 'coup', issue: touche, chiffres: { relance: false, critique: false, degats: 9, blessures: 5 } })).toBe('Brawn touche Gobelin : 9 dégâts − 4 (BE+PA) = 5 Blessures.');
+    expect(redigerLEntree(coup(touche, { lieu: 'brasD' }))).toBe('Brawn touche Gobelin (Bras droit) : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.');
+    expect(redigerLEntree(coup(touche, { lieu: 'tete', relance: true, critique: true }))).toBe('Brawn touche Gobelin (nouvelle Localisation : Tête) : 9 dégâts − 4 (Endurance et armure) = 5 Blessures — CRITIQUE !');
+    expect(redigerLEntree({ sorte: 'coup', issue: touche, chiffres: { relance: false, critique: false, degats: 9, blessures: 5 } })).toBe('Brawn touche Gobelin : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.');
   });
 
   it('les termes d’une touche : Structure, Atout Siège, coque, Sort (AA 10 l.98 ; ADE II 08 l.292 ; MDG 13 l.605 ; LDB 46 l.30)', () => {
     const structure = { ...touche, structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } } as const;
-    expect(redigerLEntree(coup(structure, { lieu: undefined, degats: 25, blessures: 7 }))).toBe('Brawn touche Gobelin : 25 dégâts − 18 (BE 6 × 3 (Taille Énorme contre Moyenne) = 18, +PA) = 7 Blessures.');
-    expect(redigerLEntree(coup({ ...touche, siege: 2 }, { lieu: undefined, degats: 7, blessures: 10 }))).toBe('Brawn touche Gobelin : 7, doublés (Atout Siège), soit 14 dégâts − 4 (BE+PA) = 10 Blessures.');
+    expect(redigerLEntree(coup(structure, { lieu: undefined, degats: 25, blessures: 7 }))).toBe('Brawn touche Gobelin : 25 dégâts − 18 (Endurance 6 × 3, soit 18, Taille Énorme contre Moyenne, et armure) = 7 Blessures.');
+    expect(redigerLEntree(coup({ ...touche, siege: 2 }, { lieu: undefined, degats: 7, blessures: 10 }))).toBe('Brawn touche Gobelin : 7, doublés (Atout Siège), soit 14 dégâts − 4 (Endurance et armure) = 10 Blessures.');
     expect(redigerLEntree(coup({ ...touche, coque: 'petites-armes' }))).toBe('Brawn touche Gobelin, sans effet sur la coque (les tirs de petites armes n’infligent pas assez de Dégâts pour avoir un effet sur un vaisseau).');
     expect(redigerLEntree(coup({ ...touche, coque: 'taille' }))).toBe('Brawn touche Gobelin, sans effet sur la coque (trop petit pour entamer cette coque).');
     const sort = { ...touche, sort: { id: 'sort-de-test' }, mitigation: { pa: 'ignores', be: 'deduit' } } as const;
-    expect(redigerLEntree(coup(sort, { degats: 8, blessures: 5 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 3 (BE) = 5 Blessures.`);
+    expect(redigerLEntree(coup(sort, { degats: 8, blessures: 5 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 3 (Endurance) = 5 Blessures.`);
     expect(redigerLEntree(coup({ ...sort, mitigation: { pa: 'ignores', be: 'ignore' } }, { degats: 8, blessures: 8 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 0 (rien) = 8 Blessures.`);
   });
 
@@ -418,7 +417,7 @@ describe('le journal rédige un coup (#4574)', () => {
 
   it('chaque incident suit la ligne du coup, sur les noms du coup (LDB 14 l.106, l.116 ; LDB 43 l.107)', () => {
     const avec = (incidents: IncidentDuCoup[]) => redigerLEntree(coup(touche, {}, { incidents }));
-    const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (BE+PA) = 5 Blessures.';
+    const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.';
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: false }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard.`);
     expect(avec([{ id: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
@@ -852,37 +851,37 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
 
   it('chaque « de {lieu} » élide devant une voyelle ; la rencontre en route se date du jour de son croisement (MyEdO/game#5898)', () => {
     const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
-    const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;
+    const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'La meute' }]] as const;
     const minute = 2 * 1440 + 300;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, Les Loups rencontre Les Ours.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, les Loups rencontrent la meute.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0], origine: 0 }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0], origine: 0 }))).toBe('Sur la route d’Onling à Kemperbad, les Loups l’emportent.');
   });
 
   it('le bras de fer accorde ses verbes au nombre de compagnies de chaque camp, le perdant cède la place (MyEdO/game#7191)', () => {
     const lieu = { id: 'k', nom: 'Kemperbad' };
     const loups = [{ id: 'l', nom: 'Les Loups' }, { id: 'r', nom: 'Les Renards' }];
-    const ours = [{ id: 'u', nom: 'Les Ours' }];
+    const ours = [{ id: 'u', nom: 'La meute' }];
     const brasDeFer = (camps: readonly [typeof loups, typeof ours], vainqueurs: typeof loups | null) =>
       redigerLEntree(tour({ numero: 1, genre: 'bras-de-fer', lieu, camps, dr: [2, -1], vainqueurs }));
-    expect(brasDeFer([loups, ours], loups)).toBe('À Kemperbad, Les Loups, Les Renards toisent Les Ours (DR 2 contre DR -1) : Les Ours cède la place.');
-    expect(brasDeFer([loups, ours], ours)).toBe('À Kemperbad, Les Loups, Les Renards toisent Les Ours (DR 2 contre DR -1) : Les Loups, Les Renards cèdent la place.');
-    expect(brasDeFer([ours, loups], ours)).toBe('À Kemperbad, Les Ours toise Les Loups, Les Renards (DR 2 contre DR -1) : Les Loups, Les Renards cèdent la place.');
-    expect(brasDeFer([loups, ours], null)).toBe('À Kemperbad, Les Loups, Les Renards toisent Les Ours (DR 2 contre DR -1) : aucun ne cède.');
+    expect(brasDeFer([loups, ours], loups)).toBe('À Kemperbad, les Loups et les Renards toisent la meute (DR 2 contre DR -1) : la meute cède la place.');
+    expect(brasDeFer([loups, ours], ours)).toBe('À Kemperbad, les Loups et les Renards toisent la meute (DR 2 contre DR -1) : les Loups et les Renards cèdent la place.');
+    expect(brasDeFer([ours, loups], ours)).toBe('À Kemperbad, la meute toise les Loups et les Renards (DR 2 contre DR -1) : les Loups et les Renards cèdent la place.');
+    expect(brasDeFer([loups, ours], null)).toBe('À Kemperbad, les Loups et les Renards toisent la meute (DR 2 contre DR -1) : aucun ne cède.');
   });
 
   it('la rencontre et sa victoire accordent leur verbe au nombre de compagnies du camp sujet, au lieu comme en route (MyEdO/game#7191)', () => {
     const lieu = { id: 'k', nom: 'Kemperbad' };
     const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
     const loups = [{ id: 'l', nom: 'Les Loups' }, { id: 'r', nom: 'Les Renards' }];
-    const ours = [{ id: 'u', nom: 'Les Ours' }];
+    const ours = [{ id: 'u', nom: 'La meute' }];
     const minute = 2 * 1440 + 300;
     const le = `le ${jourImperial(toDate(minute))}`;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [loups, ours] }))).toBe('À Kemperbad, Les Loups, Les Renards rencontrent Les Ours.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [ours, loups] }))).toBe('À Kemperbad, Les Ours rencontre Les Loups, Les Renards.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, Les Loups, Les Renards rencontrent Les Ours.`);
-    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', lieu, vainqueurs: loups, origine: 0 }))).toBe('À Kemperbad, Les Loups, Les Renards l’emportent.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: loups, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, Les Loups, Les Renards l’emportent.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [loups, ours] }))).toBe('À Kemperbad, les Loups et les Renards rencontrent la meute.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [ours, loups] }))).toBe('À Kemperbad, la meute rencontre les Loups et les Renards.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, les Loups et les Renards rencontrent la meute.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', lieu, vainqueurs: loups, origine: 0 }))).toBe('À Kemperbad, les Loups et les Renards l’emportent.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: loups, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, les Loups et les Renards l’emportent.');
   });
 });
 
@@ -901,9 +900,9 @@ describe('le journal rédige le Trait psychologique accordé envers un individu,
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const animosite = refLabel('psychologies', { id: 'animosite' });
   it.each<[string, FaitApplique, string]>([
-    ['envers un Groupe, que la donnée nomme', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { id: 'skaven' } }, valeur: 1 },
+    ['envers un Groupe, que la donnée nomme', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, target: { id: 'skaven' } }, valeur: 1 },
       `Cobaye gagne l'état psychologique ${animosite} (${refLabel('groups', { id: 'skaven' })}) (Source du banc).`],
-    ['envers un individu, nommé à la naissance du fait', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
+    ['envers un individu, nommé à la naissance du fait', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, target: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
       `Cobaye gagne l'état psychologique ${animosite} envers Grogne (Source du banc).`],
     ['les cauchemars', { genre: 'psychologie', ...sur, trauma: 'cauchemars', valeur: 1 },
       'Cobaye est marqué par un trauma : des cauchemars le hanteront chaque nuit (Source du banc).'],
@@ -923,7 +922,7 @@ describe('le journal rédige le repas du Talent (LDB 10 l.864, l.915)', () => {
 });
 
 describe('le journal rédige la Faveur par son issue, le Niveau de carrière perdu et le Standing par leur raison (LDB 23 l.33, l.139-151 ; CRB 048 l.19-25, l.206)', () => {
-  const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), level: 'majeure', owedTo: fixtureText('un noble') } as const;
+  const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), niveau: 'majeure', owedTo: fixtureText('un noble') } as const;
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, EntreeDuJournal, string]>([
     ['contractée', { ...faveur, issue: 'contractee' }, 'Cobaye contracte une Faveur majeure envers un noble.'],
@@ -1652,7 +1651,7 @@ describe('le journal rédige une piste (#7082)', () => {
     ['indice écarté', indice('ecarte'), '« Le sceau brisé » — fausse piste écartée.'],
     ['objectif posé', objectif('pose'), 'Objectif : Tenir le gué.'],
     ['objectif posé à son porteur', { ...objectif('pose'), porteur: { id: 'bande-fixture', nom: fixtureText('Bande') } }, 'Objectif de Bande : Tenir le gué.'],
-    ['objectif accompli', objectif('accompli'), 'Objectif accompli : Tenir le gué.'],
+    ['objectif accompli', objectif('accompli'), 'Objectif atteint : Tenir le gué.'],
     ['objectif manqué', objectif('echoue'), 'Objectif manqué : Tenir le gué.'],
     ['rumeur à deux biens', { genre: 'rumeur', biens: [{ category: 'cargoes', id: 'vin-fixture' }, { category: 'cargoes', id: 'laine-fixture' }], lieu: { id: 'bourg-fixture', nom: fixtureText('Bourg (fixture)') } },
       'Rumeur au marché : Vin (fixture), Laine (fixture) se vendraient le double à Bourg (fixture).'],

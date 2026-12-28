@@ -7,26 +7,30 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { capaciteDObjetSchema, difficultySchema, genreDExpositionSchema, sourceRefSchema } from './valeurs';
+import { capaciteDObjetSchema } from './valeurs/armes';
+import { difficultySchema } from './valeurs/difficulte';
+import { genreDExpositionSchema } from './valeurs/enums';
+import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
-import { mecaniqueDe, REGIMES_DES_HEROS_VISES } from './mecanique';
+import { mecaniqueDe } from './mecanique/opsRecursives';
+import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';
 import { structureDuDomaine } from './interne/domaine';
 
-/** L'équipement qui protège d'une température, à l'Étape : les capacités d'objet que porte le héros (`capacites`), l'abri
+/** L'équipement qui protège d'une température, à l'Étape : les capacités d'objet que porte le héros (`capabilities`), l'abri
  *  que la route fournit (`abri`), la dispense quand rien ne manque et les crans de Difficulté qu'ajoute chaque pièce
  *  manquante. EDOC 08 l.90 ; LDB 65 l.44 */
 const equipementSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  capacites: z.array(capaciteDObjetSchema),
+  capabilities: z.array(capaciteDObjetSchema),
   abri: z.boolean(),
   dispenseSiComplet: z.boolean(),
   cransParPieceManquante: z.number().int().min(0),
 }).superRefine((e, ctx) => {
-  const doublons = e.capacites.filter((c, i) => e.capacites.indexOf(c) !== i);
-  if (doublons.length) ctx.addIssue({ code: 'custom', path: ['capacites'], message: `l’équipement qui protège répète ${doublons.join(', ')}` });
-  if (!e.capacites.length && !e.abri) ctx.addIssue({ code: 'custom', path: ['capacites'], message: 'l’équipement qui protège nomme une pièce : une capacité d’objet, ou l’abri' });
+  const doublons = e.capabilities.filter((c, i) => e.capabilities.indexOf(c) !== i);
+  if (doublons.length) ctx.addIssue({ code: 'custom', path: ['capabilities'], message: `l’équipement qui protège répète ${doublons.join(', ')}` });
+  if (!e.capabilities.length && !e.abri) ctx.addIssue({ code: 'custom', path: ['capabilities'], message: 'l’équipement qui protège nomme une pièce : une capacité d’objet, ou l’abri' });
   if (!e.dispenseSiComplet && !e.cransParPieceManquante) ctx.addIssue({ code: 'custom', path: ['dispenseSiComplet'], message: 'l’équipement qui protège dispense du Test quand rien ne manque, ou coûte des crans par pièce manquante' });
 }), {
-  capacites: { label: 'Capacités d’objet qui protègent' },
+  capabilities: { label: 'Capacités d’objet qui protègent' },
   abri: { label: 'Abri' },
   dispenseSiComplet: { label: 'Aucun Test si rien ne manque' },
   cransParPieceManquante: { label: 'Crans de Difficulté par pièce manquante' },

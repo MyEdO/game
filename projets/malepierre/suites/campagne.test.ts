@@ -20,7 +20,8 @@ import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { ecrireLaVie } from '../../../src/noyau/viesDesChefs';
 import { garanti } from '../../../src/lib/garanti';
-import { ordresDuSiege, refusDOrdonner } from '../../../src/noyau/tourDeCampagne';
+import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne/sieges';
+import { refusDOrdonner } from '../../../src/noyau/tourDeCampagne/ordres';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
@@ -106,11 +107,11 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const o = ouvrirLaCampagne(1, [BANDE]);
     parties.push(o);
     const s = o.partie.etat();
-    expect(toDate(s.gameTime)).toMatchObject({ year: 2512, day: 6, mois: { id: 'pflugzeit' } });
+    expect(toDate(s.gameTime)).toMatchObject({ annee: 2512, jour: 6, mois: { id: 'pflugzeit' } });
     expect([s.screen, s.worldMap!.depart?.id, s.tourDeCampagne?.numero]).toEqual(['campaign', 'bourg', 1]);
     expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)).toMatchObject({ faction: BANDE, position: { lieu: 'bourg' } });
     expect(Object.fromEntries(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map((c) => [c.position!.lieu, c.faction]))).toEqual(GARDES);
-    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ year: 2512, intercalaire: { id: 'mittherbst' } });
+    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ annee: 2512, intercalaire: { id: 'mittherbst' } });
   }, 60_000);
 
   it('le tour où tombe Mittherbst lève son drapeau', () => {
@@ -221,7 +222,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 2 });
     const { rencontres, journal } = jouer(o);
     expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
-    const rangees = journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'rangeesDeSite' ? [e.cible.id] : []));
+    const rangees = journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));
     expect(rangees, 'la rangée que tire la fouille de chaque camp').toHaveLength(2);
     expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toEqual(expect.arrayContaining(rangees));
     const mod = REGLAGE_DU_TOUR.fouille!.vainqueur;
@@ -242,7 +243,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
     // La première graine, mesurée de 1 à 40, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 33 });
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 27 });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
@@ -283,7 +284,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 describe('une campagne entière (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
 
-  it('la bande fondée par son joueur tient son campement puis marche sur la ville, sept semaines contre deux rivales qui progressent, sauvée et rouverte en route, jusqu’à Mittherbst', () => {
+  it('la bande fondée par son joueur tient son campement puis sort dans la ville, sept semaines contre deux rivales qui progressent, sauvée et rouverte en route, jusqu’à Mittherbst', () => {
     const joueur = ouvrirLaPartieJoueur(partie, { graine: 1, factions: [BANDE] });
     parties.push(joueur.o);
     const sansRefus = (coup: CoupJoue) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
@@ -309,8 +310,8 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
       if (!o.partie.etat().lieuOuvert) auSiege(o, 'ouvrirLeLieu');
       const s = o.partie.etat();
       const { offre } = ordresDuSiege(s, 0).find((x) => x.compagnie === s.compagnieDuGroupe)!;
-      const marche = offre.find((x) => tours === 5 && x.verbe === 'deplacer');
-      auSiege(o, 'ordonner', [s.compagnieDuGroupe, marche ?? { verbe: 'tenir' }]);
+      const sortie = offre.find((x) => tours === 5 && x.verbe === 'sortir');
+      auSiege(o, 'ordonner', [s.compagnieDuGroupe, sortie ?? { verbe: 'tenir' }]);
       jouer(o);
       if (++tours !== 3) continue;
       o = rouvrir(sauver(o, DATE));

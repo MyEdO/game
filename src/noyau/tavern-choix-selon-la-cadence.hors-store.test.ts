@@ -11,7 +11,7 @@ import { seedBattleRng } from './battleRng';
 import { creditBourse } from './bourseFlow';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { willAutoResolve } from './combatAuto';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 interface Cas { nom: string; jeu: string; kind: string; forme: 'options' | 'quantity'; mise?: number }
 const CAS: readonly Cas[] = [

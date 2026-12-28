@@ -19,13 +19,12 @@ import { isPersistentCondition } from './persistence';
 import type { FabriqueDId } from './fabriqueDId';
 import type { Tirage } from './dice';
 import { findTableEntry } from './tables';
-import {
-  applyOps,
-  type GameOp,
-  type OpsCtx,
-} from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from './ops/contexte';
 import { catalogueDu } from './catalogueDu';
-import { objetTenu, weaponFromItem } from './items';
+import { objetTenu } from './items/gabarit';
+import { weaponFromItem } from './items/lots';
 import { armeAPoudre } from './oups';
 import { demandesDeDes, type DemandeDe } from './faitsDOp';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
@@ -196,7 +195,7 @@ export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): 
 /** Les DR nommés que les États de `navire` mettent au Test de `skill` : `testMod` à celui de Navigation, `skillDRBonus` à celui
  *  de la Compétence qu'il désigne. MDG 13 l.392, l.672 ; SYL 09 l.137 */
 export function navigationSousSesEtats(navire: PorteurDEtats | undefined, skill: RefDesignee, cat: Catalogue): LigneDeDR[] {
-  const navigue = collectionDuCatalogue('propulsions', cat).some((p) => p.competence.id === skill.id);
+  const navigue = collectionDuCatalogue('propulsions', cat).some((p) => p.skill.id === skill.id);
   return etatsAuCatalogue(navire, cat).flatMap(({ id, passive }) => (passive ?? []).flatMap((op): LigneDeDR[] => {
     const dr = op.op === 'testMod' && op.unite === 'dr' && navigue ? op.amount
       : op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill && refCouvre(op.skill, skill) ? op.bonus : 0;
@@ -455,7 +454,7 @@ function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewT
  *  - `ops` → conséquence CERTAINE, RENDUE (MSRC 07 l.82) ;
  *  - `test` → le nœud est RENDU (jamais roulé ici) : la porte canonique décide de la surface.
  * La branche d'ÉCHEC porte seule la conséquence (une réussite n'applique rien), verrouillé par
- * `echecSeulServi` (`grammaire/mecanique.ts`) ; c'est la porte qui la joue. PUR ; `des` désigne le poste ou l'occupant
+ * `echecSeulServi` (`grammaire/mecanique/`) ; c'est la porte qui la joue. PUR ; `des` désigne le poste ou l'occupant
  * parmi plusieurs (MDG 13 l.763 ; EDOC 07 l.347).
  */
 export function applyCrewHit(

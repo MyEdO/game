@@ -50,7 +50,7 @@ const ENERGIE_DES_SOURCES = 2.5;
 /** Ton d'une source qui ne nomme pas le sien. */
 const TON_PAR_DEFAUT = 'flamme';
 /** Le ton de repli visible d'un id hors de `lightTones.json` : la couleur d'alarme, sans vacillement. */
-const TON_HORS_CATALOGUE: LightToneDef = { id: MISSING_ID, type: 'lightTones', label: MISSING_LABEL, color: MISSING_TONE, intensity: 1 };
+const TON_HORS_CATALOGUE: LightToneDef = { id: MISSING_ID, type: 'lightTones', label: MISSING_LABEL, couleur: MISSING_TONE, intensity: 1 };
 
 export interface SourceDeLumiere {
   /** Sa clé, la même d'une vue à l'autre : ce qui la porte (`LightSource.srcId`), posé (`posee/<id>`) ou qui se
@@ -76,7 +76,7 @@ export function sourceDuTon(ton: LightToneDef, foyer: Pick<SourceDeLumiere, 'cle
   return {
     ...foyer,
     rayonCases,
-    couleur: ton.color,
+    couleur: ton.couleur,
     energie: ENERGIE_DES_SOURCES * ton.intensity,
     scintillement: ton.flicker ?? null,
     visuel: ton.visuel ?? null,

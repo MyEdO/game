@@ -180,7 +180,7 @@ function construireScene(cat: Catalogue): Scene {
           {
             id: 'n0',
             desc: 'La Comtesse Emmanuelle vous toise depuis sa loge. « On ne vous a pas conviés dans ma loge. Qu’est-ce qui peut bien valoir cette intrusion ? »',
-            choices: [
+            choix: [
               { id: 'excellence-attentat-vous', label: '« Excellence — un attentat vous visait. Il est déjoué. »', when: { kind: 'flag', expr: 'bombeDesamorcee' }, next: { id: 'merci' } },
               { id: 'excellence-antichambre-n', label: '« Excellence, l’antichambre n’est peut-être pas sûre ce soir. »', when: { kind: 'flag', expr: '!bombeDesamorcee' }, next: { id: 'n1' } },
               { id: 'incliner-retirer', label: 'S’incliner et se retirer.', flow: flowFromEffects([{ type: 'endDialogue' }]) },
@@ -189,12 +189,12 @@ function construireScene(cat: Catalogue): Scene {
           {
             id: 'n1',
             desc: '« Pas sûre ? » Un sourire glacé. « Mes gardes en jugeront. Mais examinez donc, puisque vous y tenez — discrètement. »',
-            choices: [{ id: 'remercier-examiner-lieux', label: 'Remercier et examiner les lieux.', flow: flowFromEffects([{ type: 'endDialogue' }]) }],
+            choix: [{ id: 'remercier-examiner-lieux', label: 'Remercier et examiner les lieux.', flow: flowFromEffects([{ type: 'endDialogue' }]) }],
           },
           {
             id: 'merci',
             desc: 'Le masque de hauteur se fissure une seconde. « …Un attentat ? Dans MA loge ? » Elle se ressaisit, mais son regard s’est radouci. « L’Empire saura que la maison von Liebwitz a une dette envers vous. Prenez ceci — et discrétion. »',
-            choices: [
+            choix: [
               {
                 id: 'incliner-accepter',
                 label: 'S’incliner et accepter.',
@@ -215,7 +215,7 @@ function construireScene(cat: Catalogue): Scene {
           {
             id: 'e0',
             desc: 'Deux jeunes gens nerveux, dissimulés près de la porte, manipulent un petit pot à feu et un chapelet de pétards. L’un d’eux blêmit en vous voyant approcher.',
-            choices: [
+            choix: [
               { id: 'lachez-ca-vous', label: '« Lâchez ça. Vous êtes en état d’arrestation. »', next: { id: 'e1' } },
               { id: 'laisser-filer', label: 'Les laisser filer.', flow: flowFromEffects([{ type: 'journal', desc: 'Vous détournez le regard ; les étudiants se fondent dans la foule.' }, { type: 'endDialogue' }]) },
             ],
@@ -223,7 +223,7 @@ function construireScene(cat: Catalogue): Scene {
           {
             id: 'e1',
             desc: '« On… on ne faisait rien ! » Ils refusent de se rendre et tentent de forcer le passage.',
-            choices: [{ id: 'maitriser', label: 'Les maîtriser.', flow: flowFromEffects([{ type: 'endDialogue' }, { type: 'startCombat', encounter: { id: 'enc-etudiants' } }]) }],
+            choix: [{ id: 'maitriser', label: 'Les maîtriser.', flow: flowFromEffects([{ type: 'endDialogue' }, { type: 'startCombat', encounter: { id: 'enc-etudiants' } }]) }],
           },
         ],
       },
@@ -237,7 +237,7 @@ function construireScene(cat: Catalogue): Scene {
         once: true,
         flow: flowFromEffects([
           { type: 'journal', desc: 'Les lumières de la salle baissent, le rideau se lève — la représentation commence.' },
-          { type: 'setLight', level: 0.35 },
+          { type: 'setLight', niveau: 0.35 },
           { type: 'journal', desc: 'Une âcre odeur de poudre flotte depuis la galerie des loges…' },
           // INTRIGUE n°2 (source 08 l.158-162) : à 20h30, deux étudiants jettent des pétards sur le siège
           // de Pakker. Flash de la mèche, pétards, spectacle interrompu SANS panique ; Glimbrin vole.
@@ -248,7 +248,7 @@ function construireScene(cat: Catalogue): Scene {
               kind: 'sequence',
               etapes: [
                 { kind: 'effet', effet: { type: 'journal', desc: 'Près de l’allée centrale, la lueur d’une mèche embrase la pénombre…' } },
-                { kind: 'effet', effet: { type: 'setLight', level: 0.8 } },
+                { kind: 'effet', effet: { type: 'setLight', niveau: 0.8 } },
                 { kind: 'effet', effet: { type: 'zoneBlast', center: { x: 9, y: 8 }, radius: 1, ops: [{ op: 'wounds', amount: 2 }] } },
                 { kind: 'effet', effet: { type: 'journal', desc: 'Une volée de pétards éclate sur le siège du professeur Pakker ! Le spectacle s’interrompt dans les cris — mais sans panique. Dans le brouhaha, une petite silhouette se faufile sous son fauteuil…' } },
                 testFlow(
@@ -269,7 +269,7 @@ function construireScene(cat: Catalogue): Scene {
               ],
             },
           },
-          { type: 'delayedEffect', afterMinutes: 11, flow: flowFromEffects([{ type: 'setLight', level: 0.35 }]) },
+          { type: 'delayedEffect', afterMinutes: 11, flow: flowFromEffects([{ type: 'setLight', niveau: 0.35 }]) },
           {
             type: 'delayedEffect', afterMinutes: 60, cancelFlag: 'bombeDesamorcee',
             flow: flowFromEffects([

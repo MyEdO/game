@@ -1,17 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { OP_DEFS, conditionSchema, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique';
+import { OP_DEFS, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
-import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
+import { formulaSinSchema } from '../data/schemas/grammaire/valeurs/formules';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/generateurDeTest.testkit';
+import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { RUMEUR } from '../engine/methodeDIntrigueDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
-import { EFFECT_HANDLERS } from './combatEffects';
+import { EFFECT_HANDLERS } from './effets/effets';
 import { formulaForShape, newEffect, newOp, paramsDeRegle, shapeOf, valeurNeuveDe, variantesAChoisir, type FormulaShape } from './valeursNeuves';
 import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
 import { emptyWorldMap } from './worldMap';
@@ -43,7 +44,7 @@ const CAT = catalogueDeTest({
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
-    poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, nombre: 1 }], source,
+    poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, count: 1 }], source,
   }, {
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
@@ -58,7 +59,7 @@ const CAT = catalogueDeTest({
   'traumas.json': [{ id: 'sequelle-de-l-atelier', type: 'traumas', label: 'Séquelle de l’atelier', desc: 'Séquelle de test.', source }],
   'trappings.json': [OBJET_DE_L_ATELIER, {
     id: 'armure-de-l-atelier', type: 'trappings', label: 'Armure de l’atelier', accord: 'feminin', categorie: 'armor',
-    subType: { id: 'mailles' }, loc: 'Corps', pa: 1, availability: null, price: null, qualities: [], source,
+    subType: { id: 'mailles' }, localisation: 'Corps', pa: 1, availability: null, price: null, qualities: [], source,
   }],
   'weaponGroups.json': [
     { id: 'mailles', type: 'weaponGroups', label: 'Mailles de l’atelier', kind: 'armour', couche: 1, matiere: 'metal', source },
@@ -86,11 +87,11 @@ const CAT = catalogueDeTest({
     { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
     { id: 'langue', type: 'skills', label: 'Langue du banc', acces: 'avancee', characteristic: 'intelligence', specs: [{ id: 'langue-du-banc', label: 'Langue du banc' }], source },
   ],
-  'propulsions.json': [{ id: 'avirons', type: 'propulsions', label: 'Avirons de l’atelier', competence: { id: 'athletisme' }, localisations: [], source }],
+  'propulsions.json': [{ id: 'avirons', type: 'propulsions', label: 'Avirons de l’atelier', skill: { id: 'athletisme' }, localisations: [], source }],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
     hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'maritime' } }],
-    manoeuvre: 0, ship: { crew: 2, lengthM: 4, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 2 }],
+    manoeuvre: 0, ship: { crew: 2, longueurM: 4, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 2 }],
   }],
   'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Matelot de l’atelier', profil: { id: PROFIL }, skills: [], source }],
   'crew-test-types.json': {
@@ -131,12 +132,12 @@ const CAT = catalogueDeTest({
   },
   'jauges.json': [{
     id: 'humeur-de-manann', type: 'jauges', label: 'Jauge de l’atelier', porteur: 'navire', base: 0,
-    facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source,
+    facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effet: { sign: 1, dice: DE }, source }], source,
   }, {
     id: 'moral-d-equipage', type: 'jauges', label: 'Moral de l’atelier', porteur: 'navire', base: 42, cadence: { semaines: 1 }, facteurs: [], source,
   }, {
     id: 'ferveur-de-l-atelier', type: 'jauges', label: 'Ferveur de l’atelier', porteur: 'personnage', base: 0,
-    facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effect: { sign: 1, dice: DE }, source }], source,
+    facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effet: { sign: 1, dice: DE }, source }], source,
   }],
   'sea-events.json': {
     id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',
@@ -148,7 +149,7 @@ const CAT = catalogueDeTest({
   'localisations-de-coque.json': [{ id: 'coque', type: 'localisations-de-coque', label: 'coque du banc', source }],
   'tables-de-coque.json': [{
     id: 'navire', type: 'tables-de-coque', label: 'Table de coque de l’atelier', source, critiqueAZero: 'toutCoup',
-    tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
+    tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ sizes: ['petite'], hauteurs: {} }] }],
   }],
   'tables.json': [...LIVRE_DU_GENERATEUR['tables.json']!, {
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
@@ -162,13 +163,13 @@ const CAT = catalogueDeTest({
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
   }],
   'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
     range: null, target: null, duration: null, desc: 'Sort de test.', source,
   }],
   'maladies.json': [{
     id: 'maladie-de-l-atelier', type: 'maladies', label: 'Maladie de l’atelier', source,
-    contractDifficulty: 'intermediaire', incubation: { dice: DE, unit: 'days' },
-    duration: { dice: DE, unit: 'days' }, symptoms: [],
+    contractDifficulty: 'intermediaire', incubation: { dice: DE, unite: 'days' },
+    duration: { dice: DE, unite: 'days' }, symptoms: [],
   }],
 });
 

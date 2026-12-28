@@ -38,7 +38,8 @@ import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { scenario as voyageDuCommun } from '../../../src/scenes/test-scenarios/voyage';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
-import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../../src/hote/ecran';
+import type { ZonesDeLaSuite } from '../../../src/hote/ecran/ensemble';
+import type { ZonesDeLEcran } from '../../../src/hote/ecran/zones';
 import {
   bouton,
   elementsDesGestes,
@@ -384,7 +385,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   liasse.fermer();
 
   const magie = unPont([]);
-  s = viderLesFenetres(magie.jouer, magie.jouer('demarrer', { scenario: 'magie', graine: 7 }));
+  s = viderLesFenetres(magie.jouer, magie.jouer('demarrer', { scenario: 'magie', graine: 8 }));
   s = viderLesFenetres(magie.jouer, magie.jouer('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] }));
   const sorts = s.vue.zones['combat.offres'].find((c): c is Choix => c.id === 'offre/incantation')!;
   s = magie.jouer('jouer', sorts.valeurs.find((b) => b.libelle === 'Fléchette')!.jeu);

@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { runCombatFlow } from './triggeredTest';
-import '../combatFlow'; // effet de bord : enregistre la clôture `reprendreFlowDeCombat`
+import './registre'; // effet de bord : enregistre la clôture `reprendreFlowDeCombat`
 import { createHero } from '../../engine/character';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -16,7 +16,7 @@ import { bonus, effectiveChar } from '../../engine/characteristics';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { dropBattleSequences } from '../cascade';
 
 let banc: Banc;
@@ -44,7 +44,7 @@ function duel(): { H: Combatant; E: Combatant } {
 const TORPEUR: Flow = {
   kind: 'sequence',
   etapes: [
-    { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' }, value: { tire: 'n', de: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { surLaCible: { bonusOf: 'force-mentale' } }, factor: -1 } }] } } }] } },
+    { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' }, value: { tire: 'n', de: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { surLaCible: { bonusOf: 'force-mentale' } }, facteur: -1 } }] } } }] } },
     { kind: 'si', condition: { kind: 'compare', subject: { who: 'target', characteristic: 'force-mentale', bonus: true }, op: '<', value: { tire: 'n' } }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } } },
   ],
 };

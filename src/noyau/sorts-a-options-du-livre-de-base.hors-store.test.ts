@@ -10,7 +10,8 @@ import { stacks } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, objetsAPrix } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetsAPrix } from '../engine/items/inventaire';
 import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
 import { liveMorphRef } from '../engine/polymorph';
 import { tailleCourante } from '../engine/size';
@@ -19,7 +20,9 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { draineCascade } from './cascade.testkit';
-import { aiOvercastPlan, castCommitZone, finalizeBattle } from './combatFlow';
+import { aiOvercastPlan } from './combat/incantation';
+import { castCommitZone } from './combat/lancement';
+import { finalizeBattle } from './combat/finDeCombat';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
 import {
@@ -42,6 +45,8 @@ import {
   valider,
   verifierLOffre,
 } from './optionsDeSurincantation.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 /** Une maladie contractée et déclarée, neuve à chaque appel. */
 const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur', { incubation: 'instant' })!] });
@@ -75,8 +80,8 @@ describe('Chaque prise joue la clause', () => {
     const abattus = (dr: number) => {
       const { banc, qui } = auCombat(...Array.from({ length: 8 }, (_, i) => ({ id: `e${i}`, x: 3 + i, plus: { wounds: blessuresDeBase(1) } })));
       jeter({ banc, qui }, 'attaques-en-chaine', 'e0');
-      if (dr) banc.getState().jetRegler('incantation', 'surincantationOption', dr);
-      expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(dr);
+      if (dr) banc.getState().jetRegler('cascade', 'surincantationOption', dr, idDeLIncantation(banc.getState()));
+      expect(incantationEnCours(banc.getState())?.overcast?.option ?? 0).toBe(dr);
       valider(banc);
       draineCascade(banc.getState);
       return Array.from({ length: 8 }, (_, i) => qui(`e${i}`)).filter((c) => c.wounds.current <= 0).length;
@@ -309,10 +314,10 @@ describe('Les cibles imprimées se désignent toutes, sans surplus', () => {
     expect(incanter(combat, id, 'a2', undefined, cn ? 13 : 80)).toBeLessThanOrEqual(cn ? 7 : 0);
     expect(fenetreDIncantation(banc.getState())!.surincantation?.cibles).toMatchObject({ capacite: auDela, designees: 0, surLaCarte: true });
     const autres = ids.filter((i) => i !== 'a2').slice(0, auDela);
-    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', autres);
-    expect(banc.getState().pendingCast?.extraTargetIds).toEqual(autres);
-    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ids.filter((i) => i !== 'a2'));
-    expect(banc.getState().pendingCast?.extraTargetIds, 'jamais plus que la Cible imprimée').toEqual(autres);
+    banc.getState().jetRegler('cascade', 'ciblesSupplementaires', autres, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())?.extraTargetIds).toEqual(autres);
+    banc.getState().jetRegler('cascade', 'ciblesSupplementaires', ids.filter((i) => i !== 'a2'), idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())?.extraTargetIds, 'jamais plus que la Cible imprimée').toEqual(autres);
   });
 
   it('un Sort à une seule cible n’ouvre rien sans surplus', () => {

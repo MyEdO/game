@@ -6,7 +6,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chambresDuRepos, restCost, prixDuCouchage } from './restFlow';
-import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { refusDuChoix } from './choixDeFenetre';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
@@ -29,10 +29,10 @@ const heros = (id: string): Combatant =>
   }) as Combatant);
 
 /** La nuit à l'auberge du groupe `ids` (`morts` tombés), chacun sa bourse, sans repas : seule la chambre se paie. */
-function nuitALAuberge(ids: string[], opts: { quality?: QualiteDeRepos; days?: number; morts?: string[] } = {}): void {
+function nuitALAuberge(ids: string[], opts: { quality?: QualiteDeRepos; jours?: number; morts?: string[] } = {}): void {
   const party = ids.map((id) => ({ ...withBourseMoney(heros(id), { gold: 10, silver: 0, brass: 0 }, idsDeTest), ...(opts.morts?.includes(id) ? { dead: true } : {}) }));
   banc.setState({ party, battle: null, pendingRest: null, scene: emptyScene('scene-test', 10, 10) });
-  banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true }, quality: opts.quality, days: opts.days });
+  banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true }, quality: opts.quality, jours: opts.jours });
   for (const id of Object.keys(banc.getState().pendingRest!.perHero)) banc.getState().fenetreChoisir('repos', 'pitance', 'rien', id);
 }
 const chambres = () => chambresDuRepos(banc.getState().pendingRest!, banc.getState().party);
@@ -85,7 +85,7 @@ describe('chambres de la nuit (LDB 66 l.28)', () => {
   });
 
   it('une chambre de grande qualité sur 3 jours : le double, par nuit, 60/-', () => {
-    nuitALAuberge(['a', 'b'], { quality: 'grande', days: 3 });
+    nuitALAuberge(['a', 'b'], { quality: 'grande', jours: 3 });
     expect(chambres().map((c) => [c.id, c.occupants])).toEqual([['chambre-1', ['a', 'b']]]);
     expect(note()).toBe(720);
   });

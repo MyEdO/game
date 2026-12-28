@@ -17,7 +17,7 @@ import { seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { porteurParId } from './monde/combatants';
 import { emptyScene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

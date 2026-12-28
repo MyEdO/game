@@ -11,7 +11,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { engage, setContact, areInContact } from '../engine/engagement';
 import type { Combatant, Weapon } from '../engine/types';
 import { emptyScene } from './monde/scene';
-import { firedWeapon } from './combatFlow';
+import { firedWeapon } from './combat/arme';
 import { availableAttacks } from './combatManeuvers';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';

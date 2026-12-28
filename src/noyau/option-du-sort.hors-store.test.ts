@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { issueDeMarge } from '../engine/issueDeTest';
@@ -23,38 +23,43 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { aiOvercastPlan, castCommitZone } from './combatFlow';
-import { runFlow, jouerFlowEntier } from './combatEffects';
+import { aiOvercastPlan } from './combat/incantation';
+import { castCommitZone } from './combat/lancement';
+import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
-const UNE_CIBLE = { range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'count', n: 1 } } as const;
+const UNE_CIBLE = { range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 } } as const;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const sort = (nom: string, effects: object, champs: Partial<SpellData> = {}): EntreeVivante<SpellData> =>
   sortDeTest(nom, { cn: 2, ...UNE_CIBLE, effects, ...champs } as Partial<SpellData>);
-const AVEUGLE = { op: 'condition', id: { id: 'aveugle' }, value: 1, valuePerSL: { every: 2, amount: 1, de: 'option' } };
+const AVEUGLE = { op: 'condition', id: { id: 'aveugle' }, value: 1, valueParDR: { every: 2, amount: 1, de: 'option' } };
 
 const AVEUGLANT = sort('aveuglant', ops('target', AVEUGLE));
 const AVEUGLANT_DURABLE = sort('aveuglant-durable', ops('target', AVEUGLE), { duration: { kind: 'rounds', value: 3 } });
-const AVEUGLANT_NI_6 = sort('aveuglant-ni-6', ops('target', { ...AVEUGLE, valuePerSL: { every: 1, amount: 1, de: 'option' } }), { cn: 6 });
-const MIRACLE = sort('miracle-aveuglant', ops('target', AVEUGLE), { family: 'invocation', cn: null });
-const SANS_OPTION = sort('sans-option', ops('target', { op: 'condition', id: { id: 'aveugle' }, value: 0, valuePerSL: { every: 1, amount: 1 } }), { duration: { kind: 'rounds', value: 3 } });
-const PROJECTILE = sort('projectile-a-option', { kind: 'sequence', etapes: [] }, { missile: true, damage: 1, damagePerSL: { every: 2, amount: 2, de: 'option' } });
+const AVEUGLANT_NI_6 = sort('aveuglant-ni-6', ops('target', { ...AVEUGLE, valueParDR: { every: 1, amount: 1, de: 'option' } }), { cn: 6 });
+const MIRACLE = sort('miracle-aveuglant', ops('target', AVEUGLE), { famille: 'invocation', cn: null });
+const SANS_OPTION = sort('sans-option', ops('target', { op: 'condition', id: { id: 'aveugle' }, value: 0, valueParDR: { every: 1, amount: 1 } }), { duration: { kind: 'rounds', value: 3 } });
+const PROJECTILE = sort('projectile-a-option', { kind: 'sequence', etapes: [] }, { missile: true, damage: 1, damageParDR: { every: 2, amount: 2, de: 'option' } });
 const PROJECTILE_AVEUGLANT = sort('projectile-aveuglant', ops('target', AVEUGLE), { missile: true, damage: 1 });
-const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every: 2, formule: 2, de: 'option' } }), { duration: { kind: 'rounds', value: 3 } });
+const MUR = sort('mur-a-option', ops('caster', { op: 'zone', shape: 'wall', longueurM: 2, longueurParDR: { every: 2, formule: 2, de: 'option' } }), { duration: { kind: 'rounds', value: 3 } });
 const DANS_L_ECHEC = sort('option-dans-l-echec', {
   kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: ops('target', AVEUGLE), echec: ops('target', AVEUGLE),
 });
-const palier = (value: number, difficulty: string) => ({ cond: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
+const palier = (value: number, difficulty: string) => ({ when: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
 const TEST_DURCI = sort('test-durci', {
   kind: 'test', test: { characteristic: 'dexterite', difficulty: 'intermediaire', difficultyBy: [palier(4, 'difficile'), palier(2, 'complexe')] },
   reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] },
 });
 const AU_CHOIX = sort('option-au-choix', {
   kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 2, de: 'option' },
-  alors: { kind: 'choix', invite: 'Aveugler ?', options: [{ id: 'oui', label: 'Oui', flow: ops('target', { ...AVEUGLE, value: 0 }) }, { id: 'non', label: 'Non', flow: ops('caster', { op: 'narrative', text: 'Rien.' }) }] },
+  alors: { kind: 'choix', invite: 'Aveugler ?', options: [{ id: 'oui', label: 'Oui', flow: ops('target', { ...AVEUGLE, value: 0 }) }, { id: 'non', label: 'Non', flow: ops('caster', { op: 'narrative', texte: 'Rien.' }) }] },
 });
 const SORTS = [AU_CHOIX, AVEUGLANT, AVEUGLANT_DURABLE, AVEUGLANT_NI_6, MIRACLE, SANS_OPTION, PROJECTILE, PROJECTILE_AVEUGLANT, MUR, DANS_L_ECHEC, TEST_DURCI];
 
@@ -85,12 +90,12 @@ function jeter(banc: Banc, s: EntreeVivante<SpellData>): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: 7 });
 }
-const allouer = (banc: Banc, dr: number) => banc.getState().jetRegler('incantation', 'surincantationOption', dr);
-const alloue = (banc: Banc) => banc.getState().pendingCast?.overcast?.option ?? 0;
+const allouer = (banc: Banc, dr: number) => banc.getState().jetRegler('cascade', 'surincantationOption', dr, idDeLIncantation(banc.getState()));
+const alloue = (banc: Banc) => incantationEnCours(banc.getState())?.overcast?.option ?? 0;
 function puceDeSurincantation(banc: Banc) {
   const s = banc.getState();
   const vue = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
@@ -105,7 +110,7 @@ describe('Le joueur alloue des DR du surplus à l’option du Sort', () => {
     const { banc, cible } = ouvrirLeCombat();
     jeter(banc, AVEUGLANT);
     if (dr) allouer(banc, dr);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(aveugles(cible())).toBe(etats);
   });
 
@@ -125,15 +130,15 @@ describe('Le joueur alloue des DR du surplus à l’option du Sort', () => {
     const { banc } = ouvrirLeCombat();
     const jeu = banc.getState;
     jeter(banc, AVEUGLANT_DURABLE);
-    jeu().jetRegler('incantation', 'surincantationDuree', 2);
+    jeu().jetRegler('cascade', 'surincantationDuree', 2, idDeLIncantation(jeu()));
     allouer(banc, 2);
     expect(alloue(banc)).toBe(0);
-    jeu().jetRegler('incantation', 'surincantationDuree', 1);
+    jeu().jetRegler('cascade', 'surincantationDuree', 1, idDeLIncantation(jeu()));
     allouer(banc, 2);
     expect(alloue(banc)).toBe(2);
     expect(fenetreDIncantation(jeu())!.surincantation).toMatchObject({ option: { restant: 1, surplus: 5 }, restant: 0 });
-    jeu().jetRegler('incantation', 'surincantationDuree', 2);
-    expect(jeu().pendingCast?.overcast?.duration).toBe(1);
+    jeu().jetRegler('cascade', 'surincantationDuree', 2, idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.overcast?.duration).toBe(1);
   });
 
   it('à 1 DR de surplus, une option à 1 DR s’achète, quand le budget en pas est nul', () => {
@@ -141,7 +146,7 @@ describe('Le joueur alloue des DR du surplus à l’option du Sort', () => {
     jeter(banc, AVEUGLANT_NI_6);
     expect(puceDeSurincantation(banc)).toMatchObject({ valeur: '1 DR sur 1' });
     allouer(banc, 1);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(aveugles(cible())).toBe(2);
   });
 
@@ -151,7 +156,7 @@ describe('Le joueur alloue des DR du surplus à l’option du Sort', () => {
     expect(puceDeSurincantation(banc)).toMatchObject({ valeur: '2 pas sur 2' });
     allouer(banc, 2);
     expect(alloue(banc)).toBe(0);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(aveugles(cible())).toBe(7);
   });
 
@@ -159,14 +164,14 @@ describe('Le joueur alloue des DR du surplus à l’option du Sort', () => {
     const { banc, cible } = ouvrirLeCombat();
     jeter(banc, MIRACLE);
     allouer(banc, 6);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(aveugles(cible())).toBe(4);
   });
 
   it('sous VDM, un pas général coûte 1 DR et l’option garde ses crans (VDM 02 l.196)', () => {
     const { banc } = ouvrirLeCombat('ennemi', { 'magie-vdm-incantation': true });
     jeter(banc, AVEUGLANT_DURABLE);
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 3);
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 3, idDeLIncantation(banc.getState()));
     allouer(banc, 4);
     expect(alloue(banc)).toBe(0);
     allouer(banc, 2);
@@ -181,7 +186,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     const { banc, cible } = ouvrirLeCombat(genre);
     jeter(banc, DANS_L_ECHEC);
     allouer(banc, 4);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState);
     expect(aveugles(cible())).toBe(3);
   });
@@ -190,7 +195,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     const { banc } = ouvrirLeCombat('heros');
     jeter(banc, TEST_DURCI);
     if (dr) allouer(banc, dr);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade?.participants.find((p) => p.kind === 'testDeclenche')).toMatchObject({ actorId: 'cible', difficulty });
   });
 
@@ -198,7 +203,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     const { banc } = ouvrirLeCombat();
     jeter(banc, AU_CHOIX);
     if (dr) allouer(banc, dr);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade?.participants.filter((p) => p.kind === 'choixDeclenche') ?? []).toHaveLength(questions);
   });
 
@@ -210,9 +215,9 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     routeTriggeredTest(jeu, setState, cible, lanceur, DANS_L_ECHEC.effects as Flow, {
       catalogue: jeu().catalogue, auteurId: lanceur.id, idNeuf: idsDeTest, issue: issueDeMarge(7), drDIncantation: 7, drDOption: 4,
     });
-    expect(jeu().pendingTest?.actorId).toBe('cible');
-    jeu().jetLancer('test');
-    jeu().jetValider('test');
+    expect(testOuvert(jeu())?.actorId).toBe('cible');
+    jeu().jetLancer('cascade', idDuTest(jeu()));
+    jeu().jetValider('cascade');
     expect(aveugles(jeu().party.find((c) => c.id === 'cible')!)).toBe(3);
   });
 
@@ -222,7 +227,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
       const avant = cible().wounds.current;
       jeter(banc, s);
       if (dr) allouer(banc, dr);
-      banc.getState().jetValider('incantation');
+      banc.getState().jetValider('cascade');
       return { perdues: avant - cible().wounds.current, etats: aveugles(cible()) };
     };
     expect(pertes(PROJECTILE_AVEUGLANT, 2).etats).toBe(2);
@@ -233,14 +238,14 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     const { banc } = ouvrirLeCombat();
     jeter(banc, MUR);
     if (dr) allouer(banc, dr);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     expect(banc.getState().battle!.zones?.[0].tiles).toHaveLength(cases);
   });
 
   it('un lancer garanti n’a aucun DR d’option', () => {
     const { banc, cible } = ouvrirLeCombat();
-    jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', sort: { id: AVEUGLANT.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
+    jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', spell: { id: AVEUGLANT.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
     expect(aveugles(cible())).toBe(1);
   });
 });
@@ -266,7 +271,7 @@ describe('Le moteur alloue le reliquat à l’option (aiOvercastPlan)', () => {
   });
 
   it('un surplus que l’option ne prend pas entier laisse le reste à la Durée', () => {
-    const parTrois = { ...AVEUGLANT_DURABLE, effects: ops('target', { ...AVEUGLE, valuePerSL: { every: 3, amount: 1, de: 'option' } }) } as EntreeVivante<SpellData>;
+    const parTrois = { ...AVEUGLANT_DURABLE, effects: ops('target', { ...AVEUGLE, valueParDR: { every: 3, amount: 1, de: 'option' } }) } as EntreeVivante<SpellData>;
     expect(plan(parTrois, 7, heros('h1', 1)).overcast).toMatchObject({ option: 3, duration: 1 });
   });
 });

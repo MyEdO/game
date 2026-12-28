@@ -22,8 +22,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
-import { EFFECT_HANDLERS } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { EFFECT_HANDLERS } from './effets/effets';
+import { finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
@@ -264,7 +264,7 @@ describe('à l’entrée, chaque personne touchée jette son Calme (LDB 21 l.9)'
 
 describe('la Haine refuse de parler et de commercer (LDB 21 l.39)', () => {
   const lieu = { accueil: { id: SECONDE } };
-  const dialogue = { id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: 'Oui ?', choices: [] }] };
+  const dialogue = { id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: 'Oui ?', choix: [] }] };
   const parler = { type: 'startDialogue', dialogue: { id: 'd' }, speakerId: { id: 'dame' } } as const;
   const enDialogue = (banc: Banc) => banc.setState({ dialogue: { nodeId: 'n', session: 1, speakerId: 'dame', dialogue: dialogue as never } });
 
@@ -299,7 +299,7 @@ describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.4
    *  qu'elle écrit. */
   const repondre = (banc: Banc, test: object, de: number) => {
     const flow = 'type' in test ? { kind: 'effet', effet: test } : { kind: 'test', test: { difficulty: 'intermediaire', ...test }, reussite: drapeau('oui'), echec: drapeau('non') };
-    const node = { id: 'n', desc: 'Oui ?', choices: [{ id: 'r', label: 'R', flow }] };
+    const node = { id: 'n', desc: 'Oui ?', choix: [{ id: 'r', label: 'R', flow }] };
     const avant = banc.getState().journal.length;
     banc.setState({ dialogue: { nodeId: 'n', session: 1, speakerId: 'dame', dialogue: { id: 'd', start: { id: 'n' }, nodes: [node] } as never } });
     imposerLesD100(de);
@@ -340,8 +340,8 @@ describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.4
     const nommes = (test: object, lieu: Partial<PlaceService>) => {
       const banc = entrer(structuredClone(DEUX), { lieu });
       repondre(banc, test, 50);
-      const { pendingCascade, pendingExtendedTest, journal } = banc.getState();
-      const ecrit = JSON.stringify([pendingCascade, pendingExtendedTest, journal.filter((e) => e.sorte === 'jet')]);
+      const { pendingCascade, journal } = banc.getState();
+      const ecrit = JSON.stringify([pendingCascade, journal.filter((e) => e.sorte === 'jet')]);
       return DEUX.map((h) => h.id).filter((id) => ecrit.includes(`"${id}"`));
     };
 
@@ -356,7 +356,7 @@ describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.4
   });
 
   describe('le marchand', () => {
-    const echoppe = personne('dame', 'or', { merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as Partial<SceneEntity>);
+    const echoppe = personne('dame', 'or', { merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as Partial<SceneEntity>);
     const ouvrir = (party: Combatant[], lieu: Partial<PlaceService> = {}) => {
       const banc = entrer(party.map((h) => ({ ...h, skills: [{ id: 'marchandage', advances: 20 }] as never })), { lieu, gens: [echoppe], des: [1] });
       banc.getState().ouvrirLeMarchand('dame');

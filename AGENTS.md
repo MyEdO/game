@@ -33,7 +33,7 @@ script au nom différent du doc est entre parenthèses.
 | Détail d'un livre source | `docs/sources-vf.md` |
 | Valider un écran Godot | `.claude/rules/ecrans-godot.md` et `.claude/rules/hote-godot.md` |
 | Jouer le noyau sans navigateur | `docs/hote-texte.md` (`docs:hote-texte`) |
-| Fichier `signalement-….txt` d’un joueur | `scripts/recette/signalement.ts` |
+| Signalement d’un joueur, fichier ou texte | `scripts/recette/signalement.ts` |
 | Passif, corruption | `docs/systeme-passifs.md` (`docs:passifs`) |
 | Triggers / événements de combat | `docs/combat-events-coherence.md` |
 | Ajouter/curer une donnée | `docs/donnees.md`, `docs/ajouter-une-donnee.md` (`docs:ajouter-donnee`) |
@@ -122,7 +122,7 @@ Régime de push, `package-lock` : `docs/reprise-apres-pause.md`.
 
 ```
 src/engine/   règles WFRP4 PURES + testées (types, tests/DR, combat, ops.ts = GameOp, magic…)
-src/noyau/    orchestration sans hôte (cascade, combatFlow, rollFlow…) ; monde/ (scene.ts = SCHÉMA)
+src/noyau/    orchestration sans hôte (cascade, combat/, rollFlow…) ; monde/ (scene.ts = SCHÉMA)
 src/hote/     commun aux hôtes du noyau (projection, sauvegardes, coop, réglages)
 hotes/        affichages : godot/ (pont, CONTRAT.md), texte/ (MCP), pions/ (web)
 projets/      un dossier par projet (jeu ou outil), sa zone de COUCHES

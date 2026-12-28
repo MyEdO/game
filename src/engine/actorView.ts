@@ -4,7 +4,7 @@
  * Une seule projection d'un Combattant vers l'algèbre `Condition` : Flows de combat, gates d'effet
  * déclenché et VERROUS d'État (`ConditionInstance.lockedUntil`, LDB 18) évaluent leurs prédicats
  * contre la MÊME vue. Un sujet que la vue ne porte pas ne s'évalue jamais à une valeur par défaut
- * muette : il est refusé AU PARSE (`data/schemas/grammaire/mecanique.ts`).
+ * muette : il est refusé AU PARSE (`data/schemas/grammaire/mecanique/`).
  *
  * `noyau/combat/flowEval.ts` compose ce constructeur et l'enrichit du contexte de RÉSOLUTION (DR,
  * localisation, géométrie d'arène) que seul le combat connaît.
@@ -38,7 +38,7 @@ import { sourcesDArmureA } from './armourBypass';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
-import { weaponIdentity } from './items';
+import { weaponIdentity } from './items/arme';
 import { sortsConnus } from './sortsDuPnj';
 import { effetsAgissants } from './suspension';
 import { champParesseux } from '../lib/paresseux';

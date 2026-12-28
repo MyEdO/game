@@ -10,7 +10,7 @@
 //
 // Pourquoi ce fichier (#1066) : l'inventaire du 2026-08-04 a mesuré des Tests résolus HORS de tout
 // registre — un pending de jet monté à la main au call-site, et un helper de `src/engine` qui roule
-// pour le compte d'un flux (`rollCrewRole` → `rollTest`). Ce registre FIGE la
+// pour le compte d'un flux. Ce registre FIGE la
 // population avant que les lots de re-routage la fassent bouger.
 import { readFileSync } from 'node:fs'
 import { listerArbre } from '../guards/lib/lister.mjs'
@@ -160,10 +160,10 @@ function rendu() {
     ouvrirLeTestDuFlow: 'nœud `test` de `runFlow` : les dés sociaux du Test (Réaction au Statut, Capricieux) tombent d\'abord au monde, puis la modale de Test s\'ouvre.',
     runCombatFlow: 'hôte de COMBAT d\'`executerFlow` : remet le nœud et la continuation à `resolveFlowTest`.',
     runSceneConsumableFlow: 'hôte du consommable bu HORS combat : modale restreinte au buveur.',
-    runConsumable: 'remède administré : le Test de soin s\'est jeté dans la fenêtre du soin (`FLOWS.soins`), sa branche se joue sur le patient.',
+    runConsumable: 'remède administré : le Test de soin s\'est jeté dans la fenêtre du soin (`etapeDuSoin.ts`), sa branche se joue sur le patient.',
     runPureFlowLines: 'hôte PUR des effets déclenchés sans voie de jet : il LÈVE sur un nœud `test`, jamais de branche muette.',
     resolveFlowTest: 'Test d’acteur en combat et hors combat. Le siège qui tient le porteur joue une étape influençable dans la séquence d’accueil. Les automates résolvent le Test directement.',
-    resolveInlineFlowTest: 'nœud `test` RACINE d\'un effet déclenché que personne ne tient : jet par `rollSansPilote`, branche jouée par `runPureFlowLines`.',
+    resolveInlineFlowTest: 'nœud `test` RACINE d\'un effet déclenché que personne ne tient : son dé tombe sur place, branche jouée par `runPureFlowLines`.',
     bandeTriggeredTest: 'MÊME porte, N TESTEURS (#1657) : une BANDE de N rangées pour les porteurs surfacés.',
     collectRoundEndTestSteps: 'Tests de FIN DE ROUND d\'un porteur surfacé : une étape influençable par source d\'effet.',
     routeTriggeredTest: 'Porte canonique des Tests déclenchés en et hors combat. Un Test subi simple et autonome hors rencontre conserve sa modale. Les Tests de gain d’État et d’entretien à l’horloge rejoignent la cascade par `runCombatFlow`.',

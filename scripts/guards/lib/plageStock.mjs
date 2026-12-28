@@ -119,6 +119,14 @@ export function bilanSoustrait(de, moins = []) {
  */
 export const bilanDuCommit = ({ diff, images, fusion = null }) => (fusion ? bilanDeFusion(fusion) : bilanDesStocks(diff, images))
 
+/** Les porteurs dont le `cumul` de la plage croît. */
+const porteursEnCroissance = (cumul) => new Set(cumul.filter((b) => croissanceDesCles(b.parCle) > 0).map((b) => b.fichier))
+
+/** Le commit peut-il porter un refus de `refusDeLaPlage` ? Un commit ordinaire n'en porte que sur un porteur `enCroissance`
+ *  que son diff nomme ; une fusion en porte aussi sur ses soldes. */
+const refusable = ({ fusion, diff }, enCroissance) =>
+  Boolean(fusion) || [...diff.matchAll(/^(?:---|\+\+\+) (?:[ab]\/)?(.+?)\s*$/gm)].some(([, chemin]) => enCroissance.has(chemin.replace(/\\/g, '/')))
+
 /**
  * Refus d'une plage, PUR. `commits` = `[{ sha, message, diff, images, fusion }]` (`bilanDuCommit`) dans
  * l'ordre de l'histoire, les seuls commits JUGÉS ;
@@ -131,7 +139,7 @@ export const bilanDuCommit = ({ diff, images, fusion = null }) => (fusion ? bila
  */
 export function refusDeLaPlage({ commits = [], cumul, projectionDuTronc = cumul } = {}) {
   if (!Array.isArray(cumul)) throw new TypeError('refusDeLaPlage : `cumul` (le bilan cumulé signé de la plage) est exigé')
-  const enCroissance = new Set(cumul.filter((b) => croissanceDesCles(b.parCle) > 0).map((b) => b.fichier))
+  const enCroissance = porteursEnCroissance(cumul)
   const clesDuTronc = new Map(projectionDuTronc.map(({ fichier, parCle }) => [fichier, parCle]))
   const refus = []
   for (const { sha, message, ...lu } of commits) {
@@ -574,10 +582,11 @@ async function jugeesParLeurEre(depot, commits, bilans, tronc, porte = PORTE_DE_
   const refus = []
   const reclassements = []
   const eres = []
+  const enCroissance = porteursEnCroissance(bilans.cumul)
   for (const { ere, commits: groupe, juge: deLEre, note } of await groupesParEre(depot, commits, tronc, porte)) {
     eres.push({ ere, commits: groupe.map((c) => c.sha), note })
     const juge = deLEre ?? { refusDeLaPlage, reclassementsDeLaPlage }
-    refus.push(...juge.refusDeLaPlage({ commits: groupe, ...bilans }).map((r) => ({ ...r, ere })))
+    refus.push(...juge.refusDeLaPlage({ commits: groupe.filter((c) => refusable(c, enCroissance)), ...bilans }).map((r) => ({ ...r, ere })))
     reclassements.push(...juge.reclassementsDeLaPlage({ commits: groupe }).map((r) => ({ ...r, ere })))
   }
   const ordre = (a, b) => rang.get(a.sha) - rang.get(b.sha)

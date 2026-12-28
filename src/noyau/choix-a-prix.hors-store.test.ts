@@ -16,12 +16,12 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuMontant } from './bourseFlow';
 import { humanizeRefus } from './codex/refus';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { runCombatFlow } from './combat/triggeredTest';
 
 const PRIX = 12;
 const marque = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
-const CHOIX = (payeur: 'heros' | 'groupe', oui = marque('oui'), non = marque('non')): Flow => ({ kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', prix: { montant: { brass: PRIX }, payeur }, flow: oui }, { id: 'non', label: 'Non', flow: non }] });
+const CHOIX = (payeur: 'heros' | 'groupe', oui = marque('oui'), non = marque('non')): Flow => ({ kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', price: { montant: { brass: PRIX }, payeur }, flow: oui }, { id: 'non', label: 'Non', flow: non }] });
 /** Les branches d'un choix d'effet, marquées par la Condition qu'elles posent sur le décideur. */
 const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
 const CHOIX_D_EFFET = CHOIX('heros', poser('a-terre'), poser('sonne'));

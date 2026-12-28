@@ -16,11 +16,11 @@ import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { jouerPourLIA } from './cascade';
 import { canalDuNoyau } from './delegationDuPlan';
-import { echoppesDInterlude } from './interludeFlow';
+import { echoppesDInterlude } from './interlude/evenement';
 import { nomDe } from '../engine/nom';
 import { toMoney } from '../engine/money';
 import type { RaisonDuRefus } from '../engine/journal';
-import { validerLeLotDeDes } from './cargaison.testkit';
+import { validerLeLotDeDes, lotOuvert } from './cargaison.testkit';
 
 let banc: Banc;
 let lu: BancDuPlan;
@@ -154,7 +154,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 2 } }));
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
     expect(refus).toEqual({ motif: 'tirageEnAttente' });
-    expect(g().pendingEtalLot, 'la fenêtre du lot attend').not.toBeNull();
+    expect(lotOuvert(g()), 'la fenêtre du lot attend').not.toBeNull();
     expect(unites('a1')).toBe(0);
   });
 

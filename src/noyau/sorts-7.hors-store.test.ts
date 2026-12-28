@@ -8,9 +8,14 @@ import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { aiDriven } from './netOwnership';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyAttackResult, applyCast, castTargetBlock, effectiveSpellOf, etatDeTourNeuf, refusDIncanter } from './combatFlow';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
+import { etatDeTourNeuf } from './combat/tour';
 import { combatConditionCtx } from './combat/flowEval';
 import { avecLaPosition } from './compagnies';
 import { faitsDuLieu } from './faitsDuLieu';
@@ -28,7 +33,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { conditionGating, hasCondition, removeActiveEffects, stacks } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';
@@ -37,12 +43,14 @@ import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { drFixe } from '../engine/tests.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
-import { applyOps, charDRBonusOf, skillDRBonusLines } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { charDRBonusOf, skillDRBonusLines } from '../engine/ops/passifs';
 import { campOf } from '../engine/relations';
 import { sonParvient } from '../engine/voix';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -122,12 +130,12 @@ const affectes = (b: Banc, id: string, ids: string[]): string[] => {
 };
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
 function tester(b: Banc, skill: string, de: number, auChoix = false): number {
-  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-  if (auChoix) b.getState().jetJouerLeModificateur('test');
+  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  if (auChoix) b.getState().jetJouerLeModificateur('cascade', idDuTest(b.getState()));
   imposerLesD100(de);
-  b.getState().jetLancer('test');
-  const sl = b.getState().pendingTest!.sl!;
-  b.getState().jetValider('test');
+  b.getState().jetLancer('cascade', idDuTest(b.getState()));
+  const sl = testOuvert(b.getState())!.sl!;
+  b.getState().jetValider('cascade');
   return sl;
 }
 const scene = () => { const b = ouvrir('4e', [mage({ fortune: 0 })], {}, false); b.setState({ cadence: 'manuel' } as never); return b; };

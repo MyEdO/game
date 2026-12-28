@@ -6,15 +6,17 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { AttackResult } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { applyAttackResult, applyCast } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { avecLaPosition } from './compagnies';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { facteurDuPrixDesAliments, jouerLOpDIntermede } from './opsDIntermede';
 import { barterQuote, devisDeTroc, type MerchantState } from './merchantFlow';
 import { troquer } from './marchand.testkit';
@@ -22,7 +24,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { etatsPosesDuLieu } from './etatsPosesDesLieux';
-import { blocageDeRevenus } from './verdictsDInterlude';
+import { blocageDeRevenus } from './verdictsDInterlude/revenus';
 import { tirerSansEffet } from './interlude.testkit';
 import { carteEcrite } from './worldMap';
 import { findTrappingById, type SpellData } from '../data';
@@ -32,13 +34,14 @@ import { fromDate, MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { finDeSaison } from '../engine/travelStages';
 import { AVAILABILITIES, type ItemInstance } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest } from './testDeScene.testkit';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -103,12 +106,12 @@ describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const sortQui = (nom: string, effects: SpellData['effects'], n = 1, duration: object = { kind: 'instant' }) =>
   sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n }, effects, duration } as Partial<SpellData>);
-const HEURES = { kind: 'clock', value: 4, unit: 'hours' };
-const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'garantie', duree: { n: 1, unite: 'saisons' } }));
-const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'pourrie', duree: { n: 0, unite: 'saisons' } }));
-const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'sterile', duree: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
+const HEURES = { kind: 'clock', value: 4, unite: 'hours' };
+const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'garantie', duration: { n: 1, unite: 'saisons' } }));
+const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'pourrie', duration: { n: 0, unite: 'saisons' } }));
+const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'sterile', duration: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
 const SOURCIER = sortQui('sourcier', surLaCible({
-  op: 'gesteOffert', minutes: 60, cumul: { cible: { dice: { n: 1, sides: 11, plus: 4 } }, atteint: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass: 12 } }] } } },
+  op: 'gesteOffert', minutes: 60, cumul: { drCible: { dice: { n: 1, sides: 11, plus: 4 } }, atteint: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass: 12 } }] } } },
   flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Suivre' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
 }), 1, HEURES);
 const UNIR = sortQui('unir', {
@@ -212,7 +215,7 @@ describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
     lancer(banc, STERILISER, 'paysan');
     draineCascade(banc.getState, 10, poseSurDeNonTombe(3));
     const jusqua = banc.getState().etatsPosesDesLieux[lieuDeTest('bourg')]?.sterile ?? 0;
-    expect([toDate(jusqua).year - toDate(depart).year, prix(banc)]).toEqual([3, 2]);
+    expect([toDate(jusqua).annee - toDate(depart).annee, prix(banc)]).toEqual([3, 2]);
     lancer(banc, FERTILISER, 'paysan');
     expect(prix(banc)).toBe(1);
     expect(etatsPosesDuLieu(banc.getState(), lieuDeTest('bourg'))).toEqual([{ etat: 'garantie', nom: 'Récolte garantie', jusqua: finDeSaison(depart, 1) }, { etat: 'sterile', nom: 'Terre stérile', jusqua }]);
@@ -224,8 +227,8 @@ describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
   });
 
   it('la fin de saison : au début du calendrier de la suivante', () => {
-    const mi = fromDate({ year: 2512, mois: 4, day: 1, hour: 0, minute: 0 });
-    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.year, d.mois?.index, d.day]; })).toEqual([[2512, 6, 17], [2512, 9, 18], [2513, 6, 17]]);
+    const mi = fromDate({ annee: 2512, mois: 4, jour: 1, heure: 0, minute: 0 });
+    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.annee, d.mois?.index, d.jour]; })).toEqual([[2512, 6, 17], [2512, 9, 18], [2513, 6, 17]]);
     expect(finDeSaison(finDeSaison(mi, 0), 0)).toBe(finDeSaison(mi, 1));
     expect(finDeSaison(mi, 0) - mi).toBeGreaterThan(jours(30));
   });
@@ -248,9 +251,9 @@ describe('`gesteOffert.cumul` (RM 48 l.83)', () => {
   };
   const suivre = (banc: Banc, roll: number): number | undefined => {
     banc.actions.jouerLeGesteOffert('h', geste(banc).id);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', roll);
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', roll, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState);
     return membre(banc, 'h').activeEffects?.find((e) => e.gesteOffert)?.gesteOffert?.cumul?.total;
   };

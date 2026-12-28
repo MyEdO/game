@@ -7,15 +7,18 @@ import { attackTestOf } from '../engine/combat';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult, resolveAttack } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { resolveAttack } from './combat/resolution';
 import { PASSE } from './laissezPasser.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { jeterLeD100 } from './battleRng.testkit';
+import { corruptionsDues } from './corruptionDue.testkit';
 
 const BOUTON = 'bouton-brulant';
 let banc: Banc;
@@ -53,7 +56,7 @@ describe('le Bouton Brûlant (ACE 11 l.100)', () => {
     banc.setState({ lastUpkeepDay: dayIndex(gameTime), lastNightDay: dayIndex(gameTime) });
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
     const s = banc.getState();
-    expect([s.pendingCorruption, ...s.corruptionQueue].flatMap((p) => (p?.heroId === h.id && 'level' in p ? [p.level] : []))).toEqual(niveaux);
+    expect(corruptionsDues(s).flatMap((p) => (p?.heroId === h.id && 'niveau' in p ? [p.niveau] : []))).toEqual(niveaux);
   });
 
   it('se lit au Compendium, aux mains de Katarina', () => {

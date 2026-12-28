@@ -24,6 +24,7 @@ import type {
   IdDeLigneDeButin,
   IdDeRangee,
   IdDeLigneDeRepartition,
+  IdDActeDeSoin,
   IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat,
   IdDeReponseDeDialogue,
@@ -88,10 +89,6 @@ export interface ChoixDesFenetres {
     /** LDB 17 l.29-32 ; `accepter` : le héros meurt. */
     issue: FateSaveOption | 'accepter';
   };
-  renier: {
-    /** LDB 17 l.67 ; `false` : la mutation se développe. */
-    renier: boolean;
-  };
   cibleDeMonture: {
     /** LDB 14 l.181 */
     cible: IdDuCoupleMonte;
@@ -105,8 +102,10 @@ export interface ChoixDesFenetres {
   };
   infirmerie: {
     patient: IdDePatient;
+    /** L'acte que « Soigner » ouvrira (`acteDeLInfirmerie`). */
+    acte: IdDActeDeSoin;
     abandon: true;
-    /** La Blessure Critique que l'opération armée, ou le brouillon d'une opération, vise (`plaiesDeLOperation`). */
+    /** La Blessure Critique que l'opération à venir vise (`plaiesDeLOperation`). */
     plaie: IdDePlaieDeLOperation;
   };
   dialogue: {
@@ -146,6 +145,8 @@ export interface ChoixDesFenetres {
     releverLePrix: IdDObjet;
     /** L'achat payé que prend le héros de la rangée. */
     repartition: IdDeLigneDeRepartition;
+    /** Pour qui se prend le prochain article ; `null` : la répartition le dira. MyEdO/game#7875 */
+    destinataire: IdDeMembre | null;
     /** Le membre dont la bourse paie le panier ; `null` : la cotisation du groupe. */
     payeur: IdDeMembre | null;
     /** Titulaire du rabais de l'intermède et article auquel il s'applique. CRB 047 l.41 */
@@ -170,6 +171,16 @@ export interface ChoixDesFenetres {
     trocQuantite: number;
     /** LDB 59 l.64-76 */
     troquer: true;
+    /** L'ouvrage que le forgeron fait magique ; `null` : un autre sera choisi. ADE II 04 l.79-85 ; MyEdO/game#7875 */
+    pieceOuvrage: IdDObjetDuCatalogue | null;
+    /** Une capacité magique donnée à la pièce, ou reprise si elle l'a. ADE II 04 l.25-36 */
+    pieceCapacite: IdDeQualiteDArtisanat;
+    /** Le Sort que porte la pièce. ADE II 04 l.400 */
+    pieceSort: IdDeSort;
+    /** Le Groupe que vise la pièce. ADE II 04 l.468 */
+    pieceGroupe: IdDeGroupe;
+    /** La pièce composée se commande. ADE II 04 l.79-83 */
+    commanderLaPiece: true;
   };
   butin: {
     /** La ligne du butin que prend le héros de la rangée. */
@@ -382,11 +393,10 @@ const marche = { offre: reprenableParLeMonde, porteur: reprenableParLeMonde, enc
 /** La déclaration de chaque choix, table TOTALE sur `ChoixDesFenetres`. */
 export const CHOIX_DES_FENETRES = {
   destin: { issue: clot },
-  renier: { renier: clot },
   cibleDeMonture: { cible: clot },
   conseil: { paie: clotParLeMonde },
   relacheATerre: { accorder: clotParLeMonde },
-  infirmerie: { patient: reprenable, abandon: clot, plaie: reprenable },
+  infirmerie: { patient: reprenable, acte: reprenable, abandon: clot, plaie: reprenable },
   dialogue: { reponse: clotParLeMonde },
   designationHeros: { heros: clot },
   activitesEnMer: { activite: duHeros, investir: duHeros, cacher: duHeros },
@@ -397,8 +407,9 @@ export const CHOIX_DES_FENETRES = {
     ajouterALaVente: reprenable, retirerDeLaVente: reprenable, viderLaVente: reprenable,
     baisserLePrix: reprenable, releverLePrix: reprenable, repartition: duHerosParLeMonde,
     beneficiaireDuRabais: reprenable, articleAuRabais: reprenable,
-    payeur: reprenable, jugerLeDressage: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
+    destinataire: reprenable, payeur: reprenable, jugerLeDressage: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
+    pieceOuvrage: reprenable, pieceCapacite: reprenable, pieceSort: reprenable, pieceGroupe: reprenable, commanderLaPiece: figeParLeMonde,
   },
   butin: { ligne: duHerosParLeMonde },
   victoire: { ligne: duHeros, depecer: figeParLeMonde },

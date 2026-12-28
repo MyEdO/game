@@ -4,7 +4,7 @@ import { contourRecule } from '../../../geometry/contour';
 import { hash32 } from '../../../lib/hash';
 import type { Scene } from '../scene';
 import { appliquer, emprisesDuBati, EPS, normaleDehors, planAuNiveau, prismeVertical, type Emprise3, type PlanDeCoupe } from './angles';
-import { LAMBRIS, PAREMENTS, plancherPerce, SOL_DE_PIERRE } from '../batiment/batir';
+import { LAMBRIS, PAREMENTS, plancherPerce, SOL_DE_PIERRE, SOUS_FACE_M } from '../batiment/batir';
 import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
 import { atelierDeBati, BRIS, estUneVitre, FENTE, PERCEE, PLAIE, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
@@ -296,8 +296,6 @@ function raccord(a: AtelierDeBati, bas: Emprise3, haut: Emprise3, y: number, { t
 
 /** La cote (m) du plancher d'un rez-de-chaussée : au-dessus du sol de la ville, sous l'épaisseur d'un tapis posé à zéro. */
 const SOL_DU_REZ_M = 0.005;
-/** De combien (m) le plafond d'un étage passe sous le plancher qui le couvre. */
-const SOUS_FACE_M = 0.05;
 /** Le dedans d'une emprise que décrit un bâtiment : sa matière et ses planchers. */
 type DedansDecrit = Pick<PlanDuBatiment, 'matiere' | 'dallage' | 'planchers'>;
 
@@ -312,7 +310,7 @@ function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escal
     const tranche = e.niveaux?.[etage];
     if (plan || (etage === floors && coupoles.length)) {
       const trous = etage === floors ? [...trousDe(etage), ...coupoles] : trousDe(etage), contour = planAuNiveau(e, etage).anneau.map(([x, z]) => ({ x, y: z }));
-      const pierre = plan?.matiere === 'stone' || (!!plan?.dallage && !etage), ruine = !pierre && maison.delabrement ? { trous: etage ? trousDuPlancher(contour, maison.delabrement, hash32(e.id, etage)) : undefined } : undefined;
+      const pierre = plan?.matiere === 'stone' || (!!plan?.dallage && !etage), ruine = !pierre && maison.delabrement ? { trous: etage ? trousDuPlancher(contour, trous, maison.delabrement, hash32(e.id, etage)) : undefined } : undefined;
       a.rattacher(e.id, null, 'masse');
       if (ruine) plancherEnRuine(a, contour, y, etage ? SOUS_FACE_M : 0, trous, ruine.trous?.contours ?? [], hash32(e.id, etage));
       else for (const cote of etage ? [y, y - SOUS_FACE_M] : [y])
@@ -489,9 +487,9 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
   for (const { id, ajouts = [] } of scene.emprises ?? []) for (const a of ajouts) {
     const niveaux = murs.get(id);
     if ((a.type !== 'porteDeCharge' && a.type !== 'guichet') || !niveaux) continue;
-    const cotes = mursAHauteur(niveaux, a.y + a.hauteur / 2), m = cotes[a.cote], { x, z } = cotes[(a.cote + 1) % cotes.length];
-    const bout = abscisse(m, x, z), centre = bout / 2 - Math.sign(bout) * a.x, gauche = centre - a.largeur / 2, droite = centre + a.largeur / 2, haut = a.y + a.hauteur;
-    m.baies.push(m.ossature || a.type === 'guichet' ? { devant: 0.16, contour: [[gauche, a.y], [droite, a.y], [droite, haut], [gauche, haut]] } : baieDeBalcon(gauche, droite, a.y, a.hauteur));
+    const cotes = mursAHauteur(niveaux, a.y + a.hauteurM / 2), m = cotes[a.cote], { x, z } = cotes[(a.cote + 1) % cotes.length];
+    const bout = abscisse(m, x, z), centre = bout / 2 - Math.sign(bout) * a.x, gauche = centre - a.largeurM / 2, droite = centre + a.largeurM / 2, haut = a.y + a.hauteurM;
+    m.baies.push(m.ossature || a.type === 'guichet' ? { devant: 0.16, contour: [[gauche, a.y], [droite, a.y], [droite, haut], [gauche, haut]] } : baieDeBalcon(gauche, droite, a.y, a.hauteurM));
   }
   for (const [id, tour] of tours) {
     const { cote, niveau, largeurM } = tour.vis;

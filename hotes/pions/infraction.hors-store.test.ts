@@ -4,15 +4,16 @@ import { expect, it } from 'vitest';
 import { monterLeGabarit } from '../kit/gabarits';
 import type { DessinsDeLHote } from '../kit/elements';
 import { tourDeCombat } from '../kit/tour';
-import { zonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { casesAtteignables, champDuClic, cleDeLaCase, projeter } from '../../src/hote/projection';
-import { zoneSousLeCurseur } from '../../src/noyau/combatFlow';
+import { zoneSousLeCurseur } from '../../src/noyau/combat/incantation';
 import { montrerLaZone, poserLaMain } from './mainDuJoueur';
 import { t } from '../../src/i18n';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { mettreUneZoneEnPose, ouvrirUneInfraction, PRIX_DU_NAIN } from '../../src/scenes/infractionDeTest.testkit';
+import { incantationEnCours } from '../../src/noyau/etapeDIncantation';
 
 const DESSINS: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
@@ -69,7 +70,7 @@ it('sur une scène à cases, chaque case où la zone se pose se clique, un comba
   const loin = jouables().find((c) => !zoneSousLeCurseur(jeu, JSON.parse(c.dataset.jeu!).args[0])!.cases.some((z) => combattants.some((k) => k.pos!.x === z.x && k.pos!.y === z.y)))!;
   const { type, args } = JSON.parse(loin.dataset.jeu!) as { type: 'cliquerLaCase'; args: Parameters<ReturnType<typeof jeu>['cliquerLaCase']> };
   jeu()[type](...args);
-  expect([jeu().pendingCast, jeu().battle!.acted]).toEqual([null, true]);
+  expect([incantationEnCours(jeu()), jeu().battle!.acted]).toEqual([null, true]);
   poser();
   expect(jouables().filter((c) => valides.includes(c.dataset.cle!) && c.dataset.bulle === undefined)).toEqual([]);
 });

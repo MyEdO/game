@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { declarationDEnfants, descendre, enfantsDe, ouverts } from './descente';
-import { regimeDeListe, type RegimeDeListe } from './mecanique';
+import { regimeDeListe, type RegimeDeListe } from './mecanique/valeursDOp';
 
 const AU_TOTAL = { op: 'attrMod', attr: 'wounds', mod: 4, auTotal: true };
 const SANS = { op: 'attrMod', attr: 'wounds', mod: 4 };

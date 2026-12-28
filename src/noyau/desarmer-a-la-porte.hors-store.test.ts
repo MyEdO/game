@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { applyLeafOps, MAIN_RENDUE } from './combatEffects';
+import { applyLeafOps } from './effets/ops';
+import { MAIN_RENDUE } from './effets/marche';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { garanti } from '../lib/garanti';
 import type { HitLocation, Main } from '../engine/types';
 

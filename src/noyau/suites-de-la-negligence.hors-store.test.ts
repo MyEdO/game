@@ -18,7 +18,7 @@ import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { livreAugmente } from '../data/schemas/catalogue/catalogue';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { CascadeApplier } from './cascade';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -32,7 +32,7 @@ const VEROLE = idDeFixtureSousCatalogue('maladie', 'maladie-de-bete-a', undefine
 const PARASITES = idDeFixtureSousCatalogue('maladie', 'maladie-de-bete-b', undefined, vide);
 const TABLE = 'animal-neglige-suite';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const SOIN_AUX_ANIMAUX = { id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 } as const;
 
 type Maladie = NonNullable<Livre['maladies.json']>[number];
@@ -44,13 +44,13 @@ const expose = (id: typeof VEROLE) => ({ kind: 'effet', effet: { type: 'ops', on
 /** La table des suites, déclarée ici sous l'id que lit la nuit : les bandes de la valeur maison, maladies de fixture. */
 const tableDeFixture = {
   id: TABLE, type: 'tables', kind: 'tiree', label: 'Suites de fixture', source: SOURCE, die: { n: 1, sides: 10 },
-  enjeu: { key: { dataset: 'nuit', kind: TABLE } },
+  stake: { key: { dataset: 'nuit', kind: TABLE } },
   entries: [
     { id: 'suite-fixture-rien', min: 1, max: 3, label: 'Rien', ops: [] },
     { id: 'suite-fixture-maladie', min: 4, max: 5, label: 'Maladie', ops: [{ op: 'contractDisease', disease: { id: VEROLE } }], consequence: expose(VEROLE) },
     { id: 'suite-fixture-fer', min: 6, max: 7, label: 'Fer', ops: [{ op: 'sequelleDeMonte', incident: { id: 'perte-d-un-fer' } }] },
     { id: 'suite-fixture-parasites', min: 8, max: 9, label: 'Parasites', ops: [{ op: 'contractDisease', disease: { id: PARASITES } }], consequence: expose(PARASITES) },
-    { id: 'suite-fixture-fuite', min: 10, max: 10, label: 'Fuite', ops: [{ op: 'incidentDeBete', cible: 'animal', skill: { id: 'dressage' }, difficulty: 'accessible' }] },
+    { id: 'suite-fixture-fuite', min: 10, max: 10, label: 'Fuite', ops: [{ op: 'incidentDeBete', target: 'animal', skill: { id: 'dressage' }, difficulty: 'accessible' }] },
   ],
 } as const;
 const [RIEN, MALADIE, FER, PARASITE, FUITE] = tableDeFixture.entries.map((r) => r.min);
@@ -166,7 +166,7 @@ describe('le Test opposé qu’une rangée des suites ouvre', () => {
     });
     nuit(b);
     const vues = etapesVues(['tableDuRepos', 'testOppose']);
-    b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Logis') }, places: { maison: true }, days: 2 });
+    b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Logis') }, places: { maison: true }, jours: 2 });
     const depart = dayIndex(b.getState().gameTime);
     lesDesA(5, ECHEC, () => { b.getState().fenetreValider('repos'); draineEtapes(b.getState); });
     expect(vues.map((e) => [e.kind, e.jour - depart])).toEqual([['tableDuRepos', 1], ['testOppose', 1], ['tableDuRepos', 2], ['testOppose', 2]]);

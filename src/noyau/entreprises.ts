@@ -45,7 +45,8 @@ import {
   sourcesAtteintes,
   type SourceAtteinte,
 } from '../engine/croissances';
-import type { GameOp, PassiveMod } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from '../engine/ops/passifs';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { ModLine } from '../engine/combat';
@@ -96,8 +97,8 @@ export interface SourcePrise { heroId: IdDeHeros; source: IdDeSource }
  *  ou après chaque tirage de la table `apres` par l'un de ses investisseurs. ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
  *  ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33 */
 export type SuiteDEntreprise =
-  | { rangee: string; heroId: IdDeHeros; quand: 'interludeSuivant'; duTireur?: true }
-  | { rangee: string; heroId: IdDeHeros; quand: 'chaqueInterlude' }
+  | { rangee: string; heroId: IdDeHeros; moment: 'interludeSuivant'; duTireur?: true }
+  | { rangee: string; heroId: IdDeHeros; moment: 'chaqueInterlude' }
   | { rangee: string; apres: string };
 
 /** Les biens que l'Entreprise compte à la clôture d'un interlude (`pieces`), et ceux qu'elle a perdus d'une aventure à l'autre
@@ -149,7 +150,7 @@ export interface NiveauACredit {
 
 /** Le niveau `niveau` de la sorte `sorte` à crédit (`NiveauACredit`) ; `undefined` sans crédit ou sans coût littéral. PUR. */
 export function niveauACredit(sorte: EntreeDuDataset<'lieuxServices'>, niveau: NiveauDEtablissement | undefined): NiveauACredit | undefined {
-  const cout = niveau?.cout.montant.brass;
+  const cout = niveau?.price.montant.brass;
   return niveau?.credit && typeof cout === 'number' ? {
     cout, credit: niveau.credit, creanciers: sorte.creanciers ?? [], ...(niveau.apporte?.atelier ? { atelier: niveau.apporte.atelier } : {}),
   } : undefined;
@@ -168,7 +169,7 @@ export function refusDesApports(niveau: NiveauACredit, somme: number, creancier:
 /** Les Compétences que peut choisir l'atelier `atelier` : chaque Spécialisation (`poolDeSpecs`) de celles qu'il laisse au
  *  choix. PUR. ADE3 11 l.19 */
 export const competencesDeLAtelier = (atelier: NiveauACredit['atelier'], cat: Catalogue): RefDesignee[] =>
-  (atelier?.competences ?? []).flatMap((id) => { const skill = entreeDe('skills', id, cat); return skill ? poolDeSpecs(skill, cat).map((spec) => ({ id, spec })) : []; });
+  (atelier?.skills ?? []).flatMap((id) => { const skill = entreeDe('skills', id, cat); return skill ? poolDeSpecs(skill, cat).map((spec) => ({ id, spec })) : []; });
 
 /** Refus de la Compétence `competence` que choisit la fondation du niveau à crédit `niveau`, quand il ouvre un atelier :
  *  à choisir (`conclus`) parmi celles qu'il laisse au choix (`competencesDeLAtelier`). PUR. ADE3 11 l.19 */
@@ -511,10 +512,10 @@ export const viseLesRevenus = (m: { parLEntreprise?: true; sourceId?: IdDeSource
   !m.parLEntreprise || (sourceId !== undefined && (m.sourceId === undefined || m.sourceId === sourceId));
 
 /** Le modificateur de `mods` qui interdit les Revenus par la Source `sourceId` de l'Entreprise à qui en a pris `prises`
- *  par ses Sources cet interlude (`uneFois` : après le premier) ; `undefined` : aucun. ADE3 09 l.15, l.35, l.67 ;
+ *  par ses Sources cet interlude (`once` : après le premier) ; `undefined` : aucun. ADE3 09 l.15, l.35, l.67 ;
  *  ADE3 12 l.39 */
 export const sourceInterditeDe = (mods: readonly ModificateurDIntermede[], sourceId: IdDeSource, prises = 0): ModificateurDIntermede | undefined =>
-  mods.find((m) => m.op === 'revenusInterdits' && m.parLEntreprise && viseLesRevenus(m, sourceId) && (!m.uneFois || prises >= 1));
+  mods.find((m) => m.op === 'revenusInterdits' && m.parLEntreprise && viseLesRevenus(m, sourceId) && (!m.once || prises >= 1));
 
 /** Les Sources de l'Entreprise du héros `heroId` qui servent maintenant : ni au repos (`sourcesEnRepos`), ni interdites par
  *  la période de l'Entreprise (`sourceInterditeDe`), ni sans pièce que n'occupe une des Sources `prises` par d'autres
@@ -581,7 +582,7 @@ export const dernierCout = (s: EtatDesEntreprises, ref: RefDeLieu): number => et
  *  du coût de son dernier niveau réel. PUR. ADE3 09 l.39, l.131, l.139 */
 export function coutDeReference(s: EtatDesEntreprises, ref: RefDeLieu): number {
   const { niveaux, reel } = niveauxDe(s, ref);
-  const cout = (n: NiveauDEtablissement | undefined) => (typeof n?.cout.montant.brass === 'number' ? n.cout.montant.brass : 0);
+  const cout = (n: NiveauDEtablissement | undefined) => (typeof n?.price.montant.brass === 'number' ? n.price.montant.brass : 0);
   return Math.max(cout(niveaux[0]), cout(niveaux[Math.max(1, reel) - 1]));
 }
 
@@ -707,7 +708,7 @@ export const entrepriseInnovante = (e: Entreprise, source: SourceInventee): Entr
 
 /** La suite `suite` est-elle celle de `x` : même rangée, même déclencheur ? PUR. */
 const memeSuite = (x: SuiteDEntreprise, suite: SuiteDEntreprise): boolean =>
-  x.rangee === suite.rangee && ('apres' in x ? 'apres' in suite && x.apres === suite.apres : 'quand' in suite);
+  x.rangee === suite.rangee && ('apres' in x ? 'apres' in suite && x.apres === suite.apres : 'moment' in suite);
 
 /** L'Entreprise `e` qui garde la suite `suite`, sauf si elle la garde déjà (même rangée, même déclencheur). PUR.
  *  ADE3 18 l.31 */

@@ -21,7 +21,7 @@ import { initialNet } from './etat';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ciblesDePulsion, psychTest, sansPeurLabel } from '../engine/psychology';
 import { groupesDe, groupesPercus } from '../engine/groups';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { groupLabel, refLabel } from '../data/schemas/catalogue/libelles';
@@ -51,7 +51,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le résolveur de preset du narratif chargé sur le banc. */
 
 const TERREUR2: CustomStatblock = { type: 'statblock', label: 'Spectre', char: { force: 30, endurance: 30, 'force-mentale': 30 }, traits: [{ id: 'terreur', value: 2 }] };
-const ELFE: CustomStatblock = { type: 'statblock', label: 'Elfe', char: { B: 10 }, groups: ['elfe'] };
+const ELFE: CustomStatblock = { type: 'statblock', label: 'Elfe', char: { B: 10 }, groupes: ['elfe'] };
 
 function ent(over: Partial<SceneEntity> & Pick<SceneEntity, 'id'>): SceneEntity {
   return { kind: 'personnage', pos: { x: 1, y: 1 }, ...over } as SceneEntity;
@@ -97,7 +97,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect(sources[0].causesTerreur).toBe(2);
   });
 
-  it('sceneFearSources honore le `presetId` : le PNJ nommé garde SA fiche (même résolution que combatSlice/tavernFlow)', () => {
+  it('sceneFearSources honore le `presetId` : le PNJ nommé garde SA fiche (même résolution que combat/ouverture et tavernFlow)', () => {
     banc.setState({ campaignNarratif: { ...emptyNarratif(), presetsPnj: [{ id: 'pnj-nomme', base: { id: 'humain' }, profil: { label: 'Nommé Test', traits: [{ id: 'terreur', value: 2 }] } }] } });
     const src = sceneFearSources({ ...banc.getState(), scene: scene([ent({ id: 'pnj', presetId: 'pnj-nomme' })]) }, null)[0];
     expect(src.label).toBe('Nommé Test');
@@ -250,9 +250,9 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
   // douleur […] et gagne l'État *Sonné*. » Le trigger est dû au TEST, pas à la forme de la fenêtre.
   it('Crampes abdominales : une RANGÉE perdante de la bande émet onOwnTestFailed → État Sonné pour SON porteur', () => {
     const a = animosite('A');
-    a.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    a.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const b = animosite('B');
-    b.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    b.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     banc.setState({ party: [a, b] });
     banc.getState().lancerLaScene(scene([ent({ id: 'elfe', statblock: ELFE })]));
     const pc = banc.getState().pendingCascade!;
@@ -290,7 +290,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     const h = timoreux('H');
     h.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('bete'), indice: 1 }];
     banc.setState({ party: [h] });
-    banc.getState().lancerLaScene(scene([ent({ id: 'arai', statblock: { type: 'statblock', label: 'Araignée géante', char: { B: 10 }, groups: ['bete'] } })]));
+    banc.getState().lancerLaScene(scene([ent({ id: 'arai', statblock: { type: 'statblock', label: 'Araignée géante', char: { B: 10 }, groupes: ['bete'] } })]));
     const c = banc.getState().pendingCascade;
     expect(c, 'aucune bande : le phobique ne teste plus rien hors combat').toBeTruthy();
     const step = c!.participants[0];
@@ -305,7 +305,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     h.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('bete'), indice: 1 }];
     projeterLesEtats(h, [{ id: 'extenue', value: 3 }]);
     banc.setState({ party: [h] });
-    banc.getState().lancerLaScene(scene([ent({ id: 'arai', statblock: { type: 'statblock', label: 'Araignée géante', char: { B: 10 }, groups: ['bete'] } })]));
+    banc.getState().lancerLaScene(scene([ent({ id: 'arai', statblock: { type: 'statblock', label: 'Araignée géante', char: { B: 10 }, groupes: ['bete'] } })]));
     const rangee = () => banc.getState().pendingCascade!.participants[0].participants![0];
     expect(rangee().base, 'base nue : Calme 60').toBe(60);
     expect(ligneDe(rangee().mods, { category: 'etats', id: 'extenue' })?.value, 'l’État est nommé sur la rangée').toBe(-30);
@@ -321,7 +321,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     const autre = timoreux('Autre');
     autre.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('bete'), indice: 1 }];
     banc.setState({ party: [brave, autre] });
-    banc.getState().lancerLaScene(scene([ent({ id: 'arai', statblock: { type: 'statblock', label: 'Araignée géante', char: { B: 10 }, groups: ['bete'] } })]));
+    banc.getState().lancerLaScene(scene([ent({ id: 'arai', statblock: { type: 'statblock', label: 'Araignée géante', char: { B: 10 }, groupes: ['bete'] } })]));
     const [b, a] = banc.getState().pendingCascade!.participants[0].participants!;
     const { skill, difficulty } = psychTest('peur', false, CAT);
     expect(b.difficulty).toBe('accessible');
@@ -445,7 +445,7 @@ describe('encounterPsychFlow — l’étiquette de la scène, source sans PNJ (#
   beforeEach(() => {
     banc.getState().ensemencerLeTirage(2);
   });
-  const etiquetee = (groups?: string[]): Scene => ({ ...scene([]), groups });
+  const etiquetee = (groupes?: string[]): Scene => ({ ...scene([]), groupes });
 
   it('Haine (Richesse) dans une scène qui porte la richesse, sans PNJ : Test dû, et l’échec laisse la Haine active', () => {
     const h = timoreux('H');
@@ -487,7 +487,7 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
     label: 'Sceau rayonnant',
     categorie: 'trapping',
     subType: { id: 'vetements-et-accessoires' },
-    groups: [groupe],
+    groupes: [groupe],
   }, CAT);
   const narratif = { ...emptyNarratif(), objets: [symbole] };
   const adversite = () => {
@@ -613,7 +613,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
         banc.setState({ party: [phobique, hostile] });
         banc.getState().lancerLaScene(scene([
           ent({ id: 'source-a', statblock: ELFE }),
-          ent({ id: 'source-b', pos: { x: 2, y: 1 }, statblock: { ...ELFE, label: 'Nain', groups: ['nain'] } }),
+          ent({ id: 'source-b', pos: { x: 2, y: 1 }, statblock: { ...ELFE, label: 'Nain', groupes: ['nain'] } }),
         ], cat));
         expect(catalogueBranche()).toBe(a);
         const [peur, animosite] = banc.getState().pendingCascade!.participants;

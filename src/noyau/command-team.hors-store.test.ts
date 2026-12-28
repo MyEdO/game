@@ -5,8 +5,9 @@ import { hasCommandTeam } from '../engine/combatFeatures/dispatch';
 import { setRule } from '../engine/policy';
 import { voiceCommandRangeM, teamCommandTargets, canAidTeam } from './monde/commandTeam';
 import { applyShipPostes } from './monde/shipPostes';
-import { attackEnv, previewAttack } from './combatFlow';
-import { hydratePoste } from '../engine/items';
+import { attackEnv } from './combat/environnement';
+import { previewAttack } from './combat/apercu';
+import { hydratePoste } from '../engine/items/postes';
 import { applyOps } from '../engine/ops';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -16,6 +17,7 @@ import type { Scene } from './monde/scene';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -123,11 +125,11 @@ describe('(C) aiderLEquipe — Test de Commandement réussi pose le commandant d
     applyShipPostes(all);
     banc.setState({
       battle: { combatants: all, order: all.map((c) => c.id), turn: 1, round: 1, acted: false, action: null, log: [], movementUsed: 0 } as never,
-      party: [commander, chief], facing: {}, scene: null as never, pendingTest: null, pendingCascade: null,
+      party: [commander, chief], facing: {}, scene: null as never, pendingCascade: null,
     });
     // active = order[turn=1] = commander
     banc.getState().aiderLEquipe();
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt).toBeTruthy();
     expect(pt.label, 'titre Z0 : la clé de catalogue, rendue').toBe('Commandant d’équipe');
     expect(pt.actorId).toBe('cmd'); // c'est le COMMANDANT qui teste (RAW : le porteur du Talent aide)

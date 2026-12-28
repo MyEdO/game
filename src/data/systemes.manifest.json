@@ -4,15 +4,15 @@
     "type": "systemes.manifest",
     "label": "Combat (arène tactique)",
     "modules": [
-      "src/noyau/combatFlow.ts",
+      "src/noyau/combat/registre.ts",
       "src/noyau/combatHooks.ts",
-      "src/noyau/combatSlice.ts",
+      "src/noyau/combat/gestes.ts",
       "src/noyau/combatSetup.ts",
       "src/engine/combat.ts"
     ],
     "etat": "complet",
     "ticket": null,
-    "notes": "Barils combatFlow + hooks universels combatHooks.ts (docs/combat-events-coherence.md)."
+    "notes": "Flux de combat (`src/noyau/combat/`) + hooks universels combatHooks.ts (docs/combat-events-coherence.md)."
   },
   {
     "id": "magie",
@@ -103,7 +103,7 @@
     "type": "systemes.manifest",
     "label": "Voyage maritime",
     "modules": [
-      "src/noyau/seaVoyageFlow.ts",
+      "src/noyau/voyageEnMer/",
       "src/engine/seaVoyage.ts",
       "src/engine/jauges.ts",
       "src/engine/seaNavigation.ts",
@@ -111,7 +111,7 @@
       "src/engine/seaPerils.ts"
     ],
     "etat": "partiel",
-    "ticket": "#298 (openRoll MER : scorbut/épuisement forcés inline, seaVoyageFlow.ts:900-905,968-973)",
+    "ticket": "#298 (openRoll MER : scorbut/épuisement forcés inline, voyageEnMer/)",
     "notes": "Chantier naval GELÉ (pause structurelle #276) — reprend après le programme #269-#275."
   },
   {
@@ -167,7 +167,7 @@
     "type": "systemes.manifest",
     "label": "Interlude / entre-deux",
     "modules": [
-      "src/noyau/interludeFlow.ts",
+      "src/noyau/interlude/",
       "src/engine/activities.ts",
       "src/noyau/favorFlow.ts"
     ],
@@ -271,7 +271,7 @@
     "type": "systemes.manifest",
     "label": "Éditeur de scène / campagne",
     "modules": [
-      "src/noyau/sceneEdit.ts",
+      "src/noyau/sceneEdit/",
       "src/noyau/validateScene.ts",
       "src/noyau/mapSpec.ts"
     ],
@@ -285,6 +285,8 @@
     "label": "Codex / Compendium",
     "modules": [
       "src/noyau/codex/registry.ts",
+      "src/noyau/codex/fiche.ts",
+      "src/noyau/codex/categories/",
       "src/noyau/codex/session.ts",
       "src/noyau/codex/search.ts"
     ],

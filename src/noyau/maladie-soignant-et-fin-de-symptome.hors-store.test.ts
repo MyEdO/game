@@ -21,7 +21,7 @@ import { applyOps } from '../engine/ops';
 import { cureDiseases } from '../engine/rest';
 import { calculerLesTestsDExposition } from './expositionAMaladie';
 import { preparerLEntretienQuotidien } from './horloge';
-import { ouvrirLesContagions } from './combatFlow';
+import { ouvrirLesContagions } from './combat/finDeCombat';
 import { arena } from './mapSpec';
 import { registerScene } from './monde/registreDesScenes';
 import type { SceneEntity } from './monde/scene';
@@ -42,8 +42,8 @@ type SymptomeDuBanc = NonNullable<LivreDeTest['symptoms.json']>[number];
 type NoeudDeFin = NonNullable<SymptomeDuBanc['aLaFin']>;
 const source = { book: 'livre-de-base', page: 188 };
 const source5e = { book: 'core-rulebook-5e', page: 182 };
-const unJour = { dice: { n: 0, sides: 0, plus: 1 }, unit: 'days' } as const;
-const dixJours = { dice: { n: 0, sides: 0, plus: 10 }, unit: 'days' } as const;
+const unJour = { dice: { n: 0, sides: 0, plus: 1 }, unite: 'days' } as const;
+const dixJours = { dice: { n: 0, sides: 0, plus: 10 }, unite: 'days' } as const;
 const fin = (competence: string): NoeudDeFin => ({
   kind: 'test', test: { skill: { id: competence }, difficulty: 'intermediaire' },
   reussite: { kind: 'sequence', etapes: [] },
@@ -63,8 +63,8 @@ const PUSTULES = idDeFixtureSousCatalogue('symptome', 'pustules-du-banc', undefi
 const SPASMES = idDeFixtureSousCatalogue('symptome', 'spasmes-du-banc', undefined, refs);
 const CRACHATS = idDeFixtureSousCatalogue('symptome', 'crachats-du-banc', undefined, refs);
 const maladie = (id: string, symptome: typeof QUINTE, duration: MaladieDuBanc['duration'] = dixJours, plus: Partial<MaladieDuBanc> = {}): MaladieDuBanc => ({
-  type: 'maladies', id, label: id, source, contractDifficulty: 'intermediaire', incubation: { dice: { n: 0, sides: 0, plus: 0 }, unit: 'days' }, duration,
-  symptoms: [{ symptomId: symptome }], ...plus,
+  type: 'maladies', id, label: id, source, contractDifficulty: 'intermediaire', incubation: { dice: { n: 0, sides: 0, plus: 0 }, unite: 'days' }, duration,
+  symptoms: [{ symptom: symptome }], ...plus,
 });
 /** Le livre du banc (`catalogueDuBanc`), le Traitement des maladies de fixture, deux maladies et deux symptômes de
  *  fixture, et une table de Localisation de banc. */
@@ -88,7 +88,7 @@ const livre: Livre = {
   ],
   'localisation.json': {
     ...garanti(bibliotheque['localisation.json'], 'localisation', 'table du banc'),
-    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] },
+    shapes: { humanoide: [{ min: 1, max: 9, localisation: 'tete' }, { min: 10, max: 80, localisation: 'corps' }, { min: 81, max: 100, localisation: 'jambeD' }] },
   },
 };
 const sous = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur });
@@ -238,7 +238,7 @@ describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () =>
     const banc = bancDe(coeur, [heros('h')], { id: 'h', maladie: 'verole-du-banc' });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     const etape = etapeOuverte(banc, 'maladie-fin-de-symptome');
-    expect([etape.meta?.source, etape.meta?.symptomId, etape.participants?.map((r) => r.teste)]).toEqual([{ kind: 'maladie', id: 'verole-du-banc' }, 'pustules-du-banc', [{ skill: { id: attendue } }]]);
+    expect([etape.meta?.source, etape.meta?.symptom, etape.participants?.map((r) => r.teste)]).toEqual([{ kind: 'maladie', id: 'verole-du-banc' }, 'pustules-du-banc', [{ skill: { id: attendue } }]]);
   });
   it.each([
     [19, 'jambeD', 30],

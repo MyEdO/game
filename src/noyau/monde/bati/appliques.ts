@@ -417,9 +417,9 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
     face(mat, teinte, Array.from({ length: PANS }, (_, k) => p(a, r, PANS - k)), r, r);
     face(mat, teinte, Array.from({ length: PANS }, (_, k) => p(b, s, k)), s, s);
   }
-  /** Un étai du sol au mur, à `hauteur` d'appui et à `portee` devant : sa semelle, son bois et la planche qu'il épaule ; son pied
+  /** Un étai du sol au mur, à `hauteurM` d'appui et à `portee` devant : sa semelle, son bois et la planche qu'il épaule ; son pied
    *  écarté de `glissement` le long du mur, c'est un tronc cerclé couché en travers de la façade. */
-  function etai({ x, z, hauteur, portee, glissement }: { x: number; z: number; hauteur: number; portee: number; glissement?: number }) {
+  function etai({ x, z, hauteurM: hauteur, portee, glissement }: { x: number; z: number; hauteurM: number; portee: number; glissement?: number }) {
     if (glissement) {
       const tronc = 0x54412f, tete: PointDeBati = [x, hauteur, z + 0.22], pied: PointDeBati = [x + glissement, 0, z + portee];
       const au = (t: number, dy = 0): PointDeBati => [pied[0] + (tete[0] - pied[0]) * t, pied[1] + (tete[1] - pied[1]) * t + dy, pied[2] + (tete[2] - pied[2]) * t];

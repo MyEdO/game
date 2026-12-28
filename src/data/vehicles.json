@@ -115,7 +115,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -126,18 +126,18 @@
         "station": {
           "id": "passager"
         },
-        "nombre": 6
+        "count": 6
       },
       {
         "station": {
           "id": "toit"
         },
-        "nombre": 4
+        "count": 4
       }
     ],
     "manoeuvre": -2,
     "choc": {
-      "mouvement": true
+      "movement": true
     }
   },
   {
@@ -403,7 +403,7 @@
           "id": "fluvial"
         },
         "m": 8,
-        "lengthM": 15
+        "longueurM": 15
       }
     ],
     "propulsions": [
@@ -452,7 +452,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 4,
-      "lengthM": 20,
+      "longueurM": 20,
       "capacity": 300,
       "traits": [
         {
@@ -752,7 +752,7 @@
           "id": "fluvial"
         },
         "m": 4,
-        "lengthM": 5
+        "longueurM": 5
       }
     ],
     "propulsions": [
@@ -788,7 +788,7 @@
     "manoeuvre": 2,
     "ship": {
       "crew": 2,
-      "lengthM": 10,
+      "longueurM": 10,
       "capacity": 60,
       "traits": []
     },
@@ -920,7 +920,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -931,14 +931,14 @@
         "station": {
           "id": "passager"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "manoeuvre": -2,
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     }
   },
@@ -1093,7 +1093,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -1110,7 +1110,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     }
   },
@@ -1198,7 +1198,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -1213,7 +1213,7 @@
     ],
     "manoeuvre": -2,
     "choc": {
-      "mouvement": true
+      "movement": true
     }
   },
   {
@@ -1300,7 +1300,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -1315,7 +1315,7 @@
     ],
     "manoeuvre": -2,
     "choc": {
-      "mouvement": true
+      "movement": true
     }
   },
   {
@@ -1389,7 +1389,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 3,
+      "longueurM": 3,
       "capacity": 10,
       "traits": []
     },
@@ -1449,7 +1449,7 @@
           "id": "fluvial"
         },
         "m": 6,
-        "lengthM": 10
+        "longueurM": 10
       }
     ],
     "propulsions": [
@@ -1497,7 +1497,7 @@
     "manoeuvre": 1,
     "ship": {
       "crew": 3,
-      "lengthM": 15,
+      "longueurM": 15,
       "capacity": 120,
       "traits": []
     },
@@ -1600,7 +1600,7 @@
           "id": "fluvial"
         },
         "m": 6,
-        "lengthM": 25
+        "longueurM": 25
       }
     ],
     "propulsions": [
@@ -1648,7 +1648,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 4,
-      "lengthM": 30,
+      "longueurM": 30,
       "capacity": 500,
       "traits": []
     },
@@ -1785,7 +1785,7 @@
           "id": "fluvial"
         },
         "m": 9,
-        "lengthM": 20
+        "longueurM": 20
       }
     ],
     "propulsions": [
@@ -1834,7 +1834,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 15,
-      "lengthM": 25,
+      "longueurM": 25,
       "capacity": 80,
       "traits": [
         {
@@ -1993,7 +1993,7 @@
           "id": "fluvial"
         },
         "m": 10,
-        "lengthM": 35
+        "longueurM": 35
       }
     ],
     "propulsions": [
@@ -2041,7 +2041,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 28,
-      "lengthM": 35,
+      "longueurM": 35,
       "capacity": 120,
       "traits": [
         {
@@ -2118,7 +2118,7 @@
     "manoeuvre": -1,
     "ship": {
       "crew": 4,
-      "lengthM": 15,
+      "longueurM": 15,
       "capacity": 150,
       "traits": [
         {
@@ -2286,7 +2286,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 32,
-      "lengthM": 25,
+      "longueurM": 25,
       "capacity": 100,
       "traits": []
     },
@@ -2438,7 +2438,7 @@
     "manoeuvre": -1,
     "ship": {
       "crew": 15,
-      "lengthM": 25,
+      "longueurM": 25,
       "capacity": 300,
       "traits": [
         {
@@ -2580,7 +2580,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 20,
-      "lengthM": 35,
+      "longueurM": 35,
       "capacity": 600,
       "traits": [
         {
@@ -3660,7 +3660,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 35,
-      "lengthM": 35,
+      "longueurM": 35,
       "capacity": 150,
       "traits": [
         {
@@ -3881,7 +3881,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 50,
-      "lengthM": 55,
+      "longueurM": 55,
       "capacity": 500,
       "traits": [
         {
@@ -4054,7 +4054,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 90,
-      "lengthM": 60,
+      "longueurM": 60,
       "capacity": 1400,
       "traits": [
         {
@@ -4224,7 +4224,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 90,
-      "lengthM": 60,
+      "longueurM": 60,
       "capacity": 600,
       "traits": [
         {
@@ -4409,7 +4409,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 20,
-      "lengthM": 40,
+      "longueurM": 40,
       "capacity": 650,
       "traits": [
         {
@@ -4588,7 +4588,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 35,
-      "lengthM": 40,
+      "longueurM": 40,
       "capacity": 400,
       "traits": [
         {
@@ -4871,7 +4871,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 15,
-      "lengthM": 25,
+      "longueurM": 25,
       "capacity": 300,
       "traits": []
     },
@@ -4992,7 +4992,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 220,
-      "lengthM": 130,
+      "longueurM": 130,
       "capacity": 4000,
       "traits": []
     },
@@ -5246,7 +5246,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5262,7 +5262,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     },
     "hull": {
@@ -5345,8 +5345,8 @@
         "engin": {
           "id": "oeil-d-aigle"
         },
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -5356,7 +5356,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5372,7 +5372,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     },
     "hull": {
@@ -5388,7 +5388,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 3,
+      "longueurM": 3,
       "capacity": 16,
       "traits": []
     }
@@ -5461,7 +5461,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5477,7 +5477,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     },
     "hull": {
@@ -5493,7 +5493,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 3,
+      "longueurM": 3,
       "capacity": 16,
       "traits": []
     }
@@ -5565,7 +5565,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5579,7 +5579,7 @@
       }
     ],
     "choc": {
-      "mouvement": true
+      "movement": true
     },
     "hull": {
       "char": {
@@ -5659,7 +5659,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5675,7 +5675,7 @@
     "choc": {
       "sum": [
         {
-          "mouvement": true
+          "movement": true
         },
         1
       ]
@@ -5758,7 +5758,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5774,7 +5774,7 @@
     "choc": {
       "sum": [
         {
-          "mouvement": true
+          "movement": true
         },
         1
       ]
@@ -5857,7 +5857,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5871,7 +5871,7 @@
       }
     ],
     "choc": {
-      "mouvement": true
+      "movement": true
     },
     "hull": {
       "char": {
@@ -5946,7 +5946,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -5960,7 +5960,7 @@
       }
     ],
     "choc": {
-      "mouvement": true
+      "movement": true
     },
     "hull": {
       "char": {
@@ -6035,7 +6035,7 @@
         "station": {
           "id": "conduite"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -6051,7 +6051,7 @@
     "choc": {
       "sum": [
         {
-          "mouvement": true
+          "movement": true
         },
         1
       ]
@@ -6136,7 +6136,7 @@
     "manoeuvre": 2,
     "ship": {
       "crew": 10,
-      "lengthM": 30,
+      "longueurM": 30,
       "capacity": 300,
       "traits": [
         {
@@ -6223,7 +6223,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 20,
-      "lengthM": 50,
+      "longueurM": 50,
       "capacity": 600,
       "traits": [
         {
@@ -6240,8 +6240,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "babord",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -6250,8 +6250,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "tribord",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -6260,8 +6260,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "poupe",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -6336,7 +6336,7 @@
     "manoeuvre": 2,
     "ship": {
       "crew": 2,
-      "lengthM": 15,
+      "longueurM": 15,
       "capacity": 80,
       "traits": [
         {
@@ -6407,7 +6407,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6415,8 +6415,8 @@
         "engin": {
           "id": "ratelier-de-bombes-aeriennes"
         },
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "bombe-aerienne": 4
         }
       },
@@ -6424,7 +6424,7 @@
         "engin": {
           "id": "canon-a-vapeur-nain"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6439,7 +6439,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 5,
+      "longueurM": 5,
       "capacity": 10,
       "traits": []
     }
@@ -6493,7 +6493,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6501,8 +6501,8 @@
         "engin": {
           "id": "ratelier-de-bombes-vengeresses"
         },
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "bombe-vengeresse": 8
         }
       },
@@ -6510,7 +6510,7 @@
         "engin": {
           "id": "crepiteuse"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6525,7 +6525,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 8,
+      "longueurM": 8,
       "capacity": 20,
       "traits": []
     }
@@ -6579,7 +6579,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6587,8 +6587,8 @@
         "engin": {
           "id": "ratelier-de-bombes-aeriennes"
         },
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "bombe-aerienne": 4
         }
       },
@@ -6596,7 +6596,7 @@
         "engin": {
           "id": "canon-a-soufre"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6611,7 +6611,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 5,
+      "longueurM": 5,
       "capacity": 10,
       "traits": []
     }
@@ -6665,7 +6665,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6673,8 +6673,8 @@
         "engin": {
           "id": "ratelier-de-bombes-aeriennes"
         },
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "bombe-aerienne": 4
         }
       }
@@ -6691,7 +6691,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 5,
+      "longueurM": 5,
       "capacity": 10,
       "traits": []
     }
@@ -6745,7 +6745,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6760,7 +6760,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 5,
+      "longueurM": 5,
       "capacity": 10,
       "traits": []
     }
@@ -6814,7 +6814,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6829,7 +6829,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 5,
+      "longueurM": 5,
       "capacity": 300,
       "traits": []
     }
@@ -6889,7 +6889,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6897,7 +6897,7 @@
         "engin": {
           "id": "canon-a-vapeur-nain"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6912,7 +6912,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 5,
+      "longueurM": 5,
       "capacity": 250,
       "traits": []
     }
@@ -6966,7 +6966,7 @@
         "station": {
           "id": "pont"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "postes": [
@@ -6974,7 +6974,7 @@
         "engin": {
           "id": "crepiteuse"
         },
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -6989,7 +6989,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 1,
-      "lengthM": 8,
+      "longueurM": 8,
       "capacity": 60,
       "traits": []
     }
@@ -7060,19 +7060,19 @@
         "objet": {
           "id": "bidon-d-eau-pressurise"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "bache-humide"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "lot-de-materiaux-d-aeronef"
         },
-        "nombre": 3
+        "count": 3
       }
     ],
     "hull": {
@@ -7087,7 +7087,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 2,
-      "lengthM": 15,
+      "longueurM": 15,
       "capacity": 60,
       "traits": [
         {
@@ -7132,8 +7132,8 @@
         "crew": 2,
         "carburant": {
           "heures": 6,
-          "cargaison": {
-            "cargaison": {
+          "cargo": {
+            "cargo": {
               "id": "charbon"
             },
             "enc": 7
@@ -7161,19 +7161,19 @@
         "objet": {
           "id": "bidon-d-eau-pressurise"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "bache-humide"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "lot-de-materiaux-d-aeronef"
         },
-        "nombre": 3
+        "count": 3
       }
     ],
     "postes": [
@@ -7182,8 +7182,8 @@
           "id": "canon-briseur"
         },
         "side": "proue",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "boulet-et-poudre": 10
         }
       }
@@ -7200,11 +7200,11 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 2,
-      "lengthM": 15,
+      "longueurM": 15,
       "capacity": 60,
       "traits": [],
       "savoirDuPilote": {
-        "competence": {
+        "skill": {
           "id": "savoir",
           "spec": "ingenierie"
         },
@@ -7255,8 +7255,8 @@
         "crew": 3,
         "carburant": {
           "heures": 6,
-          "cargaison": {
-            "cargaison": {
+          "cargo": {
+            "cargo": {
               "id": "charbon"
             },
             "enc": 10
@@ -7284,19 +7284,19 @@
         "objet": {
           "id": "bidon-d-eau-pressurise"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "bache-humide"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "lot-de-materiaux-d-aeronef"
         },
-        "nombre": 3
+        "count": 3
       }
     ],
     "hull": {
@@ -7311,11 +7311,11 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 3,
-      "lengthM": 30,
+      "longueurM": 30,
       "capacity": 120,
       "traits": [],
       "savoirDuPilote": {
-        "competence": {
+        "skill": {
           "id": "savoir",
           "spec": "ingenierie"
         },
@@ -7359,8 +7359,8 @@
         "crew": 10,
         "carburant": {
           "heures": 6,
-          "cargaison": {
-            "cargaison": {
+          "cargo": {
+            "cargo": {
               "id": "charbon"
             },
             "enc": 14
@@ -7388,19 +7388,19 @@
         "objet": {
           "id": "bidon-d-eau-pressurise"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "bache-humide"
         },
-        "nombre": 2
+        "count": 2
       },
       {
         "objet": {
           "id": "lot-de-materiaux-d-aeronef"
         },
-        "nombre": 3
+        "count": 3
       }
     ],
     "postes": [
@@ -7409,14 +7409,14 @@
           "id": "canon-orgue-nain"
         },
         "side": "babord",
-        "nombre": 1
+        "count": 1
       },
       {
         "engin": {
           "id": "canon-orgue-nain"
         },
         "side": "tribord",
-        "nombre": 1
+        "count": 1
       }
     ],
     "hull": {
@@ -7431,11 +7431,11 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 10,
-      "lengthM": 45,
+      "longueurM": 45,
       "capacity": 180,
       "traits": [],
       "savoirDuPilote": {
-        "competence": {
+        "skill": {
           "id": "savoir",
           "spec": "ingenierie"
         },
@@ -7508,7 +7508,7 @@
     "manoeuvre": 1,
     "ship": {
       "crew": 60,
-      "lengthM": 55,
+      "longueurM": 55,
       "capacity": 500,
       "traits": [
         {
@@ -7601,7 +7601,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 4,
-      "lengthM": 30,
+      "longueurM": 30,
       "capacity": 600,
       "traits": []
     }
@@ -7681,7 +7681,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 8,
-      "lengthM": 25,
+      "longueurM": 25,
       "capacity": 80,
       "traits": [
         {
@@ -7767,7 +7767,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 20,
-      "lengthM": 35,
+      "longueurM": 35,
       "capacity": 150,
       "traits": [
         {
@@ -7856,7 +7856,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 75,
-      "lengthM": 50,
+      "longueurM": 50,
       "capacity": 500,
       "traits": [
         {
@@ -7945,7 +7945,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 120,
-      "lengthM": 70,
+      "longueurM": 70,
       "capacity": 1500,
       "traits": [
         {
@@ -8039,8 +8039,8 @@
           "id": "canon-briseur"
         },
         "side": "proue",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "boulet-et-poudre": 10
         }
       },
@@ -8049,8 +8049,8 @@
           "id": "canon-briseur"
         },
         "side": "poupe",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "boulet-et-poudre": 10
         }
       },
@@ -8059,8 +8059,8 @@
           "id": "tube-lance-torpilles"
         },
         "side": "proue",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "torpille-du-nautilus": 2
         }
       }
@@ -8076,7 +8076,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 20,
-      "lengthM": 40,
+      "longueurM": 40,
       "capacity": 150,
       "traits": [
         {
@@ -8318,7 +8318,7 @@
         "engin": {
           "id": "triple-canon-feu-d-enfer"
         },
-        "nombre": 1,
+        "count": 1,
         "station": {
           "id": "tir"
         },
@@ -8330,7 +8330,7 @@
           "points": 4
         },
         "side": "proue",
-        "ammo": {
+        "munitions": {
           "boulet-de-tank-et-poudre": 12
         }
       },
@@ -8338,7 +8338,7 @@
         "engin": {
           "id": "lance-vapeur"
         },
-        "nombre": 1,
+        "count": 1,
         "station": {
           "id": "tir"
         },
@@ -8385,7 +8385,7 @@
         "station": {
           "id": "trappe"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -8400,7 +8400,7 @@
       {
         "id": "dedans",
         "places": 5,
-        "ferme": true,
+        "closed": true,
         "trappe": {
           "id": "trappe"
         },
@@ -8434,7 +8434,7 @@
     },
     "choc": 10,
     "defense": {
-      "competence": {
+      "skill": {
         "id": "conduite-d-attelage"
       },
       "station": {
@@ -8507,7 +8507,7 @@
         "engin": {
           "id": "canon-a-vapeur"
         },
-        "nombre": 1,
+        "count": 1,
         "station": {
           "id": "tir"
         },
@@ -8519,7 +8519,7 @@
           "points": 4
         },
         "side": "proue",
-        "ammo": {
+        "munitions": {
           "boulet-de-tank-et-poudre": 8,
           "mitraille-et-poudre": 4
         }
@@ -8528,7 +8528,7 @@
         "engin": {
           "id": "lance-vapeur"
         },
-        "nombre": 1,
+        "count": 1,
         "station": {
           "id": "tir"
         },
@@ -8575,7 +8575,7 @@
         "station": {
           "id": "trappe"
         },
-        "nombre": 1
+        "count": 1
       },
       {
         "station": {
@@ -8590,7 +8590,7 @@
       {
         "id": "dedans",
         "places": 5,
-        "ferme": true,
+        "closed": true,
         "trappe": {
           "id": "trappe"
         },
@@ -8624,7 +8624,7 @@
     },
     "choc": 10,
     "defense": {
-      "competence": {
+      "skill": {
         "id": "conduite-d-attelage"
       },
       "station": {
@@ -8678,7 +8678,7 @@
           "id": "fluvial"
         },
         "m": 4,
-        "lengthM": 6
+        "longueurM": 6
       }
     ],
     "propulsions": [
@@ -8714,7 +8714,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 2,
-      "lengthM": 12,
+      "longueurM": 12,
       "capacity": 40,
       "traits": []
     },
@@ -8759,7 +8759,7 @@
           "id": "fluvial"
         },
         "m": 8,
-        "lengthM": 25
+        "longueurM": 25
       }
     ],
     "propulsions": [
@@ -8808,7 +8808,7 @@
     "manoeuvre": 2,
     "ship": {
       "crew": 4,
-      "lengthM": 30,
+      "longueurM": 30,
       "capacity": 500,
       "traits": [
         {
@@ -8891,7 +8891,7 @@
     "manoeuvre": 2,
     "ship": {
       "crew": 80,
-      "lengthM": 55,
+      "longueurM": 55,
       "capacity": 600,
       "traits": [
         {
@@ -8911,8 +8911,8 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -8921,8 +8921,8 @@
           "id": "serre-d-aigle"
         },
         "side": "babord",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -8931,8 +8931,8 @@
           "id": "serre-d-aigle"
         },
         "side": "tribord",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9003,7 +9003,7 @@
     "manoeuvre": 2,
     "ship": {
       "crew": 45,
-      "lengthM": 45,
+      "longueurM": 45,
       "capacity": 350,
       "traits": [
         {
@@ -9020,8 +9020,8 @@
           "id": "serre-d-aigle"
         },
         "side": "babord",
-        "nombre": 3,
-        "ammo": {
+        "count": 3,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9030,8 +9030,8 @@
           "id": "serre-d-aigle"
         },
         "side": "tribord",
-        "nombre": 3,
-        "ammo": {
+        "count": 3,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9102,7 +9102,7 @@
     "manoeuvre": 3,
     "ship": {
       "crew": 20,
-      "lengthM": 35,
+      "longueurM": 35,
       "capacity": 100,
       "traits": [
         {
@@ -9119,8 +9119,8 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9191,7 +9191,7 @@
     "manoeuvre": 3,
     "ship": {
       "crew": 18,
-      "lengthM": 30,
+      "longueurM": 30,
       "capacity": 75,
       "traits": [
         {
@@ -9205,8 +9205,8 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9277,7 +9277,7 @@
     "manoeuvre": 2,
     "ship": {
       "crew": 15,
-      "lengthM": 25,
+      "longueurM": 25,
       "capacity": 50,
       "traits": [
         {
@@ -9291,8 +9291,8 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9363,7 +9363,7 @@
     "manoeuvre": 1,
     "ship": {
       "crew": 75,
-      "lengthM": 50,
+      "longueurM": 50,
       "capacity": 700,
       "traits": []
     },
@@ -9373,8 +9373,8 @@
           "id": "serre-d-aigle"
         },
         "side": "proue",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9383,8 +9383,8 @@
           "id": "serre-d-aigle"
         },
         "side": "babord",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9393,8 +9393,8 @@
           "id": "serre-d-aigle"
         },
         "side": "tribord",
-        "nombre": 2,
-        "ammo": {
+        "count": 2,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9465,7 +9465,7 @@
     "manoeuvre": 1,
     "ship": {
       "crew": 20,
-      "lengthM": 40,
+      "longueurM": 40,
       "capacity": 450,
       "traits": []
     },
@@ -9475,8 +9475,8 @@
           "id": "serre-d-aigle"
         },
         "side": "babord",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9485,8 +9485,8 @@
           "id": "serre-d-aigle"
         },
         "side": "tribord",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9557,7 +9557,7 @@
     "manoeuvre": 1,
     "ship": {
       "crew": 4,
-      "lengthM": 20,
+      "longueurM": 20,
       "capacity": 50,
       "traits": []
     }
@@ -9639,7 +9639,7 @@
     "manoeuvre": 1,
     "ship": {
       "crew": 65,
-      "lengthM": 50,
+      "longueurM": 50,
       "capacity": 350,
       "traits": [
         {
@@ -9835,8 +9835,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "babord",
-        "nombre": 6,
-        "ammo": {
+        "count": 6,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9845,8 +9845,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "tribord",
-        "nombre": 6,
-        "ammo": {
+        "count": 6,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9917,7 +9917,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 80,
-      "lengthM": 60,
+      "longueurM": 60,
       "capacity": 450,
       "traits": [
         {
@@ -9934,8 +9934,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "babord",
-        "nombre": 9,
-        "ammo": {
+        "count": 9,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9944,8 +9944,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "tribord",
-        "nombre": 9,
-        "ammo": {
+        "count": 9,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -10028,7 +10028,7 @@
     "manoeuvre": 0,
     "ship": {
       "crew": 35,
-      "lengthM": 40,
+      "longueurM": 40,
       "capacity": 450,
       "traits": []
     },
@@ -10038,8 +10038,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "proue",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -10048,8 +10048,8 @@
           "id": "baliste-faucheuse"
         },
         "side": "poupe",
-        "nombre": 1,
-        "ammo": {
+        "count": 1,
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -10137,7 +10137,7 @@
     "manoeuvre": 1,
     "ship": {
       "crew": 3,
-      "lengthM": 15,
+      "longueurM": 15,
       "capacity": 120,
       "traits": []
     }

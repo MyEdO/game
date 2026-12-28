@@ -6,7 +6,7 @@
 import { describe, it, beforeEach, afterEach, expect, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combat/attaque';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
 import { fenetreDuJeu } from './combatAuto';
@@ -15,6 +15,8 @@ import { combattantDeTest, blessuresDeBase, FICHE_DE_TEST } from '../engine/comb
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,7 +42,7 @@ function auContact(): { pnj: Combatant; h1: Combatant; h2: Combatant } {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null });
   return { pnj, h1, h2 };
 }
 
@@ -48,7 +50,7 @@ function auContact(): { pnj: Combatant; h1: Combatant; h2: Combatant } {
 const auCurseur = () => {
   const seq = banc.getState().pendingCascade!;
   const etape = seq.participants[seq.cursor];
-  return [etape?.jet, etape?.actorId];
+  return [etape?.kind, etape?.actorId];
 };
 
 describe('le maillon maladroit d’un PNJ qui balaie (#5590)', () => {
@@ -58,18 +60,16 @@ describe('le maillon maladroit d’un PNJ qui balaie (#5590)', () => {
     // 10 : le coup primaire touche ; 96 : la défense de h1 rate ; 88 : le maillon, raté et double, est une Maladresse.
     imposerLesD100(10, 96, 88);
     openAttackCascade(get, banc.setState, { attackerId: pnj.id, targetId: h1.id, location: null, result: null, weaponUid: 'crocs' }, 'Attaque', 'action/attaquer');
-    expect(auCurseur(), 'prémisse : la défense du coup primaire').toEqual(['defense', h1.id]);
-    get().jetLancer('defense');
-    get().jetValider('defense');
+    expect(auCurseur(), 'prémisse : la défense du coup primaire').toEqual(['jetDeDefense', h1.id]);
+    jouerLaDefense(get);
 
-    expect(get().pendingDefense?.defenderId, 'prémisse : le coup balaie sur h2').toBe(h2.id);
-    expect(auCurseur(), 'la défense au curseur est celle du maillon').toEqual(['defense', h2.id]);
-    get().jetLancer('defense');
-    get().jetValider('defense');
+    expect(defenseEnCours(get())?.defenderId, 'prémisse : le coup balaie sur h2').toBe(h2.id);
+    expect(auCurseur(), 'la défense au curseur est celle du maillon').toEqual(['jetDeDefense', h2.id]);
+    jouerLaDefense(get);
     const journal = get().battle!.log.map((l) => texteRedige(l.entree));
     expect(journal.filter((l) => l.startsWith('Loup — Maladresse')), journal.join(' | ')).toHaveLength(1);
     draineCascade(get);
-    expect([get().pendingDefense, get().pendingCascade, get().suspendedCascades], 'la séquence est allée au bout').toEqual([null, null, []]);
+    expect([defenseEnCours(get()), get().pendingCascade, get().suspendedCascades], 'la séquence est allée au bout').toEqual([null, null, []]);
   });
 });
 
@@ -79,9 +79,8 @@ describe('la retraite pendant la défense du maillon (#5590)', () => {
     const get = banc.getState;
     imposerLesD100(10, 96, 88);
     openAttackCascade(get, banc.setState, { attackerId: pnj.id, targetId: h1.id, location: null, result: null, weaponUid: 'crocs' }, 'Attaque', 'action/attaquer');
-    get().jetLancer('defense');
-    get().jetValider('defense');
-    expect([get().pendingDefense?.defenderId, get().pendingCascade?.purpose], 'prémisse : la défense du maillon tient la main').toEqual([h2.id, 'combat']);
+    jouerLaDefense(get);
+    expect([defenseEnCours(get())?.defenderId, get().pendingCascade?.purpose], 'prémisse : la défense du maillon tient la main').toEqual([h2.id, 'combat']);
 
     get().entrerDansLaScene({ ...emptyScene('scene-test', 6, 6), id: 'repli' });
     const e = get();

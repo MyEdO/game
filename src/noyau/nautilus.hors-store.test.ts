@@ -11,7 +11,7 @@ import { orderCatalog } from '../engine/activities';
 import type { EntreeDuJournal } from '../engine/journal';
 import { campOf } from '../engine/relations';
 import type { Combatant, ShipPoste } from '../engine/types';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';
@@ -21,7 +21,9 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { attackPlan, runEnemyAI, tirerLaBordeeDeLIA } from './combatFlow';
+import { attackPlan } from './combat/resolution';
+import { runEnemyAI } from './combat/tourDeLIA';
+import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { refusDeLaPiece } from './combatManeuvers';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { poserLAltitude } from './monde/shipPostes';
@@ -274,7 +276,7 @@ describe('sans code (DPG 30 l.151-167)', () => {
   } as LivreDeTest);
   const sc: typeof groupeAuNautilus = { ...groupeAuNautilus, construire: (idNeuf, c) => {
     const contenu = groupeAuNautilus.construire(idNeuf, c);
-    contenu.scene!.entities = contenu.scene!.entities.map((e) => (e.id === 'nautilus' ? { ...e, vehicule: { id: BATHYSCAPHE }, postes: [{ engin: { id: LANCEUR }, side: 'proue', ammo: { [MINE]: 1 }, crewIds: ['nautilus-tube-1', 'nautilus-aide-1'] }] } as typeof e : e));
+    contenu.scene!.entities = contenu.scene!.entities.map((e) => (e.id === 'nautilus' ? { ...e, vehicule: { id: BATHYSCAPHE }, postes: [{ engin: { id: LANCEUR }, side: 'proue', munitions: { [MINE]: 1 }, crewIds: ['nautilus-tube-1', 'nautilus-aide-1'] }] } as typeof e : e));
     return contenu;
   } };
 

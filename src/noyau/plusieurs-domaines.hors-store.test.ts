@@ -7,7 +7,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { poser } from './combatDeTest.testkit';
-import { castSpell, effectiveSpellOf } from './combatFlow';
+import { castSpell } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
 import { fenetreADessiner } from '../hote/gestes';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { ficheDuPorteur } from './ficheDuPorteur';
@@ -26,6 +27,8 @@ import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_COMMUN } from '../engine/ventsDeTest
 import {
   arcanes, BATON, catalogueAPlusieursDomaines, DOMAINE_NOIR, focalisation, IMMUNISE_AU_DOMAINE_A, mageDeDeuxDomaines, ROBE, SORT_A_B, SORT_NOIR,
 } from '../engine/plusieursDomaines.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const [A, B] = [DOMAINE_A.id, DOMAINE_B.id];
 let banc: Banc;
@@ -69,23 +72,23 @@ function combat(sorts: string[], champs: Parameters<typeof mageDeDeuxDomaines>[0
 const incanter = (sort: string) => castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, sort, null);
 
 describe('le réglage `domaine` de l’Incantation (HEPG 35 l.29 ; HEPG 37 l.11)', () => {
-  const domaineLance = () => effectiveSpellOf(g().pendingCast!, w(), g().catalogue)?.domainId?.id;
+  const domaineLance = () => effectiveSpellOf(incantationEnCours(g())!, w(), g().catalogue)?.domain?.id;
   it.each([SORT_COMMUN.id, SORT_A_B.id])('%s : le premier par défaut, l’autre au choix, dit par la fenêtre', (sort) => {
     combat([sort]);
     incanter(sort);
     expect(domaineLance()).toBe(A);
     const vue = fenetreADessiner(g());
-    expect(JSON.stringify(vue)).toContain('jetRegler@incantation#domaine');
-    g().jetRegler('incantation', 'domaine', B);
+    expect(JSON.stringify(vue)).toContain('jetRegler@cascade#domaine');
+    g().jetRegler('cascade', 'domaine', B, idDeLIncantation(g()));
     expect([domaineLance(), g().refus]).toEqual([B, null]);
-    g().jetRegler('incantation', 'domaine', DOMAINE_NOIR.id);
+    g().jetRegler('cascade', 'domaine', DOMAINE_NOIR.id, idDeLIncantation(g()));
     expect([domaineLance(), g().refus?.raison.motif]).toEqual([B, 'domaineNonOffert']);
   });
 
   it('un seul Domaine possible : rien à régler', () => {
     combat([SORT_COMMUN.id], { talents: arcanes(A) });
     incanter(SORT_COMMUN.id);
-    expect([domaineLance(), fermetureDuReglage(g, 'incantation', 'domaine')]).toEqual([A, 'nonOffert']);
+    expect([domaineLance(), fermetureDuReglage(g, 'cascade', 'domaine', idDeLIncantation(g()))]).toEqual([A, 'nonOffert']);
   });
 
   it('le moteur retient le premier Domaine auquel sa cible n’est pas immunisée (VDM 13 l.24)', () => {
@@ -93,9 +96,9 @@ describe('le réglage `domaine` de l’Incantation (HEPG 35 l.29 ; HEPG 37 l.11)
       const heros = mageDeDeuxDomaines({ id: 'cible', traits, pos: { x: 4, y: 3 } });
       const mage = mageDeDeuxDomaines({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, spells: [SORT_COMMUN.id], pos: { x: 3, y: 3 } });
       poser(banc, [mage, heros], 'w');
-      banc.setState({ pendingCast: null });
+      banc.setState({ pendingCascade: null });
       castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, SORT_COMMUN.id, null);
-      return g().pendingCast?.domaine;
+      return incantationEnCours(g())?.domaine;
     };
     expect([lancer([]), lancer([IMMUNISE_AU_DOMAINE_A])]).toEqual([A, B]);
   });
@@ -113,7 +116,7 @@ describe('le réglage `domaine` de la Focalisation (LDB 46 l.130 ; HEPG 35 l.29)
     avanceEtapeCascade(g, () => 21);
     expect(w().focus).toMatchObject({ spell: SORT_COMMUN.id, domaine: B });
     incanter(SORT_COMMUN.id);
-    expect(effectiveSpellOf(g().pendingCast!, w(), g().catalogue)?.domainId?.id, 'le lancement suit la Focalisation').toBe(B);
+    expect(effectiveSpellOf(incantationEnCours(g())!, w(), g().catalogue)?.domain?.id, 'le lancement suit la Focalisation').toBe(B);
   });
 
   it('sans la Focalisation du second Domaine, il n’est pas offert', () => {

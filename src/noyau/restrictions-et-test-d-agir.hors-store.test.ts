@@ -13,7 +13,7 @@ import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { peutTenter, refusNePeutTenter, skillBaseValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { drFixe } from '../engine/tests.testkit';
@@ -25,12 +25,19 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { humanizeOp } from './codex/humanize';
-import { accorderLAttaqueGratuite, applyCast, applySurprise, computeChargeReach, firedAttackBlock, maybeRunEnemyTurn } from './combatFlow';
+import { accorderLAttaqueGratuite } from './combat/suiteDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { maybeRunEnemyTurn } from './combat/passageDuTour';
+import { applySurprise } from './combat/protection';
+import { computeChargeReach } from './combat/deplacement';
+import { firedAttackBlock } from './combat/environnement';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { availableAttacks } from './combatManeuvers';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { refusDeCharge } from './refusDuTour';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 type Gating = Extract<GameOp, { op: 'restriction' }>['gating'];
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
@@ -46,7 +53,7 @@ const SORTS = [
   sort('main-close', 5, interdire({ interdit: ['melee'] })),
   sort('immobile', 5, interdire({ action: 'none', movement: 'none' })),
   sort('sans-garde', 5, interdire({ cannotDefend: true })),
-  sort('bruyant', 5, interdire({ competences: [{ id: 'discretion' }] })),
+  sort('bruyant', 5, interdire({ skills: [{ id: 'discretion' }] })),
   sort('inculte', 5, interdire({ augmentations: 'ignorees' })),
   sort('irresolu', 5, interdire({ determination: 'interdite' })),
   sort('au-sol', 5, interdire({ vol: 'interdit' })),
@@ -84,10 +91,10 @@ describe('un sort qui interdit d’attaquer', () => {
   it('le verbe d’attaque du héros est refusé, le sort nommé, et revient quand le sort finit', () => {
     lancer('paix', 'h1');
     donnerUnTourNeuf(banc, 'h1');
-    expect([frapper(), s().pendingAttack]).toEqual([REFUS('paix'), null]);
+    expect([frapper(), attaqueEnCours(s())]).toEqual([REFUS('paix'), null]);
     expect(humanizeRefus(REFUS('paix') as never, CAT)).toBe('h1 ne peut pas attaquer au corps à corps (paix).');
     dissiper('paix');
-    expect([frapper(), s().pendingAttack?.targetId]).toEqual([undefined, e1]);
+    expect([frapper(), attaqueEnCours(s())?.targetId]).toEqual([undefined, e1]);
   });
 
   it('l’échéance le rend', () => {
@@ -106,7 +113,7 @@ describe('un sort qui interdit d’attaquer', () => {
     lu(e2).dead = true;
     maybeRunEnemyTurn(banc.getState, banc.setState);
     let frappe = false;
-    const passe = (): boolean => { frappe ||= !!s().pendingAttack || !!s().pendingDefense; return frappe || s().battle!.order[s().battle!.turn] !== e1; };
+    const passe = (): boolean => { frappe ||= !!attaqueEnCours(s()) || !!defenseEnCours(s()); return frappe || s().battle!.order[s().battle!.turn] !== e1; };
     banc.jusquA(() => passe() || !!s().pendingCascade, 60);
     for (let i = 0; i < 9 && !passe() && s().pendingCascade; i++) { draineCascade(banc.getState); banc.jusquA(() => passe() || !!s().pendingCascade, 60); }
     return { frappe, refuse: s().refus };
@@ -227,7 +234,7 @@ describe('le Test qui garde le tour', () => {
   const ouvrir = (id: string, de: number) => {
     deDeCombat(de);
     ouvrirLeTourSuivant(banc, id === 'h1' ? e2 : 'h2', id);
-    const genres = (s().pendingCascade?.participants ?? []).map((x) => x.kind);
+    const genres = (s().pendingCascade?.participants ?? []).filter((x) => !x.committed).map((x) => x.kind);
     draineCascade(banc.getState, 200, () => de);
     banc.abandonner();
     const b = s().battle!;
@@ -265,7 +272,7 @@ describe('le Test qui garde le tour', () => {
 });
 
 it('le Codex dit chaque champ', () => {
-  expect(humanizeOp(interdire({ interdit: ['all'], competences: [{ id: 'discretion' }], vol: 'interdit', augmentations: 'ignorees', determination: 'interdite' }), CAT))
+  expect(humanizeOp(interdire({ interdit: ['all'], skills: [{ id: 'discretion' }], vol: 'interdit', augmentations: 'ignorees', determination: 'interdite' }), CAT))
     .toMatch(/^ne peut plus attaquer .+, utiliser Discrétion.*, ajouter ses Augmentations à ses Tests de Compétence, dépenser de Détermination, voler$/);
   expect(humanizeOp({ op: 'suppressTalents', talents: 'tous' }, CAT)).toBe('voit tous ses Talents suspendus');
 });

@@ -5,14 +5,15 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { tirerLeSort } from '../engine/lecture';
 import { castTestOf } from '../engine/magic';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { effectiveSpellOf, isDispellableCast } from './combatFlow';
+import { effectiveSpellOf } from './combat/surincantation';
+import { isDispellableCast } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -24,12 +25,15 @@ import { FLOWS } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { makeRNG } from '../engine/dice';
+import { corruptionDue } from './corruptionDue.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const NOIR = { ...DOMAINE_B, id: 'domaine-noir-de-test' };
 const sort = (id: string, domaine?: string) => ({
   ...SORT_COMMUN, id, label: `Sort ${id}`, cn: 4, range: { kind: 'self' }, target: { kind: 'self' },
-  effects: { kind: 'sequence', etapes: [] }, ...(domaine ? { commun: undefined, domainId: { id: domaine } } : {}),
+  effects: { kind: 'sequence', etapes: [] }, ...(domaine ? { commun: undefined, domain: { id: domaine } } : {}),
 }) as never;
 const SORT = 'sort-sur-soi-de-test';
 const SORT_NOIR = 'sort-noir-de-test';
@@ -39,7 +43,7 @@ const RUBIS = 'anneau-a-trois-sorts-de-test';
 const OBSCUR = 'anneau-obscur-de-test';
 const ECORCE = 'ecorce-de-test';
 const TABLE = 'table-des-sorts-de-test';
-const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee' }] } } };
+const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }] } } };
 const bijou = (id: string, champs: object) => ({
   id, type: 'trappings', accord: 'masculin', availability: null, price: null, label: `Objet ${id}`, categorie: 'trapping',
   subType: { id: 'vetements-et-accessoires' }, qualities: [], source: LIVRE, ...champs,
@@ -48,14 +52,14 @@ const CAT = catalogueAvec({
   'domains.json': [NOIR],
   'spells.json': [sort(SORT), sort(SORT_NOIR, NOIR.id), { ...SORT_COMMUN, id: PROJECTILE, label: 'Projectile de test', cn: 4, missile: true, damage: 4 }],
   'trappings.json': [
-    bijou(ANNEAU, { specsSource: 'sorts', lecture: { sansTest: true, effets: EXPOSE }, recharge: { heures: 24 } }),
-    bijou(RUBIS, { lecture: { sansTest: true, sort: { id: PROJECTILE } }, recharge: { heures: 24, usages: 3 } }),
-    bijou(OBSCUR, { lecture: { sansTest: true, sort: { id: SORT }, condition: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
+    bijou(ANNEAU, { specsSource: 'sorts', lecture: { sansTest: true, effects: EXPOSE }, recharge: { heures: 24 } }),
+    bijou(RUBIS, { lecture: { sansTest: true, spell: { id: PROJECTILE } }, recharge: { heures: 24, usages: 3 } }),
+    bijou(OBSCUR, { lecture: { sansTest: true, spell: { id: SORT }, when: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
     bijou(ECORCE, { specsSource: 'groupesDAppartenance' }),
   ],
   'tables.json': [{
     id: TABLE, type: 'tables', kind: 'tiree', label: 'Table des Sorts de test', die: { n: 1, sides: 100 }, source: LIVRE,
-    entries: [{ min: 1, max: 100, id: 'noir', label: 'Noir', ops: [{ op: 'giveTrapping', objet: { id: ANNEAU }, sortTire: { famille: 'arcane', domaine: { id: NOIR.id }, ni: 12, table: { id: TABLE } } }] }],
+    entries: [{ min: 1, max: 100, id: 'noir', label: 'Noir', ops: [{ op: 'giveTrapping', objet: { id: ANNEAU }, sortTire: { famille: 'arcane', domain: { id: NOIR.id }, ni: 12, table: { id: TABLE } } }] }],
   }] as never,
 });
 
@@ -95,12 +99,12 @@ describe('l’anneau de sort', () => {
     const h = porteur(a);
     banc.setState({ party: [h] });
     vise(h, a, SORT);
-    expect(etat().pendingCast!.result).toMatchObject({ cast: true, sansTest: true, sl: 0 });
+    expect(incantationEnCours(etat())!.result).toMatchObject({ cast: true, sansTest: true, sl: 0 });
     expect(fenetreDIncantation(etat())).toMatchObject({ jete: true, ligne: null, ni: null, issue: { id: 'lance' }, annulation: null });
     expect(jetsEnVue(etat())).toEqual([]);
-    expect(fermeturesDuFlux(etat(), 'incantation')).toMatchObject({ lancer: 'nonOffert', relancer: 'nonOffert', annuler: null, valider: null });
-    etat().jetAnnuler('incantation');
-    expect(etat().pendingCast).toBeNull();
+    expect(fermeturesDuFlux(etat(), 'cascade', idDeLIncantation(etat()))).toMatchObject({ lancer: 'nonOffert', relancer: 'nonOffert', annuler: null, valider: null });
+    etat().jetAnnuler('cascade');
+    expect(incantationEnCours(etat())).toBeNull();
     expect(offre(heros(h), a).refus, 'l’annulation ne dépense rien').toBeNull();
   });
 
@@ -109,7 +113,7 @@ describe('l’anneau de sort', () => {
     const h = porteur(a);
     banc.setState({ party: [h] });
     vise(h, a, SORT);
-    const pc = etat().pendingCast!;
+    const pc = incantationEnCours(etat())!;
     expect(isDispellableCast(pc, effectiveSpellOf(pc, h, CAT)!, CAT)).toBe(true);
     expect(castTestOf(pc.result!, CAT)).toMatchObject({ success: true, sl: 0, base: 0 });
   });
@@ -119,11 +123,11 @@ describe('l’anneau de sort', () => {
     const h = porteur(a);
     banc.setState({ party: [h], gameTime: 600 });
     vise(h, a, SORT);
-    etat().jetValider('incantation');
+    etat().jetValider('cascade');
     expect(heros(h).items!.map((i) => i.uid)).toEqual([a.uid]);
     expect(offre(h, a)).toEqual({ refus: { motif: 'objetEnRecharge', objet: dataLabel(a.label), heures: 24 }, choix: [] });
     vise(h, a, SORT);
-    expect(etat().pendingCast).toBeNull();
+    expect(incantationEnCours(etat())).toBeNull();
     banc.setState({ gameTime: 600 + 24 * 60 });
     expect(offre(h, a).refus).toBeNull();
   });
@@ -139,10 +143,10 @@ describe('l’anneau de sort', () => {
     const joue = (sortId: string) => {
       const a = objet(ANNEAU, sortId);
       const h = porteur(a);
-      banc.setState({ party: [h], pendingCorruption: null });
+      banc.setState({ party: [h], pendingCascade: null, suspendedCascades: [] });
       vise(h, a, sortId);
-      etat().jetValider('incantation');
-      return etat().pendingCorruption?.level ?? null;
+      etat().jetValider('cascade');
+      return corruptionDue(etat())?.niveau ?? null;
     };
     expect(joue(SORT)).toBeNull();
     expect(joue(SORT_NOIR)).toBe('moderee');
@@ -164,8 +168,8 @@ describe('l’anneau à l’ombre du soleil (SHP 06 l.23)', () => {
   it('chaque usage appelle une Incantation Imparfaite mineure', () => {
     const { a, h } = poser(MINUIT, 'exterieur');
     vise(h, a, SORT);
-    expect(etat().pendingCast!.result).toMatchObject({ cast: true, sansTest: true });
-    etat().jetValider('incantation');
+    expect(incantationEnCours(etat())!.result).toMatchObject({ cast: true, sansTest: true });
+    etat().jetValider('cascade');
     expect(etat().pendingCascade?.participants.map((p) => p.kind)).toEqual(['incantation', 'tableDIncantationImparfaite']);
   });
 });
@@ -176,16 +180,16 @@ describe('l’anneau à trois usages, au Sort de sa fiche', () => {
     const h = porteur(a);
     const e = auCombat(h);
     viseLEnnemi(a, e);
-    const lignes = () => jetsEnVue(etat()).find((j) => j.flux === 'incantation')!.lignes;
-    expect(etat().pendingCast!.result).toBeNull();
+    const lignes = () => jetsEnVue(etat()).find((j) => j.flux === 'cascade')!.lignes;
+    expect(incantationEnCours(etat())!.result).toBeNull();
     expect(lignes()).toMatchObject([{ genre: 'table', etat: 'aJouer', jet: null }]);
-    etat().jetLancer('incantation');
-    const res = etat().pendingCast!.result!;
+    jeterLIncantation(etat());
+    const res = incantationEnCours(etat())!.result!;
     expect(res).toMatchObject({ cast: true, sansTest: true, sl: 0, hit: true });
     expect(lignes()).toMatchObject([{ genre: 'table', etat: 'revele', jet: { d100: res.roll } }]);
-    expect(FLOWS.incantation.issuesDesTests(banc.getState), 'aucun Test, donc aucune issue (ADE II 04 l.465)').toEqual([]);
-    expect(fermeturesDuFlux(etat(), 'incantation')).toMatchObject({ relancer: expect.any(String), annuler: expect.any(String), valider: null });
-    etat().jetValider('incantation');
+    expect(FLOWS.cascade.issuesDesTests(banc.getState), 'aucun Test, donc aucune issue (ADE II 04 l.465)').toEqual([]);
+    expect(fermeturesDuFlux(etat(), 'cascade', idDeLIncantation(etat()))).toMatchObject({ relancer: expect.any(String), annuler: expect.any(String), valider: null });
+    etat().jetValider('cascade');
     const apres = etat().battle!.combatants.find((c) => c.id === e.id)!;
     expect(apres.wounds.current).toBeLessThan(e.wounds.max);
   });
@@ -199,8 +203,8 @@ describe('l’anneau à trois usages, au Sort de sa fiche', () => {
       const arme = etat().battle!.action === 'incantation';
       if (arme) {
         banc.actions.cliquerLeCombattant(e.id);
-        etat().jetLancer('incantation');
-        etat().jetValider('incantation');
+        jeterLIncantation(etat());
+        etat().jetValider('cascade');
       }
       h = etat().battle!.combatants.find((c) => c.id === h.id)!;
       return arme;
@@ -215,7 +219,7 @@ describe('le tirage de ce que porte l’anneau', () => {
   });
   it('la Créature sort du Tableau de créature aléatoire (l.468)', () => {
     const h = porteur(objet(ANNEAU, SORT));
-    opsAuxDes(h, [{ op: 'giveTrapping', objet: { id: ECORCE }, cible: { id: 'creature-aleatoire' } }] as never, { idNeuf: idsDeTest, catalogue: CAT } as never, makeRNG(4));
+    opsAuxDes(h, [{ op: 'giveTrapping', objet: { id: ECORCE }, target: { id: 'creature-aleatoire' } }] as never, { idNeuf: idsDeTest, catalogue: CAT } as never, makeRNG(4));
     const groupes = CAT['tables.json']!.find((x) => x.id === 'creature-aleatoire')!.entries.map((r) => r.id);
     expect(groupes).toContain(h.items!.find((i) => i.trappingId === ECORCE)!.spec);
   });

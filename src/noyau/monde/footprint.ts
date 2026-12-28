@@ -25,7 +25,7 @@ import { echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid'
 import { reachTiles } from '../../engine/engagement';
 import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
-import { estDansLEau } from '../../engine/ops';
+import { estDansLEau } from '../../engine/ops/passifs';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { verticalTiles } from './relief';
 import { espaceDeLaScene, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';
@@ -51,7 +51,7 @@ export function footprintN(c: { size?: SizeCategory; footprint?: number }, cat: 
 /** Rayon en mètres du corps sur une scène au déplacement libre, `mpt` mètres par unité : la moitié du côté d'une empreinte
  *  explicite, sinon celui de la Taille (`sizes.json::rayonM`). LDB 15 l.12 */
 export function rayonDuCorps(c: { size?: SizeCategory; footprint?: number }, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return c.footprint !== undefined ? (c.footprint * mpt) / 2 : garanti(cat['sizes.json']?.rayonM?.[effectiveSize(c.size)], 'sizes.json', 'rayon du corps');
+  return c.footprint !== undefined ? (c.footprint * mpt) / 2 : garanti(cat['sizes.json']?.radiusM?.[effectiveSize(c.size)], 'sizes.json', 'rayon du corps');
 }
 
 /** Le rayon (m) du corps d'un personnage de scène, celui de son combattant (`rayonDuCorps`). */

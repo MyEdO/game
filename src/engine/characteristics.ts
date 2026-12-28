@@ -5,7 +5,7 @@ import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveE
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
 import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
-import type { PassiveMod } from './ops';
+import type { PassiveMod } from './ops/passifs';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
 import { apportsDesTalents } from './talentsPossedes';
 import { blessuresDeTaille, SizeCategory, woundsForSize, tailleCourante } from './size';
@@ -74,7 +74,7 @@ export function caracInitiale(c: Combatant, key: CharKey, cat: Catalogue = catal
 export function poolDeNonCumul(ref: CodexTarget | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   if (ref?.category === 'reglesOptionnelles') return `regle:${ref.id}`;
   if (ref?.category !== 'spells') return undefined;
-  return isPrayerFamily(entreeDe('spells', ref.id, cat)?.family) ? `priere:${ref.id}` : 'sort';
+  return isPrayerFamily(entreeDe('spells', ref.id, cat)?.famille) ? `priere:${ref.id}` : 'sort';
 }
 
 /** Pool d'un effet actif (`poolDeNonCumul` de son entité source). */

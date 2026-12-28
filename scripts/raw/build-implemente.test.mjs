@@ -344,7 +344,7 @@ test('isDeadExport : exporté MAIS appelé localement (hors commentaire, hors d�
 test('isDeadExport : exporté avec appelant dans un AUTRE fichier (hors commentaire) → pas mort (cas capriciousMod)', () => {
   const index = makeIndex([
     { rel: 'src/engine/social.ts', content: ['export function capriciousMod() {}'].join('\n') },
-    { rel: 'src/noyau/combatEffects.ts', content: ['import { capriciousMod } from "../engine/social"', 'const m = capriciousMod()'].join('\n') },
+    { rel: 'src/noyau/effets/ops.ts', content: ['import { capriciousMod } from "../engine/social"', 'const m = capriciousMod()'].join('\n') },
   ])
   assert.equal(isDeadExport('capriciousMod', 'src/engine/social.ts', index), false)
 })

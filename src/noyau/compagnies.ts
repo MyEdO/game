@@ -7,6 +7,7 @@ import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
+import type { Set } from './flowTypes';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -125,7 +126,7 @@ export const employeurDuGroupe = (s: EtatDesCompagnies): Compagnie | undefined =
 export type VoyageursDuTrajet = 'groupe' | { compagnie: IdDeCompagnie };
 
 /** Les membres logés de `c` (`MembreDeLaReserve.lieu`) qui le restent quand elle part : aucun pour une compagnie pilotée,
- *  dont le départ clôt chaque logement (`quitterLeLogement`, `tourDeCampagne.ts`). MyEdO/game#5906, MyEdO/game#7127 */
+ *  dont le départ clôt chaque logement (`quitterLeLogement`, `tourDeCampagne/`). MyEdO/game#5906, MyEdO/game#7127 */
 export const logesQuiRestent = (c: Compagnie): ReadonlySet<string> =>
   new Set(c.pilotage ? [] : c.reserve.flatMap((m) => (m.lieu ? [m.heros.id] : [])));
 
@@ -163,11 +164,14 @@ export function enPartance<S extends EtatDuDepart>(s: S, voyageurs: VoyageursDuT
   };
 }
 
+/** Le héros `heros` est-il loin de la compagnie `id`, parti en éclaireur (`Compagnie.eclaireur`) ? PUR. MyEdO/game#7875 */
+export const auLoinEnEclaireur = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie, heros: string): boolean => compagnieParId(s, id)?.eclaireur?.membre === heros;
+
 /** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat
- *  (`isOutOfAction`), morts compris, sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
+ *  (`isOutOfAction`), morts compris, ni son éclaireur au loin (`auLoinEnEclaireur`), sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
-  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
+  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)) && !auLoinEnEclaireur(s, id, h.id));
 
 /** Le nombre d'hommes par qui la compagnie `id` se bat : ses membres debout (`membresDebout`) et ses hommes en nombre
  *  (`Compagnie.effectif`). MyEdO/game#7672 */
@@ -231,6 +235,11 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 /** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
+
+/** La compagnie `id` de la partie devient `changer` d'elle-même (`avecLaCompagnie`). */
+export function changerLaCompagnie(set: Set, id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): void {
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, changer) }));
+}
 
 /** Les drapeaux de la partie (`EtatDeJeu.flags`) et les compagnies de `s` quand `compagnie` y devient celle du groupe :
  *  l'ancienne reprend ceux de la partie (`Compagnie.flags`), `compagnie` y porte les siens et les marques d'épuisement du
@@ -529,7 +538,7 @@ export function tenantDeLaCompagnie(s: EtatDesCompagniesEtPlaces, tenant: Tenant
 
 /** Le nœud `ref`, lieu ou établissement, est-il une place de la compagnie `c` : son tenant (`tenantDe`) la désigne
  *  (`tenantDeLaCompagnie`), ou, lieu, il déclare sa faction présente (`presences`). Seule lecture de la place d'une
- *  compagnie : le but `defendre` (`CANDIDATS`, `tourDeCampagne.ts`) et la compagnie qui tient un nœud
+ *  compagnie : le but `defendre` (`CANDIDATS`, `tourDeCampagne/`) et la compagnie qui tient un nœud
  *  (`compagnieQuiTientLeNoeud`). PUR. MyEdO/game#7129 */
 export function estUnePlaceDeLaCompagnie(s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'worldMap' | 'tenants'>, c: Pick<Compagnie, 'id' | 'faction'>, ref: RefDeLieu): boolean {
   return tenantDeLaCompagnie(s, tenantDe(s, ref), c)
@@ -558,7 +567,7 @@ export const compagniesQuiTiennent = (s: Parameters<typeof compagnieQuiTientLeNo
 
 /** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`, alliées comprises) : où elle se
  *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, ceux de ses alliées. Lu par le but `replier`
- *  (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
+ *  (`CANDIDATS`, `tourDeCampagne/`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
  *  MyEdO/game#7129 */
 export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'reputations' | 'accords'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'id' | 'faction'>, lieu: IdDeLieu): boolean =>
   lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, ...relationsDe(s) }, c, lieu);

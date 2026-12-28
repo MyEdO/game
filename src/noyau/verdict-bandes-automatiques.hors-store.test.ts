@@ -9,7 +9,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { EMPTY_FLOW } from '../engine/flowCore';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { castTestOf } from '../engine/magic';
 import { FLOWS } from './rollFlowSpecs';
@@ -17,9 +16,9 @@ import { jetsEnVue, type LigneDeJet } from './jetsEnVue';
 import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { TavernPayload } from './tavernFlow';
-import { fixtureText } from '../i18n/fixtureText';
-import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,9 +30,8 @@ function testPose(roll: number, cible: number, fortune = 1) {
   hero.fortune = fortune;
   const t = evaluateTest(roll, cibleDuTest(cible));
   banc.setState({
-    battle: null, pendingCascade: null, party: [hero],
-    pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: cible, difficulty: 'intermediaire',
-      requireSL: 0, target: t.target, roll, success: t.success, sl: t.sl, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+    battle: null, party: [hero],
+    pendingCascade: cascadeDuTest({ actorId: hero.id, skillValue: cible, target: t.target, roll, success: t.success, sl: t.sl }),
   });
   return hero;
 }
@@ -43,40 +41,38 @@ const reussiDe = (l: LigneDeJet | undefined): boolean | undefined => (l?.genre =
 describe('Chance et +1 DR : l’issue canonique du seam est celle d’`evaluateTest`', () => {
   it('97 contre 99 est un ÉCHEC : la relance de Chance est offerte (LDB 17 l.23)', () => {
     testPose(97, 99);
-    expect(FLOWS.test.outcomeOf(get)?.won).toBe(false);
-    get().jetRelancer('test');
+    expect(FLOWS.cascade.outcomeOf(get, 'test')?.won).toBe(false);
+    get().jetRelancer('cascade', idDuTest(get()));
     expect(get().party[0].fortune, 'un Point de Chance dépensé sur le Test raté').toBe(0);
   });
 
   it('03 contre 1 est une RÉUSSITE : la relance de Chance est refusée', () => {
     testPose(3, 1);
-    expect(FLOWS.test.outcomeOf(get)?.won).toBe(true);
-    get().jetRelancer('test');
+    expect(FLOWS.cascade.outcomeOf(get, 'test')?.won).toBe(true);
+    get().jetRelancer('cascade', idDuTest(get()));
     expect(get().party[0].fortune, 'aucun Point dépensé sur un Test réussi').toBe(1);
   });
 
   it('+1 DR sur 97 contre 99 ne fabrique pas de réussite', () => {
     testPose(97, 99);
-    get().jetAjouterUnDR('test');
-    expect(get().pendingTest!.success).toBe(false);
+    get().jetAjouterUnDR('cascade', idDuTest(get()));
+    expect(testOuvert(get())!.success).toBe(false);
   });
 
   it('incantation 97 contre 99 (`cleanRollOutcome`) : issue ratée', () => {
     const [h] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({
       party: [h], battle: { combatants: [h], log: [] } as never,
-      pendingCast: { casterId: h.id, targetId: h.id, spellId: 'drain', missile: false, result: { cast: false, roll: 97, target: 99, sl: -1, isCritical: false, isFumble: false } },
+      ...incantationPosee({ casterId: h.id, targetId: h.id, spellId: 'drain', missile: false, result: { cast: false, roll: 97, target: 99, sl: drFixe(-1), isCritical: false, isFumble: false } }),
     } as never);
-    expect(FLOWS.incantation.outcomeOf(get)?.won).toBe(false);
+    expect(FLOWS.cascade.outcomeOf(get, idDeLIncantation(get()))?.won).toBe(false);
   });
 });
 
 describe('`jetsEnVue` annonce le verdict du résolveur', () => {
   it('Test de scène 97 contre 99 : la ligne est ratée', () => {
-    const h = testPose(97, 99);
-    // Le Test de scène est une cascade-hôte à une étape (`testsDeScene`) : la fenêtre est la cascade.
-    banc.setState({ pendingCascade: { title: 'Test', cursor: 0, seq: 1, purpose: 'combat', participants: [{ id: 'hote-test', kind: 'testDeclenche', actorId: h.id, jet: 'test', label: fixtureText('Test') }] } });
-    expect(reussiDe(jetsEnVue(get()).find((j) => j.flux === 'test')?.lignes[0])).toBe(false);
+    testPose(97, 99);
+    expect(reussiDe(jetsEnVue(get()).find((j) => j.flux === 'cascade')?.lignes[0])).toBe(false);
   });
 
   it('Focalisation réussie à 0 DR : la ligne est réussie (LDB 12 l.174)', () => {

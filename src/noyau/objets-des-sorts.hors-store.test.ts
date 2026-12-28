@@ -5,7 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, castTargetBlock, toucherLesCouverts } from './combatFlow';
+import { applyCast } from './combat/resolutionDuSort';
+import { toucherLesCouverts } from './combat/sortSurCible';
+import { castTargetBlock } from './combat/incantation';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { devisDeTroc, optionsDeTroc, sellGain, type DemandeDeTroc, type MerchantState } from './merchantFlow';
@@ -13,21 +15,17 @@ import { spellActionValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { poserLObjet } from './objetsAuSol';
 import { purgeClockEffects } from './upkeep';
-import { ciblesDActivite } from './verdictsDInterlude';
+import { ciblesDActivite } from './verdictsDInterlude/artefact';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import { findTrappingById, type SpellData } from '../data';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import {
-  armuresSousLesRegles,
-  detruireLObjetVise,
-  itemFromTrappingById,
-  objetsVisables,
-  recomputeLoadout,
-  totalEncumbrance,
-  unitesDuTrapping,
-} from '../engine/items';
+import { armuresSousLesRegles, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { detruireLObjetVise, objetsVisables } from '../engine/items/usure';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { totalEncumbrance } from '../engine/items/charge';
+import { unitesDuTrapping } from '../engine/items/inventaire';
 import type { CastResult } from '../engine/magic';
 import { toBrass } from '../engine/money';
 import { objetsDuSort } from '../engine/objetsDuSort';
@@ -36,15 +34,16 @@ import { spellIsOffensive } from '../engine/polariteDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const auContact = (nom: string, champs: object) => sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, ...champs } as Partial<SpellData>);
 const ROUILLE = auContact('rouille', {
-  cibleObjet: { dans: 'possessions', matiere: 'metal', magique: false, encMax: { sum: [1, { parTranche: 2, of: { sl: 'incantation' } }] } }, effects: surLaCible({ op: 'objetPerdu', tirage: 'vise' }),
+  cibleObjet: { dans: 'possessions', matiere: 'metal', magique: false, encMax: { sum: [1, { parTranche: 2, of: { dr: 'incantation' } }] } }, effects: surLaCible({ op: 'objetPerdu', tirage: 'vise' }),
 });
 const REMISE = auContact('remise', { cibleObjet: { dans: 'possessions' }, effects: surLaCible({ op: 'reparerUnObjet' }) });
 const FEINTE = (filtre: object) => auContact('feinte', { cibleObjet: { dans: 'possessions', ...filtre }, effects: surLaCible({ op: 'prixFeint', facteur: 2 }) });
-const TOUTES_LES_FEINTES = FEINTE({ deValeur: true, nombre: 'tous' });
+const TOUTES_LES_FEINTES = FEINTE({ deValeur: true, count: 'tous' });
 poserLesSorts(ROUILLE, REMISE, TOUTES_LES_FEINTES);
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
@@ -80,8 +79,8 @@ const lancer = (banc: Banc, cible: string, s: { id: string }, dr = 0): void => {
 };
 /** `spell` validé par la porte de l'incantation : rend les options de l'étape de l'objet, dans leur ordre. */
 function optionsDeLObjet(banc: Banc, cible: string, s: { id: string }, dr = 0): string[] {
-  banc.setState({ pendingCast: { casterId: 'mage', targetId: cible, spellId: s.id, missile: false, result: jet({ sl: drFixe(dr) }) } });
-  banc.getState().jetValider('incantation');
+  banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: cible, spellId: s.id, missile: false, result: jet({ sl: drFixe(dr) }) }) });
+  banc.getState().jetValider('cascade');
   const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'objetDuSort');
   expect(etape?.actorId, 'le choix revient au siège du lanceur').toBe('mage');
   return (etape?.options ?? []).map((o) => o.key);
@@ -98,8 +97,8 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
   });
   it('`nombre: tous` les joue tous, sans choix à faire : DSLF 018 l.49', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('epee'), objet('eau'), objet('vin-bouteille')])]);
-    banc.setState({ pendingCast: { casterId: 'mage', targetId: 'a', spellId: TOUTES_LES_FEINTES.id, missile: false, result: jet() } });
-    banc.getState().jetValider('incantation');
+    banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: 'a', spellId: TOUTES_LES_FEINTES.id, missile: false, result: jet() }) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'objetDuSort') ?? false).toBe(false);
     draineCascade(banc.getState);
     expect(['epee', 'eau', 'vin-bouteille'].map((u) => item(banc, 'a', u)!.prixFeint?.facteur)).toEqual([2, undefined, 2]);

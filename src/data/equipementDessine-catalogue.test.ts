@@ -5,17 +5,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { armeDeDessin, armesDEntite, armesDuCombattant } from '../noyau/equipementDessine';
-import {
-  apparencesCandidates,
-  deciderApparencesDesArmes,
-  emptyArmour,
-  hydratePoste,
-  itemFromGive,
-  loadoutSetActive,
-  loadoutSetSlot,
-  recomputeLoadout,
-  weaponFromItem,
-} from '../engine/items';
+import { apparencesCandidates, deciderApparencesDesArmes } from '../engine/items/apparence';
+import { emptyArmour } from '../engine/items/charge';
+import { hydratePoste } from '../engine/items/postes';
+import { itemFromGive } from '../engine/items/don';
+import { loadoutSetActive, loadoutSetSlot, weaponFromItem } from '../engine/items/lots';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { spawnEnemy } from '../noyau/monde/spawn';
 import { creatures, findCreatureById, findTrappingById } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -28,7 +23,7 @@ import { objetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const porteur = (over: Partial<Combatant>): Combatant => ({ weapons: [], items: [], armour: emptyArmour(0), ...over }) as unknown as Combatant;
-const porte = (trappingId: string, apparence?: string): ItemInstance => ({ ...itemFromGive({ trappingId, ...(apparence ? { apparence: { id: apparence } } : {}) }, idsDeTest, undefined, undefined, undefined, catalogueDuProcessus()), equipped: true });
+const porte = (trappingId: string, apparence?: string): ItemInstance => ({ ...itemFromGive({ trappingId, ...(apparence ? { appearance: { id: apparence } } : {}) }, idsDeTest, undefined, undefined, undefined, catalogueDuProcessus()), equipped: true });
 /** Les candidats de la première arme tenue de `c`. */
 const candidatsTenus = (c: Combatant) => apparencesCandidates(armesDuCombattant(c, catalogueDuProcessus()).tenues[0].arme, catalogueDuProcessus());
 const candidatsDe = (armes: readonly Weapon[]) => armes.map((w) => apparencesCandidates(w, catalogueDuProcessus()));
@@ -65,7 +60,7 @@ describe('apparences d’objets des porteurs sans instance (#2948)', () => {
   it('sans choix d’auteur, les armes du trait sans clé apparence', () => {
     const armes = armesDEntite(findTrappingById, undefined, { traits }, catalogueDuProcessus());
     expect(armes.map((w) => armeDeDessin(w, undefined, catalogueDuProcessus()))).toEqual(renderWeaponsFromTraits(traits, undefined, catalogueDuProcessus()).map((w) => armeDeDessin(w, undefined, catalogueDuProcessus())));
-    for (const arme of armes) expect(arme).not.toHaveProperty('apparence');
+    for (const arme of armes) expect(arme).not.toHaveProperty('appearance');
   });
 
   it('projette la variante admise du trait par son id de trapping', () => {

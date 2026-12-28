@@ -2,7 +2,9 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult, applyCast, firedAttackBlock } from './combatFlow';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { firedAttackBlock } from './combat/environnement';
 import { spawnEnemy } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
@@ -15,7 +17,9 @@ import { effectiveRange, effectiveWeaponDamage } from '../engine/weaponDamage';
 import { t as tr } from '../i18n';
 import { seedBattleRng } from './battleRng';
 import { dansLaZoneJouable, emptyScene, isWalkable, type Scene } from './monde/scene';
-import { itemFromTrappingById, loadoutSetActive, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { loadoutSetActive } from '../engine/items/lots';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { garanti } from '../lib/garanti';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
@@ -207,8 +211,8 @@ function incanterLaFlamme(a: Combatant, e: Combatant): Weapon {
 
 /** Un Sort de fixture qui conjure une arme de jet. LRCC 23 l.69 */
 const ARME_CONJUREE = sortDeTest('arme-conjuree-6926', {
-  label: 'Arme conjurée (fixture)', range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'count', n: 1 },
-  duration: { kind: 'clock', value: 1, unit: 'hours' },
+  label: 'Arme conjurée (fixture)', range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'count', n: 1 },
+  duration: { kind: 'clock', value: 1, unite: 'hours' },
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantWeapon', label: 'Arme conjurée (fixture)', damage: { bonusOf: 'force-mentale' }, plusBF: true, subType: { id: 'lancer' }, range: { charOf: 'force-mentale' } }] } }] },
 });
 poserLesSorts(ARME_CONJUREE);

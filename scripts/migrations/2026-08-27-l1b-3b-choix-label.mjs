@@ -45,9 +45,9 @@ for (const rel of cheminsDesProjetsLivres(ROOT)) {
       ? {
         dialogues: s.dialogues.map((dl) => ({
           ...dl,
-          nodes: (dl.nodes ?? []).map((n) => ({
+          nodes: (dl.nodes ?? []).map((n) => (n.choices === undefined ? n : {
             ...n,
-            choices: (n.choices ?? []).map((c, i) => {
+            choices: n.choices.map((c, i) => {
               const ou = `${rel} › ${s.id}/${dl.id}/${n.id}/choices[${i}]`;
               const aText = c?.text !== undefined;
               const aLabel = c?.label !== undefined;

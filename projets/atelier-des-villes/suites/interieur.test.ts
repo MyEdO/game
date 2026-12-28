@@ -16,7 +16,7 @@ const angles = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 0, y: 3 }];
 const tracee = trace.creerEmprise('maison', angles, repere, formulaire.empriseNeuve(catalogue));
 const maison = {
   ...tracee, batisseur: { ...tracee.batisseur!, floors: 2, story: 3, h: 6.2 },
-  ajouts: [{ type: 'porteDeFacade', modele: 'cintree', cote: 2, x: 0, largeur: 1, hauteur: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' }],
+  ajouts: [{ type: 'porteDeFacade', modele: 'cintree', cote: 2, x: 0, largeurM: 1, hauteurM: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' }],
 } as Emprise;
 
 function monte(bati = maison, poses: readonly Decor[] = [], tenter = (action: () => void) => action(), voisines: readonly Emprise[] = []) {
@@ -262,6 +262,26 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(remplacer('caisse-0', 'caisse-eventree', true)).toEqual([['caisse-0', 'caisse-eventree'], ['caisse-1', 'caisse-eventree']]);
     expect(remplacer('caisse-1', 'tabouret-a-trois-pieds', false)).toEqual([['caisse-0', 'caisse-eventree'], ['caisse-1', 'tabouret-a-trois-pieds']]);
     m.decors().forEach((d, i) => expect(trace.poseDuMeuble(d, repere, catalogue)).toEqual(trace.poseDuMeuble(poses[i], repere, catalogue)));
+  });
+
+  it.each(Object.keys(trace.TRAINS_DE_VIE))('meuble au train de vie « %s » les niveaux vides, et eux seuls, sans rien gêner', (train) => {
+    const lit = trace.poserLeMeuble([], 'lit-du-haut', 'lit', { x: 103, z: 203, lacet: 0, niveau: 1 }, repere, catalogue), erreurs: string[] = [];
+    m = monte(maison, lit, (action) => { try { action(); } catch (e) { erreurs.push((e as Error).message); } });
+    const meubler = () => {
+      m.cadre.querySelector<HTMLSelectElement>('[data-train-de-vie]')!.value = train;
+      m.cadre.querySelector<HTMLButtonElement>('[data-meubler]')!.click();
+    };
+    const dits = () => trace.interieurDuTrace([maison], { id: 'maison', emprises: ['maison'] }, { emprises: [maison], decors: m.decors() }, repere, catalogue).signalements;
+    const avant = dits();
+    meubler();
+    expect(m.decors().filter((d) => d.z === 1)).toEqual(lit);
+    expect(m.decors().filter((d) => !d.z).length).toBeGreaterThan(1);
+    expect(new Set(m.decors().map((d) => d.id)).size).toBe(m.decors().length);
+    expect(dits()).toEqual(avant);
+    const meublee = m.decors();
+    meubler();
+    expect(m.decors()).toBe(meublee);
+    expect(erreurs).toEqual(['Chaque niveau de cette maison a déjà ses meubles, ou n’a pas la place d’en recevoir.']);
   });
 
   it('retrouve et retire une fixation dont l’ancre est à plus de quatre mètres du mur', () => {

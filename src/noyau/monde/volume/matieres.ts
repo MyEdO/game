@@ -68,7 +68,7 @@ const DECOR_MANQUANT: EntreeVivante<PropMaterialData> = {
   type: 'materials',
   label: MISSING_LABEL,
   domain: 'prop',
-  color: MISSING_TONE,
+  couleur: MISSING_TONE,
   roughness: 1,
   metalness: 0,
 };
@@ -124,7 +124,7 @@ function couleurDeCouverture(id: string, part: string | undefined, cat: Catalogu
 export function couleurDeMatiere({ domain, id, part }: MaterialRef, cat: Catalogue = catalogueDuProcessus()): string {
   switch (domain) {
     case 'terrain': return terrainDef(id, cat).swatch;
-    case 'prop': return propMaterial(id, cat).color;
+    case 'prop': return propMaterial(id, cat).couleur;
     case 'structure': return wallPartColor(facadeStructureAppearance(id, cat), part as WallPart, cat);
     case 'roof': return couleurDeCouverture(id, part, cat);
     case 'relief': {

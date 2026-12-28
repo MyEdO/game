@@ -1,12 +1,13 @@
 /**
  * LA FICHE DE HÉROS EN DONNÉE (#5704) : la part mécanique d'une fiche tranchée d'avance — espèce, parcours de carrière,
  * Caractéristiques, Compétences, Talents, possessions, sorts, Destin et Résilience —, que composent le prétiré
- * (`defs/pregens.ts`) et le personnage de scène créé façon PJ (`defs-scenes/scene.ts`, `heros`). Traduite en
+ * (`defs/personnages/pregens.ts`) et le personnage de scène créé façon PJ (`defs-scenes/scene.ts`, `heros`). Traduite en
  * `FicheDeHeros` par `partDeLaFiche`. EDOC 16 l.421
  */
 import { z } from 'zod';
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs } from './ref';
-import { charKeySchema, type CountSpec } from './valeurs';
+import { charKeySchema } from './valeurs/profil';
+import { type CountSpec } from './valeurs/incantation';
 import { nommerChamps, nommerNoeud } from './meta';
 import { dotationDeCatalogueSchema, dotationDeTexteSchema, talentRefSchema } from './reference';
 import { structureDuDomaine } from './interne/domaine';
@@ -31,7 +32,7 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
     const cat = lire.catalogueLu('careerLevel');
     return (carrieres, ctx) => {
       for (const [carriere, niveau] of Object.entries(carrieres)) {
-        const declares = levelsForCareer(carriere, cat()).map((n) => n.level);
+        const declares = levelsForCareer(carriere, cat()).map((n) => n.niveau);
         if (!declares.some((n) => n === niveau))
           ctx.addIssue({ code: 'custom', path: [carriere], message: `la carrière « ${carriere} » n’a pas de niveau ${niveau} — ses niveaux : ${declares.join(', ')}.` });
       }
@@ -99,7 +100,7 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     charAdvances: d.charAdvances,
     skills: d.skills,
     talents: d.talents.map(({ id, spec, times }) => ({ id, ...(spec ? { spec } : {}), times: times ?? 1 })),
-    trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('text' in t ? { text: t.text, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantiteImprimee(t.count) })),
+    trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('texte' in t ? { texte: t.texte, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantiteImprimee(t.count) })),
     spells: d.spells,
     ...(d.sortsParDomaine ? { sortsParDomaine: d.sortsParDomaine } : {}),
     fate: d.fate,

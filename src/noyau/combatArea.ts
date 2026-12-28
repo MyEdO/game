@@ -1,7 +1,7 @@
 /**
  * RÉSOLVEUR D'AIRE des munitions/armes à effet de zone — SOURCE UNIQUE, appelée par la couture du coup
- * (`combatFlow.applyAttackResult`), bordée comprise, et par le pilonnage indirect. Module FEUILLE
- * n'importe RIEN de combatFlow.
+ * (`combat/toucheDuCoup.applyAttackResult`), bordée comprise, et par le pilonnage indirect. Module FEUILLE
+ * n'importe RIEN de combat/toucheDuCoup.
  *
  * Lit GÉNÉRIQUEMENT les capacités d'arme (`resolveQualities` → `caps`) — aucun id d'arme ni chemin naval bespoke :
  *  - Tir de zone (`areaFire`), par bande de portée : AA 08 l.89-95 ; MDG 12 l.468-474 ;
@@ -21,7 +21,7 @@
  */
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import type { JeuAvecCatalogue } from './combatFlow';
+import type { JeuAvecCatalogue } from './combat/arme';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, EffectSource, ItemInstance, Weapon, HitLocation } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -44,22 +44,20 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { carreDeLaDistanceAuSegment } from '../geometry/contour';
 import { debordDuCorps, rayonDuCorps } from './monde/footprint';
 import { memeNiveau } from './monde/espaceDeLaScene';
-import { reagirSansFenetre } from './testSansFenetre';
 import { reactionDe } from './combatManeuvers';
 import { resoudreOppositionDeCascade } from './cascade';
-import { defenseSurfaced } from './netOwnership';
 import { conditionsTenues } from './soldeDuJet';
 import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId } from './monde/combatants';
-import { battleRng } from './battleRng';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDOppositionFigee, pushBand } from './rollSeam';
+import { pushBand } from './rollSeam';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
-import { paIgnoresParLaTouche, porteeDeTir, type JetPourToucher } from '../engine/items';
+import { paIgnoresParLaTouche, type JetPourToucher } from '../engine/items/armure';
+import { porteeDeTir } from '../engine/items/munitions';
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
@@ -69,7 +67,7 @@ import { isOutOfAction } from '../engine/conditions';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { findTableEntry, tableOuverte } from '../engine/tables';
-import { campDuJet, entreeDeConsequencePerdue, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeConsequencePerdue, type EntreeDuJournal } from '../engine/journal';
 import { exposedCrew, occupantsExposes } from '../engine/shipCritical';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { stationTenue } from './monde/shipPostes';
@@ -145,7 +143,7 @@ export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): nu
  *  - autre qu'un navire → les combattants vivants, de tout camp, dans le rayon de l'aire de `qualite` (`blastRadiusTiles`), qu'aucun bord fermé ne sépare de la primaire (`bordQuiSepare`), un véhicule touché l'étant du dehors, du plus proche au plus loin ;
  *  - navire (`estNavire`) → son ÉQUIPAGE EXPOSÉ (`crewOf` → `exposedCrew`) ; le rayon métrique ne
  *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice (Tir de zone) est appliqué par `aireDuTirDeZone`.
- * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combatFlow renvoie [] : pas d'équipage en person-scale).
+ * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combat/ renvoie [] : pas d'équipage en person-scale).
  */
 export function areaTargets(scene: Scene | null, combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
   return (qualite) => (hit, cat) => {
@@ -180,35 +178,28 @@ function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: TirEn
     && memeNiveau(scene, vers, c.pos) && Math.sqrt(carreDeLaDistanceAuSegment(c.pos, depuis, vers)) - debordDuCorps(scene, c, cat) <= demiCase);
 }
 
-/** Le jet pris par `prises` : chacune à qui il ne s'est pas comparé y oppose son Esquive, en une bande pour celles qu'un siège tient (`esquiveDuJet`),
- *  sans fenêtre pour les autres ; contre qui ne peut esquiver, l'attaque est un Test simple. EW 19 l.66 ; LDB 16 l.135 */
+/** Le jet pris par `prises` : chacune à qui il ne s'est pas comparé y oppose son Esquive, en une bande (`esquiveDuJet`) ; contre qui ne peut esquiver, l'attaque est un Test simple. EW 19 l.66 ; LDB 16 l.135 */
 function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly Combatant[], { test: attaque, compares }: NonNullable<AreaHit['attaque']>, qualite: string): EntreeDuJournal[] {
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
   const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat) }));
-  const tenues = reactions.flatMap(({ cible, reaction }) => (reaction && defenseSurfaced(get(), cible) ? [{ cible, test: reaction.teste }] : []));
-  if (tenues.length) {
+  const porteurs = reactions.flatMap(({ cible, reaction }) => (reaction ? [{ actor: cible, test: reaction.teste }] : []));
+  if (porteurs.length) {
     const whenHolds = conditionsTenues(get());
     pushBand(get, set, (index) => ({
       id: `esquiveDuJet-${attacker.id}-${index}`, kind: 'esquiveDuJet', label: adverse.attackerLabel,
       stake: combatStakeRef('esquive-du-jet', {}, cat), difficulty: 'intermediaire',
-      porteurs: tenues.map(({ cible, test }) => ({ actor: cible, ligne: { test, whenHolds, combat: { kind: 'test' } } })),
+      porteurs: porteurs.map(({ actor, test }) => ({ actor, ligne: { test, whenHolds, combat: { kind: 'test' } } })),
       meta: {
         opposed: { ...adverse, attackerId: attacker.id },
         esquiveDuJet: { attaquantId: attacker.id, arme: structuredClone(weapon), jet: hit.jet, location: hit.location, qualite, issue: hit.issue },
       },
     }));
   }
-  const toucher = (cible: Combatant, dr: number): EntreeDuJournal[] => hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, dr, cat), parLaQualite(qualite));
-  return reactions.flatMap(({ cible, reaction }) => {
-    if (!reaction) return attaque.success ? toucher(cible, attaque.sl) : [];
-    if (tenues.some((c) => c.cible === cible)) return [];
-    return reagirSansFenetre(get, set, cible, reaction, attaque, battleRng(), (jet, opposition) => [
-      entreeDOppositionFigee(adverse, campDuJet(nomDe(cible), { teste: reaction.teste, difficulte: 'intermediaire' }, jet), opposition.winner, cat),
-      ...(opposition.attackerWins ? toucher(cible, opposition.netSL) : []),
-    ]);
-  });
+  return attaque.success
+    ? reactions.flatMap(({ cible, reaction }) => (reaction ? [] : hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, attaque.sl, cat), parLaQualite(qualite))))
+    : [];
 }
 
 /** Les Blessures que `damage` Dégâts de la touche ôtent à `victim`, au moins `minimum`. LDB 13 l.159 */

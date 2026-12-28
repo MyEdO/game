@@ -320,7 +320,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const enLigne = partie.contenu.reglageDuTour !== null && depart === undefined;
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), 'observer']);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), 'observer'], enScene !== undefined);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */
@@ -336,13 +336,19 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     return { section, fermer: () => { section.remove(); derriere.hidden = false; } };
   };
   const voile = monterLeVoile(page);
-  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main ; le voile dit l'attente. */
-  const mener = (reprise: Sauvegarde | null) => {
+  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main, ou à la place d'une autre, une fois
+   *  celle-ci quittée (`quitter`) ; le voile dit l'attente. */
+  const mener = (reprise: Sauvegarde | null, quitter = () => {}) => {
     if (voile.tenu()) return;
     voile.passer(() => {
+      quitter();
       const { section, fermer } = sectionDuGroupe(seuil);
       quitterLeTitre();
-      duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
+      duGroupe.lancer(section, depart, reprise, (autre) => {
+        if (autre) return mener(autre, fermer);
+        fermer();
+        titrer();
+      });
     }, { titre, sous: 'Ouverture de la campagne…' });
   };
   /** La partie en ligne depuis l'écran titre, chaque écran de ce joueur sous sa section, le monde `reprise` rouvert s'il
@@ -400,6 +406,17 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     // La partie ouverte rend la main avec son fil : la page repart de son titre.
     if (cible.closest('[data-accueil]:enabled')) return ecran ? location.reload() : titrer();
   });
+  /** La partie du groupe au lieu `depart` que la carte observée nomme `nom`, neuve ou de sa `reprise`. */
+  const jouerDIci = (lieu: string, nom: string, reprise?: Sauvegarde) => {
+    const { section, fermer } = sectionDuGroupe(racine);
+    duGroupe.depuisLaCarte(section, lieu, nom, (autre) => {
+      fermer();
+      if (autre) return jouerDIci(lieu, nom, autre);
+      if (theme) page.dataset.theme = theme;
+      else delete page.dataset.theme;
+      revenirALaCarte('[data-jouer-ici]');
+    }, reprise);
+  };
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
     const lieu = cible.closest<HTMLElement>('[data-explorer]')?.dataset.explorer;
@@ -409,15 +426,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
       return explorer(page, visite, () => revenirALaCarte('[data-explorer]'));
     }
     const ici = cible.closest<HTMLElement>('[data-jouer-ici]');
-    if (ici && !enCours && !racine.hidden) {
-      const { section, fermer } = sectionDuGroupe(racine);
-      return duGroupe.depuisLaCarte(section, ici.dataset.jouerIci!, ici.dataset.nomDepart!, () => {
-        fermer();
-        if (theme) page.dataset.theme = theme;
-        else delete page.dataset.theme;
-        revenirALaCarte('[data-jouer-ici]');
-      });
-    }
+    if (ici && !enCours && !racine.hidden) return jouerDIci(ici.dataset.jouerIci!, ici.dataset.nomDepart!);
     if (cible.closest('[data-recommencer]')) return ouvrir(derniere);
     if (cible.closest('[data-tour]')) {
       if (enCours) return;

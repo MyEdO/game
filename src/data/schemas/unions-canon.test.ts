@@ -2,7 +2,7 @@ import { ast, declarationQuiPorte } from '../../../scripts/guards/lib/dialecte.m
 /**
  * CONTRAT des unions PARTAGÉES entre le moteur et les schémas de donnée (#1440) : `Availability`
  * (LDB 59) et `StakeForm` (forme déclarée d'un enjeu) ont chacune UN tuple canon dans
- * `src/engine/types.ts`, dont le schéma zod de `schemas/grammaire/valeurs.ts` DÉRIVE. Ce fichier verrouille
+ * `src/engine/types.ts`, dont le schéma zod de `schemas/grammaire/valeurs/` DÉRIVE. Ce fichier verrouille
  * les deux moitiés du lien :
  *  - au TYPE (`Eq<…>` ci-dessous, gaté par `npm run typecheck`) : le type inféré du schéma et le
  *    type moteur sont mutuellement assignables — un palier ajouté d'un seul côté ne compile pas ;
@@ -29,8 +29,10 @@ import {
 } from '../../../scripts/guards/lib/canonUnique.mjs';
 import { corpusDesGardes } from '../../../scripts/guards/lib/commentPoison.mjs';
 import { AVAILABILITIES, STAKE_FORMS, type Availability, type StakeForm, type TestedAvailability } from '../../engine/types';
-import { availabilitySchema, harvestRaritySchema, stakeFormSchema } from './grammaire/valeurs';
-import { dispoPctAvailabilitySchema } from './grammaire/valeurs';
+import { availabilitySchema } from './grammaire/valeurs/enums';
+import { harvestRaritySchema } from './grammaire/valeurs/recolte';
+import { stakeFormSchema } from './grammaire/valeurs/enjeu';
+import { dispoPctAvailabilitySchema } from './grammaire/valeurs/enums';
 import type { Rarity } from '../../engine/harvest';
 import { wallSideSchema } from './grammaire/arete';
 import { IDS_PAR_ESPACE } from '../_ids.generated';
@@ -40,7 +42,7 @@ import type { WallEdgeSide } from '../../engine/types';
 /** Ce fichier : ses fixtures et ses attentes SONT des recopies, c'est leur métier. */
 const ICI = 'src/data/schemas/unions-canon.test.ts';
 /** Foyer des deux tuples canon, où vivent AUSSI les sous-ensembles métier (chacun `satisfies` le
- *  canon). `grammaire/valeurs.ts` n'est foyer de rien : il DÉRIVE (`z.enum(AVAILABILITIES)`), il ne
+ *  canon). `grammaire/valeurs/` n'est foyer de rien : il DÉRIVE (`z.enum(AVAILABILITIES)`), il ne
  *  tape rien. */
 const TYPES = 'src/engine/types.ts';
 /** Les deux canons verrouillés AU SEUIL GÉNÉRIQUE (≥2 membres), chacun avec son foyer, `[TYPES, ICI]`.
@@ -111,7 +113,7 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
 
   /**
    * ALPHABET MÉTÉO DE VOYAGE — le canon est la DONNÉE (`weather.json › conditions[]`), que désigne
-   * `ref('weatherCondition')` (les rangées des saisons, `defs/weather.ts` ; la météo de SCÈNE, `defs-scenes/scene.ts`,
+   * `ref('weatherCondition')` (les rangées des saisons, `defs/voyage/weather.ts` ; la météo de SCÈNE, `defs-scenes/scene.ts`,
    * #5493) : l'espace des conditions, que `npm run gen` émet aux deux `_ids.generated.ts`, déclarés `foyer`. Le moteur
    * en dérive `type Weather` (`engine/travelStages.ts`).
    *
@@ -175,20 +177,20 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
   /** Le récepteur d'une sélection se juge par sa LIAISON d'import (`estSelectionDerivee`) : chaque
    *  forme, et le nombre de recopies attendues (`0` blanchie, `1` vue, HORS DE PORTÉE compris). */
   const SELECTIONS: readonly (readonly [string, string, number])[] = [
-    ['schéma DU canon importé', `import { availabilitySchema } from '../grammaire/valeurs';
+    ['schéma DU canon importé', `import { availabilitySchema } from '../grammaire/valeurs/enums';
 const s = availabilitySchema.extract([
   'limitee',
   'rare',
 ]);`, 0],
-    ['schéma du canon importé RENOMMÉ', `import { availabilitySchema as palier } from '../grammaire/valeurs';
+    ['schéma du canon importé RENOMMÉ', `import { availabilitySchema as palier } from '../grammaire/valeurs/enums';
 const s = palier.extract(['limitee', 'rare']).optional();`, 0],
     ['HOMONYME local du schéma, sans import', `const availabilitySchema = grilleMaison;
 const s = availabilitySchema.extract(['limitee', 'rare']);`, 1],
     ['homonyme importé d’un AUTRE module', `import { availabilitySchema } from '../defs/disponibilite';
 const s = availabilitySchema.extract(['limitee', 'rare']);`, 1],
-    ['HORS DE PORTÉE : par un espace de noms', `import * as v from '../grammaire/valeurs';
+    ['HORS DE PORTÉE : par un espace de noms', `import * as v from '../grammaire/valeurs/enums';
 const s = v.availabilitySchema.extract(['limitee', 'rare']);`, 1],
-    ['HORS DE PORTÉE : par un alias local', `import { availabilitySchema } from '../grammaire/valeurs';
+    ['HORS DE PORTÉE : par un alias local', `import { availabilitySchema } from '../grammaire/valeurs/enums';
 const alias = availabilitySchema;
 const s = alias.extract(['limitee', 'rare']);`, 1],
   ];

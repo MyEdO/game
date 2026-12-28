@@ -8,8 +8,14 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { positionPosee } from '../monde/spawn';
 import { STEP_MAX_M } from '../monde/relief';
 import { emptyScene, heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
-import { addLayer, paintHeight, paintTiles } from '../sceneEdit';
-import { advanceTurn, aiAvailableFreeAttack, attackEnv, attackPlan, buildAiInput, collapseStructure } from '../combatFlow';
+import { addLayer, paintTiles } from '../sceneEdit/terrain';
+import { paintHeight } from '../sceneEdit/murs';
+import { advanceTurn } from '../combat/passageDuTour';
+import { aiAvailableFreeAttack } from '../combat/attaque';
+import { attackEnv } from '../combat/environnement';
+import { attackPlan } from '../combat/resolution';
+import { buildAiInput } from '../combat/vueIA';
+import { collapseStructure } from '../combat/critique';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { hoverTargeting } from '../targeting';
 import { effectifAuContactParmi } from '../combat/surnombre';
@@ -18,6 +24,9 @@ import { ligneDe } from '../../engine/modLine.testkit';
 import { isVehicle } from '../../engine/coque';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
+import { defenseEnCours } from '../combat/oppositionDuCoup';
+import { attaqueEnCours } from '../combat/attaqueEnCours';
+import { lancerLAttaque } from '../attaque.testkit';
 
 /**
  * #4090 : deux combattants que sépare un sol plein ne sont pas au contact. LDB 13 l.114 ; LDB 15 l.12 ; LDB 14 l.67.
@@ -60,7 +69,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     (E.psychState ??= []).push({ type: 'frenesie' });
     sonTourActionPrise(E);
     expect(aiAvailableFreeAttack(banc.getState, E)).toBe(false);
-    expect(banc.getState().pendingDefense).toBeFalsy();
+    expect(defenseEnCours(banc.getState())).toBeFalsy();
   });
 
   it('colonne voisine : la cale (5,9,0) et le pont (5,10,1) séparés', () => {
@@ -100,7 +109,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     (E.psychState ??= []).push({ type: 'frenesie' });
     sonTourActionPrise(E);
     expect(aiAvailableFreeAttack(banc.getState, E)).toBe(true);
-    expect(banc.getState().pendingDefense?.defenderId).toBe(H2.id);
+    expect(defenseEnCours(banc.getState())?.defenderId).toBe(H2.id);
   });
 
   it('la Charge réelle du joueur vers la cale pose sa position d’arrivée : sous le pont, hors de contact du pont, et aucun Engagement à travers lui', () => {
@@ -111,12 +120,12 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     poser(H, { x: 7, y: 10, z: 0 });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack?.fromCharge).toBe(true);
+    expect(attaqueEnCours(banc.getState())?.fromCharge).toBe(true);
     expect(H.pos).toEqual(positionPosee(banc.getState().scene, H.pos!));
     expect(plafondDe(banc.getState().scene!, H.pos!), 'arrivé sous le pont').toBe(heightAt(banc.getState().scene!, H.pos!.x, H.pos!.y, 1));
     expect(distanceDeContact(banc.getState().scene, H, D)).toBe(Infinity);
     expect(attackPlan(banc.getState, D, H).kind).toBe('bloque');
-    banc.getState().jetLancer('attaque');
+    lancerLAttaque(banc.getState());
     banc.reprendreLesEnAttente();
     expect(D.engagedWith ?? []).not.toContain(H.id);
     expect(H.engagedWith ?? []).not.toContain(D.id);
@@ -128,7 +137,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     poser(H, { x: 5, y: 11, z: 0 });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingAttack).toBeFalsy();
+    expect(attaqueEnCours(banc.getState())).toBeFalsy();
     expect(H.engagedWith ?? []).not.toContain(E.id);
     expect(E.engagedWith ?? []).not.toContain(H.id);
   });
@@ -183,14 +192,14 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     if (D) poser(D, { x: 5, y: 1, z: 0 });
     E.aiControlled = true;
     H.psychState = [{ type: 'peur', sourceId: E.id }];
-    banc.setState({ battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, deroute: undefined }, pendingDefense: null });
+    banc.setState({ battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, deroute: undefined } });
     return { H, E, B, D };
   }
   /** La mêlée réelle de E sur H : la fin du tour de H rend la main à l'IA, dont l'attaque ouvre la défense de H. */
   const attaqueDeE = (H: Combatant, E: Combatant) => {
     advanceTurn(banc.getState, banc.setState);
     banc.avancer(2000);
-    const def = banc.getState().pendingDefense;
+    const def = defenseEnCours(banc.getState());
     expect(def?.attackerId).toBe(E.id);
     expect(def?.defenderId).toBe(H.id);
     return ligneDe(def!.env, refDeRegle('superiorite-numerique'));

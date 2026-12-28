@@ -18,7 +18,7 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combatFlow';
+import { finalizeBattle } from './combat/finDeCombat';
 import { touchActors } from './combatOrParty';
 import { creerPartie } from './index';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
@@ -109,7 +109,7 @@ describe('en scène', () => {
 
   it('la bête placée reçoit ce que le lieu tient, et le rend', () => {
     const maitre = heros('Maître', 1);
-    const effet = { label: 'sort', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'tantQue', si: { kind: 'eclairage', who: 'target', est: ['noir'] }, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] }] };
+    const effet = { label: 'sort', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'tantQue', when: { kind: 'eclairage', who: 'target', est: ['noir'] }, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] }] };
     banc.setState({ scene: testScene(), lightLevel: 0 });
     poser(maitre, familier(maitre.id, { corps: { activeEffects: [effet] } } as never));
     const peur = () => lu('pos-a').traits?.some((t) => t.id === 'peur' && t.value === 2) ?? false;
@@ -203,7 +203,7 @@ describe('Talent déjà acquis, plusieurs familiers', () => {
   /** Donne aux bêtes en combat l'aura au maître de `talent`, par l'op `aura`. */
   const auraDe = (talent: string, ...uids: string[]) => {
     for (const uid of uids) {
-      applyOps(lu(uid), [{ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'grantTalent', talent: { id: talent } }] }], { auteurId: null, idNeuf: idsDeTest, label: 'Aura' });
+      applyOps(lu(uid), [{ op: 'aura', rangeM: 4, affects: 'maitre', passive: [{ op: 'grantTalent', talent: { id: talent } }] }], { auteurId: null, idNeuf: idsDeTest, label: 'Aura' });
     }
     banc.setState(touchActors(g()));
   };

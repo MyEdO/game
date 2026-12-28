@@ -14,7 +14,7 @@
  * deux sources, réunies en une liste (un type atteint des deux côtés est UNE cible, à l'union de ses
  * champs) :
  *   - CATALOGUES, DÉRIVÉES : `ciblesDeCatalogue` (`scripts/guards/lib/schemaFieldConsumers.mjs`) lit,
- *     sur la jointure des chargements de `mesurerChampsDeSchema`, le type que les chargements de chaque
+ *     sur la jointure des chargements, le type que les chargements de chaque
  *     def de `SCHEMA_DEFS` donnent EXPLICITEMENT à son entrée (`xJson as XData[]`, annotation, porte
  *     `rangeesDe`) ; la cible est ce type, domicilié au module qui le déclare, avec les clés de l'entrée
  *     au schéma. Un catalogue chargé sous un type nommé entre au rapport sans qu'aucune liste change ;
@@ -23,7 +23,7 @@
  *     avec la raison que la jointure mesure ;
  *   - GRAMMAIRE, DÉCLARÉES : `CIBLES_DE_GRAMMAIRE` (`scripts/guards/lib/fieldConsumerTargets.mjs`), les
  *     sous-schémas NOMMÉS sans dataset propre — formes de valeur/référence/mécanique de `grammaire/`
- *     partagées entre documents, sous-schémas nommés de `defs/criticals.ts` et `defs/props.ts` — que la
+ *     partagées entre documents, sous-schémas nommés de `defs/combat/criticals.ts` et `defs/scene/props.ts` — que la
  *     dérivation ne peut pas atteindre, puisqu'aucun chargement ne les vise en propre.
  * Chaque cible porte son `home` : le module où le type est cherché, dont le symbole de déclaration EST
  * l'identité de la cible (un `Ref` d'un autre module ne s'y confond pas).
@@ -34,9 +34,8 @@
  * le déclarant) · ABSENT du type TS (le champ du SCHÉMA n'existe pas sur le type du `home` :
  * divergence schéma↔type, ni lue ni lisible, hors du compte des « 0 lecteur » et listée à part dans
  * le rapport). Hors clés d'ENVELOPPE de `document()` (`CLES_ENVELOPPE`, classe structurelle posée
- * sur tout document, émise à part), les « 0 — JAMAIS LU » et les absents sont sous cliquet NOMINATIF
- * dans `src/data/field-consumers.test.ts` ; les cardinaux du rapport sont ÉMIS depuis les compteurs,
- * jamais recopiés.
+ * sur tout document, émise à part), les « 0 — JAMAIS LU » et les absents sont NOMMÉS au rapport ; ses
+ * cardinaux sont ÉMIS depuis les compteurs, jamais recopiés.
  *
  * FIDÉLITÉ DU DÉTECTEUR (2026-09-01, #1620 geste (ii)) — les champs que la version SYNTAXIQUE de
  * ce rapport donnait « 0 lecteur », échantillon COMPLET, mesurés au vérificateur de types :
@@ -58,7 +57,7 @@
  *     moteur (`GameOp`/`Condition`/`Flow`/`EffectTrigger`/`EffectTargeting`/`Formula`,
  *     `src/engine/{ops,flowCore}.ts`) déjà catalogué par `npm run docs:vocabulaire`
  *     (`docs/vocabulaire-mecanique.md`) — un second générateur ferait doublon ;
- *   - les schémas SCALAIRES/ÉNUMÉRÉS de `grammaire/valeurs.ts` (`z.enum`/`z.string()`/`z.union` de primitifs,
+ *   - les schémas SCALAIRES/ÉNUMÉRÉS de `grammaire/valeurs/difficulte.ts` (`z.enum`/`z.string()`/`z.union` de primitifs,
  *     ex. `difficultySchema`, `charKeySchema`) : aucun champ objet à consommer, hors du périmètre
  *     de la question « qui lit CE CHAMP ? ».
  */
@@ -103,7 +102,7 @@ function reunirCibles(grammaire: readonly { schema: unknown; type: string; home:
 }
 
 /** Une clé d'ENVELOPPE de `document()` (`CLES_ENVELOPPE`) : posée par la fabrique sur tout document,
- *  elle est une classe STRUCTURELLE, émise au rapport et hors des cliquets nominatifs. */
+ *  elle est une classe STRUCTURELLE, émise au rapport à part des champs nommés. */
 const estCleDEnveloppe = (champ: string): boolean => (CLES_ENVELOPPE as readonly string[]).includes(champ.slice(champ.indexOf('.') + 1))
 
 /** Ce que les fixtures injectent : la racine, un Program EMPRUNTÉ (jamais libéré ici), les defs et les
@@ -111,15 +110,11 @@ const estCleDEnveloppe = (champ: string): boolean => (CLES_ENVELOPPE as readonly
 type Contexte = { racine?: string; programme?: SessionProgramme; definitions?: readonly { file: string; schema: unknown }[]; grammaire?: readonly { schema: unknown; type: string; home: string }[] }
 
 /**
- * Le rapport, EN MÉMOIRE : le `.md` à écrire + les sites mesurés par type et par champ. UN SEUL
- * balayage du corpus nourrit les deux consommateurs — le rendu du `.md` et le cas fondateur de
- * `src/data/field-consumers.test.ts`, qui appelle cette fonction EN PROCESSUS (le CLI ci-dessous
- * n'est qu'un autre appelant). `files` est INJECTABLE — le corpus par défaut est `listProdFiles`, et
- * la garde le rejoue en ordre INVERSÉ pour prouver que le `.md` ne dépend pas de l'ordre du système
- * de fichiers (le rapport est committé depuis Windows et rejoué par la CI sous Linux). UN Program,
- * bâti ICI sur `files`, sert la dérivation des cibles de catalogue et le scan de toutes les cibles ; il
- * est libéré au retour avec le contexte de scan (`cache`), ce qui compte sous Vitest `isolate: false`.
- * `zeros` et `absents` rendus sont ceux HORS clés d'enveloppe : la matière des cliquets nominatifs.
+ * Le rapport, EN MÉMOIRE : le `.md` à écrire + les sites mesurés par type et par champ. `files` est
+ * INJECTABLE — le corpus par défaut est `listProdFiles`, et `src/data/field-consumers.test.ts` le rejoue
+ * en ordre INVERSÉ : le `.md` ne dépend pas de l'ordre du système de fichiers. UN Program, bâti ICI sur
+ * `files`, sert la dérivation des cibles de catalogue et le scan de toutes les cibles ; il est libéré au
+ * retour avec le contexte de scan (`cache`). `zeros` et `absents` rendus sont ceux HORS clés d'enveloppe.
  */
 export function buildFieldConsumersMd(files: string[] = listProdFiles(SRC_DIR), contexte: Contexte = {}): { md: string; byType: Map<string, Map<string, FieldReadHit[]>>; totalFields: number; totalUnread: number; zeros: string[]; absents: string[]; cibles: Cible[]; sorties: Sortie[] } {
   const { racine = ROOT, programme, definitions = SCHEMA_DEFS, grammaire = CIBLES_DE_GRAMMAIRE } = contexte
@@ -190,18 +185,6 @@ export function buildFieldConsumersMd(files: string[] = listProdFiles(SRC_DIR), 
   out += `> Pour chaque type de donnée NOMMÉ — entrée de catalogue ou forme de grammaire —, qui LIT chaque champ (accès/déstructuration résolus au\n`
   out += `> \`TypeChecker\`, cf. \`scripts/guards/lib/fieldConsumers.mjs\`).\n\n`
   out += `## Périmètre mesuré / angles morts\n\n`
-  out += `Le cliquet des déclarations de datasets est distinct du relevé par type nommé ci-dessous. `
-  out += `\`mesurerChampsDeSchema\` (\`scripts/guards/lib/schemaFieldConsumers.mjs\`) descend les schémas `
-  out += `du registre des données avec \`enfantsDe\` : un champ doit être couvert par une vue TS explicite `
-  out += `reliée au dataset, par le type d'une grammaire partagée, ou par une lecture reliée à ce dataset. `
-  out += `La présence dans le JSON inféré et la validation du schéma ne comptent pas. Les imports JSON, `
-  out += `les chargements synchrones à chemin statique, leurs alias et les projections de variantes sont suivis. `
-  out += `La descente visite chaque état une fois (clé, nœuds de schéma, preuves et lectures au chemin) : `
-  out += `un champ absent se nomme au premier chemin qui atteint son état. `
-  out += `La mesure de ce cliquet est exécutée dans \`src/data/field-consumers.test.ts\`, qui la compare `
-  out += `exactement à un stock nominatif motivé : chaque chemin est déclaré individuellement, sans exemption `
-  out += `de classe ; un diagnostic nouveau ou disparu impose de réviser ce stock. Le stock des champs typés `
-  out += `sans lecteur du relevé ci-dessous reste distinct.\n\n`
   out += `**${cibles.length} types** mesurés : ${cibles.length - nGrammaire} entrées de CATALOGUE, DÉRIVÉES de la `
   out += `même jointure (\`ciblesDeCatalogue\`) — pour chaque def du registre, le type que ses chargements donnent `
   out += `EXPLICITEMENT à son entrée, domicilié au module qui le déclare, avec les clés de l'entrée au schéma —, et `
@@ -253,7 +236,7 @@ export function buildFieldConsumersMd(files: string[] = listProdFiles(SRC_DIR), 
   const zerosNommes = zeros.filter((z) => !estCleDEnveloppe(z))
   const absentsNommes = absents.filter((a) => !estCleDEnveloppe(a))
   const enveloppe = (membres: string[], etat: string) =>
-    (membres.length > 0 ? ` ${membres.length} clés d'ENVELOPPE de \`document()\` (\`CLES_ENVELOPPE\`), posées par la fabrique sur tout document — classe structurelle, hors cliquet : ${etat} ${liste(membres)}.` : ``)
+    (membres.length > 0 ? ` ${membres.length} clés d'ENVELOPPE de \`document()\` (\`CLES_ENVELOPPE\`), posées par la fabrique sur tout document — classe structurelle : ${etat} ${liste(membres)}.` : ``)
   if (zeros.length > 0) {
     out += `## Champs « 0 — JAMAIS LU »\n\n${zerosNommes.length} champs PROPRES hors enveloppe sans lecteur : ${liste(zerosNommes)}.`
     out += `${enveloppe(zeros.filter(estCleDEnveloppe), 'aucune n’est lue sous le type de l’entrée,')}\n\n`
@@ -269,7 +252,7 @@ export function buildFieldConsumersMd(files: string[] = listProdFiles(SRC_DIR), 
   if (sorties.length > 0) {
     out += `## Catalogues sans type TS nommé\n\n`
     out += `Defs du registre dont aucun chargement ne donne à l'entrée un type nommé du dépôt — raison émise par `
-    out += `\`ciblesDeCatalogue\` ; leurs champs restent sous la mesure des champs de schéma ci-dessus.\n\n`
+    out += `\`ciblesDeCatalogue\`.\n\n`
     out += `| Catalogue | Raison mesurée |\n|---|---|\n`
     for (const { file, raison } of sorties) out += `| \`${file}\` | ${raison} |\n`
     out += `\n`
@@ -280,12 +263,10 @@ export function buildFieldConsumersMd(files: string[] = listProdFiles(SRC_DIR), 
   out += `« 0 lecteur » mesuré** au \`TypeChecker\`, ${herites.length} `
   out += `hérité${herites.length > 1 ? 's' : ''}, ${absents.length} absent${absents.length > 1 ? 's' : ''} du `
   out += `type TS ; ${sorties.length} catalogue${sorties.length > 1 ? 's' : ''} sans type TS nommé. Hors clés d'enveloppe, `
-  out += `**${zerosNommes.length} « 0 lecteur »** et **${absentsNommes.length} absents** sont sous CLIQUET NOMINATIF `
-  out += `(\`src/data/field-consumers.test.ts\`) : chaque liste attendue y est écrite champ par champ — une entrée apparue `
-  out += `comme une entrée disparue est rouge.\n\n`
+  out += `**${zerosNommes.length} « 0 lecteur »** et **${absentsNommes.length} absents**.\n\n`
   // Les lecteurs sont ÉNUMÉRÉS depuis la mesure (jamais un nom en dur) : la phrase reste vraie quand
   // le nombre ou le nom des lecteurs change. La clause de RENDU suit la mesure elle-même : un lecteur
-  // dans `src/data/index.ts` signalerait une SECONDE définition du libellé affiché (cf. `src/data/field-consumers.test.ts`).
+  // dans `src/data/index.ts` signalerait une SECONDE définition du libellé affiché.
   const specDansLeRendu = trappingRefSpecSites.some((s) => s.startsWith('src/data/index.ts'))
   // DEUX paragraphes : un `fichier:ligne` cité porte, à ±2 lignes du site, l'un des identifiants
   // backtiqués de la MÊME ligne du doc. La ligne des SITES ne backtique donc que `spec` (présent aux
@@ -300,8 +281,6 @@ export function buildFieldConsumersMd(files: string[] = listProdFiles(SRC_DIR), 
     ? `LIT \`ref.spec\` : une SECONDE définition du rendu « base (spec) », qui appartient à \`refLabel\`.\n`
     : `ne lit PAS \`ref.spec\` — le rendu « base (spec) » passe par \`refLabel\`, partagée par toute \`RefDesignee\`.\n`
 
-  // `zeros` et `absents` sortent NOMMÉS (`Type.champ`) : les cliquets de `src/data/field-consumers.test.ts`
-  // comparent ces listes aux leurs, écrites en dur — aucun re-parsing du `.md`, dont la table est un RENDU.
   return { md: out, byType, totalFields, totalUnread, zeros: zerosNommes, absents: absentsNommes, cibles, sorties }
 }
 
@@ -312,14 +291,14 @@ export function rendre(files?: string[]): Map<string, string> {
 
 export function* produire() {
   const { md, totalFields, totalUnread, zeros, absents, cibles } = buildFieldConsumersMd()
-  const cliquets = `${zeros.length} « 0 lecteur » et ${absents.length} absents hors enveloppe sous cliquet`
+  const nommes = `${zeros.length} « 0 lecteur » et ${absents.length} absents hors enveloppe`
   yield {
     out: md,
     path: OUT,
     staleMsg: `docs:field-consumers — ${OUT} est PÉRIMÉ (les schémas/le code source ont changé).`,
     rerunMsg: '  → relancer `npm run docs:field-consumers` (dérivé jamais commité, #2203).',
-    okMsg: `docs:field-consumers — OK (${OUT} à jour, ${totalUnread}/${totalFields} champs « 0 lecteur » PROPRES ; ${cliquets})`,
-    writeMsg: `${OUT} — ${totalUnread}/${totalFields} champs « 0 lecteur » PROPRES sur ${cibles.length} types ; ${cliquets}.`,
+    okMsg: `docs:field-consumers — OK (${OUT} à jour, ${totalUnread}/${totalFields} champs « 0 lecteur » PROPRES ; ${nommes})`,
+    writeMsg: `${OUT} — ${totalUnread}/${totalFields} champs « 0 lecteur » PROPRES sur ${cibles.length} types ; ${nommes}.`,
   }
 }
 

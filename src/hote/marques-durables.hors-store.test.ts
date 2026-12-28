@@ -13,7 +13,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../noyau
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { heroDuDuel, ouvrirLeCombat } from '../noyau/combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from '../noyau/ouvertureDuTour.testkit';
-import { etapeDeFrenesie } from '../noyau/combatFlow';
+import { etapeDeFrenesie } from '../noyau/combat/etapes';
 import { ouvrirLEtape } from '../noyau/rollSeam';
 import { seedBattleRng } from '../noyau/battleRng';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -22,6 +22,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { marquesEnVue } from './projection';
 import { texteDeLaMarque } from './journal';
 import { avanceEtapeCascade, draineEtapes } from '../noyau/cascade.testkit';
+import { lancerLAttaque } from '../noyau/attaque.testkit';
 
 const STUPIDE = 'stupide-de-la-fixture-5876';
 const ENGOURDI = 'engourdi-de-la-fixture-5876';
@@ -60,7 +61,7 @@ function catalogueDesMarques() {
     'spells.json': [...(base['spells.json'] ?? []).filter((sort) => sort.id !== SORT), {
       id: SORT, type: 'spells', label: 'Sort de la fixture', ecole: 'Magie des Arcanes', subType: null, commun: true, cn: 2,
       range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', effects: { kind: 'sequence', etapes: [] },
-      source: SOURCE, family: 'arcane', domainId: { id: DOMAINE },
+      source: SOURCE, famille: 'arcane', domain: { id: DOMAINE },
     }] as never,
   });
 }
@@ -131,8 +132,8 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
     franchirLeRound(banc, [E.id, H.id]);
     seedBattleRng(1);
     g().declencherLeTirPreventif(H.id, E.id);
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     expect(entites(H.id)).toContainEqual([{ kind: 'talent', id: TIR_RAPIDE }, 'tour']);
   });
 

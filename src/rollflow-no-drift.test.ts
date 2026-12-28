@@ -20,7 +20,7 @@ import { porteeDeGarde } from '../scripts/guards/lib/couches.mjs';
  * signature de RE-CODAGE réapparaît. Il est né de dérives RÉELLES : une session parallèle a dé-lentillé
  * `activity` en recodant le dé forcé à `01` en dur (`evaluateTest(1, cible)` → DR MINIMAL en Fast DR)
  * et un `+1 DR` forçant `success:true` (le +1 DR de Chance n'écrit pas `success` — LDB 17 l.24, LDB 12 l.11) ; le même
- * `evaluateTest(1, …)` dormait aussi dans `shipManeuver.forceCrewRole` ET dans la Détermination d'une
+ * `evaluateTest(1, …)` dormait aussi dans le rôle forcé d'un équipage ET dans la Détermination d'une
  * étape de cascade — d'où le scan LARGE (le recodage ne vit pas que dans rollFlowSpecs.ts).
  *
  * Portée (comme `roll-modal-invariant.hors-store.test.ts`) : scan statique, aveugle à une obfuscation par variable.
@@ -85,15 +85,11 @@ describe('Anti-dérive du système de jet — tout passe par la fabrique + les a
     expect(hits, `isDoubleRoll( dans le registre des flux (${hits.join(', ')}) — utilise hydrateTR(detail) ou forcedTR(jet,roll,target,sl).`).toEqual([]);
   });
 
-  it('les atomes partagés du système sont bien la source (bumpSL / bestForcedRoll / forcedTR / hydrateTR présents dans rollFlowSpecs)', () => {
-    // Preuve POSITIVE minimale : les atomes du système sont présents dans le registre des flux. Si un
-    // refactor les retire au profit d'un recodage local, ce test tombe (avec les gardes ci-dessus).
-    // `forcedTR` a REJOINT la liste depuis le balayage « zéro copie » : les littéraux TestResult de réussite
-    // forcée des flux opposés (attack/defense/counterspell/castOpposition/maneuver) passent par l'atome.
-    // `hydrateTR` a REJOINT la liste depuis la fermeture de la ré-hydratation (`{ …, isDouble: isDoubleRoll(X.roll) }`).
-    const specs = readFileSync(REGISTRE_DES_FLUX, 'utf8');
+  it('les atomes partagés du système sont bien la source (bumpSL / bestForcedRoll / forcedTR / hydrateTR présents chez les flux et leur fabrique)', () => {
+    // Preuve POSITIVE minimale : si un refactor les retire au profit d'un recodage local, ce test tombe (avec les gardes ci-dessus).
+    const flux = readFileSync(REGISTRE_DES_FLUX, 'utf8') + readFileSync(resolve(__dirname, './noyau/rollFlowFactory.ts'), 'utf8');
     for (const atom of ['bumpSL', 'bestForcedRoll', 'forcedTR', 'hydrateTR']) {
-      expect(specs.includes(atom), `atome partagé « ${atom} » absent de rollFlowSpecs.ts — le système de jet a-t-il été contourné ?`).toBe(true);
+      expect(flux.includes(atom), `atome partagé « ${atom} » absent des flux et de leur fabrique — le système de jet a-t-il été contourné ?`).toBe(true);
     }
   });
 });
