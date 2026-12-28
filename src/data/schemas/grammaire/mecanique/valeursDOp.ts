@@ -759,7 +759,7 @@ export const posePsyExecutee = nommerChamps(z.strictObject({
   fromTest: { label: 'issu d’un Test' },
 });
 
-export type LiensChampsDOps<O, V, P, F, D, FS = F> = {
+export type LiensChampsDOps<O, V, P, F, D, FS = F, DA = D> = {
   op: () => z.ZodType<O>;
   /** Les ops d'un conteneur imbriqué joué une fois par héros visé (`delayed.ops`, programmées en feuille de scène par
    *  cible ; ops des dévots d'un `tirageDeDivinite`) : ouvert aux ops du monde jouées sur les héros visés
@@ -780,8 +780,9 @@ export type LiensChampsDOps<O, V, P, F, D, FS = F> = {
   /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 10 l.449-455 */
   flowDeTraversee: () => z.ZodType<F>;
   declenche: () => z.ZodType<D>;
-  /** L'effet déclenché que porte un effet actif : la Condition `cibleEnVue` y lit la cible que retient son Sort. PDTC 27 l.63 */
-  declencheDUnEffetActif: () => z.ZodType<D>;
+  /** L'effet déclenché que porte un effet actif : la Condition `cibleEnVue` y lit la cible que retient son Sort, et ses ops y
+   *  sont ouvertes à celles du monde. DSLF 022 l.48 ; PDTC 27 l.63 */
+  declencheDUnEffetActif: () => z.ZodType<DA>;
 };
 
 export type CleRefusee = { cle: string; message: string };

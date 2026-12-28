@@ -143,6 +143,7 @@ import type {
   FlowAuteur,
   FlowDeSceneAuteur,
   EffetDeclencheAuteur,
+  EffetDeclencheDUnEffetActifAuteur,
   GameOpDeSceneAuteur,
   EffetDeclencheAuPeche,
   TestDeFluxLePlusLarge,
@@ -348,7 +349,7 @@ const delayedDe = <O,>(opsDifferees: z.ZodType<O>) => marquerProduit(nommerChamp
   }), { op: { label: "opération"  }, afterMinutes: { label: "délai en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterHours: { label: "délai en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forDays: { label: "durée en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, interruptible: { label: "rompu par un combat, une Blessure ou un départ" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'delayed');
 
 /** Les charges dont le schéma appelle une racine mécanique. Le lien est fermé à la famille générale. */
-const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O, V, P, F, D, FS>) => ({
+const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOps<O, V, P, F, D, FS, DA>) => ({
   aggravateSymptom: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('aggravateSymptom'),
     disease: ref('maladie').optional(),
@@ -797,9 +798,10 @@ declare const LIEN_DU_NAVIRE: unique symbol;
 export type LienDuNavire = typeof LIEN_DU_NAVIRE;
 export type DeclarationsDuNavire = ReturnType<typeof listesDuNavire<LienDuNavire>>;
 export declare const DECLENCHE_D_OP: unique symbol;
+export declare const DECLENCHE_D_UN_EFFET_ACTIF: unique symbol;
 
 export type DeclarationsDOps = typeof DECLARATIONS_D_OPS
-  & ReturnType<typeof declarationsDOpsRecursives<LienRecursif, LienDesHerosVises, typeof PASSIFS_D_OP, typeof FLOW_D_OP, typeof DECLENCHE_D_OP, typeof FLOW_DE_SCENE_D_OP>>;
+  & ReturnType<typeof declarationsDOpsRecursives<LienRecursif, LienDesHerosVises, typeof PASSIFS_D_OP, typeof FLOW_D_OP, typeof DECLENCHE_D_OP, typeof FLOW_DE_SCENE_D_OP, typeof DECLENCHE_D_UN_EFFET_ACTIF>>;
 
 const CATALOGUE_DES_DECLARATIONS_D_OPS = {
   ...DECLARATIONS_D_OPS,
@@ -815,7 +817,7 @@ const CATALOGUE_DES_DECLARATIONS_D_OPS = {
     flowDuWalker: () => z.lazy((): z.ZodType<FlowAuteur> => DU_WALKER.flow),
     flowDeTraversee: () => z.lazy((): z.ZodType<FlowAuteur> => DE_TRAVERSEE.flow),
     declenche: () => z.lazy((): z.ZodType<EffetDeclencheAuteur> => triggeredEffectSchema),
-    declencheDUnEffetActif: () => z.lazy((): z.ZodType<EffetDeclencheAuteur> => D_UN_EFFET_ACTIF.triggeredEffect as z.ZodType<EffetDeclencheAuteur>),
+    declencheDUnEffetActif: () => z.lazy((): z.ZodType<EffetDeclencheDUnEffetActifAuteur> => D_UN_EFFET_ACTIF.triggeredEffect as z.ZodType<EffetDeclencheDUnEffetActifAuteur>),
   }),
 };
 

@@ -20,6 +20,7 @@ import type {
   FLOW_D_OP,
   FLOW_DE_SCENE_D_OP,
   DECLENCHE_D_OP,
+  DECLENCHE_D_UN_EFFET_ACTIF,
   DeclarationsDuNavire,
   effetDOperations,
 } from './opsRecursives';
@@ -64,6 +65,7 @@ type ChampDOp<V, A extends boolean> =
   V extends typeof FLOW_D_OP ? (A extends true ? FlowAuteur : Flow<EffectOp>) :
   V extends typeof FLOW_DE_SCENE_D_OP ? (A extends true ? FlowDeSceneAuteur : Flow<EffectOp>) :
   V extends typeof DECLENCHE_D_OP[] ? (A extends true ? EffetDeclencheAuteur : EffetDeclencheMoteur)[] :
+  V extends typeof DECLENCHE_D_UN_EFFET_ACTIF[] ? (A extends true ? EffetDeclencheDUnEffetActifAuteur : EffetDeclencheMoteur)[] :
   V extends { ops: LienRecursif[] | LienDuNavire[] }[] ? FermerOp<V[number], A>[] :
   V extends { puis: LienDesHerosVises[] } | { echec: LienRecursif[] } | { effects: typeof FLOW_D_OP } | { atteint: typeof FLOW_D_OP } | { mouvements: { id: string } } ? FermerOp<V, A> :
   'deuxSens' extends keyof V ? FermerOp<V, A> :
@@ -145,6 +147,11 @@ type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof 
 export type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeclencheAuteur>>>;
 export type SchemaDEffetDeclencheHorsSourcesAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
 export type EffetDeclencheAuteur = z.output<SchemaDEffetDeclencheAuteur>;
+/** L'effet déclenché que porte un effet actif (op `effetsDeclenches`), ses ops ouvertes à celles du monde. DSLF 022 l.48 */
+type OpDUnEffetActifAuteur = OpDeclencheeAuteur | Extract<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['opsDesHerosVises'] }>;
+type FeuilleDUnEffetActifAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDUnEffetActifAuteur>>>>;
+type FlowDUnEffetActifAuteur = ArbreDeFlow<FeuilleDUnEffetActifAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DES_EFFETS_DECLENCHES>>;
+export type EffetDeclencheDUnEffetActifAuteur = z.output<ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDUnEffetActifAuteur>>>>;
 /** L'effet déclenché que pose une op au dialecte du Péché (`EFFETS_POSES_AU_PECHE`), ses ops à ce dialecte. LDB 40 l.85 */
 type FeuilleDeclencheeAuPeche = z.output<ReturnType<typeof effetDOperations<z.ZodType<AuPeche<OpDeclencheeAuteur>>>>>;
 type FlowDeclencheAuPeche = ArbreDeFlow<FeuilleDeclencheeAuPeche, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DES_EFFETS_DECLENCHES>>;
