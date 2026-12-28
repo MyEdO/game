@@ -1293,13 +1293,17 @@ export const drContreLeSortQuiVise = (c: Combatant, cat: Catalogue): LigneDeDR[]
   }),
 ];
 
-/** Les modificateurs de DR que les effets GLOBAUX (`testModDR` sans Caractéristique ni main) et les passifs de `c` hors du
+/** L'effet `e` vaut-il à la Caractéristique du Test `ctx`, et, s'il ne joue qu'en mouvement, à un Test de déplacement ? */
+const viseLaCaracDuTest = (e: ActiveEffect, ctx: EtatTestCtx, cat: Catalogue): boolean =>
+  (e.testModChar == null || e.testModChar === caracteristiqueDuTest(ctx, cat)) && (!e.testModMovementOnly || impliqueDeplacement(ctx, cat));
+
+/** Les modificateurs de DR que les effets hors d'une main (`testModDR`) et les passifs de `c` hors du
  *  pool des États (`testMod { unite: 'dr' }`) donnent au Test `ctx`, retenus ensemble sous leurs pools (`retenirParPool`),
  *  puis rendus à leur voie : ceux d'un pool et ceux d'un seul usage passent par celle des effets, que la ligne du jet
  *  compose avant son dé, seule à connaître l'autre partie et seule à garder ce que ce dé éteint. LDB 46 l.119 ; LDB 40 l.19 */
 function drRetenus(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[], surReussite = false): Record<'effets' | 'passifs', LigneDeDR[]> {
   const retenus = retenirParPool([
-    ...effetsAgissants(c).flatMap((e) => (!surReussite && e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx, cat)
+    ...effetsAgissants(c).flatMap((e) => (!surReussite && e.testModDR && e.testModHand == null && viseLaCaracDuTest(e, ctx, cat) && effetDuTest(e, ctx, cat)
       ? [{ voie: 'effets' as const, label: e.label, value: e.testModDR, ref: effectRef(e), pool: effectPool(e, cat) }] : [])),
     ...drDeCesPassifs(c, passifsAvecLesTraits(c, cat), ctx, milieux, cat, surReussite).map((m) => {
       const { label, value, ref } = passivePartLine(m, montantDuTestMod(m), cat);
@@ -1316,7 +1320,7 @@ function drRetenus(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () =
 const drDeCesPassifs = (c: Combatant, mods: readonly PassiveMod[], ctx: EtatTestCtx, milieux: () => readonly string[], cat: Catalogue, surReussite = false): PassiveMod[] => mods.filter((m) =>
   m.op.op === 'testMod' && m.op.unite === 'dr' && !!m.op.surReussite === surReussite && m.kind !== 'etat' && etatScopeApplies(c, m.op, ctx, cat) && dansSonTerrain(m.op, milieux, cat));
 
-/** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
+/** Les modificateurs de DR des effets actifs hors d'une main (`testModDR`) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`), les Sorts sous leur pool (`drRetenus`). LDB 46 l.119 ; CRB 070 l.51 ; CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
 export const drDesEffets = (c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] => drRetenus(c, ctx, cat, () => []).effets;
 
@@ -1717,9 +1721,9 @@ export function drDesTestsBruts(c: Combatant, q: ReverseQuery): LigneDeDR[] {
     .map((b) => ({ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: effectRef(e) })));
 }
 
-/** Le pendant de DR de `activeCharTestModParts` : les `testModDR` des mêmes effets. CRB 024 l.58-75 */
+/** Le pendant de DR de `activeCharTestModParts`, des seuls effets que borne une main ; les autres se lisent à `drDesEffets`. CRB 024 l.58-75 */
 export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
-  return effetsDuTestDeCarac(c, ck, ctx, cat).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
+  return effetsDuTestDeCarac(c, ck, ctx, cat).flatMap((e) => (e.testModDR && e.testModHand != null ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Σ de `activeCharTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
