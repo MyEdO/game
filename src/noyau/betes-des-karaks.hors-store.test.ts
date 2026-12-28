@@ -16,7 +16,7 @@ import type { CastResult } from '../engine/magic';
 import type { TraitInstance } from '../engine/statEntry';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { draineEtapes } from './cascade.testkit';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';

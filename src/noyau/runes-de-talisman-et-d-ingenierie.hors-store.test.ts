@@ -27,7 +27,7 @@ import { poserBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
 import { draineEtapes } from './cascade.testkit';
 import { fireWakeTriggers } from './clockHooks';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { firedWeapon } from './combat/arme';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';

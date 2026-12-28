@@ -19,7 +19,7 @@ import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { passerDevant } from './cascade';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { counterspellCandidates, pousserLeContreSort } from './combat/contreSort';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLIncantation } from './combat/incantation';

@@ -8,7 +8,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { startCascade } from './cascade';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { avecLaPosition } from './compagnies';

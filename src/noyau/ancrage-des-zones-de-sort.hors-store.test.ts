@@ -6,7 +6,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { resolveRoundBoundary } from './combat/enchainement';
+import { resolveRoundBoundary } from './combat/passageDuTour';
 import { zoneSousLeCurseur } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';

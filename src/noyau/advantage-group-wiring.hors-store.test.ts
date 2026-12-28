@@ -2,7 +2,7 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { resolveRoundBoundary } from './combat/enchainement';
+import { resolveRoundBoundary } from './combat/passageDuTour';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
@@ -14,7 +14,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * CÂBLAGE des deux coutures d'intégration du modèle « Avantage de groupe » (AA 11) — par le BANC du noyau
  * (le propriétaire du jeu), pas un contexte forgé : `combatSlice.lancerLeCombat` (ouverture des réserves de camp) et
- * `combat/enchainement.resolveRoundBoundary` (transfert de domination de fin de Round). Les tests unitaires de
+ * `combat/passageDuTour.resolveRoundBoundary` (transfert de domination de fin de Round). Les tests unitaires de
  * `noyau/combat/advantage-group.test.ts` appellent les primitives à la main : ils ne prouvent PAS que
  * quelqu'un les appelle en jeu. Ici, la seule entrée est `lancerLeCombat` / le franchissement de Round.
  */

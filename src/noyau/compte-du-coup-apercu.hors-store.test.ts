@@ -2,7 +2,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveAttack } from './combat/resolution';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { inBattleId } from './monde/combatants';

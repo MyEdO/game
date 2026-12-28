@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock } from './combat/incantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { poserLeTeleporte } from './combat/crochets';

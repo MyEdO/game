@@ -22,7 +22,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponFromItem } from '../engine/items/lots';
 import type { Combatant, Weapon } from '../engine/types';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { firedWeapon } from './combat/arme';
 import type { AttackResult } from '../engine/combat';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -42,7 +42,7 @@ function hemorragies(c: Combatant | undefined): number {
   return c?.conditions?.find((x) => x.id === 'hemorragique')?.value ?? 0;
 }
 
-/** Le Critique, tel que `combat/enchainement` l'émet (`apresLeCritiqueDe`, `combat/enchainement.ts`) — porteur, victime, arme. */
+/** Le Critique, tel que `combat/critiquesDuCoup` l'émet (`apresLeCritiqueDe`, `combat/critiquesDuCoup.ts`) — porteur, victime, arme. */
 function porterUnCritique(attaquant: Combatant, victime: Combatant, weapon: Weapon): void {
   const get = banc.getState, set = banc.setState;
   emitCombatEvent('onCrit', {

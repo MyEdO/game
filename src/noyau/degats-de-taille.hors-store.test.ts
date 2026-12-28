@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE as EPEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
-import { lancerLAttaque } from './combat/enchainement';
+import { lancerLAttaque } from './combat/lancement';
 import { resolveAttack } from './combat/resolution';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { dmgProxyDuCoup } from './mount';

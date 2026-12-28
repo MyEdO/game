@@ -71,7 +71,7 @@ function roundSuivant(get: Get, step: CascadeStep, bande: BandRowsSpec) {
 
 /** La bande où chaque héros de `heros` frappe la porte `porte`. EDO 11 l.89-95 */
 const bandeDeLaPorte = (get: Get, label: CascadeStep['label'], porte: PorteAEnfoncer, heros: readonly string[], meta: CascadeStep['meta']) => ({
-  kind: ENFONCER_LA_PORTE, label, icon: 'action/enfoncer', difficulty: 'intermediaire', annulable: { par: garanti(heros[0], 'porte', 'héros qui frappe la porte') }, aLaMain: true, meta: { ...meta, porte },
+  kind: ENFONCER_LA_PORTE, label, icon: 'action/enfoncer', difficulty: 'intermediaire', annulable: { par: garanti(heros[0], ENFONCER_LA_PORTE, 'héros qui frappe la porte') }, aLaMain: true, meta: { ...meta, porte },
   porteurs: heros.map((id) => {
     const actor = garanti(porteurParId(get(), id), id, 'héros qui frappe la porte');
     const { test, valeur } = testDEnfoncement(actor, porte, get().catalogue);

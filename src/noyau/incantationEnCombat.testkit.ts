@@ -8,7 +8,7 @@ import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '.
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import type { CascadeStep } from './pendings/cascade';

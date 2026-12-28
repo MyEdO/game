@@ -21,7 +21,7 @@ import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { avecLaPosition } from './compagnies';
 import type { EtatDeJeu } from './etat';
 import { actorIn } from './monde/combatants';

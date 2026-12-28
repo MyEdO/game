@@ -37,7 +37,7 @@ import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { battleRng, seedBattleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { optionsAdmises } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';

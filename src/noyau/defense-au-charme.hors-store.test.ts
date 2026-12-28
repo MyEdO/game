@@ -18,7 +18,7 @@ import { jouerPourLIA } from './cascade';
 import { ciblesDeLaDoubleFrappe } from './combat/resolution';
 import { jouerLInfluence } from './combat/coup';
 import { openAttackCascade } from './combat/attaque';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { combatAdvanceBlocked } from './combatGate';
 import { DUEL_4E, DUEL_5E, MORSURE, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { initialNet } from './etat';

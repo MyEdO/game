@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { etatDeTourNeuf } from './combat/tour';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';

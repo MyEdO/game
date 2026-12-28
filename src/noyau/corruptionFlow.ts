@@ -114,6 +114,7 @@ import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees'
 import { debiterLaChance } from './reserveCommune';
 import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { garanti } from '../lib/garanti';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
  *  `difficulty` quand la source en imprime une (ZI 13 l.197). SEULE construction du Test, pour tout producteur
@@ -148,7 +149,7 @@ function jouerLaBande(get: Get, set: Set, etape: BuiltCascadeStep | undefined, s
   if (surfaceDesEtapes(get, [etape]) === 'I') {
     journaliser(get, set, sortie.splice(0), 'information', { actorId: bande.participants?.[0].id });
     const participants = bande.participants?.map((r) => surfaceRow(get, r.id, r, bande));
-    jouerLaSequence(get, set, { title: bande.label ?? t('cor.renounceTitle'), icon: bande.icon, purpose: accueilDuCorrompu(get()), steps: [{ ...bande, participants }] });
+    jouerLaSequence(get, set, { title: garanti(bande.label, bande.id, 'titre de la bande'), icon: bande.icon, purpose: accueilDuCorrompu(get()), steps: [{ ...bande, participants }] });
     return false;
   }
   pushStep(set, (index) => ({ ...bande, id: `${bande.id}-${index}`, survitAuCombat: true, attendLaFin: true }), accueilDuCorrompu, auCombat ? {} : { joindre: bandesReunies });

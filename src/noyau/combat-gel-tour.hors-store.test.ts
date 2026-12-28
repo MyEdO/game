@@ -3,7 +3,7 @@ import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { maybeRunEnemyTurn } from './combat/enchainement';
+import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { drainerLesGratuites } from './combat/attaque';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { ouvrirLaDefense, jouerLaDefense } from './defenseReactive.testkit';

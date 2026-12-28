@@ -25,7 +25,7 @@ import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { poser } from './combatDeTest.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { drFixe } from '../engine/tests.testkit';
 import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';

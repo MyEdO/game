@@ -6,7 +6,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast, castCommitZone } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { castCommitZone } from './combat/lancement';
 import { castZoneSpell } from './combat/incantation';
 import { wardedAgainst, organicProjectile } from './combat/hitModifiers';
 import { emptyScene } from './monde/scene';

@@ -25,7 +25,8 @@ import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapo
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { esquiver, etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
-import { applyAttackResult, advanceTurn } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { advanceTurn } from './combat/passageDuTour';
 import { applyOups } from './combat/oups';
 import { computeMoveReach } from './combat/deplacement';
 import { activeCombatant } from './combat/arme';

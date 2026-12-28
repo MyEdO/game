@@ -1540,7 +1540,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Le PNJ de scène incante hébergé : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
       const caster = hebergerLePnjGarde(get, set, get().scene?.id, lancer.caster);
       if (forcer) {
-        // Exécuteur déclaré par `combat/enchainement` (table `lancerLeSortGaranti`). #98
+        // Exécuteur déclaré par `combat/lancement` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line, env.porteurId);
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
       libererLesPnjsHeberges(get, set);

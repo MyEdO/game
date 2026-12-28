@@ -38,7 +38,7 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { batteryBlock } from '../targetingModes';
 import { gacherLaVisee } from '../visee';
 import { atteintsDuCoup } from './critique';
-import { jouerLesTirsDeBordee } from './enchainement';
+import { jouerLesTirsDeBordee } from './suiteDuCoup';
 import { modificateursDeVisibiliteDuTir } from './environnement';
 import { checkBattleOver } from './finDeCombat';
 

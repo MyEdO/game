@@ -30,7 +30,7 @@ import type { BattleState } from './etat';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { garanti } from '../lib/garanti';
 import { applyOups } from './combat/oups';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyBladeTrap } from './combat/piege';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';

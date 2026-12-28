@@ -29,7 +29,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 let silence = false;
 
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { firedWeapon } from './combat/arme';

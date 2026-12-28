@@ -15,7 +15,7 @@ import { garanti } from '../lib/garanti';
 import { offresDeLActif } from './actionRegistry';
 import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { offresDesGestesOfferts } from './combatSlice';
 import type { Jeu } from './etat';

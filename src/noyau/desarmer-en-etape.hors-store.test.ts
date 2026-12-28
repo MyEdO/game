@@ -30,7 +30,7 @@ import { chebyshev } from '../engine/grid';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { glisseDeLaMain } from './combat/attaque';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { draineCascade } from './cascade.testkit';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';

@@ -46,7 +46,7 @@ import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, ouvrirLeCombat, poser } from './combatDeTest.testkit';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { availableAttacks } from './combatManeuvers';
 import { consumeAiRanking, decisionNotee, setAiTrace, type EnemyAction } from './monde/ai';

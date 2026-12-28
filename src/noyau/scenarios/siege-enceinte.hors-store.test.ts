@@ -25,7 +25,7 @@ import { attackPlan } from '../combat/resolution';
 import { buildAiInput } from '../combat/vueIA';
 import { collapseStructure } from '../combat/critique';
 import { etatDeTourNeuf } from '../combat/tour';
-import { runEnemyAI } from '../combat/enchainement';
+import { runEnemyAI } from '../combat/tourDeLIA';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import { servingCrewPresent } from '../../noyau/monde/shipPostes';
 import { adversairesDe, chooseEnemyAction } from '../../noyau/monde/ai';

@@ -23,7 +23,7 @@ import { catalogueDuJeu5e } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { creatureToCombatant } from './monde/spawn';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
 import { runCombatHooks } from './combatHooks';
 import { sourceDeLaGraine } from './rollSeam';

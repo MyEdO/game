@@ -1,6 +1,6 @@
 /**
  * RÉSOLVEUR D'AIRE des munitions/armes à effet de zone — SOURCE UNIQUE, appelée par la couture du coup
- * (`combat/enchainement.applyAttackResult`), bordée comprise, et par le pilonnage indirect. Module FEUILLE
+ * (`combat/toucheDuCoup.applyAttackResult`), bordée comprise, et par le pilonnage indirect. Module FEUILLE
  * n'importe RIEN de combat/enchainement.
  *
  * Lit GÉNÉRIQUEMENT les capacités d'arme (`resolveQualities` → `caps`) — aucun id d'arme ni chemin naval bespoke :

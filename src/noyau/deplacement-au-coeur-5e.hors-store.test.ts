@@ -20,7 +20,7 @@ import { attackEnv } from './combat/environnement';
 import { completeFlee } from './combat/finDeCombat';
 import { computeMoveReach, computeRunReach } from './combat/deplacement';
 import { heldGroundStanceBlock } from './combat/defense';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { emptyScene, type Scene } from './monde/scene';
 import { budgetDuTourDeCourse, metresDeFuite, metresDuMouvement, mountMovement, mountUp, movementRemaining, refusDuMouvement } from './mount';
 import { refusDeCharge, refusDeCourse } from './refusDuTour';

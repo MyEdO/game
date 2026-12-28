@@ -4,7 +4,7 @@
  * LSS 38 l.78-118
  */
 import { describe, it, expect } from 'vitest';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveAttack } from './combat/resolution';
 import { poserBattleRng } from './battleRng';
 import { runCombatFlow } from './combat/triggeredTest';

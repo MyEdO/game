@@ -20,7 +20,7 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { openScriptedPsych } from './encounterPsychFlow';
 import type { BattleState } from './etat';
 import { adversairesDe } from './monde/ai';

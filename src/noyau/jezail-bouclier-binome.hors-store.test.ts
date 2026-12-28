@@ -21,7 +21,7 @@ import { applyShipPostes } from './monde/shipPostes';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { aiApproachPlan } from './combat/deplacement';
 import { refusDeDefenseReactive } from './combat/defense';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { tireSansEquipe } from './combat/arme';
 import { auContactParmi, bouclierDuBinome, effectifAuContactParmi } from './combat/surnombre';
 import { mountUp } from './mount';

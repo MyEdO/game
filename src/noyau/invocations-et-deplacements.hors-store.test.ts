@@ -10,7 +10,7 @@ import { chebyshev } from '../engine/grid';
 import { campOf } from '../engine/relations';
 import type { ReachId } from '../engine/items/arme';
 import { REACH_LABELS, type Combatant } from '../engine/types';
-import { crochetDePoussee } from './combat/enchainement';
+import { crochetDePoussee } from './combat/poussee';
 import { crochetDeTeleportation, crochetsDInvocation } from './combat/crochets';
 import { cibleImposee } from './refusDuTour';
 import { fireTriggers } from './triggeredEffects';

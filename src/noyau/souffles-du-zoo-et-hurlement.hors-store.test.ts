@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { resolveManeuver } from './combatManeuvers';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';

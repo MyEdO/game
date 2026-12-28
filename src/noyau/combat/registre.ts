@@ -101,34 +101,25 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { herosPlaces } from '../compagnies';
 import { armeDeLaCasse, demandesDeLaCasse, applyOups, CLE_INCIDENT_EVITE, INCIDENT_EVITE_KIND, faitsPrevusDeLOups } from './oups';
 import { applyBladeTrap } from './piege';
+import { jouerLApresCoup, tirerDeLaVolee } from './apresLeCoup';
+import { appliquerLaFocalisation } from './tourDeLIA';
+import { appliquerLaPerte } from './tirsPreventifs';
+import { jouerLeDesarmer, faireTomber, saisirEnLAir, desarmer } from './desarmement';
+import { lancerLeSortGaranti } from './lancement';
+import { denouerLeCoupRetenu, commencerLaSerieSubie } from './porterLeCoup';
 import {
-  jouerLApresCoup,
-  appliquerLaFocalisation,
-  appliquerLaPerte,
-  jouerLeDesarmer,
-  lancerLeSortGaranti,
-  denouerLeCoupRetenu,
   conclureLaConscience,
   reprendreApresSauvegarde,
   renvoyerLeCoup,
-  faireTomber,
-  saisirEnLAir,
-  desarmer,
-  reprendreLeCoup,
   solderLeCoup,
   infligerLeCritiqueSansTouche,
   imposerLeCritique,
-  guiderLImpact,
-  porterLImpact,
-  jouerLesTirsDeBordee,
   apresLeCritiqueDe,
-  tirerDeLaVolee,
-  resolveDeviation,
-  denouerLeContrecoup,
   applyCoupCritiqueSec,
-  commencerLaSerieSubie,
-  jouerLaColereDuTest,
-} from './enchainement';
+} from './critiquesDuCoup';
+import { reprendreLeCoup, jouerLesTirsDeBordee, resolveDeviation } from './suiteDuCoup';
+import { guiderLImpact, porterLImpact } from './impacts';
+import { denouerLeContrecoup, jouerLaColereDuTest } from './contrecoupDuSort';
 import {
   VISEE_KIND,
   RECHARGE_KIND,

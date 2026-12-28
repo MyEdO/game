@@ -49,7 +49,7 @@ import { passerLEtapeCourante } from '../cascade';
 import { payerLUsage } from '../consumableFlow';
 import { poseDeLaZone } from '../targetingHolder';
 import { previewCast } from './apercu';
-import { renoncerALIncantation } from './enchainement';
+import { renoncerALIncantation } from './lancement';
 import { touchActors } from '../combatOrParty';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { nomEnVue } from '../visionDuGroupe';

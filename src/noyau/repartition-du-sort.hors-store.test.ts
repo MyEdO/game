@@ -17,7 +17,7 @@ import { evaluateMissile, type CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { spellFlowSection } from './codex/describe';
 import { netDuTest } from './contre-sort.testkit';

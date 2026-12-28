@@ -15,7 +15,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { fireTurnStartTriggers } from './combat/turnHooks';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { castZoneSpell } from './combat/incantation';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { runCombatHooks } from './combatHooks';

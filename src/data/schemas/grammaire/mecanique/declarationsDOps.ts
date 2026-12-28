@@ -2476,7 +2476,7 @@ export const DECLARATIONS_D_OPS = {
   multiplieLesSorts: nommerChamps(z.strictObject({
     op: z.literal('multiplieLesSorts'), axe: enumNomme({ portee: 'Portée', duree: 'Durée' }), facteur: z.number().int().min(2),
   }), { op: { label: "opération" }, axe: { label: "axe multiplié" }, facteur: { label: "facteur" } }),
-  /** Lu par `applyMiscast` (`noyau/combat/enchainement.ts`). ADE II 04 l.450 */
+  /** Lu par `applyMiscast` (`noyau/combat/contrecoupDuSort.ts`). ADE II 04 l.450 */
   imparfaiteMineureIgnoree: nommerChamps(z.strictObject({ op: z.literal('imparfaiteMineureIgnoree') }), { op: { label: "opération" } }),
   /** Lu par `voieDuContreSort` (`engine/magic.ts`). DPG 34 l.219, l.361 */
   dissipeParForceMentale: nommerChamps(z.strictObject({ op: z.literal('dissipeParForceMentale') }), { op: { label: "opération" } }),

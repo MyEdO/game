@@ -14,7 +14,7 @@ import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { previewAttack } from './combat/apercu';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { runesAPortee } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreADessiner } from '../hote/gestes';

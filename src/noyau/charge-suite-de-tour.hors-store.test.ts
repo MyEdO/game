@@ -12,7 +12,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState, GesteDeSuite } from './etat';
-import { advanceTurn, maybeRunEnemyTurn } from './combat/enchainement';
+import { advanceTurn, maybeRunEnemyTurn } from './combat/passageDuTour';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

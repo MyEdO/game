@@ -9,7 +9,7 @@ import { applyOps } from '../engine/ops';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { CombatEvent } from './combatLog';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';

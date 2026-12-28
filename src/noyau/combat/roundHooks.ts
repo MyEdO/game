@@ -195,7 +195,7 @@ function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Cat
 
 // ============================================================================================
 // JETS D'UPKEEP de fin de Round concernant un HÉROS → étapes de CASCADE influençable (Chance/
-// Résilience), fusionnées dans la cascade de fin de Round (cf. combat/enchainement `openRoundEndCascade`).
+// Résilience), fusionnées dans la cascade de fin de Round (cf. combat/passageDuTour `openRoundEndCascade`).
 // Les ENNEMIS restent résolus sans fenêtre dans les hooks ci-dessus (IA, en masse). Le JET d'une étape
 // est kind-agnostique (`FLOWS.cascade` → Test +0 sur `step.target`) ; l'APPLIER ci-dessous interprète
 // `step.result` par `kind`. Module feuille : il n'importe aucun module du flux (`enchainement`, `coup`…).

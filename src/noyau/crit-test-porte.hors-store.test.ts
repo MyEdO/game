@@ -4,7 +4,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCriticalToTarget } from './combat/critique';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import type { AttackResult } from '../engine/combat';

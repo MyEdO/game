@@ -22,7 +22,7 @@ import { lesDesA } from './battleRng.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { attackPlan } from './combat/resolution';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { refusDeLaPiece } from './combatManeuvers';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

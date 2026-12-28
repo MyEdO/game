@@ -11,7 +11,7 @@ import { entreeDeNarration } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { approachFearTrigger } from './combat/tourPilote';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { finishPlayerAction } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -157,7 +157,7 @@ describe('approachFearTrigger — source de Peur qui s’approche (LDB 21 l.27)'
  * UNITÉ DE LA RÈGLE = LE DÉPLACEMENT (LDB 21 l.27, « si la source de votre *Peur* se rapproche de
  * vous ») : la phrase ne connaît ni pas, ni case, ni cadence. Le déclencheur s'évalue donc UNE fois
  * par déplacement COMPLET, sur départ→arrivée, et les cases traversées n'existent pas pour elle.
- * CALL-SITE MESURÉ (`runEnemyAI`, combat/enchainement.ts : `const fromPos = { ...enemy.pos! }` capturé AVANT
+ * CALL-SITE MESURÉ (`runEnemyAI`, combat/tourDeLIA.ts : `const fromPos = { ...enemy.pos! }` capturé AVANT
  * `placeCombatant`, un seul `approachFearTrigger` après le mouvement) : le producteur passe bien le
  * déplacement entier. Aucune garde de cadence n'existe plus (`lastApproachKey` supprimé).
  */

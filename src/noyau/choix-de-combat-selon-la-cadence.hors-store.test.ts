@@ -22,7 +22,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { jouerLesClotures } from './effets/suites';
 import { willAutoResolve } from './combatAuto';
 import { MELEE } from './combatDeTest.testkit';
-import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { poursuivreLesFrappes } from './combat/gratuites';
 import { startGrapple } from './combat/incantation';
 import { runCombatHooks } from './combatHooks';

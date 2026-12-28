@@ -1,7 +1,7 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { advanceTurn } from './enchainement';
+import { advanceTurn } from './passageDuTour';
 import { seedBattleRng } from '../battleRng';
 import { isImportantEvent } from '../combatLog';
 import { hasCondition, COND, poserLEtat } from '../../engine/conditions';

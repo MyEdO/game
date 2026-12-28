@@ -5,18 +5,15 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { avanceEtapeCascade, draineCascadeDifferee, poseSurDeNonTombe } from './cascade.testkit';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import {
-  advanceTurn,
-  applyAttackResult,
-  castCommitZone,
-  crochetDePoussee,
-  applyCast,
-  armerLaSuite,
-  resumeCleaveChain,
-  runEnemyAI,
-  runPreemptShots,
-  jouerLApresCoup,
-} from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { castCommitZone } from './combat/lancement';
+import { crochetDePoussee } from './combat/poussee';
+import { applyCast } from './combat/resolutionDuSort';
+import { armerLaSuite, runEnemyAI } from './combat/tourDeLIA';
+import { resumeCleaveChain } from './combat/suiteDuCoup';
+import { runPreemptShots } from './combat/tirsPreventifs';
+import { jouerLApresCoup } from './combat/apresLeCoup';
 import { aiAvailableFreeAttack, drainerLesGratuites } from './combat/attaque';
 import { aiCreatureFreeAttacks, buildAiInput } from './combat/vueIA';
 import { poursuivreLesFrappes, fuirDevant } from './combat/gratuites';

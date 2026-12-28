@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { openRoundStartPsych } from './combat/psychologie';
-import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { psychDRAdjust } from '../engine/combat';

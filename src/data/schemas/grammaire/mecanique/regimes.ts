@@ -114,7 +114,7 @@ export const OPS_A_CHEMIN_RESTREINT = {
   /** Mise en file par le walker de combat (`crochetDeTeleportation`), posée au tour du lanceur d'un sort ou de l'auteur
    *  d'une manœuvre. */
   teleportations: { estNom: estNomDeTeleportation, genre: 'une téléportation' },
-  /** Déclaré par `applyCast` (`noyau/combat/enchainement.ts`) sur la touche d'un Projectile magique. */
+  /** Déclaré par `applyCast` (`noyau/combat/resolutionDuSort.ts`) sur la touche d'un Projectile magique. */
   rebonds: { estNom: estNomDeRebond, genre: 'un rebond de Projectile magique' },
 } as const;
 export type ClasseRestreinte = keyof typeof OPS_A_CHEMIN_RESTREINT;

@@ -14,7 +14,7 @@ import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock } from './combat/incantation';
 import { gesteDIncantation } from './combatSlice';
 import { entityPickables } from './effets/butin';

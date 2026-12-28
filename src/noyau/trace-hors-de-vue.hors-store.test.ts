@@ -12,7 +12,7 @@ import { resolveActGates } from './combat/turnHooks';
 import { resolveFlowTest, runCombatFlow } from './combat/triggeredTest';
 import { jetsEnVue } from './jetsEnVue';
 import { openAttackCascade } from './combat/attaque';
-import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { ouvrirLaRecharge } from './combat/etapes';
 import { retenuParLaPeur } from './combat/deplacement';
 import { avanceEtapeCascade, draineCascade, draineEtLit, draineEtapes } from './cascade.testkit';

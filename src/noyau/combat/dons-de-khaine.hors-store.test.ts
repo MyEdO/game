@@ -25,7 +25,7 @@ import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { donnerUnTourNeuf, reluDans } from '../combatDeTest.testkit';
-import { applyCast } from './enchainement';
+import { applyCast } from './resolutionDuSort';
 import { jouerLaManoeuvre } from './passive';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';

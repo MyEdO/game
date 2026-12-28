@@ -6,7 +6,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openAttackCascade } from './combat/attaque';
-import { runPreemptShots } from './combat/enchainement';
+import { runPreemptShots } from './combat/tirsPreventifs';
 import { seedBattleRng } from './battleRng';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';

@@ -257,7 +257,7 @@ export const estNomDePoussee = (op: string): boolean => op === 'push';
 /** `teleport` : mise en file par `onTeleportation` (`crochetDeTeleportation`), sa case d'arrivée choisie au mode
  *  `teleportation` du tour en cours, que le début d'un tour referme (`etatDeTourNeuf`). #5698 */
 export const estNomDeTeleportation = (op: string): boolean => op === 'teleport';
-/** `chain` : le rebond d'un Projectile magique, déclaré par `applyCast` (`noyau/combat/enchainement.ts`) sur sa touche. #5698 */
+/** `chain` : le rebond d'un Projectile magique, déclaré par `applyCast` (`noyau/combat/resolutionDuSort.ts`) sur sa touche. #5698 */
 export const estNomDeRebond = (op: string): boolean => op === 'chain';
 /** Op À CROCHET (cf. ci-dessus) : un Flow qui en porte une ne passe jamais par `runPureFlowLines`. */
 export const estNomDOpACrochet = (op: string): boolean =>

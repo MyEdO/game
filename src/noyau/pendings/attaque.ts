@@ -97,7 +97,7 @@ export type AttaqueDue = {
   /** Riposte refusée par le défenseur SURFACÉ (LDB 10 l.1037), rendue comme `reaction`. */
   riposte?: boolean;
   /** Ce que la fermeture jouera après le coup : DÉCLARÉ par la couture d'un coup porté hors du geste d'attaque
-   *  (`combat/enchainement.porterLeCoup`), dont le prix est payé et l'arme imposée (`weapon`). */
+   *  (`combat/porterLeCoup.porterLeCoup`), dont le prix est payé et l'arme imposée (`weapon`). */
   suite?: SuiteDeCoup;
   /** Nul ne s'oppose à ce coup. CRB 086 l.246 */
   sansOpposition?: boolean;

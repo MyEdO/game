@@ -11,7 +11,7 @@ import { poserLEtat } from '../../engine/conditions';
 import { bonus, bonusDeForce, effectiveChar } from '../../engine/characteristics';
 import { echelleDe } from '../../geometry/grid';
 import { cleDeTour } from '../etat';
-import { armerLaSuite } from './enchainement';
+import { armerLaSuite } from './tourDeLIA';
 import { attackPlan } from './resolution';
 import { budgetDeCharge } from './deplacement';
 import { ouvrirLaChargeDeChoc } from './chargeDeChoc';

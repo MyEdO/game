@@ -44,7 +44,7 @@ import { t as tr } from '../i18n';
 import { pushStep } from './cascade';
 import { revealPurpose } from './effets/journal';
 import { dansUnEvenement, figerLeJet } from './combat/triggeredTest';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { armeDeLaParade, testMaladroit } from './combat/oups';
 import { attackEnv, defenseEnv } from './combat/environnement';
 import { ciblesDeLIncantation, objetsQueViseLeSort } from './combat/incantation';

@@ -9,7 +9,7 @@ import { activeCombatant } from './combat/arme';
 import { buildAiInput } from './combat/vueIA';
 import { castSpell, etapeDeFocalisation } from './combat/incantation';
 import { checkFocusInterruption } from './combat/focalisation';
-import { franchirLeTour } from './combat/enchainement';
+import { franchirLeTour } from './combat/passageDuTour';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { TIME_COST } from '../engine/timeCost';
 import type { BattleState } from './etat';

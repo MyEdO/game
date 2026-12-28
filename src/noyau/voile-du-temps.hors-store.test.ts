@@ -16,7 +16,7 @@ import { buildAiInput } from './combat/vueIA';
 import { castTargetSightBlocked } from './combat/deplacement';
 import { gaterLaPoudreAuDebutDuCombat, stampEnvWeatherAtCombatStart } from './combat/meteo';
 import { previewAttack } from './combat/apercu';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import type { BattleState, Jeu } from './etat';

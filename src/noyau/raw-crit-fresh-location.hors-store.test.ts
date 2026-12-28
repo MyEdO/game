@@ -2,7 +2,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { applyCoupCritiqueSec } from './combat/enchainement';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';

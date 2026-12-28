@@ -31,7 +31,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Applique } from '../engine/faits';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { previewAttack } from './combat/apercu';
 import { refusDeLApercu } from './combat/resolution';

@@ -20,7 +20,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { bus, EVT, type TestJete } from './bus';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';
-import { doAttack } from './combat/enchainement';
+import { doAttack } from './combat/porterLeCoup';
 import { openAttackCascade } from './combat/attaque';
 import { victimeEnVue } from './combat/resolution';
 import { fermerLeSiege } from './sieges';

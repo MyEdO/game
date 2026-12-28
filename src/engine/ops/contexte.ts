@@ -364,7 +364,7 @@ export interface OpsCtx {
   /** Perte de Blessures hors d'un coup, ou touche sans jet propre (`PerteHorsCoup.touche`) (`noyau/combat/perteHorsCoup.crochetsDeBlessure`), suivie de ses Blessures critiques ;
    *  rend les Blessures perdues. Absent, `perteSansCritique`. LDB 18 l.17 ; CRB 038 l.9 */
   onPerteHorsCoup?: (cible: Combatant, perte: PerteHorsCoup, sortie: Applique) => number;
-  /** Branché par la couche state (`noyau/combat/enchainement.crochetDuProjectile`) : TOUCHE `cible` du Projectile magique d'une op `wounds`
+  /** Branché par la couche state (`noyau/combat/sortSurCible.crochetDuProjectile`) : TOUCHE `cible` du Projectile magique d'une op `wounds`
    *  à `projectile`, à `lieu`, des Dégâts `degats` avant DR et Bonus de Force Mentale ; rend les Blessures reçues. Sans crochet (moteur
    *  pur), l'op reste inerte. LDB 46 l.101 */
   onProjectile?: (cible: Combatant, op: Extract<GameOp, { op: 'wounds' }>, touche: { degats: number; lieu: HitLocation }, ctx: OpsCtx, sortie: Applique) => number;
@@ -411,7 +411,7 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combat/crochets.crochetsDInvocation`) : fait désigner à `caster` la cible de ses invoqués, `cible`
    *  quand elle est un autre que lui (op `donnerUnOrdre`). Sans crochet (moteur pur), l'op reste inerte. LDB 49 l.85 */
   onOrdre?: (op: Extract<GameOp, { op: 'donnerUnOrdre' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
-  /** Branché par la couche state (`noyau/combat/enchainement.crochetDImparfaite`) : JOUE l'op `incantationImparfaite` sur `cible`. Sans crochet
+  /** Branché par la couche state (`noyau/combat/contrecoupDuSort.crochetDImparfaite`) : JOUE l'op `incantationImparfaite` sur `cible`. Sans crochet
    *  (moteur pur), l'op reste inerte. ADE II 04 l.162 */
   onImparfaite?: (op: Extract<GameOp, { op: 'incantationImparfaite' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/passive.crochetDeLOups`) : TIRE le Tableau des Oups ! pour `cible`, au d100 `jetDuTest` du
@@ -431,7 +431,7 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : RAMÈNE à la surface la coque en plongée `coque`
    *  (op `remonterEnSurface`). Sans crochet (moteur pur), rien. DPG 30 l.115 */
   onRemontee?: (coque: Combatant) => Applique;
-  /** Branché par la couche state (`noyau/combat/enchainement.crochetDePoussee`) : REPOUSSE `cible` de `metres` (DR compris) et
+  /** Branché par la couche state (`noyau/combat/poussee.crochetDePoussee`) : REPOUSSE `cible` de `metres` (DR compris) et
    *  rend la distance parcourue en mètres et ce qu'elle heurte. Sans crochet (moteur pur), l'op reste inerte. #5698 */
   onPoussee?: (op: Extract<GameOp, { op: 'push' }>, metres: number, cible: Combatant, ctx: OpsCtx) => {
     parcourus: number; heurte: 'obstacle' | 'occupant' | null;

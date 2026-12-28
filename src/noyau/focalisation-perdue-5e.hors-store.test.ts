@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { castSpell, refusDuLancer } from './combat/incantation';
 import { checkFocusInterruption } from './combat/focalisation';

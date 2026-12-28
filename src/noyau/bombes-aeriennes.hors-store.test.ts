@@ -14,7 +14,9 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { commitPlacedZone, enterRoundStartPause, runEnemyAI } from './combat/enchainement';
+import { commitPlacedZone } from './combat/lancement';
+import { enterRoundStartPause } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { distanceDeLAttaque } from './combat/environnement';
 import { placedZoneValidAt, placingZoneOf } from './combat/incantation';
 import { previewAttack, type AttackPreview } from './combat/apercu';

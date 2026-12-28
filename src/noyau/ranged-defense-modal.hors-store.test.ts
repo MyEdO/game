@@ -4,7 +4,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyIncomingMeleeAdvantage } from './combat/arme';
-import { doAttack } from './combat/enchainement';
+import { doAttack } from './combat/porterLeCoup';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { MAIN_RENDUE } from './effets/marche';
 import { inBattleId } from './monde/combatants';

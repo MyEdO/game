@@ -18,7 +18,7 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { areaTargets, resolveWeaponArea } from '../combatArea';
 import { offresDeLActif } from '../actionRegistry';
-import { applyAttackResult } from './enchainement';
+import { applyAttackResult } from './toucheDuCoup';
 import { buildAiInput } from './vueIA';
 import { firedAttackBlock } from './environnement';
 import { chooseEnemyAction } from '../monde/ai';

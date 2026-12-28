@@ -9,7 +9,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { mainLibrePour } from '../engine/items/reception';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { emptyScene } from './monde/scene';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { ouvrirLeBanc } from './banc.testkit';
 import { gesteDeLaPanoplie, gestesDeLObjet } from './gestesDeLObjet';
 

@@ -14,7 +14,7 @@ import { effectivePsychTraits } from '../engine/psychology';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
 import type { Banc } from './banc.testkit';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { openAttackCascade } from './combat/attaque';
 import { avanceEtapeCascade, draineEtapes, jouerLaFrappe } from './cascade.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';

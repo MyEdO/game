@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { applyFullPower, type CastResult, type CritChoice } from '../engine/magic';
 import type { EntreeDuJournal } from '../engine/journal';

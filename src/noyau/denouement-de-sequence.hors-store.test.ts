@@ -11,7 +11,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import * as travelFlow from './travelFlow';
 import * as journee from './voyageEnMer/journee';
-import * as enchainement from './combat/enchainement';
+import * as passageDuTour from './combat/passageDuTour';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { PendingCascade } from './pendings/cascade';
@@ -110,7 +110,7 @@ describe('#5167 — la halte d’une nuit close sous une autre séquence se dén
 describe('#5647 — le pilote immédiat repris en combat rend sa séquence allée au bout à son dénouement', () => {
   it('en combat, arrêté sur un choix tenu : sa reprise va au bout et la borne de fin de tour collectée se dénoue, une fois', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    const tours = vi.spyOn(enchainement, 'franchirLeTour').mockImplementation(() => {});
+    const tours = vi.spyOn(passageDuTour, 'franchirLeTour').mockImplementation(() => {});
     const choix = choiceStep({ id: 'c', kind: KIND_INERTE, actorId: H.id, label: fixtureText('Choix'), options: [{ key: 'a', label: fixtureText('A') }] })!;
     const rendu = runCascadeImmediate(get, set, [etape('a', KIND_INERTE), choix, etape('b', KIND_FIN_DE_TOUR)], { title: 'Manœuvre', purpose: 'combat' });
     expect(rendu, 'prémisse : le pilote s’arrête sur le choix').toBeUndefined();

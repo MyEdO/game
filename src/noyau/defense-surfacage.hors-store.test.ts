@@ -10,7 +10,7 @@ import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';
 import { openAttackCascade } from './combat/attaque';
 import { defenderFumbled } from './combat/oups';
-import { doAttack } from './combat/enchainement';
+import { doAttack } from './combat/porterLeCoup';
 import { previewAttack } from './combat/apercu';
 import { ouvrirLaDefense, idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { distanceDeCombat } from './monde/lineOfSight';

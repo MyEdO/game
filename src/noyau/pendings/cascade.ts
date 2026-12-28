@@ -305,7 +305,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  `surprise` comprise (`combatSlice.reprendreLOuverture`). LDB 13 l.31 ; CRB 033 l.29 */
   ouvertureDuCombat?: { surprise?: 'groupe' | 'ennemis' };
   /** Relance de l'Initiative au Round `round` : à sa clôture, l'ordre se calcule, ou suit son départage s'il est déjà posé
-   *  (`ordonnee`), et le Round reprend (`combat/enchainement.reprendreLaRelance`). LDB 13 l.43 */
+   *  (`ordonnee`), et le Round reprend (`combat/passageDuTour.reprendreLaRelance`). LDB 13 l.43 */
   relanceDInitiative?: { round: number; ordonnee?: true };
   /** Cascade de PEUR de FIN de Round (combat) : à sa fermeture, le store ré-appelle `resolveRoundBoundary`
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */

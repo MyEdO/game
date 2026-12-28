@@ -9,7 +9,7 @@ import { aretesA } from '../monde/wallIndex';
 import { edgeOf, wallBetween, type Scene } from '../monde/scene';
 import { lineOfSightCover } from '../monde/lineOfSight';
 import { attackEnv } from '../combat/environnement';
-import { doAttack } from '../combat/enchainement';
+import { doAttack } from '../combat/porterLeCoup';
 import { previewAttack } from '../combat/apercu';
 import { resolveAttack } from '../combat/resolution';
 import { cliquerSurLeCombattant } from '../combatOrParty';

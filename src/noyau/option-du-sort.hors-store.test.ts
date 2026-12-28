@@ -24,7 +24,7 @@ import { draineCascade } from './cascade.testkit';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { aiOvercastPlan } from './combat/incantation';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import type { BattleState } from './etat';

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon } from '../engine/types';

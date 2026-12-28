@@ -22,7 +22,7 @@ import { offresDeLActif } from './actionRegistry';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { MELEE } from './combatDeTest.testkit';
 import type { BattleState } from './etat';

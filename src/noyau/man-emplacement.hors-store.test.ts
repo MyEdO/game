@@ -18,7 +18,7 @@ import {
 import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';
 import { buildAiInput } from './combat/vueIA';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { availableAttacks } from './combatManeuvers';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';

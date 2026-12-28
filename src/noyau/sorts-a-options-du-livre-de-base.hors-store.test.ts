@@ -21,7 +21,7 @@ import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { draineCascade } from './cascade.testkit';
 import { aiOvercastPlan } from './combat/incantation';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { finalizeBattle } from './combat/finDeCombat';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';

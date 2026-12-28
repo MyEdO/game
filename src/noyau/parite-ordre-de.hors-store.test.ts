@@ -16,7 +16,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { tenuParUnHumain } from './sieges';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';

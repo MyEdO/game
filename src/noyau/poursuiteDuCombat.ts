@@ -22,7 +22,7 @@ import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { casesDeLaFuite } from './combat/deplacement';
 import { checkBattleOver } from './combat/finDeCombat';
 import { bus, EVT } from './bus';

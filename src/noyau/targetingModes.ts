@@ -114,7 +114,7 @@ import {
   castTargetBlock,
   sortsDissipables,
 } from './combat/incantation';
-import { commitPlacedZone } from './combat/enchainement';
+import { commitPlacedZone } from './combat/lancement';
 import { ciblesDuBalayage } from './combat/attaque';
 import { etapeDeProtection } from './combat/protection';
 import { atteintsDeLAttaque } from './combat/critique';

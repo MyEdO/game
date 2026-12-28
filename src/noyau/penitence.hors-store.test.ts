@@ -6,7 +6,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { liveTableDecl } from './cascade';
 import { avanceEtapeCascade, cascadeDeTest, draineEtapes } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { checkBattleOver } from './combat/finDeCombat';
 import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
 import { emptyScene, type SceneEntity } from './monde/scene';

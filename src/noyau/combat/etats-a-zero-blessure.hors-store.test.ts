@@ -3,7 +3,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
-import { applyAttackResult } from './enchainement';
+import { applyAttackResult } from './toucheDuCoup';
 import { applyOups } from './oups';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';

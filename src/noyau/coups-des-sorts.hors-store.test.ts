@@ -17,7 +17,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { actionDePlusOfferte } from './endTurnGuard';

@@ -14,7 +14,7 @@ import { buildScene } from '../../../src/noyau/mapSpec';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { snapshotSave } from '../../../src/noyau/persistance/save';
-import { applyCoupCritiqueSec } from '../../../src/noyau/combat/enchainement';
+import { applyCoupCritiqueSec } from '../../../src/noyau/combat/critiquesDuCoup';
 import { instantaneAvantLeCoup } from '../../../src/noyau/combat/critique';
 import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';

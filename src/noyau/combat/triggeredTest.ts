@@ -268,7 +268,9 @@ import { deElide, pluriel, t } from '../../i18n';
 import { depenserLaChance } from '../corruptionFlow';
 import { payerLePrix, prixDeLEtape } from '../bourseFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { accorderLAttaqueGratuite, applyFocusInterruption, toucherLesCouverts } from './enchainement';
+import { accorderLAttaqueGratuite } from './suiteDuCoup';
+import { applyFocusInterruption } from './tirsPreventifs';
+import { toucherLesCouverts } from './sortSurCible';
 import { applyBladeTrap } from './piege';
 import { confierLaSuiteDeLEtape } from './attaque';
 import { coupEnCours } from './defense';
@@ -324,7 +326,7 @@ export interface ExecCtx {
    *  le chargeur pour Frappe réactive `onCharged`, la victime touchée pour Assaut féroce `onHit` — distinct
    *  de `target`/`caster` qui sont le porteur), + le plafond /Round (`cap` = niveau du talent) et la `key`
    *  d'imputation (`freeAttacksThisRound`). Threadé par `resolveFreeAttacks` ; `accorderLAttaqueGratuite`
-   *  (couche combat/enchainement) l'emploie quand `runCombatFlow` rencontre un `effet` portant `grantFreeAttack`. Tout
+   *  (couche combat/suiteDuCoup) l'emploie quand `runCombatFlow` rencontre un `effet` portant `grantFreeAttack`. Tout
    *  est sérialisable (ids/nombres) → mirroir dans `meta.freeAttack` pour la voie cascade (héros manuel).
    *  Sans `targetId`, celle d'une manœuvre : ses frappes entrent en file à sa `key` (`mettreLesFrappesEnFile`). #7491 */
   freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre;
@@ -1042,7 +1044,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       if (!unit) return undefined;
       // Trait psy envers une personne CHOISIE (VDM 10 l.327) : la personne est désignée AVANT `applyOps`.
       if (node.effet.ops.some(visePersonneChoisie)) return designerLaPersonne(ctx, unit, node.effet, oc, reste);
-      // Ops IMPURES `grantFreeAttack` : résolues par `accorderLAttaqueGratuite` (combat/enchainement) — la frappe
+      // Ops IMPURES `grantFreeAttack` : résolues par `accorderLAttaqueGratuite` (combat/suiteDuCoup) — la frappe
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
       // laisse inertes → on les passe quand même (no-op) pour garder le journal des autres ops.
       // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique/fabrique.ts, #4011).
@@ -1052,7 +1054,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
           if (op.op === 'grantFreeAttack' && accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack, oc)) break;
         }
       }
-      // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combat/enchainement) résout l'interruption
+      // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combat/tirsPreventifs) résout l'interruption
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
       for (const op of node.effet.ops) if (op.op === 'interruptFocus') applyFocusInterruption(ctx.get, ctx.set, unit, op.sansContrecoup);
       // AA 09 l.88, l.116-136 ; EDOC 07 l.180-182, l.328

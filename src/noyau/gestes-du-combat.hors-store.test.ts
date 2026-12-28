@@ -15,7 +15,7 @@ import { declarerLaCharge, resolveFreeAttacks } from './combat/gratuites';
 import { ouvertureDeLaDissipation } from './combat/contreSort';
 import { etapeDeFrenesie } from './combat/etapes';
 import { finishPlayerAction } from './combat/finDeCombat';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { ouvrirLEtape } from './rollSeam';
 import { entiteDeLaLigne } from './combatLog';
 import { heroDuDuel, ouvrirLeCombat, poser } from './combatDeTest.testkit';

@@ -13,7 +13,7 @@ import { echelleDe } from '../geometry/grid';
 import { tileFromKey } from './monde/path';
 import { spawnEnemy } from './monde/spawn';
 import { computeMoveReach } from './combat/deplacement';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { offresDeLActif } from './actionRegistry';
 import { refusDeCharge } from './refusDuTour';
 import { mountUp } from './mount';

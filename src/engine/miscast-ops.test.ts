@@ -317,7 +317,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   }
 
   /** Pose le palier sur un héros à PB > 0, avec le libellé et la source que le dénouement passe en
-   *  `OpsCtx` (`finishMiscast`, `noyau/combat/enchainement.ts`). */
+   *  `OpsCtx` (`finishMiscast`, `noyau/combat/contrecoupDuSort.ts`). */
   function palier(seed: number) {
     const c = hero();
     const log = opsAuxDes(c, opsDuPalier(), { catalogue: cat, auteurId: null,

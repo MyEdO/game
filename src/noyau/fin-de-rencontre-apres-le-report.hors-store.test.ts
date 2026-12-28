@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';

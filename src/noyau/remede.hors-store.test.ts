@@ -21,7 +21,7 @@ import { intentAllowedFor } from './netOwnership';
 import { fenetreDuSoin } from './soin';
 import { FLOWS } from './rollFlowSpecs';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
 import { PASSE } from './laissezPasser.testkit';

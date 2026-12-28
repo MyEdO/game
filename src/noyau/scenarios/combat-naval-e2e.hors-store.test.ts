@@ -5,7 +5,7 @@ import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { applyAttackResult } from '../combat/enchainement';
+import { applyAttackResult } from '../combat/toucheDuCoup';
 import { checkBattleOver } from '../combat/finDeCombat';
 import { resolveAttack } from '../combat/resolution';
 import { draineCascade } from '../../noyau/cascade.testkit';

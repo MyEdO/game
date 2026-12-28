@@ -1,5 +1,5 @@
 /**
- * `castCommitZone` (`src/noyau/combat/enchainement.ts`) — le lanceur au sein de sa propre Zone d'Effet
+ * `castCommitZone` (`src/noyau/combat/lancement.ts`) — le lanceur au sein de sa propre Zone d'Effet
  * (`SpellTarget` kind:'area', `src/engine/spellRange.ts`) :
  *  - PAR DÉFAUT il est touché comme tout autre combattant (LDB 47 l.28, « Les Sorts marqués ZdE
  *    affectent tous les individus à l'intérieur de ce diamètre ») ;
@@ -10,7 +10,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';

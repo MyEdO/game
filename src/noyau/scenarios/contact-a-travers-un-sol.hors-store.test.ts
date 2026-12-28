@@ -10,7 +10,7 @@ import { STEP_MAX_M } from '../monde/relief';
 import { emptyScene, heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
 import { addLayer, paintTiles } from '../sceneEdit/terrain';
 import { paintHeight } from '../sceneEdit/murs';
-import { advanceTurn } from '../combat/enchainement';
+import { advanceTurn } from '../combat/passageDuTour';
 import { aiAvailableFreeAttack } from '../combat/attaque';
 import { attackEnv } from '../combat/environnement';
 import { attackPlan } from '../combat/resolution';

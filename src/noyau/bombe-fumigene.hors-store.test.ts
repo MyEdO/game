@@ -5,7 +5,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';

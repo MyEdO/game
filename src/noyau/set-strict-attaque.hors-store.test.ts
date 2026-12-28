@@ -16,7 +16,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { loadWeapon } from '../engine/items/munitions';
 import { firedAttackBlock } from './combat/environnement';
 import { attackWeaponOf } from './combat/arme';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';

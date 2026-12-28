@@ -203,10 +203,10 @@ Modèle de mort (RAW LDB 18, `engine/conditions.ts`) :
 - Passage Inconscient seulement quand `roundsAtZero > BE`, compteur avancé **1×/round** dans `tickDeath`,
   dans les deux modes de `combat-aa-blessures` (#1595 c.6219559935) ; jamais pour un objet inanimé (`isInanimate`).
 - Mort finalisée seulement si **Inconscient + 0 PB + `criticalWounds > BE`** (`inDeathCondition`),
-  vérifiée au franchissement de round (`resolveRoundBoundary`, `noyau/combat/enchainement.ts`).
+  vérifiée au franchissement de round (`resolveRoundBoundary`, `noyau/combat/passageDuTour.ts`).
 
-Côté IA (`noyau/monde/ai.ts`, `noyau/combat/enchainement.ts`) :
-- Le filtre `heroes` (plusieurs sites de `combat/enchainement.ts`) n'exclut que `!isOutOfAction` → un héros à
+Côté IA (`noyau/monde/ai.ts`, `noyau/combat/decisionDuTour.ts`, `noyau/combat/tourDeLIA.ts`) :
+- Le filtre `heroes` (`combat/tourDeLIA.ts`) n'exclut que `!isOutOfAction` → un héros à
   0 PB **conscient y reste** une cible valide.
 - L'IA cible par **menace composite** (`targetThreat`, `noyau/monde/ai.ts` : atteignabilité × fragilité ×
   danger — PAS un tri simple par PB). La fragilité (`1 + (PBmax−PBcourant)/PBmax`) double le score

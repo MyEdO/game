@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
-import { applyCast, openRoundEndCascade } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { castTargetBlock } from './combat/incantation';
 import { intentionDuClicDeCase } from './combatOrParty';
 import { emptyScene } from './monde/scene';

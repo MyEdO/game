@@ -269,7 +269,7 @@ import { activiteDuChangement } from './verdictsDInterlude/accueil';
 import { refusDuChangementDeCarriere, savoirsDuHeros } from './verdictsDInterlude/carriere';
 import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { competencesDuTalent } from '../engine/skills';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';

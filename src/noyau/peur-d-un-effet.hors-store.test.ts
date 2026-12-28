@@ -8,7 +8,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { changerLesZones } from './effets/echeances';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver } from './combat/finDeCombat';
 import { collectRoundEndPsych } from './combat/psychologie';
 import { crochetDeLaFrayeur } from './combat/crochets';

@@ -18,7 +18,7 @@ import { draineCascade } from './cascade.testkit';
 import { humanizeRefus } from './codex/refus';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { combatOrder } from './combatSetup';
 import { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
 import { deriveManeuverFromCrew, manoeuvrerParLeBarreur, shipManeuverParams } from './shipManeuver';

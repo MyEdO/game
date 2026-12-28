@@ -44,7 +44,7 @@ import { gelerOpsCtx } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { issueDeMarge, issueDeTest } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
-import { subirLEnergieEtrangere } from '../combat/enchainement';
+import { subirLEnergieEtrangere } from '../combat/contrecoupDuSort';
 import { energieDe } from '../../engine/energieEtrangere';
 import { cleDuSortAApprendre } from '../depenseDePx';
 import { depenserPx, jouerAchatDeProgression } from '../partyFlow';

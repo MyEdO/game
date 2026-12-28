@@ -13,7 +13,7 @@ import { etatInitialDuJeu } from './etat';
 import { apaiserLeCourant, entrerDansLeTourbillon } from './voyageEnMer/perils';
 import { buildSeaPlan } from './voyageEnMer/traversee';
 import { finalizePortArrivalTo, startFastVoyage } from './voyageEnMer/journee';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';

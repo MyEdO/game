@@ -5,7 +5,9 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast, applyMiscast, toucherLesCouverts } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { applyMiscast } from './combat/contrecoupDuSort';
+import { toucherLesCouverts } from './combat/sortSurCible';
 import { buildAiInput } from './combat/vueIA';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etapeDeFocalisation, jetNaturelDIncantation, refusDuLancer } from './combat/incantation';

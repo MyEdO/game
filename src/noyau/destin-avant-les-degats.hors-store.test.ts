@@ -8,7 +8,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { catalogueDuDestin } from './destin.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { activeCombatant } from './combat/arme';
-import { maybeRunEnemyTurn } from './combat/enchainement';
+import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { imposerLesD100 } from './battleRng.testkit';
 import { frapper } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';

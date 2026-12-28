@@ -136,7 +136,7 @@ export type Cloture =
   /** Le plan du héros `heros` suivi, les dés d'un achat en suspens tombés (`delegationDuPlan.ts`) ; `ia` : par le pilote IA ;
    *  `pxSeuls` : sans acheter ses objets. #7589 ; MyEdO/game#7875 */
   | { verbe: 'suivreLePlan'; heros: IdDeMembre; reprise: import('../monde/planDuNiveau').RepriseDuPlan<RaisonDuRefus>; ia?: true; pxSeuls?: true | undefined }
-  /** La série d'attaques subies de `op`, son assaillant et le membre du bord nés aux faces `faces` (`combat/enchainement.ts`).
+  /** La série d'attaques subies de `op`, son assaillant et le membre du bord nés aux faces `faces` (`combat/porterLeCoup.ts`).
    *  MDG 15 l.161-164, l.176-178 ; #7589 */
   | { verbe: 'commencerLaSerieSubie'; cible: { heros: string } | { poste: MembreDuBord['poste']; id: string }; assaillant: string;
     op: Extract<GameOp, { op: 'attaquesSubies' }>; restantes: number; apresSuite?: Suite; faces: FacesDeNaissance }
@@ -271,7 +271,7 @@ export type Cloture =
    *  sa cible et avec le contexte porté de sa pile, celui de ses frappes accordées compris. */
   | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string; freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre }
   /** Le contrecoup tiré au Tableau d'Incantation Imparfaite, dénoué une fois liés la durée et le rayon de sa rangée
-   *  (`combat/enchainement.denouerLeContrecoup`). CRB 070 l.177, l.196 */
+   *  (`combat/contrecoupDuSort.denouerLeContrecoup`). CRB 070 l.177, l.196 */
   | { verbe: 'denouerLeContrecoup'; contrecoup: PendingMiscastStep; resultat: MiscastResult; label: string }
   /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests ; `magique` : le coup l'est
    *  (`vientDeMagie`, VDM 13 l.514). */
@@ -279,8 +279,8 @@ export type Cloture =
   /** La cible d'une série d'attaques subies rendue à son hôte après les Tests de sa fin (`combat/attaque.sortirDeLaSerieSubie`).
    *  LDB 18 l.171 */
   | { verbe: 'sortirDeLaSerieSubie' }
-  /** Après-coup d'un coup appliqué (`combat/enchainement.jouerLApresCoup`), confié à l'étape que son application a poussée
-   *  et qui attend (`combat/enchainement.applyAttackResult`). */
+  /** Après-coup d'un coup appliqué (`combat/apresLeCoup.jouerLApresCoup`), confié à l'étape que son application a poussée
+   *  et qui attend (`combat/toucheDuCoup.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup }
   /** Fin de la touche d'une manœuvre dont un dé fait attendre les effets, `avant` : les Blessures et l'État Empêtré de la
    *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */

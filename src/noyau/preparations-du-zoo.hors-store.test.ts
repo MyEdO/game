@@ -20,7 +20,7 @@ import type { PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { PASSE } from './laissezPasser.testkit';
 import { freeAttackCost } from './combatManeuvers';
 import type { BattleState } from './etat';

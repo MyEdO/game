@@ -14,7 +14,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { libelleDuLancement } from './combat/apercu';
 import { ventsAnnonces, windsMagicModOf } from './combatOrParty';
 import { fenetreDIncantation } from './fenetreDIncantation';

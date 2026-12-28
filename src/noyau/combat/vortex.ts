@@ -32,7 +32,7 @@ import { changerLesZones } from '../effets/echeances';
 import { revealPurpose } from '../effets/journal';
 import { collapseStructure } from './critique';
 import { domaineDe } from './incantation';
-import { toucherLesCouverts } from './enchainement';
+import { toucherLesCouverts } from './sortSurCible';
 import { eprouverLApproche } from './tourPilote';
 import { journaliser } from '../combatLog';
 import { agressionDe, choixAverti, consentir, franchirLaPorte, sortSEnPrendA } from '../infraction';

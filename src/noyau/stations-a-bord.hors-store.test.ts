@@ -22,7 +22,7 @@ import { actionGate, offresDeLActif } from './actionRegistry';
 import { applyEffects } from './effets/effets';
 import { reculPerturbant, displaceSmaller } from './combatPlacement';
 import { attackEnv } from './combat/environnement';
-import { crochetDePoussee } from './combat/enchainement';
+import { crochetDePoussee } from './combat/poussee';
 import { resolveMovement } from './combat/deplacement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { buildScene } from './mapSpec';

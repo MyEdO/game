@@ -25,7 +25,7 @@ import { applySurprise } from './combat/protection';
 import { attackEnv } from './combat/environnement';
 import { finalizeBattle } from './combat/finDeCombat';
 import { firedWeapon } from './combat/arme';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { availableAttacks } from './combatManeuvers';
 import { attackModifiers } from '../engine/combat';

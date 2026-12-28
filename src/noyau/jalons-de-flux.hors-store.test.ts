@@ -13,7 +13,7 @@ import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { emptyScene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { poser } from './combatDeTest.testkit';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { checkBattleOver, finishCombatEnd } from './combat/finDeCombat';
 import { ouvrirLInterlude } from './interlude/ouverture';
 import { buildNightCascade, sleepParty } from './restFlow';

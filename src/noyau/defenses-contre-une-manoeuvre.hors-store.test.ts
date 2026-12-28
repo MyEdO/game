@@ -25,7 +25,8 @@ import { texteRedige } from '../hote/journal.testkit';
 import { t } from '../i18n';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { applyAttackResult, applyCast } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { resolveManeuver } from './combatManeuvers';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';
@@ -154,12 +155,22 @@ describe('l’objet qui absorbe (ADE II 04 l.481)', () => {
     expect([perdues(b, 'v'), sonne(b, 'v')]).toEqual([0, false]);
   });
 
-  it.each([['un héros', 'heros', 'ennemi'], ['un ennemi, sans fenêtre', 'ennemi', 'heros']] as const)('%s : le dé retranché, l’État subi, l’objet servi une fois', (_nom, kind, adverse) => {
-    const b = monter([cracheur('electrique', { kind: adverse }), opale(corps('v', 8, { id: 'v', kind }))]);
+  it('un héros : le dé retranché, l’État subi, l’objet servi une fois', () => {
+    const b = monter([cracheur('electrique'), opale(corps('v', 8))]);
     expect(souffler(b).filter((k) => k === 'absorption')).toHaveLength(1);
     expect([perdues(b, 'v'), sonne(b, 'v'), servie(b, 'v')]).toEqual([INDICE - BE - 4, true, true]);
     expect(souffler(b)).not.toContain('absorption');
     expect(perdues(b, 'v')).toBe(2 * (INDICE - BE) - 4);
+  });
+
+  it('un ennemi : le même dé, tiré sans fenêtre, une seule fois', () => {
+    const b = monter([cracheur('electrique', { kind: 'heros' }), opale(corps('v', 8, { id: 'v', kind: 'ennemi' }))]);
+    expect(souffler(b)).not.toContain('absorption');
+    const absorbees = INDICE - BE - perdues(b, 'v');
+    expect(absorbees).toBeGreaterThanOrEqual(1);
+    expect([sonne(b, 'v'), servie(b, 'v')]).toEqual([true, true]);
+    souffler(b);
+    expect(perdues(b, 'v')).toBe(2 * (INDICE - BE) - absorbees);
   });
 
   it('s’ajoute à l’amorti', () => {

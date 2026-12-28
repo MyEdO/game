@@ -12,7 +12,7 @@ import { carnetEnVue } from '../campagne';
 import { draineCascade, draineEtapes, jetSansEffet } from '../cascade.testkit';
 import { battleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';
-import { applyAttackResult } from '../combat/enchainement';
+import { applyAttackResult } from '../combat/toucheDuCoup';
 import { checkBattleOver } from '../combat/finDeCombat';
 import { resolveMelee } from '../../engine/combat';
 import { relireLesConditionsDEtat } from '../effets/effets';

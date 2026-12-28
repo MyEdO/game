@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCoupCritiqueSec, jouerLaFinDuRound } from './combat/enchainement';
+import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
+import { jouerLaFinDuRound } from './combat/passageDuTour';
 import { applyCriticalToTarget, instantaneAvantLeCoup } from './combat/critique';
 import { resolveAttack } from './combat/resolution';
 import { jouerLaFile, subirLesCritiques, type DesDuCritiqueDeNavire } from './critiqueDeNavire.testkit';

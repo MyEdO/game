@@ -14,7 +14,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact, MELEE } from './combatDeTest.testkit';
 import { applyEffects, runFlow } from './effets/effets';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { etatInitialDuJeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testFlow } from './monde/flow';

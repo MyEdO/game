@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { libererLesPnjsHeberges } from './cascade';
 import { draineCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, objetsQueViseLeSort } from './combat/incantation';
 import { netDuTest } from './contre-sort.testkit';
 import { gesteDIncantation } from './combatSlice';

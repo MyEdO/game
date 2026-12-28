@@ -19,7 +19,7 @@ import type { SignalDeSuite } from '../effets/marche';
 import { idDansLaSequence, pushDisplay } from '../rollSeam';
 import { recapDe } from '../recapLine';
 import { ouvrirDeDeCasse, wearActiveWeapon } from './oups';
-import { saisirEnLAir } from './enchainement';
+import { saisirEnLAir } from './desarmement';
 import { checkBattleOver } from './finDeCombat';
 
 /**

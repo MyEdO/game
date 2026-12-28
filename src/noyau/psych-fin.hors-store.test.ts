@@ -22,7 +22,7 @@ import { parseWalledAscii } from './monde/asciiMap';
 import { ciblePsy, estCibleType } from '../engine/psych/ciblage';
 import { applyOps } from '../engine/ops';
 import { findTrappingById, psychologies } from '../data';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { sourcesPsyEnVue } from './monde/porteurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { AttackResult } from '../engine/combat';

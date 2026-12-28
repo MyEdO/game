@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { castSpell } from './combat/incantation';
-import { resolveRoundBoundary, advanceTurn } from './combat/enchainement';
+import { resolveRoundBoundary, advanceTurn } from './combat/passageDuTour';
 import { counterspellCandidates, contreSortAttendu } from './combat/contreSort';
 import { createHero } from '../engine/character';
 import { acquerirTalent } from '../engine/careerSlots';

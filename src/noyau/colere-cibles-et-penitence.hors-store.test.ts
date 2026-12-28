@@ -149,7 +149,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
     expect(banniAuMonument(pretre).dieu).toBe('shallya');
   });
 
-  /** MUTATION : inverser `absent` de la conséquence perdue (`finishMiscast`, `noyau/combat/enchainement.ts`). */
+  /** MUTATION : inverser `absent` de la conséquence perdue (`finishMiscast`, `noyau/combat/contrecoupDuSort.ts`). */
   it('la cible sortie avant la table : la conséquence de la rangée est perdue, faute de cible', () => {
     const { pretre, allie } = pretreEtAllie(3);
     const journal = colere41(pretre, allie, () => banc.setState({ party: [heros(pretre.id)] }));

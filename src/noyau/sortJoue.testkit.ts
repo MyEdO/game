@@ -4,7 +4,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { menerLeCouple } from './combat/crochets';
 import { moveEnv } from './monde/combatGeometry';
 import { reachable } from './monde/path';

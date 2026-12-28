@@ -79,7 +79,7 @@ export const OPS_DE_BLESSURES = {
     // MODE COUP D'ARME (S1) : délègue au résolveur partagé `woundsFromHit` → qualités d'arme
     // (Perforante/Empaleuse), armure à la `ctx.location` et BE, sans dupliquer la mitigation.
     if (coupDArme) {
-      // Sans auteur, aucun `hitModifiers` ne détourne la touche (`combat/enchainement.encaisserLaToucheSansJet`). LDB 43 l.107
+      // Sans auteur, aucun `hitModifiers` ne détourne la touche (`combat/toucheSansJet.encaisserLaToucheSansJet`). LDB 43 l.107
       const detourne = auteur === null ? martyr : null;
       const touche = detourne?.pretre ?? target;
       const lieu = ctx.location ?? 'corps';

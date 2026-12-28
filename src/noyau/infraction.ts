@@ -39,7 +39,7 @@ import { pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { jouerPourLIA, purposeDeLaCascadeEnCours, pushStep } from './cascade';
 import { journaliser } from './combatLog';
-import { denouerLeCoupRetenu } from './combat/enchainement';
+import { denouerLeCoupRetenu } from './combat/porterLeCoup';
 import { etapeDeConscience } from './combat/protection';
 import { chainStep } from './enchainerEtape';
 import type { Jeu } from './etat';

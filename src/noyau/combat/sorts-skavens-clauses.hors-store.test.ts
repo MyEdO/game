@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { applyCast } from './enchainement';
+import { applyCast } from './resolutionDuSort';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { testScene } from '../../scenes/test-fixture';

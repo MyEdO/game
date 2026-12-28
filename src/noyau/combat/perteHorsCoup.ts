@@ -14,7 +14,9 @@ import {
 } from '../../engine/dispel';
 import { ouvrirAuSlotLibre, pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
-import { crochetDuProjectile, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from './enchainement';
+import { crochetDuProjectile } from './sortSurCible';
+import { perdreDesBlessures, subirUneBlessureCritique } from './critiquesDuCoup';
+import { porterUneTouche } from './toucheSansJet';
 import { instantaneAvantLeCoup } from './critique';
 import { leverLeSort } from './etapes';
 import { etapeDeDissipation } from './incantation';

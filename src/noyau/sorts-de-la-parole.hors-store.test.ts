@@ -16,7 +16,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { condCtx } from './bourseFlow';
 import { evalCondition } from '../engine/flowCore';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { applySurprise } from './combat/protection';
 import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';

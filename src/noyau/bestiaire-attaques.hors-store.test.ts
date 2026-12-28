@@ -17,7 +17,7 @@ import { soldeAttendu } from './soldeDuJet';
 import type { CascadeTestStep } from './pendings/etape';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';

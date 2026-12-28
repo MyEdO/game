@@ -211,7 +211,7 @@ import { noeudsDuLieu, tenantDe } from '../engine/factions';
 import { estIncessible, francTireur, semaineCourante } from '../engine/gages';
 import { noterLeRecel, receleurDuHeros, type Receleur } from './adhesions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { subirLEnergieEtrangere } from './combat/enchainement';
+import { subirLEnergieEtrangere } from './combat/contrecoupDuSort';
 import {
   campDuJet,
   entreeDeCompte,

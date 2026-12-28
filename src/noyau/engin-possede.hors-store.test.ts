@@ -18,7 +18,7 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { finalizeBattle } from './combat/finDeCombat';
 import { DESIGNATIONS } from './designations';
 import { buildScene } from './mapSpec';

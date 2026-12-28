@@ -118,13 +118,10 @@ import {
 import { menerLeCouple } from './combat/crochets';
 import { finishPlayerAction, checkBattleOver, cloreLaReprise, finishCombatEnd, releaseSeatsOfCombatants } from './combat/finDeCombat';
 import { markActed, sealApproachMoves, clearApproachMoves } from './combat/tourPilote';
+import { applyAttackResult, pilonner } from './combat/toucheDuCoup';
+import { renoncerAuLancement, castCommitZone, resoudreLeSortDeZone } from './combat/lancement';
 import {
-  applyAttackResult,
-  renoncerAuLancement,
   resumeEnemyTurn,
-  reprendreApresSauvegarde,
-  jouerLesEffetsEnAttente,
-  poursuivreLaSerie,
   advanceTurn,
   franchirLeTour,
   jouerLaFinDuRound,
@@ -133,12 +130,11 @@ import {
   lancerLeRound,
   maybeRunEnemyTurn,
   resumeSuspendedAI,
-  resumeManeuverDefense,
-  castCommitZone,
-  resoudreLeSortDeZone,
-  pilonner,
   reprendreLaRelance,
-} from './combat/enchainement';
+} from './combat/passageDuTour';
+import { reprendreApresSauvegarde, jouerLesEffetsEnAttente } from './combat/critiquesDuCoup';
+import { poursuivreLaSerie } from './combat/porterLeCoup';
+import { resumeManeuverDefense } from './combat/suiteDuCoup';
 import { tirImposeEnAttente, defenseEnv } from './combat/environnement';
 import { effectiveSpellOf, overcastReset, epreuveDue } from './combat/surincantation';
 import { inFiringBand, payerLeTirRapide } from './combat/oups';

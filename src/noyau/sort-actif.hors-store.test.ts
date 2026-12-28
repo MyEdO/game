@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { ACTION_CANDIDATES } from './actionRegistry';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { refusDuLancer } from './combat/incantation';
 import { gesteDIncantation } from './combatSlice';

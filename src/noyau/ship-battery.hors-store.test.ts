@@ -10,7 +10,7 @@ import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
 import { applyShipPostes } from './monde/shipPostes';
 import { resolveVolley } from '../engine/volley';
-import { jouerLesTirsDeBordee } from './combat/enchainement';
+import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { findVehicleById } from '../data';

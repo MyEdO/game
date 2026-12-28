@@ -21,7 +21,8 @@ import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, runCombatFlow } from
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { runFlow } from './effets/effets';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { applyAttackResult, doAttack } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { doAttack } from './combat/porterLeCoup';
 import { resolveAttack } from './combat/resolution';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';

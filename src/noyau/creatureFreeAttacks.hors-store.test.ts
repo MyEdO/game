@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { activeCombatant } from './combat/arme';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
-import { resolveRoundBoundary } from './combat/enchainement';
+import { resolveRoundBoundary } from './combat/passageDuTour';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';

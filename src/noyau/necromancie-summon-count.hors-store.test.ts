@@ -10,7 +10,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { findSpellById } from '../data';
 import { evaluateCasting } from '../engine/magic';
 import { bonus, effectiveChar } from '../engine/characteristics';

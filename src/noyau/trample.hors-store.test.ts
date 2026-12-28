@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { cibleDEcartDeTaille, availableAttacks } from './combatManeuvers';
 import { mountMovement } from './mount';
 import { ACTION_GATES } from './actionRegistry';

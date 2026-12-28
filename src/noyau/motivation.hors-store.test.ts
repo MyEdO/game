@@ -21,7 +21,7 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ba
 import { startCascade } from './cascade';
 import { draineEtapes, poseSansEffet } from './cascade.testkit';
 import { runFlow } from './effets/effets';
-import { commitPlacedZone } from './combat/enchainement';
+import { commitPlacedZone } from './combat/lancement';
 import { testFlow } from './monde/flow';
 import { cleDeFixture } from './noyau.testkit';
 import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';

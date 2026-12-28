@@ -7,7 +7,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { draineEtapes } from './cascade.testkit';
 import { humanizeOp } from './codex/humanize';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { opValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';

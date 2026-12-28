@@ -11,7 +11,7 @@ import { verticalTiles } from '../monde/relief';
 import { placeCombatant } from '../monde/spawn';
 import { heightAt, isWalkable, plancherPresent, type Scene } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { advanceTurn } from '../combat/enchainement';
+import { advanceTurn } from '../combat/passageDuTour';
 import { attackEnv } from '../combat/environnement';
 import { buildAiInput } from '../combat/vueIA';
 import { chooseEnemyAction } from '../monde/ai';

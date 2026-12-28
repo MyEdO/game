@@ -31,7 +31,7 @@ import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { attackEnv } from './combat/environnement';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog } from './combat/journalIA';
 import { areaTargets } from './combatArea';
 import { mountMovement } from './mount';

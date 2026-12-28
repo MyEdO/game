@@ -8,7 +8,7 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { applyCriticalToTarget } from './combat/critique';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { emptyScene, isWalkable, type Scene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { nomDe } from '../engine/nom';

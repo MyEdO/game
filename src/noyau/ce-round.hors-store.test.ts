@@ -10,7 +10,7 @@ import { combatReduit, heroDuDuel, reluDans } from './combatDeTest.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { sousLeBanc } from './persistance/save.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './index';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { marquesDuCombattant } from './marquesDesEtats';
 import { humanizeOp } from './codex/humanize';

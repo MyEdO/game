@@ -69,7 +69,7 @@ import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, openContractionCascade } from './combat/finDeCombat';
 import { instantaneAvantLeCoup } from './combat/critique';
-import { perdreDesBlessures } from './combat/enchainement';
+import { perdreDesBlessures } from './combat/critiquesDuCoup';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { destinEnAttente } from './combat/hitModifiers';
 import {

@@ -12,7 +12,7 @@ import { testScene } from '../scenes/test-fixture';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, ASSAUT, MORSURE } from './elanDuDuel.testkit';
 import { stacks, COND } from '../engine/conditions';
 import { availableAttacks } from './combatManeuvers';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { resolveFreeAttacks } from './combat/gratuites';
 import { testValue } from '../engine/skills';
 import { offresDeLActif } from './actionRegistry';

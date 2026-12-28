@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { aiCreatureFreeAttacks, buildAiInput } from './combat/vueIA';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castOvercastAxes } from './combat/surincantation';
 import { resolveManeuver, valeurDeLaZone } from './combatManeuvers';
 import { faitsDuLieu } from './faitsDuLieu';

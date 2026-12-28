@@ -19,7 +19,7 @@ import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
 import { pushStep, type TableStepDef } from './cascade';
 import { cloreLaReprise } from './combat/finDeCombat';
-import { recompterLeCoupDevie, solderLeCoup } from './combat/enchainement';
+import { recompterLeCoupDevie, solderLeCoup } from './combat/critiquesDuCoup';
 import { reprendreLeCritiqueSuspendu, suspendreLeCritique, type CoupDevie } from './combat/critique';
 import { cloturer } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';

@@ -4,7 +4,7 @@ import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.test
 import { FIN } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { ouvrirLeBanc } from './banc.testkit';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { etatDeTourNeuf } from './combat/tour';
 import { traverseeGardee } from './monde/zones.testkit';
 import { emptyScene } from './monde/scene';

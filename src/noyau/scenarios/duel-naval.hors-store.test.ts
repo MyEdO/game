@@ -16,7 +16,7 @@ import { isMerScene } from '../../noyau/monde/scene';
 import { nomDe } from '../../engine/nom';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { casesDansLaPortee, chebyshev } from '../../engine/grid';
-import { armerLaSuite, runEnemyAI } from '../combat/enchainement';
+import { armerLaSuite, runEnemyAI } from '../combat/tourDeLIA';
 import { checkBattleOver } from '../combat/finDeCombat';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';

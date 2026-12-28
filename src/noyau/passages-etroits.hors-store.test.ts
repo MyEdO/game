@@ -4,7 +4,8 @@
  * Maladresse et l'IA. LSS 38 l.13-27
  */
 import { describe, it, expect } from 'vitest';
-import { applyAttackResult, runEnemyAI } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { attackEnv } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { defenseDeMelee } from './combatManeuvers';

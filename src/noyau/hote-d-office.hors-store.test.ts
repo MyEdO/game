@@ -15,7 +15,7 @@ import { openSkillTest } from './effets/testDuFlux';
 import { condCtx } from './bourseFlow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { startCascade } from './cascade';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { findSpellById } from '../data';

@@ -13,7 +13,7 @@ import { scenario as rueDu48 } from '../scenes/test-scenarios/rue-du-48';
 import { testScene } from '../scenes/test-fixture';
 import { PASSE } from './laissezPasser.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import type { BattleState } from './etat';
 import { portesDuMobile } from './marcheDuGroupe';
 import { chooseEnemyAction } from './monde/ai';

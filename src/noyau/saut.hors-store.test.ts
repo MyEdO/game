@@ -17,7 +17,7 @@ import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { computeLeapReach, computeMoveReach } from './combat/deplacement';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { cheminsDuGroupe } from './monde/exploreNav';
 import type { Pt } from './monde/path';
 import { emptyScene, type Scene } from './monde/scene';

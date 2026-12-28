@@ -19,7 +19,7 @@ import { runFlow } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry, critSeverityDecl } from './combat/critique';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { emptyScene } from './monde/scene';

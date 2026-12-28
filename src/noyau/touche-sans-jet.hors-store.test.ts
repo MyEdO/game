@@ -30,7 +30,7 @@ import { resolveWeaponArea } from './combatArea';
 import { journaliser } from './combatLog';
 import { applyOups } from './combat/oups';
 import { firedWeapon } from './combat/arme';
-import { jouerLesTirsDeBordee } from './combat/enchainement';
+import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { previewAttack } from './combat/apercu';
 import { choiceStep } from './rollSeam';
 import { fireTriggers } from './triggeredEffects';

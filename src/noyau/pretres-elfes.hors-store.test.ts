@@ -36,7 +36,7 @@ import { runSeaDay } from './voyageEnMer/journee';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { runFlow } from './effets/effets';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { castTargetBlock } from './combat/incantation';
 import { checkFocusInterruption } from './combat/focalisation';
 import { cliquerSurLeCombattant } from './combatOrParty';

@@ -30,7 +30,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { applyLeafOps, ouvrirChute } from './effets/ops';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { defenseEnv } from './combat/environnement';
 import { previewAttack } from './combat/apercu';
 import { weaponContextOf } from './combat/arme';

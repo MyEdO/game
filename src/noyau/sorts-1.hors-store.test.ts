@@ -25,7 +25,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { leverLeSort } from './combat/etapes';
 import { menerLeCouple } from './combat/crochets';
 import { heightAt, structureIsDown, tileAt, type WallSeg } from './monde/scene';

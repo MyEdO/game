@@ -10,7 +10,7 @@ import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { apprendre, catalogueDuDuel, combatDeLElan, herosDeLElan, DESARMER } from './elanDuDuel.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { imposerLesD100 } from './battleRng.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';

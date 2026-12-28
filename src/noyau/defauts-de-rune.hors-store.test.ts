@@ -23,7 +23,7 @@ import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { activeCombatant } from './combat/arme';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import type { BattleState } from './etat';
 import type { Possession } from '../engine/possession';
 import { payerLaCharge } from './consumableFlow';

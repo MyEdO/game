@@ -25,7 +25,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { spendableAdvantage } from './combat/advantagePool';
 import { runCombatFlow } from './combat/triggeredTest';
 import { MELEE, reluDans } from './combatDeTest.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { seChevauchent } from './monde/combatGeometry';
 import { placeCombatant } from './monde/spawn';

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, ciblesDeLIncantation } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { menerLeCouple } from './combat/crochets';

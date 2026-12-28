@@ -21,7 +21,7 @@ import { draineEtapes } from './cascade.testkit';
 import { runFlow } from './effets/effets';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { combatReduit, heroDuDuel } from './combatDeTest.testkit';
-import { doAttack } from './combat/enchainement';
+import { doAttack } from './combat/porterLeCoup';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { testFlow } from './monde/flow';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';

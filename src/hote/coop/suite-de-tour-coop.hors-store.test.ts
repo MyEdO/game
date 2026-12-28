@@ -7,7 +7,7 @@ import { FakeTransport } from './transport.testkit';
 import { HostSession, GuestSession } from './session';
 import { ENTREES_DU_BANC, ouvrirLeBanc, surUnBancHorsTest, type Banc } from '../../noyau/banc.testkit';
 import { aiTurnLog, clearAiTurnLog } from '../../noyau/combat/journalIA';
-import { maybeRunEnemyTurn } from '../../noyau/combat/enchainement';
+import { maybeRunEnemyTurn } from '../../noyau/combat/passageDuTour';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';

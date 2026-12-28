@@ -20,7 +20,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { texteAuJournal } from '../hote/journal';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { castCommitZone, commitPlacedZone } from './combat/enchainement';
+import { castCommitZone, commitPlacedZone } from './combat/lancement';
 import { leverLeSort } from './combat/etapes';
 import { menerLeCouple } from './combat/crochets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';

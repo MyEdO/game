@@ -30,7 +30,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeOp } from './codex/humanize';
 import { catalogueDuBanc } from './banc.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

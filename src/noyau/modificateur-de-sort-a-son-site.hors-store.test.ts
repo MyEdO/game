@@ -22,7 +22,7 @@ import { ouvrirLesReperages } from './combat/turnHooks';
 import { runFlow } from './effets/effets';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { etapeDeFrenesie } from './combat/etapes';
-import { doAttack } from './combat/enchainement';
+import { doAttack } from './combat/porterLeCoup';
 import { initialNet, type Jeu } from './etat';
 import { jetsEnVue } from './jetsEnVue';
 import { testFlow } from './monde/flow';

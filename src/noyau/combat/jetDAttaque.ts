@@ -51,7 +51,7 @@ import { jeterAuDe } from '../rollSeam';
 import { campSpend, rendreLAttaqueAchetee } from './advantagePool';
 import { previewAttack } from './apercu';
 import { attackWeaponOf, firedWeapon } from './arme';
-import { lancerLAttaque } from './enchainement';
+import { lancerLAttaque } from './lancement';
 import { plancherOpposeForce, porteeDuCoup } from './oppositionDuCoup';
 import { jeterLAttaqueEnAttente } from './resolution';
 import { bouclierDuBinomeEnDefense } from './surnombre';

@@ -5,7 +5,8 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { battleRng, poserBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { castCommitZone, runEnemyAI } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { fenetreDuJeu } from './combatAuto';

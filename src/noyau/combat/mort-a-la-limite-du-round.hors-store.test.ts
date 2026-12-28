@@ -12,7 +12,7 @@ import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
-import { advanceTurn } from './enchainement';
+import { advanceTurn } from './passageDuTour';
 import { etatDeTourNeuf } from './tour';
 import { emptyScene } from '../monde/scene';
 

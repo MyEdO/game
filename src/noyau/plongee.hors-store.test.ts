@@ -31,7 +31,7 @@ import { applyLeafOps } from './effets/ops';
 import { attackPlan } from './combat/resolution';
 import { castTargetBlock } from './combat/incantation';
 import { finalizeBattle } from './combat/finDeCombat';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

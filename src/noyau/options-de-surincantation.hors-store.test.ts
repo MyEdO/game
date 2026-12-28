@@ -23,7 +23,7 @@ import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { aiOvercastPlan } from './combat/incantation';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { applyCounterspellOutcome } from './combat/contreSort';
 import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { cliquerSurLeCombattant } from './combatOrParty';

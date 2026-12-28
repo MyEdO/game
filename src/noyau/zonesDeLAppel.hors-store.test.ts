@@ -12,7 +12,7 @@ import { bus, EVT, type ChargeDeZone } from './bus';
 import { effetsDeLAppel, zonesQuiDurentEnVue, type Effet } from './effetsDeLAppel';
 import { caseEnVue } from './visionDuGroupe';
 import { resolveManeuver } from './combatManeuvers';
-import { castCommitZone } from './combat/enchainement';
+import { castCommitZone } from './combat/lancement';
 import { seedBattleRng } from './battleRng';
 import { findDomainById, findManeuverById, findSpellById, type SpellData } from '../data';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';

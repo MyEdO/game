@@ -12,7 +12,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveAttack } from './combat/resolution';
 import { PASSE } from './laissezPasser.testkit';
 import type { BattleState } from './etat';

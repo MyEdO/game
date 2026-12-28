@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, toucherLesCouverts } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { toucherLesCouverts } from './combat/sortSurCible';
 import { castTargetBlock } from './combat/incantation';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';

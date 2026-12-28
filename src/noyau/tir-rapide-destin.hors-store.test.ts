@@ -6,7 +6,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { activeCombatant } from './combat/arme';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';

@@ -11,7 +11,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { jouerLeTourDeLIA, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import { crochetDePoussee } from './combat/enchainement';
+import { crochetDePoussee } from './combat/poussee';
 import { mobileDuTour, sacrifierLAvantagePourPartir } from './combat/deplacement';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue } from './rompreLeContact.testkit';

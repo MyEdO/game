@@ -5,7 +5,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { advanceTurn, resumeSuspendedAI } from './combat/enchainement';
+import { advanceTurn, resumeSuspendedAI } from './combat/passageDuTour';
 import { drainerLesGratuites } from './combat/attaque';
 import { ouvrirLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { imposerLesD100 } from './battleRng.testkit';

@@ -25,7 +25,7 @@ import type { CascadeStep } from './pendings/cascade';
 import { applyOps } from '../engine/ops';
 import { TIME_COST } from '../engine/timeCost';
 import { effectiveSpellOf } from './combat/surincantation';
-import { resoudreLeSortDeZone } from './combat/enchainement';
+import { resoudreLeSortDeZone } from './combat/lancement';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { refusDeLaValidation } from './validationDeFenetre';

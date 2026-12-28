@@ -46,7 +46,7 @@ import {
   voieDuDesengagement,
   type VoieDuDesengagement,
 } from './combat/desengagement';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { defenseEnv } from './combat/environnement';
 import { completeFlee } from './combat/finDeCombat';
 import { fuirDevant } from './combat/gratuites';

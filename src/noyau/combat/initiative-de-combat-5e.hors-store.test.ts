@@ -16,7 +16,7 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { emptyScene } from '../monde/scene';
 import { testScene } from '../../scenes/test-fixture';
 import { ordreDuRoundSuivant } from './tour';
-import { applyAttackResult } from './enchainement';
+import { applyAttackResult } from './toucheDuCoup';
 import { resolveOpposed, type TestResult } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { MANQUE_DE_TEST } from '../../engine/journal.testkit';

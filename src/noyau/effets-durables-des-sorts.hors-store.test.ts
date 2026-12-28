@@ -29,7 +29,7 @@ import { buildAiInput } from './combat/vueIA';
 import { crochetDeTeleportation, poserLeTeleporte } from './combat/crochets';
 import { poserLeRecul } from './combat/coup';
 import { refusDuLancer } from './combat/incantation';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { cloturer } from './effets/suites';
 import { magieDuLieu } from './magieDuLieu';
 import { fireTriggers } from './triggeredEffects';
