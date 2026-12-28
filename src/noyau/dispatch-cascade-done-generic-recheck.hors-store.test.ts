@@ -15,11 +15,11 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Verrou STRUCTUREL (#345, correction juge ronde 3) : `dispatchCascadeDone` (combatSlice.ts) re-vérifie
+ * Verrou STRUCTUREL (#345, correction juge ronde 3) : `dispatchCascadeDone` (combat/clotureDeLaCascade.ts) re-vérifie
  * `checkBattleOver` à la clôture de N'IMPORTE QUELLE cascade, pas seulement `purpose:'combat'`. Aucun
  * purpose non-combat ne coexiste avec un combat AUJOURD'HUI, mais le garde précédent ne routait le
  * re-check QUE dans la branche `purpose==='combat'` — un futur purpose ouvert en combat (ex. un Test
- * d'Avantage `purpose:'test'` déjà tiré pendant un combat, `gagnerLAvantage` de combatSlice.ts)
+ * d'Avantage `purpose:'test'` déjà tiré pendant un combat, `gagnerLAvantage` de combat/gestes/attaque.ts)
  * referait le trou d'écrasement/victoire-manquée sans qu'aucun test ne le voie.
  *
  * Ce test construit l'état HYPOTHÉTIQUE (combat actif + cascade `purpose:'test'` pendante + dernier

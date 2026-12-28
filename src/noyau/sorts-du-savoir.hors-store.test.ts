@@ -21,7 +21,7 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { menerLeCouple } from './combat/crochets';
 import { objetsQueViseLeSort } from './combat/incantation';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { porteMasquee, type Scene, type SceneEntity } from './monde/scene';

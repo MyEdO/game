@@ -43,7 +43,7 @@ const BARGE = 'barge-du-groupe';
 const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'];
 
 /** Le roster des membres de la rencontre (la cogue, la barge du groupe, l'équipage de la cogue), par la fiche que
- *  `combatSlice` spawne au démarrage (`ficheDEntite`). */
+ *  `combat/ouverture.ts` spawne au démarrage (`ficheDEntite`). */
 function spawnRoster(): Combatant[] {
   const ids = [COGUE, BARGE, ...EQUIPAGE];
   return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheDEntite(e, presetPnjById, sourceDeLaGraine));
@@ -144,7 +144,7 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
   it('applyShipPostes pose le mannedPoste sur le Soldat + le Chasseur, et l’attaque « Servir » apparaît', () => {
     const party = scen.construire(idsDeTest, CAT).party;
     const all = [...party, ...spawnRoster()];
-    applyShipPostes(all); // comme combatSlice au démarrage
+    applyShipPostes(all); // comme combat/ouverture.ts au démarrage
     const gunners = party.filter((h) => h.mannedPoste);
     expect(gunners.length).toBe(2); // le Soldat (seed 101) + le Chasseur (seed 303)
     const battle = { combatants: all, acted: false } as unknown as BattleState;

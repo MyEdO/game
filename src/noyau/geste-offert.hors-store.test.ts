@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import { offresDeLActif } from './actionRegistry';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { humanizeRefus } from './codex/refus';
 import { formatImperial } from '../engine/clock';

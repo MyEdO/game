@@ -17,7 +17,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  * (un pas, l'Action, l'annulation d'un déplacement, le passage au combattant suivant) change
  * l'empreinte — l'armement devient caduc PAR CONSTRUCTION, sans remise à zéro dispersée à chaque site.
  * Seule exception nécessaire : `annulerLeDeplacement`, INVERSE unique de l'économie, RESTAURE une empreinte
- * déjà vue et désarme donc explicitement (`combatSlice.ts`, `endTurnArmed: undefined`).
+ * déjà vue et désarme donc explicitement (`combat/gestes/tour.ts`, `endTurnArmed: undefined`).
  */
 export function turnEconomyStamp(b: BattleState): string {
   return `${b.round}|${b.turn}|${casesParcourues(b)}|${b.acted ? 1 : 0}|${b.actionsDePlus ?? 0}`;

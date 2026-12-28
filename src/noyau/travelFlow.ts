@@ -1317,7 +1317,7 @@ export function stepRecapLines(step: CascadeStep): RecapLine[] {
  * cascade de nuit (`travelMarch`). Puis : interruption (péripétie) →
  * recap `interrupted` + suite différée ; arrivée au lieu (`arriverAuLieu`) ; sinon → halte de nuit (`ouvrirLeRepos`).
  * Efface le contexte transitoire du jour. Renvoie `true` (le segment est toujours clos ici).
- * `done` : la cascade `travelDay` FINALISÉE (`dispatchCascadeDone`, `combatSlice.ts`) — ses étapes
+ * `done` : la cascade `travelDay` FINALISÉE (`dispatchCascadeDone`, `combat/clotureDeLaCascade.ts`) — ses étapes
  * committées portent les lignes de récap phase-taguées (#349) ; absente quand `buildTravelDayCascade`
  * n'a produit AUCUNE étape (la météo/hors-cascade a déjà été poussée directement sur `recapDay.lines`).
  */

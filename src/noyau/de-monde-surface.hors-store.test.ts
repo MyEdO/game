@@ -1074,7 +1074,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
       steps: [etapeAffichage('sus', cleDeFixture('sonde-suspend')), etapeTableMonde('t2'), etapeAffichage('fin')],
     });
     // L'applier SUSPEND la séquence en plein vol ; la couture de CLÔTURE (`dispatchCascadeDone`,
-    // combatSlice) la REPREND aussitôt — slot libre, hors combat : c'est la reprise du jeu réel.
+    // combat/clotureDeLaCascade) la REPREND aussitôt — slot libre, hors combat : c'est la reprise du jeu réel.
     get().jetValider('cascade');
     expect(get().suspendedCascades, 'la pile est rendue').toHaveLength(0);
     expect(get().pendingCascade!.cursor, 'la reprise se pose SUR la table').toBe(1);

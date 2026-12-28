@@ -727,7 +727,7 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
  * (`const st = {...}; st.target = …`) échappe au scanner.
  */
 const HORS_PERIMETRE_COMBAT = [
-  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/combatSlice.ts', 'src/noyau/effets/',
+  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/effets/',
   'src/noyau/combatManeuvers.ts', 'src/noyau/encounterPsychFlow.ts', 'src/noyau/shipManeuver.ts',
   'src/noyau/targetingModes.ts', 'src/noyau/rollFlowSpecs.ts', 'src/noyau/rollFlowFactory.ts',
 ];
@@ -1428,33 +1428,33 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
     // Une seule représentation jusqu'au dispatcher : #2639.
     expect(sondeVoit('function relais() { return applyTalentFreeAttack(g, s, a, op, fa); } relais();'), 'le scan par NOM voit le point, pas le relais').toBe(1);
     expect(relaisDuCoup().sites, 'un relais NEUF d’un point du coup : son appelant doit consommer son retour').toEqual([
-      'src/noyau/combat/bordee.ts lacherLaBordee',
-      'src/noyau/combat/suiteDuCoup.ts accorderLAttaqueGratuite',
-      'src/noyau/combat/porterLeCoup.ts attaqueDeLaSerie',
-      'src/noyau/combat/suiteDuCoup.ts autoCleave',
-      'src/noyau/combat/porterLeCoup.ts commencerLaSerieSubie',
-      'src/noyau/combat/porterLeCoup.ts coupNonParti',
-      'src/noyau/combat/porterLeCoup.ts denouerLeCoupRetenu',
-      'src/noyau/combat/suiteDuCoup.ts frapperDeLaSecondeParLaMachine',
-      'src/noyau/combat/impacts.ts guiderLImpact',
       'src/noyau/combat/apresLeCoup.ts jouerLApresCoup',
       'src/noyau/combat/apresLeCoup.ts jouerLaDefenseVisee',
       'src/noyau/combat/apresLeCoup.ts jouerLaFrappePassive',
-      'src/noyau/combat/suiteDuCoup.ts jouerLaSuiteDuCoup',
       'src/noyau/combat/apresLeCoup.ts jouerLaVolee',
-      'src/noyau/combat/tirsPreventifs.ts jouerLeTirRapide',
-      'src/noyau/combat/suiteDuCoup.ts jouerLeTourbillon',
-      'src/noyau/combat/suiteDuCoup.ts jouerLesTirsDeBordee',
+      'src/noyau/combat/apresLeCoup.ts tirerDeLaVolee',
+      'src/noyau/combat/bordee.ts lacherLaBordee',
+      'src/noyau/combat/coupAuJet.ts resoudreLeCoup',
+      'src/noyau/combat/impacts.ts guiderLImpact',
       'src/noyau/combat/impacts.ts porterLImpact',
+      'src/noyau/combat/porterLeCoup.ts attaqueDeLaSerie',
+      'src/noyau/combat/porterLeCoup.ts commencerLaSerieSubie',
+      'src/noyau/combat/porterLeCoup.ts coupNonParti',
+      'src/noyau/combat/porterLeCoup.ts denouerLeCoupRetenu',
       'src/noyau/combat/porterLeCoup.ts porterLeCoup',
       'src/noyau/combat/porterLeCoup.ts poursuivreLaSerie',
       'src/noyau/combat/porterLeCoup.ts poursuivreSansLeCoup',
       'src/noyau/combat/porterLeCoup.ts rendreLeCoup',
+      'src/noyau/combat/suiteDuCoup.ts accorderLAttaqueGratuite',
+      'src/noyau/combat/suiteDuCoup.ts autoCleave',
+      'src/noyau/combat/suiteDuCoup.ts frapperDeLaSecondeParLaMachine',
+      'src/noyau/combat/suiteDuCoup.ts jouerLaSuiteDuCoup',
+      'src/noyau/combat/suiteDuCoup.ts jouerLeTourbillon',
+      'src/noyau/combat/suiteDuCoup.ts jouerLesTirsDeBordee',
       'src/noyau/combat/suiteDuCoup.ts resumeCleaveChain',
       'src/noyau/combat/suiteDuCoup.ts runCleaveChain',
+      'src/noyau/combat/tirsPreventifs.ts jouerLeTirRapide',
       'src/noyau/combat/tirsPreventifs.ts runPreemptShots',
-      'src/noyau/combat/apresLeCoup.ts tirerDeLaVolee',
-      'src/noyau/combatSlice.ts resoudreLeCoup',
       'src/noyau/rompreLeContact.ts porterLeCoupDansLeDos',
     ]);
   });

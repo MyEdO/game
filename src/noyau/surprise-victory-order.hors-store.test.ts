@@ -22,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * est construite ICI par `applySurprise` (VRAI `testDeclencheEnBande` influençable, héros manuel) et RÉSOLUE par les
  * actions du noyau (`jetLancer('cascade')`/`fenetreFermer('cascade')`) : la continuation vers la victoire différée n'est
  * PROVOQUÉE par aucun `set()` manuel d'état interne ni `checkBattleOver` rappelé à la main — elle vient de
- * `dispatchCascadeDone` (combatSlice), qui re-vérifie `checkBattleOver` à la clôture d'une cascade 'combat'.
+ * `dispatchCascadeDone` (combat/clotureDeLaCascade), qui re-vérifie `checkBattleOver` à la clôture d'une cascade 'combat'.
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);

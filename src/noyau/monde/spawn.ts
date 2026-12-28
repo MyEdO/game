@@ -795,7 +795,7 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
   if (porteur.vehicule !== undefined) {
     // MDG 13 : la coque (`vehicleCombatant`, facette `hull`), à PV, sans arme ni Mouvement, immune à la Psychologie,
     // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `kind: 'ennemi'`, que
-    // `side: 'allie'` du membre change en `'heros'` (`combatSlice`).
+    // `side: 'allie'` du membre change en `'heros'` (`combat/ouverture.ts`).
     const coque = entreeDe('vehicles', porteur.vehicule, cat);
     const c = coque && vehicleCombatant(coque, id);
     if (!c) throw new RefIrresoluble(porteur.vehicule, id);

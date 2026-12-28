@@ -10,7 +10,7 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { runCombatFlow } from './combat/triggeredTest';
 import { refusDeLaBranche } from './effets/branches';
 import { runFlow } from './effets/effets';
-import { gesteDeDetermination } from './combatSlice';
+import { gesteDeDetermination } from './combat/determination';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { findSpellById, type SpellData } from '../data';

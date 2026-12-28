@@ -149,7 +149,7 @@ export function surprendreParLInvisible(get: Get, attacker: Combatant, target: C
 
 /**
  * Arme RÉELLEMENT employée par une attaque PILOTÉE (`AttaqueDue`) — SOURCE UNIQUE (#1026) consommée
- * par l'application (`combatSlice.resoudreLeCoup`) ET par la modale d'attaque : deux résolutions séparées peuvent
+ * par l'application (`coupAuJet.resoudreLeCoup`) ET par la modale d'attaque : deux résolutions séparées peuvent
  * rendre des armes de type/portée différents pour le MÊME `pa`, donc deux verdicts d'interposition
  * (`surfacedDefensePending`) opposés — l'écran annoncerait le résultat puis la fenêtre l'invaliderait.
  *
@@ -241,7 +241,7 @@ export function firedWeapon(
   // Règles d'arme CONTEXTUELLES de Groupe (LDB 62) repliées sur le profil : Lance de cavalerie hors Charge
   // → improvisée (l.59) ; Fléau sans la Spécialisation → Dangereuse + aucun Atout (l.146-147). Liées ICI —
   // funnel UNIQUE attaquant ⊕ arme ⊕ contexte — donc la MÊME arme transformée sert la touche/les Dégâts
-  // (`resolveAttack` → `applyHit`) ET la Maladresse sur un RATÉ : `combatSlice.resoudreLeCoup` et l'IA RE-DÉRIVENT l'arme
+  // (`resolveAttack` → `applyHit`) ET la Maladresse sur un RATÉ : `coupAuJet.resoudreLeCoup` et l'IA RE-DÉRIVENT l'arme
   // par `firedWeapon`, si bien que `dangerousNine` voit la Dangereuse du Fléau sans compétence.
   const employee = effectiveWeapon(w, weaponContextOf(attacker, w, target, { harpoonRopeCut, sansEquipe: !!combatants && tireSansEquipe(scene, attacker, w, combatants, cat) }, cat), cat);
   if (versUneCase || employee.type !== 'distance') return employee;

@@ -2,7 +2,7 @@
  * RUNNER de CONSOMMABLE (#50) — exécute le **Flow** d'un objet consommé (drogues LDB 71, herbes/potions
  * LDB 72, nécessaires LDB 67) sur son BUVEUR, cadence-aware (« zéro jet silencieux ») :
  *
- * Le geste est `utiliserLObjet` (combatSlice), en combat comme hors combat ; la voie suit le contexte :
+ * Le geste est `utiliserLObjet` (combat/gestes/equipement), en combat comme hors combat ; la voie suit le contexte :
  *  - EN COMBAT : délègue à `runCombatFlow` (héros manuel → un nœud `test` devient une
  *    étape de cascade INFLUENÇABLE ; cadence auto → jet inline) — la même voie que les sorts/triggers.
  *  - HORS COMBAT : hôte de scène d'`executerFlow` — un nœud `test` ouvre la modale de Test

@@ -409,7 +409,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     et(fantassin, ACTION_GATES['action-libre-hors-frenesie'])(ctx),
   'mouvement-intact': mouvementIntact,
   'mouvement-restant-fantassin': (ctx) => et(fantassin, ACTION_GATES['mouvement-restant'])(ctx),
-  /** MIROIR de la garde de `annulerLeDeplacement` (`combatSlice.ts`) : le segment restaurable est le
+  /** MIROIR de la garde de `annulerLeDeplacement` (`combat/gestes/champ.ts`) : le segment restaurable est le
    *  SNAPSHOT, pas le compteur — `seRelever` écrit `movementUsed` sans en poser un, et le
    *  verbe n'aurait rien à défaire. Le contrôle du siège n'entre pas ici (il est au verbe
    *  et aux contextes de surface : `live` pour la console, `cur` pour la touche). */
@@ -1240,7 +1240,7 @@ export interface ContexteDOffre {
   pickKey?: IdDObjetRamassable;
   /** COQUE visée (`hullId`) — bordée, chant, rechargement de pièce, prise d'une station. */
   shipId?: IdDeCombattant;
-  /** MEMBRE D'ÉQUIPAGE qui agit sur la coque (`manoeuvrerLeNavire(crewId)`, `noyau/combatSlice.ts`) : c'est le
+  /** MEMBRE D'ÉQUIPAGE qui agit sur la coque (`manoeuvrerLeNavire(crewId)`, `noyau/combat/gestes/equipage.ts`) : c'est le
    *  barreur, pas le navire. Deux champs parce que ce sont deux entités — un seul mentait. */
   crewId?: IdDeCombattant;
   posteUid?: IdDePoste;
@@ -1641,7 +1641,7 @@ export function armerLOffre(get: Get<JeuDuNoyau>, def: ActionDef): void {
   if (def.intent && !unSiegeAgit()) get().poserLIntention(def.id);
 }
 
-/** Les corps des verbes de la barre, ceux du combat (`createCombatSlice`) : armer l'intention d'une offre est tout son
+/** Les corps des verbes de la barre, ceux du combat (`gestesDuCombat`) : armer l'intention d'une offre est tout son
  *  geste, que son verdict joue (`armerLOffre`) ; le mode du combat se désarme par `null`. */
 type CorpsDeLaBarre = Omit<VerbesDeLaBarre, 'armerLIntention' | 'armerLeMode'> & { armerLeMode: (mode: BattleActionMode | null) => void };
 

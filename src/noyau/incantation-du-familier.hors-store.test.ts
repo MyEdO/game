@@ -22,7 +22,7 @@ import { applyEffects } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
 import { castSpell } from './combat/incantation';
 import { finalizeBattle } from './combat/finDeCombat';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { DESIGNATIONS } from './designations';
 import { acteursEnJeu, actorIn, ecrireLePorteur, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';

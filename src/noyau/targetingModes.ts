@@ -4,13 +4,13 @@
  * soin, surincantation, zone, téléportation, piétinement, au-contact, empoignade, bordée, siège,
  * Frappe Mortelle, deux armes) répond à CE besoin unique ; `currentTargetingMode(get)` est
  * l'aiguilleur. Les facettes (réticule au survol / cibles Tab-curseur / commit) qui vivaient à
- * trois endroits (targeting.ts, combatSlice.ts, la surcouche de plateau) sont ICI, unifiées.
+ * trois endroits (targeting.ts, combat/gestes/champ.ts, la surcouche de plateau) sont ICI, unifiées.
  *
  * `.claude/memory/user-arbitrage-survol-rt-strict-refus-au-clic.md`
  *
  * Importe combat/, qui l'atteint en retour par combatOrParty (`touchActors`…) : un cycle de modules
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
- * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
+ * targeting.ts, combat/gestes/champ.ts, combatCursor.ts, combatOrParty.ts.
  */
 import { traitsPortes } from '../engine/talentsPossedes';
 import { elanDe, poserLElan } from '../engine/elan';

@@ -19,7 +19,8 @@ import type { ActionDeJet, FlowKey, NomDeVerbeDeJet, RollVerb } from './flowVerb
 import type { Majuscule } from './intentionsDeSiege';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { Effect, effectTargetSchema } from '../data/schemas/defs-scenes/effets';
-import { choixDuCombat, cloturesDuCombat, createCombatSlice, reglagesDuCombat, sortiesDuCombat, validationsDuCombat } from './combatSlice';
+import { choixDuCombat, cloturesDuCombat, reglagesDuCombat, sortiesDuCombat, validationsDuCombat } from './combat/fenetres';
+import { gestesDuCombat } from './combat/gestes';
 import { creerSortieDeFenetre, type SortiesDeFenetre } from './sortieDeFenetre';
 import { creerValidationDeFenetre, type ValidationsDeFenetre } from './validationDeFenetre';
 import { creerChoixDeFenetre } from './choixDeFenetre';
@@ -2025,7 +2026,7 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
 /** Les actions du noyau sur le propriétaire `get`/`set` (le `set` brut, qui écrit aussi les clés
  *  réservées de leurs seuls écrivains), une fabrique par concept. */
 export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReservees): ActionsDuNoyau & MachinerieDuNoyau {
-  const combat = createCombatSlice(get, set);
+  const combat = gestesDuCombat(get, set);
   return {
     // Les verbes de jet, le flux en argument : leur SEUL écrivain.
     ...creerVerbesDeJet(get, set, cloturesDuJet(get, set)),

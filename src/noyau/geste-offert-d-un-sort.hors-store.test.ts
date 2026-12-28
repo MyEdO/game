@@ -17,7 +17,7 @@ import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.tes
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import type { Jeu } from './etat';
 import { chooseEnemyAction } from './monde/ai';
 import { emptyScene } from './monde/scene';

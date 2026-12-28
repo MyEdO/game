@@ -67,7 +67,7 @@ describe('la privation de parole', () => {
   it('un lanceur qui parle peut tout', () => expect(pouvoirs(enCombat({}))).toEqual(libre));
 
   /** MUTATIONS : `sansVoix` rend null (`voix.ts`) ; `castBlockedBy(…, 'dissipation')` retiré de `peutDissiper` (`magic.ts`),
-   *  et le motif `incantationBloquee` de `dissiperLeSort` (`combatSlice.ts`) — rouge à chacune. */
+   *  et le motif `incantationBloquee` de `dissiperLeSort` (`combat/gestes/magie.ts`) — rouge à chacune. */
   it('l’op `sansVoix` : ni Incantation, ni Contre-sort, ni dissipation, mais la Focalisation', () => {
     expect(pouvoirs(enCombat({ activeEffects: [effet({ passive: [{ op: 'sansVoix' }] as never })] }))).toEqual(muet('Effet témoin'));
   });

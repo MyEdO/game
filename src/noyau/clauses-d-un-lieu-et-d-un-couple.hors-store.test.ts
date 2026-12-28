@@ -16,7 +16,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { avecLaPosition } from './compagnies';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { facteurDuPrixDesAliments, jouerLOpDIntermede } from './opsDIntermede';
 import { barterQuote, devisDeTroc, type MerchantState } from './merchantFlow';
 import { troquer } from './marchand.testkit';

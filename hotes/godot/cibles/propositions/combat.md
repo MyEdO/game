@@ -141,7 +141,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - Berta seule est offerte : Ilyanwe est déjà en tête de l'ordre (`src/noyau/turnEconomy.ts:43`).
 - La carte porte son coût, « 1 Chance » (LDB 17 l.25 ; une arme Rapide le rendrait gratuit, LDB 62 l.298-300,
   `turnEconomy.ts:61`) ; la Chance de Berta en médaillon à gauche de la plaque.
-- Reste, hors maquette : le noyau dépense la Chance au clic de la carte (`src/noyau/combatSlice.ts:2160`), la
+- Reste, hors maquette : le noyau dépense la Chance au clic de la carte (`choixDuCombat`, `src/noyau/combat/fenetres.ts`), la
   maquette au clic de la plaque (transversal §6 n° 4) ; le Tir rapide (LDB 11 l.97-103) : `debut-du-round-tir-rapide`, plus bas.
 - À valider : cartouche « Round 2 · le round débute » ; personne d'agrandi dans l'ordre ; fin du tour fermée ;
   aucune marque au sol.
@@ -252,7 +252,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   « Retirer un État » déjà choisie et le sceau cerné dans l'ordre.
 - Verbes : `depenserLaDetermination(id, 'immuniserALaPsychologie' | 'ignorerLesCritiques' | 'ignorerLIvresse')`,
   `depenserLaDetermination(id, 'retirerUnEtat', etat)`.
-- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est le fait `blessures` que la dépense émet avant le retrait (`retireEtatParDetermination`, `src/noyau/combatSlice.ts`).
+- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est le fait `blessures` que la dépense émet avant le retrait (`retireEtatParDetermination`, `src/noyau/combat/determination.ts`).
 - À valider : le noyau dépense au geste, l'hôte tient donc la carte choisie jusqu'à « Dépenser », et « Annuler »
   ferme sans rien dépenser ; un héros qui porte plusieurs États aurait une carte par État ; ruban « Détermination »
   (`verbe.depenserLaDetermination`).
@@ -308,7 +308,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 - Verbes : `fenetreChoisir('debutDuRound', 'promouvoir' | 'viser', id)`, la cible par `cliquerLaCase`,
   `fenetreValider('debutDuRound')`.
 - Réfs : LDB 11 l.97-103 (le tir coûte l'Action et le Mouvement du tour à venir) ; LDB 17 l.25 ;
-  `src/noyau/choixDeFenetre.ts:358-364`, `src/noyau/combatSlice.ts:2170` ; `verbe.debutDuRound.viser`,
+  `src/noyau/choixDeFenetre.ts:358-364`, `src/noyau/combat/fenetres.ts` ; `verbe.debutDuRound.viser`,
   `valeur.viser.aucun` (`src/i18n/messages/fr/`).
 - À valider : « Préempter » est le libellé du jeu, « Tir rapide » le nom du Talent ; l'étiquette « Action et
   Mouvement » ; Berta porte ici son Arbalète.
@@ -362,7 +362,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   servante, « Pilonnage », la consigne du jeu (« Cliquez la case où poser la zone. ») et « Annuler » ; sur le champ,
   l'aire du tir suit la case survolée, son centre plus marqué.
 - Verbes : la case, `cliquerLaCase` ; « Annuler », `fenetreFermer('viseeDeSiege')`.
-- Réfs : AA 10 l.169, l.171 (catapulte, mortier : tir indirect) ; `src/noyau/combatSlice.ts:1024-1031`, `:2602`,
+- Réfs : AA 10 l.169, l.171 (catapulte, mortier : tir indirect) ; `src/noyau/combat/fenetres.ts`, `src/noyau/combat/gestes/attaque.ts` (`poserLePointDImpact`),
   `src/noyau/modalArbiter.ts:340`, `src/noyau/combat/` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
   `verbe.viseeDeSiege.fermer` (`src/i18n/messages/fr/`).
 - À valider : le gabarit de `seconde-frappe` (consigne et un geste de sortie, aucune plaque pleine) ; aire d'une case

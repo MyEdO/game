@@ -13,7 +13,7 @@ import type { Coeur } from '../../engine/modeleDeProgression';
 import type { ConditionLocks } from '../../engine/types';
 import { actionGate } from '../actionRegistry';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
-import { gesteDeDetermination } from '../combatSlice';
+import { gesteDeDetermination } from './determination';
 import { emptyScene } from '../monde/scene';
 
 const source = { book: 'livre-de-base', page: 1 };

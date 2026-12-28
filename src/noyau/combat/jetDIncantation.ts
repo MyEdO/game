@@ -252,7 +252,7 @@ const FLUX = paresseux({
 
 /** Le jet que joue l'étape d'incantation courante : tout jet qui remplace `result` change le budget de Surincantation, l'allocation
  *  retombe (`castRelance`, `overcastReset`), celle du moteur se refait (`surincantationDuMoteur`). Son premier jet est métier
- *  (`lancerLIncantation`), sa clôture celle de l'étape (`incantation`, `combatSlice.ts`). */
+ *  (`lancerLIncantation`), sa clôture celle de l'étape (`incantation`, `fenetres.ts`). */
 export const fluxDIncantation = (): RollFlowHandlers => FLUX.incantation;
 
 /** L'étape d'incantation courante est jouée : `suite` d'abord, puis l'issue de son Test (`issuesDesTests`), confiée à ce qui attend

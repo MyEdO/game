@@ -111,7 +111,7 @@ import { TABLES as lienDeLaBete } from './lienDeLaBete';
 import { TABLES as lieuFlow } from './lieuFlow';
 import { TABLES as controleDeCargaison } from './controleDeCargaison';
 import { TABLES as issueDeCombat } from './issueDeCombat';
-import { TABLES as combatSlice } from './combatSlice';
+import { TABLES as clotureDeLaCascade } from './combat/clotureDeLaCascade';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as etalLotFlow } from './etalLotFlow';
@@ -174,7 +174,7 @@ function assembler() {
     bordee.appliers,
     conduiteDeCoque.appliers,
     manoeuvreDuNavire.appliers,
-    combatSlice.appliers,
+    clotureDeLaCascade.appliers,
     conscience.appliers,
     surmenage.appliers,
     contactDuSort.appliers,
@@ -260,7 +260,7 @@ function assembler() {
     effets.clotures,
     combatFlow.clotures,
     combatManeuvers.clotures,
-    combatSlice.clotures,
+    clotureDeLaCascade.clotures,
     conduiteDeCoque.clotures,
     consumableFlow.clotures,
     enfants.clotures,

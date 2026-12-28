@@ -22,7 +22,7 @@ import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { menerLeCouple } from './combat/crochets';
 import { hebergerLePnjGarde } from './combatPlacement';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { registerScene } from './monde/registreDesScenes';

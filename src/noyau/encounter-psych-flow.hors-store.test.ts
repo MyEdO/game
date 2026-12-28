@@ -97,7 +97,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect(sources[0].causesTerreur).toBe(2);
   });
 
-  it('sceneFearSources honore le `presetId` : le PNJ nommé garde SA fiche (même résolution que combatSlice/tavernFlow)', () => {
+  it('sceneFearSources honore le `presetId` : le PNJ nommé garde SA fiche (même résolution que combat/ouverture et tavernFlow)', () => {
     banc.setState({ campaignNarratif: { ...emptyNarratif(), presetsPnj: [{ id: 'pnj-nomme', base: { id: 'humain' }, profil: { label: 'Nommé Test', traits: [{ id: 'terreur', value: 2 }] } }] } });
     const src = sceneFearSources({ ...banc.getState(), scene: scene([ent({ id: 'pnj', presetId: 'pnj-nomme' })]) }, null)[0];
     expect(src.label).toBe('Nommé Test');

@@ -228,7 +228,7 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
    la ligne par \`rollStep\` ou reçoit celle de \`rollLine\` (\`src/noyau/ligneDeJet.ts\`). \`stake\` déclare l'enjeu,
    \`annulable\` rend l'étape annulable, \`meta.source\` porte l'entité du geste que lit le journal (#5876) et
    \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combat/etapes.ts', 'etapeDeFrenesie').site}\`) et l'étape
-   \`liberation\` du verbe \`seRemettre\` (\`${site('src/noyau/combatSlice.ts', 'seRemettre').site}\`).
+   \`liberation\` du verbe \`seRemettre\` (\`${site('src/noyau/combat/gestes/tour.ts', 'seRemettre').site}\`).
 2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings/gels.ts', 'OpposedFreeze').site}\`),
    \`defenderMustWin\` compris quand le jeteur doit l'emporter. \`oppositionDeLEtape\` (\`${site('src/noyau/cascade.ts', 'oppositionDeLEtape').site}\`) la
    résout contre le jet de l'étape par \`resoudreOppositionDeCascade\` (\`${site('src/noyau/cascade.ts', 'resoudreOppositionDeCascade').site}\`). Modèle :

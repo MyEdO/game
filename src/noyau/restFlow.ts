@@ -230,7 +230,7 @@ export interface PendingRest extends PendingBase {
   /** COOP : ✓ par siège avant de dormir (l'hôte dort à l'unanimité). */
   readyBySeat?: Record<number, boolean>;
   /** Halte de NUIT d'un voyage (travelFlow) : portée par la DERNIÈRE cascade de nuit du séjour
-   *  (`openRestNight`) — sa clôture reprend la route (`dispatchCascadeDone`, `combatSlice.ts`). */
+   *  (`openRestNight`) — sa clôture reprend la route (`dispatchCascadeDone`, `combat/clotureDeLaCascade.ts`). */
   travelHalt?: boolean;
   /** HALTE de voyage À PIED au-delà des heures RAW : héros à tester en MARCHE FORCÉE (LDB 51 l.195) — leurs
    *  jets ouvrent la cascade de la nuit (influençables), avant l'abri/la récupération. */
@@ -1279,7 +1279,7 @@ function dormir(get: Get, set: Set): void {
   //    pré-résolu. Un repos de PLUSIEURS jours n'est PAS pré-construit d'un coup (l'entretien de la
   //    nuit N+1 lit l'état MUTÉ par la nuit N — compteurs de faim/soif, jours de maladie…) : chaque
   //    nuit est reconstruite APRÈS que la précédente ait été validée, chaînée par `dispatchCascadeDone`
-  //    (`combatSlice.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
+  //    (`combat/clotureDeLaCascade.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
   //    Le report de voyage du jour a déjà été lu en phase RÉGLAGES (`voyageEnVue`).
   set({ pendingRest: null });
   openRestNight(get, set, p, p.jours, extraContagion);
@@ -1427,7 +1427,7 @@ function preparerLaNuitReglee(
   return construireLesEtapesDeLaNuitReglee(get, set, p, pas, reprise.entretien);
 }
 
-/** Reprend le repos MULTI-JOURS (#347) à la clôture d'une nuit (`dispatchCascadeDone`, `combatSlice.ts`,
+/** Reprend le repos MULTI-JOURS (#347) à la clôture d'une nuit (`dispatchCascadeDone`, `combat/clotureDeLaCascade.ts`,
  *  `done.restNights`) : ouvre la nuit SUIVANTE tant que `nightsLeft > 0`. No-op silencieux — le
  *  travelHalt de fin de séjour est repris par `openRestNight` lui-même sur la DERNIÈRE nuit. */
 export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingCascade['restNights']>, etapes: CascadeStep[]): void {

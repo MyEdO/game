@@ -59,7 +59,7 @@ describe('#124 — cible Inconsciente : choix de Localisation (RAW-2 gratuit, LD
     lancerLAttaque(banc.getState());
     const pa = attaqueEnCours(banc.getState())!;
     expect(pa.result?.critical).toBe(true); // jeterLAttaque (combat.ts) : Critique déjà forcé (inchangé par #124)
-    // AVANT #124, réglage `attaque.localisationDuCritique` était bloqué par le garde `!pa.forcee` (combatSlice.ts) :
+    // AVANT #124, réglage `attaque.localisationDuCritique` était bloqué par le garde `!pa.forcee` (combat/fenetres.ts) :
     // la Localisation restait un tirage au hasard malgré le Critique forcé.
     banc.getState().jetRegler('cascade', 'localisationDuCritique', 'jambeG', idDeLAttaque(banc.getState()));
     expect(attaqueEnCours(banc.getState())!.result!.critLocation).toBe('jambeG');

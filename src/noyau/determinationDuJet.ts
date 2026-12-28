@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
-import type { OptionDeDetermination } from './combatSlice';
+import type { OptionDeDetermination } from './combat/determination';
 import type { ChoixNomme } from './reglages';
 import type { IdDeCombattant } from './designations';
 import { fenetreDuJeu } from './combatAuto';

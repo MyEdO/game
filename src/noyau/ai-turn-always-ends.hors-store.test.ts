@@ -14,7 +14,7 @@ const scenarioConstruit = scenario.construire(idsDeTest, CAT);
  * (`aiControlled`, ex. servant du crew d'un poste d'engin de siège) n'a plus AUCUNE cible (`foeKind` en
  * face = vide) : `runEnemyAI` clôt quand même son tour par `advanceTurn`.
  * Scène RÉELLE (pas une fixture synthétique) : `crewIds` du poste bélier + `brute` PNJ IA
- * (`ai:true` → `aiControlled`, `combatSlice.ts` bascule son `kind` en 'heros' car `side:'allie'`).
+ * (`ai:true` → `aiControlled`, `combat/ouverture.ts` bascule son `kind` en 'heros' car `side:'allie'`).
  */
 describe('un tour IA se termine TOUJOURS, même sans adversaire vivant et combat non terminé', () => {
   let banc: Banc;

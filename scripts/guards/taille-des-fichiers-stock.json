@@ -96,7 +96,6 @@
   "src/noyau/combat/registre.ts": 1293,
   "src/noyau/combat/triggeredTest.ts": 2214,
   "src/noyau/combatManeuvers.ts": 1746,
-  "src/noyau/combatSlice.ts": 4035,
   "src/noyau/creation/brouillon.ts": 1953,
   "src/noyau/creation/vueDeLaCreation.ts": 1338,
   "src/noyau/critiques-du-coup-store.hors-store.test.ts": 1036,

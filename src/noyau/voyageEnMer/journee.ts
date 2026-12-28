@@ -560,7 +560,7 @@ export function passerLaNuitEnMer(get: Get, set: Set): void {
   const diseaseSteps: BuiltCascadeStep[] = [...buildBarrelSteps(get, set, sea, vessel0), ...buildSeasicknessSteps(get, set, sea), ...buildScurvySteps(get, set)];
   if (diseaseSteps.length) {
     const resolues = openSequence(get, set, { title: 'Entretien — Maladies', icon: 'medical/infection', purpose: 'seaScorbut', steps: diseaseSteps });
-    if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` (`combatSlice.ts`) → `continueSeaDayAfterScorbut`
+    if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` (`combat/clotureDeLaCascade.ts`) → `continueSeaDayAfterScorbut`
     noteSeaLine(get, set, lignesResolues(resolues));
   }
   continueSeaDayAfterScorbut(get, set);
@@ -637,7 +637,7 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
   });
   if (bande) {
     const resolues = openSequence(get, set, { title: t('sv.exhaustionTitle'), icon: 'medical/infection', purpose: 'seaExhaustion', steps: [bande] });
-    if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` (`combatSlice.ts`) → `continueSeaDayAfterExhaustion`
+    if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` (`combat/clotureDeLaCascade.ts`) → `continueSeaDayAfterExhaustion`
     noteSeaLine(get, set, lignesResolues(resolues));
   }
   continueSeaDayAfterExhaustion(get, set);

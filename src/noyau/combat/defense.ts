@@ -300,10 +300,10 @@ export function surfacedDefensePending(s: JeuAvecCatalogue, attacker: Combatant,
 }
 
 /**
- * INTERPOSITION de la défense sur le chemin d'attaque PILOTÉE (`combatSlice.resoudreLeCoup`) : le jet d'attaquant est
+ * INTERPOSITION de la défense sur le chemin d'attaque PILOTÉE (`coupAuJet.resoudreLeCoup`) : le jet d'attaquant est
  * FIGÉ et FINAL (Chance/Pacte/Résilience déjà joués), le défenseur joue MAINTENANT sa défense dans
  * SA fenêtre. Gardes = `surfacedDefensePending` (source unique, partagée avec l'affichage). `pa` voyage sur la
- * défense due : l'étape le rend à la résolution du coup (`combatSlice.resoudreLeCoup`) avec le
+ * défense due : l'étape le rend à la résolution du coup (`coupAuJet.resoudreLeCoup`) avec le
  * résultat OPPOSÉ, de sorte que le chemin d'application de l'attaque reste UNIQUE. Retourne true si la fenêtre s'est ouverte.
  */
 export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, pa: AttaqueJetee): boolean {
@@ -378,7 +378,7 @@ export const STANCE_BLOCK: Record<ShootingStanceKey, typeof intoCrowdStanceBlock
 
 /** Verse les POSTURES PRÉ-ARMÉES de l'attaquant (`battle.stances`, spec HUD §1a G5) dans le
  *  `AttaqueDue` en construction. Un champ DÉJÀ porté par l'appelant prime — le Tir rapide
- *  d'interruption arme son `tirImmobile` d'office (`combatSlice`), la posture ne le contredit pas.
+ *  d'interruption arme son `tirImmobile` d'office (`gestes/attaque.ts`), la posture ne le contredit pas.
  *  Chaque posture est ÉVALUÉE SUR CE COUP (arme réelle `attackWeaponOf` + cible réelle) : une attaque
  *  de MÊLÉE ne porte jamais `tirImmobile`/`dansLeTas` — le champ y mentirait, et rien ne le lirait. */
 export function withArmedStance(get: Get, pa: AttaqueDue): AttaqueDue {

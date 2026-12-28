@@ -9,7 +9,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLaPhaseDInitiative } from './initiativeDeCombat';
 import { makeRNG } from '../../engine/dice';
-import { dispatchCascadeDone } from '../combatSlice';
+import { dispatchCascadeDone } from './clotureDeLaCascade';
 import { cascadeDeTest } from '../cascade.testkit';
 
 /** Un ennemi sans siège d'Initiative `initiative` (Agilité 30). */

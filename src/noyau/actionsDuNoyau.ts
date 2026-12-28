@@ -5,7 +5,7 @@ import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import type { ShootingStanceKey, ValeurJson } from './etat';
-import type { OptionDeDetermination } from './combatSlice';
+import type { OptionDeDetermination } from './combat/determination';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
 import type { CreatorDraft } from './creation/brouillon';

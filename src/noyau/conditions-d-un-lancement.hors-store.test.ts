@@ -31,7 +31,7 @@ import { crochetDImparfaite } from './combat/contrecoupDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { castTargetBlock, castZoneSpell, placedZoneValidAt, refusDuLancer } from './combat/incantation';
 import { jouerLeSortLance } from './combat/imparfaite';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { gainCorruption } from './corruptionFlow';
 import { humanizeCondition } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';

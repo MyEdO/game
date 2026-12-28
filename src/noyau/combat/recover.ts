@@ -1,6 +1,6 @@
 /**
  * Test de RÉCUPÉRATION par ACTION d'un État et son application (LDB 16 l.66, l.84) — SOURCE UNIQUE lue de la
- * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettre`, combatSlice), son applier
+ * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettre`, combat/gestes/tour), son applier
  * (combat/) et l'entrave d'un coureur (`poursuiteComplexe.ts`). Le porteur de l'État teste, ou, pour un véhicule, son
  * équipage. MDG 13 l.491, l.588, l.676
  */

@@ -1364,7 +1364,7 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 
 **Fichiers engine** : `src/engine/encumbrance.ts`, `src/engine/items/`, `src/engine/consumables.ts`
 
-**Noyau** : `src/noyau/verdictDeConsommation.ts` (`refusDeConsommer`), `src/noyau/consumableFlow.ts` (`runConsumable`), `src/noyau/combatSlice.ts` (`utiliserLObjet`), `src/noyau/remede.ts` (`remedeDe`, `traitementDuSoin`)
+**Noyau** : `src/noyau/verdictDeConsommation.ts` (`refusDeConsommer`), `src/noyau/consumableFlow.ts` (`runConsumable`), `src/noyau/combat/gestes/equipement.ts` (`utiliserLObjet`), `src/noyau/remede.ts` (`remedeDe`, `traitementDuSoin`)
 
 **Données** : `src/data/trappings.json` (catalogue avec `enc`, `kind`, `desc`)
 

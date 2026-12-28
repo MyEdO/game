@@ -9,7 +9,7 @@ import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, objetsQueViseLeSort } from './combat/incantation';
 import { netDuTest } from './contre-sort.testkit';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { poserLObjet, ramasserHorsCombat } from './objetsAuSol';
 import { presencesRevelees } from './revelation';

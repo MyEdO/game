@@ -540,7 +540,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         }
         // Coque + équipage À BORD : formation rigide (`translaterFormation`), qui refuse une arrivée invalide ; le
         // navire s'arrête alors au dernier pas où toute la formation passe, sans percuter. MÊME patron de commit que
-        // le mouvement de combat (combatSlice : ANIM_MOVE).
+        // le mouvement de combat (combat/gestes/champ.ts : ANIM_MOVE).
         const voulu = moved, sansAttelage = battle.combatants.filter((c) => !tireLeNavire(hull, c, cat));
         let deplaces: ReturnType<typeof translaterFormation> = null;
         while (moved > 0 && !(deplaces = translaterFormation(sansAttelage, scene, [hull.id, ...hull.crewIds ?? []], decalage(d.gx * moved, d.gy * moved)))) {

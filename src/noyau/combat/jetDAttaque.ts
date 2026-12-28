@@ -58,7 +58,7 @@ import { bouclierDuBinomeEnDefense } from './surnombre';
 import { clearApproachMoves } from './tourPilote';
 
 /** Le jet que joue l'étape d'attaque courante : le cycle de l'attaque, sur l'attaque que l'étape porte (`meta.coup`). Son premier
- *  jet est métier (`lancerLAttaque`), sa clôture celle de l'étape (`jetDAttaque`, `combatSlice.ts`). */
+ *  jet est métier (`lancerLAttaque`), sa clôture celle de l'étape (`jetDAttaque`, `clotureDeLaCascade.ts`). */
 export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>({
   attaque: true,
   attente: { lire: attaqueDeLEtape, ranger: avecLAttaque },
@@ -108,7 +108,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       const { attackerDetail: ad, defenderDetail } = p.result ?? {};
       if (!ad) return null; // rien à forcer sans jet d'attaque
       // INVARIANT (#1000) : ce forçage-ci porte TOUJOURS sa garantie, car l'étape de l'attaque est validée
-      // quand celle de la défense s'ouvre (`combatSlice.resoudreLeCoup`, #5636).
+      // quand celle de la défense s'ouvre (`coupAuJet.resoudreLeCoup`, #5636).
       const defSL = defenderDetail?.sl ?? 0;
       // Dé PAR DÉFAUT : « vous choisissez le résultat » (LDB 17 l.68) = LE MEILLEUR (`bestForcedRoll`,
       // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».

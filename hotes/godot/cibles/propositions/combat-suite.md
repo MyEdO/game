@@ -106,7 +106,7 @@ exemple.
   (l.160) ; à droite le porteur désigné ; « Dissiper » commet la carte choisie, « Annuler » rend le porteur.
 - Verbes : `armerLeMode('dissipation')`, `designerLeSupport(porteurId)` au clic sur le pion,
   `dissiperLeSort(lanceurId, spellId, porteurId)` sur « Dissiper », `designerLeSupport(null)` sur « Annuler »
-  (`src/noyau/combatSlice.ts`, `dissiperLeSort`). Le Test s'ouvre ensuite avant le dé, en étape de cascade
+  (`src/noyau/combat/gestes/magie.ts`, `dissiperLeSort`). Le Test s'ouvre ensuite avant le dé, en étape de cascade
   (`jetLancer('cascade', etapeId)`).
 - À valider : la carte puis la plaque, quand le jeu ouvre le Test au clic sur le Sort (`ecran.offre.dissipation-sort`) ;
   le Soutien d'un lanceur du même Domaine (l.162), retenu par le réglage `participants` puis fondu dans le seuil, n'est pas montré ; Arme

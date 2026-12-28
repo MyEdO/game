@@ -54,7 +54,7 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   le `mousse` — ne pas inventer de rôle générique, prendre l'id existant.
 
 **Bridge campagne ⇄ combat** : au DÉBUT du combat, toute coque spawnée dont `creatureId === vessel.vehicleId`
-repart de l'état persisté (`src/noyau/combatSlice.ts`) ; à la FIN, ses dégâts sont réécrits dans le navire
+repart de l'état persisté (`src/noyau/combat/ouverture.ts`) ; à la FIN, ses dégâts sont réécrits dans le navire
 de campagne (`src/noyau/combat/`). Sans `setVessel` (ou avec un autre `vehicleId`), aucune
 persistance — chaque combat spawn une coque fraîche.
 
@@ -724,7 +724,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   « base globale + surcharges du preset » (jamais depuis son corps ou `statblock`) : `resolvePresetCreature`
   (`src/noyau/monde/resolveursDuNarratif.ts`) résout le preset, `mergeCreatureProfile` fusionne `base` (`findCreatureById`)
   et `profil` AU NIVEAU CHAMP (`char` par caractéristique ; `skills`/`talents`/`traits`/`spells` remplacés
-  en bloc si présents). Au spawn de rencontre (`combatSlice`), la créature mergée et l'apparence du preset, surchargée champ par champ
+  en bloc si présents). Au spawn de rencontre (`combat/ouverture.ts`), la créature mergée et l'apparence du preset, surchargée champ par champ
   par celle de l'entité (`porteurDeFiche`), sont passées à `spawnEnemy` (canal `{ presetCreature, presetId }`, l'id du preset restant au porteur de fiche du combattant). Couche non chargée / preset irrésoluble → `FicheAbsente`
   (`src/noyau/monde/sceneNpc.ts`, #1882), jamais un PNJ générique. `parseProject` valide fail-fast (le visiteur des références
   narratives, ci-dessus) que tout `presetId` de scène résout un preset déclaré. Curation (#680) : un profil imprimé

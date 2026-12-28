@@ -7,7 +7,7 @@ import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.t
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { avecLaPosition } from './compagnies';
 import { etatInitialDuJeu } from './etat';
 import { apaiserLeCourant, entrerDansLeTourbillon } from './voyageEnMer/perils';

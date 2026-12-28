@@ -73,7 +73,7 @@ import type { RecapLine } from './recapLine';
 import type { TravelRecapDay } from './travelFlow';
 import * as cascadeNs from './cascade';
 import { setClotureDeCascade } from './cascade';
-import { dispatchCascadeDone } from './combatSlice';
+import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import { jeuBranche } from './branchement';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';

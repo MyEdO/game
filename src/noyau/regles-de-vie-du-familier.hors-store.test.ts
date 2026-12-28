@@ -30,7 +30,7 @@ import { creditBourse, payerLePrix, refusDuPrix, resoudreLePrix } from './bourse
 import { ecrireLePorteur, laBeteEnJeu, porteurParId } from './monde/combatants';
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { choixDuMarchand, devisDeTroc, type DemandeDeTroc, type MerchantState } from './merchantFlow';
 import { refusDuRituel } from './rituelFlow';
 import { sourcesDEtats } from './triggeredEffects';

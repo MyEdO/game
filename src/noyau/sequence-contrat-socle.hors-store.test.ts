@@ -18,7 +18,7 @@ import {
 } from './cascade';
 import { runFlow } from './effets/effets';
 import { pushReveal } from './effets/journal';
-import { dispatchCascadeDone } from './combatSlice';
+import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Set as SetFn } from './flowTypes';
 import { seedBattleRng } from './battleRng';

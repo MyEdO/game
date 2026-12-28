@@ -90,7 +90,7 @@ export interface ToucheDeProjectile {
 /**
  * L'ENCHAÎNEMENT qui suit un coup appliqué (#1508) — une DÉCLARATION du site d'origine, jamais un
  * défaut muet : chaque site dit LEQUEL des balayages il a tranché, y compris « aucun ». Qui pose quoi :
- *  - `balayage` : la Frappe Mortelle d'un coup (LDB 14 l.9 ; LDB 85 l.362), posée par `combatSlice.resoudreLeCoup` (ni
+ *  - `balayage` : la Frappe Mortelle d'un coup (LDB 14 l.9 ; LDB 85 l.362), posée par `coupAuJet.resoudreLeCoup` (ni
  *    Maniement de deux armes, ni Maladresse de l'attaquant), par le coup dans le dos (`rompreLeContact.ts`), et par la gratuite de talent (`applyTalentFreeAttack`) ;
  *    la machine l'enchaîne quand elle conduit l'attaquant (`aiDriven`), sinon une fenêtre l'offre. `wasChain` = ce coup était-il déjà un maillon d'un balayage en cours.
  *    Jugée sur la touche RÉELLE : l'enchaînement EXIGE une cible TUÉE, donc il se décide APRÈS le dé
@@ -220,7 +220,7 @@ export interface SuiteDeCoup {
  * `SuiteDeCoup`/#1508 : posée par celui qui OUVRE la fenêtre, dans le littéral même de la défense due, lue par
  * le SEUL applier de son étape (`jetDeDefense`). Deux reprises, donc deux variantes :
  *  - `pilotee` : l'attaque FIGÉE d'un siège humain (MJ ou héros) est résolue avec le résultat OPPOSÉ par le
- *    chemin d'application de l'attaque (`combatSlice.resoudreLeCoup` : balayage, gratuites onHit, Maladresse, tir
+ *    chemin d'application de l'attaque (`coupAuJet.resoudreLeCoup` : balayage, gratuites onHit, Maladresse, tir
  *    immobile…), qui reste UNIQUE ; le forçage de l'attaquant (LDB 17 l.68) voyage sur cette attaque ;
  *  - `machine` : le coup est appliqué ICI, et sa `SuiteDeCoup` est celle que le producteur aurait passée
  *    à `applyAttackResult` sur son chemin instantané — coup nu, maillon de balayage, ou gratuite.

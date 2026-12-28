@@ -67,12 +67,8 @@ import { nomDuPorteur, refusDePoser } from './objetsAuSol';
 import { actorIn } from './monde/combatants';
 import { herosHorsScene } from './compagnies';
 import { refusDEquiperLHomme, refusDePrendreALHomme } from './lieutenants';
-import {
-  refusDeBasculerLaVisiere,
-  refusDePrendreLaPanoplie,
-  refusDeReveillerLaRune,
-  gesteDIncantation,
-} from './combatSlice';
+import { refusDeBasculerLaVisiere, refusDePrendreLaPanoplie, refusDeReveillerLaRune } from './combat/gestes/equipement';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';

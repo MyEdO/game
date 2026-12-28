@@ -101,7 +101,7 @@ export function quorumAtteint(s: Jeu, readyBySeat: Record<number, boolean> = {})
  * devant l'écran) ; mais l'HÔTE exécute aussi les gestes des AUTRES sièges quand il applique un
  * intent reçu (`appliquerLIntentionDUnSiege`), et il les exécute DANS SON PROPRE store. Sans ce contexte,
  * toute garde d'action bâtie sur « le siège local possède-t-il ce combattant ? » (les ~30
- * `controlsCombatant` de `combatSlice`, dont `faireUnBattement`/`rompreLEngagement`) répondait NON
+ * `controlsCombatant` de `combat/gestes/`, dont `faireUnBattement`/`rompreLEngagement`) répondait NON
  * chez l'hôte pour le héros d'un invité : l'intent était accepté par `intentAllowedFor` puis
  * l'action refusait EN SILENCE, sans journal ni erreur (mesuré : le jet du Battement jamais ouvert).
  * Le contexte est posé UNIQUEMENT autour de l'appel synchrone de l'action, jamais pendant un rendu.
@@ -174,7 +174,7 @@ export function decidingSeat(s: Pick<Jeu, 'net'>): number {
  * MONDE appartient donc au siège MJ (`gmSeat`) quand il existe, pas « à l'hôte par défaut ».
  * Solo (`mode:'local'`) : toujours vrai. Sans combattant concerné : le siège du monde (`siegeDe`).
  * Pendant l'application d'un intent, « local » = le siège AGISSANT (cf. `withActingSeat`) — c'est ce
- * qui permet aux gardes d'action de `combatSlice` de servir l'invité sans une ligne de code par flux.
+ * qui permet aux gardes d'action de `combat/gestes/` de servir l'invité sans une ligne de code par flux.
  */
 export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, combatantId: string | undefined): boolean {
   const { mode, mySeat } = state.net;
@@ -491,7 +491,7 @@ const CLIC_CARTE: Route = {
 
 /**
  * CLIC-TOKEN pendant une visée de TIR RAPIDE armée (Talent « Tir rapide ») : le clic n'ouvre pas un
- * ciblage ordinaire, il DÉCLENCHE le tir d'interruption du héros visant (`combatSlice.cliquerLeCombattant`
+ * ciblage ordinaire, il DÉCLENCHE le tir d'interruption du héros visant (`gestes/champ.cliquerLeCombattant`
  * consulte `preemptAiming` AVANT toute autre garde) — la possession suit donc le TIREUR. Sans cela, la
  * pause de début de Round n'a AUCUN combattant actif (`turn: -1`) et le repli universel rendait le siège du monde :
  * le clic de l'invité tireur était refusé. Hors visée armée : la route du clic de carte, inchangée.

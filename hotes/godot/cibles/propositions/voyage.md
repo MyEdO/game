@@ -331,7 +331,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Choisir la munition », deux cartes
   et leur stock en soute.
 - Verbes : `servirLePoste(posteUid?)` (`:98`), `quitterLePoste()` (`:100`), `approvisionnerLaPiece(posteUid,
-  ammoUid | null)` (`:317`), `manoeuvrerLeNavire` (`:110`) ; `src/noyau/combatSlice.ts:1222-1250`,
+  ammoUid | null)` (`:317`), `manoeuvrerLeNavire` (`:110`) ; `src/noyau/combat/gestes/equipage.ts`,
   `src/noyau/shipCrew.ts:670`.
 - Règle montrée : servir et recharger une pièce (LDB 13 l.106). Stocks d'exemple.
 - À valider : la munition en pastille du meuble, à côté de « Compétence », « Objet », « Armes » ; les trois plaques

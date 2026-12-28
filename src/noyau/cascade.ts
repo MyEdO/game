@@ -238,7 +238,7 @@ export function applierDe(kind: string): CascadeApplier | undefined {
  */
 export type CascadeTableFold = (step: CascadeStep, get: Get) => CascadeStep;
 
-/** La clôture de cascade (`dispatchCascadeDone`, `combatSlice`), qui ferme sur le propriétaire de
+/** La clôture de cascade (`dispatchCascadeDone`, `combat/clotureDeLaCascade`), qui ferme sur le propriétaire de
  *  l'état : `brancherLeJeu` la pose. Lue par la reprise d'une séquence que le pilote immédiat a
  *  parquée (`resumeSuspendedCascade`), par « Tout résoudre » (`toutResoudre`), par la journée de
  *  route allée au bout (`jouerLaJournee`) et par le passage de l'étape courante (`passerLEtapeCourante`), qui la joue comme la
@@ -1159,7 +1159,7 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
 //    mono est le cas N=1 d'une séquence, pas un cycle distinct. Appender sur un bilan le RÉOUVRE, donc
 //    son dénouement (`travelHalt`/`combatEndBoundary`/… → `dispatchCascadeDone`) se joue au « Terminer »
 //    de la séquence FUSIONNÉE, jamais perdu — c'est pourquoi les bornes des deux fragments sont RÉUNIES
-//    et pourquoi ce dispatch est CUMULATIF (combatSlice.ts) ;
+//    et pourquoi ce dispatch est CUMULATIF (combat/clotureDeLaCascade.ts) ;
 //  - slot d'un AUTRE `purpose` → il est SUSPENDU (pile LIFO `suspendedCascades`) avant que la nouvelle
 //    séquence n'ouvre ; sa reprise est portée par la couture de CLÔTURE de cascade (`dispatchCascadeDone`,
 //    slot libre et hors combat) et par le teardown de combat.
@@ -1461,7 +1461,7 @@ export function pushStep(set: Set, step: CascadeStep | ((index: number) => Casca
  *  - `runCascadeImmediate` bloqué sur un CHOIX sans défaut authoré : il installe `pendingCascade` en
  *    direct pour surfacer l'impasse (#351) — les étapes qu'il porte viennent de son appelant ;
  *  - les REMPLACEMENTS d'étape courante en vol : insertion de conséquence (`commitStep`), reminte du
- *    `cast` partagé (`combat/`) et du désengagement à deux joués (`combatSlice`) — ils réécrivent
+ *    `cast` partagé (`combat/`) et du désengagement à deux joués (`combat/desengagement.ts`) — ils réécrivent
  *    une étape DÉJÀ entrée, sans repasser par une porte.
  * DEV : la violation THROW ; en PROD elle se journalise et la séquence s'ouvre (même politique).
  */
@@ -1824,11 +1824,11 @@ function reconcileSuspended(get: Get, set: Set, stale: PendingCascade, patch: Pa
 
 /** SUSPEND la cascade ACTIVE (si une l'est) : la pousse en tête de `suspendedCascades` (pile LIFO) et
  *  vide le slot `pendingCascade`. Primitive GÉNÉRIQUE (kind-agnostique, aucune mention de domaine) —
- *  déclenchée par la couture universelle `lancerLeCombat`/`quitterLaScene` (noyau/combatSlice.ts,
+ *  déclenchée par la couture universelle `lancerLeCombat`/`quitterLaScene` (noyau/combat/ouverture.ts,
  *  noyau/entreeEnScene.ts) : un combat qui s'ouvre PENDANT une cascade active (ex. un abordage déclenché par
  *  l'applier d'une étape de voyage) ne doit ni écraser ni perdre les étapes restantes — le slot
  *  `pendingCascade` redevient disponible pour les cascades DU COMBAT (jets d'attaque…), gates d'action
- *  inchangés (`targetingModes.ts`/`combatSlice.ts` continuent de lire `pendingCascade` = la cascade
+ *  inchangés (`targetingModes.ts`/`combat/gestes/` continuent de lire `pendingCascade` = la cascade
  *  ACTIVE). No-op si aucune cascade n'est active. */
 export function suspendActiveCascade(get: Get, set: Set): void {
   const p = get().pendingCascade;
@@ -1851,7 +1851,7 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   // Parquée derrière une étape dont le groupe a quitté la scène : ses étapes restantes tombent, elle se dénoue au curseur. #4115
   const top = parqueeHorsDeSaScene(get(), parquee) ? { ...parquee, participants: parquee.participants.slice(0, parquee.cursor) } : parquee;
   // Parquée par le pilote IMMÉDIAT (combat ou séquence ouverts par un applier) : CE pilote la reprend
-  // depuis son curseur, et son dénouement passe par la clôture de cascade (`dispatchCascadeDone`, injectée par `combatSlice`).
+  // depuis son curseur, et son dénouement passe par la clôture de cascade (`dispatchCascadeDone`, injectée par `combat/clotureDeLaCascade`).
   if (top.piloteImmediat) {
     reconcileSuspended(get, set, parquee, null);
     reprendreLePilote(get, set, { ...top, piloteImmediat: top.piloteImmediat });
@@ -1875,7 +1875,7 @@ export function parqueeHorsDeSaScene(s: Pick<Jeu, 'scene'>, c: Pick<PendingCasca
 }
 
 /** Le pilote immédiat reprend la séquence qu'il a parquée, depuis son curseur ; allée au bout, son dénouement passe par
- *  la clôture de cascade (`dispatchCascadeDone`, injectée par `combatSlice`). */
+ *  la clôture de cascade (`dispatchCascadeDone`, injectée par `combat/clotureDeLaCascade`). */
 export function reprendreLePilote(get: Get, set: Set, p: SequenceDuPilote): void {
   const done = piloterDepuisLeCurseur(get, set, p, p.piloteImmediat);
   if (done) clotureDeCascade(done);

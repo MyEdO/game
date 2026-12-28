@@ -129,7 +129,7 @@ describe('Main ensanglantée (`testerLaMain`) — cible montée sur la valeur de
   });
 });
 
-describe('Guérison en combat (combatSlice) — canal HORS COMBAT (`testValue`), inchangé', () => {
+describe('Guérison en combat — canal HORS COMBAT (`testValue`), inchangé', () => {
   it('cible = testValue + Difficulté, et le changement de mode la re-monte à l’identique', () => {
     const doc = hero({
       id: 'doc', label: 'Doc', conditions: ETAT,

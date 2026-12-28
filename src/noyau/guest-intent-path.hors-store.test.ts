@@ -3,7 +3,7 @@
  * possession (`intentAllowedFor`) → appel de l'action → EFFET (l'étape du jet est ouverte).
  *
  * La garde INTERNE de l'action lit le siège AGISSANT : `faireUnBattement` (comme les ~30 autres gestes de
- * tour de `combatSlice`) exige `controlsCombatant`, bâti sur `ownsLocal`, qui juge le siège qui DÉCIDE
+ * tour de `combat/gestes/`) exige `controlsCombatant`, bâti sur `ownsLocal`, qui juge le siège qui DÉCIDE
  * (`decidingSeat`) — le siège de l'intent pendant son application, jamais le seul `net.mySeat` de l'HÔTE.
  * L'intent acceptée d'un invité sur son PROPRE héros agit : l'étape du jet est ouverte.
  *

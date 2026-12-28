@@ -904,7 +904,9 @@ export { objetsPrevusEnVue } from './objetPrevu';
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
 export { devisDeTrajet } from './travelFlow';
 export { vehiculeAuPas } from './problemeDeVehicule';
-export { gesteDeDetermination, gesteDIncantation, offresDesGestesOfferts } from './combatSlice';
+export { gesteDeDetermination } from './combat/determination';
+export { gesteDIncantation } from './combat/gestes/magie';
+export { offresDesGestesOfferts } from './combat/gestes/offerts';
 export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,

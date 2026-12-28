@@ -6,7 +6,7 @@
     "modules": [
       "src/noyau/combat/registre.ts",
       "src/noyau/combatHooks.ts",
-      "src/noyau/combatSlice.ts",
+      "src/noyau/combat/gestes.ts",
       "src/noyau/combatSetup.ts",
       "src/engine/combat.ts"
     ],

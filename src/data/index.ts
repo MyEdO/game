@@ -1010,7 +1010,7 @@ export const contrebande = datasetDe<typeof contrebandeDef>(contrebandeJson);
  *  marché d'un lieu, qui gardent leur propre schéma riche — id STABLE → libellé/icône d'affichage du hub de lieu. */
 export const lieuxServices = datasetDe<typeof lieuxServicesDef>(lieuxServicesJson);
 /** Chanson de marins (MDG 09 l.218-248), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
- *  (`noyau/combatSlice`). */
+ *  (`noyau/combat/gestes/equipage`). */
 export type SeaShantyData = EntreeDe<typeof seaShantiesDef>;
 export const seaShanties = datasetDe<typeof seaShantiesDef>(seaShantiesJson);
 const chansonMarinParId = indexParId('seaShanties', seaShanties);

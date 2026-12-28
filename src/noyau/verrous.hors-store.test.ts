@@ -16,7 +16,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock } from './combat/incantation';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { entityPickables } from './effets/butin';
 import { decorVise } from './monde/decorVise';
 import { gestesDExploration } from './gestesDExploration';

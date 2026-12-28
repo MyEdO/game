@@ -12,7 +12,7 @@ import { ACTION_CANDIDATES } from './actionRegistry';
 import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { refusDuLancer } from './combat/incantation';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import type { BattleState } from './etat';
 import { decayZones } from './monde/zones';
 import { emptyScene, type Scene } from './monde/scene';

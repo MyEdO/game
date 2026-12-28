@@ -10,7 +10,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, ciblesDeLIncantation } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { menerLeCouple } from './combat/crochets';
-import { offresDesGestesOfferts } from './combatSlice';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { auLieuDeCulte, CULTE, toutJouer } from './cultes.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { avecLaPosition } from './compagnies';

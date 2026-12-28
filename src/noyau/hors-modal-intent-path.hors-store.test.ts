@@ -7,7 +7,7 @@
  * `MODAL_DEFS`, donc leurs gestes retombaient sur `modalOwnerOf`, qui ne consulte QUE `MODAL_DEFS`.
  * Sous un `destin` (1ʳᵉ entrée du registre, priorité maximale) le repli désignait la VICTIME :
  * l'attaquant qui balaie était REFUSÉ à l'intent, et le clic de la victime — accepté — mourait dans
- * la garde `controlsCombatant` du clic du combattant (`combatSlice.cliquerLeCombattant`). Résultat mesuré :
+ * la garde `controlsCombatant` du clic du combattant (`gestes/champ.cliquerLeCombattant`). Résultat mesuré :
  * PERSONNE ne poursuivait le balayage.
  *
  * Le geste RÉEL voyage par `cliquerLaCase`, sur un combattant ou une case libre (dispatchés par

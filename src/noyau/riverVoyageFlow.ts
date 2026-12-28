@@ -333,7 +333,7 @@ function barreDuJour(get: Get): { test: { skill: RefDesignee }; groupe: GroupeDu
  * périls) deviennent des ÉTAPES `CascadeStep` (Lancer → Chance/Pacte/Résilience → Valider) au lieu
  * d'être auto-résolus inline. La CONSÉQUENCE de chaque étape vit dans la table `appliers`
  * fluvial (helpers PURS de `riverNavigation.ts`, zéro duplication de formule) qui mute le héros et/ou
- * la coque (`travelPlan.vehicle`) et/ou l'état fluvial. À la clôture de la cascade (`combatSlice`
+ * la coque (`travelPlan.vehicle`) et/ou l'état fluvial. À la clôture de la cascade (`combat/clotureDeLaCascade.ts`
  * → `continueRiverDayAfterCascade`), le store calcule les km du jour à partir des résultats d'étape
  * — SEUL endroit où ils se calculent — puis enchaîne la halte de nuit ou l'arrivée.
  */

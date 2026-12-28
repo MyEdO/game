@@ -188,7 +188,7 @@ export function doAttack(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
     if (controlsCombatant(get(), attacker)) refuserGeste(get, set, detourne);
     return undefined;
   }
-  // Coup PRINCIPAL : ses gratuites `onHit` (LDB 10 l.72) suivent la touche, comme celles du héros (`combatSlice.resoudreLeCoup`).
+  // Coup PRINCIPAL : ses gratuites `onHit` (LDB 10 l.72) suivent la touche, comme celles du héros (`coupAuJet.resoudreLeCoup`).
   const suite: SuiteDeCoup = { passe, gratuitesALaTouche: true, ...(enchainement ? { enchainement } : {}) };
   const feinte = arme.type === 'melee' ? feinteDeLIA(get().battle, attacker, target, get().catalogue) : undefined; // CRB 021 l.262
   // Tir ennemi : annoncé dans le journal de COMBAT (battle.log → fil + tiroir) DÈS la décision (#12d).

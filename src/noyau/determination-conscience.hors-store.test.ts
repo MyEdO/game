@@ -40,7 +40,7 @@ import {
 } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { purgeClockEffects } from './upkeep';
-import { determinationWindowId } from './combatSlice';
+import { determinationWindowId } from './combat/determination';
 import { rule } from '../engine/policy';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';

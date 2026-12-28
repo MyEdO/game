@@ -310,7 +310,7 @@ function sitesHorsChaines(body: string): { returns: number[]; affectations: numb
 /**
  * 9ᵉ FORME (#3041) : `return <expression>` dont le littéral n'est pas COLLÉ au mot-clé — le cas réel est le
  * TERNAIRE de gabarits, `return cond ? `…` : `…``, qui cachait les deux phrases d'Animosité/Haine de
- * `noyau/combatSlice.ts` : la 5ᵉ forme exige le délimiteur juste après `return`, la 7ᵉ un tableau. Les retours
+ * `noyau/combat/fenetres.ts` : la 5ᵉ forme exige le délimiteur juste après `return`, la 7ᵉ un tableau. Les retours
  * qui leur appartiennent leur sont laissés (aucun double compte).
  */
 function returnExpressionLiterals(body: string): string[] {
@@ -485,7 +485,7 @@ describe('garde-fou i18n — narration moteur (Phase C, #410 inversé)', () => {
   });
 
   it('9ᵉ FORME : un `return` TERNAIRE compte ses branches (le littéral n’est pas collé au mot-clé)', () => {
-    // Le site réel (`noyau/combatSlice.ts`, Animosité/Haine sur Destin dépensé, #3041).
+    // Le site réel (`noyau/combat/fenetres.ts`, Animosité/Haine sur Destin dépensé, #3041).
     const ternaire = 'return haine\n    ? `${n} voue désormais une Haine à ${c}.`\n    : `${n} développe une Animosité envers ${c}.`;';
     expect(refsFormesTardives(ternaire)).toHaveLength(2);
     // Les retours des 5ᵉ et 7ᵉ formes leur restent : aucun double compte.

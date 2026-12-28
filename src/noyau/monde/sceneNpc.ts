@@ -1,6 +1,6 @@
 /**
  * LA FICHE d'une entité de scène — projection UNIQUE `SceneEntity` → `Combatant`, lue par le spawn de
- * rencontre (`combatSlice`), la Psychologie à la rencontre (`encounterPsychFlow`) et tous les flux qui
+ * rencontre (`combat/ouverture.ts`), la Psychologie à la rencontre (`encounterPsychFlow`) et tous les flux qui
  * font JOUER un PNJ hors combat (table de taverne, marchandage, billet, infirmerie payante). Un PNJ a UNE
  * fiche, quelle que soit la porte par laquelle la partie le rencontre (#1882), et ce que la partie écrit sur elle se garde
  * (`ficheDuPnjDeScene`, #2333).

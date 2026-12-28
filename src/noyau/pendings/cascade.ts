@@ -302,7 +302,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  lignes des héros déjà dites gardées pour la révélation. CRB 042 l.53-55 */
   repriseDuRound?: { round: number; lignes: EntreeDuJournal[]; apres?: string };
   /** Phase d'Initiative d'une ouverture de combat : à sa clôture, l'ordre se calcule et l'ouverture reprend, la Surprise
-   *  `surprise` comprise (`combatSlice.reprendreLOuverture`). LDB 13 l.31 ; CRB 033 l.29 */
+   *  `surprise` comprise (`ouverture.reprendreLOuverture`). LDB 13 l.31 ; CRB 033 l.29 */
   ouvertureDuCombat?: { surprise?: 'groupe' | 'ennemis' };
   /** Relance de l'Initiative au Round `round` : à sa clôture, l'ordre se calcule, ou suit son départage s'il est déjà posé
    *  (`ordonnee`), et le Round reprend (`combat/passageDuTour.reprendreLaRelance`). LDB 13 l.43 */

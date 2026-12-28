@@ -12,7 +12,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * sur `waterSprayCandidates(active, campAuContact(scene, battle, active))` — VOULU
  * (« ≥1 ALLIÉ Créature marine adjacent ») : la créature marine à asperger doit donc entrer en jeu
  * dans le MÊME camp que le héros (`campOf`), jamais `kind:'ennemi'`. Mécanisme canonique = `side:'allie'` sur un
- * membre de rencontre (`AuthoredEnemy.side`, `encounterAuthoring.ts`) — `combatSlice.ts` bascule
+ * membre de rencontre (`AuthoredEnemy.side`, `encounterAuthoring.ts`) — `combat/ouverture.ts` bascule
  * `enemies[i].kind = 'heros'` pour tout membre `side:'allie'` (même précédent que le cheval montable
  * d'`entrainement.ts`) ; `ai:true` l'IA-pilote pour que le joueur n'ait pas à jouer son tour.
  *

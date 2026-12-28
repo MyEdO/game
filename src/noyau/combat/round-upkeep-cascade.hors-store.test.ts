@@ -279,7 +279,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
 
     // La reprise de tour a joué : la machinerie de tours est RÉ-ARMÉE (jeton d'avance posé) et la pause
     // de début de Round n'a PAS gelé le combat. Précédence `maneuverResume` > `roundBoundary` (#942 L1,
-    // site canonique `dispatchCascadeDone`, `noyau/combatSlice.ts`) : cette pause et son reset per-Round
+    // site canonique `dispatchCascadeDone`, `noyau/combat/clotureDeLaCascade.ts`) : cette pause et son reset per-Round
     // sont SACRIFIÉS pour le Round courant — les décomptes de fin de Round, eux, ont déjà été joués par
     // `advanceTurn` AVANT l'ouverture de la séquence.
     expect(banc.getState().pendingRoundStart, 'la pause de Round ne doit pas geler la reprise de tour').toBeNull();

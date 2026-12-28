@@ -129,7 +129,7 @@ export const combat = {
   'manv.smokeZone': 'Fumée',
   'fx.resists': 'Résiste',
   'fx.dodge': 'Esquive',
-  // ── Phase C : narration des actions de combat (noyau/combatSlice). ──
+  // ── Phase C : narration des actions de combat (noyau/combat/gestes). ──
   'cs.skillAdvantageTest': 'Cumuler l’Avantage',
   'cs.skillMomentumTest': 'Gagner l’Élan',
   'cs.teamCommandTest': 'Commandant d’équipe',

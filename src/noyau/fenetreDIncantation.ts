@@ -4,7 +4,7 @@
  * (ton de la Prière, forme de l'arme invoquée, effet d'Incantation Critique, Surincantation, jets sur le Tableau, pose
  * de la zone), chacun avec la raison qui le refuse, les fermetures de son jet, l'annulation et l'issue. Lecteur PUR,
  * partagé par l'écran d'incantation et par tout hôte qui lit la partie sans écran ; ses refus sont ceux que
- * les réglages du jet (`jetRegler('cascade', …)`, `reglagesDuCombat`) et la pose de la zone appliquent (`combatSlice.ts`).
+ * les réglages du jet (`jetRegler('cascade', …)`, `reglagesDuCombat`) et la pose de la zone appliquent (`combat/fenetres.ts`).
  * Ses textes sortent du catalogue par `t()`.
  */
 import type { Jeu } from './etat';

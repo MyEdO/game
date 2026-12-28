@@ -46,7 +46,7 @@ export interface MachinerieDuNoyau {
    *  MyEdO/game#5325). */
   reserverDesIds: () => number;
   /** Compte un combat qui s'ouvre (`combatsOuverts`, `idsDuMonde.ts`, #3009) : appelée par la seule naissance d'un
-   *  `battle` (`combatSlice.ts`), avant sa pose. */
+   *  `battle` (`combat/ouverture.ts`), avant sa pose. */
   marquerUnCombatOuvert: () => void;
   /** Le prochain brouillon de la suite de la partie et son porteur (`creationEnCours.ts`), dont il avance le rang : écrivain
    *  unique de `suiteDesBrouillons`. #5717, #6048 */
@@ -139,7 +139,7 @@ export interface MachinerieDuNoyau {
    *  se résout par la modale de jet normale et épuise le tour normal du tireur (Action + Mouvement). */
   declencherLeTirPreventif: (heroId: IdDeTireurRapide, targetId: IdDeCombattant) => void;
   /** Pilonnage INDIRECT : dépose le point d'impact choisi (clic-case du placeur 'siege') et ouvre la modale
-   *  de tir de la pièce indirecte servie (`AttaqueDue.siege`). Cf. `poserLePointDImpact` (combatSlice). */
+   *  de tir de la pièce indirecte servie (`AttaqueDue.siege`). Cf. `poserLePointDImpact` (combat/gestes/attaque). */
   poserLePointDImpact: (pt: Pt) => void;
   /** Balayage (Frappe Mortelle, LDB 14 l.9) : enchaîne l'attaque sur une cible adjacente (ouvre une
    *  modale d'attaque standard) ; borné à BCC enchaînements. */

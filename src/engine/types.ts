@@ -1179,7 +1179,7 @@ export interface ActiveEffect {
    *  la lecture au grimoire. EDOC 13 l.507 */
   sortOublie?: string;
   /** État (id) dont une dépense de Détermination retire tous les pions (op `retraitParDetermination`), lu par
-   *  `retireEtatParDetermination` (noyau/combatSlice). Lustria 86 l.90 */
+   *  `retireEtatParDetermination` (noyau/combat/determination). Lustria 86 l.90 */
   retraitParDetermination?: string;
   /** Le porteur ne prononce aucun mot (op `sansVoix`), lu par `sansVoix` (engine/voix). ZI 13 l.906 */
   sansVoix?: true;

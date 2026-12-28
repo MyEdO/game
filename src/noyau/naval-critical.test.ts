@@ -41,7 +41,7 @@ import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.t
  * un véhicule encaisse un Coup Critique « comme un Combattant », mais sans Trauma humain — l'effet est un
  * État NAVAL data-driven (Voie d'eau / En flammes) posé par `applyOps`, ou un coup à l'Équipage.
  */
-// Une coque alliée, tenue par un siège comme en jeu (`spawn.ficheDuCorps`, `combatSlice`) : coque E45/B50, gréement « voile ».
+// Une coque alliée, tenue par un siège comme en jeu (`spawn.ficheDuCorps`, `combat/ouverture.ts`) : coque E45/B50, gréement « voile ».
 const ship = (): Combatant => ({ ...vehicleCombatant(findVehicleById('cogue')!)!, kind: 'heros' });
 const sailor = (id: string): Combatant => (blessuresSurLeProfil({
   id, label: fixtureText(id), kind: 'pnj', pos: { x: 5, y: 5 }, porteurDeFiche: FICHE_DE_TEST, characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },

@@ -46,7 +46,7 @@ export type AttaqueDue = {
    *  0 DR si le succès est dû au seul bonus. */
   dansLeTas?: boolean;
   /** Tir IMMOBILE (option de tir) : le héros décide de ne pas bouger ce Tour → annule la pénalité −10 « Tir
-   *  en bougeant » (LDB 14 l.70) MAIS consomme son Mouvement (`combatSlice.resoudreLeCoup`). Proposé seulement s'il
+   *  en bougeant » (LDB 14 l.70) MAIS consomme son Mouvement (`coupAuJet.resoudreLeCoup`). Proposé seulement s'il
    *  n'a pas déjà bougé. */
   tirImmobile?: boolean;
   /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720) : le joueur choisit de tirer sans la
@@ -88,10 +88,10 @@ export type AttaqueDue = {
   dualSecond?: boolean;
   /** L'id de la manœuvre que joue une attaque GRATUITE de créature de mêlée (Morsure/Attaque caudale/Tentacules/Piétinement — trait ou
    *  Taille d'une créature qu'un héros joue) : ne consomme pas l'Action ; effets onHit propres à la
-   *  manœuvre appliqués à la confirmation (`combatSlice.resoudreLeCoup`). Plafond par tour : `plafondParTour`. */
+   *  manœuvre appliqués à la confirmation (`coupAuJet.resoudreLeCoup`). Plafond par tour : `plafondParTour`. */
   freeManeuverId?: string;
   /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 13 l.84`) : la fenêtre de défense
-   *  la rend ici avec le résultat opposé, et la résolution du coup (`combatSlice.resoudreLeCoup`) la verse dans la
+   *  la rend ici avec le résultat opposé, et la résolution du coup (`coupAuJet.resoudreLeCoup`) la verse dans la
    *  `SuiteDeCoup`. */
   reaction?: ReactionDeBouclier;
   /** Riposte refusée par le défenseur SURFACÉ (LDB 10 l.1037), rendue comme `reaction`. */
