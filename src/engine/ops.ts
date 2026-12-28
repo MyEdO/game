@@ -1563,8 +1563,8 @@ const quantiteDuCtx = (q: FormuleParDR | undefined, sujets: SujetsDeFormule, ctx
   quantiteParDR(q, ctx, referentDuLancer(sujets.ref, sujets.cible, catalogueDu(ctx)), catalogueDu(ctx));
 
 /** Le nombre d'une op dans son contexte : sa base et ce que ses DR y ajoutent (`quantiteDuCtx`), `max` au plus. LDB 47 l.17 ; VDM 04 l.339 */
-const nombreParDR = ({ nombre = 0, parDR, max }: { nombre?: Formula; parDR?: FormuleParDR; max?: Formula }, sujets: SujetsDeFormule, ctx: OpsCtx): number =>
-  Math.min(max === undefined ? Infinity : formuleDuCtx(max, sujets, ctx), formuleDuCtx(nombre, sujets, ctx) + quantiteDuCtx(parDR, sujets, ctx));
+const nombreParDR = ({ count = 0, parDR, max }: { count?: Formula; parDR?: FormuleParDR; max?: Formula }, sujets: SujetsDeFormule, ctx: OpsCtx): number =>
+  Math.min(max === undefined ? Infinity : formuleDuCtx(max, sujets, ctx), formuleDuCtx(count, sujets, ctx) + quantiteDuCtx(parDR, sujets, ctx));
 
 /** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.479, l.519 */
 function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, sujets: SujetsDeFormule, ctx: OpsCtx): number {
@@ -4166,7 +4166,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Hauteur ENTIÈRE (nid-de-pie) : aucun dé n'est DÉCLARÉ, la Formule donne le nombre telle quelle.
         const metres = declares.some((d) => d.champ === 'hauteur')
           ? de('hauteur')
-          : nombreParDR('metres' in o.hauteur ? { ...o.hauteur, nombre: hauteur } : { nombre: hauteur }, sujets, ctx);
+          : nombreParDR('metres' in o.hauteur ? { ...o.hauteur, count: hauteur } : { count: hauteur }, sujets, ctx);
         if (ctx.onChute?.(target, metres)) break;
         const pertes: Applique = [];
         const martyr = ctx.martyrDe?.(target);
@@ -4252,7 +4252,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           for (const cible of portes) lines.push(entreeDeDonnee(cible, { nature: 'revele', nom: nomDe(target) }));
           break;
         }
-        const lu = (n: NonNullable<typeof o.count>, parDR?: typeof o.parDR) => Math.max(0, nombreParDR({ nombre: n, parDR }, sujets, ctx));
+        const lu = (n: NonNullable<typeof o.count>, parDR?: typeof o.parDR) => Math.max(0, nombreParDR({ count: n, parDR }, sujets, ctx));
         const quantite = lu(o.radiusM ?? o.count ?? 1, quoi === 'mort' ? undefined : o.parDR), nombre = o.count === undefined ? undefined : quoi === 'mort' ? lu(o.count, o.parDR) : o.radiusM === undefined ? quantite : lu(o.count);
         const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)), { parDR: _parDR, ...permanente } = sansDuree(o);
         if ((quoi === 'presences' || quoi === 'objets' || quoi === 'passages') && duree.scale !== 'permanent') {
@@ -4271,7 +4271,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(...(ctx.onDecorAgrandi?.(o, target) ?? []));
         break;
       case 'porteDuDecor':
-        lines.push(...(ctx.onPorteDuDecor?.(o, target, nombreParDR({ nombre: o.count ?? 1, parDR: o.parDR }, sujets, ctx)) ?? []));
+        lines.push(...(ctx.onPorteDuDecor?.(o, target, nombreParDR({ count: o.count ?? 1, parDR: o.parDR }, sujets, ctx)) ?? []));
         break;
       case 'retirerDuJeu': {
         const prochaineIncantation = o.jusqua === 'prochaineIncantation';
