@@ -12,7 +12,7 @@ import { creatures, gods } from '../../data';
  * Ce que ce contrat VERROUILLE, c'est le CO-INVARIANT des deux sens, pas un compte gelé : un `title`
  * posé s'affiche À L'IDENTIQUE, un `title` nul n'affiche RIEN. Sans lui, deux dérives passeraient
  * muettes — un repli qui REMPLIRAIT le sous-titre absent (le libellé, la carrière, un « — »), et une
- * curation qui viderait des sous-titres réels. Le champ vit à `registry.ts` (`sub: c.title ??
+ * curation qui viderait des sous-titres réels. Le champ vit à `categories/monde.ts` (`sub: c.title ??
  * undefined` pour les créatures, `sub: c.title` pour les dieux).
  */
 describe('Codex — sous-titre : la donnée décide, y compris quand elle dit RIEN (#1541)', () => {

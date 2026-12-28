@@ -1,10 +1,11 @@
 /**
  * Rendu Codex d'une rangée de miscast dont le palier `onFailHard` pose un État PORTÉ à durée en Rounds : UNE chip
- * d'État, sa durée propre au badge (`registry.ts::miscastOpRow`) ; et une perte de Blessures qui porte ses drapeaux
+ * d'État, sa durée propre au badge (`categories/magie.ts::miscastOpRow`) ; et une perte de Blessures qui porte ses drapeaux
  * `jusquAZero` et `critiqueAZero`. Les rangées sont celles que ce fichier déclare.
  */
 import { describe, it, expect } from 'vitest';
-import { CODEX, type CodexRow } from './registry';
+import { CODEX } from './registry';
+import type { CodexRow } from './fiche';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { conditionLabel } from '../../data';
 

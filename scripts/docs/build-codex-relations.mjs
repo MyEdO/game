@@ -26,6 +26,7 @@ function rendu() {
   const OUTIL = 'build-codex-relations'
   const RELATIONS = 'src/noyau/codex/relations.ts'
   const REGISTRY = 'src/noyau/codex/registry.ts'
+  const CATEGORIES_DU_MONDE = 'src/noyau/codex/categories/monde.ts'
   const DESCRIBE = 'src/noyau/codex/describe.ts'
   const HUMANIZE = 'src/noyau/codex/humanize.ts'
   const CONTRATS = ['src/data/schemas/exposition-contrats.test.ts', 'src/noyau/codex/codex-exposition-contrats.test.ts']
@@ -81,7 +82,6 @@ function rendu() {
 
   // ── Catégories, familles et sous-groupes : le registre VIVANT (`CODEX`) ─────────────────────────
 
-  const REGISTRY_SRC = lire(REGISTRY)
   const { familles: FAMILLES, categories: SPECS, relations } = JSON.parse(
     sortieOutilLocal(process.cwd(), 'tsx', 'tsx', ['scripts/docs/lib/dump-codex.mts']),
   )
@@ -130,10 +130,10 @@ function rendu() {
   }
   const DOCS_API = docsComplets(RELATIONS)
 
-  /** Site du SEUL câblage de `bookContents` dans le registre — le fait « projeté DANS le build » ne
+  /** Site du SEUL câblage de `bookContents` dans les catégories du Codex — le fait « projeté DANS le build » ne
    *  s'écrit pas de mémoire : il se cite. */
-  const LIGNE_BOOKCONTENTS = REGISTRY_SRC.split('\n').findIndex((l) => /\bbookContents\(/.test(l)) + 1
-  if (!LIGNE_BOOKCONTENTS) abandon(`aucun appel \`bookContents(...)\` dans ${REGISTRY} — le câblage de la fiche Livre a bougé`)
+  const LIGNE_BOOKCONTENTS = lire(CATEGORIES_DU_MONDE).split('\n').findIndex((l) => /\bbookContents\(/.test(l)) + 1
+  if (!LIGNE_BOOKCONTENTS) abandon(`aucun appel \`bookContents(...)\` dans ${CATEGORIES_DU_MONDE} — le câblage de la fiche Livre a bougé`)
 
   /** Helpers de section / de phrase JOUEUR : les NOMS viennent des exports, jamais d'une liste tenue
    *  à la main qui se périme au premier renommage. */
@@ -321,7 +321,7 @@ Le JSDoc est rapporté en ENTIER : le contrat d'une couture relationnelle tient 
 ${lignesApi}
 
 \`bookContents\` est projeté DANS le \`build\` (paresseux) de la catégorie Livres
-(\`${REGISTRY}:${LIGNE_BOOKCONTENTS}\`) : il ne lit que l'identité STATIQUE des catégories, jamais leurs
+(\`${CATEGORIES_DU_MONDE}:${LIGNE_BOOKCONTENTS}\`) : il ne lit que l'identité STATIQUE des catégories, jamais leurs
 items — aucun cycle de projection.
 
 ## Barre de catégories — sous-groupes repliables (\`cluster\`)
@@ -344,7 +344,7 @@ Regrouper une catégorie = poser \`cluster\` (clé de catalogue) sur son entrée
   son def et préciser la portée si nécessaire. Le titre d'affichage du couple peut se déclarer
   dans \`TITRES_INVERSES\` de \`${RELATIONS}\`. Les groupes sont disponibles dans les renvois de
   la fiche du Compendium.
-- **Nouveau champ de fiche** : enrichir l'\`item\` dans \`${REGISTRY}\` (méta \`fact(...)\` ou section via les
+- **Nouveau champ de fiche** : enrichir l'\`item\` dans sa famille (\`src/noyau/codex/categories/\`) (méta \`fact(...)\` ou section via les
   helpers de \`${DESCRIBE}\` : ${HELPERS_DESCRIBE.map((n) => `\`${n}\``).join(', ')}).
 - **Riders / effets / formules de sort en clair** : les sections rendent d'abord la phrase JOUEUR
   (\`${HUMANIZE}\` — switchs EXHAUSTIFS, zéro id brut : ${HELPERS_HUMANIZE.map((n) => `\`${n}\``).join(', ')}),

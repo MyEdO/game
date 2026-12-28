@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
-import { codexLookupById, type CodexRow } from './registry';
+import { codexLookupById } from './registry';
+import type { CodexRow } from './fiche';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const gabarit = (id: string, plus: object) => ({ id, type: 'creatureTemplates', label: id, source: SOURCE, characteristics: {}, ...plus });

@@ -104,7 +104,7 @@ const competenceChiffreeAEmplacementSchema = refOuSpec('skill', { value: nommerN
 const champs = {
   /** SOUS-TITRE de statbloc (« Bandit humain », « Prince démon de Slaanesh »). Mesuré 2026-08-31 :
      *  493/493 porteuses, dont 440 à `null` et 53 à valeur recopiée du livre. LECTEUR NOMINATIF :
-     *  `src/noyau/codex/registry.ts` (rubrique `creatures`, `sub: c.titre ?? undefined`) — c'est le
+     *  `src/noyau/codex/categories/monde.ts` (rubrique `creatures`, `sub: c.titre ?? undefined`) — c'est le
      *  sous-titre de la fiche Codex. Le `null` est un ÉTAT VOULU, pas un trou : le co-invariant des
      *  deux sens (posé → rendu à l'identique, nul → aucun sous-titre, jamais un repli) est verrouillé
      *  par `src/noyau/codex/registry-sous-titre-null.test.ts`. Ce champ n'infère JAMAIS la

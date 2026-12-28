@@ -1,7 +1,7 @@
 /**
  * Schéma de `regles.json` — catalogue des PROCÉDURES / OPTIONS de jeu (Sombre Pacte, modes
  * d'attaque/défense, Empoignade, Focalisation étendue…) dont la prose est ADRESSÉE au passage du
- * `Source/` (`descRef`, #1887). Consommé par le Codex (`registry.ts`, catégorie `regles`) et routé en
+ * `Source/` (`descRef`, #1887). Consommé par le Codex (`categories/monde.ts`, catégorie `regles`) et routé en
  * tooltip `CodexRef`.
  *
  * Une règle EST son identité, sa prose et son folio — la prose (`desc` ou `descRef`, `exiges: ['desc']`)

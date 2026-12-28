@@ -7,7 +7,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/c
 import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../banc.testkit';
-import { raceDetailSection } from '../codex/registry';
+import { raceDetailSection } from '../codex/categories/personnage';
 import { draftSpecies, newDraft, withSpecies } from './brouillon';
 import { avecLePhysique } from './remplir.testkit';
 

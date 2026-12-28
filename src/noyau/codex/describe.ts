@@ -6,7 +6,7 @@
  * jamais le résumeur d'atelier `opSummary`), `humanizeCondition` (ref #495, renderer JOUEUR — jamais
  * le résumeur d'atelier `condSummary`).
  */
-import type { CodexRow, CodexSection } from './registry';
+import type { CodexRow, CodexSection } from './fiche';
 import { opRows } from './opRows';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { dataLabel } from '../../data/schemas/dataLabel';

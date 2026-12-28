@@ -285,6 +285,8 @@
     "label": "Codex / Compendium",
     "modules": [
       "src/noyau/codex/registry.ts",
+      "src/noyau/codex/fiche.ts",
+      "src/noyau/codex/categories/",
       "src/noyau/codex/session.ts",
       "src/noyau/codex/search.ts"
     ],

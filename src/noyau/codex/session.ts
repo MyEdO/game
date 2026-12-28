@@ -52,11 +52,8 @@ import {
   type CodexCategory,
   type CodexFacet,
   type CodexCluster,
-  type CodexGroup,
-  type CodexItem,
-  type CodexRow,
-  type CodexSection,
 } from './registry';
+import type { CodexGroup, CodexItem, CodexRow, CodexSection } from './fiche';
 import { codexMatch, facetRows, filterItems, type FacetSelection } from './search';
 import type { PaireDuCodex } from './relations';
 import { champsOfferts, identiteFigee, identiteTenue, type FieldDesc } from './editFields';

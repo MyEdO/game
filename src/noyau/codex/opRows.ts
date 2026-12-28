@@ -14,7 +14,7 @@ import type { Formula, PerSL } from '../../engine/ops/formules';
 import type { OpAppliquee } from '../../engine/faits';
 import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
-import type { CodexRow } from './registry';
+import type { CodexRow } from './fiche';
 import {
   humanizeOp,
   humanizeFormula,
@@ -240,7 +240,7 @@ const MAX_TABLE_DEPTH = 1;
 
 /** Rangées `[min,max] → ops` d'une table d'effets → lignes Codex (sous-titre de fourchette + ops de la
  *  rangée passées par la MÊME humanisation récursive). SOURCE UNIQUE, composée par la catégorie Codex
- *  « Tables d'effets » (`registry.ts`) ET par l'expansion générique de l'op `rollTable` ci-dessous. */
+ *  « Tables d'effets » (`categories/effets.ts`) ET par l'expansion générique de l'op `rollTable` ci-dessous. */
 export function tableRows(table: { die?: DiceSpec; entries: { min: number | null; max: number | null; label?: string; ops: GameOp[] }[] }, depth = 0, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexRow[] {
   const faces = facesDeLaTable(table);
   return table.entries.flatMap((r): CodexRow[] => [

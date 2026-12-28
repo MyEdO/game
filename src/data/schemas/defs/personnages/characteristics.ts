@@ -3,7 +3,7 @@ import { nommerChamps } from '../../grammaire/meta';
  * Schéma de `characteristics.json` — l'EXEMPLAIRE de la convention des defs de schéma (Lot 1 du
  * contrat de donnée). Dérivé du contenu RÉEL du JSON (10 caracs à jet + Blessure/Destin/Chance/
  * Résilience/Détermination/Extra Points/Mouvement/Corruption/Péché) et de son seul consommateur typé,
- * `src/noyau/codex/registry.ts` (`{ label, abr?, nature?, desc?, source? }`, `c.nature === 'roll'`).
+ * `src/noyau/codex/categories/personnage.ts` (`{ label, abr?, nature?, desc?, source? }`, `c.nature === 'roll'`).
  */
 import { z } from 'zod';
 import { document, exigerLesProvenances } from '../../grammaire/document';
@@ -39,7 +39,7 @@ const champs = {
    *  une dépense absente n'y est pas offerte. `reserve` : la réserve que la dépense débite ; `apresLeJet` : la dépense
    *  s'ouvre encore une fois le dé jeté ; `surEchecSeulement` : après un échec seulement ; `resolveWindow` : la fenêtre
    *  du retrait d'un État porté, qui prime sur celle de l'op porteuse ; `verrouCompris` : le retrait ôte un pion d'un État
-   *  verrouillé ; `moments` : les moments où une dépense de Destin s'offre. Rendue en SECTION de la fiche par `registry.ts`.
+   *  verrouillé ; `moments` : les moments où une dépense de Destin s'offre. Rendue en SECTION de la fiche par `categories/personnage.ts`.
    *  LDB 17 l.19-68 ; CRB 025 l.7-32 */
   options: z
     .array(

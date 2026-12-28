@@ -758,14 +758,8 @@ export {
   type RefusDuCompendium,
   type SessionDuCompendium,
 } from './codex/session';
-export {
-  CODEX_GROUPS,
-  categoryByKey,
-  codexGroupLabel,
-  codexLookupById,
-  type CodexItem,
-  type CodexRow,
-} from './codex/registry';
+export { CODEX_GROUPS, categoryByKey, codexGroupLabel, codexLookupById } from './codex/registry';
+export { type CodexItem, type CodexRow } from './codex/fiche';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';

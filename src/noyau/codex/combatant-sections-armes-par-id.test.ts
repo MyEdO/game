@@ -1,6 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { combatantSections, categoryByKey, type CodexRow } from './registry';
+import { combatantSections, categoryByKey } from './registry';
+import type { CodexRow } from './fiche';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { weaponFromItem } from '../../engine/items/lots';

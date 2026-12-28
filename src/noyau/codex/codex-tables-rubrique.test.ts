@@ -6,13 +6,13 @@
  * rangées le marquent, et sa fiche n'existerait à aucune rubrique — donc ni citable, ni éditable au
  * Codex, ni couverte par les relations inverses. La rubrique porteuse est `effectTables` (« Tables
  * d'effets »), qui projette le dataset ENTIER : ce contrat verrouille cette projection par
- * CONSTRUCTION — poser un filtre dans `registry.ts` rend la garde rouge, nominativement.
+ * CONSTRUCTION — poser un filtre dans `categories/effets.ts` rend la garde rouge, nominativement.
  *
  * Le stock des entrées SANS rubrique se mesure ici et vaut ZÉRO : il n'y a pas de liste d'exception à
  * tenir, seulement un écart à corriger.
  *
  * MUTATIONS qui doivent le faire ROUGIR :
- *  - filtrer `effectTables.map(...)` dans la catégorie `effectTables` de `registry.ts` → l'id filtré
+ *  - filtrer `effectTables.map(...)` dans la catégorie `effectTables` de `categories/effets.ts` → l'id filtré
  *    apparaît nominativement dans « entrées de tables.json sans rubrique au Compendium ».
  *  - retirer l'entrée `mendier-ennuis` de `tables.json` → la non-vacuité tombe.
  */

@@ -5,7 +5,8 @@
  */
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { CODEX, combatantSections, type CodexRow, type CodexSection } from './registry';
+import { CODEX, combatantSections } from './registry';
+import type { CodexRow, CodexSection } from './fiche';
 import { CHEMINS_ADRESSES } from './chemins-adresses';
 import { porteurDeRangee, type Porteur } from './porteur';
 import { adressesDesEntreesEmbarquees } from '../../data/schemas/grammaire/document';

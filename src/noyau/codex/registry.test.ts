@@ -1,16 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import {
-  CODEX,
-  CODEX_GROUPS,
-  categoriesIn,
-  categoryByKey,
-  clustersIn,
-  codexGroupLabel,
-  codexLookupById,
-  creatureStatblock,
-  raceTalentSection,
-  type CodexItem,
-} from './registry';
+import { CODEX, CODEX_GROUPS, categoriesIn, categoryByKey, clustersIn, codexGroupLabel, codexLookupById } from './registry';
+import { creatureStatblock } from './categories/monde';
+import { raceTalentSection } from './categories/personnage';
+import type { CodexItem } from './fiche';
 import { brancherLeCatalogue } from '../../engine/policy';
 import { tokenizeLinks } from './relations';
 import { woundsForSize } from '../../engine/size';

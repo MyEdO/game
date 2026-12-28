@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { categoryByKey, type CodexSection } from './registry';
+import { categoryByKey } from './registry';
+import type { CodexSection } from './fiche';
 import { careerLevels } from '../../data';
 
 /**

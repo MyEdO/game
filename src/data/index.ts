@@ -1144,7 +1144,7 @@ export const starSubDie = (): DeDeTable => deDeLaTableTiree(starsJson.sub);
 /** Les 5 demeures célestes (ADE II 3 l.502-512, « Déterminer les demeures célestes ») — ossature
  *  narrative du thème astral (flavor pur, aucun effet mécanique). `rand` = borne haute de sa bande imprimée (l.504-512). */
 export const celestialHouses = datasetDe<typeof astrologyDef>(astrologyJson);
-/** Apparences d'espèce (app-owned, éditable) — lues par le Codex (`noyau/codex/registry.ts`), la
+/** Apparences d'espèce (app-owned, éditable) — lues par le Codex (`noyau/codex/categories/tables.ts`), la
  *  composition (`noyau/apparence/composition.ts`) et `scripts/personnage-3d/base/`. */
 export const raceAppearance = datasetDe<typeof raceAppearanceDef>(raceAppearanceJson);
 /** Le plan de bestiaire (`planDeBestiaire.json`, #2993) : lu par la composition d'un combattant
