@@ -339,11 +339,11 @@ function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; quand?
 const sousTypeDOptionSchema = enumNomme({ arme: 'd’arme', objet: 'd’objet' });
 /** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
  *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
- *  `defauts` : ceux de l'arme tenue par la cible ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`), ou ceux d'un état (`enEtat`), magiques compris.
- *  LDB 48 l.134 ; VDM 03 l.480-497 ; VDM 05 l.411, l.502-508 ; VDM 09 l.448 */
+ *  `defauts` : ceux de l'arme tenue par la cible, de la `matiere` dite ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`), ou ceux d'un état (`enEtat`), magiques compris.
+ *  LDB 48 l.134, l.446 ; VDM 03 l.480-497 ; VDM 05 l.411, l.502-508 ; VDM 09 l.448 */
 const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
-  variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
+  variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema, matiere: cibleObjetSchema.shape.matiere }), { de: { label: 'source' }, subType: { label: 'genre' }, matiere: { label: 'matière de l’arme', hint: 'Vide : toutes' } })),
   variante('Compétences de la cible', nommerChamps(z.strictObject({ de: z.literal('competences') }), { de: { label: 'source' } })),
   variante('Spécialisations d’un Talent', nommerChamps(z.strictObject({ de: z.literal('specialisations'), talent: ref('talent') }), { de: { label: 'source' }, talent: { label: 'Talent' } })),
   variante('Objets du catalogue', nommerChamps(z.strictObject({ de: z.literal('objets'), enc: z.number().int().min(0), encParDR: perSLSchema.optional(), sauf: refs('weaponGroup') }), { de: { label: 'source' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' }, sauf: { label: 'Groupes exclus', texte: { regime: 'technique' } } })),

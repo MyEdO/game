@@ -12,6 +12,7 @@ import { distanceEntre } from '../engine/grid';
 import { etatDeLaJauge, jaugesDuPorteur, scoreLu } from '../engine/jauges';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
+import { porteeDuContact } from '../engine/sortDeContact';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { feuxAuContact } from './feuDuDecor';
@@ -35,6 +36,7 @@ import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase, porteUneFlamme } from './monde/vision';
 import { casesDuDecor, decorDeLaScene, decorVise, largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
 import { aPorteeDe } from './monde/exploreNav';
+import { distanceDeContact } from './monde/footprint';
 import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { objetsPerdus } from './objetsAuSol';
@@ -148,6 +150,10 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const cat = catalogueDu(s);
         const { scene } = s, de = caseDuCorps(s, c);
         if (!scene || !de) return false;
+        if (auContact && vers === 'caster') {
+          const lanceur = visee?.lanceur, ou = lanceur && caseDuCorps(s, lanceur);
+          return !!lanceur && !!ou && distanceDeContact(scene, { ...lanceur, pos: ou }, { ...c, pos: de }, cat) <= porteeDuContact(lanceur, {}, echelleDe(scene));
+        }
         if (auContact) return feuxAuContact(scene, de, cat).length > 0;
         const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);

@@ -18424,6 +18424,7 @@
       {
        "id": "un",
        "desc": "*Un grand blond tapote le manche de sa hache.*\n\n« Moi, j’ai déjà tué un homme-lézard. À mains nues. »\n\n*Ses mains n’ont pas une cicatrice, et la hache porte encore l’étiquette du marchand.*",
+       "mensonge": true,
        "choices": [
         {
          "id": "r1",

@@ -157,6 +157,21 @@ describe('parler à un mort, à un absent', () => {
     expect(b.getState().journal.flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'morts' ? [e.revele.morts.length] : []))).toEqual([n]);
   });
 
+  it.each([[[], 0], [['question'], 1], [['question', 'question'], 2]])('Shyish à découvert, options %j : %i question posée à un mort que l’on sait nommer (VDM 09 l.473)', (prises, n) => {
+    const b = enScene([pnj('mort', 6)]);
+    registerScene(b.getState().scene as never, cat(b));
+    b.setState({ gameTime: 3000 });
+    tuer(b, 'mort', 2000);
+    lancer(b, 'shyish-a-decouvert', { dr: 4, prises, choix: 'joindre/mort' });
+    expect(paroles(b).map((p) => p.nom)).toEqual(Array.from({ length: n }, () => 'mort'));
+  });
+
+  it.each([[1, true], [99, false]])('Télépathie, un message envoyé : la cible au Test d’Intuition jeté %i le comprend et répond : %s (VDM 09 l.487)', (de, comprend) => {
+    const b = enScene([pnj('ami', 6)]);
+    lesDesA(de, de, () => lancerSurLePnj(b, 'telepathie', 'ami', { choix: 'envoyer', de }));
+    expect(paroles(b)).toEqual(comprend ? [{ quoi: 'parole', nom: 'ami' }] : []);
+  });
+
   it('Envoi psychique : l’esprit d’une personne connue, dans une autre scène, s’entretient de loin (HEPG 47 l.193-199)', () => {
     const b = enScene([pnj('ami', 6)]);
     registerScene(b.getState().scene as never, cat(b));

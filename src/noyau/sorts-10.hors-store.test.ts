@@ -15,7 +15,9 @@ import { advanceTurn, applyCast, applyMiscast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
+import { cliquerSurLeCombattant } from './combatOrParty';
 import { avecLaPosition } from './compagnies';
+import { fenetreADessiner } from '../hote/gestes';
 import { emptyScene, type Scene } from './monde/scene';
 import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
@@ -36,6 +38,7 @@ import { gestesDesEffets } from '../engine/gesteOffert';
 import { passifsSubis } from '../engine/trauma';
 import { sortsAOublier } from '../engine/sortsDuPnj';
 import { drFixe } from '../engine/tests.testkit';
+import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
@@ -124,6 +127,8 @@ function tester(b: Banc, skill: string, de: number, auChoix = false): number {
 }
 afterEach(() => { vi.restoreAllMocks(); });
 
+/** La relance du jet de `flux` s'offre-t-elle à sa fenêtre ? */
+const relanceOuverte = (b: Banc, flux: string) => !!fenetreADessiner(b.getState())?.gestes.some((g) => g.cle === `jetRelancer@${flux}` && g.ouvert);
 const carac = (c: Partial<Record<string, number>>) => ({ characteristics: c as never });
 const ennemi = (plus: Partial<Combatant> = {}, x = 7) => pion('e', 'ennemi', x, plus);
 const blessuresPerdues = (b: Banc, id: string) => lu(b, id).wounds!.max - lu(b, id).wounds!.current;
@@ -268,6 +273,20 @@ describe('Magie du Chaos (EDOC 13)', () => {
     finDuRound(b, 95);
     expect([corruptionDe(b, 'mage'), corruptionDe(b, 'e')]).toEqual([1, 0]);
   });
+  it.each(['4e', '5e'] as const)('Pouvoir du Chaos (%s) : le même dé y incante à deux DR de plus que dehors (EDOC 13 l.392)', (coeur) => {
+    const dr = (zone: boolean) => {
+      const b = ouvrir(coeur, [mage({ spells: ['flechette'], skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] } as never), ennemi({}, 9)]);
+      if (zone) lancer(b, 'pouvoir-du-chaos', { sur: [], centre: { x: 5, y: 5 } });
+      b.setState({ cadence: 'manuel' } as never);
+      donnerUnTourNeuf(b, 'mage');
+      b.getState().incanterLeSort('mage', 'flechette');
+      cliquerSurLeCombattant(b.getState, 'e', { confirm: true });
+      b.getState().jetLancer('incantation');
+      b.getState().jetImposerLeResultat('incantation', 23);
+      return Number(b.getState().pendingCast!.result!.sl);
+    };
+    expect(dr(true) - dr(false)).toBe(2);
+  });
   it.each([
     ['réussite', 10, 0, [0, 0, 0]], ['échec', 60, 0, [1, 0, 0]], ['Maladresse', 99, 0, [1, 1, 1]], ['Maladresse, un Point de Détermination', 99, 1, [1, 0, 1]],
   ] as const)('Éclair du changement, %s', (_, test, resolve, attendu) => {
@@ -281,6 +300,22 @@ describe('Magie du Chaos (EDOC 13)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 7), pion('m', 'heros', 8, marque), pion('hors', 'heros', 28)]);
     lancer(b, 'flammes-vacillantes-du-capricieux-destin', { sur: ['h', 'm'], centre: { x: 6, y: 5 }, rayon: 5 });
     expect(['h', 'm', 'hors'].map((id) => !!freeRerollOf(lu(b, id), undefined, true))).toEqual([true, true, false]);
+  });
+  it.each([[[], 95, [1, true, false]], [[], 5, [0, true, false]], [['marque-de-tzeentch'], 95, [0, false, false]]] as const)('Flammes vacillantes : relancer coûte à qui porte %j un Test de Résistance au dé %i, qui ne se relance pas (EDOC 13 l.481)', (traits, de, attendu) => {
+    const b = ouvrir('4e', [mage({ fortune: 0, traits: traits.map((id) => ({ id })) } as never)], {}, false);
+    b.setState({ cadence: 'manuel' } as never);
+    lancer(b, 'flammes-vacillantes-du-capricieux-destin', { centre: { x: 5, y: 5 }, rayon: 5 });
+    runFlow(b.getState, b.setState, testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+    imposerLesD100(95);
+    b.getState().jetLancer('test');
+    expect(relanceOuverte(b, 'test')).toBe(true);
+    b.getState().jetRelancer('test');
+    b.getState().jetValider('test');
+    const cout = b.getState().pendingCascade?.participants.find((p) => p.kind === 'testDeclenche');
+    if (cout) { imposerLesD100(de); b.getState().jetLancer('cascade', cout.id); }
+    const relance = relanceOuverte(b, 'cascade');
+    if (cout) b.getState().jetValider('cascade');
+    expect([corruptionDe(b, 'mage'), !!cout, relance]).toEqual(attendu);
   });
   it('La Main Pourpre dure une heure par DR, une au moins', () => {
     const b = ouvrir('4e', [mage()]);
@@ -351,6 +386,13 @@ describe('Magie du Chaos (EDOC 13)', () => {
     const b = ouvrir('4e', [mage(), ennemi({}, 25)]);
     lancer(b, 'percevoir-l-echeveau', { sur: ['e'] });
     expect([/veut votre perte/.test(dites(b)), /pousse e /.test(dites(b))]).toEqual([true, true]);
+  });
+  it('Percevoir l’écheveau dit l’Ambition que la cible poursuit (EDOC 13 l.447)', () => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 9), loin()]);
+    const ambitions: Ambition[] = [{ id: 'dette', titre: 'Payer sa dette.', desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: 'dette-payee', desc: 'Payer.', quand: { kind: 'flag', expr: 'dette' } }] }];
+    b.setState({ campaignNarratif: { ...b.getState().campaignNarratif, ambitions } as never, objectives: [{ id: 'dette-payee', titre: 'Payer.', desc: 'Payer.', porteur: { heros: 'h' } }] as never });
+    lancer(b, 'percevoir-l-echeveau', { sur: ['h'] });
+    expect(dites(b)).toContain('Ce que vise h : Payer sa dette.');
   });
   it('Transformation de Tzeentch : sa fin oppose Résistance à Langue (Magick), et corrompt d’un Point plus l’écart', () => {
     const b = ouvrir('4e', [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never, ...carac({ intelligence: 80 }) }), pion('h', 'heros', 7, carac({ endurance: 30 })), loin()]);

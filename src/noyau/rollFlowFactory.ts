@@ -1163,7 +1163,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const jetARelancer = (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P): JetLuParLaRelance =>
 {
     const jet = jetDuDe(s, slot, actor, p);
-    return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot) } } : {}), relance: slot.rerolled };
+    return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, contexte: jet?.contexte, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot) } } : {}), relance: slot.rerolled };
   };
   /** La décision de `issue` offerte sur le slot, la première de ses sources qui soit ouverte, au DR qu'elle pose ; ou ce qui la
    *  ferme. Lue par le verbe et par `fermetures`. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */

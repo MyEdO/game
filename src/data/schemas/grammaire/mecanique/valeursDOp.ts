@@ -660,12 +660,12 @@ export const modDeMouvementExecuteSchema = nommerChamps(
   { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
 
-/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 06 l.485 ; ADE II 02 l.829 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.465 ; LDB 47 l.53 ; RM 48 l.51 */
+/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 06 l.485 ; ADE II 02 l.829 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.465 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 */
 export const champsRevelesSchema = enumNomme({
   corruption: 'la Corruption', motivation: 'la Motivation', destinee: 'la Destinée', intention: 'l’intention', cause: 'la cause de la mort', date: 'la date de la mort', espece: 'l’espèce',
   ambitions: 'les Ambitions', sante: 'la santé', attributPhysique: 'l’Attribut physique le plus élevé', profil: 'le profil', competences: 'les Compétences', talents: 'les Talents', traits: 'des Traits', sorts: 'les Sorts en cours', malefices: 'les maléfices', presages: 'les symboles d’Augure en attente',
   magie: 'les Vents qui l’imprègnent', mutations: 'les mutations', metal: 'le métal porté', auteur: 'l’auteur de l’effet', danger: 'le poison ou le piège',
-  sorcier: 's’il lance des Sorts', specialisation: 'sa meilleure Focalisation',
+  sorcier: 's’il lance des Sorts', specialisation: 'sa meilleure Focalisation', mensonge: 's’il ment', reticence: 'qu’il résiste à la question',
 });
 /** La nature des lieux que dit l'op `reveler`. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
 export const natureDesLieuxSchema = enumNomme({ naturels: 'reliefs, forêts et eaux', telluriques: 'lignes de force et cercles de pierres', receleurs: 'receleur le plus proche' });

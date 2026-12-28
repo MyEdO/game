@@ -26,9 +26,9 @@ export interface Entree { id: string; label: string }
 /** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 07 l.382, l.442 ; VDM 08 l.534 ; HEPG 42 l.231 */
 export type EntreesDuMonde = (source: Extract<SourceDOptions, { de: 'objetsPerdus' | 'objetsPoses' | 'navireDuGroupe' | 'personnesConnues' | 'lieuxAuPhenomene' }>) => readonly Entree[];
 
-/** Les ids des Défauts de l'arme que `cible` enchanterait. LDB 48 l.134 */
-function defautsPortes(cible: Combatant | undefined, cat: Catalogue): ReadonlySet<string> {
-  const objet = cible && armeAEnchanter(cible, { op: 'augmentWeapon' }, undefined, cat);
+/** Les ids des Défauts de l'arme, de la `matiere` dite, que `cible` enchanterait. LDB 48 l.134, l.446 */
+function defautsPortes(cible: Combatant | undefined, { matiere }: Pick<Extract<SourceDOptions, { de: 'defauts' }>, 'matiere'>, cat: Catalogue): ReadonlySet<string> {
+  const objet = cible && armeAEnchanter(cible, { op: 'augmentWeapon', ...(matiere ? { matiere } : {}) }, undefined, cat);
   if (!objet) return new Set();
   const arme = weaponFromItem(objet, undefined, undefined, undefined, cat);
   return new Set((arme.qualities ?? []).map((q) => q.id).filter((id) => !arme.removedQualities?.includes(id)));
@@ -74,7 +74,7 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
     }
     case 'atouts': return collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'atout' && q.subType === source.subType);
     case 'defauts': {
-      const portes = defautsPortes(cible, cat);
+      const portes = defautsPortes(cible, source, cat);
       return collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === source.subType && portes.has(q.id));
     }
     case 'competences': return collectionDuCatalogue('skills', cat).filter((s) => pratique(cible, s.id, cat));

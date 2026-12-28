@@ -36,7 +36,7 @@ import {
   verifierLOffre,
 } from './optionsDeSurincantation.testkit';
 
-const EPEE: ItemInstance = { uid: 'epee', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [{ id: 'lente' }, { id: 'laid' }, { id: 'volumineux' }], enc: 1, equipped: true };
+const EPEE: ItemInstance = { uid: 'epee', label: 'Épée', kind: 'melee', matiere: 'metal', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [{ id: 'lente' }, { id: 'laid' }, { id: 'volumineux' }], enc: 1, equipped: true };
 /** Une épée lente, laide et volumineuse en main, neuve à chaque appel. */
 const armee = (): Partial<Combatant> => {
   const objet = structuredClone(EPEE);

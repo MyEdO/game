@@ -98,6 +98,10 @@ function intentionDe(s: Jeu, lanceur: Combatant, c: Combatant): IntentionRevelee
   return motif ? { nature: 'but', but: motif.but, lieu: nomDuLieu(s.worldMap, motif.cible.lieu) } : { nature: 'rien' };
 }
 
+/** Le personnage `id` de la scène dit-il un mensonge au groupe : une réplique marquée `mensonge`, à son dialogue ou à celui d'un autre où il prend la parole ? LDB 43 l.289 */
+const mentAuGroupe = ({ scene }: Pick<Jeu, 'scene'>, id: string): boolean => !!scene && [...dialoguesDeLaScene(scene).values()].some((d) => d.nodes.some((n) => n.mensonge
+  && (n.speakerId ? n.speakerId.id === id : scene.entities.some((e) => e.id === id && e.dialogueId?.id === d.id))));
+
 /** Les événements qui lèvent un des effets du Sort `spellId` : ceux dont le Flow joue `leverLEffetDurable`. RM 48 l.51 */
 const leveesDuSort = (spellId: string, cat: Catalogue): EffectTrigger[] => {
   const declenches = opsRetenues(entreeDe('spells', spellId, cat)?.effects, (n) => typeof n.trigger === 'string' && !opsRetenues(n.flow, (o) => o.op === 'leverLEffetDurable').next().done);
@@ -149,6 +153,8 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
     case 'mutations': return { quoi: champ, nom, ids: (auRegard ? (c.mutations ?? []).filter((m) => m.kind === 'physique' && !semble(c, 'sansTache', cat) && !(entreeDe('mutations', m.id, cat)?.sousLaTenue && enTenue(c))) : mutationsComptees(c)).map((m) => m.id) };
     case 'sorts': return { quoi: champ, nom, ids: sorts().map((x) => x.spellId) };
     case 'sorcier': return { quoi: champ, nom, oui: !muet && domainesPratiques(c, cat).length > 0 };
+    case 'mensonge': return { quoi: champ, nom, oui: mentAuGroupe(s, c.id) };
+    case 'reticence': return { quoi: champ, nom };
     case 'specialisation': {
       const [forte] = muet ? [] : (c.skills ?? []).filter((x) => refCouvre({ id: 'focalisation' }, x) && x.spec !== undefined).sort((a, b) => b.advances - a.advances);
       return { quoi: champ, nom, ...(forte ? { domaine: forte.spec } : {}) };
@@ -359,9 +365,9 @@ export const pnjsAReveler = (s: Jeu, spell: Pick<SpellData, 'effects'>): Combata
   (opsRetenues(spell.effects, (n) => (n.op === 'reveler' && (n.quoi === 'personne' || n.quoi === 'parole')) || n.op === 'detourneDeLAuteur').next().done ? [] : pnjsEnVue(s));
 
 /** Fait parler `cible`, ou la personne connue `connu`, où qu'elle soit : son dialogue s'ouvre hors d'un combat, sinon elle livre un indice que le groupe
- *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.382 ; ADE I 04 l.125 */
+ *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.382 ; VDM 09 l.473 ; ADE I 04 l.125 */
 function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, connu: string | undefined): FaitRevele {
-  const s = get(), loin = connu === undefined ? undefined : personnesRencontrees(s, {}, lanceur).find((p) => p.id === connu);
+  const s = get(), loin = connu === undefined ? undefined : [...personnesRencontrees(s, {}, lanceur), ...personnesRencontrees(s, { morts: true }, lanceur)].find((p) => p.id === connu);
   const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));
   const dialogue = connu !== undefined && !loin ? undefined : dialogueDe({ scene }, id);
   if (dialogue && !s.dialogue && (!s.battle || s.battle.over) && lanceur.kind === 'heros') {
@@ -392,7 +398,7 @@ export function eclairerLesPassages(get: Get, set: Set): void {
 }
 
 /** Les champs qui disent les pensées d'une personne, tus sous une apparence `secret`. HEPG 37 l.71 */
-const PENSEES: ReadonlySet<ChampDUnePersonne> = new Set(['motivation', 'intention', 'ambitions']);
+const PENSEES: ReadonlySet<ChampDUnePersonne> = new Set(['motivation', 'intention', 'ambitions', 'mensonge']);
 
 /** Le crochet d'`applyOps` qui JOUE l'op `reveler` (`OpsCtx.onRevelation`). */
 export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, 'onRevelation'>> {

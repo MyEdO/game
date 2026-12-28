@@ -3988,7 +3988,8 @@
                   ],
                   "damageBonus": {
                     "bonusOf": "force-mentale"
-                  }
+                  },
+                  "magie": "absente"
                 }
               ]
             }
@@ -4092,7 +4093,8 @@
             "label": "Retirer le Défaut",
             "parmi": {
               "de": "defauts",
-              "subType": "objet"
+              "subType": "objet",
+              "matiere": "metal"
             },
             "flow": {
               "kind": "effet",
@@ -4104,7 +4106,8 @@
                     "op": "augmentWeapon",
                     "removeQualities": [
                       "$arg"
-                    ]
+                    ],
+                    "matiere": "metal"
                   }
                 ]
               }
@@ -4127,7 +4130,8 @@
                     "op": "augmentWeapon",
                     "addQualities": [
                       "$arg"
-                    ]
+                    ],
+                    "matiere": "metal"
                   }
                 ]
               }
@@ -5031,7 +5035,7 @@
                           "skill": {
                             "id": "intuition"
                           },
-                          "difficulty": "difficile",
+                          "difficulty": "complexe",
                           "contre": "incantation"
                         }
                       }
@@ -9377,7 +9381,8 @@
                           "id": "resistance"
                         },
                         "difficulty": "intermediaire",
-                        "menace": "magie"
+                        "menace": "magie",
+                        "contexte": "coutDeRelance"
                       },
                       "reussite": {
                         "kind": "sequence",
@@ -12678,7 +12683,7 @@
                             "op": "reveler",
                             "quoi": "personne",
                             "champs": [
-                              "intention"
+                              "mensonge"
                             ]
                           }
                         ]
@@ -12721,8 +12726,20 @@
               }
             },
             "reussite": {
-              "kind": "sequence",
-              "etapes": []
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "reveler",
+                    "quoi": "personne",
+                    "champs": [
+                      "reticence"
+                    ]
+                  }
+                ]
+              }
             },
             "echec": {
               "kind": "effet",
@@ -14865,12 +14882,25 @@
               "parmi": {
                 "kind": "not",
                 "of": {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "group",
-                  "ref": {
-                    "id": "animaux"
-                  }
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "animaux"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "vegetal"
+                      }
+                    }
+                  ]
                 }
               },
               "radiusMeters": {
@@ -17325,28 +17355,13 @@
         "invite": "Que lire dans le destin de la cible ?",
         "options": [
           {
-            "id": "intentions",
-            "label": "Ses intentions",
-            "flow": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "reveler",
-                    "quoi": "personne",
-                    "champs": [
-                      "intention"
-                    ]
-                  }
-                ]
-              }
-            }
-          },
-          {
             "id": "destinee",
             "label": "Sa Destinée",
+            "quand": {
+              "kind": "regarde",
+              "vers": "caster",
+              "auContact": true
+            },
             "flow": {
               "kind": "effet",
               "effet": {
@@ -17360,6 +17375,26 @@
                       "destinee",
                       "malefices",
                       "presages"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "intentions",
+            "label": "Ses intentions",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "reveler",
+                    "quoi": "personne",
+                    "champs": [
+                      "intention"
                     ]
                   }
                 ]
@@ -27027,7 +27062,7 @@
     "id": "pieu-funeste",
     "avant": "1d8fc6ceb1f94c63",
     "apres": {
-      "maison": "Valeur maison : la liste des types de créatures que vise le Pieu funeste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), sans ajout, car le RAW en laisse l'extension aux MJ et rien ne la tranche ailleurs (ADE3 56 l.31), #5332."
+      "maison": "Valeur maison : chaque type de créature s’apprend comme un Sort à part, et la liste reste fermée aux sept types du RAW (Hommes-bêtes, Démons, Orques et Gobelins, Ogres, Fimirs, Trolls, Morts-vivants), que rien n’étend ailleurs (ADE3 56 l.29-31), #5332."
     }
   },
   {

@@ -84,7 +84,7 @@ describe('percer un voile au prix d’un Test', () => {
     expect(['spectre', 'demon', 'mortel'].map((id) => [voit(lu(b, id), esprit), voit(esprit, lu(b, id))])).toEqual([[true, true], [true, true], [false, false]]);
   });
 
-  it.each([[2, 10], [6, 13]])('Illusion du cœur 5e : qui a la Seconde vue doit battre les %i DR de l’Incantation, et finit en %i (CRB 071 l.527)', (dr, x) => {
+  it.each([[2, 10], [4, 10], [6, 13]])('Illusion du cœur 5e : qui a la Seconde vue doit battre les %i DR de l’Incantation, et finit en %i (CRB 071 l.527)', (dr, x) => {
     const b = ouvrir('5e', [mage(), pion('voyant', 'ennemi', 16, SECONDE_VUE), loin()]);
     lancer(b, 'illusion', { centre: { x: 10, y: 5 }, dr });
     mener(b, 'voyant', 10, 1);
@@ -102,8 +102,8 @@ describe('lire une personne', () => {
   const MUTANT = { corruption: 3, mutations: [{ id: 'chair-duveteuse', kind: 'physique' }, { id: 'manie', kind: 'mentale' }] } as unknown as Partial<Combatant>;
   const BETE = { ...MUTANT, groups: ['bete'] } as unknown as Partial<Combatant>;
 
-  it('Yeux de Volans : la Corruption et les mutations du corps de qui est en vue, jamais d’une bête, encore après un rechargement (VDM 04 l.533)', () => {
-    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemi', 8, MUTANT), pion('bete', 'ennemi', 9, BETE), pion('sain', 'ennemi', 10), loin()]);
+  it('Yeux de Volans : la Corruption et les mutations du corps de qui est en vue, jamais d’une bête ni d’une plante, encore après un rechargement (VDM 04 l.533)', () => {
+    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemi', 8, MUTANT), pion('bete', 'ennemi', 9, BETE), pion('arbre', 'ennemi', 9, { ...MUTANT, groups: ['vegetal'] } as never), pion('sain', 'ennemi', 10), loin()]);
     lancer(b, 'yeux-de-volans');
     const vus = () => presencesRevelees(b.getState()).map(({ id, faits }) => ({ id, faits: faits?.map((f) => ('ids' in f ? f.ids : 'points' in f ? f.points : f.quoi)) }));
     expect(vus()).toEqual([{ id: 'mutant', faits: [3, ['chair-duveteuse']] }]);
