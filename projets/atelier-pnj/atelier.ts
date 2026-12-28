@@ -14,13 +14,14 @@ import {
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import {
   entreesDuJeu,
-  nouvellesEntrees,
   ouvrirAuGroupe,
   ouvrirLeLancement,
   type EntreesDeLEntete,
   type JeuOuvert,
+  type PartieAuGroupe,
   type PartieOuverte,
 } from '../../src/hote/partie';
+import { reglerUnePreference } from '../../src/hote/preferences';
 import { replier } from '../../src/lib/ordre.mjs';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
@@ -84,6 +85,7 @@ import {
   newDraft,
   nomDEntite,
   parseRefKey,
+  preferenceDef,
   refKey,
   selectionDeLaDivinite,
   skillSlots,
@@ -256,17 +258,28 @@ function choixTenus(ent: SceneEntity, carrieres: Parcours): Pick<SceneEntity, 't
 export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours): SceneEntity =>
   ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres, ...choixTenus(ent, carrieres) } : {}) });
 
+/** Ce que `jouer` rend de la partie jetable qu'`ouvrir` ouvre à la graine `graine`, en cadence automatique et sans dés
+ *  fixés, fermée ensuite ; la cadence et les dés fixés du joueur lui reviennent. MyEdO/game#7945 */
+function dansUnePartieJetable<O extends PartieAuGroupe, T>(graine: number, ouvrir: (entrees: EntreesDeLEntete) => O, jouer: (o: O) => T): T {
+  const duJoueur = entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles);
+  const o = ouvrir({ ...duJoueur, cadence: 'auto', desFixes: false });
+  try {
+    return jouer(o);
+  } finally {
+    o.partie.fermer();
+    preferenceDef('combat-cadence')!.set(duJoueur.cadence);
+    preferenceDef('des-fixes')!.set(duJoueur.desFixes);
+  }
+}
+
 /** Le brouillon `depart` levé jusqu'à l'étape `jusqua`, chaque tirage par la porte des jets, dans une partie jetable de
  *  l'atelier à sa graine, fermée ensuite (`Partie.leverLeBrouillon`). #6118 */
 export function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
-  const o = ouvrirAuGroupe({ graine: depart.seed, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => {});
-  try {
+  return dansUnePartieJetable(depart.seed, (entrees) => ouvrirAuGroupe(entrees, JEU_DE_L_ATELIER, () => {}), (o) => {
     const leve = o.partie.leverLeBrouillon(depart, jusqua);
     if ('refus' in leve) throw new Error(humanizeRefus(leve.refus, o.partie.etat().catalogue));
     return leve;
-  } finally {
-    o.partie.fermer();
-  }
+  });
 }
 
 /** La partie jetable de graine `graine` où un personnage se crée pas à pas hors du groupe, à la cadence et aux dés fixés
@@ -1320,9 +1333,10 @@ const lancer = (scene: Scene, combat: string, entrees: EntreesDeLEntete): Partie
 
 /** Ouvre à la graine `graine` la rencontre `combat` de la scène `scene` (`lancer`), à la cadence et aux dés fixés des
  *  préférences (`entreesDuJeu`) ; les ennemis tenus aussi à la main si `ennemisALaMain`, le siège de la page pris au
- *  rôle de MJ que le noyau offre (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les résultats
+ *  rôle de MJ que le noyau offre (`offreDuRoleDeMJ`) et sa cadence sortie d'Auto, qui donnerait ses alliés à l'IA. Rend la partie, que l'appelant ferme à l'issue, et les résultats
  *  de ses appels. MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
 export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, ennemisALaMain: boolean): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
+  if (ennemisALaMain && preferenceDef('combat-cadence')!.get() === 'auto') reglerUnePreference(null, 'combat-cadence', 'manuel');
   const o = lancer(scene, combat, entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles));
   const recus = [o.lancement];
   if (ennemisALaMain) {
@@ -1333,25 +1347,23 @@ export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, 
   return { partie: { ...o, lignes: 0, jour: null }, recus };
 }
 
-/** Le bilan de N combats d'une rencontre (`BilanDesCombats`), ses issues lues pour le camp allié, ses pertes par camp. */
-export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<Equipe, PertesDuCamp> };
+/** Le bilan de N combats d'une rencontre (`BilanDesCombats`), ses issues lues pour le camp allié, ses pertes par camp, et
+ *  ces combats, ce qui s'y est écrit compris (`joues`). */
+export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<Equipe, PertesDuCamp>; joues: readonly CombatMesure[] };
+type CombatMesure = Pick<IssueDuCombat, 'issue' | 'combattants' | 'faits'>;
 
 /** Le bilan (`bilanDesCombats`) de la rencontre `combat` de la scène `scene` (`lancer`) après chacun des `combats`
  *  combats, joués un à un à la demande de l'appelant, en cadence automatique, aux graines `graine`, `graine + 1`…, chaque
  *  camp tenu par l'IA (`jouerLeCombat`) ; les alliés sont le camp du groupe. MyEdO/game#6546, MyEdO/game#6549,
  *  MyEdO/game#7507 */
 export function* mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number): Generator<MesureDeLaRencontre, void> {
-  const issues: IssueDuCombat[] = [];
+  let joues: readonly CombatMesure[] = [];
   const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
-  while (issues.length < combats) {
-    const o = lancer(scene, combat, nouvellesEntrees({ graine: graine + issues.length, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
-    try {
-      issues.push(jouerLeCombat(o, [o.lancement]));
-    } finally {
-      o.partie.fermer();
-    }
-    const { parCamp, ...issuesComptees } = bilanDesCombats(issues, catalogue());
-    yield { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune } };
+  while (joues.length < combats) {
+    const { issue, combattants, faits } = dansUnePartieJetable(graine + joues.length, (entrees) => lancer(scene, combat, entrees), (o) => jouerLeCombat(o, [o.lancement]));
+    joues = [...joues, { issue, combattants, faits }];
+    const { parCamp, ...issuesComptees } = bilanDesCombats(joues, catalogue());
+    yield { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune }, joues };
   }
 }
 

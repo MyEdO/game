@@ -10,6 +10,7 @@ import {
   libelleDe, mesurerLaRencontre, ouvrirLaRencontre, survivantsDeLaRencontre, texteDeLEtat,
   type Equipe, type IssueDuCombat, type MesureDeLaRencontre, type SceneEntity,
 } from './atelier';
+import { compteRendu, enTexte, type CombatGarde } from './compteRendu';
 import { arbre } from './listes';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from './mesPnj';
 import {
@@ -77,12 +78,15 @@ type Dialogue =
   | { sorte: 'terrain' | 'supprimer' }
   | { sorte: 'fiche'; id: string }
   | { sorte: 'dans'; qui: PnjGarde[]; vers: string; nom: string; camp: Equipe; nombre: number; refus?: string }
-  | { sorte: 'pose'; dit: string; refus: string[]; nom: string };
+  | { sorte: 'pose'; dit: string; refus: string[]; nom: string }
+  | { sorte: 'journaux'; rang: number };
 
 export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, vises, offre, neuf, mien, fiche }: Portes) {
   let ouverte: string | undefined;
   /** La mesure de la rencontre ouverte, un combat par pas ; `essai`, celle d'un tirage qui se corrige (`tirerAuDanger`). */
   let mesure: { pas: Generator<Partial<EssaiDuTirage>, void>; lue?: MesureDeLaRencontre; essai?: EssaiDuTirage; enCours: boolean } | undefined;
+  /** Le dernier combat joué de la rencontre ouverte. */
+  let joue: CombatGarde | undefined;
   /** Le lieu et le danger du dernier tirage, proposés au suivant ; aucun lieu tant qu'aucun n'est choisi. */
   let lieu: string | undefined;
   let danger: Danger = 'equilibree';
@@ -100,7 +104,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
 
   /** Arrête la mesure de la rencontre `nom` et oublie ce que ses combats ont dit. */
   function effacer(nom: string): void {
-    if (nom === ouverte) mesure = undefined;
+    if (nom === ouverte) mesure = joue = undefined;
     e.bilans.delete(nom);
   }
   function ouvrir(nom: string | undefined): void {
@@ -124,6 +128,10 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
     effacer(rencontre.nom);
     garder(e.rencontres.map((r) => (r.nom === rencontre.nom ? rencontre : r)), refus);
   }
+
+  /** Les combats dont la rencontre ouverte garde le journal : le dernier joué, ou ceux de sa mesure. */
+  const combats = (): readonly CombatGarde[] => (joue ? [joue] : mesure?.lue?.joues ?? []);
+  const nomDuCombat = (rang: number): string => (joue ? 'Combat joué' : `Combat ${rang + 1}`);
 
   function* mesurer(r: RencontreGardee): Generator<Partial<EssaiDuTirage>, void> {
     for (const lue of mesurerLaRencontre(r.scene, r.combat!, tirerUneGraine(), COMBATS_MESURES)) yield { mesure: lue };
@@ -220,6 +228,8 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
         return;
       }
       case 'arreterLaMesure': if (mesure) mesure.enCours = false; return;
+      case 'lireLesCombats': dialogue = { sorte: 'journaux', rang: 0 }; return;
+      case 'combatALire': dialogue = { sorte: 'journaux', rang: Number(valeur) }; return;
       case 'adversairesALaMain': e.ennemisALaMain = cochee; return;
       case 'changerDeTerrain': dialogue = { sorte: 'terrain' }; return;
       case 'terrainVide': return poserSurLeTerrain();
@@ -273,8 +283,9 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
       const r = courante();
       effacer(r.nom);
       const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.ennemisALaMain);
-      const clore = (combattants: IssueDuCombat['combattants']): void => {
-        const { rencontre, mes } = auxBarresDuCombat(r, e.mes, combattants);
+      const clore = (combat: CombatGarde): void => {
+        joue = combat;
+        const { rencontre, mes } = auxBarresDuCombat(r, e.mes, combat.combattants);
         Object.assign(e, { mes, rencontres: e.rencontres.map((x) => (x.nom === r.nom ? rencontre : x)) });
         enregistrer();
         partie.partie.fermer();
@@ -283,14 +294,23 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
         partie, recus,
         fin(issue: IssueDuCombat) {
           e.bilans.set(r.nom, bilanDeLaRencontre(issue));
-          clore(issue.combattants);
+          clore({ issue: issue.issue, combattants: issue.combattants, faits: issue.faits });
         },
-        quitter: () => clore(partie.partie.etat().battle?.combatants ?? []),
+        quitter: (faits: CombatGarde['faits']) => clore({ combattants: partie.partie.etat().battle?.combatants ?? [], faits }),
       };
     },
 
     /** Le fichier de la rencontre ouverte, seule. */
     exporter: () => ({ nom: ouverte!, contenu: ecrireLeDocument([], [courante()]) }),
+
+    /** Le journal du combat de rang `rang` en texte, ou, sans rang, ceux de tous les combats gardés. */
+    exporterLesJournaux(rang?: number) {
+      const enTete = `${ouverte!}, ${terrainDe(courante())}`;
+      const textes = combats().map((c, i) => enTexte(`${enTete}, ${nomDuCombat(i).toLowerCase()}`, compteRendu(c)));
+      return rang === undefined
+        ? { nom: `${ouverte!} - journaux`, contenu: [...(!joue && mesure?.lue ? [`${enTete}\n${lireLaMesure(mesure.lue).phrase}\n`] : []), ...textes].join(`\n${'='.repeat(60)}\n\n`) }
+        : { nom: `${ouverte!} - ${nomDuCombat(rang).toLowerCase()}`, contenu: textes[rang] };
+    },
 
     /** La liste, et la rencontre ouverte s'il y en a une. */
     donnees() {
@@ -322,6 +342,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
             enCours: mesure.enCours, joues: mesure.lue?.combats ?? 0, combats: COMBATS_MESURES, lecture: mesure.lue && lireLaMesure(mesure.lue),
             bande: mesure.essai?.essai,
           },
+          journaux: combats().length,
         },
       };
     },
@@ -353,6 +374,11 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
           nombre: d.nombre, nombreMax: EXEMPLAIRES_MAX, refus: d.refus,
         } as const;
         case 'pose': return d as Extract<Dialogue, { sorte: 'pose' }>;
+        case 'journaux': {
+          const gardes = combats();
+          const rang = Math.min(d.rang, gardes.length - 1);
+          return { sorte: 'journaux', rang, combats: gardes.map((c, i) => `${nomDuCombat(i)} : ${compteRendu({ ...c, faits: [] }).issue}`), lu: compteRendu(gardes[rang]) } as const;
+        }
       }
     },
   };

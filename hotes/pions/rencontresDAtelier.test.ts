@@ -7,7 +7,7 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { dialogueDesRencontres, rencontresDAtelier, type DialogueDesRencontres, type PageDesRencontres, type RencontreOuverte } from './rencontresDAtelier';
 
 const OUVERTE: RencontreOuverte = {
-  nom: 'Embuscade <du> pont', terrain: 'Pont en forêt', offre: { entrees: [{ cle: 'profil|gobelin', nom: 'Gobelin' }] }, adversairesALaMain: false,
+  nom: 'Embuscade <du> pont', terrain: 'Pont en forêt', offre: { entrees: [{ cle: 'profil|gobelin', nom: 'Gobelin' }] }, adversairesALaMain: false, journaux: 0,
   camps: [
     { camp: 'ennemi', titre: 'Adversaires', valeur: '5 890', lignes: [{ id: 'e1', nom: 'Otto le Borgne', sousTitre: 'Hors-la-loi', nombre: 1 }, { id: 'e2', nom: 'Gobelin', sousTitre: 'Bestiaire', nombre: 5 }] },
     { camp: 'allie', titre: 'Alliés', valeur: '4 380', lignes: [{ id: 'a1', nom: 'Greta Holz', sousTitre: 'Agitatrice', nombre: 1 }] },
@@ -97,6 +97,17 @@ describe('la rencontre ouverte', () => {
     expect([bilan.querySelector('.issue')!.textContent, [...bilan.querySelectorAll('.rub, .rubrique')].map((x) => x.textContent), [...bilan.querySelectorAll('.ligne-de-liste')].map((l) => [...l.querySelectorAll('.n > *')].map((x) => x.textContent))])
       .toEqual(['Le camp allié l’emporte', ['Dernier combat', 'Alliés debout (1)', 'Adversaires debout (0)'], [['Greta <Holz>', '9/12 Blessures, À Terre']]]);
   });
+
+  it('ses journaux se lisent et s’exportent dès qu’un combat en garde un', () => {
+    const offerts = (journaux: number) => {
+      monter({ liste: LISTE, ouverte: { ...OUVERTE, journaux } });
+      const ligne = document.querySelector<HTMLElement>('[data-a="lireLesCombats"]')?.closest('.ligne-de-liste');
+      return ligne && [ligne.querySelector('.n > span')!.textContent, ...gestes(ligne)];
+    };
+    expect([offerts(0), offerts(1), offerts(20)]).toEqual([
+      undefined, ['Journal du combat', 'lireLesCombats', 'exporterLesJournaux'], ['Journaux des 20 combats', 'lireLesCombats', 'exporterLesJournaux'],
+    ]);
+  });
 });
 
 describe('les dialogues', () => {
@@ -117,6 +128,20 @@ describe('les dialogues', () => {
     const neuve = ouvrir({ ...d, vers: '', refus: 'Une rencontre porte un nom.' });
     expect(neuve.querySelector<HTMLInputElement>('[data-a="nomDeLaNeuve"]')!.value).toBe('Rencontre 1');
     expect(neuve.querySelector('.glose.avertissement')!.textContent).toBe('Une rencontre porte un nom.');
+  });
+
+  it('le journal d’un combat se lit, ses dés sous chaque coup ; il s’exporte seul ou avec les autres', () => {
+    const lu = {
+      issue: 'Le camp allié l’emporte', fin: [{ titre: 'Alliés', combattants: ['Greta <Holz> : 9/12 Blessures'] }],
+      lignes: [{ texte: '— Round 2 —', details: [], round: true }, { texte: 'Greta <Holz> touche Otto.', details: ['Corps à corps : 12 pour 45'], round: false }],
+    };
+    const seul = ouvrir({ sorte: 'journaux', rang: 0, combats: ['Combat joué : Le camp allié l’emporte'], lu });
+    expect([...seul.querySelector('.journal-lu')!.children].map((x) => x.textContent))
+      .toEqual(['Le camp allié l’emporte', '— Round 2 —', 'Greta <Holz> touche Otto.', 'Corps à corps : 12 pour 45', 'Alliés à la fin', 'Greta <Holz> : 9/12 Blessures']);
+    expect([...seul.querySelectorAll<HTMLElement>('[data-a="exporterLesJournaux"]')].map((b) => b.dataset.i)).toEqual(['0']);
+    const plusieurs = ouvrir({ sorte: 'journaux', rang: 1, combats: ['Combat 1 : gagné', 'Combat 2 : perdu'], lu });
+    expect(plusieurs.querySelector<HTMLInputElement>('[data-filtre]')!.value).toBe('Combat 2 : perdu');
+    expect([...plusieurs.querySelectorAll<HTMLElement>('[data-a="exporterLesJournaux"]')].map((b) => b.dataset.i)).toEqual([undefined, '1']);
   });
 
   it('la fiche fait passer en face, la suppression se confirme, la pose mène à la rencontre', () => {

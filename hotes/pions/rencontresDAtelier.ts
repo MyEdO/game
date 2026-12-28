@@ -28,6 +28,8 @@ export interface RencontreOuverte {
   /** Ses combats d'essai ; `bande`, le rang de la bande tirée qu'ils corrigent. */
   mesure?: { enCours: boolean; joues: number; combats: number; bande?: number; lecture?: { libelle: string; phrase: string } };
   bilan?: BilanDeLaRencontre;
+  /** Combien de combats y gardent leur journal, à lire et à exporter. */
+  journaux: number;
   adversairesALaMain: boolean;
 }
 export interface PageDesRencontres { liste: readonly LigneDesRencontres[]; ouverte?: RencontreOuverte }
@@ -38,7 +40,14 @@ export type DialogueDesRencontres =
   | { sorte: 'supprimer'; nom: string }
   | { sorte: 'fiche'; id: string; nom: string; nombre: number; camp: Camp; fiche: EncadreDAtelier }
   | { sorte: 'dans'; qui: readonly string[]; rencontres: readonly string[]; vers: string; nom: string; camps: readonly (readonly [Camp, string])[]; camp: Camp; nombre: number; nombreMax: number; refus?: string }
-  | { sorte: 'pose'; dit: string; refus: readonly string[]; nom: string };
+  | { sorte: 'pose'; dit: string; refus: readonly string[]; nom: string }
+  | { sorte: 'journaux'; rang: number; combats: readonly string[]; lu: JournalLu };
+/** Le journal d'un combat : son issue, ses lignes et ce qui les détaille, l'état de chaque camp à la fin. */
+export interface JournalLu {
+  issue: string;
+  lignes: readonly { texte: string; details: readonly string[]; round: boolean }[];
+  fin: readonly { titre: string; combattants: readonly string[] }[];
+}
 
 const petite = { taille: 'petite' } as const;
 const REGLAGE = { moins: dessinDeLIcone('interface/retirer'), plus: dessinDeLIcone('interface/ajouter') };
@@ -69,13 +78,16 @@ const dernierCombat = ({ issue, camps }: BilanDeLaRencontre): string =>
     rubrique({ texte: `${titre} (${survivants.length})` }) + survivants.map(({ nom, etat }) => ligneDeListe({ nom: esc(nom), precision: esc(etat) })).join('')).join('')}</div>`;
 
 /** La mesure, et le geste qui la joue ou l'arrête ; le bilan du dernier combat. */
-function combats({ mesure, bilan, refus, adversairesALaMain }: RencontreOuverte): string {
+function combats({ mesure, bilan, refus, journaux, adversairesALaMain }: RencontreOuverte): string {
   const { enCours = false, joues = 0, combats: n = 0, bande, lecture } = mesure ?? {};
   const nom = [enCours ? `${bande ? `Bande ${bande}, combat` : 'Combat'} ${Math.min(joues + 1, n)} sur ${n}` : '', lecture ? `<b>${esc(lecture.libelle)}</b>` : ''].filter(Boolean).join(separateur()) || 'Difficulté';
   return `<section class="bloc">${filet()}${coche('Jouer aussi les adversaires', 'data-a="adversairesALaMain"', adversairesALaMain)}${ligneDeListe({
     nom, precision: esc(lecture?.phrase ?? (enCours ? 'Les deux camps se battent seuls.' : '« Mesurer » l’estime en combats d’essai.')), attrs: 'role="status"',
     fin: enCours ? plaque('Arrêter', 'data-a="arreterLaMesure"', petite) : plaque('Mesurer', 'data-a="mesurerLaRencontre"', { ...petite, fermee: !!refus, titre: esc(refus ?? '') }),
-  })}${bilan ? dernierCombat(bilan) : ''}</section>`;
+  })}${journaux ? ligneDeListe({
+    nom: journaux > 1 ? `Journaux des ${journaux} combats` : 'Journal du combat', precision: 'Chaque coup, chaque dé et ce qui compose sa cible.',
+    fin: plaque('Lire', 'data-a="lireLesCombats"', petite) + plaque('Exporter', 'data-a="exporterLesJournaux"', petite),
+  }) : ''}${bilan ? dernierCombat(bilan) : ''}</section>`;
 }
 
 const corps = (r: RencontreOuverte): string => [
@@ -103,6 +115,12 @@ export function rencontresDAtelier({ liste: rencontres, ouverte: r }: PageDesRen
 const fermer = 'data-a="fermerDialogue"';
 const avertissement = (texte: string) => glose({ texte: esc(texte), variante: 'avertissement' });
 
+const journalLu = ({ issue, lignes, fin }: JournalLu): string => [
+  `<p><b>${esc(issue)}</b></p>`,
+  ...lignes.map((l) => (l.round ? rubrique({ texte: esc(l.texte) }) : `<p>${esc(l.texte)}</p>`) + l.details.map((x) => glose({ texte: esc(x) })).join('')),
+  ...fin.map((camp) => rubrique({ texte: `${camp.titre} à la fin` }) + camp.combattants.map((x) => `<p>${esc(x)}</p>`).join('')),
+].join('');
+
 /** Le dialogue `d` de la page Rencontres, en données de `dialogue`. */
 export function dialogueDesRencontres(d: DialogueDesRencontres): Parameters<typeof dialogue>[0] {
   switch (d.sorte) {
@@ -114,6 +132,11 @@ export function dialogueDesRencontres(d: DialogueDesRencontres): Parameters<type
       pied: plaque('Annuler', fermer) + plaque('Tirer', 'data-a="tirerLaBande"', { armee: true }),
     };
     case 'terrain': return { titre: 'Choisir un terrain', fermer, corps: '', pied: plaque('Terrain vide', 'data-a="terrainVide"') };
+    case 'journaux': return {
+      titre: d.combats.length > 1 ? 'Journaux des combats' : 'Journal du combat', fermer,
+      corps: `${d.combats.length > 1 ? choix('Combat', 'data-a="combatALire"', { entrees: d.combats.map((nom, i) => ({ cle: String(i), nom })) }, String(d.rang)) : ''}<div class="journal-lu">${journalLu(d.lu)}</div>`,
+      pied: (d.combats.length > 1 ? plaque('Exporter tous les combats', 'data-a="exporterLesJournaux"') : '') + plaque('Exporter ce combat', `data-a="exporterLesJournaux" data-i="${d.rang}"`, { armee: true }),
+    };
     case 'supprimer': return {
       titre: `Supprimer ${d.nom} ?`, fermer, corps: '<p>Rien ne le défait. Vos personnages gardés restent dans Personnages.</p>',
       pied: plaque('Annuler', fermer) + plaque('Supprimer', 'data-a="oublierLaRencontre"', { armee: true }),

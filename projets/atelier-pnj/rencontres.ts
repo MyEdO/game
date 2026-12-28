@@ -237,7 +237,7 @@ const MARGE = 0.1;
 /** Le pas d'un essai au suivant tant que l'autre borne manque, en rapport de valeurs. */
 const PAS = 1.5;
 
-const dangerDe = (m: MesureDeLaRencontre) => findTierEntry(DANGERS, m.victoires / m.combats)!;
+const dangerDe = (m: Pick<MesureDeLaRencontre, 'victoires' | 'combats'>) => findTierEntry(DANGERS, m.victoires / m.combats)!;
 /** La plus petite et la plus grande part de combats gagnés qui se lisent `danger`. */
 function partsDuDanger(danger: Danger): [bas: number, haut: number] {
   const rang = DANGERS.findIndex((d) => d.id === danger);
@@ -293,7 +293,7 @@ const virgule = (n: number): string => n.toLocaleString('fr-FR', { maximumFracti
 /** La mesure `m` d'une rencontre sur l'échelle des dangers (`DANGERS`), par la part de ses combats que les alliés
  *  gagnent : son danger, le nom qu'il porte, les deux noms que l'erreur type de cette part n'écarte pas, et ce que les
  *  combats donnent, alliés tombés compris. */
-export function lireLaMesure(m: MesureDeLaRencontre): { danger: Danger; libelle: string; phrase: string } {
+export function lireLaMesure(m: Omit<MesureDeLaRencontre, 'joues'>): { danger: Danger; libelle: string; phrase: string } {
   const part = m.victoires / m.combats;
   const erreur = Math.sqrt((part * (1 - part)) / m.combats);
   const [doux, dur] = [part + erreur, part - erreur].map((x) => findTierEntry(DANGERS, Math.max(0, x))!.libelle);

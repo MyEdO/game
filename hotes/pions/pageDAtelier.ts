@@ -84,6 +84,8 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
     jouer: () => Required<Omit<SourceVivante, 'dessins' | 'aLaTable' | 'enScene'>>;
     poserSurLeTerrain: (scene: Scene) => void;
     exporter: () => { nom: string; contenu: string };
+    /** Le journal du combat gardé de ce rang, ou de tous sans lui. */
+    exporterLesJournaux: (rang?: number) => { nom: string; contenu: string };
   };
   creation: (sorte: SorteDeCreation) => Pick<CreationAMener, 'partie' | 'brouillon'> & { garder: (rendu: CreationAMener['brouillon']) => void };
   exporter: (tout: boolean) => { nom: string; contenu: string };
@@ -210,7 +212,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     message.hidden = true;
   }
 
-  const telecharger = (nom: string, documentJson: string): void => enregistrerLeFichier(`${nom}.json`, new Blob([documentJson], { type: 'application/json' }));
+  const FORMATS = { json: 'application/json', txt: 'text/plain;charset=utf-8' } as const;
+  const telecharger = (nom: string, contenu: string, format: keyof typeof FORMATS = 'json'): void => enregistrerLeFichier(`${nom}.${format}`, new Blob([contenu], { type: FORMATS[format] }));
 
   let selection: readonly FicheDAtelier[] | undefined;
   function preparer(fiches: readonly FicheDAtelier[]): void {
@@ -348,8 +351,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
         revenir();
         vue.querySelector('.bilan')?.scrollIntoView?.({ block: 'nearest' });
       },
-      quitter() {
-        quitter();
+      quitter(faits) {
+        quitter(faits);
         revenir();
       },
     });
@@ -414,6 +417,11 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       case 'exporterLaRencontre': {
         const { nom, contenu } = rencontres.exporter();
         telecharger(nom, contenu);
+        return dire('Fichier téléchargé');
+      }
+      case 'exporterLesJournaux': {
+        const { nom, contenu } = rencontres.exporterLesJournaux(Number.isNaN(saisie.i) ? undefined : saisie.i);
+        telecharger(nom, contenu, 'txt');
         return dire('Fichier téléchargé');
       }
     }

@@ -208,7 +208,7 @@ describe('recitDeLaFenetre : la défaite', () => {
 });
 
 describe('recitDeLIssue : l’issue figée', () => {
-  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [], journal: [] });
+  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [], journal: [], faits: [] });
   it.each([
     ['victoire', 'Victoire', 'reussite', 'La route est libre.'],
     ['defaite', 'Défaite', 'echec', null],

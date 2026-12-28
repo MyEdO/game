@@ -3,14 +3,26 @@
  *  combat par tâche, la jouer et en revenir avec son bilan, y placer ses pions, y poser des personnages depuis
  *  Personnages. MyEdO/game#7507, MyEdO/game#6553, MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
 import { texteDe } from '../../../src/lib/insecables.testkit';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { centre, pointer, poserLePointeurDeJsdom } from '../../../hotes/pions/editeurDuPlateau.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { documentDeProjet, emptyNarratif, emptyScene } from '../../../src/noyau';
-import { auProfil, carrieresOuvertes, especeDuPersonnage, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
+import { reglerUnePreference } from '../../../src/hote/preferences';
+import { documentDeProjet, emptyNarratif, emptyScene, preferenceDef } from '../../../src/noyau';
+import { aiDriven } from '../../../src/noyau/netOwnership';
+import {
+  auProfil,
+  carrieresOuvertes,
+  especeDuPersonnage,
+  mesurerLaRencontre,
+  ouvrirLaRencontre,
+  personnageDuProfil,
+  profilsDuBestiaire,
+  tirageDuHasard,
+  type SceneEntity,
+} from '../atelier';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
 import { cat, choisir, cles, cocher, garder, gardes, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
 
@@ -467,6 +479,39 @@ describe('« Jouer » en cadence manuelle', () => {
     vi.runAllTimers();
     expect(tour(), 'l’IA joue l’ennemi à la place du MJ').toBe(avant);
   }, 120_000);
+});
+
+describe('la cadence du joueur', () => {
+  sousLaCadence();
+  const deQui = ({ adversairesALaMain }: { adversairesALaMain: boolean }) => {
+    const r = duel();
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, adversairesALaMain);
+    try {
+      const jeu = partie.partie.etat();
+      return jeu.battle!.combatants.map((c) => [c.label, aiDriven(jeu, c) ? 'IA' : 'joueur']);
+    } finally {
+      partie.partie.fermer();
+    }
+  };
+
+  it.each(['manuel', 'rapide', 'auto'] as const)('« Jouer aussi les adversaires » coché, en cadence %s, le joueur mène les deux camps', (cadence) => {
+    reglerUnePreference(null, 'combat-cadence', cadence);
+    expect(deQui({ adversairesALaMain: true })).toEqual([[CARRIERE.label, 'joueur'], [PROFIL.label, 'joueur']]);
+  });
+
+  it('un combat mesuré et un personnage tiré au hasard rendent au joueur sa cadence et ses dés fixés : il mène ses alliés au combat suivant', () => {
+    const lues = () => [preferenceDef('combat-cadence')!.get(), preferenceDef('des-fixes')!.get()];
+    reglerUnePreference(null, 'combat-cadence', 'manuel');
+    reglerUnePreference(null, 'des-fixes', true);
+    onTestFinished(() => { reglerUnePreference(null, 'des-fixes', false); });
+    const r = duel();
+    mesurerLaRencontre(r.scene, r.combat!, 1, 1).next();
+    expect(lues(), 'après « Mesurer »').toEqual(['manuel', true]);
+    tirageDuHasard(1, {});
+    expect(lues(), 'après « Au hasard »').toEqual(['manuel', true]);
+    reglerUnePreference(null, 'des-fixes', false);
+    expect(deQui({ adversairesALaMain: false })).toEqual([[CARRIERE.label, 'joueur'], [PROFIL.label, 'IA']]);
+  });
 });
 
 describe('le document gardé', () => {

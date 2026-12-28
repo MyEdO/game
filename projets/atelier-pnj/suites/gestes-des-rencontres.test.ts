@@ -216,6 +216,42 @@ describe('mesurer et jouer', () => {
     expect([p.page.avancerLaMesure(), p.ouverte().mesure]).toMatchObject([false, { enCours: false, joues: 2 }]);
   });
 
+  it('chaque combat mesuré garde son journal : ses coups avec leurs dés, les homonymes numérotés ; un seul ou tous s’exportent', () => {
+    const p = peuplee();
+    p.jouer('plusDUn', { id: p.camp('ennemi').lignes[0].id });
+    p.jouer('mesurerLaRencontre');
+    expect(p.ouverte().journaux).toBe(0);
+    p.page.avancerLaMesure();
+    p.page.avancerLaMesure();
+    p.jouer('arreterLaMesure');
+    expect(p.ouverte().journaux).toBe(2);
+    p.jouer('lireLesCombats');
+    p.jouer('combatALire', { valeur: '1' });
+    const d = p.page.dialogue();
+    if (d?.sorte !== 'journaux') throw new Error('le dialogue des journaux n’est pas ouvert');
+    expect([d.rang, d.combats.length, d.combats[1].startsWith('Combat 2 : ')]).toEqual([1, 2, true]);
+    expect(d.lu.fin[1].combattants.map((x) => x.split(' : ')[0])).toEqual(['Loup 1', 'Loup 2']);
+    const jets = d.lu.lignes.flatMap((l) => l.details).filter((x) => / pour \d+ \(base \d+/.test(x));
+    expect(jets.some((x) => /^Loup [12], .* : \d+ pour \d+ \(base \d+.*\), DR [+−]\d+, arme : /.test(x))).toBe(true);
+    const sansNumero = d.lu.lignes.map((l) => l.texte).filter((x) => /\bLoup(?! [12]\b)/.test(x) && !/ vs |^Combat /.test(x));
+    expect(sansNumero, 'un Loup que l’événement désigne reste sans numéro').toEqual([]);
+    const [un, tous] = [p.page.exporterLesJournaux(1), p.page.exporterLesJournaux()];
+    expect([un.nom, tous.nom, un.contenu.split('\n', 2)]).toEqual(['Rencontre 1 - combat 2', 'Rencontre 1 - journaux', ['Rencontre 1, Terrain vide, combat 2', d.lu.issue]]);
+    expect([tous.contenu.includes(un.contenu), tous.contenu.includes('Sur 2 combats')]).toEqual([true, true]);
+    for (const l of d.lu.lignes) expect(un.contenu).toContain(l.texte);
+  });
+
+  it('un combat quitté garde aussi son journal, celui de la mesure lui cédant la place', () => {
+    const p = peuplee();
+    const { quitter } = p.page.jouer();
+    quitter([]);
+    p.jouer('lireLesCombats');
+    expect([p.ouverte().journaux, p.page.dialogue()]).toMatchObject([1, { sorte: 'journaux', combats: ['Combat joué : Combat quitté avant sa fin'] }]);
+    p.jouer('fermerDialogue');
+    p.jouer('mesurerLaRencontre');
+    expect(p.ouverte().journaux).toBe(0);
+  });
+
   it('menée au bout, elle s’arrête à vingt combats', () => {
     const p = peuplee();
     p.jouer('mesurerLaRencontre');
@@ -242,7 +278,7 @@ describe('mesurer et jouer', () => {
     const { fin } = p.page.jouer();
     p.jouer('mesurerLaRencontre');
     const debout = { ...ficheEditee(personnageDuProfil('loup', 'loup'), emptyNarratif(), catalogue())!, kind: 'heros', label: 'Croc', wounds: { current: 3, max: 9 }, conditions: [] };
-    fin({ issue: 'victoire', combattants: [debout] } as unknown as Parameters<typeof fin>[0]);
+    fin({ issue: 'victoire', combattants: [debout], faits: [] } as unknown as Parameters<typeof fin>[0]);
     expect([p.ouverte().bilan, p.ouverte().mesure]).toEqual([{ issue: 'Le camp allié l’emporte', camps: [{ titre: 'Alliés debout', survivants: [{ nom: 'Croc', etat: '3/9 Blessures' }] }, { titre: 'Adversaires debout', survivants: [] }] }, expect.anything()]);
     geste(p);
     expect([p.ouverte().bilan, p.ouverte().mesure]).toEqual([undefined, undefined]);
