@@ -30,6 +30,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { pickActiveModalKey } from './modalArbiter';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
@@ -432,6 +433,17 @@ describe('Balayage en combat (store)', () => {
     const apres = banc.getState().pendingCascade;
     expect(apres?.participants.find((st) => st.id === offre.id)?.committed ?? true, 'l’offre est validée par sa sortie d’hôte').toBe(true);
     expect(attaqueEnCours(banc.getState())).toBeNull();
+  });
+
+  it('annuler la frappe suivante déjà posée sur sa cible ferme le balayage, sans la porter (LDB 14 l.9)', () => {
+    const { E2 } = balayageDuHerosOuvert();
+    banc.getState().frapperEnBalayage(E2.id);
+    expect(attaqueEnCours(banc.getState())).toMatchObject({ targetId: E2.id, cleave: true });
+    banc.getState().jetAnnuler('cascade');
+    expect(banc.getState().pendingCleave).toBeNull();
+    expect(attaqueEnCours(banc.getState()), 'aucune frappe ne reste due').toBeNull();
+    expect(pickActiveModalKey(banc.getState()), 'aucune fenêtre ne reste ouverte').toBeNull();
+    expect(banc.getState().battle!.combatants.find((c) => c.id === E2.id)!.wounds.current).toBe(40);
   });
 
   it('Héros plus grand, manœuvre gratuite (Morsure) : pendingCleave s’ouvre après la touche, comme pour une attaque (LDB 14 l.9, LDB 85 l.362)', () => {

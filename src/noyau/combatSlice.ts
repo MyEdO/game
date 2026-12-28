@@ -744,7 +744,7 @@ export function offresDesGestesOfferts(s: Jeu & Partial<CatalogueDeLaPartie>, po
 /** Ouvre l'étape du Test, ou de l'`autrement`, qui retire l'État `etat` de l'actif `active` (`etapeDeLiberation`).
  *  LDB 16 l.66, l.84 ; EDOC 07 l.180-182 */
 function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: string, autrement: boolean): void {
-  const step = etapeDeLiberation(get, active, etat, { id: idDansLaSequence(get, 'liberation'), annulable: {} }, autrement);
+  const step = etapeDeLiberation(get, active, etat, { id: idDansLaSequence(get, 'liberation'), annulable: { par: active.id } }, autrement);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }
 
@@ -754,7 +754,7 @@ function secourirLaCoque(get: Get, set: Set, marin: Combatant, etat: string, coq
   const { catalogue } = get();
   const entite = garanti(entiteDAction(collectionDuCatalogue('actions', catalogue).find((a) => a.candidates === 'etats-de-la-coque')?.id), etat, 'action de secours');
   if (coque.critEntriesSuffered?.includes(etat)) {
-    const ouvrage = etapeDeLOuvrage(get, coque, etat, [marin], { annulable: {}, meta: { source: entite } });
+    const ouvrage = etapeDeLOuvrage(get, coque, etat, [marin], { annulable: { par: marin.id }, meta: { source: entite } });
     if (ouvrage) ouvrirLEtape(get, set, ouvrage, t('fenetre.recuperation'));
     return;
   }
@@ -767,7 +767,7 @@ function secourirLaCoque(get: Get, set: Set, marin: Combatant, etat: string, coq
     return;
   }
   const step = etapeDeRecuperation(get, coque, etat, {
-    id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), meta: { source: entite }, annulable: {},
+    id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), meta: { source: entite }, annulable: { par: marin.id },
   }, { equipage: { membres: [marin] } });
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }

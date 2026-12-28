@@ -22,6 +22,10 @@ export const attaqueEnCours = (s: Sequences): AttaqueEnCours | null => attaqueDe
 export const offreEnAttente = ({ pendingCascade }: Pick<Jeu, 'pendingCascade'>, acteurId?: string): CascadeStep | null =>
   etapeEnAttente({ pendingCascade, suspendedCascades: [] }, (st) => offreDeFrappe(st) && (acteurId === undefined || st.actorId === acteurId));
 
+/** La frappe suivante de la séquence ouverte : son offre, à défaut le maillon de Frappe Mortelle déclaré sur elle. PUR. */
+export const frappeSuivante = (s: Pick<Jeu, 'pendingCascade'>): CascadeStep | null =>
+  offreEnAttente(s) ?? etapeEnAttente({ ...s, suspendedCascades: [] }, (st) => !!attaqueDeLEtape(st)?.cleave);
+
 /** L'étape `etape` joue l'attaque `attaque`, où que vive sa séquence. */
 function poserSurLEtape(set: SetFn, etape: CascadeStep, attaque: AttaqueEnCours): void {
   const dans = (pc: PendingCascade): PendingCascade =>

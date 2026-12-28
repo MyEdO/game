@@ -462,9 +462,14 @@ export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchPa
 }
 
 
+/** Qui a déclaré une bande annulable (`CascadeStep.annulable`). */
+export type BandeAnnulable = NonNullable<CascadeStep['annulable']> & { par: string };
+
 /** DÉCLARATION d'une bande : ce que l'appelant sait de la SITUATION (l'entrée de règle mise en jeu).
  *  La POSSESSION (`groupOwner`) n'y est pas — c'est `bandStep` qui la pose. */
-export interface BandSpec extends Pick<CascadeStep, 'annulable' | 'aLaMain' | 'candidats' | 'decideur'> {
+export interface BandSpec extends Pick<CascadeStep, 'aLaMain' | 'candidats' | 'decideur'> {
+  /** Une bande annulable nomme qui l'a déclarée (`CascadeStep.annulable`). */
+  annulable?: BandeAnnulable;
   /** Id de l'étape. Dédoublé en `#n` par `bandStepId` quand la même clé revient dans une séquence. */
   id: string;
   kind: GenreDeCascade;
@@ -964,7 +969,7 @@ export const rangeeDuRoundSuivant = (r: BatchParticipant, cumul: number): Omit<B
 
 /** La bande `etape` d'un Test étendu, redite avec les rangées `rows`. */
 export const bandeDuTestEtendu = ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta }: CascadeStep, rows: Omit<BatchParticipant, 'interactive'>[]): BandRowsSpec & { meta?: CascadeStepMeta } =>
-  ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta, rows });
+  ({ id, kind, label, stake, contexte, ...(annulable?.par === undefined ? {} : { annulable: { ...annulable, par: annulable.par } }), aLaMain, candidats, meta, rows });
 
 /** La bande `etape` d'un Test étendu que jette `jet` ; la rangée dont la ligne ne change pas garde son dé de témoin.
  *  LDB 12 l.187-200 ; CRB 076 l.115 */

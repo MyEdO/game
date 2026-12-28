@@ -802,8 +802,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  (`cascade.enFinDeSequence`). LDB 17 l.32 : ce qu'un coup laisse se tranche avant elle. */
   attendLaFin?: true;
   /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, ce que son applier lit,
-   *  et les étapes de `remplacement` prennent sa place. */
-  annulable?: { remplacement?: readonly CascadeStep[] };
+   *  et les étapes de `remplacement` prennent sa place. `par` : qui a déclaré la bande ; son siège seul l'annule et la règle,
+   *  quels que soient ses porteurs. */
+  annulable?: { remplacement?: readonly CascadeStep[]; par?: string };
   /** L'étape d'affichage attend qu'un réglage engage ce dont elle vit (`acteDeSoin.soinAEngager`) : elle ne se valide pas,
    *  elle se règle ou s'annule. */
   aEngager?: true;

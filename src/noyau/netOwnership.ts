@@ -531,7 +531,9 @@ const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => 
 /**
  * Possession d'un geste de jet `verbe`, d'après le flux qu'il vise (1ᵉʳ argument) — un flux qui ne l'accepte pas :
  * personne.
- *  - l'incantation que joue l'étape courante : son lanceur, pour tout geste (la fenêtre du Sort d'un ennemi est à tous, `groupOwner`) ;
+ *  - l'annulation d'une bande : qui l'a déclarée (`CascadeStep.annulable`) ;
+ *  - l'incantation que joue l'étape courante : son lanceur, pour tout geste (la fenêtre du Sort d'un ennemi est à tous, `groupOwner`),
+ *    et toute la table pour valider le Sort d'un lanceur que nul siège ne tient ;
  *  - dépense sur une étape de `cascade` : l'acteur de l'étape (`acteurDEtape`) ;
  *  - flux dont la rangée porte SON acteur (`pidIsActor`) : le propriétaire de ce combattant ; le jet sans
  *    rangée (« Tout lancer », `rangeeFacultative`) : tout siège, il ne lance que les rangées du siège qui agit
@@ -556,7 +558,9 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     }
     // Un porteur sans siège n'a aucune ressource à dépenser (`CascadeStep.decideur`).
     if (flux === 'cascade' && etape?.decideur && depenseDuPorteur(verbe)) return false;
-    if (flux === 'cascade' && incantationCourante(s)) return seatInfluences(s, seat, etape?.actorId);
+    if (flux === 'cascade' && verbe === 'annuler' && etape?.annulable?.par) return seatOwns(s, seat, etape.annulable.par);
+    const aLaTable = verbe === 'valider' && !tenuParUnHumain(s, etape?.actorId);
+    if (flux === 'cascade' && incantationCourante(s) && !aLaTable) return seatInfluences(s, seat, etape?.actorId);
     if (flux === 'cascade' && depenseDuPorteur(verbe)) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
@@ -575,7 +579,8 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
  *    combattant ;
  *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; la
  *    rangée d'un flux dont elle n'est pas un combattant (l'étape de cascade) : le repli universel ;
- *    un réglage de l'incantation courante, son lanceur ;
+ *  - un réglage de l'incantation courante : son lanceur ;
+ *  - un réglage d'une bande annulable (les participants d'un Test étendu) : qui l'a déclarée ;
  *  - un réglage de fenêtre (le virage d'une manœuvre navale) : le repli universel (le owner de sa
  *    modale).
  */
@@ -587,6 +592,8 @@ const ROUTE_DU_REGLAGE: Route = {
     if (declaration.qui === 'monde') return ROUTE_DU_MONDE.rule(s, seat, args);
     if (declaration.porteurDeLaValeur) return seatInfluences(s, seat, declaration.porteurDeLaValeur(s, valeur));
     const w: FlowVerbs = FLOW_VERBS[flux];
+    const declarant = flux === 'cascade' ? etapeCourante(s)?.annulable?.par : undefined;
+    if (declarant) return seatOwns(s, seat, declarant);
     if (declaration.portee === 'rangee') {
       const etape = flux === 'cascade' ? etapeDIncantationCourante(s) : undefined;
       if (etape) return seatInfluences(s, seat, etape.actorId);

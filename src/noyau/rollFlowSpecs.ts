@@ -3,11 +3,8 @@
  *
  * Chaque entrée de `FLOWS` déclare la partie MÉTIER d'un flux (comment résoudre le jet, quand il
  * est relançable, comment la Chance « +1 DR » et la Résilience re-dérivent le résultat) ; le store
- * câble les handlers générés sous les noms canoniques (`jetLancer('test')`, `jetRelancer('test')`…) ; le corps
+ * câble les handlers générés sous les noms canoniques (`jetLancer('cascade')`, `jetRelancer('cascade')`…) ; le corps
  * de « Appliquer » (`CloturesDuJet`) et l'undo d'« Annuler » (`onCancel`) restent métier.
- *
- * Fidélité : chaque `resolve`/`derive` reprend À L'IDENTIQUE le code historique du store
- * (références RAW en place). Ne rien y « simplifier » sans citer la source.
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

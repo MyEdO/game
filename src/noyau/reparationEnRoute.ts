@@ -45,7 +45,18 @@ import { type Suite } from './pendings/cloture';
 import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
-import { buildBand, choiceStep, dieStep, idDansLaSequence, monoStep, openSequence, participantsDuJet, sourceDeLaGraine, testeurDOffice } from './rollSeam';
+import {
+  type BandeAnnulable,
+  buildBand,
+  choiceStep,
+  dieStep,
+  idDansLaSequence,
+  monoStep,
+  openSequence,
+  participantsDuJet,
+  sourceDeLaGraine,
+  testeurDOffice,
+} from './rollSeam';
 import { activeSeaPrecipitation, noteSeaLine } from './voyageEnMer/journal';
 import { fixerLesCritiquesDeLaCoque, fixerLesCritiquesDuNavire, setVesselHull } from './voyageEnMer/coque';
 import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
@@ -298,7 +309,7 @@ const ligneDeSubstitution = ({ test }: EssaiDeReparation, cat: Catalogue): Ligne
 /** L'étape qui avance, dans un temps limité, l'ouvrage du Critique `cle` de `coque` : son repérage s'il reste à faire, sinon un jet de
  *  son Test étendu, par les `membres` qui y travaillent ; `undefined` quand nul n'y peut rien. MDG 13 l.692 ; MDG 14 l.116-120 */
 export function etapeDeLOuvrage(
-  get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: Record<string, never>; meta?: CascadeStepMeta } = {},
+  get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: BandeAnnulable; meta?: CascadeStepMeta } = {},
 ): BuiltCascadeStep | undefined {
   const { catalogue } = get();
   const { lieu, reperage, essais } = garanti(reparationDuCritique(cle, catalogue), cle, 'réparation du Critique');
@@ -388,7 +399,7 @@ export function secourirAuRound(get: Get, set: Set, coque: Combatant, exclus: re
 }
 
 /** Le repérage de l'avarie, avant sa réparation. MDG 13 l.709, l.727 */
-function etapeDuReperage(get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: Record<string, never>; meta?: CascadeStepMeta } = {}): BuiltCascadeStep | undefined {
+function etapeDuReperage(get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: BandeAnnulable; meta?: CascadeStepMeta } = {}): BuiltCascadeStep | undefined {
   const { catalogue } = get();
   const { skill, characteristic, difficulty } = garanti(reparationDuCritique(cle, catalogue)?.reperage, cle, 'repérage de l’avarie');
   return monoStep({

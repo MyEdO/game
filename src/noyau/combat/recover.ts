@@ -44,6 +44,7 @@ import { corpsQuiForce } from '../mount';
 import { seDeplace } from '../../engine/coque';
 import type { RaisonDuRefus } from '../../engine/journal';
 import {
+  type BandeAnnulable,
   buildBand,
   monoStep,
 } from '../rollSeam';
@@ -222,7 +223,7 @@ export interface CollectifDuBord { hommes: number; valeurDe: (test: TestDesigne)
  *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, et un pour le `collectif` des membres sans fiche, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
  *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.491, l.676 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
-  get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta' | 'annulable'>,
+  get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta'> & { annulable?: BandeAnnulable },
   { acteur = porteur, equipage, autrement = false }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; pont?: string; collectif?: CollectifDuBord }; autrement?: boolean } = {},
 ): BuiltCascadeStep | undefined {
   const { battle } = get();
@@ -260,7 +261,7 @@ export function etapeDeRecuperation(
 
 /** L'étape de l'Action par laquelle `porteur` retire son État `etat`, ou de l'`autrement` (`etapeDeRecuperation`), d'id `id`, au
  *  combat comme aux Rounds hors combat. LDB 16 l.66, l.84 ; EDOC 07 l.180-182 */
-export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'meta' | 'annulable'>, autrement = false): BuiltCascadeStep | undefined =>
+export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'meta'> & { annulable?: BandeAnnulable }, autrement = false): BuiltCascadeStep | undefined =>
   etapeDeRecuperation(get, porteur, etat, {
     ...carte, kind: 'liberation', label: t('fenetre.recuperation'),
     meta: { ...carte.meta, source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat, autrement)) },

@@ -3,7 +3,7 @@
  */
 import type { CascadeStep } from './pendings/cascade';
 
-/** Type d'INTERACTION d'une étape, inféré de ses champs (zéro migration des étapes-jet existantes) :
+/** Type d'INTERACTION d'une étape, lu de ses champs :
  *  un Test (`target`, l'attaque déclarée `meta.coup` ou l'incantation `meta.incantation`), un TIRAGE SUR TABLE non résolu (`table` sans `result`, #942 L2), un DÉ NU non
  *  résolu (`de` sans `result`, #1508 — même dé, même pose, lecture nue), un batch multi
  *  (`participants` — seam de jet #275 Décision 4 cran 1, UNE rangée par contributeur), une SAISIE

@@ -375,8 +375,7 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
       jouerPourLeSiege(get(), siege, () => get().jetRegler('cascade', 'choix', choix, cur.id));
     }
   }
-  // Combat : avancer d'UNE étape (comme le joueur) → les étapes-jet en aval (Maladresse…) gardent leur
-  // driver bespoke au tick suivant, au lieu d'être écrasées par un « tout résoudre » global.
+  // Au combat, une étape par battement, comme le joueur : « Tout résoudre » jouerait d'un trait les étapes qui suivent.
   const parSonGeste = !!(cur.meta?.defense || cur.meta?.coup || cur.meta?.incantation);
   if (pc.purpose === 'combat' && (stepInteraction(cur) === 'choix' || parSonGeste)) {
     jouerPourLeSiege(get(), siege, () => (parSonGeste ? jouerLeJetDeLEtape(get, cur.id) : get().jetValider('cascade')));

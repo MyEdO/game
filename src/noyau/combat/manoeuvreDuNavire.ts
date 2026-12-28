@@ -66,7 +66,7 @@ function etapeDuBateau(get: Get, ship: Combatant, actif: Combatant): BuiltCascad
     difficulte: (marin) => difficulteDuRole(!!crewActed?.[ship.id]?.includes(marin.id)),
   });
   return buildBand(get, {
-    ...declaration(get, ship), aggregate: 'summed-dr', rows, meta: { ...meta, turnSteps: 0 },
+    ...declaration(get, ship, actif), aggregate: 'summed-dr', rows, meta: { ...meta, turnSteps: 0 },
     stake: stakeRef('combat', MANOEUVRE_DU_BARREUR, undefined, catalogue),
     ...(titulaires.some(({ crew }) => tenuParUnHumain(get(), crew.id)) ? {} : { decideur: actif.id }),
   });
@@ -77,7 +77,7 @@ function etapeDuBateau(get: Get, ship: Combatant, actif: Combatant): BuiltCascad
 function etapeDeLAppareil(get: Get, ship: Combatant, pilote: Combatant, distance: number, id?: string): BuiltCascadeStep | undefined {
   const { battle, catalogue } = get();
   const meta: CascadeStepMeta = { hullId: ship.id, distance };
-  const base = declaration(get, ship, id);
+  const base = declaration(get, ship, pilote, id);
   if (!testDeManoeuvreDu(get, ship, distance)) return displayStep({ ...base, actorId: pilote.id, meta });
   const test = { skill: navigationDuNavire(get, ship), contexte: 'pointeDeVitesse' as const };
   const modificateurDR = drDuCritiqueDeNavire(ship, test.skill, catalogue);
@@ -90,8 +90,8 @@ function etapeDeLAppareil(get: Get, ship: Combatant, pilote: Combatant, distance
 }
 
 /** Ce que déclare toute étape de manœuvre. */
-const declaration = (get: Get, ship: Combatant, id = idDansLaSequence(get, MANOEUVRE_KIND, 'combat')) => ({
-  id, kind: MANOEUVRE_KIND, icon: 'voyage/ancre', label: refLabel('actions', { id: entreeDeManoeuvre(ship, get().catalogue) }, undefined, get().catalogue), annulable: {}, aLaMain: true,
+const declaration = (get: Get, ship: Combatant, par: Combatant, id = idDansLaSequence(get, MANOEUVRE_KIND, 'combat')) => ({
+  id, kind: MANOEUVRE_KIND, icon: 'voyage/ancre', label: refLabel('actions', { id: entreeDeManoeuvre(ship, get().catalogue) }, undefined, get().catalogue), annulable: { par: par.id }, aLaMain: true,
 } as const);
 
 /** Ouvre la manœuvre de `ship` que mène `actif`, admise à la barre ; rien sur un bateau sans rôle tenu. MDG 14 l.13 ;

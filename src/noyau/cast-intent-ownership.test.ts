@@ -50,10 +50,10 @@ describe('#1005 — l’incantation : la dépense suit le lanceur', () => {
     expect(sieges(state(H_GUEST), ...geste('imposerLaRelance'))).toEqual([false, false, false]);
   });
 
-  it.each(VERBES)('%s : lanceur héros, son siège seul ; lanceur ennemi, le siège MJ seul, et personne sans MJ', (v) => {
+  it.each(VERBES)('%s : lanceur héros, son siège seul ; lanceur ennemi, le siège MJ seul ; sans MJ, personne, et toute la table pour valider', (v) => {
     expect(sieges(state(H_GUEST), ...geste(v)), 'héros du siège 1').toEqual([false, true, false]);
     expect(sieges(state(ENEMY), ...geste(v)), 'ennemi, sous siège MJ').toEqual([false, false, true]);
-    expect(sieges(state(ENEMY, SANS_MJ), ...geste(v)), 'ennemi conduit par l’IA').toEqual([false, false, false]);
+    expect(sieges(state(ENEMY, SANS_MJ), ...geste(v)), 'ennemi conduit par l’IA').toEqual([0, 1, 2].map(() => v === 'valider'));
   });
 
   it('sans siège MJ, l’affichage refuse l’ennemi comme l’hôte le refuse', () => {

@@ -71,7 +71,7 @@ function roundSuivant(get: Get, step: CascadeStep, bande: BandRowsSpec) {
 
 /** La bande où chaque héros de `heros` frappe la porte `porte`. EDO 11 l.89-95 */
 const bandeDeLaPorte = (get: Get, label: CascadeStep['label'], porte: PorteAEnfoncer, heros: readonly string[], meta: CascadeStep['meta']) => ({
-  kind: ENFONCER_LA_PORTE, label, icon: 'action/enfoncer', difficulty: 'intermediaire', annulable: {}, aLaMain: true, meta: { ...meta, porte },
+  kind: ENFONCER_LA_PORTE, label, icon: 'action/enfoncer', difficulty: 'intermediaire', annulable: { par: garanti(heros[0], 'porte', 'héros qui frappe la porte') }, aLaMain: true, meta: { ...meta, porte },
   porteurs: heros.map((id) => {
     const actor = garanti(porteurParId(get(), id), id, 'héros qui frappe la porte');
     const { test, valeur } = testDEnfoncement(actor, porte, get().catalogue);
@@ -84,7 +84,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
     ouvrirLeTestEtendu: ({ jet, label, drCible, stake, contexte, candidats, ...reste }) => {
       const etape = buildBand(get, {
         id: `${idDansLaSequence(get, 'test-etendu', 'test')}-1`, kind: TEST_ETENDU, label: dataLabel(label), stake: stake ?? stakeRef('flux', 'test-etendu', undefined, get().catalogue),
-        annulable: {}, aLaMain: true, ...(contexte ? { contexte } : {}), ...(candidats ? { candidats } : {}),
+        annulable: { par: jet.id }, aLaMain: true, ...(contexte ? { contexte } : {}), ...(candidats ? { candidats } : {}),
         rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: 0 }),
         meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total: 0, round: 1, rates: [], impliques: [] } },
       });

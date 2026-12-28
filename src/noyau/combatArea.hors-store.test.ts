@@ -344,6 +344,7 @@ describe('resolveWeaponArea — arme en jet (EW 19 l.66)', () => {
     const hit: AreaHit = { ...mkHit(atk, cible, rangedWeapon([{ id: EXPLOSION, value: 2 }, { id: JET }], 40, 6), 0, 6), attaque: { test: rollTest(JET_DE_TEST, 50, 'intermediaire', deFixe(31)), compares: new Set([cible.id]) } };
     poserBattleRng({ ...makeRNG(1), int: desEnSuite([95, 1]).int });
     resolveWeaponArea(partie, set, hit, battleAreaTargets(partie));
+    draineCascade(get);
     expect([entre, voisin, cible, loin].map((c) => c.wounds.current < 20)).toEqual([false, true, false, false]);
   });
 

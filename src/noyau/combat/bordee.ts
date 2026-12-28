@@ -126,7 +126,7 @@ export function ouvrirLaBordee(get: Get, set: SetFn, shipId: string, targetId: s
   set({ battle: { ...garanti(get().battle, ship.id, 'combat de la bordée'), action: null, preview: null } });
   openBand(get, set, {
     id: idDansLaSequence(get, BORDEE_KIND, 'combat'), kind: BORDEE_KIND, title: tr('fenetre.tirDeBatterie'), label: refLabel('crewTestTypes', { id: 'batterie' }, undefined, catalogue),
-    icon: 'action/attaquer', purpose: 'combat', aggregate: 'summed-dr', rows, annulable: {}, aLaMain: true,
+    icon: 'action/attaquer', purpose: 'combat', aggregate: 'summed-dr', rows, annulable: { par: ship.id }, aLaMain: true,
     stake: stakeRef('flux', 'equipage-test', { entryId: 'batterie' }, catalogue),
     meta: { ...meta, passe, tirDeBatterie: { targetId: target.id, side }, ...(circonstances.length ? { aggregateDRMods: circonstances } : {}) },
   });

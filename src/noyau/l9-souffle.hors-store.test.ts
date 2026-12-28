@@ -126,11 +126,12 @@ function incanter(lanceur: Combatant, id: string, ancre: Combatant, sl: number, 
 }
 const perdues = (id: string, avant = 40) => avant - relu(id).wounds.current;
 
-/** Les Tests de Résistance joués et leur issue : au puits du journal (victime silencieuse) et au journal du combat
+/** Les Tests de Résistance joués, ceux de la manœuvre `de` seule si elle est dite, et leur issue : au puits du journal (victime silencieuse) et au journal du combat
  *  (conséquence d'une étape de cascade). */
-const testsDeResistance = (): boolean[] => [...entrees, ...get().battle!.log.map((l) => l.entree)].flatMap((entree) => {
+const testsDeResistance = (de?: string): boolean[] => [...entrees, ...get().battle!.log.map((l) => l.entree)].flatMap((entree) => {
   const sujet = entree.sorte === 'jet' ? entree.camp.sujet : undefined;
-  return entree.sorte === 'jet' && sujet && 'teste' in sujet && 'skill' in sujet.teste && sujet.teste.skill?.id === 'resistance' ? [entree.reussi] : [];
+  return entree.sorte === 'jet' && sujet && 'teste' in sujet && 'skill' in sujet.teste && sujet.teste.skill?.id === 'resistance'
+    && (!de || ('precision' in sujet && sujet.precision && sujet.precision.entite?.id === de)) ? [entree.reussi] : [];
 });
 /** Les Tests de Force Mentale joués. */
 const testsDeForceMentale = (): number => [...entrees, ...get().battle!.log.map((l) => l.entree)]
@@ -200,7 +201,7 @@ describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80
 
   it('la cible à 2 Blessures qui en reçoit 11 teste aussi', () => {
     incanter(combat('heros', [victime('t1', 'ennemi', 5, { wounds: blessuresDeBase(40, 2) })]), 'flot-de-test', relu('t1'), 4);
-    expect(testsDeResistance()).toHaveLength(1);
+    expect(testsDeResistance('souffle')).toHaveLength(1);
     draineCascade(get);
   });
 

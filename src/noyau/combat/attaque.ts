@@ -56,7 +56,7 @@ import { aiDriven } from '../netOwnership';
 import { tenuParUnHumain } from '../sieges';
 import { laisserTomberLesEtapes, pushStep, purposeDeLaCascadeEnCours } from '../cascade';
 import { chargeDuCoup } from '../etapeDAttaque';
-import { declarerSurLOffre, offreEnAttente } from './attaqueEnCours';
+import { declarerSurLOffre, frappeSuivante, offreEnAttente } from './attaqueEnCours';
 import { displayStep, monoStep, idDansLaSequence, openSequence, pushDie, ouvrirLEtape } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -392,12 +392,12 @@ export function reconcilierLOffre(get: Get, set: SetFn, attacker: Combatant): vo
 
 /**
  * FERMER L'ENCHAÎNEMENT (#5636) — renoncer, 2ᵉ main ratée, arme absente, maillon annulé, fermeture par un coup :
- * l'offre de frappe suivante tombe (`laisserTomberLesEtapes`), dans le même état que la fenêtre fermée (`libere` : le pending
+ * la frappe suivante (`frappeSuivante`) tombe (`laisserTomberLesEtapes`), dans le même état que la fenêtre fermée (`libere` : le pending
  * d'enchaînement, la restitution de l'Action).
  */
 export function fermerLEnchainement(get: Get, set: SetFn, libere: Pick<PatchDeFlux, 'pendingCleave' | 'pendingDualStrike' | 'battle'>): void {
-  const offre = offreEnAttente(get());
-  if (offre) laisserTomberLesEtapes(get, set, [offre.id], libere);
+  const suivante = frappeSuivante(get());
+  if (suivante) laisserTomberLesEtapes(get, set, [suivante.id], libere);
   else set(libere);
 }
 

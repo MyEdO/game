@@ -48,7 +48,7 @@ export const AUCUN_VERBE_DE_JOUEUR: readonly never[] = Object.freeze([]);
  *  (`fenetreValider`) ou la sortie (`fenetreFermer`) d'une fenêtre la fenêtre qu'elle valide ou ferme. */
 export interface GesteDuJeu { verbe: keyof ActionsDuNoyau; flux?: FlowKey; toutes?: true; reglage?: ReglageDuJet; valeur?: string; fenetre?: FenetreQuiSeFerme | FenetreAValider | FenetreAChoix; axe?: AxeDuChoix; issue?: VerdictDuJet }
 
-/** L'identité d'un geste dans sa fenêtre : son verbe, et le flux d'un verbe de jet (`jetLancer@incantation`, `jetLancer@cascade*`
+/** L'identité d'un geste dans sa fenêtre : son verbe, et le flux d'un verbe de jet (`jetValider@cascade`, `jetLancer@cascade*`
  *  pour sa rangée omise), le flux et le réglage d'un réglage (`jetRegler@cascade#arme`), le flux et l'issue d'une décision (`jetDeciderLIssue@cascade#echec`), la fenêtre et l'axe d'un choix
  *  (`fenetreChoisir@destin#issue`) ou la fenêtre d'une validation ou d'une sortie (`fenetreFermer@conseil`). */
 export const cleDuGeste = (g: GesteDuJeu): string => {
@@ -154,7 +154,7 @@ export const MODAL_DEFS = [
     // (`worldOwner`, seam #275 Décision 3 — désertion/Moral) → sentinel routé au siège MJ par
     // `sieges.seatOwns` ; sinon le héros de l'étape.
     const cur = s.pendingCascade?.participants[s.pendingCascade.cursor];
-    if (cur?.groupOwner) return '*';
+    if (cur?.groupOwner && !cur.decideur) return '*';
     // Le lanceur qui peut faire relancer ce jet le voit : à sa fenêtre si nul siège ne tient l'acteur, sinon à celle des deux. LDB 48 l.197
     const partie = s as Jeu;
     const payeur = cur && payeurDeLEtape(partie, cur);

@@ -1,6 +1,6 @@
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
-import { contexteDesEtats, rawCombatTestBase, type TestDesigne } from '../engine/skills';
+import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
 import { combatTestPenalty } from '../engine/conditions';
 import { avecLeContexteDEtat, contreLIncantation } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -20,7 +20,6 @@ import {
   rollTest,
   type CeQueTeste,
   type JetDeTest,
-  type OpposedResult,
   type TestResult,
   jeterLeCombine,
   jeterLeTest,
@@ -41,21 +40,6 @@ import { apportsAuJetBrut, applyTriggeredTestBranch, brancheDuWalkerDeCombat, en
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { designeGaranti } from './ligneDeJet';
 import { faitsDuLieu } from './faitsDuLieu';
-
-/** La réaction de `defenseur` contre le jet figé `aT` : `denouer` joue ce que l'opposition décide, puis
- *  l'issue de la réaction se joue, une égalité n'en ayant pas. Rend les entrées, dans cet ordre. LDB 12 l.160 */
-export function reagirSansFenetre(
-  get: Get, set: SetFn, defenseur: Combatant, { teste, valeur, base }: { teste: TestDesigne; valeur: number; base: number }, aT: TestResult, rng: RNG,
-  denouer: (jet: TestResult, opposition: OpposedResult) => EntreeDuJournal[],
-): EntreeDuJournal[] {
-  const cat = catalogueDu(get());
-  const porte: JetDeTest = { porteur: defenseur.id, teste };
-  const jet = { ...rollTest(porte, valeur, 'intermediaire', rng, 0, getTestPolicy(cat), cat), base };
-  const opposition = resolveOpposed(aT, jet);
-  const entrees = denouer(jet, opposition);
-  if (opposition.winner === 'egalite') return entrees;
-  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { issue: issueDeTest(jet, { gagne: opposition.winner === 'defenseur', net: jet.sl }, cat), de: jet.roll, jet: porte, set })];
-}
 
 /** Le nœud `test` RACINE du Flow d'un effet déclenché que personne ne tient : `c` le subit, sa branche a `porteur` pour auteur. Un
  *  porteur surfacé est refusé (`refusePorte`) ; un `test` enfoui, aussi : il exige un routeur (`routeTriggeredTest`). #5676 */
