@@ -24,7 +24,8 @@ import { emptyScene } from './monde/scene';
 import { refusDuLancer } from './combat/incantation';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import type { CascadeStep } from './pendings/cascade';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
+import { incantationPosee } from './incantation.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const sort = (id: string, champs: object) => ({
@@ -92,17 +93,17 @@ function mise({ cat = CAT, h, e, a, baton }: Mise = {}): void {
 }
 
 /** Lance `spellId` de `h` sur `cible`, au jet d'Incantation `roll` figé, la défense figée de la cible au d100 `defense`. */
-function lancer(spellId: string, cible: string, p: { defense?: number; roll?: number; champs?: Partial<PendingCast> } = {}): void {
+function lancer(spellId: string, cible: string, p: { defense?: number; roll?: number; champs?: Partial<IncantationEnCours> } = {}): void {
   deDeCombat(p.defense ?? 99);
   const lanceur = vif('h');
   banc.setState({
-    pendingCast: {
+    ...incantationPosee({
       casterId: 'h', targetId: cible, spellId, missile: spellId === FRAPPER,
       result: { cast: true, roll: p.roll ?? 32, target: 70, sl: drFixe(3), base: castingBaseValue(lanceur, incantationArcane()), isCritical: false, isFumble: false },
       ...p.champs,
-    },
+    }),
   });
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
 }
 const contacts = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'contactDuSort');
 const contactOuvert = () => contacts().map((s) => ({ jeteur: s.actorId, teste: s.teste, contexte: s.contexte, oppose: s.meta?.opposed?.attackerId }));

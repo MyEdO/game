@@ -144,6 +144,7 @@ import { ouvrirLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
 import type { AttaqueDue } from './pendings/attaque';
+import { etapeDIncantationCourante, incantationEnCours } from './etapeDIncantation';
 
 export type HoverTargeting =
   | { kind: 'none' }
@@ -591,7 +592,7 @@ function dispelAffordance(get: Get, _active: Combatant, target: Combatant): Hove
 /** Mode SURINCANTATION (+Cible, LDB 47 l.28) : cibles supplémentaires éligibles (portée/éveillées/LdV). */
 function overcastAffordance(get: Get, _active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
-  const pc = s.pendingCast!;
+  const pc = garanti(incantationEnCours(s), 'incantation', 'incantation surincantée');
   const pool = acteursEnJeu(s);
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
@@ -872,8 +873,8 @@ function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
       .find((id) => fermetureDe(scene, id, cat)) : undefined;
   const visee = decor?.id ?? porte;
   const vise = visee ? decorVise(scene, visee, cat) : undefined;
-  if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) return castSpell(get, set, active, vise, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
-  if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
+  if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !incantationEnCours(get())) return castSpell(get, set, active, vise, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
+  if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !incantationEnCours(get())) {
     castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre);
   }
 }
@@ -940,7 +941,7 @@ const OVERCAST_MODE = {
   id: 'surincantation', label: 'Surincantation', consigne: 'consigne.surincantation', affordance: overcastAffordance, anneauCandidats: 'hostile',
   candidates: (get) => {
     const s: Jeu & Partial<CatalogueDeLaPartie> = get();
-    const pc = s.pendingCast;
+    const pc = incantationEnCours(s);
     const pool = acteursEnJeu(s);
     const caster = pc && actorIn(s, pc.casterId);
     const cat = catalogueDu(s);
@@ -950,12 +951,12 @@ const OVERCAST_MODE = {
   },
   commitCombatant: (get, set, _active, id) => {
     const s = get();
-    const pc = s.pendingCast;
+    const pc = incantationEnCours(s);
     const [caster, cible] = [pc ? actorIn(s, pc.casterId) : undefined, actorIn(s, id)];
     const spell = pc && effectiveSpellOf(pc, caster, s.catalogue);
     if (caster && cible && spell && !pc.extraTargetIds?.includes(id)
       && !franchirLaPorte(get, set, caster, faitsDuSort(caster, [cible], spell, s.catalogue, 'aChoisir'), { verbe: 'cliquerLeCombattant', args: [id] })) return;
-    get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(pc?.extraTargetIds, id));
+    get().jetRegler('cascade', 'ciblesSupplementaires', ciblesBasculees(pc?.extraTargetIds, id), etapeDIncantationCourante(s)?.id);
   },
 } satisfies TargetingMode;
 /** Les adversaires que l'étape de désignation ouverte offre (`designationOuverte`). */
@@ -1049,7 +1050,7 @@ export function ciblesHorsDeVue(get: Get): globalThis.Set<string> {
 
 /**
  * Aiguilleur UNIQUE — extrait factuellement des priorités de `cliquerLeCombattant`/`hoverAim` :
- *   pendingCleave > pendingDualStrike > pendingCast.pickingTargets (Surincantation) >
+ *   pendingCleave > pendingDualStrike > incantationEnCours.pickingTargets (Surincantation) >
  *   designationOuverte > zoneEnPose (cast-zone OU siège) > battle.action ∈ {cast, heal, dispel, battery, teleport} > attack.
  * `battle.action` (string) et les `pending*` RESTENT l'état sous-jacent (ils gatent aussi mouvement/
  * fin de tour ailleurs) — on n'en DÉRIVE que le mode de ciblage.

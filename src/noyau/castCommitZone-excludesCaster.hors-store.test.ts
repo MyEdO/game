@@ -17,6 +17,7 @@ import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 /** ZdE d'un rayon de 2 m : une case autour du centre à 2 m par case. */
 const PORTEE = { kind: 'distance', value: 40, unite: 'm' } as const;
@@ -64,11 +65,11 @@ function setupBattle(c: Combatant, others: Combatant[], spellId: string, missile
   } as never;
   banc.setState({ battle, scene: undefined, party: [] });
   banc.setState({
-    pendingCast: {
+    ...incantationPosee({
       casterId: c.id, targetId: c.id, spellId, missile,
       result: okCast() as never,
       zone: { center: null, placing: true },
-    } as never,
+    } as never),
   });
 }
 

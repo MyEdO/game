@@ -5,18 +5,16 @@
  * relève de l'autorité, la résout en enchaînant ses résolveurs de store — SANS jamais toucher aux
  * actions d'influence (`gagnerUnAvantage`/`jouerSansMalus`/`relancer`/`forcerLaReussite`/`pactiser`/`ajouterUnDR`) → « zéro dépense » par construction.
  *
- * Deux couches de politique (cf. critique : la granularité réelle des jets de combat est l'étape de
- * cascade, pas une clé modale) :
- *  - `MODAL_DEFS.auto` (modalArbiter) pour les modales STANDALONE ;
- *  - `JET_AUTO` (ici) pour les étapes-JET de la `cascade` de COMBAT à fenêtre propre — leur
- *    résolution passe par leur propre flux (`jetLancer(flux)`→`jetValider(flux)`, qui fait avancer la cascade), PAS par le
- *    résolveur générique « tout résoudre » (`jetLancer('cascade')`, réservé aux jets de NUIT/VOYAGE, qui ont un `target`).
+ * La politique d'une modale vit sur elle (`MODAL_DEFS.auto`, modalArbiter) ; celle de la séquence, étape par étape
+ * (`stepAutoResolved`) : une défense, une attaque ou une incantation se joue par son geste (`jouerLeJetDeLEtape`), le reste par
+ * « Tout résoudre ».
  *
  * Module FEUILLE : n'importe RIEN de `combat/` ; tout passe par `get().xxx`. INERT tant que la chaîne
  * de reprise (C3/C4) ne l'appelle pas — `cadenceAuto()` est faux par défaut (mode « manuel »).
  */
 import { faitsDuLieu } from './faitsDuLieu';
 import type { Get, Set } from './flowTypes';
+import { ciblageALaCarte, etapeDIncantationCourante, incantationCourante } from './etapeDIncantation';
 import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
@@ -48,8 +46,7 @@ import {
   type SurfaceHorsPendingDef,
   type VerbesDeFenetre,
 } from './modalArbiter';
-import { fermetureHoteDeToutResoudre, stepInteraction, stepReady } from './cascade';
-import type { HostJet } from './slotsDeJet';
+import { stepInteraction, stepReady } from './cascade';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FluxDuVerbe, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { enAttenteDUnRetour, sansSonJoueur, siegeDe, tenuParUnHumain } from './sieges';
@@ -79,19 +76,6 @@ export const VERBES_DU_TEST_DE_SORTIE = ['depenserLaDetermination', 'ouvrirLeMed
  *  (`FERMETURES_DES_VERBES`). MyEdO/game#7854 */
 const VERBES_DE_L_OFFRE_DE_SOIN = ['ouvrirLeMedecin'] as const satisfies VerbesDeFenetre;
 
-/** Le flux de jet (`FLOW_VERBS`) de chaque étape-jet de COMBAT : ses verbes (pose du dé, relance, Fortune…) et ses
- *  réglages (`REGLAGES_DU_JET`) s'ajoutent à son drive. Record total : un `jet` neuf nomme son flux. */
-export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: FlowKey }> = {
-  incantation: { flux: 'incantation' },
-};
-
-/** LA PAIRE DE GESTES d'une étape-jet : lancer puis valider, sur le flux de sa fenêtre (`FENETRE_DU_JET`). Le drive de
- *  `JET_AUTO` et le jeu d'office du socle (`jouerLaPaireDuJet`, #3892) la partagent. */
-function paireDuJet(jet: HostJet): readonly GesteDuJeu[] {
-  const { flux } = FENETRE_DU_JET[jet];
-  return [{ verbe: 'jetLancer', flux }, { verbe: 'jetValider', flux }];
-}
-
 /** Joue un geste du jeu sur son flux, son réglage et sa valeur — le même appel pour la cadence (`driveSelf`) et le
  *  socle. */
 function jouerLeGeste(get: Get, g: GesteDuJeu): void {
@@ -100,7 +84,7 @@ function jouerLeGeste(get: Get, g: GesteDuJeu): void {
 }
 
 /** Joue EN SYNCHRONE les gestes `drive` d'une fenêtre : ce qu'un humain fait sur elle, quand aucun ne la tient
- *  (`cascade.jouerLHoteDOffice`, #3892, #5042). */
+ *  (`cascade.jouerLeJetDOffice`, #3892, #5042). */
 export function jouerLeDrive(get: Get, drive: readonly GesteDuJeu[]): void {
   for (const g of drive) jouerLeGeste(get, g);
 }
@@ -128,20 +112,6 @@ export function jouerLeJetDeLEtape(get: Get, id: string): void {
   if (!stepReady(etape, get())) get().jetLancer('cascade', id);
   if (courante()) get().jetValider('cascade');
 }
-
-/** La paire de gestes d'une étape-jet (`paireDuJet`), jouée d'office (`jouerLeDrive`). */
-export function jouerLaPaireDuJet(get: Get, jet: HostJet): void {
-  jouerLeDrive(get, paireDuJet(jet));
-}
-
-/**
- * Politique d'auto-résolution par TYPE de jet de cascade de COMBAT. `self` = jet propre piloté par son
- * flux bespoke (`drive` = roll → confirm, qui avance la cascade) ; `choice` = vrai choix laissé au joueur
- * en Rapide (Surincantation), tranché par l'IA en Auto-combat (C4). Record total : ajouter un `jet` force une politique.
- */
-export const JET_AUTO: Record<NonNullable<CascadeStep['jet']>, AutoPolicy> = {
-  incantation: { mode: 'choice', autoDrive: paireDuJet('incantation') }, // Rapide : le joueur décide (surincantation) ; Auto-combat : l'IA incante et surincante (`aiOvercastPlan`)
-};
 
 /** L'id de la rangée DUE (la première qui se joue et n'a pas de résultat), sinon de la première : le `pid` que la
  *  fenêtre rend. */
@@ -244,9 +214,6 @@ export function gestesDeLaFenetre(def: ModalDef | HorsModalDef): readonly GesteD
   return uniques([...premiers, ...choixDe(def.key), ...nommes(def.verbes ?? []), ...issuesDe(def)]);
 }
 
-/** Les gestes d'une étape-jet de COMBAT : son drive (`JET_AUTO`), puis ceux de son flux (`FENETRE_DU_JET`). */
-export const gestesDuJet = (jet: NonNullable<CascadeStep['jet']>): readonly GesteDuJeu[] => uniques([...gestesDuDrive(JET_AUTO[jet]), ...gestesDuFlux(FENETRE_DU_JET[jet].flux)]);
-
 /** Les gestes d'une surface partagée : ses choix (`choixDe`), puis ses issues (`issuesDe`). */
 export const gestesDeLaSurface = (def: SurfaceHorsPendingDef): GesteDuJeu[] => [...choixDe(def.key), ...issuesDe(def)];
 
@@ -286,9 +253,8 @@ export interface FenetreDuJeu {
 
 /** La FENÊTRE qui tient la main (#2898), pour un hôte qui la nomme au joueur : la modale élue (la première entrée de
  *  `MODAL_DEFS` dont le `when` tient, comme `pickActiveModalKey`), son propriétaire, ses gestes DÉCLARÉS
- *  (`gestesDeLaFenetre`) et l'id de sa rangée due (`rangees`) ; pour la cascade, ceux de l'étape courante : l'étape-jet
- *  de combat, `gestesDuJet` ;
- *  toute autre étape et le bilan, les gestes de son interaction (`VERBES_D_INTERACTION`) puis la navigation de la
+ *  (`gestesDeLaFenetre`) et l'id de sa rangée due (`rangees`) ; pour la cascade, ceux de l'étape courante et du
+ *  bilan, les gestes de son interaction (`VERBES_D_INTERACTION`) puis la navigation de la
  *  cascade (`NAVIGATION_DE_CASCADE`), le flux de son interaction puis `cascade`, dont la clôture valide l'étape, et pour
  *  une interaction jouée par un flux de jet le drive « le jet, puis valider l'étape », pour une étape à lire, dé tombé compris,
  *  « valider l'étape » ; sinon la première situation
@@ -310,17 +276,6 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     };
     if (!pc) return { cle, proprietaire, gestes: gestesDeLaFenetre(def), flux: def.flux ?? [], ...avecRangees(def.rangees?.(s)), drive: gestesDuDrive(def.auto) };
     const etape = pc.participants[pc.cursor];
-    if (etape?.jet) {
-      const gestes = gestesDuJet(etape.jet);
-      return {
-        cle,
-        proprietaire,
-        gestes: fermetureHoteDeToutResoudre(s, etape) ? [...gestes, TOUT_RESOUDRE] : gestes,
-        flux: [FENETRE_DU_JET[etape.jet].flux],
-        drive: gestesDuDrive(JET_AUTO[etape.jet]),
-        etape,
-      };
-    }
     const parInteraction = etape ? VERBES_D_INTERACTION[stepInteraction(etape)] : null;
     const flux = etape?.lot ? 'lotDeDes' : parInteraction?.flux;
     const drive = flux && !etape?.lot ? [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]]
@@ -373,8 +328,7 @@ const porteurDeLaMain = (s: Jeu): string | undefined => {
 /** La première rangée due de l'étape au curseur dont l'IA a repris le porteur (`reprisParLIA`), et le flux qui la joue. */
 function rangeeReprise(s: Jeu): { flux: FlowKey; pid: string } | undefined {
   const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
-  if (!etape || etape.jet) return undefined;
-  const due = (etape.participants ?? []).find((r) => r.interactive !== false && !r.result && reprisParLIA(s, r.id));
+  const due = (etape?.participants ?? []).find((r) => r.interactive !== false && !r.result && reprisParLIA(s, r.id));
   return due && { flux: 'cascadeEnBande', pid: due.id };
 }
 
@@ -426,7 +380,7 @@ function driveSelf(get: Get, set: Set, siege: number, drive: readonly GesteDuJeu
  *  en plein combat (une manche de poursuite) ; en voyage, la nuit ou au Test, le RÉSUMÉ reste au joueur (« Terminer »). */
 const bilanSansLecteur = ({ battle }: Jeu, pc: PendingCascade): boolean => pc.purpose === 'combat' || (!!battle && !battle.over);
 
-/** Auto-résout la cascade active : jet de COMBAT bespoke (JET_AUTO) ou jet générique nuit/voyage. */
+/** Auto-résout la cascade active, étape après étape. */
 function autoResolveCascade(get: Get, set: Set, siege: number): void {
   const pc = get().pendingCascade;
   if (!pc) return;
@@ -435,16 +389,7 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
     return;
   }
   const cur = pc.participants[pc.cursor];
-  if (cur.jet) {
-    const jet = cur.jet;
-    const pol = JET_AUTO[jet];
-    if (pol.mode === 'self') { driveSelf(get, set, siege, pol.drive); return; }
-    // 'choice' (cast/disengage/…) : en Auto-combat, l'IA résout via `autoDrive` (incantation) ; en Rapide,
-    // on LAISSE la modale au joueur (surincantation = vrai choix).
-    if (pol.mode === 'choice' && pol.autoDrive && choixTranches(get())) driveSelf(get, set, siege, pol.autoDrive);
-    return;
-  }
-  if (cur.aEngager || (cur.aLaMain && !choixTranches(get()))) return; // l'objet à engager et le soin de l'infirmerie restent au joueur
+  if (cur.aEngager || ((cur.aLaMain || cur.meta?.incantation) && !choixTranches(get()))) return; // l'objet à engager, le soin de l'infirmerie et la Surincantation restent au joueur
   // Étape GÉNÉRIQUE non-jet. Une QUANTITÉ : laissée au joueur en Rapide, prise à son nombre d'ouverture en Auto.
   if (stepInteraction(cur) === 'quantite' && !choixTranches(get())) return;
   // Un CHOIX : laissé au joueur en Rapide. En Auto-combat, tranché via le DÉFAUT
@@ -460,9 +405,9 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
   }
   // Combat : avancer d'UNE étape (comme le joueur) → les étapes-jet en aval (Maladresse…) gardent leur
   // driver bespoke au tick suivant, au lieu d'être écrasées par un « tout résoudre » global.
-  const duel = !!(cur.meta?.defense || cur.meta?.coup);
-  if (pc.purpose === 'combat' && (stepInteraction(cur) === 'choix' || duel)) {
-    jouerPourLeSiege(get(), siege, () => (duel ? jouerLeJetDeLEtape(get, cur.id) : get().jetValider('cascade')));
+  const parSonGeste = !!(cur.meta?.defense || cur.meta?.coup || cur.meta?.incantation);
+  if (pc.purpose === 'combat' && (stepInteraction(cur) === 'choix' || parSonGeste)) {
+    jouerPourLeSiege(get(), siege, () => (parSonGeste ? jouerLeJetDeLEtape(get, cur.id) : get().jetValider('cascade')));
     programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
     return;
   }
@@ -472,11 +417,7 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
 
 /** Une étape de cascade sera-t-elle auto-résolue ? (sert à MASQUER la modale, cf. `willAutoResolve`). */
 function stepAutoResolved(s: Jeu, step: CascadeStep): boolean {
-  if (step.jet) {
-    const pol = JET_AUTO[step.jet];
-    if (pol.mode === 'self') return true;
-    return pol.mode === 'choice' && !!pol.autoDrive && choixTranches(s); // incantation en Auto
-  }
+  if (step.meta?.incantation) return choixTranches(s);
   if (stepInteraction(step) === 'choix') return choixTranches(s) && (step.defaultChoice != null || mainReprise(s)); // choix : auto SEULEMENT si un défaut est authoré (sinon décision au joueur, pas de hang)
   if (stepInteraction(step) === 'quantite') return choixTranches(s);
   return !step.aEngager && (!step.aLaMain || choixTranches(s)); // jet/affichage générique (nuit/voyage) → tout résoudre (`jetLancer('cascade')`)
@@ -519,7 +460,7 @@ function gesteDeReprise(s: Jeu): ((get: Get) => void) | null {
   if (!mainReprise(s)) return null;
   const rangee = rangeeReprise(s);
   if (rangee) return (get) => get().jetLancer(rangee.flux as FluxDuVerbe<'lancer'>, rangee.pid);
-  if (s.pendingCast?.pickingTargets || s.pendingCast?.zone?.placing) return (get) => get().jetRegler('incantation', 'carte', null);
+  if (ciblageALaCarte(incantationCourante(s))) return (get) => get().jetRegler('cascade', 'carte', null, etapeDIncantationCourante(get())?.id);
   const enchainer = (frapper: (id: string) => void, get: Get, fenetre: FenetreQuiSeFerme) => {
     const avant = get().pendingCascade;
     for (const c of s.battle!.combatants) {
@@ -531,7 +472,7 @@ function gesteDeReprise(s: Jeu): ((get: Get) => void) | null {
   const f = fenetreDuJeu(s);
   const { etape } = f ?? {};
   // L'étape seule : « Tout résoudre » jouerait aussi celles des autres sièges.
-  if (etape && !etape.jet && !etape.meta?.coup && stepInteraction(etape) !== 'choix') return (get) => {
+  if (etape && !etape.meta?.coup && !etape.meta?.incantation && stepInteraction(etape) !== 'choix') return (get) => {
     const [lancer] = f!.drive ?? [];
     if (lancer) get().jetLancer(lancer.flux as FluxDuVerbe<'lancer'>, f!.pid);
     get().jetValider('cascade');

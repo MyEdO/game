@@ -379,8 +379,10 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
 
 /** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
 const REGLAGE = (flux: 'attaque' | 'cascade' | 'defense' | 'incantation' | 'manoeuvreDuNavire' | 'tirDeBatterie') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
-/** Les ids des réglages `reglages` d'une attaque, qu'une maquette (`attaque`) ou la partie (`cascade`) les pose. */
-const reglagesDAttaque = (...reglages: string[]) => reglages.flatMap((r) => [REGLAGE('attaque')(r), REGLAGE('cascade')(r)]);
+/** Les ids des réglages `reglages` d'une attaque ou d'une incantation, qu'une maquette (`flux`) ou la partie (`cascade`) les pose. */
+const reglagesDuJet = (flux: 'attaque' | 'incantation') => (...reglages: string[]) => reglages.flatMap((r) => [REGLAGE(flux)(r), REGLAGE('cascade')(r)]);
+const reglagesDAttaque = reglagesDuJet('attaque');
+const reglagesDIncantation = reglagesDuJet('incantation');
 const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
 /** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, la cible d'un cavalier,
@@ -389,7 +391,7 @@ const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 const CHOIX_EN_CARTES = [
   'fenetreChoisir@destin#issue', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir',
   'fenetreChoisir@debutDuRound#viser', 'fenetreChoisir@determination#usage', 'fenetreChoisir@desengagement#voie', 'fenetreChoisir@contreSort#voie',
-  'fenetreChoisir@dissipation#sort', REGLAGE('incantation')('effetCritique'), 'jetRegler@cascade#choix',
+  'fenetreChoisir@dissipation#sort', ...reglagesDIncantation('effetCritique'), 'jetRegler@cascade#choix',
 ];
 
 /** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision ; puis la fenêtre place par place
@@ -416,7 +418,7 @@ export const FENETRE_DE_COMBAT = {
         sort: { zone: 'fenetre.corps', ids: ['sort'] },
         consigneDuSort: { zone: 'fenetre.corps', ids: ['cibles'] },
         pas: { zone: 'fenetre.corps', ids: ['surincantation'] },
-        axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats', 'surincantationOption'].map(REGLAGE('incantation')) },
+        axes: { zone: 'fenetre.reglages', ids: reglagesDIncantation('surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats', 'surincantationOption') },
         ciblesDuSort: { zone: 'fenetre.corps', ids: ['cible/'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
         figure: { zone: 'fenetre.reglages', ids: reglagesDAttaque('localisation', 'localisationDuCritique', 'localisationAuPalier') },

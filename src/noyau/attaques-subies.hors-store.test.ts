@@ -34,7 +34,6 @@ import { touchActors } from './combatOrParty';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { actorIn, combattantsDeLaSerie, porteurParId } from './monde/combatants';
-import { sansCorps } from './slotsDeJet';
 import { testScene } from '../scenes/test-fixture';
 import { entreeEnRencontre } from '../engine/persistence';
 import { applyZeroWounds, COND, inDeathCondition, limiteDeCritiques, poserLEtat, stacks } from '../engine/conditions';
@@ -129,7 +128,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.party[0]).toEqual(entreeEnRencontre(H, []));
   });
 
-  it('un seul univers des combattants de la série : `porteurParId`, `actorIn` et `sansCorps` voient l’assaillant, lui seul hors du groupe, jusqu’à la fermeture', () => {
+  it('un seul univers des combattants de la série : `porteurParId` et `actorIn` voient l’assaillant, lui seul hors du groupe, jusqu’à la fermeture', () => {
     const { banc, H } = serieOuverte();
     const s = banc.getState();
     const { assaillant } = s.serieSubie!;
@@ -139,7 +138,6 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(actorIn(s, H.id)).toBe(s.party[0]);
     const defense = s.pendingCascade!.participants.find((e) => e.kind === 'jetDeDefense');
     expect(defense).toMatchObject({ actorId: H.id });
-    expect(sansCorps(s, defense)).toBe(false);
     fermerLaSerieSubie(banc.getState, banc.setState);
     const apres = banc.getState();
     expect(combattantsDeLaSerie(apres)).toEqual([]);

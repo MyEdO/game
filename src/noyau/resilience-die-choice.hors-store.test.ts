@@ -11,6 +11,8 @@ import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque } from './attaque.testkit';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -111,7 +113,7 @@ describe('jetImposerLeResultat — choisir la valeur du dé d’un succès forc�
   });
 });
 
-describe('jetImposerLeResultat@incantation — même choix sur une INCANTATION forcée (parité des modales)', () => {
+describe('jetImposerLeResultat@cascade — même choix sur une INCANTATION forcée (parité des modales)', () => {
   function setupForcedCast() {
     seedBattleRng(7);
     // Langue (Magick) 45 : la cible 45 du jet posé. LDB 46 l.22-24
@@ -119,19 +121,19 @@ describe('jetImposerLeResultat@incantation — même choix sur une INCANTATION f
     const target = C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } });
     banc.setState({
       battle: { combatants: [caster, target], log: [] } as never,
-      pendingCast: {
+      ...incantationPosee({
         casterId: 'A', targetId: 'A', spellId: 'drain', missile: false,
         result: { cast: false, roll: 88, target: 45, sl: -4, isCritical: false, isFumble: false },
-      } as never,
+      } as never),
     });
-    banc.getState().jetForcerLaReussite('incantation');
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
   }
 
   it('11 (le plus bas double réussi) → Incantation Critique', () => {
     setupForcedCast();
-    expect(banc.getState().pendingCast!.forcee).toBe(true);
-    banc.getState().jetImposerLeResultat('incantation', 11);
-    const res = banc.getState().pendingCast!.result!;
+    expect(incantationEnCours(banc.getState())!.forcee).toBe(true);
+    banc.getState().jetImposerLeResultat('cascade', 11, idDeLIncantation(banc.getState()));
+    const res = incantationEnCours(banc.getState())!.result!;
     expect(res.roll).toBe(11);
     expect(res.cast).toBe(true);
     expect(res.isCritical).toBe(true);
@@ -139,13 +141,13 @@ describe('jetImposerLeResultat@incantation — même choix sur une INCANTATION f
 
   it('01 → DR maximal (Surincantation), pas de Critique ; valeur > cible refusée', () => {
     setupForcedCast();
-    banc.getState().jetImposerLeResultat('incantation', 1);
-    const res = banc.getState().pendingCast!.result!;
+    banc.getState().jetImposerLeResultat('cascade', 1, idDeLIncantation(banc.getState()));
+    const res = incantationEnCours(banc.getState())!.result!;
     expect(res.roll).toBe(1);
     expect(res.isCritical).toBe(false);
     expect(res.sl).toBe(4); // dizaine(45) − dizaine(01)
-    banc.getState().jetImposerLeResultat('incantation', 77);
-    expect(banc.getState().pendingCast!.result!.roll).toBe(1); // inchangé
+    banc.getState().jetImposerLeResultat('cascade', 77, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result!.roll).toBe(1); // inchangé
   });
 });
 

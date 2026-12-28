@@ -16,7 +16,7 @@ import { overcastAxesFor, type OvercastAxis } from '../engine/overcast';
 import { castAfterCrit, castOvercastBudget, type CastResult } from '../engine/magic';
 import { castOvercastAxes } from './combat/surincantation';
 import { aiOvercastPlan } from './combat/incantation';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { composerLeJeu } from '../hote/catalogue';
@@ -24,6 +24,8 @@ import type { RuleValue } from '../engine/policy';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee, idDeLIncantation } from './incantation.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -70,16 +72,16 @@ function lanceur() {
 
 /** Ouvre l'incantation de `spell` hors combat, pose le jet par ses coutures (`jetLancer('incantation')`, dé fixé `de`),
  *  joue `corps` puis ferme la partie. */
-function lancer(spell: EntreeVivante<SpellData>, corps: (partie: Partie) => void, extra: Pick<PendingCast, 'support'> = {}, de = 3, regles: Readonly<Record<string, RuleValue>> = {}, coeur?: Coeur, porteur: Partial<Combatant> = {}): void {
+function lancer(spell: EntreeVivante<SpellData>, corps: (partie: Partie) => void, extra: Pick<IncantationEnCours, 'support'> = {}, de = 3, regles: Readonly<Record<string, RuleValue>> = {}, coeur?: Coeur, porteur: Partial<Combatant> = {}): void {
   const L = { ...lanceur(), ...porteur };
   const partie = creerPartie({
     ...etatInitialDuJeu(), party: [L],
-    pendingCast: { casterId: L.id, targetId: L.id, spellId: spell.id, missile: false, result: null, ...extra },
+    ...incantationPosee({ casterId: L.id, targetId: L.id, spellId: spell.id, missile: false, result: null, ...extra }),
   }, { ...ENTREES, catalogue: composerLeJeu({ regles, ...(coeur ? { coeur } : {}) }) });
   try {
-    partie.envoyer({ type: 'jetLancer', args: ['incantation'] });
-    partie.envoyer({ type: 'jetImposerLeResultat', args: ['incantation', de] });
-    expect(partie.etat().pendingCast?.result, `${spell.id} n'a pas de jet`).toBeTruthy();
+    partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLIncantation(partie.etat())] });
+    partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDeLIncantation(partie.etat())] });
+    expect(incantationEnCours(partie.etat())?.result, `${spell.id} n'a pas de jet`).toBeTruthy();
     corps(partie);
   } finally {
     partie.fermer();
@@ -88,8 +90,8 @@ function lancer(spell: EntreeVivante<SpellData>, corps: (partie: Partie) => void
 
 /** Pas alloués à `axis` après `n` demandes d'un pas de plus (le bouton « + » de la modale). */
 function allouer(partie: Partie, axis: OvercastAxis, n = 1): number {
-  for (let i = 0; i < n; i++) partie.envoyer({ type: 'jetRegler', args: ['incantation', REGLAGE_DE_L_AXE[axis], (partie.etat().pendingCast?.overcast?.[axis] ?? 0) + 1] });
-  return partie.etat().pendingCast?.overcast?.[axis] ?? 0;
+  for (let i = 0; i < n; i++) partie.envoyer({ type: 'jetRegler', args: ['cascade', REGLAGE_DE_L_AXE[axis], (incantationEnCours(partie.etat())?.overcast?.[axis] ?? 0) + 1, idDeLIncantation(partie.etat())] });
+  return incantationEnCours(partie.etat())?.overcast?.[axis] ?? 0;
 }
 
 describe('Surincantation — axes jugés par le noyau pour CE sort', () => {
@@ -139,38 +141,38 @@ describe('Surincantation — Portée chiffrée et Cible « Vous »', () => {
 describe('Surincantation — budget sur le NI effectif du jet', () => {
   it('lecture au grimoire : le surplus se compte au-delà du NI DOUBLÉ (`LDB 47 l.21`)', () => {
     lancer(FIXTURES.grimoire, (p) => {
-      const { sl, niRequired } = p.etat().pendingCast!.result!;
+      const { sl, niRequired } = incantationEnCours(p.etat())!.result!;
       expect(niRequired, 'le jet porte le NI doublé').toBe(4);
       expect(allouer(p, 'duration', 20)).toBe(Math.floor((sl - 4) / 2));
     }, { support: { uid: 'grimoire-de-test', grimoire: true } });
   });
   it('Prière : tout le DR, le NI imprimé ne compte pas (`LDB 41 l.21`)', () => {
     lancer(FIXTURES.priere, (p) => {
-      const { sl } = p.etat().pendingCast!.result!;
+      const { sl } = incantationEnCours(p.etat())!.result!;
       expect(allouer(p, 'duration', 20)).toBe(Math.floor(sl / 2));
     });
   });
   it('« Puissance totale » sur un jet sous le NI : le Sort part, sans aucun pas (`LDB 46 l.31`)', () => {
     lancer(FIXTURES.puissance, (p) => {
-      const res = p.etat().pendingCast!.result!;
+      const res = incantationEnCours(p.etat())!.result!;
       expect(res, 'le double 11 est une Incantation Critique qui ne lance pas le Sort').toMatchObject({ cast: false, isCritical: true });
-      p.envoyer({ type: 'jetRegler', args: ['incantation', 'effetCritique', 'puissance'] });
+      p.envoyer({ type: 'jetRegler', args: ['cascade', 'effetCritique', 'puissance', idDeLIncantation(p.etat())] });
       expect(castAfterCrit(res, 'puissance')).toBe(true);
       expect(allouer(p, 'duration', 20)).toBe(0);
     }, {}, 11);
   });
   it('« Puissance totale » sous `magie-vdm-incantation` : les dizaines paient l’écart au NI, puis les pas (`VDM 02 l.55`)', () => {
     lancer(FIXTURES.puissanceVdm, (p) => {
-      const res = p.etat().pendingCast!.result!;
+      const res = incantationEnCours(p.etat())!.result!;
       expect(res, 'le double 88 réussit sous le NI 5').toMatchObject({ cast: false, isCritical: true });
       expect(res.sl + 8, 'les dizaines du lancer dépassent le NI').toBeGreaterThanOrEqual(5 + 2);
-      p.envoyer({ type: 'jetRegler', args: ['incantation', 'effetCritique', 'puissance'] });
+      p.envoyer({ type: 'jetRegler', args: ['cascade', 'effetCritique', 'puissance', idDeLIncantation(p.etat())] });
       expect(allouer(p, 'duration', 20)).toBe(res.sl + 8 - 5);
     }, {}, 88, { 'magie-vdm-incantation': true });
   });
   it('Sort dissipé : ni lancé, ni budget, ni plan de l’IA (`LDB 46 l.156`)', () => {
     lancer(FIXTURES.critique, (p) => {
-      const pc = p.etat().pendingCast!;
+      const pc = incantationEnCours(p.etat())!;
       const L = p.etat().party.find((c) => c.id === pc.casterId)!;
       const ennemi = { ...L, id: 'E', label: 'E', kind: 'ennemi' as const, pos: { x: 1, y: 0 } };
       const lanceurPose = { ...L, pos: { x: 0, y: 0 } };
@@ -190,31 +192,31 @@ describe('Surincantation — budget sur le NI effectif du jet', () => {
 describe('Surincantation — un budget changé remet l’allocation à zéro', () => {
   it('effet d’Incantation Critique changé après 2 pas : l’allocation retombe (décision #3059)', () => {
     lancer(FIXTURES.critique, (p) => {
-      expect(p.etat().pendingCast!.result, 'le double 11 lance le Sort de NI 0').toMatchObject({ cast: true, isCritical: true });
-      p.envoyer({ type: 'jetRegler', args: ['incantation', 'effetCritique', 'puissance'] });
+      expect(incantationEnCours(p.etat())!.result, 'le double 11 lance le Sort de NI 0').toMatchObject({ cast: true, isCritical: true });
+      p.envoyer({ type: 'jetRegler', args: ['cascade', 'effetCritique', 'puissance', idDeLIncantation(p.etat())] });
       expect(allouer(p, 'duration', 2)).toBe(2);
-      p.envoyer({ type: 'jetRegler', args: ['incantation', 'effetCritique', 'puissance'] });
-      expect(p.etat().pendingCast!.overcast?.duration, 'le même effet ne change rien').toBe(2);
-      p.envoyer({ type: 'jetRegler', args: ['incantation', 'effetCritique', 'ineluctable'] });
-      expect(p.etat().pendingCast!.overcast).toBeUndefined();
+      p.envoyer({ type: 'jetRegler', args: ['cascade', 'effetCritique', 'puissance', idDeLIncantation(p.etat())] });
+      expect(incantationEnCours(p.etat())!.overcast?.duration, 'le même effet ne change rien').toBe(2);
+      p.envoyer({ type: 'jetRegler', args: ['cascade', 'effetCritique', 'ineluctable', idDeLIncantation(p.etat())] });
+      expect(incantationEnCours(p.etat())!.overcast).toBeUndefined();
     }, {}, 11);
   });  it('« +1 DR » de Chance après 2 pas : l’allocation retombe (décision #3059)', () => {
     lancer(FIXTURES.critique, (p) => {
       expect(allouer(p, 'duration', 2)).toBe(2);
-      const sl = p.etat().pendingCast!.result!.sl;
-      p.envoyer({ type: 'jetAjouterUnDR', args: ['incantation'] });
-      expect(p.etat().pendingCast!.result!.sl, 'la Chance a ajouté son DR').toBe(sl + 1);
-      expect(p.etat().pendingCast!.overcast).toBeUndefined();
+      const sl = incantationEnCours(p.etat())!.result!.sl;
+      p.envoyer({ type: 'jetAjouterUnDR', args: ['cascade', idDeLIncantation(p.etat())] });
+      expect(incantationEnCours(p.etat())!.result!.sl, 'la Chance a ajouté son DR').toBe(sl + 1);
+      expect(incantationEnCours(p.etat())!.overcast).toBeUndefined();
     });
   });
 });
 
 describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
-  const au5e = (spell: EntreeVivante<SpellData>, corps: (p: Partie) => void, de = 3, extra: Pick<PendingCast, 'support'> = {}, porteur: Partial<Combatant> = {}) => lancer(spell, corps, extra, de, {}, '5e', porteur);
+  const au5e = (spell: EntreeVivante<SpellData>, corps: (p: Partie) => void, de = 3, extra: Pick<IncantationEnCours, 'support'> = {}, porteur: Partial<Combatant> = {}) => lancer(spell, corps, extra, de, {}, '5e', porteur);
 
   it('un pas coûte un DR, sous le plafond BI + BFM', () => {
     au5e(FIXTURES.critique, (p) => {
-      const { result, casterId } = p.etat().pendingCast!;
+      const { result, casterId } = incantationEnCours(p.etat())!;
       const L = p.etat().party.find((c) => c.id === casterId)!;
       const plafond = Math.floor(L.characteristics.intelligence / 10) + Math.floor(L.characteristics['force-mentale'] / 10);
       expect(allouer(p, 'duration', 20)).toBe(Math.min(result!.sl, plafond));
@@ -226,10 +228,10 @@ describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
       let gagnee = 0;
       au5e(FIXTURES.option, (p) => {
         const avant = p.etat().party[0].fortune ?? 0;
-        expect(p.etat().pendingCast!.result!.sl, 'témoin : le DR dépasse deux paliers').toBeGreaterThanOrEqual(4);
-        p.envoyer({ type: 'jetRegler', args: ['incantation', REGLAGE_DE_L_AXE.option, verses] });
-        expect(p.etat().pendingCast!.overcast?.option ?? 0).toBe(verses);
-        p.envoyer({ type: 'jetValider', args: ['incantation'] });
+        expect(incantationEnCours(p.etat())!.result!.sl, 'témoin : le DR dépasse deux paliers').toBeGreaterThanOrEqual(4);
+        p.envoyer({ type: 'jetRegler', args: ['cascade', REGLAGE_DE_L_AXE.option, verses, idDeLIncantation(p.etat())] });
+        expect(incantationEnCours(p.etat())!.overcast?.option ?? 0).toBe(verses);
+        p.envoyer({ type: 'jetValider', args: ['cascade'] });
         gagnee = (p.etat().party[0].fortune ?? 0) - avant;
       });
       return gagnee;
@@ -240,7 +242,7 @@ describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
   it('un Sort de Magie Mineure et un Sort lu au grimoire n’ont aucun axe ; le grimoire laisse le NI', () => {
     au5e(FIXTURES.mineur, (p) => expect(allouer(p, 'duration')).toBe(0));
     au5e(FIXTURES.grimoire, (p) => {
-      expect(p.etat().pendingCast!.result!.niRequired).toBe(2);
+      expect(incantationEnCours(p.etat())!.result!.niRequired).toBe(2);
       expect(allouer(p, 'duration')).toBe(0);
     }, 3, { support: { uid: 'grimoire-de-test', grimoire: true } });
   });
@@ -249,9 +251,9 @@ describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
     const attend = (spell: EntreeVivante<SpellData>, coeur?: Coeur) => {
       let ouvert = false;
       lancer(spell, (p) => {
-        expect(p.etat().pendingCast!.result!.isCritical).toBe(true);
-        p.envoyer({ type: 'jetValider', args: ['incantation'] });
-        ouvert = !!p.etat().pendingCast;
+        expect(incantationEnCours(p.etat())!.result!.isCritical).toBe(true);
+        p.envoyer({ type: 'jetValider', args: ['cascade'] });
+        ouvert = !!incantationEnCours(p.etat());
       }, {}, 11, {}, coeur);
       return ouvert;
     };
@@ -261,10 +263,10 @@ describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
   it('la réserve de Focalisation s’ajoute au DR et tombe avec le lancer, raté compris (CRB 070 l.59)', () => {
     const focus = { spell: FIXTURES.puissance.id, dr: 6 };
     let nu = 0;
-    au5e(FIXTURES.puissance, (p) => { nu = p.etat().pendingCast!.result!.sl; });
+    au5e(FIXTURES.puissance, (p) => { nu = incantationEnCours(p.etat())!.result!.sl; });
     au5e(FIXTURES.puissance, (p) => {
-      expect(p.etat().pendingCast!.result).toMatchObject({ sl: nu + 6, drDeReserve: 6, cast: false });
-      p.envoyer({ type: 'jetValider', args: ['incantation'] });
+      expect(incantationEnCours(p.etat())!.result).toMatchObject({ sl: nu + 6, drDeReserve: 6, cast: false });
+      p.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(p.etat().party[0].focus).toBeUndefined();
     }, 3, {}, { focus });
   });
@@ -272,7 +274,7 @@ describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
   it('le plan de l’IA verse à l’option par paliers entiers, le reliquat à la Durée', () => {
     au5e(FIXTURES.option, (p) => {
       const L = p.etat().party[0];
-      const res = { ...p.etat().pendingCast!.result!, sl: drFixe(5), niRequired: 0 } satisfies CastResult;
+      const res = { ...incantationEnCours(p.etat())!.result!, sl: drFixe(5), niRequired: 0 } satisfies CastResult;
       expect(aiOvercastPlan(p.etat().scene, L, { targetId: L.id }, findSpellById(FIXTURES.option.id)!, res, [L], undefined, undefined, p.etat().catalogue).overcast).toMatchObject({ option: 4, duration: 1 });
     });
   });

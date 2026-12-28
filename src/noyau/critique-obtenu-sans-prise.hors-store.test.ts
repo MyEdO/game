@@ -59,7 +59,7 @@ function frappe(h: Combatant, cible: Combatant, res: AttackResult, grapple = fal
 const vivant = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 beforeEach(() => {
-  banc.setState({ battle: null, party: [], journal: [], pendingCast: null, pendingCascade: null });
+  banc.setState({ battle: null, party: [], journal: [], pendingCascade: null });
 });
 
 describe('Critique obtenu, touche sans prise', () => {

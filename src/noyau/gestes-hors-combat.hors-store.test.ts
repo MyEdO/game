@@ -54,6 +54,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -390,7 +391,7 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
       const offre = gesteDIncantation(partie.etat(), 'p', SORT, 'c')!;
       expect(offre.refus).toBeNull();
       jouer(partie, offre.geste);
-      expect(partie.etat().pendingCast).toMatchObject({ casterId: 'p', targetId: 'c', spellId: SORT });
+      expect(incantationEnCours(partie.etat())).toMatchObject({ casterId: 'p', targetId: 'c', spellId: SORT });
     });
   });
 
@@ -399,7 +400,7 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
       refuseCommeLeVerbe(partie, gesteDIncantation(partie.etat(), 'p', SORT, 'c'));
       expect(gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu')!.refus).toEqual({ motif: 'cibleAbsente', id: 'inconnu' });
       refuseCommeLeVerbe(partie, gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu'));
-      expect(partie.etat().pendingCast).toBeFalsy();
+      expect(incantationEnCours(partie.etat())).toBeFalsy();
     });
   });
 });

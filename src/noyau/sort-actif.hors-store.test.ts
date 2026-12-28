@@ -18,6 +18,7 @@ import { decayZones } from './monde/zones';
 import { emptyScene, type Scene } from './monde/scene';
 import { dispellableOnCarrier } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const TORNADE = 'tornade-de-thorsen';
 const MUR = 'mur-de-feu';
@@ -89,7 +90,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
     expect(refus(banc, id)).toEqual(DEJA(id));
     expect(gesteDIncantation(banc.getState(), 'a', id)?.refus).toEqual(DEJA(id));
     banc.getState().incanterLeSort('a', id);
-    expect([banc.getState().refus?.raison, banc.getState().pendingCast]).toEqual([DEJA(id), null]);
+    expect([banc.getState().refus?.raison, incantationEnCours(banc.getState())]).toEqual([DEJA(id), null]);
     expect(refus(banc, id, 'b')).toBeNull();
   });
 
@@ -107,7 +108,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
     lancer(banc, ARMURE);
     expect(refus(banc, ARMURE)).toEqual(DEJA(ARMURE));
     banc.getState().incanterLeSort('a', ARMURE);
-    expect([banc.getState().refus?.raison, banc.getState().pendingCast]).toEqual([DEJA(ARMURE), null]);
+    expect([banc.getState().refus?.raison, incantationEnCours(banc.getState())]).toEqual([DEJA(ARMURE), null]);
     expect(refus(banc, ARMURE, 'b')).toBeNull();
   });
 

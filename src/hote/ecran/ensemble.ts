@@ -184,7 +184,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
       return g.type === 'bouton' && rangee ? { ...g, detail: nomEnVue(etat, rangee) } : g;
     }), ...choixDeLaRangee(rangees)],
     ...zonesDuTour(etat, c, fiche),
-    'combat.actif': c?.actif && !c.fin && !etapeDuJeu?.jet && !etapeDuJeu?.meta?.defense && !etapeDuJeu?.meta?.coup ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],
+    'combat.actif': c?.actif && !c.fin && !etapeDuJeu?.meta?.incantation && !etapeDuJeu?.meta?.defense && !etapeDuJeu?.meta?.coup ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],
     'combat.avis': c ? avisDuCombat(etat, c, fenetre !== null, cat) : [],
     'combat.apercu': c ? [apercuDe(etat, c)].flatMap((a) => (a === null ? [] : [a])) : [],
     'combat.offres': c ? offresDuCombat(etat, c) : [],

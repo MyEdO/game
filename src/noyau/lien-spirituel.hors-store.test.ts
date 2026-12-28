@@ -31,6 +31,8 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { detruireLaPossession } from './possessionsFlow';
 import { niModsDuRituel, refusDuRituel } from './rituelFlow';
 import { corruptionsDues } from './corruptionDue.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -96,10 +98,10 @@ const focaliser = (b: Banc, ni: number) => {
 const incanter = (b: Banc, de = REUSSI) => {
   surLeTour(b);
   jouer(b, 'incanter');
-  expect(b.getState().pendingCast?.spellId).toBe(RITUEL);
-  b.actions.jetLancer('incantation');
-  b.actions.jetImposerLeResultat('incantation', de);
-  b.actions.jetValider('incantation');
+  expect(incantationEnCours(b.getState())?.spellId).toBe(RITUEL);
+  jeterLIncantation(b.getState());
+  b.actions.jetImposerLeResultat('cascade', de, idDeLIncantation(b.getState()));
+  b.actions.jetValider('cascade');
 };
 /** Le NI que dit le tour ouvert. */
 const niDit = (b: Banc) => { surLeTour(b); return garanti(b.getState().pendingCascade, RITUEL, 'séquence').participants.slice(-1)[0].meta!.rituel!.niMods; };
@@ -137,7 +139,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     expect(nee.corps!.talents!.map((x) => refKey(x.talentId, x.spec))).toEqual(attendus.talents.map((x) => refKey(x.id, x.spec)));
     expect(lie(banc)).toBe(true);
     expect(natures(banc)).toContainEqual(expect.objectContaining({ nature: 'beteLiee', caracteristiques: nee.charsRolled }));
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
   it('« Choisir » pose un choix par emplacement, retire les options prises, et la naissance les suit', () => {
@@ -173,10 +175,10 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     banc.actions.incanterLeSort(id, RITUEL, 'pos-chat');
     focaliser(banc, NI);
     jouer(banc, 'incanter');
-    banc.actions.jetLancer('incantation');
-    banc.actions.jetImposerLeResultat('incantation', CRITIQUE);
-    banc.actions.jetRegler('incantation', 'effetCritique', 'ineluctable');
-    banc.actions.jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.actions.jetImposerLeResultat('cascade', CRITIQUE, idDeLIncantation(banc.getState()));
+    banc.actions.jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect(etape(banc)?.kind).toBe('naissanceDuFamilier');
     tuer(banc);
     draineCascade(banc.getState);

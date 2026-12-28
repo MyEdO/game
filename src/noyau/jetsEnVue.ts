@@ -103,7 +103,8 @@ import { contreSortAttendu } from './combat/contreSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { faitsPrevusDuCritique } from './combat/critique';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
+import { fenetreDuJeu } from './combatAuto';
+import { incantationDeLEtape } from './etapeDIncantation';
 import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
 import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel } from './rollSeam';
@@ -1002,39 +1003,13 @@ function rangees<P extends { id: string; result?: unknown; refus?: unknown }>(pa
  * `null` : son pending est fermé.
  */
 const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue) => JetLuEnVue | null> = {
-  incantation: (s, cat) => {
-    const pc = s.pendingCast;
-    if (!pc) return null;
-    const r = pc.result;
-    const revele = jetFigeRevele(s, JET_FIGE.incantation(pc, contreSortAttendu(s, pc)));
-    const fenetre = fenetreDIncantation(s);
-    if (!fenetre) return null;
-    const sort = effectiveSpellOf(pc, actorIn(s, pc.casterId), cat);
-    if (!fenetre.ligne) {
-      if (!pc.missile) return vue('incantation', []);
-      const forme = garanti(actorIn(s, pc.targetId), pc.targetId, 'cible du Projectile').bodyShape;
-      const effectif = r && reverseRoll(r.roll);
-      return vue('incantation', [{ genre: 'table', qui: pc.casterId, table: t('step.localisation'),
-        jet: r && effectif ? { d100: r.roll, effectif, ligne: locationLabel(hitLocationByShape(effectif, forme, cat), forme) } : null }]);
-    }
-    const annonce = !r || revele ? fenetre.ligne : undefined;
-    return vue('incantation', [ligne(pc.casterId, fenetre.ligne.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {
-      masque: revele ? undefined : 'roll',
-      critique: !!r && !!sort && incantationCritique(r, sort, cat),
-      ...referencesDIncantation(sort, pc.spellId),
-      mods: annonce?.mods,
-      sources: annonce?.sources,
-      modsDR: annonce && [...drDeLaDifficulte(annonce.difficulty, cat), ...(annonce.modsDR ?? [])],
-      composition: annonce ? compositionDuJet(annonce) : undefined,
-    }, cat)]);
-  },
   cascade: (s, cat) => {
     const cur = etapeCourante(s);
-    return cur && !cur.jet && !cur.participants && !cur.table && !cur.de ? lireEtape(s, cur, true, cat)[0] ?? null : null;
+    return cur && !cur.participants && !cur.table && !cur.de ? lireEtape(s, cur, true, cat)[0] ?? null : null;
   },
   cascadeTirage: (s, cat) => {
     const cur = etapeCourante(s);
-    return cur && !cur.jet && (cur.table || cur.de) ? lireEtape(s, cur, true, cat)[0] ?? null : null;
+    return cur && (cur.table || cur.de) ? lireEtape(s, cur, true, cat)[0] ?? null : null;
   },
   lotDeDes: (s) => {
     const lot = etapeCourante(s)?.lot;
@@ -1195,6 +1170,34 @@ function lireLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   return vue('cascade', lignes, null, undefined, defense ? 'oppose' : 'simple');
 }
 
+/** Le jet que joue l'étape d'incantation `step`, annoncé puis tombé, son dé masqué tant qu'un Contre-sort peut lui répondre ; un
+ *  Projectile sans Test n'a que sa Localisation à tirer. LDB 46 l.156 ; ADE II 04 l.465 */
+function lireLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cat: Catalogue): JetLuEnVue | null {
+  const pc = garanti(incantationDeLEtape(step), step.id, 'incantation de l’étape');
+  const r = pc.result;
+  const revele = jetFigeRevele(s, JET_FIGE.incantation(pc, contreSortAttendu(s, pc)));
+  const fenetre = fenetreDIncantation(s);
+  if (!fenetre) return null;
+  const sort = effectiveSpellOf(pc, actorIn(s, pc.casterId), cat);
+  if (!fenetre.ligne) {
+    if (!pc.missile) return vue('cascade', []);
+    const forme = garanti(actorIn(s, pc.targetId), pc.targetId, 'cible du Projectile').bodyShape;
+    const effectif = r && reverseRoll(r.roll);
+    return vue('cascade', [{ genre: 'table', qui: pc.casterId, table: t('step.localisation'),
+      jet: r && effectif ? { d100: r.roll, effectif, ligne: locationLabel(hitLocationByShape(effectif, forme, cat), forme) } : null }]);
+  }
+  const annonce = !r || revele ? fenetre.ligne : undefined;
+  return vue('cascade', [{ slot: step.id, ...ligne(pc.casterId, fenetre.ligne.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {
+    masque: revele ? undefined : 'roll',
+    critique: !!r && !!sort && incantationCritique(r, sort, cat),
+    ...referencesDIncantation(sort, pc.spellId),
+    mods: annonce?.mods,
+    sources: annonce?.sources,
+    modsDR: annonce && [...drDeLaDifficulte(annonce.difficulty, cat), ...(annonce.modsDR ?? [])],
+    composition: annonce ? compositionDuJet(annonce) : undefined,
+  }, cat) }]);
+}
+
 /** Le duel que joue l'étape `step` d'une défense : l'attaque figée, son dé masqué tant que la réponse est due, et le jet du
  *  défenseur, annoncé puis tombé (`lireCoup`). MyEdO/game#990 */
 function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cat: Catalogue): JetLuEnVue | null {
@@ -1219,10 +1222,11 @@ function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
   return vue('cascade', lignes, null, undefined, d.renonce ? 'simple' : 'oppose');
 }
 
-/** Étape de cascade non hôte, courante puis au bilan. */
+/** Les jets d'une étape de cascade, courante puis au bilan. */
 function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, courante: boolean, cat: Catalogue): JetLuEnVue[] {
   if (step.meta?.defense) return [lireLaDefense(s, step, cat)].flatMap((v) => v ?? []);
   if (step.meta?.coup) return [lireLAttaque(s, step, cat)].flatMap((v) => v ?? []);
+  if (step.meta?.incantation) return [lireLIncantation(s, step, cat)].flatMap((v) => v ?? []);
   if (step.participants) {
     if (step.meta?.opposed) return step.participants.filter((p) => p.refus == null).map((p) => opposeDEtape(s, step,
       ligneDeBande(s, step, { ...p, result: jetPropre(jete(p.result), true, p.forcee, cat) }, cat), jete(p.result), p.base, cat));
@@ -1265,21 +1269,18 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
 /** Les conséquences de l'étape `step` quand elle ne porte aucune ligne de jet (`lireEtape`), par la même porte que les
  *  rangées (`faitsPublies`) : une étape sans jet les publie sur elle-même. */
 export function consequencesDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): ConsequenceEnVue[] {
-  if (step.jet || lireEtape(s, step, true, catalogueDu(s)).length) return [];
+  if (lireEtape(s, step, true, catalogueDu(s)).length) return [];
   return (faitsPublies(s, step, faitsDeLEtape(s, step)).faits ?? []).map((f) => consequenceEnVue(s, f));
 }
 
 function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue): JetLuEnVue[] {
   const p = s.pendingCascade;
   if (!p) return [];
-  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet && !st.meta?.defense && !st.meta?.coup).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
+  if (p.cursor >= p.participants.length) return p.participants.filter(({ meta }) => !meta?.defense && !meta?.coup && !meta?.incantation).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
     ...j, lignes: j.lignes.map((l) => (l.genre === 'test' && st.label && st.label !== l.test ? { ...l, objet: st.label } : l)),
   })));
   const cur = p.participants[p.cursor];
-  if (!cur) return [];
-  if (!cur.jet) return lireEtape(s, cur, true, cat);
-  const v = LECTEURS[FENETRE_DU_JET[cur.jet].flux](s, cat);
-  return v ? [v] : [];
+  return cur ? lireEtape(s, cur, true, cat) : [];
 }
 
 /** Les flux qu'une fenêtre déclare rendre (`ModalDef.flux`). */

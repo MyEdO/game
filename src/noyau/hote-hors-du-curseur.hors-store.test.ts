@@ -1,6 +1,6 @@
 /**
  * L'HÔTE HORS DU CURSEUR N'A PAS LA MAIN (#6586, #1765) : la séquence se joue au curseur ; un flux dont l'étape-hôte
- * attend ailleurs qu'au curseur ferme tous ses verbes et ses réglages (`etapesDues`), quel que soit son porteur. Une
+ * attend ailleurs qu'au curseur ferme tous ses verbes et ses réglages, quel que soit son porteur. Une
  * étape-hôte au curseur reste jouable, même quand une autre étape du même slot attend derrière elle (offre de frappe
  * suivante, #5636). Socle de la même séquence : la rangée opposée d'une bande et l'étape de choix annulable.
  */
@@ -15,10 +15,10 @@ import { deFixe } from '../engine/dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { testScene } from '../scenes/test-fixture';
 import { openAttackCascade } from './combat/attaque';
-import { openCastCascade } from './combat/incantation';
+import { ouvrirLIncantation } from './combat/incantation';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
-import { sortirDeLHote, pushStep, startCascade, rollBatchParticipant, stepOpposedFreeze } from './cascade';
-import { choiceStep, displayStep, hostStep, surfaceRow } from './rollSeam';
+import { pushStep, startCascade, rollBatchParticipant, stepOpposedFreeze, passerDevant } from './cascade';
+import { choiceStep, displayStep, surfaceRow } from './rollSeam';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
@@ -35,6 +35,8 @@ import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const SORT = sortDeTest('sort-hors-du-curseur', { label: 'Sort hors du curseur' });
 poserLesSorts(SORT);
@@ -43,20 +45,16 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const g = (): JeuDuNoyau => banc.getState();
 const KIND_CHOIX = cleDeFixture('sonde-6586-choix');
-const toutFerme = tableTotale(VERBES_DE_JET, () => 'etapesDues' as const);
+const toutFerme = tableTotale(VERBES_DE_JET, () => 'sansJet' as const);
 
-/** Une incantation ratée dont l'hôte a cédé la main : l'hôte validé sans vider `pendingCast`, une étape de choix au
- *  curseur, puis une seconde étape-hôte du même slot, hors du curseur. */
+/** Une incantation ratée qu'une étape de choix devance au curseur (`passerDevant`). */
 function incantationHorsDuCurseur(): void {
   const w = combattantDeTest({ id: 'w', label: 'Sorcier', kind: 'heros', fortune: 2, spells: [SORT.id] });
-  banc.setState({ party: [w], battle: null, pendingCascade: null, pendingCast: null });
-  banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: SORT.id, missile: false, result: null } });
-  openCastCascade(g, banc.setState, g().party[0]);
-  const pc = g().pendingCast!;
-  banc.setState({ pendingCast: { ...pc, result: { cast: false, roll: 95, target: 40, sl: drFixe(-5), isCritical: false, isFumble: false } } });
-  sortirDeLHote(g, banc.setState, { pendingCast: { ...g().pendingCast! } }, () => {
+  banc.setState({ party: [w], battle: null, pendingCascade: null });
+  ouvrirLIncantation(g, banc.setState, g().party[0], { casterId: w.id, targetId: w.id, spellId: SORT.id, missile: false, result: null });
+  reglerLIncantation(banc.setState, { result: { cast: false, roll: 95, target: 40, sl: drFixe(-5), isCritical: false, isFumble: false } });
+  passerDevant(g, banc.setState, () => {
     pushStep(banc.setState, choiceStep({ id: 'choix', kind: KIND_CHOIX, label: fixtureText('Choix'), actorId: w.id, options: [{ key: 'a', label: fixtureText('A') }] })!, 'combat');
-    pushStep(banc.setState, hostStep(g, { id: 'incantation-suite', kind: 'incantation', jet: 'incantation', actorId: w.id })!, 'combat');
   });
 }
 
@@ -65,14 +63,14 @@ describe('#6586 — un hôte hors du curseur ferme tous les verbes de son flux',
     incantationHorsDuCurseur();
     const seq = g().pendingCascade!;
     expect(seq.participants[seq.cursor].id, 'prémisse : le choix tient le curseur').toBe('choix');
-    const avant = g().pendingCast!.result;
-    expect(FLOWS.incantation.fermetures(g)).toEqual(toutFerme);
-    expect(fermetureDuReglage(g, 'incantation', 'carte'), 'réglage hors du jet').toBe('etapesDues');
-    expect(fermetureDuReglage(g, 'incantation', 'surincantationPortee'), 'réglage après le jet').toBe('etapesDues');
-    g().jetRelancer('incantation');
-    g().jetAjouterUnDR('incantation');
-    g().jetValider('incantation');
-    expect(g().pendingCast?.result, 'le jet de l’incantation est inchangé').toEqual(avant);
+    const avant = incantationEnCours(g())!.result;
+    expect(FLOWS.cascade.fermetures(g, idDeLIncantation(g()))).toEqual(toutFerme);
+    expect(fermetureDuReglage(g, 'cascade', 'carte', idDeLIncantation(g())), 'réglage hors du jet').toBe('nonOffert');
+    expect(fermetureDuReglage(g, 'cascade', 'surincantationPortee', idDeLIncantation(g())), 'réglage après le jet').toBe('sansJet');
+    g().jetRelancer('cascade', idDeLIncantation(g()));
+    g().jetAjouterUnDR('cascade', idDeLIncantation(g()));
+    g().jetValider('cascade');
+    expect(incantationEnCours(g())?.result, 'le jet de l’incantation est inchangé').toEqual(avant);
     expect(g().party[0].fortune, 'aucun point de Chance dépensé').toBe(2);
     expect(g().pendingCascade, 'la séquence est intacte').toEqual(seq);
   });
@@ -82,8 +80,8 @@ describe('#6586 — un hôte hors du curseur ferme tous les verbes de son flux',
     g().jetRegler('cascade', 'choix', 'a', 'choix');
     g().jetValider('cascade');
     const seq = g().pendingCascade!;
-    expect(seq.participants[seq.cursor].id, 'prémisse : l’hôte est au curseur').toBe('incantation-suite');
-    expect(FLOWS.incantation.fermetures(g).relancer).toBeNull();
+    expect(seq.participants[seq.cursor].kind, 'prémisse : l’incantation est au curseur').toBe('incantation');
+    expect(FLOWS.cascade.fermetures(g, idDeLIncantation(g())).relancer).toBeNull();
   });
 });
 

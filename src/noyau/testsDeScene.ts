@@ -209,7 +209,7 @@ export const TABLES = {
       }
       const joue: TestEtendu = {
         ...test, total: issue.total, rates: [...test.rates, ...rangees.flatMap(({ result }) => (result && !result.success ? [result.sl] : []))],
-        impliques: [...new Set([...test.impliques, ...participantsDuJet(porteurDuJetDeGroupe(get(), step))])],
+        impliques: [...new Set([...test.impliques, ...participantsDuJet(porteurDuJetDeGroupe(step))])],
       };
       if (issue.done || issue.echoue || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));

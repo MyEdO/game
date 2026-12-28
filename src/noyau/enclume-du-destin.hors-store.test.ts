@@ -24,6 +24,8 @@ import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { monoStep, openSequence } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const [FOYER, SERMENT, COURROUX] = ['rune-du-foyer', 'rune-du-serment-et-de-l-acier', 'rune-du-courroux-et-de-la-ruine'];
 const MAITRE = { talentId: 'magie-des-runes-maitresses', spec: 'rune-maitresse-de-gromril', times: 1 };
@@ -57,8 +59,8 @@ const jouer = (banc: Banc, rune: string) => banc.jouerLaCase('frappe-de-rune', {
 function frapper(banc: Banc, rune: string, ...faces: number[]): Banc {
   jouer(banc, rune);
   des(...(faces.length ? faces : [10]));
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetValider('incantation');
+  jeterLIncantation(banc.getState());
+  banc.getState().jetValider('cascade');
   draineCascade(banc.getState, 30, () => 5);
   return banc;
 }
@@ -94,16 +96,16 @@ describe('frapper une rune du Destin (DPG 34 l.441-443)', () => {
   it('sans outils de forgeron, le geste est refusé et le dit', () => {
     const banc = auCombat([graveur({ items: [objet('outils-professionnels-charpentier')] })]);
     expect(ditParLeGeste(banc, () => jouer(banc, FOYER)).refus).toMatchObject({ motif: 'sansOutils', metier: { spec: 'forgeron' } });
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
   it('un Test Difficile de Forgeage de runes, qui prend l’Action ; raté, rien ne vient', () => {
     const banc = auCombat([graveur(), corps('n', 2)]);
     jouer(banc, FOYER);
     expect(fenetreDIncantation(banc.getState())!.ligne).toMatchObject({ base: 50 + 40, difficulty: 'difficile', target: 70 });
     des(71);
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast!.result!.cast).toBe(false);
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())!.result!.cast).toBe(false);
+    banc.getState().jetValider('cascade');
     draineCascade(banc.getState, 30, () => 5);
     expect([banc.getState().battle!.acted, enJeu(banc, 'n').activeEffects ?? []]).toEqual([true, []]);
   });
@@ -112,10 +114,10 @@ describe('frapper une rune du Destin (DPG 34 l.441-443)', () => {
       const banc = auCombat([graveur()]);
       jouer(banc, FOYER);
       des(de);
-      banc.getState().jetLancer('incantation');
+      jeterLIncantation(banc.getState());
       const f = fenetreDIncantation(banc.getState())!;
-      banc.getState().jetValider('incantation');
-      return { critique: !!banc.getState().pendingCast, surincantation: f.surincantation ?? null, suites: draineCascade(banc.getState, 30, () => 5), dits: banc.getState().battle!.log.filter((l) => l.entree.sorte === 'sansObjet').length };
+      banc.getState().jetValider('cascade');
+      return { critique: !!incantationEnCours(banc.getState()), surincantation: f.surincantation ?? null, suites: draineCascade(banc.getState, 30, () => 5), dits: banc.getState().battle!.log.filter((l) => l.entree.sorte === 'sansObjet').length };
     };
     expect([jete(11), jete(99)]).toEqual([{ critique: false, surincantation: null, suites: [], dits: 0 }, { critique: false, surincantation: null, suites: [], dits: 0 }]);
   });

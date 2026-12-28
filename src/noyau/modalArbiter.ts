@@ -21,7 +21,7 @@ import type { ReglageDuJet } from './reglagesDuJet';
 import type { AxeDuChoix, FenetreAChoix } from './choixDesFenetres';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { PendingKey } from './stateFields';
-import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
+import { ciblageALaCarte, incantationDeLEtape } from './etapeDIncantation';
 import { refusDuLieuOccupe } from './compagnies';
 import { payeurDeLEtape } from './relanceImposee';
 import { siegeDe, tenuParUnHumain } from './sieges';
@@ -75,10 +75,8 @@ export const soinEnCours = (s: Partial<Pick<Jeu, 'medic'>>): boolean => !!s.medi
 
 /**
  * Politique d'auto-résolution d'une modale (Cadence Rapide/Auto). Les gestes de `drive` sont des
- * résolveurs RÉELS du noyau (`GesteDuJeu`, vérifiés par `modalAuto.hors-store.test.ts`), joués sans autre argument que
- * leur flux — jamais une dérivation (le mapping clé→action n'est PAS 1:1 :
- * …). Les jets de COMBAT (attaque/défense/cast/…) sont des étapes de la
- * `cascade` (`partial`), pilotées via `JET_AUTO` dans `combatAuto`.
+ * résolveurs RÉELS du noyau (`GesteDuJeu`), joués sans autre argument que
+ * leur flux. Les jets de COMBAT (attaque, défense, incantation…) sont des étapes de la `cascade` (`partial`), que `combatAuto` pilote.
  */
 export type AutoPolicy =
   | { mode: 'self'; drive: readonly GesteDuJeu[] }                    // jet propre : enchaîner roll → confirm
@@ -103,8 +101,7 @@ export interface ModalDef<K extends string = string> {
   auto: AutoPolicy;
   /** Clé(s) `pending*` que CETTE modale possède/rend — REQUISE (patron `auto` ci-dessus, #284). Une
    *  entrée normale porte SA seule clé (`'destin'` → `['pendingFateSave']`) ; `cascade`/`infirmerie`
-   *  couvrent en plus les pendings COEXISTANTS qu'elles rendent (porteurs de données d'une étape —
-   *  `pendingCast`/… sont rendus par elles, cf. commentaires ci-dessous). Preuve
+   *  couvrent en plus les pendings COEXISTANTS qu'elles rendent. Preuve
    *  exhaustive AU COMPILATEUR : `_pendingOwnerCoverageCheck` (fin de fichier) exige que l'union
    *  `covers` + `HORS_MODAL` reproduise EXACTEMENT `PendingKey` — un `pending*` oublié ne compile pas. */
   covers: readonly PendingKey[];
@@ -153,9 +150,8 @@ export const MODAL_DEFS = [
   // les autres actions à l'argent du groupe, `CHOIX_DES_FENETRES.conseil`) ; hors-combat, jamais auto (la cadence
   // auto ne l'ouvre pas). Son bilan cède la main aux dés du recalcul qu'il montre.
   { key: 'conseil', when: (s) => !!s.pendingCouncil && !(s.pendingCouncil.phase === 'bilan' && s.pendingCascade?.participants[s.pendingCascade.cursor]?.kind === 'echeance-de-jauge'), owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
-  // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast` : l'hôte d'incantation lui cède la
-  //  main, et il se joue en étapes de la cascade ci-dessous — une déclaration par candidat tenu, puis la bande des
-  //  jeteurs —, avant l'hôte qui reprend le jet figé.)
+  // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé : il se joue en étapes de la cascade ci-dessous — une
+  //  déclaration par candidat tenu, puis la bande des jeteurs —, passées devant l'incantation (`cascade.passerDevant`).)
   // CASCADE séquentielle (jets de nuit/voyage) : l'étape COURANTE a son héros → modale chez son
   // propriétaire (coop : chaque contrôleur influence ses propres jets, l'un après l'autre).
   // Le CIBLAGE CARTE d'une incantation (`pickingTargets` / pose de zone) EFFACE la fenêtre : la carte
@@ -166,9 +162,7 @@ export const MODAL_DEFS = [
   { key: 'cascade', when: (s) => {
     if (!s.pendingCascade) return false;
     const cur = s.pendingCascade.participants[s.pendingCascade.cursor];
-    if (sansCorps(s, cur) || offreDeFrappe(cur)) return false;
-    if (cur?.jet !== 'incantation') return true;
-    return !s.pendingCast?.pickingTargets && !s.pendingCast?.zone?.placing;
+    return !offreDeFrappe(cur) && !ciblageALaCarte(incantationDeLEtape(cur));
   }, tientLaMain: (s) => !!s.pendingCascade, owner: (s) => {
     // Étape de GROUPE (enfoncer une porte) → '*' (chacun pilote ses héros) ; étape MONDE sans acteur
     // (`worldOwner`, seam #275 Décision 3 — désertion/Moral) → sentinel routé au siège MJ par
@@ -185,19 +179,10 @@ export const MODAL_DEFS = [
   }, auto: { mode: 'partial' },
   // La sortie de la séquence est son bilan : le curseur passé la dernière étape.
   sortie: 'proprietaire', sortieFermee: (s) => (s.pendingCascade && s.pendingCascade.cursor < s.pendingCascade.participants.length ? 'etapesDues' : null),
-  covers: [
-    'pendingCascade',
-    // Porteurs de données des étapes-jet (cf. `CascadeStep.jet`), rendues par CETTE entrée :
-    ...PORTEURS_D_ETAPE,
-  ] },
-  // (L'incantation — la situation « lancer un sort » : jet → Contre-sort →
-  //  Surincantation/pose de zone → Critique → effets — est une étape `jet:'incantation'` de la cascade, rendue
-  //  par `cascade` ci-dessus (`fenetreDIncantation`) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
-  //  étapes entre eux. `pendingCast` coexiste comme porteur de données ; ses
-  //  résolveurs ferment LES DEUX. OWNER équivalent : un Sort ENNEMI ouvre la cascade avec `groupOwner:true`
-  //  → l'entrée `cascade` met l'owner à '*' (moment partagé en coop) ; un Sort de HÉROS
-  //  sans `groupOwner` → owner = `actorId` (le lanceur). Le ciblage CARTE (pickingTargets / pose de zone)
-  //  efface la modale via le `return null` du renderer `cast` dans CascadeModal.)
+  covers: ['pendingCascade'] },
+  // (L'incantation — jet → Contre-sort → Surincantation, pose de zone → Critique → effets — est une étape de la cascade
+  //  (`CascadeStepMeta.incantation`), rendue par `cascade` ci-dessus (`fenetreDIncantation`). OWNER : le Sort d'un ENNEMI est à
+  //  tous (`groupOwner`, moment partagé en coop), celui d'un HÉROS à son lanceur (`actorId`).)
 ] as const satisfies readonly ModalDef[];
 
 export type ModalKey = (typeof MODAL_DEFS)[number]['key'];

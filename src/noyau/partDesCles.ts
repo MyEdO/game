@@ -90,7 +90,7 @@ export const PART_DES_CLES = {
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
   pendingOuverture: 'partie', pendingChapterRecap: 'partie',
   pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingInteract: 'partie',
-  pendingCast: 'partie', pendingDesignationHeros: 'partie',
+  pendingDesignationHeros: 'partie',
   pendingCascade: 'partie', pendingRest: 'partie',
   pendingCouncil: 'partie', pendingCleave: 'partie', pendingDualStrike: 'partie', pendingLogQueue: 'partie', pendingShipManeuver: 'partie',
   pendingShipBattery: 'partie', pendingRoundStart: 'partie', pendingFateSave: 'partie', pendingVictory: 'partie',

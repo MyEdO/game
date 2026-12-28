@@ -17,6 +17,8 @@ import { findSpellById, type SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { drFixe } from '../engine/tests.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
 
@@ -36,10 +38,10 @@ describe('choix d’un Sort lancé hors combat', () => {
     w.spells = [SORT_A_CHOIX.id];
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s] } });
     banc.getState().incanterLeSort(w.id, SORT_A_CHOIX.id, s.id);
-    banc.getState().jetLancer('incantation');
-    const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(10), isCritical: false, isFumble: false } } });
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    const pc = incantationEnCours(banc.getState())!;
+    reglerLIncantation(banc.setState, { result: { ...pc.result!, cast: true, sl: drFixe(10), isCritical: false, isFumble: false } });
+    banc.getState().jetValider('cascade');
     const vues = draineEtapes(banc.getState, 30);
     expect(banc.getState().pendingCascade, 'la cascade se clôt').toBeNull();
     const choix = vues.filter((v) => v.kind === 'choixDeclenche');

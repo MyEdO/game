@@ -30,6 +30,8 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { refusDeLaValidation } from './validationDeFenetre';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const RITUEL = 'impregner-un-baton';
 const ACTIVITE = 'accomplir-un-rituel';
@@ -87,10 +89,10 @@ const focaliserN = (b: Banc, rounds: number) => { for (let i = 0; i < rounds; i+
 const incanter = (b: Banc, de = REUSSI) => {
   surLeTour(b);
   jouer(b, 'incanter');
-  expect(b.getState().pendingCast?.spellId).toBe(RITUEL);
-  b.actions.jetLancer('incantation');
-  b.actions.jetImposerLeResultat('incantation', de);
-  b.actions.jetValider('incantation');
+  expect(incantationEnCours(b.getState())?.spellId).toBe(RITUEL);
+  jeterLIncantation(b.getState());
+  b.actions.jetImposerLeResultat('cascade', de, idDeLIncantation(b.getState()));
+  b.actions.jetValider('cascade');
 };
 
 /** Ce qui met le lanceur hors d'état, et le motif dont l'interlude lui refuse alors l'Activité. */
@@ -132,7 +134,7 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
     expect(objets(banc, 'baton-enchante').map((i) => i.spec)).toEqual(['feu']);
     expect(heros(banc).focus).toBeUndefined();
     expect(rituelAuJournal(banc)).toBe(0);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
   it('manque son Incantation : ses composants sont perdus, sa réserve vidée, rien n’est reçu (VDM 02 l.614)', () => {
@@ -176,8 +178,8 @@ describe('la période module le Rituel accompli comme Activité (DSLF 060 l.35)'
     jouer(banc, undefined, REUSSI);
     jouer(banc, 'incanter');
     const annoncee = fenetreDIncantation(banc.getState())!.ligne?.target;
-    banc.actions.jetLancer('incantation');
-    return { focalisation, annoncee, jetee: banc.getState().pendingCast!.result!.target };
+    jeterLIncantation(banc.getState());
+    return { focalisation, annoncee, jetee: incantationEnCours(banc.getState())!.result!.target };
   };
   it('+10 à la Focalisation et à l’Incantation, dans la cible annoncée comme dans la cible jetée', () => {
     const sans = cibles(true, false);
@@ -233,7 +235,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     expect(offre(banc, 'incanter').refus).toBeUndefined();
     jouer(banc, 'incanter');
     surLeTour(banc);
-    expect([banc.getState().pendingCast, rituelAuJournal(banc), offre(banc, 'incanter').refus?.motif]).toEqual([null, 0, 'grimoireRefuse']);
+    expect([incantationEnCours(banc.getState()), rituelAuJournal(banc), offre(banc, 'incanter').refus?.motif]).toEqual([null, 0, 'grimoireRefuse']);
     jouer(banc, 'focaliser');
     expect(etape(banc)?.extendedDrTarget, 'le NI lu au début du Rituel reste le sien').toBe((NI_PLEIN * 4) / 2);
     jouer(banc);
@@ -257,7 +259,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     focaliser(banc);
     mettre(banc);
     jouer(banc, choix);
-    expect([banc.getState().pendingCascade, banc.getState().pendingCast, rituelAuJournal(banc), heros(banc).focus]).toEqual([null, null, 1, undefined]);
+    expect([banc.getState().pendingCascade, incantationEnCours(banc.getState()), rituelAuJournal(banc), heros(banc).focus]).toEqual([null, null, 1, undefined]);
   });
 
   it('l’échec d’une Incantation manquée vient après son Imparfaite', () => {
@@ -272,9 +274,9 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
   it('l’Incantation d’une zone non posée, manquée, échoue comme une autre', () => {
     const { banc } = commencer();
     jouer(banc, 'incanter');
-    banc.actions.jetLancer('incantation');
-    banc.actions.jetImposerLeResultat('incantation', MANQUE);
-    const pc = banc.getState().pendingCast!;
+    jeterLIncantation(banc.getState());
+    banc.actions.jetImposerLeResultat('cascade', MANQUE, idDeLIncantation(banc.getState()));
+    const pc = incantationEnCours(banc.getState())!;
     resoudreLeSortDeZone(banc.getState, banc.setState, PASSE, pc, heros(banc), effectiveSpellOf(pc, heros(banc), banc.getState().catalogue)!, pc.result!, []);
     draineCascade(banc.getState);
     expect(rituelAuJournal(banc)).toBe(1);
@@ -287,7 +289,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     jouer(banc, 'incanter');
     const ni = vdm ? NI_ACTIVITE - DR : NI_ACTIVITE;
     expect(fenetreDIncantation(banc.getState())).toMatchObject({ ni, ligne: { label: `Incantation / NI ${ni}` } });
-    expect(jetsEnVue(banc.getState()).find((j) => j.flux === 'incantation')?.lignes[0]).toMatchObject({ test: `Incantation / NI ${ni}` });
+    expect(jetsEnVue(banc.getState()).find((j) => j.flux === 'cascade')?.lignes[0]).toMatchObject({ test: `Incantation / NI ${ni}` });
   });
 
   it('l’interlude ne se clôt pas tant qu’il attend', () => {
@@ -322,7 +324,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
     tenir(() => banc.actions.fenetreFermer('cascade'), courante);
     jouer(banc);
     jouer(banc, 'incanter');
-    tenir(() => banc.actions.jetAnnuler('incantation'), () => banc.getState().pendingCast?.spellId);
+    tenir(() => banc.actions.jetAnnuler('cascade'), () => incantationEnCours(banc.getState())?.spellId);
   });
 
   it('un « Incanter » devenu refusé n’en sort pas non plus', () => {
@@ -332,7 +334,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
     const tour = etape(banc)!.id;
     banc.actions.jetRegler('cascade', 'choix', 'incanter', tour);
     banc.actions.jetValider('cascade');
-    expect([etape(banc)?.kind, banc.getState().pendingCast, rituelAuJournal(banc)]).toEqual(['tourDuRituel', null, 0]);
+    expect([etape(banc)?.kind, incantationEnCours(banc.getState()), rituelAuJournal(banc)]).toEqual(['tourDuRituel', null, 0]);
     jouer(banc, 'renoncer');
     expect([banc.getState().pendingCascade, rituelAuJournal(banc)]).toEqual([null, 1]);
   });
@@ -380,7 +382,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
     banc.actions.incanterLeSort(id, 'armure-aethyrique', id);
     banc.actions.incanterLeSort(id, RITUEL, id);
     expect(heros(banc).focus).toEqual(reserve);
-    expect([etape(banc)!.id, banc.getState().pendingCast]).toEqual([tour, null]);
+    expect([etape(banc)!.id, incantationEnCours(banc.getState())]).toEqual([tour, null]);
     expect(heros(banc).fortune).toBe(1);
   });
 
@@ -464,7 +466,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
       resetCadence();
     }
     expect([heros(banc).fortune, heros(banc).resolve]).toEqual([0, 0]);
-    expect([etape(banc)?.kind, etape(banc)?.label, banc.getState().pendingCast]).toEqual([undefined, undefined, null]);
+    expect([etape(banc)?.kind, etape(banc)?.label, incantationEnCours(banc.getState())]).toEqual([undefined, undefined, null]);
     expect(objets(banc, 'baton-enchante').length + rituelAuJournal(banc)).toBe(1);
   });
 });
@@ -537,7 +539,7 @@ describe('Le Rituel par les verbes de magie', () => {
     const { banc, id } = ouvrir({ interlude: false });
     if (verbe === 'focaliserLeSort') banc.actions.focaliserLeSort(id, RITUEL);
     else banc.actions.incanterLeSort(id, RITUEL, id);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     payer(banc);
     expect(objets(banc, 'baton-de-combat')).toEqual([]);
     focaliserN(banc, ROUNDS_ACTIVITE);
@@ -572,7 +574,7 @@ describe('Le Rituel par les verbes de magie', () => {
       banc.setState({ refus: null });
       geste();
       expect(banc.getState().refus?.raison).toEqual({ motif: 'rituelEnCombat', sort: { id: RITUEL } });
-      expect([banc.getState().pendingCascade, banc.getState().pendingCast, lanceur().items!.length, lanceur().fortune]).toEqual([null, null, ...avant]);
+      expect([banc.getState().pendingCascade, incantationEnCours(banc.getState()), lanceur().items!.length, lanceur().fortune]).toEqual([null, null, ...avant]);
     }
   });
 });

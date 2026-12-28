@@ -30,6 +30,8 @@ import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Bete = Possession & { nature: 'bete' };
 const ARMURE = 'armure-aethyrique';
@@ -65,10 +67,10 @@ function sorcier(...sorts: string[]) {
 /** Joue l'incantation ouverte au d100 `de`, puis tout ce qu'elle ouvre, chaque dé suivant à `suite`. */
 function jouer(de: number, ...suite: number[]) {
   imposerLesD100(de, ...suite);
-  g().jetLancer('incantation');
-  const result = g().pendingCast!.result!;
-  if (result.isCritical) g().jetRegler('incantation', 'effetCritique', 'puissance');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  const result = incantationEnCours(g())!.result!;
+  if (result.isCritical) g().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(g()));
+  g().jetValider('cascade');
   draineEtapes(g);
   return result;
 }
@@ -96,7 +98,7 @@ describe('incanter hors combat (VDM 02 l.509)', () => {
     expect(gesteDIncantation(g(), bete, ARMURE)).toMatchObject({ refus: null });
     g().incanterLeSort(bete, ARMURE);
     expect(g().refus).toBeNull();
-    expect(g().pendingCast).toMatchObject({ casterId: bete, targetId: bete });
+    expect(incantationEnCours(g())).toMatchObject({ casterId: bete, targetId: bete });
     expect(jouer(12).cast).toBe(true);
     const effets = lu(bete).activeEffects!.map((e) => e.spell?.spellId);
     expect(effets).toContain(ARMURE);
@@ -244,10 +246,10 @@ it('l’Effet critique d’un Sort sans Projectile : la bête inflige la Blessur
   castSpell(g, banc.setState, lu(bete), lu(maitre), 'restauration', null);
   expect(g().refus).toBeNull();
   imposerLesD100(11, 40, 40, 40);
-  g().jetLancer('incantation');
-  expect(g().pendingCast!.result!).toMatchObject({ isCritical: true, cast: true });
-  g().jetRegler('incantation', 'effetCritique', 'critique');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  expect(incantationEnCours(g())!.result!).toMatchObject({ isCritical: true, cast: true });
+  g().jetRegler('cascade', 'effetCritique', 'critique', idDeLIncantation(g()));
+  g().jetValider('cascade');
   draineEtapes(g);
   expect([lu(maitre).criticalWounds, lu(maitre).critEntriesSuffered?.length]).toEqual([1, 1]);
 });
@@ -279,7 +281,7 @@ describe('qui n’agit pas', () => {
       g().incanterLeSort(bete, ARMURE);
       g().focaliserLeSort(bete, ARMURE);
       g().dissiperLeSort(bete, ARMURE, bete);
-      expect([g().pendingCast, g().pendingCascade]).toEqual([null, null]);
+      expect([incantationEnCours(g()), g().pendingCascade]).toEqual([null, null]);
       expect(gesteDIncantation(g(), bete, ARMURE)).toBeNull();
     }
   });

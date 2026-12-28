@@ -8,7 +8,7 @@ import type { Jeu } from './etat';
 import { fenetreDuJeu, TOUT_RESOUDRE, type FenetreDuJeu } from './combatAuto';
 import { fermetureHoteDeToutResoudre, resoutLaRangeeIci, stepInteraction } from './cascade';
 import type { PendingCascade } from './pendings/cascade';
-import { estVerbeDeFenetre, FLOW_VERBS, verbeDeJetDe, viseUneRangee, type FlowKey, type FlowVerbs, type RollVerb } from './flowVerbs';
+import { estVerbeDeFenetre, verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 import { cleDuGeste, type CleDeRegistre, type FenetreAValider, type FenetreQuiSeFerme, type GesteDuJeu } from './modalArbiter';
 import { fermetureDeLaSortie } from './sortieDeFenetre';
 import { fermetureDeLaValidation } from './validationDeFenetre';
@@ -82,12 +82,12 @@ export function argumentsPosesDuGeste(fenetre: FenetreDuJeu, g: GesteDuJeu): { f
   if (g.flux && g.reglage) return { flux: g.flux, reglage: g.reglage, ...(g.valeur === undefined ? {} : { valeur: g.valeur }), ...(declarationDuReglageNomme(g.flux, g.reglage)?.portee === 'rangee' ? pid : {}) };
   const deJet = verbeDeJetDe(g.verbe);
   if (!deJet || !g.flux) return pid;
-  return { flux: g.flux, ...(g.issue ? { issue: g.issue } : {}), ...(!g.toutes && viseUneRangee(g.flux, deJet) ? pid : {}) };
+  return { flux: g.flux, ...(g.issue ? { issue: g.issue } : {}), ...(!g.toutes && viseUneRangee(deJet) ? pid : {}) };
 }
 
 /** Une relance du jet que montre `fenetre` ne coûte-t-elle rien (`RollFlowHandlers.relanceGratuite`). LDB 41 l.64 ; TT 11 l.96 */
 export const relanceGratuiteDeLaFenetre = (s: Jeu, fenetre: FenetreDuJeu | null = fenetreDuJeu(s)): boolean =>
-  !!fenetre?.flux.some((flux) => FLOWS[flux].relanceGratuite(() => s, FLOW_VERBS[flux].kind === 'multi' ? fenetre.pid : undefined));
+  !!fenetre?.flux.some((flux) => FLOWS[flux].relanceGratuite(() => s, fenetre.pid));
 
 /** Ce qui ferme maintenant chaque geste de la fenêtre qui tient la main que l'un de ses flux joue, chacun de ses
  *  réglages (sa phase, `fermetureDeLaPhase`), sa validation (`fermetureDeLaValidation`) et sa sortie
@@ -121,8 +121,7 @@ export function fermeturesDeLaFenetre(s: Jeu, fenetre: FenetreDuJeu | null = fen
     for (const flux of fenetre.flux) {
       const cycle = verbeDuCycle(flux, g);
       if (!cycle) continue;
-      const w: FlowVerbs = FLOW_VERBS[flux];
-      const pid = w.kind === 'multi' && !cycle.enFenetre ? fenetre.pid : undefined;
+      const pid = !cycle.enFenetre ? fenetre.pid : undefined;
       out.set(cleDuGeste(g), g.issue ? FLOWS[flux].fermetureDeLIssue(() => s, g.issue, pid) : juger(flux, pid)[cycle.verbe]);
       break;
     }

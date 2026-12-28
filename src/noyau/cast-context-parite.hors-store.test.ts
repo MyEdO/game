@@ -15,6 +15,8 @@ import { domainEnvironmentBonus } from '../engine/domainAttributes';
 import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,7 +40,7 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
     M.fortune = 3; // de quoi relancer
     banc.setState({
       battle: { ...banc.getState().battle! },
-      pendingCast: { casterId: M.id, targetId: M.id, spellId: SPELL, missile: false, result: null },
+      ...incantationPosee({ casterId: M.id, targetId: M.id, spellId: SPELL, missile: false, result: null }),
     });
     return M;
   }
@@ -47,17 +49,17 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
     const M = setup();
     const spell = findSpellById(SPELL)!;
     expect(domainEnvironmentBonus(spell, 'rural', 'incantation')).toBe(10); // la donnée porte bien le bonus
-    banc.getState().jetLancer('incantation');
-    const first = banc.getState().pendingCast!.result!;
+    jeterLIncantation(banc.getState());
+    const first = incantationEnCours(banc.getState())!.result!;
     expect(first.target).toBe(castingValue(M as Combatant, incantationArcane()) + 10);
   });
 
   it('la RELANCE rend la même cible que le premier jet (aucun mod n’apparaît/disparaît)', () => {
     setup();
-    banc.getState().jetLancer('incantation');
-    const first = banc.getState().pendingCast!.result!.target;
-    banc.getState().jetRelancer('incantation');
-    expect(banc.getState().pendingCast!.result!.target).toBe(first);
+    jeterLIncantation(banc.getState());
+    const first = incantationEnCours(banc.getState())!.result!.target;
+    banc.getState().jetRelancer('cascade', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result!.target).toBe(first);
   });
 
   /** ZdE non posée (`castZoneSpell` : cible = le lanceur, centre nul) sous l'aura « N'écoutez point la Sorcière » d'un prêtre
@@ -70,26 +72,26 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
     P.activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 4, mod: -20 } }];
     banc.setState({
       battle: { ...banc.getState().battle! },
-      pendingCast: { casterId: M.id, targetId: M.id, spellId: SPELL, missile, result: null, zone: { center: null } },
+      ...incantationPosee({ casterId: M.id, targetId: M.id, spellId: SPELL, missile, result: null, zone: { center: null } }),
     });
     return M;
   }
 
   it('ZdE non posée sous une aura : la RELANCE rend la cible du premier jet, sans le ward', () => {
     const M = zoneNonPoseeSousLAura(false);
-    banc.getState().jetLancer('incantation');
-    const first = banc.getState().pendingCast!.result!.target;
+    jeterLIncantation(banc.getState());
+    const first = incantationEnCours(banc.getState())!.result!.target;
     expect(first).toBe(castingValue(M as Combatant, incantationArcane()) + 10);
-    banc.getState().jetRelancer('incantation');
-    expect(banc.getState().pendingCast!.result!.target).toBe(first);
+    banc.getState().jetRelancer('cascade', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result!.target).toBe(first);
   });
 
   it('Projectile en ZdE non posée : ni le premier jet ni la RELANCE ne résolvent le Projectile avant la pose', () => {
     zoneNonPoseeSousLAura(true);
-    banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast!.result!.hit).toBeUndefined();
-    banc.getState().jetRelancer('incantation');
-    expect(banc.getState().pendingCast!.result!.hit).toBeUndefined();
+    jeterLIncantation(banc.getState());
+    expect(incantationEnCours(banc.getState())!.result!.hit).toBeUndefined();
+    banc.getState().jetRelancer('cascade', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result!.hit).toBeUndefined();
   });
 
   it('SOURCE UNIQUE : `castContextMods` porte les trois lignes NOMMÉES et leur total', () => {

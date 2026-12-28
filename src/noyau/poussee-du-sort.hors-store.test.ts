@@ -10,13 +10,15 @@ import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import type { BattleState } from './etat';
 import { parseAsciiRows } from './monde/asciiMap';
 import { emptyScene, type Scene } from './monde/scene';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 type Effet = Extract<NonNullable<Sort['effects']>, { kind: 'effet' }>['effet'];
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const BFM = { bonusOf: 'force-mentale' } as const;
-const CAP = 'jetRegler@incantation#directionDePoussee';
+const CAP = 'jetRegler@cascade#directionDePoussee';
 
 /** Un Sort de fixture : sa Zone d'Effet de rayon BFM autour du lanceur, qui l'exclut, pousse chacune de ses cibles. */
 const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = false): Sort => ({
@@ -82,12 +84,12 @@ function lancer(banc: Banc, lanceurId: string, sortId: string, regler: () => voi
   const { getState: jeu } = banc;
   jeu().incanterLeSort(lanceurId, sortId);
   regler();
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
-  if (drDOption) jeu().jetRegler('incantation', 'surincantationOption', drDOption);
-  jeu().jetValider('incantation');
-  expect(jeu().pendingCast).toBeNull();
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: 7 });
+  if (drDOption) jeu().jetRegler('cascade', 'surincantationOption', drDOption, idDeLIncantation(jeu()));
+  jeu().jetValider('cascade');
+  expect(incantationEnCours(jeu())).toBeNull();
 }
 
 describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
@@ -134,7 +136,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
     const { banc, lanceur, cible } = ouvrirLeCombat();
     lancer(banc, lanceur.id, PROJETTE.id, () => {
       expect(fenetreADessiner(banc.getState())?.gestes.find((g) => g.cle === CAP)).toMatchObject({ ouvert: true, rendu: 'liste' });
-      banc.getState().jetRegler('incantation', 'directionDePoussee', 'N');
+      banc.getState().jetRegler('cascade', 'directionDePoussee', 'N', idDeLIncantation(banc.getState()));
     });
     expect(cible().pos).toMatchObject({ x: 4, y: 2 });
   });

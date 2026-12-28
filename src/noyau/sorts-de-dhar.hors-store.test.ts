@@ -15,6 +15,7 @@ import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const RIEN = enSequence();
 const CALME = { id: 'calme' };
@@ -55,9 +56,9 @@ describe('Le Test avant un acte hostile (TOS 28 l.13, l.190)', () => {
     jeu().incanterLeSort('lanceur', TRAIT.id);
     cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
     const vues: string[] = [];
-    while (jeu().pendingCascade && !jeu().pendingCast) vues.push(String(avanceEtapeCascade(jeu, () => de)));
-    banc.jusquA((e) => !!e.pendingCast, 5);
-    return [vues, !!jeu().pendingCast];
+    while (jeu().pendingCascade && !incantationEnCours(jeu())) vues.push(String(avanceEtapeCascade(jeu, () => de)));
+    banc.jusquA((e) => !!incantationEnCours(e), 5);
+    return [vues, !!incantationEnCours(jeu())];
   }
 
   it('l’un contre l’autre : l’auteur s’y teste aussi, le Sort part réussi, reste et surprend raté', () => {
@@ -74,10 +75,10 @@ describe('Le Test avant un acte hostile (TOS 28 l.13, l.190)', () => {
     incanterEnCombat(jeu, LIEN);
     jeu.setState((e) => ({ battle: { ...e.battle!, acted: false, action: 'incantation', selectedSpellId: TRAIT.id, sortLibre: true } }));
     cliquerSurLeCombattant(jeu.getState, 'cible', { confirm: true });
-    expect(jeu.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu.getState())).toBeNull();
     avanceEtapeCascade(jeu.getState, () => 1);
-    jeu.jusquA((e) => !!e.pendingCast, 5);
-    expect(jeu.getState().pendingCast).toMatchObject({ spellId: TRAIT.id, libre: true });
+    jeu.jusquA((e) => !!incantationEnCours(e), 5);
+    expect(incantationEnCours(jeu.getState())).toMatchObject({ spellId: TRAIT.id, libre: true });
   });
 
   it('contre l’auteur : son porteur seul se teste, contre lui seul', () => {

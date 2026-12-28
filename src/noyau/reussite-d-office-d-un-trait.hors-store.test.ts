@@ -27,6 +27,7 @@ import { spawnEnemy, statblockDeLaCreature, type SpawnExtras } from './monde/spa
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chancesDuJet, seuilDuJet } from './soldeDuJet';
 import { rangeeOpposee } from './oppositionAuSort.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 const CATALOGUES = tableTotale(COEURS, (coeur) => composerLeJeu({ coeur, regles: SANS_DEROUTE }));
@@ -199,12 +200,12 @@ it('4e : une incantation figée à DR +3 l’emporte de 2 sur un Fabriqué, qui 
   H.pos = { x: 10, y: 10 };
   banc.setState({
     battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? zombie : c.kind === 'ennemi' ? { ...c, dead: true } : c)) },
-    pendingCast: { casterId: H.id, targetId: E.id, spellId: 'chair-de-pierre', missile: false,
-      result: { cast: true, roll: 40, target: 70, base: 70, sl: drFixe(3), isCritical: false, isFumble: false } } as never,
+    ...incantationPosee({ casterId: H.id, targetId: E.id, spellId: 'chair-de-pierre', missile: false,
+      result: { cast: true, roll: 40, target: 70, base: 70, sl: drFixe(3), isCritical: false, isFumble: false } } as never),
   });
   mettreLeMJ(banc);
   imposerLesD100(99);
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
   banc.getState().jetLancer('cascadeEnBande', E.id);
   expect(rangeeOpposee(banc.getState(), E.id).result).toMatchObject({ success: false, sl: 1, forcee: true });
 });

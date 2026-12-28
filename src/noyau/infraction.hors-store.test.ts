@@ -42,6 +42,7 @@ import { fireTurnEndTriggers } from './combat/turnHooks';
 import { testScene } from '../scenes/test-fixture';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -280,8 +281,8 @@ describe('l’allié et la zone', () => {
     melee(pretre('shallya', { spells: ['explosion'] } as never), ennemi({ pos: { x: 6, y: 5 }, conditions: SURPRIS }), allie({ pos: { x: 5, y: 5 } }));
     banc.setState({
       battle: { ...g().battle!, action: 'incantation', selectedSpellId: 'explosion' } as never,
-      pendingCast: { casterId: 'h', targetId: 'h', spellId: 'explosion', missile: false, zone: { center: null, placing: true },
-        result: { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false } } as never,
+      ...incantationPosee({ casterId: 'h', targetId: 'h', spellId: 'explosion', missile: false, zone: { center: null, placing: true },
+        result: { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false } } as never),
     });
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 5 });
     expect([infractions(), porte()?.meta?.consentements]).toEqual([1, ['gods/shallya/violence@e', 'gods/shallya/violence@a']]);
@@ -391,7 +392,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     melee(pretre('shallya', { spells: [sort] } as never), e, ...autres);
     banc.setState({
       battle: { ...g().battle!, action: 'incantation', selectedSpellId: sort } as never,
-      pendingCast: { casterId: 'h', targetId: 'h', spellId: sort, missile: false, result: { cast: true, roll: 19, target: 80, sl: drFixe(6), isCritical: false, isFumble: false }, ...pc } as never,
+      ...incantationPosee({ casterId: 'h', targetId: 'h', spellId: sort, missile: false, result: { cast: true, roll: 19, target: 80, sl: drFixe(6), isCritical: false, isFumble: false }, ...pc } as never),
     });
   }
 
@@ -409,7 +410,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
 
   it('la cible que la Surincantation ajoute passe la porte à la conclusion', () => {
     incantation('flechette', { targetId: 'e', missile: true, overcast: { targets: 1 }, extraTargetIds: ['n'] }, ennemi({ pos: { x: 5, y: 2 } }), neutre({ pos: { x: 6, y: 3 } }));
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     expect([infractions(), consentis(), vif('e').wounds.current]).toEqual([1, violence('n'), 20]);
     repondre('persister');
     resoudre();

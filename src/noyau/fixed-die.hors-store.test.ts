@@ -72,7 +72,7 @@ const attackRoll = () => attaqueEnCours(banc.getState())!.result!.attackerRoll;
 beforeEach(() => {
   resetDesFixes();
   banc.setState({
-    pendingCascade: null, pendingCast: null, battle: null,
+    pendingCascade: null, battle: null,
     net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
   });
 });

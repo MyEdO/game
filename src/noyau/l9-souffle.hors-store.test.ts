@@ -28,6 +28,7 @@ import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import type { Scene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, draineJusquALaCorruption } from './corruptionDue.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const source = { book: 'livre-de-base', page: 257 };
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
@@ -183,7 +184,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
       spells: ['flot-de-test'],
     } as Partial<Combatant>);
     castSpell(get, banc.setState, lanceur, relu('t1'), 'flot-de-test', null);
-    expect(get().pendingCast?.missile).toBe(false);
+    expect(incantationEnCours(get())?.missile).toBe(false);
   });
 });
 

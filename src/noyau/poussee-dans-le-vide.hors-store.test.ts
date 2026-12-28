@@ -33,6 +33,8 @@ import type { Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { tablesPosees } from './tablesPosees';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const PERTURBANTE = 'perturbante-de-fixture';
 /** La réaction de Porte-bouclier aux deux cœurs. AA 13 l.84 ; CRB 021 l.592 */
@@ -144,10 +146,10 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     Object.assign(relu(H), { spells: [SORT.id], skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }] });
     const jeu = banc.getState;
     jeu().incanterLeSort(H.id, SORT.id);
-    jeu().jetLancer('incantation');
-    jeu().jetImposerLeResultat('incantation', 13);
-    expect(jeu().pendingCast?.result, 'le Sort est lancé').toMatchObject({ cast: true });
-    jeu().jetValider('incantation');
+    jeterLIncantation(jeu());
+    jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.result, 'le Sort est lancé').toMatchObject({ cast: true });
+    jeu().jetValider('cascade');
   };
   /** La manœuvre de Langue de H, en contrebas, jouée à son tour sur E. */
   const tirerLaLangue = (H: Combatant, E: Combatant) => {

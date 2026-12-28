@@ -215,7 +215,7 @@ describe('(D) Affordance joueur — store `servirLePoste` / `quitterLePoste`', (
     banc.setState({
       battle: { combatants: [emplacement, hero, s1], order: ['hero', 'emplacement', 's1'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
-      pendingCleave: null, pendingDualStrike: null, pendingCast: null,
+      pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
     });
     return { poste, hero };
   };
@@ -430,7 +430,7 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
     banc.setState({
       battle: { combatants: [hullA, hullB, hero], order: ['hero', 'hullA', 'hullB'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
-      pendingCleave: null, pendingDualStrike: null, pendingCast: null,
+      pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
     });
     banc.getState().servirLePoste(posteB.item.uid);
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'hero')!;
@@ -446,7 +446,7 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
     banc.setState({
       battle: { combatants: [hull, hero], order: ['hero', 'emplacement'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
-      pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingCascade: null,
+      pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
     });
     cliquerSurLeCombattant(banc.getState, 'emplacement');
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'hero')!;

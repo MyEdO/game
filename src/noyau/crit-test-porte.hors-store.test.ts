@@ -59,7 +59,6 @@ function combat(hero: Combatant, enemy: Combatant): void {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingCast: null,
     pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);

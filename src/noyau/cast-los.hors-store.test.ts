@@ -1,7 +1,7 @@
 /**
  * Ciblage homogène — Ligne de Vue des SORTS (LDB 46 l.121 : « sauf indication contraire, vous
  * devez toujours être capable de voir – par exemple, avoir en Ligne de vue – votre cible ») :
- *  • castSpell refuse AVANT la modale (pas de pendingCast) — Projectile comme buff sur allié ;
+ *  • castSpell refuse AVANT la modale (aucune étape d’incantation) — Projectile comme buff sur allié ;
  *  • ZdE : LdV vers la case CENTRE de la zone (clic-case) ;
  *  • Surincantation : candidats filtrés par LdV quand `sight` est fourni ;
  *  • castOutOfSightTargetIds : grisage hors-LdV du mode incantation ;
@@ -21,6 +21,8 @@ import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
 import { sourceDeLaGraine } from './rollSeam';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +68,7 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
   it('cible derrière un mur → refus dit à l’écran (ni au feed ni au journal), pas de modale', () => {
     const { w, hidden } = setup();
     castSpell(banc.getState, banc.setState, w, hidden, 'carreau', null);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansLigneDeVue', sort: { id: 'carreau' } });
     expect(castTargetBlock(banc.getState, w, entreeDe('spells', 'carreau', banc.getState().catalogue)!, hidden))
       .toEqual({ reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: 'carreau' } } });
@@ -75,7 +77,7 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
   it('ligne dégagée (brèche) → la modale s’ouvre', () => {
     const { w, seen } = setup();
     castSpell(banc.getState, banc.setState, w, seen, 'carreau', null);
-    expect(banc.getState().pendingCast?.targetId).toBe('e-vu');
+    expect(incantationEnCours(banc.getState())?.targetId).toBe('e-vu');
   });
 
   it('ouvre la fenêtre pour un sort propre au catalogue de la partie', () => {
@@ -88,11 +90,11 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
     });
     const lireLeSortJoue = (catalogue: Catalogue) => {
       banc.abandonner();
-      banc.setState({ pendingCast: null, pendingCascade: null });
+      banc.setState({ pendingCascade: null });
       const { w, seen } = setup();
       w.spells = [...(w.spells ?? []), id];
       castSpell(() => ({ ...banc.getState(), catalogue }), banc.setState, w, seen, id, null);
-      return banc.getState().pendingCast?.spellId ?? null;
+      return incantationEnCours(banc.getState())?.spellId ?? null;
     };
 
     expect(entreeDe('spells', id, catalogueDu({}))).toBeUndefined();
@@ -107,14 +109,14 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: [...b.combatants, ally] } });
     castSpell(banc.getState, banc.setState, w, ally, 'carreau', null);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansLigneDeVue', sort: { id: 'carreau' } });
   });
 
   it('sur SOI-MÊME : jamais bloqué par la LdV', () => {
     const { w } = setup();
     castSpell(banc.getState, banc.setState, w, w, 'carreau', null);
-    expect(banc.getState().pendingCast?.targetId).toBe(w.id);
+    expect(incantationEnCours(banc.getState())?.targetId).toBe(w.id);
   });
 });
 
@@ -123,7 +125,7 @@ describe('castSpell — Portée (LDB 47) : refus VISIBLE en combat (B4)', () => 
     const { w, seen } = setup();
     w.characteristics['force-mentale'] = 2; // Carreau = FM/2 → 1 case ; e-vu est à 14 cases (LdV dégagée en y=0)
     castSpell(banc.getState, banc.setState, w, seen, 'carreau', null);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sortHorsDePortee', sort: { id: 'carreau' }, portee: 1 });
   });
 });
@@ -134,15 +136,15 @@ describe('ZdE « jet puis pose » — LdV vers la case centre À LA POSE', () =>
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, selectedSpellId: 'explosion' } });
     banc.getState().cliquerLaCase({ x: 3, y: 0 }); // tout clic ouvre la modale (centre null)
-    const pc = banc.getState().pendingCast!;
+    const pc = incantationEnCours(banc.getState())!;
     expect(pc.zone).toMatchObject({ center: null });
-    banc.setState({ pendingCast: { ...pc, result: { cast: true, roll: 11, target: 70, sl: 4, isCritical: false, isFumble: false } as never } });
-    banc.getState().jetRegler('incantation', 'carte', 'zone');
+    reglerLIncantation(banc.setState, { result: { cast: true, roll: 11, target: 70, sl: 4, isCritical: false, isFumble: false } as never });
+    banc.getState().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(banc.getState()));
     banc.getState().cliquerLaCase({ x: 16, y: 4 }); // centre masqué par le mur
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansLigneDeVue', sort: { id: 'explosion' } });
-    expect(banc.getState().pendingCast?.zone?.placing).toBe(true); // la pose continue
+    expect(incantationEnCours(banc.getState())?.zone?.placing).toBe(true); // la pose continue
     banc.getState().cliquerLaCase({ x: 16, y: 0 }); // brèche : e-vu dans le rayon → appliqué
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     void w;
   });
 });

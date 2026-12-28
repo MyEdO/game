@@ -2,10 +2,9 @@ import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingCast, CounterDeclaration, DeclarationDeContreSort } from '../pendings/incantation';
+import type { IncantationEnCours, CounterDeclaration, DeclarationDeContreSort } from '../pendings/incantation';
 import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
 import type { JetDuGroupe } from '../pendings/test';
-import { jetDIncantationReecrit } from '../rollFlowSpecs';
 import type { Combatant, LigneDeSource } from '../../engine/types';
 import { entiteDAction, ev, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -80,14 +79,16 @@ import {
 import type { LigneDuContreSort, VoieDeDissipation } from './incantation';
 import { payerLesActions, leverLeSort } from './etapes';
 import { noterLaMagieDuTour } from './tourPilote';
+import { incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
+import { jetDIncantationReecrit } from './jetDIncantation';
 
 /** Les candidats au Contre-sort de l'incantation figée de `pc`, vide quand aucun n'est dû : en combat, le jet posé, le
  *  moment du Contre-sort à venir (`counterspellRouted` absent), le Sort dissipable (`isDispellableCast`) et au moins un
  *  candidat (`counterspellCandidates`, ancré au lanceur tant que la ZdE n'est pas posée), que l'effet d'une Incantation
- *  Critique soit choisi ou non. Lu par la cession de l'hôte (`jetValider('incantation')`, que la clôture
+ *  Critique soit choisi ou non. Lu par la validation de l'incantation (`cloreLIncantation`, que la clôture
  *  `choixCritiqueDu` tient fermée jusqu'au choix, LDB 46 l.28-32), le masquage du jet figé (`JET_FIGE.incantation`) et
  *  l'issue de la fenêtre (`fenetreDIncantation`). LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets` */
-export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combatant[] {
+export function contreSortAttendu(s: JeuAvecCatalogue, pc: IncantationEnCours): Combatant[] {
   const { battle, scene } = s;
   const cat = catalogueDu(s);
   if (!pc.result || pc.counterspellRouted || !battle) return [];
@@ -126,12 +127,13 @@ export function counterspellCandidates(
   });
 }
 
-/** Applique une issue de Contre-sort DÉJÀ obtenue (`out`) au `pendingCast` FIGÉ : dissipé → le Sort
+/** Applique une issue de Contre-sort DÉJÀ obtenue (`out`) à l'incantation FIGÉE : dissipé → le Sort
  *  échoue ; sinon l'incantation se re-détermine au DR qu'elle garde (`CounterspellOutcome.drDuSort`, Projectile compris) et la Surincantation
  *  de l'IA est re-planifiée. Lue par l'applier de la bande du Contre-sort (`appliquerLeContreSort`). Écrit l'UNIQUE
  *  entrée du Contre-sort au `battle.log`. N'effectue PAS le jet (déjà fait) ni la consommation d'essai (à l'appelant). */
 export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatant, out: CounterspellOutcome): boolean {
-  const { pendingCast: pc, battle, catalogue } = get();
+  const { battle, catalogue } = get();
+  const pc = incantationEnCours(get());
   if (!pc?.result || pc.result.dispelled) return false;
   const caster = inBattleId(battle, pc.casterId);
   const target = inBattleId(battle, pc.targetId);
@@ -148,7 +150,7 @@ export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatan
   next = { ...next, slPropre: res.slPropre ?? res.sl };
   // Surincantation : le surplus a changé — re-plan IA (lanceur ennemi), remise à zéro sinon.
   const oc = surincantationDuMoteur(get(), pc, caster, spell, next, pc.critChoice);
-  set({ pendingCast: { ...pc, result: next, ...overcastReset(), ...oc } });
+  reglerLIncantation(set, { result: next, ...overcastReset(), ...oc });
   if (get().battle) journaliser(get, set, [], 'information', { extra: [ev('sort', out.log, counter.id, caster.id)] });
   return true;
 }
@@ -158,7 +160,7 @@ export const DECLARATION_DE_CONTRE_SORT_KIND = 'declaration-de-contre-sort';
 /** Le genre d'étape de la bande des jeteurs du Contre-sort, opposée au Test d'Incantation figé. LDB 46 l.156 */
 export const CONTRE_SORT_KIND = 'contre-sort';
 
-/** Le Contre-sort des `candidats` contre l'incantation figée de `pendingCast`, poussé dans la fenêtre d'insertion : le
+/** Le Contre-sort des `candidats` contre l'incantation figée, poussé dans la fenêtre d'insertion : le
  *  candidat qu'aucun humain ne tient et que la porte du Test de groupe propose contre seul (`contreLanceurDOffice`), les
  *  autres passent ; chaque candidat tenu déclare ensuite à son tour, puis la bande des jeteurs se lance. Toutes les
  *  déclarations précèdent les jets. LDB 46 l.156, l.162 ; LDB 12 l.189 */
@@ -185,7 +187,7 @@ function inversionAReporter(s: Jeu & CatalogueDeLaPartie, c: Combatant): { passi
   for (const passif of passiveMods(c, cat)) {
     if (passif.op.op !== 'grantReverseToken' || passif.op.incantationAdverse !== 'enVue') continue;
     const { cause } = sourceDuPassif(passif, 'desavantage', cat);
-    const imposee = s.pendingCast?.result?.sources?.find((l): l is LigneDeSource & { sens: 'desavantage' } => l.sens === 'desavantage' && l.cause === cause);
+    const imposee = incantationEnCours(s)?.result?.sources?.find((l): l is LigneDeSource & { sens: 'desavantage' } => l.sens === 'desavantage' && l.cause === cause);
     if (imposee) return { passif, imposee };
   }
   return undefined;
@@ -196,7 +198,7 @@ function inversionAReporter(s: Jeu & CatalogueDeLaPartie, c: Combatant): { passi
 function rendreLInversion(get: Get, set: SetFn, renoncent: readonly string[], imposee: LigneDeSource & { sens: 'desavantage' }): void {
   const s = get();
   const cat = s.catalogue;
-  const pc = garanti(s.pendingCast, 'pendingCast', 'incantation contrée');
+  const pc = garanti(incantationEnCours(s), 'incantation', 'incantation contrée');
   const res = garanti(pc.result, pc.casterId, 'Test d’Incantation figé');
   const caster = garanti(porteurParId(s, pc.casterId), pc.casterId, 'lanceur du Sort contré');
   const { skill } = castInfo(garanti(effectiveSpellOf(pc, caster, cat), pc.spellId, 'Sort contré'));
@@ -208,7 +210,7 @@ function rendreLInversion(get: Get, set: SetFn, renoncent: readonly string[], im
   const pose = { ...bumpSL({ ...nu, sl }, res.drDAvantage ?? 0, policy), drDAvantage: res.drDAvantage };
   const rejoue = rejeuSansLaLigne(pose, imposee, policy);
   const patch = jetDIncantationReecrit(s, pc, caster, { ...rejoue, ...(res.drDeSequelle ? { drDeSequelle: res.drDeSequelle } : {}) });
-  if (patch) set({ pendingCast: { ...pc, ...patch } });
+  if (patch) reglerLIncantation(set, patch);
 }
 
 /** La suite de la chaîne du Contre-sort des `candidats` : la déclaration du premier qui n'a pas déclaré, le dé imposé
@@ -290,7 +292,7 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   for (const { imposee } of inverses) rendreLInversion(get, set, inverses.map(({ c }) => c.id), imposee);
   const s = get();
   const cat = s.catalogue;
-  const pc = garanti(s.pendingCast, 'pendingCast', 'incantation contrée');
+  const pc = garanti(incantationEnCours(s), 'incantation', 'incantation contrée');
   const res = garanti(pc.result, pc.casterId, 'Test d’Incantation figé');
   const caster = garanti(porteurParId(s, pc.casterId), pc.casterId, 'lanceur du Sort contré');
   const spell = garanti(effectiveSpellOf(pc, caster, cat), pc.spellId, 'Sort contré');
@@ -339,7 +341,7 @@ export function appliquerLeContreSort(get: Get, set: SetFn, step: CascadeStep): 
   });
   const retenue = issues.find((i) => i.out.dispelled) ?? maxBy(issues, (i) => i.out.counter.sl)?.item;
   if (!retenue || !applyCounterspellOutcome(get, set, retenue.jeteur, retenue.out) || !retenue.out.dispelled) return;
-  const pc = garanti(get().pendingCast, step.id, 'incantation contrée');
+  const pc = garanti(incantationEnCours(get()), step.id, 'incantation contrée');
   sortDissipePar(get, set, retenue.jeteur, retenue.teste, pc.casterId, garanti(effectiveSpellOf(pc, garanti(porteurParId(get(), pc.casterId), pc.casterId, 'lanceur du Sort contré'), cat), pc.spellId, 'Sort contré').id);
 }
 

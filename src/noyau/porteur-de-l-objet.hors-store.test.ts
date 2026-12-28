@@ -25,6 +25,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -289,12 +290,12 @@ describe('utiliserLObjet : chaque refus est dit', () => {
   });
 
   it.each([
-    ['un Sort qui désigne ses cibles', 'pendingCast', { casterId: 'a', spellId: 'x', pickingTargets: true }],
-    ['un Sort qui pose sa zone', 'pendingCast', { casterId: 'a', spellId: 'x', zone: { placing: true } }],
-    ['une seconde frappe', 'pendingDualStrike', { attackerId: 'a' }],
-  ])('en combat, %s tient la main', (_cas, cle, val) => {
+    ['un Sort qui désigne ses cibles', incantationPosee({ casterId: 'a', spellId: 'x', pickingTargets: true } as never)],
+    ['un Sort qui pose sa zone', incantationPosee({ casterId: 'a', spellId: 'x', zone: { placing: true } } as never)],
+    ['une seconde frappe', { pendingDualStrike: { attackerId: 'a' } }],
+  ])('en combat, %s tient la main', (_cas, etat) => {
     enBataille([heros('a', { wounds: blessuresDeBase(12, 6), items: [potion('pa')] })]);
-    banc.setState({ [cle]: val } as never);
+    banc.setState(etat as never);
     g().utiliserLObjet('pa');
     expect(refus()).toEqual({ motif: 'mainTenue' });
   });

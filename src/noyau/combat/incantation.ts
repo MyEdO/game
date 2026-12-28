@@ -2,7 +2,7 @@ import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingCast, DeclarationDeContreSort, RituelEnCours } from '../pendings/incantation';
+import type { IncantationEnCours, DeclarationDeContreSort, RituelEnCours, IncantationDue } from '../pendings/incantation';
 import type { CascadeStep } from '../pendings/cascade';
 import type { GesteRetenu } from '../pendings/cloture';
 import type { ToucheDeProjectile, LancerDuSort, SortJoue, SupportDuSort } from '../pendings/coup';
@@ -182,11 +182,10 @@ import { jouerLaRepartition } from './triggeredTest';
 import { objetsPoses } from '../monde/auras';
 import type { ObjetPose } from '../monde/auras';
 import type { CascadeApplier } from '../cascade';
-import { poserLaCourante } from '../cascade';
+import { poserLaCourante, pushStep } from '../cascade';
 import { refuserGeste } from '../refusVisible';
 import {
   monoStep,
-  hostStep,
   idDansLaSequence,
   openSequence,
   tableStep,
@@ -196,8 +195,9 @@ import {
   avecLaLigneDe,
   candidatsDeLEtape,
   ouvrirLEtape,
+  incantationStep,
 } from '../rollSeam';
-import type { HostSpec, LigneDuGroupe } from '../rollSeam';
+import type { LigneDuGroupe } from '../rollSeam';
 import { libelleDuDecor } from '../revelation';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneEnPose, zoneNonPosee } from '../targetingHolder';
@@ -219,6 +219,8 @@ import { agitApresSaPose, ancreDuLanceur, poseDirecte, aireDuSort, dureeDeLaZone
 import type { ToucheAppliquee } from './lancer';
 import { sourceDuLancer } from './critique';
 import { placeZoneFromOp } from './coup';
+import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
+import { windsModFromRoll } from '../../engine/windsOfMagic';
 
 /** Ouvre le tour d'Empoigné de `actor` face à `foe` : le choix d'ouverture quand briser lui est ouvert (`voieDEmpoignade`,
  *  qui garde sa distance selon `gardeSaDistance`, hors de la prise d'un Tentacule), sinon l'étape du Test. LDB 14 l.161 ;
@@ -342,7 +344,7 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, raison: Rais
  *  l'IA (`buildAiInput`).
  *  LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; LDB 47 l.28 ; CRB 024 l.58-63 ; CRB 115 l.174 */
 export function jetNaturelDIncantation(
-  s: Jeu, p: Pick<PendingCast, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
+  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
 ): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; missile: boolean; soutien?: SupportDetail; sources: readonly LigneDeSource[] } {
   const sansCible = zoneNonPosee(p);
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: sansCible, rituel: p.rituel }, cat);
@@ -374,7 +376,7 @@ function groupeDeLIncantation(s: Jeu, lanceur: Combatant, sort: SpellLike, cat: 
 /** Le Soutien de l'Incantation de `sort` par `lanceur` : celui du lancement en attente, sinon celui qui lui serait proposé
  *  (`groupeDeLIncantation`). ADE3 71 l.11 */
 function soutienDeLIncantation(s: Jeu, lanceur: Combatant, sort: SpellLike, cat: Catalogue): SupportDetail | undefined {
-  const pc = s.pendingCast;
+  const pc = incantationEnCours(s);
   return pc?.casterId === lanceur.id && pc.spellId === sort.id ? pc.soutien : groupeDeLIncantation(s, lanceur, sort, cat)?.propose.support;
 }
 
@@ -384,26 +386,24 @@ export function soutienDeLaFocalisation(s: Jeu, lanceur: Combatant, sort: SpellL
   return skill ? soutienDe(lanceur, { skill }, assistantsLibres(s, lanceur, { skill }).map((c) => c.id), cat) : undefined;
 }
 
-/** Pose l'issue du Sort en attente qui se lance sans Test, quand sa fenêtre n'a rien à jeter (`FLOWS.incantation.sansJet`) :
- *  celle d'un Projectile en jette la Localisation. ADE II 04 l.459, l.465 */
-function lancerSansTest(get: Get, set: SetFn): void {
-  const { pendingCast: pc, catalogue } = get();
-  const spell = pc && effectiveSpellOf(pc, porteurParId(get(), pc.casterId), catalogue);
-  const caster = pc && actorIn(get(), pc.casterId);
-  if (spell && caster && !pc.missile && castInfo(spell).sansTest) poserLIncantation(get, set, pc, caster, spell, lancementSansTest());
+/** Le lancement `pc` de `caster` prêt à ouvrir : l'issue du Sort sans Test, quand sa fenêtre n'a rien à jeter (`fluxDIncantation.sansJet`),
+ *  posée d'avance ; celle d'un Projectile en jette la Localisation. ADE II 04 l.459, l.465 */
+function lancementSansJet(s: Jeu & CatalogueDeLaPartie, pc: IncantationDue, caster: Combatant): IncantationDue {
+  const spell = effectiveSpellOf(pc, caster, s.catalogue);
+  return spell && !pc.missile && castInfo(spell).sansTest ? { ...pc, ...issueDeLIncantation(s, pc, caster, spell, lancementSansTest()) } : pc;
 }
 
 /** Le jet d'Incantation `de` de l'attente `p` de `lanceur` sur `cible`, à son contexte naturel (`jetNaturelDIncantation`). */
-export function jeterLIncantation(s: Jeu, p: PendingCast, lanceur: Combatant, cible: Combatant, spell: SortNomme, de: De, cat: Catalogue): CastResult {
+export function jeterLIncantation(s: Jeu, p: IncantationEnCours, lanceur: Combatant, cible: Combatant, spell: SortNomme, de: De, cat: Catalogue): CastResult {
   const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, lanceur, cible, spell, cat);
   return missile
     ? resolveMagicMissile(lanceur, cible, spell, de, extraMod, sea, undefined, env, cat, sources)
     : resolveCasting(lanceur, spell, de, difficulty, extraMod, sea, undefined, env, p.rituel?.niMods, cat, sources);
 }
 
-/** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */
+/** Test d'Incantation de l'étape courante (`fluxDIncantation.onRoll`). */
 export function lancerLIncantation(get: Get, set: SetFn, jeter: Jeteur): void {
-  const { pendingCast: pc } = get();
+  const pc = incantationCourante(get());
   if (!pc) return;
   const caster = actorIn(get(), pc.casterId);
   const target = actorIn(get(), pc.targetId);
@@ -413,20 +413,19 @@ export function lancerLIncantation(get: Get, set: SetFn, jeter: Jeteur): void {
   const premier = incanter();
   // Conduit par le moteur, il relance une réussite qui ne lance pas le Sort. TT 11 l.96
   const relance = aiDriven(get(), caster) && !premier.cast && castTestOf(premier, get().catalogue).success && relanceTenueDe(caster, 'incantation', undefined, get().catalogue);
-  poserLIncantation(get, set, pc, caster, spell, relance ? relancer(incanter) : premier);
+  reglerLIncantation(set, issueDeLIncantation(get(), pc, caster, spell, relance ? relancer(incanter) : premier));
 }
 
-/** Pose l'issue `res` de l'Incantation en attente `pc`, avec les choix du moteur pour le lanceur qu'il conduit. */
-function poserLIncantation(get: Get, set: SetFn, pc: PendingCast, caster: Combatant, spell: SpellData, res: CastResult): void {
+/** Ce que l'issue `res` écrit sur l'Incantation `pc`, avec les choix du moteur pour le lanceur qu'il conduit. */
+function issueDeLIncantation(s: Jeu & CatalogueDeLaPartie, pc: IncantationEnCours, caster: Combatant, spell: SpellData, res: CastResult): Partial<IncantationDue> {
   // Lanceur conduit par le moteur : sa Surincantation se planifie (`aiOvercastPlan`). LDB 47 l.13-17 ; LDB 41 l.21-27 ; LDB 42 l.9-13
   // Lanceur CONDUIT PAR LE MOTEUR (IA, cadence auto) : il n'a pas de modale pour trancher son
   // Incantation Critique — sa politique (`defaultCritChoice`) est son CHOIX, et elle s'ÉCRIT ici
   // (LDB 46 l.28-32 : « vous pouvez aussi choisir »). Un lanceur piloté par un humain n'a aucun défaut.
-  const critIA = aiDriven(get(), caster) && incantationCritique(res, spell, get().catalogue)
+  const critIA = aiDriven(s, caster) && incantationCritique(res, spell, s.catalogue)
     ? { critChoice: defaultCritChoice(res, sortInfligeDesDegats(spell)) }
     : {};
-  const auto = surincantationDuMoteur(get(), pc, caster, spell, res, critIA.critChoice);
-  set({ pendingCast: { ...pc, result: res, ...auto, ...critIA } });
+  return { result: res, ...surincantationDuMoteur(s, pc, caster, spell, res, critIA.critChoice), ...critIA };
 }
 
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
@@ -519,7 +518,7 @@ export function refusDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: S
 
 /** L'objet où `lanceur` lit `spell`, tel que le pose un lancement que `refusDuSupport` a admis : l'objet `uid`, ou le
  *  grimoire d'un Sort qu'il n'a pas mémorisé (LDB 47 l.21). */
-export function poseDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): Pick<PendingCast, 'support'> {
+export function poseDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): Pick<IncantationEnCours, 'support'> {
   if (uid === undefined) {
     const grimoire = canCastFromGrimoire(lanceur, spell, catalogueDu(s)) ? carriedGrimoire(lanceur, spell.id) : undefined;
     return grimoire ? { support: { uid: grimoire.uid, grimoire: true } } : {};
@@ -556,7 +555,7 @@ export function poseAttendue(s: JeuAvecCatalogue, caster: Combatant, spell: Spel
 /** L'option du choix de lancement (`choixDuLancement`) retenue à l'ouverture de l'incantation : la première admise, parmi celles
  *  que son dieu ne réprouve pas tant qu'il en reste (LDB 40 l.25-31), la meilleure
  *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 09 l.311 ; VDM 07 l.465 */
-export function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: Combatant, spell: SpellData): Pick<PendingCast, 'effetAuChoix'> {
+export function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: Combatant, spell: SpellData): Pick<IncantationEnCours, 'effetAuChoix'> {
   const choix = choixDuLancement(spell.effects), lieu = faitsDuLieu(() => s);
   if (!choix) return {};
   const cat = catalogueDu(s);
@@ -571,7 +570,7 @@ export function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: C
 
 /** Le Domaine que le moteur retient pour le lanceur qu'il conduit : celui du lancement, sinon le premier possible auquel
  *  `cible` n'est pas immunisée ; rien pour un lanceur joué, qui le règle (`domaine`). HEPG 35 l.29 ; VDM 13 l.24 */
-function domaineDeLIA(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData): Pick<PendingCast, 'domaine'> {
+function domaineDeLIA(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData): Pick<IncantationEnCours, 'domaine'> {
   const cat = catalogueDu(s);
   if (!s.battle || !aiDriven(s, lanceur)) return {};
   const domaine = [domaineDuLancement(lanceur, spell, cat), ...domainesDuLancement(lanceur, spell, cat)].find((d) => d !== undefined && !immuniseAuSort(cible.traits, { famille: spell.famille, domaine: d }, cat));
@@ -591,7 +590,7 @@ function lancementRetenu(get: Get, set: SetFn, caster: Combatant, spell: SpellDa
   return !(geste ? franchirLaPorte(get, set, caster, faits, geste) : franchirLaConscience(get, set, caster, faits));
 }
 
-/** Ouvre la modale d'incantation (jet différé, façon attaque) : pose `pendingCast` sans lancer, la porte franchie (`lancementRetenu`). */
+/** Ouvre l'incantation sans la jeter (`ouvrirLIncantation`), la porte franchie (`lancementRetenu`). */
 export function castSpell(
   get: Get,
   set: SetFn,
@@ -620,19 +619,15 @@ export function castSpell(
   const domaineDuMoteur = domaineDeLIA(get(), caster, target, spell);
   const support = poseDuSupport(get(), caster, spell, supportUid);
   const option = optionDeDepart(get(), caster, target, sortARegler({ spellId: spell.id, ...support, ...domaineDuMoteur }, get().catalogue) ?? spell);
-  set({
-    pendingCast: {
-      casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(sortAuSupport(get(), caster, spell, supportUid)),
-      result: null, ...domaineDuMoteur, ...option, ...support, ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue), ...(rituel ? { rituel } : {}), ...(libre ? { libre } : {}),
-    },
+  ouvrirLIncantation(get, set, caster, {
+    casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(sortAuSupport(get(), caster, spell, supportUid)),
+    result: null, ...domaineDuMoteur, ...option, ...support, ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue), ...(rituel ? { rituel } : {}), ...(libre ? { libre } : {}),
   });
-  lancerSansTest(get, set);
-  openCastCascade(get, set, caster); // « Une situation = une modale » : hôte la situation d'incantation dans la cascade
-  // Lanceur PILOTÉ PAR L'IA : le MOTEUR roule l'incantation (plus de « Lancer » joueur — on ne lance pas
-  // le dé d'un combattant automate) ; son « Valider » cède ensuite la main au Contre-sort comme pour tout lanceur.
-  // Lanceur dont l'étape est tenue (ennemi `groupOwner`, héros en Auto-combat) : sans fenêtre, la modale
-  // pré-roulée sert de RÉVÉLATION (résultat + « Appliquer », sans « Lancer ») ; non tenue, `jouerLHoteDOffice` (#3892).
-  if (aiDriven(get(), caster) && get().battle) get().jetLancer('incantation');
+  // Le moteur jette pour le lanceur qu'il conduit ; sa validation, comme celle de tout lanceur, laisse passer le Contre-sort devant.
+  // Une étape tenue (ennemi `groupOwner`, héros en Auto-combat) montre alors son jet ; non tenue, elle se joue d'office
+  // (`jouerLeJetDOffice`, #3892).
+  const etape = aiDriven(get(), caster) && get().battle ? etapeDIncantationCourante(get()) : undefined;
+  if (etape?.actorId === caster.id && !etape.meta?.incantation?.result) get().jetLancer('cascade', etape.id);
 }
 
 /**
@@ -647,7 +642,7 @@ export function castSpell(
  *    n'est PAS une condition : `l.156` fait de l'incantation l'objet du Test opposé et rend sa
  *    réussite POSTÉRIEURE.
  */
-export function isDispellableCast(pc: PendingCast, spell: SpellLike, cat: Catalogue): boolean {
+export function isDispellableCast(pc: IncantationEnCours, spell: SpellLike, cat: Catalogue): boolean {
   // Un refus d'incanter n'a pas de Test d'Incantation à opposer. LDB 46 l.156
   if (!pc.result || pc.result.dispelled || (pc.result.target <= 0 && !pc.result.sansTest)) return false;
   if (!isDispellableSpell(spell)) return false;
@@ -761,7 +756,7 @@ const viseAutrui = (spell: SortJoue): boolean =>
 /** Les cibles d'une incantation figée, la principale en tête : `pc.targetId` puis les supplémentaires (LDB 47 l.28-31), ou les
  *  seules désignées d'un Sort tourné vers autrui (`viseAutrui`), tenues dans leur capacité par leurs poseurs
  *  (`capaciteDeCibles`) ; hors combat, ceux que couvre sa Zone d'Effet (`couvertsHorsCombat`). SOURCE UNIQUE de l'application, de l'opposition, du Contre-sort et de l'issue montrée. */
-export function ciblesDeLIncantation(s: JeuAvecCatalogue, pc: PendingCast, spell: SortJoue): Combatant[] {
+export function ciblesDeLIncantation(s: JeuAvecCatalogue, pc: IncantationEnCours, spell: SortJoue): Combatant[] {
   const lanceur = s.battle ? undefined : actorIn(s, pc.casterId);
   const couverts = lanceur && couvertsHorsCombat(s, lanceur, spell, pc.overcast?.zone ?? 0, { sl: pc.result?.sl ?? 0, resistance: pc.result?.resistance }, pc.choixDeCibles);
   if (couverts) return couverts;
@@ -818,7 +813,7 @@ export const SANS_PALIER = { zone: 0, range: 0 } as const;
 /** La forme de la ZdE du lancement `pc`, après ses pas de Surincantation, à l'échelle de la scène (#1507) : dérivée du
  *  lancement, jamais cachée sur lui. LDB 47 l.15 */
 export function formeDuLancer(
-  s: Pick<Jeu, 'scene'>, pc: Pick<PendingCast, 'overcast'>, spell: Pick<SpellData, 'target' | 'range' | 'famille' | 'effects'>, caster: Combatant, cat: Catalogue = catalogueDuProcessus(),
+  s: Pick<Jeu, 'scene'>, pc: Pick<IncantationEnCours, 'overcast'>, spell: Pick<SpellData, 'target' | 'range' | 'famille' | 'effects'>, caster: Combatant, cat: Catalogue = catalogueDuProcessus(),
 ): FormeDeZdE | null {
   return formeDeLaZdE(spell, caster, { zone: pc.overcast?.zone ?? 0, range: pc.overcast?.range ?? 0, option: pc.overcast?.option ?? 0 }, echelleDe(s.scene), cat);
 }
@@ -836,63 +831,54 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   }
   if (lancementRetenu(get, set, caster, spell, supportUid, geste, (sort) => visesAutourDuLanceur(get(), caster, sort))) return true;
   const support = poseDuSupport(get(), caster, spell, supportUid);
-  set({
-    pendingCast: {
-      casterId: caster.id, targetId: caster.id, spellId: spell.id, missile: toucheParLIncantation(spell),
-      result: null, ...optionDeDepart(get(), caster, caster, sortARegler({ spellId: spell.id, ...support }, get().catalogue) ?? spell), ...support, ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue), ...(libre ? { libre } : {}),
-      zone: { center: null },
-    },
+  ouvrirLIncantation(get, set, caster, {
+    casterId: caster.id, targetId: caster.id, spellId: spell.id, missile: toucheParLIncantation(spell),
+    result: null, ...optionDeDepart(get(), caster, caster, sortARegler({ spellId: spell.id, ...support }, get().catalogue) ?? spell), ...support, ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue), ...(libre ? { libre } : {}),
+    zone: { center: null },
   });
-  lancerSansTest(get, set);
-  openCastCascade(get, set, caster); // hôte la situation d'incantation (jet → pose de zone → effets) dans la cascade
   return true;
 }
 
-/** L'étape-hôte d'incantation de `caster`, d'id `id` : celle qu'ouvre `openCastCascade` et celle qui reprend le jet
- *  figé derrière le Contre-sort (`jetValider('incantation')`). Lanceur ENNEMI en combat qui n'agit pas en héros (`agitEnHeros`) → `groupOwner:true` (l'arbitre
- *  `cascade` met l'owner à '*' : moment partagé en coop) ; sinon owner dérivé de `actorId` (le lanceur). */
-export function hoteDIncantation(get: Get, caster: Combatant, id: string): HostSpec {
-  return { id, kind: 'incantation', jet: 'incantation', actorId: caster.id, ...(campOf(caster) === 'hostile' && get().battle && !agitEnHeros(get(), caster) ? { groupOwner: true } : {}) };
-}
-
-/** « Une situation = une modale » (pattern wrapper-fold) : OUVRE une cascade `combat` à UNE étape
- *  `jet:'incantation'` (`hoteDIncantation`) qui HÔTE la situation d'incantation (jet → Contre-sort →
- *  Surincantation/pose de zone → Critique → effets). `pendingCast` reste le porteur de données ; ses
- *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`)
- *  ferment LES DEUX au point terminal. Le Contre-sort dû fait céder la main à l'hôte (`jetValider('incantation')`) :
- *  ses étapes, puis un second hôte au jet figé. Hôte aussi l'incantation HORS
- *  COMBAT (couture D) : la fenêtre lit les acteurs en jeu (`actorIn`), l'owner = le lanceur — héros, ou PNJ de scène
- *  hébergé (`pnjsHeberges`) qu'aucun humain ne tient, dont l'étape se joue d'office (`jouerLHoteDOffice`) —, et les
- *  résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA). L'hôte porte
- *  les candidats du Test, et le lancement son Soutien proposé (`groupeDeLIncantation`).
- *
- *  RENVOIE si la fenêtre s'est ouverte : le mint refuse l'étape sans `pendingCast`, et l'appelant reste
- *  maître de la dégradation (il vient de poser le pending, il sait quoi en faire). */
-export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolean {
-  const { pendingCast: pc, catalogue } = get();
-  const sort = pc && !pc.result ? effectiveSpellOf(pc, caster, catalogue) : undefined;
+/** L'étape où `caster` joue l'incantation `pc`, avec les candidats de son Test de groupe (`groupeDeLIncantation`) et le Soutien qui lui
+ *  est proposé. Celle d'un ennemi en combat qui n'agit pas en héros (`agitEnHeros`) est à tous les sièges (`groupOwner`). */
+function etapeDIncantation(get: Get, caster: Combatant, pc: IncantationDue): BuiltCascadeStep {
+  const { catalogue, battle } = get();
+  const sort = pc.result ? undefined : effectiveSpellOf(pc, caster, catalogue);
   const groupe = sort ? groupeDeLIncantation(get(), caster, sort, catalogue) : null;
-  if (pc && groupe) set({ pendingCast: { ...pc, soutien: groupe.propose.support } });
-  const step = hostStep(get, { ...hoteDIncantation(get, caster, idDansLaSequence(get, `incantation-${caster.id}`, 'combat')), ...(groupe ? { candidats: groupe.candidats } : {}) });
-  if (!step) return false;
-  const sequence = { title: tr(pc?.rituel ? 'step.rituel' : 'step.incantation'), icon: 'action/incanter', purpose: 'combat' } as const;
-  // Les Vents d'un lanceur que nul siège ne tient se tirent sur place : son hôte ouvre au curseur.
-  const vents = etapeDesVents(get, caster);
-  if (vents) openSequence(get, set, { ...sequence, steps: [vents] });
-  openSequence(get, set, { ...sequence, steps: [step] });
-  return true;
+  return incantationStep({
+    id: idDansLaSequence(get, `incantation-${caster.id}`, 'combat'), actorId: caster.id, label: tr(pc.rituel ? 'step.rituel' : 'step.incantation'), icon: 'action/incanter',
+    incantation: { ...pc, ...(groupe ? { soutien: groupe.propose.support } : {}) }, ...(groupe ? { candidats: groupe.candidats } : {}),
+    ...(campOf(caster) === 'hostile' && battle && !agitEnHeros(get(), caster) ? { groupOwner: true as const } : {}),
+  });
 }
 
-/** L'étape où l'Incantation en attente de `lanceur` tire la force des Vents avant son Test : près d'un objet qui les attire
+/** OUVRE l'incantation `pc` de `caster` dans la séquence de combat, en combat comme hors combat : l'étape de ses Vents d'abord, quand
+ *  il doit les tirer (`etapeDesVents`), que l'incantation suit (`poserLIncantationRetenue`), sinon l'étape qui la joue. Celle qu'aucun
+ *  humain ne tient se joue d'office (`cascade.jouerLeJetDOffice`). */
+export function ouvrirLIncantation(get: Get, set: SetFn, caster: Combatant, pc: IncantationDue): void {
+  const due = lancementSansJet(get(), pc, caster);
+  const step = etapeDesVents(get, caster, due) ?? etapeDIncantation(get, caster, due);
+  openSequence(get, set, { title: tr(pc.rituel ? 'step.rituel' : 'step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
+}
+
+/** L'incantation que l'étape `step` retient suit ses Vents tirés, `roll`. ADE II 04 l.181 */
+export function poserLIncantationRetenue(get: Get, set: SetFn, step: CascadeStep, roll: number): void {
+  const pc = garanti(step.meta?.incantationRetenue, step.id, 'incantation retenue');
+  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
+  pushStep(set, etapeDIncantation(get, lanceur, { ...pc, vents: { roll, mod: windsModFromRoll(roll, get().catalogue) } }), 'combat');
+}
+
+/** L'étape où l'incantation `pc` de `lanceur` tire la force des Vents avant son Test : près d'un objet qui les attire
  *  (`exposeAuxVents`), sauf Vents déjà tirés au combat, Prière ou Sort sans Test. ADE II 04 l.181 ; LDB 46 l.183-190 */
-function etapeDesVents(get: Get, lanceur: Combatant): BuiltCascadeStep | undefined {
-  const { battle, pendingCast: pc, catalogue } = get();
-  const spell = pc && effectiveSpellOf(pc, lanceur, catalogue);
+function etapeDesVents(get: Get, lanceur: Combatant, pc: IncantationDue): BuiltCascadeStep | undefined {
+  const { battle, catalogue } = get();
+  const spell = effectiveSpellOf(pc, lanceur, catalogue);
   if (!spell || battle?.windsOfMagic || castInfoIsPrayer(spell) || estUneRune(spell) || castInfo(spell).sansTest || !exposeAuxVents(get(), lanceur, catalogue)) return undefined;
   return tableStep({
     id: idDansLaSequence(get, `vents-${lanceur.id}`, 'combat'), kind: 'ventsDuLancement', actorId: lanceur.id, icon: 'magie/puissance',
     label: tr('step.ventsDuLancement'), table: { tableId: documentDesVents(catalogue).id },
     stake: combatStakeRef('vents-tourbillonnants-table', undefined, catalogue),
+    meta: { incantationRetenue: pc },
   });
 }
 
@@ -904,7 +890,7 @@ export type PlacingZone = { source: ZoneEnPose['source']; sort?: SortJoue; label
  *  est TOTAL (`switch` fermé par `satisfies never`, ou table `satisfies Record<…['source'], …>`) :
  *  une source neuve fait nommer par le compilateur chaque site à compléter. Souffle et
  *  Vomissement n'en sont pas : LDB 85, `resolveManeuver`. */
-export function placingZoneOf(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'battle' | 'scene'>, cat: Catalogue = catalogueDuProcessus()): PlacingZone | null {
+export function placingZoneOf(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'battle' | 'scene'>, cat: Catalogue = catalogueDuProcessus()): PlacingZone | null {
   const zp = zoneEnPose(s);
   switch (zp?.source) {
     case 'deplacement': return zoneADeplacerEnPose(s, zp.zone, cat);
@@ -1040,7 +1026,7 @@ export function zoneSousLeCurseur(get: Get<JeuAvecCatalogue>, hover: Pt): { case
     return origine && pz.forme ? { cases: casesDeLaZdE(pz.forme, origine, hover, hover.z, s.scene), valide: placedZoneValidAt(get, pz, hover) } : null;
   }
   const active = s.mode === 'battle' ? activeCombatant(battle) : undefined;
-  if (battle.action !== 'incantation' || !battle.selectedSpellId || !active || !agitEnHeros(s, active) || s.pendingCast || !active.pos) return null;
+  if (battle.action !== 'incantation' || !battle.selectedSpellId || !active || !agitEnHeros(s, active) || incantationEnCours(s) || !active.pos) return null;
   const spell = resolveSpell(battle.selectedSpellId, cat);
   if (!spell || ancreDeLaZdE(spell) !== 'point') return null;
   const echelle = echelleDe(s.scene);
@@ -1071,7 +1057,7 @@ export function casesDeLaPose(get: Get<JeuAvecCatalogue>): Map<string, number> {
 }
 
 /** Les cases et les visés du sort jeté `pc`, sa zone `forme` posée en `centre`. LDB 47 l.28 */
-export function visesDeLaPose(s: JeuAvecCatalogue, pc: PendingCast, caster: Combatant, spell: SortJoue, forme: FormeDeZdE, centre: PoseDeZone['centre']): { cases: PartDeZone[]; vises: Combatant[] } {
+export function visesDeLaPose(s: JeuAvecCatalogue, pc: IncantationEnCours, caster: Combatant, spell: SortJoue, forme: FormeDeZdE, centre: PoseDeZone['centre']): { cases: PartDeZone[]; vises: Combatant[] } {
   const { sl, resistance } = garanti(pc.result, pc.spellId, 'Test du sort en pose');
   const cases = casesDeLaZdE(forme, garanti(caster.pos, caster.id, 'case du lanceur'), centre, centre.z, s.scene);
   return { cases, vises: occupantsVises(s.scene, garanti(s.battle, pc.spellId, 'combat du sort en pose').combatants, caster, spell, forme, { centre, cases }, pc.choixDeCibles, { now: s.gameTime, sl, resistance }, catalogueDu(s), faitsDuLieu(() => s))
@@ -1092,7 +1078,7 @@ export function touchesDeLaPose(get: Get<JeuAvecCatalogue>, pt: Pt): Combatant[]
 /** Le centre que l'IA donne à la zone de `pc` quand son tour ne l'a pas décidé (`zone.autoCenter`), l'incantation d'un joueur
  *  reprise en route : la case valide d'un adversaire où la zone prend le plus d'adversaires en sus des siens ;
  *  `undefined` : aucune. LDB 47 l.28 */
-export function centreDeLIA(get: Get, pc: PendingCast, caster: Combatant, spell: SortJoue, res: CastResult): PoseDeZone['centre'] | undefined {
+export function centreDeLIA(get: Get, pc: IncantationEnCours, caster: Combatant, spell: SortJoue, res: CastResult): PoseDeZone['centre'] | undefined {
   const s = get();
   const { battle, catalogue: cat } = s;
   const forme = formeDuLancer(s, pc, spell, caster, cat);
@@ -1107,9 +1093,9 @@ export function centreDeLIA(get: Get, pc: PendingCast, caster: Combatant, spell:
 
 /** Le choix `choisi` que le lanceur fait pour le sort en attente, son effet ou la forme de son arme, passe-t-il la porte d'infraction ? `geste` le
  *  refait. LDB 40 l.25-31 ; LDB 41 l.76 */
-export function choixDuSortPermis(get: Get, set: SetFn, choisi: Pick<PendingCast, 'effetAuChoix'> | Pick<PendingCast, 'formeChoisie'>, geste: GesteRetenu): boolean {
-  const { catalogue: cat, pendingCast } = get();
-  const pc = { ...garanti(pendingCast, 'pendingCast', 'choix du sort'), ...choisi };
+export function choixDuSortPermis(get: Get, set: SetFn, choisi: Pick<IncantationEnCours, 'effetAuChoix'> | Pick<IncantationEnCours, 'formeChoisie'>, geste: GesteRetenu): boolean {
+  const { catalogue: cat } = get();
+  const pc = { ...garanti(incantationEnCours(get()), 'incantation', 'choix du sort'), ...choisi };
   const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
   const spell = garanti(effectiveSpellOf(pc, caster, cat), pc.spellId, 'sort');
   const cibles = pc.zone ? visesAutourDuLanceur(get(), caster, spell) : ciblesDeLIncantation(get(), pc, spell);
@@ -1195,7 +1181,7 @@ export function capaciteDeCibles(spell: SortJoue, pas: number, caster: Combatant
 /** L'allocation de `pc` après un geste, ramenée à ce que son Sort permet : un axe fermé ou un cran perdu rend ses DR, les
  *  cibles supplémentaires restent éligibles et dans la capacité, les jets sur le Tableau dans les pas de Durée.
  *  LDB 47 l.15-31 ; EDOC 13 l.276 */
-export function surincantationRejugee(s: JeuAvecCatalogue, pc: PendingCast): PendingCast {
+export function surincantationRejugee(s: JeuAvecCatalogue, pc: IncantationEnCours): IncantationEnCours {
   const cat = catalogueDu(s);
   const caster = actorIn(s, pc.casterId);
   const spell = effectiveSpellOf(pc, caster, cat);
@@ -1221,8 +1207,8 @@ export function surincantationRejugee(s: JeuAvecCatalogue, pc: PendingCast): Pen
  *  lanceur piloté par un humain) : point d'entrée unique du jet, de sa relance et du Contre-sort. LDB 47 l.13-17 ;
  *  LDB 41 l.21-27 ; LDB 42 l.9-13 */
 export function surincantationDuMoteur(
-  s: JeuAvecCatalogue, pc: PendingCast, caster: Combatant, spell: SpellData, res: CastResult, critChoice: CritChoice | undefined,
-): ReturnType<typeof aiOvercastPlan> & Pick<PendingCast, 'formeChoisie'> {
+  s: JeuAvecCatalogue, pc: IncantationEnCours, caster: Combatant, spell: SpellData, res: CastResult, critChoice: CritChoice | undefined,
+): ReturnType<typeof aiOvercastPlan> & Pick<IncantationEnCours, 'formeChoisie'> {
   if (!aiDriven(s, caster)) return {};
   const cat = catalogueDu(s);
   const lieu = faitsDuLieu(() => s);
@@ -1242,11 +1228,11 @@ export function surincantationDuMoteur(
  *  retenues : de valeur positive, hors les adversaires d'un Sort tourné vers autrui (`viseAutrui`) et celles que la Prière ferait pécher (`priereFeraitPecher`) et celles que le dieu du
  *  lanceur protège (`interdite`), au plus proche ; une zone élargie sur l'une d'elles perd à la couvrir, comme sur un allié. Le
  *  partage Portée/Cible couvre le plus de cibles au moins de pas ; le reliquat va au plus haut cran payable de l'option du Sort (`cransDOption`), puis aux Dégâts, sinon
- *  à la Durée ; une option exclusive ne se prend que si rien d'autre n'est dépensé. Des options gratuites qu'une marge ouvre (`marge`), la première. Rend le patch du pendingCast ({} si rien). LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13 ; VDM 02 l.198 ; CRB 070 l.75-79 ; #885 */
+ *  à la Durée ; une option exclusive ne se prend que si rien d'autre n'est dépensé. Des options gratuites qu'une marge ouvre (`marge`), la première. Rend le patch de l'incantation ({} si rien). LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13 ; VDM 02 l.198 ; CRB 070 l.75-79 ; #885 */
 export function aiOvercastPlan(
   scene: Scene | null,
   caster: Combatant,
-  pc: Pick<PendingCast, 'targetId' | 'zone' | 'support' | 'choixDeCibles' | 'formeChoisie'>,
+  pc: Pick<IncantationEnCours, 'targetId' | 'zone' | 'support' | 'choixDeCibles' | 'formeChoisie'>,
   spell: SpellData,
   res: CastResult,
   pool: readonly Combatant[],
@@ -1254,7 +1240,7 @@ export function aiOvercastPlan(
   critChoice: CritChoice | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   lieu?: ReturnType<typeof faitsDuLieu>,
   interdite: (sort: SortJoue, c: Combatant) => boolean = () => false,
-): Pick<PendingCast, 'overcast' | 'extraTargetIds' | 'optionsDeSurincantation'> {
+): Pick<IncantationEnCours, 'overcast' | 'extraTargetIds' | 'optionsDeSurincantation'> {
   const coutDuPas = coutDuPasDeSurincantation(caster, spell, cat);
   if (!castAfterCrit(res, critChoice)) return {};
   const surplus = Math.min(castOvercastSurplus(spell, res, critChoice, caster, cat), franchiseDuSurmenage(caster, domaineDuLancement(caster, spell, cat), cat)); // HEPG 39 l.13

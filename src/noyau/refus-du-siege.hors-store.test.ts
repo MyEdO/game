@@ -22,6 +22,7 @@ import { humanizeRefus } from './codex/refus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -107,7 +108,7 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
       [{ motif: 'incantationBloquee', qui: 'Doc', par: 'Propos ésotériques' }],
     ]);
     expect(banc.getState().journal).toEqual([]);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull();
   });
 });

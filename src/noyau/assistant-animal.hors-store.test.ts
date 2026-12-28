@@ -32,6 +32,8 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { testFlow } from './monde/flow';
 import { openPartyTest, participantsDuJet, sourceDeLaGraine } from './rollSeam';
 import { testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Bete = Possession & { nature: 'bete' };
 const TALENT = 'assistant-animal';
@@ -300,8 +302,8 @@ describe('le Contre-sort', () => {
     ennemi.characteristics.intelligence = 40;
     imposerLesD100(31);
     castSpell(g, banc.setState, ennemi, lu(maitre.id), 'carreau', null);
-    if (!g().pendingCast!.result) g().jetLancer('incantation');
-    if (etape().jet === 'incantation') g().jetValider('incantation');
+    if (!incantationEnCours(g())!.result) jeterLIncantation(g());
+    if (etape().kind === 'incantation') g().jetValider('cascade');
   };
   const declarer = (choix: string) => {
     g().jetRegler('cascade', 'choix', choix, etape().id);
@@ -367,7 +369,7 @@ describe('l’Incantation', () => {
     return { ...fenetre, ligne: ligne! };
   };
   const apercu = (maitre: Combatant, sort = SORT) => previewCast(g(), { missile: false }, lu(maitre.id), lu(maitre.id), entreeDe('spells', sort, cat())!, null, cat()).target;
-  const retirer = (maitre: Combatant) => g().jetRegler('incantation', 'participants', [maitre.id]);
+  const retirer = (maitre: Combatant) => g().jetRegler('cascade', 'participants', [maitre.id], idDeLIncantation(g()));
 
   it('hors combat : +10, la même valeur au survol, à la fenêtre et au jet', () => {
     const maitre = poserLeMage(35);
@@ -375,8 +377,8 @@ describe('l’Incantation', () => {
     const { ligne } = incanter(maitre);
     expect([ligne.base, ligne.target]).toEqual([45, 55]);
     expect(ligne.mods).toContainEqual(expect.objectContaining({ value: 10, by: [{ id: 'pos-a' }] }));
-    g().jetLancer('incantation');
-    expect(g().pendingCast!.result).toMatchObject({ target: 55, base: 45 });
+    jeterLIncantation(g());
+    expect(incantationEnCours(g())!.result).toMatchObject({ target: 55, base: 45 });
   });
 
   it.each([[4, 55], [5, 45]] as const)('en combat, à %i mètres : cible %i', (metres, cible) => {
@@ -387,7 +389,7 @@ describe('l’Incantation', () => {
 
   it('deux familiers : +20, un seul sous un Bonus de 1', () => {
     expect(incanter(poserLeMage(35, ['pos-a', 'pos-b'])).ligne.target).toBe(65);
-    g().jetAnnuler('incantation');
+    g().jetAnnuler('cascade');
     expect(incanter(poserLeMage(15, ['pos-a', 'pos-b'])).ligne.target).toBe(35);
   });
 
@@ -399,16 +401,16 @@ describe('l’Incantation', () => {
     expect([participants!.choisies, participants!.options.map((o) => o.libelle)]).toEqual([[maitre.id, 'pos-a'], [lu(maitre.id).label, lu('pos-a').label]]);
     retirer(maitre);
     expect(fenetreDIncantation(g())!.ligne!.target).toBe(45);
-    g().jetLancer('incantation');
-    expect(g().pendingCast!.result!.target).toBe(45);
+    jeterLIncantation(g());
+    expect(incantationEnCours(g())!.result!.target).toBe(45);
     draineLIncantation();
     expect([g().battle!.acted, lu('pos-a').loseNextAction]).toEqual([true, undefined]);
   });
 
   /** Ferme l'incantation jetée et ses suites. */
   const draineLIncantation = () => {
-    if (g().pendingCast?.result?.isCritical) g().jetRegler('incantation', 'effetCritique', 'puissance');
-    g().jetValider('incantation');
+    if (incantationEnCours(g())?.result?.isCritical) g().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(g()));
+    g().jetValider('cascade');
     draineEtapes(g);
   };
 
@@ -418,9 +420,9 @@ describe('l’Incantation', () => {
     lu(maitre.id).fortune = 1;
     incanter(maitre);
     imposerLesD100(98, 42);
-    g().jetLancer('incantation');
-    g().jetRelancer('incantation');
-    expect(g().pendingCast!.result).toMatchObject({ roll: 42, target: 55 });
+    jeterLIncantation(g());
+    g().jetRelancer('cascade', idDeLIncantation(g()));
+    expect(incantationEnCours(g())!.result).toMatchObject({ roll: 42, target: 55 });
     expect(lu('pos-a').loseNextAction).toBeUndefined();
     draineLIncantation();
     expect(lu('pos-a').loseNextAction).toMatchObject({ kind: 'action', id: 'incantation' });
@@ -438,17 +440,17 @@ describe('l’Incantation', () => {
     banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, skills: [...h.skills, { id: 'priere', characteristic: 'sociabilite', advances: 10 }] as Combatant['skills'], talents: [...h.talents, { talentId: 'beni', spec: 'sigmar', times: 1 }] } : h)) });
     const { ligne } = incanter(maitre, 'benediction-de-courage');
     expect(ligne.target).toBe(ligne.base);
-    expect([g().pendingCast!.soutien, etape().candidats]).toEqual([undefined, undefined]);
+    expect([incantationEnCours(g())!.soutien, etape().candidats]).toEqual([undefined, undefined]);
   });
 
   it('au 5e, son aide est un Avantage du jet', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
     const maitre = poserLeMage(35);
     incanter(maitre);
-    const { avantage } = g().pendingCast!.soutien!;
+    const { avantage } = incantationEnCours(g())!.soutien!;
     expect(fenetreDIncantation(g())!.ligne!.sources, 'annoncé avant le jet').toEqual(avantage);
-    g().jetLancer('incantation');
-    expect(g().pendingCast!.result!.sources).toEqual(avantage);
+    jeterLIncantation(g());
+    expect(incantationEnCours(g())!.result!.sources).toEqual(avantage);
     expect(avantage).toHaveLength(1);
   });
 });

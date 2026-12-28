@@ -73,7 +73,7 @@ import {
   type RangRapide,
   type ShipPoste,
 } from '../engine/types';
-import { idDansLaSequence, ouvrirLEtape, pushHost, sourceSansDe, temoinSiSansJet } from './rollSeam';
+import { idDansLaSequence, ouvrirLEtape, sourceSansDe, temoinSiSansJet } from './rollSeam';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { activeCombatant, firedWeapon, refusDuDetourne, manoeuvreOfferte, paireDeLaDoubleFrappe, attackWeaponOf, refusDuLargage } from './combat/arme';
 import { ouvrirLaRecharge, etapeDeFrenesie, entrerEnFrenesieSansTest, etapeDeCourse, payerLesActions, startVisee } from './combat/etapes';
@@ -91,7 +91,6 @@ import {
   spellSightOf,
   castZoneSpell,
   centreDeLIA,
-  hoteDIncantation,
   capaciteDeCibles,
   surincantationRejugee,
   poserLeDomaineDeFocalisation,
@@ -547,7 +546,7 @@ import {
   suspendActiveCascade,
   passerLeTestSansObjet,
   reprendreLaPile,
-  sortirDeLHote,
+  passerDevant,
   confierLaBorne,
   reprendreLePilote,
   bornerLaSequenceOuverte,
@@ -560,7 +559,6 @@ import { checkPartyWiped } from './partyWipe';
 import {
   jetImmunise,
   type CloturesDuJet,
-  perdreDesBlessuresContreDR,
 } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -572,6 +570,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { rompreAuTestManque, risquerLaMontee } from './critiqueDeNavire';
 import { etapeDeLOuvrage } from './reparationEnRoute';
 import { rederiveAttack } from './combat/jetDAttaque';
+import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { finirLIncantation, perdreDesBlessuresContreDR } from './combat/jetDIncantation';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -582,10 +582,10 @@ function lierAuChef(commande: Combatant, chef: Combatant): Flow {
 }
 
 /** La barre d'un geste de combat hors des verbes de la barre (#3700) : son verdict (`etatDeLaBarre`), et un Sort qui
- *  désigne ses cibles ou pose sa zone (`pendingCast`), qu'elle ne compte pas, tient la main. */
+ *  désigne ses cibles ou pose sa zone (`incantationEnCours`), qu'elle ne compte pas, tient la main. */
 function barreDuGeste(s: Jeu): EtatDeLaBarre {
   const barre = etatDeLaBarre(s);
-  return barre.forme === 'ouverte' && s.pendingCast ? { forme: 'tenue', raison: { motif: 'mainTenue' } } : barre;
+  return barre.forme === 'ouverte' && incantationEnCours(s) ? { forme: 'tenue', raison: { motif: 'mainTenue' } } : barre;
 }
 
 /** Le refus du geste de combat de l'acteur `acteurId` (#3700) : la barre (`barreDuGeste`), puis l'actif, dit par
@@ -2982,7 +2982,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell, { cibleId });
       const visee = cibleHorsCombat(s, lanceur, spell, cibleId)!;
       const cible = pnjsAReveler(s, spell).some((c) => c.id === visee.id) ? hebergerLePnjGarde(get, set, s.scene?.id, visee) : visee;
-      castSpell(get, set, lanceur, cible, spellId, geste(cible.id), supportUid); // pose `pendingCast` (missile:false)
+      castSpell(get, set, lanceur, cible, spellId, geste(cible.id), supportUid);
     },
 
     /** Qui se sert de l'objet `uid` (`utilisateurDeLObjet`) l'utilise (potion, drogue, bandage, outil, pièce servie), dans son usage
@@ -3299,7 +3299,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'incantation' | 'cascade' | 'manoeuvreDuNavire'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'cascade' | 'manoeuvreDuNavire'> {
   /** Refait le soin de l'étape courante `pid`, ou dit le refus que `regler` rend ; `null` : rien ne change. */
   const reglerLeSoin = (pid: string | undefined, regler: (s: JeuDuNoyau, soin: SoinDeclare) => SoinPret | RaisonDuRefus | null): void => {
     const tenu = soinDeLEtape(get());
@@ -3324,110 +3324,11 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'in
    *  fenêtre lit aussi. L'EFFET d'un pas est SOURCE-AWARE (`engine/overcast.ts`). */
   const surincantation = (axis: OvercastAxis) => (pas: number) => {
     if (refuseSi(get, set, (s) => refusDuPasDeSurincantation(s, axis, pas))) return;
-    const pc = garanti(get().pendingCast, 'pendingCast', 'Surincantation');
+    const pc = garanti(incantationEnCours(get()), 'incantation', 'Surincantation');
     const oc = pc.overcast ?? SANS_SURINCANTATION;
-    set({ pendingCast: surincantationRejugee(get(), { ...pc, overcast: { ...oc, [axis]: pas } }) });
+    reglerLIncantation(set, surincantationRejugee(get(), { ...pc, overcast: { ...oc, [axis]: pas } }));
   };
   return {
-    incantation: {
-      /** Refusé par `refusDuChoixCritique`, que la fenêtre lit aussi. Le budget de Surincantation en dépend
-       *  (`castOvercastBudget`) : l'allocation retombe (`overcastReset`). */
-      effetCritique: (choice) => {
-        if (refuseSi(get, set, (s) => refusDuChoixCritique(s, choice))) return;
-        const pc = garanti(get().pendingCast, 'pendingCast', 'Incantation Critique');
-        const inchange = pc.critChoice === choice;
-        set({ pendingCast: { ...pc, critChoice: choice, ...(inchange ? {} : overcastReset()) } });
-      },
-      /** Refusé par `refusDeLaForme`, que la fenêtre lit aussi. */
-      formeConjuree: (forme) => {
-        if (refuseSi(get, set, (s) => refusDeLaForme(s, forme)) || !choixDuSortPermis(get, set, { formeChoisie: forme }, { verbe: 'jetRegler', args: ['incantation', 'formeConjuree', forme] })) return;
-        const pc = garanti(get().pendingCast, 'pendingCast', 'forme au choix du lanceur');
-        // Les options d'une forme (ses Traits facultatifs) tombent avec elle.
-        set({ pendingCast: { ...pc, formeChoisie: forme, ...((pc.formeChoisie ?? formesEnAttente(get())[0]?.id) === forme ? {} : { optionsDeSurincantation: undefined }) } });
-      },
-      domaine: (id) => {
-        if (refuseSi(get, set, (s) => refusDuDomaine(s, id))) return;
-        const pc = garanti(get().pendingCast, 'pendingCast', 'Domaine du lancement');
-        set({ pendingCast: { ...pc, domaine: id } });
-      },
-      choixDeCibles: (id) => {
-        if (refuseSi(get, set, (s) => refusDuChoixDeCibles(s, id))) return;
-        const pc = garanti(get().pendingCast, 'pendingCast', 'choix des cibles du sort');
-        set({ pendingCast: { ...pc, choixDeCibles: id } });
-      },
-      effetAuChoix: (id) => {
-        if (refuseSi(get, set, (s) => refusDeLOptionDuSort(s, id)) || !choixDuSortPermis(get, set, { effetAuChoix: id }, { verbe: 'jetRegler', args: ['incantation', 'effetAuChoix', id] })) return;
-        const pc = garanti(get().pendingCast, 'pendingCast', 'option du sort');
-        set({ pendingCast: { ...pc, effetAuChoix: id } });
-      },
-      directionDePoussee: (cap) => {
-        if (refuseSi(get, set, (s) => refusDuCapDePoussee(s, cap)) || !estCapDePoussee(cap)) return;
-        const pc = garanti(get().pendingCast, 'pendingCast', 'cap de la poussée');
-        set({ pendingCast: { ...pc, directionDePoussee: cap } });
-      },
-      participants: (ids) => poserLesParticipants(get, set, ids),
-      discret: (discreet) => {
-        const pc = get().pendingCast;
-        if (pc) set({ pendingCast: { ...pc, discreet } });
-      },
-      /** Refusé par `refusDesBlessuresContreDR`, que la fenêtre lit aussi. ADE II 04 l.452 */
-      blessuresContreDR: (n) => {
-        if (refuseSi(get, set, (s) => refusDesBlessuresContreDR(s, n))) return;
-        perdreDesBlessuresContreDR(get, set, n);
-      },
-      jetsDeTable: (n) => {
-        const pc = get().pendingCast;
-        if (!pc || !pc.result?.cast) return;
-        const max = pc.overcast?.duration ?? 0;
-        set({ pendingCast: { ...pc, chosenTableRolls: Math.max(0, Math.min(n, max)) } });
-      },
-      surincantationPortee: surincantation('range'),
-      surincantationZone: surincantation('zone'),
-      surincantationDuree: surincantation('duration'),
-      surincantationCibles: surincantation('targets'),
-      surincantationDegats: surincantation('damage'),
-      surincantationOption: surincantation('option'),
-      /** Refusé par `refusDesOptionsDeSurincantation`, que la fenêtre lit aussi ; les axes et les cibles déjà pris se
-       *  rejugent (`surincantationRejugee`). */
-      optionsDeSurincantation: (cles) => {
-        if (refuseSi(get, set, (s) => refusDesOptionsDeSurincantation(s, cles))) return;
-        const pc = garanti(get().pendingCast, 'pendingCast', 'options de Surincantation');
-        const prises = optionsPrises(optionsDeSurincantationEnAttente(get()), cles).map((o) => o.cle);
-        set({ pendingCast: surincantationRejugee(get(), { ...pc, optionsDeSurincantation: prises.length ? prises : undefined }) });
-      },
-      /** Les cibles ÉLIGIBLES (portée surincantée comprise, éveillées, LDB 47), dans la capacité (`capaciteDeCibles`). Une
-       *  liste hors de ces bornes est refusée. */
-      ciblesSupplementaires: (ids) => {
-        const pc = get().pendingCast;
-        if (!pc || !pc.result?.cast) return;
-        const pool = acteursEnJeu(get());
-        const caster = actorIn(get(), pc.casterId);
-        const spell = effectiveSpellOf(pc, caster, get().catalogue);
-        if (!caster || !spell) return;
-        const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), get().catalogue).map((c) => c.id));
-        const cap = capaciteDeCibles(spell, pc.overcast?.targets ?? 0, caster, get().catalogue);
-        const refus: RaisonDuRefus | null = ids.length > cap ? { motif: 'ciblesAuDela', cap }
-          : new Set(ids).size < ids.length ? { motif: 'cibleRepetee' }
-            : ids.some((id) => id === pc.targetId || !eligibles.has(id)) ? { motif: 'cibleIneligible' } : null;
-        if (refus) return void refuserGeste(get, set, refus);
-        set({ pendingCast: { ...pc, extraTargetIds: [...ids] } });
-      },
-      /** La carte prend la main : la désignation des cibles (en combat seulement, hors combat la fenêtre les nomme), la
-       *  pose de la zone, refusée par `refusDeLaPose` ; `null` rend la main à la fenêtre. */
-      carte: (tenue) => {
-        const placant = !!get().pendingCast?.zone?.placing;
-        if (tenue === 'zone' || (tenue === null && placant)) {
-          if (refuseSi(get, set, (s) => refusDeLaPose(s, tenue === 'zone'))) return;
-          const pc = garanti(get().pendingCast, 'pendingCast', 'pose de la zone');
-          const zone = garanti(pc.zone, pc.spellId, 'pose de la zone');
-          set({ pendingCast: { ...pc, zone: { ...zone, placing: tenue === 'zone' } } });
-          return;
-        }
-        const pc = get().pendingCast;
-        if (!pc || !pc.result?.cast || !get().battle) return;
-        set({ pendingCast: { ...pc, pickingTargets: tenue === 'cibles' } });
-      },
-    },
     cascade: {
       localisation: (valeur) => {
         const cible = inBattleId(get().battle, attaque().targetId);
@@ -3514,7 +3415,9 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'in
       domaine: (id, pid) => {
         const pc = get().pendingCascade;
         if (pc?.participants[pc.cursor]?.id !== pid) return;
-        if (domainesEnAttente(get()).some((d) => d.id === id)) poserLeDomaineDeFocalisation(get, set, id);
+        if (etapeDIncantationCourante(get())) {
+          if (!refuseSi(get, set, (s) => refusDuDomaine(s, id))) reglerLIncantation(set, { domaine: id });
+        } else if (domainesEnAttente(get()).some((d) => d.id === id)) poserLeDomaineDeFocalisation(get, set, id);
         else refuserGeste(get, set, { motif: 'domaineNonOffert' });
       },
       chanson: (id, pid) => {
@@ -3563,6 +3466,91 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'in
         set({ medic: { ...garanti(s.medic, soigneurId, 'infirmerie du soigneur'), soigneurId } });
         return soinDeLActe(get(), soin.mode, soin.fourniture);
       }),
+      /** Refusé par `refusDuChoixCritique`, que la fenêtre lit aussi. Le budget de Surincantation en dépend
+       *  (`castOvercastBudget`) : l'allocation retombe (`overcastReset`). */
+      effetCritique: (choice) => {
+        if (refuseSi(get, set, (s) => refusDuChoixCritique(s, choice))) return;
+        const pc = garanti(incantationEnCours(get()), 'incantation', 'Incantation Critique');
+        const inchange = pc.critChoice === choice;
+        reglerLIncantation(set, { critChoice: choice, ...(inchange ? {} : overcastReset()) });
+      },
+      /** Refusé par `refusDeLaForme`, que la fenêtre lit aussi. */
+      formeConjuree: (forme, pid) => {
+        if (refuseSi(get, set, (s) => refusDeLaForme(s, forme)) || !choixDuSortPermis(get, set, { formeChoisie: forme }, { verbe: 'jetRegler', args: ['cascade', 'formeConjuree', forme, garanti(pid, 'cascade', 'étape de l’incantation')] })) return;
+        const pc = garanti(incantationEnCours(get()), 'incantation', 'forme au choix du lanceur');
+        // Les options d'une forme (ses Traits facultatifs) tombent avec elle.
+        reglerLIncantation(set, { formeChoisie: forme, ...((pc.formeChoisie ?? formesEnAttente(get())[0]?.id) === forme ? {} : { optionsDeSurincantation: undefined }) });
+      },
+      choixDeCibles: (id) => {
+        if (refuseSi(get, set, (s) => refusDuChoixDeCibles(s, id))) return;
+        reglerLIncantation(set, { choixDeCibles: id });
+      },
+      effetAuChoix: (id, pid) => {
+        if (refuseSi(get, set, (s) => refusDeLOptionDuSort(s, id)) || !choixDuSortPermis(get, set, { effetAuChoix: id }, { verbe: 'jetRegler', args: ['cascade', 'effetAuChoix', id, garanti(pid, 'cascade', 'étape de l’incantation')] })) return;
+        reglerLIncantation(set, { effetAuChoix: id });
+      },
+      directionDePoussee: (cap) => {
+        if (refuseSi(get, set, (s) => refusDuCapDePoussee(s, cap)) || !estCapDePoussee(cap)) return;
+        reglerLIncantation(set, { directionDePoussee: cap });
+      },
+      discret: (discreet) => reglerLIncantation(set, { discreet }),
+      /** Refusé par `refusDesBlessuresContreDR`, que la fenêtre lit aussi. ADE II 04 l.452 */
+      blessuresContreDR: (n) => {
+        if (refuseSi(get, set, (s) => refusDesBlessuresContreDR(s, n))) return;
+        perdreDesBlessuresContreDR(get, set, n);
+      },
+      jetsDeTable: (n) => {
+        const pc = incantationEnCours(get());
+        if (!pc || !pc.result?.cast) return;
+        const max = pc.overcast?.duration ?? 0;
+        reglerLIncantation(set, { chosenTableRolls: Math.max(0, Math.min(n, max)) });
+      },
+      surincantationPortee: surincantation('range'),
+      surincantationZone: surincantation('zone'),
+      surincantationDuree: surincantation('duration'),
+      surincantationCibles: surincantation('targets'),
+      surincantationDegats: surincantation('damage'),
+      surincantationOption: surincantation('option'),
+      /** Refusé par `refusDesOptionsDeSurincantation`, que la fenêtre lit aussi ; les axes et les cibles déjà pris se
+       *  rejugent (`surincantationRejugee`). */
+      optionsDeSurincantation: (cles) => {
+        if (refuseSi(get, set, (s) => refusDesOptionsDeSurincantation(s, cles))) return;
+        const pc = garanti(incantationEnCours(get()), 'incantation', 'options de Surincantation');
+        const prises = optionsPrises(optionsDeSurincantationEnAttente(get()), cles).map((o) => o.cle);
+        reglerLIncantation(set, surincantationRejugee(get(), { ...pc, optionsDeSurincantation: prises.length ? prises : undefined }));
+      },
+      /** Les cibles ÉLIGIBLES (portée surincantée comprise, éveillées, LDB 47), dans la capacité (`capaciteDeCibles`). Une
+       *  liste hors de ces bornes est refusée. */
+      ciblesSupplementaires: (ids) => {
+        const pc = incantationEnCours(get());
+        if (!pc || !pc.result?.cast) return;
+        const pool = acteursEnJeu(get());
+        const caster = actorIn(get(), pc.casterId);
+        const spell = effectiveSpellOf(pc, caster, get().catalogue);
+        if (!caster || !spell) return;
+        const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), get().catalogue).map((c) => c.id));
+        const cap = capaciteDeCibles(spell, pc.overcast?.targets ?? 0, caster, get().catalogue);
+        const refus: RaisonDuRefus | null = ids.length > cap ? { motif: 'ciblesAuDela', cap }
+          : new Set(ids).size < ids.length ? { motif: 'cibleRepetee' }
+            : ids.some((id) => id === pc.targetId || !eligibles.has(id)) ? { motif: 'cibleIneligible' } : null;
+        if (refus) return void refuserGeste(get, set, refus);
+        reglerLIncantation(set, { extraTargetIds: [...ids] });
+      },
+      /** La carte prend la main : la désignation des cibles (en combat seulement, hors combat la fenêtre les nomme), la
+       *  pose de la zone, refusée par `refusDeLaPose` ; `null` rend la main à la fenêtre. */
+      carte: (tenue) => {
+        const placant = !!incantationEnCours(get())?.zone?.placing;
+        if (tenue === 'zone' || (tenue === null && placant)) {
+          if (refuseSi(get, set, (s) => refusDeLaPose(s, tenue === 'zone'))) return;
+          const pc = garanti(incantationEnCours(get()), 'incantation', 'pose de la zone');
+          const zone = garanti(pc.zone, pc.spellId, 'pose de la zone');
+          reglerLIncantation(set, { zone: { ...zone, placing: tenue === 'zone' } });
+          return;
+        }
+        const pc = incantationEnCours(get());
+        if (!pc || !pc.result?.cast || !get().battle) return;
+        reglerLIncantation(set, { pickingTargets: tenue === 'cibles' });
+      },
       // L'étape courante de la manœuvre reconstruite à l'Avantage dépensé, de 1 au dépensable : sa ligne lit le reste. LDB 85 l.290
       avantage: (n, pid) => {
         const pc = get().pendingCascade;
@@ -3620,11 +3608,54 @@ export function validationsDuCombat(get: Get, set: Set) {
   return { debutDuRound: () => lancerLeRound(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
+/** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
+ *  `passerDevant`) : le Contre-sort (LDB 46 l.156), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
+ *  aboutit (VDM 05 l.302 ; HEPG 42 l.163). La zone à poser attend ensuite la carte, et le Sort part. */
+function cloreLIncantation(get: Get, set: Set): void {
+  const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
+  const { catalogue: cat } = get();
+  const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
+  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
+  const joue = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort');
+  const aboutit = castAfterCrit(lance, pc.critChoice);
+  const candidats = contreSortAttendu(get(), pc);
+  const option = aboutit ? epreuveDue(pc, lanceur, cat) : undefined;
+  const du = candidats.length ? () => pousserLeContreSort(get, set, candidats)
+    : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
+      : aboutit && deDuSortDu(joue, lanceur, cat) ? () => pousserLeDeDuSort(set, lanceur, joue, cat) : null;
+  if (du) {
+    reglerLIncantation(set, { counterspellRouted: true });
+    if (!passerDevant(get, set, du)) cloreLIncantation(get, set);
+    return;
+  }
+  // La zone non posée attend son centre, celui de la carte ou de l'IA : sans lui, le Sort se résout sans cible. LDB 47 l.28
+  if (zoneNonPosee(pc)) {
+    const ia = aiDriven(get(), lanceur);
+    const centre = ancreDeLaZdE(joue) === 'caster' ? ancreDuLanceur(joue, lanceur) : (ia || pc.gardes) && pc.zone.autoCenter ? { ...pc.zone.autoCenter, altitude: pc.zone.autoCenter.altitude ?? 0 } : ia ? centreDeLIA(get, pc, lanceur, joue, lance) : undefined;
+    if (!aboutit || (ia && !centre)) {
+      const passe = franchirLaPorte(get, set, lanceur, [], { verbe: 'jetValider', args: ['cascade'] }, { enchaine: true });
+      if (passe) resoudreLeSortDeZone(get, set, passe, pc, lanceur, joue, lance, []);
+      return;
+    }
+    if (centre && get().battle) castCommitZone(get, set, centre);
+    else get().jetRegler('cascade', 'carte', 'zone', etapeDIncantationCourante(get())?.id);
+    return;
+  }
+  // La Surincantation a pu ajouter des cibles depuis le clic. LDB 47 l.28-31 ; LDB 40 l.29-31
+  const cibles = ciblesDeLIncantation(get(), pc, joue);
+  const passe = franchirLaPorte(get, set, lanceur, aboutit ? faitsDuSort(lanceur, cibles, joue, cat, pc.formeChoisie) : [], { mode: 'incantation' }, { enchaine: true });
+  if (passe === 'attend') return;
+  if (passe === 'perdu') return renoncerAuLancement(get, set);
+  // Ce que ses cibles opposent, ses contacts puis `applyCast` (`jouerLeLancer`) sont la suite de l'étape : ce qu'ils poussent
+  // (opposition, contact, Critique, Imparfaite, Colère) la suit dans sa séquence.
+  finirLIncantation(get, set, () => jouerLeLancer(get, set, { ...pc, passe }));
+}
+
 /** Les clôtures des flux du combat (`CloturesDuJet`) : `jetValider` les joue, tant que le flux les ouvre. */
 export function cloturesDuCombat(get: Get, set: Set) {
   return {
     // Valider l'étape courante de la cascade, quelle que soit son interaction.
-    cascade: () => validerLEtape(get, set),
+    cascade: () => (etapeDIncantationCourante(get()) ? cloreLIncantation(get, set) : validerLEtape(get, set)),
     manoeuvreDuNavire: () => {
       const { battle, pendingShipManeuver: p } = get();
       if (!battle || !p) return;
@@ -3660,72 +3691,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       p.participants.forEach((x) => gacherLaVisee(get().battle, inBattleId(get().battle, x.id), 'action', get().catalogue));
       if (!suspendu) checkBattleOver(get, set);
       bus.emit(EVT.SCENE_DIRTY);
-    },
-    incantation: () => {
-      const { pendingCast: pc } = get();
-      if (!pc) return;
-      const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
-      // Contre-sort dû : l'hôte cède la main, le jet figé (`counterspellRouted`). Sa suite pousse les étapes du
-      // Contre-sort puis l'hôte qui reprend l'incantation et l'applique. LDB 46 l.156 ; contrat-hote.md
-      const candidats = contreSortAttendu(get(), pc);
-      if (candidats.length) {
-        const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
-          pousserLeContreSort(get, set, candidats);
-          pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
-        });
-        return;
-      }
-      // Test dû par une option prise : même cession de main. HEPG 42 l.95, l.247
-      const { catalogue: cat } = get();
-      const eprouve = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-      const option = castAfterCrit(lance, pc.critChoice) ? epreuveDue(pc, eprouve, cat) : undefined;
-      if (option) {
-        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
-          pousserLEpreuve(set, eprouve, option, { id: pc.spellId }, cat);
-          pushHost(get, set, (index) => hoteDIncantation(get, eprouve, `incantation-${eprouve.id}-${index}`));
-        });
-        return;
-      }
-      // Dé dû par un Sort qui aboutit : l'hôte cède la main comme au Contre-sort, le jet figé. VDM 05 l.302 ; HEPG 42 l.163
-      const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-      const joue = garanti(effectiveSpellOf(pc, lanceur, get().catalogue), pc.spellId, 'sort');
-      if (castAfterCrit(lance, pc.critChoice) && deDuSortDu(joue, lanceur, cat)) {
-        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
-          pousserLeDeDuSort(set, lanceur, joue, cat);
-          pushHost(get, set, (index) => hoteDIncantation(get, lanceur, `incantation-${lanceur.id}-${index}`));
-        });
-        return;
-      }
-      // ZONE non posée → la confirmation NE résout JAMAIS en mono-cible sur l'ancre lanceur : ce bloc est
-      // l'UNIQUE sortie d'une ZdE non posée (héros comme IA), exactement la même pour tous. Seul l'éventuel
-      // « clic » de pose change de SOURCE (souris du héros / décision de l'IA), comme l'auto-combat fournit
-      // déjà ses jets.
-      if (zoneNonPosee(pc)) {
-        const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-        const spell = garanti(effectiveSpellOf(pc, caster, get().catalogue), pc.spellId, 'sort');
-        const castable = castAfterCrit(lance, pc.critChoice);
-        // Sort qui n'aboutit PAS (raté / DISSIPÉ par Contre-sort, LDB 46 l.156) : aucune zone à poser, aucune
-        // cible (LDB 47 l.28) — la tentative se résout sans cible.
-        const ia = aiDriven(get(), caster);
-        const centre = ancreDeLaZdE(spell) === 'caster' ? ancreDuLanceur(spell, caster) : (ia || pc.gardes) && pc.zone.autoCenter ? { ...pc.zone.autoCenter, altitude: pc.zone.autoCenter.altitude ?? 0 } : ia ? centreDeLIA(get, pc, caster, spell, lance) : undefined;
-        if (!castable || (ia && !centre)) {
-          const passe = franchirLaPorte(get, set, caster, [], { verbe: 'jetValider', args: ['incantation'] }, { enchaine: true });
-          if (passe) resoudreLeSortDeZone(get, set, passe, pc, caster, spell, lance, []);
-          return;
-        }
-        if (centre && get().battle) castCommitZone(get, set, centre);
-        else get().jetRegler('incantation', 'carte', 'zone');
-        return;
-      }
-      // La Surincantation a pu ajouter des cibles depuis le clic. LDB 47 l.28-31 ; LDB 40 l.29-31
-      const cibles = ciblesDeLIncantation(get(), pc, joue);
-      const passe = franchirLaPorte(get, set, lanceur, castAfterCrit(lance, pc.critChoice) ? faitsDuSort(lanceur, cibles, joue, get().catalogue, pc.formeChoisie) : [], { mode: 'incantation' }, { enchaine: true });
-      if (passe === 'attend') return;
-      if (passe === 'perdu') return renoncerAuLancement(get, set);
-      // L'hôte `incantation` se clôt par la sortie d'hôte (#4248, #4429) : ce que ses cibles opposent, ses contacts puis `applyCast` (`jouerLeLancer`)
-      // sont sa suite, ce qu'ils poussent (opposition, contact, Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
-      sortirDeLHote(get, set, { pendingCast: null }, () => jouerLeLancer(get, set, { ...pc, passe }));
     },
   } satisfies Partial<CloturesDuJet>;
 }

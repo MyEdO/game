@@ -13,7 +13,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
 import { castSpell, isDispellableCast } from './combat/incantation';
 import { ruleDef } from '../engine/policy';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import { spells, findSpellById } from '../data/index';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -28,6 +28,8 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -87,35 +89,35 @@ function horsCombat(spellId: string, de: number | null = 11): { banc: Banc; V: C
   L.spells = [spellId];
   banc.setState({ battle: null, party: [L, V] });
   // Une Prière se pose ouverte : le lanceur d'épreuve n'a pas de culte.
-  if (castInfoIsPrayer(findSpellById(spellId)!)) banc.setState({ pendingCast: { casterId: L.id, targetId: V.id, spellId, missile: false, result: null } });
+  if (castInfoIsPrayer(findSpellById(spellId)!)) banc.setState({ ...incantationPosee({ casterId: L.id, targetId: V.id, spellId, missile: false, result: null }) });
   else banc.getState().incanterLeSort(L.id, spellId, V.id);
-  expect(banc.getState().pendingCast, `chemin : ${spellId} s’ouvre`).toMatchObject({ casterId: L.id, spellId });
+  expect(incantationEnCours(banc.getState()), `chemin : ${spellId} s’ouvre`).toMatchObject({ casterId: L.id, spellId });
   if (de != null) {
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', de);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', de, idDeLIncantation(banc.getState()));
   }
   return { banc, V };
 }
 
-const choisi = (s: Jeu) => s.pendingCast?.critChoice;
+const choisi = (s: Jeu) => incantationEnCours(s)?.critChoice;
 const effet = (s: Jeu, c: CritChoice) => fenetreDIncantation(s)?.critique?.options.find((o) => o.valeur === c);
 
 describe('Incantation Critique : l’effet offert par la fenêtre est celui que le verbe accepte (LDB 46 l.26-32)', () => {
   it('Sort à op de Dégâts hors Projectile : « Blessure Critique » offerte et acceptée (LDB 46 l.30)', () => {
     const { banc } = horsCombat(FIXTURES.degats.id);
-    expect(banc.getState().pendingCast!.result, 'le double 11 lance le Sort').toMatchObject({ cast: true, isCritical: true });
+    expect(incantationEnCours(banc.getState())!.result, 'le double 11 lance le Sort').toMatchObject({ cast: true, isCritical: true });
     expect(effet(banc.getState(), 'critique')?.refus ?? null).toBeNull();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'critique');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'critique', idDeLIncantation(banc.getState()));
     expect(choisi(banc.getState())).toBe('critique');
   });
 
   it('Arme aethyrique : ses attaques infligent les Dégâts, pas le Sort — « Blessure Critique » refusée', () => {
     const { banc } = horsCombat('arme-aethyrique');
-    expect(banc.getState().pendingCast!.result!.isCritical).toBe(true);
+    expect(incantationEnCours(banc.getState())!.result!.isCritical).toBe(true);
     expect(effet(banc.getState(), 'critique')?.refus).toBeTruthy();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'critique');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'critique', idDeLIncantation(banc.getState()));
     expect(choisi(banc.getState())).toBeUndefined();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'ineluctable');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(banc.getState()));
     expect(choisi(banc.getState()), 'les deux autres effets restent offerts').toBe('ineluctable');
   });
 
@@ -123,7 +125,7 @@ describe('Incantation Critique : l’effet offert par la fenêtre est celui que 
     const { banc } = horsCombat(FIXTURES.priere.id);
     expect(fenetreDIncantation(banc.getState())!.critique).toBeNull();
     expect(refusDuChoixCritique(banc.getState(), 'critique')).toBeTruthy();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'critique');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'critique', idDeLIncantation(banc.getState()));
     expect(choisi(banc.getState())).toBeUndefined();
   });
 
@@ -133,7 +135,7 @@ describe('Incantation Critique : l’effet offert par la fenêtre est celui que 
         const { banc } = horsCombat(id);
         const refus = effet(banc.getState(), c)?.refus ?? null;
         expect(refus, 'la fenêtre et le refus pur disent la même chose').toEqual(refusDuChoixCritique(banc.getState(), c));
-        banc.getState().jetRegler('incantation', 'effetCritique', c);
+        banc.getState().jetRegler('cascade', 'effetCritique', c, idDeLIncantation(banc.getState()));
         expect(choisi(banc.getState()) === c).toBe(refus === null);
       });
     }
@@ -144,22 +146,22 @@ describe('Incantation Critique d’un lanceur humain : aucun effet retenu par d�
   it('jet sous le NI à Critique : `choisie` nulle, le Sort ne part pas, ni Surincantation ni clôture avant le choix', () => {
     const { banc } = horsCombat(FIXTURES.puissance.id);
     const s = banc.getState();
-    expect(s.pendingCast!.result, 'le double 11 réussit sous le NI 30').toMatchObject({ cast: false, isCritical: true });
+    expect(incantationEnCours(s)!.result, 'le double 11 réussit sous le NI 30').toMatchObject({ cast: false, isCritical: true });
     expect(fenetreDIncantation(s)!.critique!.choisie).toBeNull();
-    expect(castAfterCrit(s.pendingCast!.result!, s.pendingCast!.critChoice), '« Puissance totale » n’est pas lue en douce').toBe(false);
+    expect(castAfterCrit(incantationEnCours(s)!.result!, incantationEnCours(s)!.critChoice), '« Puissance totale » n’est pas lue en douce').toBe(false);
     expect(fenetreDIncantation(s)!.surincantation).toBeNull();
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast, 'la clôture attend le choix').toBeTruthy();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
-    expect(castAfterCrit(banc.getState().pendingCast!.result!, banc.getState().pendingCast!.critChoice), 'choisi, le Sort part (LDB 46 l.31)').toBe(true);
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState()), 'la clôture attend le choix').toBeTruthy();
+    banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState()));
+    expect(castAfterCrit(incantationEnCours(banc.getState())!.result!, incantationEnCours(banc.getState())!.critChoice), 'choisi, le Sort part (LDB 46 l.31)').toBe(true);
   });
 });
 
 describe('Blessure Critique d’un Sort à Dégâts hors Projectile (LDB 46 l.30)', () => {
   it('l’effet choisi inflige une Blessure critique à la cible qui subit les Dégâts', () => {
     const { banc, V } = horsCombat(FIXTURES.degats.id);
-    banc.getState().jetRegler('incantation', 'effetCritique', 'critique');
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'critique', idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     banc.reprendreTout();
     draineCascade(banc.getState);
     const cible = banc.getState().party.find((c) => c.id === V.id)!;
@@ -169,8 +171,8 @@ describe('Blessure Critique d’un Sort à Dégâts hors Projectile (LDB 46 l.30
 
   it('témoin : « Force inéluctable » n’inflige aucune Blessure critique', () => {
     const { banc, V } = horsCombat(FIXTURES.degats.id);
-    banc.getState().jetRegler('incantation', 'effetCritique', 'ineluctable');
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     banc.reprendreTout();
     expect(banc.getState().party.find((c) => c.id === V.id)!.criticalWounds ?? 0).toBe(0);
   });
@@ -184,19 +186,19 @@ describe('forme d’arme invoquée et ton de la Prière : le verbe refuse ce que
     expect(vue.forme!.options.map((o) => o.valeur)).toEqual(conjureFormOptions(L, banc.getState().catalogue).map((f) => f.weapon));
     expect(refusDeLaForme(banc.getState(), 'corde')).toBeTruthy();
     const posee = vue.forme!.choisie;
-    banc.getState().jetRegler('incantation', 'formeConjuree', 'corde');
-    expect(banc.getState().pendingCast!.formeChoisie).toBe(posee);
+    banc.getState().jetRegler('cascade', 'formeConjuree', 'corde', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.formeChoisie).toBe(posee);
     const offerte = vue.forme!.options[vue.forme!.options.length - 1].valeur as string;
-    banc.getState().jetRegler('incantation', 'formeConjuree', offerte);
-    expect(banc.getState().pendingCast!.formeChoisie).toBe(offerte);
+    banc.getState().jetRegler('cascade', 'formeConjuree', offerte, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.formeChoisie).toBe(offerte);
   });
 
   it('un Sort n’a pas de ton de Prière : le ton discret refusé, comme la fenêtre le dit (LDB 40 l.42)', () => {
     const { banc } = horsCombat(FIXTURES.sansDegats.id, null);
     expect(fenetreDIncantation(banc.getState())!.ton).toBeNull();
     expect(refusDuReglage(banc.getState(), 'discret')).toBeTruthy();
-    banc.getState().jetRegler('incantation', 'discret', true);
-    expect(banc.getState().pendingCast!.discreet).toBeUndefined();
+    banc.getState().jetRegler('cascade', 'discret', true, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.discreet).toBeUndefined();
   });
 });
 
@@ -220,7 +222,7 @@ function enCombat(banc: Banc) {
   E.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
   E.spells = [FIXTURES.degats.id, FIXTURES.sansDegats.id];
   H.pos = { x: 2, y: 2 }; E.pos = { x: 4, y: 2 };
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false }, pendingCast: null, pendingCascade: null });
+  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false }, pendingCascade: null });
   return { H: banc.getState().battle!.combatants.find((c) => c.id === H.id)!, E: banc.getState().battle!.combatants.find((c) => c.id === E.id)! };
 }
 
@@ -230,20 +232,20 @@ describe('pose de la Zone d’Effet : refusée sur un Sort qui ne part pas, la p
     const { H } = enCombat(banc);
     banc.setState({ battle: { ...banc.getState().battle!, action: 'incantation', selectedSpellId: 'explosion' } });
     banc.getState().cliquerLaCase({ x: 9, y: 9 });
-    expect(banc.getState().pendingCast, 'chemin : la zone s’ouvre sans centre').toMatchObject({ casterId: H.id, zone: { center: null } });
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 99);
-    expect(banc.getState().pendingCast!.result!.cast).toBe(false);
+    expect(incantationEnCours(banc.getState()), 'chemin : la zone s’ouvre sans centre').toMatchObject({ casterId: H.id, zone: { center: null } });
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 99, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result!.cast).toBe(false);
     expect(fenetreDIncantation(banc.getState())!.pose!.refus).toEqual(refusDeLaPose(banc.getState(), true));
     expect(refusDeLaPose(banc.getState(), true)).toBeTruthy();
-    banc.getState().jetRegler('incantation', 'carte', 'zone');
-    expect(banc.getState().pendingCast!.zone!.placing, 'la fenêtre ne s’efface pas').toBeFalsy();
-    banc.getState().jetValider('incantation');
+    banc.getState().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.zone!.placing, 'la fenêtre ne s’efface pas').toBeFalsy();
+    banc.getState().jetValider('cascade');
     const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
     expect(courante().kind, 'le jet raté reste dissipable : l’ennemi témoin contre (LDB 46 l.156)').toBe('contre-sort');
     banc.getState().jetValider('cascade');
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast, 'l’incantation ratée se clôt : rien ne bloque').toBeNull();
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState()), 'l’incantation ratée se clôt : rien ne bloque').toBeNull();
   });
 });
 
@@ -252,18 +254,18 @@ describe('lanceur ennemi au siège MJ : il surincante et annule comme un héros,
     const banc = ouvrirLeBanc({ desFixes: true });
     const { H, E } = enCombat(banc);
     banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } });
-    const ouvrir = () => banc.setState({ pendingCast: { casterId: E.id, targetId: H.id, spellId: FIXTURES.sansDegats.id, missile: false, result: null } });
+    const ouvrir = () => banc.setState({ ...incantationPosee({ casterId: E.id, targetId: H.id, spellId: FIXTURES.sansDegats.id, missile: false, result: null }) });
     ouvrir();
     expect(fenetreDIncantation(banc.getState())!.annulation).toBeNull();
-    banc.getState().jetAnnuler('incantation');
-    expect(banc.getState().pendingCast, 'l’ennemi du MJ renonce').toBeNull();
+    banc.getState().jetAnnuler('cascade');
+    expect(incantationEnCours(banc.getState()), 'l’ennemi du MJ renonce').toBeNull();
     ouvrir();
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 3);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 3, idDeLIncantation(banc.getState()));
     const sur = fenetreDIncantation(banc.getState())!.surincantation!;
     expect(sur.axes.find((a) => a.axe === 'duration')!.refusDAllouer).toBeNull();
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
-    expect(banc.getState().pendingCast!.overcast?.duration).toBe(1);
+    banc.getState().jetRegler('cascade', 'surincantationDuree', 1, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.overcast?.duration).toBe(1);
   });
 
   for (const gmSeat of [0, undefined]) {
@@ -271,16 +273,16 @@ describe('lanceur ennemi au siège MJ : il surincante et annule comme un héros,
       const banc = ouvrirLeBanc({ desFixes: true });
       const { H, E } = enCombat(banc);
       banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } });
-      banc.setState({ pendingCast: { casterId: E.id, targetId: H.id, spellId: FIXTURES.sansDegats.id, missile: false, result: null } });
-      banc.getState().jetLancer('incantation');
-      banc.getState().jetImposerLeResultat('incantation', 3);
+      banc.setState({ ...incantationPosee({ casterId: E.id, targetId: H.id, spellId: FIXTURES.sansDegats.id, missile: false, result: null }) });
+      jeterLIncantation(banc.getState());
+      banc.getState().jetImposerLeResultat('cascade', 3, idDeLIncantation(banc.getState()));
       banc.setState({ net: { ...banc.getState().net, gmSeat } });
       expect(refusDuPasDeSurincantation(banc.getState(), 'duration', 1) === null, 'le pas de Durée revient au seul siège qui pilote le lanceur').toBe(gmSeat === 0);
       for (const axe of ['range', 'duration', 'targets'] as const) {
-        const avant = banc.getState().pendingCast!.overcast?.[axe] ?? 0;
+        const avant = incantationEnCours(banc.getState())!.overcast?.[axe] ?? 0;
         const refus = refusDuPasDeSurincantation(banc.getState(), axe, avant + 1);
-        banc.getState().jetRegler('incantation', REGLAGE_DE_L_AXE[axe], avant + 1);
-        expect((banc.getState().pendingCast!.overcast?.[axe] ?? 0) > avant, axe).toBe(refus === null);
+        banc.getState().jetRegler('cascade', REGLAGE_DE_L_AXE[axe], avant + 1, idDeLIncantation(banc.getState()));
+        expect((incantationEnCours(banc.getState())!.overcast?.[axe] ?? 0) > avant, axe).toBe(refus === null);
       }
     });
   }
@@ -290,13 +292,13 @@ describe('le lanceur que conduit le moteur écrit sa politique au jet ; le lance
   it('ennemi sans siège MJ, Sort à Dégâts : Incantation Critique écrite au jet (`defaultCritChoice`)', () => {
     const banc = ouvrirLeBanc();
     const { H, E } = enCombat(banc);
-    let res: NonNullable<Jeu['pendingCast']> | null = null;
+    let res: NonNullable<ReturnType<typeof incantationEnCours>> | null = null;
     // Recherche BORNÉE et déterministe d'un jet d'IA critique : le sujet est l'écriture du choix.
     for (let seed = 1; seed <= 200 && !res; seed++) {
       banc.getState().ensemencerLeTirage(seed);
-      banc.setState({ pendingCast: null, pendingCascade: null });
+      banc.setState({ pendingCascade: null });
       castSpell(banc.getState, banc.setState, E, H, FIXTURES.degats.id, null);
-      const pc = banc.getState().pendingCast;
+      const pc = incantationEnCours(banc.getState());
       if (pc?.result?.isCritical) res = pc;
     }
     expect(res, 'la fenêtre de graines produit une Incantation Critique de l’IA').toBeTruthy();
@@ -313,10 +315,10 @@ describe('le NI d’un Sort se lit à un seul site, `castingNumberOf` (B3)', () 
     banc.setState({ battle: null, party: [L] });
     banc.getState().incanterLeSort(L.id, FIXTURES.rituel.id, L.id);
     avanceEtapeCascade(banc.getState, undefined, () => 'incanter');
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 3);
-    expect(banc.getState().pendingCast!.result, 'chemin : le Rituel part au NI réduit').toMatchObject({ cast: true, niRequired: 4 });
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 3, idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.result, 'chemin : le Rituel part au NI réduit').toMatchObject({ cast: true, niRequired: 4 });
+    banc.getState().jetValider('cascade');
     banc.reprendreTout();
     const porteur = banc.getState().party.find((c) => c.id === L.id)!;
     const effet = (porteur.activeEffects ?? []).find((e) => e.spell?.spellId === FIXTURES.rituel.id);
@@ -350,7 +352,7 @@ describe('« Force inéluctable » et la Dissipation — la CONDITION diffère p
   const pc = (cast: boolean) => ({
     casterId: 'w', targetId: 't', spellId: 'x', missile: true,
     result: crit(cast, 3), critChoice: 'ineluctable' as const,
-  }) as unknown as PendingCast;
+  }) as unknown as IncantationEnCours;
 
   it('option OFF (`LDB 46 l.32`) : « si vous obtenez suffisamment de DR » — sans le DR, le Sort reste dissipable', () => {
     expect(isDispellableCast(pc(true), projectile as never, ldb), 'DR suffisant → indissipable').toBe(false);
@@ -361,7 +363,7 @@ describe('« Force inéluctable » et la Dissipation — la CONDITION diffère p
     expect(isDispellableCast(pc(true), projectile as never, vdm)).toBe(false);
     expect(isDispellableCast(pc(false), projectile as never, vdm), 'aucune condition de DR sous VDM').toBe(false);
     // « Puissance totale » (`VDM 02 l.55`) reste dissipable dans le régime révisé.
-    const puissance = { ...pc(false), critChoice: 'puissance' } as unknown as PendingCast;
+    const puissance = { ...pc(false), critChoice: 'puissance' } as unknown as IncantationEnCours;
     expect(isDispellableCast(puissance, projectile as never, vdm)).toBe(true);
   });
 });

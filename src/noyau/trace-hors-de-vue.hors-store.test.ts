@@ -43,6 +43,8 @@ import { texteOuNomDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
 import { lancerLAttaque } from './attaque.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -406,10 +408,10 @@ describe('designerLaPersonne — hors combat, le groupe et les personnages de sc
     scene.entities = [personnage('pnj-vu', 3, 2), personnage('pnj-embusque', 2, 3, true)];
     banc.setState({ scene, partyPos: { x: 2, y: 2 }, mode: 'exploration', battle: null });
     banc.getState().incanterLeSort(w.id, 'colerique', s.id);
-    if (!banc.getState().pendingCast!.result) banc.getState().jetLancer('incantation');
-    const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } } });
-    banc.getState().jetValider('incantation');
+    if (!incantationEnCours(banc.getState())!.result) jeterLIncantation(banc.getState());
+    const pc = incantationEnCours(banc.getState())!;
+    reglerLIncantation(banc.setState, { result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } });
+    banc.getState().jetValider('cascade');
     const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'personneChoisie');
     expect(etape, 'la fenêtre du choix d’une personne').toBeDefined();
     expect(etape!.options!.map((o) => o.label)).toEqual([w.label, p.label, 'Personnage pnj-vu']);

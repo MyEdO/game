@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { rollBatchParticipant, sortirDeLHote } from './cascade';
+import { rollBatchParticipant, passerDevant } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { runFlow } from './effets/effets';
 import { startIntimider } from './combatManeuvers';
@@ -13,7 +13,7 @@ import { runCombatFlow } from './combat/triggeredTest';
 import { advanceTurn, applyCast } from './combat/enchainement';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { effectiveSpellOf } from './combat/surincantation';
-import { etapeDeDissipation, openCastCascade } from './combat/incantation';
+import { etapeDeDissipation, ouvrirLIncantation } from './combat/incantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { pousserLeContreSort } from './combat/contreSort';
 import { actionDePlusOfferte } from './endTurnGuard';
@@ -38,6 +38,7 @@ import type { Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { reglerLIncantation } from './etapeDIncantation';
 
 type Coeur = '4e' | '5e';
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
@@ -298,10 +299,10 @@ describe('Halo purificateur (VDM 04 l.416)', () => {
   };
   /** Le DR du Contre-sort du sorcier contre le Sort `spellId` de l'ennemi. */
   const contrer = (b: Banc, spellId: string): number => {
-    b.setState({ pendingCascade: null, pendingCast: { casterId: 'ennemi', targetId: 'mage', spellId, missile: false, result: null } as never });
-    openCastCascade(b.getState, b.setState, lu(b, 'ennemi'));
-    b.setState({ pendingCast: { ...b.getState().pendingCast!, result: jet(2) } });
-    sortirDeLHote(b.getState, b.setState, { pendingCast: { ...b.getState().pendingCast! } }, () => pousserLeContreSort(b.getState, b.setState, [lu(b, 'sorcier')]));
+    b.setState({ pendingCascade: null, });
+    ouvrirLIncantation(b.getState, b.setState, lu(b, 'ennemi'), { casterId: 'ennemi', targetId: 'mage', spellId, missile: false, result: null });
+    reglerLIncantation(b.setState, { result: jet(2) });
+    passerDevant(b.getState, b.setState, () => pousserLeContreSort(b.getState, b.setState, [lu(b, 'sorcier')]));
     const etape = () => { const p = b.getState().pendingCascade!; return p.participants[p.cursor]; };
     b.getState().jetRegler('cascade', 'choix', 'solo', etape().id);
     b.getState().jetValider('cascade');

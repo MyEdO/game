@@ -24,6 +24,7 @@ import type { Combatant } from '../engine/types';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -51,9 +52,9 @@ function benir(cibleId: string, dieu: string): void {
   const pretresse = combattant({ id: 'p', label: 'Mère Ilse', pos: { x: 2, y: 3 }, talents: beni(dieu) });
   banc.setState({
     party: [...party, pretresse], ...(battle ? { battle: { ...battle, combatants: [...battle.combatants, pretresse] } } : {}),
-    pendingCast: { casterId: 'p', targetId: cibleId, spellId: 'benediction-de-conscience', missile: false, result: { cast: true, roll: 12, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } } as never,
+    ...incantationPosee({ casterId: 'p', targetId: cibleId, spellId: 'benediction-de-conscience', missile: false, result: { cast: true, roll: 12, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } } as never),
   });
-  g().jetValider('incantation');
+  g().jetValider('cascade');
   draineEtapes(banc.getState, 20);
   banc.setState((s) => ({ party: s.party.filter((c) => c.id !== 'p'), ...(battle ? { battle: { ...battle, combatants: s.battle!.combatants.filter((c) => c.id !== 'p') } } : {}) }));
 }

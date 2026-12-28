@@ -203,6 +203,7 @@ import { aPorteeDe } from './monde/exploreNav';
 import { postesPretsAFaireFeu } from './monde/shipBattery';
 import { nomEnVue } from './visionDuGroupe';
 import { nomDe } from '../engine/nom';
+import { etapeDIncantationCourante } from './etapeDIncantation';
 
 type ActionDef = EntreeDuDataset<'actions'>;
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -1459,21 +1460,21 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   // ── SORTIES D'INTERLUDE (`surface: 'interlude'`) : une entrée NOMMÉE par interlude, chacune la sortie de sa fenêtre.
   fermerLeBalayage: horsDuTour(() => geste('fenetreFermer', 'frappeMortelle')),
   renoncerALaSecondeFrappe: horsDuTour(() => geste('fenetreFermer', 'secondeFrappe')),
-  renoncerALaCarte: horsDuTour(() => geste('jetRegler', 'incantation', 'carte', null)),
+  renoncerALaCarte: horsDuTour(({ etat }) => geste('jetRegler', 'cascade', 'carte', null, etapeDIncantationCourante(etat)?.id)),
   /** Sortie du placeur de zone, ROUTÉE PAR LA SOURCE que mesure `placingZoneOf` — symétrique de `commitPlacedZone` (même
    *  aiguilleur pour poser et pour renoncer) : un sort revient à sa modale, un pilonnage referme son placeur. */
   renoncerALaZone: horsDuTour(({ etat }) => {
     const pz = placingZoneOf(etat, catalogueDu(etat));
     if (!pz) return null;
     switch (pz.source) {
-      case 'incantation': return geste('jetRegler', 'incantation', 'carte', null);
+      case 'incantation': return geste('jetRegler', 'cascade', 'carte', null, etapeDIncantationCourante(etat)?.id);
       case 'siege': return geste('fenetreFermer', 'viseeDeSiege');
       case 'deplacement': return geste('fenetreFermer', 'zoneADeplacer');
       default: return pz.source satisfies never;
     }
   }),
   /** Le sort jeté dont la zone est en pose se résout sans cible ; le pilonnage n'en a pas. LDB 47 l.28 */
-  renoncerAuSortJete: horsDuTour(({ etat }) => (placingZoneOf(etat, catalogueDu(etat))?.source === 'incantation' ? geste('jetAnnuler', 'incantation') : null)),
+  renoncerAuSortJete: horsDuTour(({ etat }) => (placingZoneOf(etat, catalogueDu(etat))?.source === 'incantation' ? geste('jetAnnuler', 'cascade') : null)),
   /** L'adversaire désigné sur la carte, validé dans la fenêtre de son étape. */
   validerLaDesignation: horsDuTour(() => geste('jetValider', 'cascade')),
   desarmerLaBatterie: horsDuTour(() => geste('desarmerLeMode')),

@@ -37,6 +37,7 @@ import type { Combatant } from '../engine/types';
 import { auCombat } from './optionsDeSurincantation.testkit';
 import { E, lancer as incanterEn, passerLeRound, perdues, zones, type Combat } from './sortJoue.testkit';
 import type { MapRoute } from './worldMap';
+import { incantationEnCours } from './etapeDIncantation';
 
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
 const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
@@ -141,7 +142,7 @@ describe('l’Humeur de Manann', () => {
     let offres = 0;
     for (let i = 0; i < 60 && g().pendingCascade && !mods.length; i++) {
       const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
-      if (g().pendingCast) { imposerLesD100(21); g().jetLancer('incantation'); g().jetValider('incantation'); continue; }
+      if (incantationEnCours(g())) { imposerLesD100(21); avanceEtapeCascade(g); continue; }
       if (etape?.kind === tirage) mods.push(etape.table?.mod);
       if (etape?.options?.some((o) => o.key === 'navigation-benie')) offres += 1;
       avanceEtapeCascade(g, (e) => (e.kind === 'mer-meteo' ? 3 : 1), (e) => (e.options?.some((o) => o.key === 'navigation-benie') ? 'navigation-benie' : undefined));

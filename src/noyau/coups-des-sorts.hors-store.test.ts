@@ -26,6 +26,8 @@ import { expectedSpellOutput } from './monde/aiSpellValue';
 import { actorIn } from './monde/combatants';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const DR = 7;
 const BFM = 4;
@@ -83,11 +85,11 @@ function lancer({ banc }: { banc: Banc }, s: EntreeVivante<SpellData>, de = 50, 
   jeu().incanterLeSort('lanceur', s.id);
   if (!centre) cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
   lesDesA(de, de, () => {
-    jeu().jetLancer('incantation');
-    jeu().jetImposerLeResultat('incantation', JET);
-    expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: DR });
+    jeterLIncantation(jeu());
+    jeu().jetImposerLeResultat('cascade', JET, idDeLIncantation(jeu()));
+    expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: DR });
     if (centre) castCommitZone(jeu, banc.setState, centre);
-    jeu().jetValider('incantation');
+    jeu().jetValider('cascade');
     draineCascade(jeu);
   });
 }

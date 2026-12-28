@@ -1,7 +1,7 @@
 /**
  * Lot 7 — achat/apprentissage de sorts côté noyau : acheterLeSort (PX, Chaos → +1
  * Corruption), Effet d'éditeur learnSpell (sans PX), lecture au grimoire (NI ×2
- * dans le flux pendingCast).
+ * dans l'étape d'incantation).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -25,6 +25,7 @@ import { nomDe } from '../engine/nom';
 import { donneeDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { faitDAcquis } from '../engine/faits';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -32,7 +33,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 beforeEach(() => {
-  banc.setState({ battle: null, party: [], journal: [], pendingCast: null });
+  banc.setState({ battle: null, party: [], journal: [], pendingCascade: null });
   banc.getState().ensemencerLeTirage(41);
 });
 
@@ -245,7 +246,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [w] as Combatant[] });
     banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'grimoireRefuse', qui: 'Sorcier', sort: { id: 'arme-aethyrique' } });
   });
 
@@ -259,7 +260,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     for (const spells of [appris, [...appris, RITUEL_SANS_NI.id]]) for (const verbe of ['incanterLeSort', 'focaliserLeSort'] as const) {
       banc.setState({ party: [{ ...w, spells }] as Combatant[], refus: null });
       banc.getState()[verbe](w.id, RITUEL_SANS_NI.id);
-      expect([banc.getState().pendingCast, banc.getState().pendingCascade]).toEqual([null, null]);
+      expect([incantationEnCours(banc.getState()), banc.getState().pendingCascade]).toEqual([null, null]);
       expect(banc.getState().refus?.raison, verbe).toEqual({ motif: 'rituelNoFormula', sort: { id: RITUEL_SANS_NI.id } });
     }
   });
@@ -281,6 +282,6 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     w.items!.find((i) => i.capabilities?.isGrimoire)!.sortsEcrits = ['arme-aethyrique'];
     banc.setState({ party: [w] as Combatant[] });
     banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id);
-    expect(banc.getState().pendingCast?.support).toEqual({ uid: carriedGrimoire(w, 'arme-aethyrique')!.uid, grimoire: true });
+    expect(incantationEnCours(banc.getState())?.support).toEqual({ uid: carriedGrimoire(w, 'arme-aethyrique')!.uid, grimoire: true });
   });
 });

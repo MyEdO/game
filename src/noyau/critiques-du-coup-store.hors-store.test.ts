@@ -545,7 +545,7 @@ describe('véhicule routier : la coque refuse le Critique (EDOC 07 l.334)', () =
 function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });
   w.spells = ['carreau'];
-  banc.setState({ party: [w], battle: null, pendingCast: null, pendingCascade: null, suspendedCascades: [] });
+  banc.setState({ party: [w], battle: null, pendingCascade: null, suspendedCascades: [] });
   banc.getState().lancerLaScene(structuredClone(testScene()));
   naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');

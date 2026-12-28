@@ -24,6 +24,8 @@ import type { CascadeStep } from './pendings/cascade';
 import { emptyScene } from './monde/scene';
 import { surLOccupant } from './monde/zones.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const DR = 7;
 const BFM = 4;
@@ -92,10 +94,10 @@ function ouvrirLeCombat(cible: Partial<Combatant> = {}, regles: Record<string, b
 function lancerLeSort({ getState: jeu }: Banc, s: EntreeVivante<SpellData>): void {
   jeu().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', JET);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: DR });
-  jeu().jetValider('incantation');
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', JET, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: DR });
+  jeu().jetValider('cascade');
 }
 function incanter(banc: Banc, s: EntreeVivante<SpellData>): void {
   lancerLeSort(banc, s);
@@ -171,8 +173,8 @@ describe('Les Dégâts nés du DR du lancer', () => {
   it('la traversée du mur : Dégâts du Sort, Bonus de Force Mentale et DR, réduits par le Bonus d’Endurance', () => {
     const banc = ouvrirLeCombat();
     castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id, null);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', JET);
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', JET, idDeLIncantation(banc.getState()));
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     const [mur] = banc.getState().battle!.zones!;
     expect(perte(banc, 'voisin', () => applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), vivant(banc, 'voisin').pos!, mur.tiles))).toBe(2 * BFM + DR - BE);

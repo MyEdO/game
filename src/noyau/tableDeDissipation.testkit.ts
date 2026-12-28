@@ -35,7 +35,7 @@ export function tableDeDissipation(mode: 'hote' | 'invite', porteurs: Record<str
   } as never;
   return {
     battle, scene: emptyScene('s', 16, 12), party: [hero, ally],
-    pendingCleave: null, pendingDualStrike: null, pendingCast: null,
+    pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
     pendingSiegeAim: null, dispelCarrierId: null,
     net: {
       ...initialNet(), mode,

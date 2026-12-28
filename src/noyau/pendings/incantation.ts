@@ -15,6 +15,7 @@ import type { ChoixDeNaissance, CreationDuFamilier } from '../../engine/naissanc
 import type { WindsRoll } from '../../engine/windsOfMagic';
 import type { IdDeChoixDeCibles, IdDOptionDuSort } from '../designations';
 import type { SupportDuSort, DesDuSort } from './coup';
+import type { PendingBase } from '../rollFlowFactory';
 
 /** L'issue du contact d'un Sort sur une cible : touchée ou non, et le dé du lanceur, dont se tire la Localisation d'un
  *  Projectile. LDB 46 l.105 ; VDM 02 l.99-101 */
@@ -22,7 +23,7 @@ export interface ContactDuSort { touche: boolean; jet: number }
 
 /** Incantation en attente : flux par modale (sélection → « Lancer » jet figé → Chance → appliquer),
  *  comme l'attaque. Tous les jets méritent leur modale. */
-export interface PendingCast {
+export interface IncantationDue {
   casterId: string;
   targetId: string;
   spellId: string;
@@ -35,12 +36,6 @@ export interface PendingCast {
   soutien?: SupportDetail;
   /** Incantation en Action gratuite, contre 1 Momentum. CRB 021 l.728 */
   libre?: true;
-  /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-  /** Incantation forcée par Résilience (LDB 17 l.68) → le joueur peut CHOISIR la valeur du dé. */
-  forcee?: true;
-  /** Dé FIXÉ par le joueur (option « Dés fixés », `PendingBase.fixed`). */
-  fixed?: boolean;
   /** « Prêchez, ma sœur ! » (LDB 40 l.40-42, option `priere-conviction`) : Prière entonnée
    *  DISCRÈTEMENT / sans conviction (murmurée) → Difficulté d'un cran plus dure (`discreetPrayerDifficulty`).
    *  Ne concerne que les Prières ; absent/faux = à voix haute (Intermédiaire, RAW). */
@@ -48,7 +43,7 @@ export interface PendingCast {
   /** Incantation CRITIQUE (LDB 46 l.26-32) : choix du lanceur — Blessure Critique
    *  (Sort à Dégâts, `sortInfligeDesDegats`) / Puissance totale (lancé quel que soit le NI, dissipable) /
    *  Force inéluctable (indissipable). ÉCRIT avant toute application : par le lanceur (modale) ou par
-   *  le moteur pour un lanceur qu'il conduit (`jetLancer('incantation')`) — les gardes ne lisent QUE ce champ. */
+   *  le moteur pour un lanceur qu'il conduit (`lancerLIncantation`) — les gardes ne lisent QUE ce champ. */
   critChoice?: CritChoice;
   /** La forme que retient le lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature : posée à l'ouverture du
    *  lancement (`formeParDefaut`) ; absente d'un Sort sans forme au choix, ou la première offerte. */
@@ -74,11 +69,11 @@ export interface PendingCast {
   optionsDeSurincantation?: readonly CleDOption[];
   /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
    *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
-   *  (le paquet complet reste le geste zéro-clic) — clampé par le réglage `incantation.surincantationDuree` si la Durée redescend. */
+   *  (le paquet complet reste le geste zéro-clic) — clampé par le réglage `surincantationDuree` si la Durée redescend. */
   chosenTableRolls?: number;
   extraTargetIds?: string[];
   /** Choix des cibles supplémentaires EN COURS sur le champ de bataille : la modale s'efface
-   *  (bandeau TargetPrompt + clic carte → réglage `incantation.ciblesSupplementaires`), « Valider » la restaure. */
+   *  (bandeau TargetPrompt + clic carte → réglage `ciblesSupplementaires`), « Valider » la restaure. */
   pickingTargets?: boolean;
   /** Sort à Zone d'Effet (LDB 47 l.28) — flux « jet PUIS pose » : la modale s'ouvre SANS cible
    *  (`center: null`, `targetId` = ancre lanceur), le jet et la Surincantation (+Zone, +Portée d'une ligne) précèdent
@@ -86,10 +81,8 @@ export interface PendingCast {
    *  (`formeDuLancer`) ; à la pose, tous les combattants de ses cases sont visés par le MÊME jet. */
   zone?: { center: { x: number; y: number } | null; placing?: boolean;
     /** ZdE d'un lanceur IA : CENTRE auto-choisi par l'IA pure (sur un paquet de héros, `ai.ts`
-     *  `castArea.center`), MÉMORISÉ tant que `center` reste null. C'est l'ÉQUIVALENT du curseur souris
-     *  d'un héros : `jetValider('incantation')` (chemin PARTAGÉ) le lit pour poser la zone tout seul quand le lanceur
-     *  est `aiDriven` — exactement comme l'auto-combat fournit `jetLancer('incantation')`/`jetValider('incantation')`. La pose vit ainsi
-     *  dans le `jetValider('incantation')` UNIQUE (gardée par `aiDriven`), pas dans un chemin spécial de Contre-sort.
+     *  `castArea.center`), MÉMORISÉ tant que `center` reste null. La validation de l'incantation y pose la
+     *  zone toute seule quand le lanceur est `aiDriven`.
      *  Absent = pose joueur classique (attend le clic réel). Sans altitude : au sol. */
     autoCenter?: PoseDeZone['centre'] };
   /** Les Vents tirés pour ce seul lancement, près d'un objet qui les attire (`exposeAuxVents`). ADE II 04 l.181 */
@@ -111,14 +104,18 @@ export interface PendingCast {
   objetsVises?: Record<string, string>;
   /** Le Rituel que cette incantation conclut (`rituelFlow.ts`). VDM 02 l.391-393 */
   rituel?: RituelEnCours;
-  /** Le moment du Contre-sort de cette incantation est passé : l'hôte lui a cédé la main à son « Valider »
-   *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
+  /** Le moment du Contre-sort de cette incantation est passé : à son « Valider », il est passé devant elle
+   *  (`cascade.passerDevant`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
   /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
   epreuvesDesOptions?: Record<string, boolean>;
   desDuSort?: DesDuSort;
 }
+
+/** L'incantation que joue une étape, avec ce que ses influences y ont fait : DÉRIVÉE de l'étape
+ *  (`etapeDIncantation.incantationDeLEtape`), jamais rangée. */
+export type IncantationEnCours = IncantationDue & PendingBase;
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
  *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures, le Domaine choisi pour ce qu'il crée et le

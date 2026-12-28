@@ -28,6 +28,8 @@ import { composerLeJeu } from '../hote/catalogue';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const CAT = catalogueDuBanc();
 
@@ -132,12 +134,12 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     expect(malepierreReserveOf(porteur(banc))).toBe(20);
 
     banc.getState().incanterLeSort(sorcier.id, 'armure-aethyrique', sorcier.id);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 12);
-    const consomme = banc.getState().pendingCast!.result!.malepierreConsumed!;
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 12, idDeLIncantation(banc.getState()));
+    const consomme = incantationEnCours(banc.getState())!.result!.malepierreConsumed!;
     expect(consomme).toBeGreaterThan(0);
     expect(malepierreReserveOf(porteur(banc))).toBe(20);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(porteur(banc).items?.find((it) => it.uid === uid)?.niReserve).toBe(20 - 2 * consomme);
   });
 

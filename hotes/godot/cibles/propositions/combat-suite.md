@@ -51,8 +51,8 @@ exemple.
   « critique » à la place de « réussite » ; trois cartes, « Incantation Critique » (une Blessure Critique si le Sort
   inflige des Dégâts, l.30), « Puissance totale » (lancé quels que soient NI et DR, dissipable, l.31), « Force
   inéluctable » (indissipable, l.32) ; `apresLeDe` du socle, « Appliquer » commet la carte choisie.
-- Verbes : `jetRegler('incantation', 'effetCritique', 'critique' | 'puissance' | 'ineluctable')`, puis
-  `jetValider('incantation')` ; `jetAjouterUnDR`, `jetPactiser` restent offerts. Le noyau ferme « Appliquer » tant
+- Verbes : `jetRegler('cascade', 'effetCritique', 'critique' | 'puissance' | 'ineluctable')`, puis
+  `jetValider('cascade')` ; `jetAjouterUnDR`, `jetPactiser` restent offerts. Le noyau ferme « Appliquer » tant
   qu'aucun effet n'est choisi (`refus.jetFerme.choixCritiqueDu`) et la carte « Incantation Critique » d'un Sort sans Dégâts
   (`src/noyau/fenetreDIncantation.ts:120-125`, `refus.sortSansDegats`).
 - À valider : sous-titres des cartes (le jeu n'a que `incantation.puissanceTotale` et
@@ -167,7 +167,7 @@ exemple.
   (« Critique : 33 ») ; à droite « Les Vents s'emballent », le d100 de la table en sceau vide, « à tirer au d100 », le
   texte du livre ; un seul geste, « Lancer le dé ».
 - Verbes : `jetLancer('cascadeTirage', stepId)` ; `jetImposerLeResultat('cascadeTirage', stepId, valeur)` pose le dé
-  (`src/noyau/flowVerbs.ts:113`). Un tirage n'est pas un Test : ni réserves ni Résilience.
+  (`src/noyau/flowVerbs.ts:50`). Un tirage n'est pas un Test : ni réserves ni Résilience.
 - À valider : le titre « Les Vents s'emballent » (absent du jeu) ; pas de champ « Fixer le dé » sur l'image ; le
   Talent Diction instinctive, qui dispense du tirage, n'est dit que par le texte du livre.
 
@@ -236,7 +236,7 @@ exemple.
   double : 66 », les deux dés du Test ; à droite « Oups ! », le d100 en sceau vide, le texte du livre (LDB 14 l.19) ;
   un seul geste, « Lancer le dé ».
 - Verbes : `jetLancer('cascadeTirage', stepId)`, puis `jetValider('cascade')` sur « Continuer »
-  (`src/noyau/flowVerbs.ts:115`).
+  (`src/noyau/flowVerbs.ts:50`).
 - À valider : « Lancer le dé », libellé du tirage de cascade, repris pour la Maladresse.
 
 ## desengagement
@@ -343,7 +343,7 @@ exemple.
   l.69) ; au pied du billet `avantLeDe` du socle : les trois réserves du héros, « Lancer », « Résilience »
   (LDB 17 l.68). La Distance reste à 50 tant que la manche n'est pas tombée.
 - Verbes : `jetLancer('cascade', pid)`, `jetForcerLaReussite('cascade', pid)` avant le dé ; après, `jetRelancer`,
-  `jetAjouterUnDR`, `jetPactiser` par rangée, `jetValider('cascade')` clôt l'étape (`src/noyau/flowVerbs.ts:97`).
+  `jetAjouterUnDR`, `jetPactiser` par rangée, `jetValider('cascade')` clôt l'étape (`src/noyau/flowVerbs.ts:40`).
   Pas d'« Annuler » : la cascade n'en a pas.
 - À valider : les gestes au pied du billet plutôt que dans un bandeau du jet, les héros gardant leur bandeau ;
   l'ordre des rangées ; seuils d'exemple ; l'état après le dé d'une rangée est
@@ -357,7 +357,7 @@ exemple.
   son dé et son DR en cire, la somme mise à jour ; au pied du billet `apresLeDe` du socle sur un échec : les trois
   réserves, « Continuer », « Relancer », « Chance : +1 DR », « Pacte », « Résilience ».
 - Verbes : `jetRelancer('cascade', pid)`, `jetAjouterUnDR('cascade', pid)`, `jetPactiser('cascade', pid)`,
-  `jetForcerLaReussite('cascade', pid)` ; `jetValider('cascade')` sur « Continuer » (`src/noyau/flowVerbs.ts:97`).
+  `jetForcerLaReussite('cascade', pid)` ; `jetValider('cascade')` sur « Continuer » (`src/noyau/flowVerbs.ts:40`).
 - À valider : « Continuer » clôt toute l'étape, pas la seule rangée ; cinq plaques au pied d'un billet élargi.
 
 ## course-poursuite-en-mer-sommation
@@ -386,7 +386,7 @@ exemple.
   Mouvement : une rangée par coureur avec son seuil d'Athlétisme, celle qui joue en cire avec son bonus de Mouvement
   (`pursuitMoveBonus`), les poursuivants en dernière rangée ; au pied `avantLeDe` du socle et « Tout lancer ».
 - Verbes : `jetLancer('cascade', pid)` par rangée, `jetLancer('cascade')` sans rangée sur « Tout lancer »
-  (`rangeeFacultative`, `src/noyau/flowVerbs.ts:153`), `jetForcerLaReussite('cascade', pid)` ;
+  (`rangeeFacultative`, `src/noyau/flowVerbs.ts:88`), `jetForcerLaReussite('cascade', pid)` ;
   `jetRegler('cascade', 'abandon', true)` sur « Abandonner la fuite » (`src/noyau/pursuitFlow.ts:546-550`).
 - À valider : la frise de la mer reprise à l'échelle 0-10 ; « Tout lancer » à droite des gestes de la rangée ;
   « Abandonner la fuite » dans le panneau et non au pied ; les coureurs en silhouettes sur la route ; Distance 4 et

@@ -57,13 +57,9 @@ export function payeurDeLEtape(s: Partie, st: CascadeStep): string | null {
 function porteursDuFlux(s: Partie, flux: FlowKey, pid: string | undefined): (string | undefined)[] {
   const w: FlowVerbs = FLOW_VERBS[flux];
   if (flux === 'cascadeEnBande') return [adversaireFige(s.pendingCascade?.participants[s.pendingCascade.cursor]), pid];
-  if (w.kind === 'multi' && w.pidIsActor) return [pid];
-  if (w.kind === 'multi') {
-    const st = s.pendingCascade?.participants.find((x) => x.id === pid);
-    return [adversaireFige(st), st?.actorId];
-  }
-  const pending = (s as unknown as Record<string, Record<string, unknown> | null | undefined>)[w.jetOwner.pending];
-  return [typeof pending?.[w.jetOwner.field] === 'string' ? (pending[w.jetOwner.field] as string) : undefined];
+  if (w.pidIsActor) return [pid];
+  const st = s.pendingCascade?.participants.find((x) => x.id === pid);
+  return [adversaireFige(st), st?.actorId];
 }
 
 /** Celui qui paie la relance du jet de la rangée `pid` de `flux` ; `null` : personne. LDB 48 l.197 */

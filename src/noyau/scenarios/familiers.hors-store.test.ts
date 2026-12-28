@@ -17,6 +17,7 @@ import { lancerLeScenario } from '../lancementDeScenario';
 import { inBattleId } from '../monde/combatants';
 import { offreDe } from '../verdictsDInterlude/offre';
 import { refusDeLActivite } from '../verdictsDInterlude/apprentissage';
+import { idDeLIncantation, jeterLIncantation } from '../incantation.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 const [LIESE, HEDDA] = ['liese', 'hedda'];
@@ -43,9 +44,9 @@ function focaliserEtIncanter(b: Banc): number {
   let n = 0;
   for (; etape(b)!.defaultChoice === 'focaliser'; n++) { jouer(b, 'focaliser'); jouer(b); expect(etape(b)?.kind).toBe('tourDuRituel'); }
   jouer(b, 'incanter');
-  b.actions.jetLancer('incantation');
-  b.actions.jetImposerLeResultat('incantation', REUSSI);
-  b.actions.jetValider('incantation');
+  jeterLIncantation(b.getState());
+  b.actions.jetImposerLeResultat('cascade', REUSSI, idDeLIncantation(b.getState()));
+  b.actions.jetValider('cascade');
   return n;
 }
 /** Ouvre l'intermède chez Griet, et tire ses Événements. */

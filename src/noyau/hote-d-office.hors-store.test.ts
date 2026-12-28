@@ -27,6 +27,7 @@ import type { Jeu } from './etat';
 import { sourceDeLaGraine } from './rollSeam';
 import { testOuvert } from './testDeScene.testkit';
 import { jetSeul, testEtendu } from './testEtendu.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => {
@@ -62,7 +63,7 @@ const MEMBRES: readonly { jet: string; tenu: (s: Jeu) => unknown; porteur: (ia: 
     ouvrir: (c) => banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(c.id, 70), label: 'Enfoncer la porte', drCible: 2 }),
   },
   {
-    jet: 'incantation', tenu: (s) => s.pendingCast, porteur: sorcier,
+    jet: 'incantation', tenu: (s) => incantationEnCours(s), porteur: sorcier,
     ouvrir: (c) => banc.getState().incanterLeSort(c.id, 'armure-aethyrique', c.id),
   },
 ];
@@ -74,7 +75,7 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
       banc.setState({ party: [c] });
       m.ouvrir(c);
       const p = banc.getState().pendingCascade!;
-      expect(p.participants[p.cursor].jet ?? p.participants[p.cursor].kind).toBe(m.jet);
+      expect(p.participants[p.cursor].kind).toBe(m.jet);
       expect(p.participants[p.cursor].committed).toBeFalsy();
       expect(m.tenu(banc.getState()), 'la fenêtre vit : l’état porte la donnée').not.toBeNull();
     });
@@ -117,7 +118,7 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
 });
 
 describe('Étape hôte en bataille : le héros IA qui incante (#3892)', () => {
-  it('cadence manuelle : dégâts appliqués et séquence close au passage de son tour, un seul jetValider', () => {
+  it('cadence manuelle : dégâts appliqués et séquence close au passage de son tour, le Sort part une fois', () => {
     seedBattleRng(17);
     const c = herosDeScenario(idsDeTest, 'sorcier');
     c.id = 'caster'; c.aiControlled = true;
@@ -134,17 +135,13 @@ describe('Étape hôte en bataille : le héros IA qui incante (#3892)', () => {
       turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as never;
     const scene = { id: 's', dimensions: { w: 20, h: 20 }, layers: [{ z: 0, tiles: [] }], entities: [], dialogues: [], triggers: [], encounters: [] } as never;
-    banc.setState({ battle, scene, party: [c], partyPos: { x: 0, y: 0 }, actorAoe: null, pendingCast: null });
-    const jetValider = banc.getState().jetValider;
-    const valides: string[] = [];
-    banc.setState({ jetValider: (jet, ...reste) => { valides.push(jet); return jetValider(jet, ...reste); } });
+    banc.setState({ battle, scene, party: [c], partyPos: { x: 0, y: 0 }, actorAoe: null, pendingCascade: null });
     runEnemyAI(banc.getState, banc.setState, 'caster');
     banc.jusquA((e) => e.battle!.turn !== 0, 20);
     const s = banc.getState();
-    expect(s.pendingCast, 'aucune révélation ne reste ouverte').toBeNull();
+    expect(incantationEnCours(s), 'aucune révélation ne reste ouverte').toBeNull();
     expect(s.pendingCascade, 'la séquence d’incantation est close').toBeNull();
-    const perdues = ['e1', 'e2'].reduce((n, id) => n + 30 - s.battle!.combatants.find((x) => x.id === id)!.wounds.current, 0);
-    expect(perdues, 'les dégâts du sort sont appliqués').toBeGreaterThan(0);
-    expect(valides.filter((j) => j === 'incantation')).toHaveLength(1);
+    const perdues = ['e1', 'e2'].map((id) => 30 - s.battle!.combatants.find((x) => x.id === id)!.wounds.current);
+    expect(perdues, 'le Sort part une fois : sa Surincantation porte le même coup aux deux').toEqual([7, 7]);
   });
 });

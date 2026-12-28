@@ -18,11 +18,11 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { sortirDeLHote } from './cascade';
+import { passerDevant } from './cascade';
 import { applyAttackResult } from './combat/enchainement';
 import { counterspellCandidates, pousserLeContreSort } from './combat/contreSort';
 import { openAttackCascade } from './combat/attaque';
-import { openCastCascade } from './combat/incantation';
+import { ouvrirLIncantation } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { voileDuLieu } from './meteoDuLieu';
@@ -35,6 +35,8 @@ import { purgeAdventureEffects } from './upkeep';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const SORT = sortDeTest('sort-dissipe-par-resistance', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -74,16 +76,15 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
   function contrer(h: Combatant, sl: number, banc = ouvrirLeBanc(), allies: Combatant[] = [], de?: number): Banc {
     const lanceur = chamane();
     auCombat([lanceur, h, ...allies], banc);
-    banc.setState({ pendingCast: { casterId: lanceur.id, targetId: h.id, spellId: SORT.id, missile: false, result: null } });
-    openCastCascade(banc.getState, banc.setState, lanceur);
-    if (de === undefined) banc.setState({ pendingCast: { ...banc.getState().pendingCast!, result: { cast: true, roll: 50, target: 50, sl: drFixe(sl), isCritical: false, isFumble: false } } });
+    ouvrirLIncantation(banc.getState, banc.setState, lanceur, { casterId: lanceur.id, targetId: h.id, spellId: SORT.id, missile: false, result: null });
+    if (de === undefined) reglerLIncantation(banc.setState, { result: { cast: true, roll: 50, target: 50, sl: drFixe(sl), isCritical: false, isFumble: false } });
     else {
       poserBattleRng(deDeLaPartie(deFixe(de)));
-      FLOWS.incantation.lancer(banc.getState, banc.setState);
+      FLOWS.cascade.lancer(banc.getState, banc.setState, idDeLIncantation(banc.getState()));
     }
     const { battle, scene, catalogue } = banc.getState();
     const candidats = counterspellCandidates(battle, scene, (c) => voileDuLieu(banc.getState(), c), enJeu(banc, 'chamane'), enJeu(banc, 'nain'), catalogue);
-    if (candidats.length) sortirDeLHote(banc.getState, banc.setState, { pendingCast: { ...banc.getState().pendingCast! } }, () => pousserLeContreSort(banc.getState, banc.setState, candidats));
+    if (candidats.length) passerDevant(banc.getState, banc.setState, () => pousserLeContreSort(banc.getState, banc.setState, candidats));
     return banc;
   }
   const options = (banc: Banc): string[] => courante(banc).options?.map((o) => o.key) ?? [];
@@ -105,7 +106,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
     const rangee = declarer(banc, 'solo', 21);
     expect(rangee).toMatchObject({ teste: { characteristic: 'force-mentale' }, base: 40 });
     expect(estJete(rangee.result) && rangee.result.sl).toBe(2 + 2);
-    expect(banc.getState().pendingCast?.result?.dispelled).toBe(true);
+    expect(incantationEnCours(banc.getState())?.result?.dispelled).toBe(true);
     expect(contrer(nain([], []), 1).getState().pendingCascade!.participants.map((e) => e.kind)).toEqual(['incantation']);
     const sansRegle = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'resistance-a-la-magie-dissipe': false }) });
     expect(contrer(nain([]), 1, sansRegle).getState().pendingCascade!.participants.map((e) => e.kind)).toEqual(['incantation']);
@@ -116,7 +117,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
     expect(options(banc)).toEqual(['solo', 'imposer', 'soutenu', 'passer']);
     const rangee = declarer(banc, 'imposer', 97);
     expect(rangee.result).toMatchObject({ roll: 1, success: true });
-    expect(banc.getState().pendingCast?.result?.dispelled).toBe(true);
+    expect(incantationEnCours(banc.getState())?.result?.dispelled).toBe(true);
     const h = enJeu(banc, 'nain');
     /** Les options du nain à un nouveau Contre-sort, son objet gardé. */
     const encore = () => { const b = contrer(nain([], [RESISTANCE], { items: h.items }), 3); return { b, options: options(b) }; };
@@ -163,7 +164,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
     it('Équilibre : au lieu du Sort ennemi, sa propre Résistance à la Magie (DPG 34 l.237)', () => {
       const [naturel, inverse] = [14, 41];
       const incante = (runes: string[], ...allies: Combatant[]) => contrer(nain(runes), 0, ouvrirAuCoeur(), allies, naturel);
-      const fige = (banc: Banc) => { const r = banc.getState().pendingCast!.result!; return { roll: r.roll, sl: r.slPropre ?? r.sl }; };
+      const fige = (banc: Banc) => { const r = incantationEnCours(banc.getState())!.result!; return { roll: r.roll, sl: r.slPropre ?? r.sl }; };
       const jouer = (banc: Banc, choix: string) => { const r = declarer(banc, choix, 73).result; return { sien: estJete(r) && r.roll, adverse: fige(banc).roll, dr: fige(banc).sl }; };
       const nu = incante([]);
       const attendu = fige(nu);

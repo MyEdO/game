@@ -6,6 +6,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -51,11 +53,11 @@ function lancer(banc: Banc, sortId: string, cibleId?: string): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort(jeu().battle!.order[0], sortId);
   if (cibleId) cliquerSurLeCombattant(jeu, cibleId, { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
-  jeu().jetValider('incantation');
-  expect(jeu().pendingCast).toBeNull();
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true });
+  jeu().jetValider('cascade');
+  expect(incantationEnCours(jeu())).toBeNull();
 }
 
 describe('Téléportation d’un Sort (op teleport, crochet du walker de combat)', () => {

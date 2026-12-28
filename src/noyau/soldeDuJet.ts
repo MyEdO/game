@@ -41,6 +41,7 @@ import { zoneNonPosee } from './targetingHolder';
 import { savoirsDuLieu } from './worldMap';
 import { shipOfCrew } from './monde/shipPostes';
 import { estVoieTerrestre, voieEnVigueur } from '../engine/coque';
+import { incantationEnCours } from './etapeDIncantation';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
@@ -88,7 +89,8 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined => {
 /** Les sources de Désavantage que les ennemis de `c` posent sur son incantation en cours : celui qu'elle vise, et ceux qui le
  *  voient (`incantationAdverse`), hors ceux qui y `renoncent`. DPG 34 l.237, l.349 */
 export function inversionsDeLIncantation(s: PartieLue, c: Combatant, teste: TestDesigne, cat: Catalogue, renoncent: readonly string[] = []): LigneDeSource[] {
-  const { pendingCast: pc, battle, scene } = s;
+  const { battle, scene } = s;
+  const pc = incantationEnCours(s);
   const spell = pc?.casterId === c.id ? entreeDe('spells', pc.spellId, cat) : undefined;
   if (!pc || !spell || castInfoIsPrayer(spell) || teste.skill?.id !== castInfo(spell).skill.id) return [];
   const voit = (e: Combatant) => !!scene && !!e.pos && !!c.pos && cibleDegagee(scene, pointDeVueDe(e, e.pos), c, makeLosMemo(scene, voileDuLieu(s, e), cat).clear, cat);

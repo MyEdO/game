@@ -39,6 +39,7 @@ import type {
   CascadeDeResult,
 } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
+import type { IncantationDue } from './pendings/incantation';
 import type { RevealEntry, PendingDeviation, PendingCritSeverity } from './pendings/critique';
 import type { PendingBladeTrap, PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from './pendings/incident';
 import type { PendingWardSave, PendingAbsorption, PendingCasseDArme } from './pendings/suiteDuCoup';
@@ -46,7 +47,6 @@ import type { OpposedFreeze } from './pendings/gels';
 import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
-import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
@@ -375,7 +375,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
   const s = get();
   const tenus = steps.flatMap((st) => (deDuMondeDOffice(s, st) ? [] : porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id))));
   // MOMENT PARTAGÉ : une étape qui DÉCLARE `groupOwner` SANS rangées (l'incantation d'un ennemi,
-  // `combat/incantation.openCastCascade`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
+  // `combat/incantation.etapeDIncantation`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
   // tenue par construction, quel que soit son porteur. Une BANDE, elle, répond par ses rangées.
   const partage = steps.some((st) => st.groupOwner && !st.participants);
   return surfaceDesTenus(s, tenus, steps.map((st) => st.kind), partage);
@@ -444,7 +444,7 @@ export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: st
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
-  (step.target != null || !!step.jet || !!step.participants || !!step.meta?.defense || !!step.meta?.coup) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
+  (step.target != null || !!step.meta?.incantation || !!step.participants || !!step.meta?.defense || !!step.meta?.coup) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
 
 /**
  * CONSTRUCTEUR de rangée surfacée ou TÉMOIN (#1262) — patron possédé par le socle (calque
@@ -502,7 +502,7 @@ export interface BandSpec extends Pick<CascadeStep, 'annulable' | 'aLaMain' | 'c
  * L'influence reste routée rangée par rangée (`netOwnership.seatInfluences`) : un siège ne dépense
  * jamais les ressources d'autrui, même sous owner `'*'`.
  *
- * `groupOwner` ne se DÉCLARE que sur une étape HÔTE (`hostStep`, moment PARTAGÉ) ; partout ailleurs il
+ * `groupOwner` ne se DÉCLARE que sur une étape d'incantation (`incantationStep`, moment PARTAGÉ) ; partout ailleurs il
  * se DÉDUIT des rangées, ici.
  *
  * `undefined` sans rangée : il n'y a pas de fenêtre à ouvrir sur zéro jet.
@@ -1295,9 +1295,8 @@ export interface ChoiceSpec {
    *  étape de choix n'a donc QUE cette possession (cf. `groupOwner` ci-dessous). */
   actorId: string;
   /** POSSESSION DE GROUPE REFUSÉE AU TYPE (#1262 V4) : sous owner `'*'`, le choix se posant au niveau de
-   *  l'ÉTAPE (`setCascadeChoice`), n'importe quel siège trancherait la voie d'autrui. Calque de
-   *  `HostOwner` : un littéral frais était déjà refusé (propriété excédentaire), ce `never` ferme en
-   *  plus la voie d'un objet ÉLARGI passé par variable ou épandage. */
+   *  l'ÉTAPE (`setCascadeChoice`), n'importe quel siège trancherait la voie d'autrui. Ce
+   *  `never` ferme aussi la voie d'un objet ÉLARGI passé par variable ou épandage. */
   groupOwner?: never;
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
@@ -1664,16 +1663,14 @@ export interface TableSpec {
    *  le compilateur y remplace le cliquet textuel ; l'enjeu redescend ensuite à la ligne jouée (`stakeAtTableRow`, `cascade.ts`). `MonoSpec` l'a
    *  rejoint (#1262 V2 L6d).
    *
-   *  LES TROIS FAMILLES QUI RESTENT OUVERTES, chiffrées au TYPE le 2026-08-12 (sonde : rendre le champ
+   *  LES DEUX FAMILLES QUI RESTENT OUVERTES, chiffrées au TYPE le 2026-08-12 (sonde : rendre le champ
    *  requis, compter les sites de PRODUCTION qui ne compilent plus) — aucune ne tombe à 0, donc aucune
    *  ne se mure :
    *   · `RollRequest` : les 2 RELAIS génériques ici même (`openPartyTest`/`openWorldTest` transmettent
    *     l'enjeu de leur appelant). Compte VIVANT :
    *     `BASELINE_REQ` de `cascade-step-stake-guard.test.ts`, seul chiffre qui se re-mesure ;
    *   · `BandSpec` : 9 sites (dont 4 FABRIQUES de bande génériques — `nightBands`, `combatEndBands`,
-   *     `pursuitFlow`, les 2 batch de `combat/triggeredTest` — qui transmettent l'enjeu de l'étape) ;
-   *   · `HostSpec` : 13 sites (les jets HÔTES d'attaque/défense/incantation/maladresse, dont l'enjeu
-   *     est porté par la fenêtre du jet lui-même, cf. #1262 V2 lot 5a).
+   *     `pursuitFlow`, les 2 batch de `combat/triggeredTest` — qui transmettent l'enjeu de l'étape).
    *  La mesure textuelle survivante vit dans `cascade-step-stake-guard.test.ts` (baselines nominatives). */
   stake: StakeRef;
   /** VOIES offertes APRÈS le dé (#1426) — une étape porte une table ET un choix quand la décision se
@@ -2099,7 +2096,7 @@ export function pushDie(set: Set, spec: DieStepSpec, purpose: PendingCascade['pu
  * in-adressable, et la garde d'unicité (`cascade.assertIdsUniques`) refuserait l'append.
  *
  * Le rang vient de la DÉRIVATION UNIQUE du compteur (`cascade.compteurDeSequence`, celle-là même que
- * `pushStep` applique à l'append) : fenêtre d'insertion comprise — un hôte minté PENDANT l'application
+ * `pushStep` applique à l'append) : fenêtre d'insertion comprise — une étape mintée PENDANT l'application
  * d'une étape prenait sinon un rang périmé, donc un id déjà pris. `purpose` omis = la séquence en
  * place, quelle qu'elle soit (sous-jeux à séquence unique : poursuite, taverne, voyage).
  */
@@ -2107,70 +2104,21 @@ export function idDansLaSequence(get: Get, base: string, purpose?: PendingCascad
   return `${base}-${compteurDeSequence(get(), purpose)}`;
 }
 
-/** Ce qui est vrai de TOUTE étape hôte : elle nomme son jet, et rien du montage. */
-interface HostBase {
-  id: string;
-  kind: GenreDeCascade;
-  label?: PlayerText;
-  icon?: IconId;
-  stake?: StakeRef;
-  meta?: CascadeStepMeta;
-  /** Les candidats du Test de groupe que l'étape héberge (`candidatsDuTest`). #6561 */
-  candidats?: CandidatDuTest[];
-  /** La voie retenue et chaque voie du Test de groupe à voies que l'étape héberge, ses candidats et l'équipe proposée
-   *  (`candidatsDuTest`). LDB 12 l.195 */
-  voie?: IdDeVoie;
-  voies?: CascadeStep['voies'];
+/** DÉCLARATION d'une étape d'incantation : le lancement qu'elle joue (`CascadeStepMeta.incantation`), son lanceur, les candidats de son
+ *  Test de groupe (`candidatsDuTest`, #6561) ; `groupOwner`, le Sort d'un ennemi, un moment partagé (owner `'*'`). */
+export interface IncantationSpec extends Pick<DisplayBase, 'id' | 'label' | 'icon'>, Pick<CascadeStep, 'candidats'> {
+  actorId: string;
+  incantation: IncantationDue;
+  groupOwner?: true;
 }
 
-/**
- * POSSESSION d'une étape HÔTE — deux formes, et le compilateur tient l'exclusion (calque `DisplaySpec`) :
- *  - `actorId` : le JETEUR, dont la possession route la fenêtre (`modalArbiter`, entrée `cascade`).
- *    `groupOwner` peut s'y ajouter pour un moment PARTAGÉ (Sort d'un ennemi : opposition de cible +
- *    Contre-sort multi, désengagement à deux acteurs joués) → owner `'*'`, le porteur restant nommé ;
- *  - `groupOwner` SEUL : un jet de GROUPE sans porteur nommé (enfoncer une porte à plusieurs, EDO
- *    Appendice 2) — chacun pilote ses héros, aucun acteur unique n'existe. Sans cette forme, le
- *    dernier producteur de `groupOwner` devait monter son étape À LA MAIN, hors de la porte (#1262 V2 L4).
- *
- * Une étape hôte dit donc TOUJOURS à qui elle appartient : `{}` ne compile pas — et `undefined`
- * rendrait la fenêtre au SIÈGE DU MONDE SEUL (`sieges.siegeDe`), volant le jet des autres sièges.
- */
-type HostOwner =
-  | { actorId: string; groupOwner?: boolean }
-  | { groupOwner: true; actorId?: never };
-
-/** DÉCLARATION d'une étape HÔTE : sa donnée vit dans le `pending*` de son `jet` (`PENDING_BY_JET`). */
-export type HostSpec = HostOwner & HostBase & { jet: HostJet };
-
-/**
- * CONSTRUCTEUR d'étape HÔTE (#1262 B6) — « une situation = une modale » : le jet d'attaque/défense/
- * incantation/… EST l'étape, et ses données vivent dans le `pending*` coexistant que la fenêtre rend
- * (`modalArbiter`, entrée `cascade`, `covers`).
- *
- * Le pending DOIT déjà être posé : une étape hôte sans sa donnée ouvre une fenêtre que son hook ne
- * sait pas rendre, et que l'auto-résolution de cadence valide à vide. Le mint le VÉRIFIE (DEV :
- * throw), d'où le `get` — un constructeur pur ne pourrait pas le savoir.
- */
-export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined {
-  const slot = PENDING_BY_JET[spec.jet];
-  if (get()[slot] == null) {
-    refusePorte(`hôte « ${spec.id} » (jet:'${spec.jet}') : \`${slot}\` n'est pas posé — la fenêtre n'aurait `
-      + 'aucune donnée à rendre, et la cadence auto la validerait à vide. Aucune fenêtre ouverte.');
-    return undefined;
-  }
+/** CONSTRUCTEUR d'étape d'incantation : son jet vit sous sa charge (`etapeDIncantation.ts`), jamais dans l'étape. */
+export function incantationStep(spec: IncantationSpec): BuiltCascadeStep {
   return {
-    id: spec.id,
-    kind: spec.kind,
-    jet: spec.jet,
-    ...(spec.actorId ? { actorId: spec.actorId } : {}),
-    ...(spec.label ? { label: spec.label } : {}),
-    ...(spec.icon ? { icon: spec.icon } : {}),
+    ...displayStep({ id: spec.id, kind: 'incantation', label: spec.label, icon: spec.icon, actorId: spec.actorId, meta: { incantation: spec.incantation } }),
     ...(spec.groupOwner ? { groupOwner: true } : {}),
-    ...(spec.stake ? { stake: spec.stake } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
     ...champsDuJeuDeGroupe(spec),
-  // eslint-disable-next-line murs/marques -- #1262 : porte `hostStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
-  } as BuiltCascadeStep;
+  };
 }
 
 /**
@@ -2273,11 +2221,6 @@ export function pushTable(set: Set, spec: Declaree<TableSpec>): void {
 /** APPEND d'un AFFICHAGE à la séquence de combat. */
 export function pushDisplay(set: Set, spec: Declaree<DisplaySpec>): void {
   pushStep(set, (index) => displayStep(declare(spec, index)), 'combat');
-}
-
-/** APPEND d'une étape HÔTE à la séquence de combat. */
-export function pushHost(get: Get, set: Set, spec: Declaree<HostSpec>): void {
-  pushStep(set, (index) => hostStep(get, declare(spec, index)), 'combat');
 }
 
 /** Un jet demandé à une source de dés : sa clé (`cleDeDe`, son rang dans son flux et le flux), son flux, son dé entier, ce

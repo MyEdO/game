@@ -40,7 +40,7 @@ import type {
   FrappesDeManoeuvre,
 } from './gels';
 import type { ChargeDeChoc, FileDeFrappes } from './fuite';
-import type { ChuteVolontaire, DeclarationDeContreSort, GainPare, NaissanceEnCours, PendingCast, RituelEnCours } from './incantation';
+import type { ChuteVolontaire, DeclarationDeContreSort, GainPare, NaissanceEnCours, IncantationDue, RituelEnCours } from './incantation';
 import type {
   Cloture,
   DesarmementEnSuspens,
@@ -146,7 +146,7 @@ export interface CascadeStepMeta {
     | OpsCtxPorte
     | LancerRetenu
     | readonly import('../noeudDeChoix').OptionPortee[]
-    | PendingCast
+    | IncantationDue
     | IllusionDeCritique
     | PorteurDuFlow
     | PosteDuBord
@@ -296,12 +296,14 @@ export interface CascadeStepMeta {
    *  `differeLaSuite`. LDB 41 l.76, l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
   /** Le Sort que le Test de l'étape `protection` retient, repris réussi ; `enZone`, l'incantation figée qui couvre `adversaire`, que
-   *  l'issue y compte ou non (`PendingCast.gardes`). TOS 28 l.13, l.190 */
+   *  l'issue y compte ou non (`IncantationDue.gardes`). TOS 28 l.13, l.190 */
   sortRetenu?: { spellId: string; supportUid?: string; libre?: true; enZone?: true };
   /** Ce que l'échec de l'étape `protection` ou `testDAgir` applique à qui se teste, et l'entité qui l'exige. TOS 28 l.13, l.89 */
   echec?: EchecDuTestDAgir;
   /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */
   optionDuSort?: string;
+  /** L'incantation qui se jouera derrière l'étape `ventsDuLancement`, ses Vents tirés. ADE II 04 l.181 */
+  incantationRetenue?: IncantationDue;
   /** L'incantation que retient l'étape (`noyau/contactDuSort.ts`), et la cible qu'elle tranche. LDB 46 l.105 ; CRB 071 l.65, l.444 */
   lancerRetenu?: LancerRetenu;
   cibleDuSort?: string;
@@ -571,6 +573,8 @@ export interface CascadeStepMeta {
   /** L'attaque que joue l'étape `jetDAttaque` ; absente, l'étape offre la frappe suivante d'un enchaînement
    *  (`etapeDAttaque.ts`). LDB 13 l.118 */
   coup?: AttaqueDue;
+  /** L'incantation que joue l'étape `incantation` (`etapeDIncantation.ts`). LDB 46 l.20 */
+  incantation?: IncantationDue;
   /** Le jet déjà tranché qui impose ce Test à son jeteur, lu en face du sien : le coup reçu dans le dos d'une Fuite. LDB 15 l.63-66 */
   jetSubi?: JetSubi;
   /** Le jet de l'étape est celui d'un coup, que l'entrée de ce coup dit au journal : l'étape ne le trace pas. #1291 */
@@ -657,8 +661,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  sur `RollParticipant` : la marque entre par l'ÉTAPE de cascade, pas par toutes les rangées de tous
    *  les flux multi d'un coup.
    *
-   *  LE MURAGE EST AUX PORTES : la voie canonique passe par les 7 constructeurs du seam (`rollSeam` :
-   *  `monoStep`/`tableStep`/`choiceStep`/`quantityStep`/`displayStep`/`bandStep`/`hostStep`), dont le
+   *  LE MURAGE EST AUX PORTES : la voie canonique passe par les 6 constructeurs du seam (`rollSeam` :
+   *  `monoStep`/`tableStep`/`choiceStep`/`quantityStep`/`displayStep`/`bandStep`), dont le
    *  `label` des SPECS est marqué lui aussi : la marque est exigée EN AMONT, au paramètre, et le cast
    *  interne `as BuiltCascadeStep` ne blanchit aucun libellé. Restent murés par le lint les deux voies de
    *  CONTENEUR (`Object.assign` sur une étape, `x as CascadeStep`).
@@ -672,9 +676,6 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Héros qui lance (résolu via `actorIn`). Absent → étape de groupe (rare). */
   actorId?: string;
   icon?: IconId;
-  /** Étape-JET : le jet de magie EST l'étape, rendu dans la fenêtre de la cascade. Sa donnée vit dans `pendingCast`,
-   *  résolue par `jetValider('incantation')`, qui ferme la cascade. */
-  jet?: 'incantation';
   /** Étape de GROUPE (action collective : enfoncer une porte à plusieurs) — l'arbitre coop lui donne
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId`. Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;

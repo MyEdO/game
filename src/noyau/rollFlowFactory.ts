@@ -60,7 +60,6 @@ import { faveurDuPacte, recoitLaCorruption, type FaveurDuPacte } from '../engine
 import { effectivelyHostile, estUnHeros } from '../engine/relations';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { hoteHorsDuCurseur } from './slotsDeJet';
 import { issueDecideeDe, marquerLeChefDeGuerre } from './cascade';
 import type { Cloture } from './pendings/cloture';
 import {
@@ -649,8 +648,7 @@ export interface RollFlowHandlers {
   /** ACTEUR du slot visé — celui que les verbes d'influence DÉBITENT (`spec.actor`, l'entrée de
    *  `opReroll`/`opBonusSL`/`opForceSuccess`/`opDarkPact`). Accesseur PUR en LECTURE SEULE, même
    *  patron que `slotOf` ci-dessus (extraction de `locate` sans son `commit`). Il ouvre le PORTEUR
-   *  du jet sans connaître la clé de pending du flux — c'est ce qui permet de CONFRONTER la table
-   *  de possession (`FLOW_VERBS.jetOwner`) au site qui dépense. `undefined` si le pending est fermé,
+   *  du jet sans connaître la clé de pending du flux — `undefined` si le pending est fermé,
    *  le `pid` inconnu, ou l'acteur absent de l'état. */
   actorOf: (get: Get, pid?: string) => Combatant | undefined;
   /** ISSUE CANONIQUE du slot visé (`spec.outcome`) — accesseur PUR en LECTURE SEULE, même patron que
@@ -847,14 +845,11 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     ? { lire: (s) => (s[key] as P | null | undefined) ?? null, ranger: (_s, p) => ({ [key]: p }) as PatchDeFlux }
     : key;
   const pendingOf = attente.lire;
-  /** L'étape-hôte de ce flux est-elle ailleurs qu'au curseur ? */
-  const horsDuCurseur = (s: Jeu): boolean => typeof key === 'string' && hoteHorsDuCurseur(s, key);
   const touch = spec.touch ?? touchActors;
-  /** Le pending, quand son flux a la main : l'étape-hôte de son slot hors du curseur (`hoteHorsDuCurseur`) ferme tous
-   *  ses verbes, la même fermeture que `fermetures` dit (`etapesDues`). */
+  /** Le pending, quand il a un jet à jouer. */
   const pendingJouable = (s: Jeu & Partial<CatalogueDeLaPartie>, annulation = false): P | null | undefined => {
     const p = pendingOf(s);
-    if (!p || horsDuCurseur(s) || (!annulation && spec.sansJet?.(p, s))) return null;
+    if (!p || (!annulation && spec.sansJet?.(p, s))) return null;
     return p;
   };
   /** L'annulation du pending est-elle ouverte par le prédicat de sa déclaration (`clotures.annuler`) ? */
@@ -1232,7 +1227,6 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const cat = catalogueDu(s);
       const partout = (f: FermetureDuJet): FermeturesDuJet => tableTotale(VERBES_DE_JET, () => f);
       if (!p) return partout('sansJet');
-      if (horsDuCurseur(s)) return partout('etapesDues');
       if (spec.sansJet?.(p, s)) return { ...partout('nonOffert'), annuler: fermetureDeLAnnulation(s, p), valider: spec.cloture?.(p, s) ?? null };
       const fenetre = !!spec.multi && pid == null;
       const valider = spec.clotures?.valider === 'toujours' || jetPose(p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';

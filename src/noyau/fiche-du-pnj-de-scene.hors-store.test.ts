@@ -92,7 +92,7 @@ const AILLEURS: Scene = { ...testScene(), id: 'ailleurs', entities: testScene().
 
 /** Le groupe du soldat blessé entre dans la scène de la sœur, sans MJ. */
 function monte(): void {
-  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet() } });
+  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], battle: null, pendingCascade: null, journal: [], net: { ...initialNet() } });
   s().lancerLaScene(sceneDeLaSoeur());
 }
 

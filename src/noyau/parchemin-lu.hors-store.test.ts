@@ -25,6 +25,8 @@ import { spawnEnemy } from './monde/spawn';
 import { materialiserLaBarre } from './dispositionConsole';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { corruptionsDues } from './corruptionDue.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const PARCHEMIN = 'parchemin-de-test';
@@ -83,11 +85,11 @@ const porte = (h: Combatant, uid: string) => (heros(h.id).items ?? []).some((i) 
 function lire(h: Combatant, item: ItemInstance, de: number) {
   banc.setState({ party: [h] });
   banc.getState().incanterLeSort(h.id, item.spec!, h.id, item.uid);
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetImposerLeResultat('incantation', de);
-  const res = banc.getState().pendingCast!.result!;
+  jeterLIncantation(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', de, idDeLIncantation(banc.getState()));
+  const res = incantationEnCours(banc.getState())!.result!;
   const fenetre = fenetreDIncantation(banc.getState())!;
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
   return { res, fenetre };
 }
 const expositions = () => corruptionsDues(banc.getState()).map((p) => p.niveau);
@@ -142,7 +144,7 @@ describe('la langue du parchemin (ADE II 04 l.420 ; VDM 12 l.63-65)', () => {
     const illettre = lecteur(p, { lit: false });
     expect(offre(illettre)).toEqual({ refus: { motif: 'talentManquant', qui: nomDe(illettre), talent: { id: LIT } }, choix: [] });
     banc.getState().incanterLeSort(illettre.id, SORT, illettre.id, p.uid);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
 });
 
@@ -182,10 +184,10 @@ describe('le geste « lire »', () => {
     banc.jouerLaCase('lecture-de-parchemin', { spellId: PROJECTILE, itemUid: p.uid });
     expect(banc.getState().battle).toMatchObject({ action: 'incantation', selectedSpellId: PROJECTILE, selectedSupportUid: p.uid });
     banc.actions.cliquerLeCombattant(e.id);
-    expect(banc.getState().pendingCast).toMatchObject({ targetId: e.id, support: { uid: p.uid, langue: 'magick' } });
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 6);
-    banc.getState().jetValider('incantation');
+    expect(incantationEnCours(banc.getState())).toMatchObject({ targetId: e.id, support: { uid: p.uid, langue: 'magick' } });
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 6, idDeLIncantation(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.combatants.find((c) => c.id === h.id)!.items!.some((i) => i.uid === p.uid)).toBe(false);
   });
   it('le re-clic de sa case la désarme', () => {
@@ -224,22 +226,22 @@ describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115
     banc.setState({ mode: 'battle', scene: emptyScene('s', 20, 20) as never, battle, party: [h] });
     const g = banc.getState;
     g().incanterLeSort(h.id, spec, vise, p.uid);
-    if (!g().pendingCast) g().cliquerLeCombattant(vise);
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', de);
-    expect(g().pendingCast!.result).toMatchObject({ cast: true, isCritical: critique !== undefined });
-    if (critique) g().jetRegler('incantation', 'effetCritique', critique);
+    if (!incantationEnCours(g())) g().cliquerLeCombattant(vise);
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
+    expect(incantationEnCours(g())!.result).toMatchObject({ cast: true, isCritical: critique !== undefined });
+    if (critique) g().jetRegler('cascade', 'effetCritique', critique, idDeLIncantation(g()));
     return g;
   };
   const ennemi = (id: string, x: number, over: Partial<Combatant> = {}) => combattantDeTest({ id, kind: 'ennemi', pos: { x, y: 5 }, ...over });
   /** La Nuée posée sur `e` ; rend si le Sort l’a touché. */
   const poser = (cible: Partial<Combatant>, de: number, critique?: CritChoice) => {
     const g = lireAuCombat(NUEE, 'lecteur', [ennemi('e', 12, cible)], de, critique);
-    expect(g().pendingCast!.result!.sl).toBe(critique ? 5 : 1);
-    g().jetRegler('incantation', 'carte', 'zone');
+    expect(incantationEnCours(g())!.result!.sl).toBe(critique ? 5 : 1);
+    g().jetRegler('cascade', 'carte', 'zone', idDeLIncantation(g()));
     g().cliquerLaCaseDuCombat({ x: 12, y: 5 });
     draineCascade(g, 30, () => 50);
-    expect(g().pendingCast, 'le lancement est clos').toBeNull();
+    expect(incantationEnCours(g()), 'le lancement est clos').toBeNull();
     return g().battle!.combatants.find((c) => c.id === 'e')!.conditions.some((c) => c.id === 'a-terre');
   };
   const RESISTANT: Partial<Combatant> = { traits: [{ id: 'resistance-a-la-magie' }] };
@@ -261,9 +263,9 @@ describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115
   /** Le Souffle lu sur `e`, `r` dans le cône seul ; rend qui perd des Blessures, et si l’échec se dit. */
   const souffler = (cone: Partial<Combatant>, de: number, critique?: CritChoice, catalogue?: Catalogue) => {
     const g = lireAuCombat(SOUFFLE, 'e', [ennemi('e', 10, { wounds: blessuresDeBase(60) }), ennemi('r', 12, { wounds: blessuresDeBase(60), ...cone })], de, critique, catalogue);
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     draineCascade(g, 30, () => 50);
-    expect(g().pendingCast, 'le lancement est clos').toBeNull();
+    expect(incantationEnCours(g()), 'le lancement est clos').toBeNull();
     const { combatants, log } = g().battle!;
     return [
       combatants.filter((c) => c.wounds.current < c.wounds.max && c.kind === 'ennemi').map((c) => c.id),

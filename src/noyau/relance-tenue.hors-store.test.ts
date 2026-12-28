@@ -19,6 +19,8 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLAttaque } from './attaque.testkit';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main' };
 const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 } } as never);
@@ -45,9 +47,9 @@ function lice(op: Omit<Extract<GameOp, { op: 'relanceTenue' }>, 'op'> | undefine
     defense: () => { ouvrirLaDefense(g, banc.setState, acteur('c'), acteur('h'), acteur('c').weapons![0], { passe: PASSE }); },
     incantation: () => { g().incanterLeSort('h', SORT.id); cliquerSurLeCombattant(g, 'c', { confirm: true }); },
   };
+  const etape = { attaque: idDeLAttaque, defense: idDeLaDefense, incantation: idDeLIncantation };
   /** Le flux de la porte et l'étape qui jouent le jet `flux`. */
-  const geste = (flux: Flux): ['cascade' | 'incantation', string?] =>
-    (flux === 'incantation' ? [flux] : ['cascade', (flux === 'defense' ? idDeLaDefense : idDeLAttaque)(g())]);
+  const geste = (flux: Flux): ['cascade', string] => ['cascade', etape[flux](g())];
   /** Le jet du flux tombe à `de` ; rend ce qui ferme sa relance, et si elle ne coûte rien. */
   const jeter = (flux: Flux, de: number) => {
     ouvrir[flux]();
@@ -75,11 +77,11 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
     const op = { jets: ['incantation'], surReussiteSeulement: true } as const;
     const apresUneReussite = lice({ ...op, jets: [...op.jets] });
     expect(apresUneReussite.jeter('incantation', 12)).toEqual({ ferme: null, gratuite: true });
-    apresUneReussite.g().jetRelancer('incantation');
-    expect(fermeturesDuFlux(apresUneReussite.g(), 'incantation').relancer).toBe('dejaRelance');
+    apresUneReussite.g().jetRelancer('cascade', idDeLIncantation(apresUneReussite.g()));
+    expect(fermeturesDuFlux(apresUneReussite.g(), 'cascade', idDeLIncantation(apresUneReussite.g())).relancer).toBe('dejaRelance');
     const apresUnEchec = lice({ ...op, jets: [...op.jets] });
     expect(apresUnEchec.jeter('incantation', 97)).toEqual({ ferme: null, gratuite: false });
-    apresUnEchec.g().jetRelancer('incantation');
+    apresUnEchec.g().jetRelancer('cascade', idDeLIncantation(apresUnEchec.g()));
     expect(apresUnEchec.chance()).toBe(2);
   });
 
@@ -93,10 +95,10 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
     const ia = acteur('c');
     Object.assign(ia, { spells: [CHER.id], skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }], characteristics: { ...ia.characteristics, intelligence: 50 } });
     if (garde) applyOps(ia, [{ op: 'relanceTenue', jets: ['incantation'], surReussiteSeulement: true }], { idNeuf: idsDeTest, auteurId: null });
-    banc.setState({ net: { ...g().net, gmSeat: undefined }, pendingCast: { casterId: 'c', targetId: 'h', spellId: CHER.id, missile: false, result: null } as never });
+    banc.setState({ net: { ...g().net, gmSeat: undefined }, ...incantationPosee({ casterId: 'c', targetId: 'h', spellId: CHER.id, missile: false, result: null } as never) });
     imposerLesD100(de, 5);
     lancerLIncantation(g, banc.setState, jeterLeD100);
-    expect(g().pendingCast!.result!.roll).toBe(retenu);
+    expect(incantationEnCours(g())!.result!.roll).toBe(retenu);
   });
 
   /** L'ennemi porteur (`garde`) d'une relance de ses attaques, que tient une main (`tenu`) ou le moteur. */

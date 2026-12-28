@@ -11,7 +11,6 @@ import { seedBattleRng } from './battleRng';
 import { startCascade } from './cascade';
 import { idDansLaSequence } from './rollSeam';
 import { pickActiveModalKey } from './modalArbiter';
-import { hoteOrphelin, PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { attaqueOrpheline } from './etapeDAttaque';
 import type { CascadeStep } from './pendings/cascade';
 import { setCadence } from '../engine/cadence';
@@ -24,13 +23,15 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaquePosee } from './attaque.testkit';
+import { incantationPosee } from './incantation.testkit';
+import { incantationOrpheline } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * #1852 — LE COMBAT NE GÈLE PLUS. Invariant : à tout instant, au plus UNE étape hôte VIVANTE par slot
- * de donnée, et au plus UN tour d'IA en vol par combattant. Une attaque (principale ou GRATUITE) se
+ * #1852 — LE COMBAT NE GÈLE PLUS. Invariant : à tout instant, au plus UN coup déclaré qui attende
+ * son jet, et au plus UN tour d'IA en vol par combattant. Une attaque (principale ou GRATUITE) se
  * résout ENTIÈREMENT avant que la suivante soit déclarée — LDB 85 l.41-43 : « Une Attaque gratuite est
  * un Test d'attaque de Capacité de Tir ou de Capacité de Combat supplémentaire qui n'utilise pas votre
  * Action de tour » : chaque gratuite est un Test d'attaque COMPLET, donc sa PROPRE fenêtre.
@@ -282,7 +283,7 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
     const unsub = banc.subscribe((s) => {
       const pc = s.pendingCascade;
       const st = pc?.participants[pc.cursor];
-      if (hoteOrphelin(s, st)) fautes.push(st!.id);
+      if (attaqueOrpheline(s, st) || incantationOrpheline(s, st)) fautes.push(st!.id);
     });
     jouerLaDefense(g);
     unsub();
@@ -303,46 +304,24 @@ describe('#1852 — la file des gratuites S’ARRÊTE à la première fenêtre o
   });
 });
 
-describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s’y pose jamais', () => {
-  const JETS: HostJet[] = ['incantation'];
-
-  // Le prédicat dit « cette étape a de quoi rendre un corps » : il doit couvrir TOUTES les causes de
-  // `null` du hook de props du jet (`useXJetProps`), slot ET acteurs, sinon le renderer inconditionnel
-  // de `CascadeModal` rend `{...null!}` — un crash, pas une fenêtre vide.
+describe('#1852 — étape ORPHELINE : le curseur ne s’y pose jamais', () => {
   const battleDe = (...ids: string[]) => ({ combatants: ids.map((id) => ({ id })) } as never);
-  const ETAT_COMPLET: Record<HostJet, Record<string, unknown>> = {
-    incantation: { pendingCast: {} },
-  };
-  const etape = (jet: HostJet): CascadeStep =>
-    ({ id: `x-${jet}`, kind: 'k', jet, actorId: 'h' } as never);
+  const CAS = [
+    ['attaque', attaqueOrpheline, attaquePosee({ attackerId: 'a', targetId: 'h' } as never), true],
+    ['incantation', incantationOrpheline, incantationPosee({ casterId: 'a', targetId: 'h' } as never), false],
+  ] as const;
 
-  it('pour CHAQUE jet hôté : donnée complète ⇒ pas orphelin ; slot vidé ⇒ orphelin', () => {
-    for (const jet of JETS) {
-      expect(hoteOrphelin(ETAT_COMPLET[jet] as never, etape(jet)), `${jet} complet`).toBe(false);
-      const slot = PENDING_BY_JET[jet];
-      expect(hoteOrphelin({ ...ETAT_COMPLET[jet], [slot]: null } as never, etape(jet)), `${jet} sans ${slot}`).toBe(true);
-    }
+  it.each(CAS)('%s : acteurs en jeu, elle se joue ; son auteur parti, elle est orpheline, sa cible partie, la seule attaque (un Sort vise aussi un décor) ; validée, jamais', (_, orpheline, { pendingCascade: { participants: [etape] } }, sansCible) => {
+    expect([orpheline({ battle: battleDe('a', 'h') }, etape), orpheline({ battle: battleDe('a') }, etape), orpheline({ battle: battleDe('h') }, etape)]).toEqual([false, sansCible, true]);
+    expect(orpheline({ battle: null }, { ...etape, committed: true }), 'validée').toBe(false);
   });
 
-  it('2ᵉ cause de `null` du hook : l’ACTEUR a quitté le `battle` ⇒ orphelin', () => {
-    const attaque = attaquePosee({ attackerId: 'a', targetId: 'h' } as never).pendingCascade.participants[0];
-    expect(attaqueOrpheline({ battle: battleDe('a', 'h') }, attaque), 'attaque complète').toBe(false);
-    expect(attaqueOrpheline({ battle: battleDe('personne') }, attaque), 'sans acteur').toBe(true);
-    expect(attaqueOrpheline({ battle: null }, attaque), 'hors combat').toBe(true);
-    expect(attaqueOrpheline({ battle: null }, { ...attaque, committed: true }), 'validée').toBe(false);
-  });
-
-  it('une étape déjà VALIDÉE (`committed`) n’est jamais orpheline : elle a rendu sa donnée', () => {
-    expect(hoteOrphelin({}, { id: 'd', kind: cleDeFixture('k'), jet: 'incantation', actorId: 'h', committed: true })).toBe(false);
-  });
-
-  it('une étape SANS jet n’est jamais orpheline (affichage, choix, bande)', () => {
+  it('une étape sans donnée de combat n’est jamais orpheline', () => {
     const affichage: CascadeStep = { id: 's', kind: cleDeFixture('display') };
-    expect(hoteOrphelin({}, affichage)).toBe(false);
-    expect(hoteOrphelin({}, undefined)).toBe(false);
+    for (const [, orpheline] of CAS) expect([orpheline({}, affichage), orpheline({}, undefined)]).toEqual([false, false]);
   });
 
-  it('le curseur REFUSE d’arriver sur un hôte sans donnée (DEV : throw ; PROD : étape franchie)', () => {
+  it('le curseur REFUSE d’arriver sur une étape sans donnée (DEV : throw ; PROD : étape franchie)', () => {
     setup();
     banc.setState({
       pendingCascade: cascadeDeTest([
@@ -353,40 +332,32 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
     expect(() => banc.getState().jetValider('cascade')).toThrow(/orphelin/);
   });
 
-  it('l’ARBITRE n’élit pas la cascade quand le corps de l’étape `cast` s’efface (ciblage carte)', () => {
-    const casc = cascadeDeTest([{ id: 'c', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: 'h' }]);
-    expect(pickActiveModalKey({ pendingCast: {} as never, pendingCascade: casc })).toBe('cascade');
-    expect(pickActiveModalKey({ pendingCast: { pickingTargets: true } as never, pendingCascade: casc })).toBeNull();
+  it('l’ARBITRE n’élit pas la cascade quand l’incantation rend la main à la carte', () => {
+    const pc = { casterId: 'a', targetId: 'h', spellId: 'x', missile: false, result: null };
+    expect(pickActiveModalKey(incantationPosee(pc))).toBe('cascade');
+    expect(pickActiveModalKey(incantationPosee({ ...pc, pickingTargets: true }))).toBeNull();
   });
 });
 
 describe('#1852 — garde d’unicité d’id d’étape (portes `startCascade` / `pushStep`)', () => {
-  // `pendingCast` posé : les étapes d'épreuve sont des HÔTES, et le curseur refuse un hôte SANS sa
-  // donnée (garde d'orphelin ci-dessus) — c'est l'unicité d'id qu'on mesure ici, pas elle.
-  beforeEach(() => { banc.setState({ pendingCascade: null, suspendedCascades: [], pendingCast: {} } as never); });
+  beforeEach(() => { banc.setState({ pendingCascade: null, suspendedCascades: [] }); });
 
-  const hote = (id: string): CascadeStep => ({ id, kind: cleDeFixture('testJet'), jet: 'incantation', actorId: 'h' });
   const affichage = (id: string): CascadeStep => ({ id, kind: cleDeFixture('display'), actorId: 'h' });
 
-  it('deux étapes HÔTES du MÊME id dans une séquence : refus bruyant', () => {
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [hote('a'), hote('a')] }))
+  it('deux étapes du MÊME id dans une séquence : refus bruyant', () => {
+    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a'), affichage('a')] }))
       .toThrow(/même id/);
   });
 
-  it('un APPEND qui rejoue l’id d’un hôte déjà dans la séquence : même refus', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [hote('a')] });
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [hote('a')] }))
-      .toThrow(/même id/);
-  });
-
-  it('une collision HORS hôte (affichage, bande d’un sous-jeu) est refusée de la même façon', () => {
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('b'), affichage('b')] }))
+  it('un APPEND qui rejoue l’id d’une étape déjà dans la séquence : même refus', () => {
+    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a')] });
+    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a')] }))
       .toThrow(/même id/);
   });
 
   it('un id DÉRIVÉ du compteur de la séquence ne collisionne pas (`idDansLaSequence`)', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [hote(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] });
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [hote(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] }))
+    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] });
+    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] }))
       .not.toThrow();
     expect(banc.getState().pendingCascade!.participants.map((s) => s.id)).toEqual(['x-jet-0', 'x-jet-1']);
   });

@@ -472,7 +472,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             pour un type (`COUCHES`). Modules : `etat.ts` (le type de l'état du jeu,
                             `Jeu`, et ses valeurs initiales), `actionsDuNoyau.ts`, `plateforme.ts`
                             (services que l'hôte pose : appel différé et état de son jeton, persistance d'un héros), `triggeredEffects.ts`,
-                            `cascade.ts`, `rollSeam.ts`, `sieges.ts`, `slotsDeJet.ts`, `stepBrand.ts`,
+                            `cascade.ts`, `rollSeam.ts`, `sieges.ts`, `stepBrand.ts`,
                             `fixedDieMark.ts`, `recapLine.ts`, `partyWipe.ts`, `voyageCadence.ts`,
                             `battleRng.ts`, `bus.ts`, `combat/flowEval.ts`, `combat/advantagePool.ts`,
                             `reglesMaison.ts` (verrou des règles maison en partie, lu par tout hôte), `preferences.ts` (la table des préférences

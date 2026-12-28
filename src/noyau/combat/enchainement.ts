@@ -6,7 +6,7 @@ import { chainStep } from '../enchainerEtape';
 import type { Jeu, BattleState, GesteDeSuite, TourEnCours } from '../etat';
 import { cleDeTour, tourEnCoursDe } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingCast, RituelEnCours, ContactDuSort } from '../pendings/incantation';
+import type { IncantationEnCours, RituelEnCours, ContactDuSort } from '../pendings/incantation';
 import type {
   PendingDeviation,
   CoupSuspendu,
@@ -40,7 +40,6 @@ import type {
   SortJoue,
 } from '../pendings/coup';
 import type { RenvoiDuCoup, CoupPorte, EffetDuCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
-import { cloreLesJets, FLOWS } from '../rollFlowSpecs';
 import { gesteVoulu } from '../gestesDeLIA';
 import type { GesteRetenu as GesteDeLIA } from '../gestesDeLIA';
 import type { Combatant, HitLocation, Weapon, ItemInstance } from '../../engine/types';
@@ -360,12 +359,12 @@ import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import {
   pushStep,
-  sortirDeLHote,
   jouerLesFenetresDuPiloteIA,
   bornerLaSequenceOuverte,
   confierLaBorne,
   ouvrirAuSlotLibre,
   passerLEtapeCourante,
+  passerDevant,
 } from '../cascade';
 import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import { confierALaFenetre, confierAuCoup, coupDeLaPerte, coupRetenu, livrerLesEffets, remplacerLaFenetre, retenirLesEffets, sousLeCoup } from './effetsDuCoup';
@@ -377,7 +376,6 @@ import {
   monoStep,
   idDansLaSequence,
   openSequence,
-  pushHost,
   pushChoice,
   choiceStep,
   pushDie,
@@ -389,7 +387,7 @@ import { revealToStep } from '../revealStep';
 import { rappelerParLIncantation } from '../retraitDuJeu';
 import { poursuivreLaChargeDeChoc, reprendreLaChargeDeChoc } from './chargeDeChoc';
 import type { BuiltCascadeStep } from '../stepBrand';
-import { zoneEnPose } from '../targetingHolder';
+import { poseDeLaZone } from '../targetingHolder';
 import { entreeDeConsequencePerdue, entreeDEtapeDuSort, entreeDeGeste, entreeDeRefus, entreeDeSansObjet, entreeDeJalon } from '../../engine/journal';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { avecSesAcquis, sansSesAcquis } from '../../engine/suspension';
@@ -683,7 +681,6 @@ import {
   refusSurLaCase,
   castRefused,
   visesDeLaPose,
-  hoteDIncantation,
   domaineDe,
   optionDeDepart,
   voisinsDeLaZone,
@@ -712,6 +709,8 @@ import { incantationLibreVoulue, etapeSansBarriere, eprouveUneBarriere } from '.
 import { AI_TURN_LOG, describeAiAction } from './journalIA';
 import { attaqueEnCours, reglerLAttaque } from './attaqueEnCours';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from '../etapeDAttaque';
+import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
+import { finirLIncantation } from './jetDIncantation';
 
 /** L'issue du Test de Conscience `step` : réussi, `auteur` tient ce qu'il a consenti ; raté, ses gestes se ferment
  *  (`fermerLesGestes`), son Flow d'échec se joue en combat, et le geste en préparation est abandonné : la zone d'un sort en
@@ -736,9 +735,10 @@ export function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { 
   }
   set(touchActors(get()));
   if (reussi) return;
-  const { pendingCast, pendingSiegeAim } = get();
+  const { pendingSiegeAim } = get();
+  const incantation = incantationEnCours(get());
   const attaque = attaqueEnCours(get());
-  if (pendingCast?.zone && pendingCast.casterId === auteur.id) renoncerAuLancement(get, set);
+  if (incantation?.zone && incantation.casterId === auteur.id) renoncerAuLancement(get, set);
   if (attaque && !attaque.result && attaque.attackerId === auteur.id) reprendreLeClic(get, auteur.id, () => { if (etapeDAttaqueCourante(get())) get().jetAnnuler('cascade'); });
   if (pendingSiegeAim?.gunnerId === auteur.id) set({ pendingSiegeAim: null });
 }
@@ -2019,7 +2019,7 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
     }
     case 'deuxArmes': {
       reglerLAttaque(get, set, passe ? { secondeMainEprouvee: true } : { dualMode: false });
-      // Une attaque qu'aucun humain ne tient a déjà joué son jet, d'office, à l'arrivée du curseur (`jouerLHoteDOffice`).
+      // Une attaque qu'aucun humain ne tient a déjà joué son jet, d'office, à l'arrivée du curseur (`jouerLeJetDOffice`).
       if (passe) reprendreLeClic(get, acteur.id, () => { const etape = etapeDAttaqueCourante(get()); if (etape) get().jetLancer('cascade', etape.id); });
       return undefined;
     }
@@ -2059,7 +2059,7 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
       return undefined;
     case 'incantation': {
       const { pose } = coup;
-      if (passe) reprendreLeClic(get, acteur.id, () => (pose ? get().cliquerLaCaseDuCombat(pose) : get().jetValider('incantation')));
+      if (passe) reprendreLeClic(get, acteur.id, () => (pose ? get().cliquerLaCaseDuCombat(pose) : get().jetValider('cascade')));
       else if (!pose || aiDriven(get(), acteur)) renoncerAuLancement(get, set);
       return undefined;
     }
@@ -2864,14 +2864,11 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   reglerLAttaque(get, set, { passe, ...jet, distanceTiles });
 }
 
-/** Renoncer à l'incantation (verbe `annuler` du flux `incantation`, `FLOWS.incantation.onCancel`). */
+/** Renoncer à l'incantation de l'étape courante (`fluxDIncantation`, `onCancel`). Un jet lancé n'arrive ici que sa zone en pose
+ *  (`clotures.annuler`). LDB 47 l.15, l.28 */
 export function renoncerALIncantation(get: Get, set: SetFn): void {
-  const pc = get().pendingCast;
-  if (!pc) return;
-  // Un jet lancé n'arrive ici que sa zone en pose (`FLOWS.incantation`, `clotures.annuler`). LDB 47 l.15, l.28
-  if (zoneEnPose({ pendingCast: pc, pendingSiegeAim: null, pendingZoneADeplacer: null })) return renoncerALaPose(get, set);
-  // TERMINAL : ferme data + cascade-hôte par la sortie d'hôte (#4006).
-  sortirDeLHote(get, set, { pendingCast: null }, () => {});
+  if (poseDeLaZone(garanti(incantationCourante(get()), 'incantation', 'incantation annulée'))) renoncerALaPose(get, set);
+  else finirLIncantation(get, set);
 }
 
 /** Dépose la zone en cours sur `pt` — dispatch par source (chaque consommateur garde ses gates). */
@@ -2879,7 +2876,7 @@ export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
   const pz = placingZoneOf(get(), get().catalogue);
   if (!pz) return;
   switch (pz.source) {
-    case 'incantation': cloreLesJets(FLOWS.incantation, get, set, () => castCommitZone(get, set, pt)); return;
+    case 'incantation': castCommitZone(get, set, pt); return;
     case 'deplacement': {
       const deplacee = get().pendingZoneADeplacer;
       if (!deplacee || !placedZoneValidAt(get, pz, pt)) return;
@@ -2898,11 +2895,11 @@ export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
  *  rayon FINAL (`resoudreLeSortDeZone`), zone vide comprise. Un occupant qui exige un Test avant un acte hostile
  *  (`testAvantLHostilite`) le fait jeter avant ; manqué, il n'est pas visé. TOS 28 l.13, l.190 */
 export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): void {
-  const pc = get().pendingCast;
+  const pc = incantationEnCours(get());
   const battle = get().battle;
   if (!pc?.zone || !pc.result || !battle) return;
   const { zone } = pc;
-  const poser = (ou: { center?: Pt } = {}): void => set({ pendingCast: { ...pc, zone: { ...zone, ...ou, placing: false } } });
+  const poser = (ou: { center?: Pt } = {}): void => reglerLIncantation(set, { zone: { ...zone, ...ou, placing: false } });
   const caster = inBattleId(battle, pc.casterId);
   const spell = effectiveSpellOf(pc, caster, get().catalogue);
   if (!caster?.pos || !spell) return;
@@ -2912,7 +2909,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163
   if (epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue)) {
     poser();
-    get().jetValider('incantation');
+    get().jetValider('cascade');
     return;
   }
   const centre = centreDirectDeLaZone(get, spell, caster, undefined) ?? poseDuSort(get, pt);
@@ -2936,10 +2933,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   }
   const garde = !apresSaPose && spellIsOffensive(spell, get().catalogue) ? vises.find((c) => !pc.gardes?.[c.id] && testAvantLHostilite(caster, c)) : undefined;
   if (garde) {
-    sortirDeLHote(get, set, { pendingCast: { ...pc, zone: { ...zone, autoCenter: { ...centre }, placing: false }, counterspellRouted: true } }, () => {
-      pushStep(set, () => etapeDeProtection(get, caster, garde, { sortRetenu: { spellId: spell.id, enZone: true } }), 'combat');
-      pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
-    });
+    reglerLIncantation(set, { zone: { ...zone, autoCenter: { ...centre }, placing: false }, counterspellRouted: true });
+    passerDevant(get, set, () => pushStep(set, () => etapeDeProtection(get, caster, garde, { sortRetenu: { spellId: spell.id, enZone: true } }), 'combat'));
     return;
   }
   const pose = { centre: { ...centre }, cases, forme };
@@ -2949,45 +2944,43 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
 }
 
 /** Le lanceur renonce à ce que son sort jeté enfreindrait : les cibles que la Surincantation ajoute d'abord, puis toutes. Joué une
- *  fois rendu le geste en cours (`chainStep`, l'hôte du sort dans sa séquence), dont la clôture (`cloreLesJets`) laisse l'issue du
- *  Test à la sienne. LDB 40 l.25-31 ; LDB 41 l.76 */
+ *  fois rendu le geste en cours (`chainStep`). LDB 40 l.25-31 ; LDB 41 l.76 */
 export function renoncerAuLancement(get: Get, set: SetFn): void {
   chainStep(get, () => {
-    const { pendingCast: pc } = get();
+    const pc = incantationEnCours(get());
     const caster = pc?.result ? actorIn(get(), pc.casterId) : undefined;
     if (!pc || !caster) return;
     if (pc.extraTargetIds?.length) {
-      set({ pendingCast: { ...pc, extraTargetIds: [] } });
-      return reprendreLeClic(get, caster.id, () => get().jetValider('incantation'));
+      reglerLIncantation(set, { extraTargetIds: [] });
+      return reprendreLeClic(get, caster.id, () => get().jetValider('cascade'));
     }
     renoncerALaPose(get, set);
   });
 }
 
-/** Le lanceur renonce à toute cible de son sort jeté, zone à poser comprise : il se résout sans elles, l'issue de son Test
- *  jouée (`cloreLesJets`). LDB 47 l.28 */
+/** Le lanceur renonce à toute cible de son sort jeté, zone à poser comprise : il se résout sans elles.
+ *  LDB 47 l.28 */
 function renoncerALaPose(get: Get, set: SetFn): void {
-  const pc = get().pendingCast;
+  const pc = incantationEnCours(get());
   if (!pc?.result) return;
   const caster = actorIn(get(), pc.casterId);
   const spell = effectiveSpellOf(pc, caster, get().catalogue);
   if (!caster || !spell) return;
-  const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, [], spell, get().catalogue, pc.formeChoisie), { verbe: 'jetAnnuler', args: ['incantation'] }, { enchaine: true });
-  const { result } = pc;
-  if (passe) cloreLesJets(FLOWS.incantation, get, set, () => resoudreLeSortDeZone(get, set, passe, pc, caster, spell, result, [], null));
+  const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, [], spell, get().catalogue, pc.formeChoisie), { verbe: 'jetAnnuler', args: ['cascade'] }, { enchaine: true });
+  if (passe) resoudreLeSortDeZone(get, set, passe, pc, caster, spell, pc.result, [], null);
 }
 
 /** Résout la tentative d'un Sort de ZONE sur `targets`, vides pour une zone jamais posée ou posée dans le
- *  vide (LDB 47 l.28), `pose` nulle quand le lanceur y renonce : la sortie d'hôte de l'incantation (#4248, #4429), dont `applyCast` est la suite. Le tour de
- *  l'IA reprend au dénouement de la séquence de l'hôte (`dispatchCascadeDone`). */
+ *  vide (LDB 47 l.28), `pose` nulle quand le lanceur y renonce : l'étape d'incantation se passe, dont `applyCast` est la suite (`finirLIncantation`). Le tour de
+ *  l'IA reprend au dénouement de sa séquence (`dispatchCascadeDone`). */
 export function resoudreLeSortDeZone(
-  get: Get, set: SetFn, passe: LaissezPasser, pc: PendingCast, caster: Combatant, spell: NonNullable<ReturnType<typeof effectiveSpellOf>>,
+  get: Get, set: SetFn, passe: LaissezPasser, pc: IncantationEnCours, caster: Combatant, spell: NonNullable<ReturnType<typeof effectiveSpellOf>>,
   res: CastResult & Partial<MissileResult>, targets: readonly Combatant[], pose?: PoseCouverte | null,
 ): void {
   const premiere = targets.find((t) => projectileFrappe(caster, spell, t, get().gameTime, get().catalogue));
   const r1 = pc.missile && res.cast && premiere ? evaluateMissile(caster, premiere, spell, res, undefined, undefined, get().catalogue) : res;
   const ocDur = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, get().catalogue);
-  sortirDeLHote(get, set, { pendingCast: null }, () => dansUnEvenement(() => applyCast(get, set, passe, caster, targets, spell, r1, pc.missile, pc.critChoice, {
+  finirLIncantation(get, set, () => dansUnEvenement(() => applyCast(get, set, passe, caster, targets, spell, r1, pc.missile, pc.critChoice, {
     durationMult: ocDur.mult,
     durationBonusRounds: ocDur.bonusRounds,
     overcastDurationSteps: pc.overcast?.duration ?? 0,
@@ -3385,13 +3378,13 @@ export function applyCast(
     overcastDamageSteps?: number;
     overcastZoneSteps?: number;
     overcastRangeSteps?: number;
-    optionsDeSurincantation?: PendingCast['optionsDeSurincantation'];
+    optionsDeSurincantation?: IncantationEnCours['optionsDeSurincantation'];
     chosenTableRolls?: number;
     formeChoisie?: string;
     opposedOutcome?: Record<string, IssueDeTest>;
-    contacts?: PendingCast['contacts'];
-    localisations?: PendingCast['localisations'];
-    objetsVises?: PendingCast['objetsVises'];
+    contacts?: IncantationEnCours['contacts'];
+    localisations?: IncantationEnCours['localisations'];
+    objetsVises?: IncantationEnCours['objetsVises'];
     /** La zone posée ; nulle quand le lanceur renonce à son Sort jeté (`renoncerALaPose`). */
     pose?: PoseCouverte | null;
     rituel?: RituelEnCours;
@@ -4077,8 +4070,7 @@ export function resumeEnemyTurn(get: Get, set: SetFn): void {
  *  `dispatchCascadeDone`), seule couture depuis #942 L8. Garde alignée sur celle de `resumeEnemyTurn`. */
 export function resumeSuspendedAI(get: Get, set: SetFn): void {
   const s = get();
-  // `resumeSuspendedAI` ne surveillait historiquement PAS `pendingCast` → `{ cast: false }` (iso A1).
-  if (!detientLAutoriteDuJeu(s) || combatAdvanceBlocked(s, { cast: false }) || reprendreLesTirsRapides(get, set)) return;
+  if (!detientLAutoriteDuJeu(s) || combatAdvanceBlocked(s) || reprendreLesTirsRapides(get, set)) return;
   const battle = s.battle!;
   const active = activeCombatant(battle);
   if (!active || servirLaFrappePilotee(get, set, battle, active) || !aiDriven(s, active)) return;
@@ -4585,7 +4577,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         // Appliquer, Contre-sort en étapes entre deux) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
         // est portée par le dénouement de la séquence → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
         // hors de portée…) → pas de modale → l'acteur passe.
-        if (get().pendingCast || combatAdvanceBlocked(get())) return;
+        if (combatAdvanceBlocked(get())) return;
         if (rienNaBouge(get, acteur, avant)) advanceTurn(get, set);
         else armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'enemyAdvance'));
         return;
@@ -4656,17 +4648,14 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */
 function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, { spellId, supportUid, centre, libre }: Extract<GesteDeSuite, { kind: 'zone' }>): void {
   if (!castZoneSpell(get, set, acteur, spellId, null, supportUid, libre)) { advanceTurn(get, set); return; } // pas une zone chiffrable → passe
-  const pc = get().pendingCast;
+  const etape = etapeDIncantationCourante(get());
   // Un refus, ou un Test de Conscience perdu, passe le tour ; celui qu'une fenêtre joue le reprend à sa fermeture.
-  if (!pc) { if (!combatAdvanceBlocked(get())) advanceTurn(get, set); return; }
-  // Porte le centre auto-choisi sur le pending (zone non encore posée, `center` reste null pour que le
-  // Contre-sort s'intercale) — `jetValider('incantation')` PARTAGÉ posera la zone dessus, sur l'hôte qui l'applique.
-  if (pc.zone) set({ pendingCast: { ...pc, zone: { ...pc.zone, autoCenter: centre } } });
-  // Jet figé de l'IA, Surincantation comprise (`aiOvercastPlan`), puis le MÊME « Valider » PARTAGÉ que
-  // le missile : il cède la main au Contre-sort dû, sinon pose la zone sur autoCenter (caster aiDriven) et reprend le
-  // tour de l'IA.
-  get().jetLancer('incantation');
-  get().jetValider('incantation');
+  if (!etape) { if (!combatAdvanceBlocked(get())) advanceTurn(get, set); return; }
+  // Le centre choisi attend sur l'incantation, que sa validation y pose la zone (`cloreLIncantation`) une fois joué ce qui passe
+  // devant elle.
+  reglerLIncantation(set, ({ zone }) => ({ zone: zone && { ...zone, autoCenter: centre } }));
+  get().jetLancer('cascade', etape.id);
+  get().jetValider('cascade');
 }
 
 /** Le déplacement d'un tour d'IA, puis sa suite. La Marche et la Course se jouent par le GESTE du joueur
@@ -4944,13 +4933,6 @@ function armerLIncantation(get: Get, set: SetFn, enemy: Combatant, input: EnemyT
     armerLaSuite(get, set, enemy, { kind: 'sort', cibleId: ctgt.id, ...commun }, TEMPO.aimTelegraph);
     return;
   }
-  // Sort de ZONE (ZdE, LDB 47 l.28) d'un lanceur IA : MÊME drive que le missile (`case 'cast'`) — la
-  // seule spécificité est de PORTER le centre décidé par l'IA pure (`action.center`, sur un paquet de
-  // héros) dans `pendingCast.zone.autoCenter`. Ce centre est l'ÉQUIVALENT du curseur souris d'un héros :
-  // le `jetValider('incantation')` PARTAGÉ le lira pour poser la zone tout seul (gardé par `aiDriven`), exactement
-  // comme l'auto-combat fournit ses jets. PLUS de `castCommitZone` bespoke ici : la pose vit dans le
-  // `jetValider('incantation')` UNIQUE. PARITÉ RAW (LDB 46 l.156) : le Contre-sort s'intercale AVANT la
-  // pose (le « Valider » de l'incantation lui cède la main) ; dissipée → `jetValider('incantation')` ne pose RIEN.
   // Télégraphe de ZONE (parité missile) : peint les cases de la ZdE ~0,7 s avant la résolution, au lieu de
   // l'ancien `actorAim` dégénéré (ligne enemy→enemy, n'indiquait PAS l'aire). Forme = celle du sort CHOISI
   // (`area` portée par `input.spells`).

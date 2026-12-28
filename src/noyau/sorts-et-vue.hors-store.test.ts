@@ -30,6 +30,7 @@ import type { BattleZone } from './monde/zones';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { computeStateVisible, perceivedTiles, sceneLightField, sceneLightSources, yeuxDe } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const SORT = 'sort-de-la-vue-de-fixture';
 const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
@@ -80,7 +81,7 @@ describe('la Condition `regarde`', () => {
     const avant = force();
     banc.setState({
       battle: { ...banc.getState().battle!, action: 'incantation', selectedSpellId: SORT },
-      pendingCast: { casterId: 'mage', targetId: 'mage', spellId: SORT, missile: false, zone: { center: null, placing: true }, result: { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false } } as never,
+      ...incantationPosee({ casterId: 'mage', targetId: 'mage', spellId: SORT, missile: false, zone: { center: null, placing: true }, result: { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false } } as never),
     });
     castCommitZone(banc.getState, banc.setState, { x: 7, y: 5 });
     return force() === avant + 30;

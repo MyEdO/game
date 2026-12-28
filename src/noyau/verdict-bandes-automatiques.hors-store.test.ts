@@ -18,6 +18,7 @@ import type { Combatant } from '../engine/types';
 import type { TavernPayload } from './tavernFlow';
 import { drFixe } from '../engine/tests.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,9 +63,9 @@ describe('Chance et +1 DR : l’issue canonique du seam est celle d’`evaluateT
     const [h] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({
       party: [h], battle: { combatants: [h], log: [] } as never,
-      pendingCast: { casterId: h.id, targetId: h.id, spellId: 'drain', missile: false, result: { cast: false, roll: 97, target: 99, sl: -1, isCritical: false, isFumble: false } },
+      ...incantationPosee({ casterId: h.id, targetId: h.id, spellId: 'drain', missile: false, result: { cast: false, roll: 97, target: 99, sl: drFixe(-1), isCritical: false, isFumble: false } }),
     } as never);
-    expect(FLOWS.incantation.outcomeOf(get)?.won).toBe(false);
+    expect(FLOWS.cascade.outcomeOf(get, idDeLIncantation(get()))?.won).toBe(false);
   });
 });
 

@@ -9,6 +9,8 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { texteRedige } from '../hote/journal.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const ARME = {
   id: 'arme-a-enchanter', type: 'trappings', label: 'Pertuisane/Fauchard', accord: 'feminin', categorie: 'melee',
@@ -82,10 +84,10 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
     expect(armeTenue()?.shape?.id).toBe(forme);
 
     getState().incanterLeSort(pretre.id, MIRACLE.id, pretre.id);
-    getState().jetLancer('incantation');
-    getState().jetImposerLeResultat('incantation', 23);
-    expect(getState().pendingCast?.result?.cast).toBe(true);
-    getState().jetValider('incantation');
+    jeterLIncantation(getState());
+    getState().jetImposerLeResultat('cascade', 23, idDeLIncantation(getState()));
+    expect(incantationEnCours(getState())?.result?.cast).toBe(true);
+    getState().jetValider('cascade');
     banc.reprendreTout();
 
     expect(instance().enchants?.flatMap((e) => e.addQualities ?? []) ?? []).toEqual(qualites);

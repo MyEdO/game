@@ -19,6 +19,8 @@ import { refusDuLancer } from './combat/incantation';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const COMPLICATION = { op: 'incantationImparfaite', gravite: 'complication' };
@@ -102,7 +104,7 @@ function combat(pactes: string[] = [], groupesDeLaCible: string[] = [], characte
   const combatants = [lanceur, cible];
   const order = combatants.map((c) => c.id);
   banc.setState({
-    pendingCast: null, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
+ pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
     mode: 'battle', scene: { ...emptyScene('dhar'), metresPerTile: 2 }, party: [lanceur], net: { ...g().net, gmSeat: 0 },
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
   });
@@ -114,11 +116,11 @@ const perdues = (id: string) => 60 - acteur(id).wounds.current;
 function jeter(de: number, sort = TRAIT.id): void {
   g().incanterLeSort('w', sort);
   cliquerSurLeCombattant(g, 'cible', { confirm: true });
-  g().jetLancer('incantation');
-  g().jetImposerLeResultat('incantation', de);
-  expect(g().pendingCast?.result?.cast, 'prémisse : le Sort part').toBe(true);
+  jeterLIncantation(g());
+  g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
+  expect(incantationEnCours(g())?.result?.cast, 'prémisse : le Sort part').toBe(true);
 }
-const prendre = (...ids: string[]) => g().jetRegler('incantation', 'optionsDeSurincantation', ids.map(cle) as never);
+const prendre = (...ids: string[]) => g().jetRegler('cascade', 'optionsDeSurincantation', ids.map(cle) as never, idDeLIncantation(g()));
 const refus = (...ids: string[]) => refusDesOptionsDeSurincantation(g(), ids.map(cle))?.motif ?? null;
 /** Les gravités des tables ouvertes. */
 const tables = () => (g().pendingCascade?.participants ?? []).flatMap((p) => (p.incantationImparfaite ? [p.incantationImparfaite.severity] : []));
@@ -133,9 +135,9 @@ describe('les déclencheurs de la Complication (TOS 27 l.19)', () => {
   it.each([[45, 1, []], [5, 5, ['complication']], [15, 4, []]] as const)('au dé %s, %s DR au-delà du NI : %j', (de, marge, attendues) => {
     combat();
     jeter(de);
-    const { sl, niRequired } = g().pendingCast!.result!;
+    const { sl, niRequired } = incantationEnCours(g())!.result!;
     expect(sl - niRequired!, 'prémisse : la marge').toBe(marge);
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     expect(tables()).toEqual(attendues);
   });
 
@@ -143,7 +145,7 @@ describe('les déclencheurs de la Complication (TOS 27 l.19)', () => {
     combat();
     jeter(45);
     applyCounterspellOutcome(banc.getState, banc.setState, acteur('cible'), { dispelled: true, drDuSort: drFixe(-1), log: 'contre' } as never);
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     expect([tables(), perdues('cible')]).toEqual([['complication'], 0]);
   });
 
@@ -167,7 +169,7 @@ describe('la rangée d’une Complication (TOS 27 l.39-46)', () => {
   const subir = (calme: number, groupes: string[] = []) => {
     combat([], groupes);
     jeter(5);
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     draineCascade(g, 40, (e) => (e.target != null || e.participants ? calme : undefined));
     return ['aveugle', 'assourdi'].filter((id) => acteur('cible').conditions.some((c) => c.id === id));
   };
@@ -182,7 +184,7 @@ describe('l’attribut d’un Domaine à la touche (CCF 14 l.29 ; LDB 48 l.838)'
     banc.recomposer(catalogue({ domaine }));
     combat([], [], { endurance });
     jeter(de, sort);
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     draineCascade(g);
     return [perdues('cible'), acteur('cible').conditions.find((c) => c.id === 'hemorragique')?.value ?? 0];
   };
@@ -201,7 +203,7 @@ describe('les rangées d’une Complication jouées au lancer (TOS 27 l.40-46)',
     banc.recomposer(catalogue({ rangee }));
     combat([], ['vivant']);
     jeter(5);
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     draineCascade(g, 40, (e) => (e.target != null || e.participants ? 95 : undefined));
   };
   it('qui manque son Test hait le lanceur', () => {
@@ -224,9 +226,9 @@ describe('l’incantation résolue hors combat (LDB 46)', () => {
     const lanceur = { ...structuredClone(acteur('w')), talents: [{ talentId: TEMOIN.id, times: 1 }] };
     banc.setState({ battle: null, mode: 'exploration', enSceneDepuis: 0, party: [lanceur, combattantDeTest({ id: 'ami', kind: 'heros', pos: { x: 3, y: 4 }, wounds: blessuresDeBase(20) })] });
     g().incanterLeSort('w', VOILE.id, 'ami');
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 5);
-    g().jetValider('incantation');
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 5, idDeLIncantation(g()));
+    g().jetValider('cascade');
     expect(tables()).toEqual(['complication']);
     expect(g().party[0]!.conditions.map((c) => c.id)).toEqual(['aveugle']);
   });
@@ -251,13 +253,13 @@ describe('l’option gratuite d’un pacte (TOS 28 l.5-15)', () => {
   it('le coup de plus frappe au NI, sans Bonus ni Armure', () => {
     combat(['a']);
     jeter(15);
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     draineCascade(g);
     const seul = perdues('cible');
     combat(['a']);
     jeter(15);
     prendre('coup');
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     draineCascade(g);
     expect(perdues('cible') - seul).toBe(TRAIT.cn);
   });
@@ -267,8 +269,8 @@ describe('l’option gratuite d’un pacte (TOS 28 l.5-15)', () => {
       combat(['b']);
       jeter(15, sort);
       prendre('forme');
-      expect(g().pendingCast!.optionsDeSurincantation, 'prémisse : l’option est prise').toEqual([cle('forme')]);
-      g().jetValider('incantation');
+      expect(incantationEnCours(g())!.optionsDeSurincantation, 'prémisse : l’option est prise').toEqual([cle('forme')]);
+      g().jetValider('cascade');
       draineCascade(g);
       return [perdues('cible') > 0, (acteur('w').activeEffects ?? []).some((e) => e.grantedTrait?.id === 'demoniaque')];
     };
@@ -281,7 +283,7 @@ describe('la Torsion d’un pacte (TOS 28 l.14)', () => {
     combat(['c']);
     jeter(15);
     prendre('torsion');
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     const vues = draineEtapes(g, 40, undefined, (e) => (e.options?.some((o) => o.key === 'cible') ? 'cible' : undefined));
     expect(vues.flatMap((e) => (e.incantationImparfaite ? [[e.incantationImparfaite.severity, e.incantationImparfaite.casterId]] : []))).toEqual([['mineure', 'cible']]);
   });
@@ -293,7 +295,7 @@ describe('ce que le pacte épargne au lanceur (TOS 27 l.13, l.33 ; TOS 28 l.12)'
     combat(['a']);
     jeter(8, sort);
     prendre(...options);
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     const majeures = tables().filter((x) => x === 'majeure').length;
     draineCascade(g);
     return [majeures, acteur('w').corruption ?? 0];

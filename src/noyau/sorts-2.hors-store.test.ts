@@ -29,6 +29,8 @@ import { leFeuBrule, type Scene } from './monde/scene';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Combat = ReturnType<typeof auCombat>;
 const RATE = 96;
@@ -42,16 +44,16 @@ function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, prises,
     combat.qui('l').focus = { spell: id, dr: sort(id).cn } as Combatant['focus'];
     jeu().incanterLeSort('l', id);
     avant(combat);
-    jeu().jetLancer('incantation');
-    jeu().jetImposerLeResultat('incantation', 13);
+    jeterLIncantation(jeu());
+    jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
   } else incanter(combat, id, cible, auLancement ? choix : undefined);
-  if (option) jeu().jetRegler('incantation', 'surincantationOption', option);
-  if (prises) jeu().jetRegler('incantation', 'optionsDeSurincantation', prises.map((o) => `spells:${id}:${o}`));
-  const dr = jeu().pendingCast!.result!.sl;
+  if (option) jeu().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(jeu()));
+  if (prises) jeu().jetRegler('cascade', 'optionsDeSurincantation', prises.map((o) => `spells:${id}:${o}`), idDeLIncantation(jeu()));
+  const dr = incantationEnCours(jeu())!.result!.sl;
   lesDesA(de, de, () => {
-    if (jeu().pendingCast?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
-    jeu().jetValider('incantation');
-    if (etapeCourante(jeu()) === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('incantation'); }
+    if (incantationEnCours(jeu())?.zone && en) castCommitZone(jeu, combat.banc.setState, en);
+    jeu().jetValider('cascade');
+    if (etapeCourante(jeu()) === 'deDuSort') { avanceEtapeCascade(jeu); jeu().jetValider('cascade'); }
     draineCascade(jeu, 60, (etape) => (etape.kind === 'contactDuSort' ? REUSSIT : undefined), (etape) => (etape.kind === 'cibleRepartie' ? etape.options![0].key : auLancement ? undefined : choix));
   });
   return { ...combat, dr };
@@ -165,7 +167,7 @@ describe('Azyr, le Domaine des Cieux', () => {
   });
 
   it('Prédiction prodigieuse : la relance aux alliés, ou deux jets aux adversaires, au camp choisi (VDM 07 l.422)', () => {
-    const vers = (camp: 'allies' | 'ennemis') => lancer(auCombat(E('a', 4, {}, 'heros'), E('e', 5)), 'prediction-prodigieuse', { avant: ({ banc }) => banc.getState().jetRegler('incantation', 'choixDeCibles', camp) });
+    const vers = (camp: 'allies' | 'ennemis') => lancer(auCombat(E('a', 4, {}, 'heros'), E('e', 5)), 'prediction-prodigieuse', { avant: ({ banc }) => banc.getState().jetRegler('cascade', 'choixDeCibles', camp, idDeLIncantation(banc.getState())) });
     const relance = (c: Combat, id: string) => c.qui(id).activeEffects?.some((e) => e.freeReroll) ?? false;
     const deux = (c: Combat, id: string) => [jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'langue' } }, contexte: 'incantation' } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'focalisation' } } } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'langue' } }, contexte: 'dissipation' } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'calme' } } } as never, CAT)];
     const bien = vers('allies'), mal = vers('ennemis');
@@ -228,7 +230,7 @@ describe('Ulgu, le Domaine des Ombres', () => {
   it.each([['erre', 3], ['attaque', 5], ['immobile', 7], ['en boule', 9]] as const)('Désorientation : %s au dé %i (VDM 08 l.340-348)', (quoi, d10) => {
     const combat = auCombat(E('c', 4));
     incanter(combat, 'desorientation', 'c');
-    combat.banc.getState().jetValider('incantation');
+    combat.banc.getState().jetValider('cascade');
     draineCascade(combat.banc.getState, 40, (etape) => (etape.target != null ? RATE : d10));
     const c = combat.qui('c'), g = conditionGating(c, CAT);
     const impose = JSON.stringify(c.activeEffects ?? []);
@@ -261,7 +263,7 @@ describe('Ulgu, le Domaine des Ombres', () => {
     combat.qui('l').focus = { spell: 'illusion-retroactive-de-ribauld', dr: 11 } as never;
     jeu().incanterLeSort('l', 'illusion-retroactive-de-ribauld');
     jeu().cliquerLaCase({ x: 6, y: 4 }, undefined, { confirm: true });
-    jeu().jetLancer('incantation'); jeu().jetImposerLeResultat('incantation', 13); jeu().jetValider('incantation'); draineCascade(jeu);
+    jeterLIncantation(jeu()); jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu())); jeu().jetValider('cascade'); draineCascade(jeu);
     expect(jeu().battle!.action).toBe('teleportation');
     jeu().cliquerLaCase({ x: 6, y: 8 });
     expect([jeu().scene!.entities!.find((e) => e.id === 'caisse')!.pos, combat.qui('c').pos, combat.qui('loin').pos]).toEqual([{ x: 6, y: 8 }, { x: 6, y: 8 }, { x: 9, y: 4 }].map((p) => expect.objectContaining(p)));

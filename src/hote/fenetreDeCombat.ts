@@ -336,7 +336,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const [ouvrante] = pc?.participants ?? [];
-  const seNomme = (e: typeof etape): boolean => !!(e?.jet || e?.reveal || e?.meta?.defense || e?.meta?.coup);
+  const seNomme = (e: typeof etape): boolean => !!(e?.reveal || e?.meta?.incantation || e?.meta?.defense || e?.meta?.coup);
   const propre = !!fenetre.etape && (seNomme(etape) || seNomme(ouvrante));
   const titre = propre ? fenetre.etape! : fenetre.titre;
   // Un Marchandage dit son lot ; son étape redit son titre.

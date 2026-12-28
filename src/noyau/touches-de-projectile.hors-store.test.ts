@@ -13,7 +13,7 @@ import { decayZones } from './monde/zones';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { expectedSpellOutput, spellActionValue } from './monde/aiSpellValue';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
@@ -26,6 +26,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const FM = { bonusOf: 'force-mentale' } as const;
 const rien: SpellData['effects'] = { kind: 'sequence', etapes: [] };
@@ -92,17 +93,10 @@ const etats = (banc: Banc, id: string): string[] => (relu(banc, id).conditions ?
 const sort = (banc: Banc, s: { id: string }): SpellData => banc.getState().catalogue['spells.json']!.find((x) => x.id === s.id) as SpellData;
 
 /** `spell` lancé par `mage` sur `cible` par la validation de l'incantation, la cascade jouée. */
-function valider(banc: Banc, cible: string, spell: { id: string }, over: Partial<PendingCast> = {}, poser?: PoseDe): string[] {
+function valider(banc: Banc, cible: string, spell: { id: string }, over: Partial<IncantationEnCours> = {}, poser?: PoseDe): string[] {
   const s = sort(banc, spell);
-  banc.setState({ pendingCast: { casterId: 'mage', targetId: cible, spellId: s.id, missile: true, result: evaluateMissile(relu(banc, 'mage'), relu(banc, cible), s, jet(), undefined, 0, banc.getState().catalogue), ...over } });
-  banc.getState().jetValider('incantation');
-  const kinds: string[] = [];
-  for (let i = 0; i < 12; i++) {
-    if (banc.getState().pendingCascade) kinds.push(...draineCascade(banc.getState, 40, poser));
-    if (!banc.getState().pendingCast) break;
-    banc.getState().jetValider('incantation');
-  }
-  return kinds;
+  banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: cible, spellId: s.id, missile: true, result: evaluateMissile(relu(banc, 'mage'), relu(banc, cible), s, jet(), undefined, 0, banc.getState().catalogue), ...over }) });
+  return draineCascade(banc.getState, 40, poser).filter((kind) => kind !== 'incantation');
 }
 /** `spell` appliqué par `mage` sur `cibles`. */
 function appliquer(banc: Banc, cibles: string[], spell: { id: string }, drDOption = 0, jets: Partial<CastResult> = {}, extras: object = {}): void {
@@ -322,10 +316,10 @@ describe('`gainFocus` et maximum de Blessures : CRB 071 l.87', () => {
 
 describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDiffere`, cœur %s', (coeur, comete) => {
   /** La comète posée en (20,5), puis `rounds` fins de Round. */
-  function posee(x = 20, over: Partial<Combatant> = {}, cible: Partial<Combatant> = {}, lance: Partial<PendingCast> = {}): Banc {
+  function posee(x = 20, over: Partial<Combatant> = {}, cible: Partial<Combatant> = {}, lance: Partial<IncantationEnCours> = {}): Banc {
     const banc = combat(coeur, [pion('mage', 'heros', 5, over), pion('a', 'ennemi', x, cible), pion('loin', 'ennemi', 35)]);
     const s = sort(banc, comete);
-    banc.setState({ pendingCast: { casterId: 'mage', targetId: 'mage', spellId: s.id, missile: true, result: jet() as never, zone: { center: null, placing: true }, ...lance } });
+    banc.setState({ ...incantationPosee({ casterId: 'mage', targetId: 'mage', spellId: s.id, missile: true, result: jet() as never, zone: { center: null, placing: true }, ...lance }) });
     castCommitZone(banc.getState, banc.setState, { x: 20, y: 5 });
     draineCascade(banc.getState);
     return banc;
@@ -366,7 +360,7 @@ describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDi
     expect(finDeRound(banc)).not.toContain('guidageDeLImpact');
     expect(perdues(banc, 'a')).toBeGreaterThan(0);
   });
-  it.each<[string, Partial<CastResult>, PendingCast['critChoice'], boolean]>([
+  it.each<[string, Partial<CastResult>, IncantationEnCours['critChoice'], boolean]>([
     ['lu, il tombe sous 0 DR au CRB seul', {}, undefined, coeur === '4e'],
     ['en Puissance totale, il ne tombe pas', { isCritical: true, roll: 11 }, 'puissance', true],
     ['sans Test, il ne tombe pas', { sansTest: true, target: 0 }, undefined, true],
@@ -385,7 +379,7 @@ describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDi
     expect([zones(banc).length, perdues(banc, 'a') > 0]).toEqual([0, true]);
   });
   it('repêché par la Puissance totale sur un allié, il lève à sa chute ce qui tenait jusqu’à la trahison de son lanceur : CRB 070 l.206', () => {
-    const tenu = (critChoice: PendingCast['critChoice']) => {
+    const tenu = (critChoice: IncantationEnCours['critChoice']) => {
       const mage = { activeEffects: [{ label: 'Tenu', bonus: 0, duration: { scale: 'adventure' }, regainDeFortune: { plafond: 1, jusqua: 'intermedeOuTrahison' } }] } as Partial<Combatant>;
       const banc = posee(20, mage, { kind: 'heros' }, { result: jet({ cast: false, isCritical: true, roll: 11, niRequired: 4, sl: drFixe(1) }) as never, critChoice });
       const releve = () => relu(banc, 'mage').activeEffects!.some((e) => e.regainDeFortune);

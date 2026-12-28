@@ -6,7 +6,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue } from './rompreLeContact.testkit';
-import { openCastCascade } from './combat/incantation';
+import { ouvrirLIncantation } from './combat/incantation';
 import { applyMiscast, resolveDeviation } from './combat/enchainement';
 import { previewCritEntry } from './combat/critique';
 import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
@@ -32,8 +32,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * LES HÔTES DE JET DE COMBAT PAR LA PORTE (#1262 V1 lot 5a) — Désengagement, Défense (×3),
  * Attaque, Maladresse, Incantation. Ce que ces tests verrouillent, site par site :
- *  - l'étape hôte NAÎT du mint (`hostStep`), qui exige le `pending*` porteur de sa donnée : le site
- *    pose donc son pending AVANT d'ouvrir, et une fenêtre fantôme (étape sans donnée, validée à vide
+ *  - l'étape NAÎT de son mint, avec sa donnée : une fenêtre fantôme (étape sans donnée, validée à vide
  *    par la cadence auto) n'est pas atteignable depuis ces chemins ;
  *  - la POSSESSION de la fenêtre est celle du porteur, mesurée EN COOP (#1262 B7 : en solo tous les
  *    prédicats de siège coïncident — un test local ne prouve rien) ;
@@ -67,7 +66,6 @@ function setup(enemyPos: { x: number; y: number }, enemyWeapons: Weapon[], net: 
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingCast: null,
     pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {}, ...net },
   } as never);
@@ -76,8 +74,8 @@ function setup(enemyPos: { x: number; y: number }, enemyWeapons: Weapon[], net: 
 
 const etapeDAttaque = (): CascadeStep | undefined =>
   banc.getState().pendingCascade?.participants.find((s) => s.kind === 'jetDAttaque');
-const etape = (jet: CascadeStep['jet']): CascadeStep | undefined =>
-  banc.getState().pendingCascade?.participants.find((s) => s.jet === jet);
+const etapeDIncantation = (): CascadeStep | undefined =>
+  banc.getState().pendingCascade?.participants.find((s) => s.kind === 'incantation');
 
 describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au siège du défenseur', () => {
   it('mêlée réactive : l’étape porte la défense due', () => {
@@ -149,15 +147,13 @@ describe('Désengagement : la voie est un choix de la cascade', () => {
 });
 
 describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint', () => {
-  function poseCast(casterId: string, targetId: string) {
-    banc.setState({ pendingCast: { casterId, targetId, spellId: 'chute', missile: false, result: null } } as never);
-  }
+  const incanter = (lanceur: Combatant, cible: Combatant) =>
+    ouvrirLIncantation(banc.getState, banc.setState, lanceur, { casterId: lanceur.id, targetId: cible.id, spellId: 'chute', missile: false, result: null });
 
   it('lanceur HÉROS : l’étape porte le lanceur, pas de possession partagée', () => {
     const { hero, enemy } = setup({ x: 1, y: 0 }, [sword]);
-    poseCast(hero.id, enemy.id);
-    openCastCascade(banc.getState, banc.setState, hero);
-    const st = etape('incantation')!;
+    incanter(hero, enemy);
+    const st = etapeDIncantation()!;
     expect(st.id).toBe(`incantation-${hero.id}-0`); // id DÉRIVÉ du compteur de la séquence d'accueil (#1852)
     expect(st.kind).toBe('incantation');
     expect(st.groupOwner).toBeUndefined();
@@ -166,9 +162,8 @@ describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint
 
   it('lanceur ENNEMI : le MINT pose `groupOwner` (moment partagé), l’arbitre ouvre à tous', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
-    poseCast(enemy.id, hero.id);
-    openCastCascade(banc.getState, banc.setState, enemy);
-    expect(etape('incantation')!.groupOwner, 'posé par le mint, jamais à la main au call-site').toBe(true);
+    incanter(enemy, hero);
+    expect(etapeDIncantation()!.groupOwner, 'posé par le mint, jamais à la main au call-site').toBe(true);
     expect(modalOwnerOf(banc.getState())).toBe('*');
   });
 

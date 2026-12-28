@@ -4,7 +4,7 @@
  * `LDB 41 l.21-27`. La règle « Surincantation » de `regles.json` nomme la table en vigueur (`VDM 02 l.194-215` ;
  * `CRB 070 l.73-91`) et son plafond (`CRB 070 l.75`).
  *
- * Pur (consommé par les réglages `incantation.surincantation…`, jetValider('incantation'), overcastTargetCandidates et la fenêtre d'incantation).
+ * Pur (consommé par les réglages `surincantation…` de `jetRegler`, la validation de l'incantation, overcastTargetCandidates et la fenêtre d'incantation).
  */
 
 import type { SpellData } from '../data';

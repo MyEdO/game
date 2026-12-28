@@ -21,13 +21,10 @@ import { testScene } from '../scenes/test-fixture';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
-import type { CascadeStep, PendingCascade } from './pendings/cascade';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import type { AttaqueDue } from './pendings/attaque';
-import type { HostJet } from './slotsDeJet';
 import type { FermetureDuJet } from '../engine/journal';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { fixtureText } from '../i18n/fixtureText';
 import { tableTotale } from '../lib/tableTotale';
 import { composerLeJeu } from '../hote/catalogue';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -36,6 +33,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { LIGNE_D_ANIMOSITE, cascadeDuTest, type TestEcrit } from './testDeScene.testkit';
 import { defensePosee } from './defenseReactive.testkit';
 import { attaquePosee } from './attaque.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -61,8 +59,6 @@ const COUP: AttackResult = {
   hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: bd('Corps à corps', 21, 45), defenderDetail: bd('Esquive', 60, 40),
 };
-const cascade = (step: CascadeStep): PendingCascade => ({ title: 'Témoin', cursor: 0, seq: 1, purpose: 'combat', participants: [step] });
-const etape = (jet: HostJet): CascadeStep => ({ id: `hote-${jet}`, kind: 'testDeclenche', actorId: H.id, jet, label: fixtureText(`hote-${jet}`) });
 
 const attaque = (result: AttackResult | null = null): AttaqueDue => (result ? { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result, defenseEnv: { parade: [], esquive: [] } } : { attackerId: H.id, targetId: E.id, location: null, result: null });
 const defense = (jete: boolean, def = tr(60, 40)): PatchDePartie => defensePosee({
@@ -73,7 +69,7 @@ const defense = (jete: boolean, def = tr(60, 40)): PatchDePartie => defensePosee
 const test = (jete: boolean, surcharge: Partial<TestEcrit> = {}): PatchDePartie => ({
   pendingCascade: cascadeDuTest({ actorId: H.id, target: 40, annulable: {}, ...(jete ? { roll: 25, success: verdictFixe(true), sl: drFixe(1) } : {}), ...surcharge }),
 });
-const incantation = (jete: boolean, isCritical = false): PendingCast => ({
+const incantation = (jete: boolean, isCritical = false): IncantationEnCours => ({
   casterId: H.id, targetId: E.id, spellId: 'alerte', missile: false,
   result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: drFixe(2), isCritical, isFumble: false } : null,
 });
@@ -103,9 +99,6 @@ function verbes(patch: PatchDePartie, reglages = false): { ouverts: string[]; fe
 /** Les porteurs auxquels la fenêtre qui tient la main offre l'immunité de la Détermination, chacun avec son refus
  *  (`fenetreDeDetermination`). */
 const immunite = (patch: Partial<Jeu>) => fenetreDeDetermination({ ...BASE, ...patch } as Jeu)?.porteur.options;
-
-/** L'étape-jet `jet` de la cascade, son pending posé. */
-const enEtape = (jet: HostJet, pending: PatchDePartie): PatchDePartie => ({ pendingCascade: cascade(etape(jet)), ...pending });
 
 describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce que les ops de son flux laissent passer', () => {
   it('attaque : avant le jet, lancer, annuler ou choisir le dé par Résilience ; après, la clôture et les influences que le jet réussi admet', () => {
@@ -145,12 +138,12 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   });
 
   it('incantation : avant le jet, le jet ou la Résilience ; après, la clôture et les influences d’un jet réussi', () => {
-    const avant = verbes(enEtape('incantation', { pendingCast: incantation(false) }));
-    expect(avant.ouverts).toEqual(['jetAnnuler@incantation', 'jetForcerLaReussite@incantation', 'jetLancer@incantation']);
-    expect(avant.fermes).toMatchObject({ 'jetValider@incantation': 'jetNonLance', 'jetRelancer@incantation': 'jetNonLance', 'jetImposerLeResultat@incantation': 'jetNonLance' });
-    const apres = verbes(enEtape('incantation', { pendingCast: incantation(true), ...lanceurDuDuel() }));
-    expect(apres.ouverts).toEqual(['jetAjouterUnDR@incantation', 'jetImposerLeResultat@incantation', 'jetPactiser@incantation', 'jetValider@incantation']);
-    expect(apres.fermes).toMatchObject({ 'jetLancer@incantation': 'jetLance', 'jetRelancer@incantation': 'jetReussi', 'jetForcerLaReussite@incantation': 'jetReussi' });
+    const avant = verbes(incantationPosee(incantation(false)));
+    expect(avant.ouverts).toEqual(['jetAnnuler@cascade', 'jetForcerLaReussite@cascade', 'jetLancer@cascade']);
+    expect(avant.fermes).toMatchObject({ 'jetValider@cascade': 'jetNonLance', 'jetRelancer@cascade': 'jetNonLance', 'jetImposerLeResultat@cascade': 'jetNonLance' });
+    const apres = verbes({ ...incantationPosee(incantation(true)), ...lanceurDuDuel() });
+    expect(apres.ouverts).toEqual(['jetAjouterUnDR@cascade', 'jetImposerLeResultat@cascade', 'jetPactiser@cascade', 'jetValider@cascade']);
+    expect(apres.fermes).toMatchObject({ 'jetLancer@cascade': 'jetLance', 'jetRelancer@cascade': 'jetReussi', 'jetForcerLaReussite@cascade': 'jetReussi' });
   });
 
   it('un réglage se joue dans sa phase (`REGLAGES_DU_JET`) : avant le dé, ou une fois le dé tombé', () => {
@@ -161,9 +154,9 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     const apres = verbes(attaquePosee(attaque(COUP)), true);
     expect(apres.ouverts).toEqual(['jetRegler@cascade#localisationDuCritique']);
     expect(apres.fermes).toMatchObject({ ...tableTotale([...avantLeJet, 'jetRegler@cascade#feinte', 'jetRegler@cascade#imposerLeDe', 'jetRegler@cascade#manoeuvre', 'jetRegler@cascade#tourbillon'].sort(), () => 'jetLance'), 'jetRegler@cascade#localisationAuPalier': 'nonOffert' });
-    const lance = verbes(enEtape('incantation', { pendingCast: incantation(true, true) }), true);
-    expect(lance.ouverts, 'LDB 46 l.26-32 ; LDB 47 l.15-17').toEqual(expect.arrayContaining(['jetRegler@incantation#effetCritique', 'jetRegler@incantation#surincantationDuree', 'jetRegler@incantation#ciblesSupplementaires']));
-    expect(lance.fermes).toMatchObject({ 'jetRegler@incantation#discret': 'jetLance' });
+    const lance = verbes(incantationPosee(incantation(true, true)), true);
+    expect(lance.ouverts, 'LDB 46 l.26-32 ; LDB 47 l.15-17').toEqual(expect.arrayContaining(['jetRegler@cascade#effetCritique', 'jetRegler@cascade#surincantationDuree', 'jetRegler@cascade#ciblesSupplementaires']));
+    expect(lance.fermes).toMatchObject({ 'jetRegler@cascade#discret': 'jetLance' });
   });
 
   it('sans l’option « Dés fixés », aucun dé ne se fixe après le jet', () => {
@@ -187,9 +180,9 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   });
 
   it('Résilience : une incantation au d100 réussi mais au NI non atteint la laisse ouverte (LDB 17 l.68, l.75)', () => {
-    const rate = verbes(enEtape('incantation', { pendingCast: { ...incantation(true), result: { ...incantation(true).result!, cast: false, niRequired: 3 } } }));
-    expect(rate.ouverts).toContain('jetForcerLaReussite@incantation');
-    expect(rate.fermes['jetAnnuler@incantation']).toBe('jetLance');
+    const rate = verbes(incantationPosee({ ...incantation(true), result: { ...incantation(true).result!, cast: false, niRequired: 3 } }));
+    expect(rate.ouverts).toContain('jetForcerLaReussite@cascade');
+    expect(rate.fermes['jetAnnuler@cascade']).toBe('jetLance');
   });
 
   it('Détermination : un malus psychologique l’ouvre avant le jet, tant que la réserve n’est pas vide (LDB 17 l.59)', () => {
@@ -201,18 +194,18 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   });
 
   it('incantation Critique d’un Sort : la clôture attend le choix de l’effet (LDB 46 l.28-32)', () => {
-    expect(verbes(enEtape('incantation', { pendingCast: incantation(true, true) })).fermes['jetValider@incantation']).toBe('choixCritiqueDu');
-    const choisi = verbes(enEtape('incantation', { pendingCast: { ...incantation(true, true), critChoice: 'puissance' } }));
-    expect(choisi.ouverts).toContain('jetValider@incantation');
+    expect(verbes(incantationPosee(incantation(true, true))).fermes['jetValider@cascade']).toBe('choixCritiqueDu');
+    const choisi = verbes(incantationPosee({ ...incantation(true, true), critChoice: 'puissance' }));
+    expect(choisi.ouverts).toContain('jetValider@cascade');
   });
 });
 
 describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)', () => {
   it('l’incantation n’offre que les réglages qui changent son Sort', () => {
-    const { fermes } = verbes(enEtape('incantation', { pendingCast: incantation(true) }), true);
-    expect(['effetCritique', 'formeConjuree', 'discret', 'jetsDeTable'].map((r) => fermes[`jetRegler@incantation#${r}`]), 'un Sort jeté sans Critique, sans arme invoquée ni Durée surincantée')
+    const { fermes } = verbes(incantationPosee(incantation(true)), true);
+    expect(['effetCritique', 'formeConjuree', 'discret', 'jetsDeTable'].map((r) => fermes[`jetRegler@cascade#${r}`]), 'un Sort jeté sans Critique, sans arme invoquée ni Durée surincantée')
       .toEqual(['nonOffert', 'nonOffert', 'jetLance', 'nonOffert']);
-    expect(verbes(enEtape('incantation', { pendingCast: incantation(true, true) }), true).ouverts, 'LDB 46 l.26-32').toContain('jetRegler@incantation#effetCritique');
+    expect(verbes(incantationPosee(incantation(true, true)), true).ouverts, 'LDB 46 l.26-32').toContain('jetRegler@cascade#effetCritique');
     const spellId = 'benediction-du-temoin-des-verbes';
     const catalogue = catalogueDeTest({
       regles: { 'priere-conviction': true },
@@ -226,8 +219,8 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
         ref: 'LDB 40 l.42', kind: 'flag', default: false,
       }],
     });
-    const priere = verbes(enEtape('incantation', { catalogue, pendingCast: { ...incantation(false), spellId } }), true);
-    expect(priere.ouverts, 'LDB 40 l.42').toContain('jetRegler@incantation#discret');
-    expect(priere.fermes['jetRegler@incantation#effetCritique'], 'une Prière n’a pas de Critique').toBe('jetNonLance');
+    const priere = verbes({ catalogue, ...incantationPosee({ ...incantation(false), spellId }) }, true);
+    expect(priere.ouverts, 'LDB 40 l.42').toContain('jetRegler@cascade#discret');
+    expect(priere.fermes['jetRegler@cascade#effetCritique'], 'une Prière n’a pas de Critique').toBe('jetNonLance');
   });
 });

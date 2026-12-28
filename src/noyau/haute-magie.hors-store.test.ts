@@ -27,6 +27,8 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { SpellData } from '../data';
 import type { Combatant } from '../engine/types';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const VENTS = ['feu', 'cieux', 'metal', 'bete', 'vie', 'lumiere', 'mort', 'ombres'];
 const HAUTE = 'haute-magie';
@@ -214,10 +216,10 @@ describe('petits sorts elfiques et Sorts à deux Vents (HEPG 36 ; HEPG 37)', () 
   function lancer(id: string, cible: SurchargeDeCombattant, de: number, choix = 'non') {
     banc.setState({ party: [hallor({ spells: [id], talents: [...arcanes(...VENTS), { talentId: 'magie-mineure', times: 1 }] }), combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros', ...cible })] });
     g().incanterLeSort('w', id, 'cible');
-    g().jetLancer('incantation');
-    const pc = g().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(0), isCritical: false, isFumble: false } } });
-    g().jetValider('incantation');
+    jeterLIncantation(g());
+    const pc = incantationEnCours(g())!;
+    reglerLIncantation(banc.setState, { result: { ...pc.result!, cast: true, sl: drFixe(0), isCritical: false, isFumble: false } });
+    g().jetValider('cascade');
     const vues = draineEtapes(g, 20, (s) => (s.kind === 'testDeclenche' ? de : undefined), () => choix);
     return { vues, cible: () => g().party.find((c) => c.id === 'cible')!, lanceur: w };
   }

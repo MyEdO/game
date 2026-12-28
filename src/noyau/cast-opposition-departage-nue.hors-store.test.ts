@@ -11,6 +11,7 @@ import { evaluateTest, resolveOpposed, REPLIS_DEUX_CIBLES, cibleDuTest } from '.
 import { testValue, skillBaseValue } from '../engine/skills';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,9 +58,9 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     const spell = findSpellById('charme-changeant')!;
     const res = evaluateCasting(H, spell, evaluateTest(5, cibleDuTest(castingValue(H, incantationArcane()))), undefined, {});
     banc.setState({
-      pendingCast: {
+      ...incantationPosee({
         casterId: H.id, targetId: E.id, spellId: 'charme-changeant', missile: false, result: res,
-      } as never,
+      } as never),
     });
     return res;
   }
@@ -80,7 +81,7 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     expect(cast.sl).toBe(7);
     expect(cast.base, 'le lanceur porte sa nue depuis `evaluateCasting`').toBe(44);
     mettreLeMJ(banc);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
 
     // Dé de la cible FIXÉ au premier qui produit le MÊME DR que l'incantation → le départage joue.
     const de = Array.from({ length: 100 }, (_, i) => i + 1)
@@ -105,7 +106,7 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
 
     const avant = REPLIS_DEUX_CIBLES.count;
     mettreLeMJ(banc);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     banc.getState().jetLancer('cascadeEnBande', E.id);
     banc.getState().jetImposerLeResultat('cascadeEnBande', 42, E.id);
     banc.getState().jetAjouterUnDR('cascadeEnBande', E.id);

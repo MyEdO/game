@@ -177,13 +177,8 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   const voie = offerte?.voies && !offerte.result ? choisir?.(offerte) : undefined;
   if (voie !== undefined) get().jetRegler('cascade', 'voie', voie, offerte!.id);
   const cur = enCours();
-  if (cur?.jet) {
-    get().jetLancer(cur.jet);
-    get().jetValider(cur.jet);
-    return cur.kind;
-  }
   if (cur) {
-    if (cur.meta?.coup && !cur.meta.coup.result) get().jetLancer('cascade', cur.id);
+    if ((cur.meta?.coup && !cur.meta.coup.result) || (cur.meta?.incantation && !cur.meta.incantation.result)) get().jetLancer('cascade', cur.id);
     // ORDRE de `stepInteraction` (chaîne de PRIORITÉ), jamais un `else if` : une étape porte une table
     // ET un choix (la sévérité d'un Critique se tire DANS la fenêtre de Déviation) — le dé se lance
     // d'abord, le choix se tranche ensuite, sur la MÊME étape. En exclusif, le choix resterait non
@@ -368,10 +363,10 @@ export function draineEtLit(get: () => Jeu, lire: (e: EntreeDuJournal) => string
  * prix → Marchandage) : sans l'horloge, le drainage rendrait la main entre deux maillons et le geste
  * du joueur paraîtrait sans effet. Le kit ne POSSÈDE pas l'horloge du test — il la demande.
  */
-export function draineCascadeDifferee(get: () => Jeu, avancerTimers: () => void, max = 20): string[] {
+export function draineCascadeDifferee(get: () => Jeu, avancerTimers: () => void, max = 20, poser?: PoseDe, choisir?: ChoisitCle): string[] {
   const kinds: string[] = [];
   for (let i = 0; i < max && get().pendingCascade; i++) {
-    const k = avanceEtapeCascade(get);
+    const k = avanceEtapeCascade(get, poser, choisir);
     if (k !== undefined) kinds.push(k);
     avancerTimers();
   }

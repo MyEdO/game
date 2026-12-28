@@ -20,6 +20,8 @@ import { etapeDeFocalisation, jetNaturelDIncantation } from './combat/incantatio
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { pratiquer } from './interlude.testkit';
 import type { Scene } from './monde/scene';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const FOULE = {
@@ -97,7 +99,7 @@ function poser(autres: Combatant[] = [], c = chaman(), enCombat = true) {
   const tous = [c, ...autres];
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', enSceneDepuis: 0, scene: SCENE as never, partyPos: { x: 2, y: 1 } as never,
-    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingCast: null, pendingLogQueue: [], journal: [], flags: {},
+    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [], flags: {},
     battle: enCombat ? { combatants: tous, order: tous.map((x) => x.id), turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never : null,
   });
   return g().battle?.combatants[0] ?? g().party[0];
@@ -115,12 +117,12 @@ function auxTests(c: Combatant) {
 }
 /** Le Test d'Incantation de `sort` tombe à `de` ; rend le tirage d'Imparfaite qu'il ouvre. */
 function incanter(de: number, sort: string, cible = 'w') {
-  if (g().battle) banc.setState({ pendingCast: { casterId: 'w', targetId: cible, spellId: sort, missile: false, result: null } });
+  if (g().battle) banc.setState({ ...incantationPosee({ casterId: 'w', targetId: cible, spellId: sort, missile: false, result: null }) });
   else g().incanterLeSort('w', sort, cible);
-  g().jetLancer('incantation');
-  g().jetImposerLeResultat('incantation', de);
-  if (g().pendingCast?.result?.isCritical) g().jetRegler('incantation', 'effetCritique', 'ineluctable');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
+  if (incantationEnCours(g())?.result?.isCritical) g().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(g()));
+  g().jetValider('cascade');
   return (g().pendingCascade?.participants ?? []).flatMap((p) => (p.incantationImparfaite ? [p.incantationImparfaite] : []))[0];
 }
 const drainer = (de: number, autre = 1) => draineCascade(g, 200, (etape) => (etape.incantationImparfaite ? de : autre));
@@ -239,11 +241,11 @@ describe('les rangées (TT 11 l.65, l.70, l.71)', () => {
 
   it('seul dans l’aire, le lanceur prend son Sort sans tirage ; un Projectile lui inflige ses Dégâts', () => {
     poser([orc('loin', 50)]);
-    banc.setState({ pendingCast: { casterId: 'w', targetId: 'loin', spellId: TRAIT.id, missile: true, result: null } });
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 33);
-    g().jetRegler('incantation', 'effetCritique', 'ineluctable');
-    g().jetValider('incantation');
+    banc.setState({ ...incantationPosee({ casterId: 'w', targetId: 'loin', spellId: TRAIT.id, missile: true, result: null }) });
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 33, idDeLIncantation(g()));
+    g().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(g()));
+    g().jetValider('cascade');
     expect(blessuresDe('w')).toBe(0);
     expect(drainer(35)).not.toContain('sortAuHasard');
     expect(blessuresDe('w')).toBeGreaterThan(0);
@@ -380,12 +382,10 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
     expect([imparfaitesDe(), exposition()]).toEqual([[], false]);
   });
 
-  it('l’objet qu’il tient l’expose à tout Test de magie manqué, posé il ne l’expose plus', () => {
-    for (const [equipped, n] of [[true, 1], [false, 0]] as const) {
-      poser([orc('o1')], chaman(DOMAINE_B.id, { groups: [], items: [objet('os-de-test', 'os', equipped)] }));
-      incanter(97, SORT_B.id);
-      expect(imparfaitesDe().filter((x) => x.table === TABLE), `porté : ${equipped}`).toHaveLength(n);
-    }
+  it.each([[true, 1], [false, 0]] as const)('l’objet qu’il tient (%s) l’expose à tout Test de magie manqué, posé il ne l’expose plus', (equipped, n) => {
+    poser([orc('o1')], chaman(DOMAINE_B.id, { groups: [], items: [objet('os-de-test', 'os', equipped)] }));
+    incanter(97, SORT_B.id);
+    expect(imparfaitesDe().filter((x) => x.table === TABLE)).toHaveLength(n);
   });
 
   const risques = () => [imparfaitesDe().filter((x) => x.table === TABLE).length, JSON.stringify([g().pendingCascade, g().suspendedCascades, g().journal]).includes('orruption')];
@@ -447,12 +447,12 @@ describe('l’option que le Domaine ouvre (TT 11 l.124)', () => {
 
   it('achetée d’un DR, elle donne un Point de Chance au-delà du maximum', () => {
     poser([orc('o1')], chaman(DOMAINE_A.id, { fortune: 2, fate: { value: 2 } } as never));
-    banc.setState({ pendingCast: { casterId: 'w', targetId: 'o1', spellId: SORT_A.id, missile: false, result: null } });
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', 21);
-    g().jetRegler('incantation', 'optionsDeSurincantation', [`domains:${DOMAINE_A.id}:chance-de-test`]);
+    banc.setState({ ...incantationPosee({ casterId: 'w', targetId: 'o1', spellId: SORT_A.id, missile: false, result: null }) });
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', 21, idDeLIncantation(g()));
+    g().jetRegler('cascade', 'optionsDeSurincantation', [`domains:${DOMAINE_A.id}:chance-de-test`], idDeLIncantation(g()));
     const avant = g().battle!.combatants[0].fortune;
-    g().jetValider('incantation');
+    g().jetValider('cascade');
     expect(g().battle!.combatants[0].fortune).toBe((avant ?? 0) + 1);
   });
 });

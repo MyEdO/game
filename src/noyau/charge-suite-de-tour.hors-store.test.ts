@@ -40,6 +40,8 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[] = [sword], pv = 40): Combatant =>
@@ -366,7 +368,7 @@ const pretire = (id: string, pos: { x: number; y: number }): Combatant => {
 /** Compte les incantations ouvertes par `id`. */
 function incantations(id: string): () => number {
   let n = 0;
-  banc.subscribe((s, p) => { if (s.pendingCast?.casterId === id && p.pendingCast?.casterId !== id) n++; });
+  banc.subscribe((s, p) => { if (incantationEnCours(s)?.casterId === id && incantationEnCours(p)?.casterId !== id) n++; });
   return () => n;
 }
 
@@ -490,7 +492,7 @@ describe('#3058 — un geste décidé par l’IA ne part pas par-dessus une Acti
     fermerLaFenetreNeutre();
     g().incanterLeSort(h.id, 'flechette');
     cliquerSurLeCombattant(g, 'e', { confirm: true });
-    for (let i = 0; i < 6 && g().pendingCast; i++) { if (g().pendingCast!.result == null) g().jetLancer('incantation'); else g().jetValider('incantation'); }
+    for (let i = 0; i < 6 && incantationEnCours(g()); i++) { if (incantationEnCours(g())!.result == null) jeterLIncantation(g()); else g().jetValider('cascade'); }
     jouerLaSequence();
     expect([n(), b().acted], 'le joueur a incanté à la main : son Action est dépensée').toEqual([1, true]);
     remettreLAutoCombat();

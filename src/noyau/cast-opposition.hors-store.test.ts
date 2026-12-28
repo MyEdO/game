@@ -13,6 +13,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { garanti } from '../lib/garanti';
 import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +52,7 @@ describe('Incantation opposée : la cible jette son Test contre celui du lanceur
     const s = banc.getState();
     expect(oppositionEnCours(s)?.meta?.opposed).toMatchObject({ attackerId: H.id, aT: { roll: 30, target: 70, sl: 6 } });
     expect(rangeeOpposee(s, E.id)).toMatchObject({ teste: { characteristic: 'force-mentale' }, result: null });
-    expect([s.pendingCast, enJeu(E.id).dead ?? false]).toEqual([null, false]);
+    expect([incantationEnCours(s), enJeu(E.id).dead ?? false]).toEqual([null, false]);
   });
 
   it('le lanceur l’emporte au DR : la cible Démoniaque est annihilée', () => {

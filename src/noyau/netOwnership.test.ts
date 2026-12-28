@@ -22,6 +22,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { ACTIVITE_KIND } from './interlude/activite';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
+import { etapeDIncantation } from './incantation.testkit';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -161,13 +162,8 @@ describe('possession réseau (netOwnership)', () => {
   });
 
   it("sort ENNEMI ('*') : tout le monde peut agir (Contre-sort multi)", () => {
-    // Wrapper-fold : l'incantation est une étape `jet:'incantation'` de la cascade. Sort ENNEMI → la cascade
-    // est ouverte avec `groupOwner:true` → l'entrée `cascade`
-    // met l'owner à '*' (moment partagé + Contre-sort multi en coop). `pendingCast` coexiste comme data.
-    const s = base({
-      pendingCast: { casterId: 'e1', targetId: 'h1' } as Jeu['pendingCast'],
-      pendingCascade: cascadeDeTest([{ id: 'c', jet: 'incantation', kind: 'incantation', actorId: 'e1', groupOwner: true }]),
-    });
+    const etape = etapeDIncantation({ casterId: 'e1', targetId: 'h1', spellId: 'x', missile: false, result: null });
+    const s = base({ pendingCascade: cascadeDeTest([{ ...etape, groupOwner: true }]) });
     expect(modalOwnerOf(s)).toBe('*');
     expect(intentAllowedFor(s, 1, 'castCounterspell')).toBe(true);
   });

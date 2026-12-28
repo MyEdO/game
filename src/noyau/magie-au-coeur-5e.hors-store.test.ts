@@ -18,7 +18,7 @@ import { HORIZON_DE_BENEFICE, spellActionValue } from './monde/aiSpellValue';
 import { MELEE } from './combatDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
-import type { PendingCast } from './pendings/incantation';
+import type { IncantationEnCours } from './pendings/incantation';
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import type { CastResult } from '../engine/magic';
@@ -65,7 +65,7 @@ function auCombat(...combatants: Combatant[]): Combatant[] {
 const vivant = (id: string): Combatant => garanti(g().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 const sort = (id: string, cat: Catalogue = g().catalogue) => garanti(entreeDe('spells', id, cat), id, 'sort');
 const reussi = (sl: number, over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 21, target: 80, sl: drFixe(sl), isCritical: false, isFumble: false, ...over });
-const lancer = (id: string, cibles: Combatant[], res = reussi(6), options: PendingCast['optionsDeSurincantation'] = undefined) => {
+const lancer = (id: string, cibles: Combatant[], res = reussi(6), options: IncantationEnCours['optionsDeSurincantation'] = undefined) => {
   const joue = garanti(effectiveSpellOf({ spellId: id, optionsDeSurincantation: options }, vivant('w'), g().catalogue), id, 'sort joué');
   applyCast(banc.getState, banc.setState, PASSE, vivant('w'), cibles, joue, res, !!joue.missile, undefined, { optionsDeSurincantation: options });
 };
@@ -301,7 +301,7 @@ describe('Guérison à distance : la Portée payée 3 DR (CRB 072 l.150)', () =>
   it.each([{ options: undefined, soignees: 0 }, { options: ['spells:make-hale:portee'], soignees: 4 }])('option $options : $soignees Blessures rendues', ({ options, soignees }) => {
     const [w, o] = auCombat(mage({ talents: [arcanes('sorcellerie')], spells: ['make-hale'] } as Fiche), pion('o', { kind: 'heros', wounds: { ...blessuresDeBase(60), current: 20 } } as Fiche));
     expect(refusDuLancer(g(), w, o, sort('make-hale'))).toBeNull();
-    lancer('make-hale', [o], reussi(6), options as PendingCast['optionsDeSurincantation']);
+    lancer('make-hale', [o], reussi(6), options as IncantationEnCours['optionsDeSurincantation']);
     expect(vivant('o').wounds.current - 20).toBe(soignees);
   });
 });

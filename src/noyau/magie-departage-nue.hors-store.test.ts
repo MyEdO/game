@@ -24,6 +24,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,7 +54,7 @@ beforeEach(() => {
     party: [A],
     battle: { combatants: [A, E], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
     net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
-    pendingCast: { casterId: 'E', targetId: 'A', spellId: 'drain', missile: false, result: ENEMY_CAST },
+    ...incantationPosee({ casterId: 'E', targetId: 'A', spellId: 'drain', missile: false, result: ENEMY_CAST }),
   } as never);
 });
 

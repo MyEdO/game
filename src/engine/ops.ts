@@ -1253,10 +1253,10 @@ export interface OpsCtx {
   /** Les Types des Dégâts (`damage-types.json`) du coup d'où naît la Blessure critique dont ces ops sont les effets, ou de la
    *  perte dont l'événement `onWoundLoss` se joue : lus par la Condition `typeDesDegats`. LDB 85 l.298 ; CRB 115 l.23 */
   typesDesDegats?: readonly string[];
-  /** DR du surplus alloués à l'option du Sort (`pendingCast.overcast.option`), lus par `de: 'option'` ; 0 sans allocation.
+  /** DR du surplus alloués à l'option du Sort (`AllocationDeSurincantation.option`), lus par `de: 'option'` ; 0 sans allocation.
    *  LDB 47 l.17 ; LDB 42 l.13 */
   drDOption?: number;
-  /** PAS de Surincantation alloués à l'axe Durée (`pendingCast.overcast.duration`) — alimente
+  /** PAS de Surincantation alloués à l'axe Durée (`AllocationDeSurincantation.duration`) — alimente
    *  `rollTable.extraRollsPerStep` (LDB 47 l.13-17, EDOC 13 l.230+270-276). */
   overcastDurationSteps?: number;
   /** DR alloués à la colonne « Dégât en plus », versés au Projectile que le Flow émet (`missileOvercastDamageBonus`). VDM 02 l.198 */

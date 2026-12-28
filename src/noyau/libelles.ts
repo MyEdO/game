@@ -12,7 +12,6 @@ import { libelleDElan, type SorteDeLibelleDElan } from '../engine/elan';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { verbeDeJetDe, type FlowKey } from './flowVerbs';
 import type { CleDeRegistre, GesteDuJeu } from './modalArbiter';
-import type { HostJet } from './slotsDeJet';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 
@@ -83,6 +82,3 @@ export const libelleDuParametre = (verbe: string, nom: string): string | null =>
 
 /** Le titre d'une fenêtre qui tient la main, par sa clé (`CLES_DE_FENETRE`). */
 export const libelleDeLaFenetre = (cle: CleDeRegistre): string | null => texte(`fenetre.${cle}`);
-
-/** Le titre d'une étape-jet de la séquence, par son `jet`. */
-export const libelleDuJet = (jet: HostJet): string => t(`jet.${jet}`);

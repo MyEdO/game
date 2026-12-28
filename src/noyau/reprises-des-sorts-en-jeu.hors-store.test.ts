@@ -49,6 +49,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
@@ -337,8 +338,8 @@ describe('un Sort de Zone joué hors combat atteint ceux que la Zone couvre (LDB
   it('incanté, il touche chaque membre du groupe ; `excludesCaster` épargne le lanceur', () => {
     for (const [f, attendu] of [[ZONE, [3, 3, 3]], [ZONE_SANS_LUI, [0, 3, 3]]] as const) {
       enScene('h1', 'h2', 'h3');
-      banc.setState({ pendingCast: { casterId: 'h1', targetId: 'h1', spellId: f.id, missile: false, result: REUSSI } });
-      s().jetValider('incantation');
+      banc.setState({ ...incantationPosee({ casterId: 'h1', targetId: 'h1', spellId: f.id, missile: false, result: REUSSI }) });
+      s().jetValider('cascade');
       draineCascade(banc.getState, 10);
       expect(perdues(), f.id).toEqual(attendu);
     }

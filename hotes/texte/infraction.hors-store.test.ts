@@ -48,7 +48,7 @@ it('la zone en pose sur une scène à cases, ses outils disent les sorties et le
   t.nouvelle(seul.id, { graine: 7 });
   departagerLInitiative(t);
   t.jouer(verbe('fenetreValider', 'debutDuRound'));
-  t.jouer(verbe('incanterLeSort', HEROS.sigmar, COMETE), verbe('jetLancer', 'incantation'), verbe('jetValider', 'incantation'));
+  t.jouer(verbe('incanterLeSort', HEROS.sigmar, COMETE), verbe('jetLancer', 'cascade', `incantation-${HEROS.sigmar}-0`), verbe('jetValider', 'cascade'));
   const offres = t.lire('offres');
   expect([offres.erreur, offres.lignes.map((l) => l.split(' ')[0])]).toEqual([null, ['retour-zone', 'renoncement-zone']]);
   expect(t.lire('cases').lignes[0], 'chaque case de la scène de 12 sur 11').toBe('zones : pose 132');

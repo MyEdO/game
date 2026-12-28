@@ -35,6 +35,8 @@ import { auCombat, CAT, dits, incanter, MORT_VIVANT, repondre, sort, valider } f
 import { mettreLeMJ, type Banc } from './banc.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
@@ -48,7 +50,7 @@ const opsEcrites = (x: unknown, op: string): unknown[] => {
 function choisir(combat: ReturnType<typeof auCombat>, id: string, cible: string, effet?: string) {
   const { banc } = combat;
   incanter(combat, id, cible, effet);
-  if (banc.getState().pendingCast?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
+  if (incantationEnCours(banc.getState())?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
   valider(banc);
   return combat;
 }
@@ -101,7 +103,7 @@ describe('Poids des années (VDM 09 l.448-451)', () => {
     const offre = (dr: number) => {
       const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { items: [objet('veste-de-cuir', { enc: 4 })] } });
       incanter(combat, 'poids-des-annees', 'c');
-      combat.banc.getState().jetRegler('incantation', 'surincantationOption', dr);
+      combat.banc.getState().jetRegler('cascade', 'surincantationOption', dr, idDeLIncantation(combat.banc.getState()));
       valider(combat.banc);
       return cles(combat.banc);
     };

@@ -31,6 +31,8 @@ import { tableTotale } from '../lib/tableTotale';
 import { seedBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Skills = Combatant['skills'];
@@ -92,10 +94,11 @@ const engager = (maitre: Combatant, metres: Record<string, number>) => {
 /** Le DR de l'incantation de `sort` par `lanceur`, au d100 `de`. */
 const drDe = (lanceur: string, de: number, sort = SORT): number => {
   imposerLesD100(de);
+  banc.setState({ pendingCascade: null });
   castSpell(g, banc.setState, lu(lanceur), lu(lanceur), sort, null);
   expect(g().refus?.raison).toBeUndefined();
-  if (!g().pendingCast!.result) g().jetLancer('incantation');
-  return g().pendingCast!.result!.sl;
+  if (!incantationEnCours(g())!.result) jeterLIncantation(g());
+  return incantationEnCours(g())!.result!.sl;
 };
 
 describe('Assistant magique (VDM 13 l.487-493)', () => {
@@ -130,7 +133,7 @@ describe('Assistant magique (VDM 13 l.487-493)', () => {
     expect(etape()).toMatchObject({ target: 65 });
     banc.setState({ pendingCascade: null });
     drDe(maitre.id, 31);
-    expect(g().pendingCast!.result!.target).toBe(65);
+    expect(incantationEnCours(g())!.result!.target).toBe(65);
   });
 
   it.each([[4, 65], [5, 45]] as const)('en combat, à %i mètres : cible %i', (metres, cible) => {
@@ -141,7 +144,7 @@ describe('Assistant magique (VDM 13 l.487-493)', () => {
     expect(etape().target).toBe(cible);
     banc.setState({ pendingCascade: null });
     drDe(maitre.id, 31);
-    expect(g().pendingCast!.result!.target).toBe(cible);
+    expect(incantationEnCours(g())!.result!.target).toBe(cible);
   });
 });
 

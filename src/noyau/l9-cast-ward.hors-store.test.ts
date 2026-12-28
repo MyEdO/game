@@ -14,6 +14,8 @@ import { findSpellById } from '../data';
 import { previewCast } from './combat/apercu';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,15 +45,15 @@ describe('castWard — pénalité −20 aux Sorts ciblant la zone du prêtre', (
     P.activeEffects = [{ label: 'N’écoutez point la Sorcière', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 4, mod: -20 }, sourceSpellId: 'n-ecoutez-point-la-sorciere' }];
     banc.setState({
       battle: { ...banc.getState().battle! },
-      pendingCast: { casterId: E.id, targetId: H.id, spellId: 'flechette', missile: true, result: null },
+      ...incantationPosee({ casterId: E.id, targetId: H.id, spellId: 'flechette', missile: true, result: null }),
     });
     return { H, P, E };
   }
 
   it('cible à portée de l’aura : le Test de Langue (Magick) prend −20', () => {
     const { E } = setup({ x: 10, y: 10 }); // prêtre adjacent à la cible (2 m ≤ 4 m)
-    banc.getState().jetLancer('incantation');
-    const res = banc.getState().pendingCast!.result!;
+    jeterLIncantation(banc.getState());
+    const res = incantationEnCours(banc.getState())!.result!;
     const base = castingValue(E as Combatant, incantationArcane());
     expect(res.target).toBe(base - 20);
   });
@@ -70,8 +72,8 @@ describe('castWard — pénalité −20 aux Sorts ciblant la zone du prêtre', (
 
   it('cible hors du rayon : aucune pénalité', () => {
     const { E } = setup({ x: 2, y: 2 }); // prêtre loin de la cible
-    banc.getState().jetLancer('incantation');
-    const res = banc.getState().pendingCast!.result!;
+    jeterLIncantation(banc.getState());
+    const res = incantationEnCours(banc.getState())!.result!;
     const base = castingValue(E as Combatant, incantationArcane());
     expect(res.target).toBe(base);
   });

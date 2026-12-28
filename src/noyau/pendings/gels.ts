@@ -13,7 +13,7 @@ import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { IncantationDuProjectile } from '../../engine/magic';
 import type { PlayerText } from '../../i18n/playerText';
-import type { PendingCast } from './incantation';
+import type { IncantationEnCours } from './incantation';
 import type { AttaqueDue } from './attaque';
 import type { QueueDuCoup } from './suiteDuCoup';
 import type { ChargeDeChoc } from './fuite';
@@ -114,7 +114,7 @@ export interface SouffleDeSort extends Pick<ManeuverDefenseFreeze, 'def' | 'indi
   projectile: IncantationDuProjectile;
 }
 /** L'incantation que retient un Test de contact, et ce qui l'a admise. LDB 46 l.105 */
-export type LancerRetenu = PendingCast & { passe: LaissezPasser };
+export type LancerRetenu = IncantationEnCours & { passe: LaissezPasser };
 /** Ce que l'adversaire d'un fuyard fait de son Attaque gratuite : la porter, y renoncer, ou y renoncer pour le poursuivre de
  *  plus près. LDB 15 l.63 ; AA 10 l.434 */
 export type IssueDuCoupDeFuite = 'frapper' | 'laisser' | 'poursuivre';
@@ -125,7 +125,7 @@ export type SortDuCoup = 'attend' | 'perdu';
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ ; un projectile
  *  de la volée `queue` ; l'attaque gratuite `op` ; la frappe passive du défenseur, à l'après-coup `queue` ; le coup dans le dos de `fuyardId` ; la saisie au vol
  *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap` ; le choix `choix` de qui dirige la zone `zoneId` ; le sort jeté
- *  (`pendingCast`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 02 l.78 ; ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
+ *  (`CascadeStepMeta.incantation`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 02 l.78 ; ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
   | { mode: 'declaration'; pa: AttaqueDue; title: string; icon: IconId; franchis?: ('protection')[] }
   | { mode: 'deuxArmes' }

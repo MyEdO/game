@@ -28,6 +28,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
+import { idDeLIncantation } from './incantation.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -75,10 +76,10 @@ describe('événements du noyau — lus par la seule surface', () => {
     const partie = creerPartie({ ...etatInitialDuJeu(), party: [sorcier], scene }, ENTREES);
     try {
       partie.envoyer({ type: 'incanterLeSort', args: [sorcier.id, 'arme-aethyrique', sorcier.id] });
-      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['incantation'] }));
+      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLIncantation(partie.etat())] }));
       expect(jetes).toMatchObject([{ porteur: sorcier.id, reference: { genre: 'competence', id: 'langue', spec: 'magick' } }]);
       const [jet] = jetsEnVue(partie.etat());
-      expect(jet.flux).toBe('incantation');
+      expect(jet.flux).toBe('cascade');
       expect(jet.lignes[0]).toMatchObject({
         qui: sorcier.id, etat: 'revele', reference: { genre: 'competence', id: 'langue', spec: 'magick' }, sort: { genre: 'sort', id: 'arme-aethyrique' },
       });
@@ -416,8 +417,8 @@ describe('événements du noyau — lus par la seule surface', () => {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
       const magick = { genre: 'competence', id: 'langue', spec: 'magick' };
       const jetes = [
-        ...testsJetes(partie.envoyer({ type: 'jetLancer', args: ['incantation'] })),
-        ...testsJetes(partie.envoyer({ type: 'jetValider', args: ['incantation'] })),
+        ...testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLIncantation(partie.etat())] })),
+        ...testsJetes(partie.envoyer({ type: 'jetValider', args: ['cascade'] })),
       ];
       expect(jetes.map(({ porteur, reference }) => ({ porteur, reference }))).toEqual([{ porteur: H.id, reference: magick }, { porteur: E.id, reference: magick }]);
     } finally {

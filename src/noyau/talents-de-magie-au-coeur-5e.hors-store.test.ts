@@ -30,6 +30,8 @@ import { buildAdvancementView } from './monde/advancement';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { DEUX_JETS } from './rollSeam';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const talent = (nom: string, champs: object) => ({ id: idDeFixture('talent', `talent-${nom}-de-test`), type: 'talents', label: nom, source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, ...champs });
 const REDUIT = talent('imparfaite-reduite', { combat: { imparfaiteMineure: -20 } });
@@ -160,8 +162,8 @@ describe('l’incantation en Action gratuite (CRB 021 l.728)', () => {
   const GRATUITE = 'incantation-gratuite';
   /** Valide l'incantation ouverte, le Contre-sort refusé, jusqu'à sa clôture. */
   const finirLeSort = (): void => {
-    for (let i = 0; g().pendingCast && i < 4; i++) {
-      g().jetValider('incantation');
+    for (let i = 0; incantationEnCours(g()) && i < 4; i++) {
+      g().jetValider('cascade');
       draineCascade(banc.getState, 60, () => 97);
     }
   };
@@ -169,8 +171,8 @@ describe('l’incantation en Action gratuite (CRB 021 l.728)', () => {
   const incanter = (de = 5): void => {
     g().incanterEnActionGratuite('w', ASSOURDIR.id);
     g().cliquerLaCase({ ...vif('e').pos! }, 'e', { confirm: true });
-    g().jetLancer('incantation');
-    g().jetImposerLeResultat('incantation', de);
+    jeterLIncantation(g());
+    g().jetImposerLeResultat('cascade', de, idDeLIncantation(g()));
     finirLeSort();
   };
 

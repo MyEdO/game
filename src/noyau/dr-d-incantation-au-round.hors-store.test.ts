@@ -20,6 +20,8 @@ import { jouerFlowEntier } from './effets/marche';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const BASE = 10;
 const DR = 7;
@@ -62,10 +64,10 @@ function incanter(banc: Banc, s: EntreeVivante<SpellData>): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: DR });
-  jeu().jetValider('incantation');
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true, sl: DR });
+  jeu().jetValider('cascade');
   draineCascade(jeu);
 }
 /** Un lancer garanti : son DR est le NI du Sort. */

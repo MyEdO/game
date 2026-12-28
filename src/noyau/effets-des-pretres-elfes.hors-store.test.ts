@@ -34,6 +34,8 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 const duLanceur = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });
@@ -79,11 +81,11 @@ function combattre(...combatants: Combatant[]) {
 function repandre(banc: Banc, s: EntreeVivante<SpellData>, options: string[] = []) {
   banc.getState().incanterLeSort('lanceur', s.id);
   cliquerSurLeCombattant(banc.getState, 'lanceur', { confirm: true });
-  banc.getState().jetLancer('incantation');
-  banc.getState().jetImposerLeResultat('incantation', 13);
-  if (options.length) banc.getState().jetRegler('incantation', 'optionsDeSurincantation', options.map((o) => `spells:${s.id}:${o}`));
+  jeterLIncantation(banc.getState());
+  banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState()));
+  if (options.length) banc.getState().jetRegler('cascade', 'optionsDeSurincantation', options.map((o) => `spells:${s.id}:${o}`), idDeLIncantation(banc.getState()));
   castCommitZone(banc.getState, banc.setState, { x: 6, y: 6 });
-  banc.getState().jetValider('incantation');
+  banc.getState().jetValider('cascade');
   draineEtapes(banc.getState, 60);
 }
 
@@ -117,10 +119,10 @@ describe('Réussite acquise au prochain Test (HEPG 47 l.175, l.181)', () => {
   it('le Sort la donne aux DR de son incantation, pour un seul Test', () => {
     const banc = ouvrir();
     banc.getState().incanterLeSort('lanceur', MEMOIRE.id, 'lanceur');
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetImposerLeResultat('incantation', 13);
-    const { sl } = banc.getState().pendingCast!.result!;
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(banc.getState()));
+    const { sl } = incantationEnCours(banc.getState())!.result!;
+    banc.getState().jetValider('cascade');
     draineEtapes(banc.getState, 40);
     expect(reste(banc)).toBe(1);
     expect(tester(banc, SAVOIR)).toMatchObject({ success: true, sl });
@@ -138,8 +140,8 @@ describe('Réussite acquise au prochain Test (HEPG 47 l.175, l.181)', () => {
   it.each([['admise', { ouContexte: 'incantation' }, true], ['refusée', {}, false]] as const)('à l’incantation, %s', (_nom, champs, prise) => {
     const banc = ouvrir(prochain(9, champs));
     banc.getState().incanterLeSort('lanceur', DARDS.id, 'lanceur');
-    banc.getState().jetLancer('incantation');
-    expect([banc.getState().pendingCast!.result!.sl === 9, reste(banc)]).toEqual([prise, prise ? 0 : 1]);
+    jeterLIncantation(banc.getState());
+    expect([incantationEnCours(banc.getState())!.result!.sl === 9, reste(banc)]).toEqual([prise, prise ? 0 : 1]);
   });
 });
 

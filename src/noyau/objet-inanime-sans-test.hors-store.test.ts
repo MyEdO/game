@@ -27,6 +27,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
 import { voileDuLieu } from './meteoDuLieu';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
 const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Combatant =>
@@ -181,8 +182,8 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
     banc.recomposer(catalogueDeTest({ ...livre, 'spells.json': [...(livre['spells.json'] ?? []), SORT] }));
     mettreLeMJ(banc);
     const etat = { cast: true, roll: 30, target: 70, sl: drFixe(3), base: 70, isCritical: false, isFumble: false };
-    banc.setState({ pendingCast: { casterId: h.id, targetId: e.id, extraTargetIds: [coqueEnnemie.id], spellId: SORT_OPPOSE, missile: false, counterspellRouted: true, result: etat } });
-    banc.getState().jetValider('incantation');
+    banc.setState({ ...incantationPosee({ casterId: h.id, targetId: e.id, extraTargetIds: [coqueEnnemie.id], spellId: SORT_OPPOSE, missile: false, counterspellRouted: true, result: etat }) });
+    banc.getState().jetValider('cascade');
     expect(oppositionEnCours(banc.getState())?.participants?.map((r) => r.id)).toEqual([e.id]);
   });
 });

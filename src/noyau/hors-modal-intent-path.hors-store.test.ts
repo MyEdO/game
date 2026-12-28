@@ -31,6 +31,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { reniementAPoser } from './corruptionDue.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, offrePosee } from './attaque.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const NET0 = initialNet();
 const CHARS = { 'capacite-de-combat': 55, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -159,8 +160,8 @@ describe('#1016 — hors détenteur, la route ne déplace AUCUN verdict (différ
     { nom: 'tour normal, aucune fenêtre', etat: {} },
     { nom: 'fateSave d’un AUTRE héros (aucun ciblage détenu)', etat: { pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } } },
     { nom: 'balayage dont la frappe est OUVERTE', etat: { pendingCleave: { attackerId: 'h2', hitIds: [], count: 0 }, ...attaquePosee({ attackerId: 'h2', targetId: 'e1', location: null, result: null }) } },
-    { nom: 'Surincantation « +Cible » (fenêtre de MODALE)', etat: { pendingCast: { casterId: 'h2', spellId: 's', pickingTargets: true } } },
-    { nom: 'pose de zone d’un SORT (placing, sans centre)', etat: { pendingCast: { casterId: 'h2', spellId: 's', zone: { placing: true } } } },
+    { nom: 'Surincantation « +Cible » (fenêtre de MODALE)', etat: { ...incantationPosee({ casterId: 'h2', spellId: 's', pickingTargets: true } as never) } },
+    { nom: 'pose de zone d’un SORT (placing, sans centre)', etat: { ...incantationPosee({ casterId: 'h2', spellId: 's', zone: { placing: true } } as never) } },
     { nom: 'modale prioritaire « Je te renie ! » sur tour normal', etat: reniementAPoser('h3') },
   ];
 
