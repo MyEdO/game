@@ -2787,6 +2787,10 @@ export interface ObjetVise {
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
+/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ? DSLF 079 l.25 */
+export const deLaNatureVisee = (it: Pick<ItemInstance, 'trappingId' | 'sauvage'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean =>
+  !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'sauvage' ? 'aliment' : visee] && (visee !== 'sauvage' || !!it.sauvage);
+
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
  *  LDB 47 l.238 ; VDM 05 l.326, l.409 */
 export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemInstance['subType'] }, visee: FiltreDObjet['matiere'], cat: Catalogue): boolean {
@@ -2829,7 +2833,7 @@ export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue,
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
   const duGroupe = (it: { subType?: string }): boolean => vise.groupe === undefined || it.subType === vise.groupe.id;
   const admis = (it: ItemInstance): boolean => duGroupe(it) && (brises || !it.destroyed) && (it.money === undefined || (!!vise.deValeur && toBrass(it.money) > 0)) && !it.horsDuMonde
-    && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || !!entreeDe('trappings', it.trappingId, cat)?.[vise.nature])
+    && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || deLaNatureVisee(it, vise.nature, cat))
     && (!vise.deValeur || it.money !== undefined || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || estMagique(it, cat) === vise.magique)
     && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;
   const tenus = c.weapons.filter((w) => {

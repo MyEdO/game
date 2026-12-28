@@ -297,11 +297,37 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     expect([aveugles(true), aveugles(false)]).toEqual([['e'], []]);
   });
   it.each([['petite', 6, true], ['petite', 11, false], ['tresPetite', 6, false]])('Mouchard : une créature de Taille %s à %i m, signalée : %s', (size, x, signalee) => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 20, { size } as never), loin()]);
-    lancer(b, 'mouchard');
+    const b = ouvrir('4e', [mage({ items: [objet('dague')] }), pion('e', 'ennemi', 20, { size } as never), loin()]);
+    lancer(b, 'mouchard', { choix: 'objet/dague' });
     const chemin = Array.from({ length: 20 - (x + 1) }, (_, i) => ({ x: 19 - i, y: 5 })), avant = dites(b).length;
     franchirLesAuras(b.getState, b.setState, lu(b, 'e'), { x: 20, y: 5 }, chemin);
     expect(/Mouchard/.test(dites(b).slice(avant))).toBe(signalee);
+  });
+  it('Mouchard : la toile suit l’objet, chez qui le porte comme au sol, et rien n’alerte près du lanceur', () => {
+    const b = ouvrir('4e', [mage({ items: [objet('dague')] }), pion('h', 'heros', 18), pion('e', 'ennemi', 29), loin()]);
+    lancer(b, 'mouchard', { choix: 'objet/dague' });
+    const signale = (de: number, a: number) => {
+      const pas = Math.sign(a - de), chemin = Array.from({ length: Math.abs(a - de) }, (_, i) => ({ x: de + pas * (i + 1), y: 5 })), avant = dites(b).length;
+      franchirLesAuras(b.getState, b.setState, lu(b, 'e'), { x: de, y: 5 }, chemin);
+      return /Mouchard/.test(dites(b).slice(avant));
+    };
+    const tenir = (id?: string) => b.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === 'mage' || c.id === 'h' ? { ...c, items: c.id === id ? [objet('dague')] : [] } : c)) } }));
+    tenir('h');
+    const chezLAutre = [signale(29, 20), signale(12, 7)];
+    tenir();
+    const perdue = signale(29, 20);
+    b.setState((s) => ({ scene: { ...s.scene!, entities: [{ id: 'sac', kind: 'prop', pos: { x: 22, y: 9 } } as never] }, objetsAuSol: { sac: [objet('dague')] } }));
+    expect([chezLAutre, perdue, signale(29, 22), signale(12, 7)]).toEqual([[true, false], false, true, false]);
+  });
+  it.each([[['seconde-vue'], 1, true], [['seconde-vue'], 99, false], [[], 1, false]] as const)('Mouchard : l’intrus aux Talents %j, dé à %i, apprend quel objet le trahit : %s', (talents, de, su) => {
+    const intrus = pion('e', 'heros', 20, { talents: talents.map((talentId) => ({ talentId, times: 1 })) } as never);
+    const b = ouvrir('4e', [mage({ items: [objet('dague'), objet('cape')] }), intrus, loin()]);
+    lancer(b, 'mouchard', { choix: 'objet/dague' });
+    const avant = b.getState().journal.length;
+    b.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === 'e' ? { ...c, pos: { x: 7, y: 5 } } : c)) } }));
+    lesDesA(5, de, () => { franchirLesAuras(b.getState, b.setState, lu(b, 'e'), { x: 20, y: 5 }, Array.from({ length: 13 }, (_, i) => ({ x: 19 - i, y: 5 }))); draineCascade(b.getState, 40, () => de); });
+    const revele = [...b.getState().journal.slice(avant), ...b.getState().battle!.log.map((l) => l.entree)].flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'objets' ? [[e.auSiegeDe, e.revele.objets.map((o) => String(o.nom))]] : []));
+    expect(revele).toEqual(su ? [['e', ['Dague']]] : []);
   });
   it('Coffre en bois : en forêt, l’objet d’Encombrement 1 + DR quitte le monde', () => {
     const b = seul(['dague']);

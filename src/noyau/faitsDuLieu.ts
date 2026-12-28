@@ -6,6 +6,7 @@ import type { FaitsDuLieu, ConditionCtx } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
+import { valeurSansTirage } from '../engine/formule';
 import { distanceEntre } from '../engine/grid';
 import { etatDeLaJauge, jaugesDuPorteur, scoreLu } from '../engine/jauges';
 import { apercoit } from '../engine/perception';
@@ -19,6 +20,7 @@ import type { EtatDeJeu } from './etat';
 import {
   magieDuLieu,
   lieuxAuPhenomene,
+  phenomenesALaRonde,
 } from './magieDuLieu';
 import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
@@ -98,9 +100,10 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const route = ou && !('lieu' in ou) ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
         return [...milieuxAuSite(s.worldMap, ou, cat), ...(route && !route.voie && !route.horsPiste ? profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).milieuxDesRoutes : [])];
       },
-      get phenomenes() {
+      phenomenes: (kmALaRonde) => {
         const s = get(), { phenomena = [], poses = [] } = magieDuLieu({ ...s, interlude: s.interlude ?? null }, c);
-        return [...phenomena, ...poses].map(({ id }) => id);
+        const alentour = kmALaRonde === undefined ? [] : phenomenesALaRonde(s, valeurSansTirage(kmALaRonde, c, catalogueDu(s)));
+        return [...[...phenomena, ...poses].map(({ id }) => id), ...alentour];
       },
       get enEspaceClos() {
         const s = get();

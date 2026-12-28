@@ -1435,7 +1435,7 @@ export const DECLARATIONS_D_OPS = {
     exige('sensMagique', [], ['personne']);
     exige('vents', [], ['personne']);
     exige('vers', ['direction']);
-    exige('objet', [], ['objet', 'direction']);
+    exige('objet', [], ['objet', 'direction', 'objets']);
     exige('cibleObjet', ['objets']);
     exige('nature', ['lieux']);
     exige('radiusMeters', ['lieux', 'passages'], ['presences', 'objets', 'mort']);
@@ -1452,7 +1452,7 @@ export const DECLARATIONS_D_OPS = {
     if (o.quoi === 'mort' && o.nombre !== undefined && o.radiusMeters === undefined) ctx.addIssue({ code: 'custom', path: ['nombre'], message: 'reveler : les mois d’une `mort` bornent celles d’un rayon : écrire `radiusMeters`.' });
   }), {
     op: { label: "opération" }, quoi: { label: "révèle" }, champs: { label: "ce qui s’en dit" }, a: { label: "dit à", hint: "Vide : au lanceur" }, vers: { label: "vers" },
-    objet: { label: "objet désigné", hint: "Vide : celui que vise le sort", texte: { regime: "technique" } }, connu: { label: "personne connue désignée", hint: "Vide : la cible", texte: { regime: "technique" } }, cibleObjet: { label: "objets cherchés" }, nature: { label: "nature des lieux" },
+    objet: { label: "objet désigné", hint: "Vide : celui que vise le sort, ou tous les objets cherchés", texte: { regime: "technique" } }, connu: { label: "personne connue désignée", hint: "Vide : la cible", texte: { regime: "technique" } }, cibleObjet: { label: "objets cherchés" }, nature: { label: "nature des lieux" },
     parmi: { label: "seulement si", hint: "Jugée sur chaque être du rayon" }, enVue: { label: "seulement en vue du groupe" },
     perSL: { label: "par DR", hint: "Accroît le rayon, à défaut le nombre ; d’une mort, les mois" },
     sensMagique: { label: "par les sens magiques", hint: "Rien ne se dit d’un être qui leur semble ordinaire" }, vents: { label: "ces Vents seulement", texte: { regime: "technique" } },
@@ -2706,8 +2706,8 @@ export const DECLARATIONS_D_OPS = {
     perSL: perSLSchema.optional(),
     /** Le nombre compte les unités d'une munition, et non ses lots (`packSize`). LSS 42 l.79 */
     aLUnite: z.literal(true).optional(),
-    /** L'objet vient de la cible du Flow (`ItemInstance.provenance`). EDOC 13 l.493 */
-    provenance: z.literal('target').optional(),
+    /** L'objet vient de la cible du Flow (`ItemInstance.provenance`), ou de la nature (`ItemInstance.sauvage`). EDOC 13 l.493 ; DSLF 079 l.25 */
+    provenance: enumNomme({ target: 'la cible', nature: 'la nature' }).optional(),
     /** Le nombre donné vaut ⌊(`count` + `perSL`) / `parTranche`⌋, 1 au moins. DSLF 121 l.15 ; MyEdO/game#7466 */
     parTranche: z.number().int().positive().optional(),
     price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
@@ -2733,7 +2733,7 @@ export const DECLARATIONS_D_OPS = {
       const refuse = groupeTirableRefuse(cible.id, objet.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Objet « ${objet.id} » : la table de Cibles « ${cible.id} » tire un Groupe absent de ses spécialisations (« ${refuse} »…).` });
     };
-  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié" }, sortTire: { label: "Sort tiré que porte l’objet" }, cible: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, provenance: { label: "pris à la cible" }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" }, aChoisir: { label: 'objet choisi sous une option' }, jusquAuTerme: { label: 'repris au terme de la Durée' }, replique: { label: 'une réplique qu’un artisan reconnaît' } }),
+  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié" }, sortTire: { label: "Sort tiré que porte l’objet" }, cible: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, provenance: { label: "vient de" }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" }, aChoisir: { label: 'objet choisi sous une option' }, jusquAuTerme: { label: 'repris au terme de la Durée' }, replique: { label: 'une réplique qu’un artisan reconnaît' } }),
   /** L'auteur choisit un adversaire en vue, puis lesquels de ses invoqués de ce Sort l'attaquent (`crochetsDInvocation`) : `nombre` au
    *  plus, tous sans lui ; sur un autre que l'auteur, il est la cible. `uneFois` : l'attaque donnée, l'invoqué disparaît. LDB 49 l.85 ;
    *  LDB 50 l.43 ; ADE3 64 l.29 ; CRB 073 l.31 */

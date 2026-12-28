@@ -378,8 +378,8 @@ export interface FaitsDuLieu {
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
-  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`). HEPG 47 l.228 */
-  readonly phenomenes: readonly string[];
+  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui. HEPG 47 l.228 ; Lustria 53 l.136 */
+  readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde']) => readonly string[];
   readonly enEspaceClos: boolean;
   /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
   readonly foeInLoS: boolean;
@@ -826,7 +826,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
-    case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.includes(id));
+    case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'parCeSort': {
@@ -1725,6 +1725,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   }
   if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
   if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: idDeLieuSchema.parse(arg) } } };
+  if (op.op === 'aura' && op.objet === ARG_TEMPLATE && arg !== undefined) {
+    return { ...op, objet: arg, passive: op.passive.map((p) => (p.op === 'effetsDeclenches' ? { ...p, effects: p.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } : p)) };
+  }
   if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;

@@ -478,6 +478,16 @@ describe('le recherché caché', () => {
     expect(issues()).toEqual(['sansTrace', 'piste']);
   });
 
+  // RM 48 l.13
+  it('« Chemin égaré » : qui suit le lanceur perd sa trace', () => {
+    const { banc, larrons, issues } = traqueCachee();
+    const r1 = heros(banc, 'r1');
+    applyCast(banc.getState, banc.setState, PASSE, r1, [r1], garanti(effectiveSpellOf({ spellId: 'chemin-egare' } as Parameters<typeof effectiveSpellOf>[0], r1, banc.getState().catalogue), 'sort', 'Chemin égaré'), jet(0), false, undefined, {});
+    poserLesDes({ ragot: [1] });
+    jouerLeTour(banc);
+    expect([issues(), compagnieParId(banc.getState(), larrons)?.cachee]).toEqual([['sansTrace'], true]);
+  });
+
   // ISS 11 l.61 ; MDG 11 l.177
   it('la piste d’un blessé se suit au contexte qui l’aide, et finit le Sort de qui débusque sa proie', () => {
     const debusquer = (blessures: number, de: number) => {

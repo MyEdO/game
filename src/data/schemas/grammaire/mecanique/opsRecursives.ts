@@ -513,9 +513,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     rayonRunique: reserve(z.number().int().positive().optional()),
     groupes: listeSansCle(z.array(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE), ARG_TEMPLATE))).optional(),
     siEngage: z.literal(true).optional(),
+    /** L'instance de qui l'aura part, où qu'elle soit ; absente, le porteur. PDTC 76 l.27 */
+    objet: z.string().min(1).optional(),
   }, {
     op: { label: 'opération' }, ...metaDAura, rayonRunique: { label: 'fois le rayon du genre runique' },
-    siEngage: { label: 'si le porteur est Engagé' },
+    siEngage: { label: 'si le porteur est Engagé' }, objet: { label: 'instance désignée', texte: { regime: 'technique' } },
   }, exigerUnePorteeDAura),
   /** Passifs que le porteur ne tient que là où, ou tant que, `si` est vraie. LRCC 23 l.429 ; VDM 06 l.391 ; LDB 48 l.595-603 ; VDM 08 l.259-272 */
   tantQue: marquerProduit(nommerChamps(z.strictObject({
@@ -644,10 +646,10 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     ]).optional(),
     passive: liens.passifs().optional(),
     /** Ce qu'elle fait du sol de ses cases : son terrain, son élévation en mètres. VDM 04 l.262, l.329 */
-    sol: marquerProduit(nommerChamps(z.strictObject({ terrain: ref('terrain').optional(), hauteurM: dimensionAuDRSchema.optional(), permanent: z.literal(true).optional(), /** VDM 07 l.402 */ sur: ref('terrain').optional(), apresRounds: z.number().int().min(1).optional() })
+    sol: marquerProduit(nommerChamps(z.strictObject({ terrain: ref('terrain').optional(), hauteurM: dimensionAuDRSchema.optional(), permanent: z.literal(true).optional(), /** VDM 07 l.402 */ sur: ref('terrain').optional(), /** Lustria 53 l.148 */ surEau: z.literal(true).optional(), apresRounds: z.number().int().min(1).optional() })
       .refine((s) => s.terrain !== undefined || s.hauteurM !== undefined, { message: '« sol » change le terrain ou la hauteur : écrire « terrain » ou « hauteurM ».' })
-      .refine((s) => (s.sur === undefined || s.terrain !== undefined) && (s.apresRounds === undefined || s.permanent), { path: ['apresRounds'], message: '« sur » change un terrain : écrire « terrain » ; « apresRounds » pose un sol qui reste : écrire « permanent ».' }), {
-      terrain: { label: 'terrain' }, sur: { label: 'à la place du seul terrain', hint: 'Vide : tout terrain' }, apresRounds: { label: 'après, en Rounds au même endroit', hint: 'Vide : aussitôt' }, hauteurM: { label: 'élévation', hint: 'Négative : une fosse' }, permanent: { label: 'reste après la zone' },
+      .refine((s) => ((s.sur === undefined && !s.surEau) || s.terrain !== undefined) && !(s.sur && s.surEau) && (s.apresRounds === undefined || s.permanent), { path: ['apresRounds'], message: '« sur » ou « surEau », l’un des deux, change un terrain : écrire « terrain » ; « apresRounds » pose un sol qui reste : écrire « permanent ».' }), {
+      terrain: { label: 'terrain' }, sur: { label: 'à la place du seul terrain', hint: 'Vide : tout terrain' }, surEau: { label: 'à la place de l’eau', hint: 'Toute eau, quel qu’en soit le terrain' }, apresRounds: { label: 'après, en Rounds au même endroit', hint: 'Vide : aussitôt' }, hauteurM: { label: 'élévation', hint: 'Négative : une fosse' }, permanent: { label: 'reste après la zone' },
     }), 'declarationsDOpsRecursives', 'zone.sol').optional(),
     passiveDesPris: liens.passifs().optional(),
     vueMaxM: formuleSansTirageSchema.optional(),

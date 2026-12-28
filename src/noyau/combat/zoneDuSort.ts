@@ -25,7 +25,7 @@ import type { DimensionAuDR } from '../../data/schemas/grammaire/mecanique/valeu
 import { isOutOfAction } from '../../engine/conditions';
 import { discTiles, inMapBounds, semisDeLaPart, casesDeLaZdE, zoneCovers, zoneSansEffetSur, surLaCarte, zoneTargets, poseurDeLaZone } from '../monde/zones';
 import type { ImpactEnAttente, BattleZone, SolDeZone, PoseDeZone } from '../monde/zones';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
 import { echelleDe, estContinue } from '../../geometry/grid';
 import { entrePoints } from '../monde/batiment/plan';
@@ -152,8 +152,8 @@ function dureeDeLOp(get: Get, caster: Combatant, { permanentSi, durationHours }:
 }
 
 /** Le sol `sol` d'une op `zone`, son élévation résolue au lancer de `caster`. VDM 04 l.262, l.329 */
-export const solDeLOp = (sol: Omit<SolDeZone, 'hauteurM'> & { hauteurM?: DimensionAuDR }, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): SolDeZone => ({
-  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.sur ? { sur: sol.sur } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: metresAuDR(sol.hauteurM, caster, drs, cat) }),
+export const solDeLOp = ({ surEau, ...sol }: Omit<SolDeZone, 'hauteurM' | 'sur'> & { hauteurM?: DimensionAuDR; sur?: { id: string }; surEau?: true }, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): SolDeZone => ({
+  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.sur ? { sur: [sol.sur] } : surEau ? { sur: collectionDuCatalogue('terrains', cat).filter((x) => x.eau).map(({ id }) => ({ id })) } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: metresAuDR(sol.hauteurM, caster, drs, cat) }),
 });
 
 /** Le passif `op` d'une zone, ce que le DR du lancer lui donne figé à la pose. VDM 04 l.416 */

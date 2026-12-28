@@ -16,6 +16,7 @@ import { etatDeTourNeuf } from './combat/tour';
 import { fuitSansRiposte } from './combat/deplacement';
 import { avecLaPosition } from './compagnies';
 import { emptyScene, type Scene } from './monde/scene';
+import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
 import { fireTriggers } from './triggeredEffects';
@@ -305,10 +306,23 @@ describe('Lustrie (Lustria 35 et 53)', () => {
       const { scene, battle } = b.getState();
       return [scene!.layers[0].tiles[5 * 30 + 9], battle!.zones?.slice(-1)[0]?.duration];
     };
+    expect(sols('pont', 'eau-noire')[0], 'un pont sur toute eau').toBe('terre');
     expect([sols('pont', 'eau'), sols('chemin', 'bois')]).toEqual([['terre', { scale: 'clock', until: 720 + 4 * 60 }], ['terre', { scale: 'rounds', left: 1 }]]);
     finDuRound(b);
     finDuRound(b);
     expect(b.getState().scene!.layers[0].tiles[5 * 30 + 9], 'le chemin reste').toBe('terre');
+  });
+  it.each(['ligne-tellurique', 'ruine-des-cites', 'deflagration-mentale'])('%s : la ligne de force d’un lieu voisin suffit, à BFM miles au plus (Lustria 53 l.136)', (id) => {
+    const ici = emptyScene('scene-test', 30, 11), la = { ...emptyScene('cromlech', 5, 5), magie: { phenomena: [{ id: 'ligne-de-force-naturelle' }] } } as Scene;
+    const a = (km: number) => {
+      const b = ouvrir('4e', [mage(), ennemi(), loin()]);
+      registerScene(la, cat(b));
+      const lieu = (l: string, scene: string, x: number) => ({ id: l, label: l, pos: { x, y: 0 }, scene: { id: scene } });
+      b.setState({ worldMap: carteEcrite({ id: 'carte', label: 'Carte', regions: [], places: [lieu('ici', ici.id, 0), lieu('la', la.id, 10)], routes: [{ id: 'r', a: { id: 'ici' }, b: { id: 'la' }, km, modes: ['terre'] }] } as never), ...avecLaPosition(b.getState(), { lieu: lieuDeTest('ici') }) });
+      return refusDIncanter(b.getState(), lu(b, 'mage'), sort(b, id) as never)?.motif;
+    };
+    expect([a(6), a(7)]).toEqual([undefined, 'conditionDeLancement']);
+    resetSceneRegistry();
   });
   it.each([['porte', undefined, true], ['mur-en-pierre', undefined, false], ['mur-en-pierre', 'fortifiee', true]] as const)('Ruine des cités sur « %s », option %s : effondrée %s', (structure, option, tombe) => {
     const w = { x: 9, y: 5, side: 'E', door: structure === 'porte', structure } as never as NonNullable<Scene['walls']>[number];

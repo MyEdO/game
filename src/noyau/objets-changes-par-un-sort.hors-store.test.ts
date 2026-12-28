@@ -359,12 +359,26 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
       emitCombatEvent('onHit', { get: banc.getState, set: banc.setState, battle: s.battle!, self: mage, sink: (l) => s.ecrireAuJournal(l), triggerCtx: { victim: lu(banc, 'a'), weapon: mage.weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
     };
     expect([refus('a'), refus('b')]).toEqual(['conditionDeLancement', 'conditionDeLancement']);
+    expect(offresDesGestesOfferts(banc.getState(), 'mage').map((o) => o.geste.args[2]), 'à portée de main').toEqual(['a']);
     toucher(); toucher();
     expect(biens(banc, 'mage').map((i) => [i.trappingId, i.provenance])).toEqual([['meche-de-cheveux', 'a']]);
     expect([refus('a'), refus('b')]).toEqual([null, 'conditionDeLancement']);
     const autre = ouvrir([pion('mage', 'heros', 0, [], { ...cultiste, spells: [] }), pion('a', 'ennemi', 1)], true);
     emitCombatEvent('onHit', { get: autre.getState, set: autre.setState, battle: autre.getState().battle!, self: lu(autre, 'mage'), sink: () => {}, triggerCtx: { victim: lu(autre, 'a'), weapon: lu(autre, 'mage').weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
     expect(biens(autre, 'mage')).toEqual([]);
+  });
+  it.each([['adroite', 99, 1, ['a']], ['maladroite', 1, 99, []]] as const)('hors combat, sa main %s prend la mèche d’un passant en vue, une par victime : EDOC 13 l.493 ; DSLF 027 l.19', (_, dexterite, initiative, prises) => {
+    const car = (plus: object) => ({ characteristics: { ...combattantDeTest({}).characteristics, ...plus } });
+    const cultiste = (spells: string[]) => ouvrir([pion('mage', 'heros', 0, [], { talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells, ...car({ dexterite }) } as Partial<Combatant>), pion('a', 'heros', 1, [], car({ initiative }))]);
+    const banc = cultiste(['la-main-pourpre']);
+    const offres = () => offresDesGestesOfferts(banc.getState(), 'mage').filter((o) => o.refus === null).map((o) => [o.geste.args[2], o.libelle]);
+    expect(offres()).toEqual([['a', 'Magie du Chaos : a']]);
+    banc.actions.jouerLeGesteOffert('mage', offresDesGestesOfferts(banc.getState(), 'mage')[0].id, 'a');
+    draineCascade(banc.getState);
+    expect([biens(banc, 'mage').map((i) => i.provenance), offres().length]).toEqual([prises, 0]);
+    banc.getState().avancerLHorloge(60);
+    expect(offres().length, 'une heure plus tard, à qui a encore sa mèche').toBe(1 - prises.length);
+    expect(offresDesGestesOfferts(cultiste([]).getState(), 'mage')).toEqual([]);
   });
 });
 

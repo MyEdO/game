@@ -220,7 +220,7 @@ export function forageYield(test: { success: boolean; sl: number }, methode: For
  *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
 export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
   const { aLaReussite: count, perSL } = rendementDuFourrage(methode, cat);
-  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, perSL };
+  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, perSL, provenance: 'nature' };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   return { op: 'giveTrapping', objet: { id: gibier }, count, perSL, parTranche: jours };
 }

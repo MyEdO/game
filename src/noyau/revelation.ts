@@ -443,7 +443,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
           const vus = presencesAutour(s, cible, lanceur, quantite, op);
           return op.champs && vus.length ? vus.flatMap((p) => p.faits ?? []).map(dire) : [dire({ quoi: 'presences', noms: [...vus, ...(op.champs ? [] : objetsHabitesAutour(s, cible, quantite, op.parmi))].map((p) => p.nom), metres: quantite })];
         }
-        case 'objets': return [dire({ quoi: 'objets', objets: objetsAutour(s, cible, quantite, objetsDuFiltre(s, garanti(op.cibleObjet, op.op, 'objets cherchés'))).map(({ nom, chez }) => ({ nom, ...(chez === undefined ? {} : { chez }) })), metres: quantite })];
+        case 'objets': return [dire({ quoi: 'objets', objets: objetsAutour(s, cible, quantite, (c) => objetsDuFiltre(s, garanti(op.cibleObjet, op.op, 'objets cherchés'))(c).filter(({ uid }) => op.objet === undefined || uid === op.objet)).map(({ nom, chez }) => ({ nom, ...(chez === undefined ? {} : { chez }) })), metres: quantite })];
         case 'lieux': {
           const nature = garanti(op.nature, op.op, 'nature des lieux');
           return [dire({ quoi: 'lieux', nature, lieux: lieuxAutour(s, quantite, nature), km: Math.round(quantite / 100) / 10 })];

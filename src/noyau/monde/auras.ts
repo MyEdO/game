@@ -46,6 +46,10 @@ export const objetsPoses = (scene: Scene | null, objetsAuSol: Readonly<Record<st
     return [...(objetsAuSol[e.id] ?? []), ...(objet ? [objet] : [])].map((o) => ({ objet: o, pos: { ...e.pos, ...(e.z ? { z: e.z } : {}) } }));
   });
 
+/** La case de l'objet `uid` : celle de qui le porte, ou du décor où il est posé. PDTC 76 l.27 */
+const caseDeLObjet = (uid: string, combatants: readonly Combatant[], poses: readonly ObjetPose[]): Pt | undefined =>
+  (combatants.find((c) => c.items?.some((it) => it.uid === uid)) ?? poses.find(({ objet }) => objet.uid === uid))?.pos;
+
 const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeMeters }: AuraPortee, cat: Catalogue): number =>
   (rangeMeters !== undefined ? valeurSansTirage(rangeMeters, c) : rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
 
@@ -113,10 +117,19 @@ export const aurasDuCombat = (scene: Scene | null, combatants: readonly Combatan
 function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[], cat: Catalogue): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const sources: { de: Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }[] = [
-    ...combatants.map((c) => ({
-      de: c, porteur: c, auras: isOutOfAction(c, cat) ? [] : aurasDeLActeur(c, cat),
-      objets: [...(c.items ?? []).filter((it) => !it.destroyed).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)), ...aurasDeLaPiece(c, cat)],
-    })),
+    ...combatants.flatMap((c) => {
+      const auras = isOutOfAction(c, cat) ? [] : aurasDeLActeur(c, cat);
+      return [
+        {
+          de: c, porteur: c, auras: auras.filter(({ aura }) => aura.objet === undefined),
+          objets: [...(c.items ?? []).filter((it) => !it.destroyed).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)), ...aurasDeLaPiece(c, cat)],
+        },
+        ...auras.flatMap((a) => {
+          const pos = a.aura.objet === undefined ? undefined : caseDeLObjet(a.aura.objet, combatants, poses);
+          return pos ? [{ de: { pos, kind: c.kind, footprint: 1 as const }, porteur: c, auras: [a], objets: [] }] : [];
+        }),
+      ];
+    }),
     ...poses.filter(({ objet }) => !objet.destroyed).map(({ objet, pos }) => ({ de: { pos, kind: 'heros' as const, footprint: 1 }, auras: [], objets: [[...aurasDeLaFiche(objet), ...aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)]] })),
   ].filter((s) => s.auras.length || s.objets.some((o) => o.length));
   const maitres = new Map(possessions.filter((p) => estLieeAuMaitre(p, cat)).map((p) => [p.uid, p.ownerId]));
