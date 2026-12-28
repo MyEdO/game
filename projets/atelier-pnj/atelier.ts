@@ -798,7 +798,8 @@ export function sousTitreDeCarriere(ent: SceneEntity): string | undefined {
   const actuelle = carriereActuelle({ carrieres: parcoursDuPersonnage(ent) });
   if (!actuelle) return undefined;
   const carriere = careerLabelForSousCatalogue({ career: actuelle.id, ...porteurDuPnj(ent) }, catalogue());
-  return `${titreDeCarriere(ent)?.titre ?? carriere} (${carriere} ${actuelle.niveau})`;
+  const titre = titreDeCarriere(ent)?.titre ?? carriere;
+  return titre === carriere ? `${carriere} ${actuelle.niveau}` : `${titre} (${carriere} ${actuelle.niveau})`;
 }
 
 /** Le sous-titre d'office de l'encadré de `ent` : son espèce, ou son profil du bestiaire que son nom ne dit

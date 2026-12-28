@@ -19,7 +19,7 @@ import {
   sortsImprimes,
   type SceneEntity,
 } from '../../../src/noyau';
-import { brouillonDuPJ, especesDuProfil, ficheDIndividuNomme, personnageDuProfil, profilsDuBestiaire } from '../atelier';
+import { brouillonDuPJ, especesDuProfil, ficheDIndividuNomme, personnageDuProfil, profilsDuBestiaire, sousTitreDeCarriere } from '../atelier';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { lireLeSignalement } from '../../../src/hote/signalement';
 import { SIGNALER } from '../../../hotes/pions/signalement';
@@ -102,6 +102,11 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
     cocher(racine, 'ignorer', true);
     expect(cles(racine, 'carriere')).toHaveLength(premieres(careersForSpecies(especeDuProfil, true, cat)).length);
+  });
+
+  it('un Niveau qui porte le nom de sa carrière ne le dit qu’une fois', () => {
+    const de = (id: string, niveau: number) => sousTitreDeCarriere({ id: 'pnj-0', kind: 'personnage', pos: POS, carrieres: { [id]: niveau } });
+    expect([de('pretre', 2), de('pretre', 1)]).toEqual(['Prêtre 2', 'Initié (Prêtre 1)']);
   });
 
   it('PNJ de carrière d’un profil sans espèce : les restrictions de race ignorées, toutes les premières carrières ouvertes (#6619)', () => {
