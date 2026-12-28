@@ -3,6 +3,7 @@
  * `src/engine/flowCore.ts`) : chacun calculé à la première Condition qui le demande, sur l'état du moment.
  */
 import type { FaitsDuLieu, ConditionCtx } from '../engine/flowCore';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
@@ -32,7 +33,8 @@ import { sourcesEnVue } from './monde/porteurs';
 import { shipOfCrew } from './monde/shipPostes';
 import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase, porteUneFlamme } from './monde/vision';
-import { largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
+import { casesDuDecor, decorDeLaScene, decorVise, largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
+import { aPorteeDe } from './monde/exploreNav';
 import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { objetsPerdus } from './objetsAuSol';
@@ -75,6 +77,14 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
     entreesDuMonde: (lanceur) => (source) => {
       const s = get();
       if (source.de === 'objetsPerdus') return objetsPerdus(s);
+      if (source.de === 'objetsPoses') {
+        const cat = catalogueDu(s), ici = lanceur && caseDuRegard(s, lanceur);
+        return !s.scene || !ici ? [] : s.scene.entities.filter((e) => e.kind === 'prop' && aPorteeDe(s.scene, ici, e, cat)).map((e) => ({ id: e.id, label: decorVise(s.scene, e.id, cat)?.label ?? e.id }));
+      }
+      if (source.de === 'navireDuGroupe') {
+        const fiche = entreeDe('vehicles', s.vessel?.vehicleId, catalogueDu(s));
+        return s.vessel && fiche?.ship && (fiche.hull?.footprint ?? 1) <= source.empriseMax ? [{ id: s.vessel.uid, label: s.vessel.label ?? fiche.label }] : [];
+      }
       if (source.de === 'lieuxAuPhenomene') return lieuxAuPhenomene(s, source.phenomenes);
       const place = source.recherches && lanceur ? placeDuHeros(s, lanceur.id) : undefined;
       const proies = place ? chassesDe(s, compagnieDeLaPlace(s, place)) : [];
@@ -86,6 +96,10 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const cat = catalogueDu(s);
         const pos = s.scene && caseDuCorps(s, c);
         return pos ? eclairageDeLaCase(pos, sceneLightField(s, cat).light, null, cat) : undefined;
+      },
+      eclairagesDuDecor: (id) => {
+        const s = get(), cat = catalogueDu(s), decor = decorDeLaScene(s.scene, id);
+        return s.scene && decor ? casesDuDecor(s.scene, decor, cat).map((p) => eclairageDeLaCase(p, sceneLightField(s, cat).light, null, cat)) : [];
       },
       get terrain() {
         const s = get();

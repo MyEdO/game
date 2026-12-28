@@ -11,7 +11,7 @@ import { runFlow } from './combatEffects';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { menerLeCouple } from './combat/crochets';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn, applyCast, applyMiscast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -294,6 +294,17 @@ describe('Magie du Chaos (EDOC 13)', () => {
     expect([sortsAOublier(lu(b, 'h'), cat(b)).length, /pendant 7 jours/.test(dites(b))]).toEqual([1, true]);
     passer(b, 7 * 24, 50);
     expect(sortsAOublier(lu(b, 'h'), cat(b)).length).toBe(2);
+  });
+  it('Avantage de Tzeentch : un Sort que le lanceur ignore s’ouvre ; sa seule Incantation imparfaite le reprend, et le don avec lui (EDOC 13 l.416-418)', () => {
+    const joue = (rate: string) => {
+      const b = ouvrir('4e', [mage({ spells: ['avantage-de-tzeentch'] })], {}, false);
+      lancer(b, 'avantage-de-tzeentch', { choix: 'illuminer' });
+      const ouvert = lu(b, 'mage').activeEffects?.flatMap((e) => e.sortOuvert?.spell ?? []);
+      applyMiscast(b.getState, b.setState, lu(b, 'mage'), 'mineure', { sort: rate });
+      draineCascade(b.getState, 40);
+      return [ouvert, lu(b, 'mage').activeEffects?.some((e) => e.sortOuvert) ?? false, lu(b, 'mage').spells];
+    };
+    expect([joue('alerte'), joue('illuminer')]).toEqual([[['illuminer'], true, ['avantage-de-tzeentch']], [['illuminer'], false, []]]);
   });
   it('Maître du Destin : l’échec corrompt d’un Point par DR négatif, et le Sort ne se relance pas tant qu’il dure', () => {
     const b = ouvrir('4e', [mage()], {}, false);

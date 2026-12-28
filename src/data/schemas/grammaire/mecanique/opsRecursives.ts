@@ -123,6 +123,7 @@ import {
   suspensionDeTalentsPassiveSchema,
   coutDuChoixSchema,
   REGIMES_DES_LISTES,
+  refuserLaRangeeInconnue,
 } from './valeursDOp';
 import type { LiensChampsDOps, CoutDuChoix } from './valeursDOp';
 import { conditionSchema, conditionAuxKinds, conditionSurLaVue, cibleDeFeuilleSchema, conditionDe } from './conditions';
@@ -244,6 +245,10 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   sansMunitions: z.literal(true).optional(),
   /** Les objets que donne le tirage arrivent non identifiés. ADE II 04 l.41, l.154 */
   nonIdentifie: z.literal(true).optional(),
+  /** La rangée jouée sans dé, que choisit celui qui tire. VDM 03 l.491, l.493 */
+  rangee: z.string().min(1).optional(),
+  /** Les modificateurs de Test de la rangée `rangee` au signe contraire, à la place de ceux qu'elle a posés. VDM 03 l.485 */
+  inverse: z.literal(true).optional(),
   /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`, ADE II 04 l.112 ; ou
    *  `auChoix` : qui le subit peut rejouer tout tirage une fois, le second tient, DSLF 022 l.5 */
   relance: z.union([
@@ -265,6 +270,8 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
     if (o.memoriser && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
     });
+    if (o.rangee !== undefined && o.rangee !== ARG_TEMPLATE) refuserLaRangeeInconnue(o.rangee, catalogue(), ctx);
+    if (o.inverse && o.rangee === undefined) ctx.addIssue({ code: 'custom', path: ['inverse'], message: '« inverse » se joue sur la rangée choisie (`rangee`).' });
     if (o.relance && 'rangees' in o.relance && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La relance exige une table avec un enjeu et des rangées identifiées.',
     });
@@ -282,6 +289,8 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   diviseur: { label: 'diviseur du dé' },
   sansMunitions: { label: 'Sans les munitions' },
   nonIdentifie: { label: 'objets non identifiés' },
+  rangee: { label: 'rangée choisie', texte: { regime: 'technique' } },
+  inverse: { label: 'au signe contraire' },
   relance: { label: 'relance' },
 });
 

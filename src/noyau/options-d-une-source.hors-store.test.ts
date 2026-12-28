@@ -15,6 +15,9 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { ciblePsy } from '../engine/psych/ciblage';
+import { sansPeurVs, sourceCombattant } from '../engine/psychology';
+import { ficheDuPorteur } from './ficheDuPorteur';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet, runCombatFlow } from './combat/triggeredTest';
@@ -26,6 +29,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { meilleureOption } from './monde/aiSpellValue';
 import { optionsAdmises } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
 import { formesEnAttente, optionsDuSortEnAttente } from './reglagesDIncantation';
 
 const CAT = catalogueDuProcessus();
@@ -118,6 +122,18 @@ describe('Le choix se fait au lancer, une fois', () => {
     lancer('devotion-de-la-vierge-guerriere');
     jouer('devotion-de-la-vierge-guerriere', 'c', `ennemi/${spec}`);
     expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'sans-peur', spec, enPlus: 1 }]);
+  });
+
+  it('Dévotion de la Vierge Guerrière : un individu rencontré, nommé sur la fiche', () => {
+    const { banc, jouer, qui } = auCombat();
+    banc.setState((s) => ({ scene: { ...s.scene!, entities: [{ id: 'chef', kind: 'personnage', label: 'Gorthag', pos: { x: 5, y: 5 }, creature: { id: 'orc' } }] } as never, personnesVues: { [s.scene!.id]: { chef: 'Gorthag' } } as never }));
+    const choix = sort('devotion-de-la-vierge-guerriere').effects as Extract<NonNullable<ReturnType<typeof sort>['effects']>, { kind: 'choix' }>;
+    expect(optionsAdmises(choix.options, qui('l'), qui('c'), CAT, faitsDuLieu(banc.getState)).find((o) => o.id === 'individu/chef')?.label).toContain('Gorthag');
+    jouer('devotion-de-la-vierge-guerriere', 'c', 'individu/chef');
+    const spec = ciblePsy.individu('chef');
+    expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'sans-peur', spec, enPlus: 1 }]);
+    expect(sansPeurVs(qui('c'), sourceCombattant(combattantDeTest({ id: 'chef' })), CAT)).toBe(true);
+    expect(ficheDuPorteur(banc.getState(), 'c')?.talents.map((x) => x.libelle)).toEqual(['Sans peur (Gorthag)']);
   });
 
   it('Forge de Chamon : chaque Atout d’objet, et les seuls Défauts que l’arme tenue porte', () => {

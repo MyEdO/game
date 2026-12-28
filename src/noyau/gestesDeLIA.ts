@@ -96,6 +96,7 @@ import {
   opValue, soinPerdu, valeurDeLaManoeuvre, type OpEvalCtx,
 } from './monde/aiSpellValue';
 import { inBattleId, porteurParId } from './monde/combatants';
+import { decorInapercu } from './visionDuGroupe';
 import { alliesAEncourager, BONUS_DE_LENCOURAGEMENT, teamCommandTargets } from './monde/commandTeam';
 import { aPorteeDe } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
@@ -765,7 +766,7 @@ const marcherVersLArme: ValeurDuGeste = (x) => {
   const { s, battle, moi, cat } = x;
   const { scene } = s;
   if (!scene || !marcheEtAgit(x, 'ramassage')) return [];
-  const loin = scene.entities.filter((e) => s.objetsAuSol[e.id] && !aPorteeDe(scene, moi.pos!, e, cat));
+  const loin = scene.entities.filter((e) => s.objetsAuSol[e.id] && !decorInapercu(s, e) && !aPorteeDe(scene, moi.pos!, e, cat));
   if (!loin.length) return [];
   const cases = [...casesDuMouvement(scene, battle, moi, cat)].map(([cle, cout]) => ({ vers: tileFromKey(cle), cout }));
   return loin.flatMap((e): Evaluation[] => {

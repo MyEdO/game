@@ -14,6 +14,8 @@ import { offresDesGestesOfferts } from './combatSlice';
 import { auLieuDeCulte, CULTE, toutJouer } from './cultes.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { avecLaPosition } from './compagnies';
+import { faitsDuLieu } from './faitsDuLieu';
+import { entiteConnue } from './visionDuGroupe';
 import { poserLObjet, refusDeRamasserHorsCombat } from './objetsAuSol';
 import { emptyScene } from './monde/scene';
 import { casesDeLaZdE } from './monde/zones';
@@ -316,6 +318,34 @@ describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
     expect([aPrix(), apercoit(lu(banc, 'e'), lu(banc, 'mage'), cat, 'net')]).toEqual([['epee'], true]);
     marcher(banc, 'mage', 0, 1);
     expect(aPrix()).toEqual(['epee', 'dague']);
+  });
+  it('« Substance de l’Ombre » fond un objet posé à portée de main : nul ne le voit ni ne le ramasse, jusqu’à la lumière : VDM 08 l.530-534', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('dague'), objet('epee')])]);
+    banc.setState({ lightLevel: 0.2 });
+    poserLObjet(banc.getState, banc.setState, 'dague');
+    banc.setState({ partyPos: { x: 9, y: 5 } });
+    poserLObjet(banc.getState, banc.setState, 'epee');
+    banc.setState({ partyPos: { x: 0, y: 5 } });
+    const [pres, loin] = ['dague', 'epee'].map((uid) => Object.entries(banc.getState().objetsAuSol).find(([, os]) => os.some((o) => o.uid === uid))![0]);
+    const offertes = () => {
+      const lieu = faitsDuLieu(banc.getState).entreesDuMonde(lu(banc, 'mage'));
+      return lieu({ de: 'objetsPoses' }).map((e) => e.id);
+    };
+    expect([offertes().includes(pres), offertes().includes(loin)]).toEqual([true, false]);
+    const entite = () => banc.getState().scene!.entities.find((e) => e.id === pres)!;
+    const etat = () => [entiteConnue({ ...banc.getState(), battle: null }, entite()), refusDeRamasserHorsCombat(banc.getState(), pres, 'dague', 'mage')?.motif ?? null];
+    const avant = etat();
+    expect(avant).toEqual([true, null]);
+    lancer(banc, 'mage', 'substance-de-l-ombre', { option: `pose/${pres}` });
+    expect(etat()[0]).toBe(false);
+    expect(etat()[1]).not.toBeNull();
+    banc.getState().avancerLeTemps(1);
+    draineCascade(banc.getState);
+    expect(etat()[0], 'encore dans la pénombre').toBe(false);
+    banc.setState({ lightLevel: 1 });
+    banc.getState().avancerLeTemps(1);
+    draineCascade(banc.getState);
+    expect(etat()).toEqual(avant);
   });
   it('l’état et la garde d’un objet survivent à la sauvegarde', () => {
     const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration', { etat: { id: 'conserve', jusquA: 9000 } }), objet('epee', { horsDuMonde: { sort: 'coffre-en-bois', parLeSort: true } })])]);

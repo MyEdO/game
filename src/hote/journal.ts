@@ -36,6 +36,7 @@ import {
   locationLabel,
   nomDeSource,
   surUnePieceDArmure,
+  libelleDeTalent,
   refLabel,
   nomDeLObjetOuvre,
   codexLookupById,
@@ -353,7 +354,7 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'attributPhysique': return t('journal.revelation.attributPhysique', { nom: r.nom, attribut: CHAR_LABELS[r.attribut] });
     case 'profil': return t('journal.revelation.profil', { nom: r.nom, valeurs: [`${t('journal.revelation.profil.mouvement')} ${r.mouvement}`, ...CHAR_KEYS.map((k) => `${CHAR_LABELS[k]} ${r.caracteristiques[k]}`), t('journal.revelation.profil.blessures', { n: r.blessures })].join(', ') });
     case 'competences': return r.competences.length ? t('journal.revelation.competences', { nom: r.nom, ids: r.competences.map(({ valeur, ...x }) => `${refLabel('skills', x)} ${valeur}`).join(', ') }) : t('journal.revelation.competences.aucune', { nom: r.nom });
-    case 'talents': return r.talents.length ? t('journal.revelation.talents', { nom: r.nom, ids: r.talents.map(({ rang, ...x }) => `${refLabel('talents', x)}${rang > 1 ? ` ${rang}` : ''}`).join(', ') }) : t('journal.revelation.talents.aucun', { nom: r.nom });
+    case 'talents': return r.talents.length ? t('journal.revelation.talents', { nom: r.nom, ids: r.talents.map(({ rang, ...x }) => `${libelleDeTalent(x, undefined, catalogueDuProcessus())}${rang > 1 ? ` ${rang}` : ''}`).join(', ') }) : t('journal.revelation.talents.aucun', { nom: r.nom });
     case 'traits': return r.ids.length ? t('journal.revelation.traits', { nom: r.nom, ids: libellesDe('traits', r.ids) }) : t('journal.revelation.traits.aucun', { nom: r.nom });
     case 'mutations': return r.ids.length ? t('journal.revelation.mutations', { nom: r.nom, ids: libellesDe('mutations', r.ids) }) : t('journal.revelation.mutations.aucune', { nom: r.nom });
     case 'sorts': return r.ids.length ? t('journal.revelation.sorts', { nom: r.nom, ids: libellesDe('spells', r.ids) }) : t('journal.revelation.sorts.aucun', { nom: r.nom });

@@ -347,7 +347,7 @@ import {
   traitOuRemplacant,
   changerLesAfflictions,
 } from './psychology';
-import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage, type NomDIndividu } from './psych/ciblage';
+import { cibleDeRef, ciblePsy, ciblePsyLue, enversDeLaCible, estCibleType, identiteDeCiblage, individuDe, type NomDIndividu } from './psych/ciblage';
 import { traitOctroye, traitsPsyAuChoix } from './psych/opsPsy';
 import { norm } from '../lib/normalize';
 import {
@@ -3502,6 +3502,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const enPlus = o.enPlus === undefined && !perSL ? undefined : formuleDuCtx(o.enPlus ?? 0, sujets, ctx) + quantiteDuCtx(perSL, sujets, ctx);
         if (enPlus !== undefined && enPlus <= 0) break;
         const accordee = enPlus === undefined ? octroi : { ...octroi, enPlus };
+        const cible = o.talent.spec === undefined ? undefined : ciblePsyLue(o.talent.spec, cat);
         if (dur.scale === 'permanent' && !enPlus) {
           const acquis = acquerirTalent(target, o.talent, cat);
           if (acquis) appliquer(sansDuree(accordee));
@@ -3521,7 +3522,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           grantedTalent: accorde,
         });
         if (talentAltereLesArmes(accorde.talentId, cat)) recomputeLoadout(target, cat);
-        appliquer(sansDuree(accordee), dur.scale === 'permanent' ? undefined : dur);
+        const envers = enversDeLaCible(cible, ctx.nomDIndividu).envers;
+        const dite = cible !== undefined && individuDe(cible) !== undefined ? { ...accordee, talent: { id: o.talent.id } } : accordee;
+        appliquer(sansDuree(dite), dur.scale === 'permanent' ? undefined : dur, undefined, envers);
         break;
       }
       case 'suppressTalents': {
@@ -4639,8 +4642,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'tempsSuspendu': {
         const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : durationFromCtx(ctx);
         const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o.op === 'porteeDuLien' ? { ...o, metres: formuleDuCtx(o.metres, sujets, ctx) } : o;
-        if (o.op === 'inapercu' && (o.cibleObjet || o.objet !== undefined)) {
-          for (const objet of uidsRetenus(o).flatMap((uid) => target.items?.find((i) => i.uid === uid) ?? [])) {
+        const portes = o.op === 'inapercu' && (o.cibleObjet || o.objet !== undefined) ? uidsRetenus(o).flatMap((uid) => target.items?.find((i) => i.uid === uid) ?? []) : [];
+        if (o.op === 'inapercu' && (o.cibleObjet || portes.length)) {
+          for (const objet of portes) {
             poserUnPorteur(target, { passive: [{ op: o.op, forme: o.forme, objet: objet.uid }] }, ctx, duree);
             appliquer({ op: o.op, forme: o.forme }, duree, objetTenu(objet));
           }

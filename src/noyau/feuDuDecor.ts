@@ -19,6 +19,7 @@ import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEn
 import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
 import { MAINS } from '../engine/types';
+import { decorInapercu } from './visionDuGroupe';
 import { detruireLObjetVise, loadoutSetSlot, poserLEtatDeLObjet, recomputeLoadout } from '../engine/items';
 import { EXPOSURE_LADDER, type ExposureLevel } from '../engine/corruption';
 import { usagesDe } from '../engine/consumables';
@@ -89,7 +90,7 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
       if (fait) lignes.push(entreeDeFait(c, fait));
     }
   if (lignes.length) set(touchActors(get()));
-  const lots = scene.entities.flatMap((e) => (objetsAuSol[e.id] && ici(e) ? [{ id: e.id, reste: objetsAuSol[e.id].filter((i) => !brule(influenceDe(i, cat))) }] : [])).filter((l) => l.reste.length < objetsAuSol[l.id].length);
+  const lots = scene.entities.flatMap((e) => (objetsAuSol[e.id] && !decorInapercu(get(), e) && ici(e) ? [{ id: e.id, reste: objetsAuSol[e.id].filter((i) => !brule(influenceDe(i, cat))) }] : [])).filter((l) => l.reste.length < objetsAuSol[l.id].length);
   if (lots.length) set({ objetsAuSol: { ...objetsAuSol, ...Object.fromEntries(lots.map((l) => [l.id, l.reste])) } });
   removeEntities(get, set, lots.flatMap((l) => (l.reste.length ? [] : [l.id])));
   const sources = scene.triggers.filter((d) => !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
