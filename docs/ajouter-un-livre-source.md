@@ -837,7 +837,7 @@ re-seed automatique — c'est le chemin suivi par AA, ZI, MDG, ACE, MSRC et NADJ
   `src/data/no-html-in-prose.test.ts`.
 - Toute description mécanique reste une prose Markdown que rend l’hôte Godot.
 - Tout **effet mécanique** (passif, déclenché, soin, dégâts…) issu du nouveau livre s'exprime en
-  `GameOp[]` (`src/engine/ops.ts`), édité dans le Compendium Godot (cf. `docs/primitives.md`).
+  `GameOp[]` (`src/engine/ops.ts`), édité dans le Compendium (cf. `docs/primitives.md`).
 
 ## 6. Vérification (gardes rejouables)
 

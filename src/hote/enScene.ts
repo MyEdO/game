@@ -301,7 +301,7 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
     ...vu.services.map((x) => ({ ...x, gestes: x.gestes.filter((g) => !g.jamais) })).filter((x) => x.gestes.length && !tenus.has(x.id)).flatMap(({ id, nom, gestes }) => {
       const refus = refusDeToutes(gestes.flatMap((g) => reponsesDuService(s, g, cat)));
       const porteOuverte = dedans.get(id);
-      return porteOuverte === undefined || (!porteOuverte && refus === null) ? [{ id: SANS_TENANCIER + id, nom: gestes.length === 1 ? gestes[0].libelle : nom, refus, jeu: ouvrir }] : [];
+      return porteOuverte === undefined || (!porteOuverte && refus === null) ? [{ id: SANS_TENANCIER + id, nom: gestes.length === 1 && gestes[0].libelle !== t('usable.entrer') ? gestes[0].libelle : nom, refus, jeu: ouvrir }] : [];
     }),
   ];
 }

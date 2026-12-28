@@ -48,8 +48,8 @@ const CORPS_MAX = 32 * 1024 * 1024
 
 /**
  * @contrat Éditeur
- * Le dépôt est servi par `servir.mjs` lancé avec `--depot <racine>` (`npm run godot:editeur` exporte le projet dans `dist/godot`
- * puis l'y sert), ou par le pont vivant (`vivant.mjs`, `npm run godot:ouvrir`) : `GET depot/` rend la liste des ids de ses
+ * Le dépôt est servi par `servir.mjs` lancé avec `--depot <racine>` (`npm run editeur:ouvrir` construit la page de l'éditeur
+ * puis l'y sert), ou par le pont vivant (`vivant.mjs`) : `GET depot/` rend la liste `{ id, label }[]` de ses
  * projets manuscrits, dans l'ordre du corpus (`listerProjetsLivres`), en `no-store` ; `GET depot/<id>` rend le projet manuscrit d'id `id` (`estManuscrit`,
  * `scripts/guards/lib/projetsLivres.mjs`), prose adressée matérialisée (`lireProjetLivre`), en `no-store` ; `PUT
  * depot/<id>` écrit son corps à la place du fichier, 200, ou le refuse en 422 avec sa raison s'il n'est pas du JSON,
@@ -58,10 +58,13 @@ const CORPS_MAX = 32 * 1024 * 1024
  */
 
 /** Les projets manuscrits (`estManuscrit`) du dépôt `depot`, dans l'ordre du corpus : chacun son chemin relatif
- *  au corpus et son id. */
+ *  au corpus, son id et son libellé. */
 function manuscrits(depot) {
   return listerProjetsLivres(depot).filter((rel) => estManuscrit(rel, depot))
-    .map((rel) => ({ rel, id: JSON.parse(readFileSync(join(dossierDesProjetsLivres(depot), rel), 'utf8')).id }))
+    .map((rel) => {
+      const { id, label } = JSON.parse(readFileSync(join(dossierDesProjetsLivres(depot), rel), 'utf8'))
+      return { rel, id, label }
+    })
 }
 
 /** Pourquoi `texte` ne s'écrit pas à la place du projet `id`, au chemin `cible` : ni du JSON, ni ce projet, ou une
@@ -78,7 +81,7 @@ function refusDuTexte(texte, id, cible, corpus) {
   return violationDuDocument(doc, cible, { corpus })
 }
 
-/** `GET depot/` : les ids des projets manuscrits du dépôt `depot` (`manuscrits`), en `no-store`, 405 une autre méthode ;
+/** `GET depot/` : l'id et le libellé des projets manuscrits du dépôt `depot` (`manuscrits`), en `no-store`, 405 une autre méthode ;
  *  `GET depot/<id>` : le projet manuscrit `id` du dépôt `depot`, prose matérialisée (`lireProjetLivre`), en `no-store` ;
  *  `PUT depot/<id>` : le corps écrit à sa place (`ecrireTexteAtomique`), 200, ou 422 et sa raison (`refusDuTexte`). 404
  *  hors des manuscrits, 405 une autre méthode, 413 un corps de plus de `CORPS_MAX` octets ; une lecture ou une écriture
@@ -88,7 +91,7 @@ async function servirLeDepot(req, res, depot, id, corpus) {
   const tous = manuscrits(depot)
   if (id === '') {
     if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
-    return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(tous.map((m) => m.id)))
+    return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(tous.map(({ id, label }) => ({ id, label }))))
   }
   const rel = tous.find((m) => m.id === id)?.rel
   if (!rel) return void res.writeHead(404).end()
@@ -126,7 +129,8 @@ const FICHIERS_DE_L_ATELIER = SORTIES_DES_ESPACES.atelier
  * son corps à la place du fichier `<fichier>` de l'atelier (`FICHIERS_DE_L_ATELIER`), 200 ; 404 hors de ces fichiers,
  * 405 une autre méthode, 422 et sa raison un corps qui n'est pas du JSON ou pas en forme dépôt (`violationDuDocument`), 409 si
  * l'en-tête `If-Match` n'est pas l'empreinte (`hash32`) du fichier sur le disque : le disque a changé depuis l'export du
- * jeu, relancer l'export (`npm run godot:editeur`).
+ * jeu, relancer la page (`npm run compendium:ouvrir`). `GET donnees/` rend ses projets livrés, `{ fichier, projet }[]`, où
+ * une suppression cherche qui désigne l'entrée.
  */
 
 /** Pourquoi `texte` ne s'écrit pas à la place du fichier de données `cible` : ni du JSON, ou une adresse de prose qui ne
@@ -141,10 +145,15 @@ function refusDesDonnees(texte, cible, corpus) {
   return violationDuDocument(doc, cible, { corpus })
 }
 
-/** `PUT donnees/<fichier>` du dépôt `depot` : le corps écrit à la place du fichier de l'atelier `fichier`
+/** `GET donnees/` : les projets livrés du dépôt `depot` ; `PUT donnees/<fichier>` : le corps écrit à la place du fichier de l'atelier `fichier`
  *  (`ecrireTexteAtomique`), 200 ; 404, 405, 409 ou 422 et sa raison comme le dit le contrat ; une liste de l'atelier
  *  illisible rejette (`ecouter` répond 500). `corpus` (`servir`) lit le Source des données d'un dépôt de test hors domaine. */
 async function servirLesDonnees(req, res, depot, fichier, corpus) {
+  if (fichier === '') {
+    if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
+    const paquets = listerProjetsLivres(depot).map((rel) => ({ fichier: rel, projet: JSON.parse(readFileSync(join(dossierDesProjetsLivres(depot), rel), 'utf8')) }))
+    return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(paquets))
+  }
   const chemins = JSON.parse(readFileSync(join(depot, FICHIERS_DE_L_ATELIER), 'utf8'))
   if (!Object.hasOwn(chemins, fichier)) return void res.writeHead(404).end()
   if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'PUT' }).end()
@@ -152,7 +161,7 @@ async function servirLesDonnees(req, res, depot, fichier, corpus) {
   if (texte === null) return void res.writeHead(413).end()
   const cible = join(depot, chemins[fichier])
   const texteDit = (statut, raison) => void res.writeHead(statut, { 'Content-Type': 'text/plain; charset=utf-8' }).end(raison)
-  if (req.headers['if-match'] !== String(hash32(readFileSync(cible, 'utf8')))) return texteDit(409, `${fichier} a changé sur le disque depuis l’export du jeu : relancer l’export (npm run godot:editeur)`)
+  if (req.headers['if-match'] !== String(hash32(readFileSync(cible, 'utf8')))) return texteDit(409, `${fichier} a changé sur le disque depuis l’ouverture de la page : la relancer (npm run compendium:ouvrir)`)
   const refus = refusDesDonnees(texte, cible, corpus)
   if (refus) return texteDit(422, refus)
   ecrireTexteAtomique(cible, texte)

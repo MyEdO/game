@@ -178,5 +178,4 @@ export const contenu: ContenuDUnJeu = {
   tailleDuGroupe: 4,
   campagnes: [ubersreik],
   scenarios: [],
-  dossiers: [],
 };

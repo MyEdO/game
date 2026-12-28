@@ -10,6 +10,8 @@
  */
 export const TW = 64; // largeur d'un losange (pleine)
 export const TH = 32; // hauteur d'un losange (pleine)
+/** La hauteur d'un pan d'arête du plateau, qui tient les mètres d'une case, en pixels. */
+export const HAUTEUR_D_ARETE = TH * 1.25;
 const SPRITE_HEADROOM = 160; // place au-dessus des tuiles pour les sprites hauts (usage interne seul)
 export const CELL = 56; // côté d'une case carrée (vue du dessus)
 // Vue « de face » (edge-on, crans IMPAIRS de la rotation) : l'iso TOURNÉ DE 45° → cases axis-alignées

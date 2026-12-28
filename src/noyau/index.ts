@@ -386,7 +386,6 @@ export {
   type IdDeMotif,
 } from '../data/schemas/motifs';
 export { entreesDesFiches } from '../data/schemas/dossiers';
-export type { FicheLue } from '../data/schemas/source/dossier';
 export { findTeinteById, gardeRobe } from '../data/index';
 export type { LigneDeGardeRobe } from '../data/index';
 export { definitionDeVehicule, libelleDeCleDElement } from './apparence/cleDElement';

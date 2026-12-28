@@ -14,6 +14,8 @@ import type { DetailRecipe } from '../data/schemas/materials.types';
 import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
+import { dansLeContour } from '../geometry/contour';
+import { HAUTEUR_D_ARETE, TH, TW } from '../geometry/iso';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
@@ -989,7 +991,7 @@ function formesBaties(scene: Scene, cat: Catalogue) {
     return volume ? [[idDeLaPose(pose), volume.map((f) => faceEnVue(f, cat))] as const] : [];
   }));
   const toits = buildRoofs(scene, undefined, cat).map((r) => ({
-    cle: r.key, z: r.cell.z, egoutM: r.eaveHeightM, couche: scene.layers.findIndex((l) => l.z === r.cell.z), cases: r.cells, faces: r.faces.map((f) => faceEnVue(f, cat)), tuile: roofMaterial(r.material, cat).motif ?? null,
+    cle: r.key, corps: r.bodyId, z: r.cell.z, egoutM: r.eaveHeightM, couche: scene.layers.findIndex((l) => l.z === r.cell.z), cases: r.cells, faces: r.faces.map((f) => faceEnVue(f, cat)), tuile: roofMaterial(r.material, cat).motif ?? null,
   }));
   const dessins = new Map(poses.flatMap((pose) => {
     const svg = entreeDe('props', pose.prop, cat)?.svg;
@@ -1078,9 +1080,26 @@ const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): Te
   }));
 };
 
+/** La hauteur du buste d'un corps au-dessus de ses pieds, en mètres. */
+const BUSTE_M = 1.2;
+
+/** Les nappes de toit de `scene` (`RoofEl.key`) que le plateau dresserait devant un membre du groupe, dont `groupe` donne les cases : celles du corps de bâtiment (`RoofEl.bodyId`) dont une
+ *  face couvre à l'écran ses pieds ou son buste. MyEdO/game#5004 */
+function toitsDevant(scene: Scene, groupe: readonly Pt[], cat: Catalogue): string[] {
+  const { toits, hauteursParCouche } = formesDeLaScene(scene, cat), metresParCase = sceneMetresPerTile(scene);
+  const aLEcran = (x: number, y: number, hM: number) => ({ x: (x - y) * (TW / 2), y: (x + y) * (TH / 2) - (hM * HAUTEUR_D_ARETE) / metresParCase });
+  const vus = groupe.flatMap(({ x, y, z = 0 }) => [0, BUSTE_M].map((hM) => aLEcran(x, y, hauteursParCouche[z][y * scene.dimensions.w + x] + hM)));
+  const couvre = ({ sommets }: FaceEnVue) => {
+    const face = sommets.map((s) => aLEcran(...s));
+    return vus.some((p) => dansLeContour(p, face));
+  };
+  const corps = new Set(toits.filter(({ faces }) => faces.some(couvre)).map((t) => t.corps));
+  return toits.flatMap((t) => (corps.has(t.corps) ? [t.cle] : []));
+}
+
 /** Le terrain que le groupe connaît (`TerrainEnVue`) au regard `tactique` du noyau, dégagé au-dessus de chacun de ses
  *  pions (`casesDesPions`), le groupe et les autres (`masqueDuRegard`, MyEdO/game#6953) : les cases que montre
- *  `masqueDuRegard`, les toits que ne lève pas `buildRoofs` (`roofOccupied`), puisqu'un pion se pose par-dessus le
+ *  `masqueDuRegard`, les toits que ne lève ni `buildRoofs` (`roofOccupied`) ni un membre du groupe qu'ils cacheraient (`toitsDevant`), puisqu'un pion se pose par-dessus le
  *  plateau. Le même objet tant que ce que le groupe en connaît ne change pas : le masque du regard, les toits levés,
  *  celui de la vision (`VisionDuMonde.masque`, 0 inconnue, 128 explorée, 255 vue), les décors connus, le palier de la
  *  lumière, les buts au sol de la bataille (`butsEnVue`) et le catalogue de l'état (`catalogueDu`). Une scène au déplacement libre n'en calcule rien (`terrainLibre`). */
@@ -1091,7 +1110,7 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const { groupe, autres } = casesDesPions(etat);
   const pions = [...groupe, ...autres];
   const regard = masqueDuRegard(scene, groupe, 'tactique', cat, autres).masque;
-  const leves = buildRoofs(scene, { allies: pions }, cat).flatMap((r) => (r.states.roofOccupied ? [r.key] : []));
+  const leves = [...new Set([...buildRoofs(scene, { allies: pions }, cat).flatMap((r) => (r.states.roofOccupied ? [r.key] : [])), ...toitsDevant(scene, groupe, cat)])].sort();
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');
   const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel, cat);

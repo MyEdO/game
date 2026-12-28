@@ -234,9 +234,9 @@ describe('servir, le dépôt', () => {
     expect([r.status, await r.text()]).toEqual([500, expect.stringContaining('empreinte-divergente')]);
   });
 
-  it('GET depot/ rend les ids des seuls projets manuscrits, en no-store ; une autre méthode reçoit 405', async () => {
+  it('GET depot/ rend l’id et le libellé des seuls projets manuscrits, en no-store ; une autre méthode reçoit 405', async () => {
     const r = await fetch(`${url}depot/`);
-    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', [id]]);
+    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', [{ id, label: (lireProjetLivre(manuscrit, depot, forge) as { label: string }).label }]]);
     expect((await fetch(`${url}depot/`, { method: 'PUT', body: '[]' })).status).toBe(405);
   });
 
@@ -332,7 +332,7 @@ describe('servir, les données du Compendium (#4020)', () => {
   it('PUT refuse en 409 un fichier qui a changé sur le disque depuis l’export, sans rien écrire, et nomme le remède', async () => {
     const avant = disque();
     const r = await ecrire('{}', String(hash32(`${avant}x`)));
-    expect([r.status, await r.text()]).toEqual([409, expect.stringContaining('npm run godot:editeur')]);
+    expect([r.status, await r.text()]).toEqual([409, expect.stringContaining('npm run compendium:ouvrir')]);
     expect(disque()).toBe(avant);
   });
 
@@ -349,6 +349,14 @@ describe('servir, les données du Compendium (#4020)', () => {
     const r = await ecrire(JSON.stringify([{ id: 'terreur', descRef: { ...adresse, parts: [{ ...adresse.parts[0], sec: 'section-absente' }] } }]));
     expect([r.status, await r.text()]).toEqual([422, 'section-inconnue : [0]']);
     expect(disque()).toBe(avant);
+  });
+
+  it('GET donnees/ rend chaque projet livré du dépôt, à son chemin', async () => {
+    const fichier = 'un-jeu/essai-projet.json';
+    mkdirSync(dirname(join(dossierDesProjetsLivres(depot), fichier)), { recursive: true });
+    writeFileSync(join(dossierDesProjetsLivres(depot), fichier), JSON.stringify({ id: 'essai' }));
+    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' } }]);
+    expect((await fetch(`${url}donnees/`, { method: 'PUT', body: '{}' })).status).toBe(405);
   });
 
   it('un dépôt sans la liste des fichiers de l’atelier rend 500 et sa raison, sans attendre', async () => {

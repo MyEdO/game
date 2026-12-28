@@ -9,7 +9,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { it, expect } from 'vitest';
-import { campagneDeTest, contenu } from './scenes/fixtures/contenuDuCommun';
+import { campagneDeTest, fichesDuCommun } from './scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from './noyau/index';
 import {
   editer,
@@ -80,10 +80,10 @@ const JAUGES_DU_BANC = [...['a', 'b'].map((id) => ({
 })), { id: 'jauge-de-vehicule-de-test', type: 'jauges', label: 'Jauge de véhicule de test', porteur: 'vehicule', base: 0, surete: { min: 0, max: 5 }, facteurs: [], source: PAGE_DE_TEST }];
 
 /** La session d'édition du paquet `paquet`, ouverte comme le pont l'ouvre (`hotes/godot/pont/methodes/editeur.ts`, méthode
- *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches du contenu de test servis, sous
+ *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches de test servis, sous
  *  `catalogue` (celui du processus et `JAUGES_DU_BANC` à défaut). */
 const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue: Catalogue = catalogueAvec({ 'jauges.json': JAUGES_DU_BANC } as never)): SessionDEdition =>
-  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) }, catalogue);
+  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(fichesDuCommun) }, catalogue);
 
 /** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres, sous
  *  les préfixes d'id `branches` quand il les rend seuls. */

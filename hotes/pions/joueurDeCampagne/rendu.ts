@@ -367,6 +367,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   const clos = v.chapitre?.id ?? null;
   if (seance.chapitreLu === undefined || clos === null) seance.chapitreLu = clos;
   const debout = new Set(bandeEnScene(s).map((m) => m.id));
+  const offresSansTenancier = offresDuLieu(s).map(({ id, nom, refus }, i) => ({ touche: TOUCHES_DU_LIEU[i], nom, fermee: refus, attrs: `data-offre="${esc(id)}"` }));
   const auPlan = !camp || v.captif ? null : camp.revenir ? { ...COMMANDES.agir, nom: camp.revenir.nom, attrs: joue(camp.revenir.jeu), fermee: camp.revenir.refus, precisions: [] }
     : { ...versLaCarte, precisions: [t('ecran.cite.aPortee', { n: camp.aPortee, s: pluriel(camp.aPortee) })] };
   seance.grandeScene.montrer(s, {
@@ -384,10 +385,11 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
       { ...COMMANDES.noms, attrs: 'data-noms' },
       ...(auJourLeJour(seance) ? [
         ...plaquesDuLieu('TGO'),
+        ...(s.tourDeCampagne ? [] : offresSansTenancier),
         ...(!v.captif && v.sommeil ? [nuit] : []),
       ] : v.captif ? aLaTable : [
         ...(seance.visite ? [{ ...COMMANDES.agir, nom: REPARTIR, attrs: 'data-repartir', fermee: refusDeRepartir(seance) }] : []),
-        ...offresDuLieu(s).map(({ id, nom, refus }, i) => ({ touche: TOUCHES_DU_LIEU[i], nom, fermee: refus, attrs: `data-offre="${esc(id)}"` })),
+        ...offresSansTenancier,
         ...(camp?.quartiers ? [{ ...COMMANDES.quartiers, attrs: `data-ouvrir="carte" data-quartier="${esc(camp.id)}"` }] : []),
         ...(seance.visite ? [] : aLaTable),
       ]),

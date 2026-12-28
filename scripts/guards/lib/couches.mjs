@@ -63,7 +63,7 @@ const LIGNES_DE_PROJET = new WeakSet();
  *  écrit aussi ses propres maquettes (`projets/<projet>/cibles/maquettes/`, `ecransDesMaquettes`, #5022) sur les modules
  *  de support du commun qu'elles importent : la compagnie, ses éléments et ses fenêtres, la séance, et le format d'un état. MyEdO/game#5236 */
 const PORTES_D_AFFICHAGE = dictionnaireFige({
-  pions: Object.freeze(['pageDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
+  pions: Object.freeze(['pageDeCampagne', 'choixDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
     .map((nom) => `hotes/pions/${nom}.ts`)),
   godot: Object.freeze(['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs',
     ...['compagnie', 'dome', 'elements', 'maquette', 'systeme'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)]),
@@ -133,6 +133,8 @@ export const COUCHES = Object.freeze({
     portes: { immersion: ['hotes/immersion/immersion.ts'] },
     outillage: {
       'hotes/pions/immersion/construire.mjs': ['scripts/web/construire-une-page.mjs'],
+      'hotes/pions/compendium/construire.mjs': ['scripts/web/construire-une-page.mjs'],
+      'hotes/pions/editeur/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/galerie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/decors/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/avant-apres/construire.mjs': ['scripts/web/construire-une-page.mjs'],
@@ -173,8 +175,11 @@ export const COUCHES = Object.freeze({
     },
   }),
   'jeu-de-role': ligneDeProjet('projets/jeu-de-role', {
-    affichages: ['godot'],
-    outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
+    affichages: ['pions', 'godot'],
+    outillage: {
+      'projets/jeu-de-role/construire.mjs': ['scripts/web/construire-une-page.mjs'],
+      'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'],
+    },
   }),
   malepierre: ligneDeProjet('projets/malepierre', {
     affichages: ['pions'],

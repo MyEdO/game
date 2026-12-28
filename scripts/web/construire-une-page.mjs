@@ -40,7 +40,7 @@ const cadres = [page, 'ecran.css', 'signalement.css', pions, 'tour.css', ...menu
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
 const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'preparatifs.css', 'bord.css', 'bataille.css', 'dossier.css', 'compagnie.css', 'fondation.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
 const THEMES = {
-  edition: [...cadres, ...edition],
+  edition: [...cadres, 'lieu.css', ...edition],
   campagne: [...gestion, 'piecesDeScene.css', 'grandeScene.css', 'citeDeScene.css', 'comptoirDeScene.css', 'devantLaScene.css', 'pauseDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
   gestion,
   atelier: [...cadres, 'heros.css', 'parcours.css', 'atelier.css', ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],

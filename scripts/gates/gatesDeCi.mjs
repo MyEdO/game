@@ -120,7 +120,7 @@ export const LANE_LOCALE_DE_JOB = {
     lane: 'types',
     raison:
       '`roguelite:construire` et `roguelite:recette` (#4929) ont leur job pour raccourcir le chemin critique de la CI ' +
-      '(#5037), et `chroniques:construire` (#5584), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
+      '(#5037), et `chroniques:construire` (#5584), `jeu-de-role:construire` (#5004), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
       '`PLAFOND_LANES` lanes, et `types` les porte',
   },
   'lustrie-recette': {

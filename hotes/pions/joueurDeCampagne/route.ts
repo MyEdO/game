@@ -60,7 +60,7 @@ export const prendreLaRoute = (seance: Seance, agir: () => void) => seance.voile
     seance.voyageDepuis = seance.journal.length;
     agir();
     if (!auJourLeJour(seance)) seance.joueur.tenirLesAutres(seance.panneau).forEach((c) => poserLeCoup(seance, c));
-    if (!etat(seance).preparation) yield* jouerLeTour(seance);
+    if (!etat(seance).preparation && etat(seance).tourDeCampagne) yield* jouerLeTour(seance);
   }));
 });
 /** Joue `mener`, l'ordre du groupe, puis finit la semaine, en ligne celle de ce joueur ; ses autres compagnies tiennent. MyEdO/game#7875 */

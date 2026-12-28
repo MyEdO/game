@@ -137,7 +137,7 @@ const suivre = (ligne: PartieEnLigne, coup?: CoupJoue): void => {
   suivreLeMonde(ligne);
 };
 /** Tient la bataille que des joueurs se livrent, chacun à son écran, puis en rend l'issue au monde, dont le tour reprend. */
-const menerLaBataille: NonNullable<TableDeLaSession['partagee']> = (ligne: PartieEnLigne, { derivee, recus, rendre: rendreAuMonde }) => {
+const menerLaBataille = (ligne: PartieEnLigne, { derivee, recus, rendre: rendreAuMonde }: Parameters<NonNullable<TableDeLaSession['partagee']>>[0]): void => {
   ligne.bataille = tenirLaBataille({
     derivee, recus, net: net(ligne), changee: () => ligne.salon.diffuser(),
     finie: (issue) => queueMicrotask(() => {

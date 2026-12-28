@@ -223,9 +223,9 @@ export const enHistoire = (seance: Seance) => !!etat(seance).campaignNarratif?.o
 // La partie se joue en scène : le lieu en plein écran, d'où s'ouvrent la carte, le carnet et la compagnie, un seul à
 // la fois ; jamais ce que le joueur relit, ses ordres donnés. MyEdO/game#7827 ; MyEdO/game#7875
 export const seJoueEnScene = (seance: Seance) => seance.commandes !== null && commencee(seance) && !seance.lecture;
-// Le tour se déroule de lui-même, le groupe rendu à la main où il arrive ; sans quoi le joueur donne les ordres du tour
+// Le temps se déroule de lui-même, le groupe rendu à la main où il arrive : sans tour de campagne, ou sous un tour qui la lui rend ; sans quoi le joueur donne les ordres du tour
 // depuis la carte, puis le finit. MyEdO/game#7827
-export const auJourLeJour = (seance: Seance) => seJoueEnScene(seance) && !seance.visite && !!etat(seance).reglageDuTour?.rendLaMain;
+export const auJourLeJour = (seance: Seance) => seJoueEnScene(seance) && !seance.visite && (!etat(seance).tourDeCampagne || !!etat(seance).reglageDuTour?.rendLaMain);
 /** Les dés du monde tombent-ils sans fenêtre (`ReglageDuTour.desDuMondeDOffice`), celle d'un autre siège exceptée ? MyEdO/game#7875 */
 export const desDuMondeDOffice = (seance: Seance) => seJoueEnScene(seance) && !seance.visite && !!etat(seance).reglageDuTour?.desDuMondeDOffice && seance.joueur.siegeDeLaFenetre() === null;
 /** Ce qu'une fenêtre dit en scène. */

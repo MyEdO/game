@@ -20,7 +20,7 @@
  */
 import { type CategorieDErreur, ErreurDeGeste } from '../../../src/hote/partie';
 import { type ContenuDUnJeu, catalogueDeLaPartie } from '../../../src/hote/contenu';
-import { type Livre, entreesDesFiches } from '../../../src/noyau';
+import type { Livre } from '../../../src/noyau';
 import { type ErreurGlobale, type EtatDuPont, type MethodesDuPont, demarree } from './etat';
 import { METHODES_DE_LA_PARTIE } from './methodes/partie';
 import { METHODES_DES_SAUVEGARDES } from './methodes/sauvegardes';
@@ -149,7 +149,7 @@ function etatNeuf(stockage: Stockage | null, reseau: ReseauDuPont | null, conten
     contenu,
     secoursDesDecors,
     catalogueDesScenarios: catalogueDeLaPartie(contenu.scenarios),
-    entreesServies: entreesDesFiches(contenu.dossiers),
+    entreesServies: [],
     rosterDuJeu,
     persisterLeHeros: (hero, cat) => mettreAJourLeRoster(rosterDuJeu, cat, hero),
     salon: reseau && salonSurLeReseau(reseau, dire, (ecouteur) => demarree(pont).partie.abonner(ecouteur)),

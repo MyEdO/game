@@ -532,6 +532,17 @@ export const ECRIT_LU = {
       'vite (scripts/web/construire-une-page.mjs, lu par projets/chroniques/construire.mjs, #5582, #5584) empaquette la façade du noyau du projet chroniques (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/chroniques/ (`ecritFerme`)',
   },
+  'jeu-de-role:construire': {
+    ecrit: [],
+    ecritFerme: {
+      'dist/jeu-de-role/':
+        'la page du jeu de rôle et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
+    ...lectureDesZones(['jeu-de-role', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    raison:
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/jeu-de-role/construire.mjs, #5582, #5004) empaquette la façade du noyau du jeu de rôle (`partie.ts`) et sa page, ' +
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/jeu-de-role/ (`ecritFerme`)',
+  },
   'malepierre:construire': {
     ecrit: [],
     ecritFerme: {

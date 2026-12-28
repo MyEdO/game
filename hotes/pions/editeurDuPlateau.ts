@@ -27,7 +27,8 @@ export interface OptionsDeLEditeurDuPlateau {
   pions?: Parameters<typeof monterLaSceneDEdition>[3];
   calques?: ReturnType<typeof calquesDEdition>;
   tester?: (s: Session) => void;
-  enregistrer?: (s: Session) => Promise<boolean>;
+  /** Écrit au dépôt le projet de la session ; rend pourquoi il ne s'écrit pas, `null` s'il s'écrit. */
+  enregistrer?: (s: Session) => Promise<string | null>;
   chapitre?: (book: string, ch: string) => Promise<string | null>;
 }
 
@@ -116,8 +117,12 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
   function effets(avant: Session | null): void {
     calques.actualiser(avant, s, jouer);
     if (s.depot?.enCours && !avant?.depot?.enCours && o.enregistrer) {
-      const enregistrer = (reussi: boolean) => jouer({ edition: { geste: 'enregistrement', reussi } });
-      void o.enregistrer(s).then(enregistrer, () => enregistrer(false));
+      void o.enregistrer(s).then((raison) => {
+        jouer({ edition: { geste: 'enregistrement', reussi: raison === null } });
+        if (raison === null) return;
+        refus = raison;
+        rendre();
+      });
     }
     const demande = s.source.chapitreEnAttente;
     if (demande && demande !== avant?.source.chapitreEnAttente) {
