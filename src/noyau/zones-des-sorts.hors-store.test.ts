@@ -161,6 +161,14 @@ describe('Les dimensions d’une zone', () => {
     expect(lignes(c(['longueur'], 0)).length).toBeGreaterThan(lignes(c([], 0)).length);
   });
 
+  it('Édifice érigé : à +2 DR il se courbe autour du lanceur, et une ouverture le perce sans rien coûter (VDM 04 l.359)', () => {
+    const mur = (prises: string[]) => zones(lancer(auCombat(E('e', 28)), 'edifice-erige', { en: { x: 3, y: 4 }, prises }))[0].tiles.map(({ x, y }) => [x, y]);
+    const [droit, courbe, perce] = [mur(['longueur', 'longueur']), mur(['longueur', 'longueur', 'courbe']), mur(['longueur', 'longueur', 'ouverture'])];
+    const milieu = (cases: number[][]) => cases.filter(([, y]) => y === 4);
+    expect([new Set(droit.map(([x]) => x)).size, new Set(courbe.map(([x]) => x)).size > 1, Math.max(...courbe.map(([x]) => x))]).toEqual([1, true, 3]);
+    expect([milieu(droit).length, milieu(perce).length, perce.length]).toEqual([1, 0, droit.length - 1]);
+  });
+
   it('Édifice érigé : chaque +2 DR passe un Round de plus à bâtir, l’Action du lanceur prise à autant de ses tours (VDM 04 l.361)', () => {
     const pris = (prises: string[]) => {
       const c = lancer(auCombat(E('e', 28)), 'edifice-erige', { en: { x: 3, y: 4 }, prises });

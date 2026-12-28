@@ -10,6 +10,8 @@ import { chebyshev } from '../engine/grid';
 import { campOf } from '../engine/relations';
 import type { ReachId } from '../engine/items';
 import { REACH_LABELS, type Combatant } from '../engine/types';
+import { castTargetBlock } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
 import { crochetDePoussee } from './combat/enchainement';
 import { crochetDeTeleportation, crochetsDInvocation } from './combat/crochets';
 import { cibleImposee } from './refusDuTour';
@@ -56,9 +58,11 @@ describe('La laisse d’une invocation', () => {
   });
 
   it('l’élémentaire sort du feu au contact, et ne s’en éloigne pas à plus de 12 mètres (VDM 10 l.314)', () => {
-    expect(invoques(lancer(auCombat(E('e', 20)), 'cognat-de-l-atre'))).toEqual([]);
+    const refus = ({ banc, qui }: Combat) => castTargetBlock(banc.getState, qui('l'), effectiveSpellOf({ spellId: 'cognat-de-l-atre' }, qui('l'), CAT)!, qui('l'))?.refus?.motif;
+    expect(refus(auCombat(E('e', 20)))).toBe('conditionDeLancement');
     const c = auCombat(E('e', 20));
     scene(c, FEU);
+    expect(refus(c)).toBeUndefined();
     lancer(c, 'cognat-de-l-atre');
     const petit = invoque(c).id;
     expect([8, 9].map((x) => atteint(c, petit, x))).toEqual([true, false]);

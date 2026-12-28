@@ -74,11 +74,11 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
 }
 const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 const cat = (b: Banc) => b.getState().catalogue;
-interface Lancer { sur?: string[]; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; objet?: string; cap?: string }
-/** `mage` lance `id`, réussi à `dr` DR, et joue ses étapes. */
-function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2, dr = 0, option, objet: uid, cap }: Lancer = {}): void {
+interface Lancer { sur?: string[]; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; objet?: string; cap?: string; prises?: string[] }
+/** `mage` lance `id`, réussi à `dr` DR, ses options `prises`, et joue ses étapes. */
+function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2, dr = 0, option, objet: uid, cap, prises = [] }: Lancer = {}): void {
   const auteur = lu(b, 'mage');
-  const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, directionDePoussee: cap } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
+  const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, directionDePoussee: cap, optionsDeSurincantation: prises.map((o) => `spells:${id}:${o}`) } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
   applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, jet(dr), false, undefined, {
     ...(option ? { drDOption: option } : {}),
@@ -289,12 +289,15 @@ describe('Rhya', () => {
     expect([motif(b('exterieur')), motif(b('interieur'))]).toEqual([undefined, 'conditionDeLancement']);
     if (id !== 'comete-a-deux-queues') expect(motif(b('exterieur', 'ville'))).toBe('conditionDeLancement');
   });
-  it('Enfants de Rhya révèle les créatures conscientes à (Sociabilité) mètres, pas la bête', () => {
+  it('Enfants de Rhya révèle les créatures conscientes à (Sociabilité) mètres, autant de plus par +2 DR, pas la bête (LDB 43 l.28)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 25), pion('loup', 'ennemi', 9, traits('bestial'))], { ambiance: 'exterieur' });
     lancer(b, 'enfants-de-rhya');
     expect(presencesRevelees(b.getState()).map((p) => p.id)).toEqual(['e']);
     lu(b, 'mage').activeEffects = [];
     lu(b, 'mage').characteristics.sociabilite = 10;
+    lancer(b, 'enfants-de-rhya', { prises: ['zone'], dr: 2 });
+    expect(presencesRevelees(b.getState()).map((p) => p.id), '20 mètres, et l’être à 20').toEqual(['e']);
+    lu(b, 'mage').activeEffects = [];
     lancer(b, 'enfants-de-rhya');
     expect(presencesRevelees(b.getState())).toEqual([]);
   });

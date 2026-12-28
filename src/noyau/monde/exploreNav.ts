@@ -1,9 +1,9 @@
-import { type Scene, type SceneEntity, isWalkable } from './scene';
+import { type Scene, type SceneDeLaPartie, type SceneEntity, isWalkable, tileAt } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide, entityBlockedAt } from './sceneRules';
 import { entitesEnCaseEtage } from './decorIndex';
-import { abordsDuCorps, cheminsDepuis, pasAutour, type CheminsDepuis, type MoveEnv, type Pt } from './path';
+import { abordsDuCorps, cheminsDepuis, pasAutour, tileFromKey, type CheminsDepuis, type MoveEnv, type Pt } from './path';
 import { portalsForParty } from './roomPortals';
 import { memeCase, placesJouables, seatSlotsOf } from './seating';
 import { estUtilisable } from './usable';
@@ -15,6 +15,8 @@ import { empreinteDuProp } from '../../data/schemas/props.types';
 import { mouvementDeSaut, porteesDuSaut, slowestMovement } from '../../engine/movement';
 import { planJump } from './jumpMove';
 import { niMortNiATerre } from './combatants';
+import { solsOuvertsA } from './combatGeometry';
+import { zonesEnJeu } from './zones';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -63,9 +65,9 @@ export function aPorteeDe(scene: Scene | null, pos: Pt & Pick<Combatant, 'altitu
 
 /** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
  *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). Au déplacement libre,
- *  un homme y tient debout. */
-export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (scene.deplacement !== 'libre') return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, undefined, cat);
+ *  un homme y tient debout. `sols` : ceux qui lui sont ouverts de plus (`solsDuGroupe`). */
+export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), sols?: PathOpts['swim']): boolean {
+  if (scene.deplacement !== 'libre') return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, sols, cat);
   return espaceDeLaScene(scene, cat).pour(rayonDuCorps({}, sceneMetresPerTile(scene), cat)).tient(pt);
 }
 
@@ -125,14 +127,23 @@ export function mouvementDuGroupe(party: readonly Combatant[], cat: Catalogue): 
   return slowestMovement(party.filter(niMortNiATerre), (c) => mouvementDeSaut(c, cat));
 }
 
+/** Les sols (`solsOuvertsA`) où chacun des vivants de `party` tient, le groupe marchant d'un seul pas ; aucun : `undefined`. LDB 42 l.33 ; VDM 08 l.392 */
+export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>, party: readonly Combatant[], cat: Catalogue): PathOpts['swim'] {
+  const siens = party.filter((h) => !h.dead).map((h) => new Set(solsOuvertsA(h, scene, zonesEnJeu({ scene }), party, cat)));
+  const terrainDe = (sol: string): string => { const { x, y, z } = tileFromKey(sol); return Number.isNaN(x) ? sol : tileAt(scene, x, y, z ?? 0, cat); };
+  const communs = [...new Set(siens.flatMap((s) => [...s]))].filter((sol) => siens.every((s) => s.has(sol) || s.has(terrainDe(sol))));
+  return communs.length ? new Set(communs) : undefined;
+}
+
 /**
  * OPTIONS DE CHEMIN du groupe hors combat — dérivation UNIQUE, consommée par l'aperçu de survol comme
  * par le clic : la portée de saut découle du `mouvementDuGroupe`, et seul un saut qui a sa réception (`planJump`) se
- * prend en chemin. PUR.
+ * prend en chemin ; ses sols ouverts sont ceux de tous (`solsDuGroupe`). PUR.
  */
 export function optionsDeCheminDuGroupe(scene: Scene, party: readonly Combatant[], cat: Catalogue): PathOpts {
-  const mouvement = mouvementDuGroupe(party, cat);
+  const mouvement = mouvementDuGroupe(party, cat), swim = solsDuGroupe(scene, party, cat);
   return {
+    ...(swim ? { swim } : {}),
     blocked: new Set(), jump: porteesDuSaut(mouvement, echelleDe(scene), cat).max,
     sautPermis: (de, vers) => planJump(scene, de, vers, mouvement, 0, cat).kind !== 'none',
   };
@@ -143,13 +154,13 @@ const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
 /**
  * LES CHEMINS DU GROUPE hors combat depuis sa case (`cheminsDepuis` sous `optionsDeCheminDuGroupe`), le moins exigeant
  * d'abord : à pied, puis par des sauts libres, par des sauts que la réussite du Test couvre, et par ceux qui demandent des
- * DR (`porteesDuSaut`). Ils ne tiennent qu'à la scène, à sa case et à son Mouvement de saut, et leur parcours sert tous ses
- * lecteurs (le survol, le clic, les gestes d'exploration) tant qu'aucun des trois ne change.
+ * DR (`porteesDuSaut`). Ils ne tiennent qu'à la scène, à sa case, à son Mouvement de saut et à ses sols (`solsDuGroupe`), et leur parcours sert tous ses
+ * lecteurs (le survol, le clic, les gestes d'exploration) tant qu'aucun des quatre ne change.
  */
 export function cheminsDuGroupe(scene: Scene, partyPos: Pt, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
   const mouvement = mouvementDuGroupe(party, cat);
-  return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, mouvement, cat], () => {
-    const opts = optionsDeCheminDuGroupe(scene, party, cat);
+  const opts = optionsDeCheminDuGroupe(scene, party, cat);
+  return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, mouvement, [...opts.swim ?? []].sort().join(), cat], () => {
     const { libre, reussi, max } = porteesDuSaut(mouvement, sceneMetresPerTile(scene), cat);
     const paliers = [...new Set([0, ...[libre, reussi, max].filter((cases) => cases > 1)])];
     const parcours = paliers.map((jump) => cheminsDepuis(scene, partyPos, { ...opts, jump }, cat));
@@ -274,9 +285,9 @@ export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt)
  *  même connectivité que le BFS : rampes/tabliers/arête non murée, z auto-dérivé) dont le delta grille a le
  *  MÊME signe (x ET y) que le delta unitaire de `worldDir` (`DIR8_DELTA`). `null` si aucune (bord/mur/vide).
  *  PUR — réutilise `pasAutour` (zéro géométrie ré-implémentée). */
-export function povStepDest(scene: Scene, from: Pt, worldDir: Dir8, cat: Catalogue = catalogueDuProcessus()): Pt | null {
+export function povStepDest(scene: Scene, from: Pt, worldDir: Dir8, cat: Catalogue = catalogueDuProcessus(), sols?: PathOpts['swim']): Pt | null {
   const d = DIR8_DELTA[worldDir];
-  for (const n of pasAutour(scene, from, cat)) {
+  for (const n of pasAutour(scene, from, cat, sols)) {
     if (Math.sign(n.x - from.x) === Math.sign(d.gx) && Math.sign(n.y - from.y) === Math.sign(d.gy)) return n;
   }
   return null;

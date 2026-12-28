@@ -203,6 +203,8 @@ export const effetDeLOption = ({ remplace, sort, ajoute, effects, epargne, attri
   ajoute?.lengthMeters !== undefined && t('codex.surincantation.ajoutDeLongueur', { v: formuleSignee(ajoute.lengthMeters, cat) }),
   ajoute?.largeurM !== undefined && t('codex.surincantation.ajoutDeLargeur', { v: formuleSignee(ajoute.largeurM, cat) }),
   ajoute?.hauteurM !== undefined && t('codex.surincantation.ajoutDeHauteur', { v: formuleSignee(ajoute.hauteurM, cat) }),
+  ajoute?.courbeDeg !== undefined && t('codex.surincantation.ajoutDeCourbure', { v: formuleSignee(ajoute.courbeDeg, cat) }),
+  ajoute?.ouvertures !== undefined && t('codex.surincantation.ajoutDOuvertures', { v: formuleSignee(ajoute.ouvertures, cat) }),
   ajoute?.duree !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duree, cat) }),
   effects && humanizeFlow(effects, etats, cat),
   epargne && (epargne === 'tout' ? t('codex.surincantation.epargneTout') : t('codex.surincantation.epargne', { n: epargne })),

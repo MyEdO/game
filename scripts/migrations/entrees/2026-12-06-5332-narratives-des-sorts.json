@@ -11242,9 +11242,6 @@
                         "id": "bestial"
                       }
                     }
-                  },
-                  "radiusMeters": {
-                    "charOf": "sociabilite"
                   }
                 }
               ]
@@ -24486,28 +24483,37 @@
             }
           },
           {
-            "kind": "test",
-            "test": {
-              "characteristic": "intelligence",
-              "difficulty": "intermediaire",
-              "jeteur": "auteur"
+            "kind": "si",
+            "condition": {
+              "kind": "objetVise",
+              "est": [
+                "maudit"
+              ]
             },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "corruptionExposure",
-                    "level": "moderee",
-                    "nature": "spirituelle"
-                  }
-                ]
+            "alors": {
+              "kind": "test",
+              "test": {
+                "characteristic": "intelligence",
+                "difficulty": "intermediaire",
+                "jeteur": "auteur"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "corruptionExposure",
+                      "level": "moderee",
+                      "nature": "spirituelle"
+                    }
+                  ]
+                }
               }
             }
           }

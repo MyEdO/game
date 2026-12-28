@@ -50,6 +50,7 @@ import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import {
@@ -386,7 +387,7 @@ export interface FaitsDuLieu {
   readonly engaged: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
-  /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ;
+  /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ; `auContact` : un feu du décor à portée de sa main ;
    *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 10 l.413 ; LDB 42 l.215 */
   readonly regarde: (cond: Omit<Extract<Condition, { kind: 'regarde' }>, 'kind'>) => boolean;
   /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 15 l.85 */
@@ -485,6 +486,8 @@ export interface ConditionCtx {
   elanEnJeu?: boolean;
   /** Les Types des Dégâts de l'événement — lus par `typeDesDegats`. */
   typesDesDegats?: readonly string[];
+  /** Les Qualités des objets que vise l'effet, par id — lues par `objetVise`. VDM 02 l.300 */
+  qualitesDeLObjetVise?: readonly string[];
   /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
   sortEnJeu?: { durable: boolean; protecteur: boolean };
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
@@ -892,6 +895,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
     // Résolue par `avecLArgument` ; hors d'un objet, fausse.
     case 'domaineDeLObjet': return false;
+    case 'objetVise': return cond.est.some((id) => ctx.qualitesDeLObjetVise?.includes(id));
     case 'visiblePassive': return ctx[cond.who]?.visiblePassive === true;
     case 'personnageJoueur': return ctx[cond.who]?.personnageJoueur === true;
     case 'navire': return ctx[cond.who]?.navire === true && (!cond.voiles || ctx[cond.who]?.voiles === true);
@@ -1359,12 +1363,12 @@ export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) =>
   }
 }
 
-/** La Condition nomme-t-elle la cible parmi les acteurs qu'elle lit ? */
+/** La Condition nomme-t-elle la cible, ou l'objet visé sur elle, parmi ce qu'elle lit ? */
 function litLaCible(condition: Condition): boolean {
   let lue = false;
   walkConditionLeaves(condition, (c) => {
     const acteurs = c.kind === 'compare' ? [c.subject, c.value] : c.kind === 'slThreshold' ? [c.value] : [c];
-    lue ||= acteurs.some((a) => typeof a === 'object' && 'who' in a && a.who === 'target');
+    lue ||= c.kind === 'objetVise' || acteurs.some((a) => typeof a === 'object' && 'who' in a && a.who === 'target');
   });
   return lue;
 }
@@ -1720,7 +1724,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     return arg === undefined ? null : { ...op, groupes: op.groupes.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
   }
   if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
-  if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: arg as IdDeLieu } } };
+  if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: idDeLieuSchema.parse(arg) } } };
   if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;

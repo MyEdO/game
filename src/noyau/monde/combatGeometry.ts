@@ -123,6 +123,11 @@ export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly Battl
   return [...eaux, ...zones.filter((z) => z.sol && z.qui && zoneTargets(z, c, poseurDeLaZone(z, combatants), cat)).flatMap((z) => z.tiles.map((t) => tileKey(t.x, t.y, t.z ?? 0)))];
 }
 
+/** Les terrains et les cases (`tileKey`) que `c` foule là où nul autre ne tient : ses terrains d'élection (`requiredTerrains`) et
+ *  `casesOuvertesA`. */
+export const solsOuvertsA = (c: Combatant, scene: Scene | null, zones: readonly BattleZone[], combatants: readonly Combatant[], cat: Catalogue): string[] =>
+  [...requiredTerrains(c, cat, () => 0), ...(scene ? casesOuvertesA(c, scene, zones, combatants, cat) : [])];
+
 type ZonesPosees = Pick<BattleState, 'combatants' | 'zones'>;
 
 /** Les zones de `battle` dont le bord peut arrêter `mover`, et celle que lui fait sa laisse (`Combatant.summon`), autour de son ancre du
@@ -266,7 +271,7 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
 export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combatant, cat: Catalogue): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
-  const swim = [...requiredTerrains(mover, cat, () => 0), ...(scene ? casesOuvertesA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat) : [])];
+  const swim = solsOuvertsA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat);
   const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
   const solides = footprintN(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');

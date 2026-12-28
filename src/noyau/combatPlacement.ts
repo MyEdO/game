@@ -273,6 +273,13 @@ export function hebergerLePnjGarde(get: Get, set: SetFn, sceneId: string | undef
   return fiche;
 }
 
+/** Les acteurs en jeu que sont `cibles` : hors combat, chaque personne de la scène parmi elles y est hébergée (`hebergerLePnjGarde`). LDB 47 l.28 */
+export function hebergerLesCibles(get: Get, set: SetFn, cibles: readonly Combatant[]): readonly Combatant[] {
+  const { battle, scene } = get();
+  if (battle || !scene) return cibles;
+  return cibles.map((c) => (scene.entities.some((e) => e.kind === 'personnage' && e.id === c.id) ? hebergerLePnjGarde(get, set, scene.id, c) : c));
+}
+
 export function removeEntity(get: Get, set: SetFn, id: string) {
   removeEntities(get, set, [id]);
 }

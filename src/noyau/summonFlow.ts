@@ -74,8 +74,7 @@ import { ouvrirLesNaissancesPuis } from './naissances';
 import type { FragmentDeTables } from './tablesPosees';
 import type { SourceDeDes } from '../engine/dice';
 import { bienDuHeros } from './bourseFlow';
-import { feuxDuDecor } from './feuDuDecor';
-import { discTiles } from './monde/zones';
+import { feuxAuContact } from './feuDuDecor';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
 
@@ -243,7 +242,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   if (poste && bien) aguerrirLesRecrues(get, set, bien, poste.id);
   if (!porteur || !nes.ids.length) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque }));
   const borne = summon.laisse;
-  const [feu] = borne?.autour === 'feu' ? feuxDuDecor(scene, discTiles(lieu.centre, 1, lieu.centre.z, echelleDe(scene)), true, cat) : [];
+  const [feu] = borne?.autour === 'feu' ? feuxAuContact(scene, lieu.centre, cat) : [];
   if (borne?.autour === 'feu' && !feu) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
   const kind = kindDeLInvoque(caster, summon.camp);
   const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));

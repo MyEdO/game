@@ -36988,9 +36988,6 @@
                       "id": "bestial"
                     }
                   }
-                },
-                "radiusMeters": {
-                  "charOf": "sociabilite"
                 }
               }
             ]
@@ -37106,9 +37103,6 @@
                           }
                         ]
                       }
-                    },
-                    "radiusMeters": {
-                      "charOf": "sociabilite"
                     }
                   }
                 ]
@@ -45624,11 +45618,31 @@
                 ]
               }
             }
+          },
+          {
+            "id": "courbe",
+            "label": "Une forme courbe",
+            "dr": 2,
+            "ajoute": {
+              "courbeDeg": 180
+            }
+          }
+        ]
+      },
+      {
+        "options": [
+          {
+            "id": "ouverture",
+            "label": "Une ouverture au milieu",
+            "dr": 0,
+            "ajoute": {
+              "ouvertures": 1
+            }
           }
         ]
       }
     ],
-    "maison": "Le Round de plus que coûte chaque agrandissement prend l’Action d’un tour du lanceur, comme le lancer. Valeur maison révisable (#6255)."
+    "maison": "Le Round de plus que coûte chaque agrandissement prend l’Action d’un tour du lanceur, comme le lancer ; la forme courbe est un demi-cercle autour de lui ; l’ouverture, au milieu du mur, a un mètre de large. Valeurs maison révisables (VDM 04 l.359, #6255)."
   },
   {
     "id": "edifice-illumine",
@@ -58750,7 +58764,12 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "conditionDeLancement": {
+      "kind": "regarde",
+      "vers": "feu",
+      "auContact": true
+    }
   },
   {
     "id": "colerique",
@@ -63162,28 +63181,37 @@
           }
         },
         {
-          "kind": "test",
-          "test": {
-            "characteristic": "intelligence",
-            "difficulty": "intermediaire",
-            "jeteur": "auteur"
+          "kind": "si",
+          "condition": {
+            "kind": "objetVise",
+            "est": [
+              "maudit"
+            ]
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "corruptionExposure",
-                  "level": "moderee",
-                  "nature": "spirituelle"
-                }
-              ]
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "intelligence",
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "moderee",
+                    "nature": "spirituelle"
+                  }
+                ]
+              }
             }
           }
         }
@@ -79207,14 +79235,7 @@
     "target": {
       "kind": "area",
       "span": "radius",
-      "meters": {
-        "times": {
-          "of": {
-            "bonusOf": "force-mentale"
-          },
-          "factor": 100
-        }
-      },
+      "meters": 100,
       "morts": true,
       "affects": {
         "kind": "all",
@@ -79223,9 +79244,9 @@
             "kind": "compare",
             "subject": {
               "who": "target",
-              "field": "woundsCurrent"
+              "field": "heuresDepuisLaMort"
             },
-            "op": "==",
+            "op": ">=",
             "value": 0
           },
           {
@@ -79234,18 +79255,6 @@
             "what": "group",
             "ref": {
               "id": "vivant"
-            }
-          },
-          {
-            "kind": "not",
-            "of": {
-              "kind": "compare",
-              "subject": {
-                "who": "target",
-                "condition": "inconscient"
-              },
-              "op": ">=",
-              "value": 1
             }
           }
         ]
@@ -79279,9 +79288,7 @@
             "ops": [
               {
                 "op": "corruption",
-                "amount": {
-                  "bonusOf": "force-mentale"
-                }
+                "amount": 1
               }
             ]
           }
@@ -79343,7 +79350,44 @@
     "source": {
       "book": "aventures-a-ubersreik-2",
       "page": 11
-    }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "rayon",
+            "label": "100 mètres de rayon de plus, pour 1 Point de Corruption",
+            "dr": 0,
+            "chaque": true,
+            "max": {
+              "sum": [
+                {
+                  "bonusOf": "force-mentale"
+                },
+                -1
+              ]
+            },
+            "ajoute": {
+              "zone": 100
+            },
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "corruption",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Valeur maison : le rayon se choisit par tranches de 100 mètres, la première comprise, jusqu’au Bonus de Force Mentale ; tout mort que rien n’a sanctifié compte pour fraîchement décédé, le livre n’en chiffrant pas le délai (AU2 05 l.205)."
   },
   {
     "id": "excretions-incontrolables",
@@ -79735,6 +79779,10 @@
                 "champs": [
                   "intention"
                 ]
+              },
+              {
+                "op": "reveler",
+                "quoi": "parole"
               }
             ]
           }
@@ -79746,7 +79794,7 @@
       "page": 18,
       "note": "DSLF 018 l.5"
     },
-    "maison": "Valeur maison : la conversation entendue dit l’intention de la cible (DSLF 018 l.13), #6255."
+    "maison": "Valeur maison : la conversation entendue dit l’intention de la cible, et aux mots qu’on lui souffle elle répond (DSLF 018 l.13), #6255."
   },
   {
     "id": "longue-allonge",
@@ -85584,7 +85632,98 @@
       "book": "lustria",
       "page": 129,
       "note": "Lustria 53 l.138"
-    }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "ligne-de-force-naturelle",
+        "ligne-de-force-artificielle",
+        "nexus-toile-geomantique"
+      ]
+    },
+    "indissipable": true,
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "pont",
+            "label": "Un pont de terre au-dessus de l’eau, le long de la ligne",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "wall",
+                    "lengthMeters": {
+                      "times": {
+                        "of": {
+                          "bonusOf": "force-mentale"
+                        },
+                        "factor": 1609
+                      }
+                    },
+                    "largeurM": 8,
+                    "dansLAxe": true,
+                    "sol": {
+                      "terrain": {
+                        "id": "terre"
+                      },
+                      "sur": {
+                        "id": "eau"
+                      }
+                    },
+                    "durationHours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "chemin",
+            "label": "Un chemin à travers bois, le long de la ligne",
+            "dr": 6,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "wall",
+                    "lengthMeters": {
+                      "times": {
+                        "of": {
+                          "bonusOf": "force-mentale"
+                        },
+                        "factor": 1609
+                      }
+                    },
+                    "largeurM": 8,
+                    "dansLAxe": true,
+                    "sol": {
+                      "terrain": {
+                        "id": "terre"
+                      },
+                      "sur": {
+                        "id": "bois"
+                      },
+                      "permanent": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "ruine-des-cites",
@@ -86388,17 +86527,17 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "allegeance",
-                  "conduite": "lanceur",
-                  "portage": true
-                },
-                {
                   "op": "restriction",
                   "gating": {
                     "interdit": [
                       "all"
                     ]
                   }
+                },
+                {
+                  "op": "allegeance",
+                  "conduite": "lanceur",
+                  "portage": true
                 }
               ]
             }
@@ -86415,7 +86554,7 @@
       "page": 47,
       "note": "ADE3 34 l.21"
     },
-    "maison": "Valeur maison révisable (ADE3 34 l.29) : au sortir de la rencontre, la bête suit le groupe avec son lanceur jusqu’à l’arrivée du prochain trajet. Elle porte son Contenu, ou l’Encombrement que donnent sa Force et son Endurance si le livre ne lui en donne pas, et ne se monte pas. À l’arrivée, ses objets reviennent au lanceur et son vrac passe à un autre porteur du groupe ; sans autre porteur, elle reste tant qu’elle tient du vrac."
+    "maison": "Valeur maison révisable (ADE3 34 l.29) : au sortir de la rencontre, ou aussitôt hors combat, la bête suit le groupe avec son lanceur jusqu’à l’arrivée du prochain trajet. Elle porte son Contenu, ou l’Encombrement que donnent sa Force et son Endurance si le livre ne lui en donne pas, et ne se monte pas. À l’arrivée, ses objets reviennent au lanceur et son vrac passe à un autre porteur du groupe ; sans autre porteur, elle reste tant qu’elle tient du vrac."
   },
   {
     "id": "topez-la",
@@ -95013,14 +95152,6 @@
                 "cibleObjet": {
                   "dans": "possessions",
                   "magique": true
-                },
-                "radiusMeters": {
-                  "times": {
-                    "of": {
-                      "bonusOf": "force-mentale"
-                    },
-                    "factor": 0.5
-                  }
                 }
               }
             ]

@@ -7,6 +7,7 @@ import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.t
 import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene, type Scene } from './monde/scene';
 import { moveEnv } from './monde/combatGeometry';
+import { cheminsDuGroupe } from './monde/exploreNav';
 import { reachable } from './monde/path';
 import { placeCombatant } from './monde/spawn';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
@@ -49,6 +50,16 @@ describe('`offTerrainMod` porté par un effet actif', () => {
     expect([requiredTerrains(c, cat), c.offTerrain, offTerrainMoveCap(c, cat), offTerrainTestDRLines(c, cat).map((l) => l.dr)]).toEqual([['eau'], true, 1, [-2]]);
     placeCombatant(c, gue(), { x: 5, y: 1 }, cat);
     expect([c.offTerrain, offTerrainMoveCap(c, cat), offTerrainTestDRLines(c, cat)]).toEqual([false, null, []]);
+  });
+  it('hors combat, il ouvre l’eau au groupe quand chacun de ses vivants le porte, au clic comme au pas', () => {
+    const traverse = (...compagnons: Partial<Combatant>[]) => {
+      const b = banc(heros(3, [effet()])), { getState } = b;
+      b.setState({ battle: null, mode: 'exploration', partyPos: { x: 3, y: 1 }, party: [heros(3, [effet()]), ...compagnons.map((plus, i) => ({ ...heros(3, []), id: `c${i}`, ...plus }))] });
+      const auClic = !!cheminsDuGroupe(getState().scene!, getState().partyPos, getState().party, cat).vers({ x: 7, y: 1 });
+      getState().deplacerLeGroupe({ x: 4, y: 1 });
+      return [auClic, getState().partyPos.x];
+    };
+    expect([traverse(), traverse({ activeEffects: [effet()] }), traverse({ dead: true }), traverse({})]).toEqual([[true, 4], [true, 4], [true, 4], [false, 3]]);
   });
   it('échu au milieu de l’eau, il immerge son porteur ; sur la rive, non', () => {
     const test = (x: number, ...autres: ActiveEffect[]) => {

@@ -332,7 +332,7 @@ import { passerLOccasion } from '../poursuiteDuCombat';
 import { proposerLaPoursuite } from '../poursuiteDuDesengage';
 import { tientSaLigne } from '../grappins';
 import { caseDansLeTerrain, moveEnv, occupants } from '../monde/combatGeometry';
-import { reculPerturbant } from '../combatPlacement';
+import { hebergerLesCibles, reculPerturbant } from '../combatPlacement';
 import { combatAdvanceBlocked } from '../combatGate';
 import { cadenceAutoCombat } from '../../engine/cadence';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -3042,7 +3042,7 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
   const sl = ni ?? 0;
   const voisins = voisinsDeLaZone(get, caster, joue, centreDirectDeLaZone(get, joue, caster, target) ?? target.pos, [target], 0);
   return [...(toucheSansJet(joue)
-    ? toucherDuSortGaranti(get, set, caster, [target, ...voisins], joue, sl)
+    ? toucherDuSortGaranti(get, set, caster, [...hebergerLesCibles(get, set, [target, ...voisins])], joue, sl)
     : jouerLeSortLance(get, set, caster, target, spell, sl, des, voisins)), entreeDIncantation(caster, spell, { id: 'lance', dr: sl, garanti: true })];
 }
 
@@ -3388,7 +3388,7 @@ export function applyCast(
   set: SetFn,
   passe: LaissezPasser,
   caster: Combatant,
-  ciblesDuLancer: readonly Combatant[],
+  designees: readonly Combatant[],
   sort: SortJoue,
   res: CastResult & Partial<MissileResult>,
   missile: boolean,
@@ -3418,6 +3418,7 @@ export function applyCast(
     drDeSurincantation?: number;
   },
 ) {
+  const ciblesDuLancer = hebergerLesCibles(get, set, designees);
   const suitesAvant = comptePorteursDeSuite(get());
   const rituel = extras?.rituel;
   const degatsDOption = slBonus({ drDOption: extras?.drDOption ?? 0 }, sort.damagePerSL); // LDB 51 l.17
@@ -3493,7 +3494,7 @@ export function applyCast(
   if (missile) for (const t of targets) markAttacked(caster, t);
   const centreDirect = centreDirectDeLaZone(get, spell, caster, ancre);
   // Un Sort qui agit après sa pose n'affecte personne avant elle (`toucherLesCouverts`). CRB 115 l.174 ; CRB 021 l.394
-  const voisins = spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect ?? extras?.pose?.centre, targets, extras?.overcastZoneSteps ?? 0) : [];
+  const voisins = spell.voisins ? hebergerLesCibles(get, set, voisinsDeLaZone(get, caster, spell, centreDirect ?? extras?.pose?.centre, targets, extras?.overcastZoneSteps ?? 0)) : [];
   const resistance = sousLaResistance(res, agitApresSaPose(spell) ? [] : [...targets, ...voisins], spell, get().catalogue);
   if (resistance.res !== res) res = premiere ? evaluer(premiere, resistance.res) : resistance.res;
   const marge = margeSurLeNi(res); // avant la Puissance totale, qui lève le NI

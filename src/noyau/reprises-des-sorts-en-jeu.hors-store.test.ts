@@ -39,6 +39,8 @@ import { jouerLeSortLance } from './combat/imparfaite';
 import { openCastOpposition } from './combat/incantation';
 import { poserLeRecul } from './combat/coup';
 import { fenetreDAttaque } from './fenetreDAttaque';
+import type { SceneEntity } from './monde/scene';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { prisesDuRound, type BattleZone } from './monde/zones';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { snapshotSave, chargerLaSave } from './persistance/save';
@@ -340,6 +342,17 @@ describe('un Sort de Zone joué hors combat atteint ceux que la Zone couvre (LDB
       draineCascade(banc.getState, 10);
       expect(perdues(), f.id).toEqual(attendu);
     }
+  });
+
+  it('incanté, il touche la personne de la scène que la Zone couvre, dont la fiche se garde, et épargne celle qui est loin', () => {
+    enScene('h1', 'h2');
+    const pnj = (id: string, x: number) => ({ id, kind: 'personnage', creature: { id: 'humain' }, pos: { x, y: 5 } }) as unknown as SceneEntity;
+    banc.setState({ scene: { ...s().scene!, metresPerTile: 2, entities: [pnj('pres', 7), pnj('loin', 11)] } });
+    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'h1', spellId: ZONE.id, missile: false, result: REUSSI } });
+    s().jetValider('incantation');
+    draineCascade(banc.getState, 10);
+    const perduesDe = (id: string) => { const { wounds } = ficheDuPnjDeScene(s(), id, null)!; return wounds.max - wounds.current; };
+    expect([perdues(), perduesDe('pres'), perduesDe('loin'), s().pnjsHeberges]).toEqual([[3, 3], 3, 0, []]);
   });
 
   it('garanti par la scène, il touche les mêmes, et tue', () => {

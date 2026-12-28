@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { structureCombatant } from '../engine/structures';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { draineCascade } from './cascade.testkit';
 import { advanceTurn, applyCast } from './combat/enchainement';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
@@ -339,5 +341,17 @@ describe('les navires', () => {
     expect(refus(b, 'lame-de-fond', 'e')).toBeUndefined();
     lancer(b, 'lame-de-fond', { sur: ['e'] });
     expect(60 - lu(b, 'e').wounds.current).toBe(12);
+  });
+  it('Lame de fond s’abat sur un bateau, comme sur un ouvrage de la rive (MDG 11 l.185)', () => {
+    const mur = structureCombatant(entreeDe('structures', 'porte', catalogueDuBanc(SANS_DEROUTE))!, 'phare', catalogueDuBanc(SANS_DEROUTE));
+    const b = enMer({}, { ...mur, pos: { x: 8, y: 5 }, structureEdge: { x: 8, y: 5, side: 'E', z: 0 } } as Combatant);
+    auSite(b, 'mer');
+    const avant = lu(b, 'nef').wounds.current;
+    expect(refus(b, 'lame-de-fond', 'nef')).toBeUndefined();
+    lancer(b, 'lame-de-fond', { sur: ['nef'] });
+    expect(refus(b, 'lame-de-fond', 'phare')).toBeUndefined();
+    lancer(b, 'lame-de-fond', { sur: ['phare'] });
+    expect(lu(b, 'phare').wounds.max - lu(b, 'phare').wounds.current).toBeGreaterThan(0);
+    expect(avant - lu(b, 'nef').wounds.current).toBe(12);
   });
 });
