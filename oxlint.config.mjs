@@ -13,7 +13,7 @@ import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
 const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
-const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite',
+const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite',
   'ecranDeCombat', 'ecranDeLaCarte', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
   'pageDAtelierDeVille', 'pageDAventure', 'pause', 'planDeScene', 'plateau', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
   'visiteDeVille'];
