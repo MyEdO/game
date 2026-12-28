@@ -7,7 +7,8 @@ import { MINUTES_PER_DAY, estPeriodeDHorloge } from '../../engine/clock';
 import { pluriel, t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
-import { humanizeCondition, humanizeFormula } from './humanize';
+import { humanizeCondition } from './mots/conditions';
+import { humanizeFormula } from './mots/nombres';
 
 /** Libellé de la CIBLE d'un effet déclenché — chaîne simple (nœud `effectOnSchema`), géométrie
  *  (`{near, radiusM, radiusInnerM?, centreCompris?, parmi?, auHasard?}`), sélection limitée d'un adversaire

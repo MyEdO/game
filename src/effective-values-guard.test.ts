@@ -30,10 +30,16 @@ const CHAR_ACCESS_EXEMPT: { file: string; match: string; count: number; reason: 
     reason: "champ `characteristics: CharKey[]` d'un NIVEAU de carrière (CareerLevel), pas un Combatant.",
   },
   {
-    file: 'src/noyau/codex/humanize.ts',
+    file: 'src/noyau/codex/mots/ops/scene.ts',
     match: 'o.characteristics',
-    count: 2,
-    reason: "champ d’une op (`summon`, `copierCaracteristique`) : la donnée que la fiche dit, pas un Combatant.",
+    count: 1,
+    reason: "champ de l’op `summon` : la donnée que la fiche dit, pas un Combatant.",
+  },
+  {
+    file: 'src/noyau/codex/mots/ops/fiche.ts',
+    match: 'o.characteristics',
+    count: 1,
+    reason: "champ de l’op `copierCaracteristique` : la donnée que la fiche dit, pas un Combatant.",
   },
   {
     file: 'src/noyau/codex/categories/monde.ts',

@@ -54,21 +54,19 @@ import { lacherLeBouclierDuBinome } from '../objetsAuSol';
 import { echelleDe } from '../../geometry/grid';
 import { budgetsDAllure, refusDeCharge } from '../refusDuTour';
 import { attackPlan } from './resolution';
-import type { Scene } from '../monde/scene';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
 
 type GenreDAction = EnemyAction['kind'];
 /** L'action de ce genre. */
 type ActionDe<K extends GenreDAction> = { [P in GenreDAction]: Extract<EnemyAction, { kind: P }> }[K];
 
-/** La décision d'un tour d'IA en train de se prendre : l'acteur, la bataille et la scène vivants, relus après chaque geste (`relire`),
+/** La décision d'un tour d'IA en train de se prendre : l'acteur et la bataille vivants, relus après chaque geste (`relire`),
  *  et l'action en vigueur, qu'une re-décision remplace (`decider`). */
 interface DecisionDuTour {
   readonly get: Get;
   readonly set: SetFn;
   acteur: Combatant;
   battle: BattleState;
-  scene: Scene;
   /** La géométrie porteuse du déplacement : la monture d'un cavalier, dont le couple est solidaire. LDB 14 l.179 */
   readonly geom: Combatant;
   input: EnemyTurnInput;
@@ -84,13 +82,13 @@ interface DecisionDuTour {
 }
 
 /** Décide sur `input` ; une barrière à Test se pèse à la chance de la passer, contre la décision qui la contourne. */
-function decider({ get, acteur, battle, scene, geom }: Pick<DecisionDuTour, 'get' | 'acteur' | 'battle' | 'scene' | 'geom'>, input: EnemyTurnInput): Pick<DecisionDuTour, 'decision' | 'action' | 'classement' | 'contourne'> {
-  const { catalogue } = get();
+function decider({ get, acteur, battle, geom }: Pick<DecisionDuTour, 'get' | 'acteur' | 'battle' | 'geom'>, input: EnemyTurnInput): Pick<DecisionDuTour, 'decision' | 'action' | 'classement' | 'contourne'> {
+  const { catalogue, scene } = get();
   const retenue = (decision: DecisionDeLIA, contourne?: MoveEnv) => ({ decision, action: decision.action, classement: consumeAiRanking(), contourne });
   const ouverte = retenue(decisionNotee(input));
   const { fermees, tests } = barrieresATest(zonesEnJeu({ battle }), acteur, battle.combatants, catalogue);
   if (!tests.length) return ouverte;
-  const env = moveEnv(scene, { ...battle, zones: fermees }, geom, catalogue);
+  const env = moveEnv(scene!, { ...battle, zones: fermees }, geom, catalogue);
   const parContournement = retenue(decisionNotee({ ...input, env, zonePosee: undefined, memoDeLaDecision: nouveauMemoDeLaDecision() }), env);
   const chance = Math.min(...tests.map(({ test, caster = acteur }) => {
     const { joue, difficulty } = resoudreFlowTest(test, { cc: combatConditionCtx(acteur, { caster, catalogue }), sujet: acteur, catalogue });
@@ -99,11 +97,10 @@ function decider({ get, acteur, battle, scene, geom }: Pick<DecisionDuTour, 'get
   return chance * ouverte.decision.utilite < parContournement.decision.utilite ? parContournement : ouverte;
 }
 
-/** Relit la bataille, la scène et l'acteur : une écriture remplace l'objet du combattant dont le maximum des Blessures bouge
+/** Relit la bataille et l'acteur : une écriture remplace l'objet du combattant dont le maximum des Blessures bouge
  *  (`transitionDuJeu.ts`), la Frénésie par son Bonus de Force. LDB 21 l.33 */
 function relire(d: DecisionDuTour): void {
   d.battle = d.get().battle!;
-  d.scene = d.get().scene!;
   d.acteur = inBattleId(d.battle, d.acteur.id) ?? d.acteur;
 }
 
@@ -176,7 +173,8 @@ const AVANT_L_ACTION: JoueurAvantLAction = {
   },
   franchir: (d, { vers, geste }) => jouerPuisRedecider(d, (a) => a.franchirLArete(vers, geste)),
   saut: (d, { arrivee }) => jouerPuisRedecider(d, (a) => a.cliquerLaCase(arrivee, undefined, { confirm: true, intentionId: 'saut' })),
-  ouvrirLaPorte: ({ get, acteur, scene }, { porte }) => {
+  ouvrirLaPorte: ({ get, acteur }, { porte }) => {
+    const { scene } = get();
     jouerSousLePiloteIA(get, acteur, (a) => a.actionnerLaPorte(porte));
     return get().scene === scene ? 'joue' : 'redecide';
   },
@@ -192,7 +190,7 @@ const GESTES_AVANT_L_ACTION_MAX = 8;
 export function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   if (!tourEnJeu) return enJeu(() => deciderLeTour(get, set, enemy));
   const battle = get().battle!;
-  const tour = { get, set, acteur: enemy, battle, scene: get().scene!, geom: mountOf(battle, enemy) ?? enemy };
+  const tour = { get, set, acteur: enemy, battle, geom: mountOf(battle, enemy) ?? enemy };
   const input = buildAiInput(enemy, get);
   const d: DecisionDuTour = { ...tour, input, ...decider(tour, input) };
   for (let reste = GESTES_AVANT_L_ACTION_MAX; reste > 0;) {
@@ -238,8 +236,8 @@ function annoncerLaFrappe({ get, set, acteur }: DecisionDuTour, { targetId, weap
 }
 
 /** Télégraphe d'un déplacement : le chemin et l'arrivée se montrent, puis le mouvement et sa suite se jouent après la tenue. */
-function annoncerLeDeplacement({ get, set, acteur, battle, scene, geom, contourne }: DecisionDuTour, to: Pt, suite: Partial<Pick<Extract<GesteDeSuite, { kind: 'deplacer' }>, 'thenTargetId' | 'allure'>> = {}): void {
-  const path = cheminDuDeplacement(scene, battle, geom, acteur.pos!, to, get().catalogue, { env: contourne, enCourse: suite.allure === 'course' });
+function annoncerLeDeplacement({ get, set, acteur, battle, geom, contourne }: DecisionDuTour, to: Pt, suite: Partial<Pick<Extract<GesteDeSuite, { kind: 'deplacer' }>, 'thenTargetId' | 'allure'>> = {}): void {
+  const path = cheminDuDeplacement(get().scene!, battle, geom, acteur.pos!, to, get().catalogue, { env: contourne, enCourse: suite.allure === 'course' });
   const vers = (contourne && path && etapeSansBarriere(get, acteur, geom, path)) || to;
   set({ actorMove: { id: acteur.id, path: path ?? [{ ...acteur.pos! }, { ...to }] }, battle: { ...battle } });
   bus.emit(EVT.SCENE_DIRTY);
@@ -353,7 +351,8 @@ const jouerLAction = <K extends GenreDAction>(d: DecisionDuTour, kind: K, action
 /** Le déplacement décidé : au contact au bout de l'approche, la Charge ouverte et la frappe jouable, c'est le geste d'attaque du
  *  joueur, Charge armée, dont le chemin et la Peur sont les siens ; sinon la marche ou la Course. LDB 15 l.35-41 */
 function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'>): void {
-  const { get, set, acteur, battle, scene, geom, contourne, input } = d;
+  const { get, set, acteur, battle, geom, contourne, input } = d;
+  const scene = get().scene!;
   const { catalogue } = get();
   if (action.fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 13 l.193
   const echelle = echelleDe(scene);

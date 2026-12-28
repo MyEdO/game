@@ -45,7 +45,7 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from '../ligneDeJet';
 import { groupeEnJeu, meneurDeboutDuMonde, meneurDuMonde, porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { humanizeFlowSentence } from '../codex/humanize';
+import { humanizeFlowSentence } from '../codex/mots/flux';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { ouvrirLesNaissancesPuis } from '../naissances';
 import { valeurDeLaReserve } from '../../engine/talentEffects';

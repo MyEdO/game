@@ -21,7 +21,7 @@ export const codex = {
   'codex.feu.gate': 'gâte {enc} Enc de marchandise qui ne résiste pas au feu par État et par Round',
   'codex.feu.auDe': '{mod} au dé',
   'codex.feu.acces': 'à atteindre : {test}',
-  // Registre JOUEUR du Codex (`noyau/codex/humanize.ts`, `noyau/codex/triggerLabels.ts`).
+  // Registre JOUEUR du Codex (`noyau/codex/humanize.ts`, `noyau/codex/mots/`, `noyau/codex/triggerLabels.ts`).
   'codex.qui.lanceur': 'le lanceur',
   'codex.qui.porteur': 'le porteur',
   'codex.qui.cible': 'la cible',

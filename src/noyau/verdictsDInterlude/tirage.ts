@@ -28,7 +28,7 @@ import { conditionCtxDe } from '../bourseFlow';
 import type { EtatDesConditions } from '../bourseFlow';
 import { garanti } from '../../lib/garanti';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { libelleDeLEvenement } from '../codex/humanize';
+import { libelleDeLEvenement } from '../codex/mots/noms';
 import type { PlayerText } from '../../i18n/playerText';
 
 /** La table d'événements d'intermède `tableId` (`tables.json`), lue à l'appel (une édition au Codex s'y voit). */

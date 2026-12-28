@@ -6,7 +6,10 @@ import { type AmenagementsDuNiveau, type MarqueDeSorte, type NiveauDEtablissemen
 import { t as tr } from '../../../i18n';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { formatMoney, fromBrass, libelleDuStatut } from '../../../engine/money';
-import { humanizeCondition, humanizeFlowSentence, humanizeFormula, humanizeOp } from '../humanize';
+import { humanizeCondition } from '../mots/conditions';
+import { humanizeFlowSentence } from '../mots/flux';
+import { humanizeFormula } from '../mots/nombres';
+import { humanizeOp } from '../humanize';
 import { availabilitySchema, qualiteDeReposSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { avecSigne } from '../../../lib/avecSigne';
 import type { z } from 'zod';

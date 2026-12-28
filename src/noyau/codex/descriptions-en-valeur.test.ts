@@ -5,7 +5,9 @@ import type { Formula } from '../../engine/ops/formules';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { seaWeatherLabel } from '../../engine/seaWeather';
 import { spellFlowSection } from './describe';
-import { humanizeFormula, humanizeOp, humanizeQuantite, traitOctroyeLisible } from './humanize';
+import { humanizeFormula, humanizeQuantite } from './mots/nombres';
+import { humanizeOp } from './humanize';
+import { traitOctroyeLisible } from './mots/noms';
 import { opRow } from './opRows';
 
 const REGLE = 'maladie-conscience-determination-minutes';

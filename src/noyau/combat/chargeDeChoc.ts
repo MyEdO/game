@@ -21,7 +21,7 @@ import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import { echelleDe } from '../../geometry/grid';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { libelleDeLEntite } from '../codex/humanize';
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { drainPendingLog } from '../effets/journal';
 import { journaliser } from '../combatLog';
 import { armerLaSuite } from './tourDeLIA';

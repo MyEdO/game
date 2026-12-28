@@ -24,17 +24,11 @@ import type * as miscastDef from '../../../data/schemas/defs/magie/miscast';
 import { type DiceSpec, formatDice } from '../../../engine/dice';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { LIBELLE_DE_GRAVITE, type OpAuPeche } from '../../../engine/miscast';
-import {
-  effetDeContrecoup,
-  humanizeCastBonus,
-  humanizeCondition,
-  humanizeFormula,
-  humanizeNiMod,
-  humanizeOp,
-  humanizePerSL,
-  humanizeScopeDeMagie,
-  mentionDeLObjetVise,
-} from '../humanize';
+import { effetDeContrecoup, humanizeCastBonus, humanizeNiMod, humanizeScopeDeMagie } from '../mots/flux';
+import { humanizeCondition } from '../mots/conditions';
+import { humanizeFormula, humanizePerSL } from '../mots/nombres';
+import { humanizeOp } from '../humanize';
+import { mentionDeLObjetVise } from '../mots/noms';
 import { libelleDAuteur, refLabel as refLabelAuCatalogue, testSkillLabel as testSkillLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
 import type { Formula } from '../../../engine/ops/formules';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';

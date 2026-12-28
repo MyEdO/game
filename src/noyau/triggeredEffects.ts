@@ -56,7 +56,7 @@ import type { PouvoirRechargeable } from '../engine/recharge';
 import { nomDeSource } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import { libelleDeLEntite } from './codex/humanize';
+import { libelleDeLEntite } from './codex/mots/noms';
 import { onLabel } from './codex/triggerLabels';
 import type { EntreeDuJournal } from '../engine/journal';
 import { magieDeFicheEndormie, resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';

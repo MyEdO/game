@@ -135,7 +135,7 @@ function comptePositif(base: number, parDR: PerSL | undefined, ctx: ContexteDeRe
 }
 
 /** Pourquoi l'op n'a rien à changer à sa cible : son id d'op, et ce qui manque ou ce qui l'en empêche. Rendue par
- *  `humanizeSansObjet` (`noyau/codex/humanize.ts`), au journal comme aux verdicts. */
+ *  `humanizeSansObjet` (`noyau/codex/mots/sansObjet.ts`), au journal comme aux verdicts. */
 export type RaisonSansObjet =
   /** `etat` absent : la cible ne porte aucun État. */
   | { op: 'removeCondition'; etat?: ConditionId }
@@ -371,6 +371,7 @@ export const etatARetirer = (c: Combatant, o: Extract<GameOp, { op: 'removeCondi
   o.id?.id ?? c.conditions.find((e) => !o.sauf?.some((id) => id === e.id))?.id;
 
 type OpDeTaille = Extract<GameOp, { op: 'taillerLObjet' }>;
+/** L'objet `it` porte-t-il une Qualité que `o` retire ? */
 export const aRetirer = (it: ItemInstance, o: OpDeTaille): boolean => it.qualities.some((q) => o.remove?.some((id) => id === q.id));
 /** Les armures de `c` que `o` a à reprendre : faites pour une autre Taille, ou à une Qualité qu'elle retire. ADE II 04 l.306 */
 export const armuresARajuster = (c: Combatant, o: OpDeTaille): ItemInstance[] =>

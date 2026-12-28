@@ -22,7 +22,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { composerLeJeu } from '../hote/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDuPatient } from './acteDeSoin';
-import { humanizeSansObjet } from './codex/humanize';
+import { humanizeSansObjet } from './codex/mots/sansObjet';
 import { humanizeRefus } from './codex/refus';
 import { contagionsDues } from './combat/finDeCombat';
 import { spellActionValue } from './monde/aiSpellValue';

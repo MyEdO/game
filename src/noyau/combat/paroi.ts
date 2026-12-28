@@ -14,7 +14,7 @@ import { bus, EVT } from '../bus';
 import { evDuGeste, prolonger } from '../combatLog';
 import { tenirLaPanoplie } from './pieces';
 import { touchActors } from '../combatOrParty';
-import { libelleDeLEntite } from '../codex/humanize';
+import { libelleDeLEntite } from '../codex/mots/noms';
 import type { Get, Set } from '../flowTypes';
 import { sansChoix } from '../infraction';
 import { appuiSousLaParoi } from '../monde/climbMove';

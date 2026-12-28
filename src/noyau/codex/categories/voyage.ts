@@ -35,7 +35,7 @@ import { file as fichierNavigationAerienne } from '../../../data/schemas/defs/vo
 import type { EffetDuVentEnVol } from '../../../engine/airNavigation';
 import { libelleOuAbsence, refLabel as refLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
 import { type Weather, weatherAttackLine } from '../../../engine/travelStages';
-import { timePhrase } from '../humanize';
+import { timePhrase } from '../mots/conditions';
 import { file as fichierBataille } from '../../../data/schemas/defs/combat/mass-battle';
 import * as incidentsDeMonte from '../../../data/schemas/defs/voyage/incidents-monture';
 import * as problemesDeVehicule from '../../../data/schemas/defs/voyage/problemes-vehicule';

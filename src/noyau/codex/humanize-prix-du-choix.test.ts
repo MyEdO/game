@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { humanizeFlow } from './humanize';
+import { humanizeFlow } from './mots/flux';
 import type { Flow } from '../../engine/flowCore';
 
 /** CONTRAT (MyEdO/game#5489, A1) : le Codex d'un nœud `choix` dit son prix, montant et payeur ; une valeur liée s'y lit

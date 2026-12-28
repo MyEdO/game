@@ -194,7 +194,7 @@ export const OPS_DE_LA_FICHE = {
       return;
     }
     const designe = acquisDesigne(o);
-    const perdus = designe ? [designe] : acquisTires(target, o, ctx, (rang) => lecteurDe(rang, desDeclaresDe(o, target, ctx))(`acquis${rang}`), cat);
+    const perdus = designe ? [designe] : acquisTires(target, o, ctx, (i) => lecteurDe(rang, desDeclaresDe(o, target, ctx))(`acquis${i}`), cat);
     for (const acquis of perdus) {
       const augmentations = oterLAcquis(target, acquis, !!o.aNu);
       appliquer({ op: 'perdreUnAcquis', parmi: [acquis.sorte], ...(o.aNu ? { aNu: true } : {}), ...designation(acquis) });

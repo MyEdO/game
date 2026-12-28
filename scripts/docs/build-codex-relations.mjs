@@ -29,6 +29,7 @@ function rendu() {
   const CATEGORIES_DU_MONDE = 'src/noyau/codex/categories/monde.ts'
   const DESCRIBE = 'src/noyau/codex/describe.ts'
   const HUMANIZE = 'src/noyau/codex/humanize.ts'
+  const MOTS = 'src/noyau/codex/mots/'
   const CONTRATS = ['src/data/schemas/exposition-contrats.test.ts', 'src/noyau/codex/codex-exposition-contrats.test.ts']
   const CONTRATS_CITES = CONTRATS.map((c) => `\`${c}\``).join(' et ')
 
@@ -143,7 +144,7 @@ function rendu() {
     return noms
   }
   const HELPERS_DESCRIBE = helpersDe(DESCRIBE)
-  const HELPERS_HUMANIZE = helpersDe(HUMANIZE)
+  const HELPERS_HUMANIZE = [HUMANIZE, ...['nombres', 'noms', 'conditions', 'portees', 'flux', 'sansObjet'].map((m) => `${MOTS}${m}.ts`)].flatMap(helpersDe)
 
   /** Contrats VÉRIFIÉS par les gardes d'exposition : leurs cas, tels qu'elles les NOMMENT, un même
    *  `describe` des deux gardes réuni sous son titre. */
@@ -227,7 +228,7 @@ La passerelle \`scripts/docs/lib/dump-codex.mts\` rapporte aussi les ${SPECS.len
 familles et sous-groupes. L'API publique vient de l'AST et du JSDoc. Les ${NB_DEFS} defs de
 \`src/data/schemas/defs/\` fournissent leur exposition déclarée par
 \`scripts/docs/lib/dump-exposition.mts\`. Les cas de contrat viennent de ${CONTRATS_CITES}
-et la liste des fonctions d'affichage des exports de \`${DESCRIBE}\` et \`${HUMANIZE}\`.
+et la liste des fonctions d'affichage des exports de \`${DESCRIBE}\`, de \`${HUMANIZE}\` et de \`${MOTS}\`.
 Le tableau couvre les couples qui produisent au moins un renvoi vers une fiche présente.
 Les correspondances sans occurrence et celles qui nécessitent une règle optionnelle inactive
 restent hors du relevé. Ce document rapporte l'API de l'auto-liage de prose, dont l'index
@@ -347,7 +348,7 @@ Regrouper une catégorie = poser \`cluster\` (clé de catalogue) sur son entrée
 - **Nouveau champ de fiche** : enrichir l'\`item\` dans sa famille (\`src/noyau/codex/categories/\`) (méta \`fact(...)\` ou section via les
   helpers de \`${DESCRIBE}\` : ${HELPERS_DESCRIBE.map((n) => `\`${n}\``).join(', ')}).
 - **Riders / effets / formules de sort en clair** : les sections rendent d'abord la phrase JOUEUR
-  (\`${HUMANIZE}\` — switchs EXHAUSTIFS, zéro id brut : ${HELPERS_HUMANIZE.map((n) => `\`${n}\``).join(', ')}),
+  (\`${HUMANIZE}\`, \`${MOTS}\` — tables et switchs EXHAUSTIFS, zéro id brut : ${HELPERS_HUMANIZE.map((n) => `\`${n}\``).join(', ')}),
   La forme technique reste disponible à l’éditeur du Compendium.
 - **Édition** : tout reste éditable au Compendium (DEV) ; les VIEWS ne sont pas éditables
   (\`isEditableCategory=false\`) — éditer la source.

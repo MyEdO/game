@@ -12,7 +12,7 @@ import type { Flow as CoreFlow } from '../engine/flowCore';
 import { formatMoney, toBrass } from '../engine/money';
 import { deployerLesOptions } from '../engine/optionsDuChoix';
 import type { Combatant } from '../engine/types';
-import { libelleDuCout } from './codex/humanize';
+import { libelleDuCout } from './codex/mots/flux';
 import { metaDuPrix, refusDuPrix, resoudreLePrix, type MetaDuPrix, type PrixResolu } from './bourseFlow';
 import type { CascadeStep } from './pendings/cascade';
 

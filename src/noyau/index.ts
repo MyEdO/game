@@ -108,18 +108,12 @@ export {
   objetPossede,
 } from '../engine/faits';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
-export {
-  distanceEnMots,
-  fragmentDeRecuperation,
-  humanizeLevee,
-  humanizeOp,
-  humanizeSansObjet,
-  gardeDite,
-  jusquAuxPenitences,
-  libelleDeLEntite,
-  libelleDeLEvenement,
-  humanizeSommeil,
-} from './codex/humanize';
+export { distanceEnMots } from './codex/mots/conditions';
+export { fragmentDeRecuperation, humanizeSansObjet } from './codex/mots/sansObjet';
+export { humanizeLevee, humanizeOp } from './codex/humanize';
+export { gardeDite } from './codex/mots/flux';
+export { jusquAuxPenitences } from './codex/mots/portees';
+export { libelleDeLEntite, libelleDeLEvenement, humanizeSommeil } from './codex/mots/noms';
 export { opRow } from './codex/opRows';
 export { direLaVO } from './codex/effetEnClair';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
@@ -1113,7 +1107,7 @@ export {
 } from '../engine/tables';
 export { charAbr, refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
-export type { VerrouDesMots } from './fabriquesDuNoyau';
+export type { VerrouDesMots } from './lexique';
 export {
   lireLeRoster,
   ecrireLeRoster,

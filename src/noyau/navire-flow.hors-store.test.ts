@@ -66,7 +66,7 @@ import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { checkBattleOver } from './combat/finDeCombat';
 import { isInanimate } from '../engine/structures';
-import { humanizeFlow } from './codex/humanize';
+import { humanizeFlow } from './codex/mots/flux';
 import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
 import { chargeDuNavireDeCampagne, nomDuNavire } from './carriers';
 import { rationsDuVivre, type QuantitesDeVivres } from '../engine/provisions';

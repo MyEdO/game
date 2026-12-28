@@ -39,7 +39,8 @@ import { palierDuCoupSchema, surLAttaqueSchema } from '../../../data/schemas/gra
 import { libelleDuChamp } from '../editFields';
 import { type Flow, type FlowTestNode, spellOps, walkFlow } from '../../../engine/flowCore';
 import { facesDeLaTable, opRows, tableRows } from '../opRows';
-import { humanizeCondition, humanizeOp } from '../humanize';
+import { humanizeCondition } from '../mots/conditions';
+import { humanizeOp } from '../humanize';
 import { type CritTableKey, type JeuDeCritique, critiqueDie } from '../../../data/schemas/catalogue/criticals';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';

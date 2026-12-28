@@ -1,9 +1,10 @@
 import { opRow } from './opRows';
 import { FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../../engine/milieuxDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  humanizeFlowSentence, humanizeCondition, humanizeOp, humanizeFormula,
-} from './humanize';
+import { humanizeFlowSentence } from './mots/flux';
+import { humanizeCondition } from './mots/conditions';
+import { humanizeOp } from './humanize';
+import { humanizeFormula } from './mots/nombres';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDesFactions, GUILDE } from '../../engine/factionsDeTest.testkit';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';

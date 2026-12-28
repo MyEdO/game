@@ -17,7 +17,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { humanizeCondition } from './codex/humanize';
+import { humanizeCondition } from './codex/mots/conditions';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';

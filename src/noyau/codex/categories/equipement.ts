@@ -45,7 +45,7 @@ import { garanti } from '../../../lib/garanti';
 import { baseDeCoutSchema } from '../../../data/schemas/grammaire/creationDArtefact';
 import { traitArgSkeleton } from '../../../engine/traits/dispatch';
 import { porteeDeLaQualiteSchema } from '../../../data/schemas/grammaire/objetMagique';
-import { humanizeCondition } from '../humanize';
+import { humanizeCondition } from '../mots/conditions';
 import { formatMoney, priceToMoney } from '../../../engine/money';
 import { shipSizeSchema } from '../../../data/schemas/grammaire/valeurs/plan';
 import { fourchette } from '../../../engine/tables';

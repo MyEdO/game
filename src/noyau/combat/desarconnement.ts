@@ -17,7 +17,7 @@ import { bus, EVT } from '../bus';
 import { enfilerAuJournal } from '../effets/journal';
 import { rentrerDansLOrdre, sortirDeLOrdre } from './tour';
 import type { Get, Set } from '../flowTypes';
-import { libelleDeLEntite } from '../codex/humanize';
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { inBattleId } from '../monde/combatants';
 import { chevaucher, dismount, mountOf, mountUp, riderOf, sansTourPropre } from '../mount';
 import { isSkittishMount } from '../../engine/traits/dispatch';

@@ -72,6 +72,7 @@ export const limitesDuSoin = ({ saufLeFeu }: { saufLeFeu?: true }, ctx: Pick<Ops
 
 /** Les ops qui soignent : Blessures, Blessures critiques, plaies, maladies. */
 const OPS_DE_SOIN = ['heal', 'aideMedicale', 'preventInfection', 'cureCriticalWound', 'cureDisease', 'reduceDiseaseDays'] as const;
+/** `o` soigne-t-elle (`OPS_DE_SOIN`) ? */
 export const estUnSoin = (o: GameOp): o is Extract<GameOp, { op: (typeof OPS_DE_SOIN)[number] }> => OPS_DE_SOIN.some((op) => op === o.op);
 
 /** Sens PAIRÉ (œil/oreille, LDB 18) — vocabulaire PARTAGÉ par `senseLoss` (perte de l'organe) et la
@@ -127,6 +128,7 @@ export type OpDeLOccupant = Extract<GameOp, { op: 'empriseDeLOccupant' | 'sortDe
 /** Ce qu'une op `scheduleRespawn` a tiré : son échéance, le nombre de revenants, leurs Blessures quand elle les dit. */
 export interface ReconstitutionTiree { echeance: { jours: number } | { rounds: number }; nombre: number; blessures?: number }
 
+/** Ce qu'une liste d'ops lit de la partie, de sa source, du jet et du coup qui la jouent. */
 export interface OpsCtx {
   /** Le catalogue de la partie (#5069), lu par `catalogueDu`. */
   catalogue?: Catalogue;
@@ -525,6 +527,7 @@ export const ctxDeLaDuree = (d: Duration): Pick<OpsCtx, 'defaultDurationRounds' 
 
 /** Ce qu'une Blessure critique illusoire garde du Sort qui la donne : ses Rounds, son nom, son identité. RM 48 l.405 */
 export type SortDeLIllusion = Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell' | 'sourceSpellId' | 'label'>;
+/** La part de ce contexte que garde la Blessure critique illusoire. */
 export const sortDeLIllusion = ({ defaultDurationRounds, defaultUntilTime, sourceSpell, sourceSpellId, label }: OpsCtx): SortDeLIllusion => ({
   ...(defaultDurationRounds === undefined ? {} : { defaultDurationRounds }), ...(defaultUntilTime === undefined ? {} : { defaultUntilTime }),
   ...(sourceSpell ? { sourceSpell } : {}), ...(sourceSpellId ? { sourceSpellId } : {}), ...(label ? { label } : {}),

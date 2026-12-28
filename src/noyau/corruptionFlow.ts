@@ -82,7 +82,7 @@ import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { pushReveal } from './effets/journal';
 import { emitCombatEvent } from './combatEvents';
-import { libelleDeLEntite } from './codex/humanize';
+import { libelleDeLEntite } from './codex/mots/noms';
 import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { bandeDeFinDeCombat, bandesReunies, combatEndBands, combatEndRowMeta } from './combatEndBands';

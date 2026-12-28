@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { MachinerieDuNoyau } from './machinerieDuNoyau';
-import type { VerrouDeLaMachinerie, VerrouDuLexique } from './fabriquesDuNoyau';
+import type { VerrouDeLaMachinerie, VerrouDuLexique } from './lexique';
 
 type Verbes = keyof ActionsDuNoyau;
 type Machinerie = keyof MachinerieDuNoyau;

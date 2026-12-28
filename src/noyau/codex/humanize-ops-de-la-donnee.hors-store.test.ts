@@ -1,7 +1,9 @@
 // LDB 40 l.58
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { humanizeCastBonus, humanizeCondition, humanizeFlowSentence, humanizeOp } from './humanize';
+import { humanizeCastBonus, humanizeFlowSentence } from './mots/flux';
+import { humanizeCondition } from './mots/conditions';
+import { humanizeOp } from './humanize';
 import { t } from '../../i18n';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { miscastTableId, miscastTableRows, type MiscastSeverity } from '../../engine/miscast';

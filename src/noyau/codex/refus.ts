@@ -20,12 +20,9 @@ import { acteDeDeverrouillageSchema } from '../../data/schemas/grammaire/valeurs
 import { availabilitySchema, porteeDAssautSchema, preparationSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
-import {
-  distanceEnMots,
-  humanizeSansObjet,
-  libelleDeLEvenement,
-  humanizeCondition,
-} from './humanize';
+import { distanceEnMots, humanizeCondition } from './mots/conditions';
+import { humanizeSansObjet } from './mots/sansObjet';
+import { libelleDeLEvenement } from './mots/noms';
 
 /** Le refus de chaque motif. */
 type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };

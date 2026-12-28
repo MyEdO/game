@@ -31,7 +31,8 @@ import { recitDeLaRangee } from './recitDeRangee';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { humanizeSommeil } from './codex/humanize';
+import { humanizeSommeil } from './codex/mots/noms';
+import { gardeDite } from './codex/mots/flux';
 import {
   entiteConnue,
   nomEnVue,
@@ -104,7 +105,6 @@ import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
 import { armesDuCombattant } from './equipementDessine';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
-import { gardeDite } from './codex/humanize';
 import { enTete, t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDeLaCible } from '../engine/cibleDesignee';

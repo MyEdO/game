@@ -155,7 +155,7 @@ import type { TestDeScene } from '../pendings/test';
 import type { Cloture } from '../pendings/cloture';
 import type { RepartitionEnCours } from '../pendings/butin';
 import { battleRng } from '../battleRng';
-import { flowMuet, humanizeFlow } from '../codex/humanize';
+import { flowMuet, humanizeFlow } from '../codex/mots/flux';
 import { openSkillTest, voiesDuTestDeFlux } from '../effets/testDuFlux';
 import { applyLeafOps, porterOpsCtx, ctxRepris, lierLaSuite, desDeLaGrappe, groupeDe, apresLesOpsDuMonde } from '../effets/ops';
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';

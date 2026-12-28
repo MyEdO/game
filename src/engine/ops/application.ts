@@ -37,6 +37,7 @@ export type OpDe<K extends GameOp['op']> = { [P in GameOp['op']]: Extract<GameOp
 
 /** Joue l'op `o`, à son `rang` dans la liste, sous l'application `a` ; `'finDuLot'` : les ops qui la suivent ne se jouent pas. */
 export type JoueurDOp<K extends GameOp['op']> = (o: OpDe<K>, a: ApplicationDOps, rang: number) => 'finDuLot' | void;
+/** Le joueur de chaque op du vocabulaire : une op sans joueur ne compile pas. */
 export type JoueursDOps = { readonly [K in GameOp['op']]: JoueurDOp<K> };
 
 /** Ce qu'une liste d'ops en train de s'appliquer (`applyOps`) prête à chacune : sa cible, son contexte, son journal, ses objets en jeu. */

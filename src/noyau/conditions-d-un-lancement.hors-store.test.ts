@@ -33,7 +33,7 @@ import { castTargetBlock, castZoneSpell, placedZoneValidAt, refusDuLancer } from
 import { jouerLeSortLance } from './combat/imparfaite';
 import { gesteDIncantation } from './combat/gestes/magie';
 import { gainCorruption } from './corruptionFlow';
-import { humanizeCondition } from './codex/humanize';
+import { humanizeCondition } from './codex/mots/conditions';
 import { humanizeRefus } from './codex/refus';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';

@@ -29,18 +29,16 @@ import { t } from '../../i18n';
 import {
   humanizeFlow,
   humanizeFlowSentence,
-  humanizeFormula,
-  humanizeOp,
-  humanizeCondition,
   dureeDeLaFeuille,
   humanizeInversionPassive,
   libelleDuCout,
   precisionsDuJet,
   adversairesAuChoixDits,
   optionsDites,
-  repartitionDite,
-  formuleSignee,
-} from './humanize';
+} from './mots/flux';
+import { humanizeFormula, formuleSignee } from './mots/nombres';
+import { humanizeOp } from './humanize';
+import { humanizeCondition, repartitionDite } from './mots/conditions';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */

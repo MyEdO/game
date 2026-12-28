@@ -3,7 +3,7 @@ import type { Flow } from '../../engine/flowCore';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { expectedSpellOutput } from '../monde/aiSpellValue';
-import { humanizeFlow } from './humanize';
+import { humanizeFlow } from './mots/flux';
 
 /** Ce que disent et valent les formes de Flow réservées à un Sort. #6231 ; LDB 49 l.72 ; PDTC 27 l.303 ; ADE2 02 l.808 */
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });

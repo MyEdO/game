@@ -3,7 +3,7 @@
  * renderer, jamais une chaîne de flux). Un `GameOp` dont le payload porte l'ID d'une entité d'une
  * catégorie Codex EXISTANTE devient une chip codex-liée (`{t:'ref', category, id, label, show, badge?}`).
  * Couverture = ANCRES NOMINATIVES (les kinds ci-dessous, à id résoluble dans une catégorie du Codex) +
- * REPLI EXHAUSTIF `humanizeOp` (compile-time, `assertNever` dans humanize.ts) pour tout le reste — un
+ * REPLI EXHAUSTIF `humanizeOp` (compile-time, table totale de humanize.ts) pour tout le reste — un
  * kind SANS id stable (invocation d'arme nommée, marqueur d'atelier…) ou pointant une catégorie hors
  * Codex tombe en `{t:'text'}`. JAMAIS `opSummary` (résumeur d'ATELIER, `editor/interne/resumeDOp.ts`).
  */
@@ -15,20 +15,10 @@ import type { OpAppliquee } from '../../engine/faits';
 import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './fiche';
-import {
-  humanizeOp,
-  humanizeFormula,
-  humanizePerSL,
-  quantiteRemise,
-  plural,
-  dureePropre,
-  formuleSignee,
-  plafond,
-  plancher,
-  ouLesLibelles,
-  traitOctroyeLisible,
-  tempsDeLaMaladieDite,
-} from './humanize';
+import { humanizeOp } from './humanize';
+import { humanizeFormula, humanizePerSL, quantiteRemise, plural, formuleSignee } from './mots/nombres';
+import { dureePropre, plafond, plancher, tempsDeLaMaladieDite } from './mots/portees';
+import { ouLesLibelles, traitOctroyeLisible } from './mots/noms';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
 import { lignesSocialesDeLaPsy } from '../../engine/skills';
 import { giveTrappingLabel } from '../../engine/items/don';

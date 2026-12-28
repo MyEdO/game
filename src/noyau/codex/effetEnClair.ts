@@ -15,7 +15,10 @@ import {
   pluriel,
   t,
 } from '../../i18n';
-import { dureePropre, flowMuet, humanizeFlow, humanizeFormula, humanizeOp } from './humanize';
+import { dureePropre } from './mots/portees';
+import { flowMuet, humanizeFlow } from './mots/flux';
+import { humanizeFormula } from './mots/nombres';
+import { humanizeOp } from './humanize';
 import { momentLabel, onLabel } from './triggerLabels';
 
 type Critique = EntreeDuDataset<'criticalsTete'>;

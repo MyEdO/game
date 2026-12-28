@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { humanizeCondition } from './codex/humanize';
+import { humanizeCondition } from './codex/mots/conditions';
 import { buildAdvancementView, changementVers } from './monde/advancement';
 import { ecrireActeur } from './monde/combatants';
 import { lignesJouablesDeTest } from '../data/carriereDeTest.testkit';

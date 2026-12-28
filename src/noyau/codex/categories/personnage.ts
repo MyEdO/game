@@ -23,7 +23,8 @@ import {
   valeurFR,
 } from '../fiche';
 import { pluriel, t as tr } from '../../../i18n';
-import { humanizeCondition, humanizeDonneDuTest } from '../humanize';
+import { humanizeCondition } from '../mots/conditions';
+import { humanizeDonneDuTest } from '../mots/flux';
 import { charAbr, libelleOuAbsence, refLabel as refLabelAuCatalogue, specLabel } from '../../../data/schemas/catalogue/libelles';
 import type { SpecsSource } from '../../../data/schemas/grammaire/valeurs/sources';
 import { specCatalogOf } from '../../../data/schemas/catalogue/ids';

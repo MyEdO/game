@@ -145,10 +145,10 @@ const sourcesDuDepot = (): Fichier[] =>
  */
 const STOCK: readonly string[] = [
   'src/engine/size.ts:SIZE_LABEL',
-  'src/noyau/codex/humanize.ts:FIELD',
-  'src/noyau/codex/humanize.ts:REL_PLAYER',
-  'src/noyau/codex/humanize.ts:negTable',
-  'src/noyau/codex/humanize.ts:table',
+  'src/noyau/codex/mots/conditions.ts:FIELD',
+  'src/noyau/codex/mots/conditions.ts:REL_PLAYER',
+  'src/noyau/codex/mots/conditions.ts:negTable',
+  'src/noyau/codex/mots/conditions.ts:table',
 ].sort();
 
 describe('cliquet — un libellé de valeur vit sur le NŒUD, jamais dans un Record', () => {

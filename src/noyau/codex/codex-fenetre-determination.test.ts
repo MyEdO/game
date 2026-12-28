@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { humanizeOp, humanizeResolveWindow } from './humanize';
+import { humanizeOp } from './humanize';
+import { humanizeResolveWindow } from './mots/portees';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const REGLE = 'maladie-conscience-determination-minutes';
