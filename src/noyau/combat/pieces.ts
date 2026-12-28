@@ -5,7 +5,9 @@ import type { Combatant, Weapon, WeaponLoadout, ShipPoste, ItemInstance } from '
 import { ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import { refusSetDejaChange } from '../refusDuTour';
-import { auContact } from '../monde/footprint';
+import { auContact, distanceDeContact } from '../monde/footprint';
+import { bestAttackEV } from '../monde/aiSpellValue';
+import { maxBy } from '../../engine/pick';
 import { jouerLePort } from '../triggeredEffects';
 import { portDe } from '../../engine/actesReconnus';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -70,24 +72,36 @@ export function tenirLaPanoplie(get: Get, set: SetFn, passe: LaissezPasser, c: C
   }
 }
 
-/** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact, en Frénésie ou
- *  quand la porte du joueur refuse l'arme de tir pour une raison que recharger ne lève pas (`refusDeLArmeSansCible`), le
- *  tir sinon, sous le plafond du Tour (`refusSetDejaChange`), hors le set que son dieu réprouve (`enfreint`). Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. MyEdO/game#7417 */
+/** Set actif choisi par l'IA, sous le plafond du Tour (`refusSetDejaChange`), hors ceux que son dieu réprouve (`enfreint`) : le
+ *  meilleur de son genre, celui en main à valeur égale ; le genre est celui de la première arme que le set donne, les mains nues
+ *  comprises, et sa valeur, le coup espéré sur l'adversaire le plus proche moins celui qu'il laisse recevoir. Entre un set de tir et
+ *  un set de mêlée, la mêlée au contact, en Frénésie ou quand la porte du joueur refuse l'arme de tir pour une raison que recharger
+ *  ne lève pas (`refusDeLArmeSansCible`), le tir sinon. Sans dé. MyEdO/game#7417 ; #5042 ; LDB 40 l.25-31 */
 export function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: BattleState): void {
-  const { scene, catalogue: cat } = get();
+  const { scene, catalogue: cat, gameTime } = get();
   const sets = enemy.loadouts ?? [];
-  if (sets.length < 2 || !enemy.pos) return;
-  const setKind = (lo: WeaponLoadout): Weapon['type'] | null => setCompatibleAvecSangle(enemy, lo, cat) ? armesDuSet(enemy, lo, cat)[0]?.type ?? null : null;
-  const rangedSet = sets.find((l) => setKind(l) === 'distance');
-  const meleeSet = sets.find((l) => setKind(l) === 'melee');
-  if (!rangedSet || !meleeSet) return; // pas un hybride tir+mêlée → on ne touche pas au set choisi
+  if (sets.length < 2 || !enemy.pos || refusSetDejaChange(battle)) return;
   const foes = battle.combatants.filter((c) => campOf(c) !== campOf(enemy) && !isOutOfAction(c, cat) && c.pos);
-  const engaged = foes.some((f) => auContact(scene, enemy, f, cat));
-  const refus = refusDeLArmeSansCible(get, enemy, armesDuSet(enemy, rangedSet, cat)[0]);
-  const want = engaged || isFrenzied(enemy) || (refus && refus.motif !== 'armeARecharger') ? meleeSet : rangedSet;
-  if (enemy.activeLoadoutId === want.id || refusSetDejaChange(battle)) return;
-  // LDB 40 l.25-31
-  const port = [portDe(objetsPrisEnMain(enemy, want.id, new Set(enemy.weapons.map((w) => w.uid))))];
-  const passe = enfreint(enemy, port, get().gameTime, cat) ? null : franchirLaConscience(get, set, enemy, port);
-  if (passe) tenirLaPanoplie(get, set, passe, enemy, want.id);
+  const proche = maxBy(foes, (f) => -distanceDeContact(scene, enemy, f, cat))?.item;
+  if (!proche) return;
+  const enMain = (lo: WeaponLoadout): Combatant => {
+    const clone = structuredClone(enemy);
+    loadoutSetActive(clone, lo.id);
+    recomputeLoadout(clone, cat);
+    return clone;
+  };
+  const tenus = new Set(enemy.weapons.map((w) => w.uid));
+  const port = (id: string) => [portDe(objetsPrisEnMain(enemy, id, tenus))];
+  const prises = sets.filter((lo) => setCompatibleAvecSangle(enemy, lo, cat) && !enfreint(enemy, port(lo.id), gameTime, cat))
+    .sort((a, b) => Number(b.id === enemy.activeLoadoutId) - Number(a.id === enemy.activeLoadoutId))
+    .map((lo) => ({ id: lo.id, porteur: enMain(lo) }));
+  const meilleure = (genre: Weapon['type']) => maxBy(prises.filter(({ porteur }) => porteur.weapons[0]?.type === genre), ({ porteur }) =>
+    bestAttackEV(porteur, proche, cat) - bestAttackEV(proche, porteur, cat))?.item;
+  const [tir, melee] = [meilleure('distance'), meilleure('melee')];
+  const refus = tir && refusDeLArmeSansCible(get, enemy, tir.porteur.weapons[0]);
+  const auCorpsACorps = foes.some((f) => auContact(scene, enemy, f, cat)) || isFrenzied(enemy) || (!!refus && refus.motif !== 'armeARecharger');
+  const voulue = auCorpsACorps ? melee ?? tir : tir ?? melee;
+  if (!voulue || voulue.id === enemy.activeLoadoutId) return;
+  const passe = franchirLaConscience(get, set, enemy, port(voulue.id));
+  if (passe) tenirLaPanoplie(get, set, passe, enemy, voulue.id);
 }

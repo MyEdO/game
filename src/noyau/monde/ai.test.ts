@@ -147,20 +147,25 @@ describe("IA d'ennemi (chooseEnemyAction, pure)", () => {
     expect(chooseEnemyAction(input(e, [strong, weak]))).toEqual({ kind: 'melee', targetId: 'strong' });
   });
 
-  it('anti-acharnement : une cible À TERRE est délaissée pour une cible valide debout (mêlée)', () => {
+  it.each([['à terre', 'a-terre', 'a-bout'], ['Brisée, qui ne peut que fuir', 'brise', 'debout']] as const)('une cible presque abattue au contact, %s, l’autre debout (LDB 16 l.35, l.52 ; CRB 042 l.67, l.109)', (_cas, etat, visee) => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { movement: 4 });
-    const downed = mk('downed', 'heros', { x: 5, y: 6 }, { wounds: blessuresDeBase(10, 1), conditions: [{ id: 'a-terre', value: 1 }] }); // adjacent + très bas mais À TERRE
-    const standing = mk('standing', 'heros', { x: 6, y: 5 }, { wounds: blessuresDeBase(10, 9) }); // adjacent, debout
-    const a = chooseEnemyAction(input(e, [downed, standing]));
-    expect(a.kind).toBe('melee');
-    expect((a as { targetId: string }).targetId).toBe('standing'); // ignore le « par terre »
+    const aBout = mk('a-bout', 'heros', { x: 5, y: 6 }, { wounds: blessuresDeBase(10, 1), conditions: [{ id: etat, value: 1 }] });
+    const debout = mk('debout', 'heros', { x: 6, y: 5 }, { wounds: blessuresDeBase(10, 9) });
+    expect(chooseEnemyAction(input(e, [aBout, debout]))).toEqual({ kind: 'melee', targetId: visee });
   });
 
-  it('anti-acharnement : une cible à 0 PB encore présente n’est pas préférée à une cible debout (tir)', () => {
+  it('au contact du seul Brisé, il s’en va à celui qui tient debout ; seul adversaire, il le frappe', () => {
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { movement: 4 });
+    const brise = mk('brise', 'heros', { x: 5, y: 6 }, { conditions: [{ id: 'brise', value: 1 }] });
+    expect(chooseEnemyAction(input(e, [brise, mk('debout', 'heros', { x: 11, y: 5 })]))).toMatchObject({ kind: 'deplacement', thenTargetId: 'debout' });
+    expect(chooseEnemyAction(input(e, [brise]))).toEqual({ kind: 'melee', targetId: 'brise' });
+  });
+
+  it('une cible à 0 Blessure, consciente, se bat encore : elle passe avant une cible moins entamée (LDB 18 l.15 ; CRB 038 l.45)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [RANGED] });
     const dying = mk('dying', 'heros', { x: 5, y: 7 }, { wounds: blessuresDeBase(10, 0) }); // 0 PB encore là
     const standing = mk('standing', 'heros', { x: 5, y: 8 }, { wounds: blessuresDeBase(10, 4) });
-    expect(chooseEnemyAction(input(e, [dying, standing]))).toEqual({ kind: 'tir', targetId: 'standing', weaponUid: 'arc' });
+    expect(chooseEnemyAction(input(e, [dying, standing]))).toEqual({ kind: 'tir', targetId: 'dying', weaponUid: 'arc' });
   });
 
   it('anti-acharnement : si la SEULE cible est neutralisée, on l’achève (dernier recours)', () => {

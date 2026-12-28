@@ -218,7 +218,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     },
     gestesOfferts: {
       'aimant-de-sang': 'horsCombat',
-      'ame-emprisonnee': 'horsCombat',
       degout: 'horsCombat',
       'endurer-l-exces': 'horsCombat',
       'escalier-en-colimacon': 'situationAbsente',

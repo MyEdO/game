@@ -171,13 +171,11 @@ import { SANS_VOILE } from './lineOfSight';
 import type { Scene } from './scene';
 import { bordDe, vehiculeDeBord } from './shipPostes';
 import {
-  tenuSansDefense,
   combatTestPenalty,
   drDesEffets,
   isOutOfAction,
   canTakeAction,
   conditionGating,
-  COND,
   isActionLocked,
   raisonVerrouEtat,
 } from '../../engine/conditions';
@@ -404,13 +402,12 @@ export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: numbe
 }
 
 /**
- * Une cible est NEUTRALISÉE (au sol/inconsciente/0 PB encore là) : aucun intérêt tactique à s'acharner
- * tant qu'une menace DEBOUT existe, sauf contre qui un effet tient sans défense pour un temps (op `sansDefense`). Lue en
- * DONNÉE (États + Blessures). CRB 036 l.183
+ * Une cible est NEUTRALISÉE quand elle ne peut plus nuire : hors de combat, ou sous un État qui ne lui laisse que la fuite
+ * (`isActionLocked`). À terre ou à 0 Blessure, elle se bat encore. LDB 16 l.35, l.52, l.113 ; LDB 18 l.15 ; CRB 038 l.9 ;
+ * CRB 042 l.67, l.109, l.131
  */
 export function isNeutralized(h: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const cond = h.conditions ?? [];
-  return (cond.some((c) => c.id === COND.aTerre || c.id === COND.inconscient) && !tenuSansDefense(h, cat)) || h.wounds.current <= 0;
+  return isOutOfAction(h, cat) || isActionLocked(h, cat);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
