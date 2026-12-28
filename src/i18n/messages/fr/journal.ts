@@ -56,7 +56,7 @@ export const journal = {
   'journal.presence.retour': '{name} réapparaît.',
   'journal.presence.rejoint': '{name} est rattrapé et reprend le combat.',
   'journal.presence.destin': '{name} : « Meurs un autre jour » — survit mais quitte le combat.',
-  // ── #1318 V8c₅ — SOCLE DU JET (`noyau/rollFlowFactory.ts`) : relance offerte (LDB 12/41) et dé fixé.
+  // ── #1318 V8c₅ — SOCLE DU JET (`noyau/fluxDeJet/`) : relance offerte (LDB 12/41) et dé fixé.
 
   // ── #4574 — JOURNAL rédigé par l'hôte (`hote/journal.ts`) : provenance d'une entrée (#939).
   'journal.deFixe': '(dé fixé)',

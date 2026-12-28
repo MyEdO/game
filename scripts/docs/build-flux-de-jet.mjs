@@ -27,6 +27,7 @@ function rendu() {
   const VERBS = 'src/noyau/flowVerbs.ts'
   const SPECS = 'src/noyau/rollFlowSpecs.ts'
   const FACTORY = 'src/noyau/rollFlowFactory.ts'
+  const CONTRAT = 'src/noyau/fluxDeJet/contrat.ts'
   const DRIFT = 'src/rollflow-no-drift.test.ts'
 
   function abandon(msg) {
@@ -38,7 +39,7 @@ function rendu() {
     return p
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
-  for (const p of [VERBS, SPECS, FACTORY, DRIFT]) ancre(p, 'source du générateur')
+  for (const p of [VERBS, SPECS, FACTORY, CONTRAT, DRIFT]) ancre(p, 'source du générateur')
 
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -209,7 +210,7 @@ Un flux déclare \`pidIsActor\` (à qui appartient la rangée \`pid\` que vise u
 ${tableauMarkdown(['Flux', 'Déclaré', '`pidIsActor`', 'Verbes'], FLUX.map((f) => [`\`${f.cle}\``, `\`${VERBS}:${f.l}\``, `${f.pidIsActor ?? '—'}`, `${f.verbes.map((v) => `\`${v}\``).join(', ')}`]))}
 
 Tous attendent dans la séquence ouverte (\`pendingCascade\`), rendue par la seule modale \`cascade\` : la séquence elle-même, ou le
-jet que porte son étape courante (\`RollFlowSpec.attente\`, \`${FACTORY}\`). Une fenêtre de jet à part ne compile pas.
+jet que porte son étape courante (\`RollFlowSpec.attente\`, \`${CONTRAT}\`). Une fenêtre de jet à part ne compile pas.
 
 ## 2. Réutiliser le flux de la situation
 
@@ -326,7 +327,7 @@ registre et les handlers divergent.
     out,
     path: 'docs/ajouter-un-flux-de-jet.md',
     staleMsg:
-      'docs:flux-de-jet — docs/ajouter-un-flux-de-jet.md est PÉRIMÉ (diverge de src/noyau/flowVerbs.ts, rollFlowSpecs.ts, rollFlowFactory.ts, modalArbiter.ts, de la garde anti-dérive, ou du script).',
+      'docs:flux-de-jet — docs/ajouter-un-flux-de-jet.md est PÉRIMÉ (diverge de src/noyau/flowVerbs.ts, rollFlowSpecs.ts, rollFlowFactory.ts, fluxDeJet/contrat.ts, modalArbiter.ts, de la garde anti-dérive, ou du script).',
     rerunMsg: '  → relancer `npm run docs:flux-de-jet` (dérivé jamais commité, #2203).',
     okMsg: 'docs:flux-de-jet — OK (docs/ajouter-un-flux-de-jet.md à jour)',
     writeMsg: `docs/ajouter-un-flux-de-jet.md — ${FLUX.length} flux, ${PARTAGES.length} primitives partagées, ${ATOMES.length} atomes, ${GARDES_MESUREES.length} gardes.`,

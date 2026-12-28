@@ -28,7 +28,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { refusDePorter } from './partyFlow';
 import { fireTriggers } from './triggeredEffects';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { PASSE } from './laissezPasser.testkit';
 import { capacitesDeLOuvrage } from './verdictsDInterlude/composition';
 

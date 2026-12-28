@@ -15,7 +15,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { canActFirst } from './turnEconomy';
 import { gainCorruption } from './corruptionFlow';
-import { actorInfluenceView, fermetureDeLaRelance, fermetureDeLaResilience, fermetureDuBonus, fermetureDuPacte } from './rollFlowFactory';
+import { actorInfluenceView, fermetureDeLaRelance, fermetureDeLaResilience, fermetureDuBonus, fermetureDuPacte } from './fluxDeJet/fermetures';
 import { offresDeLActif } from './actionRegistry';
 import { raisonRefusDetermination, fenetreDetermination, syncDerivedConditions, derivedStacks } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

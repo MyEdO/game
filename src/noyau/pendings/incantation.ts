@@ -15,7 +15,7 @@ import type { ChoixDeNaissance, CreationDuFamilier } from '../../engine/naissanc
 import type { WindsRoll } from '../../engine/windsOfMagic';
 import type { IdDeChoixDeCibles, IdDOptionDuSort } from '../designations';
 import type { SupportDuSort, DesDuSort } from './coup';
-import type { PendingBase } from '../rollFlowFactory';
+import type { PendingBase } from '../fluxDeJet/contrat';
 
 /** L'issue du contact d'un Sort sur une cible : touchée ou non, et le dé du lanceur, dont se tire la Localisation d'un
  *  Projectile. LDB 46 l.105 ; VDM 02 l.99-101 */

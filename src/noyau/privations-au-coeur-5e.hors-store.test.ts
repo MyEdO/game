@@ -25,7 +25,7 @@ import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { nightBands } from './nightBands';
 import { deferredUpkeepSteps, etapesDuCamp } from './restFlow';
 import { openSequence, rollStep } from './rollSeam';
-import type { DeferredUpkeepTest } from './upkeep';
+import type { DeferredUpkeepTest } from './entretien/tests';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 170 };

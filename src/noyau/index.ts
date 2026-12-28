@@ -1089,7 +1089,7 @@ export {
 } from './verbesOuverts';
 export { cleDuGeste, surfaceTientLaMain, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
-export { FERMETURES_DITES } from './rollFlowFactory';
+export { FERMETURES_DITES } from './fluxDeJet/fermetures';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
 export { declarationDuReglageNomme, REGLAGES_DE_L_ATTAQUE, REGLAGES_DE_L_INCANTATION, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';

@@ -42,7 +42,7 @@ import { drDesEffets, hasCondition, testStatePenalty } from '../engine/condition
 import { ouvrirDialogue } from './dialogue';
 import { pnjsAReveler } from './revelation';
 import { yeuxDe } from './visionState';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const INDICES = ['un', 'deux'].map((id) => ({ id, titre: `Indice ${id}`, stades: [{ id: 's', prose: 'Texte.' }] }));

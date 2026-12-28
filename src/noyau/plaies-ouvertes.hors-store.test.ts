@@ -18,7 +18,7 @@ import type { Combatant, UpkeepDeferTest } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import { cloreLesPlaiesDuJour } from './upkeep';
+import { cloreLesPlaiesDuJour } from './entretien/tests';
 
 const cat = catalogueDuJeu5e();
 const heros = () => blesseDeTest(7, { id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 20 } });

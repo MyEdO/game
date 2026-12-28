@@ -2681,7 +2681,7 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
  *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 28 `kind` réellement émis : 17 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont le tirage `localisation-de-maladie` et l'entretien des bêtes `animal-neglige` et
- *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit,
+ *  `soin-des-animaux`, `entretien/`), 7 construits par le flux de nuit,
  *  2 par le camp d'une compagnie (`campement`, `campement-resistance`, `restFlow.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
  *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`), 1 par l'Étape de
  *  voyage (`etapeExposition`, même règle, route terrestre).
@@ -2777,7 +2777,7 @@ export type TestIds = { contexte?: ContexteDeTest } & (
   | { characteristic: CharKey; skill?: undefined });
 
 /** Spec d'un Test de Résistance d'entretien DIFFÉRÉ (cascade de nuit influençable) : le moteur le
- *  COLLECTE au lieu de le rouler (`noyau/upkeep` calcule la cible et en fait une étape de cascade,
+ *  COLLECTE au lieu de le rouler (`noyau/entretien/tests.ts` calcule la cible et en fait une étape de cascade,
  *  résolue par l'applicateur de `kind`), à la minute d'horloge `minute` où il est dû, sinon au jour que traite l'appelant.
  *  Garde l'invariante « si y'a un jet, y'a une étape ». */
 export type UpkeepDeferTest = (spec: {

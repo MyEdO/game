@@ -544,7 +544,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               checkTriggers, pushReveal), combatManeuvers.ts, combatHooks.ts, combatSetup.ts.
                               L'aperçu (apercu.ts, previewAttack/Defense) lit les mêmes attackEnv/defenseEnv/
                               bestDefenseMode que la résolution : cette cohésion est voulue.
-  rollFlowFactory.ts / rollFlowSpecs.ts  FABRIQUE générique des flux de jet différé (« une situation = une modale ») +
+  rollFlowFactory.ts, fluxDeJet/, rollFlowSpecs.ts  FABRIQUE générique des flux de jet différé (« une situation = une modale ») +
                               specs des flux (attack/defense/cast/disengage/run/focus/psych/
                               frenzy/approach/test/heal + reload/recover/activity/corruption/appraise/
                               bargain) — un nouveau jet = 1 spec + 1 corps de clôture. Résilience « Je ne
@@ -566,7 +566,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   evenementDuJour.ts          l'événement raconté du jour d'un trajet, tous milieux : `noteEvent`, seul écrivain de
                               `TravelPlan.evenements`, et `rangerLesEvenements`, appelé par chaque sortie de jour
   billetFlow.ts               billet d'un passage payant : offre de départ (estimation = débit), billet en main, Marchandage du billet
-  upkeep.ts                   entretien QUOTIDIEN (#T3 cascade : rations/faim + maladies + convalescence
+  upkeep.ts, entretien/       entretien QUOTIDIEN (#T3 cascade : rations/faim + maladies + convalescence
                               des critiques, jours CALENDAIRES) + purge des effets a duree d'horloge
                               (castPenalties/ActiveEffect.untilTime) — anti-double-comptage lastUpkeepDay
   monde/                    MODÈLE DU MONDE, dossier de lecture (aucune zone de `COUCHES` ne le tient) :

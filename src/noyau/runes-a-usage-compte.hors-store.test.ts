@@ -31,7 +31,7 @@ import type { CascadeStep } from './pendings/cascade';
 import { FLOWS } from './rollFlowSpecs';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { utiliserLObjetPorte } from './triggeredEffects';
-import { purgeAdventureEffects } from './upkeep';
+import { purgeAdventureEffects } from './entretien/horloge';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';

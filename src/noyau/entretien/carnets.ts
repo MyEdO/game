@@ -1,0 +1,124 @@
+/** Les notes de l'entretien, prises au fil des jours et débitées après l'écriture du groupe. */
+import { REGLE_DU_STATUT } from '../../engine/ruleRefs';
+import { t } from '../../i18n';
+import { type Carnet, type Entretien, type ServicesDuMembre, nourriParSonTravail } from './faits';
+import type { Combatant } from '../../engine/types';
+import { type Cotisation, cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant } from '../bourseFlow';
+import { fromBrass, fromBrassParCle, toBrass } from '../../engine/money';
+import { garanti } from '../../lib/garanti';
+import { coutDUnJour } from '../../engine/trainDeVie';
+import type { Jeu, Logement, MembreDeLaReserve } from '../etat';
+import { type PendingRest, serviceBrass } from '../restFlow';
+import { type PlaceDeLaBete, noteDuService, sejourClos, sejourEnAttente } from '../lieuDeLaReserve';
+import { entreeDeFait, faitDeLogement } from '../../engine/faits';
+import { ecrireActeur } from '../monde/combatants';
+
+
+/** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
+const sourceDuCouvert = () => ({ entite: { kind: 'regle', id: REGLE_DU_STATUT }, libelle: t('upkeep.couvert') }) as const;
+export const dater = (ent: Entretien, id: string, jour: number, brass: number) => {
+  const parJour = ent.depensesDatees.get(id) ?? new Map<number, number>();
+  ent.depensesDatees.set(id, parJour.set(jour, (parJour.get(jour) ?? 0) + brass));
+};
+/** Ajoute `prix` sous, au profit de `h`, à la note `cle` du carnet `carnet`, payée par la cotisation `cotisation`, si ses
+ *  porteurs couvrent les notes cumulées sous `cle`, et la compagnie de `h` les siennes avec celles de ses membres ; rend le
+ *  succès. Les notes se débitent après l'écriture du groupe. */
+const noter = (ent: Entretien, carnet: Carnet, h: Pick<Combatant, 'id'>, prix: number, cle: string, cotisation: Cotisation | undefined): boolean => {
+  if (prix === 0) return true;
+  const note = carnet.get(cle) ?? { cotisation, du: 0, parts: {} };
+  const du = (ent.dus.get(cle) ?? 0) + prix;
+  if (refusDuMontant(ent.get(), fromBrass(du), cotisation)) return false;
+  const compagnie = garanti(ent.compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
+  if (compagnie !== ent.etat.compagnieDuGroupe) {
+    const enCommun = (ent.dusEnCommun.get(compagnie) ?? 0) + prix;
+    if ((cle === compagnie || ent.dus.has(compagnie)) && refusDuMontant(ent.get(), fromBrass(enCommun), { compagnie })) return false;
+    ent.dusEnCommun.set(compagnie, enCommun);
+  }
+  ent.dus.set(cle, du);
+  carnet.set(cle, { cotisation, du: note.du + prix, parts: { ...note.parts, [h.id]: (note.parts[h.id] ?? 0) + prix } });
+  return true;
+};
+/** Le jour `jour` de `h` payé par sa compagnie (`cotisationDeLaCompagnie`), au coût d'un jour de son Statut tenu, daté de
+ *  ce jour. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 */
+export const payeParSaCompagnie = (ent: Entretien, h: Combatant, jour: number): boolean => {
+  const compagnie = garanti(ent.compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
+  const cout = coutDUnJour(h, ent.cat);
+  if (!noter(ent, ent.couverts, h, cout, compagnie, cotisationDeLaCompagnie(ent.get(), compagnie))) return false;
+  dater(ent, h.id, jour, cout);
+  h.gitePaye = jour;
+  return true;
+};
+export const paieLaNote = (ent: Entretien, entree: ServicesDuMembre, lieu: Logement, prise: PendingRest['perHero'][string], borne: number): boolean => {
+  const h = entree.membre.heros;
+  if (nourriParSonTravail(ent, h.id, borne)) return true;
+  const prix = toBrass(noteDuService(h, garanti(entree.services.get(lieu), h.id, 'service du logement').nuit, prise, ent.cat));
+  const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
+  if (noter(ent, ent.notes, h, prix, h.id, { heros: h.id })) {
+    if (prix > 0) ent.lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
+    return true;
+  }
+  entree.membre = sejourClos(entree.membre, lieu, borne - 1);
+  ent.expulses.add(entree);
+  ent.lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, 0, true)), actorId: h.id });
+  return false;
+};
+/** Ajoute `prix` sous au carnet `carnet` pour la bête de `place`, payés par son propriétaire logé, sinon par la compagnie de
+ *  celui-ci (`cotisationDeLaCompagnie`) ; rend le succès. AA 09 l.167 ; LDB 66 l.14 */
+export const noterPourLaBete = (ent: Entretien, carnet: Carnet, { possession: { ownerId: id }, maitreLoge }: PlaceDeLaBete, prix: number): boolean => {
+  const compagnie = garanti(ent.compagnieParHeros.get(id), id, 'compagnie du propriétaire');
+  return maitreLoge ? noter(ent, carnet, { id }, prix, id, { heros: id }) : noter(ent, carnet, { id }, prix, compagnie, cotisationDeLaCompagnie(ent.get(), compagnie));
+};
+export const payerLEcurie = (ent: Entretien, bete: PlaceDeLaBete): boolean => noterPourLaBete(ent, ent.ecuries, bete, serviceBrass('ecurie-nuit', ent.cat));
+/** Persiste faim/eau/maladies/convalescence du groupe, de la réserve, des détenus et des PNJ gardés, et les séjours clos. */
+export const persister = (ent: Entretien, detenus: Jeu['detenus']): void => {
+  const aubeTraitee = Math.max(ent.derniereAube, ent.jourDeLaDerniereAube);
+  const servicesParMembre = new Map(ent.servicesDeLaReserve.map(({ membre, services }) => [membre.heros.id, services] as const));
+  const clos = new Map([...ent.expulses].map(({ membre }) => [membre.heros.id, membre] as const));
+  const sejoursDuMembre = (m: MembreDeLaReserve): MembreDeLaReserve => {
+    const lu = clos.get(m.heros.id);
+    return lu ? { ...m, lieu: lu.lieu, sejoursPasses: lu.sejoursPasses } : m;
+  };
+  const ecrits = ecrireActeur(ent.get(), [...ent.reserve.map((m) => m.heros.id), ...detenus.map((x) => x.heros.id)], (h) => h);
+  const compagnies = ecrits.compagnies
+    .map((compagnie) => (compagnie.reserve.some((m) => clos.has(m.heros.id)) ? { ...compagnie, reserve: compagnie.reserve.map(sejoursDuMembre) } : compagnie));
+  ent.set({
+    ...(ent.entretienDu ? { lastUpkeepDay: ent.today, party: [...ent.party] } : {}),
+    derniereAubeDeLaReserve: aubeTraitee,
+    detenus: ecrits.detenus,
+    ...(ent.derniereNuitDuGroupe > ent.nuitDuGroupe ? { lastNightDay: ent.derniereNuitDuGroupe } : {}),
+    compagnies: compagnies.map((compagnie) => (compagnie.reserve.some((m) => m.sejoursPasses && servicesParMembre.has(m.heros.id)) ? {
+      ...compagnie,
+      reserve: compagnie.reserve.map((membre) => {
+        if (!membre.sejoursPasses) return membre;
+        const services = servicesParMembre.get(membre.heros.id);
+        if (!services) return membre;
+        const { sejoursPasses, ...membreCourant } = membre;
+        const restants = sejoursPasses.filter((sejour) => sejourEnAttente(
+          sejour, Math.max(ent.last, ent.today), aubeTraitee, !membre.heros.dead && !!services?.get(sejour)?.couchage, ent.cat,
+        ));
+        return restants.length ? { ...membreCourant, sejoursPasses: restants } : membreCourant;
+      }),
+    } : compagnie)),
+  });
+};
+/** Débite les carnets : notes de logement, couverts, frais des bêtes. */
+export const debiterLesCarnets = (ent: Entretien): void => {
+  // LDB 66 l.12-16 ; MyEdO/game#5906
+  for (const [cle, { cotisation, du, parts }] of ent.notes) {
+    garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
+  }
+  // LDB 57 l.36 ; MyEdO/game#7129
+  for (const [cle, { cotisation, du, parts }] of ent.couverts) {
+    const debits = garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
+    const payeurs = Object.keys(debits);
+    ent.lines.push(...faitsDuMouvement(ent.get(), debits, -1, sourceDuCouvert()).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+  }
+  // AA 09 l.167 ; LDB 66 l.14. La bourse d'un seul maître paie avant la cotisation où elle entre.
+  const frais = [['upkeep.pitanceDesBetes', ent.pitances], ['upkeep.ecurieDesBetes', ent.ecuries]] as const;
+  const desBetes = frais.flatMap(([libelle, carnet]) => [...carnet].map(([cle, note]) => ({ libelle, cle, ...note, seul: typeof note.cotisation === 'object' && 'heros' in note.cotisation })));
+  for (const { libelle, cle, cotisation, du, parts } of [...desBetes.filter((n) => n.seul), ...desBetes.filter((n) => !n.seul)]) {
+    const debits = garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'service', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'frais des bêtes couverts');
+    const payeurs = Object.keys(debits);
+    ent.lines.push(...faitsDuMouvement(ent.get(), debits, -1, { libelle: t(libelle) }).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+  }
+};

@@ -589,7 +589,7 @@ export interface CampaignVessel {
   /** Météos imposées par un événement (op `meteoImposee`), valables en mer comme au départ d'un port. MDG 15 l.248 */
   meteosImposees?: import('../engine/seaVoyage').MeteoImposeeDuNavire[];
   /** Eau douce embarquée (litres — tonneau : 145 L, MDG 14 l.242). Absent = eau non suivie, l'accès
-   *  à l'eau suit la règle `penurie-d-eau` (`upkeep.ts`, `hasWater`). */
+   *  à l'eau suit la règle `penurie-d-eau` (`entretien/faits.ts`, `eauDuPays`). */
   waterLitres?: number;
   /** Les tonneaux d'eau du bord, pleins et vides, notés quand on y boit (`boireLEauDuBord`) ; absent : ceux que `waterLitres` remplit.
    *  MDG 14 l.242 ; MDG 02 l.213 */

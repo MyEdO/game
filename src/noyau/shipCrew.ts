@@ -67,7 +67,7 @@ import {
 import { perdreUnHomme } from './garde';
 import { avecLeBlesse, nombreDHommes, POSTES_DU_LIEU, troupesDe } from '../engine/effectifs';
 import type { NightEntry } from './restFlow';
-import type { PendingBase } from './rollFlowFactory';
+import type { PendingBase } from './fluxDeJet/contrat';
 import { applyOps } from '../engine/ops';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { PassiveMod } from '../engine/ops/passifs';

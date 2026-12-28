@@ -8,7 +8,7 @@ import type { ModLine, IssueDuGroupe } from '../../engine/combat';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import type { RecapLine } from '../recapLine';
 import type { FaitApplique } from '../../engine/faits';
-import type { RollParticipant, MultiPending } from '../rollFlowFactory';
+import type { RollParticipant, MultiPending } from '../fluxDeJet/contrat';
 import type { PlayerText } from '../../i18n/playerText';
 import type { SupportDetail, TestDesigne } from '../../engine/skills';
 import type { CascadeStepMeta, CascadeRollStep, CascadeStepBase } from './etape';

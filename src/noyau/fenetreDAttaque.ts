@@ -217,7 +217,7 @@ export interface FenetreDAttaque {
   /** La ligne de la défense adverse : le jet subi, ou l'annonce d'avant le jet ; `null` sans défense. */
   defense: { d: RollBreakdown } | { pending: DefenseAnnoncee } | null;
   /** Les entrées du cycle d'influence de l'attaquant ; ses fenêtres se jugent par les prédicats de
-   *  `rollFlowFactory` (`fermetureDeLaRelance`, `fermetureDuPacte`, `fermetureDeLaResilience`). */
+   *  `fluxDeJet/fermetures.ts` (`fermetureDeLaRelance`, `fermetureDuPacte`, `fermetureDeLaResilience`). */
   influences: {
     relancee: boolean;
     /** Le Sombre Pacte est offert : le jet n'est pas imposé (`FLOWS.cascade.fermetures`). */

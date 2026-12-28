@@ -715,7 +715,7 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
  * PÉRIMÈTRE — HORS COMBAT, mais par un geste DIFFÉRENT du premier cliquet : celui-là BASELINE les
  * fichiers de combat dans son stock, celui-ci les EXCLUT du scan (`HORS_PERIMETRE_COMBAT`), et sur un
  * SUR-ENSEMBLE (il ajoute `src/state/combat/` et `src/noyau/combat/`, `combatManeuvers`, `targetingModes`,
- * `rollFlowFactory`, `rollFlowSpecs`). Raison : l'arène a son arithmétique propre (`baseTestMods`, Avantage, allonge) et
+ * `fluxDeJet/`, `rollFlowSpecs`). Raison : l'arène a son arithmétique propre (`baseTestMods`, Avantage, allonge) et
  * son lot dédié — un stock chiffré sur un chantier en cours mesurerait le voisin, pas la dette.
  *
  * COUVERTURE DÉCLARÉE (ce que le scanner compte, dette ou pas — le stock est un COMPTE, pas un
@@ -727,16 +727,16 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
  * (`const st = {...}; st.target = …`) échappe au scanner.
  */
 const HORS_PERIMETRE_COMBAT = [
-  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/effets/',
+  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/effets/', 'src/noyau/fluxDeJet/',
   'src/noyau/combatManeuvers.ts', 'src/noyau/encounterPsychFlow.ts', 'src/noyau/shipManeuver.ts',
-  'src/noyau/targetingModes.ts', 'src/noyau/rollFlowSpecs.ts', 'src/noyau/rollFlowFactory.ts',
+  'src/noyau/targetingModes.ts', 'src/noyau/rollFlowSpecs.ts',
 ];
 const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   // TYPES (aucun montage) — `kind` + `target` en position de DÉCLARATION
   'src/data/schemas/defs-scenes/effets.ts': 2, // schémas `inflictPsychology` et `exposureNight`
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
   'src/noyau/restFlow.ts': 1, // `deferredUpkeepSteps` : `montee` recopie base/target/mods/clamped de la
-  // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `upkeep.ts`). Le scanner est TEXTUEL : il ne voit pas
+  // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `entretien/tests.ts`). Le scanner est TEXTUEL : il ne voit pas
   // cette provenance, il compte le littéral — la raison la dit.
 };
 const TOTAL_ETAPES = Object.values(ETAPE_A_LA_MAIN_STOCK).reduce((s, n) => s + n, 0);

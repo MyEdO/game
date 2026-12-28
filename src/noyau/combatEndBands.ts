@@ -12,7 +12,7 @@
  * l'Infection Mineure d'après Blessure critique (LDB 20 l.90) et la Contagion d'une créature Infectée
  * (LDB 20 l.25/l.51) produisent toutes deux `infection-mineure` chez un blessé exposé. Les fondre
  * donnerait une bande à DEUX rangées de même id, injoignables (les surfaces de rangée keyent par id
- * nu : `rollFlowFactory`, `CascadeModal`). Le dédoublement de clé du socle (`bandStepId`,
+ * nu : `fluxDeJet`, `CascadeModal`). Le dédoublement de clé du socle (`bandStepId`,
  * `makeBandFactory`) tient l'unicité de rangée : une rangée dont l'id est DÉJÀ pris dans la bande de
  * sa clé ouvre une bande de PLUS.
  */

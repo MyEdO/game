@@ -17,7 +17,7 @@ import { runCascadeImmediate } from './cascade';
 import { bandeDeContraction, crochetDeMaladie, porteurDeContraction } from './maladiesALaPorte';
 import { buildBand, openSequence } from './rollSeam';
 import { deferredUpkeepSteps } from './restFlow';
-import { testDEntretien } from './upkeep';
+import { testDEntretien } from './entretien/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { lesDesA } from './battleRng.testkit';
 import { membreParId } from './compagnies';
