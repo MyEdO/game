@@ -2,6 +2,7 @@
  *  un nombre, changer de camp ou de terrain, y tirer une bande au hasard sous un danger, dire sa mesure. Une rencontre est
  *  sa scène : chaque geste rend une rencontre neuve, écrite par la session d'édition de sa scène
  *  (`editionDeLaRencontre`). MyEdO/game#7507, MyEdO/game#6553 */
+import type { IssueDuCombat } from '../../src/hote/combat';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
 import { editer, EFFECTIF_MAX, findTierEntry, sourceDeLaGraine, tirerUneBande, type Bande } from '../../src/noyau';
@@ -9,17 +10,15 @@ import {
   auNomFixe,
   editionDeLaRencontre,
   libelleDe,
-  mesurerLaRencontre,
   nomme,
   personnageDuProfil,
   sceneEditee,
   sousTitreDOffice,
   type Equipe,
-  type IssueDuCombat,
-  type MesureDeLaRencontre,
   type Scene,
   type SceneEntity,
 } from './atelier';
+import { mesurerLaRencontre, type MesureDeLaRencontre } from './combatDeRencontre';
 import type { PnjGarde, RencontreGardee } from './mesPnj';
 import { faceALAutreCamp, poser, type Ancrage, type APoser } from './pose';
 import { candidatsDuMilieu, valeurDuCamp, valeurDUnGroupeNeuf } from './tirage';

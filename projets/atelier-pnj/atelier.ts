@@ -4,13 +4,6 @@
  *  scène d'une rencontre s'édite dans une session d'édition du noyau, et sa rencontre s'ouvre dans une partie fermée à
  *  son issue, jouée par l'écran de combat des pions. MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
-import {
-  bilanDesCombats,
-  jouerLeCombat,
-  type BilanDesCombats,
-  type IssueDuCombat,
-  type PertesDuCamp,
-} from '../../src/hote/combat';
 import { entite, ligne } from '../../src/hote/elements';
 import { ficheSansPartie } from '../../src/hote/ficheEnScene';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
@@ -18,11 +11,9 @@ import {
   entreesDuJeu,
   nouvellesEntrees,
   ouvrirAuGroupe,
-  ouvrirLeLancement,
   type EntreesDeLEntete,
   type JeuOuvert,
   type PartieAuGroupe,
-  type PartieOuverte,
 } from '../../src/hote/partie';
 import { apparenceDuCombattant } from '../../src/hote/projection';
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
@@ -58,7 +49,6 @@ import {
   fautesDeLEntite,
   HORS_DE_LA_FICHE_DE_HEROS,
   refLabelSousCatalogue,
-  isOutOfAction,
   brouillonALaDivinite,
   divinitesDeLaCarriere,
   diviniteDuTalentDeCarriere,
@@ -74,7 +64,6 @@ import {
   libelleDuStatut,
   libelleDeCouleur,
   makeRNG,
-  offreDuRoleDeMJ,
   ouvrirLEdition,
   listesDeSorts,
   choixOuvertsDuGabarit,
@@ -109,22 +98,19 @@ import {
   type CharKey,
   type CodexItem,
   type CreatorDraft,
-  type Equipe,
   type Faute,
   type FicheDuPorteur,
   type ParcoursDeCarriere,
   type RNG,
-  type ResultatDeLAppel,
   type Scene,
   type SceneEntity,
-  type Cadence,
-  preferenceDef,
   type SessionDEdition,
   type StepId,
   type TraitPose,
   BOURSE_TRAPPING_ID,
   type Money,
-  type ObjetDAuteur, humanizeRefus,
+  type ObjetDAuteur,
+  humanizeRefus,
   sourceDeLaGraine,
 } from '../../src/noyau';
 
@@ -151,7 +137,7 @@ export {
 /** Ce que l'atelier déclare à la partie de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
  *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison, les peuples du
  *  bestiaire jouables (`creation-peuples-du-bestiaire`) pour les créer façon PJ. MyEdO/game#5706, MyEdO/game#6606 */
-const JEU_DE_L_ATELIER = {
+export const JEU_DE_L_ATELIER = {
   tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: { regles: { 'creation-peuples-du-bestiaire': true } },
 } as const satisfies JeuOuvert;
@@ -270,7 +256,7 @@ export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours)
 
 /** Ce que `jouer` rend de la partie jetable qu'`ouvrir` ouvre à la graine `graine`, en cadence automatique et sans dés
  *  fixés, fermée ensuite. */
-function dansUnePartieJetable<O extends PartieAuGroupe, T>(graine: number, ouvrir: (entrees: EntreesDeLEntete) => O, jouer: (o: O) => T): T {
+export function dansUnePartieJetable<O extends PartieAuGroupe, T>(graine: number, ouvrir: (entrees: EntreesDeLEntete) => O, jouer: (o: O) => T): T {
   const o = ouvrir(nouvellesEntrees({ graine, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
   try {
     return jouer(o);
@@ -1352,7 +1338,6 @@ export function aFaireEnMagie(ent: SceneEntity): string[] {
   ];
 }
 
-export type { IssueDuCombat } from '../../src/hote/combat';
 export { pionsDuPlacement } from '../../src/hote/editeur/placement';
 export { texteDeLEtat } from '../../src/hote/journal';
 
@@ -1360,70 +1345,3 @@ export { texteDeLEtat } from '../../src/hote/journal';
  *  (`documentDeProjet`), réservée au placement des personnages. MyEdO/game#6549, #6787 */
 export const editionDeLaRencontre = (nom: string, scene: Scene): SessionDEdition =>
   ouvrirLEdition(documentDeProjet({ type: 'projet', id: 'atelier-des-pnj', label: nom, versionContenu: 1, maison: 'Rencontre de l’Atelier des PNJ' }, [scene], { narratif: NARRATIF }), { duDepot: false, placementDePersonnages: true }, catalogue());
-
-/** Ouvre sur les `entrees` la rencontre `combat` de la scène `scene`, sans héros : ses membres alliés du camp du groupe.
- *  MyEdO/game#6549 */
-const lancer = (scene: Scene, combat: string, entrees: EntreesDeLEntete): PartieOuverte =>
-  ouvrirLeLancement(entrees, JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: combat }), () => {});
-
-/** La cadence d'une rencontre où le joueur dirige les camps d'`aLaMain` : Auto donne les alliés à l'IA, toute autre au
- *  joueur, à la sienne (`combat-cadence`). */
-function cadenceDeLaRencontre({ allie }: Record<Equipe, boolean>): Cadence {
-  const choisie = preferenceDef('combat-cadence')!.get() as Cadence;
-  return !allie ? 'auto' : choisie === 'auto' ? 'manuel' : choisie;
-}
-
-/** Les cadences d'une rencontre, celle qu'elle tient (`cadenceDeLaRencontre`) et ce qu'elle fait. */
-export function choixDeLaCadence(aLaMain: Record<Equipe, boolean>): { tenue: Cadence; offres: [string, string][]; aide: string } {
-  const { libelles, aides } = preferenceDef('combat-cadence')!;
-  const tenue = cadenceDeLaRencontre(aLaMain);
-  return { tenue, offres: Object.entries(libelles!), aide: aides![tenue] };
-}
-
-/** Ouvre à la graine `graine` la rencontre `combat` de la scène `scene` (`lancer`), aux dés fixés des préférences
- *  (`entreesDuJeu`) et à la cadence de `cadenceDeLaRencontre`, chaque camp tenu par le joueur ou par l'IA (`aLaMain`) :
- *  les ennemis reviennent au siège de la page au rôle de MJ que le noyau offre
- *  (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les résultats
- *  de ses appels. MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
-export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, aLaMain: Record<Equipe, boolean>): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
-  const o = lancer(scene, combat, { ...entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles), cadence: cadenceDeLaRencontre(aLaMain) });
-  const recus = [o.lancement];
-  if (aLaMain.ennemi) {
-    const { net } = o.partie.etat();
-    const auSiege = offreDuRoleDeMJ(net).choix.find((c) => c.siege === net.mySeat);
-    if (auSiege) recus.push(o.partie.envoyer(auSiege.intention));
-  }
-  return { partie: { ...o, lignes: 0, jour: null }, recus };
-}
-
-/** Le bilan de N combats d'une rencontre (`BilanDesCombats`), ses issues lues pour le camp allié, ses pertes par camp, et
- *  ces combats, ce qui s'y est écrit compris (`joues`). */
-export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<Equipe, PertesDuCamp>; joues: readonly CombatMesure[] };
-type CombatMesure = Pick<IssueDuCombat, 'issue' | 'combattants' | 'faits'>;
-
-/** Le bilan (`bilanDesCombats`) de la rencontre `combat` de la scène `scene` (`lancer`) après chacun des `combats`
- *  combats, joués un à un à la demande de l'appelant, en cadence automatique, aux graines `graine`, `graine + 1`…, chaque
- *  camp tenu par l'IA (`jouerLeCombat`) ; les alliés sont le camp du groupe. MyEdO/game#6546, MyEdO/game#6549,
- *  MyEdO/game#7507 */
-export function* mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number): Generator<MesureDeLaRencontre, void> {
-  let joues: readonly CombatMesure[] = [];
-  const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
-  while (joues.length < combats) {
-    const { issue, combattants, faits } = dansUnePartieJetable(graine + joues.length, (entrees) => lancer(scene, combat, entrees), (o) => jouerLeCombat(o, [o.lancement]));
-    joues = [...joues, { issue, combattants, faits }];
-    const { parCamp, ...issuesComptees } = bilanDesCombats(joues, catalogue());
-    yield { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune }, joues };
-  }
-}
-
-/** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */
-export interface Survivant { nom: string; blessures: [restantes: number, max: number]; etats: { id: string; valeur: number }[] }
-
-/** Les survivants de chaque camp de la rencontre `issue`, lus sur l'état de chaque combattant de la bataille à sa fin
- *  (`IssueDuCombat.combattants`) : ceux qui ne sont pas hors de combat (`isOutOfAction`), les alliés du camp du groupe.
- *  MyEdO/game#5706 */
-export function survivantsDeLaRencontre(issue: IssueDuCombat): Record<Equipe, Survivant[]> {
-  const debout = (kind: 'heros' | 'ennemi'): Survivant[] => issue.combattants.filter((c) => c.kind === kind && !isOutOfAction(c, catalogue()))
-    .map((c) => ({ nom: c.label, blessures: [c.wounds.current, c.wounds.max], etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })) }));
-  return { allie: debout('heros'), ennemi: debout('ennemi') };
-}

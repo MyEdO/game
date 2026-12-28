@@ -2,13 +2,18 @@
  *  gestes, chacun sur la seule rencontre ouverte. Il assemble les gestes d'une rencontre (`rencontres.ts`) sur le document
  *  de la page, et garde ce qui ne vit que le temps de la page : la rencontre ouverte, sa mesure en cours, la mémoire des
  *  tirages et le dialogue. MyEdO/game#7507, MyEdO/game#6553 */
+import type { IssueDuCombat } from '../../src/hote/combat';
 import type { BilanDeLaRencontre, ListeDAtelier, MembreRegarde, SaisieDAtelier } from '../../hotes/pions/pageDAtelier';
 import { numerote } from '../../src/lib/numerote';
 import { parseRefKey, refKey } from '../../src/noyau';
 import {
-  choixDeLaCadence, editionDeLaRencontre, mesurerLaRencontre, ouvrirLaRencontre, pionsDuPlacement, survivantsDeLaRencontre, texteDeLEtat,
-  type Equipe, type IssueDuCombat, type MesureDeLaRencontre, type SceneEntity,
+  editionDeLaRencontre,
+  pionsDuPlacement,
+  texteDeLEtat,
+  type Equipe,
+  type SceneEntity,
 } from './atelier';
+import { choixDeLaCadence, mesurerLaRencontre, ouvrirLaRencontre, survivantsDeLaRencontre, type MesureDeLaRencontre } from './combatDeRencontre';
 import { compteRendu, enTexte, type CombatGarde } from './compteRendu';
 import { arbre } from './listes';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from './mesPnj';

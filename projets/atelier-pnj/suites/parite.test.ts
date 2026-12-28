@@ -11,7 +11,6 @@ import {
   avecLeTrait,
   especesDuProfil,
   libelleDe,
-  ouvrirLaRencontre,
   personnageDuProfil,
   sortsDuPersonnage,
   specialisationLibre,
@@ -20,6 +19,7 @@ import {
   type SceneEntity,
   catalogue,
 } from '../atelier';
+import { ouvrirLaRencontre } from '../combatDeRencontre';
 import {
   choisir,
   cles,

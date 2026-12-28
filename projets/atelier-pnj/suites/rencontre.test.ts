@@ -16,13 +16,12 @@ import {
   auProfil,
   carrieresOuvertes,
   especeDuPersonnage,
-  mesurerLaRencontre,
-  ouvrirLaRencontre,
   personnageDuProfil,
   profilsDuBestiaire,
   tirageDuHasard,
   type SceneEntity,
 } from '../atelier';
+import { mesurerLaRencontre, ouvrirLaRencontre } from '../combatDeRencontre';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
 import { cat, choisir, cles, garder, gardes, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
 
