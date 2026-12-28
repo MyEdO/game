@@ -349,12 +349,12 @@ describe('la mer de Mathlann', () => {
     expect(refusDeLaCibleNommee(b.getState(), joue.lu(b, 'mage'), spell, joue.lu(b, id)) === null).toBe(admis);
   });
 
-  it('Armure de Mathlann à +6 DR : l’équipage est protégé des tirs seuls (HEPG 46 l.155)', () => {
-    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), nef('barge-fluviale'), joue.pion('marin', 'heros', 9), joue.pion('nageur', 'heros', 15), joue.loin()]);
+  it.each([['barge-fluviale', 0, 2], ['caraque', 0, 0], ['caraque', 2, 2]] as const)('Armure de Mathlann à +6 DR sur « %s », %i DR d’échelle : l’équipage gagne %i PA, contre les tirs seuls (HEPG 46 l.155)', (vehicule, option, n) => {
+    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), nef(vehicule), joue.pion('marin', 'heros', 9), joue.pion('nageur', 'heros', 15), joue.loin()]);
     const pa = (id: string, type: 'melee' | 'distance') => effectiveArmourAt(joue.lu(b, id), 'corps', cat(b), { type });
-    joue.lancer(b, 'armure-de-mathlann', { sur: ['nef'], prises: ['dr-6'] });
+    joue.lancer(b, 'armure-de-mathlann', { sur: ['nef'], option, prises: ['dr-6'] });
     b.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants] } }));
-    expect([pa('marin', 'distance'), pa('marin', 'melee'), pa('nageur', 'distance')]).toEqual([2, 0, 0]);
+    expect([pa('marin', 'distance'), pa('marin', 'melee'), pa('nageur', 'distance')]).toEqual([n, 0, 0]);
   });
 
   it('Fureur de l’océan : la tempête monte par tiers, puis retombe, sans Sort qui la tienne ; Sens des tempêtes la dit (HEPG 46 l.111, l.121)', () => {

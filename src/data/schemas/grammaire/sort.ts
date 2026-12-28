@@ -394,9 +394,9 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   if (v.condition) walkConditionLeaves(v.condition, (f) => {
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
   });
-  // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle
-  if (!opsRetenues([v.prix, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.sl === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
-    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort ou de l’option qui les remplace.' });
+  // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle ; HEPG 46 l.155 : celle qu'ouvre le groupe de l'échelle la lit
+  if (!opsRetenues([v.prix, v.options?.map((o) => (o.remplace || v.echelle ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.sl === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
+    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort, de l’option qui les remplace ou de celle du groupe qui ouvre l’échelle (« echelle »).' });
 }), {
   condition: { label: 'Condition', hint: 'Lue sur le lanceur, ou sur la relation de la cible au lanceur' },
   prix: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },

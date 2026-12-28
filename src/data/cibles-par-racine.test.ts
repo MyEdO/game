@@ -25,7 +25,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consommable', champ: /^\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'miscast.json' },
   { racine: 'consommable', champ: /^\.lecture\.effets[.[]/, fichier: 'trappings.json' },
   { racine: 'consommable', champ: /^\.repas[.[]/, fichier: 'etats-d-objet.json' },
-  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(sort\.)?target\.structures|ritual\.sacrifice)[.[]/, fichier: 'spells.json' },
+  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(sort\.)?target\.(structures|enChemin\.etapes\[\d+\](\.echec)?)|ritual\.sacrifice)[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.(faveurDuPacte|pression))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.passive\[\d+\]\.flow[.[]/, fichier: 'qualities.json' },

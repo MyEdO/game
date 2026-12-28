@@ -239,7 +239,7 @@ describe('vocabulaire de la grammaire — DÉRIVÉ des schémas, jamais recopié
   it('l’introspection VOIT les formes canoniques (une dérivation muette rendrait la garde vacueuse)', () => {
     expect(signatures.length).toBeGreaterThan(10);
     const parCles = new Set(signatures.map((s) => s.cles.slice().sort().join(',')));
-    for (const attendue of ['id,spec', 'book,note,page', 'fois,n,plus,sides', 'x,y'])
+    for (const attendue of ['id,spec', 'book,note,page', 'fois,n,plus,relanceAuMax,sides', 'x,y'])
       expect(parCles, `signature canonique « ${attendue} » perdue par l’introspection.`).toContain(attendue);
   });
 

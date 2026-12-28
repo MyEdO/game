@@ -5440,7 +5440,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   const jusquAuSlotLibre = (poser?: PoseDe, choisir?: ChoisitCle) => {
     const vues: string[] = [];
     const etapes: string[] = [];
-    for (let i = 0; i < 80 && get().pendingCascade; i++) {
+    for (let i = 0; i < 80 && (get().pendingCascade || get().pendingFateSave); i++) {
+      if (get().pendingFateSave) { get().fenetreChoisir('destin', 'issue', 'survivre'); continue; }
       const p = get().pendingCascade!.purpose;
       if (vues[vues.length - 1] !== p) vues.push(p);
       expect(journeesVivantes().length, 'jamais deux journées vivantes').toBeLessThanOrEqual(1);

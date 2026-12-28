@@ -83,7 +83,7 @@ describe('Ce que la donnée seule joue', () => {
     const esprit = invoque(c);
     expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(c.qui('l'), CAT), effectiveMovement(esprit, CAT) > 0, apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit.traits, 'ethere', CAT)]).toEqual([true, 0, true, false, true]);
     scene(c, { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 4, y, side: 'E', material: { id: 'pierre' } })) as never });
-    expect([atteint(c, esprit.id, 6), narrees('chevaucher-l-obscurite')]).toEqual([true, 1]);
+    expect([atteint(c, esprit.id, 6), narrees('chevaucher-l-obscurite')]).toEqual([true, 0]);
   });
 
   it.each([['un cheval', 'cheval-de-monte', REUSSIT, true], ['un homme leste', undefined, REUSSIT, false], ['un homme lent', undefined, RATE, true]] as const)('Crevasse : %s y tombe ou non (VDM 04 l.339)', (_, creatureId, de, tombe) => {

@@ -6889,7 +6889,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "effetDurable",
@@ -6903,7 +6903,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "condition",
@@ -6931,7 +6931,7 @@
                                   "kind": "effet",
                                   "effet": {
                                     "type": "ops",
-                                    "on": "target",
+                                    "on": "ciblesDuSort",
                                     "ops": [
                                       {
                                         "op": "condition",
@@ -6969,7 +6969,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "effetDurable",
@@ -6983,7 +6983,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "condition",
@@ -7011,7 +7011,7 @@
                                   "kind": "effet",
                                   "effet": {
                                     "type": "ops",
-                                    "on": "target",
+                                    "on": "ciblesDuSort",
                                     "ops": [
                                       {
                                         "op": "condition",
@@ -7046,7 +7046,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "effetDurable",
@@ -7060,7 +7060,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "disarm",
@@ -7100,7 +7100,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "effetDurable",
@@ -7114,7 +7114,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "disarm",
@@ -7154,7 +7154,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "effetDurable",
@@ -7193,7 +7193,7 @@
                                   "kind": "effet",
                                   "effet": {
                                     "type": "ops",
-                                    "on": "target",
+                                    "on": "ciblesDuSort",
                                     "ops": [
                                       {
                                         "op": "condition",
@@ -7215,7 +7215,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "amputer",
@@ -7251,7 +7251,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "effetDurable",
@@ -7290,7 +7290,7 @@
                                   "kind": "effet",
                                   "effet": {
                                     "type": "ops",
-                                    "on": "target",
+                                    "on": "ciblesDuSort",
                                     "ops": [
                                       {
                                         "op": "condition",
@@ -7312,7 +7312,7 @@
                                 "kind": "effet",
                                 "effet": {
                                   "type": "ops",
-                                  "on": "target",
+                                  "on": "ciblesDuSort",
                                   "ops": [
                                     {
                                       "op": "amputer",
@@ -7352,13 +7352,6 @@
                       "kind": "sequence",
                       "etapes": []
                     }
-                  },
-                  "viseUnAdversaire": true,
-                  "parmi": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "effet",
-                    "effet": "localisation-frappee"
                   }
                 }
               ]
