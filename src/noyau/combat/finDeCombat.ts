@@ -1198,9 +1198,9 @@ function reporterLaBataille(get: Get, set: SetFn): Pick<BattleState, 'pertesAdve
 }
 
 /** Ce que le camp vainqueur `camp` prend aux vaincus de la bataille (`BattleState.butinDesVaincus`) : leurs Bourses, versées à sa
- *  compagnie (`verserLesBourses`), leurs dépouilles (`butinDesVaincus`), et qui peut les recevoir (`receveursDuButin`) : le groupe,
+ *  compagnie (`verserLesBourses`), leurs dépouilles (`butinDesVaincus`), sans butin déclaré ce qu'ils tenaient des siens, et qui peut les recevoir (`receveursDuButin`) : le groupe,
  *  sinon la bande que tient un joueur (`bandeTenue`), à la table ou non ; sans elle, personne ne les prend.
- *  MyEdO/game#6358 ; MyEdO/game#7875 */
+ *  MyEdO/game#6358 ; MyEdO/game#7875 ; MyEdO/game#5042 */
 function partDuVainqueur(get: Get, set: SetFn, camp: Exclude<Camp, 'neutre'>): { receveurs: Combatant[]; depouilles: LootGear[]; bourses: number } {
   const s = get();
   const { combatants, butinDesVaincus: ouvert } = s.battle!;
@@ -1208,9 +1208,9 @@ function partDuVainqueur(get: Get, set: SetFn, camp: Exclude<Camp, 'neutre'>): {
   const membres = camp === 'groupe' && s.party.length ? s.party : siens;
   if (!membres.length) return { receveurs: [], depouilles: [], bourses: 0 };
   const bande = compagnieDeLaPlace(s, garanti(placeDuHeros(s, membres[0].id), membres[0].id, 'place du vainqueur'));
-  const vaincus = ouvert ? vaincusADepouiller(combatants, camp === 'groupe' ? 'hostile' : 'groupe', survivantsPlaces(s), s.catalogue) : [];
-  const depouilles = butinDesVaincus(vaincus, s.forgerUnId, s.catalogue);
-  const bourses = verserLesBourses(get, set, vaincus, bande);
+  const vaincus = vaincusADepouiller(combatants, camp === 'groupe' ? 'hostile' : 'groupe', survivantsPlaces(s), s.catalogue);
+  const depouilles = butinDesVaincus(vaincus, s.forgerUnId, s.catalogue, ouvert ? undefined : new Set(membres.map((h) => h.id)));
+  const bourses = ouvert ? verserLesBourses(get, set, vaincus, bande) : 0;
   return { receveurs: receveursDuButin(get(), membres.map((h) => garanti(membreParId(get(), h.id), h.id, 'vainqueur')), effectifDeLaCompagnie(get(), bande)), depouilles, bourses };
 }
 

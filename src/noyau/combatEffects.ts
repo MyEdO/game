@@ -763,11 +763,12 @@ export const vaincusADepouiller = (combattants: readonly Combatant[], vaincu: Ca
   combattants.filter((c) => campDeNature(c) === vaincu && !c.exitReason && !rentres.has(c.id) && isOutOfAction(c, cat));
 
 /** Les lignes de butin des possessions de `vaincus` : un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la
- *  ligne `transfert` fige, l'armure faite pour son porteur (`quitterSonPorteur`) ; leur Bourse va à `verserLesBourses`.
- *  #5201 § 7 ; ADE3 22 l.11 ; MyEdO/game#7875 */
-export function butinDesVaincus(vaincus: readonly Combatant[], idNeuf: FabriqueDId, cat: Catalogue): LootGear[] {
+ *  ligne `transfert` fige, l'armure faite pour son porteur (`quitterSonPorteur`) ; leur Bourse va à `verserLesBourses`. Sous `repris`,
+ *  les seuls objets qui viennent d'un de ces combattants (`ItemInstance.provenance`).
+ *  #5201 § 7 ; ADE3 22 l.11 ; MyEdO/game#7875 ; MyEdO/game#5042 */
+export function butinDesVaincus(vaincus: readonly Combatant[], idNeuf: FabriqueDId, cat: Catalogue, repris?: ReadonlySet<string>): LootGear[] {
   return vaincus.flatMap((c) => {
-    const items = (c.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID);
+    const items = (c.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID && (!repris || (i.provenance !== undefined && repris.has(i.provenance))));
     const uids = new Set(items.map((i) => i.uid));
     return items.filter((i) => !i.inside || !uids.has(i.inside)).map((objet) => ({
       uid: idNeuf('it'), label: itemLabel(objet, cat), magic: porteUneAura(objet),
