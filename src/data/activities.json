@@ -9708,19 +9708,19 @@
                   {
                     "op": "rollTable",
                     "table": {
-                      "id": "vdm-symboles-augure"
+                      "id": "vdm-symboles-augure-inverses"
                     }
                   },
                   {
                     "op": "rollTable",
                     "table": {
-                      "id": "vdm-symboles-augure"
+                      "id": "vdm-symboles-augure-inverses"
                     }
                   },
                   {
                     "op": "rollTable",
                     "table": {
-                      "id": "vdm-symboles-augure"
+                      "id": "vdm-symboles-augure-inverses"
                     }
                   }
                 ]
@@ -9758,13 +9758,13 @@
                     {
                       "op": "rollTable",
                       "table": {
-                        "id": "vdm-symboles-augure"
+                        "id": "vdm-symboles-augure-inverses"
                       }
                     },
                     {
                       "op": "rollTable",
                       "table": {
-                        "id": "vdm-symboles-augure"
+                        "id": "vdm-symboles-augure-inverses"
                       }
                     }
                   ]
@@ -9802,7 +9802,7 @@
                       {
                         "op": "rollTable",
                         "table": {
-                          "id": "vdm-symboles-augure"
+                          "id": "vdm-symboles-augure-inverses"
                         }
                       }
                     ]
@@ -9842,7 +9842,7 @@
         }
       ]
     },
-    "maison": "Tableau d'Augure (VDM 03 l.487-497, regles.json id `tableau-augure`) : les DR « Succès Stupéfiant »/« Succès » laissent au joueur le CHOIX d'un ou deux symboles — aucune primitive de pick manuel en table, modélisé par un jet supplémentaire (comme les DR à lancer). Le bonus/malus DR différé « au premier Test dans la Compétence listée » n'est pas appliqué mécaniquement (le symbole tiré reste narratif) — #914.",
+    "maison": "Tableau d'Augure (VDM 03 l.487-497, regles.json id `tableau-augure`) : les DR « Succès Stupéfiant »/« Succès » laissent au joueur le CHOIX d'un ou deux symboles — aucune primitive de pick manuel en table, modélisé par un jet supplémentaire (comme les DR à lancer). Un symbole vaut +1 DR, inversé −1 DR ; le −1 DR qu'un joueur préférerait d'un symbole favorable (VDM 03 l.485) n'est pas offert. Valeurs maison révisables.",
     "stake": [
       {
         "genre": "palier",

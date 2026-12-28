@@ -19,6 +19,7 @@ import { refusDeLaCibleNommee, refusDuLancer } from './combat/incantation';
 import { emptyScene } from './monde/scene';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { CastResult } from '../engine/magic';
+import { matsDuNavire } from '../engine/coque';
 import { effectiveMovement } from '../engine/encumbrance';
 import { navalTestTypeDR } from '../engine/navalTraits';
 import { degatsReduits } from '../engine/mitigation';
@@ -306,6 +307,9 @@ describe('les Détroits et les Tourbillons en voyage', () => {
 
 describe('la mer de Mathlann', () => {
   const nef = (vehicule: string) => combattantDeTest({ id: 'nef', label: 'nef', kind: 'heros', bodyShape: 'vehicule', creatureId: vehicule, pos: { x: 9, y: 5 }, conditions: [], weapons: [] } as Partial<Combatant>);
+  it('les mâts d’un navire sont ceux de sa fiche, sinon ceux que dresse son plan (HEPG 46 l.149)', () => {
+    expect(['barge-fluviale', 'cogue', 'loup-imperial'].map((id) => matsDuNavire(nef(id), catalogueDuBanc()))).toEqual([1, 1, 3]);
+  });
   /** Une rive d'eau dans les `n` premières colonnes. */
   const rive = (n: number) => { const vide = emptyScene('scene-test', 30, 11); return { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 30 < n ? 'eau' : t)) }] }; };
 

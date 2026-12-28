@@ -128,11 +128,16 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }, { label: 'Un navire' }),
   /** Une structure, le bâtiment entier que tient celle qu'il vise : ses murs, ses portes et ceux qui s'y trouvent, une porte ou un
    *  contenant à verrous (`fermetureDe`, `noyau/monde/decorVise.ts`). LDB 42 l.181 ; LDB 47 l.107, l.267 ; Lustria 53 l.151 ; DSLF 079 l.13 ; LDB 47 l.392 ; CRB 070 l.537 */
-  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.507 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional() })
+  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.507 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional(),
+    /** Ses cibles supplémentaires, les plus proches de la première, chacune une fois ; le sol s'ouvre de l'une à l'autre, et `flow` se joue sur qui s'y tient. Lustria 53 l.162 */
+    entreLesCibles: nommerChamps(z.strictObject({ largeurM: z.number().positive(), profondeurM: z.number().positive(), flow: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow }), {
+      largeurM: { label: 'largeur (m)' }, profondeurM: { label: 'profondeur (m)' }, flow: { label: 'Effets sur qui s’y tient' },
+    }).optional() })
+    .refine((t) => !t.entreLesCibles || t.quoi.every((q) => q === 'structure' || q === 'batiment'), { path: ['entreLesCibles'], message: '« entreLesCibles » va d’un bâtiment à l’autre : « quoi » ne nomme que « structure » ou « batiment ».' })
     .refine((t) => t.tailleMax === undefined || t.quoi.includes('objet'), { path: ['tailleMax'], message: '« tailleMax » borne un objet : ajouter « objet » à « quoi ».' })
     .refine((t) => t.encMax === undefined || t.tailleMax !== undefined, { path: ['encMax'], message: '« encMax » pèse les objets au sol : « tailleMax » borne le décor sans Encombrement.' })
     .refine((t) => !t.vegetal || t.quoi.every((q) => q === 'objet'), { path: ['vegetal'], message: '« vegetal » ne retient que des objets posés : écrire « quoi: [objet] ».' }), {
-    kind: { label: 'Type' }, quoi: { label: 'Décor visé' }, vegetal: { label: 'Une plante ou un arbre' }, encMax: { label: 'Encombrement au plus', hint: 'Pèse les objets au sol ; tout autre décor se mesure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, tailleMax: { label: 'Plus grande dimension en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    kind: { label: 'Type' }, quoi: { label: 'Décor visé' }, vegetal: { label: 'Une plante ou un arbre' }, entreLesCibles: { label: 'Crevasse entre les cibles', hint: 'Présente : la Surincantation ajoute les cibles les plus proches de la première' }, encMax: { label: 'Encombrement au plus', hint: 'Pèse les objets au sol ; tout autre décor se mesure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, tailleMax: { label: 'Plus grande dimension en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   }, { label: 'Un décor' }),
 ]);
 

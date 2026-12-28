@@ -493,6 +493,7 @@ import {
   lieuDuContact,
   aireDuSort,
   toucherEnChemin,
+  ouvrirEntreLesCibles,
   toucherLesStructures,
   opDeChaine,
   mesuresDuRebond,
@@ -3675,6 +3676,7 @@ export function applyCast(
       }
       for (const nu of batiment.filter((c) => c.effondree && !inBattleId(get().battle, c.id))) collapseStructure(get, set, nu);
       toucherLesVoisins(appliquerSansTouche);
+      if (!res.dispelled) logLines.push(...ouvrirEntreLesCibles(get, set, caster, lancer(), targets));
       // LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101
       if (spec.breathAttack && ancre) {
         if (battle && caster.pos) {

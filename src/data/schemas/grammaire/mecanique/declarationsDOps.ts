@@ -1345,9 +1345,9 @@ export const DECLARATIONS_D_OPS = {
   /** L'état (`ItemInstance.etat`) de l'objet en jeu (`OpsCtx.objet`), ou de ceux que `cibleObjet` retient chez la cible : `nombre` unités au
    *  plus, tout le lot sans lui. Un état passager (`etats-d-objet.json`) vaut la durée du contexte ; les autres restent. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 10 l.465 ; ADE3 64 l.11 */
   poserLEtatDeLObjet: nommerChamps(z.strictObject({
-    op: z.literal('poserLEtatDeLObjet'), etat: ref('etatDObjet'), nombre: formulaSchema.optional(), ...CHAMPS_D_OBJET_AU_CHOIX,
+    op: z.literal('poserLEtatDeLObjet'), etat: ref('etatDObjet'), esprit: ref('creature').optional(), nombre: formulaSchema.optional(), ...CHAMPS_D_OBJET_AU_CHOIX,
   }), {
-    op: { label: "opération" }, etat: { label: "état" }, nombre: { label: "unités", hint: "Vide : tout le lot", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...META_D_OBJET_AU_CHOIX,
+    op: { label: "opération" }, etat: { label: "état" }, esprit: { label: "esprit lié", hint: "Celui qui habite l’objet" }, nombre: { label: "unités", hint: "Vide : tout le lot", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...META_D_OBJET_AU_CHOIX,
   }),
   /** L'objet en jeu (`OpsCtx.objet`), ou ceux que `cibleObjet` retient chez la cible, change de nature ou de nombre : une unité du lot
    *  devient `objet`, ou la fiche `matierePremiere` au poids et au prix de l'objet fondu ; `memeObjet` multiplie tout le lot par
@@ -1883,9 +1883,10 @@ export const DECLARATIONS_D_OPS = {
   spendAdvantage: nommerChamps(z.strictObject({ op: z.literal('spendAdvantage'), amount: z.number().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" } }),
   /** Aucun Sort du Domaine `domaine` ne vise plus le corps. Sans `domaine`, le corps d'un mort est perdu, à jamais ou `jours` jours :
    *  aucun Sort ne le vise ni ne le relève, et rien ne le reconstitue. LDB 42 l.78, l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.77, l.93, l.107 ; CRB 071 l.139 ;
-   *  HEPG 42 l.151, l.213 */
-  consacrerLeCorps: nommerChamps(z.strictObject({ op: z.literal('consacrerLeCorps'), domaine: ref('domain').optional(), jours: z.number().int().positive().optional() })
-    .refine((o) => !o.domaine || o.jours === undefined, { path: ['jours'], message: '`jours` borne la perte du corps, sans `domaine`.' }), { op: { label: "opération" }, domaine: { label: "Domaine écarté", hint: 'Vide : le corps est perdu pour tout Sort' }, jours: { label: "jours" } }),
+   *  HEPG 42 l.151, l.213. `ame` : son âme est partie, et son corps reste. HEPG 42 l.201 */
+  consacrerLeCorps: nommerChamps(z.strictObject({ op: z.literal('consacrerLeCorps'), domaine: ref('domain').optional(), jours: z.number().int().positive().optional(), ame: z.literal(true).optional() })
+    .refine((o) => !o.ame || (!o.domaine && o.jours === undefined), { path: ['ame'], message: '`ame` ne touche pas au corps : sans `domaine` ni `jours`.' })
+    .refine((o) => !o.domaine || o.jours === undefined, { path: ['jours'], message: '`jours` borne la perte du corps, sans `domaine`.' }), { op: { label: "opération" }, domaine: { label: "Domaine écarté", hint: 'Vide : le corps est perdu pour tout Sort' }, jours: { label: "jours" }, ame: { label: "âme partie", hint: 'Rien ne le reconstitue ; le corps reste' } }),
   /** `survie` : ce que le Point de Destin laisse à la place de la mort, au lieu de sortir de la rencontre. LRCC 23 l.301 */
   kill: nommerChamps(z.strictObject({
     op: z.literal('kill'),
@@ -2361,6 +2362,9 @@ export const DECLARATIONS_D_OPS = {
   sonEtouffe: nommerChamps(z.strictObject({ op: z.literal('sonEtouffe'), sens: enumNomme({ sortie: 'aucun son ne s’en échappe', entree: 'aucun son n’y entre', interieur: 'aucun son n’y est produit' }) }), { op: { label: "opération" }, sens: { label: "sens" } }),
   /** La voix du porteur porte à `facteur` fois sa portée, que rien n'étouffe ; lu par `withinVoice` (`noyau/monde/commandTeam.ts`). HEPG 37 l.115 */
   porteeDeVoix: nommerChamps(z.strictObject({ op: z.literal('porteeDeVoix'), facteur: z.number().min(1) }), { op: { label: "opération" }, facteur: { label: 'portée multipliée par' } }),
+  /** Le lien du porteur avec ses bêtes liées tient à `metres` : leurs auras à leur maître l'atteignent jusque-là, sauf leur Assistance ;
+   *  lu par `projeterLesAuras` (`noyau/monde/auras.ts`). HEPG 47 l.127 */
+  porteeDuLien: nommerChamps(z.strictObject({ op: z.literal('porteeDuLien'), metres: formuleSansTirageSchema }), { op: { label: "opération" }, metres: { label: 'distance (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
   /** Aucun pion de l'État `etat` ne se retire du porteur tant que l'effet dure (`raisonVerrouEtat`). ZI 13 l.631, l.973 */
   etatRetenu: nommerChamps(z.strictObject({ op: z.literal('etatRetenu'), etat: ref('etat'), durationRounds: formulaSchema.optional() }), { op: { label: "opération" }, etat: { label: "État" }, durationRounds: META_D_ECHEANCE.durationRounds }),
   /** Des pièces de créature du porteur, `enc` unités au plus, restent à jamais à leur état Conservé (`maintenirLesPieces`,
@@ -2862,7 +2866,7 @@ export const DECLARATIONS_D_OPS = {
     movementOnly: z.boolean().optional(),
     sense: senseSchema.optional(),
     diseases: refs('maladie').optional(),
-    skills: listeSansCle(z.array(ref(ouReserve(idDe('skill'), ARG_TEMPLATE)))).optional(),
+    skills: listeSansCle(z.array(refOuSpec('skill', undefined, 'specSeule', ouReserve(idDe('skill'), ARG_TEMPLATE)))).optional(),
     exceptSkills: listeSansCle(z.array(ref('skill'))).optional(),
     attaque: porteeDAssautSchema.optional(),
     unite: enumNomme({ dr: 'en DR', desavantage: 'en Désavantage', avantage: 'en Avantage', /** ADE II 04 l.160 */ cran: 'en crans de Difficulté' }).optional(),
@@ -2943,8 +2947,8 @@ export const DECLARATIONS_D_OPS = {
     sorts: refs('spell', { min: 1 }).optional(),
     perSL: formuleParDRSchema.optional(),
   }), { op: { label: "opération" }, radius: { label: "rayon" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, mod: { label: "modificateur" }, sorts: { label: "Sorts gênés", hint: "Absent : tous", texte: { regime: "technique" } }, perSL: { label: "rayon par DR" } }),
-  /** Un phénomène arcanique posé, ou ceux dont le bonus d'Incantation et de Focalisation est neutralisé : pour les Tests du
-   *  porteur, ou `auLieu` pour ceux de quiconque s'y trouve. HEPG 42 l.51-53, l.81 ; TOS 27 l.44 */
+  /** Un phénomène arcanique posé, ceux dont le bonus d'Incantation et de Focalisation est neutralisé, ou le Flux magique que nul ne choisit plus : pour les Tests du
+   *  porteur, ou `auLieu` pour ceux de quiconque s'y trouve. HEPG 42 l.51-53, l.71, l.81 ; TOS 27 l.44 */
   phenomene: nommerChamps(z.strictObject({
     op: z.literal('phenomene'),
     pose: ref('phenomeneArcanique', {
@@ -2952,10 +2956,11 @@ export const DECLARATIONS_D_OPS = {
       winds: nommerNoeud(refs('domain', { min: 1 }).optional(), { nom: 'Vents du phénomène', texte: { regime: 'technique' } }),
     }).optional(),
     neutralise: refs('phenomeneArcanique', { min: 1 }).optional(),
+    fluxSansMaitre: z.literal(true).optional(),
     auLieu: z.literal(true).optional(),
     durationRounds: formulaSchema.optional(),
-  }).refine((o) => (o.pose === undefined) !== (o.neutralise === undefined), 'pose un phénomène, ou en neutralise'), {
-    op: { label: "opération" }, pose: { label: "phénomène posé" }, neutralise: { label: "phénomènes neutralisés", texte: { regime: "technique" } },
+  }).refine((o) => [o.pose, o.neutralise, o.fluxSansMaitre].filter((x) => x !== undefined).length === 1, 'pose un phénomène, en neutralise, ou laisse le Flux sans maître'), {
+    op: { label: "opération" }, pose: { label: "phénomène posé" }, neutralise: { label: "phénomènes neutralisés", texte: { regime: "technique" } }, fluxSansMaitre: { label: "Flux magique sans maître", hint: "Nul ne le choisit depuis un appui arcanique" },
     auLieu: { label: "pour tout le lieu", hint: "Absent : pour les Tests de son porteur" }, durationRounds: META_D_ECHEANCE.durationRounds,
   }),
   incomingAdvantage: nommerChamps(z.strictObject({

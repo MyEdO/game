@@ -22,7 +22,7 @@ import { campOf } from '../../engine/relations';
 import { effetsAgissants, memeSource, traitSuspendu } from '../../engine/suspension';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { traitAuras } from '../../engine/traits/dispatch';
-import { passiveMods } from '../../engine/trauma';
+import { opsDuPorteur, passiveMods } from '../../engine/trauma';
 import { effectRef, type Combatant, type ItemInstance, type QualityInstance } from '../../engine/types';
 import { vivante } from '../../engine/structures';
 import { distanceDeCombat } from './lineOfSight';
@@ -103,7 +103,7 @@ const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unkno
 
 /** Les `passifsProjetes` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une aura au `maitre` ne
  *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case, hors rencontre, un
- *  propriétaire et ses bêtes liées sont ensemble. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source ; une rune que
+ *  propriétaire et ses bêtes liées sont ensemble ; l'op `porteeDuLien` du maître porte l'aura jusqu'à lui, sans son Assistance (HEPG 47 l.127). Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source ; une rune que
  *  plusieurs objets à portée portent joue pour le seul qui en a le plus d'exemplaires (`donsRetenus`) ; un objet de `poses` émet
  *  pour le camp des héros. ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 33 l.19 ; DPG 34 l.265 */
 export const aurasDuCombat = (scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> =>
@@ -138,7 +138,10 @@ function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[],
         return aura.affects === 'servants' || ensemble || (!!de.pos && !!c.pos && (distance ??= distanceDeCombat(scene, de, c, cat) * mpt) <= porteeM);
       };
     };
-    const desActeurs = sources.flatMap((s) => s.auras.filter(touche(s)));
+    const lien = Math.max(0, ...opsDuPorteur(c, 'porteeDuLien', cat).map((o) => valeurSansTirage(o.metres, c, cat)));
+    const auLien = (s: (typeof sources)[number]): AuraEmise[] => s.auras.flatMap((a) => (a.aura.affects !== 'maitre' || a.porteeM >= lien || touche(s)(a) ? []
+      : [{ ...a, porteeM: lien, aura: { ...a.aura, passive: a.aura.passive.filter((op) => op.op !== 'assistance') } }])).filter(touche(s));
+    const desActeurs = sources.flatMap((s) => [...s.auras.filter(touche(s)), ...(lien ? auLien(s) : [])]);
     const recues = [
       ...desActeurs.filter((a, i) => !a.aura.sourceUnique || !desActeurs.slice(0, i).some((b) => memeSource(b.src, a.src))),
       ...donsRetenus(sources.flatMap((s) => s.objets.map((o) => o.filter(touche(s)))), ({ cle }) => cle).flat(),

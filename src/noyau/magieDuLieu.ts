@@ -59,9 +59,12 @@ export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'p
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),
     ...presents.flatMap((c) => effetsAgissants(c).filter((e) => e.phenomene?.auLieu)),
   ].flatMap((e) => e.phenomene ?? []);
-  if (!effets.length) return lieu;
+  const flux = etat.battle?.fluxMagique;
+  if (!effets.length && flux === undefined) return lieu;
   return {
     ...lieu,
+    ...(flux === undefined ? {} : { flux }),
+    ...(effets.some((x) => x.fluxSansMaitre) ? { fluxSansMaitre: true as const } : {}),
     poses: effets.flatMap(({ pose }) => pose ?? []),
     neutralises: effets.flatMap(({ neutralise }) => neutralise ?? []),
   };

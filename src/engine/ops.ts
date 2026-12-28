@@ -2171,7 +2171,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'penitenceAchevee': return effetsAPenitence(c).length ? null : { op: 'penitenceAchevee' };
     case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? { op: 'sinMod' } : null;
     case 'retirerLIvresse': return porteurDIvresse(c) ? null : { op: 'retirerLIvresse' };
-    case 'consacrerLeCorps': return (o.domaine ? c.corpsConsacre?.includes(o.domaine.id) : c.corpsPerdu) ? { op: 'consacrerLeCorps' } : null;
+    case 'consacrerLeCorps': return (o.ame ? c.ameBannie : o.domaine ? c.corpsConsacre?.includes(o.domaine.id) : c.corpsPerdu) ? { op: 'consacrerLeCorps' } : null;
     case 'ranimer': return peutEtreRanime(c, o.depuis.minutes, ctx.now) ? null : { op: 'ranimer' };
     case 'cureDisease':
       return maladiesAGuerir(c, o.disease?.id, o.saufMagiques).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureDisease' };
@@ -2887,7 +2887,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         retirerLIvresse(target, sortie, cat);
         break;
       case 'consacrerLeCorps':
-        if (o.domaine) target.corpsConsacre = [...(target.corpsConsacre ?? []), o.domaine.id];
+        if (o.ame) target.ameBannie = true;
+        else if (o.domaine) target.corpsConsacre = [...(target.corpsConsacre ?? []), o.domaine.id];
         else target.corpsPerdu = o.jours === undefined ? {} : { jusqua: garanti(ctx.now, 'consacrerLeCorps', 'heure de la partie') + o.jours * MINUTES_PER_DAY };
         appliquer(o);
         break;
@@ -3056,7 +3057,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree = entreeDe('etatsDObjet', o.etat.id, cat)?.passager ? durationFromCtx(ctx) : undefined;
         const jusquA = duree && minuteDeFin(duree, ctx);
         const nombre = o.nombre === undefined ? Infinity : Math.round(formuleDuCtx(o.nombre, sujets, ctx));
-        for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
+        for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(o.esprit ? { esprit: o.esprit.id } : {}), ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
           appliquer({ op: o.op, etat: o.etat }, jusquA === undefined ? undefined : { scale: 'clock', until: jusquA }, objetTenu(objet));
         }
         break;
@@ -4623,6 +4624,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'inapercu':
       case 'percer':
       case 'porteeDeVoix':
+      case 'porteeDuLien':
       case 'visionLointaine':
       case 'sensDeLaMagie':
       case 'regardDepuis':
@@ -4632,7 +4634,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'traverserLesObstacles':
       case 'tempsSuspendu': {
         const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : durationFromCtx(ctx);
-        const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o;
+        const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o.op === 'porteeDuLien' ? { ...o, metres: formuleDuCtx(o.metres, sujets, ctx) } : o;
         if (o.op === 'inapercu' && (o.cibleObjet || o.objet !== undefined)) {
           for (const objet of uidsRetenus(o).flatMap((uid) => target.items?.find((i) => i.uid === uid) ?? [])) {
             poserUnPorteur(target, { passive: [{ op: o.op, forme: o.forme, objet: objet.uid }] }, ctx, duree);

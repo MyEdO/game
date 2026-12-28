@@ -22,7 +22,7 @@ import { garanti } from '../lib/garanti';
 import { EMPTY_FLOW, evalCondition, opsRetenues, reecrireFlow, type EffectTrigger } from '../engine/flowCore';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { domainesPratiques } from '../engine/grimoire';
-import { ficheDObjetPorte, itemFromTrappingById, itemLabel, objetsVisables, objetTenu, revelerLObjet, sePorteAReception } from '../engine/items';
+import { ficheDObjetPorte, itemFromTrappingById, itemLabel, objetsVisables, objetTenu, revelerLObjet, sePorteAReception, type ObjetVise } from '../engine/items';
 import type { EntreeDuJournal, FaitRevele, IntentionRevelee, LieuRevele, MaleficeRevele, MortRevelee, ObjetRevele } from '../engine/journal';
 import { effectiveMovement } from '../engine/encumbrance';
 import { nomDe } from '../engine/nom';
@@ -30,6 +30,7 @@ import type { GameOp, OpsCtx, RevelationAuLanceur } from '../engine/ops';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { effectivelyHostile } from '../engine/relations';
 import { testValue } from '../engine/skills';
+import { effetsAgissants } from '../engine/suspension';
 import { effectiveTalents, traitsPortes } from '../engine/talentsPossedes';
 import { semble } from '../engine/trauma';
 import type { SpellData } from '../data';
@@ -56,11 +57,13 @@ import { sceneDuLieu } from './monde/registreDesScenes';
 import { indiceDuNarratif, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { casesDeFace, dialoguesDeLaScene, porteMasquee, type SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { pnjSansCase } from './monde/spawn';
 import { actionsAuthorees } from './monde/usable';
 import { ownsLocal } from './netOwnership';
 import { objetsPerdus, porteurDuLot } from './objetsAuSol';
 import { ambitionsDuPorteur } from './partyFlow';
 import { personnesRencontrees } from './personneChoisie';
+import { sourceDeLaGraine } from './rollSeam';
 import { nomEnVue, pnjsEnVue } from './visionDuGroupe';
 import { caseDuRegard } from './visionState';
 import { lieuDuGroupe, nomDuLieu, tailleDuLieu } from './worldMap';
@@ -101,6 +104,9 @@ const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsAct
   return { sort: spellId, levee: leveesDuSort(spellId, cat), ...(duree?.scale === 'rounds' ? { reste: { rounds: duree.left } } : duree?.scale === 'clock' ? { reste: { jusquA: duree.until } } : {}) };
 });
 
+/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 03 l.485 ; VDM 07 l.297 */
+const presagesDe = (c: Combatant): string[] => effetsAgissants(c).flatMap((e) => (e.effectId && e.source?.kind === 'activite' && e.passive?.some((o) => o.op === 'testMod' && o.usage === 'prochain') ? [e.effectId] : []));
+
 /** Les Attributs du corps. VDM 05 l.350 */
 const ATTRIBUTS_PHYSIQUES = ['force', 'endurance', 'initiative', 'agilite', 'dexterite'] as const satisfies readonly CharKey[];
 
@@ -138,6 +144,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
       const [forte] = muet ? [] : (c.skills ?? []).filter((x) => refCouvre({ id: 'focalisation' }, x) && x.spec !== undefined).sort((a, b) => b.advances - a.advances);
       return { quoi: champ, nom, ...(forte ? { domaine: forte.spec } : {}) };
     }
+    case 'presages': return { quoi: champ, nom, effets: presagesDe(c) };
     case 'malefices': return { quoi: champ, nom, malefices: maleficesDe(c, cat) };
     case 'magie': return {
       quoi: champ, nom, vents: [...new Set([...domainesPratiques(c, cat).filter(duVent), ...sorts().flatMap((x) => entreeDe('spells', x.spellId, cat)?.domainId?.id ?? [])])].filter((d) => entreeDe('domains', d, cat)?.wind),
@@ -159,7 +166,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
 type FaitDUnePersonne = Extract<FaitRevele, { nom: PlayerText; quoi: ChampDUnePersonne }>;
 /** Le fait `f` dit-il quelque chose, ou seulement qu'il n'y a rien à dire ? */
 const ditQuelqueChose = (f: FaitDUnePersonne): boolean => (f.quoi === 'corruption' ? f.points > 0 || !!f.trait : f.quoi === 'competences' ? f.competences.length > 0 : f.quoi === 'talents' ? f.talents.length > 0 : f.quoi === 'traits' || f.quoi === 'mutations' || f.quoi === 'sorts' ? f.ids.length > 0
-  : f.quoi === 'metal' ? f.objets.length > 0 || f.pistoles > 0 : f.quoi === 'magie' ? f.vents.length > 0 || !!f.sort : f.quoi === 'sorcier' ? f.oui : f.quoi === 'specialisation' ? !!f.domaine : f.quoi === 'malefices' ? f.malefices.length > 0 : true);
+  : f.quoi === 'metal' ? f.objets.length > 0 || f.pistoles > 0 : f.quoi === 'magie' ? f.vents.length > 0 || !!f.sort : f.quoi === 'sorcier' ? f.oui : f.quoi === 'specialisation' ? !!f.domaine : f.quoi === 'presages' ? f.effets.length > 0 : f.quoi === 'malefices' ? f.malefices.length > 0 : true);
 
 /** Un effet de scène ou une op qui nuit à qui le subit. LDB 47 l.53 */
 const EFFETS_NUISIBLES: ReadonlySet<unknown> = new Set(['zoneBlast', 'fall', 'inflictDisease', 'inflictTrauma', 'corruptionExposure', 'waterExposure']);
@@ -229,15 +236,15 @@ function presencesAutour(s: EtatLu, porteur: Combatant, lanceur: Combatant, metr
   });
 }
 
-/** Les objets à `metres` au plus de `porteur` que retient `vise` : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 04 l.290 */
-function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, vise: NonNullable<RevelationAuLanceur['cibleObjet']>): (ObjetRevele & { id: string; pos: PresenceRevelee['pos'] })[] {
+/** Les objets à `metres` au plus de `porteur` que `viser` retient des possessions d'un porteur : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 04 l.290 */
+function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, viser: (c: Combatant) => readonly ObjetVise[]): (ObjetRevele & { id: string; pos: PresenceRevelee['pos'] })[] {
   const { scene, objetsAuSol, catalogue: cat, flags } = s;
   const centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];
   const portee = porteeEnCases(metres, echelleDe(scene));
   let rang = 0;
   const deLaFiche = (id: string): ItemInstance[] => { const it = itemFromTrappingById(id, () => `${id}-${rang += 1}`, objetDuNarratif(s.campaignNarratif, cat), undefined, cat); return it ? [it] : []; };
-  const admis = (lot: readonly ItemInstance[]) => objetsVisables(porteurDuLot(porteur, lot), vise, cat);
+  const admis = (lot: readonly ItemInstance[]) => viser(porteurDuLot(porteur, lot));
   const desDecors = scene.entities.filter((e) => distanceEntre(echelleDe(scene), centre, e.pos) <= portee).flatMap((e) => {
     const pos = { ...e.pos, z: e.z };
     if (objetsAuSol[e.id]) return admis(objetsAuSol[e.id]).map((o) => ({ id: o.uid, nom: o.label, pos }));
@@ -247,8 +254,18 @@ function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, vise: NonNu
     return admis(gardes).map((o) => ({ id: `${e.id}/${o.uid}`, nom: o.label, chez: libelleDuDecor(e, cat), pos }));
   });
   const surEux = [...vivantsAutour(s, porteur, metres), { ...porteur, pos: centre }]
-    .flatMap((c) => objetsVisables(c, vise, cat).map((o) => ({ id: o.uid, nom: o.label, chez: c.id === porteur.id ? nomDe(c) : nomEnVue(s, c.id) ?? t('vision.horsDeVue'), pos: c.pos })));
+    .flatMap((c) => viser(c).map((o) => ({ id: o.uid, nom: o.label, chez: c.id === porteur.id ? nomDe(c) : nomEnVue(s, c.id) ?? t('vision.horsDeVue'), pos: c.pos })));
   return [...desDecors, ...surEux];
+}
+
+/** Les objets de la nature que cherche l'op `reveler` (`cibleObjet`). */
+const objetsDuFiltre = ({ catalogue }: EtatLu, vise: NonNullable<RevelationAuLanceur['cibleObjet']>) => (c: Combatant): readonly ObjetVise[] => objetsVisables(c, vise, catalogue);
+
+/** Les objets à `metres` au plus de `porteur` qu'habite un esprit (`ItemInstance.etat`) que retient `parmi`. LDB 50 l.23 ; CRB 073 l.21 */
+function objetsHabitesAutour(s: EtatLu, porteur: Combatant, metres: number, parmi: RevelationAuLanceur['parmi']) {
+  const { catalogue: cat } = s;
+  const retenu = (id: string): boolean => !!parmi && evalCondition(parmi, combatConditionCtx(pnjSansCase({ ref: id }, id, id, sourceDeLaGraine, cat), { label: '', now: s.gameTime, catalogue: cat }), cat);
+  return objetsAutour(s, porteur, metres, (c) => objetsVisables(c, { dans: 'possessions' }, cat).filter(({ uid }) => { const esprit = c.items?.find((i) => i.uid === uid)?.etat?.esprit; return !!esprit && retenu(esprit); }));
 }
 
 /** Les lieux de `nature` à `metres` au plus du groupe, sur la carte du monde. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
@@ -290,7 +307,7 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
       if (lanceur.kind !== 'heros' || !ownsLocal(s, lanceurId)) continue;
       for (const op of effet.passive ?? []) {
         if (op.op !== 'reveler' || typeof op.radiusMeters !== 'number') continue;
-        const trouves = op.quoi === 'presences' ? presencesAutour(s, porteur, lanceur, op.radiusMeters, op) : op.cibleObjet ? objetsAutour(s, porteur, op.radiusMeters, op.cibleObjet) : [];
+        const trouves = op.quoi === 'presences' ? [...presencesAutour(s, porteur, lanceur, op.radiusMeters, op), ...(op.champs ? [] : objetsHabitesAutour(s, porteur, op.radiusMeters, op.parmi))] : op.cibleObjet ? objetsAutour(s, porteur, op.radiusMeters, objetsDuFiltre(s, op.cibleObjet)) : [];
         for (const { id, nom, pos, ...reste } of trouves) vus.set(id, { id, nom, pos, ...('faits' in reste ? { faits: reste.faits } : {}) });
       }
     }
@@ -410,9 +427,9 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
         }
         case 'presences': {
           const vus = presencesAutour(s, cible, lanceur, quantite, op);
-          return op.champs && vus.length ? vus.flatMap((p) => p.faits ?? []).map(dire) : [dire({ quoi: 'presences', noms: vus.map((p) => p.nom), metres: quantite })];
+          return op.champs && vus.length ? vus.flatMap((p) => p.faits ?? []).map(dire) : [dire({ quoi: 'presences', noms: [...vus, ...(op.champs ? [] : objetsHabitesAutour(s, cible, quantite, op.parmi))].map((p) => p.nom), metres: quantite })];
         }
-        case 'objets': return [dire({ quoi: 'objets', objets: objetsAutour(s, cible, quantite, garanti(op.cibleObjet, op.op, 'objets cherchés')).map(({ nom, chez }) => ({ nom, ...(chez === undefined ? {} : { chez }) })), metres: quantite })];
+        case 'objets': return [dire({ quoi: 'objets', objets: objetsAutour(s, cible, quantite, objetsDuFiltre(s, garanti(op.cibleObjet, op.op, 'objets cherchés'))).map(({ nom, chez }) => ({ nom, ...(chez === undefined ? {} : { chez }) })), metres: quantite })];
         case 'lieux': {
           const nature = garanti(op.nature, op.op, 'nature des lieux');
           return [dire({ quoi: 'lieux', nature, lieux: lieuxAutour(s, quantite, nature), km: Math.round(quantite / 100) / 10 })];

@@ -402,6 +402,8 @@ export interface BattleState {
    *  (`ventsAnnonces`, `combatOrParty.ts`). Le `mod`
    *  reste appliqué (visible au breakdown du jet) même ignoré de tous. Absent = règle inactive. */
   windsOfMagic?: { roll: number; mod: number; connusDe: Camp[] } | null;
+  /** Le dé du Flux magique du Round sous une Tempête de Magie, lu par `magieDuLieu`. VDM 14 l.94 */
+  fluxMagique?: number;
   /** Réserves d'Avantage par CAMP (Aux Armes, Annexe I — mode « Avantage de groupe ») : présentes
    *  seulement quand la règle `combat-aa-avantage-groupe` est active. SOURCE DE VÉRITÉ de l'Avantage ;
    *  chaque `Combatant.advantage` en est la PROJECTION du camp (`mirrorPools`). Absent en mode Livre de base. */

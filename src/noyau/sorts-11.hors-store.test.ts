@@ -9,8 +9,9 @@ import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runFlow } from './combatEffects';
 import { advanceTurn, applyCast } from './combat/enchainement';
-import { castTargetBlock, refusDIncanter } from './combat/incantation';
-import { effectiveSpellOf } from './combat/surincantation';
+import { candidatesDeLIncantation, castTargetBlock, refusDIncanter } from './combat/incantation';
+import { castOvercastAxes, effectiveSpellOf } from './combat/surincantation';
+import { SANS_SURINCANTATION } from '../engine/overcast';
 import { etatDeTourNeuf } from './combat/tour';
 import { fuitSansRiposte } from './combat/deplacement';
 import { avecLaPosition } from './compagnies';
@@ -27,7 +28,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-import { durationClockMinutes, evaluateMissile, type CastResult } from '../engine/magic';
+import { durationClockMinutes, evaluateCasting, evaluateMissile, type CastResult } from '../engine/magic';
 import { chanceInterdite } from '../engine/skills';
 import { freeRerollOf } from '../engine/activeFlags';
 import type { CleDOption } from '../engine/optionsDuLancement';
@@ -41,10 +42,11 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { structureIsDown } from './monde/scene';
 import { aurasDuCombat } from './monde/auras';
 import { losClear } from './monde/lineOfSight';
+import { magieDuLieu } from './magieDuLieu';
 import { voileDuLieu } from './meteoDuLieu';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { spectateurDe } from './visionState';
-import { drFixe } from '../engine/tests.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { presencesRevelees } from './revelation';
 import { campOf } from '../engine/relations';
@@ -301,6 +303,28 @@ describe('Lustrie (Lustria 35 et 53)', () => {
     expect(structureIsDown(b.getState().scene!, w)).toBe(tombe);
     expect(b.getState().scene!.solsPoses?.poses.map((p) => p.terrain) ?? []).toEqual(tombe ? ['decombres'] : []);
   });
+  it('Ruine des cités surincantée : les bâtiments les plus proches du premier, le sol ouvert entre eux (Lustria 53 l.162)', () => {
+    const [ici, pres, loin2] = [[9, 5], [15, 5], [9, 10]].map(([x, y]) => ({ x, y, side: 'E', door: true, structure: 'porte' })) as never as NonNullable<Scene['walls']>;
+    const ouvrirLaRue = () => {
+      const b = ouvrir('4e', [mage(), ennemi({ pos: { x: 12, y: 5 } }), pion('cote', 'ennemi', 12, { pos: { x: 12, y: 9 } }), loin()], { walls: [ici, pres, loin2] } as never);
+      const portes = [ici, pres, loin2].map((w) => ({ ...structureCombatant(entreeDe('structures', 'porte', cat(b))!, idDeLaStructure(w), cat(b)), pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: 'E', z: 0 } }) as Combatant);
+      b.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, ...portes] } }));
+      return b;
+    };
+    const b = ouvrirLaRue(), ruine = sort(b, 'ruine-des-cites');
+    const pc = (targets: number) => ({ casterId: 'mage', targetId: idDeLaStructure(ici), spellId: 'ruine-des-cites', overcast: { ...SANS_SURINCANTATION, targets } }) as never;
+    const offertes = (pas: number) => candidatesDeLIncantation(b.getState(), pc(pas), lu(b, 'mage'), ruine).map((c) => c.id);
+    expect(castOvercastAxes(pc(0), ruine, cat(b))).toContain('targets');
+    expect([offertes(0), offertes(1), offertes(2)]).toEqual([[], [idDeLaStructure(loin2)], [idDeLaStructure(loin2), idDeLaStructure(pres)]]);
+    const jouer = (test: number) => {
+      const rue = ouvrirLaRue();
+      lancer(rue, 'ruine-des-cites', { sur: [ici, pres].map((w) => idDeLaStructure(w)), test });
+      return { rue, crevasse: rue.getState().scene!.solsPoses!.poses.find((p) => p.hauteurM !== undefined)! };
+    };
+    const { rue, crevasse } = jouer(95);
+    expect([crevasse.hauteurM, crevasse.cases.length, crevasse.cases.every((c) => c.x > 9 && c.x < 15)]).toEqual([-4, 15, true]);
+    expect([blessuresPerdues(rue, 'e') > 0, blessuresPerdues(rue, 'cote'), blessuresPerdues(jouer(5).rue, 'e'), blessuresPerdues(jouer(45).rue, 'e')]).toEqual([true, 0, 0, 0]);
+  });
   it.each([['esquivé', 5, 0, false], ['écrasé', 95, 17, true]] as const)('Ruine des cités : un occupant %s', (_, test, perdues, enseveli) => {
     const b = ouvrir('4e', [mage(), ennemi(), loin()]);
     lancer(b, 'ruine-des-cites', { sur: ['e'], test });
@@ -382,6 +406,44 @@ describe('La Gueule (ADE2 02)', () => {
       echoir(b, 'e', 'la-gueule', 50);
       expect(lu(b, 'e').criticalWounds ?? 0).toBe(critiques);
     }
+  });
+});
+
+describe('Tempête de Magie (VDM 14 l.94 ; HEPG 42 l.71)', () => {
+  const FOCALISE = { skills: [{ id: 'focalisation', spec: 'cieux', characteristic: 'force-mentale', advances: 30 }], talents: [...INVOCATION as never[], { talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] } as never;
+  const sousLaTempete = (...phenomenes: string[]) => {
+    const b = ouvrir('4e', [mage(FOCALISE), ennemi(), loin()], { magie: { phenomena: phenomenes.map((id) => ({ id })) } } as never);
+    b.setState({ enSceneDepuis: 0, catalogue: catalogueDuBanc({ ...SANS_DEROUTE, 'magie-vdm-environnementale': true }) });
+    return b;
+  };
+  /** Le Round finit, le Flux tiré à `flux`, le Test de Focalisation à `test`, `choix` au choix du Flux : les étapes jouées. */
+  const round = (b: Banc, flux: number, test = 99, choix?: string): string[] => {
+    b.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
+    advanceTurn(b.getState, b.setState);
+    const etapes = draineCascade(b.getState, 40, (e) => (e.table ? flux : e.target != null ? test : undefined), (e) => (e.kind === 'fluxChoisi' ? choix : undefined));
+    if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
+    return etapes.filter((k) => k.startsWith('flux'));
+  };
+  const critique = (b: Banc, id: string, success = true) => evaluateCasting(lu(b, 'mage'), sort(b, id), { ...jet(success ? 6 : -1), success: verdictFixe(success), roll: success ? 42 : 87, isDouble: false } as never, false, magieDuLieu(b.getState(), lu(b, 'mage')), [], cat(b)).isCritical;
+
+  it('le Flux du Round rend critique tout Sort réussi de son Domaine, et lui seul', () => {
+    const b = sousLaTempete('tempete-de-magie');
+    expect(critique(b, 'bouclier-ceruleen')).toBe(false);
+    expect(round(b, 4)).toEqual(['fluxMagique']);
+    expect([critique(b, 'bouclier-ceruleen'), critique(b, 'bouclier-ceruleen', false), critique(b, 'cauteriser')]).toEqual([true, false, false]);
+    round(b, 3);
+    expect(critique(b, 'bouclier-ceruleen')).toBe(false);
+    b.setState((s) => ({ scene: { ...s.scene!, magie: undefined } }));
+    expect([round(b, 4), b.getState().battle!.fluxMagique]).toEqual([[], undefined]);
+  });
+
+  it('qui tient un appui arcanique choisit le Flux au Test réussi ; Blocage le lui retire', () => {
+    const b = sousLaTempete('tempete-de-magie', 'jonction-saturee');
+    expect([round(b, 3, 99), b.getState().battle!.fluxMagique]).toEqual([['fluxMagique', 'fluxControle'], 3]);
+    expect([round(b, 3, 1), b.getState().battle!.fluxMagique]).toEqual([['fluxMagique', 'fluxControle', 'fluxChoisi'], 4]);
+    expect([round(b, 3, 1, '8'), b.getState().battle!.fluxMagique]).toEqual([['fluxMagique', 'fluxControle', 'fluxChoisi'], 8]);
+    lancer(b, 'blocage', { sur: ['e'], options: ['spells:blocage:dr-9'] });
+    expect([round(b, 3, 1), b.getState().battle!.fluxMagique]).toEqual([['fluxMagique'], 3]);
   });
 });
 

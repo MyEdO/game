@@ -82,7 +82,7 @@ import {
   refusDuLancer,
   refusDeLaCibleNommee,
   ciblesDeLIncantation,
-  overcastTargetCandidates,
+  candidatesDeLIncantation,
   spellSightOf,
   castZoneSpell,
   centreDeLIA,
@@ -486,7 +486,6 @@ import { bandeDeLAlea } from './aleaDeBataille';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
 import {
-  acteursEnJeu,
   actorIn,
   ecrireActeur,
   inBattleId,
@@ -521,7 +520,7 @@ import {
   lancerLaManoeuvre,
 } from './targetingModes';
 import { etapeDeLiberation, etapeDeRecuperation } from './combat/recover';
-import { fireRoundStartTriggers, tirerLesVents } from './combat/roundHooks';
+import { fireRoundStartTriggers, tirerLesVents, tirerLeFlux } from './combat/roundHooks';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
 import {
@@ -1241,6 +1240,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   stampEnvWeatherAtCombatStart(get, set);
   gaterLaPoudreAuDebutDuCombat(get, set);
   if ((regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') !== 'off') tirerLesVents(get, set);
+  tirerLeFlux(get, set);
   startleOnStormAtCombatStart(get, set);
   if (surprise) { if (isMerScene(get().scene)) applyNavalSurprisePosition(get, set, surprise); else applySurprise(get, set, surprise); }
   fireRoundStartTriggers(get, set, auJournal);
@@ -3552,11 +3552,10 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       ciblesSupplementaires: (ids) => {
         const pc = get().pendingCast;
         if (!pc || !pc.result?.cast) return;
-        const pool = acteursEnJeu(get());
         const caster = actorIn(get(), pc.casterId);
         const spell = effectiveSpellOf(pc, caster, get().catalogue);
         if (!caster || !spell) return;
-        const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), get().catalogue).map((c) => c.id));
+        const eligibles = new Set(candidatesDeLIncantation(get(), pc, caster, spell, spellSightOf(get)).map((c) => c.id));
         const cap = capaciteDeCibles(spell, pc.overcast?.targets ?? 0, caster, get().catalogue);
         const refus: RaisonDuRefus | null = ids.length > cap ? { motif: 'ciblesAuDela', cap }
           : new Set(ids).size < ids.length ? { motif: 'cibleRepetee' }

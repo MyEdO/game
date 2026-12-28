@@ -141,7 +141,7 @@ import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { avecSigne, enScore } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
 import { raconter } from './nouvelles';
-import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
+import { dir8Schema, effetDurableSchema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
@@ -357,6 +357,7 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'traits': return r.ids.length ? t('journal.revelation.traits', { nom: r.nom, ids: libellesDe('traits', r.ids) }) : t('journal.revelation.traits.aucun', { nom: r.nom });
     case 'mutations': return r.ids.length ? t('journal.revelation.mutations', { nom: r.nom, ids: libellesDe('mutations', r.ids) }) : t('journal.revelation.mutations.aucune', { nom: r.nom });
     case 'sorts': return r.ids.length ? t('journal.revelation.sorts', { nom: r.nom, ids: libellesDe('spells', r.ids) }) : t('journal.revelation.sorts.aucun', { nom: r.nom });
+    case 'presages': return r.effets.length ? t('journal.revelation.presages', { nom: r.nom, presages: listeEt(r.effets.map((e) => libelleDeValeur(effetDurableSchema, e as never))) }) : t('journal.revelation.presages.aucun', { nom: r.nom });
     case 'malefices': return r.malefices.length ? t('journal.revelation.malefices', { nom: r.nom, malefices: r.malefices.map(texteDuMalefice).join(' ; ') }) : t('journal.revelation.malefices.aucun', { nom: r.nom });
     case 'apparenceFardee': return t('journal.revelation.apparenceFardee', { nom: r.nom });
     case 'sorcier': return t(r.oui ? 'journal.revelation.sorcier' : 'journal.revelation.sorcier.non', { nom: r.nom });

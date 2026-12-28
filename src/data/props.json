@@ -14837,6 +14837,7 @@
     "type": "props",
     "label": "Mât de navire",
     "solid": true,
+    "mat": true,
     "volume": {
       "capIdentite": "S",
       "primitives": [

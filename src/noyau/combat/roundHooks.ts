@@ -15,6 +15,7 @@ import {
   pousseSi,
   surfaceDuJet,
   surfaceDuChoix,
+  tableStep,
 } from '../rollSeam';
 import { purposeDeLaCascadeEnCours, pushStep, stepInteraction } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
@@ -76,6 +77,11 @@ import {
   entreeDe,
   regleActive,
 } from '../../data/schemas/catalogue/catalogue';
+import { fluxDuLieu, rollArcaneTable } from '../../engine/magicEnvironment';
+import { domainesPratiques } from '../../engine/grimoire';
+import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
+import { refCouvre } from '../../data/schemas/grammaire/ref';
+import { magieDuLieu } from '../magieDuLieu';
 import { windsModFromRoll, hasSecondeVue } from '../../engine/windsOfMagic';
 import { deDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { groupAdvantage } from '../../engine/advantagePool';
@@ -181,6 +187,51 @@ export function tirerLesVents(get: Get, set: SetFn): void {
     }, catalogue));
   }
   jouerLaSequence(get, set, { title: t('step.ventsDuLancement'), icon, purpose: 'combat', steps });
+}
+
+/** Tire le Flux magique du Round où souffle une Tempête de Magie (`fluxDuLieu`), puis ouvre le Test de Focalisation de chaque combattant
+ *  en action qui tient un appui arcanique. VDM 14 l.94 */
+export function tirerLeFlux(get: Get, set: SetFn): void {
+  const { battle, catalogue } = get();
+  if (!battle) return;
+  if (battle.fluxMagique !== undefined) set({ battle: { ...battle, fluxMagique: undefined } });
+  const sousLeFlux = battle.combatants.flatMap((c) => {
+    const lieu = isOutOfAction(c, catalogue) ? null : fluxDuLieu(magieDuLieu(get(), c), catalogue);
+    return lieu ? [{ c, ...lieu }] : [];
+  });
+  if (!sousLeFlux.length) return;
+  const icon = 'magie/puissance';
+  const steps: BuiltCascadeStep[] = [];
+  pousseSi(steps, tableStep({
+    id: idDansLaSequence(get, 'fluxMagique', 'combat'), kind: 'fluxMagique', worldOwner: true, icon, label: t('step.fluxMagique'),
+    table: { tableId: sousLeFlux[0].tableId }, stake: combatStakeRef('flux-magique', undefined, catalogue), meta: { differeLaSuite: true },
+  }));
+  for (const { c, controle } of sousLeFlux) {
+    const [forte] = (c.skills ?? []).filter((x) => refCouvre({ id: 'focalisation' }, x)).sort((a, b) => b.advances - a.advances);
+    if (!controle || !forte) continue;
+    pousseSi(steps, monoStep({
+      id: idDansLaSequence(get, `fluxControle-${c.id}`, 'combat'), kind: 'fluxControle', actor: c, icon, label: t('step.fluxControle'), difficulty: controle,
+      ligne: { test: { skill: { id: forte.id, spec: forte.spec } } }, stake: combatStakeRef('flux-controle', undefined, catalogue), meta: { differeLaSuite: true },
+    }, catalogue));
+  }
+  jouerLaSequence(get, set, { title: t('step.fluxMagique'), icon, purpose: 'combat', steps });
+}
+
+/** Le choix du Flux magique que `porteur` tient de son appui arcanique ; à défaut, celui de l'un de ses Domaines. VDM 14 l.94 */
+function choixDuFlux(get: Get, porteur: Combatant): BuiltCascadeStep | undefined {
+  const { battle, catalogue } = get();
+  const lieu = fluxDuLieu(magieDuLieu(get(), porteur), catalogue);
+  if (!lieu) return undefined;
+  const rangees = findArcaneTableById(lieu.tableId, catalogue).entries;
+  const siens = domainesPratiques(porteur, catalogue);
+  const favorise = ({ domainIds }: (typeof rangees)[number]): boolean => !!domainIds?.some((d) => siens.includes(d));
+  const tire = battle?.fluxMagique === undefined ? undefined : rollArcaneTable(lieu.tableId, battle.fluxMagique, catalogue);
+  return choiceStep({
+    id: idDansLaSequence(get, `fluxChoisi-${porteur.id}`, 'combat'), kind: 'fluxChoisi', icon: 'magie/puissance', label: t('step.fluxControle'), actorId: porteur.id,
+    options: [{ key: 'garder', label: t('step.fluxGarde') }, ...rangees.map((x) => ({ key: String(x.min), label: dataLabel(x.label) }))],
+    defaultChoice: tire && favorise(tire) ? 'garder' : String(rangees.find(favorise)?.min ?? 'garder'),
+    stake: combatStakeRef('flux-controle', undefined, catalogue), meta: { differeLaSuite: true },
+  });
 }
 
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
@@ -338,7 +389,7 @@ export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, pha
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
+export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', 'fluxControle', 'fluxChoisi', 'fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -357,6 +408,19 @@ export const TABLES = {
       const { battle } = get();
       const vents = battle?.windsOfMagic;
       if (vents && porteur && step.result?.success) set({ battle: { ...battle, windsOfMagic: { ...vents, connusDe: [...new Set([...vents.connusDe, campOf(porteur)])] } } });
+    },
+    /** VDM 14 l.94 */
+    fluxMagique: (get, set, step) => {
+      const { battle } = get();
+      const roll = step.table?.result?.roll;
+      if (battle && roll != null) set({ battle: { ...battle, fluxMagique: roll } });
+    },
+    fluxControle: (get, set, step, porteur) => {
+      if (porteur && step.result?.success) pushStep(set, () => choixDuFlux(get, porteur), purposeDeLaCascadeEnCours);
+    },
+    fluxChoisi: (get, set, step) => {
+      const { battle } = get();
+      if (battle && step.chosen !== undefined && step.chosen !== 'garder') set({ battle: { ...battle, fluxMagique: Number(step.chosen) } });
     },
     fatigue: (get, set, step, hero) => {
       if (!hero || !step.result) return;
@@ -441,6 +505,13 @@ export const TABLES = {
       run: ({ get, set }) => {
         if (regleActive('vents-tourbillonnants', get().catalogue) === 'round') tirerLesVents(get, set);
       },
+    },
+    {
+      // VDM 14 l.94
+      id: 'flux-magique-round',
+      phase: 'onRoundEnd',
+      order: 22,
+      run: ({ get, set }) => tirerLeFlux(get, set),
     },
     {
       id: 'fire-round-start-triggers', // effets « début de Round » authorés du Round qui s'ouvre (`fireRoundStartTriggers`)

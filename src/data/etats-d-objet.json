@@ -133,5 +133,39 @@
       "page": 7,
       "note": "ISS 10 l.35"
     }
+  },
+  {
+    "id": "receptacle",
+    "type": "etats-d-objet",
+    "label": "Réceptacle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 37 l.13"
+    }
+  },
+  {
+    "id": "habite",
+    "type": "etats-d-objet",
+    "label": "Habité",
+    "empeche": [
+      "gate",
+      "sain",
+      "conserve",
+      "epice"
+    ],
+    "maison": "Le livre ne dit pas ce que devient l’esprit d’une plante qui s’altère : habitée, elle garde son esprit et ne prend plus d’autre état. Valeur maison révisable (#6255).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 37 l.13"
+    },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 33,
+        "note": "VDM 02 l.746"
+      }
+    ]
   }
 ]

@@ -317,6 +317,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
     case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
     case 'porteeDeVoix': return { op: 'porteeDeVoix', facteur: 2 };
+    case 'porteeDuLien': return { op: 'porteeDuLien', metres: 10 };
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'gesteOffert': return { op: 'gesteOffert', minutes: 10, flow: noeudTestNeuf() };
