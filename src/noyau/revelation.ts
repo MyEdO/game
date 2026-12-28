@@ -7,6 +7,8 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { capacitesMagiques, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
+import { ouvrageDArtisanat } from '../engine/activities';
 import { bourseOf } from '../engine/bourse';
 import { caracteristiquesEffectives } from '../engine/characteristics';
 import { estUnPoison, usageDePoison } from '../engine/consumables';
@@ -200,6 +202,16 @@ function dangersDeLObjet(s: EtatLu, it: ItemInstance): Extract<FaitRevele, { quo
   const enduit = (it.enchants ?? []).some((e) => (e.onHitEffects ?? []).some((x) => usageDePoison(x.flow)));
   const etat = entreeDe('etatsDObjet', it.etat?.id, cat);
   return [...(estUnPoison(fiche) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
+}
+
+/** L'ouvrage qui referait l'objet `it`, aux Atouts, aux Défauts et au Sort qu'il porte ; `undefined` : nul ne le fabrique. HEPG 47 l.125 ; ADE II 04 l.25-36 */
+function ouvrageDeLObjet({ catalogue: cat }: EtatLu, it: ItemInstance): Extract<FaitRevele, { quoi: 'fabrication' }>['ouvrage'] {
+  const fiche = entreeDe('trappings', it.trappingId, cat);
+  if (!fiche) return undefined;
+  const siens = it.qualities.map((q) => q.id).filter((id) => !fiche.qualities?.some((q) => q.id === id)), admis = qualitesDArtisanat(cat);
+  const parmi = (ids: readonly string[]): string[] => siens.filter((id) => ids.includes(id));
+  const cote = ouvrageDArtisanat(fiche, { atouts: parmi([...admis.atouts, ...capacitesMagiques(cat)]), defauts: parmi(admis.defauts), sort: it.spec }, undefined, cat);
+  return cote && cote.materialsBrass !== null ? { dr: cote.dr, materiaux: cote.materialsBrass } : undefined;
 }
 
 /** Ce que `champs` disent de la mort de `c`. ADE II 02 l.829 ; VDM 09 l.465 */
@@ -415,6 +427,10 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
         case 'personne': return (op.champs ?? []).map((champ) => dire(tait && PENSEES.has(champ) ? { quoi: 'parole', nom: nomDe(cible), muette: true } : faitDeLaPersonne(s, lanceur, cible, champ, { nombre, sensMagique: op.sensMagique, vents: op.vents })));
         case 'objet': {
           const uids = [op.objet ?? ctx.objet ?? []].flat();
+          if (op.champs?.includes('fabrication')) return (cible.items ?? []).filter((it) => uids.includes(it.uid)).map((it) => {
+            const ouvrage = ouvrageDeLObjet(s, it);
+            return dire({ quoi: 'fabrication', objet: dataLabel(itemLabel(it, s.catalogue)), ...(ouvrage ? { ouvrage } : {}) });
+          });
           if (op.champs) {
             const decor = s.scene?.entities.find((e) => e.kind === 'prop' && uids.includes(e.id));
             const dits = decor ? [{ objet: libelleDuDecor(decor, s.catalogue), dangers: actionsAuthorees(decor, s.flags).some((a) => nuitHorsReussite(a.flow, s.catalogue)) ? ['piege' as const] : [] }]

@@ -246,9 +246,10 @@ export function humanizeFormula(f: Formula, cat: Catalogue = catalogueDuProcessu
 }
 
 /** Ce dont son lanceur dirige une zone, à défaut du hasard (`ouHasard`) ou seul. HEPG 46 l.133, l.243 */
-function zoneDirigee({ metres }: NonNullable<NonNullable<Extract<GameOp, { op: 'zone' }>['vortex']>['dirige']>, ouHasard: boolean, cat: Catalogue): string {
+function zoneDirigee({ metres, auxRoundsAjoutes, effets }: NonNullable<NonNullable<Extract<GameOp, { op: 'zone' }>['vortex']>['dirige']>, ouHasard: boolean, cat: Catalogue): string {
   const n = humanizeFormula(typeof metres === 'object' && 'sides' in metres ? { dice: metres } : metres, cat);
-  return metres === 0 ? t('codex.op.zone.dirigee.surPlace') : t(ouHasard ? 'codex.op.zone.dirigee.ouHasard' : 'codex.op.zone.dirigee', { n });
+  return metres === 0 ? t('codex.op.zone.dirigee.surPlace') : t(ouHasard ? 'codex.op.zone.dirigee.ouHasard' : auxRoundsAjoutes ? 'codex.op.zone.dirigee.auxRoundsAjoutes' : 'codex.op.zone.dirigee', { n })
+    + (effets ? t('codex.op.zone.dirigee.effets', { effet: humanizeFlow(effets, [], cat) }) : '');
 }
 
 /** Le temps qu'une zone change à la ronde. HEPG 46 l.135 */
@@ -993,7 +994,7 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
     case 'presences': return complete(t(o.parmi ? 'codex.op.reveler.presences.parmi' : 'codex.op.reveler.presences', { ou, condition: o.parmi ? humanizeCondition(o.parmi, [], false, cat) : '' }),
       (fait) => o.enVue === true && t('codex.op.reveler.presences.enVue', { fait }), (fait) => o.champs !== undefined && t('codex.op.reveler.presences.champs', { fait, champs }));
     case 'direction': return t(o.vers === 'cible' ? 'codex.op.reveler.direction.cible' : o.vers === 'objetPerdu' ? 'codex.op.reveler.direction.objetPerdu' : 'codex.op.reveler.direction');
-    case 'objet': return t(o.champs ? 'codex.op.reveler.objet.danger' : 'codex.op.reveler.objet');
+    case 'objet': return o.champs ? o.champs.map((c) => t(c === 'fabrication' ? 'codex.op.reveler.objet.fabrication' : 'codex.op.reveler.objet.danger')).join(', ') : t('codex.op.reveler.objet');
     case 'objets': return complete(t('codex.op.reveler.objets', { ou, objets: o.cibleObjet ? mentionDeLObjetVise(o.cibleObjet, cat) : '' }),
       (fait) => o.durationRounds !== undefined && t('codex.op.reveler.objets.duree', { fait, rounds: humanizeFormula(o.durationRounds, cat) }));
     case 'lieux': return t('codex.op.reveler.lieux', { n, nature: libelleDeValeur(natureDesLieuxSchema, o.nature ?? 'naturels') });

@@ -19,7 +19,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
-import { fireTriggers } from './triggeredEffects';
+import { effectSourcesOf, fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -39,6 +39,7 @@ import { detourneDe } from '../engine/engagement';
 import { hasSecondeVue } from '../engine/windsOfMagic';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { apercoit } from '../engine/perception';
+import { resolveQualities } from '../engine/qualities/dispatch';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { structureIsDown } from './monde/scene';
 import { aurasDuCombat } from './monde/auras';
@@ -80,15 +81,15 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
 }
 const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 const cat = (b: Banc) => b.getState().catalogue;
-interface Lancer { sur?: string[]; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; objet?: string; de?: number; test?: number; critique?: boolean; options?: CleDOption[] }
+interface Lancer { sur?: string[]; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; objet?: string; de?: number; test?: number; critique?: boolean; options?: CleDOption[]; rounds?: number }
 /** `mage` lance `id`, réussi à `dr` DR, et joue ses étapes, les dés de Test à `test`, les autres à `de`. */
-function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2, dr = 0, objet: uid, de, test, critique = false, options }: Lancer = {}): void {
+function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2, dr = 0, objet: uid, de, test, critique = false, options, rounds }: Lancer = {}): void {
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, optionsDeSurincantation: options } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = sur.map((x) => lu(b, x));
   const res = { ...jet(dr), isCritical: critique }, missile = !!spell.missile;
   const jouer = () => applyCast(b.getState, b.setState, PASSE, auteur, cibles, spell, missile ? evaluateMissile(auteur, cibles[0], spell, res, undefined, undefined, cat(b)) : res, missile, undefined, {
-    ...(options ? { optionsDeSurincantation: options } : {}), ...(dr ? { drDOption: dr } : {}),
+    ...(options ? { optionsDeSurincantation: options } : {}), ...(dr ? { drDOption: dr } : {}), ...(rounds ? { durationBonusRounds: rounds } : {}),
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
   });
@@ -333,6 +334,40 @@ describe('Lustrie (Lustria 35 et 53)', () => {
     expect(structureIsDown(b.getState().scene!, w)).toBe(tombe);
     expect(b.getState().scene!.solsPoses?.poses.map((p) => p.terrain) ?? []).toEqual(tombe ? ['decombres'] : []);
   });
+  it('Déraciner les montagnes ne se lance que devant une colline ou une montagne (Lustria 53 l.105)', () => {
+    const b = ouvrir('4e', [mage(), loin()]);
+    const a = (milieu: string) => { auSite(b, milieu); return refus(b, 'deraciner-les-montagnes'); };
+    expect([a('foret'), a('colline'), a('montagne')]).toEqual(['conditionDeLancement', undefined, undefined]);
+  });
+  it.each([['réussi', 1, 10, false], ['raté', 95, 10, true], ['raté hors du relief', 95, 25, false]] as const)('Déraciner les montagnes, Test %s : à terre au début de son Round, son Tour perdu (Lustria 53 l.107-111)', (_, de, x, perdu) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', x), loin()]);
+    lancer(b, 'deraciner-les-montagnes', { centre: { x: 2, y: 5 }, rayon: 20 });
+    expect(etats(b, 'h', 'a-terre'), 'rien au lancer').toEqual([0]);
+    finDuRound(b);
+    draineCascade(b.getState, 40, (e) => (e.target != null ? 1 : undefined));
+    lesDesA(5, de, () => { advanceTurn(b.getState, b.setState); draineCascade(b.getState, 40, (e) => (e.target != null ? de : undefined)); });
+    const { battle } = b.getState();
+    expect([etats(b, 'h', 'a-terre')[0] > 0, battle!.order[battle!.turn] !== 'h' || battle!.acted]).toEqual([perdu, perdu]);
+  });
+  it.each([[0, 95, 0, 0, 0], [1, 95, 4, 0, 7], [1, 1, 4, 0, 0], [2, 95, 8, 0, 7]] as const)('Déraciner les montagnes, %i Round ajouté, Athlétisme à %i : le relief avance de %i m, qui est sur son trajet perd %i ou %i (Lustria 53 l.113)', (rounds, de, avance, dessus, rejoint) => {
+    const b = ouvrir('4e', [mage(), pion('d', 'heros', 10), ennemi({}, 25), loin()]);
+    lancer(b, 'deraciner-les-montagnes', { centre: { x: 2, y: 5 }, rayon: 20, rounds });
+    const zone = () => b.getState().battle!.zones?.find((z) => z.vortex)?.vortex?.centre.x;
+    let x = zone();
+    for (let i = 0; i <= rounds; i++) {
+      b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf(), turn: 0 } }));
+      lesDesA(5, de, () => { advanceTurn(b.getState, b.setState); draineCascade(b.getState, 60, (e) => (e.target == null ? undefined : e.kind === 'testDAgir' ? 1 : de), (e) => (e.kind === 'vortexCap' ? 'E' : undefined)); });
+      x = zone() ?? x;
+      if (i < rounds) finDuRound(b, 1);
+      draineCascade(b.getState, 20, (e) => (e.target != null ? 1 : undefined));
+    }
+    expect([x, blessuresPerdues(b, 'd'), blessuresPerdues(b, 'e')]).toEqual([2 + avance, dessus, rejoint]);
+  });
+  it.each([['esquivée', 1, 0], ['subie', 95, 12]] as const)('Déraciner les montagnes à +5 DR : l’avalanche %s (Lustria 53 l.114)', (_, test, perdues) => {
+    const b = ouvrir('4e', [mage(), ennemi(), loin()]);
+    lancer(b, 'deraciner-les-montagnes', { sur: ['e'], centre: { x: 8, y: 5 }, rayon: 20, test, options: ['spells:deraciner-les-montagnes:avalanche'] });
+    expect(blessuresPerdues(b, 'e')).toBe(perdues);
+  });
   it('Ruine des cités surincantée : les bâtiments les plus proches du premier, le sol ouvert entre eux (Lustria 53 l.162)', () => {
     const [ici, pres, loin2] = [[9, 5], [15, 5], [9, 10]].map(([x, y]) => ({ x, y, side: 'E', door: true, structure: 'porte' })) as never as NonNullable<Scene['walls']>;
     const ouvrirLaRue = () => {
@@ -514,5 +549,26 @@ describe('Le reste', () => {
     expect(dites(b)).not.toContain('Direction');
     b.getState().avancerLeTemps(1);
     expect(dites(b)).toContain('Direction d’e : Est');
+  });
+});
+
+describe('Ce que chaque Sort demande à sa cible', () => {
+  it.each([[[], true], [[{ id: 'magique' }], false]] as const)('Arme enchantée sur une dague de qualités %j : enchantée %s (LDB 48 l.411)', (qualities, enchantee) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { items: [{ ...objet('dague'), equipped: true, qualities }] as never }), loin()]);
+    lancer(b, 'arme-enchantee', { sur: ['h'] });
+    expect(lu(b, 'h').weapons.some((w) => resolveQualities(w, cat(b)).some((q) => q.id === 'incassable'))).toBe(enchantee);
+  });
+  it('Pied de Gork : la victime esquive à −10 (TT 11)', () => {
+    const b = ouvrir('4e', [mage(), ennemi(), loin()]);
+    lancer(b, 'pied-de-gork', { sur: ['e'], centre: { x: 7, y: 5 }, test: 50 });
+    const { journal, battle } = b.getState();
+    const jets = [...journal, ...battle!.log.map((e) => e.entree)].flatMap((e) => (e.sorte === 'jet' ? [e.camp] : []));
+    expect(jets).toMatchObject([{ sujet: { teste: { skill: { id: 'esquive' } }, difficulte: 'complexe' } }]);
+  });
+  it.each([['sans venin', undefined, 'intermediaire'], ['au venin facile', 'facile', 'complexe']] as const)('Don du Dieu-Araignée : un gobelin des forêts %s empoisonne (Trait %s), Résistance %s (TT 11)', (_, arg, difficulte) => {
+    const b = ouvrir('4e', [mage(), pion('g', 'heros', 6, { groups: ['gobelins-des-forets'] as never, traits: (arg ? [{ id: 'venin', arg }] : []) as never }), loin()]);
+    lancer(b, 'don-du-dieu-araignee', { sur: ['g'], centre: { x: 6, y: 5 } });
+    const venins = effectSourcesOf(lu(b, 'g'), () => undefined, undefined, cat(b)).filter((s) => s.key === 'trait:venin').map((s) => ['facile', 'intermediaire', 'complexe'].filter((d) => JSON.stringify(s.effects).includes(`"${d}"`)));
+    expect(venins).toEqual([[difficulte]]);
   });
 });

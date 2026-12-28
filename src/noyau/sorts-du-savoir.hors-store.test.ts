@@ -399,11 +399,15 @@ describe('prévoir, faire pousser, déceler', () => {
     expect(lu(b, 'mage').items!.map((i) => !!i.enchants?.some((e) => e.fragile))).toEqual([true, false]);
   });
 
-  it('Perspicacité arcanique : l’objet désigné dit s’il est magique et s’identifie (HEPG 47 l.121-125)', () => {
-    const b = auChamp(mage({ items: [objet('epee', { identified: false, qualities: [{ id: 'magique' }] as never })] }));
-    lancer(b, 'perspicacite-arcanique', { objet: 'epee' });
+  it.each([['réussi', 55, true], ['raté', 56, false]] as const)('Perspicacité arcanique : l’objet désigné dit s’il est magique et s’identifie ; au Test d’Intelligence %s, comment il fut fait (HEPG 47 l.121-125)', (_, de, fabrication) => {
+    const b = auChamp(mage({ characteristics: { intelligence: 55, 'force-mentale': 40 } as never, items: [objet('epee', { identified: false, qualities: [{ id: 'magique' }, { id: 'raffine' }] as never })] }));
+    lancer(b, 'perspicacite-arcanique', { objet: 'epee', de });
     expect(lu(b, 'mage').items![0].identified).toBeUndefined();
-    expect(b.getState().journal).toMatchObject([{ sorte: 'incantation' }, { sorte: 'donnee', cible: { id: 'epee' } }, { sorte: 'fait', fait: { issue: 'identifiee', magie: true } }]);
+    expect(b.getState().journal).toMatchObject([
+      { sorte: 'incantation' }, { sorte: 'donnee', cible: { id: 'epee' } }, { sorte: 'fait', fait: { issue: 'identifiee', magie: true } },
+      { sorte: 'dePose' }, ...(fabrication ? [{}] : []),
+    ]);
+    expect(reveles(b).filter((f) => f.quoi === 'fabrication')).toHaveLength(fabrication ? 1 : 0);
   });
 
   it.each([['ligne-de-force-naturelle', undefined], ['grand-vortex', 'conditionDeLancement']])('Façon d’âme, au phénomène « %s » : refus %s (HEPG 47 l.228)', (phenomene, motif) => {

@@ -42257,7 +42257,8 @@
               "attacker": "sociabilite",
               "attackerSkill": {
                 "id": "priere"
-              }
+              },
+              "auMJ": true
             }
           },
           "reussite": {
@@ -42336,7 +42337,8 @@
                   "attacker": "sociabilite",
                   "attackerSkill": {
                     "id": "priere"
-                  }
+                  },
+                  "auMJ": true
                 }
               },
               "reussite": {
@@ -86386,8 +86388,10 @@
       "text": "Ligne de vue"
     },
     "target": {
-      "kind": "special",
-      "text": "1 colline ou montagne"
+      "kind": "area",
+      "span": "diameter",
+      "meters": 40,
+      "maison": "Le livre ne mesure ni la colline ni la montagne : 40 mètres de diamètre, ceux que le jeu donne à un château. Valeur maison révisable (Lustria 53 l.105)."
     },
     "duration": {
       "kind": "rounds",
@@ -86410,47 +86414,143 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "athletisme"
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "perRound": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testDAgir",
+                    "tests": [
+                      {
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "difficulty": "tresDifficile"
+                      }
+                    ],
+                    "echec": [
+                      {
+                        "op": "loseTurn"
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "a-terre"
+                        }
+                      }
+                    ],
+                    "durationRounds": 1
+                  }
+                ]
+              }
             },
-            "difficulty": "tresDifficile",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "loseTurn"
+            "vortex": {
+              "dirige": {
+                "metres": {
+                  "bonusOf": "force-mentale"
                 },
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "a-terre"
+                "auxRoundsAjoutes": true,
+                "effets": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "athletisme"
+                    },
+                    "difficulty": "accessible",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 10,
+                          "localisationAuHasard": true,
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        }
+                      ]
+                    }
                   }
                 }
-              ]
+              },
+              "auPoint": true
             }
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "lustria",
       "page": 128,
       "note": "Lustria 53 l.99"
-    }
+    },
+    "conditionDeLancement": {
+      "kind": "milieu",
+      "est": [
+        "colline",
+        "montagne"
+      ]
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "avalanche",
+            "label": "Une avalanche",
+            "dr": 5,
+            "effects": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "esquive"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 15,
+                      "localisationAuHasard": true,
+                      "ignoreTB": false,
+                      "ignoreAP": false
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Le Sort se lance d’un lieu de colline ou de montagne. Qui se tient sur le relief au début d’un Round fait son Test au début de son Tour. Le relief se déplace à la fin du Tour du lanceur, à chaque Round que la Surincantation ajoute, et son trajet est ce qu’il recouvre de neuf ; les hauteurs dessinées de la scène ne bougent pas. L’avalanche roule sur toute la pente : chacun de ceux qui s’y tiennent est sur le trajet des rochers. Valeur maison révisable (Lustria 53 l.107-114)."
   },
   {
     "id": "marcher-entre-les-mondes",
@@ -101863,6 +101963,34 @@
               }
             ]
           }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "intelligence",
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "objet",
+                  "champs": [
+                    "fabrication"
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
         }
       ]
     },
@@ -101888,7 +102016,8 @@
     "cibleObjet": {
       "dans": "possessions",
       "sol": true
-    }
+    },
+    "maison": "Le Test réussi dit les DR et les matériaux qu’il faut pour refaire l’objet. Aucun objet ne garde le nom de son créateur : le DR de plus n’apprend rien. Refaire ou réparer un artefact passe par le Test étendu de l’artisanat, sans relancer le Sort. Valeur maison révisable (HEPG 47 l.125)."
   },
   {
     "id": "lien-spirituel-superieur",

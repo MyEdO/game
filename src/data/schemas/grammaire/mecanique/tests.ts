@@ -318,15 +318,16 @@ const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker:
 const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
 
 /** Test OPPOSÉ d'un Sort : `attackerSL`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp
- *  doit atteindre, l'opposition rejouée Round après Round. LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 */
+ *  doit atteindre, l'opposition rejouée Round après Round ; `auMJ` : seul le siège MJ en lit les dés et les DR. LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 ; LDB 43 l.299 */
 const opposeDeSortSchema = nommerChamps(z.strictObject({
   ...champsDeLOpposition,
   attackerSL: formuleAuDRSchema.optional(),
   attackerBonusSL: enumNomme({ choc: 'ceux du choc des Améliorations de son véhicule' }).optional(),
+  auMJ: z.literal(true).optional(),
   ...cibleEtendueSchema.partial().shape,
 }).superRefine(({ drCible }, ctx) => {
   if (drCible !== undefined && (!Number.isInteger(drCible) || drCible < 1)) ctx.addIssue({ code: 'custom', path: ['drCible'], message: 'le DR à atteindre d’un Test opposé étendu est un entier d’au moins 1.' });
-}), { ...metaDeLOpposition, attackerSL: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, attackerBonusSL: { label: "DR ajoutés au jet gardé de l’auteur" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
+}), { ...metaDeLOpposition, attackerSL: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, attackerBonusSL: { label: "DR ajoutés au jet gardé de l’auteur" }, auMJ: { label: 'lu du seul MJ', hint: 'Les joueurs n’apprennent que l’issue' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
 
 /** Test OPPOSÉ hors combat : `adversaire`, la créature dont la fiche jette pour l'autre camp, sous ses `modificateurs`.
  *  DSLF 060 */

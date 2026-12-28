@@ -1881,6 +1881,8 @@ export interface OpposedFreeze {
    *  écrite en donnée (`FlowTest.opposed.attackerLabel`, « Force/Athlétisme ») ou le nom de la
    *  manœuvre affrontée. Lu en second, quand `test` ne rend rien. */
   attackerLabel?: string;
+  /** Seul le siège MJ lit l'opposition (`FlowTest.opposed.auMJ`). LDB 43 l.299 */
+  auMJ?: true;
   /** Bonus de DR ajouté au jet du DÉFENSEUR avant l'opposition (Piège-lame, LDB 62 l.280) — `FlowTest.
    *  opposed.bonusSL` figé : chaque (re)résolution oppose `def.sl + bonusSL` à `aT`. Absent/0 = Assommante. */
   bonusSL?: number;

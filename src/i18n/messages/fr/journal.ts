@@ -143,6 +143,8 @@ export const journal = {
   'journal.revelation.metal.pistoles': '{n} pistole{s} d’argent',
   'journal.revelation.auteur': '{auteur} a tenu {nom} sous son emprise.',
   'journal.revelation.auteur.inconnu': 'Rien n’indique qui a tenu {nom} sous son emprise.',
+  'journal.revelation.fabrication': '{objet} : vous savez comment il a été fait. Le refaire demande {dr} DR et {prix} de matériaux.',
+  'journal.revelation.fabrication.aucune': '{objet} : aucun artisan ne saurait le refaire.',
   'journal.revelation.danger': '{objet} : {dangers}.',
   'journal.revelation.danger.aucun': '{objet} : ni poison ni piège.',
   'journal.revelation.danger.poison': 'du poison',
