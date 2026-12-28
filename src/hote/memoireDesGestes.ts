@@ -14,6 +14,7 @@ import {
   type SaveGame,
 } from '../noyau/index';
 import { ecartDeJson, rendreLEcart, type EcartDeJson } from '../lib/ecartDeJson';
+import { tableTotale } from '../lib/tableTotale';
 import type { EntreesDeLEntete } from './partie';
 
 /** Ce que la mémoire fait de chaque membre d'une partie : un `geste` qui l'écrit, qu'elle retient ; un verbe qui remplace
@@ -71,7 +72,7 @@ export function saveDuDepart({ save, campagne }: DepartRetenu, campagnes: readon
   const livree = campagnes.find((c) => c.id === campagne.id);
   if (!livree) throw new Error(`campagne « ${campagne.id} » : ce jeu ne la livre pas`);
   const pose = poseParLeJeu(livree);
-  return { ...save, data: { ...save.data, ...Object.fromEntries(DU_PAQUET.map((cle) => [cle, rendreLEcart(pose[cle], campagne.ecarts[cle])])) } as SaveGame['data'] };
+  return { ...save, data: { ...save.data, ...tableTotale(DU_PAQUET, (cle) => rendreLEcart(pose[cle], campagne.ecarts[cle])) } as SaveGame['data'] };
 }
 
 /** Une page de mémoire : son départ, le rang du premier jeton programmé après lui, et les appels joués depuis. */
