@@ -18,6 +18,7 @@ import type { Combatant } from '../engine/types';
 import type { PendingAttack } from './pendings/attaque';
 import type { SuiteDeCoup } from './pendings/coup';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const CAT = sousLesTaillesDuCoup(DUEL_5E);
 const GRATUITE = { gratuite: true };
@@ -57,7 +58,7 @@ describe('la marque de l’attaque gratuite ou supplémentaire', () => {
     const porte = (suite: SuiteDeCoup = { passe: PASSE }) => {
       const { H, E } = duel();
       expect(ouvrirLaDefense(banc.getState, banc.setState, E, H, MELEE, suite), 'la fenêtre s’ouvre').toBe(true);
-      return banc.getState().pendingDefense!.dmgProxy;
+      return defenseEnCours(banc.getState())!.dmgProxy;
     };
     expect(porte()).toBeUndefined();
     expect(porte({ passe: PASSE, gratuitesALaTouche: true, enchainement: { mode: 'auto' } })).toBeUndefined();

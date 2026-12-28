@@ -20,6 +20,8 @@ import { fenetreDuSoin } from '../../noyau/soin';
 import { etatInitialDuJeu, initialNet, type BattleState, type Jeu, type NetState } from '../../noyau/etat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
+import { idDeLaDefense } from '../../noyau/defenseReactive.testkit';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -64,7 +66,7 @@ function combat(banc: Banc, combatants: Combatant[], turn: number): void {
     combatants, order, baseOrder: order, turn, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), pendingDefense: null, pendingAttack: null, pendingCascade: null });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), pendingAttack: null, pendingCascade: null });
 }
 
 describe('Défense et soin en coop : la même fenêtre des deux côtés', () => {
@@ -79,8 +81,8 @@ describe('Défense et soin en coop : la même fenêtre des deux côtés', () => 
     const vueHote = fenetreDeDefense(banc.getState());
     expect(vueHote?.reaction, 'chemin : la Défense du héros de l’invité s’ouvre chez l’hôte').toBeTruthy();
     expect(auMasque(fenetreDeDefense(chezLInvite()))).toEqual(auMasque(vueHote));
-    guest.sendIntent('jetRegler', ['defense', 'reaction', 'esquive']);
-    expect(banc.getState().pendingDefense!.mode, 'l’Esquive de l’invité est posée chez l’hôte').toBe('esquive');
+    guest.sendIntent('jetRegler', ['cascade', 'reaction', 'esquive', idDeLaDefense(banc.getState())]);
+    expect(defenseEnCours(banc.getState())!.mode, 'l’Esquive de l’invité est posée chez l’hôte').toBe('esquive');
     expect(auMasque(fenetreDeDefense(chezLInvite()))).toEqual(auMasque(fenetreDeDefense(banc.getState())));
   });
 

@@ -33,6 +33,7 @@ import { positionPosee } from './monde/spawn';
 import { dismount } from './mount';
 import { pushReachable } from './siegePush';
 import { freeTilesNear } from './summonFlow';
+import { prendreLaVoie } from './rompreLeContact.testkit';
 
 const cat = catalogueDuProcessus();
 const M = 2;
@@ -168,8 +169,8 @@ describe('la Charge, la Fuite et le Désengagement', () => {
     poserLElan(garde(), 0);
     expect(computeMoveReach(g).size).toBe(0);
     g().cliquerLaCaseDuCombat(but, { confirm: true });
-    g().jetRegler('desengagement', 'sacrifier', true);
-    expect(g().pendingDisengage).toBeNull();
+    prendreLaVoie(g, 'sacrifier');
+    expect(g().pendingCascade).toBeNull();
     g().cliquerLaCaseDuCombat(but, { confirm: true });
     expect(heros().pos).toMatchObject(but);
   });

@@ -16,6 +16,8 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { combatReduit, reluDans } from './combatDeTest.testkit';
 import { auContact } from './monde/footprint';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const cat = catalogueAvec({ 'trappings.json': [{
   type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [], price: null, source: { book: 'temple-of-spite', page: 1 },
@@ -50,9 +52,9 @@ function boire(id: string): Combatant[] {
 function fermer(calme: number): void {
   imposerLesD100(calme, 5);
   checkBattleOver(banc.getState, banc.setState);
-  for (let i = 0; i < 4 && !g().pendingDefense && g().pendingCascade?.participants[0].kind === 'testDeclenche'; i++) avanceEtapeCascade(banc.getState);
+  for (let i = 0; i < 4 && !defenseEnCours(g()) && g().pendingCascade?.participants[0].kind === 'testDeclenche'; i++) avanceEtapeCascade(banc.getState);
   vi.restoreAllMocks();
-  for (let i = 0; i < 5 && g().pendingDefense; i++) lesDesA(5, 95, () => { g().jetLancer('defense'); g().jetValider('defense'); });
+  for (let i = 0; i < 5 && defenseEnCours(g()); i++) lesDesA(5, 95, () => { jouerLaDefense(g); });
 }
 
 beforeEach(() => vi.useFakeTimers());

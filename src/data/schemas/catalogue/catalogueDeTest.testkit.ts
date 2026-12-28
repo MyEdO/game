@@ -62,6 +62,11 @@ export const NAVIGATION_DE_TEST = {
   ],
 } satisfies LivreDeTest;
 
+/** L'enjeu d'un Test de scène qui n'en déclare pas (`openSkillTest`) : un livre dont la suite en ouvre un le déclare. */
+export const ENJEU_DU_TEST_SIMPLE: NonNullable<LivreDeTest['stakes.json']> = [
+  { id: 'test-simple', type: 'stakes', label: 'Test simple', cascade: 'flux', template: 'Le Test.', form: 'descripteur', source: { book: 'livre-de-base', page: 149, note: 'LDB 12 l.7-15' } },
+];
+
 /** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`) : un livre dont la suite joue un
  *  flux les déclare. */
 export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [

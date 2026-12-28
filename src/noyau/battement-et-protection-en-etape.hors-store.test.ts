@@ -22,6 +22,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { jouerPourLIA } from './cascade';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const TALENT = 'battement-de-la-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -257,8 +258,8 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
       { sorte: 'jet', camp: campDuJet(nomDe(vif('e')), { teste: { characteristic: 'force-mentale' }, difficulte: 'accessible' }, { roll: 5, target: 60, success: true, sl: 6 }), reussi: true },
     ]);
     // Le pilote joue aussi le jet d’attaque. Seule la défense du héros doit attendre.
-    banc.jusquA((st) => !!st.pendingDefense);
-    expect(banc.getState().pendingDefense, journal()).toMatchObject({ attackerId: 'e', defenderId: 'h' });
+    banc.jusquA((st) => !!defenseEnCours(st));
+    expect(defenseEnCours(banc.getState()), journal()).toMatchObject({ attackerId: 'e', defenderId: 'h' });
   });
 
   it('Charge armée vers la cible bénie, Test réussi : la Charge a lieu', () => {

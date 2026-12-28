@@ -47,6 +47,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { imposerLesD100 } from './battleRng.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 const DIX_CO = { gold: 10, silver: 0, brass: 0 };
 
@@ -205,7 +206,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
-    expect([banc.getState().pendingTest, avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir', true)])
+    expect([testOuvert(banc.getState()), avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir', true)])
       .toEqual([null, 1, ['B'], true]);
   });
 });

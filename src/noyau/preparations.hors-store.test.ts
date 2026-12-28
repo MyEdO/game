@@ -26,6 +26,7 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { touchActors } from './combatOrParty';
 import { testScene } from '../scenes/test-fixture';
 import { gestesDeLObjet } from './gestesDeLObjet';
+import { idDuTest } from './testDeScene.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 183 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -214,9 +215,9 @@ describe('l’antidote d’un objet à préparations (ZI 13 l.520, l.549-551)', 
   const antidote = (): ItemInstance => ({ ...itemFromTrappingRef({ id: idDObjet(SOLVANT, CAT)!, spec: RACINE }, idsDeTest, undefined, undefined, CAT)!, uid: 'antidote' });
   const empoisonner = (banc: Banc, uid: string, preparation?: 'potion'): void => {
     banc.actions.utiliserLObjet(uid, preparation);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 98);
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 98, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
   };
 
   it('lève les préparations qui empoisonnent, par défaut ou non, et laisse le bienfait du cataplasme', () => {

@@ -23,6 +23,7 @@ import { setRule, resetRule } from '../../engine/policy';
 import { mirrorPools } from '../../engine/advantagePool';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { defenseEnCours } from './oppositionDuCoup';
 
 const GROUPE = 'engages-de-test';
 const pose = (type: string, cible?: string) => [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
@@ -178,7 +179,7 @@ describe('Rage : l’IA (#5042)', () => {
     const e = reluDans(g, E);
     expect(haines(e)).toHaveLength(1);
     expect(e.advantage).toBe(0);
-    expect(g().pendingDefense?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
+    expect(defenseEnCours(g())?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
   });
 
   it('« Rage : Frénésie » garde l’Action : l’IA la joue et porte l’Action plus l’attaque gratuite de Frénésie (LDB 21 l.33)', () => {

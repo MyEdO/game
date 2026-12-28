@@ -383,7 +383,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(sg0.difficulty).toBe('intermediaire');
     expect(sg0.cumDR).toBe(1);
     // cible basse + compétence très haute → quelques passes suffisent (patient à 40 PB survit aux 1d10).
-    banc.setState({ medic: { ...banc.getState().medic!, surgery: { ...sg0, drCible: 1, skill: 99 } } });
+    banc.setState({ medic: { ...banc.getState().medic!, surgery: { ...sg0, drCible: 1, skillValue: 99 } } });
     for (let i = 0; i < 12 && banc.getState().medic?.surgery; i++) {
       lancerLeSoin(banc);     // jet de Médecine du chirurgien (influençable)
       validerLeSoin(banc);      // applique + cumule ; réouvre ou termine
@@ -458,7 +458,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     reglerLeSoin(banc, 'acte', 'chirurgie');
     passer();
     const sg0 = banc.getState().medic!.surgery!;
-    banc.setState({ medic: { ...banc.getState().medic!, surgery: { ...sg0, drCible: 1, skill: 99 } } });
+    banc.setState({ medic: { ...banc.getState().medic!, surgery: { ...sg0, drCible: 1, skillValue: 99 } } });
     for (let i = 0; i < 12 && banc.getState().medic?.surgery; i++) {
       lancerLeSoin(banc);
       validerLeSoin(banc); // à la cible : ouvre la cascade d'infection (aucun jet inline)
@@ -550,7 +550,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(sg0.difficulty).toBe('accessible'); // Test étendu de Guérison Accessible (+20), LDB 18 l.120/179
     expect(sg0.drCible).toBe(6);
     // compétence très haute → converge en quelques passes ; on garde la vraie cible DR 6.
-    banc.setState({ medic: { ...banc.getState().medic!, surgery: { ...sg0, skill: 99 } } });
+    banc.setState({ medic: { ...banc.getState().medic!, surgery: { ...sg0, skillValue: 99 } } });
     for (let i = 0; i < 20 && banc.getState().medic?.surgery; i++) {
       lancerLeSoin(banc);
       validerLeSoin(banc);

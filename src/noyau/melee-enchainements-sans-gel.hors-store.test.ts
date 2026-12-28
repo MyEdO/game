@@ -18,6 +18,8 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { chebyshev } from '../engine/grid';
 import type { Combatant, Weapon, Main } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { lancerLaDefense, validerLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -64,8 +66,8 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
     if (cible && pickActiveModalKey(s) === 'cascade') doubleMain.push(`${cible} sur ${cur?.id}`);
     if (s.pendingRoundStart) { g().fenetreValider('debutDuRound'); continue; }
     if (s.pendingFateSave) { g().fenetreChoisir('destin', 'issue', 'eviter'); if (g().pendingFateSave) g().fenetreChoisir('destin', 'issue', 'survivre'); continue; }
-    if (cur?.jet === 'defense' && s.pendingDefense && !s.pendingDefense.result) { g().jetLancer('defense'); continue; }
-    if (cur?.jet === 'defense' && s.pendingDefense?.result) { g().jetValider('defense'); continue; }
+    if (cur?.kind === 'jetDeDefense' && !defenseEnCours(s)?.result) { lancerLaDefense(g); continue; }
+    if (cur?.kind === 'jetDeDefense') { validerLaDefense(g); continue; }
     if (cible === 'pendingDualStrike') {
       const a = s.battle.combatants.find((x) => x.id === s.pendingDualStrike!.attackerId)!;
       const t = s.battle.combatants.find((x) => campOf(x) !== campOf(a) && vivant(x) && adj(a, x));

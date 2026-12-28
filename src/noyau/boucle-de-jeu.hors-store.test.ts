@@ -24,7 +24,7 @@ import { actionsDe, cleActionJouee } from './monde/usable';
 import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
-import { fleeBackstab, fleeTouche } from './pendings/fuite';
+import { esquiver, etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
 import { applyAttackResult, advanceTurn } from './combat/enchainement';
 import { applyOups } from './combat/oups';
 import { computeMoveReach } from './combat/deplacement';
@@ -75,11 +75,14 @@ import {
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { offresDeLActif } from './actionRegistry';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
-import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { cascadeDuTest, idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, defensePosee, monterLaDefense } from './defenseReactive.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -112,10 +115,7 @@ function reset() {
     journal: [],
     dialogue: null,
     battle: null,
-    pendingTest: null,
     pendingAttack: null,
-    pendingDefense: null,
-    pendingDisengage: null,
     pendingCast: null,
     pendingRoundStart: null,
     pendingFateSave: null,
@@ -316,7 +316,7 @@ describe('Boucle de jeu (store)', () => {
   });
 
   // ── Outil d'un Test hors combat : Pratique, Bâclé, Peu Fiable (LDB 60 l.22, l.50, l.58) ──
-  it('Effect.test : outil résolu par trappingId (id catalogue) vers pendingTest.itemUid', () => {
+  it('Effect.test : outil résolu par trappingId (id catalogue) vers l’`itemUid` de l’étape', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
       id: 'h1', label: 'Lest', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(10),
@@ -327,7 +327,7 @@ describe('Boucle de jeu (store)', () => {
     }) as never);
     banc.setState({ party: [hero] });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'marteau', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    const pt = banc.getState().pendingTest!;
+    const pt = testOuvert(banc.getState())!;
     expect(pt.itemUid).toBe('t1');
   });
 
@@ -342,27 +342,27 @@ describe('Boucle de jeu (store)', () => {
     }) as never);
     banc.setState({ party: [hero] });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'outils-de-crochetage', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.itemUid).toBe('t2');
+    expect(testOuvert(banc.getState())!.itemUid).toBe('t2');
   });
 
   // LDB 60 l.50
-  it('jetValider@test : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
+  it('jetValider@cascade : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
     const outil = { uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [{ id: 'bacle' }], enc: 0, equipped: false } as unknown as ItemInstance;
     const hero = combattantDeTest({ id: 'h1', label: 'Lest', kind: 'heros', items: [outil] });
     banc.setState({
       party: [hero], flags: {}, journal: [],
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire', itemUid: 't2',
         requireSL: 0, target: 50, roll: 66, success: verdictFixe(false), sl: drFixe(-1), onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
-      },
+      }),
     });
-    banc.getState().jetValider('test');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().party[0].items![0].destroyed).toBe(true);
     expect(banc.getState().journal.map((e) => e.sorte)).toEqual(['fait']);
     expect(faitsDe(banc.getState().journal)).toEqual([{ genre: 'objet', cible: 'h1', camp: 'groupe', objet: { id: 'outils-de-crochetage', nom: 'Rossignols' }, valeur: -1, issue: 'brisee' }]);
   });
 
-  it('jetValider@test : un Test raté suit sa branche d’échec', () => {
+  it('jetValider@cascade : un Test raté suit sa branche d’échec', () => {
     const hero = combattantDeTest({
       id: 'h1', label: 'Lest', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
@@ -371,14 +371,14 @@ describe('Boucle de jeu (store)', () => {
     });
     banc.setState({
       party: [hero], flags: {}, journal: [],
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
         requireSL: 1, target: 50, roll: 48, success: verdictFixe(false), sl: drFixe(0),
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: flowFromEffects([{ type: 'setFlag', flag: 'rate', value: true }]),
-      },
+      }),
     });
-    banc.getState().jetValider('test');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().flags['rate']).toBe(true);
   });
 
@@ -472,28 +472,13 @@ describe('Boucle de jeu (store)', () => {
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     const e = b.combatants.find((c) => c.kind === 'ennemi')!;
-    // Résultat d'un Test opposé où la DÉFENSE du héros est ratée sur un double (33).
-    const result = {
-      hit: false, attackerRoll: 50, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
-      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: verdictFixe(false), sl: drFixe(-1) },
-      defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: verdictFixe(false), sl: drFixe(0) },
-      issue: MANQUE_DE_TEST,
-     
-    } as any;
-    banc.setState({
-      battle: { ...b },
-      pendingDefense: {
-        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
-        atk: { roll: 50, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
-        mode: 'parade',
-        def: { roll: 33, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: true },
-        result,
-        suite: { mode: 'machine', coup: { passe: PASSE } },
-      },
-      // La défense est une étape de cascade combat (Lot 1) → on la pose comme en jeu (maybeOpenDefense).
-      pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: h.id }], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }),
-    });
-    banc.getState().jetValider('defense');
+    // Attaque manquée, défense ratée sur un double (33 contre 30).
+    banc.setState(defensePosee({
+      attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null,
+      atk: { roll: 50, target: 40, base: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
+      mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
+    }, { roll: 33, target: 30, success: verdictFixe(false), sl: drFixe(0) }));
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     // La Maladresse est l'étape COURANTE de la cascade combat ; sa charge vit SUR l'étape.
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
@@ -506,9 +491,6 @@ describe('Boucle de jeu (store)', () => {
   });
 
   it('Déviation Critique — défenseur héros crité : le curseur AVANCE sur l’étape deviation (anti soft-lock Auto-combat)', () => {
-    // Régression : un héros crité en DÉFENSE → applyAttackResult empile l'étape 'deviation' et suspend ;
-    // jetValider('defense') doit avancer le curseur HORS de l'étape défense (pendingDefense déjà nulle), sinon le
-    // pilote Auto-combat boucle dessus (jetValider('defense') no-op) = soft-lock vécu.
     reglerLaPartie('combat-deviation-critique', true);
     seedBattleRng(424242);
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
@@ -520,25 +502,17 @@ describe('Boucle de jeu (store)', () => {
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     const e = b.combatants.find((c) => c.kind === 'ennemi')!;
-    const result = {
-      hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
-      critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    } as any; // critLocation figée sur la zone armée (LDB 18 l.55, #80) → la Déviation #43.2 y est offerte
-    banc.setState({
-      battle: { ...b },
-      pendingDefense: {
-        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps', defenseEnv: { parade: [], esquive: [] },
-        atk: { roll: 12, target: 40, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, mode: 'parade',
-        def: { roll: 60, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: false }, result,
-        suite: { mode: 'machine', coup: { passe: PASSE } },
-      },
-      pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: h.id }], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }),
-    });
-    banc.getState().jetValider('defense');
+    // Localisation du Critique figée sur la zone armée (LDB 18 l.55, #80) : la Déviation y est offerte.
+    banc.setState(defensePosee({
+      attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps', critLocation: 'corps',
+      atk: { roll: 11, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(4), isDouble: true },
+      mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
+    }, { roll: 60, target: 40, success: verdictFixe(false), sl: drFixe(-2) }));
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
     expect(cur?.kind).toBe('deviation'); // le curseur a QUITTÉ l'étape défense orpheline
-    expect(st.pendingDefense).toBeNull();
+    expect(defenseEnCours(st)).toBeNull();
   });
 
   it('Maladresse — « agir en dernier » (21-40) ne dure qu’UN Round (ordre canonique restauré)', () => {
@@ -690,7 +664,7 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({
       party: [hero],
       flags: {},
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         sujet: TESTE_DE_TEST, actorId: hero.id,
         label: 'Test de Force',
         skillValue: 95,
@@ -702,23 +676,23 @@ describe('Boucle de jeu (store)', () => {
         sl: drFixe(0),
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: EMPTY_FLOW,
-      },
+      }),
     });
     // Acquittement bloqué tant que le jet n'a pas eu lieu.
-    banc.getState().jetValider('test');
-    expect(banc.getState().pendingTest).not.toBeNull();
+    banc.getState().jetValider('cascade');
+    expect(testOuvert(banc.getState())).not.toBeNull();
     // « Lancer » : le jet se fait.
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest!.roll).not.toBeNull();
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.roll).not.toBeNull();
     // Forcer un jet propre RATÉ (cible 95) pour exercer la relance (gate « jet raté », LDB 12 l.13).
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
+    banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 99, success: verdictFixe(false) }) });
     // Chance : relance et consomme un point.
-    banc.getState().jetRelancer('test');
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].fortune).toBe(1);
-    expect(banc.getState().pendingTest!.roll).not.toBeNull();
+    expect(testOuvert(banc.getState())!.roll).not.toBeNull();
     // Acquittement : ferme la modale.
-    banc.getState().jetValider('test');
-    expect(banc.getState().pendingTest).toBeNull();
+    banc.getState().jetValider('cascade');
+    expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('attaquer une cible Sonnée en mêlée donne +1 Avantage à l’attaquant (LDB 16 l.125)', () => {
@@ -754,33 +728,24 @@ describe('Boucle de jeu (store)', () => {
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.fortune = 2;
-    banc.setState({
-      pendingDefense: {
-        attackerId: E.id,
-        defenderId: H.id,
-        weapon: E.weapons[0],
-        location: null, defenseEnv: { parade: [], esquive: [] },
-        atk: { roll: 35, target: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
-        mode: 'parade',
-        def: null,
-        result: null,
-        suite: { mode: 'machine', coup: { passe: PASSE } },
-      },
-      pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: H.id }], { title: 'Défense', purpose: 'combat' }),
+    monterLaDefense(banc.getState, banc.setState, {
+      attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null,
+      atk: { roll: 35, target: 50, base: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+      mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
     });
-    banc.getState().jetLancer('defense'); // « Défendre » : roule la défense + résout
-    let pd = banc.getState().pendingDefense!;
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState())); // « Défendre » : roule la défense + résout
+    let pd = defenseEnCours(banc.getState())!;
     expect(pd.result).not.toBeNull();
     expect(pd.def).not.toBeNull();
-    // Forcer une défense propre RATÉE pour exercer la relance (gate « jet raté », LDB 12 l.13).
-    banc.setState({ pendingDefense: { ...pd, def: { ...pd.def!, success: verdictFixe(false) } } });
+    // La relance suit un jet raté (LDB 12 l.13).
+    banc.getState().jetImposerLeResultat('cascade', 97, idDeLaDefense(banc.getState()));
     const atkRoll = pd.atk.roll;
-    banc.getState().jetRelancer('defense'); // Chance : relance la DÉFENSE
-    pd = banc.getState().pendingDefense!;
+    banc.getState().jetRelancer('cascade', idDeLaDefense(banc.getState())); // Chance : relance la DÉFENSE
+    pd = defenseEnCours(banc.getState())!;
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.fortune).toBe(1); // 1 point dépensé
     expect(pd.atk.roll).toBe(atkRoll); // l'attaque (pd.atk) n'est JAMAIS relancée
-    banc.getState().jetValider('defense'); // Appliquer → ferme
-    expect(banc.getState().pendingDefense).toBeNull();
+    banc.getState().jetValider('cascade'); // Appliquer → ferme
+    expect(defenseEnCours(banc.getState())).toBeNull();
   });
 
   it('un ennemi qui attaque un héros en mêlée OUVRE la modale de défense (tour de l’IA suspendu)', () => {
@@ -798,15 +763,14 @@ describe('Boucle de jeu (store)', () => {
     for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true; // un seul ennemi vivant
     banc.setState({
       battle: { ...st.battle!, order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDefense: null,
       pendingRoundStart: null, // on pilote le combat → la pause d'ouverture est levée (sinon l'IA est gelée)
     });
     advanceTurn(banc.getState, banc.setState); // H finit son tour → advanceTurn → E actif → IA
     banc.avancer(2000); // laisse tourner les setTimeout de l'IA (450 + 350)
     st = banc.getState();
-    expect(st.pendingDefense).not.toBeNull();
-    expect(st.pendingDefense!.defenderId).toBe(H.id);
-    expect(st.pendingDefense!.result).toBeNull(); // figé sur le choix, pas encore défendu
+    expect(defenseEnCours(st)).not.toBeNull();
+    expect(defenseEnCours(st)!.defenderId).toBe(H.id);
+    expect(defenseEnCours(st)!.result).toBeNull(); // figé sur le choix, pas encore défendu
     expect(st.battle!.order[st.battle!.turn]).toBe(E.id); // tour SUSPENDU sur l'attaquant (non avancé)
   });
 
@@ -833,15 +797,14 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({
       battle: { ...st.battle!, combatants: [...st.battle!.combatants, horse], order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
       facing: { ...banc.getState().facing, [H.id]: 'E' }, // face à l'attaquant → pas de Flanc/dos parasite
-      pendingDefense: null,
       pendingRoundStart: null,
     });
     advanceTurn(banc.getState, banc.setState); // H finit → E (cavalier) actif → IA attaque
     banc.avancer(2000);
     st = banc.getState();
-    expect(st.pendingDefense).not.toBeNull();
+    expect(defenseEnCours(st)).not.toBeNull();
     // +20 Combat monté (l.180), sans Surnombre : le cavalier et sa monture comptent un. LDB 14 l.110 ; #4202
-    expect(st.pendingDefense!.atk.target).toBe(combatValue(E, 'melee', E.weapons[0]) + 20);
+    expect(defenseEnCours(st)!.atk.target).toBe(combatValue(E, 'melee', E.weapons[0]) + 20);
   });
 
   it('Sonné : un héros actif ne peut PAS attaquer/incanter, mais peut se déplacer (LDB 16 l.125)', () => {
@@ -879,12 +842,11 @@ describe('Boucle de jeu (store)', () => {
     const woundsBefore = H.wounds.current;
     banc.setState({
       battle: { ...st.battle!, order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDefense: null,
     });
     advanceTurn(banc.getState, banc.setState); // H finit → E actif → IA : Sonné → renonce
     banc.avancer(2000);
     st = banc.getState();
-    expect(st.pendingDefense).toBeNull(); // aucune attaque → aucune modale de défense
+    expect(defenseEnCours(st)).toBeNull(); // aucune attaque → aucune modale de défense
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBe(woundsBefore); // héros intact
   });
 
@@ -1013,307 +975,114 @@ describe('Boucle de jeu (store)', () => {
     expect(st.pendingAttack?.targetId).toBe(mount.id);
   });
 
-  it('Désengagement A : Avantage supérieur → partir en le sacrifiant, sans consommer l’Action (LDB 15 l.47)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(3);
+  /** Un héros au contact de `n` Mutants, à son tour, l'Action `acted`. */
+  function heroEngage(n = 1, { acted = false, seed = 3, hero = {} as Partial<Combatant> } = {}) {
+    banc.setState({ party: [{ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 }), ...hero }] });
+    banc.getState().ensemencerLeTirage(seed);
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
+    const { combatants } = banc.getState().battle!;
+    const H = combatants.find((c) => c.kind === 'heros')!;
+    const foes = combatants.filter((c) => c.kind === 'ennemi').slice(0, n);
+    H.engagedWith = foes.map((e) => e.id);
+    for (const e of foes) e.engagedWith = [H.id];
+    donnerUnTourNeuf(banc, H.id, { movedPreAction: false, acted });
+    const lu = (c: Combatant) => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
+    return { H, E: foes[0], foes, lu, b: () => banc.getState().battle! };
+  }
+
+  it('Désengagement A : Avantage supérieur → partir en le sacrifiant, sans consommer l’Action (LDB 15 l.47)', () => {
+    const { H, E, lu, b } = heroEngage();
     poserLElan(H, 3);
     poserLElan(E, 0);
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
-    banc.getState().rompreLEngagement(); // ouvre le menu de choix
-    expect(banc.getState().pendingDisengage!.phase).toBe('choix');
-    expect(banc.getState().pendingDisengage!.canSacrifice).toBe(true); // Avantage supérieur → option dispo
-    banc.getState().jetRegler('desengagement', 'sacrifier', true); // « Sacrifier l'Avantage »
-    st = banc.getState();
-    const Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(Ha.advantage).toBe(0); // Avantage sacrifié (l.87)
-    expect(Ha.engagedWith).toEqual([]); // libéré de tous
-    expect(st.battle!.acted).toBe(false); // « Sacrifier » NE consomme PAS l'Action
-    expect(st.battle!.action).toBeNull(); expect(st.battle!.reachable.size).toBeGreaterThan(0); // mouvement libre rouvert (budget posé)
-    expect(st.pendingDisengage).toBeNull();
-    expect(st.battle!.log[st.battle!.log.length - 1]).toMatchObject({
+    banc.getState().rompreLEngagement();
+    expect(voiesOffertes(banc.getState())?.sacrifier).toBeNull();
+    prendreLaVoie(banc.getState, 'sacrifier');
+    expect(lu(H)).toMatchObject({ advantage: 0, engagedWith: [] });
+    expect(b()).toMatchObject({ acted: false, action: null });
+    expect(b().reachable.size).toBeGreaterThan(0);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(b().log[b().log.length - 1]).toMatchObject({
       kind: 'fuite', entite: { kind: 'action', id: 'desengagement' },
       entree: { sorte: 'fait', fait: { genre: 'avantage', cible: H.id, valeur: -3, total: 0 }, source: { entite: { kind: 'action', id: 'desengagement' } } },
     });
   });
 
   it('Désengagement A, Impitoyable qui garde tout son Avantage : le geste seul au journal (LDB 10 l.591)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    hero.talents = [...hero.talents, { talentId: 'impitoyable', times: 1 }];
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(3);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
+    const { H, E, lu, b } = heroEngage(1, { hero: { talents: [{ talentId: 'impitoyable', times: 1 }] } });
     poserLElan(H, 1);
     poserLElan(E, 0);
-    donnerUnTourNeuf(banc, H.id, { movedPreAction: false });
     banc.getState().rompreLEngagement();
-    banc.getState().jetRegler('desengagement', 'sacrifier', true);
-    const b = banc.getState().battle!;
-    expect(b.combatants.find((c) => c.id === H.id)!.advantage).toBe(1);
-    expect(b.log[b.log.length - 1]).toEqual({ kind: 'fuite', actorId: H.id, targetId: undefined, entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'geste', acteur: { id: H.id, nom: H.label }, geste: { verbe: 'joue', entite: { kind: 'action', id: 'desengagement' } } } });
+    prendreLaVoie(banc.getState, 'sacrifier');
+    expect(lu(H).advantage).toBe(1);
+    expect(b().log[b().log.length - 1]).toEqual({ kind: 'fuite', actorId: H.id, targetId: undefined, entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'geste', acteur: { id: H.id, nom: H.label }, geste: { verbe: 'joue', entite: { kind: 'action', id: 'desengagement' } } } });
   });
 
-  it('Désengagement B échec : l’adversaire gagne +1 Avantage, fuite impossible, Action consommée (LDB 15 l.49)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E.id,
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
-        def: { roll: 80, target: 40, success: verdictFixe(false), sl: drFixe(-4), isDouble: false },
-        result: 'echec',
-      },
+  it('Désengagement B : gagné, +1 Avantage et le Mouvement rouvert ; perdu, +1 à l’adversaire ; égalité, statu quo ; toujours l’Action (LDB 15 l.49 ; LDB 12 l.160)', () => {
+    const issues = (['gagne', 'perdu', 'egalite'] as const).map((issue) => {
+      const { H, E, lu, b } = heroEngage();
+      poserLElan(H, 0);
+      poserLElan(E, 0);
+      banc.getState().rompreLEngagement();
+      esquiver(banc.getState, banc.setState, issue);
+      return [lu(H).advantage, lu(E).advantage, lu(H).engagedWith!.length, b().reachable.size > 0, b().acted];
     });
-    banc.getState().jetValider('desengagement');
-    st = banc.getState();
-    expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(1); // adversaire +1 (l.89)
-    expect(st.battle!.combatants.find((c) => c.id === H.id)!.engagedWith).toContain(E.id); // toujours Engagé
-    expect(st.battle!.acted).toBe(true); // l'Esquive consomme l'Action
-    expect(st.pendingDisengage).toBeNull();
+    expect(issues).toEqual([[1, 0, 0, true, true], [0, 1, 1, false, true], [0, 0, 1, false, true]]);
   });
 
-  it('Désengagement B succès : +1 Avantage, libéré, Mouvement rouvert, Action consommée (LDB 15 l.49)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(3);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    poserLElan(H, 0);
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E.id,
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false },
-        def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false },
-        result: 'reussite',
-      },
-    });
-    banc.getState().jetValider('desengagement');
-    st = banc.getState();
-    const Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(Ha.advantage).toBe(1); // +1 Avantage (l.89)
-    expect(Ha.engagedWith).not.toContain(E.id); // libéré du foe testé
-    expect(st.battle!.acted).toBe(true); // Action consommée
-    expect(st.battle!.action).toBeNull(); expect(st.battle!.reachable.size).toBeGreaterThan(0); // Mouvement rouvert (budget posé)
-  });
-
-  it('Désengagement B : la Chance relance l’Esquive (le jet du foe reste figé)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(4);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+  it('Désengagement B : la Chance relance l’Esquive, le jet de l’adversaire reste figé', () => {
+    const { H, lu } = heroEngage(1, { seed: 4 });
     H.fortune = 2;
-    banc.setState({
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E.id,
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 35, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
-        def: { roll: 90, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false },
-        result: 'echec',
-      },
-    });
-    banc.getState().jetRelancer('desengagement');
-    const stx = banc.getState();
-    expect(stx.battle!.combatants.find((c) => c.id === H.id)!.fortune).toBe(1); // 1 point dépensé
-    expect(stx.pendingDisengage!.atk!.roll).toBe(35); // jet du foe NON relancé
+    H.characteristics.agilite = 5;
+    banc.getState().rompreLEngagement();
+    prendreLaVoie(banc.getState, 'esquive');
+    const etape = () => etapeTenue(banc.getState(), 'esquiveDuDesengagement')!;
+    banc.getState().jetLancer('cascade', etape().id);
+    const fige = etape().meta!.opposed!.aT;
+    banc.getState().jetRelancer('cascade', etape().id);
+    expect(lu(H).fortune).toBe(1);
+    expect(etape().meta!.opposed!.aT).toEqual(fige);
   });
 
-  it('Engagé : sélectionner « Déplacer » entre dans le Désengagement (LDB 15 l.43)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(6);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
+  it('Engagé : le clic-sol entre dans le Désengagement (LDB 15 l.43)', () => {
+    const { H, E } = heroEngage();
     poserLElan(H, 0);
-    poserLElan(E, 1); // force l'option B (Avantage non supérieur)
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
+    poserLElan(E, 1);
     banc.getState().cliquerLaCase({ x: H.pos!.x - 1, y: H.pos!.y }, undefined, { confirm: true });
-    st = banc.getState();
-    expect(st.pendingDisengage).not.toBeNull(); // routé vers le Désengagement
-    expect(st.pendingDisengage!.phase).toBe('choix'); // clic-sol Engagé ouvre le menu de désengagement
+    expect(voiesOffertes(banc.getState())).toEqual({ esquive: null, fuir: null });
   });
 
-  it('Désengagement B égalité parfaite : statu quo — ni fuite, ni Avantage à l’adversaire', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E.id,
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 40, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
-        def: { roll: 40, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
-        result: 'egalite',
-      },
-    });
-    banc.getState().jetValider('desengagement');
-    st = banc.getState();
-    expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // statu quo : pas de +1 à l'adversaire
-    expect(st.battle!.combatants.find((c) => c.id === H.id)!.engagedWith).toContain(E.id); // reste Engagé
-    expect(st.battle!.acted).toBe(true); // l'Esquive tentée consomme l'Action
+  it('Désengagement B gagné en multi-engagement : libère TOUS les adversaires', () => {
+    const { H, foes, lu } = heroEngage(2);
+    banc.getState().rompreLEngagement();
+    esquiver(banc.getState, banc.setState, 'gagne');
+    expect([lu(H), ...foes.map(lu)].map((c) => c.engagedWith)).toEqual([[], [], []]);
   });
 
-  it('Désengagement B succès en multi-engagement : libère TOUS les adversaires (cohérent avec A)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(3);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = st.battle!.combatants.filter((c) => c.kind === 'ennemi');
-    const [E1, E2] = enemies;
-    H.engagedWith = [E1.id, E2.id];
-    E1.engagedWith = [H.id];
-    E2.engagedWith = [H.id];
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: {
-        moverId: H.id,
-        foeId: E1.id, // testé contre E1
-        phase: 'esquive',
-        canSacrifice: false,
-        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false },
-        def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false },
-        result: 'reussite',
-      },
-    });
-    banc.getState().jetValider('desengagement');
-    st = banc.getState();
-    expect(st.battle!.combatants.find((c) => c.id === H.id)!.engagedWith).toEqual([]); // libéré de E1 ET E2
+  it('Action consommée : le re-clic au sol n’offre plus l’Esquive, la Fuite seule reste (LDB 15 l.49, l.61)', () => {
+    const { H, lu } = heroEngage(1, { acted: true });
+    const avant = { ...H.pos! };
+    banc.getState().cliquerLaCase({ x: avant.x - 1, y: avant.y }, undefined, { confirm: true });
+    expect(voiesOffertes(banc.getState())).toEqual({ esquive: { motif: 'actionSpent' }, fuir: null });
+    expect(lu(H).pos).toEqual(avant);
   });
 
-  it('Désengagement raté (Action consommée) : re-cliquer « Déplacer » ne relance PAS l’Esquive (anti-boucle)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    const turn = st.battle!.order.indexOf(H.id);
-    // État après une tentative d'Esquive RATÉE : Action consommée (acted), héros toujours Engagé.
-    banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: true }, pendingDisengage: null });
-    const posBefore = { ...H.pos! };
-    banc.getState().cliquerLaCase({ x: posBefore.x - 1, y: posBefore.y }, undefined, { confirm: true }); // re-clic sol
-    st = banc.getState();
-    // Pas de NOUVELLE Esquive (l'Action est dépensée, LDB 15 l.49) : seule la Fuite, « coup dans le dos », reste
-    // (LDB 15 l.49, l.61).
-    expect(st.pendingDisengage).toMatchObject({ refusEsquive: { motif: 'actionSpent' }, canFuir: true, canSacrifice: false });
-    expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(posBefore); // ni déplacement libre
-  });
-
-  it('Désengagement — Fuir : adversaire +1 Avantage + coup dans le dos SUBI ; Test de Calme DIFFÉRÉ (flux fuite) puis libéré et peut courir (LDB 15 l.59-68)', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(5);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    H.engagedWith = [E.id];
-    E.engagedWith = [H.id];
-    E.characteristics['capacite-de-combat'] = 90; // le coup dans le dos (+20) touche à coup sûr → Test `fuite`
+  it('Désengagement — Fuir : +1 Avantage à l’adversaire, son coup, puis le Test du fuyard, qui part et peut courir (LDB 15 l.59-68)', () => {
+    const { H, E, lu, b } = heroEngage(1, { seed: 5 });
+    E.characteristics['capacite-de-combat'] = 90;
     H.wounds = blessuresDeBase(40, 40, H);
-    const eAdvBefore = elanDe(E);
-    const turn = st.battle!.order.indexOf(H.id);
-    banc.setState({
-      battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
-    });
-    banc.getState().jetRegler('desengagement', 'fuir', true);
-    st = banc.getState();
-    let Ea = st.battle!.combatants.find((c) => c.id === E.id)!;
-    let Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(Ea.advantage).toBeGreaterThanOrEqual(eAdvBefore + 1); // +1 immédiat à l'annonce de la Fuite (l.63)
-    // Coup dans le dos ROULÉ (frappeur IA = rangée témoin) ; Test `fuite` DIFFÉRÉ → fuite en attente.
-    expect(st.pendingDisengage!.phase).toBe('fuir');
-    expect(fleeBackstab(st.pendingDisengage!)!.result!.hit).toBe(true);
-    expect(fleeTouche(st.pendingDisengage!)!.jet).toBeNull(); // jet du Test `fuite` influençable en attente
-    expect(Ha.engagedWith).toEqual([E.id]); // toujours Engagé tant que le Test `fuite` n'est pas confirmé
-
-    // Test `fuite` INFLUENÇABLE (flux `fuite`) : Lancer → Appliquer (applique le coup + complète la fuite).
-    banc.getState().jetLancer('fuite', H.id);
-    banc.getState().jetValider('fuite');
-    st = banc.getState();
-    Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    Ea = st.battle!.combatants.find((c) => c.id === E.id)!;
-    expect(Ea.advantage).toBeGreaterThanOrEqual(eAdvBefore + 2); // +1 immédiat (l.63) + +1 « si vous êtes touché » (l.66)
-    expect(st.pendingDisengage).toBeNull();
-    expect(Ha.engagedWith).toEqual([]); // libéré de tous les Engagements
-    expect(st.battle!.action).toBeNull();
-    expect(st.battle!.reachable.size).toBeGreaterThan(0); // peut courir (budget de Course posé)
+    const avant = elanDe(E);
+    banc.getState().rompreLEngagement();
+    prendreLaVoie(banc.getState, 'fuir');
+    expect(elanDe(lu(E)), 'l’annonce, puis la touche (l.63, l.66)').toBe(avant + 2);
+    expect(etapeTenue(banc.getState(), 'toucheEnFuyant')).toMatchObject({ actorId: H.id, result: null });
+    expect(lu(H).engagedWith).toEqual([E.id]);
+    draineCascade(banc.getState);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(lu(H).engagedWith).toEqual([]);
+    expect(b().action).toBeNull();
+    expect(b().reachable.size).toBeGreaterThan(0);
   });
 
   it('attaque en DIAGONALE : un ennemi diagonalement adjacent est à portée de mêlée (distance Chebyshev)', () => {
@@ -2146,12 +1915,12 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 2;
     banc.setState({
       party: [hero],
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 20, success: verdictFixe(true), sl: drFixe(3), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 0, target: 50, roll: 20, success: verdictFixe(true), sl: drFixe(3), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetRelancer('test');
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].fortune).toBe(2); // rien dépensé (jet réussi)
-    expect(banc.getState().pendingTest!.roll).toBe(20); // jet inchangé
+    expect(testOuvert(banc.getState())!.roll).toBe(20); // jet inchangé
   });
 
   it('jetRelancer@test : autorisée une seule fois sur un jet raté', () => {
@@ -2159,13 +1928,13 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 2;
     banc.setState({
       party: [hero],
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 5, difficulty: 'intermediaire',
-        requireSL: 0, target: 5, roll: 95, success: verdictFixe(false), sl: drFixe(-9), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 5, difficulty: 'intermediaire',
+        requireSL: 0, target: 5, roll: 95, success: verdictFixe(false), sl: drFixe(-9), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetRelancer('test'); // 1re relance OK (jet raté)
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState())); // 1re relance OK (jet raté)
     expect(banc.getState().party[0].fortune).toBe(1);
-    expect(banc.getState().pendingTest!.rerolled).toBe(true);
-    banc.getState().jetRelancer('test'); // 2e relance refusée (déjà relancé)
+    expect(testOuvert(banc.getState())!.rerolled).toBe(true);
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState())); // 2e relance refusée (déjà relancé)
     expect(banc.getState().party[0].fortune).toBe(1); // pas de 2e dépense
   });
 
@@ -2174,16 +1943,16 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 3;
     banc.setState({
       party: [hero],
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 2, target: 50, roll: 45, success: verdictFixe(false), sl: drFixe(0), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 2, target: 50, roll: 45, success: verdictFixe(true), sl: drFixe(0), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetAjouterUnDR('test'); // DR 0 → 1 (< 2)
+    banc.getState().jetAjouterUnDR('cascade', idDuTest(banc.getState())); // DR 0 → 1 (< 2)
     expect(banc.getState().party[0].fortune).toBe(2);
-    expect(banc.getState().pendingTest!.success).toBe(false);
-    banc.getState().jetAjouterUnDR('test'); // DR 1 → 2 (≥ requireSL 2) → succès
+    expect(testOuvert(banc.getState())!.success).toBe(false);
+    banc.getState().jetAjouterUnDR('cascade', idDuTest(banc.getState())); // DR 1 → 2 (≥ requireSL 2) → succès
     expect(banc.getState().party[0].fortune).toBe(1);
-    expect(banc.getState().pendingTest!.sl).toBe(2);
-    expect(banc.getState().pendingTest!.success).toBe(true);
+    expect(testOuvert(banc.getState())!.sl).toBe(2);
+    expect(testOuvert(banc.getState())!.success).toBe(true);
   });
 
   it('jetAjouterUnDR@test : la Chance (+1 DR) ne fabrique PAS de réussite depuis un d100 RATÉ (sans seuil de DR exigé)', () => {
@@ -2192,12 +1961,12 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       // d100 95 > cible 50 : l'issue tient au dé (LDB 12 l.90-94), `requireSL` 0 = aucun seuil de DR exigé.
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetAjouterUnDR('test');
-    expect(banc.getState().pendingTest!.sl).toBe(-4); // le DR monte
-    expect(banc.getState().pendingTest!.success).toBe(false); // l'échec du dé tient
+    banc.getState().jetAjouterUnDR('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.sl).toBe(-4); // le DR monte
+    expect(testOuvert(banc.getState())!.success).toBe(false); // l'échec du dé tient
   });
 });
 
@@ -2212,25 +1981,25 @@ describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 
     applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Rumeurs' });
     banc.setState({
       party: [hero],
-      pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
     return hero;
   }
 
   it('Test de Compétence de Sociabilité : ni relance ni +1 DR, aucun point dépensé', () => {
     rate({ skill: { id: 'charme' } });
-    banc.getState().jetRelancer('test');
-    banc.getState().jetAjouterUnDR('test');
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetAjouterUnDR('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].fortune).toBe(2);
-    expect(banc.getState().pendingTest).toMatchObject({ roll: 95, sl: -5, rerolled: false });
+    expect(testOuvert(banc.getState())).toMatchObject({ roll: 95, sl: -5, rerolled: false });
   });
 
   it('Test d’une autre Caractéristique : la Chance reste ouverte', () => {
     rate(TESTE_DE_TEST);
-    banc.getState().jetRelancer('test');
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
     expect(banc.getState().party[0].fortune).toBe(1);
-    expect(banc.getState().pendingTest!.rerolled).toBe(true);
+    expect(testOuvert(banc.getState())!.rerolled).toBe(true);
   });
 });
 
@@ -2705,11 +2474,11 @@ describe('Résilience — « Je ne faillirai pas ! » (LDB 17 l.68)', () => {
     hero.resilience = 1;
     banc.setState({
       party: [hero],
-      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 30, difficulty: 'intermediaire',
-        requireSL: 0, target: 30, roll: 95, success: verdictFixe(false), sl: drFixe(-6), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+      pendingCascade: cascadeDuTest({ sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 30, difficulty: 'intermediaire',
+        requireSL: 0, target: 30, roll: 95, success: verdictFixe(false), sl: drFixe(-6), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW }),
     });
-    banc.getState().jetForcerLaReussite('test');
-    expect(banc.getState().pendingTest!.success).toBe(true);
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.success).toBe(true);
     expect(banc.getState().party[0].resilience).toBe(0);
   });
 });

@@ -200,6 +200,12 @@ const vraie = (banc: Banc, c: Condition) => evalCondition(c, conditionCtxDe(banc
 const prerequisDe = (banc: Banc, id: string) => entreeDe('lieuxServices', id, catalogueDu(banc.getState()))!.niveaux![0].prerequis!;
 const jouer = (banc: Banc, flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', { heroId: 'colon' });
 
+/** Valide l'étape courante, puis joue ce qu'elle a remis à la suite. */
+function valider(banc: Banc): void {
+  banc.getState().jetValider('cascade');
+  banc.reprendreLesEnAttente();
+}
+
 describe('le fret d’un lieu (Lustria 86 l.40)', () => {
   it('l’op apporte son Encombrement au fret du lieu où se tient le groupe ; sans position, elle ne pose rien', () => {
     const banc = monter();
@@ -558,7 +564,7 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     ]]);
     lesDesA(1, 100, () => {
       banc.getState().prendreLOffre(port, 'importer-du-bois');
-      validerLeLotDeDes(banc.getState);
+      validerLeLotDeDes(banc.getState, () => valider(banc));
     });
     expect([etapeCourante(banc.getState).kind, banc.getState().interlude!.phase], 'le choix de marchander s’ouvre sur les achats').toEqual(['offre-achat-choix', 'achats']);
     expect(marchander(banc.getState).kind).toBe('offre-achat-marchandage');
@@ -573,7 +579,7 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     const banc = colonie(21);
     const port = portIci(banc).id;
     banc.getState().prendreLOffre(port, 'exporter-du-bois');
-    validerLeLotDeDes(banc.getState);
+    validerLeLotDeDes(banc.getState, () => valider(banc));
     expect([boisIci(banc), banc.getState().refus?.raison]).toEqual([30, COMMERCE_REFUSE]);
   });
 });
@@ -595,7 +601,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
   function ouvrir(banc: Banc, offreId: string, marchand: number): ReturnType<typeof etapeCourante> {
     lesDesA(1, marchand, () => {
       banc.getState().prendreLOffre(portIci(banc).id, offreId);
-      validerLeLotDeDes(banc.getState);
+      validerLeLotDeDes(banc.getState, () => valider(banc));
     });
     return etapeCourante(banc.getState);
   }
@@ -612,12 +618,6 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     if (typeof prevu?.valeur !== 'number') throw new Error('le Marchandage prévoit sa variation');
     return prevu.valeur;
   }
-  /** Valide l'étape de Marchandage jetée. */
-  function valider(banc: Banc): void {
-    banc.getState().jetValider('cascade');
-    banc.reprendreLesEnAttente();
-  }
-
   it('le marchandeur choisit : l’opposition du marchand est figée dès le choix, qui marchande par défaut, ou prend au prix écrit', () => {
     const achat = ouvrir(colonie(), 'importer-du-bois', 100);
     const vente = ouvrir(colonie(), 'exporter-du-bois', 100);
@@ -646,8 +646,8 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
   });
 
   it('au prix écrit, l’import se paie 10 CO et l’export rapporte 10 s, sans Marchandage', () => {
-    const [importe, exporte] = [colonie(), colonie()];
-    const avant = [bourseDuColon(importe), bourseDuColon(exporte)];
+    const importe = colonie();
+    const avantLImport = bourseDuColon(importe);
     ouvrir(importe, 'importer-du-bois', 100);
     const n = importe.getState().journal.length;
     trancher(importe.getState, 'acheter');
@@ -657,9 +657,11 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
       { sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Importer', lieu: 'Port de fixture' } },
       { sorte: 'donnee', cible: { category: 'cargoes', id: 'bois-de-fixture' }, detail: { nature: 'fretApporte', enc: 10 } },
     ]);
+    const exporte = colonie();
+    const avantLExport = bourseDuColon(exporte);
     ouvrir(exporte, 'exporter-du-bois', 100);
     trancher(exporte.getState, 'conclure');
-    expect([avant[0] - bourseDuColon(importe), boisIci(importe), bourseDuColon(exporte) - avant[1], boisIci(exporte), importe.getState().pendingCascade, exporte.getState().pendingCascade])
+    expect([avantLImport - bourseDuColon(importe), boisIci(importe), bourseDuColon(exporte) - avantLExport, boisIci(exporte), importe.getState().pendingCascade, exporte.getState().pendingCascade])
       .toEqual([2400, 40, 120, 20, null, null]);
   });
 
@@ -698,13 +700,14 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
   });
 
   it('« Annuler » avant le dé : l’import ne prend rien, l’export revient à sa conclusion au prix écrit', () => {
-    const [importe, exporte] = [colonie(), colonie()];
-    for (const [banc, offreId] of [[importe, 'importer-du-bois'], [exporte, 'exporter-du-bois']] as const) {
+    const [importe, exporte] = (['importer-du-bois', 'exporter-du-bois'] as const).map((offreId) => {
+      const banc = colonie();
       ouvrir(banc, offreId, 100);
       marchander(banc.getState);
       banc.getState().jetAnnuler('cascade');
       banc.reprendreLesEnAttente();
-    }
+      return banc;
+    });
     expect([importe.getState().pendingCascade, boisIci(importe)]).toEqual([null, 30]);
     const conclusion = etapeCourante(exporte.getState);
     expect([conclusion.kind, conclusion.options?.map((o) => o.key)]).toEqual(['offre-vente-choix', ['conclure', 'renoncer']]);
@@ -717,7 +720,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const banc = colonie({ inconscient: true });
     const avant = bourseDuColon(banc);
     banc.getState().prendreLOffre(portIci(banc).id, 'importer-du-bois');
-    validerLeLotDeDes(banc.getState);
+    validerLeLotDeDes(banc.getState, () => valider(banc));
     expect([banc.getState().pendingCascade, avant - bourseDuColon(banc), boisIci(banc)]).toEqual([null, 2400, 40]);
     expect(banc.getState().journal, 'personne ne peut marchander : le refus le dit').toContainEqual(entreeDeRefus(refusPersonneNePeutTenter(MARCHANDAGE)));
   });

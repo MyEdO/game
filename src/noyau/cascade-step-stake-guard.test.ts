@@ -98,7 +98,7 @@ function hasTopLevelKey(lit: string, name: string): boolean {
 export const COMMENT_IL_SE_LANCE = ['difficulty', 'difficultyBy', 'opposed', ...Object.keys(cibleEtendueSchema.shape)];
 
 /** Le `jet` dont le littéral en `start` porte la DONNÉE : celui-ci est la valeur d'une propriété nommée
- *  par un slot porteur d'étape (`pendingTest: {…}`, table `PENDING_BY_JET` de `slotsDeJet.ts`). */
+ *  par un slot porteur d'étape (`pendingCast: {…}`, table `PENDING_BY_JET` de `slotsDeJet.ts`). */
 const JET_DU_PORTEUR = new Map<string, string>(Object.entries(PENDING_BY_JET).flatMap(([jet, slot]) => (slot ? [[slot, jet]] : [])));
 function jetDuPorteur(s: string, start: number): string | undefined {
   const m = /[{,]\s*([A-Za-z_$][\w$]*)\s*:\s*$/.exec(s.slice(Math.max(0, start - 200), start));
@@ -289,11 +289,11 @@ export function flowTestsWithoutStake(src: string): number[] {
  * `testFlow`) ; or un jet se DÉCRIT dans un littéral, et ce littéral entre par bien d'autres portes :
  * un nœud `{ kind:'test', test:{…} }` monté à la main, un `FlowTest` passé DIRECTEMENT à
  * `openSkillTest`, un `spec` d'`openPartyTest`, un `extendedTest`, l'argument de `ouvrirLeTestEtendu`
- * (qui pose son enjeu sur l'étape `jetEtendu`), l'opération armée de chirurgie
+ * (qui pose son enjeu sur l'étape de son Round), l'opération armée de chirurgie
  * (`medic.surgery`, dont `useSurgeryJetProps` lit l'enjeu). Toutes produisent un jet, aucune n'était
  * mesurée.
  *
- * PORTEUR D'ÉTAPE : le littéral posé dans un slot de `PENDING_BY_JET` (`pendingTest: {…}`) est la
+ * PORTEUR D'ÉTAPE : le littéral posé dans un slot de `PENDING_BY_JET` (`pendingCast: {…}`) est la
  * DONNÉE d'une étape hôte, pas la forme qui lance : `CascadeModal` lit l'enjeu sur l'étape
  * (`cur.stake`). L'enjeu se demande donc à l'étape hôte de ce `jet` montée après lui, et un littéral
  * de porteur sans elle, ou dont l'étape n'en porte aucun, reste rouge. De même une RANGÉE de bande

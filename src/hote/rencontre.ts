@@ -6,7 +6,7 @@
  * (`EcouteDeLaRencontre`), jusqu'à la sortie de l'écran de fin.
  */
 import {
-  catalogueDu, cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, isActionLocked, isOutOfAction, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
+  auDRRequis, catalogueDu, cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, isActionLocked, isOutOfAction, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
   type CatalogueDeLaPartie, type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
@@ -86,8 +86,7 @@ const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renonc
  *  reprendre (`aDecider`), le dé tombé à lire, ou rien (`null`), le dé restant à jeter. PUR. LDB 17 l.23-24 ; CRB 025 l.9-10 ;
  *  MyEdO/game#7827 ; MyEdO/game#7875 */
 export function enjeuDuTest(s: Jeu, etape: Parameters<typeof stepInteraction>[0]): 'aDecider' | 'aLire' | null {
-  const verdicts = etape.jet !== 'test' ? (etape.participants ?? [etape]).flatMap((x) => (x.result ? [x.result.success] : []))
-    : s.pendingTest && s.pendingTest.roll !== null ? [s.pendingTest.success] : [];
+  const verdicts = (etape.participants ?? [etape]).flatMap((x) => (x.result ? [auDRRequis(x.result, ('requireSL' in etape && etape.requireSL) || 0)] : []));
   const offre = (...verbes: string[]) => fenetreADessiner(s)!.gestes.some((g) => verbes.includes(g.verbe) && g.ouvert && !g.raison);
   if (offre(NOM_DE_VERBE.jetGagnerUnAvantage)) return 'aDecider';
   if (!verdicts.length) return null;

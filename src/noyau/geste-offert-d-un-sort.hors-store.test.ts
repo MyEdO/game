@@ -25,6 +25,7 @@ import { intentAllowedFor } from './netOwnership';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
 type Offre = Extract<GameOp, { op: 'gesteOffert' }>;
@@ -182,7 +183,7 @@ describe('l’IA prend le geste offert quand il vaut mieux que ses autres gestes
     expect(decision()).toEqual({ kind: 'gesteOffert', gesteId: geste(GRATUIT) });
     const avant = pv('mage');
     jouerLeTourDeLIA(banc, 'heros', 'mage');
-    expect([pv('mage') - avant, g().pendingDefense?.attackerId]).toEqual([2, 'mage']);
+    expect([pv('mage') - avant, defenseEnCours(g())?.attackerId]).toEqual([2, 'mage']);
   });
 
   it('l’Action prise, il ne décide plus le geste qui la coûte', () => {

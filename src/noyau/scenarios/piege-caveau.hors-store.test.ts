@@ -118,5 +118,5 @@ describe('Scénario « Le Caveau piégé » : vitrine Flow + Condition', () => {
     expect(w!.qualities.map((q) => q.id)).toContain('precise');
   });
 
-  beforeEach(() => banc.setState({ battle: null, flags: {}, pendingTest: null }));
+  beforeEach(() => banc.setState({ battle: null, flags: {}, pendingCascade: null }));
 });

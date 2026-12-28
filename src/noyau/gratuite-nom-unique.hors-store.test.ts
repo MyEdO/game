@@ -13,7 +13,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { hoverTargeting } from './targeting';
 import { availableAttacks } from './combatManeuvers';
 import { attackWeaponOf } from './combat/arme';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { createHero } from '../engine/character';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { testScene } from '../scenes/test-fixture';
@@ -23,6 +23,7 @@ import type { SuiteDeCoup } from './pendings/coup';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -80,11 +81,10 @@ function nomsDeLaDefense(): Map<string, string> {
   const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'arme' }, enchainement: { mode: 'aucun' } };
   expect(ouvrirLaDefense(g, banc.setState, E, H, E.weapons[0], suite), 'la fenêtre de l’attaque d’Arme s’ouvre').toBe(true);
   const noms = new Map<string, string>();
-  for (let garde = 0; garde < 10 && g().pendingDefense; garde++) {
-    g().jetLancer('defense');
-    g().jetValider('defense');
+  for (let garde = 0; garde < 10 && defenseEnCours(g()); garde++) {
+    jouerLaDefense(g);
     banc.reprendreTout();
-    const pd = g().pendingDefense;
+    const pd = defenseEnCours(g());
     const kind = pd?.suite.mode === 'pilotee' ? pd.suite.pa.freeManeuverId : undefined;
     if (pd && kind) noms.set(kind, pd.weapon.label);
   }

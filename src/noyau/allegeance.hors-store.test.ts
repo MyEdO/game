@@ -32,6 +32,8 @@ import { aiDriven, controlsCombatant, intentAllowedFor, pilotedByHuman } from '.
 import { jetSurfaced, siegeDe } from './sieges';
 import { applySummon } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as Flow;
 const sort = (id: string, rounds: number, ...ops: GameOp[]): SpellData =>
@@ -150,7 +152,7 @@ describe('la conduite', () => {
     expect([!!s().pendingAttack, s().refus?.raison.motif]).toEqual([true, 'pasLaMain']);
     for (let i = 0; i < 20 && s().battle!.order[s().battle!.turn] === 'h2'; i++) {
       if (s().pendingAttack) { if (!s().pendingAttack!.result) s().jetLancer('attaque'); s().jetValider('attaque'); }
-      if (s().pendingDefense) { if (!s().pendingDefense!.result) s().jetLancer('defense'); s().jetValider('defense'); }
+      if (defenseEnCours(s())) jouerLaDefense(s);
       draineCascade(banc.getState);
       banc.jusquALaProchaine();
     }

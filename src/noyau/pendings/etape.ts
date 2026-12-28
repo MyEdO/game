@@ -7,6 +7,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
 import type { RefusNonTentable, RaisonDuRefus } from '../../engine/journal';
+import type { RollBreakdown } from '../../engine/combat';
 import type { Scene } from '../monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../engine/ops';
@@ -56,10 +57,15 @@ import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCriti
 import type { CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
+import type { DefenseDue } from './defense';
+import type { LotDeDes } from './lotDeDes';
 import type { PorteurDuFlow } from './dialogue';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
 import type { CandidatDuTest } from './test';
+
+/** Le jet `detail` que `qui` a déjà fait. */
+export interface JetSubi { qui: string; detail: RollBreakdown }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
@@ -96,6 +102,7 @@ export interface CascadeStepMeta {
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
     | DeDeNaissance
+    | DefenseDue
     | DesarmementEnSuspens
     | DesignationEnCours
     | DispersionDifferee
@@ -123,6 +130,7 @@ export interface CascadeStepMeta {
     | IdentitesDuChoix
     | import('../combatManeuvers').IntimidationEngagee
     | IssueDeTest
+    | JetSubi
     | import('../../engine/rest').JourneeVecue
     | LigneDeDR[]
     | ManeuverDefenseFreeze
@@ -158,6 +166,9 @@ export interface CascadeStepMeta {
     | string[]
     | [import('../../data/schemas/grammaire/reference').TrappingRef]
     | readonly (readonly string[])[]
+    | import('./test').TestDeScene
+    | import('./testEtendu').TestEtendu
+    | import('./testEtendu').PorteAEnfoncer
     | import('../effets/testDuFlux').TestSocialEnAttente
     | TirAuHasardDu
     | TirsDeBordee
@@ -368,6 +379,12 @@ export interface CascadeStepMeta {
    *  donne (`interlude/activiteConfiee.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
    *  AA 09 l.450-471 */
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
+  /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
+  testDeScene?: import('./test').TestDeScene;
+  /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
+  testEtendu?: import('./testEtendu').TestEtendu;
+  /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 11 l.89-95 */
+  porte?: import('./testEtendu').PorteAEnfoncer;
   /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
@@ -547,6 +564,12 @@ export interface CascadeStepMeta {
   /** Jet ATTAQUANT FIGÉ d'un `testDeclenche` OPPOSÉ — présent ⇒ l'issue du défenseur vient de
    *  `resolveOpposed(jetDéfenseur, aT)` au lieu de `roll ≤ target` (Assommante). Absent ⇒ Test simple. */
   opposed?: OpposedFreeze;
+  /** Le coup auquel l'étape oppose la défense de son porteur (applier `jetDeDefense`). LDB 13 l.123 */
+  defense?: DefenseDue;
+  /** Le jet déjà tranché qui impose ce Test à son jeteur, lu en face du sien : le coup reçu dans le dos d'une Fuite. LDB 15 l.63-66 */
+  jetSubi?: JetSubi;
+  /** Le jet de l'étape est celui d'un coup, que l'entrée de ce coup dit au journal : l'étape ne le trace pas. #1291 */
+  jetAuCoup?: true;
   /** Contexte d'attaque gratuite (Frappe réactive : la branche success porte `grantFreeAttack`) — la frappe
    *  vise le tiers `targetId` ; sans lui, elle entre en file à sa seule clé (`FileDeFrappes`). Reconstruit l'`exec` impur
    *  de l'applier. Absent ⇒ branche purement data. */
@@ -644,14 +667,12 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Héros qui lance (résolu via `actorIn`). Absent → étape de groupe (rare). */
   actorId?: string;
   icon?: IconId;
-  /** Étape-JET : le jet d'attaque/défense/magie/Test/désengagement/porte EST l'étape 0 de
+  /** Étape-JET : le jet d'attaque ou de magie EST l'étape 0 de
    *  la séquence, rendu dans la fenêtre de la cascade → une seule fenêtre. Les données vivent dans `pendingAttack`/
-   *  `pendingDefense`/`pendingCast`/`pendingTest`/`pendingExtendedTest`/`pendingDisengage`/
-   *  `pendingForceDoor` (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
-  jet?: 'attaque' | 'defense' | 'incantation' | 'test' | 'testEtendu' | 'desengagement' | 'enfoncerLaPorte';
+   *  `pendingCast` (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
+  jet?: 'attaque' | 'incantation';
   /** Étape de GROUPE (action collective : enfoncer une porte à plusieurs) — l'arbitre coop lui donne
-   *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId` (une étape forceDoor n'a pas d'acteur
-   *  unique). Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
+   *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId`. Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;
   /** Le combattant dont le siège joue l'étape d'un porteur qu'aucun ne tient : le patient d'un PNJ soigneur. */
   decideur?: string;
@@ -696,11 +717,18 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   competenceAdverse?: string;
   /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.200 */
   autrePartie?: string;
+  /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.353 */
+  vsGroups?: readonly string[];
+  etat?: string;
   /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
   enDefense?: true;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste
    *  l'issue du jet. LDB 12 l.92-94 ; ZI 02 l.176 */
   requireSL?: number;
+  /** L'outil du jeteur (uid), qu'une Maladresse peut casser, et les lignes de DR qu'il ajoute au Test raté au DR exigé
+   *  (`drDuJetDeCascade`). LDB 60 l.22, l.50, l.58 */
+  itemUid?: string;
+  drSiRate?: LigneDeDR[];
   /** ENJEU de l'étape (#331/#1117) : ce que le jet met en jeu — une RÉFÉRENCE de donnée (`StakeRef` :
    *  clé de dataset + valeurs calculées), JAMAIS un texte. Le résolveur UNIQUE (`resolveStake`) rend
    *  le texte ET la fiche de règle au moment de l'affichage : un producteur ne peut ni écrire l'enjeu
@@ -716,6 +744,10 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  Encombrement, passifs, SOUTIEN (`soutienMod`) — vivent en lignes NOMMÉES de `mods`, et la
    *  Difficulté dans `difficulty`. La CIBLE (`target`), elle, dérive de la valeur fondue. */
   base?: number;
+  /** La Difficulté que les circonstances composent quand elle n'est aucun cran de l'échelle, et ce qui la compose
+   *  (`RollLineParts`). LDB 14 l.91-96 */
+  difficultyCombined?: number;
+  difficultyParts?: ModLine[];
   /** Modificateurs circonstanciels NOMMÉS de la ligne (compris dans `target`) — un malus RAW qui n'est
    *  PAS une Difficulté (dérive MSRC 7 l.38, hors de contrôle l.41, −5 cumulatif du redressement l.40)
    *  se nomme ICI : aucun +N anonyme dans la cible. La Difficulté, elle, voyage dans `difficulty`. */
@@ -760,12 +792,14 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** L'étape se joue quand rien d'autre n'attend dans sa séquence : ce qui y entre passe devant, et une troncature la garde
    *  (`cascade.enFinDeSequence`). LDB 17 l.32 : ce qu'un coup laisse se tranche avant elle. */
   attendLaFin?: true;
-  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, son applier n'y faisant rien,
+  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, ce que son applier lit,
    *  et les étapes de `remplacement` prennent sa place. */
   annulable?: { remplacement?: readonly CascadeStep[] };
   /** L'étape d'affichage attend qu'un réglage engage ce dont elle vit (`acteDeSoin.soinAEngager`) : elle ne se valide pas,
    *  elle se règle ou s'annule. */
   aEngager?: true;
+  /** Les dés du monde tombés ensemble (`etalLotFlow`), chacun reposable (flux `lotDeDes`) tant que l'étape est courante. */
+  lot?: LotDeDes;
   /** Conséquence appliquée à la validation (journal) — gardée pour rester lisible dans la pile.
    *  Ligne STRUCTURÉE (#349) : `RecapLine[]`. */
   outcome?: RecapLine[];

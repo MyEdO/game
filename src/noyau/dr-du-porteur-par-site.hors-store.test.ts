@@ -20,12 +20,11 @@ import { catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST, JEU_DE_TEST_5E, ouvrirL
 import { imposerLesD100 } from './battleRng.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { runFlow } from './effets/effets';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
 import { emptyScene } from './monde/scene';
-import { fleeBackstab } from './pendings/fuite';
 import { candidatsDuTest, monoStep, openSequence } from './rollSeam';
 import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
@@ -35,6 +34,8 @@ import { rollCrewRole } from '../engine/crewMorale';
 import { forceCrewRole } from './shipManeuver';
 import { tableTotale } from '../lib/tableTotale';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -62,10 +63,10 @@ function enCombat(h: Combatant, e: Combatant, cat: Catalogue): Banc {
 }
 afterEach(() => { vi.restoreAllMocks(); });
 
-type Flux = 'attaque' | 'defense' | 'fuite';
+type Flux = 'attaque' | 'cascade';
 type Lu = { roll: number; sl: number; success: boolean };
 /** Un jet de combat du héros : son flux, la Compétence de son Test, son ouverture et son issue rangée. */
-const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
+const SITES: Record<string, { flux: Flux; skill: string; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => Lu }> = {
   attaque: {
     flux: 'attaque', skill: 'corps-a-corps',
     ouvrir: (over, cat) => {
@@ -76,40 +77,32 @@ const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (
     lu: (b) => b.getState().pendingAttack!.result!.attackerDetail!,
   },
   ...tableTotale(['parade', 'esquive'] as const, (mode) => ({
-    flux: 'defense' as const, skill: mode === 'parade' ? 'corps-a-corps' : 'esquive',
+    flux: 'cascade' as const, skill: mode === 'parade' ? 'corps-a-corps' : 'esquive',
     ouvrir: (over: Partial<Combatant>, cat: Catalogue) => {
       const [h, e] = [heros(over), ennemi()];
       const banc = enCombat(h, e, cat);
       imposerLesD100(40);
       ouvrirLaDefense(banc.getState, banc.setState, e, h, ARME, { passe: PASSE });
-      banc.setState({ pendingDefense: { ...banc.getState().pendingDefense!, mode } });
+      banc.getState().jetRegler('cascade', 'reaction', mode, idDeLaDefense(banc.getState()));
       return banc;
     },
-    lu: (b: Banc) => b.getState().pendingDefense!.result!.defenderDetail!,
+    lu: (b: Banc) => defenseEnCours(b.getState())!.result!.defenderDetail!,
   })),
-  'coup dans le dos': {
-    flux: 'fuite', pid: 'h', skill: 'corps-a-corps',
-    ouvrir: (over, cat) => {
-      const banc = enCombat(heros(over), ennemi(), cat);
-      banc.setState({ pendingDisengage: { moverId: 'e', foeId: 'h', canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null, fuir: { participants: [{ id: 'h', kind: 'backstab', interactive: true, result: null }] } } as never });
-      return banc;
-    },
-    lu: (b) => fleeBackstab(b.getState().pendingDisengage!)!.result!.attackerDetail!,
-  },
 };
 const issue = ({ roll, sl, success }: Lu): Lu => ({ roll, sl, success });
 /** Les issues du dé 1 : jeté, forcé, choisi deux fois sur ce jet forcé, puis fixé deux fois sur un jet de 98. Le 5e force
  *  avant de jeter. LDB 17 l.68 ; CRB 025 l.32 */
 function auMeilleurDe(site: string, over: Partial<Combatant>, coeur: Coeur): Lu[] {
-  const { flux, pid, ouvrir, lu } = SITES[site];
+  const { flux, ouvrir, lu } = SITES[site];
+  const cible = (banc: Banc): [Flux, string?] => (flux === 'cascade' ? [flux, idDeLaDefense(banc.getState())] : [flux]);
   const jet = (de: number, forcer: boolean): Banc => {
     const banc = ouvrir(over, JEU[coeur]);
     imposerLesD100(de);
-    if (!forcer || coeur === '4e') banc.getState().jetLancer(flux, pid);
-    if (forcer) banc.getState().jetForcerLaReussite(flux, pid);
+    if (!forcer || coeur === '4e') banc.getState().jetLancer(...cible(banc));
+    if (forcer) banc.getState().jetForcerLaReussite(...cible(banc));
     return banc;
   };
-  const choisir = (banc: Banc): Lu => { banc.getState().jetImposerLeResultat(flux, 1, pid); return issue(lu(banc)); };
+  const choisir = (banc: Banc): Lu => { banc.getState().jetImposerLeResultat(flux, 1, cible(banc)[1]); return issue(lu(banc)); };
   const [force, rate] = [jet(98, true), jet(98, false)];
   expect(lu(rate).success, 'prémisse : le dé posé rate').toBe(false);
   return [issue(lu(jet(1, false))), issue(lu(force)), choisir(force), choisir(force), choisir(rate), choisir(rate)];
@@ -138,10 +131,10 @@ describe('au cœur 4e, la Désorientation d’une Esquive (Lustria 79 l.140)', (
       const jeton = { label: 'Jeton', bonus: 0, duration: { scale: 'adventure' }, reverseToken: { skill: { id: 'esquive' } } } as never;
       const banc = SITES.esquive.ouvrir({ ...over, activeEffects: [jeton] }, JEU['4e']);
       imposerLesD100(72);
-      banc.getState().jetLancer('defense');
-      banc.getState().jetInverser('defense');
+      banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+      banc.getState().jetInverser('cascade', idDeLaDefense(banc.getState()));
       const relu = issue(SITES.esquive.lu(banc));
-      banc.getState().jetImposerLeResultat('defense', 27);
+      banc.getState().jetImposerLeResultat('cascade', 27, idDeLaDefense(banc.getState()));
       expect(issue(SITES.esquive.lu(banc))).toEqual(relu);
       return relu;
     };
@@ -263,11 +256,11 @@ describe('un jet relancé ne garde rien de l’ancien porteur (CRB 024 l.58-63)'
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(72, 21);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest).toMatchObject({ drComptes: -2, drDeSequelle: -2 });
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ drComptes: -2, drDeSequelle: -2 });
     banc.setState({ party: banc.getState().party.map((c) => ({ ...c, activeEffects: [] })) });
-    banc.getState().jetRelancer('test');
-    const p = banc.getState().pendingTest!;
+    banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
+    const p = testOuvert(banc.getState())!;
     expect(p.roll).toBe(21);
     expect([p.drComptes, p.drDeSequelle, p.drDAvantage]).toEqual([undefined, undefined, undefined]);
   });

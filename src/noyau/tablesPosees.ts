@@ -55,6 +55,7 @@ import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as noyade from './noyade';
 import type * as medicFlow from './medicFlow';
+import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as combatSlice from './combatSlice';
 import type * as combatArea from './combatArea';
@@ -75,6 +76,7 @@ import type * as paieDesAmbitions from './paieDesAmbitions';
 import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as poursuiteDuCombat from './poursuiteDuCombat';
+import type * as rompreLeContact from './rompreLeContact';
 import type * as poursuiteComplexe from './poursuiteComplexe';
 import type * as poursuiteDuDesengage from './poursuiteDuDesengage';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
@@ -174,6 +176,7 @@ export type GenreDEtape =
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof noyade.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
+  | (typeof etalLotFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof combatSlice.GENRES_D_ETAPE)[number]
@@ -196,6 +199,7 @@ export type GenreDEtape =
   | (typeof portFlow.GENRES_D_ETAPE)[number]
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
   | (typeof poursuiteDuCombat.GENRES_D_ETAPE)[number]
+  | (typeof rompreLeContact.GENRES_D_ETAPE)[number]
   | (typeof poursuiteComplexe.GENRES_D_ETAPE)[number]
   | (typeof poursuiteDuDesengage.GENRES_D_ETAPE)[number]
   | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
@@ -241,13 +245,12 @@ export type GenreDEtape =
   | (typeof contactDuSort.GENRES_D_ETAPE)[number]
   | (typeof gesteDArete.GENRES_D_ETAPE)[number]
   | (typeof partyFlow.GENRES_D_ETAPE)[number]
+  | (typeof testsDeScene.GENRES_D_ETAPE)[number]
   | (typeof usureDArmure.GENRES_D_ETAPE)[number];
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =
-  | (typeof effets.GENRES_HOTES)[number]
   | (typeof registre.GENRES_HOTES)[number]
-  | (typeof testsDeScene.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
   | RevealEntry['kind'];
 

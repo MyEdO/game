@@ -808,7 +808,7 @@ export function openCastOpposition(get: Get, set: SetFn, pc: PendingCast, target
   // `menace: 'magie'` : le Test opposé « résiste au Sort » → Résistance (Menace : Magie) offerte (LDB 10).
   set({ pendingCastOpposition: { participants, test, menace: 'magie' } });
   // Une rangée d'opposition INTERACTIVE tenue par un autre acteur joué que le lanceur → l'étape `cast`
-  // devient de GROUPE (calque `disengage`/`forceDoor`) : sans cela l'owner de l'étape reste le lanceur,
+  // devient de GROUPE (calque `disengage`) : sans cela l'owner de l'étape reste le lanceur,
   // la cible ne voit JAMAIS la fenêtre où se tient son Test et le sort s'appliquerait sans opposition.
   shareCastStep(get, set, participants.filter((p) => p.interactive).map((p) => p.id), pc.casterId);
   // Cibles IA (témoin) : jet auto-roulé immédiatement (révélé dans la modale, jamais caché).

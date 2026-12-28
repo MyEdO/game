@@ -30,6 +30,7 @@ import type { BatchParticipant, CascadeRoll, CascadeSecondRead, CascadeStep } fr
 import type { CascadeStepMeta } from './pendings/etape';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const KIND = cleDeFixture('dr-du-jet-de-cascade');
 let banc: Banc;
@@ -247,14 +248,14 @@ describe('cœur 5e à la Chance « +1 DR » : le DR du porteur, déjà jugé, ne
     return [avant, issue(jetDe('a'))];
   };
   const enScene = (de: number) => {
-    banc.setState({ party: [{ ...chanceux(), characteristics: { ...chanceux().characteristics, 'capacite-de-combat': 50 } }], pendingCascade: null, pendingTest: null });
+    banc.setState({ party: [{ ...chanceux(), characteristics: { ...chanceux().characteristics, 'capacite-de-combat': 50 } }], pendingCascade: null });
     runFlow(g, banc.setState, testFlow({ characteristic: 'capacite-de-combat', difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(g().pendingTest?.target, 'prémisse : la cible du banc').toBe(50);
+    expect(testOuvert(g())?.target, 'prémisse : la cible du banc').toBe(50);
     imposerLesD100(de);
-    g().jetLancer('test');
-    const avant = issue(g().pendingTest!);
-    g().jetAjouterUnDR('test');
-    return [avant, issue(g().pendingTest!)];
+    g().jetLancer('cascade', idDuTest(g()));
+    const avant = issue(testOuvert(g())!);
+    g().jetAjouterUnDR('cascade', idDuTest(g()));
+    return [avant, issue(testOuvert(g())!)];
   };
 
   it.each([['étape mono', enMono({})], ['rangée de bande', enBande], ['Test de scène', enScene]] as const)('%s : chaque issue ne prend que 1, un échec peut réussir', (_nom, jouerLe) => {

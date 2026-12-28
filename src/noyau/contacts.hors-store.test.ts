@@ -40,6 +40,7 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { findTrappingById } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
+import { testOuvert } from './testDeScene.testkit';
 
 const BANDE = 'bande-de-fixture';
 const [FOURGUE, MOUCHE] = ['fourgue-de-fixture', 'mouche-de-fixture'];
@@ -118,7 +119,7 @@ const bourse = (banc: Banc): number => toBrass(bourseOf(banc.getState().party[0]
 /** Le héros prend l'Activité pour un Contact de la sorte `sorte`, son Test réussi ou raté ; rend la Difficulté de ce Test. */
 function etablir(banc: Banc, sorte: string, reussi = true): string | undefined {
   pratiquer(banc.getState, HEROS, ETABLIR, { contact: sorte });
-  const difficulte = banc.getState().pendingTest?.difficulty;
+  const difficulte = testOuvert(banc.getState())?.difficulty;
   confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
   draineCascade(banc.getState);
   return difficulte;

@@ -153,7 +153,7 @@ function difficulteDuTravail(s: EtatDInterlude, h: Combatant, def: ActivityDef, 
 
 /** Les DR nommés que l'objet `objet` ajoute aux Tests de son ouvrage : son Plan et ses matières. CRB 048 l.165-169 ; HEPG 09 l.186 */
 const drDeLObjet = (objet: Chantier['ouvrage']['objet'], cat: Catalogue): LigneDeDR[] =>
-  (objet ? [...(objet.drDuPlan ? [{ label: t('ligne.planDeLOuvrage'), dr: objet.drDuPlan, famille: 'jet' as const }] : []), ...drDesMatieres(objet.atouts, cat)] : []);
+  (objet ? [...(objet.drDuPlan ? [{ label: t('ligne.planDeLOuvrage'), dr: objet.drDuPlan, famille: 'jet' as const, ref: RULE_REF['plan-de-l-invention'] }] : []), ...drDesMatieres(objet.atouts, cat)] : []);
 
 /** Voies du Test de l'ouvrage que `h` engage ou poursuit (`chantier`) par `def` : du Métier dont il a l'outillage
  *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait ou de la rune qu'il grave (`coteDeLaRune`), sinon celles de l'Activité et de son

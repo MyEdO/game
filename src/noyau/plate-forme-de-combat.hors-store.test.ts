@@ -27,6 +27,7 @@ import { apaiser, bete, corpsDuBanc, lancerLEngin, tourDe, type Mise } from './e
 import { mountUp } from './mount';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const ESTRADE: string = 'estrade-de-test', ACROBATE: string = 'acrobate-de-test';
@@ -118,8 +119,8 @@ describe('−10 à viser l’un des gens, plus petit que la bête qui tire (SWC 
     corpsDuBanc(banc, 'h1').characteristics.agilite = 70;
     corpsDuBanc(banc, 'h1').wounds.current = 1; // l'IA achève
     lesDesA(5, 30, () => { jouerLeTourDeLIA(banc, 'h1', 'adversaire'); });
-    const { pendingDefense } = banc.getState();
-    expect([pendingDefense?.defenderId, pendingDefense?.env?.filter((l) => l.ref?.id === 'combat-monte').map(dit)]).toEqual(['h1', [MOINS_DIX]]);
+    const defense = defenseEnCours(banc.getState());
+    expect([defense?.defenderId, defense?.env?.filter((l) => l.ref?.id === 'combat-monte').map(dit)]).toEqual(['h1', [MOINS_DIX]]);
     expect(JSON.stringify(zonesDeLEtat(banc.getState()))).toContain('Esquive en selle ou à bord d’un char');
   });
 });

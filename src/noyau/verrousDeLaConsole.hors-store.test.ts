@@ -45,8 +45,8 @@ function jusquAuTour(partie: Partie, tenu: (c: Combatant) => boolean): Combatant
     if (actif && tenu(actif)) return actif;
     const e = partie.etat();
     const cascade = e.pendingCascade;
-    const jet = e.pendingDefense ? 'defense' : cascade?.participants[cascade.cursor] ? 'cascade' : null;
-    const intentions: Intention[] = jet ? [{ type: 'jetLancer', args: [jet] }, { type: 'jetValider', args: [jet] }]
+    const etape = cascade?.participants[cascade.cursor];
+    const intentions: Intention[] = etape ? [{ type: 'jetLancer', args: etape.meta?.defense ? ['cascade', etape.id] : ['cascade'] }, { type: 'jetValider', args: ['cascade'] }]
       : [cascade ? { type: 'fenetreFermer', args: ['cascade'] } : actif ? { type: 'terminerLeTour', args: [] } : { type: 'fenetreValider', args: ['debutDuRound'] }];
     for (const i of intentions) jouer(partie, partie.envoyer(i));
   }

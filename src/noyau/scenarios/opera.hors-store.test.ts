@@ -14,6 +14,7 @@ import { createHero } from '../../engine/character';
 import { scenario } from '../../scenes/test-scenarios/opera';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import type { Difficulty } from '../../engine/types';
+import { idDuTest, testOuvert } from '../testDeScene.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -159,11 +160,11 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
   it.each(voies)('annonce == applier sur l’examen de la plante — %s', (_cas, artificier, attendue) => {
     const h = lonePartyAt(12);
     if (artificier) h.skills = [...h.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 5 }];
-    banc.setState({ party: [h], pendingTest: null });
+    banc.setState({ party: [h], pendingCascade: null });
     const annonce = testAnnonce(detect, { cc: condCtx(banc.getState), groupe: banc.getState().party });
     runFlow(banc.getState, banc.setState, detect);
     expect(annonce?.difficulty).toBe(attendue);
-    expect(banc.getState().pendingTest?.difficulty).toBe(annonce?.difficulty);
+    expect(testOuvert(banc.getState())?.difficulty).toBe(annonce?.difficulty);
   });
 
   it('entrer dans l’auditorium baisse les lumières et programme la soirée (pétards + mèche)', () => {
@@ -229,10 +230,10 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
     applyEffects(banc.getState, banc.setState, flowEffects(arm.flow));
     banc.getState().avancerLeTemps(60);
     // Le Test de Perception des pétards (20h30) tient la main : les échéances suivantes attendent son issue (#2689).
-    expect(banc.getState().pendingTest?.label).toBe('Repérer le voleur dans le brouhaha');
+    expect(testOuvert(banc.getState())?.label).toBe('Repérer le voleur dans le brouhaha');
     expect(banc.getState().party[0].wounds.current, 'la bombe attend').toBeGreaterThan(before - 15);
-    banc.getState().jetLancer('test');
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState, poseLeMaximum);
     expect(banc.getState().party[0].wounds.current).toBeLessThanOrEqual(before - 15);
   });

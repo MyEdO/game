@@ -14,6 +14,7 @@ import { projeter } from './projection';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { t } from '../i18n';
 import type { Element } from './elements';
+import { idDuTest } from '../noyau/testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -21,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Un héros aux cinq champs de réserve posés, de l'édition `progression` ; sous un Test de Dextérité. */
 function sousUnTest(progression?: '5e') {
   const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', fate: 3, fortune: 2, resilience: 4, resolve: 1, fortuneDeBase: 3, ...(progression ? { progression } : {}) });
-  banc.setState({ battle: null, pendingTest: null, party: [h] });
+  banc.setState({ battle: null, pendingCascade: null, party: [h] });
   runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   const etat = banc.getState();
   return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: h.id } }, null, []);
@@ -46,7 +47,7 @@ describe('les réserves que le testeur dépense sur son Test, et celles de sa fi
 
   it('au survol, l’influence du jet dit la dépense qu’elle joue et ce qu’elle coûte (MyEdO/game#6888)', () => {
     sousUnTest();
-    banc.actions.jetLancer('test');
+    banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
     const etat = banc.getState();
     const z = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
     const couts = z['fenetre.gestes'].flatMap((e) => ('apercu' in e && e.apercu?.lignes ? [e.apercu.lignes.map((l) => l.valeur).join()] : []));

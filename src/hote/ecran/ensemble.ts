@@ -152,9 +152,10 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const rapides = c ? rapidesDuCombat(etat) : [];
   const clesDesGestes = new Set(p.fenetre?.gestes.map(cleDuGeste));
   const gestesDeLaFenetre = fenetre?.gestes.filter((g) => clesDesGestes.has(g.cle)) ?? [];
-  const proprietaire = fenetreDuJeu(etat)?.proprietaire;
+  const tenue = fenetreDuJeu(etat);
+  const { proprietaire, etape: etapeDuJeu } = tenue ?? {};
   const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
-  const relanceSansPrix = (rangee: string | undefined) => { const f = fenetreDuJeu(etat); return relanceGratuiteDeLaFenetre(etat, f && rangee ? { ...f, pid: rangee } : f); };
+  const relanceSansPrix = (rangee: string | undefined) => relanceGratuiteDeLaFenetre(etat, tenue && rangee ? { ...tenue, pid: rangee } : tenue);
   const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, cat)));
   const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
   const semaine = fenetre?.disposition === 'activitesEnMer';
@@ -183,7 +184,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
       return g.type === 'bouton' && rangee ? { ...g, detail: nomEnVue(etat, rangee) } : g;
     }), ...choixDeLaRangee(rangees)],
     ...zonesDuTour(etat, c, fiche),
-    'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],
+    'combat.actif': c?.actif && !c.fin && !etapeDuJeu?.jet && !etapeDuJeu?.meta?.defense ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],
     'combat.avis': c ? avisDuCombat(etat, c, fenetre !== null, cat) : [],
     'combat.apercu': c ? [apercuDe(etat, c)].flatMap((a) => (a === null ? [] : [a])) : [],
     'combat.offres': c ? offresDuCombat(etat, c) : [],
@@ -193,7 +194,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     })),
     ...zonesDuDialogue(p, fenetre !== null, cat),
     ...zonesDuCarnet(etat),
-    ...zonesDuChapitre(etat, fenetreDuJeu(etat)?.cle),
+    ...zonesDuChapitre(etat, tenue?.cle),
     'groupe.heros': c ? [] : herosDuGroupe(etat, roster, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null, rangees),

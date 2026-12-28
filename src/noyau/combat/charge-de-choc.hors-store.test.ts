@@ -23,6 +23,8 @@ import { cliquerSurLeCombattant } from '../combatOrParty';
 import { bus, EVT, type ChargeDeDeplacement } from '../bus';
 import type { CascadeStep } from '../pendings/cascade';
 import { sourceDeLaGraine } from '../rollSeam';
+import { jouerLaDefense } from '../defenseReactive.testkit';
+import { defenseEnCours } from './oppositionDuCoup';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -86,9 +88,9 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     const vues: CascadeStep[] = [];
     for (let i = 0; i < 60; i++) {
       banc.reprendreLesEnAttente();
-      const { pendingCascade: p, pendingAttack, pendingDefense } = banc.getState();
+      const { pendingCascade: p, pendingAttack } = banc.getState();
       if (pendingAttack?.targetId === 'cible' || pendingAttack?.fromCharge) break;
-      if (pendingDefense) { banc.getState().jetLancer('defense'); banc.getState().jetValider('defense'); continue; }
+      if (defenseEnCours(banc.getState())) { jouerLaDefense(banc.getState); continue; }
       const cur = p?.participants[p.cursor];
       if (!cur) continue;
       vues.push(cur);

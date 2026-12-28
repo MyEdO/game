@@ -43,6 +43,8 @@ import { objetsPrevusEnVue, refusDeLObjetPrevu } from './objetPrevu';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { corruptionDue } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -64,7 +66,7 @@ const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => 
 };
 const seul = (catalogue: Catalogue, h: Combatant = heros(), etat: Partial<Jeu> = {}): Banc => {
   const b = ouvrirLeBanc({ catalogue });
-  b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingTest: null, ...etat });
+  b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingCascade: null, ...etat });
   return b;
 };
 const usages = (b: Banc, i = 0): Record<string, number> | undefined => b.getState().party[i].usagesDeSeance;
@@ -82,11 +84,11 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
   const jouer = (coeur: Coeur, leve: boolean, difficulty: Difficulty, de: number, h = heros()) => {
     const b = seul(catAvec(SANS_MALUS, coeur), h);
     ouvrirLeTest(b, difficulty);
-    if (leve) b.getState().jetJouerSansMalus('test');
+    if (leve) b.getState().jetJouerSansMalus('cascade', idDuTest(b.getState()));
     const annonce = ligneDuJet(b);
     imposerLesD100(de);
-    b.getState().jetLancer('test');
-    const p = b.getState().pendingTest!;
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    const p = testOuvert(b.getState())!;
     return { cible: annonce.cible, dit: annonce.sources?.map((s) => s.sens) ?? [], sl: p.sl, success: p.success, b };
   };
 
@@ -102,36 +104,36 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
   it('un Test que rien ne pénalise ne prend pas l’usage : le verbe se ferme et le geste est refusé', () => {
     const b = seul(catAvec(SANS_MALUS));
     ouvrirLeTest(b, 'accessible');
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBe('sansMalusALever');
-    expect(ditParLeGeste(b, () => b.getState().jetJouerSansMalus('test')).refus).toEqual({ motif: 'jetFerme', fermeture: 'sansMalusALever' });
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBe('sansMalusALever');
+    expect(ditParLeGeste(b, () => b.getState().jetJouerSansMalus('cascade', idDuTest(b.getState()))).refus).toEqual({ motif: 'jetFerme', fermeture: 'sansMalusALever' });
     expect(usages(b)).toBeUndefined();
   });
 
   it('sans le Talent, le verbe n’est pas offert ; le dé tombé, il est trop tard', () => {
     const sans = seul(catAvec(SANS_MALUS), heros({ talents: [] }));
     ouvrirLeTest(sans);
-    expect(fermeturesDuFlux(sans.getState(), 'test').jouerSansMalus).toBe('nonOffert');
+    expect(fermeturesDuFlux(sans.getState(), 'cascade', idDuTest(sans.getState())).jouerSansMalus).toBe('nonOffert');
     const { b } = jouer('5e', false, 'difficile', 23);
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBe('jetLance');
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBe('jetLance');
   });
 
   it('une fois par séance : l’usage se dit, se sauvegarde, ferme le Test suivant, et la séance neuve le rend', () => {
     const { b } = jouer('5e', true, 'difficile', 23);
     expect(b.getState().journal.filter((e) => e.sorte === 'usageDeSeance')).toHaveLength(1);
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBe('jetLance');
-    b.getState().jetValider('test');
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBe('jetLance');
+    b.getState().jetValider('cascade');
     const { catalogue } = b.getState();
     chargerSurLeBanc(b, sauverLeBanc(b));
     expect(usages(b)).toEqual({ [TALENT]: 1 });
     b.setState({ catalogue });
     ouvrirLeTest(b);
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBe('usageDeSeancePris');
-    b.getState().jetLancer('test');
-    b.getState().jetValider('test');
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBe('usageDeSeancePris');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    b.getState().jetValider('cascade');
     b.getState().restaurerLaFortune();
     expect(usages(b)).toBeUndefined();
     ouvrirLeTest(b);
-    expect(fermeturesDuFlux(b.getState(), 'test').jouerSansMalus).toBeNull();
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).jouerSansMalus).toBeNull();
   });
 
   it('l’usage pris pendant une rencontre reste pris au sortir d’elle', () => {
@@ -145,7 +147,7 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
     const b = seul(catAvec(SANS_MALUS));
     ouvrirLeTest(b);
     const s: Jeu = { ...b.getState(), net: { ...initialNet(), mode: 'hote', seats: [0, 1], ownership: { H: 1 } } as Jeu['net'] };
-    expect([0, 1].map((siege) => intentAllowedFor(s, siege, 'jetJouerSansMalus', ['test']))).toEqual([false, true]);
+    expect([0, 1].map((siege) => intentAllowedFor(s, siege, 'jetJouerSansMalus', ['cascade', idDuTest(s)]))).toEqual([false, true]);
   });
 
   describe('à l’attaque, dont les modificateurs de DR se comptent après le dé', () => {
@@ -165,7 +167,7 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
       const { cible } = ligneDuJet(b);
       imposerLesD100(31, 99);
       b.getState().jetLancer('attaque');
-      const r = b.getState().pendingAttack?.result ?? b.getState().pendingDefense?.result;
+      const r = b.getState().pendingAttack?.result ?? defenseEnCours(b.getState())?.result;
       return { cible, usages: reluDans(b.getState, H).usagesDeSeance, sl: garanti(r?.attackerDetail, H.id, 'jet d’attaque').sl };
     };
     it('viser la Tête ne coûte plus rien', () => {
@@ -193,9 +195,9 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
     const b = seul(cat, immunise());
     contre(b, SPEC);
     imposerLesD100(72);
-    b.getState().jetLancer('test');
-    expect(b.getState().pendingTest?.roll, 'sans l’usage, aucun Avantage').toBe(72);
-    b.getState().jetValider('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(testOuvert(b.getState())?.roll, 'sans l’usage, aucun Avantage').toBe(72);
+    b.getState().jetValider('cascade');
     const exposer = () => applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: 'H' }]);
     exposer();
     contreLaMenace(b);
@@ -206,13 +208,13 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
     expect(b.getState().party[0].corruption, 'Majeure à +0 DR : CRB 043 l.40').toBe(2);
     contre(b, SPEC);
     imposerLesD100(72);
-    b.getState().jetLancer('test');
-    expect(b.getState().pendingTest?.roll, '72 se lit 27').toBe(27);
-    b.getState().jetValider('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(testOuvert(b.getState())?.roll, '72 se lit 27').toBe(27);
+    b.getState().jetValider('cascade');
     contre(b, 'poison');
     imposerLesD100(72);
-    b.getState().jetLancer('test');
-    expect(b.getState().pendingTest?.roll, 'une autre menace').toBe(72);
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    expect(testOuvert(b.getState())?.roll, 'une autre menace').toBe(72);
   });
 
   it('le dé tombé, il est trop tard ; au moment « à tout moment » du LDB, l’échec se rattrape', () => {

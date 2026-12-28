@@ -180,7 +180,7 @@ describe('Résistance en fin de journée', () => {
     openRestNight(get, set, nuit, 1);
     expect(get().gameTime).toBe(minuit);
     set({ pendingCascade: structuredClone(get().pendingCascade) });
-    expect(draineEtapes(get, 30, () => 100).map((e) => e.kind)).toEqual(['jetDeTestDeScene', 'recuperation']);
+    expect(draineEtapes(get, 30, () => 100).map((e) => e.kind)).toEqual(['testDeScene', 'recuperation']);
     expect(get().gameTime).toBe(minuit + aube);
     expect(get().party[0].wounds.current).toBe(4);
     expect(get().flags.fait).toBe(true);

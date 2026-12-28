@@ -43,6 +43,7 @@ import { deDeCombat } from './ouvertureDuTour.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import type { ActionId, EtatData } from '../data';
 import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const BATON = { uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 1 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -179,7 +180,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     deDeCombat(5);
     jouer('soigneur');
     expect(aJoue('soins', 'soigneur')).toBe(false);
-    expect(banc.getState().pendingDefense?.attackerId, 'il frappe').toBe('soigneur');
+    expect(defenseEnCours(banc.getState())?.attackerId, 'il frappe').toBe('soigneur');
   });
 
   function enSelle(brise: number, ecart: number, aussi: Partial<Combatant> = {}): void {
@@ -308,7 +309,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     setEngaged(vif('porteur'), vif('heros'));
     deDeCombat(5);
     jouer('porteur');
-    expect([aJoue('aspersion', 'porteur'), banc.getState().pendingDefense?.attackerId === 'porteur']).toEqual([asperge, !asperge]);
+    expect([aJoue('aspersion', 'porteur'), defenseEnCours(banc.getState())?.attackerId === 'porteur']).toEqual([asperge, !asperge]);
   });
 
   it('un geste ne se rejoue pas dans le tour, refusé ou non, et le tour frappe encore', () => {
@@ -321,7 +322,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     banc.setState({ ouvrirLaGuerison: sourd });
     deDeCombat(5);
     jouer('soigneur');
-    expect([refus, banc.getState().pendingDefense?.attackerId]).toEqual([1, 'soigneur']);
+    expect([refus, defenseEnCours(banc.getState())?.attackerId]).toEqual([1, 'soigneur']);
   });
 
   it('la manœuvre à distance qui vaut plus que l’approche se joue à sa place', () => {
@@ -351,7 +352,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     banc.setState({ utiliserLObjet: () => { refus++; } });
     deDeCombat(5);
     jouer('buveur');
-    expect([refus, banc.getState().pendingDefense?.attackerId]).toEqual([1, 'buveur']);
+    expect([refus, defenseEnCours(banc.getState())?.attackerId]).toEqual([1, 'buveur']);
   });
 
   it('en Frénésie, il ne soigne pas : l’attaque lui est imposée (LDB 21 l.33)', () => {
@@ -405,7 +406,7 @@ describe('Les gestes de l’IA (#5042)', () => {
 
     it('insensible au feu, il frappe (LDB 85 l.174)', () => {
       porteur({ conditions: [{ id: COND.enFlammes, value: 1 }], traits: [{ id: 'immunite', arg: 'feu' }] as never }, 1, 4);
-      expect([joues().includes('roulade'), banc.getState().pendingDefense?.attackerId]).toEqual([false, 'porteur']);
+      expect([joues().includes('roulade'), defenseEnCours(banc.getState())?.attackerId]).toEqual([false, 'porteur']);
     });
 
     it.each([['loin, il se libère', 8, true], ['au contact, il frappe : l’État n’ôte pas l’Action', 1, false]])('Empêtré %s', (_cas, ecart, libere) => {
@@ -437,7 +438,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     setEngaged(vif('soigneur'), vif('heros'));
     deDeCombat(50);
     jouer('soigneur');
-    expect([stacks(vif('soigneur'), COND.aTerre, cat), banc.getState().pendingDefense?.attackerId]).toEqual([0, 'soigneur']);
+    expect([stacks(vif('soigneur'), COND.aTerre, cat), defenseEnCours(banc.getState())?.attackerId]).toEqual([0, 'soigneur']);
   });
 
   it.each([['ouverte, elle se ferme', true], ['fermée, elle le reste', false]])('la visière %s devant l’épée (ADE3 25 l.34)', (_cas, ouverte) => {

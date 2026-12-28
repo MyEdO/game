@@ -137,7 +137,9 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       expect(devis.refus).toBeNull();
       expect(devis.estimationGold).toBe(2 * base);
       const avant = bourse();
-      expect(acheterAuMarche(p.etat, fenetre, porteur, offre.cargoId, 10)).toBeNull();
+      const reprendre = () => { for (const e of p.relever().evenements) if (e.type === 'programme') p.reprendre(e.jeton); };
+      const valider = () => { p.etat().jetValider('cascade'); reprendre(); };
+      expect(acheterAuMarche(p.etat, fenetre, porteur, offre.cargoId, 10, undefined, valider)).toBeNull();
       draineCascade(p.etat, 30, undefined, () => 'acheter');
       expect(bourse()).toBe(avant - 2 * base * PA_PER_CO);
       const lot = lots().find((l) => l.uid !== reserve.uid)!;
@@ -151,8 +153,8 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       expect(vueDuLot(reserve.uid).devis?.estimation).toEqual(fromBrass(produit));
       p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'vendre', reserve.uid] });
       draineCascade(p.etat, 30, (e) => ['acheteurAuPort', 'acheteurATerre'].includes(e.kind) ? 1 : undefined, () => 'conclure');
-      for (const e of p.relever().evenements) if (e.type === 'programme') p.reprendre(e.jeton);
-      validerLeLotDeDes(p.etat);
+      reprendre();
+      validerLeLotDeDes(p.etat, valider);
       draineCascade(p.etat, 30, undefined, () => 'conclure');
       expect(bourse()).toBe(avant - 2 * base * PA_PER_CO + produit);
       expect(lots()).toEqual([lot]);

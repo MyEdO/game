@@ -13,6 +13,7 @@ import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet, expertDeTest }
 import { acheterAuPanier } from './marchand.testkit';
 import { emptyScene } from './monde/scene';
 import { refusDeCommande } from './verdictsDInterlude/commande';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Bete = Extract<Possession, { nature: 'bete' }>;
 const NUIT = 'chercher-un-animal-doue-la-nuit';
@@ -98,7 +99,7 @@ describe('Recherche de nuit (ADE3 69 l.5)', () => {
   ])('réussie : l’espèce du premier dé, jeune $jeune au d100 $de, non domptée', ({ de, jeune }) => {
     const { banc, id } = interludeDe(['seconde-vue']);
     pratiquer(banc.getState, id, NUIT);
-    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'difficile' });
+    expect(testOuvert(banc.getState())).toMatchObject({ difficulty: 'difficile' });
     confirmerLeTestDuFlow(banc, true, 1);
     expect(betes(banc)).toEqual([]);
     expect(poser(banc, 5)).toBe('possessionDe');
@@ -109,7 +110,7 @@ describe('Recherche de nuit (ADE3 69 l.5)', () => {
   it('manquée : aucune bête', () => {
     const { banc, id } = interludeDe(['seconde-vue']);
     pratiquer(banc.getState, id, NUIT);
-    expect(banc.getState().pendingTest).not.toBeNull();
+    expect(testOuvert(banc.getState())).not.toBeNull();
     confirmerLeTestDuFlow(banc, false, -1);
     expect([betes(banc), banc.getState().pendingCascade]).toEqual([[], null]);
   });
@@ -125,14 +126,14 @@ describe('Gîte d’animal doué (ADE3 69 l.7)', () => {
   const chercher = (skill: (typeof VOIES)[number]['skill']) => {
     const { banc, id } = interludeDe(['seconde-vue'], PISTAGE);
     pratiquer(banc.getState, id, GITE);
-    expect(banc.getState().pendingTest, 'sans espèce choisie, rien ne se joue').toBeNull();
+    expect(testOuvert(banc.getState()), 'sans espèce choisie, rien ne se joue').toBeNull();
     pratiquer(banc.getState, id, GITE, { possession: 'hibou-doue' });
-    banc.getState().jetRegler('test', 'voie', skill);
+    banc.getState().jetRegler('cascade', 'voie', skill, idDuTest(banc.getState()));
     return { banc, id };
   };
 
   it.each(VOIES)('la voie $skill se choisit, à la Difficulté $difficulty', ({ skill, difficulty }) => {
-    expect(chercher(skill).banc.getState().pendingTest).toMatchObject({ sujet: { skill: { id: skill } }, difficulty });
+    expect(testOuvert(chercher(skill).banc.getState())).toMatchObject({ sujet: { skill: { id: skill } }, difficulty });
   });
 
   it.each(VOIES)('trouvé par $skill, au d100 à 50 : l’espèce choisie, jeune, non domptée ; à 51 : rien', ({ skill }) => {
@@ -179,9 +180,9 @@ describe('Méditation (ADE3 69 l.9-11)', () => {
     banc.actions.fenetreChoisir('interlude', 'activite', MEDITATION, id);
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'possession', id).valeurs?.map((v) => [v.valeur, v.refus])).toEqual(ESPECES.map((e) => [e, null]));
     pratiquer(banc.getState, id, MEDITATION);
-    expect(banc.getState().pendingTest, 'sans espèce choisie, rien ne se jette').toBeNull();
+    expect(testOuvert(banc.getState()), 'sans espèce choisie, rien ne se jette').toBeNull();
     pratiquer(banc.getState, id, MEDITATION, { possession: 'hermine-douee' });
-    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'complexe' });
+    expect(testOuvert(banc.getState())).toMatchObject({ difficulty: 'complexe' });
     confirmerLeTestDuFlow(banc, true, 1);
     expect(poser(banc, de)).toBe('possessionDe');
     expect(betes(banc).map((b) => [especeDe(b), b.jeune, domptee(b)])).toEqual([['hermine-douee', jeune, false]]);

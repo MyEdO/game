@@ -70,9 +70,6 @@ import { ouvrirLaRecolte } from './appliquer';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
-/** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
-export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
-
 /** Les tables tirées du catalogue, sauf celles d'intermède, que `interlude/` déclare (`tablesDIntermedeDe`). */
 function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
   const tables = new Map<string, TableStepDef>();
@@ -103,7 +100,7 @@ export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur'] as const;
 export const TABLES = {
   issuesDeTestEtendu: {
     /** Les ops de `extendedTest.reussite`, sur celui qui l'a mené. HEPG 47 l.59 */
-    opsDuPorteur: (get, set, p, _total, done) => {
+    opsDuPorteur: (get, set, p, done) => {
       if (done) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: String(p.outcome?.meta?.heroId), ops: p.outcome?.meta?.operationsDe as GameOp[] }], undefined, p.label));
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,

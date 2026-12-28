@@ -29,6 +29,7 @@ import { outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, i
 import { withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
 import { corruptionsDues } from './corruptionDue.testkit';
+import { cascadeDuTest, idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 const CINQ = catalogueDuJeu5e();
 const QUATRE = catalogueDuProcessus();
@@ -274,9 +275,9 @@ describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () =>
     const banc = banc5e([objet('vin-de-narinocha', 'n1'), objet('vin-de-narinocha', 'n2')], { ...(groupe ? { groups: [groupe] } : {}) });
     for (const uid of ['n1', 'n2']) {
       expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet(uid)).refus).toBeNull();
-      banc.actions.jetLancer('test');
-      banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: 99, success: verdictFixe(false), sl: drFixe(-5) } }));
-      banc.actions.jetValider('test');
+      banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+      banc.setState((s) => ({ pendingCascade: testAvec(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-5) }) }));
+      banc.actions.jetValider('cascade');
       draineCascade(banc.getState, 200, () => face);
     }
     return de(banc, 'a');
@@ -298,11 +299,11 @@ describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () =>
 describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () => {
   const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { heures: 1 }, consumable: ops({ op: 'freeReroll', psychTypes: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
   const CALME = { skill: { id: 'calme' } } as typeof TESTE_DE_TEST;
-  const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingTest: {
+  const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingCascade: cascadeDuTest({
     sujet: CALME, actorId: 'a', label: 'Calme', skillValue: 50, difficulty: 'intermediaire', requireSL: 0, target: 50, roll: 99,
     success: verdictFixe(false), sl: drFixe(-5), onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, ...(psych ? { contexte: 'psych', psych } : {}), ...(rerolled ? { rerolled } : {}),
-  } as never });
-  const ouverte = (banc: Banc) => fermeturesDuFlux(banc.getState(), 'test').relancer === null;
+  } as never) });
+  const ouverte = (banc: Banc) => fermeturesDuFlux(banc.getState(), 'cascade', idDuTest(banc.getState())).relancer === null;
   it.each([['palliatif-viridescent', 'peur', 'haine'], ['tisane-de-fixture', 'haine', 'peur']])('%s : relance un Test raté contre %s, à chaque Test, une fois chacun ; pas contre %s', (id, contre, autre) => {
     const banc = banc5e([objet(id, 'p', {}, cat)], { groups: ['elfe'], fortune: 0 }, cat);
     user(banc, 'p');
@@ -310,8 +311,8 @@ describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () 
     expect(lu).toEqual([true, false, false]);
     for (let i = 0; i < 2; i++) {
       rate(banc, contre);
-      banc.actions.jetRelancer('test');
-      expect(banc.getState().pendingTest!.rerolled, `Test ${i + 1}`).toBe(true);
+      banc.actions.jetRelancer('cascade', idDuTest(banc.getState()));
+      expect(testOuvert(banc.getState())!.rerolled, `Test ${i + 1}`).toBe(true);
     }
     rate(banc, contre, true);
     expect(ouverte(banc), 'déjà relancé').toBe(false);

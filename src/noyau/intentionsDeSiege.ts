@@ -80,34 +80,21 @@ export const intentionAuJeu = <I extends { type: string; args?: readonly unknown
 export const GUEST_INTENTS: ReadonlySet<string> = new Set([...ACTIONS_INVITEES, ...VERBES_DE_JET_COOP, ...ACTIONS_DU_MONDE]);
 
 type FluxMono = { [K in keyof Table]: Table[K] extends { kind: 'mono' } ? K : never }[keyof Table];
-type Ouvreurs<C extends ClasseCoop> = readonly [ActionDeClasse<C>, ...ActionDeClasse<C>[]];
+type Ouvreurs = readonly [ActionDeClasse<'invité'>, ...ActionDeClasse<'invité'>[]];
 /**
  * OUVERTURE de chaque flux mono — total sur `FluxMono` : sans ouvreur atteignable, ses verbes exposés
- * sont une surface MORTE. Au moins un des trois champs, cumulables :
+ * sont une surface MORTE. Au moins un des deux champs, cumulables :
  *  - `parInvite` : ouvreurs qu'un invité doit pouvoir demander (classe `invité`) ;
- *  - `parMonde` : ouvreurs d'une décision de groupe, au siège du monde (classe `monde`) ;
  *  - `interne` : aucune action de store n'ouvre ce flux — la valeur NOMME le site qui le pose.
  * Le jet, une fois ouvert, est joué ENTIER par le siège de son porteur (verbes de jet, clôture comprise, routes de
- * `netOwnership`). Ses ouvreurs `parMonde` fixent leur classe dans `TableDesClasses` : la table n'est donc
- * vérifiée qu'après sa déclaration (`_ouvertureTotale`).
+ * `netOwnership`).
  */
-export type Ouverture = { parInvite?: Ouvreurs<'invité'>; parMonde?: Ouvreurs<'monde'>; interne?: SiteInterne }
-  & ({ parInvite: unknown } | { parMonde: unknown } | { interne: unknown });
+export type Ouverture = { parInvite?: Ouvreurs; interne?: SiteInterne } & ({ parInvite: unknown } | { interne: unknown });
 const OUVERTURE_DES_FLUX = {
   attaque: { parInvite: ['cliquerLaCase'] },
-  defense: { interne: 'réaction : combat/defense.maybeOpenDefense / openSurfacedDefense' },
   incantation: { parInvite: ['cliquerLaCase', 'incanterLeSort', 'incanterEnActionGratuite'] },
-  desengagement: { parInvite: ['rompreLEngagement'] },
-  // Main ensanglantée (AA 07 l.117) : posé par l'ouverture d'attaque (interne) ET par la 2ᵉ frappe à
-  // deux armes, que joue le clic du combattant.
-  test: { parMonde: ['tenterLeTest'], interne: 'effets/testDuFlux.openSkillTest (Effet de scène, dialogue, consommable)' },
-} as const;
-type FluxOuverts = keyof typeof OUVERTURE_DES_FLUX;
-const _ouvertureTotale: Record<FluxMono, Ouverture> & Record<Exclude<FluxOuverts, FluxMono>, never> = OUVERTURE_DES_FLUX;
-void _ouvertureTotale;
-/** Les ouvreurs que leur flux déclare au champ `parMonde` de son ouverture. */
-export type OuvreurParMonde =
-  { [K in FluxOuverts]: (typeof OUVERTURE_DES_FLUX)[K] extends { parMonde: readonly (infer A)[] } ? A : never }[FluxOuverts];
+} satisfies Record<FluxMono, Ouverture>;
+void OUVERTURE_DES_FLUX;
 
 /** Issue du routage d'une intention de siège : ignorée hors allowlist, refusée hors possession, ou jouée par son action. */
 export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';

@@ -10,6 +10,7 @@
  *
  * Carte, scènes, échoppe et article DÉCLARÉS par la suite.
  */
+import { lotOuvert } from './cargaison.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
@@ -264,7 +265,7 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit ses 
     B = ouvrir();
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     g().ouvrirLaBoutique(ECHOPPE, B);
-    expect([g().merchant, g().pendingEtalLot?.lot.cible], 'hors pilote').toEqual([null, 'reassort']);
+    expect([g().merchant, lotOuvert(g())?.lot.cible], 'hors pilote').toEqual([null, 'reassort']);
   });
 
   it('l’accès réservé du service se juge sur la compagnie qui visite', () => {

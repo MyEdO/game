@@ -3,7 +3,7 @@ import { attackEnv, defenseEnv } from './combat/environnement';
 import { openAttackCascade } from './combat/attaque';
 import { previewDefense } from './combat/apercu';
 import { resolveAttack } from './combat/resolution';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { jetsEnVue } from './index';
@@ -27,6 +27,7 @@ import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -265,14 +266,14 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
     expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
-    expect(montants(banc.getState().pendingDefense!.defenseEnv.parade)).toEqual([-20]);
+    expect(montants(defenseEnCours(banc.getState())!.defenseEnv.parade)).toEqual([-20]);
     banc.setState({ scene: scene('jour') });
     const noir = (d: RollBreakdown | undefined) => [...(d?.mods ?? []), ...(d?.difficultyParts ?? [])].filter((l) => l.ref?.id === 'cible-dissimulee').map((l) => l.value);
-    banc.getState().jetRegler('defense', 'reaction', 'parade');
-    banc.getState().jetLancer('defense');
-    expect(noir(banc.getState().pendingDefense!.result!.defenderDetail), 'le jet').toEqual([-20]);
-    banc.getState().jetForcerLaReussite('defense');
-    expect(noir(banc.getState().pendingDefense!.result!.defenderDetail), 'la Résilience').toEqual([-20]);
+    banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    expect(noir(defenseEnCours(banc.getState())!.result!.defenderDetail), 'le jet').toEqual([-20]);
+    banc.getState().jetForcerLaReussite('cascade', idDeLaDefense(banc.getState()));
+    expect(noir(defenseEnCours(banc.getState())!.result!.defenderDetail), 'la Résilience').toEqual([-20]);
   });
 
   it('au 5e, la ligne du défenseur de la fenêtre porte la source de la Parade dans le noir, avant le jet (CRB 024 l.31, l.50-54)', () => {
@@ -282,8 +283,8 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
     ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE });
-    banc.getState().jetRegler('defense', 'reaction', 'parade');
-    const ligne = jetsEnVue(banc.getState()).find((v) => v.flux === 'defense')?.lignes.find((l) => l.genre === 'test' && l.qui === heros.id);
+    banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
+    const ligne = jetsEnVue(banc.getState()).find((v) => v.flux === 'cascade')?.lignes.find((l) => l.genre === 'test' && l.qui === heros.id);
     expect(ligne && 'sources' in ligne ? ligne.sources?.map((l) => l.cause) : null).toEqual(['regles/cible-dissimulee/obscurite']);
   });
 
@@ -315,6 +316,6 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     expect(montants(banc.getState().pendingAttack!.defenseEnv!.parade), 'figées au jet').toEqual([-20]);
     banc.setState({ scene: scene('jour') });
     banc.getState().jetValider('attaque');
-    expect(montants(banc.getState().pendingDefense!.defenseEnv.parade), 'reprises par la fenêtre').toEqual([-20]);
+    expect(montants(defenseEnCours(banc.getState())!.defenseEnv.parade), 'reprises par la fenêtre').toEqual([-20]);
   });
 });

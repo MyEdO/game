@@ -18,7 +18,7 @@ import { rollCrewRole } from '../engine/crewMorale';
 import { combatStakeRef } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { jeterLAttaque, resolveBackstabAttack, resolveMelee } from '../engine/combat';
+import { jeterLAttaque, resolveMelee } from '../engine/combat';
 import { deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -155,16 +155,6 @@ describe('chaque jet d’un coup, au 4e', () => {
   it.each([['parade', 'corps-a-corps', 23, 1], ['parade', 'corps-a-corps', 78, -1], ['esquive', 'esquive', 23, 1], ['esquive', 'esquive', 78, -1]] as const)('%s (%s) au dé %i', (defense, skill, de, attendu) => {
     const dr = (nu: boolean) => { const d = porteur(skill, {}, nu); const a = adversaire(); engager(a, d); return resolveMelee(a, d, unarmedWeapon(), desDe(deFixe(de)), { defense }).defenderDetail!.sl; };
     expect(dr(false) - dr(true)).toBe(attendu);
-  });
-
-  it('coup dans le dos d’une créature hors de son terrain, 45 +20 au dé 25 : DR 2 au lieu de 4 (MDG 16 l.17)', () => {
-    const dr = (offTerrain: boolean) => {
-      const a = combattantDeTest({ id: 'M', label: 'M', kind: 'ennemi', characteristics: { 'capacite-de-combat': 45 }, traits: [{ id: 'creature-marine' }], ...(offTerrain ? { offTerrain } : {}) });
-      const d = porteur('esquive', {}, true); engager(a, d);
-      const { target, sl } = resolveBackstabAttack(a, d, d100(deFixe(25))).attackerDetail!;
-      return [target, sl];
-    };
-    expect([dr(false), dr(true)]).toEqual([[65, 4], [65, 2]]);
   });
 
   it.each([['melee', 23, 3], ['distance', 23, 3], ['melee', 78, 0], ['distance', 78, 0]] as const)('cible sans défense, %s au dé %i : DR %i (LDB 16 l.113)', (portee, de, dr) => {

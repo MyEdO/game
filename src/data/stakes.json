@@ -2244,6 +2244,23 @@
     }
   },
   {
+    "id": "defense-opposee",
+    "type": "stakes",
+    "label": "Défense",
+    "cascade": "flux",
+    "template": "Test opposé contre l’attaque — gagné : tu évites le coup ; perdu : il te touche.",
+    "form": "descripteur",
+    "rule": {
+      "id": "attaquer",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 159,
+      "note": "LDB 13 l.123"
+    }
+  },
+  {
     "id": "desengagement-esquive",
     "type": "stakes",
     "label": "Désengagement — Esquive",
@@ -3164,6 +3181,23 @@
       "book": "livre-de-base",
       "page": 176,
       "note": "LDB 18 l.120 (Épaule luxée) et l.179 (Genou démis)"
+    }
+  },
+  {
+    "id": "test-simple",
+    "type": "stakes",
+    "label": "Test simple",
+    "cascade": "flux",
+    "template": "Réussi, le personnage fait ce qu’il tentait ; raté, il n’y arrive pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "tests-simples",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 149,
+      "note": "LDB 12 l.7-15"
     }
   },
   {

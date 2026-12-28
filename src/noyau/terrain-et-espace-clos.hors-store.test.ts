@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { attackEnv, defenseEnv } from './combat/environnement';
 import { previewAttack, previewDefense } from './combat/apercu';
 import { resolveAttack } from './combat/resolution';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { runFlow } from './effets/effets';
 import { lireLePorteur } from './soldeDuJet';
@@ -22,6 +22,8 @@ import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 /**
  * Le sol sous le combattant (`terrains.json › terrainDifficile`) et l'espace clos de sa case, par la production (`attackEnv` →
@@ -213,18 +215,18 @@ describe('la Parade en espace clos, à l’arme de parade en vigueur', () => {
       banc.setState({ party: [heros], mode: 'battle', scene: COULOIR, gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
       seedBattleRng(4);
       expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
-      banc.getState().jetRegler('defense', 'reaction', 'parade');
+      banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
       return banc;
     };
     const hallebarde = ouvrir();
-    expect(montants(hallebarde.getState().pendingDefense!.defenseEnv.parade)).toEqual([-20]);
-    hallebarde.getState().jetLancer('defense');
-    expect(clos(hallebarde.getState().pendingDefense!.result!.defenderDetail), 'le jet à la hallebarde').toEqual(['parade', -20]);
+    expect(montants(defenseEnCours(hallebarde.getState())!.defenseEnv.parade)).toEqual([-20]);
+    hallebarde.getState().jetLancer('cascade', idDeLaDefense(hallebarde.getState()));
+    expect(clos(defenseEnCours(hallebarde.getState())!.result!.defenderDetail), 'le jet à la hallebarde').toEqual(['parade', -20]);
     const dague = ouvrir();
-    dague.getState().jetRegler('defense', 'armeDeParade', 'dague');
-    expect(montants(dague.getState().pendingDefense!.defenseEnv.parade), 'l’attente').toEqual([]);
-    dague.getState().jetLancer('defense');
-    expect(clos(dague.getState().pendingDefense!.result!.defenderDetail), 'le jet à la dague').toEqual(['parade']);
+    dague.getState().jetRegler('cascade', 'armeDeParade', 'dague', idDeLaDefense(dague.getState()));
+    expect(montants(defenseEnCours(dague.getState())!.defenseEnv.parade), 'l’attente').toEqual([]);
+    dague.getState().jetLancer('cascade', idDeLaDefense(dague.getState()));
+    expect(clos(defenseEnCours(dague.getState())!.result!.defenderDetail), 'le jet à la dague').toEqual(['parade']);
   });
 });
 
@@ -239,13 +241,13 @@ describe('la Parade contre un tir en espace clos, l’Esquive fût-elle la meill
     banc.setState({ party: [heros], mode: 'battle', scene: sc, gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
     expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, ARC, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
-    const ouverte = banc.getState().pendingDefense!;
+    const ouverte = defenseEnCours(banc.getState())!;
     expect([ouverte.mode, ouverte.modes], 'l’Esquive est la meilleure défense, la Parade reste offerte').toEqual(['esquive', ['parade', 'esquive']]);
-    banc.getState().jetRegler('defense', 'reaction', 'parade');
-    if (declarer) banc.getState().jetRegler('defense', 'armeDeParade', 'hallebarde');
-    const attente = montants(banc.getState().pendingDefense!.defenseEnv.parade.filter((l) => l.ref?.id === 'espace-clos'));
-    banc.getState().jetLancer('defense');
-    const d = banc.getState().pendingDefense!.result!.defenderDetail!;
+    banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
+    if (declarer) banc.getState().jetRegler('cascade', 'armeDeParade', 'hallebarde', idDeLaDefense(banc.getState()));
+    const attente = montants(defenseEnCours(banc.getState())!.defenseEnv.parade.filter((l) => l.ref?.id === 'espace-clos'));
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    const d = defenseEnCours(banc.getState())!.result!.defenderDetail!;
     return { attente, jet: [d.mode, ...[...(d.mods ?? []), ...(d.difficultyParts ?? [])].filter((l) => l.ref?.id === 'espace-clos').map((l) => l.value)], cible: d.target };
   };
 
@@ -265,7 +267,7 @@ describe('la fenêtre de défense lit le sol sous le défenseur', () => {
     const orque = mk('o', 2, 0, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: plan('.....', '.bn..', '.....'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE })).toBe(true);
-    expect(montants(banc.getState().pendingDefense!.defenseEnv.esquive)).toEqual([-30]);
+    expect(montants(defenseEnCours(banc.getState())!.defenseEnv.esquive)).toEqual([-30]);
   });
 });
 
@@ -286,9 +288,9 @@ describe('l’Esquive réussie du Talent Combattant en espace clos (LDB 10 l.19 
       const c = agile({ kind: 'heros', pos: undefined, characteristics: { agilite: 40 } });
       const banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true, etat: { scene, partyPos: { x: 3, y: 1 }, party: [c] } });
       runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...ESQUIVE, difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
-      banc.getState().jetLancer('test');
-      banc.getState().jetImposerLeResultat('test', de);
-      const { success, sl } = banc.getState().pendingTest!;
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      banc.getState().jetImposerLeResultat('cascade', de, idDuTest(banc.getState()));
+      const { success, sl } = testOuvert(banc.getState())!;
       return { success, sl };
     };
     const gain = (cat: Catalogue, de: number) => {

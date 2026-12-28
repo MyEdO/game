@@ -5,6 +5,10 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, defensePosee } from './defenseReactive.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -143,40 +147,33 @@ describe('jetImposerLeResultat@incantation — même choix sur une INCANTATION f
   });
 });
 
-describe('jetImposerLeResultat@defense — même choix sur une DÉFENSE forcée', () => {
+describe('jetImposerLeResultat@cascade — même choix sur une DÉFENSE forcée', () => {
   function setupForcedDefense() {
     seedBattleRng(7);
     const attacker = C({ id: 'E', label: 'Orque', kind: 'ennemi' });
     const defender = C({ id: 'H', label: 'Héros', resilience: 2, pos: { x: 1, y: 0 } });
-    const atk = { roll: 30, target: 40, success: true, sl: 1, isDouble: false };
+    const atk = { roll: 30, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     banc.setState({
       battle: { combatants: [attacker, defender], log: [] } as never,
-      pendingDefense: {
-        attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-        location: null, atk, mode: 'esquive',
-        def: { roll: 95, target: 50, success: false, sl: -4, isDouble: false },
-        result: {
-          hit: true, attackerRoll: 30, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-          attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 30, success: true, sl: 1 },
-          defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 50, modifier: 0, target: 50, roll: 95, success: false, sl: -4 },
-        },
-        suite: { mode: 'machine', coup: {} },
-      } as never,
+      ...defensePosee({
+        attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as never,
+        location: null, atk, mode: 'esquive', suite: { mode: 'machine', coup: { passe: PASSE } },
+      }, { roll: 95, target: 50, success: verdictFixe(false), sl: drFixe(-4) }),
     });
-    banc.getState().jetForcerLaReussite('defense');
+    banc.getState().jetForcerLaReussite('cascade', idDeLaDefense(banc.getState()));
   }
 
   it('le force pose `forcee`, puis le défenseur choisit son dé (11 = double)', () => {
     setupForcedDefense();
-    const pd = banc.getState().pendingDefense!;
+    const pd = defenseEnCours(banc.getState())!;
     expect(pd.forcee).toBe(true);
     expect(pd.result!.hit).toBe(false); // « vous l'emportez avec au moins DR +1 »
-    banc.getState().jetImposerLeResultat('defense', 11);
-    const after = banc.getState().pendingDefense!;
+    banc.getState().jetImposerLeResultat('cascade', 11, idDeLaDefense(banc.getState()));
+    const after = defenseEnCours(banc.getState())!;
     expect(after.def!.roll).toBe(11);
     expect(after.def!.isDouble).toBe(true);
     expect(after.result!.hit).toBe(false); // l'emporte toujours
-    banc.getState().jetImposerLeResultat('defense', 88); // > cible (50) : refusé
-    expect(banc.getState().pendingDefense!.def!.roll).toBe(11);
+    banc.getState().jetImposerLeResultat('cascade', 88, idDeLaDefense(banc.getState())); // > cible (50) : refusé
+    expect(defenseEnCours(banc.getState())!.def!.roll).toBe(11);
   });
 });

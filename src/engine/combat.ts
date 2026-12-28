@@ -646,9 +646,6 @@ export interface RollBreakdown extends JetPose {
    *  mode plafonné de `rollLine`) : ces lignes ne sont PLUS dans `mods` — le palier les porte, et son
    *  popover les détaille. Absente = Difficulté déclarée, `mods` porte tout. */
   difficultyParts?: ModLine[];
-  /** Difficulté ALLÉGÉE (`FlowTest.easierIf`) : libellé de la Compétence/du Talent qui l'a permis —
-   *  annoté avec la difficulté sur la ligne. */
-  easedBy?: string;
   /** Mode de défense STRUCTUREL (≠ libellé d'affichage) — renseigné sur le jet du DÉFENSEUR pour que
    *  le moteur branche sur la nature de la défense (Esquive = Test de Déplacement) sans matcher le texte. */
   mode?: DefenseMode;
@@ -823,7 +820,7 @@ export interface AttackResult {
 export type SuiteDuMode = 'repousseAuBouclier' | 'repoussePerturbante' | 'desarmement' | 'battement' | 'coupBas';
 
 /** Reprend un jet de combat (attaque ou défense) avant ses modificateurs de DR pour une nouvelle résolution. */
-export function hydrateAttackTR(d: RollBreakdown, cat: Catalogue): TestResult {
+export function hydrateAttackTR(d: Parameters<typeof hydrateTR>[0] & Pick<RollBreakdown, 'modsDR'>, cat: Catalogue): TestResult {
   return bumpSL(hydrateTR(d), -sommeDesDRComptes(d, d.modsDR), getTestPolicy(cat));
 }
 
@@ -1610,18 +1607,11 @@ export function freeAttackWeapon(gratuite: CreatureAttack, cat: Catalogue = cata
   return appliquerProfilDuTrait(w, { damage: w.damage, traitsConferes: def.confere, ajustements: gratuite.profilDArme }, cat); // ZI 03 l.77
 }
 
-/** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63/66) : Test de Corps
- *  à corps NON opposé, +20 au toucher (dos tourné), DR = Dégâts comme d'habitude. */
-export function resolveBackstabAttack(foe: Combatant, target: Combatant, de: De, cat: Catalogue = catalogueDuProcessus()): AttackResult {
-  const weapon = backstabWeapon(foe, cat);
-  // Les lignes qui composent la cible, NOMMÉES : celles du Test de combat brut (`baseTestModLines`,
-  // source unique du jet) + le dos tourné (`LDB 15 l.63-66`). Sans cette ligne, le bonus s'imputait à la
-  // première circonstance venue. Classement `circonstance` : l'entrée `LDB 14 l.62` (cf. `LDB 13 l.171`).
+/** Ce qui pèse sur le Test de Corps à corps de `foe` qui frappe dans le dos un fuyard. LDB 15 l.63 */
+export function compositionDuCoupDansLeDos(foe: Combatant, cat: Catalogue): ModificateursDuTest {
   const lignes: ModificateursDuTest = { mods: baseTestModLines(foe, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat), modsDR: [], sources: [] };
   verser(lignes, ligneDeRegle('fuite', 'dos-tourne', undefined, cat));
-  const cible = cibleDuTest(combatValue(foe, 'melee', weapon, cat), 'intermediaire', lignes.mods.reduce((s, m) => s + m.value, 0), getTestPolicy(cat));
-  const atk = jeterLeDe({ porteur: foe.id, teste: attackTestOf(foe, weapon, 'melee', { cat }) }, de, cible, undefined, undefined, cat);
-  return resolveMeleePassive(foe, target, weapon, atk, { catalogue: cat }, undefined, [], { gratuite: true }, false, composeAttack(lignes, cat));
+  return lignes;
 }
 
 /** Combine un jet d'attaque et un jet de défense DÉJÀ obtenus en AttackResult

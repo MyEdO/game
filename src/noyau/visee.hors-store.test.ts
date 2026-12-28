@@ -30,6 +30,8 @@ import { fenetreDeDefense } from './fenetreDeDefense';
 import { emptyScene, type Scene } from './monde/scene';
 import { sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 const COEURS = ['4e', '5e'] as const satisfies readonly Coeur[];
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
@@ -183,8 +185,8 @@ describe('La défense jetée (CRB 036 l.175)', () => {
       const c = enJoue(coeur, 1);
       frappe(c);
       expect(c.visee(), `${coeur} : l’attaque reçue ne la gâche pas`).toEqual(GARDEE[coeur]);
-      c.banc.getState().jetRegler('defense', 'reaction', mode);
-      c.banc.getState().jetLancer('defense');
+      c.banc.getState().jetRegler('cascade', 'reaction', mode, idDeLaDefense(c.banc.getState()));
+      c.banc.getState().jetLancer('cascade', idDeLaDefense(c.banc.getState()));
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
     }
   });
@@ -194,7 +196,7 @@ describe('La défense jetée (CRB 036 l.175)', () => {
       const c = enJoue(coeur, 1);
       c.ici('h').aiControlled = true;
       frappe(c);
-      expect(c.banc.getState().pendingDefense, 'témoin : aucune fenêtre').toBeNull();
+      expect(defenseEnCours(c.banc.getState()), 'témoin : aucune fenêtre').toBeNull();
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
     }
   });
@@ -203,7 +205,7 @@ describe('La défense jetée (CRB 036 l.175)', () => {
     for (const coeur of COEURS) {
       const c = enJoue(coeur, 20, {}, { weapons: [ARC] });
       frappe(c, ARC);
-      expect(c.banc.getState().pendingDefense, 'témoin : à cette distance, nul ne se défend').toBeNull();
+      expect(defenseEnCours(c.banc.getState()), 'témoin : à cette distance, nul ne se défend').toBeNull();
       expect(c.b().log.some((l) => l.kind === 'tir' && l.actorId === 'e'), 'témoin : le tir a eu lieu').toBe(true);
       expect(c.visee(), coeur).toEqual(GARDEE[coeur]);
     }
@@ -318,21 +320,21 @@ describe('Renoncer à se défendre (CRB 036 l.187)', () => {
       frappe(c);
       const valeurs = fenetreDeDefense(c.banc.getState())!.reaction!.options.map((o) => o.valeur);
       expect(valeurs.includes('renoncement'), coeur).toBe(coeur === '5e');
-      c.banc.getState().jetRegler('defense', 'reaction', 'renoncement');
-      expect(!!c.banc.getState().pendingDefense!.renonce, coeur).toBe(coeur === '5e');
+      c.banc.getState().jetRegler('cascade', 'reaction', 'renoncement', idDeLaDefense(c.banc.getState()));
+      expect(!!defenseEnCours(c.banc.getState())!.renonce, coeur).toBe(coeur === '5e');
     }
   });
 
   it('5e : aucun dé, la visée gardée, et le coup d’une cible sans défense', () => {
     const c = enJoue('5e', 1);
     frappe(c);
-    c.banc.getState().jetRegler('defense', 'reaction', 'renoncement');
+    c.banc.getState().jetRegler('cascade', 'reaction', 'renoncement', idDeLaDefense(c.banc.getState()));
     const fenetre = fenetreDeDefense(c.banc.getState())!;
     expect(fenetre).toMatchObject({ renonce: true, jet: null, reaction: { choisie: 'renoncement' } });
-    c.banc.getState().jetLancer('defense');
-    expect(c.banc.getState().pendingDefense!.result, 'rien ne se jette').toBeNull();
-    c.banc.getState().jetValider('defense');
-    expect(c.banc.getState().pendingDefense).toBeNull();
+    c.banc.getState().jetLancer('cascade', idDeLaDefense(c.banc.getState()));
+    expect(defenseEnCours(c.banc.getState())!.result, 'rien ne se jette').toBeNull();
+    c.banc.getState().jetValider('cascade');
+    expect(defenseEnCours(c.banc.getState())).toBeNull();
     expect(c.visee()).toEqual({ cible: 'e' });
     draineCascade(c.banc.getState, 4);
     expect(c.ici('h').wounds.current, 'le coup au résultat choisi porte').toBeLessThan(20);
@@ -350,11 +352,11 @@ describe('Renoncer à se défendre (CRB 036 l.187)', () => {
   it('se raviser rouvre le jet', () => {
     const c = enJoue('5e', 1);
     frappe(c);
-    c.banc.getState().jetRegler('defense', 'reaction', 'renoncement');
-    c.banc.getState().jetRegler('defense', 'reaction', 'esquive');
+    c.banc.getState().jetRegler('cascade', 'reaction', 'renoncement', idDeLaDefense(c.banc.getState()));
+    c.banc.getState().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(c.banc.getState()));
     expect(fenetreDeDefense(c.banc.getState())).toMatchObject({ renonce: false, reaction: { choisie: 'esquive' } });
-    c.banc.getState().jetLancer('defense');
-    expect(c.banc.getState().pendingDefense!.result).not.toBeNull();
+    c.banc.getState().jetLancer('cascade', idDeLaDefense(c.banc.getState()));
+    expect(defenseEnCours(c.banc.getState())!.result).not.toBeNull();
     expect(c.visee()).toBe(false);
   });
 });

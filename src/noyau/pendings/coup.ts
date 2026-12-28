@@ -91,7 +91,7 @@ export interface ToucheDeProjectile {
  * L'ENCHAÎNEMENT qui suit un coup appliqué (#1508) — une DÉCLARATION du site d'origine, jamais un
  * défaut muet : chaque site dit LEQUEL des balayages il a tranché, y compris « aucun ». Qui pose quoi :
  *  - `balayage` : la Frappe Mortelle d'un coup (LDB 14 l.9 ; LDB 85 l.362), posée par `jetValider('attaque')` (ni
- *    Maniement de deux armes, ni Maladresse de l'attaquant), par le coup dans le dos (`jetValider('fuite')`), et par la gratuite de talent (`applyTalentFreeAttack`) ;
+ *    Maniement de deux armes, ni Maladresse de l'attaquant), par le coup dans le dos (`rompreLeContact.ts`), et par la gratuite de talent (`applyTalentFreeAttack`) ;
  *    la machine l'enchaîne quand elle conduit l'attaquant (`aiDriven`), sinon une fenêtre l'offre. `wasChain` = ce coup était-il déjà un maillon d'un balayage en cours.
  *    Jugée sur la touche RÉELLE : l'enchaînement EXIGE une cible TUÉE, donc il se décide APRÈS le dé
  *    de sauvegarde, qui décide de la mort ;
@@ -214,8 +214,8 @@ export interface SuiteDeCoup {
 
 /**
  * CE QUI SUIT LA FERMETURE D'UNE FENÊTRE DE DÉFENSE (#1858) — union par SITE DE REPRISE, patron
- * `SuiteDeCoup`/#1508 : posée par celui qui OUVRE la fenêtre, dans le littéral même du pending, lue par
- * le SEUL `jetValider('defense')`. Deux reprises, donc deux variantes :
+ * `SuiteDeCoup`/#1508 : posée par celui qui OUVRE la fenêtre, dans le littéral même de la défense due, lue par
+ * le SEUL applier de son étape (`jetDeDefense`). Deux reprises, donc deux variantes :
  *  - `pilotee` : l'attaque FIGÉE d'un siège humain (MJ ou héros) est résolue avec le résultat OPPOSÉ par le
  *    chemin d'application de l'attaque (`combatSlice.resoudreLeCoup` : balayage, gratuites onHit, Maladresse, tir
  *    immobile…), qui reste UNIQUE ; le forçage de l'attaquant (LDB 17 l.68) voyage sur cette attaque ;

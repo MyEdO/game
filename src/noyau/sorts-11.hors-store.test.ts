@@ -50,6 +50,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -121,11 +122,11 @@ const echoir = (b: Banc, id: string, sortId: string, test?: number): void => {
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
 function tester(b: Banc, skill: string, de: number, auChoix = false): number {
   runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-  if (auChoix) b.getState().jetJouerLeModificateur('test');
+  if (auChoix) b.getState().jetJouerLeModificateur('cascade', idDuTest(b.getState()));
   imposerLesD100(de);
-  b.getState().jetLancer('test');
-  const sl = b.getState().pendingTest!.sl!;
-  b.getState().jetValider('test');
+  b.getState().jetLancer('cascade', idDuTest(b.getState()));
+  const sl = testOuvert(b.getState())!.sl!;
+  b.getState().jetValider('cascade');
   return sl;
 }
 afterEach(() => { vi.restoreAllMocks(); });

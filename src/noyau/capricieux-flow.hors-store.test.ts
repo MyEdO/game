@@ -7,6 +7,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -28,19 +29,18 @@ describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 1
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Felix', seed: 1, speciesTalentChoices: PERSPICACE });
     h.characteristics.sociabilite = 60;
     h.skills = []; // pas d'avances → testValue = Sociabilité brute
-    banc.setState({ party: [h], pendingTest: null, battle: null });
+    banc.setState({ party: [h], pendingCascade: null, battle: null });
     runFlow(banc.getState, banc.setState, testFlow(
       { skill: { id: 'charme' }, difficulty: 'intermediaire', ...(vsCapricieux ? { vsCapricieux: true } : {}) },
       EMPTY_FLOW, EMPTY_FLOW,
     ));
-    return banc.getState().pendingTest!;
+    return testOuvert(banc.getState())!;
   }
 
   it('la table ne touche NI la valeur testée NI la cible du d100 (elle est portée à part, en DR)', () => {
     seedBattleRng(7); // d10 de l'interlocuteur = 1 → « Soustraire 2 au DR »
     const pt = openCharme(true);
-    expect(pt.capriciousRoll).toBe(1);
-    expect(pt.capriciousDR).toBe(-2);
+    expect(pt.modsDR).toMatchObject([{ dr: -2 }]);
     expect(pt.skillValue).toBe(60); // Sociabilité brute
     expect(pt.target).toBe(60); // Intermédiaire (+0)
   });
@@ -48,8 +48,8 @@ describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 1
   it('jet RÉUSSI + table à 1 → DR −2, la réussite est INCHANGÉE', () => {
     seedBattleRng(7); // d10 = 1, puis d100 = 7 → DR 6 réussi
     openCharme(true);
-    banc.getState().jetLancer('test');
-    const pt = banc.getState().pendingTest!;
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     expect(pt.roll).toBe(7);
     expect(pt.success).toBe(true);
     expect(pt.sl).toBe(4); // 6 − 2
@@ -58,8 +58,8 @@ describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 1
   it('jet réussi DE JUSTESSE + table à 1 → DR −1 (le RAW ne pose aucun plancher), la réussite tient', () => {
     seedBattleRng(35); // d10 = 1, puis d100 = 51 (cible 60) → DR 1 réussi
     openCharme(true);
-    banc.getState().jetLancer('test');
-    const pt = banc.getState().pendingTest!;
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     expect(pt.roll).toBe(51);
     expect(pt.success).toBe(true); // le d100 est passé : la table ne défait pas l'issue
     expect(pt.sl).toBe(-1); // 1 − 2, appliqué tel quel
@@ -68,17 +68,17 @@ describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 1
   it('réussite forcée au dé 59, table à 1 : le plancher se vérifie après la table, DR 1 (LDB 17 l.68)', () => {
     seedBattleRng(7);
     openCharme(true);
-    banc.getState().jetForcerLaReussite('test');
-    banc.getState().jetImposerLeResultat('test', 59);
-    const { success, sl } = banc.getState().pendingTest!;
+    banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 59, idDuTest(banc.getState()));
+    const { success, sl } = testOuvert(banc.getState())!;
     expect([success, sl]).toEqual([true, 1]);
   });
 
   it('jet RATÉ + table à 10 → DR +2, l’échec est INCHANGÉ (aucune réussite créée)', () => {
     seedBattleRng(36); // d10 = 10, puis d100 = 95 → DR −3 raté
     openCharme(true);
-    banc.getState().jetLancer('test');
-    const pt = banc.getState().pendingTest!;
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     expect(pt.roll).toBe(95);
     expect(pt.success).toBe(false);
     expect(pt.sl).toBe(-1); // −3 + 2
@@ -87,10 +87,10 @@ describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 1
   it('MÊME jet, trois entrées de table : l’issue est identique, seul le DR se décale', () => {
     const run = (capDR: number) => {
       openCharme();
-      banc.setState({ pendingTest: { ...banc.getState().pendingTest!, capriciousDR: capDR } });
+      banc.setState({ pendingCascade: testAvec(banc.getState(), null, { champs: { meta: { modificateurDR: capDR } } }) });
       seedBattleRng(24); // MÊME graine → MÊME d100 pour les trois entrées
-      banc.getState().jetLancer('test');
-      const pt = banc.getState().pendingTest!;
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+      const pt = testOuvert(banc.getState())!;
       return { roll: pt.roll, sl: pt.sl, success: pt.success };
     };
     const indique = run(0); // 4-7 : « Utiliser le DR indiqué »

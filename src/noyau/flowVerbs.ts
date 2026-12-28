@@ -54,19 +54,7 @@ export type FlowVerbs =
 
 export const FLOW_VERBS = {
   attaque:      { kind: 'mono',  verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'annuler', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'], jetOwner: { pending: 'pendingAttack', field: 'attackerId' } },
-  defense:      { kind: 'mono',  verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'], jetOwner: { pending: 'pendingDefense', field: 'defenderId' } },
   incantation:  { kind: 'mono',  verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingCast', field: 'casterId' } },
-  desengagement: { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingDisengage', field: 'moverId' } },
-  // « Fuir » : MULTI hétérogène (coup dans le dos du frappeur + Test `fuite` du fuyard) — `imposerLeResultat`
-  // sert le dé CHOISI du coup dans le dos (double 11 → Coup Critique, LDB 13 l.183).
-  fuite:        { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'valider'] },
-  // Contre-magie : `casterId` = le DISSIPEUR qui roule (le sort visé porte son propre `spellCasterId`,
-  // qui ne dépense rien ici).
-  // Soin / Chirurgie : le SOIGNEUR roule et dépense (le patient ne lance rien) — `targetId` ne porte
-  // aucun jet.
-  // Test générique : `actorId` est MUTABLE (réglage `test.participants` — le Test change de jeteur en place) ; la
-  // possession se résout À LA LECTURE de l'état, donc sur le jeteur COURANT.
-  test:         { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'annuler', 'inverser', 'valider'], jetOwner: { pending: 'pendingTest', field: 'actorId' } },
   // `pid` = id d'ÉTAPE (`CascadeStep.id`), pas un combattant : la possession d'un geste de cascade
   // vient du owner de la modale (`modalArbiter` : acteur de l'étape courante / '*' / siège MONDE).
   // `deciderLIssue`, `inverser`, `jouerSansMalus` et `jouerLeModificateur` font exception : ils DÉPENSENT la ressource de l'acteur de l'étape (talent, effet,
@@ -75,13 +63,6 @@ export const FLOW_VERBS = {
   // ressource d'autrui. `valider` valide l'étape courante, quelle que soit son interaction.
   cascade:      { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'inverser', 'annuler', 'valider'] },
   opposition:   { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'inverser', 'valider'] },
-  // `pid` = id de ROUND (`ExtendedTestRound.id`), pas un combattant : même politique que `cascade`.
-  testEtendu:   { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'] },
-  // LOT DE DÉS d'un étal (#1426) : des dés du MONDE, déjà tombés — le seul verbe est la POSE
-  // (`imposerLeResultat`). Ni `lancer` (rien à lancer), ni Chance/Pacte/Résilience (on n'influence pas la
-  // marchandise d'un étal). `pidIsActor: false` : un `pid` est un DÉ, jamais un combattant.
-  etalLot:      { kind: 'multi', pidIsActor: false, verbs: ['imposerLeResultat', 'valider'] },
-  enfoncerLaPorte: { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'] },
   manoeuvreDuNavire: { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'] },
   tirDeBatterie: { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'] },
   // Étape « batch » DANS une cascade : aucune action de clôture propre — la cascade valide l'étape (`jetValider('cascade')`).
@@ -92,6 +73,8 @@ export const FLOW_VERBS = {
   // Dé d'une étape de cascade, sur une table ou nu (#942, #1508) : un tirage, pas un Test — ni influence ni clôture
   // propre, la cascade valide l'étape. `pid` = id d'ÉTAPE.
   cascadeTirage: { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'imposerLeResultat'] },
+  // Les dés du monde d'une étape (#1426), déjà tombés : chacun se pose, rien ne s'y lance ni ne s'y influence. `pid` = id de DÉ.
+  lotDeDes: { kind: 'multi', pidIsActor: false, verbs: ['imposerLeResultat'] },
 } as const satisfies Record<string, FlowVerbs>;
 
 export type FlowKey = keyof typeof FLOW_VERBS;

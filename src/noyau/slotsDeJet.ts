@@ -22,12 +22,7 @@ export type HostJet = NonNullable<CascadeStep['jet']>;
  */
 export const PENDING_BY_JET = {
   attaque: 'pendingAttack',
-  defense: 'pendingDefense',
   incantation: 'pendingCast',
-  test: 'pendingTest',
-  testEtendu: 'pendingExtendedTest',
-  desengagement: 'pendingDisengage',
-  enfoncerLaPorte: 'pendingForceDoor',
 } as const satisfies Record<HostJet, PendingKey>;
 
 /** Les pendings porteurs d'une étape-jet : l'arbitre les rend sous la cascade, et leur annulation
@@ -95,9 +90,7 @@ export function sansCorps(s: Partial<Jeu>, step: CascadeStep | undefined): boole
   const present = (id: string | undefined): boolean => !!id && pool.some((c) => c.id === id);
   switch (step.jet) {
     case 'attaque': return !present(s.pendingAttack?.attackerId) || !present(s.pendingAttack?.targetId);
-    case 'defense': return !present(s.pendingDefense?.attackerId) || !present(s.pendingDefense?.defenderId);
-    case 'testEtendu': return !present(s.pendingExtendedTest?.actorId) && !s.detenus?.some((d) => d.heros.id === s.pendingExtendedTest?.actorId);
-    default: return false; // cast / test / disengage / forceDoor : leur corps ne tient qu'au slot
+    default: return false; // cast / disengage : leur corps ne tient qu'au slot
   }
 }
 

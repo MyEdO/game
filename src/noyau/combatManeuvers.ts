@@ -125,7 +125,7 @@ import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
 import type { CascadeStep } from './pendings/cascade';
-import type { PendingDefense } from './pendings/defense';
+import type { DefenseDue } from './pendings/defense';
 import type { ToucheDeManoeuvre } from './pendings/suiteDuCoup';
 import {
   absorptionDeLaCible,
@@ -1075,7 +1075,7 @@ export function resolveManeuver(
     if (!accordeDesFrappes) return rendreLaMain();
     lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def).filter((e) => flowHasFreeAttack(e.flow)), 'onHit', { ...contexte, frappes }));
     flushLog();
-    return !!get().pendingAttack || !!get().pendingDefense || comptePorteursDeSuite(get()) > frappes.porteurs;
+    return !!get().pendingAttack || comptePorteursDeSuite(get()) > frappes.porteurs;
   }
 
   // Cibles AFFECTÉES (`ciblesDeManoeuvre`, la géométrie partagée avec l'affichage) + émissions propres
@@ -1235,7 +1235,7 @@ export function feinteDeLIA(battle: Parameters<typeof spendableAdvantage>[0], at
 
 /** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;
  *  CRB 115 l.23 ; CRB 021 l.63 */
-const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefense, 'modes'> => {
+const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<DefenseDue, 'modes'> => {
   if (sansEsquive(defender)) return { modes: esquiveSeule(defender, cat) ? [] : ['parade'] };
   return esquiveSeule(defender, cat) ? { modes: ['esquive'] } : {};
 };
@@ -1243,7 +1243,7 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefe
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
  *  (`reactionsDeMelee`) et celle de sa station parmi `combatants`. CRB 021 l.262 ; CRB 021 l.63 ; EDOC 07 l.314 */
-export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[]): Pick<PendingDefense, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> => {
+export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[]): Pick<DefenseDue, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> => {
   if (feinte) return { mode: 'substituee', competenceSubstituee: { ...feinte }, feinte: true };
   const mode = bestDefenseMode(defender, cat, combatants);
   const station = mode === 'substituee' ? substitutDeLaStation(defender, combatants, cat) : undefined;

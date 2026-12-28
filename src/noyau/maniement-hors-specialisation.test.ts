@@ -20,7 +20,7 @@ import { firedAttackBlock } from './combat/environnement';
 import { weaponContextOf } from './combat/arme';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { parryWeaponOf } from './rollFlowSpecs';
+import { parryWeaponOf } from './combat/oppositionDuCoup';
 import type { BattleState } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 

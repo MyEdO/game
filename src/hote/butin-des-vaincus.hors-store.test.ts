@@ -265,7 +265,7 @@ describe('#5204 — le Soutien d’un Test de scène : le camp en bataille, le g
   const soutiensDuTestEtendu = (s: Jeu) => {
     let ids: readonly string[] = [];
     const e = { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'facile', label: 'Déchiffrer', drCible: 3, flag: '' } as const;
-    EFFECT_HANDLERS.extendedTest.apply(e, { get: () => ({ ...s, ouvrirLeTestEtendu: (p: { support?: { ids: readonly string[] } }) => { ids = p.support?.ids ?? []; } }) } as never);
+    EFFECT_HANDLERS.extendedTest.apply(e, { get: () => ({ ...s, ouvrirLeTestEtendu: ({ jet }: { jet: { support?: { ids: readonly string[] } } }) => { ids = jet.support?.ids ?? []; } }) } as never);
     return ids;
   };
 

@@ -17,6 +17,8 @@ import { apaiser, corpsDuBanc, homme, lancerLEngin, tourDe, type Mise, poserLesE
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 poserLesEngins();
 
@@ -133,7 +135,7 @@ describe('la fenêtre du conducteur', () => {
   }
   it('sa Conduite est la seule défense offerte, et l’écran la nomme', () => {
     const banc = defendre();
-    expect(banc.getState().pendingDefense).toMatchObject({ defenderId: 'h0', cibleId: 'char', mode: 'substituee', competenceSubstituee: { id: 'conduite-d-attelage' } });
+    expect(defenseEnCours(banc.getState())).toMatchObject({ defenderId: 'h0', cibleId: 'char', mode: 'substituee', competenceSubstituee: { id: 'conduite-d-attelage' } });
     expect(JSON.stringify(zonesDeLEtat(banc.getState()))).toContain('Conduite d\'attelage');
   });
   it('la fenêtre d’attaque dit la défense de l’engin avant le dé', () => {
@@ -146,9 +148,9 @@ describe('la fenêtre du conducteur', () => {
     const banc = defendre(), relu = ouvrirLeBanc({ catalogue: banc.getState().catalogue });
     chargerSurLeBanc(relu, sauverLeBanc(banc));
     const fin = (b: Banc) => {
-      lesDesA(5, 90, () => { b.getState().jetLancer('defense'); });
-      const res = b.getState().pendingDefense?.result;
-      lesDesA(5, 90, () => { b.getState().jetValider('defense'); draineCascade(b.getState); });
+      lesDesA(5, 90, () => { b.getState().jetLancer('cascade', idDeLaDefense(b.getState())); });
+      const res = defenseEnCours(b.getState())?.result;
+      lesDesA(5, 90, () => { b.getState().jetValider('cascade'); draineCascade(b.getState); });
       return [res?.netSL, corpsDuBanc(b, 'char').wounds.current];
     };
     const attendu = fin(banc);
@@ -158,6 +160,6 @@ describe('la fenêtre du conducteur', () => {
   it('le siège du conducteur se défend, et lui seul', () => {
     const banc = defendre();
     banc.setState((s) => ({ net: { ...s.net, mode: 'hote', mySeat: 0, seats: [0, 1, 2].map((id) => ({ id, label: `S${id}`, connected: true })), heroSeat: { h0: 1 }, ownership: { h0: 1 } } }));
-    expect([2, 1].map((siege) => appliquerLIntentionDUnSiege(banc.getState, siege, 'jetLancer', ['defense']))).toEqual(['refusee', 'appliquee']);
+    expect([2, 1].map((siege) => appliquerLIntentionDUnSiege(banc.getState, siege, 'jetLancer', ['cascade', idDeLaDefense(banc.getState())]))).toEqual(['refusee', 'appliquee']);
   });
 });

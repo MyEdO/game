@@ -1,3 +1,4 @@
+import { lotOuvert } from './cargaison.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
@@ -67,8 +68,8 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
 
   g().ouvrirLeMarchand(MEDECIN);
   if (gmSeat !== undefined) {
-    expect(g().pendingEtalLot?.lot.cible).toBe('reassort');
-    expect(appliquerLIntentionDUnSiege(g, gmSeat, 'jetValider', ['etalLot']), 'le réassort se valide au siège du monde (#5287)').toBe('appliquee');
+    expect(lotOuvert(g())?.lot.cible).toBe('reassort');
+    expect(appliquerLIntentionDUnSiege(g, gmSeat, 'jetValider', ['cascade']), 'le réassort se valide au siège du monde (#5287)').toBe('appliquee');
     fermerBilan(g);
   }
   expect(fenetreDuJeu(g())?.cle).toBe('marchand');

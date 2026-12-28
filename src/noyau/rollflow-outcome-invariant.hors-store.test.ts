@@ -15,10 +15,9 @@ import { FLOW_VERBS, fluxAccepte, type FlowKey } from './flowVerbs';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const sort: SpellData = {
@@ -123,20 +122,10 @@ const areneDEquipage = () => ({
  * qui bascule ci-dessous. Les flux absents sont documentés dans `SKIP` (fixture trop lourde/hors-jet).
  */
 const FIXTURES: Partial<Record<FlowKey, Fix>> = {
-  // ── Attaque / défense / piétinement (issue = `attackerDetail.success` / `def.success`) ──
+  // ── Attaque (issue = `attackerDetail.success`) ──
   attaque: { make: (win) => ({
     battle: arena(), scene: testScene(), // resolveAttack (re-résolution) lit la scène (LdV/couvert) sans garde
     pendingAttack: { attackerId: 'A', targetId: 'B', location: null, result: { hit: win, attackerRoll: win ? 20 : 88, netSL: win ? 2 : -4, critical: false, advantageTo: win ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: issueDuCoupDeTest(win), attackerDetail: atkDetail(win) } },
-  }) },
-  defense: { plancherOppose: 2, make: (win) => ({
-    battle: { combatants: [hero({ pos: { x: 1, y: 0 } }), foe({ pos: { x: 0, y: 0 } })], log: [] },
-    pendingDefense: {
-      attackerId: 'B', defenderId: 'A', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-      location: null, atk: { roll: 30, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, mode: 'esquive',
-      def: win ? WIN : LOSE,
-      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, issue: issueDuCoupDeTest(!win), attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: verdictFixe(true), sl: drFixe(1) }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: verdictFixe(win), sl: drFixe(win ? 3 : -5) } },
-      suite: { mode: 'machine', coup: {} },
-    },
   }) },
   // ── Incantation / Focalisation (jet propre / DR) ──
   // Le lanceur porte la Compétence d'incantation, à la cible 45 de son jet posé (LDB 46 l.22-24).
@@ -152,24 +141,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
       pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
     }),
   },
-  // ── Opposés BINAIRES (issue = jet de l'ACTEUR, foe figé) ──
-  desengagement: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDisengage: { moverId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
-  // ── Fuir (flux MULTI HÉTÉROGÈNE : slot `backstab` du frappeur 'B' — déjà résolu, il fait perdre des
-  //    PB donc le Test `fuite` est dû — + slot `touche` du fuyard 'A', celui que la Chance influence) ──
-  fuite: { pid: 'A', make: (win) => ({
-    battle: arena(),
-    pendingDisengage: { moverId: 'A', foeId: 'B', fuir: { participants: [
-      { id: 'B', kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: atkDetail(true) } },
-      { id: 'A', kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: win ? WIN : LOSE },
-    ] } },
-  }) },
-  // ── Tests numériques « jet propre » (soin/activité/test) ──
-  test: {
-    make: (win) => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 0, roll: win ? 8 : 95, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }),
-    // Seuil de DR EXIGÉ manqué (`requireSL`, `meetsRequiredSL`) : le d100 est réussi (8 ≤ 40), l'issue
-    // métier ne l'est pas. L'issue canonique doit rester celle du d100 (`LDB 12 l.11`).
-    composite: () => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 3, roll: 8, sl: drFixe(1), success: verdictFixe(false) } }),
-  },
   // ── MULTI (participant/round/étape « A ») ──
   opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
@@ -179,14 +150,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   cascade: { pid: 'st1', make: (win) => ({
     battle: arena(),
     pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }], { purpose: 'combat' }),
-  }) },
-  testEtendu: { pid: 'r1', make: (win) => ({
-    battle: arena(),
-    pendingExtendedTest: { actorId: 'A', label: 'x', skillLabel: 'x', characteristic: 'force', target: 40, drCible: 5, total: 0, rounds: [{ id: 'r1', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }] },
-  }) },
-  enfoncerLaPorte: { pid: 'A', make: (win) => ({
-    battle: arena(),
-    pendingForceDoor: { label: 'Porte', doorBE: 2, doorB: 6, participants: [{ id: 'A', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), damage: win ? 4 : 0 } }] },
   }) },
   manoeuvreDuNavire: { pid: 'A', make: (win) => ({
     battle: areneDEquipage(),
@@ -218,7 +181,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
 
 /** Flux NON couverts par une fixture minimale — justifiés (leur `outcome` est trivial + partagé). */
 const SKIP: Partial<Record<FlowKey, string>> = {
-  etalLot: 'Lot de dés d’étal (#1426) — le flux n’a NI Chance NI Résilience (`verbs: [setForcedRoll]`) : il n’y a pas d’issue à gater. Un dé d’étal ne réussit ni n’échoue, il tombe ; son `outcome` est scellé neutre sur sa valeur, et `failed` n’a aucun consommateur.',
+  lotDeDes: 'Lot de dés du monde (#1426) — le flux n’a NI Chance NI Résilience (`verbs: [setForcedRoll]`) : il n’y a pas d’issue à gater. Un dé du lot ne réussit ni n’échoue, il tombe ; son `outcome` est scellé neutre sur sa valeur, et `failed` n’a aucun consommateur.',
   cascadeTirage: 'Dé d’étape de cascade (table, dé nu) — le flux n’a NI Chance NI Résilience (`verbs: [roll, setForcedRoll]`) : un dé de table tombe sans réussir ni échouer, son `outcome` est scellé neutre sur sa valeur.',
 };
 
@@ -227,8 +190,8 @@ beforeEach(() => {
 });
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
-  // Les 8 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['attaque', 'defense', 'incantation', 'opposition', 'desengagement', 'fuite', 'cascadeEnBande'];
+  // Les flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
+  const REQUIRED: readonly FlowKey[] = ['attaque', 'incantation', 'opposition', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);

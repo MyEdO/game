@@ -28,6 +28,7 @@ import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { corruptionDue, poserLeDeDeCorruption, reniementDu } from './corruptionDue.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CHANCE_5E = [depense('relancer', '5e', { surEchecSeulement: false })];
 const RESERVES = [
@@ -99,13 +100,13 @@ describe('la relance d’un résultat choisi par « Je ne faillirai pas ! » (CR
 
   it('au cœur 5e, le Test forcé ne se relance pas : la réussite et la Chance restent', () => {
     const b = ouvrirLeBanc({ catalogue: catalogueDesDepenses('5e') });
-    b.setState({ party: [heros({ fortune: 3 })], battle: null, mode: 'exploration', journal: [], pendingTest: null });
+    b.setState({ party: [heros({ fortune: 3 })], battle: null, mode: 'exploration', journal: [], pendingCascade: null });
     runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-    b.getState().jetForcerLaReussite('test');
-    expect(fermeturesDuFlux(b.getState(), 'test').relancer).toBe('jetImpose');
+    b.getState().jetForcerLaReussite('cascade', idDuTest(b.getState()));
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).relancer).toBe('jetImpose');
     imposerLesD100(95);
-    b.getState().jetRelancer('test');
-    expect({ success: b.getState().pendingTest?.success, rerolled: b.getState().pendingTest?.rerolled, fortune: b.getState().party[0].fortune, fate: b.getState().party[0].fate })
+    b.getState().jetRelancer('cascade', idDuTest(b.getState()));
+    expect({ success: testOuvert(b.getState())?.success, rerolled: testOuvert(b.getState())?.rerolled, fortune: b.getState().party[0].fortune, fate: b.getState().party[0].fate })
       .toEqual({ success: true, rerolled: undefined, fortune: 3, fate: 2 });
   });
 });

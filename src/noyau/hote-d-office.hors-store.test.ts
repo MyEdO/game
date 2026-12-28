@@ -23,8 +23,10 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
-import type { PendingKey } from './stateFields';
+import type { Jeu } from './etat';
 import { sourceDeLaGraine } from './rollSeam';
+import { testOuvert } from './testDeScene.testkit';
+import { jetSeul, testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -49,18 +51,18 @@ const sorcier = (ia: boolean): Combatant => {
   return w;
 };
 
-/** Un membre de la matrice : son porteur, son producteur réel, le slot qui porte la donnée de son jet. */
-const MEMBRES: readonly { jet: string; slot: PendingKey; porteur: (ia: boolean) => Combatant; ouvrir: (c: Combatant) => void }[] = [
+/** Un membre de la matrice : son porteur, son producteur réel, la donnée de son jet que l'état tient. */
+const MEMBRES: readonly { jet: string; tenu: (s: Jeu) => unknown; porteur: (ia: boolean) => Combatant; ouvrir: (c: Combatant) => void }[] = [
   {
-    jet: 'test', slot: 'pendingTest', porteur: heros,
+    jet: 'testDeScene', tenu: testOuvert, porteur: heros,
     ouvrir: (c) => { openSkillTest(banc.getState, banc.setState, { characteristic: 'force-mentale', difficulty: 'difficile' } as never, condCtx(banc.getState), EMPTY_FLOW, EMPTY_FLOW, { actorId: c.id }); },
   },
   {
-    jet: 'testEtendu', slot: 'pendingExtendedTest', porteur: heros,
-    ouvrir: (c) => banc.getState().ouvrirLeTestEtendu({ actorId: c.id, label: 'Enfoncer la porte', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 2 }),
+    jet: 'testEtendu', tenu: testEtendu, porteur: heros,
+    ouvrir: (c) => banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(c.id, 70), label: 'Enfoncer la porte', drCible: 2 }),
   },
   {
-    jet: 'incantation', slot: 'pendingCast', porteur: sorcier,
+    jet: 'incantation', tenu: (s) => s.pendingCast, porteur: sorcier,
     ouvrir: (c) => banc.getState().incanterLeSort(c.id, 'armure-aethyrique', c.id),
   },
 ];
@@ -72,16 +74,16 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
       banc.setState({ party: [c] });
       m.ouvrir(c);
       const p = banc.getState().pendingCascade!;
-      expect(p.participants[p.cursor].jet).toBe(m.jet);
+      expect(p.participants[p.cursor].jet ?? p.participants[p.cursor].kind).toBe(m.jet);
       expect(p.participants[p.cursor].committed).toBeFalsy();
-      expect(banc.getState()[m.slot], 'la fenêtre vit : son slot porte la donnée').not.toBeNull();
+      expect(m.tenu(banc.getState()), 'la fenêtre vit : l’état porte la donnée').not.toBeNull();
     });
 
     it(`${m.jet} — porteur NON TENU (IA) : la paire lancer/valider se joue sur le slot, la fenêtre se ferme`, () => {
       const c = m.porteur(true);
       banc.setState({ party: [c] });
       m.ouvrir(c);
-      expect(banc.getState()[m.slot], 'le jet a été joué et validé par ses verbes').toBeNull();
+      expect(m.tenu(banc.getState()), 'le jet a été joué et validé par ses verbes').toBeNull();
       expect(banc.getState().pendingCascade, 'aucune étape hôte ne reste parquée').toBeNull();
     });
   }
@@ -89,8 +91,8 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
   it('Test étendu NON TENU à plusieurs Rounds : une paire par Round jusqu’à la borne d’essais', () => {
     const c = heros(true);
     banc.setState({ party: [c] });
-    banc.getState().ouvrirLeTestEtendu({ actorId: c.id, label: 'Enfoncer la porte', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 100, tentativesMax: 3 });
-    expect(banc.getState().pendingExtendedTest, 'trois Rounds joués : la borne d’essais clôt le Test').toBeNull();
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(c.id, 70), label: 'Enfoncer la porte', drCible: 100, tentativesMax: 3 });
+    expect(testEtendu(banc.getState()), 'trois Rounds joués : la borne d’essais clôt le Test').toBeNull();
     expect(banc.getState().pendingCascade).toBeNull();
     const rounds = banc.getState().journal.flatMap((e) => (e.sorte === 'etendu' ? [{ test: e.test, objet: e.objet, cible: e.cible, echoue: e.echoue }] : []));
     const round = { test: 'scene', objet: 'Enfoncer la porte', cible: 100, echoue: undefined };
@@ -107,7 +109,7 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
         steps: [{ id: 'autre-1', kind: cleDeFixture('note'), actorId: autre.id, options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] }],
       });
       m.ouvrir(c);
-      expect(banc.getState()[m.slot], 'le jet s’est joué d’office').toBeNull();
+      expect(m.tenu(banc.getState()), 'le jet s’est joué d’office').toBeNull();
       expect(banc.getState().suspendedCascades, 'la pile est vide').toEqual([]);
       expect(banc.getState().pendingCascade?.participants.map((x) => x.id), 'la cascade qui tenait le slot y revient, intacte').toEqual(['autre-1']);
     });

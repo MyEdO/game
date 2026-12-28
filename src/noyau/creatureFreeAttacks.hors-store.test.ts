@@ -19,6 +19,7 @@ import { reluDans } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { isOutOfAction, projeterLesEtats, stacks } from '../engine/conditions';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -387,7 +388,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(aiCreatureFreeAttacks(banc.getState, E), 'aucune défense ouverte').toBe(false);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.freeAttacksThisTurn?.tentacules, 'une gratuite par tentacule').toBe(1);
-    expect(banc.getState().pendingDefense ?? null, 'aucune frappe de tentacule en plus').toBeNull();
+    expect(defenseEnCours(banc.getState()) ?? null, 'aucune frappe de tentacule en plus').toBeNull();
     expect(e.pendingFreeAttacks ?? [], 'la file ne porte plus de tentacule').not.toContain('tentacules');
   });
 

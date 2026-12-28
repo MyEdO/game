@@ -62,8 +62,7 @@ import { declarationDuChoix } from './choixDesFenetres';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { CascadeStep } from './pendings/cascade';
 import type { PendingCast } from './pendings/incantation';
-import type { PendingDefense } from './pendings/defense';
-import type { PendingDisengage } from './pendings/fuite';
+import type { DefenseEnCours } from './pendings/defense';
 
 /** Fenêtres HORS-modale indexées par leur `pending*` (#1016) — la possession du CLIC DE CARTE s'y
  *  prend quand `targetingHolder` désigne l'une d'elles. */
@@ -322,7 +321,7 @@ const repondant = (id: string, result: unknown): ParticipantDeJetFige[] => [{ id
  * lue par la fenêtre web qui le montre et par `jetsEnVue`.
  */
 export const JET_FIGE = {
-  defense: (pd: PendingDefense): JetFige => ({ ownerId: pd.attackerId, participants: repondant(pd.defenderId, pd.result) }),
+  defense: (pd: Pick<DefenseEnCours, 'attackerId' | 'defenderId' | 'result'>): JetFige => ({ ownerId: pd.attackerId, participants: repondant(pd.defenderId, pd.result) }),
   /** Les répondants de l'incantation : l'opposition de cible, et les candidats au Contre-sort dont la déclaration
    *  reste due (`attendus`, `combat/contreSort.contreSortAttendu`), à qui le jet du lanceur reste caché. Fiche
    *  `user-doctrine-declaration-avant-jets` */
@@ -333,7 +332,6 @@ export const JET_FIGE = {
       ...attendus.map(({ id }) => ({ id, interactive: true })),
     ],
   }),
-  desengagement: (pd: PendingDisengage): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.def) }),
   /** L'étape opposée d'une cascade (`meta.opposed`) : chaque rangée de sa bande, ou son acteur. */
   cascade: (step: CascadeStep): JetFige => ({
     ownerId: step.meta?.opposed?.attackerId,
@@ -562,8 +560,8 @@ const CLIC_DU_CHAMP: Route = {
 };
 
 /**
- * Résistance (Menace) et inversion sur une étape de CASCADE : `pid` est l'id de l'ÉTAPE, pas un
- * combattant — mais ces verbes DÉPENSENT la ressource de l'acteur de cette étape (Talent, jeton
+ * Dépense (`depenseDuPorteur`) sur une étape de CASCADE : `pid` est l'id de l'ÉTAPE, pas un
+ * combattant — mais ces verbes DÉPENSENT la ressource de l'acteur de cette étape (Chance, Talent, jeton
  * d'inversion), donc la possession le suit (même prédicat que l'affordance affichée, `seatInfluences`).
  * Le repli aurait rendu le owner de la MODALE, qui vaut `'*'` sur une étape de GROUPE : n'importe quel
  * siège aurait brûlé la ressource d'autrui (#1005).
@@ -608,7 +606,7 @@ const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => 
  * personne.
  *  - flux MONO : le porteur du jet (`routeJet`) ; un porteur non combattant : le repli universel pour le lancer et les
  *    verbes de fenêtre, personne pour un verbe qui dépense (`depenseDuPorteur`) ;
- *  - issue décidée et inversion d'une étape de `cascade` : l'acteur de l'étape (`acteurDEtape`) ;
+ *  - dépense sur une étape de `cascade` : l'acteur de l'étape (`acteurDEtape`) ;
  *  - flux MULTI dont la rangée porte SON acteur (`pidIsActor`) : le propriétaire de ce combattant ; le jet sans
  *    rangée (« Tout lancer », `rangeeFacultative`) : tout siège, il ne lance que les rangées du siège qui agit
  *    (`lancerSansRangee`, `influencesLocally`) ; un verbe de
@@ -633,7 +631,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     // Un porteur sans siège n'a aucune ressource à dépenser (`CascadeStep.decideur`).
     if (flux === 'cascade' && etape?.decideur && depenseDuPorteur(verbe)) return false;
     if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
-    if (flux === 'cascade' && (verbe === 'deciderLIssue' || verbe === 'inverser' || verbe === 'jouerSansMalus' || verbe === 'jouerLeModificateur')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
+    if (flux === 'cascade' && depenseDuPorteur(verbe)) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
     if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;

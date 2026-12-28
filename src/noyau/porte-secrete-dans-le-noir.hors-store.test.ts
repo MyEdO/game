@@ -17,6 +17,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { testDeSceneSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 /**
  * Le Test de la porte secrète se jette à la vue des cases de sa face, du côté du testeur : dans le noir pour lui, la
@@ -88,7 +89,7 @@ function testDeLaFouille(cat: Catalogue): FlowTest {
 /** Les sources d'obscurité des lignes des candidats (chaque cran, sans doublon), du pending et de sa cible (`cibleDe`). */
 function lues() {
   const s = banc.getState();
-  const pt = s.pendingTest!;
+  const pt = testOuvert(s)!;
   return { ligne: [...new Set(candidatsDuTest(s).flatMap((c) => c.lignes.flatMap((l) => obscurites(l?.sources))))], pending: obscurites(pt.sources), cible: obscurites(cibleDe(pt).sources) };
 }
 
@@ -141,8 +142,8 @@ describe('le d100 et le jeteur retenu (CRB 024 l.31)', () => {
       const rng = battleRng();
       poserBattleRng({ ...desEnSuite([19]), graine: () => 0 });
       try {
-        banc.getState().jetLancer('test');
-        return banc.getState().pendingTest!.roll;
+        banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+        return testOuvert(banc.getState())!.roll;
       } finally { poserBattleRng(rng); }
     };
     fouiller(CAT_5E, plan(CAT_5E, 'porteuse'), [heros()]);
@@ -159,9 +160,9 @@ describe('le d100 et le jeteur retenu (CRB 024 l.31)', () => {
     fouiller(CAT_5E, scene, [a, b]);
     const parCandidat = Object.fromEntries(candidatsDuTest(banc.getState()).map((c) => [c.id, [...new Set(c.lignes.flatMap((l) => obscurites(l?.sources)))]]));
     expect(parCandidat).toEqual({ a: [], b: ['desavantage'] });
-    const autre = banc.getState().pendingTest!.actorId === 'a' ? 'b' : 'a';
-    banc.getState().jetRegler('test', 'participants', [autre]);
-    const apres = banc.getState().pendingTest!;
+    const autre = testOuvert(banc.getState())!.actorId === 'a' ? 'b' : 'a';
+    banc.getState().jetRegler('cascade', 'participants', [autre], idDuTest(banc.getState()));
+    const apres = testOuvert(banc.getState())!;
     expect([apres.actorId, obscurites(apres.sources)]).toEqual([autre, autre === 'b' ? ['desavantage'] : []]);
   });
 });

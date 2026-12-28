@@ -19,6 +19,7 @@ import { gesteVoulu } from './gestesDeLIA';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { tientLeTour } from './monde/combatants';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const objet = (id: string, champs: object) => ({
@@ -122,7 +123,7 @@ describe('le consommable qui sert', () => {
     const d = buveur(POTION, 5);
     const avant = d.E.wounds.current;
     const frappes: string[] = [];
-    const fin = banc.subscribe((s, precedent) => { if (s.pendingDefense && !precedent.pendingDefense) frappes.push(s.pendingDefense.attackerId); });
+    const fin = banc.subscribe((s, precedent) => { const d = defenseEnCours(s); if (d && !defenseEnCours(precedent)) frappes.push(d.attackerId); });
     expect(tour(d).usages).toEqual([POTION]);
     fin();
     expect([reluDans(g, d.E).wounds.current - avant, objetDe(d.E, POTION)]).toEqual([4, undefined]);

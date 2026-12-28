@@ -30,6 +30,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { tableTotale } from '../lib/tableTotale';
 import { seedBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Skills = Combatant['skills'];
@@ -123,8 +124,8 @@ describe('Assistant magique (VDM 13 l.487-493)', () => {
     const { maitre } = poser([POUVOIR]);
     banc.setState({ party: g().party.slice(0, 1) });
     runFlow(g, banc.setState, testFlow({ ...MAGIE, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect([g().pendingTest!.support?.bonus, g().pendingTest!.target]).toEqual([20, 65]);
-    banc.setState({ pendingTest: null, pendingCascade: null });
+    expect([testOuvert(g())!.support?.bonus, testOuvert(g())!.target]).toEqual([20, 65]);
+    banc.setState({ pendingCascade: null });
     g().focaliserLeSort(maitre.id, SORT);
     expect(etape()).toMatchObject({ target: 65 });
     banc.setState({ pendingCascade: null });

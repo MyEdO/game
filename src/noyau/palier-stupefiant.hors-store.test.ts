@@ -18,6 +18,7 @@ import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { redigerLEntree } from '../hote/journal';
 import { fixtureText } from '../i18n/fixtureText';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const DOUBLES = [11, 22, 33, 44, 55, 66, 77, 88];
 
@@ -36,7 +37,7 @@ function partieAuTest(doubles: boolean, difficulty: Difficulty = DIFFICULTE_PAR_
   const [h] = tousLesHerosDeScenario(idsDeTest);
   const partie = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [{ ...h, pos: { x: 0, y: 0 } }], scene, flags: {} }, entrees);
   partie.envoyer({ type: 'jouerAction', args: ['etabli', 'ouvrager'] });
-  partie.envoyer({ type: 'jetLancer', args: ['test'] });
+  partie.envoyer({ type: 'jetLancer', args: ['cascade', idDuTest(partie.etat())] });
   return partie;
 }
 
@@ -44,7 +45,7 @@ type Partie = ReturnType<typeof partieAuTest>;
 
 /** Le dé du Test imposé par le verbe du jeu, puis la ligne que la fenêtre montre et le verdict que l'écran en rédige. */
 function imposer(partie: Partie, de: number) {
-  partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
+  partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDuTest(partie.etat())] });
   const etat: Jeu = partie.etat();
   const [ligne] = jetsEnVue(etat)[0].lignes;
   const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
@@ -70,7 +71,7 @@ describe('la rangée d’un Test de scène porte son palier Stupéfiant (LDB 12 
       for (const [difficulte, de, verdict, dr] of [['tresFacile', 2, 'Succès Stupéfiant', 6], ['impossible', 89, 'Échec Stupéfiant', -6]] as const) {
         const partie = partieAuTest(doubles, difficulte);
         try {
-          const cible = partie.etat().pendingTest!.target;
+          const cible = testOuvert(partie.etat())!.target;
           const temoin = evaluateTest(de, cibleDuTest(cible));
           expect(temoin.isDouble, `témoin : ${de} n’est pas un double`).toBe(false);
           expect(Math.abs(temoin.sl), `témoin : DR de ${de}/${cible} au palier Stupéfiant`).toBeGreaterThanOrEqual(Math.abs(dr));
@@ -89,7 +90,7 @@ describe('la rangée d’un Test de scène porte son palier Stupéfiant (LDB 12 
     for (const cas of ['doubleReussi', 'doubleRate', 'simple'] as const) {
       const partie = partieAuTest(true);
       try {
-        const de = desTemoins(partie.etat().pendingTest!.target)[cas];
+        const de = desTemoins(testOuvert(partie.etat())!.target)[cas];
         const { jet, verdict } = imposer(partie, de);
         const attendu = { doubleReussi: ['reussite', 'Succès Stupéfiant'], doubleRate: ['echec', 'Échec Stupéfiant'], simple: ['reussite', 'réussite'] }[cas];
         expect(jet, cas).toMatchObject({ d100: de, verdict: attendu[0] });
@@ -104,7 +105,7 @@ describe('la rangée d’un Test de scène porte son palier Stupéfiant (LDB 12 
   it('sans la règle, un double réussi reste une réussite à son DR', () => {
     const partie = partieAuTest(false);
     try {
-      const de = desTemoins(partie.etat().pendingTest!.target).doubleReussi;
+      const de = desTemoins(testOuvert(partie.etat())!.target).doubleReussi;
       const { jet, verdict } = imposer(partie, de);
       expect(jet).toMatchObject({ d100: de, verdict: 'reussite' });
       expect(jet?.stupefiant).toBeUndefined();

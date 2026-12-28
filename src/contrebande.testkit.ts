@@ -51,17 +51,17 @@ function contrebandiers(campagne: PartieDeCampagne, depart: string) {
   /** Entre à la halle du lieu, son étal tiré aux d100 `des`, sans rumeur. */
   const entrerALaHalle = (...des: number[]) => {
     sousLesDes(des, 'prendreLOffre', 'marche', 'entrer');
-    geste('jetValider', 'etalLot');
+    geste('jetValider', 'cascade');
     jeter(100);
   };
   const acheter = (offre: string) => {
-    expect(acheterAuMarche(etat, 'marcheDeTerre', convoi, offre, ENC, (args) => geste('fenetreChoisir', ...args))).toBeNull();
+    expect(acheterAuMarche(etat, 'marcheDeTerre', convoi, offre, ENC, (args) => geste('fenetreChoisir', ...args), () => geste('jetValider', 'cascade'))).toBeNull();
     trancher('acheter');
   };
   const acheterAuMilieu = () => {
     geste('chercherLaContrebande');
     jeter(1, ...DU_METAL);
-    geste('jetValider', 'etalLot');
+    geste('jetValider', 'cascade');
     jeter(100);
     acheter('taxee-courante:metal');
   };

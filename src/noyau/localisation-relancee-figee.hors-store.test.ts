@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { openAttackCascade } from './combat/attaque';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
@@ -13,6 +13,7 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -39,7 +40,7 @@ function duel(seed: number, gmSeat?: number) {
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null,
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat, ownership: {} },
   });
   return { enemy, hero };
@@ -107,16 +108,16 @@ describe('Localisation relancée — la défense dépense +1 DR puis la Chance (
       const { enemy, hero } = duel(seed);
       if (!ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })) continue;
       const g = banc.getState;
-      g().jetLancer('defense');
-      if (!g().pendingDefense!.result!.critLocation) continue;
-      g().jetAjouterUnDR('defense');
-      const apresBonus = g().pendingDefense!.result!;
-      g().jetRelancer('defense');
-      const apresChance = g().pendingDefense!.result!;
+      g().jetLancer('cascade', idDeLaDefense(g()));
+      if (!defenseEnCours(g())!.result!.critLocation) continue;
+      g().jetAjouterUnDR('cascade', idDeLaDefense(g()));
+      const apresBonus = defenseEnCours(g())!.result!;
+      g().jetRelancer('cascade', idDeLaDefense(g()));
+      const apresChance = defenseEnCours(g())!.result!;
       if (!apresBonus.critLocation || !apresChance.critLocation) continue;
       vus++;
       expect([apresBonus.critLocation, apresChance.critLocation], `graine ${seed}`).toEqual(['aTirer', 'aTirer']);
-      g().jetValider('defense');
+      g().jetValider('cascade');
       expect(draineCascade(g).filter((k) => k === 'localisationDuCoup'), `graine ${seed}`).toHaveLength(1);
     }
     expect(vus, 'des graines relancent la Localisation à travers les deux dépenses').toBeGreaterThan(3);
@@ -133,12 +134,12 @@ describe('Localisation relancée — défense pilotée, `openSurfacedDefense` (T
       g().jetLancer('attaque');
       const ouverture = g().pendingAttack?.result?.critLocation;
       g().jetValider('attaque');
-      if (!ouverture || !g().pendingDefense) continue;
-      g().jetLancer('defense');
-      const resolue = g().pendingDefense!.result!.critLocation;
+      if (!ouverture || !defenseEnCours(g())) continue;
+      g().jetLancer('cascade', idDeLaDefense(g()));
+      const resolue = defenseEnCours(g())!.result!.critLocation;
       if (!resolue) continue;
       vus++;
-      g().jetValider('defense');
+      g().jetValider('cascade');
       expect(draineCascade(g).filter((k) => k === 'localisationDuCoup'), `graine ${seed}`).toHaveLength(1);
     }
     expect(vus, 'des graines relancent la Localisation à travers la fenêtre').toBeGreaterThan(3);

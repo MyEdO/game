@@ -15,12 +15,14 @@ import { avanceEtapeCascade, jouerLaFrappe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * CE QUE LA FENÊTRE DE DÉFENSE FERA APRÈS LE COUP — la donnée portée par `pendingDefense.suite`,
+ * CE QUE LA FENÊTRE DE DÉFENSE FERA APRÈS LE COUP — la donnée portée par `DefenseDue.suite`,
  * jugée sur ses EFFETS observables à la fermeture (LDB 85 l.41-43 : chaque attaque gratuite est un
  * Test d'attaque COMPLET, sa fenêtre comprise). Patron mk()/setup() de `defense-surfacage.hors-store.test.ts`.
  */
@@ -49,13 +51,13 @@ function setup(acted: boolean, heros = 1, gmSeat?: number) {
     movementUsed: 0, movedPreAction: false, acted, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null,
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat, ownership: {} },
   });
   return { enemy, hero: herosList[0], heros: herosList };
 }
 /** La suite portée par la fenêtre OUVERTE — l'unique donnée que la fermeture lira. */
-const suiteDeLaFenetre = () => banc.getState().pendingDefense!.suite;
+const suiteDeLaFenetre = () => defenseEnCours(banc.getState())!.suite;
 
 describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
   // C1 — une gratuite de créature PASSÉE PAR LA FENÊTRE reste gratuite : ses effets RAW s'appliquent à
@@ -65,9 +67,8 @@ describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
       const { enemy, hero } = setup(acted);
       enemy.traits = [{ id: 'attaque-caudale', value: 14 }]; poserLElan(enemy, 1);
       expect(aiCreatureFreeAttacks(banc.getState, enemy), 'la frappe SUSPEND sur la fenêtre du héros').toBe(true);
-      expect(banc.getState().pendingDefense!.defenderId).toBe(hero.id);
-      banc.getState().jetLancer('defense');
-      banc.getState().jetValider('defense');
+      expect(defenseEnCours(banc.getState())!.defenderId).toBe(hero.id);
+      jouerLaDefense(banc.getState);
       const st = banc.getState();
       const h = st.battle!.combatants.find((c) => c.id === hero.id)!;
       expect(h.wounds.current).toBeLessThan(200); // la caudale a causé des Dégâts
@@ -84,11 +85,10 @@ describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
     (enemy.psychState ??= []).push({ type: 'frenesie' }); // Frénésie : attaque d'Arme gratuite DISPONIBLE
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de la FERMETURE
     expect(aiCreatureFreeAttacks(banc.getState, enemy)).toBe(true);
-    expect(banc.getState().pendingDefense!.defenderId).toBe(hero.id);
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    expect(defenseEnCours(banc.getState())!.defenderId).toBe(hero.id);
+    jouerLaDefense(banc.getState);
     const st = banc.getState();
-    expect(st.pendingDefense, 'aucune fenêtre d’Épée ne s’ouvre derrière la gratuite').toBeNull();
+    expect(defenseEnCours(st), 'aucune fenêtre d’Épée ne s’ouvre derrière la gratuite').toBeNull();
     const e = st.battle!.combatants.find((c) => c.id === enemy.id)!;
     expect(e.freeAttacksThisTurn?.arme ?? 0, 'aucune attaque d’Arme consommée').toBe(0);
   });
@@ -109,7 +109,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     const { enemy, heros } = setup(false, 2);
     autoCleave(banc.getState, banc.setState, enemy, heros[0], toucheQuiBalaie());
     const suite = suiteDeLaFenetre();
-    expect(banc.getState().pendingDefense!.defenderId).toBe(heros[1].id);
+    expect(defenseEnCours(banc.getState())!.defenderId).toBe(heros[1].id);
     expect(suite.mode).toBe('machine');
     expect(suite.mode === 'machine' && suite.coup.enchainement)
       .toEqual({ mode: 'chaine', hitIds: [heros[0].id, heros[1].id], n: 1, bcc: 9, fm: false });
@@ -129,8 +129,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     aiAvailableFreeAttack(banc.getState, enemy);
     const suite = suiteDeLaFenetre();
     expect(suite.mode === 'pilotee' && !suite.pa.freeManeuverId).toBe(true);
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    jouerLaDefense(banc.getState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.freeAttacksThisTurn?.arme).toBe(1);
   });
 
@@ -169,7 +168,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de SA chaîne
     expect(aiCreatureFreeAttacks(banc.getState, enemy), 'le maillon tient la main : la file s’arrête').toBe(true);
-    expect(banc.getState().pendingDefense!.defenderId).toBe(heros[1].id);
+    expect(defenseEnCours(banc.getState())!.defenderId).toBe(heros[1].id);
     const maillon = suiteDeLaFenetre();
     expect(maillon.mode === 'machine' && maillon.coup.enchainement && maillon.coup.enchainement.mode).toBe('chaine');
     expect(maillon.mode === 'machine' && maillon.coup.restitution).toEqual({ prevActed: false });
@@ -182,10 +181,10 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     heros[0].fortune = 2;
     autoCleave(banc.getState, banc.setState, enemy, heros[0], toucheQuiBalaie());
     const avant = JSON.stringify(suiteDeLaFenetre());
-    banc.getState().jetRegler('defense', 'reaction', 'esquive');
-    banc.getState().jetRegler('defense', 'armeDeParade', 'sw');
-    banc.getState().jetLancer('defense');
-    banc.getState().jetRelancer('defense');
+    banc.getState().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(banc.getState()));
+    banc.getState().jetRegler('cascade', 'armeDeParade', 'sw', idDeLaDefense(banc.getState()));
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    banc.getState().jetRelancer('cascade', idDeLaDefense(banc.getState()));
     expect(JSON.stringify(suiteDeLaFenetre())).toBe(avant);
   });
 
@@ -210,10 +209,9 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K5 la fermeture d’un maillon poursuit LA chaîne portée, sur la cible suivante', () => {
     const { enemy, heros } = setup(false, 3);
     autoCleave(banc.getState, banc.setState, enemy, heros[0], toucheQuiBalaie());
-    expect(banc.getState().pendingDefense!.defenderId).toBe(heros[1].id);
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
-    const suivante = banc.getState().pendingDefense!;
+    expect(defenseEnCours(banc.getState())!.defenderId).toBe(heros[1].id);
+    jouerLaDefense(banc.getState);
+    const suivante = defenseEnCours(banc.getState())!;
     expect(suivante.defenderId, 'la chaîne enchaine sur la cible suivante').toBe(heros[2].id);
     expect(suivante.suite.mode === 'machine' && suivante.suite.coup.enchainement)
       .toEqual({ mode: 'chaine', hitIds: [heros[0].id, heros[1].id, heros[2].id], n: 2, bcc: 9, fm: false });
@@ -225,11 +223,11 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K7 balayage lancé par-dessus une fenêtre vivante : la porte REFUSE, la suite de la fenêtre ne bouge pas', () => {
     const { enemy, heros } = setup(false, 3);
     expect(doAttack(banc.getState, banc.setState, PASSE, enemy, heros[0])).toBe(MAIN_RENDUE);
-    const vivante = banc.getState().pendingDefense!;
+    const vivante = defenseEnCours(banc.getState())!;
     const suiteAvant = JSON.parse(JSON.stringify(vivante.suite));
     expect(() => autoCleave(banc.getState, banc.setState, enemy, heros[0], toucheQuiBalaie())).toThrow(/coup déjà en cours/);
-    const apres = banc.getState().pendingDefense!;
-    expect(apres, 'le slot porte TOUJOURS la fenêtre de la frappe précédente').toBe(vivante);
+    const apres = defenseEnCours(banc.getState())!;
+    expect(apres, 'le slot porte TOUJOURS la fenêtre de la frappe précédente').toEqual(vivante);
     expect(apres.suite, 'aucun balayage ne s’est accroché à la fenêtre d’autrui').toEqual(suiteAvant);
   });
 
@@ -241,10 +239,9 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
     g().jetLancer('attaque');
     g().jetValider('attaque');
-    g().jetLancer('defense');
-    g().jetValider('defense');
+    jouerLaDefense(g);
     const st = banc.getState();
-    expect(st.pendingDefense).toBeNull();
+    expect(defenseEnCours(st)).toBeNull();
     expect(st.pendingAttack, 'l’attaque a été appliquée et rendue').toBeNull();
     expect(st.battle!.combatants.find((c) => c.id === hero.id)!.wounds.current).toBeLessThan(200);
   });
@@ -255,12 +252,12 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
     g().jetLancer('attaque');
     g().jetValider('attaque');
-    g().jetLancer('defense');
+    g().jetLancer('cascade', idDeLaDefense(g()));
     const b = g().battle!;
     banc.setState({ battle: { ...b, combatants: b.combatants.filter((c) => c.id !== enemy.id) } });
-    g().jetValider('defense');
+    g().jetValider('cascade');
     const st = banc.getState();
-    expect(st.pendingDefense).toBeNull();
+    expect(defenseEnCours(st)).toBeNull();
     expect(st.battle!.combatants.find((c) => c.id === hero.id)!.wounds.current).toBe(200);
   });
 });
@@ -285,15 +282,14 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
     enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de SA chaîne
     expect(aiCreatureFreeAttacks(banc.getState, enemy)).toBe(true);
-    expect(banc.getState().pendingDefense!.defenderId).toBe(heros[1].id);
+    expect(defenseEnCours(banc.getState())!.defenderId).toBe(heros[1].id);
     const maillon = suiteDeLaFenetre();
     expect(maillon.mode === 'machine' && maillon.coup.enchainement && maillon.coup.enchainement.mode, 'la fenêtre est celle du maillon').toBe('chaine');
     // La séquence du maillon s'ouvre sur son jet d'attaque, puis la défense : la table la joue étape par étape.
-    for (let i = 0; i < 5 && banc.getState().pendingCascade?.participants[banc.getState().pendingCascade!.cursor]?.jet !== 'defense'; i++) avanceEtapeCascade(banc.getState);
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    for (let i = 0; i < 5 && banc.getState().pendingCascade?.participants[banc.getState().pendingCascade!.cursor]?.kind !== 'jetDeDefense'; i++) avanceEtapeCascade(banc.getState);
+    jouerLaDefense(banc.getState);
     const st = banc.getState();
-    expect(st.pendingDefense).toBeNull();
+    expect(defenseEnCours(st)).toBeNull();
     expect(st.battle!.combatants.find((c) => c.id === heros[1].id)!.wounds.current, 'le maillon a frappé h2').toBeLessThan(200);
     expect(st.battle!.acted, 'gratuite : l’Action d’avant, maillon suspendu compris').toBe(false);
   });
@@ -308,7 +304,7 @@ describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
     const { enemy, heros } = setup(false, 2);
     horsDeCombat(enemy);
     jouerLApresCoup(banc.getState, banc.setState, { attackerId: enemy.id, targetId: heros[0].id, weapon: sword, res: toucheQuiBalaie(), depuis: 'oupsAttaquant', suite: { passe: PASSE } });
-    expect(banc.getState().pendingDefense, 'un mort n’ouvre aucun maillon').toBeNull();
+    expect(defenseEnCours(banc.getState()), 'un mort n’ouvre aucun maillon').toBeNull();
   });
 
   it('aucune 2ᵉ frappe du Maniement de deux armes ne s’ouvre', () => {
@@ -335,7 +331,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
       turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
+    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
       net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } });
     const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
     return { h: enJeu('h'), e1: enJeu('e1'), e2: enJeu('e2') };
@@ -437,7 +433,7 @@ describe('Gratuite de talent : l’arme que désigne la donnée', () => {
     const { enemy, hero } = setup(false);
     enemy.weapons = [hache, dague];
     accorderLAttaqueGratuite(banc.getState, banc.setState, enemy, { op: 'grantFreeAttack', weapon, when: 'immediate' }, { targetId: hero.id, key: 'arme', cap: 1 }, {});
-    return banc.getState().pendingDefense?.weapon.uid;
+    return defenseEnCours(banc.getState())?.weapon.uid;
   };
   it('mainHand : la frappe part avec l’arme de la main principale', () => {
     expect(armeDeLaFenetre('mainHand')).toBe('dague');

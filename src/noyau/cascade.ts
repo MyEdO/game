@@ -61,9 +61,9 @@ import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglage
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { malusDeLaLigne, sujetDeLaVoie } from './ligneDeJet';
+import { malusDeLaLigne } from './ligneDeJet';
 import {
-  avecLaCibleDe,
+  avecLesRangeesDe,
   avecLaLigneDe,
   candidatsDeLEtape,
   composerLeJet,
@@ -74,7 +74,6 @@ import {
   surfaceDeLEtapeA,
   deNuDOffice,
 } from './rollSeam';
-import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
 import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -122,6 +121,8 @@ import {
   deciderLeTest,
   jetPose,
   type IssueDecidee,
+  auDRRequis,
+  sommeDesDRComptes,
 } from '../engine/tests';
 import { issueDeTest } from '../engine/issueDeTest';
 import { trancherParLaTaille } from '../engine/size';
@@ -248,23 +249,9 @@ function clotureDeCascade(done: PendingCascade | null): void {
   clotureInjectee(done);
 }
 
-/**
- * Conséquence d'une ISSUE de TEST ÉTENDU (`PendingExtendedTest.outcome`, #273 Étape 1) — calque exact
- * de `CascadeApplier` ci-dessus (mute get/set, renvoie son `Applique`), appliquée à la CLÔTURE du
- * Test étendu (`jetValider('testEtendu')`, noyau/testsDeScene.ts) qu'il ait atteint sa cible OU buté sur `tentativesMax`.
- * `reached` = `total ≥ drCible` ; `false` = borne d'essais épuisée sans réussir (Commerce d'opportunité,
- * MDG 15 : « 10 DR en ≤ 3 tentatives » — l'échec de la borne EST une issue, jamais une boucle infinie).
- * Table séparée des appliers (`TablesDuJeu.issuesDeTestEtendu` : un Test étendu n'est PAS une étape de
- * cascade — `pendingExtendedTest` coexiste comme porteur de données à côté d'une cascade-hôte à 1 étape
- * `jet:'testEtendu'`).
- */
-export type ExtendedTestOutcomeApplier = (
-  get: Get,
-  set: Set,
-  p: import('./pendings/testEtendu').PendingExtendedTest,
-  total: number,
-  reached: boolean,
-) => { applique?: Applique } | void;
+/** L'issue de domaine d'un Test étendu clos (`TestEtendu.outcome`, table `issuesDeTestEtendu`) : il a `atteint` sa cible, ou
+ *  ses Rounds sont épuisés. MDG 15 l.274-286 */
+export type ExtendedTestOutcomeApplier = (get: Get, set: Set, clos: import('./pendings/testEtendu').TestEtenduClos, atteint: boolean) => { applique?: Applique } | void;
 
 /**
  * TABLES tirables par une étape (`CascadeStep.table.tableId`, `TablesDuJeu.tablesTirables` et
@@ -750,19 +737,28 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
   return drDuJetDeCascade(p, jeterLEtape(jet, p, jeterLeD100(jet, cibleDe(p), rng, cat), undefined, cat), opposed);
 }
 
+/** L'issue `t` de l'étape `p` avec les DR que l'outil du jeteur ajoute à un Test raté au DR exigé (`CascadeStep.drSiRate`),
+ *  ceux qu'elle comptait déjà retirés d'abord. LDB 60 l.22, l.58 */
+export function avecLeDRSiRate<T extends TestResult | CascadeRoll>(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'>, t: T): T & Pick<CascadeRoll, 'drSiRate'> {
+  const compte = ('drSiRate' in t && t.drSiRate) || 0;
+  const nu = compte ? { ...bumpSL(t, -compte), drSiRate: undefined } : t;
+  const dr = p.drSiRate && !auDRRequis(nu, p.requireSL ?? 0) ? sommeDesDRComptes(nu, p.drSiRate) : 0;
+  return dr ? { ...bumpSL(nu, dr), drSiRate: dr } : nu;
+}
+
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
- *  `meta.modificateurDR` sur tout jet, puis la ré-opposition au jet figé `opposed` de l'étape. Un dé lu en seuil n'est pas
- *  un Test (`lireDeEtape`). PUR. LDB 12 l.160, l.206 ; CRB 024 l.58-63 */
+ *  `meta.modificateurDR` sur tout jet, `drSiRate` sur un Test raté (`avecLeDRSiRate`), puis la ré-opposition au jet figé
+ *  `opposed` de l'étape. Un dé lu en seuil n'est pas un Test (`lireDeEtape`). PUR. LDB 12 l.160, l.206 ; CRB 024 l.58-63 */
 export function drDuJetDeCascade(
-  p: { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation },
+  p: { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation } & Pick<CascadeStep, 'drSiRate' | 'requireSL'>,
   t: TestResult,
   opposed?: OpposedRowFreeze,
 ): CascadeRoll {
   if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
   const mod = p.meta?.modificateurDR;
-  const b = typeof mod === 'number' ? bumpSL(t, drCompte(t, mod)) : t;
+  const b = avecLeDRSiRate(p, typeof mod === 'number' ? bumpSL(t, drCompte(t, mod)) : t);
   if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
-  return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success };
+  return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success, ...(b.drSiRate ? { drSiRate: b.drSiRate } : {}) };
 }
 
 /** Résilience « Je ne faillirai pas ! » (LDB 17 l.68) pour UN participant batch : DR MAXIMAL policy-aware
@@ -941,7 +937,8 @@ function ecrireLesTirages(get: Get, steps: readonly CascadeStep[]): void {
  *    figurant sans fiche se compte dans son flux ;
  *  - MONO : l'étape à jet résolue par un pilote SANS fenêtre — le pilote le DÉCLARE (`unwitnessed`,
  *    `runCascadeImmediate` ; `advanceCascade` le RE-DÉRIVE de `surfaceOf(porteurDe)` pour le dé que le
- *    curseur a posé lui-même), il n'est pas déduit d'un champ d'étape (rien n'entre dans la sauvegarde).
+ *    curseur a posé lui-même), il n'est pas déduit d'un champ d'étape (rien n'entre dans la sauvegarde) ; le jet d'un
+ *    coup se lit à l'entrée de ce coup (`meta.jetAuCoup`).
  *
  * PARTITION : « Tout lancer » (`resolveRemainingCascade`) n'étampe rien — sa modale reste ouverte sur le
  * BILAN, où chaque rangée montre son dé. Et le journal n'est pas la SEULE surface possible d'une rangée
@@ -965,7 +962,7 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   const refusMono = refusSansJet(step);
   const nomDuPas = step.actorId ? nomDuPorteurDeTrace(get(), step.actorId) : null;
   if (unwitnessed && !step.participants && refusMono != null) out.push({ entree: entreeDeRefus(refusMono) });
-  if (unwitnessed && !step.participants && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {
+  if (unwitnessed && !step.participants && !step.meta?.jetAuCoup && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {
     out.push({ entree: entreeDuJetMono(step, nomDuPas, step.result, get().catalogue) });
   }
   // DÉ NU (#1508) : même règle, même déclaration du pilote — le dé qu'aucune fenêtre n'a montré a le
@@ -1006,15 +1003,25 @@ function etapeServie(get: Get, set: Set, stepId: string, sert: AttenteDEtape, re
   return p!.participants[p!.cursor];
 }
 
-/** Le refus du jet de l'étape `stepId` (`refusDEtape`), `null` s'il se joue maintenant. Garde des verbes du flux `cascade`. */
-export function refusDuJetDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RaisonDuRefus | null {
-  return refusDEtape(s.pendingCascade, stepId, 'jet');
+/** Le refus du jet de l'étape `stepId` (`refusDEtape`), `null` s'il se joue maintenant ; `enFace` : celui du jet figé auquel elle
+ *  répond, qu'elle ait un dé à jeter ou non. Garde des verbes du flux `cascade`. */
+export function refusDuJetDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string, enFace = false): RaisonDuRefus | null {
+  return refusDEtape(s.pendingCascade, stepId, 'jet', (cur) => enFace && !!cur.meta?.defense);
 }
 
 /** Remplace l'étape COURANTE de la séquence. */
 export function poserLaCourante(get: Get, set: Set, etape: CascadeStep): void {
   const p = get().pendingCascade!;
   set({ pendingCascade: { ...p, participants: p.participants.map((x, k) => (k === p.cursor ? etape : x)) } });
+}
+
+/** L'étape courante refaite en `refaite`, à son id, ce qu'on a réglé avant son dé : elle garde la suite qu'on lui a confiée et,
+ *  à son même porteur, ce qu'il a pris pour ce jet. */
+export function reposerLaCourante(get: Get, set: Set, refaite: CascadeStep): void {
+  const { participants, cursor } = get().pendingCascade!;
+  const { actorId, avantageAchete, sansMalus, modificateurJoue, meta } = participants[cursor];
+  const prises = refaite.actorId === actorId ? { ...(avantageAchete ? { avantageAchete } : {}), ...(sansMalus ? { sansMalus } : {}), ...(modificateurJoue ? { modificateurJoue } : {}) } : {};
+  poserLaCourante(get, set, { ...refaite, ...prises, meta: { ...meta, ...refaite.meta } });
 }
 
 /** Pose le choix du joueur sur l'étape « choix » COURANTE, ou sur l'étape-jet jetée qui porte ses issues
@@ -1186,7 +1193,7 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
  * l'immédiat commitent sur un tableau LOCAL, et une écriture au store leur passait à côté (elle était
  * écrasée par « Tout résoudre », et jouée trop tard par l'immédiat).
  */
-let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]; seqBase: number; purpose?: PendingCascade['purpose']; dernier: string | null; bornes: BornesDuFragment | null; englobante: typeof fenetreInsertion; pile: number } | null = null;
+let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]; seqBase: number; purpose?: PendingCascade['purpose']; dernier: string | null; bornes: BornesDuFragment | null; englobante: typeof fenetreInsertion; pile: number; immediat: boolean } | null = null;
 
 /**
  * Ce qu'un fragment APPENDU apporte à la séquence OUTRE ses étapes (doctrine du slot) : ses bornes de
@@ -1298,6 +1305,9 @@ export function idDeLEtapeEnValidation(): string | null {
 export function idDeLaDernierePoussee(): string | null {
   return fenetreInsertion?.dernier ?? null;
 }
+
+/** La séquence du pilote immédiat qui applique son étape, `undefined` hors de lui : le slot ne la porte pas. */
+export const sequenceDuPiloteImmediat = (): PendingCascade['purpose'] | undefined => (fenetreInsertion?.immediat ? fenetreInsertion.purpose : undefined);
 
 /** Ancre d'une réaction qui rejoint la séquence de l'étape ou du geste en cours. */
 export function ancreDeLaCascade(s: Pick<Jeu, 'pendingCascade'>): PendingCascade['purpose'] | undefined {
@@ -1565,7 +1575,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const pecheDe = (actorId: string): number => porteurParId(get(), actorId)?.sinPoints ?? 0;
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
     (!result ? [] : [{
-      verbe: 'issueDuTest', actorId, issue: issueDeTest(result, { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
+      verbe: 'issueDuTest', actorId, issue: issueDeTest(result, step.requireSL && !step.meta?.opposed ? { requis: step.requireSL } : { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
       ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
@@ -1681,7 +1691,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // de la séquence de même `purpose` que le tableau d'un pilote immédiat laisse au slot.
   const enSlot = get().pendingCascade;
   const seqBase = Math.max(pilote.seq, enSlot && enSlot.purpose === pilote.purpose ? enSlot.seq : 0);
-  fenetreInsertion = { apres: step.id, inseres: [], retires: [], seqBase, purpose: pilote.purpose, dernier: null, bornes: null, englobante: fenetreAvant, pile: pileDEntree.length };
+  fenetreInsertion = { apres: step.id, inseres: [], retires: [], seqBase, purpose: pilote.purpose, dernier: null, bornes: null, englobante: fenetreAvant, pile: pileDEntree.length, immediat: !liveMerge };
   let out: ReturnType<CascadeApplier>;
   let lines: RecapLine[];
   let insereesParLApplier: CascadeStep[];
@@ -2257,18 +2267,23 @@ function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCas
  * PORTE PUBLIQUE du curseur (#1426), rendue en VALEUR — pose le curseur d'une cascade OUVERTE sur
  * l'étape `i` : un `{ …casc, cursor: i }` écrit à la main court-circuite le pilote, et une table qu'aucun
  * siège ne joue reste alors non tirée. En valeur, le site publie `pendingCascade` DANS LE MÊME `set`
- * qu'un autre champ : le réglage `test.participants` change le porteur du Test ET celui de l'étape, et deux
- * `set` successifs publient entre eux un état où les deux porteurs divergent (un abonné rend cet inter-état).
+ * qu'un autre champ : le réglage `participants` d'une incantation change son Soutien ET son étape, et deux
+ * `set` successifs publient entre eux un état où les deux divergent (un abonné rend cet inter-état).
  */
 export function curseurPose(get: Get, casc: PendingCascade, i: number): PendingCascade {
   return poserLeCurseur(get, { ...casc, cursor: i });
 }
 
-/** Le porteur du jet de groupe de l'étape `etape` : le Test, le Test étendu ou l'incantation qu'elle héberge, sinon elle. */
-const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingTest' | 'pendingExtendedTest' | 'pendingCast'>, etape: CascadeStep): Parameters<typeof participantsDuJet>[0] => {
+/** Le porteur du jet de groupe de l'étape `etape` : l'incantation qu'elle héberge, le meneur du Test étendu qu'elle joue et ses
+ *  aidants, sinon elle. */
+export const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingCast'>, etape: CascadeStep): Parameters<typeof participantsDuJet>[0] => {
   if (etape.jet === 'incantation' && s.pendingCast) return { actorId: s.pendingCast.casterId, support: s.pendingCast.soutien };
-  return (etape.jet === 'test' ? s.pendingTest : etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+  const [meneur, ...aidants] = (etape.meta?.testEtendu && etape.participants) || [];
+  return meneur ? { actorId: meneur.id, support: meneur.support, ...(aidants.length ? { aidants } : {}) } : etape;
 };
+
+/** Un dé de la bande `etape` est-il tombé à l'une des rangées que ses porteurs jouent ? */
+export const bandeEntamee = (etape: Pick<CascadeStep, 'participants'>): boolean => !!etape.participants?.some((r) => r.interactive !== false && !!r.result);
 
 /** L'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`, et son rang. */
 function etapeDuReglage(get: Get, stepId: string | undefined): { pc: PendingCascade; i: number; etape: CascadeStep } | null {
@@ -2303,8 +2318,8 @@ export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string)
 }
 
 /** Les `participants` jettent le Test de groupe de l'étape `etape`, au rang `i` de la cascade `pc` : le jet qu'ils
- *  composent (`composerLeJet`) parmi ses candidats remplace l'étape et la ligne du Test qu'elle héberge (`pendingTest`,
- *  `pendingExtendedTest`) ou le Soutien de l'incantation (`pendingCast`), son sujet, son libellé et le jet figé qui lui fait face (`OpposedFreeze.selonLeJeteur`) compris, et le curseur se re-pose sur le nouveau porteur par la porte
+ *  composent (`composerLeJet`) parmi ses candidats remplace l'étape, son outil compris, les rangées du Test étendu qu'elle joue
+ *  (`avecLesRangeesDe`) ou le Soutien de l'incantation (`pendingCast`), son sujet, son libellé et le jet figé qui lui fait face (`OpposedFreeze.selonLeJeteur`) compris, et le curseur se re-pose sur le nouveau porteur par la porte
  *  du pilote (`curseurPose`) — dans le même `set`, sans quoi un abonné rendrait un état où la fenêtre suit un porteur et
  *  l'étape l'autre. Refus nommé d'une équipe qui ne compose pas le jet. LDB 12 l.187-200 */
 function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingCascade; i: number; etape: CascadeStep }, participants: readonly string[]): void {
@@ -2314,28 +2329,14 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
     return;
   }
   const { id } = jet;
-  const { pendingTest: pt, pendingExtendedTest: pet, pendingCast } = get();
+  const { pendingCast } = get();
   const teste = jet.teste ? { teste: jet.teste, rollLabel: libelleDuTeste(jet.teste, get().catalogue) } : {};
   const opposed = etape.meta?.opposed;
   const aT = opposed?.selonLeJeteur?.[id];
   const face = opposed && aT ? { meta: { ...etape.meta, opposed: { ...opposed, aT } } } : {};
-  const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste, ...face } as typeof etape, jet) : { ...etape, actorId: id };
+  const recible = etape.meta?.testEtendu ? avecLesRangeesDe(get, etape, jet) : etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste, ...face } as typeof etape, jet) : { ...etape, actorId: id };
   set({
     pendingCascade: curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === i ? recible : st)) }, pc.cursor),
-    ...(etape.jet === 'test' && pt ? {
-      pendingTest: {
-        ...avecLaLigneDe(pt, jet), actorId: id, skillValue: jet.value,
-        psychMod: jet.psychMod, psychDetail: jet.psychDetail, itemUid: jet.itemUid,
-        // EDOC 08 l.27
-        sujet: sujetDeLaVoie(jet.teste, pt.sujet), ...('rollLabel' in teste ? { skill: teste.rollLabel } : {}),
-      },
-    } : {}),
-    ...(etape.jet === 'testEtendu' && pet ? {
-      pendingExtendedTest: {
-        ...avecLaCibleDe(pet, jet), actorId: id,
-        rounds: [...pet.rounds.slice(0, -rangeesDuRoundCourant(pet).length), ...rangeesDuRound(jet, roundsOuverts(pet))],
-      },
-    } : {}),
     ...(etape.jet === 'incantation' && pendingCast ? { pendingCast: { ...pendingCast, soutien: jet.support } } : {}),
   });
 }
@@ -2546,6 +2547,11 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
   let fondu: PendingCascade = p; // les bornes des fragments collectés par les appliers
   for (let i = p.cursor; i < steps.length; i++) {
     const st = steps[i];
+    // Le jet du coup se règle avant d'être lancé (sa réaction, son arme) : il attend son tour de main.
+    if (i > p.cursor && st.meta?.defense) {
+      set({ pendingCascade: curseurPose(get, { ...fondu, participants: steps, seq }, i) });
+      return null;
+    }
     const interaction = stepInteraction(st);
     if (interaction === 'jet' || interaction === 'table' || interaction === 'de') {
       const porteur = porteurDe(st);
@@ -2847,7 +2853,7 @@ function piloteImmediat(
  * L'ÉTAPE HÔTE QU'AUCUN HUMAIN NE TIENT, parquée dans le slot (#3892) : elle se joue par les MÊMES verbes qu'un
  * humain sur sa fenêtre (`combatAuto.jouerLaPaireDuJet`), sur ce slot — `sieges.tenuParUnHumain` : « leur étape se
  * résout d'office et se montre au bilan ». Les réglages que la décision de l'IA a posés pour elle se jouent d'abord
- * (`prendreLesReglagesDeLaDecision`, #5042). Une paire par manche (Test étendu), tant qu'elle fait bouger l'état (le
+ * (`prendreLesReglagesDeLaDecision`, #5042). Une paire par manche (porte enfoncée), tant qu'elle fait bouger l'état (le
  * slot de la cascade ou celui du jet) et que le curseur reste sur cette étape non validée ; rien ne bouge : l'étape
  * reste parquée. Borne : `SEQUENCE_HARD_MAX_ROUNDS` manches.
  */

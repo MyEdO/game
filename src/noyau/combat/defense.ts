@@ -4,11 +4,12 @@ import type { Jeu, BattleState, ShootingStanceKey } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, PendingAttack } from '../pendings/attaque';
 import type { PendingBladeTrap } from '../pendings/incident';
-import type { PendingDefense } from '../pendings/defense';
+import type { DefenseDue } from '../pendings/defense';
+import type { CascadeStep } from '../pendings/cascade';
 import type { SuiteDeCoup } from '../pendings/coup';
 import type { Combatant, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
-import { bestRangedDefense, rangedDefenseModes, crowdMod, frozenDifficulty, hydrateAttackTR } from '../../engine/combat';
+import { DEFENSE_LABEL, bestRangedDefense, rangedDefenseModes, crowdMod, frozenDifficulty, hydrateAttackTR } from '../../engine/combat';
 import type { AttackResult, RollBreakdown, LignesDeDefense } from '../../engine/combat';
 import { reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
@@ -16,9 +17,9 @@ import { bouclierDuBinomeEnJeu } from './surnombre';
 import { hasBladeTrap } from '../../engine/qualities/dispatch';
 import { effectSourcesOf } from '../triggeredEffects';
 import { choixAverti, enfreint } from '../infraction';
-import type { TestResult } from '../../engine/tests';
+import { cibleMesuree, type TestResult } from '../../engine/tests';
 import { isInanimate } from '../../engine/structures';
-import { auContactDeLaSerie, inBattleId } from '../monde/combatants';
+import { auContactDeLaSerie, inBattleId, porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import type { QualityCapabilities } from '../../data/schemas/defs/objets/qualities';
 import { tireSesMunitions } from '../../engine/relations';
@@ -30,6 +31,8 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Scene } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Echelle } from '../../geometry/grid';
@@ -42,8 +45,9 @@ import { defenseSurfaced } from '../netOwnership';
 import { payeurHumain } from '../relanceImposee';
 import { tenuParUnHumain } from '../sieges';
 import { defenseDeMelee, feinteOfferte } from '../combatManeuvers';
-import { hostStep, idDansLaSequence, openSequence, pushChoice } from '../rollSeam';
+import { displayStep, idDansLaSequence, monoStep, openSequence, pushChoice } from '../rollSeam';
 import type { ChoiceSpec } from '../rollSeam';
+import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeGeste } from '../../engine/journal';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { recapDe } from '../recapLine';
@@ -53,16 +57,19 @@ import type { JeuAvecCatalogue } from './arme';
 import { distanceDeLAttaque, attackEnv } from './environnement';
 import type { resolveAttack } from './resolution';
 import { crowdEligible, engagesDuTirDansLaMelee, attackWeaponOf } from './arme';
+import { ligneDeDefense } from './apercu';
+import { defenseSubOf, etapeDeLaDefense, parryWeaponOf, testeDeLaDefense } from './oppositionDuCoup';
+import { reposerLaCourante } from '../cascade';
 
 /**
- * UN COUP EST-IL EN COURS ? (#1852) — LE prédicat des slots `pendingAttack` et `pendingDefense`, lu par la couture des
+ * UN COUP EST-IL EN COURS ? (#1852) — l'attaque en attente, ou la défense qu'une étape joue, lues par la couture des
  * coups (`porterLeCoup`), par le geste du balayage et par les FILES de frappes (`resolveFreeAttacks`,
  * `poursuivreLesFrappes`, l'après-coup). LDB 85 l.41-43 : une attaque gratuite est un Test d'attaque COMPLET, donc résolue
  * entièrement — fenêtres de l'attaquant et du défenseur comprises — avant que la suivante soit déclarée. Une file qui
  * le lit s'ARRÊTE sans rien consommer : sa frappe est reprise à la fermeture.
  */
-export function coupEnCours(s: Pick<Jeu, 'pendingAttack' | 'pendingDefense'>): boolean {
-  return s.pendingAttack != null || s.pendingDefense != null;
+export function coupEnCours(s: Pick<Jeu, 'pendingAttack' | 'pendingCascade' | 'suspendedCascades'>): boolean {
+  return s.pendingAttack != null || etapeDeLaDefense(s) != null;
 }
 
 /** L'étape de choix Piéger ou Critique d'une parade Piège-lame, avec ses lignes de portée et d'issue : le flux de la mêlée
@@ -113,7 +120,7 @@ export function proposerLePiegeALame(get: Get, set: SetFn, pbt: PendingBladeTrap
  *  quand aucune défense n'est due. Le SEUL prédicat de l'ouverture (`verdictDeDefenseReactive`, `surfacedDefensePending`) et du
  *  hasard qui l'attend (`tirAuHasard`). LDB 14 l.40, l.44, l.116 ; LDB 62 l.296 */
 export function modesDeDefenseDus(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, distanceTiles?: number): ReturnType<typeof rangedDefenseModes> {
-  if (s.pendingDefense || isInanimate(target)) return [];
+  if (etapeDeLaDefense(s) || isInanimate(target)) return [];
   const cat = catalogueDu(s);
   return rangedDefenseModes(objetDuNarratif(s.campaignNarratif, cat), attacker, target, weapon, distanceTiles ?? distanceDeLAttaque(s, attacker, target, weapon, cat), true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, target, cat), cat);
 }
@@ -131,22 +138,39 @@ export function refuserLeCoup(attacker: Combatant, target: Combatant): boolean {
   return true;
 }
 
-/** OUVRE la fenêtre de Défense HÔTÉE par la cascade — les trois interpositions (tir réactif, mêlée
- *  réactive, défense du chemin d'attaque piloté) ouvrent la MÊME fenêtre. `pendingDefense`, posé par
- *  l'appelant JUSTE avant, porte la donnée que la fenêtre rend ; l'étape porte la possession du
- *  DÉFENSEUR (`actorId` → son siège), et le mint refuse d'ouvrir sans le pending.
- *
- *  RENVOIE si la fenêtre s'est ouverte : en PROD un refus du mint DÉGRADE (journalise, ne jette pas),
- *  et un appelant qui répondrait `true` d'office laisserait l'attaquant suspendu devant une fenêtre
- *  qui n'existe pas. Le verdict remonte donc au site d'interposition, à lui de résoudre sans elle. */
-function openDefenseCascade(get: Get, set: SetFn, target: Combatant): boolean {
-  // Une attaque GRATUITE rouvre une défense DANS la même séquence de combat (LDB 85 l.41-43 — chaque
-  // gratuite est un Test d'attaque complet, donc SA fenêtre) : l'id se distingue par le compteur de la
-  // séquence d'accueil (#1852).
-  const step = hostStep(get, { id: idDansLaSequence(get, 'defense-jet', 'combat'), kind: 'jetDeDefense', jet: 'defense', actorId: target.id });
+/** Le libellé du Test qu'une défense oppose : sa réaction, ou la Compétence substituée. LDB 13 l.123 ; LDB 09 l.207, l.287 */
+export const libelleDeLaDefense = (p: Pick<DefenseDue, 'mode' | 'competenceSubstituee' | 'defenderId'>, cat: Catalogue): string =>
+  (p.mode === 'substituee' ? refLabel('skills', garanti(p.competenceSubstituee, p.defenderId, 'Compétence substituée'), undefined, cat) : DEFENSE_LABEL[p.mode]);
+
+/** L'étape qui joue la défense `due` : le Test de sa réaction, ou, sans dé à jeter (renoncement, coup que rien n'oppose), le
+ *  coup à valider. Le journal dit le jet avec le coup (`jetAuCoup`). LDB 13 l.118, l.123 ; CRB 036 l.187 */
+function etapeDeDefense(get: Get, due: DefenseDue, id = idDansLaSequence(get, 'defense-jet', 'combat')): BuiltCascadeStep | undefined {
+  const s = get();
+  const cat = s.catalogue;
+  const commun = { id, kind: 'jetDeDefense', label: tr('step.defense'), icon: 'action/se-defendre', meta: { defense: due, jetAuCoup: true, differeLaSuite: true } } as const;
+  if (due.renonce || due.sansOpposition) return displayStep({ ...commun, actorId: due.defenderId });
+  const actor = garanti(porteurParId(s, due.defenderId), due.defenderId, 'défenseur');
+  return monoStep({
+    ...commun, actor, enDefense: true, difficulty: 'intermediaire', rollLabel: libelleDeLaDefense(due, cat), stake: stakeRef('flux', 'defense-opposee', undefined, cat),
+    montee: ligneDeDefense(actor, { mode: due.mode, parryWeapon: parryWeaponOf(actor, due, cat), vsWeapon: due.weapon, defenseEnv: due.defenseEnv, sub: defenseSubOf(s, actor, due) }, cat),
+    teste: testeDeLaDefense(actor, due, cat),
+  }, cat);
+}
+
+/** Ouvre l'étape de la défense `due`, son jet déjà posé quand `jete` le porte ; faux quand la porte la refuse : le coup se
+ *  résout sans elle. */
+function ouvrirLaDefense(get: Get, set: SetFn, due: DefenseDue, jete?: NonNullable<CascadeStep['result']>): boolean {
+  const step = etapeDeDefense(get, due);
   if (!step) return false;
-  openSequence(get, set, { title: tr('step.defense'), icon: 'action/se-defendre', purpose: 'combat', steps: [step] });
+  openSequence(get, set, { title: tr('step.defense'), icon: 'action/se-defendre', purpose: 'combat', steps: [jete ? { ...step, result: jete } : step] });
   return true;
+}
+
+/** L'étape courante se refait pour la défense `due` (`reposerLaCourante`). */
+export function reglerLaDefense(get: Get, set: SetFn, due: DefenseDue): void {
+  const etape = garanti(etapeDeLaDefense(get()) ?? undefined, due.defenderId, 'défense à régler');
+  const refaite = etapeDeDefense(get, due, etape.id);
+  if (refaite) reposerLaCourante(get, set, refaite);
 }
 
 /** Pourquoi la fenêtre de Défense réactive ne s'ouvre pas (`maybeOpenDefense`) ; `null` : elle s'ouvre. */
@@ -156,7 +180,7 @@ type RefusDeDefenseReactive = 'defense-en-cours' | 'bord-ferme' | 'non-surfacee'
  *  de défense que la fenêtre offrira. */
 function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon | undefined):
   { refus: RefusDeDefenseReactive } | { refus: null; tir?: { distanceTiles: number; modes: ReturnType<typeof rangedDefenseModes> } } {
-  if (s.pendingDefense) return { refus: 'defense-en-cours' };
+  if (etapeDeLaDefense(s)) return { refus: 'defense-en-cours' };
   const cat = catalogueDu(s);
   const jeteur = (weapon?.type === 'melee' ? quiDefend(s, attacker, target) : undefined) ?? target;
   if (!defenseSurfaced(s, jeteur)) return { refus: 'non-surfacee' };
@@ -193,23 +217,21 @@ export function ouvrirLaRelanceDuCoup(get: Get, set: SetFn, attacker: Combatant,
   const { res, weapon } = r;
   const { attackerDetail: ad, defenderDetail: dd } = res;
   if (!ad || !payeurHumain(get(), attacker.id) || (cannotDefend(target, cat) && !!entreeDe('regles', 'cible-sans-defense', cat)?.resultatChoisi)) return false;
-  set({
-    pendingDefense: {
-      attackerId: attacker.id, defenderId: target.id, weapon, location: null, ...jetFige(ad, cat), env: attackEnv(get, attacker, target, weapon, { tirImmobile }).env, defenseEnv: r.defenseEnv,
-      ...(res.dmgProxy ? { dmgProxy: res.dmgProxy } : {}), ...(res.critLocation ? { critLocation: res.critLocation } : {}),
-      ...(weapon.type === 'distance' ? { distanceTiles: distanceDeLAttaque(get(), attacker, target, weapon, cat) } : {}),
-      mode: dd?.mode ?? 'parade', ...(res.parryWeapon?.uid ? { parryWeaponUid: res.parryWeapon.uid } : {}),
-      def: dd ? hydrateAttackTR(dd, cat) : null, result: res, suite: { mode: 'machine', coup: suite },
-    },
-  });
-  return openDefenseCascade(get, set, target);
+  const due: DefenseDue = {
+    attackerId: attacker.id, defenderId: target.id, weapon, location: null, ...jetFige(ad, cat), env: attackEnv(get, attacker, target, weapon, { tirImmobile }).env, defenseEnv: r.defenseEnv,
+    ...(res.dmgProxy ? { dmgProxy: res.dmgProxy } : {}), ...(res.critLocation ? { critLocation: res.critLocation } : {}),
+    ...(weapon.type === 'distance' ? { distanceTiles: distanceDeLAttaque(get(), attacker, target, weapon, cat) } : {}),
+    mode: dd?.mode ?? 'parade', ...(res.parryWeapon?.uid ? { parryWeaponUid: res.parryWeapon.uid } : {}), ...(dd ? {} : { sansOpposition: true }),
+    suite: { mode: 'machine', coup: suite },
+  };
+  return ouvrirLaDefense(get, set, due, dd && { roll: dd.roll, sl: dd.sl, success: dd.success, ...cibleMesuree(dd) });
 }
 
 /** Qui se défend à la fenêtre d'un coup de mêlée sur `cible`, et comment : `defenseur` à la place de son véhicule
  *  (`quiDefend`), sinon la cible (`defenseDeMelee`). DPG 28 l.23 ; EW 19 l.116 */
 export function defenseDeLaFenetre(
   s: JeuAvecCatalogue, defenseur: Combatant, cible: Combatant, feinte: RefDesignee | undefined,
-): Pick<PendingDefense, 'defenderId' | 'cibleId'> & ReturnType<typeof defenseDeMelee> {
+): Pick<DefenseDue, 'defenderId' | 'cibleId'> & ReturnType<typeof defenseDeMelee> {
   if (defenseur.id === cible.id) return { defenderId: cible.id, ...defenseDeMelee(cible, feinte, catalogueDu(s), s.battle?.combatants ?? []) };
   return { defenderId: defenseur.id, cibleId: cible.id, mode: 'substituee', competenceSubstituee: defenseDuPilote(s, defenseur, cible).competence };
 }
@@ -237,20 +259,18 @@ export function maybeOpenDefense(
   const { env } = attackEnv(get, attacker, target, weapon, { tirImmobile });
   const base = {
     attackerId: attacker.id, defenderId: target.id, weapon, location: null, ...jetFige(resolu.res.attackerDetail, get().catalogue), defenseEnv: resolu.defenseEnv,
-    env, def: null, result: null, suite: { mode: 'machine' as const, coup: suite },
+    env, suite: { mode: 'machine' as const, coup: suite },
   };
   if (verdict.tir) {
     const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
     const { modes, distanceTiles: dist } = verdict.tir;
     const mpt = sceneMetresPerTile(get().scene);
     const best = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, get().catalogue), get().catalogue);
-    set({ pendingDefense: { ...base, mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist } });
-    return openDefenseCascade(get, set, target);
+    return ouvrirLaDefense(get, set, { ...base, mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist });
   }
   const { dmgProxy } = resolu.res;
   const defenseur = quiDefend(get(), attacker, target) ?? target;
-  set({ pendingDefense: { ...base, ...(dmgProxy ? { dmgProxy } : {}), ...defenseDeLaFenetre(get(), defenseur, target, feinte) } });
-  return openDefenseCascade(get, set, defenseur);
+  return ouvrirLaDefense(get, set, { ...base, ...(dmgProxy ? { dmgProxy } : {}), ...defenseDeLaFenetre(get(), defenseur, target, feinte) });
 }
 
 /**
@@ -260,7 +280,7 @@ export function maybeOpenDefense(
  * contre PERSONNE, #1004). Deux dérivations séparées divergeraient au premier changement de garde.
  *
  * Gardes : jet d'attaquant posé, sans jet de défense au résultat, qui que tienne le défenseur (celle qu'aucun siège ne
- * tient se joue d'office, `cascade.jouerLHoteDOffice`) ; défenseur capable de défendre (`cannotDefend`) et animé ;
+ * tient se joue d'office) ; défenseur capable de défendre (`cannotDefend`) et animé ;
  * coup que nul n'oppose (CRB 086 l.246), tir dans le tas (LDB 14 l.106) et pilonnage de zone
  * (AA 10 l.169/171) n'ouvrent aucune fenêtre ;
  * gardes RAW de mode (portée de mêlée Allonge comprise —
@@ -282,8 +302,8 @@ export function surfacedDefensePending(s: JeuAvecCatalogue, attacker: Combatant,
 /**
  * INTERPOSITION de la défense sur le chemin d'attaque PILOTÉE (`jetValider('attaque')`) : le jet d'attaquant est
  * FIGÉ et FINAL (Chance/Pacte/Résilience déjà joués), le défenseur joue MAINTENANT sa défense dans
- * SA fenêtre. Gardes = `surfacedDefensePending` (source unique, partagée avec l'affichage). `pa` voyage sur le
- * `pendingDefense` : `jetValider('defense')` le rend à la résolution du coup (`combatSlice.resoudreLeCoup`) avec le
+ * SA fenêtre. Gardes = `surfacedDefensePending` (source unique, partagée avec l'affichage). `pa` voyage sur la
+ * défense due : l'étape le rend à la résolution du coup (`combatSlice.resoudreLeCoup`) avec le
  * résultat OPPOSÉ, de sorte que le chemin d'application de l'attaque reste UNIQUE. Retourne true si la fenêtre s'est ouverte.
  */
 export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, pa: AttaqueJetee): boolean {
@@ -295,7 +315,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
   const { dmgProxy } = pa.result;
   const defenseur = weapon.type === 'melee' ? quiDefend(get(), attacker, target) ?? target : target;
   const base = {
-    attackerId: attacker.id, defenderId: target.id, weapon, location: pa.localisationAuPalier ?? pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue), def: null, result: null,
+    attackerId: attacker.id, defenderId: target.id, weapon, location: pa.localisationAuPalier ?? pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue),
     env, withhold: pa.withhold, defenseEnv: pa.defenseEnv,
     ...(dmgProxy ? { dmgProxy } : {}),
     ...(pa.result.critLocation ? { critLocation: pa.result.critLocation } : {}),
@@ -309,11 +329,9 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
     const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
     const modes = modesDeDefenseDus(s, attacker, target, weapon, dist);
     const best = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, binome, get().catalogue);
-    set({ pendingDefense: { ...base, mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist } });
-  } else {
-    set({ pendingDefense: { ...base, ...defenseDeLaFenetre(get(), defenseur, target, pa.feinte ? feinteOfferte(get().battle, attacker, target, get().catalogue) : undefined) } });
+    return ouvrirLaDefense(get, set, { ...base, mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist });
   }
-  return openDefenseCascade(get, set, defenseur);
+  return ouvrirLaDefense(get, set, { ...base, ...defenseDeLaFenetre(get(), defenseur, target, pa.feinte ? feinteOfferte(get().battle, attacker, target, get().catalogue) : undefined) });
 }
 
 /** Le TIR IMMOBILE est-il armable ? Renvoie la RAISON du refus, `null` si armable.

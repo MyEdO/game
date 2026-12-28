@@ -20,6 +20,7 @@ import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { ACTIVITIES } from '../data';
+import { testOuvert } from './testDeScene.testkit';
 
 const entree = (op: GameOp['op'], champ?: string): ActivityDef =>
   ACTIVITIES.find((a) => offreALOp(a, op) && (!champ || JSON.stringify(a.flow).includes(`"${champ}"`)))!;
@@ -75,7 +76,7 @@ describe('les Gardes de Grimnir (LSS 50 l.31-47)', () => {
   const tatouer = (banc: Banc, issues: boolean[]) => {
     pratiquer(banc.getState, lui(banc).id, TATOUAGES.id);
     for (const reussi of issues) confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
   };
 
   it.each([

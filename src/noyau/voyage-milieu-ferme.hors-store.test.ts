@@ -130,8 +130,7 @@ function voyager(poserLeDe?: PoseDe, arret: () => boolean = () => false, choisir
       const genre = avanceEtapeCascade(get, poserLeDe, choisir);
       if (genre) jouees.genres.push(genre);
       if (table) jouees.tables.push(table);
-    } else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
-    else if (get().pendingRest) get().fenetreValider('repos');
+    } else if (get().pendingRest) get().fenetreValider('repos');
     else banc.reprendreTout();
   }
   return jouees;

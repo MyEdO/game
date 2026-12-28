@@ -16,6 +16,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 export const HERO: Combatant = blessuresSurLeProfil({
   id: 'H', name: 'H', label: 'Héros', kind: 'heros',
@@ -48,31 +49,12 @@ export interface Fixture {
 const P = <T2,>(s: object, k: string): T2 => (s as Record<string, T2>)[k];
 /** Participant d'un Test d'équipage (jet à 3 champs) ; Compétence de Navigation par `propulsionsDuNavire` (MDG 13 l.18-19). */
 const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, contexte: 'equipage', navigation: propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
-/** Jet à PLAT sur le pending. */
-const flatRead = (k: string) => (s: object) => ({ roll: P<{ roll: number }>(s, k).roll, success: P<{ success: boolean }>(s, k).success });
 /** Participant à 3 champs : la réussite est le d100 propre (≤ cible). */
 const partRead = (get: (s: object) => { roll: number }) => (s: object) => { const r = get(s); return { roll: r.roll, success: r.roll <= T }; };
-/** Tests OPPOSÉS binaires : `def` = jet de l'acteur, `atk` figé, issue `'reussite'`. */
-const opposedFixture = (key: string, extra: Record<string, unknown>): Fixture => ({
-  state: { [key]: { ...extra, def: rateTR, atk: { roll: 20, target: 50, success: true, sl: 3, isDouble: false }, result: 'fail' } },
-  read: (s) => ({ roll: P<{ def: { roll: number } }>(s, key).def.roll, success: P<{ result: string }>(s, key).result === 'reussite' }),
-});
-
 export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   attaque: {
     state: { pendingAttack: { attackerId: 'H', targetId: 'E', location: null, result: atkResult, defenseEnv: { parade: [], esquive: [] } } },
     read: (s) => ({ roll: P<{ result: { attackerRoll: number } }>(s, 'pendingAttack').result.attackerRoll, success: P<{ result: { attackerDetail: { success: boolean } } }>(s, 'pendingAttack').result.attackerDetail.success }),
-  },
-  defense: {
-    state: {
-      pendingDefense: {
-        attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-        location: null, defenseEnv: { parade: [], esquive: [] }, atk: { roll: 30, target: 40, success: true, sl: 1, isDouble: false }, mode: 'esquive',
-        def: rateTR, result: { ...atkResult, defenderDetail: { ...atkDetail, label: 'Esquive' } },
-        suite: { mode: 'machine', coup: {} },
-      },
-    },
-    read: (s) => ({ roll: P<{ def: { roll: number } }>(s, 'pendingDefense').def.roll, success: P<{ def: { success: boolean } }>(s, 'pendingDefense').def.success }),
   },
   incantation: {
     state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false } } },
@@ -113,37 +95,11 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     pid: 'd1',
     read: (s) => { const v = P<{ participants: { de: { result: { roll: number } } }[] }>(s, 'pendingCascade').participants[0].de.result.roll; return { roll: v, success: v <= T }; },
   },
-  fuite: {
-    state: { pendingDisengage: { moverId: 'E', foeId: 'H', fuir: { participants: [{ id: 'H', kind: 'backstab', interactive: true, result: atkResult }] } } },
-    pid: 'H',
-    read: (s) => {
-      const r = P<{ fuir: { participants: { result: { attackerRoll: number; attackerDetail: { success: boolean } } }[] } }>(s, 'pendingDisengage').fuir.participants[0].result;
-      return { roll: r.attackerRoll, success: r.attackerDetail.success };
-    },
-  },
-  test: {
-    state: { pendingTest: { sujet: TESTE_DE_TEST, actorId: 'H', label: 'T', skillValue: T, difficulty: 'intermediaire', requireSL: 0, ...rate, onSuccess: [], onFailure: [] } },
-    read: flatRead('pendingTest'),
-  },
-  testEtendu: {
-    state: { pendingExtendedTest: { actorId: 'H', label: 'X', skillLabel: 'Force', characteristic: 'force', target: T, drCible: 6, total: 0, rounds: [{ id: 'r1', interactive: true, result: { roll: 88, sl: -4, success: false } }] } },
-    pid: 'r1',
-    read: (s) => {
-      const r = P<{ rounds: { result: { roll: number; success: boolean } }[] }>(s, 'pendingExtendedTest').rounds[0].result;
-      return { roll: r.roll, success: r.success };
-    },
-  },
-  // LOT DE DÉS d'un étal (#1426) : le seul verbe est la POSE. La rangée n'a ni cible ni réussite —
-  // ce qu'on vérifie est le SEUL contrat qui existe ici : la valeur SAISIE est la valeur APPLIQUÉE.
-  etalLot: {
-    state: { pendingEtalLot: { label: 'Halle', lot: { cible: 'land' }, participants: [{ id: 'de-1', label: 'Présence d’un marchand (≤ 90)', spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } },
+  // Dés du monde d'une étape : ils tombent, ni réussite ni échec ; la garde lit la valeur posée contre la cible commune.
+  lotDeDes: {
+    state: { pendingCascade: cascadeDeTest([{ id: 'l1', kind: 'lotDeDes', worldOwner: true, lot: { lot: { cible: 'milieu' }, participants: [{ id: 'de-1', label: dataLabel(HERO.label), spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } }]) },
     pid: 'de-1',
-    read: (s) => { const v = P<{ participants: { value: number }[] }>(s, 'pendingEtalLot').participants[0].value; return { roll: v, success: v <= T }; },
-  },
-  enfoncerLaPorte: {
-    state: { pendingForceDoor: { doorId: 'd', participants: [{ id: 'H', interactive: true, result: { roll: 88, target: T, sl: -4, damage: 0 } }] } },
-    pid: 'H',
-    read: partRead((s) => P<{ participants: { result: { roll: number } }[] }>(s, 'pendingForceDoor').participants[0].result),
+    read: (s) => { const v = P<{ participants: { lot: { participants: { value: number }[] } }[] }>(s, 'pendingCascade').participants[0].lot.participants[0].value; return { roll: v, success: v <= T }; },
   },
   manoeuvreDuNavire: {
     state: { pendingShipManeuver: { participants: [part3()] } },
@@ -155,7 +111,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     pid: 'H',
     read: partRead((s) => P<{ participants: { result: { roll: number } }[] }>(s, 'pendingShipBattery').participants[0].result),
   },
-  desengagement: opposedFixture('pendingDisengage', { moverId: 'H', foeId: 'E' }),
 };
 
 /** Les flux qui portent `imposerLeResultat`. */

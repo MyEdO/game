@@ -35,7 +35,7 @@ describe('Soft-lock — l’IA active meurt pendant sa propre attaque (critique 
     const turn = b.order.indexOf(E.id);
     banc.setState({
       battle: { ...b, turn, acted: true, over: null },
-      pendingCascade: null, pendingDefense: null, pendingAttack: null,
+      pendingCascade: null, pendingAttack: null,
     });
 
     resumeSuspendedAI(banc.getState, banc.setState);

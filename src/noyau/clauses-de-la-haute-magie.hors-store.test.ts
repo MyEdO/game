@@ -24,6 +24,7 @@ import { garanti } from '../lib/garanti';
 import { feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const RIEN = { kind: 'sequence', etapes: [] };
 const EGARE = 'egare-dans-un-mirage', MENE = 'mene-dans-un-mirage';
@@ -216,8 +217,8 @@ describe('Créature qui panique (VDM 11 l.276)', () => {
     const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95, force: 60 }, weapons: [armeDeTest('marteau-a-bec-de-corbin')] }, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x, y: 6 }, wounds: blessuresDeBase(60) })]);
     incanterEnCombat(banc, PANIQUE);
     banc.getState().terminerLeTour();
-    for (let n = 0; n < 40 && banc.getState().pendingCascade && !banc.getState().pendingDefense; n++) avanceEtapeCascade(banc.getState, () => 11);
-    return { attaque: banc.getState().pendingDefense?.defenderId, muet: !!acteur('cible').activeEffects?.some((e) => e.sansVoix) };
+    for (let n = 0; n < 40 && banc.getState().pendingCascade && !defenseEnCours(banc.getState()); n++) avanceEtapeCascade(banc.getState, () => 11);
+    return { attaque: defenseEnCours(banc.getState())?.defenderId, muet: !!acteur('cible').activeEffects?.some((e) => e.sansVoix) };
   };
 
   it('attaque qui se trouve sur son chemin, et personne d’autre ; elle a perdu la parole', () => {

@@ -5,7 +5,11 @@ import { seedBattleRng } from './battleRng';
 import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, defensePosee } from './defenseReactive.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,7 +42,7 @@ const C = (over: Partial<Combatant>): Combatant =>
 const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 } as const;
 
 beforeEach(() => {
-  banc.setState({ pendingAttack: null, pendingDefense: null, pendingCast: null, battle: null });
+  banc.setState({ pendingAttack: null, pendingCast: null, battle: null });
 });
 
 /** Attaque ratée sur un DOUBLE malheureux (88 vs 45) — le pire cas mesuré. */
@@ -80,23 +84,16 @@ describe('attaque — le dé par défaut est le MEILLEUR, pas le dé raté', () 
 describe('défense — même dé par défaut, plancher opposé conservé (LDB 17 l.68)', () => {
   it('le défenseur forcé l’emporte avec au moins DR +1, sur le MEILLEUR dé', () => {
     seedBattleRng(7);
-    const atk = { roll: 30, target: 40, success: true, sl: 1, isDouble: false };
+    const atk = { roll: 30, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     banc.setState({
       battle: { combatants: [C({ id: 'E', label: 'Orque', kind: 'ennemi' }), C({ id: 'H', label: 'Héros', resilience: 2, pos: { x: 1, y: 0 } })], log: [] } as never,
-      pendingDefense: {
-        attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-        location: null, atk, mode: 'esquive',
-        def: { roll: 95, target: 50, success: false, sl: -4, isDouble: false },
-        result: {
-          hit: true, attackerRoll: 30, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-          attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 30, success: true, sl: 1 },
-          defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 50, modifier: 0, target: 50, roll: 95, success: false, sl: -4 },
-        },
-        suite: { mode: 'machine', coup: {} },
-      } as never,
+      ...defensePosee({
+        attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as never,
+        location: null, atk, mode: 'esquive', suite: { mode: 'machine', coup: { passe: PASSE } },
+      }, { roll: 95, target: 50, success: verdictFixe(false), sl: drFixe(-4) }),
     });
-    banc.getState().jetForcerLaReussite('defense');
-    const pd = banc.getState().pendingDefense!;
+    banc.getState().jetForcerLaReussite('cascade', idDeLaDefense(banc.getState()));
+    const pd = defenseEnCours(banc.getState())!;
     const die = bestForcedRoll(50);
     expect(pd.def!.roll).toBe(die);
     expect(pd.def!.sl).toBe(Math.max(evaluateTest(die, cibleDuTest(50)).sl, atk.sl + 1, 1));

@@ -25,6 +25,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import type { CascadeStep } from './pendings/cascade';
+import { testOuvert } from './testDeScene.testkit';
 
 const REPAIRE = 'repaire-de-fixture';
 const TABLE = 'evenements-de-fixture';
@@ -145,7 +146,7 @@ const refus = (banc: Banc, a: string) => refusDuChoix(banc.getState(), 'interlud
 const tirages = (etapes: CascadeStep[]) => etapes.filter((e) => e.kind === 'evenementDuBien').map((e) => e.actorId);
 const cibleDuMetier = (banc: Banc) => {
   pratiquer(banc.getState, BOSS, METIER);
-  const { target, difficulty } = banc.getState().pendingTest!;
+  const { target, difficulty } = testOuvert(banc.getState())!;
   return { target, difficulty };
 };
 

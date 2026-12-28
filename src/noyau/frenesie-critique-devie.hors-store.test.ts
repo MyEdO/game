@@ -13,6 +13,8 @@ import { openAttackCascade } from './combat/attaque';
 import { avanceEtapeCascade, tirerLesLocalisations, draineEtapes } from './cascade.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 // LDB 21 l.33 — la Frénésie avec un Coup Critique dévié au jet 1, puis le balayage (Frappe mortelle).
 const H = 'soldat-de-test';
@@ -29,10 +31,10 @@ const seedDuCritique = (): number => {
 
 /** La défense de `id`, tenue par le siège MJ, se joue et échoue (97). */
 const defenseEchoue = (id: string) => {
-  expect(g().pendingDefense?.defenderId).toBe(id);
-  g().jetLancer('defense');
-  g().jetImposerLeResultat('defense', 97);
-  g().jetValider('defense');
+  expect(defenseEnCours(g())?.defenderId).toBe(id);
+  g().jetLancer('cascade', idDeLaDefense(g()));
+  g().jetImposerLeResultat('cascade', 97, idDeLaDefense(g()));
+  g().jetValider('cascade');
 };
 
 function monte() {

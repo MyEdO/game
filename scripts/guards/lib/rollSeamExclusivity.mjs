@@ -14,8 +14,8 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 // dérive mesurée jusqu'à +662 lignes sur le module du combat), et deux FORMES de non-violation sont
 // reconnues STRUCTURELLEMENT au lieu d'être portées par une entrée de whitelist :
 //
-//  (S) POSITION DE SPEC — le site est dans un callback (`resolve`/`reresolve`/`rollActor`/`actorTR`/
-//      `foeTR`) d'un objet littéral passé en argument à `makeRollFlow(`/`opposedBinaryFlow(`/
+//  (S) POSITION DE SPEC — le site est dans un callback (`resolve`/`reresolve`/`actorTR`)
+//      d'un objet littéral passé en argument à `makeRollFlow(`/
 //      `crewRoleFlowSpec(` : c'est le corps même d'une spec de flux, exécutée PAR la fabrique du seam.
 //      Reconnu par remontée d'ancêtres AST, jamais par le nom de la fonction englobante.
 //  (M) DÉ DE MONDE — un `d100(` (jamais `rollTest(`/`TestOutcome.seal(`, qui restent TOUJOURS des
@@ -52,10 +52,10 @@ const ts = tsModule;
 export const ROLL_SEAM_RX = /\brollTest\s*[(<]|\bd100\s*\(|\bTestOutcome\s*\.\s*seal\s*\(/;
 
 /** Fabriques dont l'argument objet littéral EST une spec de flux (cf. (S)). @type {Set<string>} */
-const SPEC_FACTORIES = new Set(['makeRollFlow', 'opposedBinaryFlow', 'crewRoleFlowSpec']);
+const SPEC_FACTORIES = new Set(['makeRollFlow', 'crewRoleFlowSpec']);
 
 /** Propriétés-callbacks d'une spec de flux (cf. (S)). @type {Set<string>} */
-const SPEC_CALLBACKS = new Set(['resolve', 'reresolve', 'rollActor', 'actorTR', 'foeTR']);
+const SPEC_CALLBACKS = new Set(['resolve', 'reresolve', 'actorTR']);
 
 /** Marqueurs d'une valeur de TEST dans l'INSTRUCTION du dé (disqualifient (M)). @type {RegExp} */
 const TEST_VALUE_STMT_RX = /\btestValue\b|\beffectiveChar\b|\bskillValue\b|\bcharacteristics\b|\.sl\b/;

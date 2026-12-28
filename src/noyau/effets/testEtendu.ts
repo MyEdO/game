@@ -4,17 +4,17 @@ import type { EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get } from '../flowTypes';
 import type { CandidatDuTest, JetDuGroupe } from '../pendings/test';
-import type { PendingExtendedTest } from '../pendings/testEtendu';
+import type { TestEtendu } from '../pendings/testEtendu';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { haisDeLInterlocuteur } from '../accueil';
-import type { Combatant, ContexteDeTest } from '../../engine/types';
+import type { Combatant, ContexteDeTest, Difficulty } from '../../engine/types';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { assistantsDe, employesQuiAssistent, refusPersonneNePeutTenter } from '../../engine/skills';
-import { cibleMesuree } from '../../engine/tests';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { surLeDRDuJeteur } from '../combat/triggeredTest';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
 import { candidatsDuTest } from '../rollSeam';
-import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { campOf } from '../../engine/relations';
 import { acteursEnJeu, groupeEnJeu, betesSuivies, porteurParId, possessionEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
@@ -22,7 +22,6 @@ import { estNeeEnPersonnage } from '../../engine/possession';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { adjacentAuMeneur } from './environnement';
-import { enjeuDuTestEtendu } from './semis';
 
 /** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et
  *  hors combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`), les bêtes nées en Personnage de ses
@@ -64,20 +63,20 @@ export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: 
 
 /** Ouvre le Test étendu `effet` sur ses candidats (`candidatsDuTestEtendu`), avec l'issue de domaine et le temps par Round
  *  que son appelant lui donne ; rien quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
-export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, suite: Pick<PendingExtendedTest, 'outcome' | 'tentativesMax' | 'minutesParRound' | 'contexte'> = {}, porteurId?: string): void {
+export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, suite: Pick<TestEtendu, 'outcome' | 'tentativesMax' | 'minutesParRound'> & { contexte?: ContexteDeTest } = {}, porteurId?: string): void {
   const e = structuredClone(effet); // #2097
-  const cat = get().catalogue;
   const groupe = candidatsDuTestEtendu(get(), e, { porteurId, contexte: suite.contexte });
   if ('refus' in groupe) return;
   const { propose, candidats } = groupe;
   get().ouvrirLeTestEtendu({
-    actorId: propose.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'),
-    ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}),
-    ...cibleMesuree(propose), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat),
-    ...(propose.aidants ? { aidants: propose.aidants } : propose.support ? { support: propose.support } : {}),
-    candidats, ...(e.reussite ? { outcome: { kind: 'opsDuPorteur' as const, meta: { heroId: propose.id, operationsDe: e.reussite } } } : {}), ...suite,
+    jet: propose, label: e.label, drCible: e.drCible, flag: e.flag, stake: e.stake, candidats,
+    ...(e.reussite ? { outcome: { kind: 'opsDuPorteur' as const, meta: { heroId: propose.id, operationsDe: e.reussite } } } : {}), ...suite,
   });
 }
+
+/** Le jet que `porteur` compose seul au Test étendu `skill`, que son geste lui impose. LDB 12 l.170-185 */
+export const jetDuPorteurSeul = (porteur: Combatant, { skill, difficulty }: { skill: RefDesignee; difficulty: Difficulty }, cat: Catalogue): JetDuGroupe =>
+  garanti(candidatsDuTest({ membres: [porteur], impose: porteur, sansSoutien: true, etendu: true }, { skill }, { difficulty }, cat), porteur.id, 'jet du Test étendu').propose;
 
 /** Les héros vivants qui enfoncent la porte de l'effet `forceDoor`. EDO Append. 2 */
 export const enfonceursDeLaPorte = (s: Pick<Jeu, 'party'>): string[] => s.party.filter((h) => !h.dead).map((h) => h.id);

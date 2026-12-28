@@ -47,7 +47,7 @@ import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
+import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { IssueDuGroupe, ModLine } from '../engine/combat';
@@ -439,7 +439,7 @@ export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: st
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
-  (step.target != null || !!step.jet || !!step.participants) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
+  (step.target != null || !!step.jet || !!step.participants || !!step.meta?.defense) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
 
 /**
  * CONSTRUCTEUR de rangée surfacée ou TÉMOIN (#1262) — patron possédé par le socle (calque
@@ -449,17 +449,17 @@ const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined
  *
  * Une rangée qui porte DÉJÀ un résultat (bande restaurée d'une sauvegarde) le garde : pas de second
  * dé, pas de seconde voie de témoin. `meta` : celle de la bande qui l'accueille (`BandSpec.meta`), dont le témoin
- * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`).
+ * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`) ; `aLaMain` : la bande garde sa fenêtre en cadence rapide.
  */
-export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, meta?: CascadeStepMeta): BatchParticipant {
-  if (surfaceDuJet(get, porteurId)) return { ...row, interactive: true, result: row.result ?? null };
+export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, { meta, aLaMain }: Pick<BandSpec, 'meta' | 'aLaMain'> = {}): BatchParticipant {
+  if (surfaceDuJet(get, porteurId) || (aLaMain && surfaceDuChoix(get, porteurId))) return { ...row, interactive: true, result: row.result ?? null };
   return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng(), stepOpposedFreeze({ meta })) };
 }
 
 
 /** DÉCLARATION d'une bande : ce que l'appelant sait de la SITUATION (l'entrée de règle mise en jeu).
  *  La POSSESSION (`groupOwner`) n'y est pas — c'est `bandStep` qui la pose. */
-export interface BandSpec {
+export interface BandSpec extends Pick<CascadeStep, 'annulable' | 'aLaMain' | 'candidats'> {
   /** Id de l'étape. Dédoublé en `#n` par `bandStepId` quand la même clé revient dans une séquence. */
   id: string;
   kind: GenreDeCascade;
@@ -519,6 +519,9 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     ...(spec.psychologieDeRencontre ? { psychologieDeRencontre: spec.psychologieDeRencontre } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
+    ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
+    ...(spec.candidats ? { candidats: spec.candidats } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `bandStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
@@ -666,15 +669,14 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Partial<Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>> & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+/** La Difficulté d'une ligne montée en mode plafonné, telle que ses circonstances la composent. LDB 14 l.91-96 */
+const difficulteComposee = ({ difficulty, difficultyCombined, difficultyParts }: Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>) =>
+  ({ difficulty, ...(difficultyCombined != null ? { difficultyCombined } : {}), ...(difficultyParts ? { difficultyParts } : {}) });
+
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
- *
- *  N'étale NI `difficulty` NI `difficultyParts` : ses appelants posent eux-mêmes la Difficulté
- *  après l'étalement, et AUCUN n'ouvre le mode plafonné (le seul régime qui DÉRIVE un palier). Le
- *  jour où l'un le fait, il lui faut relayer les deux champs ensemble — sans quoi les chips
- *  amputées de leurs circonstances laisseraient un écart « autres ». Verrouillé par la garde
- *  « `rollStep` + `plafond` » (`src/noyau/roll-line-combat.hors-store.test.ts`). */
+ *  Le mode plafonné étale aussi la Difficulté que les circonstances composent. LDB 14 l.91-96 */
 export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): LigneMontee {
   const line = rollLine(spec, cat);
   return {
@@ -682,6 +684,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     ...(line.mods.length ? { mods: line.mods } : {}),
     ...(line.modsDR ? { modsDR: line.modsDR } : {}),
     ...cibleMesuree(line),
+    ...(spec.plafond ? difficulteComposee(line) : {}),
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
     ...(spec.test?.contexte ? { contexte: spec.test.contexte } : {}),
     ...(spec.test?.psych ? { psych: spec.test.psych } : {}),
@@ -819,10 +822,10 @@ export function candidatsDuTest(
       const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
       const sesDR = surLeDRDe(aidant);
-      return { id, ...cibleMesuree(rollStep({
+      return { id, difficulty, ...rollStep({
         actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
         ...(surLaCible.length ? { surLaCible } : {}), ...(sesDR.length ? { surLeDR: sesDR } : {}),
-      }, cat)) };
+      }, cat) };
     }) : [];
     return {
       id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),
@@ -910,12 +913,12 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
   return c ? { actor: c.actor, voie: c.voie, value: c.soutenue, support: c.support ?? SANS_SOUTIEN } : null;
 }
 
-/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien) : chaque
+/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien, son outil) : chaque
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
-  base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
+  base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true, itemUid: true, drSiRate: true,
   target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
-} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
+} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants' | 'itemUid' | 'drSiRate', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
 const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...(c.modsDR ? { modsDR: c.modsDR } : {}), ...cibleMesuree(c) });
@@ -923,17 +926,47 @@ const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.
 /** Le Soutien du jet `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
 const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
+/** L'outil du jet `c`, et ce qu'il ajoute à son Test raté. LDB 60 l.22, l.50, l.58 */
+const outilDuCandidat = (c: JetDuGroupe) => ({ ...(c.itemUid !== undefined ? { itemUid: c.itemUid } : {}), ...(c.drSiRate ? { drSiRate: c.drSiRate } : {}) });
+
 /** `porteur` sans les champs de sa ligne. */
 const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(sansCibleMesuree(porteur)).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));
 
 /** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du jet `c` à la place de la sienne. */
 export function avecLaLigneDe<T extends object>(porteur: T, c: JetDuGroupe): T {
-  return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), difficulty: c.difficulty } as T;
+  return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), ...outilDuCandidat(c), difficulty: c.difficulty } as T;
 }
 
-/** `porteur` qui ne tient que la cible mesurée (le Test étendu, sa Difficulté fondue dans `target`), avec celle de `c`. */
-export function avecLaCibleDe<T extends object>(porteur: T, c: JetDuGroupe): T {
-  return { ...sansLaLigne(porteur), ...cibleMesuree(c), ...soutienDuCandidat(c) } as T;
+/** Les rangées d'un Round du Test étendu que compose le jet `jet`, au cumul `cumul` : son meneur, puis chacun de ses aidants.
+ *  CRB 076 l.115 */
+export function rangeesDuTestEtendu(jet: JetDuGroupe, cumul: Required<Pick<BatchParticipant, 'extendedDrTarget' | 'extendedDrDone'>>): Omit<BatchParticipant, 'interactive'>[] {
+  const commun = { teste: garanti(jet.teste, jet.id, 'sujet du Test étendu'), result: null, extendedDrPartage: true, ...cumul };
+  return [
+    { id: jet.id, difficulty: jet.difficulty, ...ligneDuCandidat(jet), ...(jet.support ? { support: jet.support } : {}), ...commun },
+    ...(jet.aidants ?? []).map((a) => ({ ...a, ...commun })),
+  ];
+}
+
+/** Les champs d'une rangée de Test étendu que son Round suivant reprend, son dé et ses influences rendus. */
+const CHAMPS_DU_ROUND = ['id', 'teste', 'difficulty', 'base', 'mods', 'modsDR', 'support', 'contexte', 'psych', 'extendedDrTarget', 'extendedDrPartage'] as const;
+
+/** La rangée `r` au Round suivant de son Test étendu, au cumul `cumul`. LDB 12 l.174 */
+export const rangeeDuRoundSuivant = (r: BatchParticipant, cumul: number): Omit<BatchParticipant, 'interactive'> => ({
+  ...(Object.fromEntries(CHAMPS_DU_ROUND.flatMap((k) => (r[k] === undefined ? [] : [[k, r[k]]]))) as Pick<BatchParticipant, (typeof CHAMPS_DU_ROUND)[number]>),
+  ...cibleMesuree({ ...r, forcee: undefined, sansDe: undefined }), extendedDrDone: cumul, result: null,
+});
+
+/** La bande `etape` d'un Test étendu, redite avec les rangées `rows`. */
+export const bandeDuTestEtendu = ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta }: CascadeStep, rows: Omit<BatchParticipant, 'interactive'>[]): BandRowsSpec & { meta?: CascadeStepMeta } =>
+  ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta, rows });
+
+/** La bande `etape` d'un Test étendu que jette `jet` ; la rangée dont la ligne ne change pas garde son dé de témoin.
+ *  LDB 12 l.187-200 ; CRB 076 l.115 */
+export function avecLesRangeesDe(get: Get, etape: CascadeStep, jet: JetDuGroupe): CascadeStep {
+  const { participants = [] } = etape;
+  const { extendedDrTarget = 0, extendedDrDone = 0 } = garanti(participants[0], etape.id, 'meneur du Test étendu');
+  const rows = rangeesDuTestEtendu(jet, { extendedDrTarget, extendedDrDone }).map((r) => ({ ...r, result: participants.find((p) => p.id === r.id && p.target === r.target)?.result ?? null }));
+  return garanti(buildBand(get, bandeDuTestEtendu(etape, rows)), etape.id, 'bande du Test étendu');
 }
 
 /** Refus de la porte pour un jet qui ne nomme pas ce qu'il teste (#4848) : aucun jet ouvert. */
@@ -1199,14 +1232,14 @@ export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCasca
  * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte) : refusée. Surfacée, elle nommerait un
  * propriétaire fantôme ; en témoin, elle roulerait un dé pour personne.
  */
-function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, meta: CascadeStepMeta | undefined): BatchParticipant | undefined {
+function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, bande: Pick<BandSpec, 'meta' | 'aLaMain'>): BatchParticipant | undefined {
   const actor = porteurParId(get(), r.id);
   if (!actor) {
     refusePorte(`bande « ${cle} » : rangée « ${r.id} » sans combattant — ni jet, ni propriétaire à lui donner. Rangée écartée.`);
     return undefined;
   }
   if (r.result) return { ...r, interactive: false };
-  return surfaceRow(get, actor.id, { ...r, interactive: true }, meta);
+  return surfaceRow(get, actor.id, { ...r, interactive: true }, bande);
 }
 
 /**
@@ -1220,8 +1253,8 @@ function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: st
 export function buildBand(get: Get, spec: BandRowsSpec): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const rows = spec.porteurs
-    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec.meta)] : []; })
-    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec.meta) ?? []);
+    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec)] : []; })
+    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec) ?? []);
   return bandStep(spec, rows);
 }
 
@@ -1422,7 +1455,7 @@ export function quantityStep(spec: QuantitySpec): BuiltCascadeStep | undefined {
 
 /** Ce qui est vrai de TOUTE étape mono : un porteur, un jet, sa situation. `actorId`/`base`/`mods`/
  *  `target` ne sont PAS des champs de déclaration — le mint les pose. */
-interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain'> {
+interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'enDefense' | 'autrePartie' | 'vsGroups' | 'vsStatus' | 'etat'> {
   id: string;
   kind: GenreDEtape;
   label: PlayerText;
@@ -1559,10 +1592,8 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     teste,
     ...parts,
     result: parts.result ?? null,
-    ...(menace ? { menace } : {}),
-    ...(contexte ? { contexte } : {}),
+    ...contexteDuJet({ ...spec, contexte, menace }),
     ...(sujet && 'competenceAdverse' in sujet ? { competenceAdverse: sujet.competenceAdverse, vsStatus: sujet.vsStatus } : {}),
-    ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
@@ -1588,12 +1619,20 @@ export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
   const { groupe, test, ligne, ...base } = spec;
-  const g = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
-  if (!g) return undefined;
-  const teste = g.propose.teste;
-  if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
-  const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
-  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...champsDuJeuDeGroupe(g) };
+  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
+  return jeu ? etapeDuJeuDeGroupe(base, jeu, cat) : undefined;
+}
+
+/** L'étape du Test de groupe `jeu`, déjà préparé par la porte (`candidatsDuTest`) : `etapeDuGroupe`, et le Test de scène,
+ *  dont l'ouvreur habille chaque candidat de son outil. */
+export function etapeDuJeuDeGroupe(
+  base: Omit<MonoBase, 'difficulty' | 'rollLabel'>, jeu: { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[] } & Pick<CascadeStep, 'voie' | 'voies'>, cat: Catalogue,
+): BuiltCascadeStep | undefined {
+  const { propose, acteur } = jeu;
+  const { teste } = propose;
+  if (!teste) return refusSansSujet(`mono « ${base.id} » (${base.kind})`);
+  const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: propose.difficulty, actor: acteur, montee: ligneDuCandidat(propose), teste }, cat);
+  return etape && { ...etape, ...soutienDuCandidat(propose), ...outilDuCandidat(propose), ...champsDuJeuDeGroupe(jeu) };
 }
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est
@@ -1826,7 +1865,7 @@ function deGarde(etape: DieStepSpec, garde: CascadeDeResult): BuiltCascadeStep |
 
 /** Ce qui est vrai de TOUTE étape d'AFFICHAGE : une conséquence DÉJÀ arrivée, donnée à LIRE. Zéro dé,
  *  zéro décision — l'étape est l'interaction `'affichage'` (`stepInteraction`), acquittée par « Continuer ». */
-interface DisplayBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain'> {
+interface DisplayBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'lot'> {
   id: string;
   kind: GenreDeCascade;
   label: PlayerText;
@@ -1882,6 +1921,7 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
     ...(spec.decideur ? { decideur: spec.decideur } : {}),
     ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
     ...(spec.aEngager ? { aEngager: true } : {}),
+    ...(spec.lot ? { lot: spec.lot } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `displayStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

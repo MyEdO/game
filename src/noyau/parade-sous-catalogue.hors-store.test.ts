@@ -18,6 +18,8 @@ import { openAttackCascade } from './combat/attaque';
 import { initialNet, type BattleState } from './etat';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { armeDefensiveAUneMain, gabaritDObjet, profilDArmeDuGabarit } from './index';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 const regle = refDeRegle('main-secondaire');
 const ligneDeMainSecondaire = (lignes: ModLine[]) =>
@@ -80,7 +82,7 @@ function ouvrirLaDefense(banc: Banc, arme: Weapon, skills = competences): void {
   };
   banc.abandonner();
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null,
     net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
   });
   const g = banc.getState;
@@ -89,8 +91,8 @@ function ouvrirLaDefense(banc: Banc, arme: Weapon, skills = competences): void {
   }, 'Attaque', 'action/attaquer');
   g().jetLancer('attaque');
   g().jetValider('attaque');
-  expect(g().pendingDefense?.defenderId).toBe(heros.id);
-  g().jetRegler('defense', 'reaction', 'parade');
+  expect(defenseEnCours(g())?.defenderId).toBe(heros.id);
+  g().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(g()));
 }
 
 // LDB 62 l.151 ; LDB 10 l.50
@@ -134,16 +136,16 @@ describe('Parade sous le catalogue de sa partie', () => {
         expect(armeDefensiveAUneMain(arme, cat)).toBe(cat === A);
 
         const uid = main === 'main' ? 'principale' : 'secondaire';
-        g().jetRegler('defense', 'armeDeParade', uid);
-        expect(g().pendingDefense).toMatchObject({ mode: 'parade', parryWeaponUid: uid });
+        g().jetRegler('cascade', 'armeDeParade', uid, idDeLaDefense(g()));
+        expect(defenseEnCours(g())).toMatchObject({ mode: 'parade', parryWeaponUid: uid });
         const fenetre = fenetreDeDefense(g())!;
         expect(fenetre.parade).toMatchObject({ uid, hand: main });
         const avant = fenetre.jet!;
         expect(ligneDeMainSecondaire([...avant.mods, ...(avant.difficultyParts ?? [])]), 'ligne avant le dé').toBe(malus);
         expect(fenetre.reaction?.options.find((option) => option.valeur === 'parade')?.cible).toBe(avant.target);
 
-        g().jetLancer('defense');
-        const pd = g().pendingDefense!;
+        g().jetLancer('cascade', idDeLaDefense(g()));
+        const pd = defenseEnCours(g())!;
         expect(pd.def?.target, 'cible du dé').toBe(avant.target);
         const resultat = pd.result!.defenderDetail!;
         expect(resultat.target).toBe(avant.target);
@@ -230,8 +232,8 @@ describe('Parade sous le catalogue de sa partie', () => {
     const banc = ouvrirLeBanc({ catalogue: A });
     ouvrirLaDefense(banc, arme, [...skills]);
     const g = banc.getState;
-    g().jetRegler('defense', 'armeDeParade', 'secondaire');
-    const annonce = jetsEnVue(g()).find((v) => v.flux === 'defense')?.lignes.find((l) => l.genre === 'test' && l.id === 'defenseur');
+    g().jetRegler('cascade', 'armeDeParade', 'secondaire', idDeLaDefense(g()));
+    const annonce = jetsEnVue(g()).find((v) => v.flux === 'cascade')?.lignes.find((l) => l.genre === 'test' && l.id === 'defenseur');
     expect(annonce && 'reference' in annonce ? annonce.reference : undefined).toEqual({ genre: 'competence', id: 'corps-a-corps', spec: spe });
     const avant = fenetreDeDefense(g())!.jet!;
     expect(ligneDeMainSecondaire([...avant.mods, ...(avant.difficultyParts ?? [])]), 'ligne avant le dé').toBe(malus);
@@ -242,12 +244,12 @@ describe('Parade sous le catalogue de sa partie', () => {
       precedent?.(jet, r, o);
     });
     try {
-      g().jetLancer('defense');
+      g().jetLancer('cascade', idDeLaDefense(g()));
     } finally {
       poserLObservateurDesJets(precedent);
     }
     expect(jetes).toEqual([{ skill: { id: 'corps-a-corps', spec: spe } }]);
-    const resultat = g().pendingDefense!.result!.defenderDetail!;
+    const resultat = defenseEnCours(g())!.result!.defenderDetail!;
     expect(resultat.base, 'valeur nue').toBe(valeur);
     expect(ligneDeMainSecondaire([...(resultat.mods ?? []), ...(resultat.difficultyParts ?? [])]), 'ligne après le dé').toBe(malus);
   });

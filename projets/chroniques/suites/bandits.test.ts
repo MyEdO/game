@@ -21,6 +21,7 @@ import { testScene } from '../../../src/scenes/test-fixture';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { chroniques, contenu } from '../contenu';
 import { jouerLeTour, ouvrir as ouvrirLaPartie } from '../partie';
+import { testOuvert } from '../../../src/noyau/testDeScene.testkit';
 
 const AUBERGE = lieuDeTest('swollen-corpse');
 const RUINE = lieuDeTest('sanglac-castle');
@@ -49,8 +50,8 @@ function monter(banc: Banc, niveau: number): number {
 function reussir(banc: Banc, activite: string): void {
   expect(refusDuChoix(banc.getState(), 'interlude', 'activite', activite, lui(banc).id)).toBeNull();
   pratiquer(banc.getState, lui(banc).id, activite);
-  if (!banc.getState().pendingTest) draineCascade(banc.getState, 50, undefined, () => 'oui');
-  if (banc.getState().pendingTest) confirmerLeTestDuFlow(banc, true, 3);
+  if (!testOuvert(banc.getState())) draineCascade(banc.getState, 50, undefined, () => 'oui');
+  if (testOuvert(banc.getState())) confirmerLeTestDuFlow(banc, true, 3);
   draineCascade(banc.getState, 50, undefined, () => 'oui');
 }
 

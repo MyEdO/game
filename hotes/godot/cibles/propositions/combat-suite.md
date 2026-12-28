@@ -241,9 +241,9 @@ exemple.
 
 ## desengagement
 - Le choix dans le bandeau : trois cartes, « Sacrifier l’Avantage », « Esquive », « Fuir » (LDB 15 l.43-49, l.59-66 ;
-  `src/noyau/pendings/`), la choisie en laiton plein, la refusée en fer. La plaque de validation porte l'acte
+  `src/noyau/rompreLeContact.ts`), la choisie en laiton plein, la refusée en fer. La plaque de validation porte l'acte
   de la carte choisie : « Fuir » ici, « Lancer » pour l'Esquive, « Rompre » pour l'Avantage sacrifié, ces deux
-  derniers n'étant pas des jets (`src/noyau/reglagesDuJet.ts:221-224`). « Fuir » dit son prix (LDB 15 l.61-64) :
+  derniers n'étant pas des jets : `jetRegler('cascade', 'choix', voie, pid)`, puis `jetValider('cascade')`. « Fuir » dit son prix (LDB 15 l.61-64) :
   +1 Avantage immédiat à l'adversaire, son attaque gratuite à +20, puis, si elle touche, encore +1 Avantage et un Test
   de Calme.
 - À valider : la raison du refus en billet de parchemin au survol, au-dessus du bandeau (fiche
@@ -255,9 +255,9 @@ exemple.
   l'adversaire, un Test de Corps à corps non opposé à +20 (l.63), son Avantage gagné à la fuite compté dans le seuil ;
   à gauche le Test de Calme Intermédiaire du fuyard touché (« Touché en fuyant », l.66) ; au centre ce que l'échec
   lui vaut : 1 État Brisé, +1 par DR sous 0 (l.66). `apresLeDe` du socle porte sur la rangée du héros.
-- Verbes : `jetLancer('fuite', pid)` par rangée, `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`
-  sur la rangée du héros, `jetValider('fuite')` applique le coup, les États et la course de fuite
-  (`src/noyau/pendings/`, `src/noyau/flowVerbs.ts:59`). Pas d'« Annuler » : le flux n'en a pas.
+- Verbes : l'étape `toucheEnFuyant` (`src/noyau/rompreLeContact.ts`), le coup déjà porté lu en face : `jetLancer('cascade',
+  pid)`, `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`, puis `jetValider('cascade')` pose les
+  États et rend la course de fuite. Pas d'« Annuler » : l'étape n'en a pas.
 - À valider : au centre, le Test de Calme seul (Test simple, LDB 15 l.63-68), le coup de l'Orc à droite ; les Dégâts du coup ne sont pas montrés ; l'état
   avant le dé du Test de Calme et le coup qui manque (aucun Test de Calme) n'ont pas d'image ; chiffres d'exemple.
 - À valider : la grande ligne dit « Échec », en rouge de l'échec du Test de Calme, la conséquence `etat` Brisé +3

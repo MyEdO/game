@@ -82,10 +82,10 @@ export const jets = {
   'reglage.attaque.manoeuvre': 'Manœuvre',
   'reglage.attaque.localisationAuPalier': 'Localisation des Dégâts',
   'reglage.attaque.sansLaCorde': 'Tirer sans la corde (60 m, sans Immobilisante)',
-  'reglage.defense.reaction': 'Réaction',
-  'reglage.defense.armeDeParade': 'Parer avec',
-  'reglage.defense.porteBouclier': 'Porte-bouclier',
-  'reglage.defense.riposte': 'Riposte',
+  'reglage.cascade.reaction': 'Réaction',
+  'reglage.cascade.armeDeParade': 'Parer avec',
+  'reglage.cascade.porteBouclier': 'Porte-bouclier',
+  'reglage.cascade.riposte': 'Riposte',
   'reglage.incantation.effetCritique': 'Incantation Critique',
   'reglage.incantation.choixDeCibles': 'Cibles du sort',
   'reglage.incantation.domaine': 'Domaine',
@@ -108,9 +108,6 @@ export const jets = {
   'reglage.cascade.choix': 'Choisir',
   'reglage.cascade.quantite': 'Quantité',
   'reglage.cascade.issue': 'Issue',
-  'reglage.desengagement.sacrifier': 'Sacrifier l’Avantage',
-  'reglage.desengagement.fuir': 'Fuir',
-  'reglage.desengagement.acrobaties': 'Représentation (Acrobaties)',
   'reglage.participants': 'Participants',
   'reglage.voie': 'Test tenté',
   'reglage.cascade.avantage': 'Avantage dépensé',
@@ -122,7 +119,7 @@ export const jets = {
   'reglage.cascade.soigneur': 'Soigneur',
   'reglage.manoeuvreDuNavire.virage': 'Virage',
   'reglage.manoeuvreDuNavire.distance': 'Avancer, en mètres',
-  'reglage.enfoncerLaPorte.arme': 'Arme d’enfoncement',
+  'reglage.cascadeEnBande.arme': 'Arme d’enfoncement',
   // Le libellé d'une valeur littérale qu'un verbe prend (`libelleDuLitteral`, `noyau/libelles.ts`) :
   // `valeur.<argument>.<v>`, sinon `valeur.<v>`.
   'valeur.oui': 'Oui',
@@ -218,7 +215,6 @@ export const jets = {
   'valeur.test.dexterite': 'Dextérité',
   // Le titre d'une fenêtre qui tient la main (`libelleDeLaFenetre`, `noyau/libelles.ts`), par sa clé (`CLES_DE_FENETRE`).
   'fenetre.destin': 'Le Destin',
-  'fenetre.etalLot': 'Arrivage du marché',
   'fenetre.designationHeros': 'Désigner un héros',
   'fenetre.battement': 'Battement',
   'fenetre.distraire': 'Distraire',
@@ -300,8 +296,6 @@ export const jets = {
   'jet.incantation': 'Incantation',
   'jet.test': 'Test',
   'jet.testEtendu': 'Test étendu',
-  'jet.desengagement': 'Se désengager',
-  'jet.enfoncerLaPorte': 'Enfoncer la porte',
   // L'unité d'un score sans unité déclarée : une séquence de Tests compte des DR (`uniteDeScore`).
   'jet.uniteDR': 'DR',
   // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).
@@ -401,7 +395,6 @@ export const jets = {
   'casc.opposedPrevails': 'l’emporte',
   'casc.opposedTie': 'égalité, rien ne se passe',
   // La précision du coup porté dans le dos d'un fuyard (LDB 15 l.63).
-  'casc.dansLeDos': 'dans le dos',
   'sk.aLaPlace': '{competence} à la place',
   'instructionDestinee.titre': 'La Destinée de {nom}',
   'instructionDestinee.prophetie': 'Prédiction — {prediction}',
@@ -455,6 +448,11 @@ export const jets = {
   // Un bouton de choix est du texte joueur au même titre que le titre d'étape (`step.*`) ; il en est
   // séparé parce qu'il se lit en position d'ACTION, pas de situation. ──
   'opt.renoncer': 'Renoncer',
+  'opt.desengagement.sacrifier': 'Sacrifier l’Avantage',
+  'opt.desengagement.sacrifierLElan': 'Sacrifier l’Élan',
+  'opt.desengagement.esquive': 'Esquive',
+  'opt.desengagement.acrobaties': 'Représentation (Acrobaties)',
+  'opt.desengagement.fuir': 'Fuir',
   'opt.garderSonAction': 'Garder son Action',
   'opt.rituel.focaliser': 'Focaliser',
   'opt.rituel.incanter': 'Incanter',

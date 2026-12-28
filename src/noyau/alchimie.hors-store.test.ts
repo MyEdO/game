@@ -18,6 +18,7 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDe } from './choixDesFenetres';
 import { avecLaPosition } from './compagnies';
 import { pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const [VILLE, BOURG] = ['ville', 'bourg'].map(lieuDeTest);
 const ORDINAIRE = 'alchimie-ordinaire';
@@ -68,10 +69,10 @@ describe('l’alchimie ordinaire (VDM 03 l.636-683)', () => {
     const paye = brass(banc);
     const { uid } = lui(banc).items!.find((i) => i.trappingId === 'tonnelet-de-poudre-noire-amelioree')!;
     pratiquer(banc.getState, 'A', VENDRE, { itemUid: uid });
-    expect(banc.getState().pendingTest).toMatchObject({ sujet: { skill: { id: 'ragot' } }, difficulty: 'complexe' });
-    banc.actions.jetLancer('test');
-    banc.actions.jetImposerLeResultat('test', 5);
-    banc.actions.jetValider('test');
+    expect(testOuvert(banc.getState())).toMatchObject({ sujet: { skill: { id: 'ragot' } }, difficulty: 'complexe' });
+    banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+    banc.actions.jetImposerLeResultat('cascade', 5, idDuTest(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect([brass(banc) - paye, quantite(banc, 'tonnelet-de-poudre-noire-amelioree')]).toEqual([480, 0]);
   });
 

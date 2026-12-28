@@ -24,6 +24,7 @@ import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { defenseEnCours } from './oppositionDuCoup';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -102,7 +103,7 @@ beforeEach(() => { coups = []; ecoute = bus.on(EVT.ANIM_ATTACK, (e) => { if (e.k
 afterEach(() => ecoute());
 const passes = (): [string, string][] => { return [...coups]; };
 /** Sauvegarde et reprise de l'état du jeu : ce qui attend passe par le JSON. */
-const reprendre = (): void => banc.setState({ pendingCascade: JSON.parse(JSON.stringify(g().pendingCascade)), pendingDefense: JSON.parse(JSON.stringify(g().pendingDefense)) });
+const reprendre = (): void => banc.setState({ pendingCascade: JSON.parse(JSON.stringify(g().pendingCascade)) });
 
 /** Joue la figure `m` du héros `c` sur lui-même ou sur `cible`, ses dés tombés à `d100`. */
 function figurer(c: Combatant, m: { id: string }, cible?: Combatant, d100 = 20): void {
@@ -121,12 +122,12 @@ const menerLaFigure = (c: Combatant, m: { id: string }, cible?: Combatant): void
 function jouerLEtape(d100: number, choix?: string): void {
   const etape = etapeEnCours()!;
   lesDesA(5, d100, () => {
-    if (etape.jet === 'defense' || etape.jet === 'attaque') { g().jetLancer(etape.jet); g().jetValider(etape.jet); return; }
+    if (etape.jet === 'attaque') { g().jetLancer('attaque'); g().jetValider('attaque'); return; }
     if (choix) g().jetRegler('cascade', 'choix', choix, etape.id); else g().jetLancer('cascade', etape.id);
     g().jetValider('cascade');
   });
 }
-const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.jet === 'defense' || e.jet === 'attaque' ? e.jet : e.kind, e.actorId]; };
+const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.jet === 'attaque' ? e.jet : e.kind, e.actorId]; };
 /** Joue `n` frappes tenues, chacune dans la fenêtre de `frappeur`. #1474 */
 function frapper(frappeur: Combatant, n: number, d100 = 20): void {
   for (let i = 0; i < n; i++) {
@@ -157,7 +158,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     const [E, X, Y, Z] = [de('E', 'ennemi', 5, 5), de('X', 'heros', 6, 5, { aiControlled: true }), de('Y', 'heros', 5, 6), de('Z', 'heros', 4, 5, { aiControlled: true })];
     combattre([E, X, Y, Z], E);
     lesDesA(5, 20, () => menerLaFigure(E, M.cascade));
-    expect([passes(), aFaire()]).toEqual([[['E', 'X']], ['defense', 'Y']]);
+    expect([passes(), aFaire()]).toEqual([[['E', 'X']], ['jetDeDefense', 'Y']]);
     reprendre();
     jouerLEtape(90);
     expect(passes()).toEqual([['E', 'X'], ['E', 'Y'], ['E', 'Z']]);
@@ -167,7 +168,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     const [E, Y] = [de('E', 'ennemi', 5, 5), de('Y', 'heros', 6, 5)];
     combattre([E, Y], E);
     lesDesA(5, 20, () => menerLaFigure(E, M.volte));
-    expect([aFaire(), etats(E)]).toEqual([['defense', 'Y'], []]);
+    expect([aFaire(), etats(E)]).toEqual([['jetDeDefense', 'Y'], []]);
     jouerLEtape(90);
     expect([passes(), etats(E)]).toEqual([[['E', 'Y']], ['assourdi']]);
   });
@@ -276,8 +277,8 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     prendreLaStation(B, 'attelage');
     lesDesA(5, 20, () => menerLaFigure(K, M.choc, V));
     for (const frappeur of ['K', 'L']) {
-      expect(aFaire()).toEqual(['defense', 'V']);
-      expect(g().pendingDefense!.attackerId).toBe(frappeur);
+      expect(aFaire()).toEqual(['jetDeDefense', 'V']);
+      expect(defenseEnCours(g())!.attackerId).toBe(frappeur);
       jouerLEtape(20);
     }
     expect(aFaire()).toEqual(['corpsAFrapper', 'V']);
@@ -298,7 +299,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     expect(aFaire()).toEqual(['attaque', 'P']);
     jouerLEtape(20);
     expect(passes()).toEqual([['P', 'E']]);
-    expect(aFaire()).toEqual(riposte ? ['defense', 'H'] : undefined);
+    expect(aFaire()).toEqual(riposte ? ['jetDeDefense', 'H'] : undefined);
   });
 });
 

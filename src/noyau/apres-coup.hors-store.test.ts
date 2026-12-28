@@ -23,7 +23,7 @@ import type { RepriseDeCasse } from './pendings/suiteDuCoup';
 import { openAttackCascade } from './combat/attaque';
 import { applyAttackResult, jouerLApresCoup } from './combat/enchainement';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { idDeLaDefense, defensePosee, jouerLaDefense } from './defenseReactive.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -36,6 +36,9 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import type { DefenseDue } from './pendings/defense';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,14 +58,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
 type Suspension = 'sauvegarde' | 'deviation' | 'casseAttaquant' | 'casseDefenseur';
 type Charge = 'maladresseHeros' | 'maladresseEnnemiMJ' | 'balayage' | 'reaction' | 'repriseIA';
 
-/** Le `cleave` du jet RÉEL de `resolveMelee` (LDB 85 l.362) — jamais posé à la main. */
-function balaie(attaquant: Combatant, defenseur: Combatant): boolean {
-  const reel = resolveMelee(attaquant, defenseur, attaquant.weapons[0], desDe(makeRNG(7)));
-  expect(reel.hit && reel.cleave, 'le jet RÉEL de `resolveMelee` touche et balaie').toBe(true);
-  return !!reel.cleave;
-}
-
-/** LE COUP, monté selon la charge et la suspension, puis ouvert par la porte réelle (`maybeOpenDefense`).
+/** LE COUP, monté selon la charge et la suspension, sa défense jetée.
  *  `temoin` : le MÊME coup, sans ce qui le suspend (ni Trait de sauvegarde, ni PA à dévier, ni Solide). */
 function monte(charge: Charge, susp: Suspension | null, temoin = false): void {
   seedBattleRng(11);
@@ -95,27 +91,21 @@ function monte(charge: Charge, susp: Suspension | null, temoin = false): void {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: combattants.filter((c) => c.kind === 'heros'),
-    pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [],
+    pendingAttack: null, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [],
     net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: ennemiDefend ? 0 : undefined, ownership: {} },
   } as never);
   const parade = charge === 'reaction' ? bouclier : ennemiDefend ? defenseur.weapons[1] : defenseur.weapons[0];
   const doubleRate = charge === 'maladresseHeros' || charge === 'maladresseEnnemiMJ' || susp === 'casseDefenseur';
-  const res = {
-    hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 5, woundsLost: 3,
-    critical: susp === 'deviation', advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    ...(susp === 'deviation' ? { critLocation: 'corps' } : {}), // LDB 18 l.53
-    attackerDetail: susp === 'casseAttaquant' ? { roll: 33, success: false, sl: -2 } : { roll: 30, success: true, sl: 1 },
-    defenderDetail: { roll: doubleRate ? 44 : 57, success: false, sl: -3, mode: 'parade' },
-    parryWeapon: parade,
-    ...(charge === 'balayage' ? { cleave: balaie(attaquant, defenseur) } : {}),
-  } as unknown as AttackResult;
-  const suite = { passe: PASSE, ...(ennemiDefend ? { enchainement: { mode: 'aucun' as const } } : {}) };
-  expect(ouvrirLaDefense(g, banc.setState, attaquant, defenseur, attaquant.weapons[0], suite), 'la fenêtre du défenseur s’ouvre').toBe(true);
-  g().jetLancer('defense');
-  banc.setState({ pendingDefense: {
-    ...g().pendingDefense!, result: res, mode: 'parade', parryWeaponUid: parade.uid,
-    ...(charge === 'reaction' ? { shieldReaction: 'repousser' as const } : {}),
-  } });
+  // La déviation demande une localisation de Critique (LDB 18 l.53).
+  const due: DefenseDue = {
+    attackerId: attaquant.id, defenderId: defenseur.id, weapon: attaquant.weapons[0], location: 'corps', critLocation: 'corps', defenseEnv: { parade: [], esquive: [] },
+    atk: susp === 'casseAttaquant' ? { roll: 33, target: 30, base: 30, success: verdictFixe(false), sl: drFixe(-1), isDouble: true }
+      : susp === 'deviation' ? { roll: 11, target: 60, base: 60, success: verdictFixe(true), sl: drFixe(1), isDouble: true }
+        : { roll: 30, target: 60, base: 60, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+    mode: 'parade', parryWeaponUid: parade.uid, ...(charge === 'reaction' ? { shieldReaction: 'repousser' as const } : {}),
+    suite: { mode: 'machine', coup: { passe: PASSE, ...(ennemiDefend ? { enchainement: { mode: 'aucun' as const } } : {}) } },
+  };
+  banc.setState(defensePosee(due, { roll: doubleRate ? 44 : 57, target: 30, success: verdictFixe(false), sl: drFixe(-3) }));
 }
 
 /** Rejoue chaque fenêtre COMME UN JOUEUR et rend la trace STRUCTURELLE : les fenêtres de défense et de
@@ -123,11 +113,10 @@ function monte(charge: Charge, susp: Suspension | null, temoin = false): void {
 function jouer(): string[] {
   const trace: string[] = [];
   for (let k = 0; k < 40; k++) {
-    const pd = g().pendingDefense;
+    const pd = defenseEnCours(g());
     if (pd) {
       trace.push(`defense(${pd.weapon.label}→${pd.defenderId})`);
-      if (!pd.result) { g().jetLancer('defense'); g().jetImposerLeResultat('defense', 97); }
-      g().jetValider('defense');
+      jouerLaDefense(g, pd.result ? undefined : 97);
       continue;
     }
     const pc = g().pendingCascade;
@@ -188,8 +177,7 @@ describe('après-coup — le cas suspendu rejoint le témoin (#1508 T3b-4)', () 
 
   it('ordre choisi : la Maladresse du défenseur PRÉCÈDE le maillon de balayage (`APRES_COUP`)', () => {
     monte('balayage', null);
-    const pd = g().pendingDefense!;
-    banc.setState({ pendingDefense: { ...pd, result: { ...pd.result!, defenderDetail: { roll: 44, success: false, sl: -3, mode: 'parade' } } as AttackResult } });
+    g().jetImposerLeResultat('cascade', 44, idDeLaDefense(g()));
     expect(jouer().slice(0, 3)).toEqual(['defense(Griffe→h)', 'jetDeMaladresse:h(Épée)', 'defense(Griffe→h2)']);
   });
 
@@ -202,7 +190,7 @@ describe('après-coup — le cas suspendu rejoint le témoin (#1508 T3b-4)', () 
 
   it('réaction de Porte-Bouclier sur un coup suspendu : jouée APRÈS l’application, le repoussé reste désengagé', () => {
     monte('reaction', 'sauvegarde');
-    g().jetValider('defense');
+    g().jetValider('cascade');
     expect(g().battle!.combatants.find((c) => c.id === 'e')!.pos, 'rien ne bouge devant le dé de sauvegarde').toEqual({ x: 1, y: 0 });
     const trace = jouer();
     expect(trace, trace.join(' | ')).toContain('engagé(e)=false');
@@ -231,7 +219,7 @@ function duel(): { h: Combatant; e: Combatant } {
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [],
-    pendingAttack: null, pendingDefense: null, net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
+    pendingAttack: null, net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
   return { h, e };
 }
 
@@ -351,7 +339,7 @@ describe('Piétinement suspendu par une sauvegarde : la suite joue à la reprise
         selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
       } as unknown as BattleState;
       banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [],
-        pendingDefense: null, pendingCleave: null,
+        pendingCleave: null,
         net: { ...g().net, mode: 'local', mySeat: 0, gmSeat, ownership: {} },
         pendingAttack: { attackerId: 'h', targetId: 'e1', location: null, result: pietinement, freeManeuverId: 'pietinement', weapon: freeAttackWeapon(attaqueNaturelle([], 'pietinement')!) } } as never);
       let restitutions = 0;
@@ -390,7 +378,7 @@ describe('Piétinement suspendu par une sauvegarde : la suite joue à la reprise
       selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [],
-      pendingDefense: null, pendingCleave: null, net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
+      pendingCleave: null, net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
     let marquages = 0;
     let restitutions = 0;
     const unsub = banc.subscribe((s, p) => {
@@ -430,7 +418,7 @@ describe('deux Maladresses du même porteur dans une séquence', () => {
       combatants: [h, e], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingAttack: null, pendingCascade: null,
       suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } } as never);
     const res = {
       hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,

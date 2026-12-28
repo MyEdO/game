@@ -22,6 +22,7 @@ import { coupFerme, champAttendSaFenetre } from './targetingHolder';
 import { pushDisplay } from './rollSeam';
 import { openAttackCascade } from './combat/attaque';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ function monte(gmSeat: number | undefined): Combatant {
   const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
+  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
     net: { ...g().net, mode: 'local', mySeat: 0, gmSeat, ownership: {} } });
   return h;
 }
@@ -90,15 +91,14 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     expect(frappePrimaire(), 'aucun état publié n’a un hôte orphelin au curseur').toEqual([]);
     const seq = g().pendingCascade!;
     const jets = seq.participants.map((st) => `${st.jet ?? st.kind}${st.committed ? '[C]' : ''}`);
-    const defense = seq.participants.findIndex((st) => st.jet === 'defense');
+    const defense = seq.participants.findIndex((st) => st.kind === 'jetDeDefense');
     const offre = seq.participants.findIndex((st) => st.jet === 'attaque' && !st.committed);
     expect(defense, `la gratuite ouvre la défense de l’ennemi tenu par le MJ — ${jets.join(', ')}`).toBeGreaterThan(0);
     expect(offre, `l’offre suit la défense de la gratuite — ${jets.join(', ')}`).toBeGreaterThan(defense);
     expect(offre, 'l’offre est la dernière étape').toBe(seq.participants.length - 1);
     expect(seq.cursor, 'le curseur est sur la défense').toBe(defense);
     expect(coupFerme(g()), 'la défense de la gratuite tient le coup ouvert').toBe(false);
-    g().jetLancer('defense');
-    g().jetValider('defense');
+    jouerLaDefense(g);
     const apres = g();
     expect(offres(apres), 'la défense jouée, toujours une seule offre').toHaveLength(1);
     expect(apres.pendingCascade!.participants[apres.pendingCascade!.cursor].id, 'le curseur rejoint l’offre').toBe(offres(apres)[0].id);
@@ -114,14 +114,14 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     const b = g().battle!;
     for (const c of b.combatants) if (c.id === 'e2' || c.id === 'e3') c.dead = true;
     banc.setState({ battle: { ...b } });
-    g().jetLancer('defense');
+    g().jetLancer('cascade', idDeLaDefense(g()));
     const fautes: string[] = [];
     const desabonner = banc.subscribe((s) => {
       const pc = s.pendingCascade;
       const st = pc?.participants[pc.cursor];
       if (hoteOrphelin(s, st)) fautes.push(st!.id);
     });
-    g().jetValider('defense');
+    g().jetValider('cascade');
     desabonner();
     expect(g().pendingCleave, 'le balayage est fermé').toBeNull();
     expect(fautes, 'aucun état publié n’a un hôte orphelin au curseur').toEqual([]);

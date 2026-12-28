@@ -41,6 +41,7 @@ import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
 import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { tableTotale } from '../lib/tableTotale';
 import { corruptionDue } from './corruptionDue.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 const COMBAT = 'familier-de-combat';
@@ -155,7 +156,7 @@ describe('le familier visé (VDM 02 l.783)', () => {
     expect(composition.find((c) => c.axe === 'animal')!.libelle).toBe('Familier');
     expect(humanizeRefus(geste!.refus, cat())).toBe('Choisissez un familier.');
     pratiquer(g, maitre.id, AMELIORER(), { animalUid: 'lie' });
-    expect(g().pendingTest).toBeNull();
+    expect(testOuvert(g())).toBeNull();
     expect(refusDeLActivite(g(), 'lie', activityById('learn', cat())!)).toMatchObject({ motif: 'activiteHorsDuFamilier' });
   });
 
@@ -170,7 +171,7 @@ describe('le Soutien du familier (VDM 02 l.783 ; VDM 13 l.528 ; LDB 12 l.195)', 
   it.each([['avec une Augmentation', [RECHERCHE], 10], ['sans Augmentation', [], 0]] as const)('au Test de Recherche Difficile, %s', (_nom, sues, bonus) => {
     const maitre = poser([SORTS], [...sues]);
     pratiquer(g, maitre.id, AMELIORER(), { animalUid: betes()[0].uid });
-    expect(g().pendingTest).toMatchObject({ actorId: maitre.id, difficulty: 'difficile', target: testValue(maitre, { skill: { id: 'recherche' } }) - 20 + bonus });
+    expect(testOuvert(g())).toMatchObject({ actorId: maitre.id, difficulty: 'difficile', target: testValue(maitre, { skill: { id: 'recherche' } }) - 20 + bonus });
   });
 
   it.each([[[RECHERCHE], 10], [[], 0]] as const)('à une autre Activité du créateur, en ligne de son pré-jet', (sues, bonus) => {
@@ -209,7 +210,7 @@ describe('un seul Soutien, sous le plafond (LDB 12 l.187-198 ; VDM 02 l.511 ; AD
   it('au Test d’un Flow, six familiers instruits donnent le Bonus d’Intelligence du maître au plus, cinq', () => {
     const maitre = poser([SORTS, SORTS, SORTS, SORTS, SORTS, SORTS], [RECHERCHE]);
     pratiquer(g, maitre.id, AMELIORER(), { animalUid: betes()[0].uid });
-    expect(g().pendingTest!.target).toBe(testValue(maitre, sujet) - 20 + 50);
+    expect(testOuvert(g())!.target).toBe(testValue(maitre, sujet) - 20 + 50);
   });
 });
 

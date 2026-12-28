@@ -1,4 +1,5 @@
 /** Les porteurs et le navire dans la fiche partagée du groupe. MyEdO/game#5236, #614, #267 */
+import { lotOuvert } from '../noyau/cargaison.testkit';
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -225,7 +226,7 @@ it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de r
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
   for (let i = 0; i < 20 && getState().pendingCascade; i++) avanceEtapeCascade(getState);
   actions.ouvrirLePort();
-  if (getState().pendingEtalLot) actions.jetValider('etalLot');
+  if (lotOuvert(getState())) actions.jetValider('cascade');
   const etat = getState();
   const p = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
   const zones = zonesDeLEcran(etat, p, fenetreADessiner(etat), null, null, []);

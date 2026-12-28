@@ -27,6 +27,8 @@ import { currentTargetingMode } from './targetingModes';
 import { spawnEnemy } from './monde/spawn';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -203,7 +205,7 @@ describe('Balayage en combat (store)', () => {
 
     expect(isOutOfAction(reluDans(get, primaire))).toBe(true);
     expect(reluDans(get, monture).pos).toEqual(primaire.pos);
-    expect(get().pendingDefense?.defenderId).toBe(suivante.id);
+    expect(defenseEnCours(get())?.defenderId).toBe(suivante.id);
     expect(reluDans(get, suivante).wounds.current).toBe(100);
   });
 
@@ -284,7 +286,7 @@ describe('Balayage en combat (store)', () => {
   const defenseAuCurseur = () => {
     const seq = banc.getState().pendingCascade!;
     const etape = seq.participants[seq.cursor];
-    return [etape?.jet, etape?.actorId];
+    return [etape?.kind, etape?.actorId];
   };
 
   it.each([
@@ -317,19 +319,18 @@ describe('Balayage en combat (store)', () => {
 
     openAttackCascade(get, banc.setState, { attackerId: E.id, targetId: H1.id, location: null, result: null, weaponUid: 'gourdin' }, 'Attaque', 'action/attaquer');
     if (defendu) {
-      expect(defenseAuCurseur(), 'prémisse : la fenêtre de défense du primaire').toEqual(['defense', H1.id]);
-      get().jetLancer('defense');
-      get().jetImposerLeResultat('defense', defense);
-      get().jetValider('defense');
+      expect(defenseAuCurseur(), 'prémisse : la fenêtre de défense du primaire').toEqual(['jetDeDefense', H1.id]);
+      get().jetLancer('cascade', idDeLaDefense(get()));
+      get().jetImposerLeResultat('cascade', defense, idDeLaDefense(get()));
+      get().jetValider('cascade');
     }
 
     expect(reluDans(get, H1).wounds.current, 'prémisse : la touche primaire').toBeLessThan(60);
-    expect(get().pendingDefense?.defenderId, 'prémisse : le maillon ouvre la défense de H2').toBe(H2.id);
-    expect(defenseAuCurseur(), 'le curseur a quitté l’étape validée pour la défense que le maillon a poussée').toEqual(['defense', H2.id]);
-    get().jetLancer('defense');
-    get().jetValider('defense');
+    expect(defenseEnCours(get())?.defenderId, 'prémisse : le maillon ouvre la défense de H2').toBe(H2.id);
+    expect(defenseAuCurseur(), 'le curseur a quitté l’étape validée pour la défense que le maillon a poussée').toEqual(['jetDeDefense', H2.id]);
+    jouerLaDefense(get);
     draineCascade(get);
-    expect([get().pendingDefense, get().pendingCascade], 'la défense jouée, la séquence se dénoue').toEqual([null, null]);
+    expect([defenseEnCours(get()), get().pendingCascade], 'la défense jouée, la séquence se dénoue').toEqual([null, null]);
   });
 
   it('Frappe Mortelle (option, hors Taille) : un attaquant de taille NORMALE qui TUE en un coup enchaîne — rien sans la règle', () => {

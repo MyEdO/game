@@ -50,6 +50,7 @@ import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
+import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -338,24 +339,17 @@ describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa ru
   it('`tentativesMax` 2, cible 6, Rounds à DR 3 puis DR 2 : le cumul, la rupture, puis la moitié de la mise rendue à son payeur', () => {
     banc = ouvrirLeBanc();
     const h = combattantDeTest({ kind: 'heros', id: 'brawn', label: 'Brawn', characteristics: { force: 40 } });
-    banc.setState({ party: [h], battle: null, pendingExtendedTest: null, journal: [] });
+    banc.setState({ party: [h], battle: null, journal: [] });
     g().ouvrirLeTestEtendu({
-      actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 50, drCible: 6, tentativesMax: 2,
+      jet: jetSeul(h.id, 50), label: 'Forcer', drCible: 6, tentativesMax: 2,
       outcome: { kind: 'merActiviteOpportunite', meta: { activityId: 'commerce-opportunite', mises: { [h.id]: 2400 } } },
     });
-    /** Pose le Round courant à `dr` DR réussi, puis le valide. */
-    const round = (dr: number): void => {
-      const p = g().pendingExtendedTest!;
-      const courant = p.rounds[p.rounds.length - 1];
-      banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: 10, sl: drFixe(dr), success: verdictFixe(true) } }] } });
-      g().jetValider('testEtendu');
-    };
-    round(3);
-    round(2);
+    jouerLeRound(banc, 3);
+    jouerLeRound(banc, 2);
     const scene = { sorte: 'etendu', test: 'scene', objet: 'Forcer', cible: 6 } as const;
     const rendu = entreeDeFait(h, faitDArgent(h, 1200), { entite: { kind: 'activite', id: 'commerce-opportunite' } });
     expect(g().journal.map(({ deFixe: _pose, ...e }) => e)).toEqual([{ ...scene, cumul: 3 }, { ...scene, cumul: 5, echoue: true }, rendu]);
-    expect(g().pendingExtendedTest).toBeNull();
+    expect(testEtendu(g())).toBeNull();
   });
 });
 

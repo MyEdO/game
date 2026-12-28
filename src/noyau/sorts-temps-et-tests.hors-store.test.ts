@@ -37,6 +37,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
@@ -198,9 +199,9 @@ type TestDeDonnee = Parameters<typeof testFlow>[0];
 const tester = (b: Banc, test: Partial<TestDeDonnee>, de: number) => {
   runFlow(b.getState, b.setState, testFlow({ difficulty: 'intermediaire', noSupport: true, ...test } as TestDeDonnee, EMPTY_FLOW as never, EMPTY_FLOW as never), 'Test', { heroId: 'mage' });
   imposerLesD100(de);
-  b.getState().jetLancer('test');
-  const { success, sl, drDeReussite } = garanti(b.getState().pendingTest, 'test', 'Test ouvert');
-  b.getState().jetValider('test');
+  b.getState().jetLancer('cascade', idDuTest(b.getState()));
+  const { success, sl, drDeReussite } = garanti(testOuvert(b.getState()), 'test', 'Test ouvert');
+  b.getState().jetValider('cascade');
   return { success, sl, drDeReussite };
 };
 

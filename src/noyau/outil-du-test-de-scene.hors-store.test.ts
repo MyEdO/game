@@ -13,6 +13,7 @@ import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -34,7 +35,7 @@ function partieALEtabli(qualite: 'pratique' | 'peu-fiable' | 'bacle' | null, req
   const hero = { ...h, pos: { x: 0, y: 0 }, items: [...(h.items ?? []), ...marteaux] };
   const partie = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [hero], scene, flags: {} }, entrees);
   partie.envoyer({ type: 'jouerAction', args: ['etabli', 'ouvrager'] });
-  if (lancer) partie.envoyer({ type: 'jetLancer', args: ['test'] });
+  if (lancer) partie.envoyer({ type: 'jetLancer', args: ['cascade', idDuTest(partie.etat())] });
   return partie;
 }
 
@@ -48,15 +49,15 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
   it('Pratique : un d100 réussi sous le seuil d’un DR se repêche, sur la ligne, le pending et la branche', () => {
     const partie = partieALEtabli('pratique', 1);
     try {
-      const cible = partie.etat().pendingTest!.target;
+      const cible = testOuvert(partie.etat())!.target;
       const de = deADR(cible, 0);
       expect(evaluateTest(de, cibleDuTest(cible))).toMatchObject({ success: true, sl: 0 });
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
-      expect(partie.etat().pendingTest).toMatchObject({ roll: de, sl: 1, success: true });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDuTest(partie.etat())] });
+      expect(testOuvert(partie.etat())).toMatchObject({ roll: de, sl: 1, success: true });
       const [ligne] = jetsEnVue(partie.etat())[0].lignes;
       expect(ligne.jet).toMatchObject({ d100: de, dr: 1, reussi: true, verdict: 'reussite' });
       expect(ligne).toMatchObject({ modsDR: [{ label: 'Pratique', famille: 'jet', dr: 1, ref: { category: 'qualities', id: 'pratique' } }] });
-      partie.envoyer({ type: 'jetValider', args: ['test'] });
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(partie.etat().flags).toMatchObject({ reussi: true });
       expect(partie.etat().flags.rate).toBeUndefined();
     } finally {
@@ -67,14 +68,14 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
   it('Pratique : un d100 raté reste raté, à son DR +1', () => {
     const partie = partieALEtabli('pratique', 0);
     try {
-      const cible = partie.etat().pendingTest!.target;
+      const cible = testOuvert(partie.etat())!.target;
       const de = cible + 21;
       const brut = evaluateTest(de, cibleDuTest(cible));
       expect(brut.success).toBe(false);
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
-      expect(partie.etat().pendingTest).toMatchObject({ roll: de, sl: brut.sl + 1, success: false });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDuTest(partie.etat())] });
+      expect(testOuvert(partie.etat())).toMatchObject({ roll: de, sl: brut.sl + 1, success: false });
       expect(jetsEnVue(partie.etat())[0].lignes[0].jet).toMatchObject({ d100: de, dr: brut.sl + 1, reussi: false });
-      partie.envoyer({ type: 'jetValider', args: ['test'] });
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(partie.etat().flags).toMatchObject({ rate: true });
     } finally {
       partie.fermer();
@@ -84,14 +85,14 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
   it('Peu Fiable : un d100 raté perd un DR, sur la ligne et le pending, et suit la branche d’échec', () => {
     const partie = partieALEtabli('peu-fiable', 0);
     try {
-      const cible = partie.etat().pendingTest!.target;
+      const cible = testOuvert(partie.etat())!.target;
       const de = cible + 21;
       const brut = evaluateTest(de, cibleDuTest(cible));
       expect(brut.success).toBe(false);
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
-      expect(partie.etat().pendingTest).toMatchObject({ roll: de, sl: brut.sl - 1, success: false });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDuTest(partie.etat())] });
+      expect(testOuvert(partie.etat())).toMatchObject({ roll: de, sl: brut.sl - 1, success: false });
       expect(jetsEnVue(partie.etat())[0].lignes[0].jet).toMatchObject({ d100: de, dr: brut.sl - 1, reussi: false, verdict: 'echec' });
-      partie.envoyer({ type: 'jetValider', args: ['test'] });
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(partie.etat().flags).toMatchObject({ rate: true });
       expect(partie.etat().flags.reussi).toBeUndefined();
     } finally {
@@ -102,18 +103,18 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
   it('Chance avec Peu Fiable : le +1 DR repart du DR d’avant l’outil, et l’outil ne compte plus au Test réussi', () => {
     const partie = partieALEtabli('peu-fiable', 2);
     try {
-      const cible = partie.etat().pendingTest!.target;
+      const cible = testOuvert(partie.etat())!.target;
       const de = deADR(cible, 1);
       expect(evaluateTest(de, cibleDuTest(cible))).toMatchObject({ success: true, sl: 1 });
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
-      expect(partie.etat().pendingTest).toMatchObject({
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDuTest(partie.etat())] });
+      expect(testOuvert(partie.etat())).toMatchObject({
         roll: de, sl: 0, success: false, modsDR: [{ label: 'Peu Fiable', famille: 'jet', dr: -1, ref: { category: 'qualities', id: 'peu-fiable' } }],
       });
-      partie.envoyer({ type: 'jetAjouterUnDR', args: ['test'] });
-      expect(partie.etat().pendingTest).toMatchObject({ roll: de, sl: 2, success: true });
-      expect(partie.etat().pendingTest!.modsDR).toBeUndefined();
+      partie.envoyer({ type: 'jetAjouterUnDR', args: ['cascade', idDuTest(partie.etat())] });
+      expect(testOuvert(partie.etat())).toMatchObject({ roll: de, sl: 2, success: true });
+      expect(testOuvert(partie.etat())!.modsDR).toBeUndefined();
       expect(jetsEnVue(partie.etat())[0].lignes[0]).not.toHaveProperty('modsDR');
-      partie.envoyer({ type: 'jetValider', args: ['test'] });
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(partie.etat().flags).toMatchObject({ reussi: true });
       expect(partie.etat().flags.rate).toBeUndefined();
     } finally {
@@ -124,12 +125,12 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
   it('Bâclé : un dé imposé double et raté brise l’outil (LDB 60 l.50)', () => {
     const partie = partieALEtabli('bacle', 0);
     try {
-      const cible = partie.etat().pendingTest!.target;
+      const cible = testOuvert(partie.etat())!.target;
       const de = [22, 33, 44, 55, 66, 77, 88].find((d) => d > cible)!;
       expect(evaluateTest(de, cibleDuTest(cible))).toMatchObject({ success: false, isDouble: true });
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
-      expect(partie.etat().pendingTest).toMatchObject({ roll: de, success: false });
-      partie.envoyer({ type: 'jetValider', args: ['test'] });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', de, idDuTest(partie.etat())] });
+      expect(testOuvert(partie.etat())).toMatchObject({ roll: de, success: false });
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(marteauDe(partie).destroyed).toBe(true);
       expect(faitsDe(partie.etat().journal)).toContainEqual(expect.objectContaining({ genre: 'objet', issue: 'brisee' }));
     } finally {
@@ -140,11 +141,11 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
   it('jet naturel : un double raté brise l’outil Bâclé (LDB 60 l.50)', () => {
     const partie = partieALEtabli('bacle', 0, { entrees: { ...ENTREES, graine: 21, desFixes: false } });
     try {
-      const pose = partie.etat().pendingTest!;
+      const pose = testOuvert(partie.etat())!;
       expect({ roll: pose.roll, target: pose.target }).toEqual({ roll: 44, target: 27 });
       expect(evaluateTest(44, cibleDuTest(27))).toMatchObject({ success: false, isDouble: true });
       expect(pose.success).toBe(false);
-      partie.envoyer({ type: 'jetValider', args: ['test'] });
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(marteauDe(partie).destroyed).toBe(true);
     } finally {
       partie.fermer();
@@ -154,11 +155,11 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
   it('jet naturel : Pratique repêche un d100 réussi sous le seuil d’un DR', () => {
     const partie = partieALEtabli('pratique', 1, { entrees: { ...ENTREES, graine: 9, desFixes: false } });
     try {
-      const pose = partie.etat().pendingTest!;
+      const pose = testOuvert(partie.etat())!;
       expect({ roll: pose.roll, target: pose.target }).toEqual({ roll: 20, target: 27 });
       expect(evaluateTest(20, cibleDuTest(27))).toMatchObject({ success: true, sl: 0 });
       expect(pose).toMatchObject({ sl: 1, success: true, modsDR: [{ label: 'Pratique', dr: 1, ref: { category: 'qualities', id: 'pratique' } }] });
-      partie.envoyer({ type: 'jetValider', args: ['test'] });
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(partie.etat().flags).toMatchObject({ reussi: true });
       expect(partie.etat().flags.rate).toBeUndefined();
     } finally {
@@ -170,14 +171,14 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
     it(`Résilience puis dé choisi, ${qualite ?? 'sans outil'} : la réussite achetée tient au seuil (LDB 17 l.68)`, () => {
       const partie = partieALEtabli(qualite, 3, { lancer: false });
       try {
-        partie.envoyer({ type: 'jetForcerLaReussite', args: ['test'] });
-        const cible = partie.etat().pendingTest!.target;
-        partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', cible - 1] });
-        const pt = partie.etat().pendingTest!;
+        partie.envoyer({ type: 'jetForcerLaReussite', args: ['cascade', idDuTest(partie.etat())] });
+        const cible = testOuvert(partie.etat())!.target;
+        partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', cible - 1, idDuTest(partie.etat())] });
+        const pt = testOuvert(partie.etat())!;
         expect(pt).toMatchObject({ roll: cible - 1, success: true, forcee: true });
         expect(pt.sl).toBeGreaterThanOrEqual(3);
         expect(pt.modsDR).toBeUndefined();
-        partie.envoyer({ type: 'jetValider', args: ['test'] });
+        partie.envoyer({ type: 'jetValider', args: ['cascade'] });
         expect(partie.etat().flags).toMatchObject({ reussi: true });
         expect(partie.etat().flags.rate).toBeUndefined();
       } finally {
@@ -189,12 +190,12 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
   it('Peu Fiable : la Résilience après un jet raté retire la ligne d’outil', () => {
     const partie = partieALEtabli('peu-fiable', 0);
     try {
-      const cible = partie.etat().pendingTest!.target;
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', cible + 21] });
-      expect(partie.etat().pendingTest).toMatchObject({ success: false, modsDR: [{ dr: -1, ref: { category: 'qualities', id: 'peu-fiable' } }] });
-      partie.envoyer({ type: 'jetForcerLaReussite', args: ['test'] });
-      expect(partie.etat().pendingTest).toMatchObject({ success: true, forcee: true });
-      expect(partie.etat().pendingTest!.modsDR).toBeUndefined();
+      const cible = testOuvert(partie.etat())!.target;
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', cible + 21, idDuTest(partie.etat())] });
+      expect(testOuvert(partie.etat())).toMatchObject({ success: false, modsDR: [{ dr: -1, ref: { category: 'qualities', id: 'peu-fiable' } }] });
+      partie.envoyer({ type: 'jetForcerLaReussite', args: ['cascade', idDuTest(partie.etat())] });
+      expect(testOuvert(partie.etat())).toMatchObject({ success: true, forcee: true });
+      expect(testOuvert(partie.etat())!.modsDR).toBeUndefined();
       expect(jetsEnVue(partie.etat())[0].lignes[0]).not.toHaveProperty('modsDR');
     } finally {
       partie.fermer();

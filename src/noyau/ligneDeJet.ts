@@ -39,7 +39,6 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
 import {
@@ -68,17 +67,6 @@ import { t as tr } from '../i18n';
 export function designeDuSujet(test: SujetDuJet | undefined): TestDesigne | undefined {
   if (test?.skill) return { skill: structuredClone(test.skill), ...(test.characteristic ? { characteristic: test.characteristic } : {}) }; // #2097
   return test?.characteristic ? { characteristic: test.characteristic } : undefined;
-}
-
-/** Le sujet du jet du jeteur qui prend la voie `teste` d'un Test au sujet `sujet` : `sujet` s'il la désigne, sa
- *  Caractéristique d'emprunt comprise (LDB 20), sinon `teste` ; `sujet` sans voie (Test d'équipage). EDOC 08 l.27 */
-export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet): SujetDuJet {
-  if (!teste) return sujet;
-  const courant = designeDuSujet(sujet);
-  const meme = teste.skill
-    ? courant?.skill?.id === teste.skill.id && memeSpecialisation(courant.skill.spec, teste.skill.spec)
-    : courant?.characteristic === teste.characteristic;
-  return meme ? sujet : structuredClone(teste); // #2097
 }
 
 /** La part de la Difficulté `difficulty` dans la colonne de DR du cœur, nommée ; aucune quand elle ne pèse rien.

@@ -16,7 +16,7 @@ import { draineCascade } from './cascade.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { rangeesDuRoundCourant } from './progresEtendu';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [ECRIT, VIERGE, PLUME, LIT] = ['parchemin-ecrit-de-test', 'parchemin-vierge-de-test', 'plume-de-test', 'talent-d-ecriture-de-test'];
@@ -64,10 +64,8 @@ function tester(uid: string, ...des: number[]) {
 }
 function poursuivre(...des: number[]) {
   for (const de of des) {
-    const round = rangeesDuRoundCourant(banc.getState().pendingExtendedTest!)[0].id;
-    banc.getState().jetLancer('testEtendu', round);
-    banc.getState().jetImposerLeResultat('testEtendu', de, round);
-    banc.getState().jetValider('testEtendu');
+    jeterAuRound(banc, de);
+    banc.getState().jetValider('cascade');
   }
 }
 /** Lance le Sort sur l'écrit à achever, au dé `de`. */
@@ -94,14 +92,14 @@ describe('écrire sur un support vierge', () => {
     const { uid } = scribe(profil);
     expect(offre(uid)!.refus).toMatchObject({ motif });
     banc.actions.ecrireLeParchemin(uid, CONNU);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
   });
   it('Inconscient, refusé et dit (LDB 16 l.113)', () => {
     const { h, uid } = scribe();
     banc.setState({ party: [{ ...h, conditions: [{ id: 'inconscient', value: 1 }] }] });
     expect(offre(uid)!.refus).toMatchObject({ motif: 'nonTentable' });
     banc.actions.ecrireLeParchemin(uid, CONNU);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
   });
   it('le support donné pendant le Test, rien ne s’écrit', () => {
     const { uid } = scribe();
@@ -114,13 +112,13 @@ describe('écrire sur un support vierge', () => {
   it('un Sort ignoré n’ouvre rien', () => {
     const { uid } = scribe();
     banc.actions.ecrireLeParchemin(uid, INCONNU);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
   });
   it('au DR atteint, emploie une feuille, prend le temps de ses Tests et donne l’écrit à achever, que nul ne lit', () => {
     const { uid } = scribe();
     const avant = banc.getState().gameTime;
     tester(uid, 65, 65);
-    expect(banc.getState().pendingExtendedTest).toBeNull();
+    expect(testEtendu(banc.getState())).toBeNull();
     expect(banc.getState().gameTime - avant).toBe(2 * MINUTES);
     expect(items().find((i) => i.uid === uid)?.qty).toBe(1);
     expect(ebauche()).toMatchObject({ spec: CONNU, ebauche: true });

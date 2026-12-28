@@ -74,7 +74,7 @@ function jouer(d100: number, ...des: number[]): void {
 function ouvrirLaHalle(lieu: typeof A): void {
   set({ ...avecLaPosition(get(), { lieu }), landMarket: null });
   get().ouvrirLeMarche();
-  get().jetValider('etalLot');
+  get().jetValider('cascade');
   jouer(99);
 }
 
@@ -82,7 +82,7 @@ function ouvrirLaHalle(lieu: typeof A): void {
 function chercher(...des: number[]): void {
   get().chercherLaContrebande();
   jouer(1, ...des);
-  get().jetValider('etalLot');
+  get().jetValider('cascade');
 }
 
 const offreDuMilieu = () => get().landMarket!.offers.find((o) => o.statut !== undefined);

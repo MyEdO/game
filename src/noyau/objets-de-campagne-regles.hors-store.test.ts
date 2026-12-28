@@ -27,6 +27,7 @@ import { parseProject } from './worldMap';
 import { composerLeJeu } from '../hote/catalogue';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -48,10 +49,10 @@ function donner(banc: Banc, trappingId: string) {
 function orienter(banc: Banc): number {
   runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'orientation' } }, EMPTY_FLOW, EMPTY_FLOW));
   banc.getState().ensemencerLeTirage(8);
-  banc.getState().jetLancer('test');
-  const resultat = banc.getState().pendingTest!;
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  const resultat = testOuvert(banc.getState())!;
   expect(resultat.success).toBe(true);
-  banc.getState().jetValider('test');
+  banc.getState().jetValider('cascade');
   return resultat.sl;
 }
 

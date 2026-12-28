@@ -355,7 +355,7 @@ chaîne de nom dupliquée dans la donnée.
 - **Coop** — un dialogue est une décision de GROUPE (jeton d'exploration unique) : le choix `dialogue.reponse` et
   `cliquerLaCase` sont réservés au siège hôte/MJ (`netOwnership.intentAllowedFor`), les
   autres sièges LISENT. Un Test social DÉCLENCHÉ depuis un choix reste arbitré normalement par le
-  propriétaire du héros testeur (`openSkillTest`→`pendingTest`→`modalArbiter`).
+  propriétaire du héros testeur (`openSkillTest`→étape `testDeScene`→`modalArbiter`).
 - **Ce que la réponse ANNONCE est DÉRIVÉ, jamais écrit** (#1869) — la fenêtre rend
   « `N. [Compétence — Difficulté] libellé (coût)` » : le NUMÉRO est le rang de la réponse dans la
   liste VISIBLE (une réponse masquée par son `when` ne prend pas de numéro, et la touche 1-9 adresse

@@ -33,6 +33,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { donneeDe } from '../engine/journal.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -368,17 +369,17 @@ describe('#2967 — flux des objets portés de campagne', () => {
     expect(fluxSauve?.kind).toBe('test');
     const enjeuSauve = fluxSauve?.kind === 'test' ? fluxSauve.test.stake : undefined;
     banc.getState().utiliserLObjet(usage.uid);
-    expect(banc.getState().pendingTest?.actorId).toBe('a');
+    expect(testOuvert(banc.getState())?.actorId).toBe('a');
     const cascade = banc.getState().pendingCascade;
     const enjeuDuJet = cascade?.participants[cascade.cursor]?.stake;
     expect(enjeuDuJet).toEqual({ authored: 'Obtenir la Lame maudite après avoir bu la dose.' });
     expect(enjeuDuJet).not.toBe(enjeuSauve);
     expect(trouver(dose.id)).toBeUndefined();
     expect(trouver(LAME_CAMPAGNE)).toBeUndefined();
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 11);
-    expect(banc.getState().pendingTest).toMatchObject({ roll: 11, success: true });
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 11, idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())).toMatchObject({ roll: 11, success: true });
+    banc.getState().jetValider('cascade');
     expect(trouver(LAME_CAMPAGNE)).toMatchObject({ label: 'Lame maudite', kind: 'melee' });
   });
 

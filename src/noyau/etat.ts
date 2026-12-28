@@ -54,15 +54,13 @@ import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import type { PendingShoreLeave } from './voyageEnMer/escale';
 import type * as tavernFlow from './tavernFlow';
-import type { ChargeDeChoc, PendingDisengage } from './pendings/fuite';
+import type { ChargeDeChoc } from './pendings/fuite';
 import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings/echeances';
 import type { PendingLoot } from './pendings/butin';
-import type { PendingTest } from './pendings/test';
 import type { PendingAttack, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
 import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
-import type { PendingDefense } from './pendings/defense';
 import type { PendingCast, PendingCastOpposition } from './pendings/incantation';
-import type { PendingExtendedTest, PendingForceDoor, PendingDesignationHeros, PendingEtalLot } from './pendings/testEtendu';
+import type { PendingDesignationHeros } from './pendings/testEtendu';
 import type { ExpositionDUnLie, DeviationCtx } from './pendings/critique';
 import type { PendingCascade } from './pendings/cascade';
 import type { EtatDialogue, CommandeDOuvrage } from './pendings/dialogue';
@@ -1233,7 +1231,6 @@ export interface EtatDeJeu {
   /** Les scènes où le groupe est entré, par `scene.id`, leurs PNJ nés (`ouvrirLesNaissances`) ; une scène construite en
    *  sort à chaque entrée (`entrerDansLaScene`). Même portée que `sceneInstances`. #7589 */
   scenesNees: string[];
-  pendingTest: PendingTest | null;
   /** Les Expositions à la Corruption de l'instant courant chez un maître et ses bêtes liées, une par porteur et par source
    *  (`crochetsDeCorruption`). ADE3 70 l.47 */
   expositionsDesLies: ExpositionDUnLie[];
@@ -1242,24 +1239,14 @@ export interface EtatDeJeu {
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
   pendingZoneADeplacer: PendingZoneADeplacer | null;
-  pendingDefense: PendingDefense | null;
-  pendingDisengage: PendingDisengage | null;
   /** Déplacement-puis-interaction : le décor visé ET la case où la marche PLANIFIÉE se termine
    *  (`ExploreMovePlan.dest` — abord d'une place, ou case adjacente d'un décor fouillable). L'interaction
    *  se consomme À CETTE CASE : une adjacence CROISÉE en chemin ne l'ouvre pas (le chemin vers l'abord
    *  d'une place longe la table, et la fouille/assise s'y déclenchait à mi-parcours, hors de l'abord). */
   pendingInteract: PendingInteract | null;
   pendingCast: PendingCast | null;
-  /** Test Étendu en cours (LDB 12 : DR cumulé vers une cible, ex. crochetage) : flux multi
-   *  SÉQUENTIEL — un Round à la fois (`FLOWS.testEtendu`), cumul dans `jetValider('testEtendu')`. */
-  pendingExtendedTest: PendingExtendedTest | null;
-  /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2 : objet BE/B) : flux multi PARALLÈLE — chaque
-   *  héros frappe (`FLOWS.enfoncerLaPorte`), cumul des dégâts vs B dans `jetValider('enfoncerLaPorte')`. */
-  pendingForceDoor: PendingForceDoor | null;
   /** DÉSIGNATION d'un héros pour un état de campagne (Effet `designerHeros`, EDO 02 l.91). */
   pendingDesignationHeros: PendingDesignationHeros | null;
-  /** LOT DE DÉS d'un étal (#1426) : les tirages d'ouverture d'un marché/port, posables d'un bloc. */
-  pendingEtalLot: PendingEtalLot | null;
   /** CASCADE séquentielle influençable (jets de NUIT / VOYAGE) : une étape à la fois (`FLOWS.cascade`),
    *  conséquence par `kind` + avancée du curseur dans `jetValider('cascade')` (`advanceCascade`, noyau/cascade.ts). */
   pendingCascade: PendingCascade | null;

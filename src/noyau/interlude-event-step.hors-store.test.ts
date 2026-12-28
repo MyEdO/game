@@ -123,7 +123,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       // Une ligne à conséquence (Test, choix) insère ses étapes de flux après la sienne ; ses effets suivent la décision.
       const aConsequence = (r: number) => evenementDuJet(r).consequence !== undefined;
       const avisDeRecolte = (r: number) => sansRegion && evenementDuJet(r).ops.some((o) => o.op === 'modificateurDuMarche' && o.aLaRegionDuTirage);
-      const etapes = draineCascade(banc.getState).filter((k) => k !== 'choixDeFlux' && k !== 'jetDeTestDeScene');
+      const etapes = draineCascade(banc.getState).filter((k) => k !== 'choixDeFlux' && k !== 'testDeScene');
       const apres = d100(battleRng());
       const tires = party.map((h) => perHeroOf(h.id).evenement!.roll);
       const suites = tires.flatMap((r) => ['evenementDInterlude', ...(avisDeRecolte(r) ? ['effet'] : []), ...(contagion(r) ? ['maladieDeFinDeCombat'] : [])]);

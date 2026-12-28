@@ -70,16 +70,15 @@ const attaquer = (res = RATE) => { applyAttackResult(banc.getState, banc.setStat
 const encaisser = (res = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res, { suite: { passe: PASSE } }); };
 const user = () => banc.getState().utiliserLObjet('o');
 const tables = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.kind === 'tableDIncantationImparfaite' ? [e.table!.tableId] : []));
-const tests = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.target != null || e.jet === 'test' ? [e.kind] : []));
-const fermer = () => banc.setState({ pendingCascade: null, suspendedCascades: [], pendingTest: null });
+const tests = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.target != null ? [e.kind] : []));
+const fermer = () => banc.setState({ pendingCascade: null, suspendedCascades: [] });
 const etape = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
 /** Joue le Test ouvert au dé `de`. */
 const jouerA = (de: number) => {
-  const flux = banc.getState().pendingTest ? 'test' : 'cascade';
-  const id = flux === 'cascade' ? etape().id : undefined;
-  banc.getState().jetLancer(flux, id);
-  banc.getState().jetImposerLeResultat(flux, de, id);
-  banc.getState().jetValider(flux);
+  const { id } = etape();
+  banc.getState().jetLancer('cascade', id);
+  banc.getState().jetImposerLeResultat('cascade', de, id);
+  banc.getState().jetValider('cascade');
 };
 
 const A_PEINE = 'magie-a-peine-liee';

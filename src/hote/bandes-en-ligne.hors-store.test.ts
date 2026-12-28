@@ -87,6 +87,7 @@ import {
   sceneDu,
 } from '../noyau/tourDeCampagne.testkit';
 import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
+import { testOuvert } from '../noyau/testDeScene.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -641,7 +642,7 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
       const joueur = chezMarc(save), etat = () => joueur.o.partie.etat();
       const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
       runFlow(get, set, flow, 'Test', { heroId });
-      return [joueur.siegeDeLaFenetre(), etat().pendingTest !== null];
+      return [joueur.siegeDeLaFenetre(), testOuvert(etat()) !== null];
     })).toEqual([[1, true], [null, false]]);
   });
 });
@@ -743,7 +744,7 @@ describe('les minuteries d’une session', () => {
     const [camps, tests] = [true, false].map((camp) => dUnTrait.etapes.map((e) => String(e)).filter((e) => e.startsWith('campement') === camp));
     expect(camps, 'le camp de chaque bande').toEqual(expect.arrayContaining(['campement,anna', 'campement,meneur']));
     expect(new Set(tests), 'chaque Test du tour, aux deux bandes').toEqual(new Set([
-      'jetDeTestDeScene,', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
+      'testDeScene,', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
     ]));
     expect(jouer(true)).toEqual(dUnTrait);
   });

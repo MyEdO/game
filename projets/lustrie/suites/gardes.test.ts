@@ -19,6 +19,7 @@ import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
 import type { GameOp } from '../../../src/engine/ops';
 import { contenu } from '../skeggi';
+import { testOuvert } from '../../../src/noyau/testDeScene.testkit';
 
 const COMPAGNON = 'compagnon';
 
@@ -43,7 +44,7 @@ function juger(banc: Banc, gravite: 'mineur' | 'grave', reussi = true): string {
   const id = lui(banc).id;
   const ops: GameOp[] = [{ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, value: 1 }];
   applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: id, ops }], undefined, undefined, { heroId: id });
-  if (banc.getState().pendingCascade || banc.getState().pendingTest) {
+  if (banc.getState().pendingCascade || testOuvert(banc.getState())) {
     if (gravite === 'grave') confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
     draineCascade(banc.getState);
   }

@@ -32,6 +32,9 @@ import { buildScene } from './mapSpec';
 import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 const BANC = { id: idDeFixture('station', 'banc-de-test') };
 const SOURCE = { book: 'LDB', page: 0 };
@@ -162,10 +165,10 @@ const athlete = (id: string, valeur: number): void => {
 /** Le Test ouvert, son d100 à sa cible ou juste au-dessus, puis les dés de la chute à 5. */
 function jouerLeTest(reussi: boolean, b: Banc = banc): void {
   const s = b.getState;
-  lesDesA(5, s().pendingTest!.target + (reussi ? 0 : 1), () => { s().jetLancer('test'); s().jetValider('test'); while (s().pendingCascade) avanceEtapeCascade(s, () => 5); });
+  lesDesA(5, testOuvert(s())!.target + (reussi ? 0 : 1), () => { s().jetLancer('cascade', idDuTest(s())); s().jetValider('cascade'); while (s().pendingCascade) avanceEtapeCascade(s, () => 5); });
   b.abandonner();
 }
-const test = () => g().pendingTest && [g().pendingTest!.actorId, g().pendingTest!.sujet.skill?.id, g().pendingTest!.difficulty];
+const test = () => testOuvert(g()) && [testOuvert(g())!.actorId, testOuvert(g())!.sujet.skill?.id, testOuvert(g())!.difficulty];
 
 describe('le conducteur attaqué en mêlée', () => {
   /** Le cocher ennemi et son voyageur ; le héros au contact. */
@@ -215,10 +218,10 @@ describe('le conducteur attaqué en mêlée', () => {
     expect(f.reaction!.options.map((o) => o.valeur).includes('substituee:conduite-d-attelage')).toBe(offerte);
     expect(f.reaction!.choisie === 'substituee:conduite-d-attelage').toBe(offerte);
     if (!offerte) return;
-    g().jetRegler('defense', 'reaction', 'esquive');
-    g().jetRegler('defense', 'reaction', 'substituee:conduite-d-attelage');
-    lesDesA(5, 20, () => { g().jetLancer('defense'); });
-    expect(g().pendingDefense!.result!.defenderDetail!.competenceSubstituee).toEqual({ id: 'conduite-d-attelage' });
+    g().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(g()));
+    g().jetRegler('cascade', 'reaction', 'substituee:conduite-d-attelage', idDeLaDefense(g()));
+    lesDesA(5, 20, () => { g().jetLancer('cascade', idDeLaDefense(g())); });
+    expect(defenseEnCours(g())!.result!.defenderDetail!.competenceSubstituee).toEqual({ id: 'conduite-d-attelage' });
   });
 });
 
@@ -243,7 +246,7 @@ describe('sauter à bord', () => {
     auBord(0);
     expect(offres('prise-de-station').map((o) => o.candidat)).toEqual(['Conduite', 'Banc']);
     monter();
-    expect([g().pendingTest, lu(hero()).station, lu(hero()).pos]).toEqual([null, 'conduite', { x: 5, y: 10 }]);
+    expect([testOuvert(g()), lu(hero()).station, lu(hero()).pos]).toEqual([null, 'conduite', { x: 5, y: 10 }]);
   });
 
   it('en marche, depuis l’arrêt : −20, dit avant de confirmer ; réussi, il tient sa place', () => {
@@ -266,7 +269,7 @@ describe('sauter à bord', () => {
     expect(Math.max(5 - h.pos!.x, h.pos!.x - 6, 10 - h.pos!.y, h.pos!.y - 11), 'contre le véhicule').toBe(1);
     expect(avant - h.wounds.current, '3 par mètre et le dé, moins le Bonus d’Endurance').toBe(2 * 3 + 5 - be);
     monter();
-    expect([lu(hero()).station, g().pendingTest]).toEqual([undefined, null]);
+    expect([lu(hero()).station, testOuvert(g())]).toEqual([undefined, null]);
   });
 
   it.each([[4, 'intermediaire'], [2, 'intermediaire'], [8, 'difficile'], [0, 'difficile']])('depuis un véhicule à l’allure %i, l’autre à 4 : %s', (sienne, difficulte) => {
@@ -287,7 +290,7 @@ describe('sauter à bord', () => {
     lance('char', 4);
     aLui(hero());
     monter();
-    expect([g().pendingTest, lu(hero()).station]).toEqual([null, 'conduite']);
+    expect([testOuvert(g()), lu(hero()).station]).toEqual([null, 'conduite']);
   });
 
   it('relue d’une sauvegarde au milieu du Test, la chute se joue à l’identique', () => {
@@ -349,7 +352,7 @@ describe('quitter un véhicule', () => {
     aBord(0, 'banc-de-test');
     expect(descendreDit()).toEqual([expect.not.stringContaining('en marche')]);
     g().mettrePiedATerre();
-    expect([g().pendingTest, lu(hero()).station]).toEqual([null, undefined]);
+    expect([testOuvert(g()), lu(hero()).station]).toEqual([null, undefined]);
   });
 
   /** Le Round franchi, les dés à 5. */

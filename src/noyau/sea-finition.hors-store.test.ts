@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, lotOuvert } from './cargaison.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { t } from '../i18n';
@@ -39,6 +39,7 @@ import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
 import type { Element, Entite } from '../hote/elements';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -118,17 +119,7 @@ async function runOneSeaDay(vues: CascadeStep[] = []): Promise<string[]> {
 async function runSeaActivities() {
   for (let i = 0; i < 40; i++) {
     if (get().pendingRest) break;
-    const casc = get().pendingCascade;
-    const ext = get().pendingExtendedTest;
-    // La fenêtre `extended` d'abord : son étape hôte n'est prête que quand elle a rendu sa donnée (#1765).
-    if (ext) {
-      const cur = ext.rounds[ext.rounds.length - 1];
-      if (!cur.result) get().jetLancer('testEtendu', cur.id);
-      get().jetValider('testEtendu');
-      await tick();
-      continue;
-    }
-    if (casc) {
+    if (get().pendingCascade) {
       avanceEtapeCascade(get);
       await tick();
       continue;
@@ -263,7 +254,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     const avant = toBrass(partyMoneyTotal(get));
     jouerLaSemaine(get, { [h.id]: { activityId: 'commerce-opportunite', investGold: 0 } });
     expect(get().travelPlan?.log?.flatMap((jour) => jour.lines.map((l) => l.entree))).toEqual([{ sorte: 'refus', raison: { motif: 'sansMise', qui: h.label } }]);
-    expect(get().pendingExtendedTest).toBeNull();
+    expect(testEtendu(get())).toBeNull();
     expect(toBrass(partyMoneyTotal(get))).toBe(avant);
   });
 
@@ -313,13 +304,13 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     jouerLaSemaine(get, { [heroes[0].id]: { activityId: 'commerce-opportunite', investGold: 10 } });
     // La mise est débitée D'OFFICE (avant tout jet).
     expect(toBrass(partyMoneyTotal(get))).toBe(before - 10 * PA_PER_CO);
-    expect(get().pendingExtendedTest).toBeTruthy(); // Test étendu ouvert (primitive #273 Étape 1)
-    expect(get().pendingExtendedTest!.tentativesMax).toBe(3);
+    expect(testEtendu(get())).toBeTruthy(); // Test étendu ouvert (primitive #273 Étape 1)
+    expect(testEtendu(get())!.tentativesMax).toBe(3);
     // L'enjeu est celui de l'Activité, sur l'étape que la fenêtre lit (#1117).
-    expect(get().pendingCascade?.participants.find((e) => e.jet === 'testEtendu')?.stake).toEqual(activityStakeRef('commerce-opportunite'));
+    expect(testEtendu(get())!.etape.stake).toEqual(activityStakeRef('commerce-opportunite'));
     await runSeaActivities();
     // La halte suit la clôture du Test étendu (file `opportunityQueue` vidée).
-    expect(get().pendingExtendedTest).toBeNull();
+    expect(testEtendu(get())).toBeNull();
     expect(get().pendingRest).toBeTruthy();
     expect(get().pendingSeaActivities).toBeNull();
   });
@@ -336,10 +327,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(mises.reduce((n, m) => n + m, 0)).toBe(10 * PA_PER_CO);
     expect(mises.every((m) => m > 0)).toBe(true);
     for (const dr of [2, 2, 1]) {
-      const p = get().pendingExtendedTest!;
-      const courant = p.rounds[p.rounds.length - 1];
-      set({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: 10, sl: drFixe(dr), success: verdictFixe(true) } }] } });
-      get().jetValider('testEtendu');
+      jouerLeRound(banc, dr);
     }
     const rendus = mises.map((m) => Math.floor(m / 2));
     expect(get().journal.filter((e) => e.sorte === 'fait')).toEqual([argent(a, -mises[0]), argent(b, -mises[1]), argent(a, rendus[0]), argent(b, rendus[1])]);
@@ -361,7 +349,7 @@ async function drainPortSellCascade(): Promise<void> {
 /** Ouvre le port et valide les dés de son étal, dont la fenêtre tient la main. */
 function entrerAuPort(): void {
   get().ouvrirLePort();
-  if (get().pendingEtalLot) get().jetValider('etalLot');
+  if (lotOuvert(get())) get().jetValider('cascade');
 }
 
 describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {

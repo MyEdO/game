@@ -35,7 +35,7 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';
 import { attackerFumbled } from './combat/focalisation';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
 import { buildWeapon } from '../engine/items/arme';
@@ -46,6 +46,7 @@ import { testScene } from '../scenes/test-fixture';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -195,7 +196,7 @@ function freshCombat() {
   enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source ennemie
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 20, y: 20 };
-  set({ battle: { ...b }, pendingCascade: null, pendingDefense: null, pendingLogQueue: [], net: { ...get().net, gmSeat: undefined } });
+  set({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [], net: { ...get().net, gmSeat: undefined } });
   return { H, E };
 }
 
@@ -336,9 +337,8 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     get().jetValider('attaque');
     // La défense du héros est SURFACÉE (#989) : `jetValider('attaque')` interpose SA fenêtre — le héros défend,
     // PUIS l'application reprend et la Maladresse de l'ennemi conduit remonte au nom de l'ennemi.
-    expect(get().pendingDefense?.defenderId, 'la défense du héros s’interpose').toBe(H.id);
-    get().jetLancer('defense');
-    get().jetValider('defense');
+    expect(defenseEnCours(get())?.defenderId, 'la défense du héros s’interpose').toBe(H.id);
+    jouerLaDefense(get);
     const c = get().pendingCascade;
     expect(c?.participants.some((s) => s.kind === 'jetDeMaladresse' && s.actorId === E.id), 'la Maladresse de l’ennemi conduit REMONTE au nom de l’ennemi').toBe(true);
   });

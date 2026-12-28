@@ -84,16 +84,6 @@ export interface ReglagesDuJet {
     /** AA 12 l.13 */
     localisationAuPalier: HitLocation;
   };
-  defense: {
-    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
-    reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
-    /** `null` : la main principale. */
-    armeDeParade: IdDArme | null;
-    /** AA 13 l.84 ; `null` : aucune. */
-    porteBouclier: ReactionDeBouclier | null;
-    /** LDB 10 l.1037 */
-    riposte: boolean;
-  };
   incantation: {
     /** LDB 46 l.26-32 */
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
@@ -132,6 +122,14 @@ export interface ReglagesDuJet {
     carte: 'cibles' | 'zone' | null;
   };
   cascade: {
+    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
+    reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
+    /** `null` : la main principale. */
+    armeDeParade: IdDArme | null;
+    /** AA 13 l.84 ; `null` : aucune. */
+    porteBouclier: ReactionDeBouclier | null;
+    /** LDB 10 l.1037 */
+    riposte: boolean;
     /** L'abandon de la séquence en cours (`SequenceDef.abandon`). */
     abandon: true;
     /** La clé de l'option retenue à l'étape « choix » courante (`CascadeStep.options`). */
@@ -159,32 +157,14 @@ export interface ReglagesDuJet {
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
     soigneur: IdDeHerosPlace;
   };
-  desengagement: {
-    /** LDB 15 l.47 */
-    sacrifier: true;
-    /** LDB 15 l.59-61 */
-    fuir: true;
-    /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
-    acrobaties: boolean;
-  };
-  test: {
-    /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
-    participants: readonly IdDeCombattant[];
-    /** La voie du Test de scène « de X ou de Y » (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
-    voie: IdDeVoie;
-  };
-  testEtendu: {
-    /** Les participants du Test étendu (`CascadeStep.candidats`). LDB 12 l.170-200 ; #6561 */
-    participants: readonly IdDeCombattant[];
-  };
   manoeuvreDuNavire: {
     /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
     virage: number;
     /** En mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54, l.58 */
     distance: number;
   };
-  enfoncerLaPorte: {
-    /** EDO 11 l.93 ; `null` : à mains nues. */
+  cascadeEnBande: {
+    /** L'arme dont le héros de la rangée frappe la porte de l'étape (`meta.porte`) ; `null` : à mains nues. EDO 11 l.93 */
     arme: IdDArme | null;
   };
 }
@@ -254,6 +234,9 @@ const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet
   return attaquant && attaqueDeCle(traitsPortes(attaquant, catalogueDu(s)), String(e?.meta?.attaque), catalogueDu(s), attaquant)?.modeDAvantage === 'variable' ? null : 'nonOffert';
 };
 
+/** L'arme d'une rangée ne se règle que sur l'étape courante qui frappe une porte (`meta.porte`). EDO 11 l.93 */
+const offreDeLArmeDEnfoncement = ({ pendingCascade: pc }: Jeu): FermetureDuJet | null => (pc?.participants[pc.cursor]?.meta?.porte ? null : 'nonOffert');
+
 /** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */
 const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
   const pc = s.pendingCascade;
@@ -264,10 +247,15 @@ const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
 /** Le soin ne se règle que sur l'étape courante qui le joue, avant son dé (`soinDeLEtape`). */
 const offreDuSoin = (s: Pick<Jeu, 'pendingCascade'>): FermetureDuJet | null => (soinDeLEtape(s) ? null : 'nonOffert');
 
+/** La défense ne se règle que sur l'étape courante qui l'oppose à un coup. LDB 13 l.123 */
+const offreDeLaDefense = ({ pendingCascade: pc }: Jeu): FermetureDuJet | null => {
+  const due = pc?.participants[pc.cursor]?.meta?.defense;
+  return due && !due.sansOpposition ? null : 'nonOffert';
+};
+
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
   attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, imposerLeDe: { ...avant, offre: (s) => (tirImposeEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) }, manoeuvre: { ...avant, offre: (s) => (manoeuvreOfferte(s) ? null : 'nonOffert') }, localisationAuPalier: { ...apres, offre: (s) => (localisationAuPalierEnAttente(s) ? null : 'nonOffert') } },
-  defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), domaine: offertDuSort(avant, 'domaine'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
@@ -294,16 +282,13 @@ export const REGLAGES_DU_JET = {
     // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
     fourniture: { ...avant, portee: 'rangee', offre: offreDuSoin, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : soinDeLEtape(s)?.soin.fourniture ?? '') },
     soigneur: { ...avant, portee: 'rangee', offre: (s) => (s.battle ? 'nonOffert' : offreDuSoin(s)) },
+    reaction: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
+    armeDeParade: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
+    porteBouclier: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
+    riposte: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
   },
-  desengagement: {
-    sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
-    fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
-    acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
-  },
-  test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
-  testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },
-  enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },
+  cascadeEnBande: { arme: { ...avant, portee: 'rangee', offre: offreDeLArmeDEnfoncement } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };
 
 /** Le réglage de la Surincantation de chaque axe. */

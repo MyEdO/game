@@ -88,6 +88,7 @@ import { avecLaPosition } from '../noyau/compagnies';
 import { humanizeRefus } from '../noyau/codex/refus';
 import { planEnMer } from '../noyau/aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { prendreLaVoie } from '../noyau/rompreLeContact.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -929,7 +930,8 @@ describe('les sources de Désavantage dans l’écran de jet (CRB 024 l.50-54)',
     reluDans(jouer, H).engagedWith = E.map((e) => e.id);
     for (const e of E) reluDans(jouer, e).engagedWith = [H.id];
     jouer().rompreLEngagement();
-    jouer().jetLancer('desengagement');
+    prendreLaVoie(jouer, 'esquive');
+    jouer().jetLancer('cascade', jouer().pendingCascade!.participants[jouer().pendingCascade!.cursor].id);
     const zones = zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);
     const jets = zones['fenetre.corps'].filter((e) => e.type === 'jet');
     expect(jets.flatMap((j) => j.modificateurs ?? [])).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'puce', libelle: 'En surnombre', valeur: t('ecran.jet.desavantage') })]));

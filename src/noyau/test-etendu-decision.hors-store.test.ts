@@ -12,6 +12,7 @@ import { runFlow } from './effets/effets';
 import { testAnnonce } from './dialogue';
 import { condCtx } from './bourseFlow';
 import type { Flow, TestEtendu } from '../data/schemas/defs-scenes/effets';
+import { testEtendu } from './testEtendu.testkit';
 
 const source = { book: 'livre-de-base', page: 155 } as const;
 const catalogue = catalogueDeTest({
@@ -39,13 +40,13 @@ const annonce = (e: TestEtendu) => {
 
 /** La cible d'un Round que l'applier ouvre pour `e`, l'état rendu tel qu'avant. */
 function cibleOuverte(e: TestEtendu): number | undefined {
-  banc.setState({ pendingExtendedTest: null, pendingCascade: null });
+  banc.setState({ pendingCascade: null });
   runFlow(get, banc.setState, seul(e));
-  return get().pendingExtendedTest?.target;
+  return testEtendu(get())?.target;
 }
 
 beforeEach(() => {
-  banc.setState({ battle: null, party: [heros(1), heros(2)], flags: {}, pendingExtendedTest: null, pendingCascade: null, suspendedCascades: [] } as never);
+  banc.setState({ battle: null, party: [heros(1), heros(2)], flags: {}, pendingCascade: null, suspendedCascades: [] } as never);
 });
 
 describe('Test étendu — la décision de `resoudreFlowTest`', () => {
@@ -72,7 +73,7 @@ describe('Test étendu — la décision de `resoudreFlowTest`', () => {
     const garde = etendu({ gate: { kind: 'flag', expr: 'grille-atteinte' } });
     expect(annonce(garde)).toBeUndefined();
     runFlow(get, banc.setState, puis(garde));
-    expect(get().pendingExtendedTest).toBeNull();
+    expect(testEtendu(get())).toBeNull();
     expect(get().flags.apres).toBe(true);
   });
 
@@ -81,7 +82,7 @@ describe('Test étendu — la décision de `resoudreFlowTest`', () => {
     banc.setState({ flags: { 'grille-atteinte': true } });
     expect(annonce(garde)?.difficulty).toBe('difficile');
     runFlow(get, banc.setState, puis(garde));
-    expect(get().pendingExtendedTest).not.toBeNull();
+    expect(testEtendu(get())).not.toBeNull();
     expect(get().flags.apres).toBeUndefined();
   });
 });

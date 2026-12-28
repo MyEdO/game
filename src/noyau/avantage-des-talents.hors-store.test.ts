@@ -32,6 +32,7 @@ import { sourcesDAvantage } from '../engine/conditions';
 import { difficulteDEntreeEnFrenesie } from '../engine/psychology';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { fixtureText } from '../i18n/fixtureText';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const talent = (id: string, matches: NonNullable<Talent['test']>['matches']): Talent =>
@@ -62,10 +63,10 @@ describe('la source d’un Talent, sur la ligne avant le jet et une fois au dé'
   it('Test de scène : la ligne porte la source, le dé la compte une fois', () => {
     const banc = banqueAvec(porteur());
     runFlow(banc.getState, banc.setState, testFlow({ ...ESCALADE, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(causes(banc.getState().pendingTest!.sources)).toEqual([AU_TEST]);
+    expect(causes(testOuvert(banc.getState())!.sources)).toEqual([AU_TEST]);
     imposerLesD100(61);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest!).toMatchObject({ roll: 16, success: true, soldeDAvantage: 1 });
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!).toMatchObject({ roll: 16, success: true, soldeDAvantage: 1 });
   });
 
   it('étape de cascade : la ligne porte la source, le dé la compte une fois', () => {

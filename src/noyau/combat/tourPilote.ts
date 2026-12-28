@@ -14,8 +14,6 @@ import { setContact, clearContact } from '../../engine/engagement';
 import { elanDe, faitDElan, perdreLElan } from '../../engine/elan';
 import type { RegleDElan } from '../../engine/elan';
 import { spendableAdvantage } from './advantagePool';
-import { acrobatiesMeilleures, departLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './desengagement';
-import { adversairesEngages } from './surnombre';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import type { FlowTest } from '../../engine/flowCore';
 import { faitsDuLieu } from '../faitsDuLieu';
@@ -201,17 +199,6 @@ export function rienNaBouge(get: Get, acteur: Combatant, avant: ReturnType<typeo
   if (combatAdvanceBlocked(get())) return false;
   const apres = etatDuGeste(get, acteur);
   return (Object.keys(avant) as (keyof typeof avant)[]).every((k) => apres[k] === avant[k]);
-}
-
-/** La voie du Désengagement que la décision de l'IA prend au geste qui quitte le contact (LDB 15 l.43-61), en réglage
- *  de l'étape `desengagement` : l'Avantage s'il est ouvert, sinon l'Esquive (la paire de l'étape) ou Représentation
- *  (Acrobaties) quand elle vaut mieux, sinon la Fuite. CRB 035 l.47-49 */
-export function reglagesDuDesengagement(get: Get, acteur: Combatant): ArgumentsDuReglage[] {
-  const ctx = { active: acteur, battle: get().battle!, scene: get().scene };
-  if (!adversairesEngages(ctx).length || departLibre(ctx, get().catalogue)) return [];
-  if (peutSacrifierLAvantage(ctx, get().catalogue)) return [['desengagement', 'sacrifier', true]];
-  if (!refusDEsquiveDeDesengagement(ctx, get().catalogue)) return acrobatiesMeilleures(acteur, get().catalogue) ? [['desengagement', 'acrobaties', true]] : []; // CRB 035 l.49
-  return peutFuir(ctx) ? [['desengagement', 'fuir', true]] : [];
 }
 
 /** LDB 21 (Psychologie) l.27, Test de la fiche `calme-d-approche`. L'unité de la règle est LE DÉPLACEMENT :

@@ -34,6 +34,7 @@ import { cascadeDeTest } from './cascade.testkit';
 import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { cleDeFixture } from './noyau.testkit';
 import { REGLAGES_DU_JET, type DeclarationDuReglage } from './reglagesDuJet';
+import { cascadeDuTest } from './testDeScene.testkit';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -42,7 +43,7 @@ const ENTRIES = Object.entries(FLOW_VERBS) as [string, Entry][];
 const JET_OWNED = ENTRIES.filter(([, w]) => w.kind === 'mono' && !!w.jetOwner);
 
 /**
- * INVENTAIRE NOMINATIF des 13 flux mono (#1015, étendu #1017) — par flux, la liste LITTÉRALE de ses
+ * INVENTAIRE NOMINATIF des flux mono (#1015, étendu #1017) — par flux, la liste LITTÉRALE de ses
  * verbes, écrite à la main. Elle est confrontée à DEUX mesures qui, depuis #1017, doivent coïncider :
  *  - `FLOW_VERBS` : les verbes que le flux accepte, dont la possession suit le porteur du jet (`jetOwner`) — TOUS,
  *    `annuler` compris (fermer le jet d'autrui par une fenêtre partagée `'*'` était ouvert à tous les sièges) ;
@@ -54,10 +55,7 @@ const JET_OWNED = ENTRIES.filter(([, w]) => w.kind === 'mono' && !!w.jetOwner);
  */
 const INVENTORY: Record<string, readonly RollVerb[]> = {
   attaque:     ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'annuler', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
-  defense:    ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
   incantation:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  desengagement:  ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  test:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'annuler', 'inverser', 'valider'],
 };
 
 const H_HOST = 'h1'; // héros du siège 0 (hôte)
@@ -174,17 +172,14 @@ describe('#1005/#1015 — flux MONO : la dépense suit le PORTEUR du jet', () =>
   });
 
   /**
-   * #1017 — l'ANNULATION d'un jet mono suit elle aussi le porteur. Sonde : le Test d'un héros du
-   * siège 1 est l'étape COURANTE d'une cascade PARTAGÉE (`groupOwner` → owner de modale `'*'`, et
-   * `pendingTest` est un `covers` de cette entrée) ; hors route par porteur, `jetAnnuler('test')` retombait
-   * sur le repli `modalOwnerOf` et N'IMPORTE quel siège fermait le jet d'autrui.
+   * #1017 — l'ANNULATION d'un jet mono suit elle aussi le porteur : le Test d'un héros du siège 1, étape
+   * courante de sa cascade, ne se ferme que de son siège.
    */
-  it('(f) `annuler` : sur une fenêtre PARTAGÉE, seul le siège du porteur ferme le jet', () => {
-    const s = state({ pending: 'pendingTest', field: 'actorId' }, H_GUEST);
-    expect(modalOwnerOf(s), 'précondition : l’étape de cascade est PARTAGÉE').toBe('*');
-    expect(intentAllowedFor(s, 1, ...geste('test', 'annuler')), 'le siège du testeur annule SON Test').toBe(true);
-    expect(intentAllowedFor(s, 0, ...geste('test', 'annuler')), 'l’hôte ne ferme pas le Test d’un autre siège').toBe(false);
-    expect(intentAllowedFor(s, 2, ...geste('test', 'annuler')), 'le MJ ne ferme pas le Test d’un héros joueur').toBe(false);
+  it('(f) `annuler` : seul le siège du porteur ferme le jet', () => {
+    const s = state(CAST_JET, H_HOST, { pendingCast: null, pendingCascade: { ...cascadeDuTest({ actorId: H_GUEST, target: 40, annulable: {} }), purpose: 'combat' } } as Partial<Jeu>);
+    expect(intentAllowedFor(s, 1, ...geste('cascade', 'annuler')), 'le siège du testeur annule SON Test').toBe(true);
+    expect(intentAllowedFor(s, 0, ...geste('cascade', 'annuler')), 'l’hôte ne ferme pas le Test d’un autre siège').toBe(false);
+    expect(intentAllowedFor(s, 2, ...geste('cascade', 'annuler')), 'le MJ ne ferme pas le Test d’un héros joueur').toBe(false);
     // Le même verdict vaut pour l'attaque (2ᵉ flux mono à porter `annuler`).
     const a = state({ pending: 'pendingAttack', field: 'attackerId' }, H_GUEST);
     expect(intentAllowedFor(a, 1, ...geste('attaque', 'annuler'))).toBe(true);

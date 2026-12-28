@@ -22,6 +22,7 @@ import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { touchActors } from './combatOrParty';
+import { idDuTest } from './testDeScene.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 183 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -85,9 +86,9 @@ const pions = (c: Combatant, id: string): number => c.conditions.find((x) => x.i
 const ctxDe = (id?: string) => ({ idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT, ...(id ? { source: { kind: 'objet' as const, id } } : {}) });
 /** Le Test ouvert de scène tombe à `roll`. */
 const jouerLeTest = (banc: Banc, roll: number): void => {
-  banc.getState().jetLancer('test');
-  banc.getState().jetImposerLeResultat('test', roll);
-  banc.getState().jetValider('test');
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', roll, idDuTest(banc.getState()));
+  banc.getState().jetValider('cascade');
 };
 /** Le héros du banc boit `uid` et rate sa Résistance. */
 const empoisonner = (banc: Banc, uid: string): void => { banc.actions.utiliserLObjet(uid); jouerLeTest(banc, 98); };

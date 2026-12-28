@@ -42,6 +42,7 @@ import { refusDEchanger, refusDeDecider, refusDeRacheter, refusDeSEvader } from 
 import { villeDe } from './villes';
 import { A, B, D, poserSous } from './tourDeCampagne.testkit';
 import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
+import { testEtendu } from './testEtendu.testkit';
 
 const [LA_GUILDE, LA_LIGUE] = LIVRE_DES_FACTIONS['factions.json'];
 sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: 'rancon' }, { ...LA_LIGUE, captifs: 'enrolement' }]);
@@ -334,12 +335,11 @@ describe('les siens aux mains de l’ennemi', () => {
     fermer(o, () => {
       expect(refusDeSEvader(etat(o), groupeDe(o), 'pris')).toBeNull();
       auSiege(o, 'tenterLEvasion', [groupeDe(o), 'pris'] as never);
-      const p = etat(o).pendingExtendedTest!;
-      expect([p.actorId, p.skill?.id]).toEqual(['pris', 'discretion']);
-      const [{ id }] = p.rounds;
-      etat(o).jetLancer('testEtendu', id);
-      etat(o).jetImposerLeResultat('testEtendu', 1, id);
-      etat(o).jetValider('testEtendu');
+      const p = testEtendu(etat(o))!;
+      expect([p.actorId, p.teste.skill?.id]).toEqual(['pris', 'discretion']);
+      etat(o).jetLancer('cascadeEnBande', 'pris');
+      etat(o).jetImposerLeResultat('cascadeEnBande', 1, 'pris');
+      etat(o).jetValider('cascade');
       draineCascade(() => etat(o));
       expect([etat(o).detenus, etat(o).party.map((h) => [h.id, h.casier])]).toEqual([[], [['meneur', undefined], ['pris', undefined]]]);
     });

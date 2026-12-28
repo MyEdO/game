@@ -21,6 +21,7 @@ import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { bus, EVT } from './bus';
 import { PASSE } from './laissezPasser.testkit';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 describe('Talents du Momentum', () => {
   let banc: Banc;
@@ -35,7 +36,7 @@ describe('Talents du Momentum', () => {
   /** La fenêtre de Défense ouverte par la frappe, jouée, puis la cascade drainée. */
   function defendre(): void {
     const p = banc.getState().pendingCascade;
-    if (p?.participants[p.cursor]?.jet === 'defense') { banc.getState().jetLancer('defense'); banc.getState().jetValider('defense'); }
+    if (p?.participants[p.cursor]?.kind === 'jetDeDefense') { jouerLaDefense(banc.getState); }
     draineCascade(banc.getState, 30);
   }
   /** Un jet du coup, réussi ou raté, sans double. */
@@ -193,7 +194,7 @@ describe('Talents du Momentum', () => {
       expect([vif(E).freeAttacksThisRound?.[ASSAUT], vif(E).freeAttacksThisTurn?.momentum], 'l’attaque d’Assaut féroce est l’attaque achetée').toEqual([1, 1]);
       expect(elanDe(vif(E)), 'le Momentum est perdu').toBe(0);
       const p = banc.getState().pendingCascade!;
-      expect(p.participants[p.cursor]?.jet, 'la fenêtre de Défense de H').toBe('defense');
+      expect(p.participants[p.cursor]?.kind, 'la fenêtre de Défense de H').toBe('jetDeDefense');
       defendre();
       expect(banc.getState().pendingCascade, 'l’attaque est jouée').toBeNull();
       poserLElan(vif(E), 1);

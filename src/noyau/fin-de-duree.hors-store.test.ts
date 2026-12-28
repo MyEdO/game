@@ -23,6 +23,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -234,7 +235,7 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
   it('aucun Test à la consommation ; à la dissipation la perte de PB, puis le Test ; l’échec donne une Infection mineure', () => {
     const id = macher();
     expect(etapesDe(id)).toHaveLength(0);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(21);
     expect(entrees.some(perte)).toBe(false);

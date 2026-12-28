@@ -156,7 +156,7 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
  * JOUE UNE ÉTAPE de la cascade active, comme un joueur : sa voie RETENUE par `choisir` s'il la nomme, elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
  * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; le jet d'un flux (attaque, défense, Test de scène) se tire et
- * s'applique par ses verbes (`jetLancer(jet)`, `jetValider(jet)`), sauf le Désengagement, dont la phase nomme le flux. `auDeTombe` lit la fenêtre entre les dés et
+ * s'applique par ses verbes (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
  * la validation. Rend le `kind` de l'étape jouée (`undefined` si aucune cascade active).
  *
  * Pilote CANONIQUE de la cascade en test (#1426) : une copie par fichier dérive, et c'est ainsi qu'un
@@ -175,7 +175,7 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   const voie = offerte?.voies && !offerte.result ? choisir?.(offerte) : undefined;
   if (voie !== undefined) get().jetRegler('cascade', 'voie', voie, offerte!.id);
   const cur = enCours();
-  if (cur?.jet && cur.jet !== 'desengagement') {
+  if (cur?.jet) {
     get().jetLancer(cur.jet);
     get().jetValider(cur.jet);
     return cur.kind;

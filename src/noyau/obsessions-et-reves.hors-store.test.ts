@@ -35,6 +35,7 @@ import { intentAllowedFor } from './netOwnership';
 import { initialNet } from './etat';
 import { lireSave, snapshotSave } from './persistance/save';
 import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const COEURS = ['4e', '5e'] as const;
 const REGLE = 'regle-du-banc';
@@ -102,10 +103,10 @@ const declarer = (b: Banc, id: string, qui = 'e1') => b.getState().declarerLEtap
 /** Un Test de Force de `e1`, sous `contexte` ; `issue` : décidée par l'usage de séance, sinon jetée à `de`. */
 const tester = (b: Banc, contexte?: ContexteDeTest, issue?: 'reussite' | 'echec', de = 50) => {
   runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true, ...(contexte ? { contexte } : {}) }, EMPTY_FLOW as never, EMPTY_FLOW as never), 'Test', { heroId: 'e1' });
-  if (issue) b.getState().jetDeciderLIssue('test', issue);
-  else { imposerLesD100(de); b.getState().jetLancer('test'); }
-  const { success, sl, drDeReussite } = garanti(b.getState().pendingTest, 'test', 'Test ouvert');
-  b.getState().jetValider('test');
+  if (issue) b.getState().jetDeciderLIssue('cascade', issue, idDuTest(b.getState()));
+  else { imposerLesD100(de); b.getState().jetLancer('cascade', idDuTest(b.getState())); }
+  const { success, sl, drDeReussite } = garanti(testOuvert(b.getState()), 'test', 'Test ouvert');
+  b.getState().jetValider('cascade');
   return { success, sl, drDeReussite };
 };
 const couler = (b: Banc, jours: number) => { b.getState().laisserPasserLeTemps(jours * MINUTES_PER_DAY); };
@@ -247,10 +248,10 @@ describe('une Ambition prise comme une autre sorte (HEPG 17 l.9)', () => {
     expect(tester(b).sl).toBe(nu - 2);
     expect([compromis(b), tester(b).sl]).toEqual([0, nu]);
     runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true, contexte: 'psych' }, EMPTY_FLOW as never, EMPTY_FLOW as never), 'Test', { heroId: 'e1' });
-    b.getState().jetDeciderLIssue('test', 'echec');
+    b.getState().jetDeciderLIssue('cascade', 'echec', idDuTest(b.getState()));
     expect(refus(b), 'une fois par séance').toBe('jetFerme');
-    b.getState().jetLancer('test');
-    b.getState().jetValider('test');
+    b.getState().jetLancer('cascade', idDuTest(b.getState()));
+    b.getState().jetValider('cascade');
     finDeSeance(b);
     expect(tester(b, 'psych', 'echec')).toMatchObject({ success: false });
   });

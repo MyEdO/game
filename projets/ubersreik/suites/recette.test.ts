@@ -167,7 +167,7 @@ describe('la contrebande par les gestes du jeu (MyEdO/game#7473)', () => {
     expect(c.marche().bourse).toEqual(paye);
     c.geste('fenetreChoisir', 'marcheDeTerre', 'vendre', lot.uid);
     c.jeter(1);
-    c.geste('jetValider', 'etalLot');
+    c.geste('jetValider', 'cascade');
     c.trancher('conclure');
     expect(c.marche().cargaison).toEqual([]);
     expect(toBrass(c.marche().bourse)).toBe(toBrass(paye) + toBrass(lot.devis!.estimation));

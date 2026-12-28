@@ -17,6 +17,7 @@ import { relireLesConditionsDEtat } from '../effets/effets';
 import { gestesDExploration } from '../gestesDExploration';
 import { pratiquer, tirerSansEffet } from '../interlude.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
+import { idDuTest } from '../testDeScene.testkit';
 
 const [KONRAD, SOLDAT] = ['konrad', 'soldat-de-test'];
 const [LAISSEZ_PASSER, ESCORTE] = ['laissez-passer', 'contrat-d-escorte'];
@@ -107,8 +108,8 @@ it('graine 10 : démasqué, Konrad perd ses Revenus et non le soldat, puis redor
   expect([refus('revenus', KONRAD), refus('revenus', SOLDAT), refus('intrigue-persuader', KONRAD)]).toEqual(['accesReserve', null, null]);
   for (let essai = 0; essai < 3 && x.entache(KONRAD); essai++) {
     pratiquer(x.s, KONRAD, 'redorer-sa-reputation');
-    x.banc.actions.jetLancer('test');
-    x.banc.actions.jetValider('test');
+    x.banc.actions.jetLancer('cascade', idDuTest(x.banc.getState()));
+    x.banc.actions.jetValider('cascade');
   }
   expect([x.entache(KONRAD), refus('redorer-sa-reputation', KONRAD), refus('revenus', KONRAD)]).toEqual([false, 'accesReserve', null]);
 });

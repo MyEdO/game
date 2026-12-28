@@ -42,6 +42,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { testOuvert } from './testDeScene.testkit';
 
 const ESCROC = refLabel('effectTableRows', { id: 'conscience-escroc' }, undefined, CATALOGUE);
 
@@ -134,7 +135,7 @@ describe('leur aide (ADE3 11 l.21-23)', () => {
   /** Le bonus de Soutien du Test de Ragot, l'autre héros compris, et le nombre des aidants. */
   const soutien = (banc: Banc) => {
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'ragot' }, difficulty: 'intermediaire' }, EMPTY_FLOW, EMPTY_FLOW));
-    const ligne = ligneDe(banc.getState().pendingTest?.mods, refDeRegle('soutien'));
+    const ligne = ligneDe(testOuvert(banc.getState())?.mods, refDeRegle('soutien'));
     return ligne && [ligne.value, ligne.by?.length];
   };
   const maitres = [honnetes('maitres', 1), ...PLEINE];

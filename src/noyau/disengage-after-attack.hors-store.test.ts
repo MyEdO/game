@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
+import { prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,15 +33,11 @@ describe('Désengagement après avoir attaqué (option A — LDB 15 l.47)', () =
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, acted: true } });
 
     banc.getState().rompreLEngagement(); // doit ouvrir le menu malgré l'Action dépensée
-    const pd = banc.getState().pendingDisengage;
-    expect(pd).not.toBeNull();
-    expect(pd!.canSacrifice).toBe(true);
-    expect(pd!.refusEsquive).toEqual({ motif: 'actionSpent' }); // Esquive indisponible (coûte l'Action, LDB 15 l.49) → pas de boucle infinie
-
-    banc.getState().jetRegler('desengagement', 'sacrifier', true);
+    expect(voiesOffertes(banc.getState())).toMatchObject({ sacrifier: null, esquive: { motif: 'actionSpent' } }); // LDB 15 l.49
+    prendreLaVoie(banc.getState, 'sacrifier');
     st = banc.getState();
     expect(st.battle!.action).toBeNull(); expect(st.battle!.reachable.size).toBeGreaterThan(0); // mouvement libre rouvert (budget posé)
     expect(st.battle!.acted).toBe(true); // l'option A NE consomme PAS l'Action (préservée)
-    expect(st.pendingDisengage).toBeNull();
+    expect(st.pendingCascade).toBeNull();
   });
 });

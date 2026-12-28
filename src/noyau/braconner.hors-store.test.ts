@@ -28,6 +28,7 @@ import { lesDesA } from './battleRng.testkit';
 import type { CascadeRoll } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import type { EntreeDuJournal } from '../engine/journal';
+import { testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'deft-steps-light-fingers', page: 141 };
 const [CHASSE_DE_VOYAGE, CHASSER, BRACONNER] = ['chasse-de-voyage-de-fixture', 'chasser-de-fixture', 'braconner-de-fixture'];
@@ -153,7 +154,7 @@ function prisAuCerf(d10: number, m?: Montage): Banc {
   poserLeDe(banc, d10);
   return banc;
 }
-const finie = (banc: Banc) => [banc.getState().pendingCascade, banc.getState().pendingTest];
+const finie = (banc: Banc) => [banc.getState().pendingCascade, testOuvert(banc.getState())];
 
 describe('le domaine et ses prises', () => {
   it('offre le petit gibier et le gibier noble hors de son terrain, plus facile d’un cran, chacun à son délit', () => {
@@ -162,7 +163,7 @@ describe('le domaine et ses prises', () => {
     expect([offertes.has(LAPIN), offertes.get('petitGibier'), offertes.get(CERF), offertes.get('rentrer')])
       .toEqual([false, expect.stringMatching(/délit mineur$/), expect.stringMatching(/délit grave$/), expect.not.stringContaining('délit')]);
     choisir(banc, CERF);
-    expect(banc.getState().pendingTest?.difficulty).toBe('complexe');
+    expect(testOuvert(banc.getState())?.difficulty).toBe('complexe');
   });
 
   it('une prise est un délit, Mineur au petit gibier, Grave au cerf ; un Test raté n’en ajoute aucun ni ne tire de ronde', () => {
@@ -309,7 +310,7 @@ describe('la peine du braconnier', () => {
   it.each([true, false])('à 10, la nuit en forêt : Survie en extérieur Difficile, réussie %s, dont l’échec coûte une Blessure critique', (reussi) => {
     const banc = prisAuCerf(10);
     const entrees = capterLesEntrees(banc);
-    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'difficile', sujet: { skill: { id: 'survie-en-exterieur' } } });
+    expect(testOuvert(banc.getState())).toMatchObject({ difficulty: 'difficile', sujet: { skill: { id: 'survie-en-exterieur' } } });
     confirmerLeTestDuFlow(banc, reussi, reussi ? 0 : -2);
     purgee(banc, entrees, reussi);
   });

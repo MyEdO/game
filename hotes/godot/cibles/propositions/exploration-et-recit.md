@@ -27,7 +27,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 ## dialogue
 - La fenêtre du bas : à gauche le héros qui « portera le Test », au centre ses réponses numérotées, un Test
   de Charme en étiquette sur la réponse qui le demande, un prix sur celle qui coûte ; à droite le PNJ, son titre et
-  sa réplique. Les participants se règlent au bandeau du jet (`jetRegler('test','participants', ids)`).
+  sa réplique. Les participants se règlent au bandeau du jet (`jetRegler('cascade','participants', ids, étape)`).
 - À valider : le coût d'une réponse (« 4 sc ») dit sans payeur, le noyau le prend au total des bourses
   (`src/noyau/bourseFlow.ts`, `refusDuMontant`).
 

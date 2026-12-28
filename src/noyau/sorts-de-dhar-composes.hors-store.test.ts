@@ -22,6 +22,8 @@ import { meteoDuLieu } from './meteoDuLieu';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { poserLesSorts } from './sortDeTest.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const RIEN = enSequence();
 const CALME = { id: 'calme' };
@@ -121,10 +123,8 @@ describe('La frappe à la ronde (TOS 28 l.73)', () => {
     const frappes: [string, number][] = [];
     for (let i = 0; i < 4 && jeu().pendingAttack; i++) {
       jouerLaFrappe(jeu, 11);
-      frappes.push([jeu().pendingDefense!.defenderId, tus()]);
-      jeu().jetLancer('defense');
-      jeu().jetImposerLeResultat('defense', 97);
-      jeu().jetValider('defense');
+      frappes.push([defenseEnCours(jeu())!.defenderId, tus()]);
+      jouerLaDefense(jeu, 97);
       for (let n = 0; n < 20 && jeu().pendingCascade && !jeu().pendingAttack; n++) avanceEtapeCascade(jeu);
     }
     expect([frappes, tus()]).toEqual([[['ami', 1], ['autre', 1]], 0]);

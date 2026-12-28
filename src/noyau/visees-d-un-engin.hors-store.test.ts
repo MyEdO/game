@@ -28,6 +28,7 @@ import { buildScene } from './mapSpec';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const MUNITION = 'balles-et-poudre-pierrier';
@@ -231,7 +232,7 @@ describe('un accès (EW 19 l.131)', () => {
     ouvrir(30, null, 'cocher');
     expect(g().pendingAttack?.targetId).toBe('cocher');
     jeter();
-    lesDesA(5, 95, () => { g().jetLancer('defense'); g().jetValider('defense'); });
+    lesDesA(5, 95, () => { jouerLaDefense(g); });
     finir();
     expect(pertes('cocher')).toBeGreaterThan(0);
   });

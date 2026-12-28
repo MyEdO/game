@@ -20,6 +20,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { corruptionDue } from './corruptionDue.testkit';
+import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'LDB', page: 0 };
 const ELFE = 'hauts-elfes';
@@ -164,13 +165,13 @@ describe('Le Sombre Pacte des Elfes (HEPG 48 l.29)', () => {
     const h = { ...heros(speciesId), fortune: 0 };
     const banc = ouvrirLeBanc({ etat: { party: [h] } });
     const debut = fromDate({ annee: 2512, mois: 2, jour: 10, heure: 12, minute: 0 });
-    banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut), pendingTest: {
+    banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut), pendingCascade: cascadeDuTest({
       sujet: { ...TESTE_DE_TEST, skill: { id: skill } }, actorId: h.id, label: 'Test', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40,
       roll: 95, sl: drFixe(-6), success: verdictFixe(false), isDouble: false, onSuccess: [], onFailure: [],
-    } as never });
-    lesDesA(5, 21, () => banc.actions.jetPactiser('test'));
-    const { roll, sl } = banc.getState().pendingTest!;
-    banc.setState({ pendingTest: null });
+    } as never) });
+    lesDesA(5, 21, () => banc.actions.jetPactiser('cascade', idDuTest(banc.getState())));
+    const { roll, sl } = testOuvert(banc.getState())!;
+    banc.setState({ pendingCascade: null });
     return { banc, id: h.id, roll, sl: Number(sl), corruption: lire(banc, h.id).corruption };
   }
   const nuit = (banc: Banc) => {

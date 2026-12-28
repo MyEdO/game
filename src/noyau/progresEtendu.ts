@@ -2,16 +2,14 @@
  * PROGRÈS d'un Test ÉTENDU après son jet (LDB 12 l.170-185 ; CRB 076 l.111-113) : UNE fonction par flux, lue par le
  * geste qui l'applique ET par la fenêtre qui l'annonce. Le pas est `extendedTestStep`.
  */
-import type { PendingExtendedTest, ExtendedTestRound } from './pendings/testEtendu';
-import type { CascadeStep } from './pendings/cascade';
+import type { TestEtendu } from './pendings/testEtendu';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import {
-  cibleDe,
   cibleDuTest,
   extendedTestStep,
   extendedTestSteps,
   isDoubleRoll,
   issueModulee,
-  type Cible,
   type ModulationDuJet,
   estJete,
 } from '../engine/tests';
@@ -44,47 +42,23 @@ import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
 import { drDesEffets } from '../engine/conditions';
 
-/** Les rangées du Round `n` d'un Test étendu : le meneur, puis chacun de ses aidants. CRB 076 l.115 */
-export function rangeesDuRound(p: Pick<PendingExtendedTest, 'aidants'>, n: number): ExtendedTestRound[] {
-  return [{ id: `round-${n}`, interactive: true, result: null },
-    ...(p.aidants ?? []).map((a) => ({ id: `round-${n}-${a.id}`, interactive: true, result: null, aidant: a.id }))];
-}
-
-/** Le nombre de Rounds ouverts d'un Test étendu (une rangée du meneur chacun). */
-export const roundsOuverts = (p: Pick<PendingExtendedTest, 'rounds'>): number => p.rounds.filter((r) => !r.aidant).length;
-
-/** Les rangées du Round courant d'un Test étendu : depuis la dernière rangée du meneur. */
-export function rangeesDuRoundCourant(p: Pick<PendingExtendedTest, 'rounds'>): ExtendedTestRound[] {
-  const debut = p.rounds.map((r) => !r.aidant).lastIndexOf(true);
-  return debut < 0 ? [] : p.rounds.slice(debut);
-}
-
-/** Le porteur de la rangée `r` : son aidant, sinon le meneur. */
-export const porteurDeLaRangee = (p: Pick<PendingExtendedTest, 'actorId'>, r: ExtendedTestRound): string => r.aidant ?? p.actorId;
-
-/** La cible de la rangée `r` : celle de son aidant, sinon celle du meneur. */
-export function cibleDeLaRangee(p: Pick<PendingExtendedTest, 'aidants' | 'actorId'> & Parameters<typeof cibleDe>[0], r: ExtendedTestRound): Cible {
-  return cibleDe(r.aidant ? garanti(p.aidants?.find((a) => a.id === r.aidant), r.aidant, 'aidant du Test étendu') : p);
-}
-
-/** Le progrès du Round courant d'un Test étendu, `null` tant qu'une de ses rangées n'est pas jetée : les DR du meneur et
- *  de ses aidants s'ajoutent au total partagé ; une cible nulle est un Test simple, qu'une réussite clôt. LDB 12 l.170-185 ;
- *  CRB 076 l.111-115 ; CRB 021 l.608 ; DSLF 095 l.7 */
+/** Le progrès du Test étendu que joue l'étape `step` après son Round, `null` tant qu'une de ses rangées n'est pas jetée : les
+ *  DR du meneur et de ses aidants s'ajoutent au total partagé ; une cible nulle est un Test simple, qu'une réussite clôt.
+ *  LDB 12 l.170-185 ; CRB 076 l.111-115 ; CRB 021 l.608 ; DSLF 095 l.7 */
 export function progresDuRound(
-  p: PendingExtendedTest, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
+  { drCible, total }: TestEtendu, rangees: readonly BatchParticipant[], porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestSteps> | null {
-  const rangees = rangeesDuRoundCourant(p);
   const jets = rangees.flatMap((r) => {
-    if (r.result == null) return [];
-    const c = porteur(porteurDeLaRangee(p, r));
-    return [{ ...r.result, isDouble: isDoubleRoll(r.result.roll), drDouble: !!c && !!capaciteSurLaCompetence(c, 'doubleLeProgresEtendu', p.skill, cat) }];
+    if (!estJete(r.result)) return [];
+    const c = porteur(r.id);
+    return [{ ...r.result, isDouble: isDoubleRoll(r.result.roll), drDouble: !!c && !!capaciteSurLaCompetence(c, 'doubleLeProgresEtendu', r.teste.skill, cat) }];
   });
   if (!jets.length || jets.length < rangees.length) return null;
-  if (!p.drCible) {
+  if (!drCible) {
     const cloture = jets.findIndex((r) => r.success);
-    return { total: p.total, done: cloture >= 0, echoue: false, ...(cloture < 0 ? {} : { cloture }) };
+    return { total, done: cloture >= 0, echoue: false, ...(cloture < 0 ? {} : { cloture }) };
   }
-  return extendedTestSteps(p.total, jets, p.drCible, getTestPolicy(cat));
+  return extendedTestSteps(total, jets, drCible, getTestPolicy(cat));
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul

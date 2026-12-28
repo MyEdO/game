@@ -6,6 +6,7 @@ import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,7 +33,7 @@ describe('Soutien à un Test — Augmentation + adjacence + exclusion (#467/#105
     const far = skilled('h3', { x: 20, y: 20 }); // hors de portée
     banc.setState({ battle: battleOf([leader, near, far]), party: [leader, near, far] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(55); // 45 + 1×10 (near seul)
+    expect(testOuvert(banc.getState())!.skillValue).toBe(55); // 45 + 1×10 (near seul)
   });
 
   it('EN COMBAT, tous adjacents : les DEUX supporters comptent (plafond BAg 4 non atteint)', () => {
@@ -41,7 +42,7 @@ describe('Soutien à un Test — Augmentation + adjacence + exclusion (#467/#105
     const near2 = skilled('h3', { x: 4, y: 5 });
     banc.setState({ battle: battleOf([leader, near1, near2]), party: [leader, near1, near2] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(65); // 45 + 2×10
+    expect(testOuvert(banc.getState())!.skillValue).toBe(65); // 45 + 2×10
   });
 
   it('EN COMBAT, adjacent mais SANS Augmentation (l.195) : aucun +10', () => {
@@ -49,7 +50,7 @@ describe('Soutien à un Test — Augmentation + adjacence + exclusion (#467/#105
     const near = skilled('h2', { x: 6, y: 5 }, 30, 0); // adjacent, 0 Augmentation
     banc.setState({ battle: battleOf([leader, near]), party: [leader, near] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(45); // base seule
+    expect(testOuvert(banc.getState())!.skillValue).toBe(45); // base seule
   });
 
   it('HORS COMBAT : supporter à 1 Augmentation → +10 ; à 0 Augmentation (l.195) → rien', () => {
@@ -57,12 +58,12 @@ describe('Soutien à un Test — Augmentation + adjacence + exclusion (#467/#105
     const avance = skilled('h2', undefined, 30, 1);
     banc.setState({ battle: null, party: [leader, avance] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(55); // 45 + 10
+    expect(testOuvert(banc.getState())!.skillValue).toBe(55); // 45 + 10
 
     const novice = skilled('h3', undefined, 30, 0);
-    banc.setState({ battle: null, pendingTest: null, party: [leader, novice] });
+    banc.setState({ battle: null, pendingCascade: null, party: [leader, novice] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(45);
+    expect(testOuvert(banc.getState())!.skillValue).toBe(45);
   });
 
   it('`noSupport` (l.197, résistance maladie/poison/peur/danger) : AUCUN Soutien même adjacent/capable', () => {
@@ -70,6 +71,6 @@ describe('Soutien à un Test — Augmentation + adjacence + exclusion (#467/#105
     const near = skilled('h2', { x: 6, y: 5 });
     banc.setState({ battle: battleOf([leader, near]), party: [leader, near] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(45); // base seule, Soutien coupé à la source
+    expect(testOuvert(banc.getState())!.skillValue).toBe(45); // base seule, Soutien coupé à la source
   });
 });

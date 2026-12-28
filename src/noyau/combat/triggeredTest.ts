@@ -159,7 +159,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, FrappesDeManoeuvre, BladeTrapFreeze, OpposedFreeze, CumulsOpposes } from '../pendings/gels';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { BatchParticipant, CascadeStep } from '../pendings/cascade';
-import type { PendingTest } from '../pendings/test';
+import type { TestDeScene } from '../pendings/test';
 import type { Cloture } from '../pendings/cloture';
 import type { RepartitionEnCours } from '../pendings/butin';
 import { battleRng } from '../battleRng';
@@ -170,7 +170,7 @@ import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { jouerLesClotures, confierLaSuite, comptePorteursDeSuite } from '../effets/suites';
 import { brancheDeLEtape, offreAuDecideur, refusDeLaBranche, detailDeBranche } from '../effets/branches';
 import { jouerSurLeNavire } from '../effets/feuille';
-import { MAIN_RENDUE, type SignalDeSuite } from '../effets/marche';
+import { MAIN_RENDUE } from '../effets/marche';
 import { openWaterExposure } from '../effets/exposition';
 import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
 import { apaiserUnTourbillon } from './tourbillon';
@@ -938,10 +938,10 @@ export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
 
 /** Dit, à l'appel, si la main a été rendue depuis ce relevé : une étape qui attend, ou la fenêtre d'un coup, s'est ouverte. */
 function releverLaMain(get: Get): () => boolean {
-  const { pendingAttack: attaque, pendingDefense: defense } = get(), porteurs = comptePorteursDeSuite(get());
+  const { pendingAttack: attaque } = get(), porteurs = comptePorteursDeSuite(get());
   return () => {
     const s = get();
-    return comptePorteursDeSuite(s) > porteurs || (!!s.pendingAttack && s.pendingAttack !== attaque) || (!!s.pendingDefense && s.pendingDefense !== defense);
+    return comptePorteursDeSuite(s) > porteurs || (!!s.pendingAttack && s.pendingAttack !== attaque);
   };
 }
 
@@ -1769,14 +1769,14 @@ export function ligneDeDesignation(cible: Combatant, personne: Pick<Personne, 'i
 
 /**
  * Route un Test déclenché vers la séquence courante ou celle de sa situation. Un Test subi
- * indépendant conserve son hôte de Test, qui porte sa branche et la reprise par acteur.
+ * indépendant s'ouvre en Test de scène, qui porte sa branche et la reprise par acteur.
  */
 export function routeTriggeredTest(
   get: Get, set: SetFn, target: Combatant, actor: Combatant, flow: Flow, opsCtx?: OpsCtx,
   suiteEnCascade = false, acte?: ActeReconnu,
 ): void {
   const s = get();
-  if (!suiteEnCascade && !rencontreEngagee(s) && !ancreDeLaCascade(s) && !s.pendingTest && flow.kind === 'test' && target.kind === 'heros' && surfaceOf(get, target.id)) {
+  if (!suiteEnCascade && !rencontreEngagee(s) && !ancreDeLaCascade(s) && flow.kind === 'test' && target.kind === 'heros' && surfaceOf(get, target.id)) {
     const cat = s.catalogue;
     const cc = combatConditionCtx(target, { ...opsCtx, catalogue: cat }, faitsDuLieu(get));
     // Un Test SUBI (effet déclenché : Venin, Hurlement, Crampes, zone franchie…) n'est pas soutenu —
@@ -1784,7 +1784,7 @@ export function routeTriggeredTest(
     // Enjeu DÉRIVÉ du porteur si la donnée n'en déclare pas (#1262 V2 L6d) — la modale HORS COMBAT dit
     // ce qui se joue exactement comme l'étape de cascade : même porte, même deux étages.
     const ft = { ...withDerivedStake(flow.test, opsCtx?.source, cat), noSupport: flow.test.noSupport ?? true };
-    // Le pending porte le VOCABULAIRE de la branche (`target`/`caster`) : c'est lui qui, à la reprise,
+    // L'étape porte le VOCABULAIRE de la branche (`target`/`caster`) : c'est lui qui, à la reprise,
     // envoie branche et continuation au marcheur d'ACTEUR (`reprendreTestSubi`) plutôt qu'à celui de
     // scène. Ids seuls, même prédicat que l'`extraMeta` de l'étape de cascade (`resolveFlowTest`,
     // `extraMeta`) : le lanceur n'entre que lorsqu'il DIFFÈRE du sujet. Le libellé de la source voyage
@@ -1807,7 +1807,7 @@ export function routeTriggeredTest(
 }
 
 /**
- * REPRISE de la branche d'un Test SUBI (`PendingTest.subi`, posé par la porte ci-dessus) — le pendant
+ * REPRISE de la branche d'un Test SUBI (`TestDeScene.subi`, posé par la porte ci-dessus) — le pendant
  * de la clôture `reprendreFlowDeCombat` (`combat/`) pour la modale de Test : la branche et
  * la continuation d'un Test SUBI parlent `target`/`caster`, vocabulaire que seul `runCombatFlow`
  * honore (sa `feuille` : `on === 'caster'` → lanceur, sinon cible). Le contexte est RECONSTRUIT depuis
@@ -1819,28 +1819,23 @@ export function routeTriggeredTest(
  * (`entreeDeConsequencePerdue`, comme l'applier `operationsDe`). Lanceur irrésoluble : on retombe sur le sujet,
  * parité avec le combat (`applyTriggeredTestBranch` : `exec?.caster ?? c`).
  */
-export function reprendreTestSubi(get: Get, set: SetFn, pt: PendingTest, issue: IssueDeTest): SignalDeSuite {
-  const { casterId, franchissement, ...gele } = pt.subi ?? {};
+export function reprendreTestSubi(get: Get, set: SetFn, actorId: string, { subi, onSuccess, onFailure }: TestDeScene, issue: IssueDeTest): void {
+  const { casterId, franchissement, ...gele } = subi ?? {};
   const label = nomDeSource(gele);
-  const sujet = porteurParId(get(), pt.actorId);
+  const sujet = porteurParId(get(), actorId);
   if (!sujet || sujet.dead) {
     journaliser(get, set, [entreeDeConsequencePerdue(sourceDuLot(gele) ?? { libelle: dataLabel(label) }, 'cible')]);
-    return undefined;
+    return;
   }
   const caster = (casterId ? porteurParId(get(), casterId) : undefined) ?? sujet;
-  const branche = issue.reussi ? pt.onSuccess : pt.onFailure;
-  const avant = comptePorteursDeSuite(get());
   runCombatFlow({
     get, set, target: sujet, caster, label, opsCtx: { ...gele, issue },
-  }, branche ?? EMPTY_FLOW);
+  }, issue.reussi ? onSuccess : onFailure);
   if (franchissement) poursuivreLeFranchissement(get, set, franchissement, issue.reussi);
   // Les lignes de la branche partent dans la file différée (SOURCE UNIQUE des hooks profonds) ; leur
   // destination est choisie par le ROUTAGE UNIQUE `journaliser` (`combatLog.ts`, #1881), jamais par une
   // écriture nue de `battle.log` ici.
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
-  // Une feuille partie à la PORTE (#1508) a reçu la suite : l'appelant n'a plus à jouer ses clôtures
-  // devant le dé — même compte canonique que `jouerLesClotures`.
-  return comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
 }
 
 /**

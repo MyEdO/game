@@ -36,6 +36,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { ciblesDeLaMonture } from './mount';
 import { cibleImposee } from './refusDuTour';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -94,7 +95,7 @@ describe('Emprise sur les animaux en combat', () => {
     deDeCombat(50);
     runEnemyAI(banc.getState, banc.setState, E.id);
     banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
-    const vises = [banc.getState().pendingDefense?.defenderId, ...(vif(E).attackedThisRound ?? [])].flatMap((id) => (id ? [id] : []));
+    const vises = [defenseEnCours(banc.getState())?.defenderId, ...(vif(E).attackedThisRound ?? [])].flatMap((id) => (id ? [id] : []));
     banc.abandonner();
     return [...new Set(vises)];
   }

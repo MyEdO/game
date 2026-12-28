@@ -879,7 +879,7 @@ async function parcoursCombat() {
   assert.ok(lignesDEtape.length <= 1 && lignesDEtape.every((texte) => texte === 'Défense'), `l’étape de la Défense, dont le jet nomme le héros, ne redit pas ${defenseur.nom} : ${JSON.stringify(lignesDEtape)}`)
   noter(`Défense ouverte par les minuteurs : ${corps(v)} ; à ${defenseur.nom}`)
   await capturer('2928-6c-5-defense')
-  const [jetDeDefense, reagir] = [enFocus(v).id, 'jetRegler@defense#reaction']
+  const [jetDeDefense, reagir] = [enFocus(v).id, 'jetRegler@cascade#reaction']
   assert.ok(ouverts(v).includes(reagir), 'avant le jet, la réaction se dessine')
   noter(`gestes dessinés avant la Défense : ${ouverts(v).join(', ')}`)
   await cliquerBouton(bouton(enFocus(v)))

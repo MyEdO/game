@@ -86,6 +86,7 @@ import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { cibleBrute, evaluateTest } from '../engine/tests';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
@@ -679,9 +680,9 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   const calePleine = () => set({ vessel: { ...get().vessel!, cargo: [{ uid: 'plein', cargoId: 'bois-mer', enc: 450, basePriceGold: 1 }] } });
   /** Lance le Test ouvert par le flux, en pose l'issue, puis le valide. */
   const joueLeTest = (reussi: boolean) => {
-    get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    set({ pendingCascade: testAvec(get(), { roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) }) });
+    get().jetValider('cascade');
   };
 
   it('Message dans une bouteille : secourir le naufragé, un marin de plus (l.202-204)', () => {
@@ -1122,9 +1123,9 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     avanceEtapeCascade(get, undefined, () => (oui ? 'oui' : 'non'));
   };
   const joueLeTest = (reussi: boolean) => {
-    get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    set({ pendingCascade: testAvec(get(), { roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) }) });
+    get().jetValider('cascade');
   };
   /** Pose, dans l'ordre, les dés des valeurs liées que l'escale a ouverts à la porte (`valeurLieeDe`). */
   const valeurs = (...poses: number[]) =>
@@ -1361,7 +1362,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.145, l.149, l.155-157, l.
       ...reste,
     ] });
     jour('presage-divin-albatros');
-    expect(get().pendingTest?.actorId).toBe(h0.id);
+    expect(testOuvert(get())?.actorId).toBe(h0.id);
     expect(candidatsDuTest(get()).map((c) => c.id)).toEqual([]);
   });
 
@@ -1741,9 +1742,9 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     runSeaDay(get, set);
   }
   const joueLeTest = (reussi: boolean) => {
-    get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    set({ pendingCascade: testAvec(get(), { roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) }) });
+    get().jetValider('cascade');
   };
   const profil = () => currentPort(get)!.port;
   const ici = (id: string) => deuxPorts.places.find((p) => p.id === id)!;

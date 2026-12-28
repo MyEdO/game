@@ -37,6 +37,7 @@ import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { texteRedige } from './journal.testkit';
 import { projeter, PROJECTION_SANS_BORNE } from './projection';
+import { cascadeDuTest, idDuTest, testAvec, testOuvert } from '../noyau/testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 const EDITIONS = [
@@ -190,30 +191,30 @@ function vu(banc: Banc) {
 }
 /** Ouvre le Test de Savoir de Herta, son premier dé posé à un échec, 99. */
 function rater(banc: Banc): void {
-  banc.setState({ pendingTest: {
+  banc.setState({ pendingCascade: cascadeDuTest({
     sujet: { skill: { id: 'savoir', spec: 'histoire' } }, actorId: HERTA, label: 'Savoir', skillValue: 50, difficulty: 'intermediaire', requireSL: 0, target: 50, roll: null,
     success: verdictFixe(false), sl: drFixe(0), onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
-  } });
-  banc.getState().jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: 99, success: verdictFixe(false), sl: drFixe(-5) } }));
+  }) });
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  banc.setState((s) => ({ pendingCascade: testAvec(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-5) }) }));
 }
 /** Relance le Test ouvert, les d100 que tire le noyau tombant à `des` ; rend le dé montré et le nombre de dés tirés. */
 function relancer(banc: Banc, des: readonly number[]): { montre: number | null | undefined; tires: number } {
   imposerLesD100(...des);
-  banc.getState().jetRelancer('test');
+  banc.getState().jetRelancer('cascade', idDuTest(banc.getState()));
   const tires = vi.mocked(battleRng().int).mock.calls.length;
   vi.restoreAllMocks();
-  return { montre: banc.getState().pendingTest?.roll, tires };
+  return { montre: testOuvert(banc.getState())?.roll, tires };
 }
 
 describe('le beau parleur ne se distingue pas (LDB 23 l.118 ; CRB 048 l.90)', () => {
   it.each(EDITIONS)('cœur $coeur : à même tirage, tout ce que l’hôte montre est le même, avant et après la relance', ({ coeur, consulter }) => {
     const party = deux(coeur);
-    const [vrai, faux] = [true, false].map((reussi) => {
+    const montrer = (reussi: boolean) => {
       const banc = monter(coeur, { ici: VILLE, party });
       const pendant: unknown[] = [];
       lesDesA(1, reussi ? 1 : 99, () => pratiquer(banc.getState, HERTA, consulter));
-      expect([banc.getState().pendingTest, banc.getState().pendingCascade?.participants.map((e) => e.jet ?? null)], 'aucune fenêtre de Test').toEqual([null, [null]]);
+      expect([testOuvert(banc.getState()), banc.getState().pendingCascade?.participants.map((e) => e.jet ?? null)], 'aucune fenêtre de Test').toEqual([null, [null]]);
       pendant.push(vu(banc));
       while (banc.getState().pendingCascade) lesDesA(1, 90, () => draineEtapes(banc.getState, 1));
       pendant.push(vu(banc));
@@ -223,7 +224,7 @@ describe('le beau parleur ne se distingue pas (LDB 23 l.118 ; CRB 048 l.90)', ()
       pendant.push(vu(banc));
       expect(relancer(banc, [30, 30]).montre).toBe(30);
       pendant.push(vu(banc));
-      banc.getState().jetValider('test');
+      banc.getState().jetValider('cascade');
       expect((lui(banc).activeEffects ?? []).some((e) => e.freeReroll), 'témoin : la première relance est dépensée').toBe(false);
       pratiquer(banc.getState, HERTA, consulter);
       expect((lui(banc).activeEffects ?? []).filter((e) => e.freeReroll).map((e) => !!e.relanceTrompeuse), 'reconsulté, il trompe encore').toEqual([!reussi]);
@@ -232,7 +233,8 @@ describe('le beau parleur ne se distingue pas (LDB 23 l.118 ; CRB 048 l.90)', ()
       expect(relancer(banc, [30, 30])).toEqual({ montre: 30, tires: reussi ? 1 : 2 });
       pendant.push(vu(banc));
       return { banc, pendant };
-    });
+    };
+    const vrai = montrer(true), faux = montrer(false);
     for (const [i, moment] of ['le dé de la table à jeter', 'l’expert trouvé', 'le Test raté', 'le Test relancé', 'l’expert reconsulté', 'son conseil relancé'].entries()) expect(faux.pendant[i], moment).toEqual(vrai.pendant[i]);
     const caches = textes(faux.banc).filter((x) => x.includes('jet caché'));
     expect(caches, 'une seule ligne « jet caché », sans dé').toHaveLength(1);

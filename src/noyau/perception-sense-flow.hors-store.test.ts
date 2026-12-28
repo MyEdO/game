@@ -7,6 +7,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { traumaById } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,18 +32,18 @@ describe('Surdité — restriction fire par le sens authoré du Test de scène (
   it('Test de Perception AUDITIF (sense:ouie) → −20 appliqué', () => {
     banc.setState({ party: [deafHero()] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, sense: 'ouie', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(20); // I 40 − 20 (Surdité)
+    expect(testOuvert(banc.getState())!.skillValue).toBe(20); // I 40 − 20 (Surdité)
   });
 
   it('Test de Perception VISUEL (sense:vue) → PAS de pénalité (le sourd voit)', () => {
     banc.setState({ party: [deafHero()] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, sense: 'vue', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(40); // I 40, malus auditif inapplicable
+    expect(testOuvert(banc.getState())!.skillValue).toBe(40); // I 40, malus auditif inapplicable
   });
 
   it('Test de Perception GÉNÉRIQUE (sans sens authoré) → −20 par défaut (conservateur : indices sonores ratés)', () => {
     banc.setState({ party: [deafHero()] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(banc.getState().pendingTest!.skillValue).toBe(20); // I 40 − 20 (défaut applique)
+    expect(testOuvert(banc.getState())!.skillValue).toBe(20); // I 40 − 20 (défaut applique)
   });
 });

@@ -36,6 +36,8 @@ import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[] = [sword], pv = 40): Combatant =>
@@ -55,7 +57,7 @@ function poser(banc: Banc, seed: number, combattants: Combatant[]): void {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: combattants.filter((c) => c.kind === 'heros'),
-    pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [],
+    pendingAttack: null, pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
 }
@@ -90,7 +92,7 @@ const auPremierTour = () => b().turn === 0 && b().round === 1 && !b().over;
  *  toute autre étape par le kit (`avanceEtapeCascade`). */
 function jouerLaSequence(borne = 40): void {
   for (let i = 0; i < borne; i++) {
-    if (g().pendingDefense) { g().jetLancer('defense'); g().jetValider('defense'); continue; }
+    if (defenseEnCours(g())) { jouerLaDefense(g); continue; }
     if (avanceEtapeCascade(g) === undefined) return;
   }
 }
@@ -126,10 +128,10 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     let fenetre = false;
     let preuve: { suite?: string; parquee: boolean; reticule?: string; attaques: number } | null = null;
     for (let i = 0; i < 300 && auPremierTour(); i++) {
-      const avant = !!g().pendingDefense;
+      const avant = !!defenseEnCours(g());
       if (!banc.jusquALaProchaine()) break;
-      if (g().pendingDefense) fenetre = true;
-      if (avant && !g().pendingDefense && !preuve) preuve = { suite: suite(), parquee: parquee(), reticule: g().actorAim?.fromId, attaques: attaques('h', 'e') };
+      if (defenseEnCours(g())) fenetre = true;
+      if (avant && !defenseEnCours(g()) && !preuve) preuve = { suite: suite(), parquee: parquee(), reticule: g().actorAim?.fromId, attaques: attaques('h', 'e') };
     }
     expect(fenetre, 'chemin : la riposte ouvre SA fenêtre sur le chargeur').toBe(true);
     expect(preuve, 'preuve d’instance : à la fermeture, la frappe est la SUITE armée du tour, réticule tenu, rien frappé').toEqual({ suite: 'frappePilotee', parquee: false, reticule: 'h', attaques: 0 });
@@ -143,12 +145,12 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     clearAiTurnLog();
     charge(banc, 3);
     maybeRunEnemyTurn(g, banc.setState);
-    tantQue(() => !g().pendingDefense);
-    expect(g().pendingDefense?.defenderId, 'chemin : le chargeur se défend de la riposte').toBe('h');
-    const fenetreRiposte = g().pendingDefense;
+    tantQue(() => !defenseEnCours(g()));
+    expect(defenseEnCours(g())?.defenderId, 'chemin : le chargeur se défend de la riposte').toBe('h');
+    const fenetreRiposte = defenseEnCours(g());
     passerEnManuel(); // la fenêtre tient la main du joueur
     expect(() => banc.reprendreTout()).not.toThrow();
-    expect(g().pendingDefense, 'la fenêtre de la riposte tient toujours la main').toBe(fenetreRiposte);
+    expect(defenseEnCours(g()), 'la fenêtre de la riposte tient toujours la main').toEqual(fenetreRiposte);
     expect([suite(), parquee(), attaques('h', 'e')], 'la frappe échue sur la main tenue est PARQUÉE, rien frappé').toEqual(['frappePilotee', true, 0]);
     jouerLaSequence();
     remettreLAutoCombat();
@@ -204,7 +206,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     clearAiTurnLog();
     charge(banc, 3);
     maybeRunEnemyTurn(g, banc.setState);
-    tantQue(() => !g().pendingDefense);
+    tantQue(() => !defenseEnCours(g()));
     passerEnManuel();
     banc.reprendreTout();
     expect([suite(), parquee()], 'chemin : la frappe est parquée').toEqual(['frappePilotee', true]);
@@ -228,8 +230,8 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     clearAiTurnLog();
     charge(banc, 3);
     maybeRunEnemyTurn(g, banc.setState);
-    tantQue(() => !g().pendingDefense);
-    tantQue(() => !!g().pendingDefense);
+    tantQue(() => !defenseEnCours(g()));
+    tantQue(() => !!defenseEnCours(g()));
     expect([suite(), parquee(), attaques('h', 'e')], 'chemin : la fenêtre est close, la frappe attend son échéance').toEqual(['frappePilotee', false, 0]);
     passerEnManuel();
     banc.reprendreTout();
@@ -246,8 +248,8 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     clearAiTurnLog();
     charge(banc, 3);
     maybeRunEnemyTurn(g, banc.setState);
-    tantQue(() => !g().pendingDefense);
-    tantQue(() => !!g().pendingDefense);
+    tantQue(() => !defenseEnCours(g()));
+    tantQue(() => !!defenseEnCours(g()));
     passerEnManuel();
     cliquerSurLeCombattant(g, 'e', { confirm: true });
     g().jetLancer('attaque');
@@ -265,8 +267,8 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     clearAiTurnLog();
     charge(banc, 3);
     maybeRunEnemyTurn(g, banc.setState);
-    tantQue(() => !g().pendingDefense);
-    tantQue(() => !!g().pendingDefense);
+    tantQue(() => !defenseEnCours(g()));
+    tantQue(() => !!defenseEnCours(g()));
     passerEnManuel();
     reglerLaPartie('combat-sur-la-defensive', true);
     try {
@@ -305,7 +307,7 @@ describe('#3058 — Peur à l’approche (LDB 21 l.27) : la bande tient la main 
     expect([suite(), parquee(), attaques('e', 'h')], 'la frappe est parquée, rien frappé').toEqual(['frappePilotee', true, 0]);
     g().jetLancer('cascadeEnBande', 'h');
     g().jetValider('cascade');
-    tantQue(() => !g().pendingDefense);
+    tantQue(() => !defenseEnCours(g()));
     jouerLaSequence();
     banc.reprendreTout();
     expect(attaques('e', 'h'), 'une frappe').toBe(1);
@@ -338,7 +340,7 @@ describe('#3058 — Peur à l’approche (LDB 21 l.27) : la bande tient la main 
     expect([bandeOuverte(), suite(), parquee()], 'chemin : la bande est ouverte, la frappe attend son échéance').toEqual([true, 'frappePilotee', false]);
     g().jetLancer('cascadeEnBande', 'h');
     g().jetValider('cascade');
-    tantQue(() => !g().pendingDefense);
+    tantQue(() => !defenseEnCours(g()));
     jouerLaSequence();
     banc.reprendreTout();
     expect(attaques('e', 'h'), 'une frappe').toBe(1);
@@ -386,7 +388,7 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
     poser(banc, 1, [mk('e', 'ennemi', { x: 1, y: 0 }), mk('h', 'heros', { x: 0, y: 0 })]);
     expect(decider(), 'chemin : l’IA décide une frappe').toBe('frappe');
     expect(tenirPuisClore('e'), 'parquée sur la fenêtre').toEqual(['frappe', true]);
-    tantQue(() => !g().pendingDefense);
+    tantQue(() => !defenseEnCours(g()));
     jouerLaSequence();
     banc.reprendreTout();
     expect(attaques('e', 'h'), 'une frappe').toBe(1);
@@ -587,7 +589,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
   it('A (graine 4) : la cible réagit AVANT toute frappe du héros ; après sa défense, la frappe du héros s’ouvre une fois, le tour reste le sien', () => {
     chargeManuelle(4);
     cliquerLaCharge();
-    expect([g().pendingDefense?.defenderId, attaques('h'), frappeOuverte()], 'la riposte ouvre la défense du chargeur avant toute frappe de sa part').toEqual(['h', 0, null]);
+    expect([defenseEnCours(g())?.defenderId, attaques('h'), frappeOuverte()], 'la riposte ouvre la défense du chargeur avant toute frappe de sa part').toEqual(['h', 0, null]);
     banc.reprendreTout();
     expect([suite(), parquee(), frappeOuverte()], 'la frappe échue pendant la défense tenue est parquée, pas perdue').toEqual(['frappePilotee', true, null]);
     jouerLaSequence();
@@ -630,9 +632,9 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     chargeManuelle(4);
     banc.setState({ net: { ...g().net, mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { h: 1 }, slots: [1, 1, 0, 0] } } as never);
     expect(appliquerLIntentionDUnSiege(g, 1, 'cliquerLaCase', [{ ...qui('e').pos! }, 'e', { confirm: true, intentionId: 'charge' }]), 'l’intent de l’invité est appliqué').toBe('appliquee');
-    expect([g().pendingDefense?.defenderId, attaques('h'), frappeOuverte()], 'la riposte ouvre la défense du chargeur avant toute frappe').toEqual(['h', 0, null]);
+    expect([defenseEnCours(g())?.defenderId, attaques('h'), frappeOuverte()], 'la riposte ouvre la défense du chargeur avant toute frappe').toEqual(['h', 0, null]);
     for (let i = 0; i < 40; i++) {
-      if (g().pendingDefense) { appliquerLIntentionDUnSiege(g, 1, 'jetLancer', ['defense']); appliquerLIntentionDUnSiege(g, 1, 'jetValider', ['defense']); continue; }
+      if (defenseEnCours(g())) { appliquerLIntentionDUnSiege(g, 1, 'jetLancer', ['cascade', idDeLaDefense(g())]); appliquerLIntentionDUnSiege(g, 1, 'jetValider', ['cascade']); continue; }
       if (avanceEtapeCascade(g) === undefined) break;
     }
     banc.reprendreTout();
@@ -643,7 +645,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     chargeManuelle(4, { depart: { x: 2, y: 0 } });
     qui('h').movement = 8;
     cliquerLaCharge();
-    expect([qui('h').advantage, qui('h').chargedThisTurn, g().pendingDefense?.defenderId], 'aucun Avantage, chargé, la cible réagit').toEqual([0, true, 'h']);
+    expect([qui('h').advantage, qui('h').chargedThisTurn, defenseEnCours(g())?.defenderId], 'aucun Avantage, chargé, la cible réagit').toEqual([0, true, 'h']);
   });
 
   it('D (graine 4) : sans réaction de la cible, l’Annuler d’avant le jet défait la Charge', () => {

@@ -1094,7 +1094,6 @@ export const refus = {
   'refus.reglageAbsent': 'Ce jet n’a pas ce réglage.',
   'refus.gesteAbsent': 'Ce jet n’a pas ce geste.',
   'refus.gesteHorsDeSaRangee': 'Ce geste ne vise pas la bonne rangée du jet.',
-  'refus.renoncementEngage': 'Renoncement refusé : {qui} a déjà engagé son action, elle se joue jusqu’au bout.',
   'refus.castCancelLocked': '{qui} : l’incantation est lancée — impossible d’y renoncer.',
   'refus.secondCoupImpose': 'Le second coup est engagé : son jet est imposé.',
   'refus.coupEngage': 'Ce coup est engagé : son prix est payé, son jet est dû.',

@@ -135,13 +135,13 @@ export const ISSUES_DE_TEST_ETENDU = ['reparationDObjet'] as const;
 export const TABLES = {
   issuesDeTestEtendu: {
     /** ADE3 22 l.27 ; ADE3 24 l.17-24 ; CRB 031 l.17, l.21 */
-    reparationDObjet: (get, set, p, total) => {
-      const { itemUid, ajuster } = p.outcome?.meta ?? {};
+    reparationDObjet: (get, set, { total, meneur, outcome }) => {
+      const { itemUid, ajuster } = outcome?.meta ?? {};
       const uid = String(itemUid);
       const porte = objetPorte(get(), uid);
       const travail = porte && travailDeReparation(get(), porte, ajuster === true);
       if (!travail) return;
-      return { applique: rendreLesPA(get, set, uid, p.actorId, Math.min(paARendre(porte.item, get().catalogue, travail.pour), Math.floor(total / travail.reparation.drParPoint)), travail.pour) };
+      return { applique: rendreLesPA(get, set, uid, meneur, Math.min(paARendre(porte.item, get().catalogue, travail.pour), Math.floor(total / travail.reparation.drParPoint)), travail.pour) };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

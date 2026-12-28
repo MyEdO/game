@@ -19,6 +19,7 @@ import { testValue } from '../engine/skills';
 import { faireConnaitreUnLieu, pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,13 +42,13 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
   it("Observer une cible (Roublards) : un Roublard garde la Difficulté déclarée, un Guerrier la subit +1 Niveau", () => {
     const roublardId = setup('charlatan'); // classe roublards
     pratiquer(banc.getState, roublardId, 'observer-une-cible', { cible: faireConnaitreUnLieu(banc) });
-    expect(banc.getState().pendingTest?.difficulty).toBe('intermediaire');
+    expect(testOuvert(banc.getState())?.difficulty).toBe('intermediaire');
   });
 
   it('hors Classe : la Difficulté durcit d’un Niveau (Intermédiaire → Complexe)', () => {
     const guerrierId = setup('soldat'); // classe guerriers, PAS roublards
     pratiquer(banc.getState, guerrierId, 'observer-une-cible', { cible: faireConnaitreUnLieu(banc) });
-    expect(banc.getState().pendingTest?.difficulty).toBe('complexe');
+    expect(testOuvert(banc.getState())?.difficulty).toBe('complexe');
   });
 
   it.each([
@@ -61,7 +62,7 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
     if (historique) h.careerHistory = { ...historique };
     banc.setState({ party: [h] });
     pratiquer(banc.getState, id, 'fanmaris');
-    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([id, difficulte]);
+    expect([testOuvert(banc.getState())?.actorId, testOuvert(banc.getState())?.difficulty]).toEqual([id, difficulte]);
   });
 
   it('Activité de Guerrier AA (Fabuleuse Vente de Punchausen) : hors Classe, la Difficulté durcit d’un Niveau', () => {

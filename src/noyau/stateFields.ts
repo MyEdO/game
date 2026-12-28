@@ -31,7 +31,6 @@ export type PendingKey = { [K in keyof EtatDeJeu]-?: K extends `pending${string}
  *  `satisfies` borne chaque clé à `keyof EtatDeJeu` ET lie `init` au type du champ : bidirectionnel
  *  (clé fantôme ou `init` mal typé = compile rouge). */
 const STATE_FIELDS = {
-  pendingTest: { init: null, resetOn: ['scene'] },
   expositionsDesLies: { init: [], resetOn: ['combatStart'] },
   pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
@@ -43,15 +42,10 @@ const STATE_FIELDS = {
   // télégraphe `actorAim` ci-dessus — un refus prononcé dans un combat n'ouvre pas le suivant, et
   // n'entre pas dans le checkpoint d'entrée de scène (`quitterLaScene` → `autoSave`).
   refus: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingDefense: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },
-  pendingDisengage: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingInteract: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingCast: { init: null, resetOn: ['combatStart'] },
-  pendingExtendedTest: { init: null, resetOn: [] },
   /** LOT DE DÉS d'un étal (#1426) : ouvert AVANT l'écran de marché/port, refermé à sa validation. */
-  pendingEtalLot: { init: null, resetOn: ['scene'] },
-  pendingForceDoor: { init: null, resetOn: [] },
   // Désignation NON annulable (EDO 02 l.91) : elle survit au changement de scène jusqu'au choix.
   pendingDesignationHeros: { init: null, resetOn: [] },
   pendingCascade: { init: null, resetOn: ['scene', 'combatStart'] },

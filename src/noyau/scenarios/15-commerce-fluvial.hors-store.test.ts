@@ -119,7 +119,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     // ── ACHAT à Grünburg (R 2) ──
     seedBattleRng(7);
     get().ouvrirLeMarche();
-    get().jetValider('etalLot'); // #1426 : la fenêtre de LOT s'ouvre d'abord ; l'étal se pose à sa validation
+    get().jetValider('cascade'); // #1426 : la fenêtre de LOT s'ouvre d'abord ; l'étal se pose à sa validation
     drainCascade(); // #274 : le Test de Ragot est surfacé par la porte (héros piloté-humain → modale)
     const offers = get().landMarket!.offers;
     expect(offers.length).toBeGreaterThan(0);
@@ -147,7 +147,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, l.156) ──
     seedBattleRng(3);
     get().ouvrirLeMarche();
-    get().jetValider('etalLot');
+    get().jetValider('cascade');
     drainCascade();
     const purseBeforeSell = toBrass(partyMoneyTotal(get));
     // Le dé d'acheteur est un dé de MONDE : le joueur le LANCE dans sa fenêtre (#1426), et la vente

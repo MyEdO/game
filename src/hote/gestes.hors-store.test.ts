@@ -100,15 +100,15 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
     ['cascade', 'chanson', 'IdDeChanson'],
     ['incantation', 'formeConjuree', 'IdDeFormeConjuree'],
     ['cascade', 'fourniture', 'IdDObjet'],
-    ['enfoncerLaPorte', 'arme', 'IdDArme'],
+    ['cascadeEnBande', 'arme', 'IdDArme'],
   ])('réglage %s.%s désigne %s', (flux, reglage, cle) => {
     const f = REGLAGES[flux][reglage];
     const membres = f.genre === 'union' ? f.membres : [f];
     expect(membres.flatMap((m) => (m.genre === 'chaine' && m.designe ? [m.designe.cle] : []))).toEqual([cle]);
   });
 
-  it.each(['cascade', 'test', 'testEtendu'] as const)('réglage %s.participants : une liste qui désigne des IdDeCombattant (#6561)', (flux) => {
-    const f = REGLAGES[flux].participants;
+  it('réglage cascade.participants : une liste qui désigne des IdDeCombattant (#6561)', () => {
+    const f = REGLAGES.cascade.participants;
     expect(f.genre === 'tableau' && f.element.genre === 'chaine' ? f.element.designe?.cle : f.genre).toBe('IdDeCombattant');
   });
 
@@ -131,7 +131,7 @@ describe('la rangée (`pid`) d’un choix ou d’un réglage est requise quand i
   it.each<[GesteDuJeu, boolean[]]>([
     [{ verbe: VERBE_DE_CHOIX, fenetre: 'butin', axe: 'ligne' }, [false]],
     [{ verbe: VERBE_DE_CHOIX, fenetre: 'preparatifs', axe: 'epargne' }, []],
-    [{ verbe: VERBE_DE_REGLAGE, flux: 'enfoncerLaPorte', reglage: 'arme' }, [false]],
+    [{ verbe: VERBE_DE_REGLAGE, flux: 'cascadeEnBande', reglage: 'arme' }, [false]],
     [{ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage: 'fourniture' }, [false]],
   ])('%o', (geste, attendu) => {
     expect(parametresDuGeste(geste).filter((p) => p.nom === 'pid').map((p) => p.optionnel)).toEqual(attendu);

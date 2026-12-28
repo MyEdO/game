@@ -15,7 +15,8 @@ import {
   finishMelee,
   resolveMeleePassive,
   freeAttackWeapon,
-  resolveBackstabAttack,
+  composeAttack,
+  compositionDuCoupDansLeDos,
   rederivePassiveAttack,
   frozenDifficulty,
   REDERIVATIONS,
@@ -553,7 +554,9 @@ describe('COUP DANS LE DOS : le +20 est NOMMÉ à sa cause (#1153 L4, #1218)', (
     ['cible À TERRE', mk({ id: 'c', conditions: [{ id: 'a-terre', value: 1 }] as never })],
   ] as const) {
     it(`${nom} : la Difficulté porte le dos tourné, et la ligne s'explique`, () => {
-      const d = resolveBackstabAttack(mk({ id: 'f', weapons: [sword] }), cible, d100(makeRNG(3)), cat).attackerDetail!;
+      const frappeur = mk({ id: 'f', weapons: [sword] });
+      const jete = { ...evaluateTest(33, cibleDuTest(70)), base: 50 };
+      const d = rederivePassiveAttack(frappeur, cible, sword, jete, 'melee', { catalogue: cat }, undefined, false, composeAttack(compositionDuCoupDansLeDos(frappeur, cat), cat)).attackerDetail!;
       expect(inexplique(d)).toBe(0);
       expect(ligneDe(d.difficultyParts, refDeRegle('fuite'))?.value).toBe(20);
       expect(d.difficulty, 'le +20 composé tombe sur Accessible').toBe('accessible');

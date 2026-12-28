@@ -32,6 +32,8 @@ import { buildSeaPlan } from './voyageEnMer/traversee';
 import { runSeaDay } from './voyageEnMer/journee';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jeterAuRound, testEtendu } from './testEtendu.testkit';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 const duLanceur = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });
@@ -104,9 +106,9 @@ describe('Réussite acquise au prochain Test (HEPG 47 l.175, l.181)', () => {
   function tester(banc: Banc, skill: object) {
     const get = banc.getState;
     runFlow(get, banc.setState, { kind: 'test', test: { skill, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } as never, 'Test', { heroId: 'lanceur' });
-    get().jetLancer('test');
-    const { success, sl } = get().pendingTest!;
-    banc.setState({ pendingTest: null, pendingCascade: null });
+    get().jetLancer('cascade', idDuTest(get()));
+    const { success, sl } = testOuvert(get())!;
+    banc.setState({ pendingCascade: null });
     return { success, sl };
   }
   const SAVOIR = { id: 'savoir', spec: 'histoire' };
@@ -209,7 +211,7 @@ describe('Détermination contre les Critiques à un Test étendu (HEPG 45 l.73)'
     return banc;
   }
   const heros = (banc: Banc) => banc.getState().party[0];
-  const cible = (banc: Banc) => banc.getState().pendingExtendedTest!.target;
+  const cible = (banc: Banc) => testEtendu(banc.getState())!.target;
 
   it('le point rend la valeur au Test ouvert, pour tous ses Rounds, une seule fois', () => {
     const banc = etudier({ ...PLAIE, ...inspire });
@@ -218,11 +220,9 @@ describe('Détermination contre les Critiques à un Test étendu (HEPG 45 l.73)'
     expect(fenetreDeDetermination(banc.getState())).toMatchObject({ porteur: { options: [{ valeur: 'lanceur', refus: null }] }, option: { options: [{ valeur: IGNORER }] } });
     banc.getState().depenserLaDetermination('lanceur', IGNORER);
     expect([cible(banc), heros(banc).resolve, heros(banc).activeEffects?.length]).toEqual([pleine, 0, 1]);
-    const round = banc.getState().pendingExtendedTest!.rounds[0].id;
-    banc.getState().jetLancer('testEtendu', round);
-    banc.getState().jetImposerLeResultat('testEtendu', 11, round);
-    banc.getState().jetValider('testEtendu');
-    expect([cible(banc), banc.getState().pendingExtendedTest!.rounds.length]).toEqual([pleine, 2]);
+    jeterAuRound(banc, 11);
+    banc.getState().jetValider('cascade');
+    expect([cible(banc), testEtendu(banc.getState())!.round]).toEqual([pleine, 2]);
     banc.setState({ party: [{ ...heros(banc), resolve: 1 }] });
     expect(refusDeDepenserLaDetermination(banc.getState(), heros(banc), IGNORER)).not.toBeNull();
   });
@@ -264,10 +264,8 @@ it('l’étude gagne ses DR dans l’Entreprise du héros à la marque voulue, l
     const banc = monter(champs);
     const bonusSL = [{ when: { kind: 'etablissements', sortes: [FORGE], min: 1, duHeros: true, marque: { id: 'veilleurs' } }, dr: 2, label: 'Bibliothèque' }];
     runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 30, drAjoutes: bonusSL } } as never, 'Étude', { heroId: PATRON });
-    const p = banc.getState().pendingExtendedTest!;
-    banc.getState().jetLancer('testEtendu', p.rounds[0].id);
-    banc.getState().jetImposerLeResultat('testEtendu', 11, p.rounds[0].id);
-    return Number(banc.getState().pendingExtendedTest!.rounds[0].result!.sl);
+    jeterAuRound(banc, 11);
+    return Number(testEtendu(banc.getState())!.rangees[0].result!.sl);
   };
   const marques = [{ id: 'veilleurs', compte: 2 }];
   const nu = ajoute({});

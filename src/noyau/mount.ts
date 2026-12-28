@@ -4,6 +4,7 @@
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
  * combat/) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
@@ -614,6 +615,10 @@ export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Ech
   if (mouvementClos(battle) && !resteDeLaReserve(battle, c, 'reserveDeMouvement') && !resteDeLaReserve(battle, c, 'moveDeFuite')) return 'mouvementEntrelace';
   return movementRemaining(battle, c, echelle, cat, true) > 0 ? null : 'mouvementEpuise';
 }
+
+/** Le refus que dit à `c` ce qui le retient de se déplacer (`refusDuMouvement`). */
+export const raisonDuMouvementRefuse = (c: Combatant, motif: NonNullable<ReturnType<typeof refusDuMouvement>>): RaisonDuRefus =>
+  (motif === 'piedATerreRequis' ? { motif, action: { id: 'pied-a-terre' } } : { motif, qui: nomDe(c) });
 
 /** Le cavalier `c` peut-il encore tourner sa monture ? À son tour, tant qu'il lui reste du Mouvement qu'il n'a pas cédé
  *  (`immobile`). AA 09 l.27, l.40 */

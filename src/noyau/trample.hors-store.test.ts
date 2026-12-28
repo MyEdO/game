@@ -18,6 +18,7 @@ import type { BattleState } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 // ---------------------------------------------------------------------------
 // Piétinement — attaque gratuite de mêlée, OPPOSÉE (LDB 85 l.387 ; LDB 13 l.123)
@@ -419,7 +420,7 @@ describe('Piétinement en combat (store)', () => {
     const st = banc.getState();
     const e = st.battle!.combatants.find((c) => c.id === E.id)!;
     // Avantage à 0 : seul un Mouvement encore entier paie le Piétinement (`freeAttackCost`, LDB 85 l.314).
-    const fenetre = st.pendingDefense?.suite;
+    const fenetre = defenseEnCours(st)?.suite;
     expect(fenetre?.mode === 'pilotee' && fenetre.pa.freeManeuverId, 'le Piétinement est joué : sa fenêtre de défense attend le héros').toBe('pietinement');
     expect(st.battle!.movementUsed, 'payé par l’Action de Mouvement, aucune approche avant').toBe(mountMovement(st.battle!, e, sceneMetresPerTile(st.scene)));
   });

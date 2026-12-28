@@ -8,6 +8,8 @@ import { avanceEtapeCascade } from '../cascade.testkit';
 import { seedBattleRng } from '../battleRng';
 import { activeCombatant } from '../combat/arme';
 import { ADVERSAIRES, HEROS, idDe, RENCONTRE, scenario } from '../../scenes/test-scenarios/pretre-et-commandements';
+import { defenseEnCours } from '../combat/oppositionDuCoup';
+import { jouerLaDefense } from '../defenseReactive.testkit';
 
 const CAT = catalogueDuBanc();
 let banc: Banc;
@@ -24,7 +26,7 @@ function mener(): void {
     const s = g();
     if (etape()?.kind === 'infraction' || etape()?.kind === 'choixDeclenche') return;
     if (s.pendingAttack) { if (!s.pendingAttack.result) { s.jetLancer('attaque'); s.jetImposerLeResultat('attaque', 5); } s.jetValider('attaque'); }
-    else if (s.pendingDefense) { if (!s.pendingDefense.result) s.jetLancer('defense'); s.jetValider('defense'); }
+    else if (defenseEnCours(s)) jouerLaDefense(g);
     else if (s.pendingCascade) avanceEtapeCascade(g, (e) => (e.kind === 'departageDAgilite' ? undefined : 30));
     else if (s.pendingRoundStart) s.fenetreValider('debutDuRound');
     else return;

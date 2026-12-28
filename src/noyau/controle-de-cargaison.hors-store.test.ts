@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';
-import { etapeCourante } from './cargaison.testkit';
+import { etapeCourante, lotOuvert } from './cargaison.testkit';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -30,6 +30,7 @@ import { applyEffects } from './effets/effets';
 import { persistCarriersCargo } from './carriers';
 import { avecLaPosition, estDetention, placeDuHeros } from './compagnies';
 import { beginShipwreck } from './shipwreck';
+import { testOuvert } from './testDeScene.testkit';
 
 const [A, B, C] = ['depart', 'poterne', 'bourg'].map((id) => lieuDeTest(`controle-${id}`));
 const [CHARRETTE, NAVIRE] = ['charrette-de-fixture', 'navire-de-fixture'];
@@ -75,7 +76,7 @@ function mener(banc: Banc, o: Issues = {}): Joue {
   const vu: Joue = { genres: [], tests: [], invites: [] };
   let des = 0;
   for (let i = 0; i < 80; i++) {
-    const test = banc.getState().pendingTest;
+    const test = testOuvert(banc.getState());
     const p = banc.getState().pendingCascade;
     if (test) {
       const skill = garanti(test.sujet.skill, 'test', 'Compétence du Test').id;
@@ -278,7 +279,7 @@ describe('les portes du contrôle', () => {
     aller(banc, B);
     expect(banc.getState().pendingCascade, 'la charrette attend en B').toBeNull();
     banc.actions.recupererLaPossession(CHARRETTE as never);
-    const etal = () => banc.getState().landMarket !== null || banc.getState().pendingEtalLot !== null;
+    const etal = () => banc.getState().landMarket !== null || lotOuvert(banc.getState()) !== null;
     banc.actions.ouvrirLeMarche();
     expect([banc.getState().pendingCascade !== null, etal()]).toEqual([true, false]);
     const { qui } = mener(banc, { plaide: true });

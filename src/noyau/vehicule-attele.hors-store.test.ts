@@ -43,6 +43,7 @@ import { tableDesProblemes } from './problemeDeVehicule';
 import type { SceneEntity } from './monde/scene';
 import { HORIZON_DE_BENEFICE, valeurDeLaManoeuvre } from './monde/aiSpellValue';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const feuille = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } });
@@ -623,7 +624,7 @@ describe('les manœuvres de combat', () => {
   it.each([['égale', 40, true], ['plus haute', 41, true], ['plus basse', 39, false]])('Initiative %s à celle du conducteur : riposte %s', (_nom, initiative, riposte) => {
     passer(8, 9, { allure: 8, initiative });
     reussir(2);
-    const suspendue = etape()?.jet === 'defense';
+    const suspendue = etape()?.kind === 'jetDeDefense';
     jouerLeReste();
     expect([suspendue, coups.slice(0, 2), coups.slice(2).map(([de, a]) => [de, ['char', hero(), 'v1', 'v2', ...BETES].includes(a)])]).toEqual([riposte, [['v1', 'passant'], ['v2', 'passant']], riposte ? [['passant', true]] : []]);
     expect(course()).toEqual([{ x: 13, y: 10 }, 'E', { allure: 8, avanceAuRound: 1 }]);
@@ -632,7 +633,7 @@ describe('les manœuvres de combat', () => {
   it('la riposte suspend la course ; relue d’une sauvegarde, elle finit sans rejouer son début', () => {
     passer(8, 9, { allure: 8, initiative: 41 });
     reussir(2);
-    expect([etape()!.jet, coups, course()]).toEqual(['defense', [['v1', 'passant'], ['v2', 'passant']], [{ x: 6, y: 10 }, 'E', { allure: 8, avanceAuRound: 1, parcouru: 1 }]]);
+    expect([etape()!.kind, coups, course()]).toEqual(['jetDeDefense', [['v1', 'passant'], ['v2', 'passant']], [{ x: 6, y: 10 }, 'E', { allure: 8, avanceAuRound: 1, parcouru: 1 }]]);
     const relu = ouvrirLeBanc({ catalogue: cat() });
     chargerSurLeBanc(relu, sauverLeBanc(banc));
     banc = relu;
@@ -1303,8 +1304,8 @@ describe('un véhicule incontrôlable', () => {
     expect(secours(), 'à terre, il n’y peut rien').toEqual([]);
     g().prendreLaStation('char', 'conduite');
     expect(lu('frappeur').station).toBe('conduite');
-    expect(g().pendingTest?.sujet.skill?.id, 'il y saute en marche').toBe('athletisme');
-    lesDesA(5, 1, () => { g().jetLancer('test'); g().jetValider('test'); });
+    expect(testOuvert(g())?.sujet.skill?.id, 'il y saute en marche').toBe('athletisme');
+    lesDesA(5, 1, () => { g().jetLancer('cascade', idDuTest(g())); g().jetValider('cascade'); });
     banc.abandonner();
     aLui('frappeur');
     expect(secours()).toEqual([['frappeur', true]]);

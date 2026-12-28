@@ -3,7 +3,8 @@
  *  Caractéristiques copiées face à la cible, direction révélée.
  *  LDB 19 l.76-83 ; EDOC 13 l.430 ; AA 06 l.507 ; LDB 48 l.530 ; MSRC 17 l.149 ; VDM 02 l.290 ; LDB 42 l.86 ;
  *  DSLF 022 l.37 ; LDB 47 l.241-247 ; RM 48 l.315 */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -30,6 +31,8 @@ import { runCombatFlow } from './combat/triggeredTest';
 import { humanizeOp } from './codex/humanize';
 import { emptyScene } from './monde/scene';
 import { spectateurDe } from './visionState';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -119,22 +122,21 @@ describe('un choix payé d’un Point de Détermination (EDOC 13 l.430)', () => 
 });
 
 describe('`fuiteSansRiposte` (AA 06 l.507)', () => {
-  it.each([[true, 0, 40], [false, 1, null]] as const)('sous l’effet %s : Avantage de l’adversaire %i', (sous, gagne, blessures) => {
+  it.each([[true, 0, 40], [false, 2, null]] as const)('sous l’effet %s : Avantage de l’adversaire %i', (sous, gagne, blessures) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    for (const [a, b] of [[H, E], [E, H]] as const) a.engagedWith = [b.id];
+    for (const [a, b] of [[H, E], [E, H]] as const) reluDans(banc.getState, a).engagedWith = [b.id];
     E.characteristics['capacite-de-combat'] = 90;
     H.wounds = blessuresDeBase(40, 40, H);
     if (sous) poser(H, { op: 'fuiteSansRiposte' });
-    banc.setState({
-      battle: { ...banc.getState().battle! },
-      pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
-    });
+    imposerLesD100(20);
     const avant = elanDe(reluDans(banc.getState, E));
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    startDisengage(banc.getState, banc.setState, reluDans(banc.getState, H));
+    prendreLaVoie(banc.getState, 'fuir');
+    vi.restoreAllMocks();
     expect(elanDe(reluDans(banc.getState, E)) - avant).toBe(gagne);
-    if (blessures === null) { expect(banc.getState().pendingDisengage?.phase).toBe('fuir'); return; }
-    expect(banc.getState().pendingDisengage).toBeNull();
+    if (blessures === null) { expect(etapeTenue(banc.getState(), 'toucheEnFuyant')).toBeDefined(); return; }
+    expect(banc.getState().pendingCascade).toBeNull();
     expect([reluDans(banc.getState, H).wounds.current, reluDans(banc.getState, H).engagedWith ?? []]).toEqual([blessures, []]);
     expect(banc.getState().battle!.reachable.size).toBeGreaterThan(0);
   });

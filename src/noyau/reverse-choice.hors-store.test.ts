@@ -7,7 +7,12 @@ import { applyOps } from '../engine/ops';
 import { evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, defensePosee } from './defenseReactive.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -19,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * `test`/`attack`/`defense` (LDB 23 l.209 : Corps à corps OU Projectiles).
  */
 beforeEach(() => {
-  banc.setState({ pendingTest: null, pendingAttack: null, pendingDefense: null, battle: null, party: [] });
+  banc.setState({ pendingCascade: null, pendingAttack: null, battle: null, party: [] });
 });
 
 describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `skill` = tout Test)', () => {
@@ -28,25 +33,25 @@ describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `ski
     if (withToken) applyOps(actor, [{ op: 'grantReverseToken', skill: { id: 'ragot' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Observer une cible' });
     banc.setState({
       party: [actor],
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         actorId: 'h1', label: 'Ragot', sujet: { skill: { id: 'ragot' } }, skillValue: 40, difficulty: 'intermediaire',
         requireSL: 0, target: 40, roll: 82, success: false, sl: -4,
         ...over,
-      } as any,
+      } as any),
     });
   }
 
   it('jet raté + jeton applicable : `reverseAvailable` OFFRE le verbe (aucune auto-application à la pose du pending)', () => {
     setup();
-    expect(banc.getState().pendingTest!.roll).toBe(82); // pas de flip silencieux
-    expect(banc.getState().pendingTest!.success).toBe(false);
-    expect(FLOWS.test.reverseAvailable(banc.getState)).toBe(true);
+    expect(testOuvert(banc.getState())!.roll).toBe(82); // pas de flip silencieux
+    expect(testOuvert(banc.getState())!.success).toBe(false);
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, idDuTest(banc.getState()))).toBe(true);
   });
 
   it('accepter (`jetInverser@test`) : permute le dé, consomme le jeton, transforme l’échec en réussite', () => {
     setup();
-    banc.getState().jetInverser('test');
-    const pt = banc.getState().pendingTest!;
+    banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     const expected = evaluateTest(reverseRoll(82), cibleDuTest(40));
     expect(pt.roll).toBe(reverseRoll(82));
     expect(pt.success).toBe(true);
@@ -57,8 +62,8 @@ describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `ski
   it('un d100 INVERSÉ qui RATE encore reste un échec (l’issue tient au dé, LDB 12 l.90-94)', () => {
     setup({ roll: 54, success: false, sl: -1 }); // cible 40
     expect(reverseRoll(54)).toBe(45); // 45 > 40 : le dé renversé rate aussi
-    banc.getState().jetInverser('test');
-    const pt = banc.getState().pendingTest!;
+    banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     expect(pt.roll).toBe(45);
     expect(pt.sl).toBe(evaluateTest(45, cibleDuTest(40)).sl); // DR 0 — un DR nul n'est pas une réussite
     expect(pt.success).toBe(false);
@@ -66,15 +71,15 @@ describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `ski
 
   it('refuser (ne pas appeler `jetInverser@test`) : le jet raté ET le jeton restent intacts', () => {
     setup();
-    expect(banc.getState().pendingTest!.success).toBe(false);
+    expect(testOuvert(banc.getState())!.success).toBe(false);
     expect(banc.getState().party[0].activeEffects).toHaveLength(1); // jeton non dépensé
   });
 
   it('sans jeton/Talent applicable pour cette Compétence : non disponible, `jetInverser@test` no-op', () => {
     setup({ sujet: { skill: { id: 'commerage' } } }, false); // pas de jeton du tout
-    expect(FLOWS.test.reverseAvailable(banc.getState)).toBe(false);
-    banc.getState().jetInverser('test');
-    expect(banc.getState().pendingTest!.roll).toBe(82); // inchangé
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, idDuTest(banc.getState()))).toBe(false);
+    banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!.roll).toBe(82); // inchangé
   });
 });
 
@@ -150,46 +155,39 @@ describe('flux `attaque` (LDB 23 l.209 — Corps à corps/Projectiles, jusqu’i
   });
 });
 
-describe('flux `defense` (LDB 23 l.209 — Parade = Corps à corps)', () => {
+describe('défense (LDB 23 l.209 — Parade = Corps à corps)', () => {
   function setup() {
     const attacker = HERO({ id: 'E', label: 'Orque', kind: 'ennemi' });
     const defender = HERO({ id: 'H', label: 'Héros', pos: { x: 1, y: 0 } });
     applyOps(defender, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, label: 'Entraînement au Combat' });
-    const atk = { roll: 30, target: 40, success: true, sl: 1, isDouble: false };
-    const def = { roll: 82, target: 45, success: false, sl: -4, isDouble: false };
+    const atk = { roll: 30, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     banc.setState({
       battle: { combatants: [attacker, defender], log: [] } as never,
-      pendingDefense: {
-        attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-        location: null, atk, mode: 'parade', def,
-        result: {
-          hit: true, attackerRoll: 30, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-          attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 30, success: true, sl: 1 },
-          defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 82, success: false, sl: -4 },
-        },
-        suite: { mode: 'machine', coup: {} },
-      } as never,
+      ...defensePosee({
+        attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as never,
+        location: null, atk, mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
+      }, { roll: 82, target: 45, success: verdictFixe(false), sl: drFixe(-4) }),
     });
   }
 
   it('jet raté + jeton `corps-a-corps` applicable : `reverseAvailable` OFFRE le verbe', () => {
     setup();
-    expect(FLOWS.defense.reverseAvailable(banc.getState)).toBe(true);
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, idDeLaDefense(banc.getState()))).toBe(true);
   });
 
-  it('accepter (`jetInverser@defense`) : permute le dé du défenseur, consomme le jeton, pare le coup', () => {
+  it('accepter (`jetInverser@cascade`) : permute le dé du défenseur, consomme le jeton, pare le coup', () => {
     setup();
-    banc.getState().jetInverser('defense');
-    const pd = banc.getState().pendingDefense!;
+    banc.getState().jetInverser('cascade', idDeLaDefense(banc.getState()));
+    const pd = defenseEnCours(banc.getState())!;
     expect(pd.def!.roll).toBe(reverseRoll(82));
     expect(pd.def!.success).toBe(true);
     expect(pd.result!.hit).toBe(false); // la Parade a réussi → pas de touche
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'H')!.activeEffects).toHaveLength(0);
   });
 
-  it('refuser (ne pas appeler `jetInverser@defense`) : le jet raté ET le jeton restent intacts', () => {
+  it('refuser (ne pas appeler `jetInverser@cascade`) : le jet raté ET le jeton restent intacts', () => {
     setup();
-    expect(banc.getState().pendingDefense!.def!.success).toBe(false);
+    expect(defenseEnCours(banc.getState())!.def!.success).toBe(false);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'H')!.activeEffects).toHaveLength(1);
   });
 });
@@ -206,14 +204,14 @@ describe('Talent + jeton simultanément applicables (LDB 10 Sociable + LDB 23 l.
     applyOps(actor, [{ op: 'grantReverseToken' }], { auteurId: null, idNeuf: idsDeTest, label: 'Observer une cible' }); // sans `skill` = tout Test
     banc.setState({
       party: [actor],
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         actorId: 'h1', label: 'Ragot', sujet: { skill: { id: 'ragot' } }, skillValue: 40, difficulty: 'intermediaire',
         requireSL: 0, target: 40, roll: 82, success: false, sl: -4,
-      } as any,
+      } as any),
     });
-    expect(FLOWS.test.reverseAvailable(banc.getState)).toBe(true);
-    banc.getState().jetInverser('test');
-    const pt = banc.getState().pendingTest!;
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, idDuTest(banc.getState()))).toBe(true);
+    banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     const expected = evaluateTest(reverseRoll(82), cibleDuTest(40));
     expect(pt.roll).toBe(reverseRoll(82));
     expect(pt.success).toBe(true);
@@ -238,12 +236,12 @@ describe('Jeton sur un Test DÉJÀ réussi (LDB 23 l.209/218 — libre) : améli
     expect(before.success).toBe(true); // jet DÉJÀ réussi — le Talent ne l'offrirait JAMAIS
     banc.setState({
       party: [actor],
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         actorId: 'h1', label: 'Ragot', sujet: { skill: { id: 'ragot' } }, skillValue: 40, difficulty: 'intermediaire',
         requireSL: 0, target, roll, success: true, sl: before.sl,
-      } as any,
+      } as any),
     });
-    expect(FLOWS.test.reverseAvailable(banc.getState)).toBe(true);
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, idDuTest(banc.getState()))).toBe(true);
   });
 
   it('accepter (`jetInverser@test`) : permute le dé, améliore le DR, le Test reste réussi', () => {
@@ -255,13 +253,13 @@ describe('Jeton sur un Test DÉJÀ réussi (LDB 23 l.209/218 — libre) : améli
     expect(expected.sl).toBeGreaterThan(before.sl); // 23 → DR meilleur que 32 (dizaines plus basses)
     banc.setState({
       party: [actor],
-      pendingTest: {
+      pendingCascade: cascadeDuTest({
         actorId: 'h1', label: 'Ragot', sujet: { skill: { id: 'ragot' } }, skillValue: 40, difficulty: 'intermediaire',
         requireSL: 0, target, roll, success: true, sl: before.sl,
-      } as any,
+      } as any),
     });
-    banc.getState().jetInverser('test');
-    const pt = banc.getState().pendingTest!;
+    banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
+    const pt = testOuvert(banc.getState())!;
     expect(pt.roll).toBe(reverseRoll(roll));
     expect(pt.success).toBe(true); // reste réussi
     expect(pt.sl).toBe(expected.sl);

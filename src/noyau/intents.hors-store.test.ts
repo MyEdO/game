@@ -36,13 +36,11 @@ describe('#2724 — table TOTALE des classes coop : une action non classée ne c
     expect([neuve, champ, delegue, classe]).toHaveLength(4);
   });
 
-  it('un ouvreur `parMonde` reste `monde`, une élection locale reste `local`', () => {
+  it('une élection locale reste `local`', () => {
     const t = { terminerLeTour: 'invité' } as TableDesClasses;
-    // @ts-expect-error — `tenterLeTest` ouvre le flux `test` au siège du monde
-    const duMonde: TableDesClasses = { ...t, tenterLeTest: 'hôte' };
     // @ts-expect-error — `designerLeSupport` n'écrit qu'un champ hors snapshot
     const election: TableDesClasses = { ...t, designerLeSupport: 'invité' };
-    expect([duMonde.tenterLeTest, election.designerLeSupport]).toEqual(['hôte', 'invité']);
+    expect(election.designerLeSupport).toBe('invité');
   });
 
   it('une ouverture `interne` nomme son site `<module>.<fonction>`', () => {

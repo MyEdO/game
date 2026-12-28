@@ -27,6 +27,8 @@ import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,7 +70,7 @@ function poserLAttaque(attaquant: Combatant, cible: Combatant, res: AttackResult
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...(pools ? { advantagePools: pools } : {}),
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', pendingDefense: null,
+    battle, mode: 'battle',
     pendingAttack: { passe: PASSE, attackerId: attaquant.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
     pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: attaquant.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
   });
@@ -105,7 +107,7 @@ function annonces(faits: FaitApplique[], groupe: boolean): Omit<Releve, 'avantag
 }
 
 /** Prévoit, valide, et rend les faits prévus avec les écarts appliqués. */
-function preverPuisValider(groupe = false, flux: 'attaque' | 'defense' = 'attaque'): { faits: FaitApplique[]; applique: ReturnType<typeof annonces> } {
+function preverPuisValider(groupe = false, flux: 'attaque' | 'cascade' = 'attaque'): { faits: FaitApplique[]; applique: ReturnType<typeof annonces> } {
   const faits = (flux === 'attaque' ? fenetreDAttaque(g()) : fenetreDeDefense(g()))!.issue!.faits;
   const avant = releve();
   g().jetValider(flux);
@@ -190,13 +192,13 @@ describe('la prévision de défense est ce que la validation applique', () => {
       turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
+    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
     openAttackCascade(g, banc.setState, { attackerId: 'e1', targetId: 'h1', location: null, result: null }, 'Attaque', 'action/attaquer');
     g().jetLancer('attaque');
     g().jetValider('attaque');
-    g().jetLancer('defense');
-    const res = g().pendingDefense!.result!;
-    const { faits, applique } = preverPuisValider(false, 'defense');
+    g().jetLancer('cascade', idDeLaDefense(g()));
+    const res = defenseEnCours(g())!.result!;
+    const { faits, applique } = preverPuisValider(false, 'cascade');
     expect(faits.map((f) => [f.genre, f.cible]), `fixture : la touche de la Brute, gagnante (${res.advantageTo})`).toEqual([['localisation', 'h1'], ['blessures', 'h1'], ['avantage', 'e1'], ['avantage', 'h1']]);
     expect(applique).toEqual(annonces(faits, false));
   });

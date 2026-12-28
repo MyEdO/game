@@ -17,7 +17,6 @@ import { intentAllowedFor, ROUTES } from './netOwnership';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import type { Jeu } from './etat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 
 type Entry = { kind: 'mono' | 'multi'; verbs: readonly RollVerb[]; pidIsActor?: boolean };
@@ -55,17 +54,7 @@ const groupCascade = {
 
 /** Un pending OUVERT par flux (les 2 héros en participants) — table totale, vérifiée ci-dessous. */
 const FIXTURES: Record<string, Partial<Jeu>> = {
-  fuite: {
-    ...groupCascade,
-    pendingDisengage: { moverId: H_HOST, fuir: { participants: [
-      { id: H_HOST, kind: 'backstab', result: null }, { id: H_OWNER, kind: 'touche', test: testDeRegle('fuite', 'touche-en-fuyant'), jet: null },
-    ] } },
-  } as unknown as Partial<Jeu>,
   opposition: { ...groupCascade, pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: parts } } as unknown as Partial<Jeu>,
-  enfoncerLaPorte: {
-    ...groupCascade,
-    pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, participants: parts },
-  } as unknown as Partial<Jeu>,
   manoeuvreDuNavire: { pendingShipManeuver: { shipId: 'ship1', participants: parts } } as unknown as Partial<Jeu>,
   tirDeBatterie: { pendingShipBattery: { shipId: 'ship1', targetId: 'e1', side: 'babord', participants: parts } } as unknown as Partial<Jeu>,
   cascadeEnBande: {
@@ -101,10 +90,10 @@ describe('flux MULTI — possession par participant (dérivée de FLOW_VERBS)', 
   });
 
   it('un flux inconnu, ou qui n’accepte pas le verbe, n’est possédé par AUCUN siège', () => {
-    const s = base(FIXTURES.enfoncerLaPorte);
+    const s = base(FIXTURES.tirDeBatterie);
     for (const seat of [0, 1, 2]) {
       expect(intentAllowedFor(s, seat, 'jetLancer', ['zz-inconnu', H_OWNER]), `siège ${seat}, flux inconnu`).toBe(false);
-      expect(intentAllowedFor(s, seat, 'jetDeciderLIssue', ['enfoncerLaPorte', 'reussite', H_OWNER]), `siège ${seat}, Résistance sur la porte à enfoncer`).toBe(false);
+      expect(intentAllowedFor(s, seat, 'jetDeciderLIssue', ['tirDeBatterie', 'reussite', H_OWNER]), `siège ${seat}, Résistance sur le tir de batterie`).toBe(false);
     }
   });
 

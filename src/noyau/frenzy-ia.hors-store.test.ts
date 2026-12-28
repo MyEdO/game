@@ -25,6 +25,8 @@ import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import type { Scene } from './monde/scene';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { draineEtapes } from './cascade.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -98,8 +100,8 @@ function tourDuFrenetique(distance: number, fm: number, de: number, { scene = te
     actionALaCloture,
     frenetique: isFrenzied(e),
     charge: log.some((l) => l.kind === 'charge'),
-    frappe: g().pendingDefense?.attackerId === E.id,
-    gratuite: g().pendingDefense?.attackerId === E.id && actionALaCloture === true,
+    frappe: defenseEnCours(g())?.attackerId === E.id,
+    gratuite: defenseEnCours(g())?.attackerId === E.id && actionALaCloture === true,
     tourDeLIA: tientLeTour(g().battle, E.id),
   };
 }
@@ -113,10 +115,9 @@ it.each([0, 1])('Frénésie IA — la gratuite part sur le plus blessé des adve
   banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id), acted: true } });
   deDeCombat(5);
   aiAvailableFreeAttack(banc.getState, reluDans(g, E));
-  banc.jusquA((s) => !!s.pendingDefense, 10);
-  expect(g().pendingDefense?.defenderId).toBe(H[rang].id);
-  g().jetLancer('defense');
-  g().jetValider('defense');
+  banc.jusquA((s) => !!defenseEnCours(s), 10);
+  expect(defenseEnCours(g())?.defenderId).toBe(H[rang].id);
+  jouerLaDefense(g);
   expect(reluDans(g, E).freeAttacksThisTurn?.arme).toBe(1);
 });
 
@@ -171,7 +172,7 @@ describe('Frénésie IA — entrée par le geste du joueur, puis le tour continu
     const t = tourDuFrenetique(8, 99, 1, { scene: murPlein(testScene(), 8) });
     expect(t.actionALaCloture, 'aucun Test d’entrée').toBeUndefined();
     expect(t.frenetique).toBe(false);
-    if (g().pendingDefense) { g().jetLancer('defense'); g().jetValider('defense'); }
+    if (defenseEnCours(g())) { jouerLaDefense(g); }
     banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, t.e.id));
     franchirLeRound(banc, [t.e.id, t.H.id]);
     lancerLeRoundDu(banc);
@@ -266,9 +267,8 @@ describe('Frénésie IA — attaque libre', () => {
     const logBefore = banc.getState().battle!.log.length;
     expect(aiAvailableFreeAttack(banc.getState, E)).toBe(true);
     // #989 : la défense du héros est SURFACÉE — l'attaque gratuite ne la roule plus en silence.
-    expect(banc.getState().pendingDefense?.defenderId).toBe(H.id);
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    expect(defenseEnCours(banc.getState())?.defenderId).toBe(H.id);
+    jouerLaDefense(banc.getState);
     const st = banc.getState();
     expect(st.battle!.log.length).toBeGreaterThan(logBefore); // une attaque a bien été résolue
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.freeAttacksThisTurn?.arme).toBe(1); // LDB 21 l.33

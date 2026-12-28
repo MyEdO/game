@@ -1,6 +1,5 @@
 import type { HitLocation, Weapon, Combatant } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
-import type { IssueDOppose } from '../../engine/elan';
 import type { Pt } from '../monde/path';
 import type { Dir8 } from '../../geometry/dir8';
 import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/combat';
@@ -18,7 +17,7 @@ export type PendingAttack = {
   weaponUid?: string;
   /** AA 08 l.69-77 */
   atoutChoisi?: { weaponUid: string; id: string };
-  /** Arme RÉELLEMENT tirée, figée AU JET (#1153) — comme `PendingDefense.weapon` fige celle de
+  /** Arme RÉELLEMENT tirée, figée AU JET (#1153) — comme `DefenseDue.weapon` fige celle de
    *  l'attaquant. Un uid ne suffit pas : `Combatant.weapons` ne porte que le loadout ACTIF
    *  (`recomputeLoadout`), donc un uid désignant une arme possédée mais non tenue est INTROUVABLE et
    *  l'auto-choix reprend la main (la mêlée gagne dès qu'elle est à portée). Toute influence de la
@@ -164,9 +163,3 @@ export interface PendingDualStrike {
   offWeaponUid: string;
   jet: number;
 }
-/** L'issue d'un Test opposé pour celui qui le mène : il l'emporte, le perd, ou statu quo. */
-export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
-
-/** L'issue `r` d'un Test opposé, que son initiateur mène, pour l'un de ses deux auteurs. */
-export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
-  (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');

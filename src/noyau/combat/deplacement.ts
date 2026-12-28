@@ -5,10 +5,9 @@ import type { Jeu, BattleState, AllureDeLIA } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
-import type { IssueOpposee } from '../pendings/attaque';
 import type { Combatant } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
-import { evDuGeste, journaliser, prolonger } from '../combatLog';
+import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
 import type { Applique, FaitDAvantage } from '../../engine/faits';
@@ -23,15 +22,6 @@ import { campSpend } from './advantagePool';
 import { sizeGap } from '../../engine/size';
 import { cibleImposee, refusHorsDeLaCibleImposee, courseGratuite, refusDeCharge, refusDeCourse, doitFuir, refusDeLaMontureEmportee } from '../refusDuTour';
 import type { mouvementImpose } from '../refusDuTour';
-import {
-  acrobatiesOffertes,
-  adversaireDeReference,
-  voieDeDepartLibre,
-  adversairesCouverts,
-  peutFuir,
-  peutSacrifierLAvantage,
-  refusDEsquiveDeDesengagement,
-} from './desengagement';
 import { adversairesEngages } from './surnombre';
 import { distanceDeContact, auContact, distanceAuSol } from '../monde/footprint';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -43,7 +33,7 @@ import { ouiOuNon } from '../noeudDeChoix';
 import { applyOps } from '../../engine/ops';
 import type { GameOp, OpsCtx } from '../../engine/ops';
 import { reverseRoll } from '../../engine/tests';
-import type { VainqueurOppose, TestResult } from '../../engine/tests';
+import type { TestResult } from '../../engine/tests';
 import { effectiveChar } from '../../engine/characteristics';
 import type { TestDesigne } from '../../engine/skills';
 import { inBattleId } from '../monde/combatants';
@@ -105,8 +95,8 @@ import { controlsCombatant } from '../netOwnership';
 import { runCombatFlow, rollFrozenOpposedAttacker } from './triggeredTest';
 import { refusDuPrixDeLEmpoignade, testDeCombatBrut } from '../combatManeuvers';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import { refuserGeste, refuserGesteDuSiege } from '../refusVisible';
-import { monoStep, hostStep, idDansLaSequence, openSequence, choiceStep, ouvrirLEtape } from '../rollSeam';
+import { refuserGeste } from '../refusVisible';
+import { monoStep, idDansLaSequence, choiceStep, ouvrirLEtape } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { effetAgissant, suspendSource } from '../../engine/suspension';
@@ -315,12 +305,6 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
   return ids;
 }
 
-/** Issue du Test opposé d'Esquive du Désengagement : le mover est l'« attaquant » du test ;
- *  une égalité parfaite (`egalite`) = statu quo (ni fuite, ni avantage à l'adversaire — LDB Tests). */
-export function disengageOutcome(winner: VainqueurOppose): IssueOpposee {
-  return winner === 'attaquant' ? 'reussite' : winner === 'egalite' ? 'egalite' : 'echec';
-}
-
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode
  *  « Avantage de groupe » (AA 11 l.37 ; AA 13 l.74), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.591).
  *  LDB 15 l.47 ; CRB 035 l.47 */
@@ -358,54 +342,6 @@ export function casesDuMouvement(scene: Scene, battle: BattleState, c: Combatant
   const enFuyant = movementRemaining(battle, c, echelle, cat, true);
   const reach = moveReachFor(geom, scene, c.pos, enFuyant, moveEnv(scene, battle, geom, cat), cat);
   return enFuyant > libre ? porteeFiltree(reach, (k) => reach.get(k)! <= libre || fuitSonAdversaire(battle, c, tileFromKey(k), echelle)) : reach;
-}
-
-/** Lance le Désengagement d'un combattant Engagé (LDB 15 l.43-49) : départ libre (LDB 85 l.253,
- *  l.373-374) résolu direct ; sinon il quitte d'abord les adversaires dont un allié couvre la retraite (CRB 021 l.228),
- *  puis ouvre contre les restants le MENU de ses options ouvertes — Avantage, Esquive opposée au foe le
- *  plus dangereux. Rouvre le mouvement si plus aucun foe vivant. Options : `noyau/combat/desengagement.ts`. */
-export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
-  const battle = get().battle!;
-  const ctx = { active: mover, battle, scene: get().scene };
-  const libre = voieDeDepartLibre(ctx, get().catalogue);
-  const quitte = libre === 'sans-desengagement' ? undefined : adversaireDeReference(ctx, get().catalogue);
-  const couverts = libre === 'sans-desengagement' ? [] : adversairesCouverts(ctx, get().catalogue);
-  seDesengagerDe(battle, mover, couverts);
-  if (libre || couverts.length) battle.log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: libre === 'sans-desengagement' ? 'plusPetits' : 'couvert' })]);
-  const foes = adversairesEngages(ctx);
-  if (!foes.length || libre) {
-    if (libre) for (const f of foes) desengagerLeCouple(battle, mover, f);
-    // Lien d'Engagement périmé (foe mort/parti) OU départ libre : rouvrir le déplacement normal.
-    set({ battle: { ...battle, ...rouvrirLeMouvement(get, battle, mover, quitte) } });
-    return;
-  }
-  // Les options du MENU (`noyau/combat/desengagement.ts`) : l'Avantage (LDB 15 l.47 ; AA 11 l.37), l'Esquive
-  // (LDB 15 l.49) et la Fuite (LDB 15 l.61). Aucune ouverte → rien à offrir (pas de menu vide).
-  const canSacrifice = peutSacrifierLAvantage(ctx, get().catalogue);
-  const refusEsquive = refusDEsquiveDeDesengagement(ctx, get().catalogue);
-  const canFuir = peutFuir(ctx);
-  if (!canSacrifice && refusEsquive && !canFuir) return void refuserGesteDuSiege(get, set, refusEsquive);
-  // Ouvre le MENU de choix contre l'adversaire de référence (`adversaireDeReference`).
-  const foe = garanti(adversaireDeReference(ctx, get().catalogue), mover.id, 'adversaire du Désengagement');
-  set({
-    pendingDisengage: {
-      moverId: mover.id,
-      foeId: foe.id,
-      canSacrifice,
-      ...(refusEsquive ? { refusEsquive } : {}), // LDB 15 l.49
-      canFuir, // LDB 15 l.61
-      ...(acrobatiesOffertes(mover, get().catalogue) ? { acrobaties: true } : {}), // CRB 035 l.49
-      phase: 'choix',
-      atk: null,
-      def: null,
-      result: null,
-    },
-  });
-  // « Une situation = une modale » : le Désengagement est hôté dans la cascade (rendu par sa fenêtre
-  // via l'étape `jet:'desengagement'`). `pendingDisengage` reste le porteur de données/phases ; les
-  // résolveurs ferment LES DEUX. La ligne d'attaque figée du foe et les portraits restent inchangés.
-  const step = hostStep(get, { id: 'disengage', kind: 'desengagement', jet: 'desengagement', actorId: mover.id });
-  if (step) openSequence(get, set, { title: tr('step.seDesengager'), icon: 'action/se-desengager', purpose: 'combat', steps: [step] });
 }
 
 /** Les cases où la Fuite mène `mover` loin de `foe` (`metresDeFuite`). LDB 15 l.68 ; LDB 14 l.179 ; CRB 035 l.55 */

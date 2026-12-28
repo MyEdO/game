@@ -64,7 +64,7 @@ function setup(o: { talents?: { talentId: string; times: number }[]; reserve: nu
     advantagePools: o.pnj ? { allies: 0, adversaires: o.reserve } : { allies: o.reserve, adversaires: 0 },
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), party: [o.pnj ? attacker : defender], pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), party: [o.pnj ? attacker : defender], pendingAttack: null, pendingCascade: null,
     suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
 }

@@ -37,6 +37,7 @@ import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
+import { TABLES as rompreLeContact } from './rompreLeContact';
 import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
 import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
@@ -111,6 +112,7 @@ import { TABLES as issueDeCombat } from './issueDeCombat';
 import { TABLES as combatSlice } from './combatSlice';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
+import { TABLES as etalLotFlow } from './etalLotFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as enfants } from './enfants';
 import { TABLES as sites } from './sites';
@@ -156,6 +158,7 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 function assembler() {
   const appliers = disjointes('appliers',
     agonie.appliers,
+    testsDeScene.appliers,
     airVoyageFlow.appliers,
     pieceCoincee.appliers,
     plongee.appliers,
@@ -201,6 +204,7 @@ function assembler() {
     noyade.appliers,
     massBattleFlow.appliers,
     medicFlow.appliers,
+    etalLotFlow.appliers,
     merchantFlow.appliers,
     naissances.appliers,
     paieDesAmbitions.appliers,
@@ -210,6 +214,7 @@ function assembler() {
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
+    rompreLeContact.appliers,
     poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
     problemeDeVehicule.appliers,
@@ -271,6 +276,7 @@ function assembler() {
     partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
+    rompreLeContact.clotures,
     problemeDeVehicule.clotures,
     machineEnRoute.clotures,
     pursuitFlow.clotures,

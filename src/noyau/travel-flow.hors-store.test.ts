@@ -100,6 +100,7 @@ import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { dangersDeLaRoute } from './bandeDeRencontre';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -161,7 +162,7 @@ function drainCascade(): void {
   draineCascade(get);
 }
 /** Draine la cascade OUVERTE au geste `pose` ; le Test de scène qu'une conséquence de Rencontre y ouvre
- *  (`jetDeTestDeScene`) se joue par les verbes de Test, au dé `de` s'il est posé. Rend les genres d'étape
+ *  (`testDeScene`) se joue au dé `de` s'il est posé. Rend les genres d'étape
  *  joués et ce Test (sa Compétence, son dé, son verdict). LDB 51 l.215-221 */
 function draineEtJoueLeTest(pose?: PoseDe, de?: number) {
   let test: { skill: string | undefined; roll: number | null | undefined; success: boolean | undefined } | undefined;
@@ -170,12 +171,10 @@ function draineEtJoueLeTest(pose?: PoseDe, de?: number) {
     const p = get().pendingCascade!;
     const cur = p.participants[p.cursor];
     if (cur) etapes.push(cur.kind);
-    if (cur?.kind !== 'jetDeTestDeScene') { avanceEtapeCascade(get, pose); continue; }
-    get().jetLancer('test');
-    if (de !== undefined) get().jetImposerLeResultat('test', de);
-    const jete = garanti(get().pendingTest, cur.id, 'Test de scène');
-    test = { skill: jete.sujet.skill?.id, roll: jete.roll, success: jete.success };
-    get().jetValider('test');
+    avanceEtapeCascade(get, cur?.kind === 'testDeScene' ? () => de : pose, undefined, () => {
+      const jete = testOuvert(get());
+      if (jete) test = { skill: jete.sujet.skill?.id, roll: jete.roll, success: jete.success };
+    });
   }
   return { etapes, test };
 }
@@ -830,7 +829,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
   const peripetieTestee = (rangeeId: string) => {
     const step = { id: 'p', kind: 'rencontreDeVoyage', table: { tableId: 'peripeties', result: { id: rangeeId, roll: 4, die: 4, lines: [] } } } as never;
     applierDe('rencontreDeVoyage')!(get, set, step, undefined, { steps: [step], index: 0 });
-    return garanti(get().pendingTest, rangeeId, 'Test de la péripétie');
+    return garanti(testOuvert(get()), rangeeId, 'Test de la péripétie');
   };
 
   it('Péripétie au Test de Survie : `base` = Survie NUE du meneur EMPOISONNÉ, chip « Soutien », cible = valeur soutenue', () => {
@@ -1110,7 +1109,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
   afterEach(() => setCadence('manuel'));
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const NOEUDS: { noeud: string; etape: string; reward: FlowDeScene }[] = [
-    { noeud: 'test', etape: 'jetDeTestDeScene', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
+    { noeud: 'test', etape: 'testDeScene', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
     { noeud: 'choix', etape: 'choixDeFlux', reward: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] } },
   ];
   /** Le jour : le péril « Sanctuaire » (sa Petite Prière exaucée d'office, Prière à 200 avances, joue le nœud),
@@ -1140,8 +1139,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     expect(traces('Rien', t('seuil.evite')), `le péril suivant n’est pas joué par-dessus (${noeud})`).toBe(0);
     expect(jours(), `aucune journée comptée sous le nœud (${noeud})`).toBe(0);
     expect(get().pendingRest, `aucune halte sous le nœud (${noeud})`).toBeNull();
-    for (let i = 0; i < 20 && (get().pendingTest || get().pendingCascade); i++) {
-      if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+    for (let i = 0; i < 20 && get().pendingCascade; i++) {
+      avanceEtapeCascade(get);
       if (get().flags.branche) break;
     }
     expect(get().flags.branche, `la branche du nœud est jouée (${noeud})`).toBe(true);
@@ -1171,8 +1170,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
       { label: 'Encore', chance: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
-    for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
-      if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+    for (let i = 0; i < 30 && get().pendingCascade; i++) {
+      avanceEtapeCascade(get);
     }
     expect(get().flags.branche, `prémisse (${noeud}) : la branche du nœud est jouée`).toBe(true);
     expect(get().scene?.id, `la branche a changé de scène (${noeud})`).toBe('lieu-b-scene');
@@ -1199,8 +1198,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
       { label: 'Encore', chance: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
-    for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
-      if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+    for (let i = 0; i < 30 && get().pendingCascade; i++) {
+      avanceEtapeCascade(get);
     }
     expect(get().scene?.id, `prémisse (${niveau}) : le groupe est dans la scène du départ`).toBe('lieu-a-scene');
     expect(get().travelPlan?.interrupted, `le voyage n’est pas interrompu (${niveau})`).toBe(false);
@@ -1226,7 +1225,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
     { noeud: 'poursuite', effects: [{ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }] }] },
   ];
   const jours = () => get().travelPlan?.log?.length ?? 0;
-  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}` : '-'} test=${!!s.pendingTest} pile=[${s.suspendedCascades.map((c) => `${c.purpose}@${c.cursor}/${c.participants.length}`)}] jours=${jours()} halte=${!!s.pendingRest} combat=${!!s.battle}`; };
+  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}` : '-'} test=${!!testOuvert(s)} pile=[${s.suspendedCascades.map((c) => `${c.purpose}@${c.cursor}/${c.participants.length}`)}] jours=${jours()} halte=${!!s.pendingRest} combat=${!!s.battle}`; };
 
   for (const geste of ['Suivant', 'Tout résoudre'] as const) for (const { noeud, effects } of PERILS) {
     it(`${noeud}, par « ${geste} » : la journée se compte et la halte s’ouvre à la clôture du nœud, une fois`, () => {
@@ -1238,13 +1237,13 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
       expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la dernière étape du jour, au slot (${etat()})`).toEqual(['travelDay', 1, 2]);
       if (geste === 'Suivant') avanceEtapeCascade(get); else get().jetLancer('cascade');
       banc.reprendreTout();
-      expect(get().pendingCascade?.purpose ?? (get().pendingTest ? 'test' : null), `prémisse : le nœud ouvert tient le slot (${etat()})`).not.toBeNull();
+      expect(get().pendingCascade?.purpose ?? (testOuvert(get()) ? 'test' : null), `prémisse : le nœud ouvert tient le slot (${etat()})`).not.toBeNull();
       let tours = 0;
-      for (; tours < 80 && (get().pendingTest || get().pendingCascade); tours++) {
+      for (; tours < 80 && get().pendingCascade; tours++) {
         expect(jours(), `aucune journée comptée sous le nœud (${etat()})`).toBe(0);
         expect(get().pendingRest, `aucune halte sous le nœud (${etat()})`).toBeNull();
         expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor === c.participants.length]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', true]]);
-        if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+        avanceEtapeCascade(get);
         banc.reprendreTout();
       }
       expect(tours, `le nœud s’est clos (${etat()})`).toBeLessThan(80);
@@ -1295,13 +1294,13 @@ describe('péril d’auteur qui émet une révélation, dernière étape du jour
     banc.reprendreTout();
     auPremierSlot?.();
     const vues: string[] = [];
-    for (let i = 0; i < 80 && (get().pendingTest || get().pendingCascade); i++) {
-      const p = get().pendingCascade;
-      const vue = p ? (p.purpose === 'affichage' ? p.title : p.purpose) : 'pendingTest';
+    for (let i = 0; i < 80 && get().pendingCascade; i++) {
+      const p = get().pendingCascade!;
+      const vue = p.purpose === 'affichage' ? p.title : p.purpose;
       if (vues[vues.length - 1] !== vue) vues.push(vue);
       expect(jours(), `aucune journée comptée tant que le slot est tenu (${etat()})`).toBe(0);
       expect(get().pendingRest, `aucune halte tant que le slot est tenu (${etat()})`).toBeNull();
-      if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+      avanceEtapeCascade(get);
       banc.reprendreTout();
     }
     expect(get().suspendedCascades, `la pile est vide (${etat()})`).toEqual([]);
@@ -1318,20 +1317,20 @@ describe('péril d’auteur qui émet une révélation, dernière étape du jour
 
     const branche: FlowDeScene = { kind: 'effet', effet: { type: 'setFlag', flag: 'test-joue' } };
     runFlow(banc.getState, banc.setState, { kind: 'test', test: { characteristic: 'force' }, reussite: branche, echec: branche });
-    expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['jetDeTestDeScene']);
+    expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['testDeScene']);
 
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
-    expect(get().pendingTest).not.toBeNull();
+    expect(testOuvert(get())).not.toBeNull();
     expect(get().party[0].diseases?.map((d) => d.id)).toContain(MALADIE);
-    expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['jetDeTestDeScene', 'effet']);
+    expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['testDeScene', 'effet']);
     expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 2, 3]]);
     expect([jours(), get().pendingRest]).toEqual([0, null]);
 
-    get().jetLancer('test');
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    get().jetValider('cascade');
     banc.reprendreTout();
     expect(get().flags['test-joue']).toBe(true);
-    expect(get().pendingTest).toBeNull();
+    expect(testOuvert(get())).toBeNull();
     const slot = get().pendingCascade;
     expect(slot?.participants[slot.cursor]?.label).toBe(titreDeMaladie);
     expect([jours(), get().pendingRest]).toEqual([0, null]);
@@ -1381,14 +1380,14 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); });
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const OUVREURS: { ouvreur: string; etape: string; flow: FlowDeScene }[] = [
-    { ouvreur: 'test', etape: 'jetDeTestDeScene', flow: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
+    { ouvreur: 'test', etape: 'testDeScene', flow: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
     { ouvreur: 'choix', etape: 'choixDeFlux', flow: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] } },
     { ouvreur: 'volontaires', etape: 'volontaireDeFlux', flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui monte la garde ?' }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } },
     { ouvreur: 'contagion', etape: 'maladieDeFinDeCombat', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'blessure-purulente' } }] } } },
   ];
   const volontaire: ChoisitCle = (etape) => (etape.kind === 'volontaireDeFlux' ? 'oui' : undefined);
   const jours = () => get().travelPlan?.log?.length ?? 0;
-  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}:${p.participants[p.cursor]?.kind}` : '-'} test=${!!s.pendingTest} pile=[${s.suspendedCascades.map((c) => `${c.purpose}@${c.cursor}/${c.participants.length}`)}] jours=${jours()} halte=${!!s.pendingRest} lieu=${positionDuGroupe(s)?.lieu}`; };
+  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}:${p.participants[p.cursor]?.kind}` : '-'} test=${!!testOuvert(s)} pile=[${s.suspendedCascades.map((c) => `${c.purpose}@${c.cursor}/${c.participants.length}`)}] jours=${jours()} halte=${!!s.pendingRest} lieu=${positionDuGroupe(s)?.lieu}`; };
   const rencontreQuiOuvre = (flow: FlowDeScene | null) => applierQuiOuvre('rencontreDeVoyage', flow);
   /** Le jour : l'Approvisionnement de Hilda au slot, puis le pilote joue le bilan d'Étape et sa Rencontre tirée. */
   const partir = (km: number, graine: number) => {
@@ -1408,14 +1407,14 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     const jour = get().suspendedCascades.map((c) => [c.purpose, c.participants.slice(c.cursor).map((st) => st.kind)]);
     expect(jour, `le jour attend en pile, devant ${reste.join(', ') || 'rien'} (${cas}, ${etat()})`).toEqual([['travelDay', reste]]);
     let tours = 0;
-    for (; tours < 20 && (get().pendingTest || get().pendingCascade); tours++) {
+    for (; tours < 20 && get().pendingCascade; tours++) {
       expect(jours(), `aucune journée comptée sous le nœud (${cas}, ${etat()})`).toBe(0);
       expect(get().pendingRest, `aucune halte sous le nœud (${cas}, ${etat()})`).toBeNull();
       expect(get().travelPlan, `aucune arrivée sous le nœud (${cas}, ${etat()})`).not.toBeNull();
       expect(get().suspendedCascades.map((c) => c.purpose), `le jour attend en pile (${cas}, ${etat()})`).toEqual(['travelDay']);
       const noeud = get().pendingCascade?.participants.find((p) => p.kind === etape);
       if (noeud) rangeesDuNoeud = noeud.participants ?? [];
-      if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get, undefined, volontaire);
+      avanceEtapeCascade(get, undefined, volontaire);
     }
     banc.reprendreTout();
     expect(tours, `le nœud s’est clos (${cas}, ${etat()})`).toBeLessThan(20);
@@ -1509,7 +1508,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
     hero({ id: 'c', label: 'Cora', items: [ration('rc')] }),
   ];
   const jours = () => get().travelPlan?.log?.length ?? 0;
-  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}:${p.participants[p.cursor]?.kind}` : '-'} test=${s.pendingTest?.actorId ?? '-'} pile=[${s.suspendedCascades.map((c) => c.purpose)}] jours=${jours()} halte=${!!s.pendingRest}`; };
+  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}:${p.participants[p.cursor]?.kind}` : '-'} test=${testOuvert(s)?.actorId ?? '-'} pile=[${s.suspendedCascades.map((c) => c.purpose)}] jours=${jours()} halte=${!!s.pendingRest}`; };
   const partir = (consequence: Consequence, orders?: { cadence: 'commande' }) => {
     banc.recomposer(livreAConsequence(consequence));
     releverAvantLaRencontre();
@@ -1521,15 +1520,16 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
   };
   /** Le Test de Survie de la conséquence tient le jour : posé, Accessible, le jour fini en pile, ni halte ni journée. */
   const leTestTientLeJour = () => {
-    const pt = garanti(get().pendingTest, 'r1', `Test de la conséquence (${etat()})`);
-    expect([pt.difficulty, pt.skill], `le Test de la conséquence (${etat()})`).toEqual(['accessible', testSkillLabel({ skill: { id: 'survie-en-exterieur' } }, get().catalogue)]);
+    const pt = garanti(testOuvert(get()), 'r1', `Test de la conséquence (${etat()})`);
+    expect([pt.difficulty, pt.rollLabel], `le Test de la conséquence (${etat()})`).toEqual(['accessible', testSkillLabel({ skill: { id: 'survie-en-exterieur' } }, get().catalogue)]);
     expect(get().suspendedCascades.map((c) => c.purpose), `le jour attend en pile (${etat()})`).toEqual(['travelDay']);
     expect([jours(), get().pendingRest], `ni journée ni halte sous le Test (${etat()})`).toEqual([0, null]);
   };
   const resoudreLeTest = (d100: number) => {
-    const des = vi.spyOn(battleRng(), 'int').mockImplementation(() => d100);
-    try { get().jetLancer('test'); } finally { des.mockRestore(); }
-    get().jetValider('test');
+    get().jetLancer('cascade', idDuTest(get()));
+    setDesFixes(true);
+    try { get().jetImposerLeResultat('cascade', d100, idDuTest(get())); } finally { resetDesFixes(); }
+    get().jetValider('cascade');
     for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(get);
     banc.reprendreTout();
   };
@@ -1558,10 +1558,10 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
       expect(contagion.kind, `la contagion tient le slot (${etat()})`).toBe('maladieDeFinDeCombat');
       expect((contagion.participants ?? []).map((r) => r.id), 'une rangée de contraction par héros').toEqual(['a', 'b', 'c']);
       let rangees: readonly BatchParticipant[] = [];
-      for (let i = 0; i < 40 && (get().pendingTest || get().pendingCascade); i++) {
+      for (let i = 0; i < 40 && get().pendingCascade; i++) {
         const noeud = get().pendingCascade?.participants.find((st) => st.kind === 'maladieDeFinDeCombat');
         if (noeud) rangees = noeud.participants ?? [];
-        if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+        avanceEtapeCascade(get);
       }
       banc.reprendreTout();
       for (const m of get().party) {
@@ -1655,7 +1655,6 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
   const jouer = (pose: PoseDe, fin: () => boolean) => {
     for (let i = 0; i < 400 && !fin(); i++) {
       if (get().pendingCascade) avanceEtapeCascade(get, pose);
-      else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
       else if (get().pendingRest) get().fenetreValider('repos');
       else banc.reprendreTout();
     }
@@ -1821,7 +1820,6 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
   const jouer = (fin: () => boolean, choix?: ChoisitCle, pose?: PoseDe) => {
     for (let i = 0; i < 300 && !fin(); i++) {
       if (get().pendingCascade) avanceEtapeCascade(get, pose, choix);
-      else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
       else banc.reprendreTout();
     }
   };
@@ -1982,7 +1980,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
     const pc = garanti(get().pendingCascade, 'r1', 'Test de la péripétie');
     const test = pc.participants[pc.cursor];
-    expect(test, 'le Test de Survie de la péripétie (LDB 51 l.215)').toMatchObject({ kind: 'jetDeTestDeScene', stake: { key: { kind: 'route-peripetie-survie' } } });
+    expect(test, 'le Test de Survie de la péripétie (LDB 51 l.215)').toMatchObject({ kind: 'testDeScene', stake: { key: { kind: 'route-peripetie-survie' } } });
     expect(draineEtJoueLeTest().test?.skill, 'le Test se joue sous le jour').toBe('survie-en-exterieur');
     expect(positionDuGroupe(get())?.lieu).toBe('pb');
   });
@@ -1998,15 +1996,15 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       for (let i = 0; i < 40 && get().pendingCascade; i++) {
         const pc = get().pendingCascade!;
         genres.push(pc.participants[pc.cursor].kind);
-        if (pc.participants[pc.cursor].kind === 'jetDeTestDeScene') break;
+        if (pc.participants[pc.cursor].kind === 'testDeScene') break;
         avanceEtapeCascade(get);
       }
-      expect(genres[genres.length - 1], 'le Test de la péripétie tient la cascade').toBe('jetDeTestDeScene');
+      expect(genres[genres.length - 1], 'le Test de la péripétie tient la cascade').toBe('testDeScene');
       expect(genres.some((k) => /choix|AuChoix|testeur/i.test(k)), 'aucune étape de choix dédiée').toBe(false);
-      expect(get().pendingTest?.sujet.skill?.id).toBe(skill);
-      expect(get().pendingTest?.actorId, 'le plus fort proposé').toBe('fort');
-      get().jetRegler('test', 'participants', ['faible']);
-      expect(get().pendingTest?.actorId, 'le joueur désigne par la porte').toBe('faible');
+      expect(testOuvert(get())?.sujet.skill?.id).toBe(skill);
+      expect(testOuvert(get())?.actorId, 'le plus fort proposé').toBe('fort');
+      get().jetRegler('cascade', 'participants', ['faible'], idDuTest(get()));
+      expect(testOuvert(get())?.actorId, 'le joueur désigne par la porte').toBe('faible');
     });
   }
 
@@ -2576,7 +2574,6 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     const choisir: ChoisitCle = (etape) => (etape.kind === 'volontaireDeFlux' ? (volontaires.includes(etape.actorId ?? '') ? 'oui' : 'non') : undefined);
     for (let i = 0; i < 300 && !finDuJour(); i++) {
       if (get().pendingCascade) avanceEtapeCascade(get, pose, choisir);
-      else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
       else banc.reprendreTout();
     }
     expect(jouees.filter((j) => j.kind === 'rencontreDeVoyage'), 'prémisse : la Rencontre est tirée').toHaveLength(1);
@@ -2728,7 +2725,7 @@ describe('Rencontre du jour : la table de l’édition, au lieu de la route, jou
   it('la conséquence de la rangée se joue une fois pour le groupe : un seul Test pour deux héros', () => {
     partir([voyageur(), voyageur({ id: 'h2', label: 'Gunda' })], rangee('rangee-testee', PERCEPTION));
     const { etapes, test } = draineEtJoueLeTest(pose, 1);
-    expect(etapes.filter((kind) => kind === 'jetDeTestDeScene')).toHaveLength(1);
+    expect(etapes.filter((kind) => kind === 'testDeScene')).toHaveLength(1);
     expect(test?.skill).toBe('perception');
   });
 
