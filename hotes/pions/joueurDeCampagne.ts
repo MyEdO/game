@@ -154,6 +154,8 @@ const sansRepetition = (lignes: readonly Ligne[]): Ligne[] => lignes
 export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], page: AbortSignal, commandes: MotsDesCommandes | null = null, promenade?: Promenade) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
   const garde = avecLaMemoire(stockage);
+  // Un jeu qui se joue en scène y met ses combats, leur pause réglant ces règles.
+  const reglesEnScene = commandes ? projet.composition.regles : undefined;
   const motDuRetour = commandes?.carte?.revenir ?? t('ecran.enScene.revenir');
   /** La partie que `lancement` ouvre, sous `section`, sa sortie `sortie` vers `retour`, ou, en ligne, vers sa `table` ; ce que
    *  la table commande à la session. */
@@ -872,7 +874,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       section.removeAttribute('aria-busy');
       grandeScene.cacher();
       voile.lever();
-      ouvrirLeCombat(combat, { vie, enScene: commandes ? projet.composition.regles : undefined, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage, recus, fin: ({ issue }) => voile.couvrir(() => tenter(() => {
+      ouvrirLeCombat(combat, { vie, enScene: reglesEnScene, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage, recus, fin: ({ issue }) => voile.couvrir(() => tenter(() => {
         if (!tableEnLigne?.rendue) return poserLeCoup(clore(issue, panneau));
         ailleurs = true;
         tableEnLigne.rendue(derivee, issue);
@@ -919,7 +921,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           balade?.controle.fermer();
           grandeScene.cacher();
           voile.lever();
-          ouvrirLeCombat(combat, { vie, enScene: commandes ? projet.composition.regles : undefined, partie: table(), dessins, stockage, recus: [], fin: (f) => voile.couvrir(() => tenter(() => dire(lignesSuivantes(table(), f.journal)))) });
+          ouvrirLeCombat(combat, { vie, enScene: reglesEnScene, partie: table(), dessins, stockage, recus: [], fin: (f) => voile.couvrir(() => tenter(() => dire(lignesSuivantes(table(), f.journal)))) });
         }
         if (combatOuvert()) return;
         if (seJoueEnScene() && !panneau && suivreLaSemaine()) return;
@@ -1376,7 +1378,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     });
   };
   return {
-    jeu: projet, garde, depuisLaCarte,
+    jeu: projet, garde, reglesEnScene, depuisLaCarte,
     lancer: (section: HTMLElement, depart: string | undefined, reprise: ReturnType<PartieDeCampagne['sauver']> | null, retour: Retour) => { session(section, reprise ? { depart, reprise } : { depart, graine: graine() }, retour, SORTIES.titre); },
     /** Ouvre sous `section` la partie `lancement` d'un joueur à la table `table`. MyEdO/game#5325 */
     enLigne: (section: HTMLElement, lancement: LancementDePartie, table: TableDeLaSession) => session(section, lancement, () => {}, SORTIES.enLigne, table),

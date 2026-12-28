@@ -10,7 +10,7 @@ import { recitDeLaFenetre } from '../../src/hote/recit';
 import { relireLaPartie, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { poserLesCouches } from '../kit/pose';
-import { ouvrirLeCombat } from './ecranDeCombat';
+import { ouvrirLeCombat, type SourceVivante } from './ecranDeCombat';
 import { gestesDuClic } from './gestesDuClic';
 import { dessinsDeLaPage } from './page';
 
@@ -30,10 +30,10 @@ export interface Reflet {
   fermer(): void;
 }
 
-/** Ouvre sous `section`, le temps de `vie`, le reflet de la bataille `envoyee` au siège `siege`, ou `null` si elle ne se lit pas. `envoyer` porte un
+/** Ouvre sous `section`, le temps de `vie`, le reflet de la bataille `envoyee` au siège `siege`, ou `null` si elle ne se lit pas ; `enScene`, comme les combats du jeu (`SourceVivante`). `envoyer` porte un
  *  geste à l'hôte ; `reprendreLaCadence` suit un réglage de la cadence, chez l'hôte seul. */
-export function ouvrirLeReflet({ campagne, jeu, envoyee: { id, save }, siege, section, vie, stockage, envoyer, reprendreLaCadence, aLaTable }: {
-  campagne: PartieDeCampagne; jeu: JeuQuiRelitSesSauvegardes; envoyee: PartieEnvoyee; siege: number; section: HTMLElement; vie: AbortSignal; stockage: Stockage | null;
+export function ouvrirLeReflet({ campagne, jeu, envoyee: { id, save }, siege, section, vie, stockage, enScene, envoyer, reprendreLaCadence, aLaTable }: {
+  campagne: PartieDeCampagne; jeu: JeuQuiRelitSesSauvegardes; envoyee: PartieEnvoyee; siege: number; section: HTMLElement; vie: AbortSignal; stockage: Stockage | null; enScene: SourceVivante['enScene'];
   envoyer: (action: string, args: unknown[]) => void; reprendreLaCadence: () => void; aLaTable: (jeu: GesteALaTable) => void;
 }): Reflet | null {
   const lue = relireLaPartie(save, jeu);
@@ -53,12 +53,13 @@ export function ouvrirLeReflet({ campagne, jeu, envoyee: { id, save }, siege, se
     } },
     jetons, lignes: 0, jour: null,
   };
+  section.classList.toggle('en-scene', !!enScene);
   const { combat } = poserLesCouches(section, { combat: { classes: 'combat', cachee: true } });
   const { battle, gameTime } = etat();
   const controle = new AbortController();
   const ecran = ouvrirLeCombat(combat, {
     vie: AbortSignal.any([vie, controle.signal]),
-    partie: o, dessins: dessinsDeLaPage(etat), stockage, aLaTable, fin: () => {},
+    partie: o, dessins: dessinsDeLaPage(etat), stockage, enScene, aLaTable, fin: () => {},
     recus: [{ issue: 'appliquee', evenements: [], journal: (battle?.log ?? []).map((evenement) => ({ de: 'combat', evenement, heure: gameTime })) }],
   });
   /** Dit qui la bataille attend, ou, l'écran de fin refermé, qu'elle attend les autres. */

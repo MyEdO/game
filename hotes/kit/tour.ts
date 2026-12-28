@@ -724,7 +724,7 @@ export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote, entiere = false): 
   return carte({
     nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), titre: entiere && !lignes.length ? '' : esc(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
-    armee: b.presse || b.focus, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
+    armee: b.presse, recommandee: b.focus, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });
 }
 

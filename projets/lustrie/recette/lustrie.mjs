@@ -46,7 +46,7 @@ await recette('lustrie', async (navigateur) => {
           await p.setViewportSize({ width: 1280, height: 800 });
           await p.waitForFunction(() => !!document.querySelector('.scene-fixe')?.style.width);
           for (let j = 1; j < 4; j++) await clic(lancer);
-          assert.ok(await jet.locator('[data-id="jetRelancer@cascadeEnBande"]').isVisible());
+          assert.ok(await jet.locator('[data-id^="jetRelancer@cascadeEnBande"]').isVisible());
           await capture('terre-relance');
         }
         vues.add(nom);

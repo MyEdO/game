@@ -59,21 +59,22 @@
 
 /* sur un téléphone droit : tout s'empile, les écus sur deux rangs, la bande réduite de moitié */
 @media (max-width:899px) and (orientation:portrait){
-  .faction-a-choisir>.ecran-plein{overflow:hidden auto}
-  .faction-a-choisir .entiere{position:relative;box-sizing:border-box;width:100%;height:auto;min-height:100dvh;transform:none!important;display:flex;flex-direction:column;gap:14px;padding:14px 16px 18px}
+  .faction-a-choisir .entiere{position:relative;box-sizing:border-box;width:100%;height:100%;transform:none!important;display:flex;flex-direction:column;gap:14px;padding:14px 16px 18px}
   .faction-a-choisir .entiere>[data-rect]{position:static;width:100%!important;height:auto!important}
   .faction-a-choisir .regles{justify-content:flex-start}
-  .faction-a-choisir .rang-des-ecus{order:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px;align-items:end}
+  .faction-a-choisir .rang-des-ecus{order:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 4px;align-items:end}
   .faction-a-choisir .rang-des-ecus>button{width:100%}
   .faction-a-choisir .rang-des-ecus :is(.ecu,.ici .ecu){width:46px;height:53px}
   .faction-a-choisir .rang-des-ecus span{font-size:14px;white-space:normal}
-  .faction-a-choisir .presentation{order:2}
+  .faction-a-choisir .rang-des-ecus>.prise em{max-width:100%;padding-inline:3px;font-size:14px}
+  .faction-a-choisir .entiere>[data-rect]:not(.presentation,.figures){flex:none}
+  .faction-a-choisir .presentation{order:2;min-height:0;overflow:auto;scrollbar-width:thin}
   .presentation h1,.presentation h1.long{font-size:38px;line-height:38px}
   .presentation .mot{margin-top:10px;font-size:18px;line-height:24px}
   .presentation .faits{margin-top:12px;gap:8px 12px}
-  .faction-a-choisir .entiere>.figures{order:3;position:relative;left:0!important;top:0!important;flex:1 0 210px}
+  .faction-a-choisir .entiere>.figures{order:3;position:relative;left:0!important;top:0!important;flex:1 99 210px;min-height:0;overflow:hidden}
   .faction-a-choisir .figures>.fig{zoom:.44}
-  .faction-a-choisir .fonder{order:4;position:sticky;bottom:12px;z-index:9}
+  .faction-a-choisir .fonder{order:4}
 }
 
 /* la tête d'une table, et ses comptes */

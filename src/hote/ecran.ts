@@ -2823,7 +2823,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
     };
   });
   const documents = new Map<string, Entite>();
-  const deBande = !affaires.length && !!etat.tourDeCampagne;
+  const deBande = !affaires.length && !!etat.tourDeCampagne && etat.compagnies.some((c) => c.id === etat.compagnieDuGroupe && c.faction !== undefined);
   const titre = deBande ? t('carnet.deBande') : affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
   const engagements = objectifs.map((o): Entite => (o.nature === 'objectif'
     ? {
