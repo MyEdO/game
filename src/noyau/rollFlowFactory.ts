@@ -61,6 +61,7 @@ import { effectivelyHostile, estUnHeros } from '../engine/relations';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { issueDecideeDe, marquerLeChefDeGuerre } from './cascade';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import {
   bumpSL,
@@ -392,19 +393,17 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
   teste: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, p: P) => CeQueTeste;
 }
 
-/** La clé du store où vit l'attente d'un flux. */
-type CleDAttente = Exclude<keyof Jeu, 'journal'> & string;
-
-/** L'attente d'un flux que porte autre chose qu'une clé du store (une étape de la séquence) : ce qui l'y lit, `null` hors de sa
- *  main, et l'écriture qui l'y range. */
-export interface AttenteDuFlux<P> {
-  lire: (s: Jeu) => P | null;
-  ranger: (s: Jeu, p: P) => PatchDeFlux;
+/** Le jet que porte l'étape au curseur de la séquence, tant que rien ne l'a validée : ce qui l'y lit, `null` quand elle n'en
+ *  porte pas, et l'étape qui le porte réécrit. */
+interface AttenteDeLEtape<P> {
+  lire: (etape: CascadeStep) => P | null;
+  ranger: (etape: CascadeStep, p: P) => CascadeStep;
 }
 
 export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = P> {
-  /** Où vit l'attente du flux : sa clé dans le store (ex. `'pendingCascade'`), ou ce qui la porte ailleurs (`AttenteDuFlux`). */
-  key: CleDAttente | AttenteDuFlux<P>;
+  /** Où le flux attend dans la séquence ouverte (`pendingCascade`), seul hôte d'un jet : la séquence elle-même, ou le jet que
+   *  porte son étape courante. */
+  attente: [P] extends [PendingCascade] ? 'sequence' : AttenteDeLEtape<P>;
   /**
    * MULTI (N jets dans une modale) : énumère les SLOTS de jet du pending, leur id, et les ré-injecte.
    * ABSENT ⇒ MONO : le pending EST le slot unique (`pid` ignoré par les handlers). Une SEULE fabrique
@@ -533,13 +532,10 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   };
   /**
    * Undo MÉTIER optionnel de l'annulation (ex. défaire-charge de l'attaque…).
-   * PRÉSENT ⇒ il OWN la fermeture (il fait lui-même tous les `set`, y compris nuller le pending et
-   * avancer/nuller la cascade-hôte selon les cas) : `annuler` lui délègue tout et ne touche à rien
-   * d'autre. ABSENT ⇒ `annuler` applique le teardown par défaut (nulle le pending, et la cascade
-   * quand elle l'héberge, cf. `annuler`). */
+   * Il OWN la fermeture (il fait lui-même tous les `set`) : `annuler` lui délègue tout. REQUIS d'un flux qui offre `annuler`. */
   onCancel?: (get: Get, set: Set, p: P) => void;
   /** Refus de l'annulation, dit au joueur (`refuserGeste`), `null` quand elle se joue. Lu avant
-   *  `onCancel` et le teardown par défaut. */
+   *  `onCancel`. */
   refusDAnnuler?: (s: Jeu, p: P) => RaisonDuRefus | null;
   /** Jet INITIAL métier (garde de phase, effets avant le jet, journal), symétrique d'`onCancel`.
    *  PRÉSENT ⇒ il OWN le jet tant qu'il n'est pas lancé : `lancer` lui délègue tout. ABSENT ⇒ `lancer` résout par
@@ -838,11 +834,17 @@ function opDarkPact<P extends PendingBase>(
  * 7 verbes est écrit UNE fois — plus de `makeMultiRollFlow` qui recopiait la structure.
  */
 export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P>(spec: RollFlowSpec<P, Slot>): RollFlowHandlers {
-  const { key } = spec;
-  const attente: AttenteDuFlux<P> = typeof key === 'string'
-    ? { lire: (s) => (s[key] as P | null | undefined) ?? null, ranger: (_s, p) => ({ [key]: p }) as PatchDeFlux }
-    : key;
-  const pendingOf = attente.lire;
+  const attente = spec.attente as 'sequence' | AttenteDeLEtape<P>;
+  const pendingOf = ({ pendingCascade: pc }: Jeu): P | null => {
+    if (attente === 'sequence') return (pc as unknown as P | null | undefined) ?? null;
+    const etape = pc?.participants[pc.cursor];
+    return etape && !etape.committed ? attente.lire(etape) : null;
+  };
+  const ranger = ({ pendingCascade }: Jeu, p: P): Pick<Jeu, 'pendingCascade'> => {
+    if (attente === 'sequence') return { pendingCascade: p as unknown as PendingCascade };
+    const pc = garanti(pendingCascade, 'jet de l’étape', 'séquence ouverte');
+    return { pendingCascade: { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? attente.ranger(st, p) : st)) } };
+  };
   const touch = spec.touch ?? touchActors;
   /** Le pending, quand il a un jet à jouer. */
   const pendingJouable = (s: Jeu & Partial<CatalogueDeLaPartie>, annulation = false): P | null | undefined => {
@@ -892,7 +894,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const slot = p as unknown as Slot;
       return { slot, commit: (patch, opts) => {
         if (!admis(get, set, p, slot, patch, opts)) return false;
-        set({ ...attente.ranger(get(), apresLePatch(slot, patch, opts) as unknown as P), ...(opts?.touch ? touch(get()) : {}) } as PatchDeFlux);
+        set({ ...ranger(get(), apresLePatch(slot, patch, opts) as unknown as P), ...(opts?.touch ? touch(get()) : {}) } as PatchDeFlux);
         return true;
       } };
     }
@@ -908,7 +910,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     return { slot, commit: (patch, opts) => {
       if (!admis(get, set, p, slot, patch, opts)) return false;
       set({
-        ...attente.ranger(get(), spec.multi!.replace(p, slots.map((x) => x === slot
+        ...ranger(get(), spec.multi!.replace(p, slots.map((x) => x === slot
           ? apresLePatch(slot, patch, opts)
           : x))),
         ...(opts?.touch ? touch(get()) : {}),
@@ -1393,7 +1395,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       if (typeof tiers === 'string') { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: tiers }); return; }
       if ('rejeterPourTous' in tiers.jet) {
         const fenetre = tiers.jet.rejeterPourTous(tiers.payeur.id);
-        if (fenetre) depenserLaChance(tiers.payeur, get, set, (depense) => { depense(); set({ ...attente.ranger(get(), { ...p, ...fenetre }), ...touch(get()) } as PatchDeFlux); });
+        if (fenetre) depenserLaChance(tiers.payeur, get, set, (depense) => { depense(); set({ ...ranger(get(), { ...p, ...fenetre }), ...touch(get()) } as PatchDeFlux); });
         return;
       }
       const patch = tiers.jet.rejeter();
@@ -1481,9 +1483,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // Le jet posé (ou imposé) engage la fenêtre (`clotures.cancel`), ou la déclaration du flux la ferme : le refus se dit.
       const fermee = fermetureDeLAnnulation(get(), p);
       if (fermee) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee }); return; }
-      // Undo métier présent ⇒ il OWN toute la fermeture. SINON le pending seul se ferme ; une cascade reste ouverte.
-      if (spec.onCancel) spec.onCancel(get, set, p);
-      else set({ [garanti(typeof key === 'string' ? key : null, 'annulation', 'clé du flux sans annulation métier')]: null } as PatchDeFlux);
+      garanti(spec.onCancel, 'annulation', 'annulation du flux')(get, set, p);
     },
     pactiser(get, set, pid) {
       const p = pendingInfluencable(get, set, false, pid); const s = get(); if (!p) return;

@@ -194,6 +194,9 @@ export interface DeclarationDuReglage {
   offre?: (s: Jeu) => FermetureDuJet | null;
 }
 
+/** Un réglage que l'interaction de l'étape ne joue pas dit où il s'offre : la fenêtre ne le nomme que là. */
+type ReglageOffert = DeclarationDuReglage & Required<Pick<DeclarationDuReglage, 'offre'>>;
+
 const avant = { phase: 'avantLeJet', portee: 'fenetre', effet: 'reprenable' } as const;
 const apres = { phase: 'apresLeJet', portee: 'fenetre', effet: 'reprenable' } as const;
 const horsDuJet = { phase: 'horsDuJet', portee: 'fenetre', effet: 'reprenable' } as const;
@@ -326,7 +329,7 @@ export const REGLAGES_DU_JET = {
     distance: { ...avant, portee: 'rangee', offre: (s) => (distanceAChoisir(s) ? null : 'nonOffert') },
   },
   cascadeEnBande: { arme: { ...avant, portee: 'rangee', offre: offreDeLArmeDEnfoncement } },
-} as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };
+} as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: K extends 'choix' | 'quantite' ? DeclarationDuReglage : ReglageOffert } };
 
 /** Le réglage de la Surincantation de chaque axe. */
 export const REGLAGE_DE_L_AXE = {

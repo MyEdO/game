@@ -5,7 +5,8 @@
  * suite ou kit au sens d'`estSuiteVitest`/`estKitDeTest` (`scripts/guards/lib/fichierVitest.mjs`) —
  * module de test, pas de périmètre runtime.
  */
-import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier, stepInteraction } from './cascade';
+import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import type { Get, Set } from './flowTypes';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';

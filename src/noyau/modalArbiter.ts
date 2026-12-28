@@ -66,25 +66,18 @@ export type QuiFermeLaFenetre = 'monde' | 'proprietaire' | 'quorum';
  *  siège le marque prêt, l'appel du siège du monde valide la fenêtre une fois le quorum atteint). */
 export type QuiValideLaFenetre = QuiFermeLaFenetre | 'mondeAuQuorum';
 
-/** Une rangée d'une fenêtre à plusieurs jets : l'id que ses verbes désignent (`pid`). */
-export interface RangeeDeFenetre { id: string; interactive?: boolean; result?: unknown }
-
 /** Une opération étendue est-elle en cours à l'infirmerie ? Elle ferme sa sortie et verrouille son patient
  *  (`OUVERTS_DU_CHOIX.infirmerie.patient`). */
 export const soinEnCours = (s: Partial<Pick<Jeu, 'medic'>>): boolean => !!s.medic?.surgery;
 
 /**
- * Politique d'auto-résolution d'une modale (Cadence Rapide/Auto). Les gestes de `drive` sont des
- * résolveurs RÉELS du noyau (`GesteDuJeu`), joués sans autre argument que
- * leur flux. Les jets de COMBAT (attaque, défense, incantation…) sont des étapes de la `cascade` (`partial`), que `combatAuto` pilote.
+ * Politique d'auto-résolution d'une modale (Cadence Rapide/Auto). Tout jet est une étape de la `cascade` (`partial`),
+ * que `combatAuto` pilote.
  */
 export type AutoPolicy =
-  | { mode: 'self'; drive: readonly GesteDuJeu[] }                    // jet propre : enchaîner roll → confirm
-  | { mode: 'choice'; autoDrive?: readonly GesteDuJeu[] }             // vrai choix : Rapide LAISSE (joueur) ;
-                                                                            // Auto-combat tranche — `autoDrive` = actions à
-                                                                            // enchaîner si l'IA doit le résoudre (ex. cast)
-  | { mode: 'partial' }                                                    // cascade / révélation : pilote dédié (combatAuto)
-  | { mode: 'never' };                                                  // jamais auto-résolu
+  | { mode: 'choice' }   // vrai choix : Rapide le laisse au joueur, Auto-combat le tranche
+  | { mode: 'partial' }  // cascade / révélation : pilote dédié (combatAuto)
+  | { mode: 'never' };   // jamais auto-résolu
 
 export interface ModalDef<K extends string = string> {
   key: K;
@@ -105,14 +98,9 @@ export interface ModalDef<K extends string = string> {
    *  exhaustive AU COMPILATEUR : `_pendingOwnerCoverageCheck` (fin de fichier) exige que l'union
    *  `covers` + `HORS_MODAL` reproduise EXACTEMENT `PendingKey` — un `pending*` oublié ne compile pas. */
   covers: readonly PendingKey[];
-  /** Les flux de jet (`FLOW_VERBS`) que la fenêtre rend : leurs verbes et leurs clôtures sont les siens. */
-  flux?: readonly FlowKey[];
-  /** Les verbes du joueur que ni `auto`, ni `flux`, ni ses choix (`ChoixDesFenetres`) ne nomment. La fenêtre nomme ce
+  /** Les verbes du joueur que ses choix (`ChoixDesFenetres`) ne nomment. La fenêtre nomme ce
    *  qu'on y joue (`fenetreDuJeu`, `gestesDeLaFenetre`). */
   verbes?: VerbesDeFenetre;
-  /** Les rangées que ses verbes désignent par leur id (`pid`) — REQUISES quand un de ses `flux` est multi : la fenêtre
-   *  rend l'id de la rangée due (`fenetreDuJeu`). */
-  rangees?: (s: ArbiterState) => readonly RangeeDeFenetre[] | undefined;
   /** La fenêtre se ferme (`fenetreFermer`), par le siège que ce champ nomme. */
   sortie?: QuiFermeLaFenetre;
   /** Ce qui ferme sa sortie maintenant ; absent : ouverte tant que la fenêtre l'est (`when`). */

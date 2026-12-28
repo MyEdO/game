@@ -18,7 +18,7 @@ export const fragmentCelluleSchema = nommerChamps(z.strictObject({
   col: z.string().min(1),
   table: z.string().regex(/#\d+$/).optional(),
   sum: z.string().regex(/^[0-9a-f]{16}$/),
-}), { kind: { label: "type" }, sec: { label: "section" }, secOcc: { label: "occurrence de section" }, row: { label: "ligne" }, col: { label: "colonne" }, table: { label: "table" }, sum: { label: "empreinte" } }, { label: 'Cellule de table' });
+}), { kind: { label: "type" }, sec: { label: "section", texte: { regime: 'technique', usage: 'ancre de la section du livre' } }, secOcc: { label: "occurrence de section" }, row: { label: "ligne", texte: { regime: 'technique', usage: 'clé de ligne de la table' } }, col: { label: "colonne", texte: { regime: 'technique', usage: 'en-tête de colonne de la table' } }, table: { label: "table", texte: { regime: 'technique', usage: 'clé de la table dans sa section' } }, sum: { label: "empreinte", texte: { regime: 'technique', usage: 'empreinte du texte adressé' } } }, { label: 'Cellule de table' });
 
 /**
  * Nombre de fragments qu'une adresse doit porter pour ADRESSER quelque chose. En dessous, il n'y a

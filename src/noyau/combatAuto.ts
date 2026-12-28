@@ -34,7 +34,6 @@ import {
   SURFACES_HORS_PENDING,
   AUCUN_VERBE_DE_JOUEUR,
   cleDuGeste,
-  type AutoPolicy,
   type CleDeRegistre,
   type FenetreAValider,
   type FenetreQuiSeFerme,
@@ -42,16 +41,16 @@ import {
   type HorsModalDef,
   type IssueDeFenetre,
   type ModalDef,
-  type RangeeDeFenetre,
   type SurfaceHorsPendingDef,
   type VerbesDeFenetre,
 } from './modalArbiter';
-import { stepInteraction, stepReady } from './cascade';
+import { stepReady } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FluxDuVerbe, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { enAttenteDUnRetour, sansSonJoueur, siegeDe, tenuParUnHumain } from './sieges';
 import { porteurParId } from './monde/combatants';
-import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
+import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { beatHold } from './combatDirector';
 import { programmer, enAttente, type Jeton } from './plateforme';
 import { travailEnCours } from './reprises';
@@ -75,19 +74,6 @@ export const VERBES_DU_TEST_DE_SORTIE = ['depenserLaDetermination', 'ouvrirLeMed
 /** Le verbe général qu'offre l'étape de choix `soinDuRound`, sa valeur à `fenetreDesSoinsDuRound` ; fermé hors d'elle
  *  (`FERMETURES_DES_VERBES`). MyEdO/game#7854 */
 const VERBES_DE_L_OFFRE_DE_SOIN = ['ouvrirLeMedecin'] as const satisfies VerbesDeFenetre;
-
-/** Joue un geste du jeu sur son flux, son réglage et sa valeur — le même appel pour la cadence (`driveSelf`) et le
- *  socle. */
-function jouerLeGeste(get: Get, g: GesteDuJeu): void {
-  const fn = get()[g.verbe] as undefined | ((flux?: FlowKey, reglage?: string, valeur?: string) => void);
-  if (typeof fn === 'function') fn(g.flux, g.reglage, g.valeur);
-}
-
-/** Joue EN SYNCHRONE les gestes `drive` d'une fenêtre : ce qu'un humain fait sur elle, quand aucun ne la tient
- *  (`cascade.jouerLeJetDOffice`, #3892, #5042). */
-export function jouerLeDrive(get: Get, drive: readonly GesteDuJeu[]): void {
-  for (const g of drive) jouerLeGeste(get, g);
-}
 
 /** Joue sur l'étape d'attaque `etape` les réglages que la DÉCISION de l'IA lui pose (`TourEnCours.reglages`, #5042) : une fois,
  *  puis retirés du tour. */
@@ -113,6 +99,9 @@ export function jouerLeJetDeLEtape(get: Get, id: string): void {
   if (courante()) get().jetValider('cascade');
 }
 
+/** Une rangée d'une étape à plusieurs jets : l'id que ses verbes désignent (`pid`). */
+interface RangeeDeFenetre { id: string; interactive?: boolean; result?: unknown }
+
 /** L'id de la rangée DUE (la première qui se joue et n'a pas de résultat), sinon de la première : le `pid` que la
  *  fenêtre rend. */
 const idDeLaRangeeDue = (rangees: readonly RangeeDeFenetre[] | undefined): string | undefined =>
@@ -133,11 +122,10 @@ const nommes = (verbes: VerbesDeFenetre): GesteDuJeu[] => verbes.map((verbe) => 
 
 const ISSUES: readonly VerdictDuJet[] = ['reussite', 'echec'];
 /** Les gestes d'un flux de jet : chacun de ses verbes de jet sur lui (`NOM_DU_VERBE_DE_JET`), clôture comprise, la décision
- *  de l'issue en un geste par issue, puis
- *  chacun de ses réglages (`jetRegler`, `REGLAGES_DU_JET`). */
+ *  de l'issue en un geste par issue. Ses réglages sont ceux que l'étape offre (`reglagesOfferts`). */
 const gestesDuFlux = (cle: FlowKey): GesteDuJeu[] => {
   const flux: FlowVerbs = FLOW_VERBS[cle];
-  return [...flux.verbs.flatMap((v): GesteDuJeu[] => (v === 'deciderLIssue' ? ISSUES.map((issue) => ({ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle, issue })) : [{ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle }])), ...reglagesDuFlux(cle).map((reglage) => ({ verbe: VERBE_DE_REGLAGE, flux: cle, reglage }))];
+  return flux.verbs.flatMap((v): GesteDuJeu[] => (v === 'deciderLIssue' ? ISSUES.map((issue) => ({ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle, issue })) : [{ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle }]));
 };
 
 /** « Tout résoudre » : le jet sans rangée de la cascade, qui résout les étapes restantes et s'arrête sur un choix. */
@@ -160,19 +148,17 @@ const pidDuFlux = (cle: 'cascade' | 'cascadeEnBande') => (e: CascadeStep): strin
 const REGLAGES_D_ETAPE = ['choix', 'quantite', 'issue'] as const;
 type ReglageDEtape = (typeof REGLAGES_D_ETAPE)[number];
 
-/** Les réglages de rangée du flux `cascade` que l'étape courante offre (`DeclarationDuReglage.offre`), hors ceux de son
- *  interaction (`REGLAGES_D_ETAPE`). */
-const reglagesOfferts = (s: Jeu): GesteDuJeu[] => reglagesDuFlux('cascade').flatMap((reglage): GesteDuJeu[] => {
-  const { portee, offre } = declarationDuReglageNomme('cascade', reglage) ?? {};
-  return portee === 'rangee' && offre?.(s) === null && !REGLAGES_D_ETAPE.some((r) => r === reglage) ? [{ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage }] : [];
-});
+/** Les réglages que l'étape courante offre (`DeclarationDuReglage.offre`), hors ceux de son interaction (`REGLAGES_D_ETAPE`) :
+ *  un réglage qu'elle n'offre pas n'est pas un geste de sa fenêtre. */
+const reglagesOfferts = (s: Jeu): GesteDuJeu[] => (['cascade', 'cascadeEnBande'] as const).flatMap((flux) => reglagesDuFlux(flux).flatMap((reglage): GesteDuJeu[] =>
+  (declarationDuReglageNomme(flux, reglage)?.offre?.(s) === null && !REGLAGES_D_ETAPE.some((r) => r === reglage) ? [{ verbe: VERBE_DE_REGLAGE, flux, reglage }] : [])));
 
 /** L'interaction d'étape que joue le flux de cascade `cle` : son flux, ses verbes, lus à l'usage (`reglagesDuJet.ts` est
- *  dans un cycle d'imports avec ce module), hors les réglages d'étape (`REGLAGES_D_ETAPE`), puis les verbes généraux
+ *  dans un cycle d'imports avec ce module), puis les verbes généraux
  *  qu'elle offre (`verbes`), et leur `pid`. */
 const joueePar = (cle: 'cascade' | 'cascadeEnBande', verbes: VerbesDeFenetre = AUCUN_VERBE_DE_JOUEUR) => ({
   flux: cle,
-  get gestes() { return [...gestesDuFlux(cle).filter((g) => !REGLAGES_D_ETAPE.some((r) => r === g.reglage)), ...nommes(verbes)]; },
+  get gestes() { return [...gestesDuFlux(cle), ...nommes(verbes)]; },
   pid: pidDuFlux(cle),
 });
 
@@ -196,8 +182,6 @@ export const VERBES_D_INTERACTION: Record<ReturnType<typeof stepInteraction>, { 
   affichage: { gestes: AUCUN_VERBE_DE_JOUEUR, pid: () => undefined },
 };
 
-const gestesDuDrive = (pol: AutoPolicy): readonly GesteDuJeu[] => (pol.mode === 'self' ? pol.drive : pol.mode === 'choice' ? (pol.autoDrive ?? []) : []);
-
 /** Le geste de l'issue `issue` d'une fenêtre qui la déclare : sa validation (`VERBE_DE_VALIDATION`) ou sa sortie
  *  (`fenetreFermer`), la fenêtre en argument. */
 const issueDe = (def: ModalDef | HorsModalDef | SurfaceHorsPendingDef, issue: IssueDeFenetre): GesteDuJeu[] => {
@@ -214,11 +198,9 @@ const driveDeLIssue = (def: HorsModalDef | SurfaceHorsPendingDef): Pick<FenetreD
 /** Les choix d'une fenêtre (`fenetreChoisir`), un par axe que `ChoixDesFenetres` lui déclare. */
 const choixDe = (cle: string): GesteDuJeu[] => axesDeLaFenetre(cle).map((axe) => ({ verbe: VERBE_DE_CHOIX, fenetre: cle as FenetreAChoix, axe }));
 
-/** Les gestes qu'une fenêtre DÉCLARE : le drive (ou l'`autoDrive`) de sa politique, les gestes de ses `flux`, ses
- *  choix (`choixDe`), ses `verbes`, puis ses issues (`issuesDe`). */
+/** Les gestes qu'une fenêtre DÉCLARE : ses choix (`choixDe`), ses `verbes`, puis ses issues (`issuesDe`). */
 export function gestesDeLaFenetre(def: ModalDef | HorsModalDef): readonly GesteDuJeu[] {
-  const premiers = 'auto' in def ? [...gestesDuDrive(def.auto), ...(def.flux ?? []).flatMap(gestesDuFlux)] : [];
-  return uniques([...premiers, ...choixDe(def.key), ...nommes(def.verbes ?? []), ...issuesDe(def)]);
+  return uniques([...choixDe(def.key), ...nommes(def.verbes ?? []), ...issuesDe(def)]);
 }
 
 /** Les gestes d'une surface partagée : ses choix (`choixDe`), puis ses issues (`issuesDe`). */
@@ -259,8 +241,8 @@ export interface FenetreDuJeu {
 }
 
 /** La FENÊTRE qui tient la main (#2898), pour un hôte qui la nomme au joueur : la modale élue (la première entrée de
- *  `MODAL_DEFS` dont le `when` tient, comme `pickActiveModalKey`), son propriétaire, ses gestes DÉCLARÉS
- *  (`gestesDeLaFenetre`) et l'id de sa rangée due (`rangees`) ; pour la cascade, ceux de l'étape courante et du
+ *  `MODAL_DEFS` dont le `when` tient, comme `pickActiveModalKey`), son propriétaire et ses gestes DÉCLARÉS
+ *  (`gestesDeLaFenetre`) ; pour la cascade, ceux de l'étape courante et du
  *  bilan, les gestes de son interaction (`VERBES_D_INTERACTION`), les réglages (`reglagesOfferts`) et l'annulation de l'étape,
  *  puis la navigation de la
  *  cascade (`NAVIGATION_DE_CASCADE`), le flux de son interaction puis `cascade`, dont la clôture valide l'étape, et pour
@@ -282,7 +264,7 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
       const due = idDeLaRangeeDue(rangees);
       return { ...avecPid(due), ...autresRangees(rangees, due) };
     };
-    if (!pc) return { cle, proprietaire, gestes: gestesDeLaFenetre(def), flux: def.flux ?? [], ...avecRangees(def.rangees?.(s)), drive: gestesDuDrive(def.auto) };
+    if (!pc) return { cle, proprietaire, gestes: gestesDeLaFenetre(def), flux: [] };
     const etape = pc.participants[pc.cursor];
     const parInteraction = etape ? VERBES_D_INTERACTION[stepInteraction(etape)] : null;
     const flux = etape?.lot ? 'lotDeDes' : parInteraction?.flux;
@@ -291,8 +273,8 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     // Les issues d'une étape-jet hors de son défaut (`MonoSpec.issues`), un réglage `cascade.issue` chacune ; son défaut
     // est la validation de l'étape.
     const issues = etape?.target != null ? (etape.options ?? []).filter((o) => o.key !== etape.defaultChoice).map((o): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage: 'issue', valeur: o.key })) : [];
-    // Ce qu'une étape offre hors du flux `cascade`, qui les joue déjà : ses réglages, et son annulation.
-    const deLEtape: GesteDuJeu[] = flux === 'cascade' ? [] : [...reglagesOfferts(s), ...(etape?.annulable ? [{ verbe: NOM_DU_VERBE_DE_JET.annuler, flux: 'cascade' as const }] : [])];
+    // Le flux `cascade` porte déjà l'annulation parmi ses verbes.
+    const deLEtape: GesteDuJeu[] = [...reglagesOfferts(s), ...(flux !== 'cascade' && etape?.annulable ? [{ verbe: NOM_DU_VERBE_DE_JET.annuler, flux: 'cascade' as const }] : [])];
     return { cle, proprietaire, gestes: uniques([...lancerLaBande(etape), ...(etape?.lot ? gestesDuFlux('lotDeDes') : parInteraction?.gestes ?? []), ...deLEtape, ...issues, ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...(etape?.participants ?? etape?.lot ? avecRangees(etape.participants ?? etape.lot?.participants) : avecPid(etape && parInteraction?.pid(etape))), ...(drive ? { drive } : {}), ...(etape ? { etape } : {}) };
   }
   const hors = (HORS_MODAL as readonly HorsModalDef<(typeof HORS_MODAL)[number]['key']>[]).find((d) => d.tientLaMain && pendingOuvert(s[d.pendingKey]));
@@ -310,10 +292,6 @@ function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: Sauvega
   const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
   return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
 }
-
-/** Jeton anti-ré-entrance / double-advance, par état (`Get`) : chaque séquence lancée y pose le sien et invalide les
- *  précédentes. */
-const sequenceCourante = new WeakMap<Get, object>();
 
 /** Le Sauvetage par le Destin tient-il la main pour un combattant qu'aucun humain ne tient (`tenuParUnHumain`) ? L'IA le tranche
  *  alors en toute cadence, par le choix de l'Auto-combat, sans le poser à un siège (#5252). */
@@ -368,22 +346,6 @@ function siegeDeLaCadence(s: Jeu): number | null {
 function jouerPourLeSiege(s: Jeu, siege: number, jouer: () => void): void {
   if (decidingSeat(s) === siege) jouer();
   else withActingSeat(siege, jouer);
-}
-
-/** Enchaîne les gestes `drive` (roll → confirm…) sur des ticks espacés, chacun sur son flux, puis re-tick pour la suite. */
-function driveSelf(get: Get, set: Set, siege: number, drive: readonly GesteDuJeu[]): void {
-  const jeton = {};
-  const mode = cadence();
-  sequenceCourante.set(get, jeton);
-  let i = 0;
-  const step = () => {
-    const s = get();
-    if (sequenceCourante.get(get) !== jeton || cadence() !== mode || siegeDeLaCadence(s) !== siege) return;
-    if (i >= drive.length) { tickCombatAuto(get, set); return; }
-    jouerPourLeSiege(s, siege, () => jouerLeGeste(get, drive[i++]));
-    programmer(step, beatHold(get, 'autoResolve'));
-  };
-  step();
 }
 
 /** Le BILAN de la cascade `pc` se ferme-t-il sans que le joueur le lise ? Celui du combat, et celui de toute séquence jouée
@@ -445,8 +407,7 @@ export function willAutoResolve(s: Jeu): boolean {
   if (!pol) return false;
   switch (pol.mode) {
     case 'never': return false;
-    case 'self': return true;
-    case 'choice': return pickActiveModalKey(s) === 'destin' ? destinTranche(s) : mainReprise(s) || (cadenceAutoCombat() && !!pol.autoDrive);
+    case 'choice': return pickActiveModalKey(s) === 'destin' ? destinTranche(s) : mainReprise(s);
     case 'partial': {
       const pc = s.pendingCascade;
       if (!pc) return false;
@@ -542,9 +503,6 @@ export function tickCombatAuto(get: Get, set: Set): void {
       return;
     case 'partial':
       autoResolveCascade(get, set, siege);
-      return;
-    case 'self':
-      driveSelf(get, set, siege, pol.drive);
       return;
   }
 }

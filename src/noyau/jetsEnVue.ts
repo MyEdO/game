@@ -94,7 +94,6 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { accorder, t } from '../i18n';
-import { MODAL_DEFS, type ModalDef } from './modalArbiter';
 import { attackWeaponOf } from './combat/arme';
 import { contreSortAttendu } from './combat/contreSort';
 import { effectiveSpellOf } from './combat/surincantation';
@@ -965,11 +964,12 @@ export function oppositionDuCoup(res: AttackResult): OppositionEnVue | null {
   return res.defenderDetail ? { gagnante: res.advantageTo === 'attaquant' ? 0 : res.advantageTo === 'defenseur' ? 1 : null, drNet: res.netSL } : null;
 }
 
-/** Coup d'attaque : la ligne de l'attaquant, qui porte les faits du coup (`faits`), celle du défenseur au Test opposé. */
-function lireCoup(flux: FlowKey, de: string, contre: string, res: AttackResult, attaque: ReferenceDeJet | null, defense: ReferenceDeJet | null, faits: FaitApplique[] = [], cat: Catalogue): JetLuEnVue | null {
+/** Coup d'attaque : la ligne de l'attaquant, qui porte les faits du coup (`faits`), celle du défenseur au Test opposé ;
+ *  `slot` : l'étape qui joue l'un des deux jets, posée sur sa ligne. */
+function lireCoup(flux: FlowKey, de: string, contre: string, res: AttackResult, attaque: ReferenceDeJet | null, defense: ReferenceDeJet | null, faits: FaitApplique[] = [], slot: { attaquant?: string; defenseur?: string }, cat: Catalogue): JetLuEnVue | null {
   if (!res.attackerDetail) return null;
-  const lignes: LigneLue[] = [{ ...ligneDuDetail('attaquant', de, res.attackerDetail, attaque, cat), ...(faits.length ? { faits } : {}) }];
-  if (res.defenderDetail) lignes.push(ligneDuDetail('defenseur', contre, res.defenderDetail, defense, cat));
+  const lignes: LigneLue[] = [{ ...ligneDuDetail('attaquant', de, res.attackerDetail, attaque, cat), ...(slot.attaquant ? { slot: slot.attaquant } : {}), ...(faits.length ? { faits } : {}) }];
+  if (res.defenderDetail) lignes.push({ ...ligneDuDetail('defenseur', contre, res.defenderDetail, defense, cat), ...(slot.defenseur ? { slot: slot.defenseur } : {}) });
   const oppose = lignes.some((l) => l.masque || (l.genre === 'test' && l.jet?.dr === null)) ? null : oppositionDuCoup(res);
   return vue(flux, lignes, oppose, undefined, res.defenderDetail ? 'oppose' : 'simple');
 }
@@ -979,42 +979,11 @@ function rangees<P extends { id: string; result?: unknown; refus?: unknown }>(pa
   return parts.filter((p) => p.refus == null).flatMap(lire);
 }
 
-/**
- * LE LECTEUR DE CHAQUE FLUX DE JET (`FLOW_VERBS`) — table TOTALE : un flux neuf déclare comment ses jets se lisent.
- * `null` : son pending est fermé.
- */
-const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue) => JetLuEnVue | null> = {
-  cascade: (s, cat) => {
-    const cur = etapeCourante(s);
-    return cur && !cur.participants && !cur.table && !cur.de ? lireEtape(s, cur, true, cat)[0] ?? null : null;
-  },
-  cascadeTirage: (s, cat) => {
-    const cur = etapeCourante(s);
-    return cur && (cur.table || cur.de) ? lireEtape(s, cur, true, cat)[0] ?? null : null;
-  },
-  lotDeDes: (s) => {
-    const lot = etapeCourante(s)?.lot;
-    return lot ? vueDuLot(s, lot) : null;
-  },
-  cascadeEnBande: (s, cat) => {
-    const cur = etapeCourante(s);
-    if (!cur?.participants) return null;
-    const lectures = lireEtape(s, cur, true, cat);
-    if (lectures.length === 1) return lectures[0];
-    return vue('cascadeEnBande', lectures.flatMap((v) => v.lignes), null, cur.meta?.aggregateDRMods, 'oppose');
-  },
-};
-
 /** Les dés d'un lot, ceux du MJ tus à qui ne tient pas son siège. */
 const vueDuLot = (s: Jeu, lot: LotDeDes): JetLuEnVue => vue('lotDeDes', lot.participants.map((r) => {
   const total = totalDuDe(r.spec, r.value);
   return { genre: 'de', id: r.id, qui: null, de: r.label, jet: r.auMJ && s.net.gmSeat != null && !estLeMJ(s) ? null : { naturel: r.value, total, lecture: String(total) } };
 }));
-
-function etapeCourante(s: Jeu): CascadeStep | undefined {
-  const p = s.pendingCascade;
-  return p ? p.participants[p.cursor] : undefined;
-}
 
 /** Les faits d'une étape : ceux qu'elle a appliqués (`step.faits`), sinon, tant qu'elle attend sa validation, ceux que
  *  son annonce prévoit (`faitsAnnonces`). Deux prévisions n'en sont pas, faute d'être ce que « Continuer » applique sans
@@ -1129,8 +1098,7 @@ function lireLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   if (pa.result) {
     const mode = pa.result.defenderDetail?.mode;
     const test = cible && mode ? defenseTestOf(cible, mode, pa.result.parryWeapon, pa.result.defenderDetail?.competenceSubstituee, cat) : undefined;
-    const lu = lireCoup('cascade', pa.attackerId, pa.result.opposant ?? pa.targetId, pa.result, referenceAttaque, referenceDuSujet(test), fenetreDAttaque(s)?.issue?.faits, cat);
-    return lu && { ...lu, lignes: lu.lignes.map((l) => (l.genre === 'test' && l.id === 'attaquant' ? { ...l, slot: step.id } : l)) };
+    return lireCoup('cascade', pa.attackerId, pa.result.opposant ?? pa.targetId, pa.result, referenceAttaque, referenceDuSujet(test), fenetreDAttaque(s)?.issue?.faits, { attaquant: step.id }, cat);
   }
   const annonce = fenetreDAttaque(s);
   if (!annonce?.jet || !('pending' in annonce.jet)) return null;
@@ -1184,10 +1152,7 @@ function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
     d.result?.parryWeapon ?? parryWeaponOf(defenseur, d, cat), d.competenceSubstituee, cat);
   const referenceDefense = referenceDuSujet(test || undefined);
   const annonce = fenetreDeDefense(s);
-  if (d.result) {
-    const lu = lireCoup('cascade', d.attackerId, d.defenderId, d.result, referenceAttaque, referenceDefense, annonce?.issue?.faits, cat);
-    return lu && { ...lu, lignes: lu.lignes.map((l) => (l.genre === 'test' && l.id === 'defenseur' ? { ...l, slot: step.id } : l)) };
-  }
+  if (d.result) return lireCoup('cascade', d.attackerId, d.defenderId, d.result, referenceAttaque, referenceDefense, annonce?.issue?.faits, { defenseur: step.id }, cat);
   const attaque = lectureDeLAttaqueFigee(d, cat);
   const lignes: LigneLue[] = [ligne(d.attackerId, libelleDeLAttaqueFigee(d), attaque.jet, undefined, { id: 'attaquant', reference: referenceAttaque, masque: jetFigeRevele(s, JET_FIGE.defense(d)) ? undefined : 'roll', modsDR: attaque.modsDR }, cat)];
   if (annonce?.jet) {
@@ -1259,11 +1224,6 @@ function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue):
   return cur ? lireEtape(s, cur, true, cat) : [];
 }
 
-/** Les flux qu'une fenêtre déclare rendre (`ModalDef.flux`). */
-function fluxDeLaFenetre(cle: string): readonly FlowKey[] {
-  return (MODAL_DEFS as readonly ModalDef[]).find((d) => d.key === cle)?.flux ?? [];
-}
-
 /** Un fait appliqué tel que le groupe le voit : son porteur hors de vue n'est pas nommé, le ton suit son camp. */
 function consequenceEnVue(s: Jeu, f: FaitApplique): ConsequenceEnVue {
   const { cible, camp: _camp, genre, valeur, ...detail } = f;
@@ -1331,13 +1291,7 @@ function lignesSousLesPrises(s: Jeu & Partial<CatalogueDeLaPartie>, j: JetLuEnVu
 }
 
 function jetsLus(s: Jeu & Partial<CatalogueDeLaPartie>): JetLuEnVue[] {
-  const fenetre = fenetreDuJeu(s);
-  if (!fenetre) return [];
-  const cat = catalogueDu(s);
-  return fenetre.cle === 'cascade' ? jetsDeLaCascade(s, cat) : fluxDeLaFenetre(fenetre.cle).flatMap((f) => {
-    const v = LECTEURS[f](s, cat);
-    return v ? [v] : [];
-  });
+  return fenetreDuJeu(s)?.cle === 'cascade' ? jetsDeLaCascade(s, catalogueDu(s)) : [];
 }
 
 /** La charge du Test jeté `jet`, d'issue `r` (#4848), avant ce que le groupe en voit (`testJeteEnVue`). */

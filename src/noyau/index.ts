@@ -486,7 +486,8 @@ export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScen
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDeLaChanson } from './combat/chansonDeMarin';
-export { fenetreDesParticipants, rangeesAPoser, stepInteraction, tableStepDef, tirageSansLecture } from './cascade';
+export { fenetreDesParticipants, rangeesAPoser, tableStepDef, tirageSansLecture } from './cascade';
+export { stepInteraction } from './interactionDEtape';
 export { lanceurDeLaCorde } from './grappins';
 export type {
   ArmourPoints,

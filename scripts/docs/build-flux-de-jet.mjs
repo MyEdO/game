@@ -5,8 +5,7 @@
  * Part FACTUELLE, DÉRIVÉE à chaque génération :
  *  - le CYCLE : les membres de `VERBES_DE_JET`, d'où `RollVerb` se dérive (`src/noyau/flowVerbs.ts`) ;
  *  - le REGISTRE : chaque entrée de `FLOW_VERBS` (verbes et `pidIsActor`,
- *    actions de résolution), confrontée à `FLOWS` (`src/noyau/rollFlowSpecs.ts`) et au
- *    registre des modales (`src/noyau/modalArbiter.ts`) ;
+ *    actions de résolution), confrontée à `FLOWS` (`src/noyau/rollFlowSpecs.ts`) ;
  *  - les FABRIQUES et LENTILLES partagées à réutiliser, avec leur site réel ;
  *  - les ATOMES obligatoires, lus dans la garde anti-dérive elle-même ;
  *  - les GARDES : chemin ancré + intitulé de leur `describe(...)`.
@@ -28,7 +27,6 @@ function rendu() {
   const VERBS = 'src/noyau/flowVerbs.ts'
   const SPECS = 'src/noyau/rollFlowSpecs.ts'
   const FACTORY = 'src/noyau/rollFlowFactory.ts'
-  const ARBITER = 'src/noyau/modalArbiter.ts'
   const DRIFT = 'src/rollflow-no-drift.test.ts'
 
   function abandon(msg) {
@@ -40,7 +38,7 @@ function rendu() {
     return p
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
-  for (const p of [VERBS, SPECS, FACTORY, ARBITER, DRIFT]) ancre(p, 'source du générateur')
+  for (const p of [VERBS, SPECS, FACTORY, DRIFT]) ancre(p, 'source du générateur')
 
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -109,33 +107,6 @@ function rendu() {
   const manquants = FLUX.filter((f) => !CLES_FLOWS.has(f.cle)).map((f) => f.cle)
   if (manquants.length) abandon(`flux sans handler dans \`FLOWS\` : ${manquants.join(', ')} — la garde d'exhaustivité a-t-elle sauté ?`)
 
-  // ── Registre des MODALES : quelles clés y sont déclarées, et sous quelle politique de Cadence ─────
-
-  const { sf: A_SF } = loadSource(ARBITER)
-  const MODAL_KEYS = (() => {
-    let arr
-    A_SF.forEachChild((n) => {
-      if (!ts.isVariableStatement(n)) return
-      for (const d of n.declarationList.declarations) {
-        if (!ts.isIdentifier(d.name) || d.name.text !== 'MODAL_DEFS') continue
-        let e = d.initializer
-        while (e && (ts.isAsExpression(e) || ts.isSatisfiesExpression?.(e) || ts.isParenthesizedExpression(e))) e = e.expression
-        if (e && ts.isArrayLiteralExpression(e)) arr = e
-      }
-    })
-    if (!arr) abandon(`\`MODAL_DEFS\` n'est plus un tableau littéral dans ${ARBITER}`)
-    const m = new Map()
-    for (const el of arr.elements) {
-      if (!ts.isObjectLiteralExpression(el)) continue
-      const src = el.getText(A_SF)
-      const cle = src.match(/key:\s*'([^']+)'/)?.[1]
-      if (!cle) continue
-      m.set(cle, src.match(/mode:\s*'(\w+)'/)?.[1] ?? null)
-    }
-    if (!m.size) abandon(`aucune modale lisible dans \`MODAL_DEFS\` (${ARBITER})`)
-    return m
-  })()
-
   // ── Fabriques et LENTILLES partagées : leur site réel ─────────────────────────────────────────────
 
   /** Déclaration nommée d'un fichier (exportée ou non ; fonction, variable, interface, type, à défaut propriété d'un
@@ -194,16 +165,13 @@ function rendu() {
 
   // ── Rendu ────────────────────────────────────────────────────────────────────────────────────────
 
-  const SANS_MODALE = FLUX.filter((f) => !MODAL_KEYS.has(f.cle)).map((f) => f.cle)
-
   const out = `# Ajouter un flux de jet (« une situation = une modale »)
 
 > ⚠️ Fichier GÉNÉRÉ par \`node scripts/docs/build-flux-de-jet.mjs\` (\`npm run docs:flux-de-jet\`) — NE PAS ÉDITER À LA MAIN.
 
 **Périmètre mesuré / angles morts** — sont DÉRIVÉS à chaque génération : les ${CYCLE.verbes.length} membres de
 \`VERBES_DE_JET\` (\`${VERBS}:${CYCLE.l}\`), les ${FLUX.length} entrées de \`FLOW_VERBS\` avec leur ligne,
-leurs verbes et l'appartenance de leurs rangées, la confrontation au
-registre des modales (\`${ARBITER}\`, ${MODAL_KEYS.size} clés déclarées), les ${PARTAGES.length}
+leurs verbes et l'appartenance de leurs rangées, les ${PARTAGES.length}
 fabriques/lentilles partagées et les ${ATOMES.length} atomes obligatoires (lus dans la garde
 anti-dérive, jamais recopiés), et les ${GARDES_MESUREES.length} gardes avec l'intitulé de leur
 \`describe(...)\`. **Angles morts** : ce doc dit COMMENT poser un jet, pas d'où partent les jets
@@ -238,9 +206,10 @@ le voit refuser, et le dit (\`creerVerbesDeJet\`).
 
 Un flux déclare \`pidIsActor\` (à qui appartient la rangée \`pid\` que vise un geste de jet).
 
-${tableauMarkdown(['Flux', 'Déclaré', '`pidIsActor`', 'Verbes', 'Modale (`auto`)'], FLUX.map((f) => [`\`${f.cle}\``, `\`${VERBS}:${f.l}\``, `${f.pidIsActor ?? '—'}`, `${f.verbes.map((v) => `\`${v}\``).join(', ')}`, `${MODAL_KEYS.has(f.cle) ? `\`${MODAL_KEYS.get(f.cle) ?? '?'}\`` : '—'}`]))}
+${tableauMarkdown(['Flux', 'Déclaré', '`pidIsActor`', 'Verbes'], FLUX.map((f) => [`\`${f.cle}\``, `\`${VERBS}:${f.l}\``, `${f.pidIsActor ?? '—'}`, `${f.verbes.map((v) => `\`${v}\``).join(', ')}`]))}
 
-${SANS_MODALE.length ? `Flux sans clé du même nom dans \`MODAL_DEFS\` : ${SANS_MODALE.map((k) => `\`${k}\``).join(', ')}. Cette comparaison de clés ne dit pas quelle fenêtre héberge un flux.` : 'Tous les flux ont une clé du même nom dans `MODAL_DEFS`.'}
+Tous attendent dans la séquence ouverte (\`pendingCascade\`), rendue par la seule modale \`cascade\` : la séquence elle-même, ou le
+jet que porte son étape courante (\`RollFlowSpec.attente\`, \`${FACTORY}\`). Une fenêtre de jet à part ne compile pas.
 
 ## 2. Réutiliser le flux de la situation
 

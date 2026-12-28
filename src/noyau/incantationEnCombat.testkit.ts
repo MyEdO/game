@@ -7,7 +7,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
+import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { castCommitZone } from './combat/enchainement';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
@@ -63,7 +63,7 @@ export function incanterEnCombat(
   const vues: CascadeStep[] = [];
   for (let i = 0; i < 4 && incantationEnCours(jeu()); i++) {
     if (s.target?.kind === 'area') castCommitZone(jeu, banc.setState, pose);
-    if (incantationEnCours(jeu()) && !incantationEnCours(jeu())!.zone?.placing) avanceEtapeCascade(jeu, poser, choisir);
+    if (incantationEnCours(jeu()) && !incantationEnCours(jeu())!.zone?.placing) vues.push(...draineEtapes(jeu, 1, poser, choisir).filter((e) => e.kind !== 'incantation'));
     const enCours = () => { const p = jeu().pendingCascade; return p?.participants[p.cursor]?.kind; };
     for (let n = 0; n < 40 && enCours() !== undefined && enCours() !== jusqua && !(enCours() === 'incantation' && incantationEnCours(jeu())); n++) vues.push(...draineEtapes(jeu, 1, poser, choisir));
   }

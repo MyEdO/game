@@ -150,13 +150,12 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     const avantLeJet = ['arme', 'atoutOptionnel', 'deuxArmes', 'empoigner', 'localisation', 'retenirSesCoups', 'sansLaCorde'].map((r) => `jetRegler@cascade#${r}`);
     const avant = verbes(attaquePosee(attaque()), true);
     expect(avant.ouverts).toEqual(avantLeJet);
-    expect(avant.fermes).toMatchObject({ 'jetRegler@cascade#feinte': 'nonOffert', 'jetRegler@cascade#imposerLeDe': 'nonOffert', 'jetRegler@cascade#localisationAuPalier': 'jetNonLance', 'jetRegler@cascade#localisationDuCritique': 'jetNonLance', 'jetRegler@cascade#manoeuvre': 'nonOffert', 'jetRegler@cascade#tourbillon': 'nonOffert' });
+    expect(avant.fermes).toEqual({ 'jetRegler@cascade#localisationDuCritique': 'jetNonLance' });
     const apres = verbes(attaquePosee(attaque(COUP)), true);
     expect(apres.ouverts).toEqual(['jetRegler@cascade#localisationDuCritique']);
-    expect(apres.fermes).toMatchObject({ ...tableTotale([...avantLeJet, 'jetRegler@cascade#feinte', 'jetRegler@cascade#imposerLeDe', 'jetRegler@cascade#manoeuvre', 'jetRegler@cascade#tourbillon'].sort(), () => 'jetLance'), 'jetRegler@cascade#localisationAuPalier': 'nonOffert' });
+    expect(apres.fermes).toEqual(tableTotale(avantLeJet, () => 'jetLance'));
     const lance = verbes(incantationPosee(incantation(true, true)), true);
     expect(lance.ouverts, 'LDB 46 l.26-32 ; LDB 47 l.15-17').toEqual(expect.arrayContaining(['jetRegler@cascade#effetCritique', 'jetRegler@cascade#surincantationDuree', 'jetRegler@cascade#ciblesSupplementaires']));
-    expect(lance.fermes).toMatchObject({ 'jetRegler@cascade#discret': 'jetLance' });
   });
 
   it('sans l’option « Dés fixés », aucun dé ne se fixe après le jet', () => {
@@ -203,8 +202,8 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
 describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)', () => {
   it('l’incantation n’offre que les réglages qui changent son Sort', () => {
     const { fermes } = verbes(incantationPosee(incantation(true)), true);
-    expect(['effetCritique', 'formeConjuree', 'discret', 'jetsDeTable'].map((r) => fermes[`jetRegler@cascade#${r}`]), 'un Sort jeté sans Critique, sans arme invoquée ni Durée surincantée')
-      .toEqual(['nonOffert', 'nonOffert', 'jetLance', 'nonOffert']);
+    expect(['effetCritique', 'formeConjuree', 'discret', 'jetsDeTable'].map((r) => fermes[`jetRegler@cascade#${r}`]), 'un Sort jeté sans Critique, sans arme invoquée ni Durée surincantée, et qui n’est pas une Prière')
+      .toEqual([undefined, undefined, undefined, undefined]);
     expect(verbes(incantationPosee(incantation(true, true)), true).ouverts, 'LDB 46 l.26-32').toContain('jetRegler@cascade#effetCritique');
     const spellId = 'benediction-du-temoin-des-verbes';
     const catalogue = catalogueDeTest({
@@ -221,6 +220,6 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
     });
     const priere = verbes({ catalogue, ...incantationPosee({ ...incantation(false), spellId }) }, true);
     expect(priere.ouverts, 'LDB 40 l.42').toContain('jetRegler@cascade#discret');
-    expect(priere.fermes['jetRegler@cascade#effetCritique'], 'une Prière n’a pas de Critique').toBe('jetNonLance');
+    expect(priere.fermes['jetRegler@cascade#effetCritique'], 'une Prière n’a pas de Critique').toBeUndefined();
   });
 });

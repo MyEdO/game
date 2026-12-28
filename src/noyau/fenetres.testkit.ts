@@ -40,7 +40,7 @@ export const fenetresDuJeu = (temoin: CascadeStep): readonly Fenetre[] => {
   const aIssues: CascadeStep = { id: 'etape', kind: cleDeFixture('note'), teste: TESTE_DE_TEST, difficulty: 'intermediaire', rollLabel: 'Marchandage', target: 50, result: evaluateTest(1, cibleDuTest(50)), options, defaultChoice: 'a' };
   const issues = fenetreDuJeu({ ...ETAT, pendingCascade: { title: 'Témoin', purpose: 'test', cursor: 0, seq: 1, participants: [aIssues] } } as Jeu)!;
   return [
-    ...MODALES.map((d) => ({ nom: `modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: !d.flux?.length || !!d.rangees })),
+    ...MODALES.map((d) => ({ nom: `modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: true })),
     ...(HORS_MODAL as readonly HorsModalDef[]).filter((d) => d.tientLaMain).map((d) => ({ nom: `hors modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: true })),
     ...SURFACES_A_ISSUE.map((d) => ({ nom: `surface ${d.key}`, cle: d.key, gestes: gestesDeLaSurface(d), pid: true })),
     ...Object.entries(VERBES_D_INTERACTION).map(([i, { gestes, pid }]) => ({ nom: `cascade, interaction ${i}`, cle: CASCADE, gestes, declaree: gestes, pid: !gestes.length || !!pid(temoin) })),

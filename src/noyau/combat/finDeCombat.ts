@@ -803,7 +803,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   emitCombatEvent('onCombatEnd', {
     get, set, battle, sink: (entree) => endLines.push(entree),
     audience: battle.combatants.filter((c) => !isOutOfAction(c, cat)),
-    
+
   });
   // Couture de RETOUR complète (`REPORT_DE_COMBATTANT`, #2312) : ce qui est propre à la rencontre
   // (`outOfRencontre`, LDB 17 l.31) n'en sort pas.

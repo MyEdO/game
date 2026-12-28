@@ -151,13 +151,11 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   enfilerAuJournal(get, set, veille.entrees, sneak.id);
   const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !voyants.some((v) => v.garde === c));
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
-  // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
-  // Test (ni rangée ni inline) ou le doublerait.
+  // joueur qui roulera sa rangée.
   const bande = aSurprendre.filter((c) => surfaceDuJet(get, c.id));
   const step = bande.length ? frozenOpposedBatchStep(bande, avecLeContexteDEtat({ test, reussite: branches.onSuccess, echec: branches.onFail }, cat).test, branches, EMPTY_FLOW, sneak, aT, whenHolds, cat, get().scene?.environment, faitsDuLieu(get)) : undefined;
   if (step) pushCombatStep(set, step);
-  for (const c of aSurprendre) {
-    if (surfaceDuJet(get, c.id)) continue; // sa rangée est dans la bande
+  for (const c of aSurprendre.filter((x) => !bande.includes(x))) {
     runCombatFlow({ get, set, target: c, caster: sneak, label: 'Surprise', opposedFreeze: aT }, testFlow<Effect>(test, branches.onSuccess, branches.onFail));
   }
   // Inline (embusqué ennemi / héros auto) : les lignes partent dans la file différée → on les folde dans le

@@ -25,7 +25,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
-import { stepInteraction } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { MAIN_RENDUE } from './effets/marche';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, tirerLesLocalisations, tirerLaSeverite } from './cascade.testkit';
 import { t as tr } from '../i18n';

@@ -1,4 +1,3 @@
-import { jouerLesFenetresDuPiloteIA } from './cascade';
 import { deAuDR } from './cascade.testkit';
 import { setEngaged } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -42,7 +41,6 @@ describe('Course (Courir) : étape du Test de Course', () => {
     banc.getState().ouvrirLaCourse({ x: 16, y: 10 });
     const avant = course();
     expect(avant).toMatchObject({ actorId: H.id, result: null });
-    jouerLesFenetresDuPiloteIA(banc.getState);
     banc.reprendreTout();
     expect(course()).toBe(avant);
     expect(banc.getState().battle!.acted).toBe(false);

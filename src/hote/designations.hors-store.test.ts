@@ -63,14 +63,14 @@ describe('la valeur d’un réglage de jet ou d’un choix de fenêtre se contr�
   it('une valeur à la forme de son réglage passe', () => {
     expect(refus(['cascade', 'localisation', 'tete'])).toBeNull();
     expect(refus(['cascade', 'localisation', null])).toBeNull();
-    expect(refus(['incantation', 'surincantationDuree', 2])).toBeNull();
+    expect(refus(['cascade', 'surincantationDuree', 2])).toBeNull();
   });
 
   it('une valeur d’une autre forme, un réglage ou un flux que la partie ne déclare pas se refusent', () => {
     expect(refus(['cascade', 'localisation', 42]), 'un nombre n’est pas une Localisation').not.toBeNull();
     expect(refus(['cascade', 'deuxArmes', 'oui']), 'une bascule est un booléen').not.toBeNull();
-    expect(refus(['incantation', 'surincantationDuree', true]), 'des pas sont un nombre').not.toBeNull();
-    expect(refus(['incantation', 'localisation', 'tete'])).toContain('n’est pas un réglage du flux incantation');
+    expect(refus(['cascade', 'surincantationDuree', true]), 'des pas sont un nombre').not.toBeNull();
+    expect(refus(['cascadeEnBande', 'localisation', 'tete'])).toContain('n’est pas un réglage du flux cascadeEnBande');
     expect(refus(['course', 'localisation', 'tete'])).toContain('n’est pas un flux réglé');
   });
 

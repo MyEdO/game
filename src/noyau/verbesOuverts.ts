@@ -6,7 +6,8 @@
  */
 import type { Jeu } from './etat';
 import { fenetreDuJeu, TOUT_RESOUDRE, type FenetreDuJeu } from './combatAuto';
-import { fermetureHoteDeToutResoudre, resoutLaRangeeIci, stepInteraction } from './cascade';
+import { fermetureHoteDeToutResoudre, resoutLaRangeeIci } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import type { PendingCascade } from './pendings/cascade';
 import { estVerbeDeFenetre, verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 import { cleDuGeste, type CleDeRegistre, type FenetreAValider, type FenetreQuiSeFerme, type GesteDuJeu } from './modalArbiter';

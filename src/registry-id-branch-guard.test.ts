@@ -106,7 +106,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/effets/branches.ts': 1,
   'src/noyau/effets/refus.ts': 1,
   'src/noyau/combatManeuvers.ts': 1,
-  'src/noyau/combatSlice.ts': 1,
   'src/noyau/gesteDArete.ts': 1, // `talentId === 'grimpeur'` (LDB 15 l.57)
   // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `q.id === ARME_D_EQUIPE`
   // est un lookup par id stable d'une Qualité au registre — même patron que `healing`/`careerSlots`.

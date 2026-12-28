@@ -1,6 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { jouerLesFenetresDuPiloteIA } from './cascade';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
@@ -311,7 +310,6 @@ describe('non-régression : en Rapide, le Désengagement d’un héros manuel re
     g().cliquerLaCase({ x: 7, y: 10 }, undefined, { confirm: true });
     const menu = etapeTenue(g(), 'desengagement');
     expect(menu, 'témoin : le Désengagement du héros est ouvert').toMatchObject({ actorId: 'h' });
-    jouerLesFenetresDuPiloteIA(g);
     banc.reprendreTout();
     expect(etapeTenue(g(), 'desengagement')).toBe(menu);
   });

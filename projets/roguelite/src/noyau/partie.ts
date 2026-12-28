@@ -23,7 +23,6 @@ import {
   coeurDeLaPartie,
   emptyNarratif,
   fenetreDuJeu,
-  type FenetreDuJeu,
   fermeturesDeLaFenetre,
   FORMAT_DES_CONTENUS_DE_PROJET,
   type Intention,
@@ -52,12 +51,12 @@ export const lignesDuJournal = (r: Resultat): string[] =>
   r.journal.flatMap((l) => { const t = redigerLEntree(l.de === 'journal' ? l.entree : l.evenement.entree); return t ? [t] : []; });
 
 /** Une partie ouverte par `ouvrirEnAuto`. `recevoir` et `envoyer` reprennent les jetons de chaque résultat avant de rendre
- *  la main ; `pomper` joue la fenêtre qui tient la main jusqu'à ce qu'il n'y ait plus rien à jouer, ou que la fenêtre `jusqua` la tienne. */
+ *  la main ; `pomper` joue la fenêtre qui tient la main jusqu'à ce qu'il n'y ait plus rien à jouer. */
 export interface PartieEnAuto {
   partie: PartieOuverte;
   recevoir: (r: Resultat) => void;
   envoyer: (type: string, args: readonly unknown[]) => void;
-  pomper: (jusqua?: FenetreDuJeu['cle']) => void;
+  pomper: () => void;
   /** Joue le premier geste de la fenêtre qui tient la main que `choisi` retient (`fenetreDuJeu`), s'il y en a un. */
   jouerDansLaFenetre: (choisi: (g: GesteDuJeu) => boolean) => void;
 }
@@ -274,8 +273,8 @@ export function piloterLaPartie({ partie, jetons }: PartieAuGroupe, ecouter: (r:
     }
   };
   const envoyer = (type: string, args: readonly unknown[]) => recevoir(partie.envoyer({ type, args } as unknown as Intention));
-  const pomper = (jusqua?: FenetreDuJeu['cle']) => {
-    for (let n = 0; n < PLAFOND_DE_POMPE && fenetreDuJeu(partie.etat())?.cle !== (jusqua ?? null) && jouerLaFenetre(partie, recevoir); n++);
+  const pomper = () => {
+    for (let n = 0; n < PLAFOND_DE_POMPE && jouerLaFenetre(partie, recevoir); n++);
   };
   const jouerDansLaFenetre = (choisi: (g: GesteDuJeu) => boolean) => {
     const g = fenetreDuJeu(partie.etat() as never)?.gestes.find(choisi);
@@ -284,13 +283,17 @@ export function piloterLaPartie({ partie, jetons }: PartieAuGroupe, ecouter: (r:
   return { partie, recevoir, envoyer, pomper, jouerDansLaFenetre };
 }
 
+/** Les fenêtres où l'achat, le patient et l'acte se choisissent avant de valider. */
+const REGLEES_PAR_QUI_LES_OUVRE = ['marchand', 'infirmerie'] as const;
+
 /** Joue la fenêtre qui tient la main : son drive, à défaut sa validation, si rien ne la ferme
  *  (`fermeturesDeLaFenetre`), à défaut le choix d'un combat sans joueur (`choisirSansJoueur`). Faux s'il n'y a rien à
- *  jouer (aucune fenêtre, ou une fenêtre qui attend un autre choix sans défaut). */
+ *  jouer : aucune fenêtre, une fenêtre qui attend un autre choix sans défaut, ou une dont qui l'ouvre règle l'acte
+ *  (`REGLEES_PAR_QUI_LES_OUVRE`). */
 function jouerLaFenetre(partie: PartieOuverte, recevoir: (r: Resultat) => void): boolean {
   const s = partie.etat();
   const f = fenetreDuJeu(s);
-  if (!f || f.cle === 'marchand') return false;
+  if (!f || REGLEES_PAR_QUI_LES_OUVRE.some((cle) => cle === f.cle)) return false;
   const suite = f.drive?.length ? f.drive : f.gestes.filter((g) => g.verbe === VERBE_DE_VALIDATION && !fermeturesDeLaFenetre(s, f).get(cleDuGeste(g)));
   if (suite.length) {
     for (const g of suite) recevoir(partie.envoyer(intentionDuGeste(g)));

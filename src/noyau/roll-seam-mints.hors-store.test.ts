@@ -26,7 +26,8 @@ import {
   incantationStep,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
-import { pushStep, stepInteraction } from './cascade';
+import { pushStep } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { pushCombatStep } from './effets/journal';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal } from './netOwnership';

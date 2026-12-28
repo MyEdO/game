@@ -2,6 +2,7 @@
  * LA CHARGE D'UNE ÉTAPE : le jet qu'une étape joue sous `CascadeStepMeta` (l'attaque due `coup`, l'incantation due `incantation`),
  * ce que ses influences y ont fait vivant sur l'étape elle-même (`PendingBase`). Lue et réécrite sans l'état.
  */
+import { tableTotale } from '../lib/tableTotale';
 import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { PendingBase } from './rollFlowFactory';
@@ -29,7 +30,7 @@ export function chargeDeLEtape<C extends CleDeCharge>(step: Pick<CascadeStep, 'm
 
 /** L'étape `step` portant `jet` sous `cle` : le dû dans sa charge, ses influences sur l'étape. PUR. */
 export function avecLaCharge<C extends CleDeCharge>(step: CascadeStep, cle: C, jet: Charge<C> & PendingBase): CascadeStep {
-  const sansInfluence = Object.fromEntries(Object.keys(influencesDe(step)).map((influence) => [influence, undefined]));
+  const sansInfluence = tableTotale(Object.keys(influencesDe(step)), () => undefined);
   const due = Object.fromEntries(Object.entries(jet).filter(([champ, valeur]) => !estUneInfluence(champ) && valeur !== undefined));
   return { ...step, ...sansInfluence, ...influencesDe(jet), meta: { ...step.meta, [cle]: due } };
 }

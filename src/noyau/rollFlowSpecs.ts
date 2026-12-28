@@ -105,10 +105,10 @@ import {
   jeterLEtape,
   deciderLEtape,
   issueEntiere,
-  stepInteraction,
   stepReady,
   annulerLEtapeCourante,
 } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { designeGaranti } from './ligneDeJet';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import {
@@ -343,7 +343,7 @@ export const FLOWS = paresseux({
    * noyau/cascade.ts), ouverte sur toute étape prête (`fermetureDeLEtape`).
    */
   cascade: () => selonLeJetDeLEtape(makeRollFlow<PendingCascade, CascadeStep>({
-    key: 'pendingCascade',
+    attente: 'sequence',
     issueDejaJouee: () => true,
     clotures: { valider: 'toujours', annuler: 'toujours' },
     cloture: fermetureDeLEtape,
@@ -457,7 +457,7 @@ export const FLOWS = paresseux({
    * et ne se relance pas ; nulle influence, nul acteur, une issue scellée neutre sur sa valeur ; la cascade valide l'étape.
    */
   lotDeDes: () => makeRollFlow<PendingCascade, DeTombe>({
-    key: 'pendingCascade',
+    attente: 'sequence',
     multi: {
       slots: (p) => p.participants[p.cursor]?.lot?.participants ?? [],
       idOf: (r) => r.id,
@@ -482,7 +482,7 @@ export const FLOWS = paresseux({
    * re-pose tant que l'étape est courante.
    */
   cascadeTirage: () => makeRollFlow<PendingCascade, CascadeStep>({
-    key: 'pendingCascade',
+    attente: 'sequence',
     multi: {
       slots: (p, s) => {
         const st = p.participants[p.cursor];
@@ -522,7 +522,7 @@ export const FLOWS = paresseux({
    *  chaque rangée s'y oppose (LDB 13 l.67) — l'issue vient d'`opposedCascadeRoll`, jamais de
    *  `roll ≤ cible`, au premier jet comme à chaque influence (calque de l'étape MONO `cascade`). */
   cascadeEnBande: () => makeRollFlow<PendingCascade, BatchParticipant>({
-    key: 'pendingCascade',
+    attente: 'sequence',
     // ACCESSEUR DE DÉ propre à ce flux (calque de l'étape MONO `cascade`) : un dé CHOISI/FIXÉ doit
     // écrire une issue COMPLÈTE. L'accesseur générique `roll3Die` n'écrit que `{roll,target,sl}` ;
     // la rangée porte SON verdict (`CascadeRoll.success`, lu par `outcome`), donc un `success` absent

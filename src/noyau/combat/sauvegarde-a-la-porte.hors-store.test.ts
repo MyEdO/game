@@ -31,7 +31,7 @@ import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
 import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { emptyScene } from '../monde/scene';
-import { stepInteraction } from '../cascade';
+import { stepInteraction } from '../interactionDEtape';
 import { lectureDuTotal } from '../jetsEnVue';
 import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';

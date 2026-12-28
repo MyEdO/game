@@ -161,7 +161,7 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 0 }, engagedWith: ['allie'] });
     const allie = combattantDeTest({ id: 'allie', label: 'Allié', kind: 'heros', pos: { x: 5, y: 0 }, engagedWith: ['cible'] });
     const scene = { ...emptyScene('scene-test'), visibilite: { id: 'voile-de-test' } };
-    const get = (() => ({ scene, battle: { combatants: [tireur, cible, allie] }, catalogue: cat, facing: {}, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene, battle: { combatants: [tireur, cible, allie] }, catalogue: cat, facing: {}, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     const rng = battleRng();
     poserBattleRng({ ...desEnSuite([55], { borne: true, ensuite: 1 }), graine: () => 0 });
     let tir: ReturnType<typeof resolveAttack>;

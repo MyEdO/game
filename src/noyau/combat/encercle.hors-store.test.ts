@@ -57,7 +57,7 @@ const PLAINE = plan('.....', '.....', '.....');
 /** Un couloir d'une case de large, de (0, 1) à (4, 1). */
 const COULOIR = plan('#####', '.....', '#####');
 const etat = (cat: Catalogue, combattants: Combatant[], sc: Scene) =>
-  (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime: 720, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
+  (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime: 720, catalogue: cat, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
 
 /** Les lignes de supériorité numérique de l'attaque d'`attaquant` sur `cible`, de l'environnement au Test. */
 const superiorite = (cat: Catalogue, sc: Scene, combattants: Combatant[], attaquant: Combatant, cible: Combatant): LigneDeModificateur[] => {

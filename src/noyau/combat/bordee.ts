@@ -2,6 +2,7 @@
  * LA BORDÉE D'UN NAVIRE en étape de la cascade : le Test d'équipage de ses Artilleurs, dont le DR partagé vaut le jet de chaque
  * pièce du bord qui porte. MDG 14 l.39, l.128
  */
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { portDe, type FaitAccompli, type LaissezPasser } from '../../engine/actesReconnus';
@@ -52,11 +53,13 @@ function circonstancesDeLaBordee(get: Get, ship: Combatant, target: Combatant): 
   return [...modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, catalogue) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
 }
 
-/** Le membre du groupe qui tient le rôle d'Artilleur de `ship` et dirige sa batterie. MDG 14 l.9, l.39 */
+/** Le membre du groupe qui tient le rôle essentiel de la batterie de `ship` et la dirige. MDG 14 l.9, l.39 */
 function chefDeBatterie(get: Get, ship: Combatant, battle: BattleState): Combatant | undefined {
-  const duGroupe = new Set(get().party.map((h) => h.id));
-  return shipCrewAssignments(ship, battle.combatants, 'batterie', navigationDuNavire(get, ship), get().catalogue)
-    .find((a) => a.roleId === 'artilleur' && duGroupe.has(a.crew.id))?.crew;
+  const { party, catalogue } = get();
+  const duGroupe = new Set(party.map((h) => h.id));
+  const dirige = entreeDe('crewTestTypes', 'batterie', catalogue)?.essential.id;
+  return shipCrewAssignments(ship, battle.combatants, 'batterie', navigationDuNavire(get, ship), catalogue)
+    .find((a) => a.roleId === dirige && duGroupe.has(a.crew.id))?.crew;
 }
 
 /** Le laissez-passer de la bordée de `ship` sur `target` : `franchir` juge chaque servant qui tire une pièce du bord `side`

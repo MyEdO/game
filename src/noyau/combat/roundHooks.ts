@@ -16,7 +16,8 @@ import {
   surfaceDuJet,
   surfaceDuChoix,
 } from '../rollSeam';
-import { purposeDeLaCascadeEnCours, pushStep, stepInteraction } from '../cascade';
+import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
+import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { ev, journaliser } from '../combatLog';

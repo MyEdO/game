@@ -34,7 +34,7 @@ import type { TestResult } from '../../engine/tests';
 import { bestForcedRoll, bumpSL, cibleMesuree, clampTarget, evaluateTest, forcedTR, verdictNaturel } from '../../engine/tests';
 import { actorIn, porteurParId } from '../monde/combatants';
 import { aiDriven } from '../netOwnership';
-import { avecLIncantation, etapeDIncantationCourante, incantationDeLEtape, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
+import { avecLIncantation, incantationDeLEtape, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import { blessuresContreDREnAttente } from '../reglagesDIncantation';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { crochetsDeBlessure } from './perteHorsCoup';
@@ -132,13 +132,7 @@ export function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p:
 
 const FLUX = paresseux({
   incantation: () => makeRollFlow<IncantationEnCours>({
-    key: {
-      lire: (s) => incantationDeLEtape(etapeDIncantationCourante(s)),
-      ranger: (s, pc) => {
-        const seq = garanti(s.pendingCascade, pc.casterId, 'séquence du jet d’incantation');
-        return { pendingCascade: { ...seq, participants: seq.participants.map((st, i) => (i === seq.cursor ? avecLIncantation(st, pc) : st)) } };
-      },
-    },
+    attente: { lire: incantationDeLEtape, ranger: avecLIncantation },
     malus: (s, p, actor) => {
       const cat = catalogueDu(s);
       const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, actor, cat);

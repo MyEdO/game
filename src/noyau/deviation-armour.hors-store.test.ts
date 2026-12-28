@@ -14,7 +14,7 @@ import type { Combatant, Weapon, ItemInstance } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
 import { draineCascade, tirerLaSeverite } from './cascade.testkit';
-import { stepInteraction } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { MAIN_RENDUE } from './effets/marche';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';

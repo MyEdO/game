@@ -58,7 +58,7 @@ function setup(net: Record<string, unknown> = {}) {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', screen: 'campaign', scene: testScene(), party: [hero],
-    pendingCascade: null, 
+    pendingCascade: null,
     net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { h2: 1 }, slots: [1, 0, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' }, ...net },
   });
   return { hero, enemy };

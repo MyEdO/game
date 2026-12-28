@@ -9,7 +9,7 @@ import { instantaneAvantLeCoup, STRUCTURE_CRIT_TABLE } from './combat/critique';
 import { applyBladeTrap } from './combat/piege';
 import { startDisengage } from './rompreLeContact';
 import { displayStep, tableStep } from './rollSeam';
-import { stepInteraction } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { fixtureText } from '../i18n/fixtureText';
 import { combatStakeRef } from '../data';
 import { parseQualityInstance } from '../data/refFormatLivre';

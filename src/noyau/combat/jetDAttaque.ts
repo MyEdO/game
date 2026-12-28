@@ -38,7 +38,7 @@ import { bus, EVT } from '../bus';
 import { annulerLEtapeCourante } from '../cascade';
 import { ev, prolonger } from '../combatLog';
 import { bestDefenseMode } from '../combatManeuvers';
-import { attaqueDeLEtape, avecLAttaque, etapeDAttaqueCourante } from '../etapeDAttaque';
+import { attaqueDeLEtape, avecLAttaque } from '../etapeDAttaque';
 import type { Jeu } from '../etat';
 import { malusDeLaLigneDeCombat } from '../ligneDeJet';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -61,13 +61,7 @@ import { clearApproachMoves } from './tourPilote';
  *  jet est métier (`lancerLAttaque`), sa clôture celle de l'étape (`jetDAttaque`, `combatSlice.ts`). */
 export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>({
   attaque: true,
-  key: {
-    lire: (s) => attaqueDeLEtape(etapeDAttaqueCourante(s)),
-    ranger: (s, attaque) => {
-      const pc = garanti(s.pendingCascade, attaque.attackerId, 'séquence du jet d’attaque');
-      return { pendingCascade: { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? avecLAttaque(st, attaque) : st)) } };
-    },
-  },
+  attente: { lire: attaqueDeLEtape, ranger: avecLAttaque },
   issueDejaJouee: () => true,
   malus: (s, p, actor, _p, get) => {
     const cible = actor && actorIn(s, p.targetId);

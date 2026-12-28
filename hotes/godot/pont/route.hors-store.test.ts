@@ -48,7 +48,7 @@ function enRoute(avecContagion = false) {
   expect(depart?.gestes.some((g) => g.verbe === 'jetRegler' && g.reglage === 'participants'), 'le groupe y choisit qui participe').toBe(true);
   for (let pas = 0; s.vue.projection.fenetre?.etape?.genre === 'testDeScene'; pas++) {
     expect(pas, 'le Test d’Orientation se joue en deux gestes').toBeLessThan(2);
-    s = jouer((geste(s, 'Lancer') ?? geste(s, 'Continuer'))!.jeu);
+    s = jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer'))!.jeu);
   }
   expect(s.vue.disposition, 'la journée se joue dans la scène du voyage').toBe('voyage');
   return { suite: s, contagions, lignes, jouer, appel, stockage };
@@ -159,7 +159,7 @@ describe('la journée de route par le pont', () => {
     let s = r.suite;
     for (let pas = 0; s.vue.disposition === 'voyage'; pas++) {
       expect(pas, 'la journée se joue en quelques gestes').toBeLessThan(6);
-      s = r.jouer((geste(s, 'Lancer') ?? geste(s, 'Continuer'))!.jeu);
+      s = r.jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer') ?? geste(s, 'Continuer'))!.jeu);
     }
     expect(s.vue.projection.fenetre?.cle, 'la halte de nuit').toBe('repos');
     const textes = r.lignes.map((l) => l.texte);

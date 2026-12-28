@@ -6,7 +6,6 @@ import { desEnSuite } from '../engine/dice.testkit';
 import {
   startCascade,
   runCascadeImmediate,
-  stepInteraction,
   stepReady,
   roulerDe,
   roulerLeDeNu,
@@ -15,6 +14,7 @@ import {
   rollTableStep,
   tableStepNaturalRange,
 } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { dieStep, pushDie } from './rollSeam';
 import { spyApplier } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';

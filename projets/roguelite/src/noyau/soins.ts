@@ -142,9 +142,9 @@ const SEUIL_DU_SOIN_DES_BLESSURES = 5;
  *  Blessure critique de plus pouvait le tuer ; l'opération finie, il tente ceux qui restent.
  *  LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 18 l.34 ; #5485 */
 function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<PartieEnAuto, 'partie' | 'envoyer' | 'pomper' | 'jouerDansLaFenetre'>): void {
-  const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper('infirmerie'); };
+  const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper(); };
   const fermerLaPasse = () => {
-    pomper('infirmerie');
+    pomper();
     for (let cle = fenetreDuJeu(partie.etat() as never)?.cle; cle && cle !== 'infirmerie'; cle = fenetreDuJeu(partie.etat() as never)?.cle) {
       jouer((g) => g.fenetre === cle);
     }

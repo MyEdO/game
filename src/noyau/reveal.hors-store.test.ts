@@ -5,7 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { pushReveal } from './effets/journal';
 import { revealToStep } from './revealStep';
-import { stepInteraction } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import type { RevealEntry } from './pendings/critique';
 import { suspendActiveCascade } from './cascade';
 import { registerScene } from './monde/registreDesScenes';

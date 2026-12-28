@@ -15,6 +15,7 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
+import { stepInteraction } from './interactionDEtape';
 import { campDuJet, entreeDeRefus, type AttenteDEtape, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeLAidant } from './entreprises';
@@ -77,7 +78,7 @@ import {
 import { garanti } from '../lib/garanti';
 import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
+import { canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { PendingBase } from './rollFlowFactory';
 import { attaqueOrpheline, enchainementOuvert } from './etapeDAttaque';
@@ -136,7 +137,7 @@ import { MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
 import { rendreALEquipage } from './effets/equipage';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
-import { jouerLeDrive, jouerLeJetDeLEtape, TOUT_RESOUDRE } from './combatAuto';
+import { jouerLeJetDeLEtape, TOUT_RESOUDRE } from './combatAuto';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { noterAuProcesVerbal } from './voyageCadence';
@@ -499,22 +500,6 @@ export function tableStepResolved(step: CascadeStep, decl: CascadeTableDecl, res
 export function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue): CascadeStep {
   const stake = stakeAtTableRow(step.stake, decl, result, cat);
   return { ...step, table: { ...decl, result }, ...(stake ? { stake } : {}) };
-}
-
-/** Type d'INTERACTION d'une étape, inféré de ses champs (zéro migration des étapes-jet existantes) :
- *  un Test (`target`, l'attaque déclarée `meta.coup` ou l'incantation `meta.incantation`), un TIRAGE SUR TABLE non résolu (`table` sans `result`, #942 L2), un DÉ NU non
- *  résolu (`de` sans `result`, #1508 — même dé, même pose, lecture nue), un batch multi
- *  (`participants` — seam de jet #275 Décision 4 cran 1, UNE rangée par contributeur), une SAISIE
- *  NUMÉRIQUE bornée (`quantity`, #1279 Sf), un choix du joueur (`options`), ou un pur affichage
- *  (aucun des six). */
-export function stepInteraction(step: CascadeStep): 'jet' | 'table' | 'de' | 'batch' | 'quantite' | 'choix' | 'affichage' {
-  if (step.target != null || step.meta?.coup || step.meta?.incantation) return 'jet';
-  if (step.table != null && step.table.result == null) return 'table';
-  if (step.de != null && step.de.result == null) return 'de';
-  if (step.participants != null) return 'batch';
-  if (step.quantity != null) return 'quantite';
-  if (step.options != null) return 'choix';
-  return 'affichage';
 }
 
 /** L'étape est-elle prête à être validée ? jet → lancée (`result`, celui de l'attaque sous `meta.coup`, de l'incantation sous `meta.incantation`) ; table → tirée (`table.result`) ;
@@ -2836,33 +2821,11 @@ function jouerLeJetDOffice(get: Get, st: CascadeStep): void {
   });
 }
 
-/**
- * LA FENÊTRE À DRIVE qu'ouvre un geste du PILOTE IA (#5042) — `MODAL_DEFS[].auto` en `self` dont le
- * porteur est conduit par l'IA (`aiDriven`) : elle se joue d'office par ses MÊMES gestes (`jouerLeDrive`), toutes
- * cadences, comme l'étape d'attaque ou d'incantation qu'aucun humain ne tient (`jouerLeJetDOffice`) ; celle d'un humain reste à lui, Rapide
- * compris. La fenêtre qu'ouvre ce drive suit la même loi ; rien ne bouge : elle reste.
- */
-export function jouerLesFenetresDuPiloteIA(get: Get): void {
-  jouerTantQueCaBouge(() => {
-    const avant = get();
-    const def = modaleActive(avant);
-    const porteurId = def?.auto.mode === 'self' ? def.owner(avant) : undefined;
-    const porteur = porteurId ? porteurParId(avant, porteurId) : undefined;
-    if (def?.auto.mode !== 'self' || !porteur || !aiDriven(avant, porteur)) return false;
-    jouerLeDrive(get, def.auto.drive);
-    return get() !== avant;
-  });
-}
-
 /** Joue `geste` au nom de l'IA qui conduit `acteurId` (#5042), en combat comme hors combat : au siège qui le tient
- *  (`siegeDe`), sous le PILOTE IA, puis les fenêtres que ce geste ouvre à son porteur (`jouerLesFenetresDuPiloteIA`). Le
- *  geste ne tient que les verbes du joueur (`ActionsDuNoyau`). Rend le premier refus dit au pilote, sinon `null`. */
+ *  (`siegeDe`), sous le PILOTE IA. Le geste ne tient que les verbes du joueur (`ActionsDuNoyau`). Rend le premier refus dit au pilote, sinon `null`. */
 export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: ActionsDuNoyau) => void): RaisonDuRefus | null {
   let refus: RaisonDuRefus | null = null;
-  withActingSeat(siegeDe(get(), acteurId), () => {
-    geste(get());
-    jouerLesFenetresDuPiloteIA(get);
-  }, { get, refuser: (raison) => { refus ??= raison; }, pilote: acteurId });
+  withActingSeat(siegeDe(get(), acteurId), () => geste(get()), { get, refuser: (raison) => { refus ??= raison; }, pilote: acteurId });
   return refus;
 }
 

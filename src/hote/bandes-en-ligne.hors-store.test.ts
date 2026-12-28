@@ -13,7 +13,7 @@ import { combattantEnVue } from '../noyau/visionDuGroupe';
 import { duCampDuGroupe } from '../noyau/visionState';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
 import type { PartieDeCampagne } from './partieDeCampagne';
-import { ouvrirLaRencontre, rendreLaRencontreJouee } from './tour';
+import { ouvrirLaRencontre, rendreLeRapport, type RencontreJouee } from './tour';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { dawnMinute, dayIndex, joursParSemaine, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
 import { semaineCourante } from '../engine/gages';
@@ -139,6 +139,14 @@ function survivreAuDestin(o: PartieAuGroupe): void {
     expect(geste(o, 'fenetreChoisir', 'destin', 'issue', 'survivre')).toBeNull();
     draineLeTour(o);
   }
+}
+
+/** Rend au monde le rapport de la rencontre jouée dans `derivee`, puis joue ce que le tour ouvre encore, une mort due survécue. */
+function rendreEtFinirLeTour(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: RencontreJouee['rapport']['issue']): RencontreJouee['rapport'] {
+  const { rapport } = rendreLeRapport(o, derivee, issue);
+  draineLeTour(o);
+  survivreAuDestin(o);
+  return rapport;
 }
 
 /** Résout le tour, joue les séquences qu'il ouvre jusqu'à la dernière, et relit le monde comme à la fin de chaque geste. */
@@ -398,8 +406,7 @@ describe('la rencontre d’une bande', () => {
     expect([d.etat().net.mySeat, d.etat().compagnieDuGroupe, d.etat().party.map((h) => siegeDe(d.etat(), h.id))]).toEqual([0, groupe, d.etat().party.map(() => 0)]);
     const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
     aLaBande({ op: 'px', amount: 40 } as GameOp);
-    const { rapport } = rendreLaRencontreJouee(o, derivee, issue);
-    draineLeTour(o);
+    const rapport = rendreEtFinirLeTour(o, derivee, issue);
     const s = o.partie.etat();
     expect(s.tourDeCampagne!.rencontres).toEqual([]);
     expect([s.compagnieDuGroupe, s.party], 'le groupe engagé est celui du rapport').toEqual([groupe, rapport.party]);
@@ -1064,9 +1071,7 @@ describe('la save d’une session', () => {
       resoudre(o);
       while (o.partie.etat().tourDeCampagne!.rencontres.length) {
         const d = ouvrirLaRencontre(o, JEU_A_RESERVE);
-        rendreLaRencontreJouee(o, d, jouerLeCombat(d, [d.lancement]).issue);
-        draineLeTour(o);
-        survivreAuDestin(o);
+        rendreEtFinirLeTour(o, d, jouerLeCombat(d, [d.lancement]).issue);
         batailles++;
       }
     };
@@ -1683,7 +1688,7 @@ describe('ce qu’une bataille rend à sa bande', () => {
     poser('vu-en-bataille');
     effet(objectif('venger'));
     effet({ type: 'delayedEffect', afterMinutes: 60, flow: lever('plus-tard') } as unknown as Effect);
-    rendreLaRencontreJouee(o, derivee, issue);
+    rendreEtFinirLeTour(o, derivee, issue);
     const s = o.partie.etat();
     expect([s.compagnieDuGroupe, s.flags['vu-en-bataille'], s.objectives.map((x) => [x.id, x.porteur]), s.scheduledEffects.map((e) => e.participant)]).toEqual([groupe, true, [['venger', undefined]], [0]]);
     expect(drapeaux(o, bande)).toEqual({});

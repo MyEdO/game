@@ -251,9 +251,9 @@ export function eprouverLApproche(get: Get, set: SetFn, sourceId: string, fromPo
   // La Peur affrontée est la source de ses Tests : leurs lignes la nomment, d'où naît son geste.
   const opsCtx = { source: { kind: 'psychologie', id: PSY.peur } } as const;
   const bandes = new Map<string, typeof dues>();
-  for (const d of dues) {
-    // SURFACE (#1262), pas affordance locale : le craintif d'un AUTRE siège a SA rangée dans la bande.
-    if (!surfaceDuJet(get, d.c.id)) continue; // sa résolution reste inline (ci-dessous)
+  // SURFACE (#1262), pas affordance locale : le craintif d'un AUTRE siège a SA rangée dans la bande.
+  const enBande = dues.filter((d) => surfaceDuJet(get, d.c.id));
+  for (const d of enBande) {
     const cle = `${d.sourceIds.join('+')}-${d.indice ?? ''}`;
     bandes.set(cle, [...(bandes.get(cle) ?? []), d]);
   }
@@ -267,8 +267,7 @@ export function eprouverLApproche(get: Get, set: SetFn, sourceId: string, fromPo
       craintifs.map((d) => d.c), ft, branches, EMPTY_FLOW, `approach-fear-${cle}-${index}`, conditionsTenues(get()), opsCtx, get().battle, faitsDuLieu(get),
     ));
   }
-  for (const d of dues) {
-    if (surfaceDuJet(get, d.c.id)) continue; // sa rangée est dans la bande
+  for (const d of dues.filter((x) => !enBande.includes(x))) {
     const ft = testFor(d);
     runCombatFlow({ get, set, target: d.c, caster: d.c, label: ft.label, opsCtx }, testFlow<Effect>(ft, branches.onSuccess, branches.onFail));
   }

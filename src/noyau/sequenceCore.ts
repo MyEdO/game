@@ -31,7 +31,8 @@ import {
   SEQUENCE_MAX_ROUNDS, SEQUENCE_HARD_MAX_ROUNDS, SEQUENCE_PURPOSE, SEQUENCE_BORNE,
   type SequenceDef, type SequenceParams, type SequenceState, type MancheClose, type EtatDeSequence,
 } from './sequenceContract';
-import { runCascadeImmediate, stepInteraction, stepReady } from './cascade';
+import { runCascadeImmediate, stepReady } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { estJete, extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';

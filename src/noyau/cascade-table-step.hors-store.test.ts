@@ -6,7 +6,6 @@ import {
   startCascade,
   rollTableStep,
   runCascadeImmediate,
-  stepInteraction,
   stepReady,
   tableStepDef,
   tableStepIds,
@@ -15,6 +14,7 @@ import {
   naturalRollForTableRow,
   type TableStepDef,
 } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { spyApplier } from './cascade.testkit';
 import { STRUCTURE_CRIT_TABLE } from './combat/critique';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';

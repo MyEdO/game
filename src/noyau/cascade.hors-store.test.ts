@@ -8,7 +8,6 @@ import { createHero } from '../engine/character';
 import {
   startCascade,
   type CascadeApplier,
-  stepInteraction,
   stepReady,
   runCascadeImmediate,
   pushStep,
@@ -20,6 +19,7 @@ import {
   setClotureDeCascade,
   compteurDeSequence,
 } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 
 import { monoStep, displayStep, buildBand } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';

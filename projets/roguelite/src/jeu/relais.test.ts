@@ -380,7 +380,7 @@ describe('le soin de l’hospice', () => {
   });
 
   it('opéré, le héros est soigné entre deux passes, le chirurgien n’abandonne qu’au seuil des Blessures critiques, et il séjourne une semaine à l’hospice', () => {
-    const { e, id, refus } = operer(2, 4);
+    const { e, id, refus } = operer(2, 13);
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;

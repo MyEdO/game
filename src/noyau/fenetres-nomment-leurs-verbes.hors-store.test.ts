@@ -5,7 +5,8 @@
  * test la nomme. Une fenêtre dont les verbes désignent une rangée par son id (flux de jet multi, verbes d'étape)
  * déclare de quoi rendre ce `pid`. Une surface partagée qui se ferme (`SURFACES_A_SORTIE`) en est une, sa sortie pour
  * verbe. Chaque fenêtre a son titre (`libelleDeLaFenetre`), et chaque réglage d'un flux de
- * jet (`REGLAGES_DU_JET`) et chaque choix d'une fenêtre (`CHOIX_DES_FENETRES`) est un geste d'une fenêtre, ou de la
+ * jet (`REGLAGES_DU_JET`) dit où il s'offre ou est le geste d'une interaction d'étape ; chaque choix d'une fenêtre
+ * (`CHOIX_DES_FENETRES`) est un geste d'une fenêtre, ou de la
  * conversation qui dessine ses réponses (`conversationEnVue`) : aucun ne se joue hors de celle qui le dessine.
  */
 import { describe, it, expect } from 'vitest';
@@ -54,10 +55,10 @@ describe('chaque fenêtre que `fenetreDuJeu` peut rendre nomme ses verbes', () =
     expect(CLES_DES_FENETRES.filter((cle) => libelleDeLaFenetre(cle) === null), 'clé sans `fenetre.<clé>`').toEqual([]);
   });
 
-  it('chaque réglage d’un flux de jet (`REGLAGES_DU_JET`) est un geste d’une fenêtre', () => {
-    const declares = Object.entries(REGLAGES_DU_JET).flatMap(([flux, reglages]) => Object.keys(reglages).map((reglage) => `jetRegler@${flux}#${reglage}`));
+  it('chaque réglage d’un flux de jet (`REGLAGES_DU_JET`) dit où il s’offre, ou est le geste d’une interaction d’étape', () => {
+    const declares = Object.entries(REGLAGES_DU_JET).flatMap(([flux, reglages]) => Object.entries(reglages).filter(([, declaration]) => !('offre' in declaration)).map(([reglage]) => `jetRegler@${flux}#${reglage}`));
     const gestes = new Set(FENETRES.flatMap((f) => f.gestes.map(cleDuGeste)));
-    expect(declares.length, 'témoin : les réglages des flux de la partie').toBeGreaterThan(0);
+    expect(declares.length, 'témoin : les réglages des interactions d’étape').toBeGreaterThan(0);
     expect(declares.filter((cle) => !gestes.has(cle)), 'réglage qu’aucune fenêtre ne déclare').toEqual([]);
   });
 

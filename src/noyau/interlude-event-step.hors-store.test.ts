@@ -19,7 +19,8 @@ import { evenementDuJet as evenementDe, tableDIntermede } from './verdictsDInter
 const TABLE = 'tableau-des-evenements';
 const evenementDuJet = (jet: number) => evenementDe(TABLE, jet);
 import { fortuneMax } from '../engine/talentEffects';
-import { applierDe, rollTableStep, stepInteraction, tableStepDef } from './cascade';
+import { applierDe, rollTableStep, tableStepDef } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { fromBrass, toBrass } from '../engine/money';

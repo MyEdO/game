@@ -177,7 +177,7 @@ export const TABLES = {
       const issue = issueDeTest(result, { requis: step.requireSL ?? 0 }, get().catalogue);
       const outil = step.itemUid ? hero.items?.find((i) => i.uid === step.itemUid) : undefined;
       // LDB 60 l.50
-      if (outil && issue.maladresse && hasQuality(outil, 'bacle') && !isUnbreakable(outil)) {
+      if (outil && issue.maladresse && hasQuality(outil, 'bacle', get().catalogue) && !isUnbreakable(outil)) {
         outil.destroyed = true;
         set(touchActors(get(), [hero.id]));
         get().ecrireAuJournal(entreeDeFait(hero, faitDObjet(hero, objetTenu(outil), 'brisee')));

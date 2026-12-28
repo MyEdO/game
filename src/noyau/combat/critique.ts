@@ -128,7 +128,8 @@ import { tenuParUnHumain } from '../sieges';
 import { routeTriggeredTest } from './triggeredTest';
 import { eviterLePremier } from '../../engine/premierEvite';
 import { ouvrirLaFenetreDuDestin, toucheAuJet } from './hitModifiers';
-import { laisserTomberLesEtapes, pushStep, etapesDeLaFenetre, stepInteraction, ouvrirAuSlotLibre } from '../cascade';
+import { laisserTomberLesEtapes, pushStep, etapesDeLaFenetre, ouvrirAuSlotLibre } from '../cascade';
+import { stepInteraction } from '../interactionDEtape';
 import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import { confierAuCoup, memeCoup, retenirLesEffets } from './effetsDuCoup';
 import { pushTable, pushChoice, pushMono, gardeDeDeuxJets, plusBas, choiceStep, tableStep, stepPrecision } from '../rollSeam';
@@ -197,7 +198,7 @@ export function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: s
   const parActeur: { actorId: string; lines: EntreeDuJournal[] }[] = [];
   if (!estUneBete) {
     emitCombatEvent('onMortDuMaitre', {
-      get, set, battle: get().battle, audience: autresDuLien(get(), c), 
+      get, set, battle: get().battle, audience: autresDuLien(get(), c),
       sink: (entree, bete) => parActeur.push({ actorId: bete?.id ?? c.id, lines: [entree] }),
     });
     for (const { uid } of get().possessions.filter((p) => p.ownerId === c.id && !p.destroyed && p.nature === 'bete' && !p.corps?.dead && estLieeAuMaitre(p, cat) && !partageLaVie(p, cat))) {
