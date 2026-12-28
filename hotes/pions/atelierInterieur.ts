@@ -3,7 +3,7 @@
  * des volées et des meubles du bâtiment de l'emprise choisie, niveau par niveau, et ses outils. Ce qui se dessine est le plan que la 3D
  * et la marche lisent (`interieurDuTrace`), volées calculées comprises. Les façades ne s'y déplacent pas.
  */
-import { carreDeLaDistanceAuSegment, contourDuNiveau } from '../../src/geometry/contour';
+import { carreDeLaDistanceAuSegment, contourDuCouloir, contourDuNiveau } from '../../src/geometry/contour';
 import type { Jeu } from '../../src/hote/elements';
 import { refusDeValeurDit, type ElementDuFormulaire } from '../../src/hote/formulaire';
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
@@ -17,10 +17,11 @@ type Interieur = ReturnType<OperationsDuTrace['interieurDuTrace']>;
 type AuReleve = { x: number; z: number };
 type ListeDuDedans = 'pieces' | 'passages' | 'meubles';
 
-export type OutilDInterieur = 'piece' | 'pieceDroite' | 'vide' | 'ouverture' | 'volee' | 'meuble' | 'reunir';
+export type OutilDInterieur = 'piece' | 'pieceDroite' | 'couloir' | 'vide' | 'ouverture' | 'volee' | 'meuble' | 'reunir';
 export const CONSIGNES_D_INTERIEUR: Record<OutilDInterieur, string> = {
   piece: 'Posez les angles de la pièce, qui s’aimantent aux façades et aux autres pièces. Cliquez sur le premier point ou appuyez sur Entrée pour fermer.',
   pieceDroite: 'Cliquez deux angles d’un côté de la pièce, puis sa profondeur : le rectangle se ferme.',
+  couloir: 'Cliquez l’axe du couloir : un bout, un point à chaque coude, l’autre bout. Un bout posé sur un mur s’y raccorde. Entrée pour terminer.',
   vide: 'Tracez le trou du plancher dans la pièce choisie.',
   ouverture: 'Cliquez sur le mur entre deux pièces pour y poser une porte.',
   volee: 'Cliquez le pied de l’escalier, un point à chaque coude, puis l’arrivée. Entrée pour terminer.',
@@ -28,6 +29,8 @@ export const CONSIGNES_D_INTERIEUR: Record<OutilDInterieur, string> = {
   reunir: 'Cliquez une maison voisine pour la réunir à celle-ci, ou une maison réunie pour l’en sortir.',
 };
 export const estDInterieur = (outil: string): outil is OutilDInterieur => outil in CONSIGNES_D_INTERIEUR;
+/** Les outils qui tracent un axe, d'un bout à l'autre, sans se fermer. */
+export const estUnAxe = (outil: string) => outil === 'volee' || outil === 'couloir';
 
 /** L'écart (m) à un mur sous lequel un clic y pose une porte. */
 const PORTEE_DE_LA_PORTE_M = 0.8;
@@ -35,11 +38,13 @@ const PORTEE_DE_LA_PORTE_M = 0.8;
 const PORTEE_DU_DOS_M = 0.6;
 /** La longueur (m) du bras dont la poignée tourne un meuble, et le pas (degrés) de son cap. */
 const BRAS_DU_MEUBLE_M = 1.2, PAS_DU_CAP_DEG = 5;
-const LARGEUR_DE_PORTE_M = 0.95, HAUTEUR_DE_PORTE_M = 2.05, LARGEUR_DE_VOLEE_M = 0.9, PROFONDEUR_DE_CAVE_M = 2.4;
+const LARGEUR_DE_PORTE_M = 0.95, HAUTEUR_DE_PORTE_M = 2.05, LARGEUR_DE_VOLEE_M = 0.9, LARGEUR_DE_COULOIR_M = 1.6, PROFONDEUR_DE_CAVE_M = 2.4;
 
 export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string) => string) => `<details data-interieur><summary>Intérieur</summary>
   <label class="ae-modele">Niveau<select data-niveau-interieur></select></label>
   <div class="ae-ligne">${outil('piece', 'Pièce')}${outil('pieceDroite', 'Pièce droite')}</div>
+  <div class="ae-ligne">${outil('couloir', 'Couloir')}</div>
+  <label class="ae-modele">Largeur du couloir (m)<input data-largeur-du-couloir type="number" step="any" min="0.8" value="${LARGEUR_DE_COULOIR_M}" required></label>
   <div class="ae-ligne">${outil('ouverture', 'Porte')}${outil('volee', 'Escalier')}</div>
   <div class="ae-ligne">${outil('vide', 'Trou du plancher')}${outil('reunir', 'Réunir')}</div>
   <label class="ae-modele">Meuble à poser<select data-meuble-a-poser></select></label>
@@ -216,12 +221,21 @@ export function monterLInterieur(options: OptionsDInterieur) {
 
   /** Les contours où s'aimantent l'outil `outil` ou, sans lui, la poignée tirée : ceux des pièces, jamais l'axe d'une volée. */
   const aimants = (outil?: OutilDInterieur): Point[][] =>
-    (outil ? outil === 'piece' || outil === 'pieceDroite' || outil === 'vide' : ouverte?.liste === 'pieces') ? contours() : [];
+    (outil ? outil === 'piece' || outil === 'pieceDroite' || outil === 'couloir' || outil === 'vide' : ouverte?.liste === 'pieces') ? contours() : [];
+
+  /** Le contour (cases) du couloir d'axe `axe`, à la largeur réglée. */
+  function contourAutourDe(axe: readonly Point[]): readonly Point[] {
+    const largeur = chercher<HTMLInputElement>('[data-largeur-du-couloir]');
+    if (!largeur.checkValidity()) throw new Error('Un couloir fait au moins 0,8 m de large.');
+    const contour = contourDuCouloir(axe, largeur.valueAsNumber / m, contours());
+    if (!contour) throw new Error('L’axe du couloir revient sur lui-même.');
+    return contour;
+  }
 
   /** Pose ce que l'outil `outil` a tracé en `points` (cases). */
   function terminer(outil: OutilDInterieur, points: readonly Point[]) {
-    const b = batiment(), trace = points.map(auReleve);
-    if (outil === 'piece' || outil === 'pieceDroite') {
+    const b = batiment(), trace = (outil === 'couloir' ? contourAutourDe(points) : points).map(auReleve);
+    if (outil === 'piece' || outil === 'pieceDroite' || outil === 'couloir') {
       const pieces = b.pieces ?? [], id = idLibre('piece', b);
       const cave = niveau < 0 && b.caveM === undefined ? { caveM: PROFONDEUR_DE_CAVE_M } : {};
       ecrire(b, { ...b, ...cave, pieces: [...pieces, { id, label: `Pièce ${pieces.length + 1}`, niveau, contour: trace }] });

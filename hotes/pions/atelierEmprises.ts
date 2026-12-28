@@ -5,7 +5,7 @@ import { refusDeValeurDit, type ElementDuFormulaire, type GesteDuFormulaire } fr
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import { brancherLesElements, dessinerLesElements } from '../kit/elements';
 import { esc, plaque } from '../kit/kit';
-import { CONSIGNES_D_INTERIEUR, estDInterieur, monterLInterieur, VOLET_DE_L_INTERIEUR, type OutilDInterieur } from './atelierInterieur';
+import { CONSIGNES_D_INTERIEUR, estDInterieur, estUnAxe, monterLInterieur, VOLET_DE_L_INTERIEUR, type OutilDInterieur } from './atelierInterieur';
 import { ouvrirLeCatalogue } from './catalogueDuTrace';
 import { elementsDuTrace, gesteDuTrace } from './formulaireDuTrace';
 import { dessinsDeLaPage } from './page';
@@ -1074,7 +1074,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     for (const pan of pans) formes.push(`<polygon points="${chemin(pan.map(ecran))}" class="ae-pan"/>`);
     points.forEach((p, i) => {
       if (i) ligne(points[i - 1], p, 'ae-trait', true);
-      poignee(p, p.t ? 'ae-haut' : 'ae-point', i || mode === 'volee' ? 4 : 7);
+      poignee(p, p.t ? 'ae-haut' : 'ae-point', i || estUnAxe(mode) ? 4 : 7);
       if (mode === 'pans') {
         const { x, y } = ecran(p);
         formes.push(`<text x="${x}" y="${y + 18}">${p.t ? 'Faîte' : 'Égout'}</text>`);
@@ -1100,7 +1100,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
           ligne(point, coin, 'ae-fermeture', true);
           ligne(coin, points[0], 'ae-fermeture');
         }
-      } else if (points.length > 1 && mode !== 'volee') ligne(points[0], point, 'ae-fermeture');
+      } else if (points.length > 1 && !estUnAxe(mode)) ligne(points[0], point, 'ae-fermeture');
       poignee(point, aimante ? 'ae-focus' : 'ae-cible', aimante ? 7 : 4);
     }
     dessin.innerHTML = formes.join('');
@@ -1184,7 +1184,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     bouton('valider').disabled = mode !== 'pans' || !!points.length || !pans.length;
     bouton('valider').textContent = pans.length ? `Valider le toit (${pans.length} pan${pans.length > 1 ? 's' : ''})` : 'Valider le toit';
     bouton('fermer').disabled = points.length < pointsAuMoins();
-    bouton('fermer').textContent = mode === 'pans' ? 'Fermer le pan' : mode === 'volee' ? 'Terminer l’escalier' : mode === 'vide' ? 'Fermer le trou' : mode === 'piece' ? 'Fermer la pièce' : estDuTerrain(mode) ? `Fermer ${volets[mode].nom}` : 'Fermer les murs';
+    bouton('fermer').textContent = mode === 'pans' ? 'Fermer le pan' : mode === 'volee' ? 'Terminer l’escalier' : mode === 'couloir' ? 'Terminer le couloir' : mode === 'vide' ? 'Fermer le trou' : mode === 'piece' ? 'Fermer la pièce' : estDuTerrain(mode) ? `Fermer ${volets[mode].nom}` : 'Fermer les murs';
     bouton('stop').disabled = mode === 'choisir' && !prise;
     bouton('diagonale').disabled = mode === 'caler' || !!prise;
     chercher('[data-pente-egale]').hidden = !maison;
@@ -1719,7 +1719,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const base = emprisesDe(etat).find((e) => e.id === modele.value) ?? options.modeleInitial;
     return creerEmprise(idDuTrace(base), contour, repere, base);
   }
-  const pointsAuMoins = () => (mode === 'volee' ? 2 : mode === 'montee' ? 4 : 3);
+  const pointsAuMoins = () => (estUnAxe(mode) ? 2 : mode === 'montee' ? 4 : 3);
   function terminer() {
     if (points.length < pointsAuMoins()) return;
     if (estDInterieur(mode)) {
@@ -1811,7 +1811,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       interieur.cliquer(mode, p, visee);
       return menu();
     }
-    if (mode === 'volee' && points.length > 1 && distance(ecran(points[points.length - 1]), curseur!) < 12) return terminer();
+    if (estUnAxe(mode) && points.length > 1 && distance(ecran(points[points.length - 1]), curseur!) < 12) return terminer();
     if (mode === 'tourelle' && points.length) return enregistrerTour(points[0], distance(points[0], p) * repere.metresPerTile);
     const plusCourt = Math.min(...points.slice(1).map((q, i) => distance(points[i], q))) * taille();
     if (mode !== 'volee' && points.length >= 3 && compatible(points[0])

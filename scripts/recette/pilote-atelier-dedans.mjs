@@ -1,0 +1,207 @@
+// Le dedans et la façade d'une maison présente, joués par le pilote de l'Atelier des villes : les lignes `*` d'un lot.
+// Points en mètres du relevé, `x,z` ; valeurs du formulaire après `|`, `chemin=valeur`, un choix par sa valeur au
+// schéma, `chemin=ajouter` pour poser un groupe facultatif :
+//   * ouvrir <emprise>                          la maison choisie, son volet « Intérieur » ouvert ;
+//   * batiment | caveM=2.6 | …                 les valeurs du bâtiment (cave, cloison, locaux, limites) ;
+//   * niveau <n>                                le niveau montré, -1 pour la cave ;
+//   * piece x,z x,z x,z … | label=… | …        une pièce ; `* vide x,z …` ouvre le plancher de la pièce ouverte ;
+//   * couloir <largeur> x,z x,z … | label=… | voute=true
+//                                             une pièce le long d'un axe, raccordée aux murs qui portent ses bouts ;
+//   * porte x,z | largeurM=… | battant=…       une porte au mur le plus proche ;
+//   * escalier x,z x,z … | largeurM=… | …      une volée, du pied à l'arrivée ;
+//   * meuble <modèle> x,z | cap=90 | en=x,z | ton=… | rayon=…
+//                                               un meuble, adossé au mur proche, tourné, puis tiré en `en` ;
+//   * enFacade <modèle> <côté> <décalage> <surélévation>
+//                                               un modèle fixé en façade, depuis le rez-de-chaussée ;
+//   * prendre <id> | …                          la pièce, le passage ou le meuble `id`, ouvert et réglé ;
+//   * retirer                                   ce qui est ouvert, retiré ;
+//   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé ; `* sansAjout #rang` ;
+//   * vue <nom>                                 le plan du niveau montré, en `<sortie>/<nom>.png` ; un geste refusé laisse la page en `echec.png`.
+import { join } from 'node:path';
+
+/** Les pixels d'un mètre sous lesquels le pilote rapproche la vue avant un clic. */
+const PIXELS_PAR_METRE = 80;
+
+const GESTES = {
+  ouvrir: 1, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, ajout: 1, sansAjout: 1, vue: 1,
+};
+
+/** Le geste de la ligne `l` (`* geste arguments | valeurs`) ; `refuser` lève le refus du lot. */
+export function lireLeGesteDuDedans(l, refuser) {
+  const [tete, ...paires] = l.slice(1).split('|').map((t) => t.trim()), [geste, ...arguments_] = tete.split(/ +/);
+  if (!(geste in GESTES) || arguments_.length < GESTES[geste]) refuser(`geste illisible : « ${l} »`);
+  const valeurs = paires.map((p) => {
+    const i = p.indexOf('=');
+    if (i < 1) refuser(`valeur illisible : ${p} (ligne « ${l} »)`);
+    return [p.slice(0, i).trim(), p.slice(i + 1).trim()];
+  });
+  return { sorte: 'dedans', geste, arguments: arguments_, valeurs, ligne: l };
+}
+
+/** Le point `texte` (`x,z`), en mètres du relevé. */
+function auReleve(texte) {
+  const [x, z] = texte.split(',').map(Number);
+  if (![x, z].every(Number.isFinite)) throw new Error(`point illisible : ${texte}`);
+  return { x, z };
+}
+
+/** Ce qui joue les gestes `*` dans la page `p`, sous le repère `{ x, z, m }` du relevé (son origine, les mètres d'une
+ *  case) et les gestes communs `communs` du pilote ; ses vues vont au dossier `sortie`. */
+export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
+  const { outil, refus, finDuGeste, regler } = communs;
+  const vue = () => p.locator('.ae-sol').evaluate((svg) => {
+    const [x, y, l] = svg.getAttribute('viewBox').split(' ').map(Number), r = svg.getBoundingClientRect();
+    return { x, y, k: r.width / l, gauche: r.left, haut: r.top, largeur: r.width, hauteur: r.height };
+  });
+  /** Le pixel du point `q` du relevé, la vue rapprochée ou élargie pour l'y voir. */
+  async function viser(q) {
+    for (let essai = 0; essai < 60; essai++) {
+      const v = await vue(), a = ((q.x - ox) / m - v.x) * v.k, b = ((q.z - oz) / m - v.y) * v.k, k = v.k / m;
+      if (a < 60 || b < 60 || a > v.largeur - 60 || b > v.hauteur - 60) {
+        await p.mouse.move(v.gauche + v.largeur / 2, v.haut + v.hauteur / 2);
+        await p.mouse.wheel(0, 300);
+      } else if (k < PIXELS_PAR_METRE * 0.95) {
+        await p.mouse.move(v.gauche + a, v.haut + b);
+        await p.mouse.wheel(0, Math.max(-600, Math.log(k / PIXELS_PAR_METRE) / 0.0014));
+      } else return [v.gauche + a, v.haut + b];
+      await p.waitForTimeout(30);
+    }
+    throw new Error(`point hors de la vue : ${q.x},${q.z}`);
+  }
+  async function cliquer(texte) {
+    await p.mouse.click(...await viser(auReleve(texte)));
+    await refus(texte);
+  }
+  async function tirer(de, vers) {
+    const b = await viser(vers), a = await viser(de), c = await viser(vers);
+    if (Math.hypot(b[0] - c[0], b[1] - c[1]) > 0.5) throw new Error('trop loin pour être tiré d’un geste');
+    await p.mouse.move(...a);
+    await p.mouse.down();
+    await p.mouse.move(...c, { steps: 5 });
+    await p.mouse.up();
+  }
+  const dansLeVolet = (cle) => p.locator(`[data-interieur] [data-${cle}]`);
+  /** Règle les valeurs `valeurs` de l'objet ouvert, au préfixe que porte son formulaire. */
+  async function reglerLOuvert(quoi, valeurs) {
+    for (const [chemin, valeur] of valeurs) {
+      const id = await p.locator('[data-formulaire-du-dedans] [data-id^="valeur/"]').first().getAttribute('data-id', { timeout: 3000 });
+      await regler(quoi, `${id.split('/').slice(1, 3).join('.')}.${chemin}`, valeur);
+    }
+  }
+  async function ecrireAuChamp(champ, valeur) {
+    await champ.fill(valeur);
+    await champ.dispatchEvent('change');
+  }
+  async function reglerLeMeuble(quoi, valeurs) {
+    for (const [cle, valeur] of valeurs) {
+      if (cle === 'cap') await ecrireAuChamp(dansLeVolet('lacet'), valeur);
+      else if (cle === 'ton') await dansLeVolet('ton-du-meuble').selectOption(valeur);
+      else if (cle === 'rayon') await ecrireAuChamp(dansLeVolet('rayon-du-meuble'), valeur);
+      else if (cle === 'hauteur') await ecrireAuChamp(dansLeVolet('surelevation-meuble'), valeur);
+      else if (cle === 'en') await tirer(await milieuDuMeuble(), auReleve(valeur));
+      else throw new Error(`${quoi} : un meuble ne se règle pas par « ${cle} »`);
+      await refus(`${quoi} ${cle}=${valeur}`);
+    }
+  }
+  /** Le milieu du meuble ouvert, au relevé : le pied de son bras. */
+  async function milieuDuMeuble() {
+    const v = await vue(), [a, b] = await p.locator('.ae-dessin line.ae-montee').last().evaluate((l) => [l.x1.baseVal.value, l.y1.baseVal.value]);
+    return { x: (a / v.k + v.x) * m + ox, z: (b / v.k + v.y) * m + oz };
+  }
+  async function ouvrirLAjout(rang) {
+    const ligne = p.locator(`[data-ajouts] [data-ajout="${rang}"]`);
+    if (await ligne.getAttribute('aria-pressed', { timeout: 3000 }) !== 'true') await ligne.evaluate((el) => el.click());
+  }
+  /** Rend la main après un outil du dedans, qui reste armé pour le tracé suivant. */
+  async function quitterLOutil(quoi) {
+    await refus(quoi);
+    if (await p.locator('.ae-plan').getAttribute('data-mode') !== 'choisir') await p.keyboard.press('Escape');
+    await finDuGeste(quoi);
+  }
+  const rangDe = (texte) => Number(/^#(\d+)$/.exec(texte)?.[1] ?? NaN);
+  const tracerAuDedans = (nom) => async (g) => {
+    await outil(nom);
+    for (const q of g.arguments) await cliquer(q);
+    await p.keyboard.press('Enter');
+    await quitterLOutil(g.ligne);
+    await reglerLOuvert(g.ligne, g.valeurs);
+  };
+  const joues = {
+    async ouvrir({ arguments: [id] }) {
+      await p.locator('[data-choix]').selectOption(id, { timeout: 2000 });
+      await p.locator('.atelier-emprises').evaluate((cadre) => { for (const d of cadre.querySelectorAll('details')) if (d.querySelector('[data-interieur], [data-ajouts], [data-formulaire-du-batiment]') || d.matches('[data-interieur]')) d.open = true; });
+      await dansLeVolet('niveau-interieur').waitFor({ timeout: 5000 });
+      await p.locator('[data-centrer]').click();
+    },
+    async batiment(g) { for (const [chemin, valeur] of g.valeurs) await regler(g.ligne, chemin, valeur); },
+    async niveau({ arguments: [n] }) { await dansLeVolet('niveau-interieur').selectOption(n); },
+    piece: tracerAuDedans('piece'),
+    vide: tracerAuDedans('vide'),
+    async couloir(g) {
+      const [largeur, ...axe] = g.arguments;
+      await dansLeVolet('largeur-du-couloir').fill(largeur);
+      await tracerAuDedans('couloir')({ ...g, arguments: axe });
+    },
+    escalier: tracerAuDedans('volee'),
+    async porte(g) {
+      await outil('ouverture');
+      await cliquer(g.arguments[0]);
+      await quitterLOutil(g.ligne);
+      await reglerLOuvert(g.ligne, g.valeurs);
+    },
+    async meuble(g) {
+      await dansLeVolet('meuble-a-poser').selectOption(g.arguments[0]);
+      await outil('meuble');
+      await cliquer(g.arguments[1]);
+      await quitterLOutil(g.ligne);
+      await reglerLeMeuble(g.ligne, g.valeurs);
+    },
+    async enFacade(g) {
+      const [modele, cote, decalage, surelevation] = g.arguments;
+      await dansLeVolet('meuble-a-poser').selectOption(modele);
+      await dansLeVolet('cote-facade').fill(cote);
+      await dansLeVolet('decalage-facade').fill(decalage);
+      await dansLeVolet('surelevation-facade').fill(surelevation);
+      await dansLeVolet('fixer-facade').click();
+      await refus(g.ligne);
+      await reglerLeMeuble(g.ligne, g.valeurs);
+    },
+    async prendre(g) {
+      const ligne = p.locator(`[data-dedans] [data-dedans-id="${g.arguments[0]}"]`), liste = await ligne.getAttribute('data-dedans-liste', { timeout: 3000 });
+      if (await ligne.getAttribute('aria-pressed') !== 'true') await ligne.click();
+      await (liste === 'meubles' ? reglerLeMeuble : reglerLOuvert)(g.ligne, g.valeurs);
+    },
+    async retirer(g) { await dansLeVolet('retirer-du-dedans').click(); await refus(g.ligne); },
+    async ajout(g) {
+      const [quoi] = g.arguments;
+      let rang = rangDe(quoi);
+      if (Number.isNaN(rang)) {
+        rang = await p.locator('[data-ajouts] [data-ajout]').count();
+        await p.locator(`[data-id^="valeur/ajouts/ajouter/"][data-id*='"type":"${quoi}"']`).first().evaluate((el) => el.click(), undefined, { timeout: 3000 });
+        await refus(g.ligne);
+      }
+      await ouvrirLAjout(rang);
+      for (const [chemin, valeur] of g.valeurs) await regler(g.ligne, `ajouts.${rang}.${chemin}`, valeur);
+    },
+    async vue({ arguments: [nom] }) {
+      if (!sortie) return;
+      await p.locator('[data-centrer]').click();
+      await p.locator('.ae-plan').screenshot({ path: join(sortie, `${nom}.png`) });
+    },
+    async sansAjout(g) {
+      const rang = rangDe(g.arguments[0]);
+      await ouvrirLAjout(rang);
+      await p.locator(`[data-id="valeur/ajouts/${rang}/retirer"]`).click();
+      await refus(g.ligne);
+    },
+  };
+  return {
+    jouer: async (g) => {
+      try { await joues[g.geste](g); } catch (cause) {
+        if (sortie) await p.screenshot({ path: join(sortie, 'echec.png') });
+        throw new Error(`« ${g.ligne} » : ${cause.message}`, { cause });
+      }
+    },
+    signalements: () => p.locator('[data-signalements] li').allInnerTexts(),
+  };
+}

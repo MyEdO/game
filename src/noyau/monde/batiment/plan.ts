@@ -89,6 +89,9 @@ export function bande(a: Point, b: Point, r: number): Point[] {
   const u = direction(a, b), n = { x: -u.y * r, y: u.x * r };
   return [{ x: a.x + n.x, y: a.y + n.y }, { x: b.x + n.x, y: b.y + n.y }, { x: b.x - n.x, y: b.y - n.y }, { x: a.x - n.x, y: a.y - n.y }];
 }
+/** La porte `p` donne-t-elle sur la pièce `piece`, son contour au plan ? */
+export const donneSur = (p: { x: number; z: number; niveau: number }, piece: { niveau: number; contour: readonly Point[] }) =>
+  piece.niveau === p.niveau && aBord({ x: p.x, y: p.z }, piece.contour, PORTEE_DU_PASSAGE_M);
 
 interface Bord { a: Point; b: Point; gauche?: string; droite?: string; horsBornes?: true }
 
@@ -344,7 +347,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
     if (!percees.length) return refuser(b.id, `le passage « ${p.id} » n’est sur aucun mur du niveau ${p.niveau}.`);
     if (p.derobee) {
       const cachee = pieces.find((q) => q.id === p.derobee!.id)!;
-      if (cachee.niveau !== p.niveau || !aBord({ x: p.x, y: p.z }, cachee.contour, PORTEE_DU_PASSAGE_M)) return refuser(b.id, `le passage « ${p.id} » se dérobe à la pièce « ${cachee.id} », où il ne donne pas.`);
+      if (!donneSur(p, cachee)) return refuser(b.id, `le passage « ${p.id} » se dérobe à la pièce « ${cachee.id} », où il ne donne pas.`);
     }
     if (p.niveau === 0 && percees.length === 1 && percees[0].nature === 'facade') return refuser(b.id, `le passage « ${p.id} » est sur la façade du rez-de-chaussée, où la porte se pose sur l’emprise.`);
     for (const { a, b: q, baies } of percees) {

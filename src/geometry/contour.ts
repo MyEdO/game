@@ -39,6 +39,34 @@ export function normalesDeCoupe(axe: readonly Sommet[]):
   return { normales, depart, arrivee: precedente };
 }
 
+/** Le contour d'un couloir large de `largeur` autour de l'axe `axe`, à la bissectrice de chaque coude. Un bout posé sur le côté
+ *  d'un des `contours` s'arrête au long de ce côté ; un autre se coupe d'équerre. `undefined` d'un axe sans longueur ou
+ *  qui revient sur lui-même. */
+export function contourDuCouloir(axe: readonly Sommet[], largeur: number, contours: readonly (readonly Sommet[])[]): Sommet[] | undefined {
+  const coupe = normalesDeCoupe(axe);
+  if ('erreur' in coupe) return undefined;
+  const demi = largeur / 2;
+  /** Où le flanc du côté `signe` finit au bout `p`, qui regarde vers `u` : sur le mur qui passe en `p`, s'il ne le longe pas. */
+  const auBout = (p: Sommet, normale: Sommet, u: Sommet, signe: number): Sommet => {
+    const flanc = { x: p.x + signe * demi * normale.x, y: p.y + signe * demi * normale.y };
+    for (const contour of contours) for (let i = 0; i < contour.length; i++) {
+      const a = contour[i], b = contour[(i + 1) % contour.length], l = Math.hypot(b.x - a.x, b.y - a.y);
+      const v = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, det = u.x * v.y - u.y * v.x;
+      if (carreDeLaDistanceAuSegment(p, a, b) > 1e-6 || Math.abs(det) < 0.5) continue;
+      const t = ((p.x - flanc.x) * v.y - (p.y - flanc.y) * v.x) / det;
+      return { x: flanc.x + t * u.x, y: flanc.y + t * u.y };
+    }
+    return flanc;
+  };
+  const flanc = (signe: number) => axe.map((p, i): Sommet => {
+    const normale = coupe.normales[i];
+    if (i === 0) return auBout(p, normale, coupe.depart, signe);
+    if (i === axe.length - 1) return auBout(p, normale, coupe.arrivee, signe);
+    return { x: p.x + signe * demi * normale.x, y: p.y + signe * demi * normale.y };
+  });
+  return [...flanc(1), ...flanc(-1).reverse()];
+}
+
 /** Un sommet PORTEUR D'ATTRIBUTS : ses composantes, position d'abord (plan ou espace), puis les attributs qu'il porte (UV),
  *  toutes interpolées le long d'un côté (`pointDEcartNul`). */
 export type SommetAAttributs = readonly number[];

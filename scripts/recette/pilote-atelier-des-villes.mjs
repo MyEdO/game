@@ -16,7 +16,9 @@
 //                                                      s'y règlent, et non à sa naissance ;
 //   - cle                                            l'emprise `cle` supprimée (une cour découpée dans l'îlot) ;
 //   = cle chemin=valeur …                              les valeurs de l'emprise `cle`, réglées au formulaire ; un choix
-//                                                      s'écrit par sa valeur au schéma (`false`, `clay`).
+//                                                      s'écrit par sa valeur au schéma (`false`, `clay`) ;
+//   * …                                                le dedans et la façade d'une maison présente, en mètres du
+//                                                      relevé : `scripts/recette/pilote-atelier-dedans.mjs`.
 // Points en pixels de la vue, suffixés `s` (Maj), `l` (Alt, référence), `a`, `r`, `p` ; marqueurs `b` (fermer), `o`
 // (effacer la référence), `q` (rectangle orienté). Toit : `p a b` (pignon), `c a b` (croupes), `t sommet` (pans
 // autour d'un sommet), `libres` (sans toit posé par le lot), ou `- [h] [pierre] [bois]` pour une clôture. Tour :
@@ -28,16 +30,22 @@
 // lot, les emprises du secteur du titre que le lot ne porte pas s'impriment, hors des ids libres de l'Atelier.
 //
 // Usage : node scripts/recette/pilote-atelier-des-villes.mjs --ville=<id> --depot=<racine> [--remplacer]
-//           [--mode=plan|grille|murs|examen --sortie=<dossier>] <lot.txt>
+//           [--mode=plan|grille|murs|examen] [--sortie=<dossier>] [--navigateur=<exécutable>] <lot.txt>
+// `--navigateur` trace dans un Chromium de la machine, où le lanceur épinglé n'est pas installé ; ses captures ne s'opposent
+// à aucun étalon.
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { chromium } from 'playwright';
 import { lancerLeNavigateurEpingle } from './navigateur.mjs';
+import { dedansDeLaPage, lireLeGesteDuDedans } from './pilote-atelier-dedans.mjs';
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const MODES = ['plan', 'grille', 'murs', 'examen'];
+/** Les mètres d'une case de la page, qui embarque les semences du dépôt. */
+const METRES_PAR_CASE = JSON.parse(readFileSync(join(RACINE, 'src/data/semences-de-scene.json'), 'utf8')).metresPerTile;
 
 class RefusDuLot extends Error {}
 
@@ -78,6 +86,7 @@ function lireLeLot(texte) {
     valeurs.set(cle, [...(valeurs.get(cle) ?? []), ...lues]);
   }
   const gestes = lignes.filter((l) => !l.startsWith('=')).map((l) => {
+    if (l.startsWith('*')) return lireLeGesteDuDedans(l, (raison) => { throw new RefusDuLot(raison); });
     if (l.startsWith('>')) {
       const [, cle, de, ...suite] = l.split(/ +/), references = points(suite.join(' ')), vers = references.pop();
       if (!vers || references.some(([, , m]) => m !== 'l')) throw new RefusDuLot(`glisser illisible : « ${l} »`);
@@ -124,12 +133,15 @@ async function lancerLeServeur(depot) {
   return { serveur, origine };
 }
 
-/** Chaque emprise de la ville `id`, lue par `GET villes/<id>`, par son id, avec son secteur. */
-async function empriseDesIds(origine, id) {
+/** La ville `id`, lue par `GET villes/<id>` : son repère du relevé, et chaque emprise par son id, avec son secteur. */
+async function lireLaVille(origine, id) {
   const r = await fetch(`${origine}/villes/${encodeURIComponent(id)}`);
   if (!r.ok) throw new Error(`lecture de la ville ${id} : ${r.status} ${await r.text()}`);
   const { ville } = await r.json();
-  return new Map(ville.secteurs.flatMap((s) => s.emprises.map((e) => [e.id, { secteur: s.id, emprise: e, batiment: s.batiments?.find((b) => b.emprises.includes(e.id)) }])));
+  return {
+    repere: { ...ville.scene.origineDuReleve, m: METRES_PAR_CASE },
+    emprises: new Map(ville.secteurs.flatMap((s) => s.emprises.map((e) => [e.id, { secteur: s.id, emprise: e, batiment: s.batiments?.find((b) => b.emprises.includes(e.id)) }]))),
+  };
 }
 
 /** Les touches tenues pendant un clic de suffixe `m`. */
@@ -164,7 +176,10 @@ function gestesDeLaPage(p, zone) {
       await saisie.locator('[data-a="formulaire"]').click();
     } else {
       const choix = p.locator([valeur, JSON.stringify(valeur)].map((v) => `[data-id=${JSON.stringify(`${id}/${v}`)}]`).join(', '));
-      if (!(await choix.count())) throw new Error(`${quoi} : ni champ « ${chemin} » ni choix « ${valeur} » au formulaire`);
+      if (!(await choix.count())) {
+        const offerts = await p.locator(`[data-id^="${id}/"]`).evaluateAll((els) => els.map((el) => el.dataset.id));
+        throw new Error(`${quoi} : ni champ « ${chemin} » ni choix « ${valeur} » au formulaire${offerts.length ? `, qui offre ${offerts.join(' ; ')}` : ''}`);
+      }
       await choix.click();
     }
     await refus(`${quoi} ${chemin}=${valeur}`);
@@ -328,7 +343,7 @@ async function capturer(p, mode, sortie, nom, premier) {
 async function principal() {
   const { values: o, positionals: [chemin] } = parseArgs({
     allowPositionals: true,
-    options: { ville: { type: 'string' }, depot: { type: 'string' }, remplacer: { type: 'boolean', default: false }, mode: { type: 'string' }, sortie: { type: 'string' } },
+    options: { ville: { type: 'string' }, depot: { type: 'string' }, remplacer: { type: 'boolean', default: false }, mode: { type: 'string' }, sortie: { type: 'string' }, navigateur: { type: 'string' } },
   });
   if (!o.ville || !o.depot || !chemin) throw new RefusDuLot('--ville=<id>, --depot=<racine> et le lot sont exigés, sans défaut ; --depot=. trace la ville du dépôt');
   if (o.mode && (!MODES.includes(o.mode) || !o.sortie)) throw new RefusDuLot(`--mode vaut ${MODES.join(', ')}, avec --sortie=<dossier>`);
@@ -337,7 +352,7 @@ async function principal() {
   const { serveur, origine } = await lancerLeServeur(resolve(o.depot));
   let navigateur;
   try {
-    const lues = await empriseDesIds(origine, o.ville);
+    const { emprises: lues, repere } = await lireLaVille(origine, o.ville);
     const presents = lot.traces.filter((t) => lues.has(t.id));
     const ou = (t) => `${t.id} (secteur ${lues.get(t.id).secteur})`;
     if (presents.length && !o.remplacer)
@@ -351,7 +366,7 @@ async function principal() {
       };
       throw new RefusDuLot(`emprises présentes ornées depuis l'Atelier, que le lot ne recrée pas, rien n'est écrit : ${ornees.map(detail).join(' ; ')}`);
     }
-    navigateur = await lancerLeNavigateurEpingle({ headless: true });
+    navigateur = o.navigateur ? await chromium.launch({ headless: true, executablePath: o.navigateur }) : await lancerLeNavigateurEpingle({ headless: true });
     const p = await navigateur.newPage({ viewport: { width: 1540, height: lot.cadrage.hauteur } });
     p.on('pageerror', (e) => console.log(e.message.slice(0, 600)));
     p.on('dialog', (d) => d.accept());
@@ -374,7 +389,13 @@ async function principal() {
     await p.locator('[data-secteur-ouvert]').fill(lot.secteur);
     await p.locator('[data-secteur-ouvert]').dispatchEvent('change');
     const idDe = new Map(lot.traces.map((t) => [t.cle, t.id]));
+    const dedans = dedansDeLaPage(p, repere, gestesDeLaPage(p, zone), o.sortie && resolve(o.sortie));
     for (const g of lot.gestes) {
+      if (g.sorte === 'dedans') {
+        await dedans.jouer(g);
+        console.log(g.ligne);
+        continue;
+      }
       const id = idDe.get(g.cle) ?? g.cle;
       if (g.sorte === 'tirer') await tirer(p, zone, id, g);
       else if (g.sorte === 'couper') await couper(p, zone, idDe.get(g.de) ?? g.de, g);
@@ -383,18 +404,19 @@ async function principal() {
       else await tracer(p, zone, g);
       console.log(`${{ tirer: 'tiré', couper: 'coupé', habiller: 'habillé', supprimer: 'supprimé', tracer: 'tracé' }[g.sorte]} : ${id}`);
     }
+    for (const s of await dedans.signalements()) console.log(`signalé : ${s}`);
     try {
       await p.waitForSelector('footer[data-ecriture="a-jour"]', { timeout: 30000 });
     } catch {
       throw new Error(`écriture inachevée : ${await p.locator('[data-texte-ecriture]').innerText()}`);
     }
-    const apres = await empriseDesIds(origine, o.ville);
+    const { emprises: apres } = await lireLaVille(origine, o.ville);
     const duLot = new Set(lot.traces.map((t) => t.id));
     const libre = new RegExp(`^${lot.secteur.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(batiment|cloture)-\\d+$`);
     const restes = [...apres].filter(([id, { secteur }]) => secteur === lot.secteur && !duLot.has(id) && !libre.test(id)).map(([id]) => id);
-    if (restes.length) console.log(`emprises du secteur ${lot.secteur} hors du lot : ${restes.join(', ')}`);
-    if (o.mode) await capturer(p, o.mode, resolve(o.sortie), nom, lot.traces[0]?.id ?? lot.gestes[0].cle);
-    console.log(`lot ${nom} écrit : ${lot.traces.length} emprises dans le secteur ${lot.secteur}`);
+    if (duLot.size && restes.length) console.log(`emprises du secteur ${lot.secteur} hors du lot : ${restes.join(', ')}`);
+    if (o.mode) await capturer(p, o.mode, resolve(o.sortie), nom, lot.traces[0]?.id ?? lot.gestes[0].cle ?? await p.locator('[data-choix]').inputValue());
+    console.log(`lot ${nom} écrit : ${lot.traces.length} emprises tracées dans le secteur ${lot.secteur}`);
   } finally {
     await navigateur?.close();
     serveur.kill();

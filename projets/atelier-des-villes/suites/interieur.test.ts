@@ -134,6 +134,22 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(() => poser('coffre', 8, 3)).toThrow('Restez entre les murs');
   });
 
+  it('trace un couloir par son axe et sa largeur, et dérobe sa porte à la pièce d’où il part', () => {
+    const niveau = m.cadre.querySelector<HTMLSelectElement>('[data-niveau-interieur]')!;
+    niveau.value = '-1';
+    niveau.dispatchEvent(new Event('change'));
+    m.interieur.terminer('piece', angles);
+    m.cadre.querySelector<HTMLInputElement>('[data-largeur-du-couloir]')!.value = '2';
+    m.interieur.terminer('couloir', [{ x: 4, y: 1.5 }, { x: 9, y: 1.5 }]);
+    const [cave, couloir] = m.batiments()[0].pieces!;
+    expect(couloir.contour.map(({ x, z }) => [x - cave.contour[0].x, z - cave.contour[0].z])).toEqual([[8, 4], [18, 4], [18, 2], [8, 2]]);
+    m.interieur.cliquer('ouverture', { x: 4, y: 1.5 });
+    m.revoir();
+    const offerts = [...m.cadre.querySelectorAll<HTMLElement>('[data-id^="valeur/passages/0/derobee/ajouter/"]')];
+    expect(offerts.map((b) => b.textContent!.trim())).toEqual([cave.label, couloir.label]);
+    offerts[0].click();
+    expect(m.batiments()[0].passages).toMatchObject([{ battant: 'ferme', derobee: { id: cave.id } }]);
+  });
   it('règle la lumière du meuble seul, la déplace et revient au modèle sans changer la pose', () => {
     const lumiere = m.cadre.querySelector<HTMLFieldSetElement>('[data-lumiere-du-meuble]')!;
     const ton = lumiere.querySelector('select')!, rayon = lumiere.querySelector('input')!;
